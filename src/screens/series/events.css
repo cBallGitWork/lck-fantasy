@@ -1,0 +1,164 @@
+/* Events, the Series page's second tab (approved/series/, What binds 7, 8 and 18): a row an event somebody earned. The
+   spine holds its mark and name, a side's count stands either side of it, its names outside the count. */
+.series__ev {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-series-event-count) var(--m-series-event-spine) var(--m-series-event-count) minmax(0, 1fr);
+  min-height: var(--m-series-event-row);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.series__ev-mid {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--s-3);
+  background: var(--bar);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+/* A count is in the text face, so it isn't read as points: the higher is heavy, none quiet. */
+.series__ev-count {
+  display: grid;
+  place-items: center;
+  background: var(--strip);
+  font-size: var(--size-head);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+}
+.series__ev-count--top {
+  font-weight: var(--w-heavy);
+}
+.series__ev-count--none {
+  color: var(--off-on-bar);
+  font-size: var(--size-lead);
+  font-weight: var(--w-regular);
+}
+/* From the count outwards, the player with most first; more than fit run to a second line. */
+.series__ev-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
+  padding: var(--s-2);
+}
+.series__ev-side--home {
+  flex-direction: row-reverse;
+}
+.series__ev .series__pl {
+  gap: var(--s-1) calc(var(--s-2) - var(--m-rule-heavy));
+}
+.series__ev-times {
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+/* A coach's line holds its games alone, each on a quiet square. */
+.series__ev-games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  padding: 0 var(--s-2);
+}
+.series__ev-games b {
+  display: grid;
+  place-items: center;
+  height: var(--m-series-chip);
+  padding: 0 var(--s-2);
+  background: var(--series-square);
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+/* The two coaches, named once over their lines: on the strip, each where his side's names start. */
+.series__coaches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--m-series-event-spine) + 2 * var(--m-series-event-count)) minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--m-series-event-strip);
+  margin-top: var(--s-5);
+  background: var(--strip);
+  text-align: center;
+}
+.series__coaches .series__pl:first-child {
+  justify-self: end;
+  margin-right: var(--s-2);
+}
+.series__coaches .series__pl:last-child {
+  justify-self: start;
+  margin-left: var(--s-2);
+}
+/* The phone (What binds 18): an event is a strip, edge to edge, its mark and name in the centre and each side's count at
+   its edge; under it the two teams either side of a centre rule, a player a line, both starting at the rule. */
+@media (max-width: 600px) {
+  .series__ev {
+    grid-template-columns: var(--m-series-event-count-phone) minmax(0, 1fr) minmax(0, 1fr) var(--m-series-event-count-phone);
+    min-height: 0;
+    margin: 0 calc(var(--s-4) * -1);
+  }
+  .series__ev-mid {
+    grid-row: 1;
+    grid-column: 2 / 4;
+    justify-content: center;
+    height: var(--m-series-event-strip);
+    background: var(--strip);
+  }
+  .series__ev-mid .series__square {
+    width: var(--m-series-chip);
+    height: var(--m-series-chip);
+  }
+  .series__ev-count {
+    grid-row: 1;
+    font-size: var(--size-band);
+  }
+  .series__ev-side {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    grid-row: 2;
+    justify-content: center;
+    gap: 0;
+    padding: var(--s-2) var(--s-1);
+  }
+  .series__ev-side:empty {
+    padding: 0;
+  }
+  .series__ev-side--home {
+    grid-column: 1 / 3;
+    align-items: flex-end;
+    border-right: var(--m-rule) solid var(--rule);
+  }
+  .series__ev-side--away {
+    grid-column: 3 / 5;
+    align-items: flex-start;
+  }
+  /* A long name's count drops a line with it, at its own side's edge. */
+  .series__ev .series__pl {
+    flex-wrap: wrap;
+  }
+  .series__ev-side--home .series__pl,
+  .series__ev-side--home .series__nm,
+  .series__ev-side--home .series__ev-games {
+    justify-content: flex-end;
+  }
+  /* The coaches stand on a band. */
+  .series__coaches {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    min-height: var(--m-band);
+    margin: var(--s-5) calc(var(--s-4) * -1) 0;
+    background: var(--band);
+    color: var(--band-ink);
+    --ink: var(--band-ink);
+  }
+  .series__coaches .series__label {
+    font-size: var(--size-small);
+  }
+  .series__coaches .series__pl:first-child,
+  .series__coaches .series__pl:last-child {
+    margin: 0;
+  }
+  .series__coaches .series__nm-bar {
+    box-shadow: 0 0 0 var(--m-rule) var(--keyline-pale);
+  }
+}

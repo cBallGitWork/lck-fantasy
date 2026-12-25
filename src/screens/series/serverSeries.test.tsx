@@ -144,7 +144,7 @@ describe("the page", () => {
 
   test("your line beside the series, with no Average or effective ownership before the week's figures are in", async () => {
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "HLE", "HLE 1, T1 2", "Final", "T1", "Game 1", "T1 won", "30:00", "You 20", "Gold lead", "Faker"]);
+    expectInOrder(out, ["Sam's Nine", "HLE", "HLE 1, T1 2", "Final", "T1", "Game 1", "30:00", "You 20", "Best 2", "Faker"]);
     for (const absent of [WORDS.average, WORDS.eo, WORDS.vod]) expect(out).not.toContain(absent);
   });
 
@@ -157,7 +157,7 @@ describe("the page", () => {
 
   test("a visitor sees the series with no You, and the server isn't asked for a team", async () => {
     const out = await page(false);
-    expect(out).toContain("T1 won");
+    expect(out).toContain("HLE 1, T1 2");
     expect(out).not.toContain("You ");
     expect(server.asked.some((name) => name.endsWith(":myWeekPoints"))).toBe(false);
   });

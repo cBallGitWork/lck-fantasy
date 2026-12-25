@@ -1,18 +1,23 @@
-import { Fragment, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { cx, DOT, gameNo, LiveTag, NONE, outcome, pointsOf, signed } from "../../parts";
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { cx, gameNo, LiveTag, NONE, outcome, pointsOf, ShirtTile, signed } from "../../parts";
 import { ROLE_KEYS, ROLE_NAME, type RoleKey, type SlotKey } from "../../rift";
+import { measureVar } from "../../theme/tokens";
 import { Spine, Who, type End } from "./Board";
 import { eventOf } from "./events";
-import { gameWon } from "./games";
 import { LineMark } from "./LineMark";
-import type { CoachCell, CoachLine, Game, GameCell, Person, PlayedSeries, PlayerLine, TeamSheet } from "./types";
+import "./stats.css";
+import type { CoachCell, CoachLine, Game, GameCell, Person, PlayedSeries, PlayerLine } from "./types";
 import { gameName, gamesOf, WORDS } from "./words";
 
 /** The coach's series result as the picture draws it: `W +3`, `L −1`. */
 const resultLabel = (points: number) => `${outcome(points > 0)} ${signed(points)}`;
 
-/** A game's points on the quiet square; a minus red on the chip (What binds 12). */
-const Points = ({ points }: { points: number }) => <span className={cx("series__p num", points < 0 && "series__p--minus")}>{pointsOf(points)}</span>;
+/** A game's points on the quiet square; a minus red on the chip; a dropped game's struck through with no square (What binds 12). */
+function Points({ cell }: { cell: Cell }) {
+  const { points, counts } = cell;
+  if (!counts) return <s className="series__p series__p--drop num">{pointsOf(points)}</s>;
+  return <span className={cx("series__p num", points < 0 && "series__p--minus")}>{pointsOf(points)}</span>;
+}
 
 /** A game he sat out, or a coach's game his team didn't play. */
 const Dash = () => <span className="series__none">{NONE}</span>;
@@ -20,8 +25,8 @@ const Dash = () => <span className="series__none">{NONE}</span>;
 /** A game's cell, a player's or a coach's. */
 type Cell = GameCell | CoachCell;
 
-/** What a cell holds before its points: a player's champion and his kills, deaths and assists written `5/1/9`; a coach's
- *  marks of the lines he scored, none when he scored none (What binds 12 and 14). No Player of the Game (Craig, 8 Dec 2026). */
+/** What an opened row says of a game before its points: a player's champion and his kills, deaths and assists written `5/1/9`; a coach's
+ *  marks of the lines he scored, none when he scored none (What binds 14). No Player of the Game (Craig, 8 Dec 2026). */
 function What({ cell }: { cell: Cell }) {
   if ("champion" in cell) {
     return (
@@ -41,22 +46,18 @@ function What({ cell }: { cell: Cell }) {
   );
 }
 
-/** A game's cell on a desk, one line: what it holds, then its points. A dropped game is greyed and bare; a dash where there is none. */
-function GameBox({ cell }: { cell: Cell | null | undefined }) {
-  if (!cell) {
-    return (
-      <div className="series__gc">
-        <Dash />
-      </div>
-    );
-  }
-  return (
-    <div className={cx("series__gc", !cell.counts && "series__gc--drop")}>
-      <What cell={cell} />
-      <Points points={cell.points} />
-    </div>
-  );
-}
+/** A game's column on a desk: its points alone, a dash where there are none (What binds 11). */
+const GameBox = ({ cell }: { cell: Cell | null | undefined }) => <div className="series__gc">{cell ? <Points cell={cell} /> : <Dash />}</div>;
+
+/** The most games a side's columns hold at their full width, his shirt beside them (What binds 11). */
+const FULL_COLUMNS = 3;
+
+/** A side's games, a column each, as wide in every row as in the head. */
+const Columns = ({ games, children }: { games: number; children: ReactNode }) => (
+  <div className="series__gcs" style={{ flexBasis: `calc(${games} * ${measureVar(games > FULL_COLUMNS ? "seriesStatsGameLong" : "seriesStatsGame")})` }}>
+    {children}
+  </div>
+);
 
 /** One line of a role's row on a side: who he is, his games, and his series total where the row is his listed role's. */
 interface Line {
@@ -73,36 +74,40 @@ interface Line {
 /** Where a side's k-th line of a role sits: its last stands as tall as the other side's lines left (spec/12: a sub's opposite number). */
 const rowOf = (k: number, count: number, rows: number): CSSProperties => ({ gridRow: `${k + 1} / span ${k === count - 1 ? rows - k : 1}` });
 
-/** His games in order with their points, the closed row's line on a narrow window: `G1 4 · G2 6` (What binds 19). */
+/** His games in order as small squares, the closed row's line on a narrow window (What binds 19): a dropped one is struck through, a minus in ink. */
 function Summary({ games }: { games: Line["games"] }) {
   const played = games.flatMap((cell, i) => (cell ? [{ n: i + 1, cell }] : []));
   if (played.length === 0) return null;
   return (
     <span className="series__sum num">
-      {played.map(({ n, cell }, at) => (
-        <Fragment key={n}>
-          {at > 0 && DOT}
-          <span className={cx(!cell.counts && "series__sum-drop")}>
-            {gameNo(n)} {pointsOf(cell.points)}
-          </span>
-        </Fragment>
-      ))}
+      {played.map(({ n, cell }) => {
+        const Figure = cell.counts ? "span" : "s";
+        return (
+          <Figure key={n} className={cx("series__mini", !cell.counts && "series__mini--drop")}>
+            <span className="unseen">{gameNo(n)} </span>
+            {pointsOf(cell.points)}
+          </Figure>
+        );
+      })}
     </span>
   );
 }
 
-/** A line's two pieces on its side: his name with his games, and his series total by the spine (What binds 11 and 13). */
-function Side({ end, team, icon, line, place, root }: { end: End; team: string; icon: SlotKey; line: Line; place: CSSProperties; root: boolean }) {
+/** A line's two pieces on its side: his name, shirt and games, and his series total by the spine (What binds 11 and 13). */
+function Side({ end, team, line, place, root }: { end: End; team: string; line: Line; place: CSSProperties; root: boolean }) {
   const { total, result } = line;
   return (
     <>
       <div className={cx("series__half", `series__half--${end}`)} style={place}>
-        <Who person={line.person} team={team} role={icon} coach={line.coach} sub={line.sub} root={root}>
+        <Who person={line.person} team={team} coach={line.coach} sub={line.sub} root={root}>
           <Summary games={line.games} />
         </Who>
-        {line.games.map((cell, i) => (
-          <GameBox key={i} cell={cell} />
-        ))}
+        <ShirtTile team={team} size="row" className="series__shirt" />
+        <Columns games={line.games.length}>
+          {line.games.map((cell, i) => (
+            <GameBox key={i} cell={cell} />
+          ))}
+        </Columns>
       </div>
       <div className={cx("series__tt", `series__tt--${end}`)} style={place}>
         {total !== undefined && <span className={cx("series__tot num", total < 0 && "series__tot--minus")}>{pointsOf(total)}</span>}
@@ -119,7 +124,7 @@ function MoreSide({ end, cell }: { end: End; cell: Cell | null | undefined }) {
       {cell ? (
         <>
           <What cell={cell} />
-          <Points points={cell.points} />
+          <Points cell={cell} />
         </>
       ) : (
         <span className="series__lines">
@@ -133,7 +138,7 @@ function MoreSide({ end, cell }: { end: End; cell: Cell | null | undefined }) {
 /** A side's game in a role's row: whichever of its lines played it. */
 const cellAt = (lines: readonly Line[], game: number) => lines.map((line) => line.games[game]).find(Boolean);
 
-/** The opened row on a narrow window (What binds 19): a line a game, each team's champion, K/D/A and points either side of `G1`, under the heads `K D A`. */
+/** The opened row, at every width (What binds 14): a line a game, each team's champion, K/D/A and points either side of `G1`, under the heads `K D A`. */
 function More({ home, away, games, coach }: { home: readonly Line[]; away: readonly Line[]; games: number; coach: boolean }) {
   return (
     <div className="series__more">
@@ -160,33 +165,30 @@ function More({ home, away, games, coach }: { home: readonly Line[]; away: reado
 }
 
 /**
- * A role's row (What binds 11 and 19): the left team's player, a cell a game, his series total; the spine; the right
- * team's total, player, a cell a game. A sub hangs under the player he replaced, the player facing them as tall as both.
- * On a narrow window the cells give way to each side's games in order, and the row opens on a tap to a line a game.
+ * A role's row (What binds 11, 14 and 19): from the spine outwards on both sides, the series total, the player and his
+ * points in each game. A sub hangs under the player he replaced, the player facing them as tall as both. A tap opens it
+ * to a line a game.
  */
-function Row(props: { icon: SlotKey; home: readonly Line[]; away: readonly Line[]; teams: readonly [string, string]; games: number; ruled?: boolean; root: boolean; startOpen: boolean }) {
+function Row(props: { icon: SlotKey; home: readonly Line[]; away: readonly Line[]; teams: readonly [string, string]; games: number; root: boolean; startOpen: boolean }) {
   const { icon, home, away, games, root } = props;
   const [open, setOpen] = useState(props.startOpen);
   const rows = Math.max(home.length, away.length, 1);
-  const arrow = useRef<HTMLButtonElement>(null);
-  // A tap anywhere on the row but a name, which opens his card, or a hover's word; only where the stylesheet shows the
-  // row's arrow, so a desk's row, which has nothing to open, holds no hidden state.
+  // A tap anywhere on the row but a name, which opens his card, or a hover's word.
   const onRow = (event: MouseEvent<HTMLElement>) => {
-    if (arrow.current && getComputedStyle(arrow.current).display === "none") return;
     if (!(event.target as HTMLElement).closest("a, button, .hint")) setOpen(!open);
   };
   return (
     <>
       {/* The row's key is its arrow, which a keyboard and a reader reach: the row's own tap is the pointer's wider target. */}
-      <div className={cx("series__st", props.ruled && "series__st--ruled", open && "series__st--open")} onClick={onRow}>
+      <div className={cx("series__st", icon === "coach" && "series__st--coach", open && "series__st--open")} onClick={onRow}>
         {home.map((line, k) => (
-          <Side key={line.person.id} end="home" team={props.teams[0]} icon={icon} line={line} place={rowOf(k, home.length, rows)} root={root} />
+          <Side key={line.person.id} end="home" team={props.teams[0]} line={line} place={rowOf(k, home.length, rows)} root={root} />
         ))}
         <Spine icon={icon} rows={rows} />
         {away.map((line, k) => (
-          <Side key={line.person.id} end="away" team={props.teams[1]} icon={icon} line={line} place={rowOf(k, away.length, rows)} root={root} />
+          <Side key={line.person.id} end="away" team={props.teams[1]} line={line} place={rowOf(k, away.length, rows)} root={root} />
         ))}
-        <button ref={arrow} type="button" className="series__arrow key-bare" style={{ gridRow: `1 / span ${rows}` }} aria-expanded={open} aria-label={gamesOf(ROLE_NAME[icon])} onClick={() => setOpen(!open)}>
+        <button type="button" className="series__arrow key-bare" style={{ gridRow: `1 / span ${rows}` }} aria-expanded={open} aria-label={gamesOf(ROLE_NAME[icon])} onClick={() => setOpen(!open)}>
           <span aria-hidden="true">›</span>
         </button>
       </div>
@@ -216,58 +218,53 @@ const playerLine = (p: RowLine): Line => ({ person: p, sub: p.sub, total: p.tota
 /** The coach's line: a cell a game of the series, none where his team didn't play it. */
 const coachLine = (coach: CoachLine, games: readonly Game[]): Line => ({ person: coach, coach: true, total: coach.total, result: coach.result, games: games.map((_, i) => coach.games[i]) });
 
-/** The head over a side: `Game 1`, `K D A` and this side's W or L (or the Live tag) a game. */
-function HeadHalf({ games, team, end }: { games: Game[]; team: TeamSheet; end: End }) {
+/** The head over a side: each game's name, `Live` with the one being played. */
+function HeadHalf({ games, end }: { games: Game[]; end: End }) {
+  const name = games.length > FULL_COLUMNS ? gameNo : gameName;
   return (
     <div className={cx("series__half", `series__half--${end}`)}>
       <div className="series__who" />
-      {games.map((game, i) => {
-        const won = gameWon(game, team.code);
-        return (
-          <div key={i} className="series__gh">
-            <span className="series__label">{gameName(i + 1)}</span>
-            <span className="series__label">{WORDS.kda}</span>
-            {"clock" in game ? (
-              <span className="series__gh-live">
-                <LiveTag />
-              </span>
-            ) : (
-              game.winner !== null && <span className={cx("series__w", !won && "series__w--lost")}>{outcome(won)}</span>
-            )}
+      <Columns games={games.length}>
+        {games.map((game, i) => (
+          <div key={i} className="series__gc">
+            <span className="series__label">{name(i + 1)}</span>
+            {"clock" in game && <LiveTag />}
           </div>
-        );
-      })}
+        ))}
+      </Columns>
     </div>
   );
 }
 
+/** The head over a side's totals. */
+const HeadTotal = ({ end }: { end: End }) => (
+  <div className={cx("series__tt", `series__tt--${end}`)}>
+    <span className="series__label">{WORDS.best}</span>
+  </div>
+);
+
 /**
- * Player stats, the second tab (What binds 11 to 15, 19): a head row naming each game, then a row a role, each game in
- * the row of the role played, the coach last under a rule. Who to root for shows while the series is `live`, as before
- * it; once final, effective ownership alone (Craig, 9 Dec 2026). `open` is the role whose row arrives opened, as the
- * phone's pictures draw Mid's; the page arrives with every row closed.
+ * Player stats, the first tab (What binds 11 to 15, 19): a head row naming each game and the totals, then a row a role,
+ * each game in the row of the role played, the coach last on the quiet tint. Who to root for shows while the series is
+ * `live`, as before it; once final, effective ownership alone (Craig, 9 Dec 2026). `open` is the role whose row arrives
+ * opened, as the pictures draw Mid's; the page arrives with every row closed. Past three games a side, as in a best of
+ * five, the columns stand closer and the shirts give them their room.
  */
 export function StatsBoard({ series, live, open }: { series: PlayedSeries; live: boolean; open?: SlotKey }) {
   const { home, away, games } = series;
-  const teams = [home.code, away.code] as const;
-  const head = (end: End) => (
-    <div className={cx("series__tt", `series__tt--${end}`)}>
-      <span className="series__label">{WORDS.series}</span>
-    </div>
+  const row = (icon: SlotKey, ours: readonly Line[], theirs: readonly Line[]) => (
+    <Row key={icon} icon={icon} home={ours} away={theirs} teams={[home.code, away.code]} games={games.length} root={live} startOpen={open === icon} />
   );
   return (
-    <div className={cx("series__board series__board--stats", games.length > 2 && "series__board--three")}>
+    <div className={cx("series__board", games.length > FULL_COLUMNS && "series__board--long")}>
       <div className="series__st series__st--head">
-        <HeadHalf games={games} team={home} end="home" />
-        {head("home")}
-        <div className="series__spine" />
-        {head("away")}
-        <HeadHalf games={games} team={away} end="away" />
+        <HeadHalf games={games} end="home" />
+        <HeadTotal end="home" />
+        <HeadTotal end="away" />
+        <HeadHalf games={games} end="away" />
       </div>
-      {ROLE_KEYS.map((role) => (
-        <Row key={role} icon={role} home={rowLines(home.players, role).map(playerLine)} away={rowLines(away.players, role).map(playerLine)} teams={teams} games={games.length} root={live} startOpen={open === role} />
-      ))}
-      <Row icon="coach" home={[coachLine(home.coach, games)]} away={[coachLine(away.coach, games)]} teams={teams} games={games.length} ruled root={live} startOpen={open === "coach"} />
+      {ROLE_KEYS.map((role) => row(role, rowLines(home.players, role).map(playerLine), rowLines(away.players, role).map(playerLine)))}
+      {row("coach", [coachLine(home.coach, games)], [coachLine(away.coach, games)])}
     </div>
   );
 }

@@ -1,11 +1,12 @@
 // The Series page's words, named once. Every word a player reads on this screen lives here.
 
+import { COUNTED_PER_SERIES } from "../../fixtures/competition";
 import { DOT, HEADS, SCORING_LINE, weekName } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { REGION } from "../../../shared/region";
 
-/** The page's two tabs, by id, Events first (spec/12, Series page). */
-export const TABS = ["Events", "Player stats"] as const;
+/** The page's two tabs, by id, Player stats first (spec/12, Series page). */
+export const TABS = ["Player stats", "Events"] as const;
 export type SeriesTab = (typeof TABS)[number];
 
 export const WORDS = {
@@ -20,8 +21,10 @@ export const WORDS = {
   tabs: HEADS.series,
   /** Over each game's kills, deaths and assists, written `5/1/9`. */
   kda: "K D A",
-  /** Over each side's series totals. */
-  series: HEADS.series,
+  /** Over each side's series totals: the games that count. */
+  best: `Best ${COUNTED_PER_SERIES}`,
+  /** Over the coach's lines on Events, between the two coaches' names. */
+  coaches: "Coaches",
   /** Under a sub's name. */
   sub: "Sub",
   /** At the end of the games' row: your points from the series, then the average manager's. */
@@ -58,14 +61,14 @@ export const EVENT = {
   quickWin: "Quick win",
 } as const;
 
-/** `Game 1`: a game line's and a game column's head. */
+/** `Game 1`: a game's cell, a game column's head, a game a coach's line was earned in. */
 export const gameName = (n: number) => `Game ${n}`;
 
-/** `T1 won`: a game line's winner. */
+/** `T1 won`: a game's winner, for a reader, where his crest is drawn. */
 export const wonBy = (code: string) => `${code} won`;
 
-/** `Faker (2)`: a name on an event he earned more than once. */
-export const countOf = (count: number) => `(${count})`;
+/** `Faker ×2`: a name on an event he earned more than once. */
+export const countOf = (count: number) => `×${count}`;
 
 /** `Best of 3`: the series' format, over the score. */
 export const bestOfGames = (games: number) => `Best of ${games}`;
@@ -76,5 +79,5 @@ export const whatLine = (format: string | undefined, competition: string, week: 
 /** The score as a reader hears it: `T1 2, DK 0`. */
 export const scoreSaid = (home: string, homeWins: number, away: string, awayWins: number) => `${home} ${homeWins}, ${away} ${awayWins}`;
 
-/** A phone's Player stats row opens its games: `Mid games`. */
+/** A Player stats row opens its games: `Mid games`. */
 export const gamesOf = (role: string) => `${role} games`;

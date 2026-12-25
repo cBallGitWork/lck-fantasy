@@ -14,6 +14,7 @@ import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
 import { keepGroups } from "../leagues/overallGroups";
 import { keepFinishes } from "../leagues/seasonFinishes";
+import { keepTierPicks } from "../leagues/tierPicksStore";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
 import { moveRun } from "../squads/priceMoveStore";
@@ -121,12 +122,14 @@ export const playWeekLater = internalMutation({
 });
 
 /** One step of a gameweek: its points stored a page of entries at a time where there is something new to
- *  count, the season's finishes kept where it ends the season, then what they counted kept with the week's
+ *  count, Overall's Captains and buffs by tier counted first, once, the season's finishes kept where it ends the season, then what they counted kept with the week's
  *  figures. Before there is anything to count the figures alone are kept, as who holds each pick is fixed at
  *  the deadline, and no table moves. */
 async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "replays" | null> {
   const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
   if (step === null || step === "replays") return step;
+  // Before its points: the tiers are those held at the deadline, and one that fails is counted at the next run.
+  await keepTierPicks(ctx, week);
   if (step === "figures") {
     const pages = await everyPage((paginationOpts): Promise<TallyPage> => ctx.runQuery(internal.gameweeks.weekFigures.tallyPage, { ...week, paginationOpts }));
     await ctx.runMutation(internal.gameweeks.weekFigures.storeFigures, { ...week, tally: addTallies(pages) });

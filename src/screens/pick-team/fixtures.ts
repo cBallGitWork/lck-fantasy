@@ -3,7 +3,7 @@
 // form, owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
 import { last3PlayedBy, rankAmong } from "../../fixtures/players";
-import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick, type Series } from "../../fixtures/week3";
+import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick } from "../../fixtures/week3";
 import { opponent } from "../../fixtures/series";
 import type { Countdown, DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
@@ -19,7 +19,7 @@ export interface PickPlayer {
   priceM: number;
   /** His last price move in m; absent before it first moves. */
   priceMove?: number;
-  /** His figures, each with its rank; null until the server keeps them (#678). */
+  /** His figures, each with its rank; null where nobody by him is in the season's figures. */
   stats: PickStats | null;
   /** The admin's flag and its note: `Not starting` `Wed`. */
   news?: { flag: string; note: string };
@@ -29,14 +29,24 @@ export interface PickPlayer {
 export interface PickStats {
   /** The group his form, owned and season rank among, said once over the ranks: `10 mids`. */
   among: string;
-  form: number;
-  formRank: number;
-  ownedPct: number;
-  ownedRank: number;
-  season: number;
-  seasonRank: number;
-  /** His points in each of his last three series, oldest first, and the side he played where the data names it. */
-  last3: readonly { opponent?: string; points: number }[];
+  /** None before his first game, and owned none before the first deadline. */
+  form: number | null;
+  formRank: number | null;
+  ownedPct: number | null;
+  ownedRank: number | null;
+  season: number | null;
+  seasonRank: number | null;
+  /** His points in each of his last three series, oldest first, and the side he played where the data names it; on the server read as he is tapped. */
+  last3?: readonly { opponent?: string; points: number }[];
+}
+
+/** One of the week's series: its day and time in the manager's zone, and its two sides' codes. */
+export interface PickSeries {
+  id: string;
+  day: string;
+  local: string;
+  home: string;
+  away: string;
 }
 
 /** A buff's box: name, one line (spec/06), the week it was played in, if it was, and the buff it plays. */
@@ -56,7 +66,7 @@ export interface PickTeamData {
   weekNumber: number;
   players: Record<string, PickPlayer>;
   /** The week's series; none where the server has none to give. */
-  series: readonly Series[];
+  series: readonly PickSeries[];
   /** This week's deadline, the one Save is for, as the data gives it at the preview's moment. */
   deadline: DeadlineAt & { countdown: string; left?: Countdown };
   /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). None after the season's last. */

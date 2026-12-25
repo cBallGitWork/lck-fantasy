@@ -1,5 +1,5 @@
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { captainHint, DOT, Hint, HINTS, money, NONE, oneDecimal, StarterSlot, type SlotState } from "../../parts";
+import { captainHint, DOT, Hint, HINTS, money, oneDecimal, orNone, StarterSlot, type SlotState } from "../../parts";
 import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { isCaptain, seriesLines, type ViewProps } from "./format";
@@ -44,7 +44,7 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
       captainLine={captainHint(state.draft.buff === DOUBLE_CAPTAIN ? DOUBLE_CAPTAIN_MULTIPLIER : CAPTAIN_MULTIPLIER)}
       news={p.news}
       series={seriesLines(data.series, p.team)}
-      figures={{ form: p.stats ? oneDecimal(p.stats.form) : NONE, price: money(p.priceM) }}
+      figures={{ form: orNone(p.stats?.form ?? null, oneDecimal), price: money(p.priceM) }}
       benchOrder={benchOrder}
       state={stateOf(p.id)}
       onSelect={() => dispatch({ type: "select", id: p.id })}

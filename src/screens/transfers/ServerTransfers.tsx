@@ -2,6 +2,7 @@ import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { savedOrRefused } from "../../parts";
+import { CardSeries } from "../../server/CardSeries";
 import { MyWeek } from "../../server/MyWeek";
 import type { Refusal } from "../../server/week";
 import { opening, type Asked } from "./opening";
@@ -18,8 +19,8 @@ export function ServerTransfers({ asked }: { asked: Asked }) {
   const undoTransfers = useMutation(api.squads.weekStore.undoTransfers);
   return (
     <MyWeek page="transfers">
-      {({ week, market, schedule, now, zone }) => {
-        const data = dataOf(week, market, schedule, zone);
+      {({ week, market, schedule, stats, now, zone }) => {
+        const data = dataOf(week, market, { schedule, stats }, zone);
         const open = { ...REGION_SEASON, gameweek: week.gameweek };
         const answer = (did: "confirm" | "undo", run: () => Promise<unknown>) => savedOrRefused<Refusal>(run, (refusal) => refusedLine(refusal, did, zone), FAILED[did]);
         return (
@@ -27,6 +28,11 @@ export function ServerTransfers({ asked }: { asked: Asked }) {
             {...data}
             {...opening(asked, data.squad)}
             now={now}
+            withSeries={(player, draw) => (
+              <CardSeries key={player.id} id={player.id} coach={player.role === "coach"}>
+                {draw}
+              </CardSeries>
+            )}
             onConfirm={(transfers) => answer("confirm", () => confirmTransfers({ ...open, transfers: sentTransfers(transfers, week, market.picks) }))}
             onUndo={(id) => answer("undo", () => undoTransfers({ ...open, confirm: Number(id) }))}
           />

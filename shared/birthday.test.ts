@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import rosters from "../data/lck/rosters-2027.json";
 import { BIRTHDAYS, birthdayInWeek, birthdaysInWeek, birthdayWeekAt, hasBirthday } from "./birthday";
 import { REGION, SEASON_DATA } from "./region";
 
@@ -29,6 +30,12 @@ test("birthdays come with the player data: the competition's file, by handle, an
   expect(BIRTHDAYS.Faker).toBe("1996-05-07");
   expect(BIRTHDAYS.Ssong).toBeUndefined();
   expect(birthdaysInWeek({ Faker: "1996-05-07", Kiin: "1999-05-28" }, Date.parse("2027-05-05T07:45:00Z"), Date.parse("2027-05-12T07:45:00Z"), SEOUL)).toEqual(new Set(["Faker"]));
+});
+
+test("every first-team player in the 2027 rosters has a birthday, under the name the rosters give him", () => {
+  const firstTeam = rosters.players.filter((player) => !("academy" in player));
+  expect(firstTeam.length).toBeGreaterThanOrEqual(50);
+  expect(firstTeam.filter(({ handle }) => BIRTHDAYS[handle] === undefined).map(({ team, handle }) => `${team} ${handle}`)).toEqual([]);
 });
 
 test("the cake week follows the clock: the gameweek whose deadline last passed, to the next deadline; none before the first (UI-348)", () => {

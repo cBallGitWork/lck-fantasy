@@ -1,55 +1,302 @@
+/* Price changes, drawn to docs/design/approved/price-changes/ (page.html). Every value is a theme token. */
+
+/* The head (What binds 1 and 2): the name, beside it when the prices changed over the way to the rule; at the right, on
+   the region's backdrop out to the page's edge, the week between its two keys. A heavy rule under it, the page's width. */
 .price-changes__head {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: var(--s-4);
+  height: var(--m-head-scene-h);
+  margin: calc(var(--s-5) * -1) calc(var(--s-7) * -1) 0;
+  padding: 0 var(--s-7) calc(var(--s-4) + var(--s-1));
+  border-bottom: var(--m-rule-bold) solid var(--ink);
 }
-.price-changes__week {
-  font-size: var(--size-head);
-  font-weight: var(--w-bold);
+.price-changes__title {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-4);
+  white-space: nowrap;
+}
+.price-changes__title h1 {
+  font-size: var(--size-title);
+  line-height: var(--lh-tight);
 }
 .price-changes__when {
   display: flex;
-  align-items: center;
-  gap: var(--s-5);
-  color: var(--quiet);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  line-height: var(--lh-snug);
 }
+.price-changes__set {
+  font-weight: var(--w-bold);
+}
+.price-changes__backdrop {
+  inset: 0 0 0 auto;
+  width: var(--m-head-scene);
+}
+.price-changes__step {
+  gap: var(--s-3);
+}
+.price-changes__week {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.price-changes__week small {
+  font-size: var(--size-head);
+}
+
+/* Rises and Falls (What binds 3), half the width each, an upright rule between; neither stretches to level the other. */
 .price-changes__lists {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--s-6);
-  margin-top: var(--s-5);
 }
-.price-changes__list-title {
-  font-size: var(--size-body);
-  font-weight: var(--w-bold);
-  padding-bottom: var(--s-2);
-  border-bottom: var(--m-rule-heavy) solid;
+.price-changes__list {
+  padding: var(--s-5) var(--s-6) 0 0;
 }
-.price-changes__list--rise .price-changes__list-title {
-  color: var(--up);
-  background: var(--chip);
+.price-changes__list + .price-changes__list {
+  padding: var(--s-5) 0 0 var(--s-6);
+  border-left: var(--m-rule) solid var(--rule);
 }
-.price-changes__list--fall .price-changes__list-title {
-  color: var(--down);
-  background: var(--chip);
+.price-changes__list-head {
+  align-items: center;
+  margin-bottom: 0;
 }
-/* Was, the move's mark, Now and Owned at the picture's widths; the player takes the rest. */
-.price-changes__list col:nth-child(2),
-.price-changes__list col:nth-child(5) {
-  width: var(--m-col-price);
-}
-.price-changes__list col:nth-child(3) {
+/* The list's ▲ or ▼, on the flat chip, square. */
+.price-changes__way {
+  display: grid;
+  place-items: center;
   width: var(--s-6);
+  height: var(--s-6);
+  padding: 0;
 }
-.price-changes__list col:nth-child(4) {
-  width: var(--m-col-figure);
+.price-changes__way::before {
+  font-size: var(--size-body);
+}
+
+/* A row, 60 high (What binds 4 to 6): the shirt on its team's tile; the player over his role; the old price quiet, the
+   move's chip, the new price; owned. */
+/* The table part scrolls in its own box; here nothing is wider than it, and the bar of your own row stands outside it. */
+.price-changes__list > div {
+  overflow: visible;
+}
+.price-changes__table {
+  table-layout: fixed;
+}
+.price-changes__table th {
+  height: calc(var(--s-6) + var(--s-1));
+  border: 0;
+  color: var(--ink);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.price-changes__table tbody tr {
+  height: var(--m-prices-row);
+  border-top: var(--m-rule) solid var(--rule);
+  border-bottom: var(--m-rule) solid var(--rule);
+  white-space: nowrap;
+}
+.price-changes__table .price-changes__shirt {
+  position: relative;
+  height: var(--m-prices-row);
+}
+.price-changes__tile {
+  height: 100%;
 }
 .price-changes__name {
-  font-weight: var(--w-bold);
+  display: inline-block;
 }
-.price-changes__meta {
-  margin-left: var(--s-2);
+.price-changes__role {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+}
+.price-changes__icon {
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+.price-changes__owned-phone {
+  display: none;
 }
 .price-changes__was {
-  color: var(--quiet);
+  color: var(--off-ink);
+}
+.price-changes__chip {
+  display: inline-block;
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--size-sub);
+  line-height: var(--lh-tight);
+}
+.price-changes__chip::before {
+  margin-right: var(--s-1);
+}
+.price-changes__table .price-changes__now {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+.price-changes__table td {
+  font-weight: var(--w-semi);
+}
+.price-changes__table .price-changes__owned {
+  padding-right: var(--s-2);
+}
+/* Yours: the left bar outside the row and the lifted ground (plate.md, Rules 13). */
+.price-changes__mine {
+  background: var(--mine);
+}
+.price-changes__mine .price-changes__shirt::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--s-2) * -1);
+  width: var(--s-1);
+  background: var(--ink);
+}
+
+/* A window narrower than the top bar's one row: 32 each side, the week under the name, and Falls under Rises, as half of
+   it has no room for a name. */
+@media (max-width: 1240px) {
+  .price-changes__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-3);
+    height: auto;
+    margin: 0 calc(var(--s-6) * -1);
+    padding: 0 var(--s-6);
+  }
+  .price-changes__scene {
+    display: flex;
+    align-items: center;
+    height: var(--m-stats-phone-band);
+  }
+  .price-changes__backdrop {
+    inset: auto 0 0;
+    width: 100%;
+    height: var(--m-stats-phone-band);
+  }
+  .price-changes__step {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .price-changes__lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .price-changes__list,
+  .price-changes__list + .price-changes__list {
+    padding: var(--s-5) 0 0;
+    border: 0;
+  }
+}
+/* The phone (What binds 7 and 8): the name, then when with the way to the rule at the right, then the week. A row is two
+   lines, with no heads. */
+@media (max-width: 600px) {
+  .price-changes__head {
+    gap: 0;
+    margin: calc(var(--s-2) * -1) calc(var(--s-4) * -1) 0;
+    padding: 0 var(--s-4);
+  }
+  .price-changes__title {
+    display: block;
+  }
+  .price-changes__title h1 {
+    font-size: var(--size-mark);
+  }
+  .price-changes__when {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--m-target-phone);
+    font-size: var(--size-sub);
+  }
+  /* On the narrowest phones (`measure.phoneNarrow`) the wide face and the new price sit a step smaller, and the old
+     price goes, as the new one and the move say it. */
+  .price-changes__week {
+    font-size: clamp(var(--size-head), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));
+  }
+  .price-changes__week small {
+    font-size: clamp(var(--size-body), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-lead));
+  }
+  .price-changes__name .price-changes__handle {
+    font-size: clamp(var(--size-sub), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-body));
+  }
+  .price-changes__step {
+    gap: var(--s-2);
+  }
+  .price-changes__list-head {
+    margin-bottom: var(--s-3);
+  }
+  .price-changes__table,
+  .price-changes__table tbody {
+    display: block;
+  }
+  .price-changes__table thead,
+  .price-changes__table colgroup {
+    display: none;
+  }
+  .price-changes__table tbody {
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .price-changes__table tbody tr {
+    display: grid;
+    grid-template-columns: calc(var(--m-prices-tile-phone) + var(--s-3)) minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "shirt who now now"
+      "shirt who was move";
+    grid-template-rows: 1fr 1fr;
+    height: var(--m-prices-row-phone);
+    border-top: 0;
+  }
+  .price-changes__table .price-changes__shirt {
+    grid-area: shirt;
+    height: auto;
+  }
+  .price-changes__tile {
+    width: var(--m-prices-tile-phone);
+  }
+  .price-changes__tile img {
+    width: var(--m-prices-shirt-phone);
+  }
+  .price-changes__who {
+    grid-area: who;
+    align-self: center;
+  }
+  .price-changes__table .price-changes__now {
+    grid-area: now;
+    align-self: center;
+    font-size: clamp(var(--size-body), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-lead));
+  }
+  .price-changes__was {
+    grid-area: was;
+    align-self: center;
+    max-width: clamp(0rem, calc((100vw - var(--m-phone-narrow)) * 999), var(--m-prices-was));
+    margin-right: clamp(0rem, calc((100vw - var(--m-phone-narrow)) * 999), var(--s-2));
+    overflow: hidden;
+    font-size: var(--size-sub);
+  }
+  .price-changes__move {
+    grid-area: move;
+    align-self: center;
+  }
+  .price-changes__owned-phone {
+    display: inline;
+  }
+  .price-changes__table .price-changes__owned {
+    display: none;
+  }
+  /* The lift runs to both sides of the row. */
+  .price-changes__mine {
+    box-shadow: var(--s-2) 0 0 var(--mine);
+  }
 }

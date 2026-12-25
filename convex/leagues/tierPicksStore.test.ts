@@ -86,7 +86,9 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await keep(t, lck, 2);
     expect((await panel(t, 2, entries[0]))?.mine).toBe("gold");
     expect((await panel(t, 2, entries[2]))?.mine).toBeNull();
-    expect((await panel(t, 2))?.rows.map(({ managers }) => managers).reduce((a, b) => a + b)).toBe(2);
+    const signedOut = await panel(t, 2);
+    expect(signedOut?.mine).toBeNull();
+    expect(signedOut?.rows.map(({ managers }) => managers).reduce((a, b) => a + b)).toBe(2);
   });
 
   test("with the week before under way, not final, a manager holds a rank but no tier yet, so counts in none", async () => {

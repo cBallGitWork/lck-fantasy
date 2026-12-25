@@ -334,6 +334,24 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect(await t.run((ctx) => ctx.db.query("tierPicks").collect())).toHaveLength(1);
   });
 
+  test("a tier count that fails doesn't hold up the week: its step goes on, and the admin is told", async () => {
+    const { t, season, sundayEnds, alerts, loadSunday, runAt, over } = await live();
+    await runAt(DEADLINE);
+    await loadSunday();
+    await over("wednesday");
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await alerts()).toEqual([]);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("priceMoves", { season, gameweek: 2, at: DEADLINE + 7 * MS_PER_DAY, moved: 0 });
+      // A gameweek holds one count: a second is a data fault its read throws on.
+      for (let i = 0; i < 2; i++) await ctx.db.insert("tierPicks", { season, gameweek: 2, rows: [] });
+    });
+    await runAt(DEADLINE + 7 * MS_PER_DAY);
+    expect(await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 2 })).toMatchObject({ managers: 2 });
+    expect(await alerts()).toEqual([{ kind: "weekStuck", message: expect.stringContaining("gameweek 2's Captains and buffs by tier weren't counted") }]);
+  });
+
   test("who holds each pick is counted at the deadline, with no table moved; the Average and Highest come with the first final series, and the auto-subs with the last", async () => {
     const { t, ace, wednesdayEnds, sundayEnds, points, row, loadSunday, runAt, over } = await live();
     const figures = () => t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 });

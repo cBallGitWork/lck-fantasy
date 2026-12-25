@@ -105,6 +105,7 @@ export interface PointsData {
   highest: { points: number; by: string | null } | null;
   /** The series being played now, if one is. */
   live?: { home: string; away: string; game: number };
+  /** Empty, as the bench, in a week with no team saved for its split (spec/03). */
   starters: PointsStarter[];
   bench: PointsPlayer[];
   /** No Flop row until a starter has played (Craig, 9 Dec 2026). */

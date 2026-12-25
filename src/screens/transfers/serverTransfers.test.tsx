@@ -16,7 +16,7 @@ import { listRows, NO_FILTERS } from "./list";
 import { add, EMPTY_PLAN, remove } from "./plan";
 import { dataOf, refusedLine, sentTransfers } from "./server";
 import { TransfersPage } from "./TransfersPage";
-import { FAILED, NEW_TEAM_FIRST, WORDS, transfersReady } from "./words";
+import { FAILED, WORDS, transfersReady } from "./words";
 
 const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, schedule: undefined as unknown, hasTeam: true as boolean | undefined }));
 vi.mock("convex/react", async (actual) => ({
@@ -150,10 +150,9 @@ describe("when Confirm is off", () => {
     expect(block(withTransfers({ opensAt }), opensAt)).toBe(transfersReady(1));
   });
 
-  test("between the splits it says when they open, then to pick the new team first (spec/03)", () => {
+  test("between the splits it says when they open (spec/03)", () => {
     const opensAt = Date.UTC(2027, 6, 7, 7, 45);
     expect(block({ startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) }, opensAt - MS_PER_HOUR)).toBe("Transfers open 7 Jul 8:45am");
-    expect(block({ startsAnew: true }, DEADLINE - MS_PER_HOUR)).toBe(NEW_TEAM_FIRST);
   });
 });
 

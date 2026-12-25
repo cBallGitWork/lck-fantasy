@@ -371,6 +371,8 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
     transfers: {
       /** When this gameweek's transfers open; null once they have. */
       opensAt: transfersOpen(window, at) ? null : window.opensAt,
+      /** The gameweek is its split's first, so shut transfers are the break's, not an hour's loading. */
+      opensSplit: window.opensSplit,
       /** Free and unlimited: a split's or the manager's own first week, or Remake on. */
       unlimited,
       /** Free transfers still to use. */

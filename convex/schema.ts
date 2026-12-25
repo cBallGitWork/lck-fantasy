@@ -47,7 +47,7 @@ export const pickHeld = { key: v.string(), counting: v.number(), weight: v.numbe
 
 /** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
  *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
-const tierPicksRow = v.object({
+export const tierPicksRow = v.object({
   tier: tierName,
   managers: v.number(),
   captain: v.union(v.object({ ...pricedPick, share: v.number() }), v.null()),

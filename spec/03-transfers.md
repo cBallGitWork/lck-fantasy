@@ -83,7 +83,13 @@ Craig, 1 Dec 2026:
 Craig, 13 Nov 2026:
 
 - Once Split 1 ends, transfers are locked through the break.
-- They reopen 2 weeks before Split 2's first deadline, unlimited and free. Example: Split 2's
+- The break starts when the split's last series finishes; for Split 1 that is Road to MSI's. Until
+  then a manager still sees their locked team (Craig, 25 Dec 2026).
+- In the break Pick Team and Transfers show an empty squad with nothing to tap, `Split 1 is over`,
+  and when transfers open, once the date is known. Pick Team has no Rift view then. The picture is
+  `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
+- A new manager can't pick a team in the break; they see the same date (Craig, 25 Dec 2026).
+- Transfers reopen 2 weeks before Split 2's first deadline, unlimited and free. Example: Split 2's
   first series is Wednesday 17:00 KST, so the deadline is 16:45; transfers open at 16:45 two
   Wednesdays before. Two weeks by the calendar, at the same local clock time, even across a clock
   change (Craig, 9 Dec 2026).

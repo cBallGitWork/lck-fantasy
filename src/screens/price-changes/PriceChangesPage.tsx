@@ -23,7 +23,7 @@ const COLUMNS: Column<PriceMove>[] = [
     cell: (row) => (
       <>
         <GoLink go={cardOf(row)} className="price-changes__name hover-line hit-target">
-          <PlayerName team={row.team} name={row.name} />
+          <PlayerName team={row.team} name={row.name} classes={{ name: "price-changes__handle" }} />
         </GoLink>
         {row.mine && <Yours />}
         <span className="price-changes__role">

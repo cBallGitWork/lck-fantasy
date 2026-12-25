@@ -83,7 +83,8 @@
 
 /* A row, 60 high (What binds 4 to 6): the shirt on its team's tile; the player over his role; the old price quiet, the
    move's chip, the new price; owned. */
-.price-changes__list .table__fit {
+/* The table part scrolls in its own box; here nothing is wider than it, and the bar of your own row stands outside it. */
+.price-changes__list > div {
   overflow: visible;
 }
 .price-changes__table {
@@ -219,11 +220,16 @@
     min-height: var(--m-target-phone);
     font-size: var(--size-sub);
   }
+  /* On the narrowest phones (`measure.phoneNarrow`) the wide face and the new price sit a step smaller, and the old
+     price goes, as the new one and the move say it. */
   .price-changes__week {
-    font-size: var(--size-mark);
+    font-size: clamp(var(--size-head), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));
   }
   .price-changes__week small {
-    font-size: var(--size-lead);
+    font-size: clamp(var(--size-body), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-lead));
+  }
+  .price-changes__name .price-changes__handle {
+    font-size: clamp(var(--size-sub), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-body));
   }
   .price-changes__step {
     gap: var(--s-2);
@@ -259,21 +265,24 @@
   .price-changes__tile {
     width: var(--m-prices-tile-phone);
   }
-  .price-changes__tile .shirt-tile__shirt {
+  .price-changes__tile img {
     width: var(--m-prices-shirt-phone);
   }
   .price-changes__who {
     grid-area: who;
     align-self: center;
   }
-  .price-changes__now {
+  .price-changes__table .price-changes__now {
     grid-area: now;
     align-self: center;
+    font-size: clamp(var(--size-body), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-lead));
   }
   .price-changes__was {
     grid-area: was;
     align-self: center;
-    margin-right: var(--s-2);
+    max-width: clamp(0rem, calc((100vw - var(--m-phone-narrow)) * 999), var(--m-prices-was));
+    margin-right: clamp(0rem, calc((100vw - var(--m-phone-narrow)) * 999), var(--s-2));
+    overflow: hidden;
     font-size: var(--size-sub);
   }
   .price-changes__move {
@@ -289,21 +298,5 @@
   /* The lift runs to both sides of the row. */
   .price-changes__mine {
     box-shadow: var(--s-2) 0 0 var(--mine);
-  }
-}
-/* The narrowest phones: the old price goes, as the new one and the move say it, and the wide face sits a step smaller. */
-@media (max-width: 344px) {
-  .price-changes__week {
-    font-size: var(--size-head);
-  }
-  .price-changes__week small {
-    font-size: var(--size-body);
-  }
-  .price-changes__name .player-name__name,
-  .price-changes__table .price-changes__now {
-    font-size: var(--size-sub);
-  }
-  .price-changes__table .price-changes__was {
-    display: none;
   }
 }

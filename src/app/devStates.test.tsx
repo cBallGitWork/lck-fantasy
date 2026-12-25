@@ -58,7 +58,7 @@ const KEY: Record<string, string> = {
   "compare/coaches": "Ryu",
   "perfect-game/rift": 'href="/player/faker"',
   "perfect-game/card": 'class="lineup"',
-  "price-changes/patch": "Week 4",
+  "price-changes/week-4": "Week 4",
   "settings/settings": 'value="Baron Steal Club"',
   "settings/display": "Time zone",
   "settings/emails": "Deadline reminder",

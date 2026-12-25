@@ -217,9 +217,9 @@ The numbers are the ones the pages' notes cite.
     the role of the slot in play; filter in words; the team's code at the name's size; both of the
     week's series; remove under the shirt, never on its corner.
 27. One played week, on Points and a manager's profile: points in display type under the name, the
-    head figure bare with Average and Highest beside it, uncounted figures quiet. Points' tile shows
-    the total alone (spec/12, Craig, 27 Nov 2026); the profile keeps each series under the name, as
-    its approved picture.
+    head figure bare with Average and Highest beside it, and on Points Perfect score, uncounted figures
+    quiet. Points' tile shows the total alone (spec/12, Craig, 27 Nov 2026); the profile keeps each
+    series under the name, as its approved picture.
 28. The foot is Riot's notice with Help, Privacy, Terms at its right, on every page. A whole-screen
     sheet on a phone pins its top row (name, Close). The save bar is Pick Team's. A row of your
     leagues is 58 high.

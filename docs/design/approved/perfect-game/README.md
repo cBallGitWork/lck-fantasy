@@ -2,6 +2,8 @@
 
 The gameweek's best team: the 7 starter slots, one of them the Carry, under the team cap (spec/12). Reached from **Star and flop** on Home; **Highest ›** opens the week's top manager instead (Craig, 30 Nov 2026). Drawn at 1440 in the shared frame.
 
+**Dropped, 24 Dec 2026** (Craig): Perfect game has no page. It is one number, Perfect score, in the head of [Points](../points/) ([spec/12](../../../../spec/12-pages.md), Perfect score). The pictures here are history; build nothing from them.
+
 **Approved:** Craig, 15 Nov 2026: "Yes, save". Before that he settled three things: the view is the one saved on Points ("we use that preference here"), your own players are marked, and both links (Points and Home). Names, teams and numbers are a made-up LCK Cup Week 3, final, that agree with Points; they are not roster data. Redrawn to [plate.md](../../plate.md) on 15 Nov 2026; this binds layout, content and order, and plate.md how it is drawn. The source is [docs/design/proposals/2026-11-16-perfect-game/](../../proposals/2026-11-16-perfect-game/) (`perfect.html`, `brief.md`).
 
 **Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): the page is redrawn in the navy look. The picture is to be redrawn.

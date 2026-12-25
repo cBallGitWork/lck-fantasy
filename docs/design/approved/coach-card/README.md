@@ -1,35 +1,52 @@
 # Coach card
 
-The full card for the coach slot. It opens from **Full card ›** on the coach's short card, or from the coach's name anywhere. It is the [player card](../player-card/) with the coach's lines in place of a player's, and a Roster tab in place of Champions (spec/12, The coach card).
+The full card for the coach slot. It opens from **Full card ›** on the coach's short card, or from the coach's name anywhere. It is the [player card](../player-card/) with the coach's lines in place of a player's, and a Roster tab in place of Champions ([spec/12](../../../../spec/12-pages.md), The coach card).
 
-**Approved:** Craig, 14 Nov 2026, "save", after "coach card should be not much differetn from player really". It was drawn as a variant of the approved player card and went to Craig without the four-reviewer panel. The names, teams and numbers are a made-up LCK Cup, the same moment as the Pick Team and Points pictures (kkOma 10 so far in Week 3, form 9.0), not roster data. There is no `plate.md` yet, so this binds layout, content and order, not colour or type. The source is [docs/design/proposals/2026-11-14-coach-card/](../../proposals/2026-11-14-coach-card/).
+**Approved:** Craig, 25 Dec 2026, "All three are right": the coach card redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 14 Nov 2026. The pictures show the player card's made-up season and moment: T1's kkOma (Season 28, 1st of 10 coaches) and Fnatic's GrabbZ (20, 3rd). The page behind is Pick Team's, or Points' on This week. This binds layout, content and order; plate.md how it is drawn.
 
-**Changed by Craig, 16 Nov 2026:** the page says each thing once, as the player card. History and Fixtures start after the strip's series; This week's heads show the result with no Live or Final tag; the head drops `· head coach` (the tag says Coach); the price carries a small `price` label like form and owned.
+History: approved 14 Nov 2026 ("save"), after "coach card should be not much differetn from player really".
 
 | File | Shows |
 |---|---|
-| `1440.png`, `coach.html` | History, opened from Pick Team (Week 4, Tuesday, before the deadline) |
-| `1440-week.png`, `coach.html?v=week` | This week, opened from Points (Week 3 Saturday, T1 v DK game 2 live) |
-| `1440-roster.png`, `coach.html?v=roster` | Roster |
+| `1440.png`, `page.html` | The LCK at 1440: History, opened from Pick Team |
+| `1440-lec.png`, `page.html?r=lec` | The same in the LEC's palette, with the LEC's teams and figures |
+| `1440-week.png`, `page.html?v=week` | This week, opened from Points, Week 3 final |
+| `1440-roster.png`, `page.html?v=roster` | Roster |
+| `390.png`, `page.html` at 390 | The LCK on a phone: the card as the whole screen |
+| `390-lec.png`, `page.html?r=lec` at 390 | The same in the LEC |
 
-## What differs from the player card
+**Drawn before the reskin:** `1440-live.png`, `coach.html?v=week`, This week with a series live (T1 v DK, game 2). Its facts hold; its look, layout and words follow the pictures above when it is built. `coach.html` is also the page behind [Compare](../compare/)'s older picture.
 
-- **Header**: a Coach · team tag, a team crest in place of the portrait, and the head coach's name, hangul and legal name. The coach slot is the team; the head coach is its face (spec/01).
-- **Buttons**: from Pick Team, Transfer out and Compare › only. There is no Carry, Vice-carry or swap, because a coach is never Carry and has no bench (spec/01, spec/04). From Points, Compare › only.
-- **This week**: each game with W or L, the coach lines it scored and its points, with the best 2 counting. Then the series line: +3 won, −1 lost. While a series is live that line reads "+3 if won, −1 if lost".
-- **History**: no K/D/A. Past seasons are the team's, scored by Flol.
-- **Roster**: the team's players with role, price, season points and owned. A player in your team is marked.
-- **Season panel**: First tower, Most drakes, Most barons, Most elders, Quick win, Series won and Series lost (spec/05). Per game is blank on the series rows.
+## What binds
 
-Header, series strip, Fixtures and the news bar are as on the player card.
+Everything the [player card](../player-card/)'s "What binds" says of the sheet, head, strip, tabs, History, Past seasons, rail and phone holds here. What differs:
+
+1. **Head:** the shirt is the team's; the crest and `Coach` under the name, then the head coach's legal name. Season's group reads `Among 10 coaches`.
+2. **Act row:** from Pick Team, `Sell` and `Compare ›` only: a coach is never Captain and has no bench ([spec/01](../../../../spec/01-squad-and-slots.md), [spec/04](../../../../spec/04-captain.md)). From Points, `Compare ›` alone, at the row's right.
+3. **Tabs:** This week, Fixtures, History, Roster.
+4. **This week:** the week's band with its total, then each series: day, opponent, result and points at the right. Under it the heads `Game`, `Scored`, `Pts`, a row a game (`G1`, `W` or `L` on a quiet square, the lines it scored, its points), then the series' own row, `Series win +3` or `Series loss −1`. The best 2 games count; a dropped game is in quiet ink. The words are Points'.
+5. **History** and **Past seasons** have no K D A.
+6. **Roster:** the team's players in role order under the heads Player, Price, Owned, Pts: the role's icon and word, the team's bar, code and name, his price, owned and season points. Your own player's row has the left bar and the lifted ground (plate rule 13).
+7. **Rail, Season:** First tower, Most drakes, Most barons, Most elders, Quick win, Series win, Series loss ([spec/05](../../../../spec/05-scoring.md)). Total counts every game; Pts only the games that counted, so the two need not agree. Per game is blank on the two series rows.
+8. **On a phone** the act row at the foot is `Sell` at the left and `Compare ›` at the right, each on a 44px target.
+
+## Controls
+
+As the player card's. **A Roster row's name** opens his player card.
+
+## Not drawn
+
+- Fixtures in this look; it is the player card's.
+- A series live, drawn before the reskin (above): while it runs its last row reads `+3 if won, −1 if lost`.
+- His effective ownership for the week (spec/12): as on the player card, this picture has Owned alone.
+- This week and Roster on a phone; a team before its first series; a card with a news line; a coach you don't own.
 
 ## Placeholders
 
 | What | Issue |
 |---|---|
-| Coach lines, series, form, ownership | #36 |
-| Prices in 억 | #22 |
-| Price moves | #23 |
-| Transfers in and out | #20 |
-| Team crest | no issue; the rights are unsettled |
+| Coach lines, series, form, ownership | [#36](https://github.com/cBallGitWork/lck-fantasy/issues/36) |
+| Prices | [#22](https://github.com/cBallGitWork/lck-fantasy/issues/22) |
+| Price moves | [#23](https://github.com/cBallGitWork/lck-fantasy/issues/23) |
+| Transfers in and out | [#20](https://github.com/cBallGitWork/lck-fantasy/issues/20) |
 | Past seasons before LCK 2025 | no issue yet; as many years as the data allows |

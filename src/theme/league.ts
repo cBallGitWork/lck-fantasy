@@ -38,7 +38,10 @@ type LeagueColour =
   | "screen"
   | "motifA"
   | "motifB"
-  | "seriesSquare";
+  | "seriesSquare"
+  | "band"
+  | "bandInk"
+  | "strip";
 
 export type League = {
   color: Record<LeagueColour, string>;
@@ -127,6 +130,11 @@ const lck: League = {
     motifB: "rgba(222, 225, 243, 0.16)",
     /** The quiet square: Series', under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12); Points', under a game's W or L and a group's mark (approved/points/). */
     seriesSquare: "#0E0B1D",
+    /** The band a section's head stands on, and its words. */
+    band: "#4338A8",
+    bandInk: "#FFFFFF",
+    /** The strip a group inside a section stands on. */
+    strip: "rgba(222, 225, 243, 0.14)",
   },
   weight: { off: 600 },
   font,
@@ -182,6 +190,10 @@ const lec: League = {
     motifB: "rgba(255, 255, 255, 0.2)",
     /** Quiet here too: the white chip is kept for a fall. */
     seriesSquare: "rgba(11, 18, 56, 0.1)",
+    band: "#0B1238",
+    bandInk: "#FFFFFF",
+    /** The pictures draw 17%, where the navy on it reads at 4.1:1 at the ground's blue end; at 11% it is 4.6:1 (plate.md, Accessibility). */
+    strip: "rgba(11, 18, 56, 0.11)",
   },
   /** Off words can't go paler on this ground and keep 4.5:1, so they are quiet by their weight (approved/front-door/, What binds 19). */
   weight: { off: 400 },

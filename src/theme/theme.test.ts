@@ -167,6 +167,7 @@ const PAIRS = [
   ["warnInk", "warn"],
   ["plateInk", "screen"],
   ["onTilePlate", "tilePlate"],
+  ["bandInk", "band"],
 ] as const;
 
 describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
@@ -207,6 +208,14 @@ describe.each(Object.keys(leagues))("in the %s's colours, on the quiet tint", (n
       const tint = laidOver(theirs.bar, ground);
       expect(contrast(laidOver(theirs.offOnBar, tint), tint)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+  test("words on a group's strip read at 4.5:1 or more, at each end of the ground", () => {
+    for (const ground of stops(theirs.ground)) {
+      const strip = laidOver(theirs.strip, ground);
+      expect(contrast(theirs.ink, strip)).toBeGreaterThanOrEqual(4.5);
+    }
+    // The LEC's quiet navy falls short there, so quiet words on a strip are drawn in ink.
+    expect(code(join(SRC, "parts/frame/Band.css"))).toMatch(/\.strip \{\s*--quiet: var\(--ink\);/);
   });
   test("the quiet square is never white, and a game's W or L reads on it as large text, at 3:1 or more (plate.md, Accessibility)", () => {
     const letter = code(join(SRC, "screens/points/PointsSeries.css")).match(/\.points__game-result \{([^}]*)\}/)![1]!;

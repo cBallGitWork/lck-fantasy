@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Time, weekName } from "../../parts";
+import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Time, usePhone, weekName } from "../../parts";
 import { captainNote, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem } from "./feed";
-import { usePhone } from "./usePhone";
 import { Who } from "./Who";
 import { more, named, sent, transfersWord, WORDS } from "./words";
 

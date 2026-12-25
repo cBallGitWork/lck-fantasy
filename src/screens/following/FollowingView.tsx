@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, SectionHead, weekName } from "../../parts";
+import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, SectionHead, usePhone, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
 import { Week } from "./feedRows";
 import type { ListKind } from "./Lists";
-import { usePhone } from "./usePhone";
 import { Who } from "./Who";
 import { named, ofCap, WORDS } from "./words";
 import "./following.css";

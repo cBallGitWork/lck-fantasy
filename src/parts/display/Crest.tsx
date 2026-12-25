@@ -17,7 +17,7 @@ const ON_DARK: ReadonlySet<string> = new Set([...lck.teams, ...lec.teams].filter
 /**
  * A team's crest at a theme measure (docs/design/approved/crests/, lec-crests/); a dashed round box with its code where none
  * is drawn yet. One that would sink into its region's ground sits on a pale disc (plate.md, Rules 5): the box stays the
- * measure, the disc reaches a little past it and the crest sits a little inside. `onDark` is a crest on a dark block
+ * measure, the disc reaches a little past it and the crest sits a little inside. No crest stands on a square (plate.md, Parts, A crest). `onDark` is a crest on a dark block
  * (Live's video): one that would sink there takes the disc too (approved/live/, What binds 15). `bare` leaves the disc
  * off, for a crest on a tile of its team's own colour (Series' head).
  */

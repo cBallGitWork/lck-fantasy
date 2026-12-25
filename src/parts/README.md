@@ -18,7 +18,9 @@ The page's frame and its sections.
 - `DeadlineHead.tsx`: the head of a page that works to the week's deadline (Pick Team, Transfers): the page's name and the week, what the page stands beside them (`children`, a link; `views`, Pick Team's two views, on a row of their own under 1240), then `Deadline` (or its `label`: `Transfers open` between the splits) over its time and the countdown on the `Backdrop`; two short lines on a phone, or with `wide` the countdown keeping the width.
 - `Backdrop.tsx`: the backdrop behind a head figure, the one thing a region changes besides colour: the LCK's two brush strokes, the LEC's slanted bands of squares; it fills the box its page gives it; `centred` ends the drawing inside the box at both ends (Series' score).
 - `Panel.tsx`: a section with no box round it: a rule over it, its name in display capitals, its note and link beside it; `flush` for a head that holds more than a name, in a row at the body's size; `titleAs="div"` makes that head a row, not a heading; `panel__rows`, a table's ruled 40px rows.
-- `SectionHead.tsx`: a main-column section's head: its name in display capitals, then its note (`noteClass`, a page's own class on it); its CSS is every section head's (`Panel`, `SideSection`).
+- `SectionHead.tsx`: a main-column section's head: its name in display capitals, then its note (`noteClass`, a page's own class on it); its CSS is every section head's (`Panel`, `SideSection`). `band` stands any of the three on the band (`Band.css`), `card` the smaller one in a player's or a coach's card.
+- `Strip.tsx`: the strip over a group inside a section: a day, a week.
+- `FoldPanel.tsx`: a `Panel` on a band that a phone shuts to the band alone, a key that opens it; at any other width always open.
 - `SideSection.tsx`: a side column section: a rule, its name in display capitals, its count or state at the right.
 - `FootBar.tsx`: the phone's foot bar: a page's keys in one row, pinned to the window's foot; not drawn on the desk.
 - `SaveBar.tsx`: the save bar pinned to the window's foot: the count of changes, the page's one filled key, then the key that drops them set apart past a rule (`No changes`, `Save team`, `Reset`); `aside`, the measure of the page's column at the right, ends the group where the main column does; on a phone the foot is one row, the page's own (`over`) standing there in the bar's place.
@@ -32,7 +34,7 @@ Keys, links, tabs, sheets and fields.
 
 - `WeekArrow.tsx`: `WeekStep`, `‹ Week 3 ›` on every page that steps through weeks; each `WeekArrow` a 32px key, a link or a button, disabled where there is no week that way; `quiet` is the new look's pair of quiet outlined keys, 44 square.
 - `ViewToggle.tsx`: butted keys, the chosen one on paper (`Rift view | Card view`); `filled`, the new look's filter, one filled strip with its chosen cell underlined (Stats' roles).
-- `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word, and any mark after it (Settings' dot); `display`, a page's own tabs in display capitals (Stats); `TabPanel`, the chosen one's section.
+- `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word, and any mark after it (Settings' dot); `display`, a page's own tabs in display capitals (Stats); `band`, those on a band, sharing a phone's width; `TabPanel`, the chosen one's section.
 - `LinkGo.tsx`: a link, bold with a rule in the act colour under it, ending `›` (`go`), or `↗` leaving Flol (`out`); `GoWord`, its words inside a larger link.
 - `GoLink.tsx`: a link inside Flol through the router, typed by `src/paths.ts` (`Go`).
 - `Menu.tsx`: a key that opens a list of links and actions (a league's Admin menu; the account menu once its items are settled); `fromLeft`, its list starts at the key's left (the front door's Sort).
@@ -117,6 +119,7 @@ How figures and money are written.
 Helpers with no look of their own.
 
 - `cx.ts`: joins class names.
+- `usePhone.ts`: whether the window is a phone's, for what CSS can't say (a section shut to its band, Following's Requests).
 - `selectable.ts`: makes a tile or card a key: click, Enter or Space.
 - `byFileName.ts`: a folder of drawings keyed by file name (`T1`): the crests, kits and flags.
 - `weeks.ts`: a week in the address (`/points/2`, `/price-changes/3`), and the rows that open a week in a table (`weekStarts`).

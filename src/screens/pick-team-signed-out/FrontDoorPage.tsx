@@ -182,7 +182,7 @@ const Of = ({ of }: { of: number | string }) => <span className="pick-team-signe
  * starters in one row and the bench at the left; the player list in its column at the right, from the top of the body; the save bar pinned to
  * the window's foot. No Rift. On a phone the slots are short rows and the list comes straight after the bench.
  */
-export function FrontDoor(props: FrontDoorProps) {
+export function FrontDoorPage(props: FrontDoorProps) {
   const { players, rules, signIn = NO_SIGN_IN, newTeam, onJoined } = props;
   const [picked, setPicked] = useState(() => possible(props.initialSquad, players, rules.squad));
   const squad = stillListed(picked, players);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { REGION } from "../../../shared/region";
 import { BREAK_WORDS, DeadlineHead, NO_SIGN_IN, PageFrame, splitOver, Time, type SignIn } from "../../parts";
 import { EmptySquad, type NextSplit } from "../../rift";
-import { YourTeam } from "./FrontDoor";
+import { YourTeam } from "./FrontDoorPage";
 import "./pick-team-signed-out.css";
 import type { TeamOption } from "./SignUp";
 import { useLogIn } from "./useLogIn";

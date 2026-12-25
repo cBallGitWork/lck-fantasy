@@ -10,7 +10,8 @@ import { CHOVY, COMPARE_PLAYERS, FAKER, KKOMA, RYU, SEARCH_ROWS, type ComparePla
 import { CompareHead, CompareSheet } from "./Head";
 import { HeadToHead } from "./HeadToHead";
 import { PickSecond } from "./PickSecond";
-import { ComparePage, secondFromSearch, toStatsWithNoPlayer } from ".";
+import { secondFromSearch, toStatsWithNoPlayer } from ".";
+import { ComparePage } from "./ComparePage";
 
 /** Each figure in quiet ink, the lower of its pair, in order. */
 const quieted = (out: string) => [...out.matchAll(/<span class="num compare__lower[^"]*">([^<]*)/g)].map((m) => m[1]);

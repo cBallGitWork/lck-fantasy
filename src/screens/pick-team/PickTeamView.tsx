@@ -1,19 +1,19 @@
-import { useReducer, useState, type ReactNode } from "react";
-import { cx, DeadlineHead, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { type ReactNode } from "react";
+import { cx, DeadlineHead, MainAction, PageFrame, SaveBar, SeriesMirror, ViewToggle, weekName, weekSeries } from "../../parts";
 import { DoubleCaptainOn } from "../../rift";
-import { RiftBench, RiftBoard } from "./boards";
+import { RiftBench, RiftBoard } from "./Boards";
 import { Buffs } from "./Buffs";
-import type { PickPlayer, PickStats, PickTeamData } from "./fixtures";
+import type { PickPlayer, PickStats } from "./fixtures";
 import type { ViewProps } from "./format";
-import { canSave, changeCount, pickNews, pickReducer, DOUBLE_CAPTAIN, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { changeCount, DOUBLE_CAPTAIN, type PickView } from "./model";
 import { PickCard, PickFoot } from "./PickCard";
-import { Bench, Starters } from "./slots";
+import { Bench, Starters } from "./Slots";
 import { VIEWS } from "./views";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
 
 /** Draws the tapped player's card with his last 3 series, where they are read as he is tapped. */
-type WithSeries = (player: PickPlayer, draw: (last3: PickStats["last3"]) => ReactNode) => ReactNode;
+export type WithSeries = (player: PickPlayer, draw: (last3: PickStats["last3"]) => ReactNode) => ReactNode;
 
 /**
  * Pick Team, drawn from its state (docs/design/approved/pick-team/): the page's name with the week, the two views,
@@ -96,78 +96,5 @@ function SaveRow({ data, state, dispatch, locked }: ViewProps & { locked: boolea
         {WORDS.save}
       </MainAction>
     </SaveBar>
-  );
-}
-
-/**
- * The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view to `onView`. With a clock, `now`, its deadline counts down and, when it passes, turns to the next
- * gameweek's and Save goes off for the locked week, without a reload (spec/12, Craig, 8 Dec 2026).
- * On the server, `team` is the team it holds, shown as soon as it changes, and `onSave` answers: a save
- * refused says why and the draft stays.
- */
-export function PickTeamPage({
-  data,
-  initial,
-  team,
-  now,
-  onSave,
-  onView,
-  withSeries,
-}: {
-  data: PickTeamData;
-  initial: PickState;
-  /** The server's team now; none on made-up data. */
-  team?: PickTeam;
-  /** The clock, in ms. */
-  now?: () => number;
-  onSave?: (team: PickTeam) => Promise<SaveOutcome>;
-  /** The chosen view, for the browser to remember (spec/12). */
-  onView?: (view: PickView) => void;
-  withSeries?: WithSeries;
-}) {
-  const playerOf = (id: string) => {
-    const player = data.players[id];
-    if (!player) throw new Error(`No player with id ${id}`);
-    return player;
-  };
-  const reduce = pickReducer(
-    (id) => playerOf(id).role,
-    (id) => playerOf(id).priceM,
-  );
-  const [state, dispatch] = useReducer(reduce, initial);
-  const [seen, setSeen] = useState(team);
-  if (team && !(seen && sameTeam(team, seen))) {
-    setSeen(team);
-    dispatch({ type: "server", team });
-  }
-  const { toast, say } = useToast();
-  const { passed, local, countdown, left } = useDeadline(data.deadline, data.nextDeadline, now);
-  const announce = useAnnounce();
-  /** A save on its way: Saved once it is stored, or why not, the draft kept. */
-  const store = async (saving: Promise<SaveOutcome>) => {
-    dispatch({ type: "sending" });
-    const outcome = await saving;
-    if ("refused" in outcome) {
-      dispatch({ type: "refused" });
-      say(outcome.refused);
-      return;
-    }
-    dispatch({ type: "save" });
-    announce(SAVED_NEWS);
-  };
-  const send = (action: PickAction) => {
-    if (action.type === "save" && (passed || state.saving)) return;
-    if (action.type === "save" && canSave(state) && onSave) return void store(onSave(state.draft));
-    if (action.type === "view") onView?.(action.view);
-    const news = pickNews(action, state, reduce(state, action), (id) => playerOf(id).name);
-    if (news) announce(news);
-    dispatch(action);
-  };
-  return (
-    <>
-      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} withSeries={withSeries} />
-      {toast}
-      <LeaveGuard unsaved={canSave(state)} />
-    </>
   );
 }

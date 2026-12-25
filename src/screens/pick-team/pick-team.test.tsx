@@ -7,7 +7,7 @@ import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render"
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
 import { changeCount, pickNews, swapIds, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { PickTeamView } from "./PickTeamView";
 import { keepView, keptView } from "./views";
 import { NONE_TAPPED, playerOf, reduce, RIFT_NONE_TAPPED, run, SLOTS_SWAP, view } from "./pick-team.setup";
 

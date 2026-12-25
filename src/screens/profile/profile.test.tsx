@@ -8,10 +8,11 @@ import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { buffEffect, captainTimes } from "./buffs";
 import { PROFILE, TOP_PROFILE, type PointsWeek, type ProfileData } from "./fixtures";
 import { WORDS } from "./words";
-import { nextFollow, Profile, type ProfileTab } from ".";
+import { ProfilePage } from "./ProfilePage";
+import { nextFollow, type ProfileTab } from "./ProfileView";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
+  <ProfilePage data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
 );
 
 /** The profile with its Week 3 changed. */
@@ -233,7 +234,7 @@ test("no manager's own name is drawn on the profile, in any tab, a label or a ho
   const names = [SAMPLE_MANAGER.name, TOP_MANAGER.name, ...Object.values(MANAGERS).map((m) => m.name)];
   const pages = [
     ...(["Points", "History", "Transfers"] as const).flatMap((tab) => [html(page(tab)), html(page(tab, TOP_PROFILE))]),
-    html(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={SAMPLE_MANAGER.teamName} />),
+    html(<ProfilePage data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={SAMPLE_MANAGER.teamName} />),
     await htmlAt(`/manager/${PROFILE.manager.id}`),
     await htmlAt(`/manager/${TOP_MANAGER.id}`),
   ];

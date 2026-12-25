@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { expectInOrder, noop, text } from "../../testing/render";
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DELETE_ROWS, OTHER_TEAM_NAME, SAVED } from "./fixtures";
-import { Settings } from "./index";
+import { SettingsPage } from "./SettingsPage";
 import type { Deleting } from "./settings";
 
 const sheet = (deleting: Deleting, otherTeamName?: string) =>
@@ -23,7 +23,7 @@ const sheet = (deleting: Deleting, otherTeamName?: string) =>
   );
 
 const account = (props: { otherTeamName?: string; deleting?: Deleting } = {}) =>
-  text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} {...props} />);
+  text(<SettingsPage firstTab="Account" browserZone={BROWSER_ZONE} {...props} />);
 
 describe("a manager with a team in both regions", () => {
   test("Account offers Delete LCK team, then Delete account; a manager in one region sees Delete account alone", () => {

@@ -6,7 +6,7 @@ import { streamLabel, type Stream } from "../../fixtures/streams";
 import { streamToPlay } from "./stream";
 import { StreamLabel } from "./StreamLabel";
 import type { HomeLiveData } from "./types";
-import { Who } from "./who";
+import { Who } from "./Who";
 import { gameOf, WORDS } from "./words";
 
 /** The picker's rows before `More ▾` (spec/12, Live). */

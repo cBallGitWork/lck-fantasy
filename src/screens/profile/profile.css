@@ -31,7 +31,7 @@
   letter-spacing: var(--track-head);
   overflow-wrap: anywhere;
 }
-/* The name is sized from this box's width, the line beside the badge (head.tsx), so it fills it and is never cut. */
+/* The name is sized from this box's width, the line beside the badge (Head.tsx), so it fills it and is never cut. */
 .profile__team-box {
   flex: 1;
   min-width: 0;

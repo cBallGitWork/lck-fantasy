@@ -11,7 +11,7 @@ import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
 import { useServerCheers } from "../following/useServerCheers";
 import { useServerFollowing } from "../following/useServerFollowing";
-import type { HomeCheering } from "./columns";
+import type { HomeCheering } from "./Columns";
 import { homeOf } from "./server";
 import { keptStream } from "./stream";
 import type { HomeData } from "./types";

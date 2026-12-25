@@ -7,7 +7,7 @@ import { expectInOrder, html, noop, text } from "../../testing/render";
 import { Buffs } from "./Buffs";
 import { PICK_TEAM_DATA, SAVED_TEAM } from "./fixtures";
 import { changeCount, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { PickTeamView } from "./PickTeamView";
 import { NONE_TAPPED, reduce, view } from "./pick-team.setup";
 
 const SHEET = 'role="dialog"';

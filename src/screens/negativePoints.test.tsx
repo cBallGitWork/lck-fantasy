@@ -13,17 +13,17 @@ import { HeadToHead } from "./compare/HeadToHead";
 import { PickSecond } from "./compare/PickSecond";
 import { FOLLOWING } from "./following/fixtures";
 import { FollowingView } from "./following/FollowingView";
-import { Home } from "./home";
+import { HomePage } from "./home/HomePage";
 import { HOME_IDLE, HOME_LIVE } from "./home/fixtures";
 import { LIVE_NOW } from "./live/fixtures";
 import { LiveNow } from "./live/LivePage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./pick-team/fixtures";
-import { PickTeamView } from "./pick-team/PickTeam";
+import { PickTeamView } from "./pick-team/PickTeamView";
 import { CARD_FROM_POINTS } from "./player-card/fixtures";
 import { PlayerCard } from "./player-card/PlayerCard";
 import { POINTS_FIXTURE } from "./points/fixtures";
 import { PointsPage } from "./points/PointsPage";
-import { Profile } from "./profile";
+import { ProfilePage } from "./profile/ProfilePage";
 import { PROFILE } from "./profile/fixtures";
 import { SERIES_VIEWS } from "./series/fixtures";
 import { SeriesFinal } from "./series/SeriesPage";
@@ -55,11 +55,11 @@ const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: 
 test.each([
   ["Points, a player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Faker" />],
   ["Points, a bench player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Cuzz" />],
-  ["Home, a series live", <Home data={belowZero(HOME_LIVE)} />],
-  ["Home, nothing live", <Home data={belowZero(HOME_IDLE)} />],
+  ["Home, a series live", <HomePage data={belowZero(HOME_LIVE)} />],
+  ["Home, nothing live", <HomePage data={belowZero(HOME_IDLE)} />],
   ["Live", <LiveNow {...belowZero(LIVE_NOW)} picker={picker} />],
-  ["a profile's Points", <Profile data={belowZero(PROFILE)} account={null} />],
-  ["a profile's History", <Profile data={belowZero(PROFILE)} account={null} initialTab="History" />],
+  ["a profile's Points", <ProfilePage data={belowZero(PROFILE)} account={null} />],
+  ["a profile's History", <ProfilePage data={belowZero(PROFILE)} account={null} initialTab="History" />],
   ["Series", <SeriesFinal series={belowZero(SERIES_VIEWS.final.series)} account={null} />],
   ["Following", <FollowingView data={belowZero(FOLLOWING)} account={null} {...following} />],
   ["the coach card's This week", <CoachCard data={belowZero(FROM_POINTS)} from="points" initialTab="This week" />],

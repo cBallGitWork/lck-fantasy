@@ -256,7 +256,7 @@ function FootStrip({ deadline, between }: Pick<LandingProps, "deadline" | "betwe
 }
 
 /** The landing page (docs/design/approved/landing/): what Flol is, how it works in four steps, and one key to the front door. */
-export function Landing({ deadline, between, onLogIn }: LandingProps) {
+export function LandingPage({ deadline, between, onLogIn }: LandingProps) {
   return (
     <PageFrame screen="landing" account={null} onLogIn={onLogIn} flush>
       <div className="landing__hero">

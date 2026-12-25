@@ -110,7 +110,7 @@ test("focus always shows: the 2px ink ring on every control, and no input hides 
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);
-  // Stats' sort heads, Series' VOD (a ArrowLink) and Home's `More ▾`. Transfers draws no key under 24 (its own tests).
+  // Stats' sort heads, Series' VOD (an ArrowLink) and Home's `More ▾`. Transfers draws no key under 24 (its own tests).
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
     ["parts/controls/ArrowLink.tsx", /className="arrow-link hit-target"/],
@@ -128,7 +128,7 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   // Fixtures (Home, Points, Pick Team), Star and Flop, the names on Stats,
   // Series, Following and Price changes, and Help's pager.
   for (const [file, pattern] of [
-    ["screens/home/columns.tsx", /className="home__feed-key arrow-link key-bare hit-target"/],
+    ["screens/home/Columns.tsx", /className="home__feed-key arrow-link key-bare hit-target"/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
     ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target series__chip"/],
     ["screens/price-changes/PriceChangesPage.tsx", /className="price-changes__name hover-line hit-target"/],

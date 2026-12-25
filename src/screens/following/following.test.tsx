@@ -6,7 +6,8 @@ import { accept, captainNote, decline, movesSummary, receiverLine, removeFollowe
 import { MANAGERS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
-import { FollowingPage, FollowingScreen } from ".";
+import { FollowingScreen } from ".";
+import { FollowingPage } from "./FollowingPage";
 import { FollowingView } from "./FollowingView";
 import { CheerPicker } from "./CheerPicker";
 import { pickerOn } from "./useCheerPicker";

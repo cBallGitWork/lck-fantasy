@@ -71,7 +71,7 @@ function Countdown({ deadline, next, now }: { deadline: NonNullable<LckHubData["
  * deadline at the right; under a heavy rule, the four tabs with the stage strip at their row's end (not on Teams) over
  * the chosen tab, and Sheep Esports' news in a column beside them, after them on a phone.
  */
-export function LckHub({
+export function LckHubPage({
   data,
   account,
   tab,

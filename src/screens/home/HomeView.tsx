@@ -1,6 +1,6 @@
 import { cx, FootBar, PageFrame } from "../../parts";
-import { AllManagers, Following, Leagues, WeekBlock, WeekSeries, type Cheering } from "./columns";
-import { HomeHead, NextDeadlines, TeamKeys, type DeadlineKeys } from "./head";
+import { AllManagers, Following, Leagues, WeekBlock, WeekSeries, type Cheering } from "./Columns";
+import { HomeHead, NextDeadlines, TeamKeys, type DeadlineKeys } from "./Head";
 import "./home.css";
 import { LineupPanel } from "./LineupPanel";
 import { StreamPanel } from "./StreamPanel";
@@ -19,7 +19,7 @@ interface HomeActions extends Cheering, DeadlineKeys {
  * in the foot bar. Between the splits (approved/between-splits/) there is no object, no series and no foot bar: the week
  * that ended the split over All managers, then Leagues, then Following, in three equal columns.
  */
-export function HomePage({ data, actions }: { data: HomeData; actions: HomeActions }) {
+export function HomeView({ data, actions }: { data: HomeData; actions: HomeActions }) {
   const { deadline, series } = data;
   const keys = { onPickTeam: actions.onPickTeam, onTransfers: actions.onTransfers };
   const doubts = deadline?.doubts ?? [];

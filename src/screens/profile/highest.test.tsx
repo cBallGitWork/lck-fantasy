@@ -5,7 +5,8 @@ import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { TOP_MANAGER } from "../../fixtures/managers";
 import { html } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
-import { Profile, ProfileScreen } from ".";
+import { ProfileScreen } from ".";
+import { ProfilePage } from "./ProfilePage";
 
 const address = vi.hoisted(() => ({ week: undefined as number | undefined }));
 vi.mock("@tanstack/react-router", async (actual) => ({
@@ -17,7 +18,7 @@ vi.mock("@tanstack/react-router", async (actual) => ({
 test("Highest ›, in the head, opens the top manager's team on the week the head shows", () => {
   const weeks = PROFILE.weeks.map((week) => (week.week === 1 ? { ...week, average: 61, highest: 112, highestBy: TOP_MANAGER.id } : week));
   const data: ProfileData = { ...PROFILE, weeks };
-  expect(html(<Profile data={data} account={SAMPLE_MANAGER.teamName} initialWeek={1} />)).toContain(`href="/manager/${TOP_MANAGER.id}?week=1"`);
+  expect(html(<ProfilePage data={data} account={SAMPLE_MANAGER.teamName} initialWeek={1} />)).toContain(`href="/manager/${TOP_MANAGER.id}?week=1"`);
 });
 
 test("from one week's profile to another week's of the same manager, the page opens afresh on that week", () => {

@@ -6,7 +6,7 @@ import { CardSeries } from "../../server/CardSeries";
 import { MyWeek } from "../../server/MyWeek";
 import type { Refusal } from "../../server/week";
 import { slotOf, type PickView } from "./model";
-import { PickTeamPage } from "./PickTeam";
+import { PickTeamPage } from "./PickTeamPage";
 import { dataOf, refusedLine, sentTeam, teamOf } from "./server";
 import { SAVE_FAILED } from "./words";
 

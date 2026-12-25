@@ -26,7 +26,7 @@ import {
 import { PATHS } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { Doubt, FactKind, FeedItem, HomeFollowing, HomeIdleData, HomeLeague, HomeWeek, ManagersWeek, Named } from "./types";
-import { Who } from "./who";
+import { Who } from "./Who";
 import { FACT_WORD, sentWord, seriesTitle, weekSoFar, WORDS } from "./words";
 
 /**

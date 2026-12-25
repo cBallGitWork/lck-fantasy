@@ -15,7 +15,7 @@ import { COUNTRIES, countryOfZone } from "../../../shared/countries";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoor, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
+import { FrontDoorPage, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoorPage";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
 import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
 import { EMPTY_SQUAD, guestPlayerOf } from "./pick";
@@ -158,7 +158,7 @@ function ServerFrontDoor() {
     return outcome;
   };
   return (
-    <FrontDoor
+    <FrontDoorPage
       {...guest}
       {...(anew && { newTeam: { account: anew.teamName, onSave: (squad: SavedTeam["squad"]) => saveNew(anew, squad) } })}
       players={players}
@@ -206,5 +206,5 @@ function MadeUpFrontDoor() {
   const guest = useGuest();
   const { between, newTeam } = useDevState(DEV) ?? {};
   if (between) return <FrontDoorBreak {...between} favouriteTeams={MADE_UP_TEAMS} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
-  return <FrontDoor {...MADE_UP} {...guest} {...(newTeam && { newTeam: { account: SIGNED_IN, onSave: async () => ({ refused: SAVE_NOT_LIVE }) } })} />;
+  return <FrontDoorPage {...MADE_UP} {...guest} {...(newTeam && { newTeam: { account: SIGNED_IN, onSave: async () => ({ refused: SAVE_NOT_LIVE }) } })} />;
 }

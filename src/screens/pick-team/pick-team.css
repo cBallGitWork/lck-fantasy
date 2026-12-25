@@ -249,7 +249,8 @@
   }
   .pick-team__buff-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
   }
   .pick-team__buffs .pick-team__buff-list > * + * {
     border-left: var(--m-rule) solid var(--rule);

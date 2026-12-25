@@ -20,8 +20,8 @@ test("Skip to content comes first and jumps to the main column", () => {
 });
 
 test("a buff's name is a heading, and its Play key names the buff", () => {
-  const out = html(<BuffCard effect="benchBoost" name="Bench Boost" does="Your bench scores too" state={{ kind: "available" }} />);
-  expect(out).toMatch(/<h3 class="buff-card__name"><span class="hint"[^>]*>Bench Boost/);
-  expect(out).toContain('aria-label="Play Bench Boost"');
-  expect(html(<BuffCard effect="benchBoost" name="Bench Boost" does="Your bench scores too" state={{ kind: "on" }} />)).toContain('aria-label="Cancel Bench Boost"');
+  const out = html(<BuffCard effect="doubleCaptain" name="Double Captain" does="A second Captain" state={{ kind: "available" }} />);
+  expect(out).toMatch(/<h3 class="buff-card__name"><span class="hint"[^>]*>Double Captain/);
+  expect(out).toContain('aria-label="Play Double Captain"');
+  expect(html(<BuffCard effect="doubleCaptain" name="Double Captain" does="A second Captain" state={{ kind: "on" }} />)).toContain('aria-label="Cancel Double Captain"');
 });

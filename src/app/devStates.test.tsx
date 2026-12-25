@@ -8,8 +8,8 @@ import { htmlAt, plain, trucksIn } from "../testing/render";
 const KEY: Record<string, string> = {
   "home/live": "Your players",
   "home/idle": "Week 4 lineup",
-  "home/boost": "home__buff-icon",
-  "home/boost-live": "Bench Boost",
+  "home/buff": "home__buff-icon",
+  "home/buff-live": "Double Captain",
   "pick-team/pick": "rift-map",
   "pick-team/slots": "pick-team__slots",
   "pick-team/swap": "On this week",

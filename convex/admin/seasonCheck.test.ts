@@ -29,7 +29,7 @@ const RULES: ScoringRules = {
   hitPoints: SETTINGS.transfers.hitPoints,
 };
 const buffOf = (effect: PlayedBuff["effect"]): PlayedBuff => SETTINGS.buffs.find((buff) => buff.effect === effect)!;
-const BUFFS = [null, buffOf("benchBoost"), buffOf("doubleCaptain"), buffOf("freeTransfers"), { effect: "coachMultiplier", multiplier: 3 } satisfies PlayedBuff];
+const BUFFS = [null, { effect: "benchBoost" } satisfies PlayedBuff, buffOf("doubleCaptain"), buffOf("freeTransfers"), { effect: "coachMultiplier", multiplier: 3 } satisfies PlayedBuff];
 
 const upTo = (random: () => number, n: number) => Math.floor(random() * (n + 1));
 

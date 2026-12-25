@@ -11,7 +11,7 @@ import { FollowingView } from "./FollowingView";
 import { CheerPicker } from "./CheerPicker";
 import { pickerOn } from "./useCheerPicker";
 
-/** Chovy Was Right There's Bench Boost, as the fixture's feed sends it: its name with its effect. */
+/** Chovy Was Right There's Double Captain, as the fixture's feed sends it: its name with its effect. */
 const week3Buff = FOLLOWING.feed[0]!.items.find((item): item is DeadlineItem => item.kind === "deadline" && item.buff !== undefined)!.buff!;
 
 const view = (data = FOLLOWING) => <FollowingView data={data} account={SIGNED_IN} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
@@ -78,7 +78,7 @@ describe("the page (approved/following/1440.png)", () => {
       "Cheer sent",
       "Deadline 13 Jan 7:45am",
       "5 transfers",
-      "Bench Boost",
+      "Double Captain",
       "−18 pts hit",
       "Chovy Was Right There",
       "Gain so far",
@@ -150,10 +150,10 @@ describe("the page (approved/following/1440.png)", () => {
   });
 
   test("a played buff shows as its icon and name, the icon its effect's, never read from its name", () => {
-    expect(week3Buff).toEqual({ name: "Bench Boost", effect: "benchBoost" });
-    const renamed = { ...FOLLOWING, feed: FOLLOWING.feed.map((w) => ({ ...w, items: w.items.map((i) => (i.kind === "deadline" && i.buff ? { ...i, buff: { ...i.buff, name: "Bench Surge" } } : i)) })) };
-    expect(html(view(renamed))).toMatch(/<span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Bench Surge<\/b>/);
-    expect(markup).toMatch(/<span class="following__buff"><span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Bench Boost<\/b>/);
+    expect(week3Buff).toEqual({ name: "Double Captain", effect: "doubleCaptain" });
+    const renamed = { ...FOLLOWING, feed: FOLLOWING.feed.map((w) => ({ ...w, items: w.items.map((i) => (i.kind === "deadline" && i.buff ? { ...i, buff: { ...i.buff, name: "Twin Captains" } } : i)) })) };
+    expect(html(view(renamed))).toMatch(/<span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Twin Captains<\/b>/);
+    expect(markup).toMatch(/<span class="following__buff"><span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Double Captain<\/b>/);
   });
 
   test("three swaps show and the rest fold behind + 2 more ›", () => {
@@ -332,7 +332,7 @@ describe("the controls", () => {
 test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
-  expect(movesSummary(moves({ buff: week3Buff, transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18 pts");
+  expect(movesSummary(moves({ buff: week3Buff, transfers: 5, hit: 18 }))).toBe("Double Captain, 5 transfers, −18 pts");
   expect(captainNote({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("(12 × 1.5)");
   expect(captainNote({ name: "ucal", team: "KRX", points: 2, captain: {} }, 1.5)).toBeUndefined();
   expect(captainNote({ name: "Keria", team: "T1", points: 5 }, 1.5)).toBeUndefined();

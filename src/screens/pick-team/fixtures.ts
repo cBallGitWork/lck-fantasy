@@ -125,7 +125,6 @@ export const PICK_TEAM_DATA: PickTeamData = {
   deadline: WEEK4_DEADLINE,
   nextDeadline: WEEK5_DEADLINE,
   buffs: [
-    { name: "Bench Boost", does: BUFF_DOES["Bench Boost"], here: "benchBoost" },
     { name: "Double Captain", does: BUFF_DOES["Double Captain"], here: "doubleCaptain" },
   ],
 };
@@ -148,6 +147,6 @@ export const PICK_TEAM_STATES: Record<"pick" | "slots" | "swap", PickState> = {
   pick: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "rift", selected: "faker" },
   /** 1440.png: Slots view, Faker tapped (Bdd framed to swap with him), no changes. */
   slots: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "slots", selected: "faker" },
-  /** Mid-swap in Rift view: Siwoo, the Flex, tapped (Zeus and both bench players lit), Bench Boost on and unsaved. */
-  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "benchBoost" }, view: "rift", selected: "siwoo" },
+  /** Mid-swap in Rift view: Siwoo, the Flex, tapped (Zeus and both bench players lit), Double Captain on and unsaved, its second C landed on Ruler. */
+  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "doubleCaptain", secondCaptain: "ruler" }, landed: "ruler", view: "rift", selected: "siwoo" },
 };

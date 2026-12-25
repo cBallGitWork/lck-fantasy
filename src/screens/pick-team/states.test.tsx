@@ -27,7 +27,7 @@ test("mid-swap, slot by slot (What binds 5): the tapped slot framed, those he ca
   expect(slots(NONE_TAPPED)).toEqual(Array(9).fill(undefined));
 });
 
-test("mid-swap: Siwoo, the Flex, tapped; Zeus and both bench players carry the swap mark; Bench Boost unsaved counts", () => {
+test("mid-swap: Siwoo, the Flex, tapped; Zeus and both bench players carry the swap mark; Double Captain unsaved counts", () => {
   const out = html(view(SLOTS_SWAP));
   expect(slots(SLOTS_SWAP)).toEqual(["swap", "lowered", "lowered", "lowered", "lowered", "tapped", "lowered", "swap", "swap"]);
   expect(out.match(/aria-label="Can swap"/g)).toHaveLength(3);
@@ -46,9 +46,9 @@ test("Make Captain shows only on a starter: a bench player's card has none; one 
 });
 
 test("the bar counts each swap, new Captain and buff as one; anything put back as saved counts none (spec/12)", () => {
-  // Canyon to the bench, Ruler made Captain, Bench Boost: 3 changes.
-  const s = run(NONE_TAPPED, { type: "select", id: "canyon" }, { type: "select", id: "cuzz" }, { type: "makeCaptain", id: "ruler" }, { type: "playBuff", buff: "benchBoost" });
-  expect(changeCount(s.saved, s.draft)).toBe(3);
+  // Canyon to the bench, Ruler made Captain, Double Captain: 3 changes.
+  const s = run(NONE_TAPPED, { type: "select", id: "canyon" }, { type: "select", id: "cuzz" }, { type: "makeCaptain", id: "ruler" }, { type: "playBuff", buff: "doubleCaptain" });
+  expect(changeCount(s.saved, s.draft, s.landed)).toBe(3);
   expect(text(view(s))).toContain("3 changes");
   // Each put back: the swap undone, the C back on Faker, the buff cancelled.
   const back = run(s, { type: "select", id: "cuzz" }, { type: "select", id: "canyon" }, { type: "makeCaptain", id: "faker" }, { type: "cancelBuff" });

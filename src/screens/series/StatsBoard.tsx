@@ -102,7 +102,7 @@ function Side({ end, team, line, place, root }: { end: End; team: string; line: 
         <Who person={line.person} team={team} coach={line.coach} sub={line.sub} root={root}>
           <Summary games={line.games} />
         </Who>
-        <ShirtTile team={team} size="row" className="series__shirt" />
+        <ShirtTile team={team} size="stats" className="series__shirt" />
         <Columns games={line.games.length}>
           {line.games.map((cell, i) => (
             <GameBox key={i} cell={cell} />

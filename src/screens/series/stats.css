@@ -68,14 +68,6 @@
 .series__half--away .series__shirt {
   order: -1;
 }
-.series__half .series__shirt {
-  align-self: stretch;
-  width: var(--m-series-stats-tile);
-  height: auto;
-}
-.series__half .series__shirt .shirt-tile__shirt {
-  width: var(--m-series-stats-shirt);
-}
 .series__half .series__chip .series__nm {
   font-size: var(--size-lead);
 }

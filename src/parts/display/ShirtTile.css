@@ -67,6 +67,14 @@
 .shirt-tile--head .shirt-tile__shirt {
   width: var(--m-points-card-shirt);
 }
+/* A player's in Series' stats (approved/series/, What binds 11): as tall as his row. */
+.shirt-tile--stats {
+  align-self: stretch;
+  width: var(--m-series-stats-tile);
+}
+.shirt-tile--stats .shirt-tile__shirt {
+  width: var(--m-series-stats-shirt);
+}
 /* A row's tile a step bigger (approved/live/, What binds 6): square, and the small tile's phone size in a window
    narrower than the top bar's one row. On a phone it is the small tile's. */
 .shirt-tile--big {

@@ -6,18 +6,22 @@ import { browserZone, LoadingPage, useSignIn } from "../../parts";
 import { useShownWeek } from "../../server/useShownWeek";
 import { FollowingLists } from "./FollowingLists";
 import { dataOf, type FollowedGames } from "./server";
+import { useServerCheers } from "./useServerCheers";
 
 const weeksQuery = api.following.weeks.followedWeeks;
 
 /**
  * Following on the server (spec/14): who you follow, who asks and who follows you, each key the server's own call; and
- * the feed, the latest gameweek past its deadline and the one before, scored on their games, the live one's as each series ends.
+ * the feed, the latest gameweek past its deadline and the one before, scored on their games, the live one's as each series ends;
+ * and the latest gameweek's cheers and jeers, sent from its rows.
  */
 export function ServerFollowing() {
   const { teamName } = useSignIn();
   const lists = useQuery(api.following.page.myFollowing, REGION_SEASON);
   const latest = useQuery(weeksQuery, REGION_SEASON);
   const before = useQuery(weeksQuery, latest && latest.latest > 1 ? { ...REGION_SEASON, gameweek: latest.latest - 1 } : "skip");
+  const cheers = useQuery(api.following.cheerStore.myCheers, REGION_SEASON);
+  const picker = useServerCheers();
   // With nobody followed in a week, its games aren't read.
   const latestGames = useShownWeek(latest?.managers.length ? latest : null);
   const beforeGames = useShownWeek(before?.managers.length ? before : null);
@@ -32,13 +36,16 @@ export function ServerFollowing() {
     { followed: before, games: beforeGames },
   ];
   const loading = read.some(({ followed, games }) => followed && followed.managers.length > 0 && games === undefined);
-  if (!lists || latest === undefined || loading) return <LoadingPage page="following" />;
+  if (!lists || latest === undefined || cheers === undefined || loading) return <LoadingPage page="following" />;
   const weeks = read.filter((week): week is FollowedGames => Boolean(week.followed && week.games));
   // A call refused, as when a request was withdrawn as you pressed Accept, reaches the page's error report; the lists are live, so they already show it.
   const asked = (call: (args: { entry: Id<"entries"> }) => Promise<null>) => (id: string) => void call({ entry: id as Id<"entries"> });
+  const data = dataOf(lists, weeks, cheers, browserZone());
   return (
     <FollowingLists
-      data={dataOf(lists, weeks, browserZone())}
+      data={data}
+      onCheer={picker.open}
+      sheet={picker.sheetOn(data)}
       account={teamName ?? null}
       onAccept={asked(accept)}
       onDecline={asked(drop)}

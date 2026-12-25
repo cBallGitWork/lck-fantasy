@@ -11,7 +11,7 @@ export interface Picking {
 }
 
 /** The kind the picker opens on. */
-const OPENS_ON: CheerKind = "cheer";
+export const OPENS_ON: CheerKind = "cheer";
 
 /** The picker on a manager and kind, its first line of that kind picked: as it opens, or as the kind changes. */
 export function pickerOn(data: FollowingData, managerId: string, kind: CheerKind = OPENS_ON): Picking {

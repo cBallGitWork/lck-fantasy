@@ -4,7 +4,8 @@ import type { AlertCounts, ListedAlert } from "../../../convex/admin/alerts";
 import type { RoleSpread } from "../../../convex/admin/priceSpread";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
-import { DOT, Empty, ErrorState, Field, formatWon, Loading, Modal, momentIn, NONE, OutlinedKey, PageFrame, PageHead, Select, SheetKeys, Table, TabPanel, Tabs } from "../../parts";
+import { TRIGGERS, type CheerLine, type NewLine } from "../../../convex/following/lines";
+import { CHEER_KINDS, CHEER_WORD, DOT, Empty, ErrorState, Field, formatWon, Loading, Modal, momentIn, NONE, OutlinedKey, PageFrame, PageHead, Select, SheetKeys, Table, TabPanel, Tabs } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
@@ -20,6 +21,8 @@ export type Press = "nextDay" | "weekEnd" | "playToEnd";
 /** A press, from the sim's moment the page showed when it was pressed. */
 type OnPress = (press: Press, at: number) => Promise<Played>;
 /** Start signs up that many test managers; Wipe clears the run. */
+/** The cheer lines' calls: the drafts loaded says how many were new. */
+export type LineCalls = { onDrafts: () => Promise<number>; onAdd: (line: NewLine) => Promise<unknown>; onApprove: (id: string) => Promise<unknown> };
 export type Run = { onStart: (managers: number) => Promise<unknown>; onWipe: () => Promise<unknown> };
 
 /** A moment as the Sim page shows it, in the admin's own zone with no label: `Thu 15 Jan 12:00am`, or the day alone. */
@@ -260,12 +263,86 @@ function Report({ report, onSeason }: { report: Read<SeasonReport>; onSeason?: (
   );
 }
 
-/** The admin section (Craig, 19 Nov 2026): a plain page with no picture, its Sim tab, its Alerts and
- *  the season's Report. */
+/** The cheer and jeer lines (spec/14, Lines): each waits until Approve, and only then can a manager send it. */
+function Lines({ lines, onDrafts, onAdd, onApprove }: { lines: Read<CheerLine[]> } & LineCalls) {
+  const [result, setResult] = useState<Read<string>>();
+  const [kind, setKind] = useState<CheerLine["kind"]>("cheer");
+  const [trigger, setTrigger] = useState<CheerLine["trigger"]>("any");
+  const [text, setText] = useState("");
+  const [weight, setWeight] = useState("1");
+  if (lines === undefined) return <Loading rows={3} />;
+  if (lines instanceof Error) return <Failed error={lines} />;
+  const press = async (call: () => Promise<string | undefined>) => {
+    setResult(undefined);
+    try {
+      setResult(await call());
+    } catch (e) {
+      setResult(asError(e));
+    }
+  };
+  const add = async () => {
+    // No line is ever deleted, so the count makes a new id each time.
+    await onAdd({ id: `added-${lines.length + 1}`, kind, trigger, text, weight: Number(weight) });
+    setText("");
+    return WORDS.added;
+  };
+  return (
+    <section className="admin__sim">
+      <div className="admin__presses">
+        <button type="button" className="admin__press" onClick={() => void press(() => onDrafts().then(WORDS.loaded))}>
+          {WORDS.loadDrafts}
+        </button>
+        <span className="quiet">{WORDS.approvedOf(lines.filter((line) => line.approved).length, lines.length)}</span>
+      </div>
+      <div className="admin__presses">
+        <Select label={WORDS.kindHead} value={kind} options={CHEER_KINDS.map((value) => ({ value, label: CHEER_WORD[value] }))} onChange={(value) => setKind(value as CheerLine["kind"])} />
+        <Select label={WORDS.fits} value={trigger} options={TRIGGERS.map((value) => ({ value, label: value }))} onChange={(value) => setTrigger(value as CheerLine["trigger"])} />
+        <Field label={WORDS.line} value={text} onChange={(e) => setText(e.target.value)} />
+        <Field label={WORDS.weight} type="number" min={1} value={weight} onChange={(e) => setWeight(e.target.value)} />
+        <button type="button" className="admin__press" onClick={() => void press(add)}>
+          {WORDS.addLine}
+        </button>
+      </div>
+      {result instanceof Error ? <Failed error={result} /> : result && <p role="status">{result}</p>}
+      {lines.length === 0 ? (
+        <Empty title={WORDS.noLines} />
+      ) : (
+        <Table
+          own="admin__alerts"
+          rows={lines}
+          rowKey={(line) => line.id}
+          columns={[
+            { key: "kind", head: WORDS.kindHead, cell: (line) => CHEER_WORD[line.kind] },
+            { key: "fits", head: WORDS.fits, className: "quiet", cell: (line) => line.trigger },
+            { key: "text", head: WORDS.line, cell: (line) => line.text },
+            {
+              key: "approve",
+              cell: (line) =>
+                line.approved ? (
+                  <span className="quiet">{WORDS.approved}</span>
+                ) : (
+                  <button type="button" className="admin__press" aria-label={`${WORDS.approve} ${line.text}`} onClick={() => void press(() => onApprove(line.id).then(() => undefined))}>
+                    {WORDS.approve}
+                  </button>
+                ),
+            },
+          ]}
+        />
+      )}
+    </section>
+  );
+}
+
+/** The admin section (Craig, 19 Nov 2026): a plain page with no picture, its Sim tab, its Alerts,
+ *  the season's Report and the cheer lines. */
 export function AdminPage({
   sim,
   alerts,
   report,
+  lines,
+  onDrafts,
+  onAdd,
+  onApprove,
   onPress,
   onStart,
   onWipe,
@@ -277,6 +354,7 @@ export function AdminPage({
   sim: Read<SimState>;
   alerts: Read<Alert[]>;
   report: Read<SeasonReport>;
+  lines: Read<CheerLine[]>;
   /** The Report's season picked, by year. */
   onSeason?: (year: number) => void;
   onPress: OnPress;
@@ -284,7 +362,8 @@ export function AdminPage({
   /** The admin's own time zone, which every moment is shown in. */
   zone: string;
   tab?: AdminTab;
-} & Run) {
+} & Run &
+  LineCalls) {
   const id = useId();
   const [tab, setTab] = useState(firstTab);
   return (
@@ -294,6 +373,7 @@ export function AdminPage({
         {tab === "Sim" && <Sim state={sim} onPress={onPress} onStart={onStart} onWipe={onWipe} zone={zone} />}
         {tab === "Alerts" && <Alerts alerts={alerts} onClose={onClose} zone={zone} />}
         {tab === "Report" && <Report report={report} onSeason={onSeason} />}
+        {tab === "Lines" && <Lines lines={lines} onDrafts={onDrafts} onAdd={onAdd} onApprove={onApprove} />}
       </TabPanel>
     </AdminFrame>
   );

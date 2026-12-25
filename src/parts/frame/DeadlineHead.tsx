@@ -15,6 +15,7 @@ import "./DeadlineHead.css";
 export function DeadlineHead({
   title,
   week,
+  label = DEADLINE,
   local,
   countdown,
   wide = false,
@@ -22,10 +23,12 @@ export function DeadlineHead({
   children,
 }: {
   title: string;
-  /** `Week 4`. */
-  week: string;
+  /** `Week 4`; none where the page has no week to name. */
+  week?: string;
+  /** The word over the time: `Deadline`, or `Transfers open` between the splits; with no time, it stands on the backdrop alone (approved/between-splits/, What binds 2). */
+  label?: string;
   /** The deadline in the manager's own time: `Wed 7:45am`. */
-  local: string;
+  local?: string;
   /** `9h 45m`; empty once the last deadline has passed. */
   countdown: string;
   wide?: boolean;
@@ -38,18 +41,26 @@ export function DeadlineHead({
   return (
     <header className={cx("deadline-head", wide && "deadline-head--wide", views !== undefined && "deadline-head--views")}>
       <h1 className="deadline-head__title">{title}</h1>
-      <span className="deadline-head__week">
-        {week}
-        {children}
-      </span>
+      {(week !== undefined || children !== undefined) && (
+        <span className="deadline-head__week">
+          {week}
+          {children}
+        </span>
+      )}
       {views !== undefined && <span className="deadline-head__views">{views}</span>}
       <div className="deadline-head__due">
         <Backdrop className="deadline-head__backdrop" />
         <p className="deadline-head__deadline">
-          <span className="deadline-head__label">{DEADLINE}</span>{" "}
-          <b>
-            <Time local={local} sans />
-          </b>
+          {local === undefined ? (
+            <b className="deadline-head__over">{label}</b>
+          ) : (
+            <>
+              <span className="deadline-head__label">{label}</span>{" "}
+              <b>
+                <Time local={local} sans />
+              </b>
+            </>
+          )}
         </p>
         {countdown && (
           <p className={cx("deadline-head__count num", figures.length > 2 && "deadline-head__count--long")}>

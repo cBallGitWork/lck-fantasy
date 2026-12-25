@@ -164,6 +164,8 @@ export const measure = {
   /** Overall's tier crest (plate.md, Colour): 24 wide in a row, 48 on Home's head; 48 by 40, as its drawing. */
   tierCrest: 24,
   tierCrestHome: 48,
+  /** Beside the season so far, between the splits (approved/between-splits/). */
+  tierCrestLarge: 64,
   cardKey: 120,
   /** A buff's gold icon (approved/pick-team/, Craig, 19 Nov 2026). */
   buffIcon: 36,

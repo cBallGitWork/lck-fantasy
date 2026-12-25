@@ -186,6 +186,20 @@
   margin: 0;
 }
 
+/* Shut, between the splits (approved/between-splits/, What binds 3): a thin solid edge, as a dashed one can be filled,
+   and its role over it is all it says. */
+.empty-slot--shut {
+  min-height: 0;
+  padding-bottom: 0;
+}
+.empty-slot--shut .empty-slot__place {
+  outline: var(--m-rule) solid var(--rule);
+  outline-offset: calc(-1 * var(--m-rule));
+}
+.empty-slot--shut .empty-slot__takes {
+  display: none;
+}
+
 /* The phone: a short row. The role's icon, the plus on the dashed place, then its line; the Flex's role over its line. */
 @media (max-width: 600px) {
   .empty-slot,
@@ -223,6 +237,9 @@
     align-self: center;
     margin: 0 0 0 var(--s-2);
     font-size: var(--size-sub);
+  }
+  .empty-slot--shut:not(.starter-slot--bench) .empty-slot__takes {
+    display: block;
   }
   .empty-slot--named .starter-slot__role-name {
     display: block;

@@ -2,7 +2,9 @@ import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { browserZone, NeedsTeam, timeIn, useDevState, type BuffState } from "../../parts";
 import { BUY_SEARCH, SELL_SEARCH } from "../../paths";
+import { BREAK } from "../../fixtures/break";
 import { previewNow } from "../../fixtures/weeks";
+import { BreakPage } from "../../rift";
 import { PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_NOW, TRANSFERS_PICTURE } from "./fixtures";
 import { confirmTransfers, type Confirm } from "./confirm";
 import { opening, type Asked } from "./opening";
@@ -41,6 +43,8 @@ interface DevOpening {
   page?: Partial<TransfersPageProps>;
   /** Remake already played. */
   remade?: true;
+  /** Between the splits (approved/between-splits/). */
+  between?: true;
 }
 
 /** The pictures' states (docs/design/approved/transfers/README.md), each opened by `?state=` in dev. */
@@ -51,6 +55,7 @@ const DEV: Record<string, DevOpening> = {
   "ask-remake": { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN, asking: REMAKE.name } },
   remake: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN }, remade: true },
   loading: { page: { shut: LOADING } },
+  "break-transfers": { between: true },
 };
 
 /** A week once Remake is played (spec/06): every transfer free, those confirmed before it too, their hits dropped. */
@@ -92,6 +97,7 @@ function MadeUpTransfers({ asked }: { asked: Asked }) {
   /** Remake this week: on once played, greyed in a week already unlimited (spec/06), else free to play. */
   const remake: BuffState = remakeOn ? { kind: "on" } : week.rules.unlimited ? { kind: "unavailable", why: WORDS.alreadyUnlimited } : { kind: "available" };
 
+  if (dev?.between) return <BreakPage page="transfers" data={BREAK} />;
   return (
     <TransfersPage
       {...TRANSFERS_NOW}

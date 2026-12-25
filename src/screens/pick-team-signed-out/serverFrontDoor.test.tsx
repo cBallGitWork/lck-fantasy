@@ -7,24 +7,24 @@ import type { EffectCallback } from "react";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { PATHS } from "../../paths";
 import { browserZone, momentIn, NO_SIGN_IN, SignInProvider, teamFull } from "../../parts";
-import { MS_PER_MINUTE } from "../../../shared/time";
+import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { expectInOrder, htmlAt, htmlOn, noop, plain, routerAt } from "../../testing/render";
 import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { SCHEDULE } from "../../testing/serverWeek";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import type { FrontDoorProps } from "./FrontDoor";
-import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, keepGuestSquad, readGuestSquad } from "./guestSquad";
+import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
 import { WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, schedule: undefined as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn() }));
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, schedule: undefined as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn() }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":weekSchedule") ? server.schedule : server.frontDoor;
+    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? server.between : name.endsWith(":weekSchedule") ? server.schedule : server.frontDoor;
   },
   useMutation: () => server.save,
 }));
@@ -77,6 +77,7 @@ beforeEach(() => {
   server.frontDoor = reads(PLAYERS);
   server.schedule = SCHEDULE;
   server.hasTeam = undefined;
+  server.between = null;
   server.save.mockReset().mockResolvedValue(null);
 });
 
@@ -93,6 +94,34 @@ function open(signedIn = false, router = routerAt(PATHS.createTeam)) {
 }
 
 const SAVE_OFF = new RegExp(`disabled="">${WORDS.save}`);
+
+// Spec/09: between the splits nobody can pick a team or make an account (approved/between-splits/, The front door).
+describe("between the splits", () => {
+  const OPENS = Date.UTC(2027, 6, 7, 7, 45);
+  const BETWEEN = { simNow: OPENS - 9 * MS_PER_DAY, split: 1, name: "Split 1", gameweek: 11, next: { split: 2, name: "Split 2", opensAt: OPENS, deadline: OPENS + 14 * MS_PER_DAY }, teams: [{ id: "t1", code: "T1" }, { id: "gen", code: "GEN" }] };
+
+  test("it says when picking opens, and offers nothing to pick or save", () => {
+    server.between = BETWEEN;
+    const { markup } = open();
+    expectInOrder(plain(markup), ["Split 1 is over", "Picking opens", momentIn(OPENS, browserZone(), { date: true, dayName: false }), "9d", "Your team", "T1", "GEN", "LCK 2027 Split 2", "First deadline", "Squad", "Bench"]);
+    expect(plain(markup)).not.toMatch(/Pick your squad|Auto-fill|Save team|Transfers open/);
+    expect(markup.match(/empty-slot--shut/g)).toHaveLength(9);
+  });
+
+  test("it works with no dates out, when there is nobody on sale to read", () => {
+    server.between = { ...BETWEEN, next: null };
+    server.frontDoor = null;
+    const out = plain(open().markup);
+    expectInOrder(out, ["Split 1 is over", "LCK 2027", "Your team", "T1"]);
+    expect(out).not.toMatch(/Picking opens|First deadline/);
+  });
+
+  test("the team chosen is kept in the browser for sign-up, and marked when the page opens again", () => {
+    server.between = BETWEEN;
+    keepGuestTeam(browser, "gen");
+    expect(open().markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<button).)*GEN/);
+  });
+});
 
 // A tester on the old page (24 Dec 2026): a deadline with no date or countdown.
 describe("the head's deadline on the server", () => {

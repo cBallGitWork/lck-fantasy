@@ -36,6 +36,8 @@ export const addTestManagers = internalMutation({
   handler: async (ctx, { year, plan, groups: given, only, from = 0 }) => {
     const groups = given ?? planOf(plan);
     const total = testManagerCount(groups);
+    if (only !== undefined && !groups.some((one) => one.competitions.includes(only))) throw new Error(`None of the run's test managers play the ${only}.`);
+    const plays = (competition: string) => only === undefined || competition === only;
     const to = Math.min(from + BATCH, total);
     const at = await now(ctx);
     const seasons = new Map<string, SeasonForTestManagers>();
@@ -43,7 +45,7 @@ export const addTestManagers = internalMutation({
     for (let n = from; n < to; n++) {
       const random = seeded(n + 1);
       const roll = rollTestManager(n, DATA.names, DATA.countries, random);
-      for (const competition of competitionsOf(n, groups).filter((one) => only === undefined || one === only)) {
+      for (const competition of competitionsOf(n, groups).filter(plays)) {
         const season = seasons.get(competition) ?? (await seasonForTestManagers(ctx, competition, year, at));
         seasons.set(competition, season);
         const favourite = rollFavouriteTeam(season.teamCodes, DATA.favouriteTeams, DATA.otherTeams, random);
@@ -65,7 +67,8 @@ export const addTestManagers = internalMutation({
     }
     await markPlaying(ctx, to < total);
     if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, only, from: to });
-    return { added, upTo: to, of: total };
+    const signedUp = (count: number) => Array.from({ length: count }, (_, n) => n).filter((n) => competitionsOf(n, groups).some(plays)).length;
+    return { added, upTo: signedUp(to), of: signedUp(total) };
   },
 });
 

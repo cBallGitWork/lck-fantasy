@@ -37,6 +37,9 @@ const NATIONALITIES: Record<string, ReadonlyMap<string, string>> = {
 /** A player's nationality, by the handle his competition's roster gives him; undefined where the data has none. */
 export const nationalityOf = (competition: string, handle: string): string | undefined => NATIONALITIES[competition]?.get(handle);
 
+/** Whether a competition's players show a flag, so each needs a nationality. */
+export const showsFlags = (competition: string): boolean => competition in NATIONALITIES;
+
 /** Stores each of a competition's `codes` not stored yet, so its teams can be picked as favourites before
  *  any of its games is loaded (#893). One stored already is left: its games name it. */
 export async function storeTeams(ctx: MutationCtx, competition: string, codes: readonly string[]): Promise<void> {

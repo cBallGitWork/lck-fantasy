@@ -52,7 +52,8 @@ Notes:
 
 | Table | One row is | Key fields |
 |---|---|---|
-| `gameweeks` | one round of the fantasy game | season, number, split, deadline (UTC), first and last series, state (to come, live, final), the settings and stages it ran under (kept from its deadline), whether every entry's points are in, and which series, each at which storing, those points count |
+| `gameweeks` | one round of the fantasy game | season, number, split, deadline (UTC), first and last series, state (to come, live, final), whether every entry's points are in, and which series, each at which storing, those points count |
+| `gameweekSettings` | the settings one gameweek runs under | season, gameweek, the settings and stages (kept from its deadline); apart from its row, so the deadline job reads small rows |
 
 - A gameweek is a list of series, not a date range worked out in code. An admin can move a
   series between gameweeks, which covers postponements.

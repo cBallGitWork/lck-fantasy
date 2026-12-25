@@ -111,4 +111,4 @@ Cost to know: the repo is public, so Actions minutes are free. The lead's clock 
    read -rs "CONVEX_DEPLOY_KEY?Deploy key: " && export CONVEX_DEPLOY_KEY && npm run season:load -- lec 2027 <deployment>; unset CONVEX_DEPLOY_KEY
    ```
 
-A player's nationality is stored with him when his first game is loaded, from the region's rosters file.
+A player's nationality is stored with him when his first game is loaded, from the region's rosters file. A player with none there raises an admin alert.

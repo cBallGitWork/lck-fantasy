@@ -10,7 +10,7 @@ import { rawRow } from "./gameTables";
 import { raiseAlertOnce } from "../admin/alerts";
 import { gameEnd, groupSeries, pairKey } from "../world/series";
 import { competitionByName, findSeason, shownName } from "../world/season";
-import { nationalityOf } from "../world/teams";
+import { nationalityOf, showsFlags } from "../world/teams";
 import { inFinalGameweek } from "../gameweeks/gameweek";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
@@ -190,14 +190,22 @@ async function teamPlayedLater(ctx: QueryCtx, team: Id<"teams">, game: OeGame, s
 /** A player by the feed's id. He keeps the handle he was first stored under, which his picks and
  *  prices name him by, so a rename in the feed leaves his old games and new his owners' (#577); the
  *  feed's name in his latest game is kept beside it, for screens to show (Craig, 8 Dec 2026, #685).
- *  His nationality is his `league`'s roster's (spec/16, Flags). */
+ *  His nationality is his `league`'s roster's; an admin is told, once ever, of one it has none for (spec/16, Flags). */
 async function playerRow(ctx: MutationCtx, league: string, oeId: string, name: string, startedAt: number): Promise<Id<"players">> {
   const existing = await byOeId(ctx, "players", oeId);
   const nationality = nationalityOf(league, existing?.handle ?? name) ?? nationalityOf(league, name);
+  if (nationality === undefined && existing?.nationality === undefined && showsFlags(league)) await alertNoNationality(ctx, league, existing?.handle ?? name, startedAt);
   if (existing === null) return await ctx.db.insert("players", { handle: name, oeId, ...(nationality === undefined ? {} : { nationality }) });
   if (nationality !== undefined && existing.nationality !== nationality) await ctx.db.patch(existing._id, { nationality });
   if (shownName(existing) !== name && !(await playedLater(ctx, existing._id, startedAt))) await ctx.db.patch(existing._id, { name });
   return existing._id;
+}
+
+async function alertNoNationality(ctx: MutationCtx, league: string, handle: string, startedAt: number) {
+  const home = await competitionByName(ctx, league);
+  if (home === null) return; // no such region on this site, so no page to show a flag on
+  const season = (await findSeason(ctx, league, new Date(startedAt).getUTCFullYear()))?.season._id;
+  await raiseAlertOnce(ctx, { kind: "noNationality", message: `${league}: ${handle} has no nationality in the rosters file, so he shows no flag. Add it to data/${league.toLowerCase()}.`, names: [handle], season }, home, "ever");
 }
 
 /** Whether a player has a stored game that started after `startedAt`. */

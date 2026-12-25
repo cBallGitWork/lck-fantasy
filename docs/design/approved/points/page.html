@@ -143,7 +143,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
 /* 2. the head, two sides as Home's. Left: the page's name and the team's, Overall as one line with its move, both
    tier gaps. Right: the week between its pair of quiet keys (Schedule's), then the week's total on the backdrop
    with Final under it, Average and Highest either side. */
-.scene { padding: 6px 48px 0; display: grid; grid-template-columns: minmax(0, 1fr) 560px; column-gap: 56px; }
+.scene { padding: 6px 48px 0; display: grid; grid-template-columns: minmax(0, 1fr) 640px; column-gap: 40px; }
 .who { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 0 18px; }
 .ttl { display: flex; align-items: baseline; gap: 20px; white-space: nowrap; }
 .ttl h1 { font-weight: 900; font-size: 52px; line-height: 1; letter-spacing: -.035em; }
@@ -158,19 +158,20 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
 
 .tot { padding: 0 0 16px; }
 /* the week and its two steps: a pair of quiet outlined keys. Next is off at the latest week. */
-.wkn { display: flex; align-items: center; justify-content: center; gap: 14px; height: 44px; white-space: nowrap; }
+.wkn { display: flex; align-items: center; justify-content: center; gap: 14px; height: 44px; padding-right: 132px; white-space: nowrap; }
 .wkn h2 { font-weight: 900; font-size: 20px; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
 .step { flex: none; display: grid; place-items: center; width: 44px; height: 44px; box-shadow: inset 0 0 0 1px var(--rule); }
 .step.off { color: var(--off-ink); }
 .step.off svg { opacity: .5; }
 /* the total, bare, with Average and Highest either side (Home's Week 3 block), on the region's one backdrop;
    Final is the one chip, set under the figure it speaks for */
-.status { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; height: 116px; margin-top: 8px; }
+.status { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px 132px; align-items: center; height: 116px; margin-top: 8px; }
 .backdrop { position: absolute; z-index: -1; left: -36px; right: -48px; top: -12px; height: 136px; pointer-events: none; }
 .backdrop svg { width: 100%; height: 100%; }
 .status .side { display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; white-space: nowrap; }
 .status .side b { font-weight: 800; font-size: 36px; line-height: 1; }
 .status .side .lnk { padding-bottom: 2px; }
+.status .side > :first-child { height: 26px; }
 .status .total { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0 26px; }
 .status .total b { display: block; font-weight: 900; font-size: 100px; line-height: .84; letter-spacing: -.05em; }
 
@@ -327,8 +328,8 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
   .region a svg { width: 20px; height: 20px; }
   .acct { font-size: 14px; gap: 6px; }
-  /* all eight pages show (Home's): two rows of four, each row 44 high, nothing slides */
-  .nav { order: 9; width: calc(100% + 32px); margin: 0 -16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  /* the eight pages and Rules: three rows of three, each 44 high, nothing slides */
+  .nav { order: 9; width: calc(100% + 32px); margin: 0 -16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
   .nav a { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0; border-bottom-width: 0; }
   .nav a.on { box-shadow: inset 0 -3px 0 var(--ink); }
 
@@ -338,15 +339,18 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   .ttl { order: 1; gap: 10px; }
   .ttl h1 { font-size: 27px; }
   .ttl .tn { font-size: 15px; }
-  .wkn { order: 2; margin-top: 10px; gap: 8px; }
+  .wkn { order: 2; margin-top: 10px; gap: 8px; padding-right: 0; }
   .wkn h2 { font-size: 15px; }
   .wkn .step:first-child { margin-right: auto; } .wkn .step:last-child { margin-left: auto; }
-  .status { order: 3; height: 112px; margin-top: 12px; }
+  /* the total on its own across the backdrop, then Average, Highest and Perfect score side by side under it */
+  .status { order: 3; height: 176px; margin-top: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 112px 64px; }
+  .status .total { grid-column: 1 / -1; grid-row: 1; }
+  .status .side { grid-row: 2; align-self: end; }
   .backdrop { left: -16px; right: -16px; top: -10px; height: 122px; }
   .status .side { font-size: 15px; gap: 6px; }
   .status .side b { font-size: 28px; }
   /* Highest is a whole cell to tap */
-  .status a.side { align-self: stretch; justify-content: center; }
+  .status a.side { height: 60px; }
   .status .total { padding: 0 14px; gap: 8px; }
   .status .total b { font-size: 84px; }
   .overall { order: 4; gap: 7px; margin-top: 14px; }
@@ -493,7 +497,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   //   yours: three Stars, the Flop, three Killers, each [name, team, points, owned], by points. Owned is the
   //   season's one figure for him (fixes-2.md, and Stats' for the Killers).
   const P = {
-    lck: { week: "LCK Cup Week 3", prev: "Week 2", next: "Week 4", raw: 22, captains: 36,
+    lck: { week: "LCK Cup Week 3", perfect: 142, prev: "Week 2", next: "Week 4", raw: 22, captains: 36,
       gaps: [["≈6", "pts to Diamond IV"], ["≈5", "pts clear of Emerald II"]],
       pts: { Zeus: 14, Canyon: 12, Faker: 33, Ruler: 17, Delight: 8, Siwoo: 9, kkOma: 16, Bdd: null, Cuzz: 9 },
       series: [
@@ -502,7 +506,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
       ],
       results: [["Wed", "T1", "HLE", "2–1"], ["Wed", "GEN", "KT", "2–0"], ["Thu", "DK", "NS", "2–0"], ["Thu", "BRO", "DNS", "1–2"], ["Fri", "KT", "BFX", "2–1"], ["Fri", "NS", "KRX", "0–2"], ["Sat", "T1", "DK", "2–0"], ["Sat", "GEN", "HLE", "2–1"], ["Sun", "KRX", "BRO", "2–0"], ["Sun", "BFX", "DNS", "1–2"]],
       yours: { Stars: [["Faker", "T1", 33, "46%"], ["Ruler", "GEN", 17, "38%"], ["kkOma", "T1", 16, "18%"]], Flop: [["Delight", "HLE", 8, "19%"]], Killers: [["Chovy", "GEN", 15, "41%"], ["Peyz", "T1", 13, "33%"], ["Keria", "T1", 12, "47%"]] } },
-    lec: { week: "LEC Winter Week 3", prev: "Week 2", next: "Week 4", raw: 23, captains: 31,
+    lec: { week: "LEC Winter Week 3", perfect: 135, prev: "Week 2", next: "Week 4", raw: 23, captains: 31,
       gaps: [["≈4", "pts to Diamond IV"], ["≈7", "pts clear of Emerald II"]],
       pts: { BrokenBlade: 10, Razork: 8, Caps: 34, Caliste: 21, Mikyx: 8, Larssen: 7, GrabbZ: 8, Vladi: null, Elyoya: 8 },
       series: [
@@ -564,7 +568,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Points" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#"${n === "Points" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
@@ -588,6 +592,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
         <div class="side"><span>Average</span><b class="n">${L.average}</b></div>
         <div class="total"><b class="n">${L.total}</b><span class="final">${L.state}</span></div>
         <a class="side" href="#"><span class="lnk go">Highest</span><b class="n">${L.highest}</b></a>
+        <div class="side perfect"><span>Perfect score</span><b class="n">${P.perfect}</b></div>
       </div>
     </div>
   </section>`;

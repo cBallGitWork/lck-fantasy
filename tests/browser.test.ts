@@ -229,6 +229,33 @@ test("Compare opens with focus on the first key drawn: Close on the desk, Change
   await page.close();
 }, 180_000);
 
+test("a phone's More opens the pages its row doesn't hold; Esc and a press outside shut it, and a page chosen opens with it shut", async () => {
+  const page = await open(PATHS.home);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bar = page.locator(".top-bar__items");
+  const more = bar.getByRole("button", { name: WORDS.morePages });
+  await more.waitFor(DRAWN);
+  expect(await bar.getByRole("link").allTextContents()).toEqual([SCREEN_NAME.home, SCREEN_NAME.pickTeam, SCREEN_NAME.transfers, SCREEN_NAME.points]);
+  const list = page.locator(".top-bar__more");
+  await more.click();
+  expect(await list.getByRole("link").allTextContents()).toEqual([SCREEN_NAME.leagues, SCREEN_NAME.stats, REGION.name, SCREEN_NAME.live, WORDS.rules]);
+  await page.keyboard.press("Escape");
+  expect(await list.count()).toBe(0);
+  await expectFocus(more, "More");
+  await more.click();
+  await page.mouse.click(200, 700);
+  await list.waitFor({ state: "detached" });
+  await more.click();
+  await list.getByRole("link", { name: SCREEN_NAME.stats, exact: true }).click();
+  await page.waitForURL(`**${PATHS.stats}`);
+  await list.waitFor({ state: "detached" });
+  // On one of its pages More carries the underline, and that page's row is marked.
+  await page.locator(".top-bar__item--on", { hasText: WORDS.morePages }).waitFor(DRAWN);
+  await more.click();
+  expect(await list.locator('[aria-current="page"]').textContent()).toBe(SCREEN_NAME.stats);
+  await page.close();
+}, 180_000);
+
 test("Compare's two names step down together until each stands on one line, whatever its letters' widths", async () => {
   const page = await open(pathTo(compareGo("faker")));
   await page.locator(".compare__head[data-names]").waitFor(DRAWN);

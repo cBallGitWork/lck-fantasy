@@ -4,10 +4,14 @@ import { GoLink } from "../controls/GoLink";
 import { Menu, type MenuItem } from "../controls/Menu";
 import { RegionBadge } from "../display/RegionBadge";
 import { cx } from "../util/cx";
+import { usePhone } from "../util/usePhone";
 import { LOG_IN, WORDS } from "../words";
 import "./TopBar.css";
 
 const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live", "rules"] as const;
+
+/** The pages in a phone's one row; the rest are under its More (plate.md, The phone; Craig, 25 Dec 2026). */
+const PHONE_ROW: readonly TopBarItem[] = ["home", "pickTeam", "transfers", "points"];
 
 /** Shown last, to an admin alone (spec/15, Playing along). */
 const ADMIN_ITEM = "admin";
@@ -48,12 +52,31 @@ function RegionSwitch() {
   );
 }
 
+/** A phone's More: the pages its row doesn't hold, a list on the band over the page. Its key is underlined while you are on one of them. */
+function More({ pages, active, seriesLive }: { pages: readonly TopBarItem[]; active?: TopBarItem; seriesLive: boolean }) {
+  return (
+    <Menu
+      label={
+        <>
+          {WORDS.morePages}
+          <span className="top-bar__more-arrow" aria-hidden="true">
+            ▾
+          </span>
+        </>
+      }
+      items={pages.map((key) => ({ label: itemName(key), go: itemGo(key), on: key === active, live: key === "live" && seriesLive }))}
+      className={cx("top-bar__item", pages.some((key) => key === active) && "top-bar__item--on")}
+      listClassName="top-bar__more"
+    />
+  );
+}
+
 /**
  * The same on every screen (plate.md, Parts): Flol, the eight pages and Rules with the one you are on bold and
  * underlined (Live's dot only while a series is live, UI-012), the region switcher, then the account
  * menu. A visitor (`account` null) gets Stats, Schedule and Rules, then `Log in ›`. An admin has Admin after them. On a window narrower than
- * the one row the pages take a row of their own under it, and on a phone three rows of three, an admin's two of five: every
- * page shows, nothing slides and nothing folds into a menu (plate.md, The phone).
+ * the one row the pages take a row of their own under it, and on a phone that row is four pages
+ * and More, which opens the rest over the page. A visitor's few pages need no More. Nothing slides (plate.md, The phone).
  */
 export function TopBar({
   active,
@@ -79,13 +102,16 @@ export function TopBar({
 }) {
   const shared: readonly TopBarItem[] = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
   const items: readonly TopBarItem[] = admin ? [...shared, ADMIN_ITEM] : shared;
+  const folds = usePhone() && account !== null;
+  const inRow = folds ? PHONE_ROW : items;
+  const underMore = items.filter((key) => !inRow.includes(key));
   return (
-    <nav className={cx("top-bar", admin && "top-bar--admin")} aria-label={PRODUCT}>
+    <nav className="top-bar" aria-label={PRODUCT}>
       <GoLink className="top-bar__word" go={{ to: PATHS.home }}>
         {PRODUCT}
       </GoLink>
-      <div className="top-bar__items">
-        {items.map((key) => (
+      <div className={cx("top-bar__items", folds && "top-bar__items--folds")}>
+        {inRow.map((key) => (
           <GoLink
             key={key}
             go={itemGo(key)}
@@ -95,6 +121,7 @@ export function TopBar({
             {itemName(key)}
           </GoLink>
         ))}
+        {folds && <More pages={underMore} active={active} seriesLive={seriesLive} />}
       </div>
       <span className="top-bar__space" />
       <RegionSwitch />

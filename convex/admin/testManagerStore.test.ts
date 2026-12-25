@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import lckTeams from "../../data/lck/teams.json";
+import lecTeams from "../../data/lec/teams.json";
+import testManagerData from "../../data/testManagers.json";
 import { internal } from "../_generated/api";
 import { budgetProblems } from "../squads/budget";
 import { squadProblems, type Squad } from "../squads/squad";
 import { LEC_2027 } from "../leagues/store.setup";
-import { LCK_2027, pickOfPrice, pricesFor } from "../world/season";
+import { LCK_2027, LEC_2027 as LEC_SEASON, pickOfPrice, pricesFor } from "../world/season";
 import { inKnockouts } from "../signIn/store.setup";
-import { add, LCK, world, type World } from "./testManagerStore.setup";
+import { add, LCK, world, YEAR, type World } from "./testManagerStore.setup";
 
 /** How many of his favourite team's picks each loyal test manager's squad holds. */
 const picksOfOwnTeam = (t: World) =>
@@ -78,6 +80,39 @@ describe("test managers sign up as managers do (#400)", () => {
     expect(await add(t, 7)).toEqual({ added: 2, upTo: 7, of: 7 });
     expect(await t.run((ctx) => ctx.db.query("entries").collect())).toHaveLength(7);
   });
+
+  test("the LEC's are European: one who plays both is one person, with each region's own favourite team (#897)", async () => {
+    const t = await world();
+    await t.run(async (ctx) => {
+      for (const team of lecTeams.teams) await ctx.db.insert("teams", { name: team.name, oeId: team.oeId });
+    });
+    await t.mutation(internal.world.season.loadSeason, { data: LEC_SEASON });
+    await t.mutation(internal.admin.testManagerStore.addTestManagers, {
+      year: YEAR,
+      groups: [
+        { competitions: [LCK, LEC_SEASON.competition.name], managers: 4 },
+        { competitions: [LEC_SEASON.competition.name], managers: 4 },
+      ],
+    });
+    const managers = await t.run(async (ctx) =>
+      Promise.all((await ctx.db.query("managers").collect()).map(async (manager) => {
+        const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
+        const favourites = await Promise.all(entries.map(async (entry) => (await ctx.db.get(entry.favouriteTeam))!.oeId));
+        return { account: manager.account, country: manager.country, favourites };
+      })),
+    );
+    const lck = new Set(lckTeams.teams.map((team) => team.oeId));
+    const lec = new Set(lecTeams.teams.map((team) => team.oeId));
+    const european = Object.keys(testManagerData.regions.LEC.countries);
+    const both = managers.filter((m) => m.favourites.length === 2);
+    const lecOnly = managers.filter((m) => m.favourites.length === 1);
+    expect([both.length, lecOnly.length]).toEqual([4, 4]);
+    for (const { favourites } of both) expect([lck.has(favourites[0]!), lec.has(favourites[1]!)]).toEqual([true, true]);
+    for (const { country, favourites } of lecOnly) {
+      expect(european).toContain(country);
+      expect(lec.has(favourites[0]!)).toBe(true);
+    }
+  }, 60_000);
 
   test("a competition with no teams in data is said so, not skipped", async () => {
     const t = await world();

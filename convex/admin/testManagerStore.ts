@@ -29,10 +29,11 @@ const group = v.object({ competitions: v.array(v.string()), managers: v.number()
 
 /** Signs up a run's test managers from number `from`, `BATCH` at a time, each batch scheduling the
  *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json
- *  (`sim`, `january`), or `groups` given instead. */
+ *  (`sim`, `january`), or `groups` given instead. With `only`, just that competition's half of it: the LEC
+ *  opening alone, the LCK's joining on a later run (spec/10, The road to launch). */
 export const addTestManagers = internalMutation({
-  args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), from: v.optional(v.number()) },
-  handler: async (ctx, { year, plan, groups: given, from = 0 }) => {
+  args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), only: v.optional(v.string()), from: v.optional(v.number()) },
+  handler: async (ctx, { year, plan, groups: given, only, from = 0 }) => {
     const groups = given ?? planOf(plan);
     const total = testManagerCount(groups);
     const to = Math.min(from + BATCH, total);
@@ -42,7 +43,7 @@ export const addTestManagers = internalMutation({
     for (let n = from; n < to; n++) {
       const random = seeded(n + 1);
       const roll = rollTestManager(n, DATA.names, DATA.countries, random);
-      for (const competition of competitionsOf(n, groups)) {
+      for (const competition of competitionsOf(n, groups).filter((one) => only === undefined || one === only)) {
         const season = seasons.get(competition) ?? (await seasonForTestManagers(ctx, competition, year, at));
         seasons.set(competition, season);
         const favourite = rollFavouriteTeam(season.teamCodes, DATA.favouriteTeams, DATA.otherTeams, random);
@@ -63,7 +64,7 @@ export const addTestManagers = internalMutation({
       }
     }
     await markPlaying(ctx, to < total);
-    if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, from: to });
+    if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, only, from: to });
     return { added, upTo: to, of: total };
   },
 });

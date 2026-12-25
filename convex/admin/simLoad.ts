@@ -1,4 +1,5 @@
-// The 2026 sim's snapshot loaded into a deployment (#624): the season, Oracle's Elixir's rows a match
+// What loads a season into a deployment, as a list of steps: the 2026 sim's, and a real one's (#893). The
+// 2026 sim's snapshot loaded into a deployment (#624): the season, Oracle's Elixir's rows a match
 // day at a time, each game's Leaguepedia page, the clock set just before gameweek 1's deadline, and an alert
 // for any game no series holds, which is dated by that clock. One list
 // of steps, run by scripts/load-sim.mjs on staging and by admin/sim.test.ts in memory, so both load
@@ -9,14 +10,15 @@ import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { oeGames, type OeRow } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { addTo } from "../../shared/addTo";
+import type { SeasonFile } from "../world/season";
 import { runStart } from "./clock";
 
 /** One internal mutation to run, with its arguments and what it loads, for the script's progress. */
-export type SimLoadStep = { label: string; fn: FunctionReference<"mutation", "internal">; args: Record<string, unknown> };
+export type LoadStep = { label: string; fn: FunctionReference<"mutation", "internal">; args: Record<string, unknown> };
 
 /** The steps that load the sim from Oracle's Elixir's `rows` and Leaguepedia's `pages`, by page
  *  key, in order. Throws on a sim game with no page, so a short snapshot is never loaded silently. */
-export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, unknown>): SimLoadStep[] {
+export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, unknown>): LoadStep[] {
   const played = simRows(SIM_PLAN, rows);
   const days = new Map<string, OeRow[]>();
   for (const row of played) {
@@ -38,4 +40,33 @@ export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, 
     { label: "clock", fn: internal.admin.clock.startSimClock, args: { at: runStart(LCK_2026_SIM.gameweeks.map((gameweek) => Date.parse(gameweek.deadline))) } },
     { label: "games in no series", fn: internal.feeds.settled.alertUnplacedGames, args: { competition: SIM_PLAN.league, year: SIM_PLAN.year } },
   ];
+}
+
+/** The run of test managers a closed test plays with, in data/testManagers.json (spec/10, The road to launch). */
+const CLOSED_TEST_PLAN = "january";
+
+/** What loads a real season from its file, and the lines that say so first: the season, its teams, and, while
+ *  sign-up is closed, its test managers, who never play the public game (spec/15, Where). Every step can run
+ *  again and change nothing. Refused for a file with made-up or finished weeks, such as the LCK's 2027 one. */
+export function seasonLoadSteps(data: SeasonFile): { about: string[]; steps: LoadStep[] } {
+  const { competition: { name }, year, gameweeks, prices, settings } = data;
+  const begun = gameweeks.filter((gameweek) => gameweek.state !== "toCome").map((gameweek) => gameweek.number);
+  if (data.madeUp || begun.length > 0) {
+    const why = [...(data.madeUp ? ["it is marked made up"] : []), ...(begun.length > 0 ? [`gameweeks ${begun.join(", ")} aren't still to come`] : [])];
+    throw new Error(`The ${name}'s ${year} season file isn't a real season to load: ${why.join(", and ")}.`);
+  }
+  const codes = [...new Set(prices.flatMap(({ picks }) => picks.map((pick) => pick.team)))].sort();
+  const closed = !settings.signUpOpen;
+  return {
+    about: [
+      `the ${name}'s ${year} season: ${gameweeks.length} gameweeks, the first deadline ${gameweeks[0]!.deadline}`,
+      `its ${codes.length} teams: ${codes.join(", ")}`,
+      closed ? `its closed test's test managers (the ${CLOSED_TEST_PLAN} plan)` : "no test managers: its sign-up is open to everyone",
+    ],
+    steps: [
+      { label: "season", fn: internal.world.season.loadSeason, args: { data } },
+      { label: "teams", fn: internal.world.teams.loadTeams, args: { competition: name, codes } },
+      ...(closed ? [{ label: "test managers, signing up in batches", fn: internal.admin.testManagerStore.addTestManagers, args: { year, plan: CLOSED_TEST_PLAN, only: name } }] : []),
+    ],
+  };
 }

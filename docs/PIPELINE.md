@@ -1,5 +1,7 @@
 # The build pipeline
 
+**Contents:** [The workflows](#the-workflows) · [Secrets and the variable](#secrets-and-the-variable) · [The main ruleset](#the-main-ruleset) · [Labels](#labels) · [Setup, in order](#setup-in-order) · [Loading a real season onto a site](#loading-a-real-season-onto-a-site)
+
 Issues get built, reviewed and merged on GitHub without a chat session. It is ported from draft-platform and cut down for a repo with no app yet. Nothing runs until the setup steps at the end are done: every workflow says what is missing and stops green.
 
 ## The workflows
@@ -97,3 +99,16 @@ Never print a secret: paste it at `gh secret set`'s prompt, or pipe it in.
 10. *Done 14 Nov 2026.* Switch on: `gh variable set PIPELINE_ON --body true -R cBallGitWork/lck-fantasy`.
 
 Cost to know: the repo is public, so Actions minutes are free. The lead's clock is 4 short passes a day, about 120 minutes a month, plus one pass for each build that ends and each build label; a build is up to 75 minutes, 2 at a time. `PIPELINE_ON` is the off switch, not a budget.
+
+## Loading a real season onto a site
+
+`npm run season:load` stores one region's season file (`data/<region>/season-<year>.json`) on a named Convex deployment: the season, its teams and, while its sign-up is closed, its half of January's test managers (`data/testManagers.json`; [spec/15](../spec/15-beta-testing.md)). It refuses a file with made-up or finished weeks. Run again, it changes nothing.
+
+1. See what it would load, with no key: `npm run season:load -- lec 2027 <deployment> --check`.
+2. Load it. This asks for the deployment's deploy key without showing it, and refuses another deployment's:
+
+   ```bash
+   read -rs "CONVEX_DEPLOY_KEY?Deploy key: " && export CONVEX_DEPLOY_KEY && npm run season:load -- lec 2027 <deployment>; unset CONVEX_DEPLOY_KEY
+   ```
+
+A player's nationality is stored with him when his first game is loaded, from the region's rosters file.

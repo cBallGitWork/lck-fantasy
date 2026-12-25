@@ -178,6 +178,21 @@ describe("re-running a load", () => {
   });
 
   // spec/11-live-points.md, Final: "shown under the new name" (Craig, 8 Dec 2026), whatever order games load in.
+  test("a player is stored with the nationality his league's roster gives him, and one stored before gets it on his next load (spec/16, Flags)", async () => {
+    const t = convexTest(schema, modules);
+    // Clozer's rows as an LEC player on 2027's roster, under a feed id of his own; of the rest only Hype is on it too.
+    const rows = OE_FIXTURE_ROWS.map((row) => ({ ...row, league: "LEC", ...(row.playername === "Clozer" ? { playername: "Yike" } : {}) }));
+    const loadLec = () => t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: "LEC" });
+    const nationalities = () => t.run(async (ctx) => (await ctx.db.query("players").collect()).filter((player) => player.nationality !== undefined).map(({ handle, nationality }) => [handle, nationality]));
+    await loadLec();
+    expect(await nationalities()).toEqual([["Yike", "Sweden"], ["Hype", "South Korea"]]);
+    await t.run(async (ctx) => {
+      for (const player of await ctx.db.query("players").collect()) await ctx.db.patch(player._id, { nationality: undefined });
+    });
+    await loadLec();
+    expect(await nationalities()).toEqual([["Yike", "Sweden"], ["Hype", "South Korea"]]);
+  });
+
   test("an older game corrected after a rename leaves the new names, a player's and a team's; a later game back under the old ones shows them", async () => {
     const t = convexTest(schema, modules);
     /** The fixture's series again, `days` later. */

@@ -50,6 +50,15 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     expect(await confirm(2, [clozer, scout])).toMatchObject({ hit: 0 });
   });
 
+  test("TR-436: a Split 1 player picked again is bought at Split 2's price, so his Split 1 rise isn't halved again (spec/02, Selling)", async () => {
+    const { saveSplitTeam, deadline, read, price } = await split2();
+    await price(zeus, 2, won("Zeus") + m(1));
+    await saveSplitTeam(2, SQUAD);
+    await deadline();
+    expect((await read(1))!.buyPrices["player:Zeus"]).not.toBe(won("Zeus") + m(1));
+    expect((await read(2))!.buyPrices["player:Zeus"]).toBe(won("Zeus") + m(1));
+  });
+
   test("a new team is held to the split's budget and the squad's rules", async () => {
     const { saveSplitTeam, price } = await split2();
     await price(faker, 2, won("Faker") + m(9));

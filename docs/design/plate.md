@@ -37,8 +37,8 @@ from memory.
 - The page is 1440 at its widest. The top bar is 72 high with 48 each side; on a phone the sides are 16.
 - The head: the page's name, or your team's name, at the left; the head figure on its backdrop at the
   right. On a phone the head figure keeps the width and the backdrop.
-- Under the head, sections: a section head in display capitals with its link, then ruled rows. No box
-  round a section. Sections end level across columns, with no dead stretch under one.
+- Under the head, sections: on a page of several, each section's head on a band (Parts), then ruled
+  rows. No box round a section. Sections end level across columns, with no dead stretch under one.
 - The thing you act on is in the first screen: above 900 at 1440, in the first 844 on a phone.
 - The foot is Riot's notice with Help, Privacy and Terms at its right, on every page.
 - Gaps come from one scale: 4, 8, 12, 16, 24, 32, 48, 64. A gap in a reference page that is off
@@ -48,14 +48,14 @@ from memory.
 
 - Two families. Unbounded, the wide display face: a page's head figure, its title, section heads, a
   big total and player names. Pretendard for everything else.
-- Section heads are display capitals (16, weight 900). Labels are small capitals (13, weight 800),
-  never letter-spaced: the design check fails capitals with tracking. Body is 16, weight 500. Figures
+- Section heads are display capitals, weight 900: 20 on a band, 18 on a band on a phone, 16 with no
+  band. Labels are small capitals (13, weight 800), never letter-spaced: the design check fails capitals with tracking. Body is 16, weight 500. Figures
   are tabular.
 - Nothing under 12. A player's name is one size within a set, never shrunk to fit: the layout gives
   it room.
-- Ten sizes, each with one job: 12 a table's head, a tag, the smallest note; 13 a small-capitals
+- Eleven sizes, each with one job: 12 a table's head, a tag, the smallest note; 13 a small-capitals
   label; 14 secondary lines, chips, the foot; 16 body words, the top bar, a section head, a key;
-  18 a player's name in a row; 22 a row's figure, a sub-head; 30 the wordmark, a big figure in a
+  18 a player's name in a row, a band's head on a phone; 20 a band's head; 22 a row's figure, a sub-head; 30 the wordmark, a big figure in a
   row, a name on a card; 52 a page's name in its head, a head's smaller figure; 96 a big total;
   168 Home's countdown. A size in a reference page that is off this list takes the nearest when
   its page is built.
@@ -81,6 +81,8 @@ this table.
 | `--lower-head`, `--lower-head-far` | pale sky at 84% | navy at 86%, navy at 78% | the same in Compare's head figure, on its backdrop |
 | `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game in a player's week |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
+| `--band`, `--band-ink` | #4338A8, #FFFFFF | #0B1238, #FFFFFF | the band a section's head stands on, and its words |
+| `--strip` | pale sky at 14% | navy at 17% | the strip a group inside a section stands on: a day, a week, a table's head |
 | `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
 | `--rule` | pale sky at 28% | navy at 30% | thin rules |
 | `--act` | #FFA584 | #FF5A1F | where you act: the one filled key, the rule under a link |
@@ -138,6 +140,14 @@ From Home ([approved/home/](approved/home/README.md)):
   edge; the team's bar, code and the name; a line for each series with its day. The Captain's C is
   round and gold.
 - **The bench row.**
+- **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
+  column, edge to edge on a phone, with 28 to 44 of air above it; its count, week or link stands on it.
+  On the long pages only: Home, Pick Team, Transfers, Points, Following, a profile, the player and
+  coach cards, Live, the league's page, Help. Stats, Compare, Series, Price changes, Settings, a
+  league's table and the front door have none. The two cards' bands are 44 high, their heads 18.
+- **The strip:** a group inside a section, 28 to 34 high, its label in body type.
+- **A shut section, on a phone:** the week's series on Home, Pick Team and Points is its band alone,
+  with an arrow; a tap opens it.
 - **A section head** with its link, and **a ruled list row**.
 - **A row with a big figure.**
 - **The series list,** mirrored about its time.
@@ -193,7 +203,8 @@ The numbers are the ones the pages' notes cite.
     stat has one name on every page: Gold lead at 15, Solo kills, First blood, Deathless, Quadra+
     (Quadras and Pentas as two events on Series), Steals. A player's games are written in game order
     (G1 4 · G2 6). A Captain's sum is written once by his total (12 × 1.5).
-16. A manager is named team name first, in bold, then the person's name quiet, as FPL and Leagues.
+16. A manager is named by their team's name alone, in bold; no page shows a manager's own name
+    (spec/08, Craig, 24 Dec 2026).
 17. A page's tabs are display capitals with an underline (Schedule's Fixtures row). A filter is a
     filled segment (Schedule's Groups row). Arrows that step a week are a pair of quiet outlined keys;
     a frame is never used to say which way is open.
@@ -218,7 +229,7 @@ The numbers are the ones the pages' notes cite.
     week's series; remove under the shirt, never on its corner.
 27. One played week, on Points and a manager's profile: points in display type under the name, the
     head figure bare with Average and Highest beside it, and on Points Perfect score, uncounted figures
-    quiet. Points' tile shows the total alone (spec/12, Craig, 27 Nov 2026); the profile keeps each
+    quiet. Points' tile shows the total, never a series' points (spec/12, Craig, 27 Nov 2026); the profile keeps each
     series under the name, as its approved picture.
 28. The foot is Riot's notice with Help, Privacy, Terms at its right, on every page. A whole-screen
     sheet on a phone pins its top row (name, Close). The save bar is Pick Team's. A row of your
@@ -277,8 +288,9 @@ Everywhere:
 3. A line saying what Flol is (Craig, 23 Dec 2026).
 4. A lit panel or a truck: cheers and jeers are plain rows (Craig, 23 Dec 2026).
 5. A name or label set vertically or rotated (Craig, 23 Dec 2026).
-6. A map of the Rift redrawn or restyled. No picture in this look draws the Rift. Pick Team keeps
-   its Rift view, first of its two (Craig, 24 Dec 2026); Points and Transfers have none.
+6. A map of the Rift redrawn, restyled or stretched, or a square stage behind it. Pick Team and Points
+   have a Rift view, first of their two (Craig, 24 and 25 Dec 2026), from the one drawing
+   (`approved/pick-team/map.js`); Transfers has none.
 7. An invented prop: every part is one of the parts above or comes from the page's approved picture.
 8. A row of stat tiles, or a card round every section.
 9. Pills, rounded corners, tinted badges, glow or soft shadows; a gradient anywhere but the LEC's
@@ -326,15 +338,18 @@ Craig's calls on this look, 23 Dec 2026, each in the sections above:
 Settled by his approval of the pictures, 24 Dec 2026 ("All pages are right"):
 
 1. Yours is a left bar and a lifted row, or the lit chip; never a dot.
-2. The phone's pages are two rows at the top, not bottom tabs.
+2. The phone's pages are rows at the top, not bottom tabs.
 3. A league's top three keep their gold, silver and bronze tiles.
 4. The LEC's act colour is orange.
 5. The live mark is a dark chip.
 
+Craig, 25 Dec 2026, after the page read as constant text: a section's head on a solid band and a group
+on a strip, on every long page; Points' Rift view back; the week's series shut on a phone.
+
 These end the following rules of the plate before this look: IBM Plex and its seven sizes; navy
 with gold where you act, and the LEC's indigo; the blue title band and the panel; hangul beside a
 title; rises red and falls blue; the yours dot and its gold; green and red fills on Transfers' buy
-and sell; K/D/A as three marks; the Rift's tiles, bench bar and view toggle, save on Pick Team;
+and sell; K/D/A as three marks; the Rift's tiles, bench bar and view toggle, save on Pick Team and Points;
 the sponsor in the top bar; the LED panel as a picture; bottom tabs on a phone. The lines of `spec/` that said one of
 these were changed to match on 24 Dec 2026; what is still open is in
 [docs/to-grill.md](../to-grill.md).

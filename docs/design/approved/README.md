@@ -17,6 +17,9 @@ Sixteen pages were redrawn in one look and approved together (Craig, 24 Dec 2026
   `Drawn before the reskin`. Their facts hold; their look and layout are the new picture's when that state
   is built.
 
+On 25 Dec 2026 eleven of these pages were redrawn with their section heads on bands ([plate.md](../plate.md),
+Parts), and Points got its Rift view; each README says so under its approval.
+
 Home and Pick Team are the two pages every part is copied from. The round's working papers (the looks that
 lost, the fix lists, the reviewers' findings) are in
 [proposals/2026-12-23-reskin/](../proposals/2026-12-23-reskin/).

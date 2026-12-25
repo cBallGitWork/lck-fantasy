@@ -572,6 +572,18 @@ html.lec { --scrim: rgba(11, 18, 56, .64); --edge: rgba(11, 18, 56, .55); --soft
   .pc-acts .wide { display: none; }
   .pc-acts .lnk { margin-left: 6px; font-size: 15px; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.pc-sh { display: flex; align-items: center; height: 44px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 18px; }
+.pc-sh { justify-content: space-between; align-items: center; margin-bottom: 6px; } .pc-sh .ph { font-size: 18px; }
+.pc-lines .pc-sh { margin-bottom: 6px; } .wkb { background: var(--strip); }
+@media (max-width: 700px) {
+  .pc-sh, .pc-lines .pc-sh { margin: 24px -16px 6px; padding: 0 16px; } .pc-lines { border-top: 0; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -637,7 +649,6 @@ html.lec { --scrim: rgba(11, 18, 56, .64); --edge: rgba(11, 18, 56, .55); --soft
   // The buffs Pick Team plays (spec/06): Bench Boost and Double Captain. Their icons are the approved page's (render.js: BUFF_ICON).
   const svg = (body) => `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   const BUFFS = [
-    ["Bench Boost", svg('<path d="M3 16h18M4 13h16M5 16v4M19 16v4M12 10V3M8.5 6.5 12 3l3.5 3.5"/>')],
     ["Double Captain", svg('<circle cx="15.5" cy="10" r="6.5" fill="currentColor" opacity=".55" stroke="none"/><circle cx="9.5" cy="14" r="7" fill="currentColor" style="stroke:var(--bg)" stroke-width="1.5"/><path d="M12 11.6a3.2 3.2 0 1 0 0 4.8" style="stroke:var(--bg)" stroke-width="2"/>')],
   ];
 
@@ -696,7 +707,7 @@ html.lec { --scrim: rgba(11, 18, 56, .64); --edge: rgba(11, 18, 56, .55); --soft
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Pick Team" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#"${n === "Pick Team" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>

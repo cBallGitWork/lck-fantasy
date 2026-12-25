@@ -277,6 +277,18 @@ img, svg { display: block; }
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.news .bar { display: flex; align-items: center; height: 48px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+.news .bar { margin-top: 20px; border-bottom: 0; } .news .bar h2 { font-size: 20px; }
+.dh { background: var(--strip) !important; }
+@media (max-width: 700px) {
+  .news { border-top: 0; } .news .bar { height: 48px; margin: 0 -16px; } .news .bar h2 { font-size: 18px; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -377,7 +389,7 @@ img, svg { display: block; }
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Schedule" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#"${n === D.league ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>

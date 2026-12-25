@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><!-- Cinzel and Plex are the approved region badge's own lettering, nothing else -->
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
 <script src="../shared.js"></script>
+<script src="../pick-team/map.js"></script>
 <script src="../../approved/tier-crests/crest.js"></script>
 <script src="../../approved/regions/badges.js"></script>
 <style>
@@ -41,6 +42,7 @@ html.lck {
   --frame: #F4F5FC;             /* the frame: tapped, nothing else */
   --off-ink: rgba(222, 225, 243, .74);  /* an off key's words; a figure that doesn't count */
   --off-on-bar: rgba(222, 225, 243, .74);  /* the same, on the breakdown's tint */
+  --band: #4338A8; --band-ink: #FFFFFF;   /* the band a section's head stands on */
   --sq: #0E0B1D;                /* Series' quiet square: under W and L, and a group's mark */
 }
 html.lec {
@@ -69,6 +71,7 @@ html.lec {
   --frame: #FFFFFF;
   --off-ink: rgba(11, 18, 56, .9);
   --off-on-bar: #0B1238;        /* on the tint the navy stays whole, to keep 4.5:1 at the blue end; weight does the telling */
+  --band: #0B1238; --band-ink: #FFFFFF;
   --sq: rgba(11, 18, 56, .10);  /* quiet here too: white is the ground of a rise or a fall and nothing else */
 }
 :root {
@@ -205,6 +208,85 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
 .is-pick { z-index: 4; background: var(--bar); box-shadow: 0 0 0 3px var(--frame), 0 0 0 5px var(--key); transform: translateY(-14px); }
 .is-pick::before, .is-pick ~ .slot::before { display: none; }
 .is-pick ~ .slot ~ .slot::before { display: block; }
+
+
+/* 3b. Rift view: the page's first view. The switch is Pick Team's (Rift view first, Slots view second). The Rift is
+   the one drawing (../pick-team/map.js, its calm painting), on the page's ground with no square behind it; each
+   starter is a tile at his place on it, Pick Team's places. Beside it the tapped player's week, then the bench. */
+.views { align-self: center; display: flex; margin-left: 14px; background: var(--bar); }
+.views a { display: flex; align-items: center; gap: 8px; height: 44px; padding: 3px 16px 0; border-bottom: 3px solid transparent; font-weight: 600; font-size: 15px; line-height: 1; white-space: nowrap; }
+.views a.on { font-weight: 800; border-color: var(--ink); }
+.views svg { flex: none; }
+.views em { font-style: normal; }
+.stage { display: grid; grid-template-columns: 620px minmax(0, 1fr); align-items: start; column-gap: 32px; padding-top: 14px; }
+.rift { position: relative; width: 620px; aspect-ratio: 1; }
+.rift .map { position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: drop-shadow(2px 0 0 var(--key)) drop-shadow(-2px 0 0 var(--key)) drop-shadow(0 2px 0 var(--key)) drop-shadow(0 -2px 0 var(--key)) drop-shadow(0 14px 18px rgba(8, 6, 20, .38)); }
+/* a tile: the role on a dark strip, the shirt on his team's colour with the Captain's C on its corner, his team
+   and name on the plate, the week's total alone on the pale foot: the loudest thing on the map */
+.rt { position: absolute; left: var(--x); top: var(--y); width: 108px; transform: translate(-50%, -50%); display: block; text-align: left;
+  box-shadow: 0 0 0 2px var(--key), 0 8px 14px rgba(8, 6, 20, .42); }
+.rt-role { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 6px; background: var(--plate); color: var(--plate-ink); font-weight: 800; font-size: 12px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.rt-role svg { flex: none; }
+.rt-fld { position: relative; display: grid; place-items: center; height: 58px; background: var(--tc); overflow: hidden; }
+.rt-fld img { width: 60px; aspect-ratio: 1;
+  filter: drop-shadow(2px 0 0 var(--k)) drop-shadow(-2px 0 0 var(--k)) drop-shadow(0 2px 0 var(--k)) drop-shadow(0 -2px 0 var(--k)); }
+.rt-fld .cee { position: absolute; right: 5px; top: 5px; width: 26px; height: 26px; font-size: 13px; box-shadow: 0 0 0 2px var(--key); }
+.rt-ic { display: none; }
+.rt-tc { display: none; }
+.rt-name { display: grid; grid-template-columns: 4px minmax(0, 1fr); column-gap: 6px; align-content: center; row-gap: 3px; height: 38px; padding: 0 6px; background: var(--plate); color: var(--plate-ink); white-space: nowrap; overflow: hidden; }
+.rt-name i { grid-row: 1 / 3; align-self: stretch; margin: 6px 0; background: var(--tc); box-shadow: 0 0 0 1px rgba(255, 255, 255, .62); }
+.rt-name .code { font-weight: 700; font-size: 12px; line-height: 1; letter-spacing: .04em; }
+/* a tile's name is the body face, heavy, at one size: the longest name fits with nothing shrunk */
+.rt-name .pname { font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; font-weight: 800; font-size: 14px; line-height: 1; letter-spacing: -.01em; }
+.rt-pts { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 46px; background: var(--frame); color: var(--key); }
+.rt-pts b { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 23px; line-height: 1; letter-spacing: -.04em; }
+.rt-pts .vs { font-weight: 700; font-size: 12px; line-height: 1; white-space: nowrap; }
+/* the tapped tile: lifted and framed, as a tapped slot. Nobody is lowered. */
+.rt.is-pick { z-index: 3; transform: translate(-50%, -50%) translateY(-6px); background: none; box-shadow: 0 0 0 2px var(--key), 0 0 0 6px var(--frame), 0 0 0 8px var(--key), 0 16px 24px rgba(8, 6, 20, .6); }
+
+/* the tapped player's week, beside the Rift: his headline and total; the Captain as a state, what Captains
+   averaged, Full card; then a series a block, a game a row */
+.side { display: flex; flex-direction: column; min-width: 0; }
+.pc { background: var(--bar); }
+.pc-h { display: flex; align-items: center; gap: 16px; height: 76px; padding-right: 24px; }
+.pc-h .tok { flex: none; width: 76px; height: 76px; }
+.pc-h .tok img { width: 70px; }
+.pc-h h2 { display: flex; align-items: center; gap: .28em; font-size: 24px; line-height: 1.1; white-space: nowrap; }
+.pc-h h2 i { flex: none; width: .2em; height: .95em; box-shadow: 0 0 0 1px var(--bar-edge); }
+.pc-h h2 .code { font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }
+.pc-h h2 .pname { font-weight: 800; font-size: .9em; letter-spacing: -.03em; }
+.pc-h .tm2 { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; line-height: 1; margin-top: 5px; }
+.pc-h .sum { margin-left: auto; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.pc-h .sum .avg { margin-left: 4px; padding-left: 18px; font-size: 14px; }
+.pc-h .sum .avg b { font-size: 26px; }
+.pc-s { display: flex; align-items: center; gap: 22px; height: 46px; padding: 0 24px; border-top: 1px solid var(--rule); white-space: nowrap; }
+.pc-s .state { margin-left: 0; font-size: 16px; }
+.pc-s .avg2 { display: none; font-weight: 600; font-size: 15px; }
+.pc-s .avg2 b { font-weight: 800; font-size: 19px; margin-left: 4px; }
+.pc-s .full { margin-left: auto; }
+.pc .sers { display: block; }
+.pc .ser + .ser { border-left: 0; border-top: 1px solid var(--rule); }
+
+/* the bench beside the Rift: under its title, two cells side by side, each the bench row's parts: his order, the
+   shirt on its colour, his role over his name, his figure at the end */
+@media (min-width: 701px) {
+  .bench.side2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; margin-top: 16px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .bench.side2 > .hd { grid-column: 1 / -1; display: flex; align-items: center; width: auto; height: 42px; }
+  .bench.side2 .b, .bench.side2 .b + .b { display: grid; grid-template-columns: 22px 64px minmax(0, 1fr) auto; grid-template-areas: "ord tok role bp" "ord tok name bp" "ord tok line bp"; grid-template-rows: auto auto auto; align-content: center; column-gap: 12px; row-gap: 5px; align-items: center; height: 88px; padding: 0 20px 0 0; border-top: 1px solid var(--rule); }
+  .bench.side2 .b + .b { padding-left: 20px; }
+  .bench.side2 .ord { grid-area: ord; font-size: 26px; text-align: center; }
+  .bench.side2 .tok { grid-area: tok; width: 64px; height: 60px; }
+  .bench.side2 .tok img { width: 54px; }
+  .bench.side2 .brole { grid-area: role; margin: 0; gap: 6px; }
+  .bench.side2 .brole svg { width: 20px; height: 20px; }
+  .bench.side2 .brole .lab { font-size: 12px; }
+  .bench.side2 .bw { display: contents; }
+  .bench.side2 .pl { grid-area: name; font-size: 19px; }
+  .bench.side2 .bl { grid-area: line; margin: 0 0 0 13px; }
+  .bench.side2 .bp { grid-area: bp; margin: 0; }
+  .bench.side2 .bp b { font-size: 26px; }
+}
 
 /* 4. the tapped player's week, straight under the lineup: his headline (Pick Team's card), the Captain as a state
    beside Full card, his sum written once by his total, and beside the total what Captains averaged, on the same
@@ -458,6 +540,196 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* Rift view on a phone: the switch under the page's name; the Rift the width of the screen, its tiles at their
+   phone places, the role as an icon on the shirt's corner; the tapped player's week under the Rift; the bench. */
+@media (max-width: 700px) {
+  .ttl { flex-wrap: wrap; }
+  .views { order: 9; width: 100%; margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .views a { justify-content: center; }
+  .stage { display: block; padding: 12px 16px 0; }
+  .rift { width: 100%; }
+  .rift .map { filter: drop-shadow(1.5px 0 0 var(--key)) drop-shadow(-1.5px 0 0 var(--key)) drop-shadow(0 1.5px 0 var(--key)) drop-shadow(0 -1.5px 0 var(--key)); }
+  .rt { left: var(--px); top: var(--py); width: 86px; box-shadow: 0 0 0 1.5px var(--key), 0 5px 9px rgba(8, 6, 20, .42); }
+  .rt-role { display: none; }
+  .rt-ic { display: grid; place-items: center; position: absolute; left: 0; top: 0; width: 24px; height: 24px; background: var(--plate); }
+  .rt-fld { height: 40px; }
+  .rt-fld img { width: 38px;
+    filter: drop-shadow(1px 0 0 var(--k)) drop-shadow(-1px 0 0 var(--k)) drop-shadow(0 1px 0 var(--k)) drop-shadow(0 -1px 0 var(--k)); }
+  .rt-fld .cee { right: 3px; top: 3px; width: 20px; height: 20px; font-size: 10px; box-shadow: 0 0 0 1.5px var(--key); }
+  .rt-name { height: 31px; column-gap: 4px; row-gap: 2px; padding: 0 3px 0 4px; grid-template-columns: 3px minmax(0, 1fr); }
+  .rt-name i { margin: 5px 0; }
+  .rt-name .pname { font-size: 12px; letter-spacing: -.03em; }
+  .rt-pts { height: 38px; gap: 2px; }
+  .rt-pts b { font-size: 18px; }
+  .rt.is-pick { padding: 0; transform: translate(-50%, -50%) translateY(-3px); box-shadow: 0 0 0 1.5px var(--key), 0 0 0 4.5px var(--frame), 0 0 0 6px var(--key), 0 9px 14px rgba(8, 6, 20, .6); }
+  .side { display: block; }
+  .pc { margin-top: 14px; }
+  .pc-h { height: 56px; gap: 10px; padding-right: 12px; }
+  .pc-h .tok { width: 56px; height: 56px; }
+  .pc-h .tok img { width: 50px; }
+  .pc-h h2 { font-size: 20px; }
+  .pc-h .tm2 { font-size: 14px; gap: 6px; margin-top: 3px; }
+  .pc-h .tm2 .cr { width: 22px; height: 22px; }
+  .pc-h .sum { gap: 8px; }
+  .pc-h .sum .avg { display: none; }
+  .pc-s .avg2 { display: inline; }
+  .pc-h .sum .x { font-size: 13px; }
+  .pc-h .sum .x b { font-size: 15px; }
+  .pc-h .big { font-size: 34px; }
+  .pc-s { height: 44px; gap: 0; padding: 0 12px; justify-content: space-between; }
+  .pc-s .state { font-size: 15px; }
+  .pc-s .avg2 { font-size: 14px; }
+  .pc-s .avg2 b { font-size: 16px; }
+  .pc-s .full { display: none; }
+  .pc .ser + .ser { border-top: 0; }
+  .side .bench { margin: 12px 0 0; }
+}
+
+/* Rift view on a phone, as the phone pitches of fantasy games are (FPL, UEFA): the head cut to one band so the Rift
+   starts high; the Rift edge to edge; a tile only the shirt on a faint panel, the name and the total; the bench
+   straight under the Rift; then the tapped player's week; then Overall. */
+@media (max-width: 700px) {
+  .rv .ttl .tn { display: none; }
+  .rv .ttl { flex-wrap: nowrap; align-items: center; }
+  .rv .views { order: 0; width: auto; margin: 0 0 0 auto; display: flex; }
+  .rv .views a { height: 44px; padding: 3px 12px 0; font-size: 14px; }
+  .rv .wkn { margin-top: 8px; }
+  .rv .status { height: 92px; margin-top: 8px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 4px; }
+  .rv .backdrop { height: 108px; top: -8px; }
+  .rv .status .total { grid-column: 2; grid-row: 1 / 3; padding: 0 6px; gap: 6px; }
+  .rv .status .total b { font-size: 62px; }
+  .rv .status .side { align-self: center; flex-direction: column; gap: 3px; font-size: 13px; }
+  .rv .status .side > :first-child { height: auto; }
+  .rv .status .side b { font-size: 22px; }
+  .rv .status a.side { height: auto; }
+  .rv .status .side:nth-child(2) { grid-column: 1; grid-row: 1 / 3; }
+  .rv .status a.side { grid-column: 3; grid-row: 1; }
+  .rv .status .side.perfect { grid-column: 3; grid-row: 2; }
+  .rv .scene > .who > .overall, .rv .scene > .who > .gaps { display: none; }
+  .rv .scene { padding-bottom: 10px; }
+  .rv .stage { padding: 0; }
+  .rv .rift .map { filter: none; }
+  .rt { width: 80px; background: rgba(12, 10, 28, .5); box-shadow: 0 0 0 1px rgba(12, 10, 28, .55); }
+  .rt-fld { height: 56px; background: none; overflow: visible; place-items: end center; }
+  .rt-fld img { width: 44px; margin-bottom: 1px; filter: drop-shadow(1px 0 0 rgba(255, 255, 255, .7)) drop-shadow(-1px 0 0 rgba(255, 255, 255, .7)) drop-shadow(0 1px 0 rgba(255, 255, 255, .7)) drop-shadow(0 -1px 0 rgba(255, 255, 255, .7)) drop-shadow(0 3px 3px rgba(8, 6, 20, .5)); }
+  /* the team's code on the panel's corner (two teams can wear the same colour); Flex and Coach add their mark */
+  .rt-tc { display: flex; align-items: center; gap: 4px; position: absolute; left: 4px; top: 4px; color: #fff; font-weight: 800; font-size: 12px; line-height: 1; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(8, 6, 20, .9); }
+  .rt-ic { display: none; position: static; width: 14px; height: 14px; background: none; }
+  .rt.apart .rt-ic { display: block; }
+  .rt-ic svg { display: block; width: 14px; height: 14px; }
+  .rt-fld .cee { right: 2px; top: 2px; width: 22px; height: 22px; font-size: 11px; }
+  .rt-name { display: flex; align-items: center; height: 20px; padding: 0 4px; column-gap: 4px; }
+  .rt-name i { flex: none; width: 3px; height: 12px; margin: 0; }
+  .rt-name .code { display: none; }
+  .rt-name .pname { font-size: 12.5px; letter-spacing: -.03em; }
+  .rt-pts { height: 22px; }
+  .rt-pts b { font-size: 17px; }
+  .rt-pts .vs { display: none; }
+  .rt.is-pick { transform: translate(-50%, -50%); box-shadow: 0 0 0 3px var(--frame), 0 0 0 4.5px var(--key), 0 8px 12px rgba(8, 6, 20, .6); }
+  .side { display: flex; flex-direction: column; padding: 0 16px; }
+  /* the bench straight under the Rift: the approved phone rows */
+  .side .bench { order: 1; margin: 0; border-top: 0; }
+  .side .bench > .hd { height: 36px; }
+  .side .pc { order: 2; }
+  .ov2 { order: 3; display: block; margin-top: 16px; padding-top: 14px; border-top: 3px solid var(--ink); }
+  .ov2 .overall { margin-top: 0; }
+}
+.ov2 { display: none; }
+@media (max-width: 700px) { .rv .ov2 { display: block; } }
+@media (max-width: 700px) { .rv .views em { display: none; } }
+
+/* Breaking the page up (Craig, 25 Dec 2026): a section's head stands on a solid band; a group inside a section on a
+   tinted strip; air above every band; a won game a solid square, a lost one an outline; a loser quiet. */
+.head { align-items: center; height: 44px; padding: 0 16px; margin-bottom: 10px; background: var(--band); color: var(--band-ink); }
+.head h2 { font-size: 18px; }
+.fold-ic { display: none; margin-left: auto; }
+.cols { margin-top: 44px; border-top: 0; }
+.c3 { padding-top: 0; }
+.c3 + .c3::before { top: 0; }
+.yg { display: grid; grid-template-columns: 24px minmax(0, 1fr) 40px 54px; column-gap: 10px; align-items: center; height: 34px; padding: 0 8px 0 5px; margin-top: 8px; background: var(--bar); }
+.yg:first-of-type { margin-top: 0; }
+.yg .w { font-weight: 800; font-size: 15px; }
+.yg .lab { font-size: 12px; text-align: right; }
+.yg .mk { background: none; }
+.yw, .yw.first { grid-template-columns: minmax(0, 1fr) 40px 54px; padding: 0 8px 0 12px; border-top: 0; }
+.dayg + .dayg { border-top: 0; margin-top: 6px; }
+.dstrip { display: flex; align-items: center; height: 28px; padding: 0 12px; background: var(--bar); }
+.fx { grid-template-columns: minmax(0, 1fr) 28px 64px 28px minmax(0, 1fr); padding: 0 40px; }
+.fx .lose { font-weight: 500; color: var(--off-ink); }
+.wl.w { background: var(--ink); color: var(--on-ink); }
+.wl.l { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pc .ser { padding: 0 0 6px; }
+.pc .sh { padding: 0 24px; background: var(--bar); }
+.pc .gl, .pc .g { margin: 0 24px; }
+.pc .ser + .ser { border-top: 0; margin-top: 6px; }
+@media (min-width: 701px) {
+  .bench.side2 { border-top: 0; margin-top: 20px; }
+  .bench.side2 > .hd { height: 44px; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 18px; }
+  .bench.side2 .b, .bench.side2 .b + .b { border-top: 0; }
+}
+@media (max-width: 700px) {
+  .cols { margin: 0; border-top: 0; }
+  .c3, .c3:first-child, .c3:last-child { padding: 0 16px 6px; }
+  .c3 + .c3 { border-top: 0; }
+  .head { margin: 32px -16px 8px; }
+  .head h2 { font-size: 17px; }
+  .fold-ic { display: block; }
+  .fold .dayg { display: none; }
+  .fold .head { margin-bottom: 0; }
+  .fx { padding: 0 16px; }
+  /* the tapped player's week, straight under the Rift, shut to a row a series; a tap on a series opens its games */
+  .side .pc { order: 1; margin: 0 -16px; }
+  .side .bench { order: 2; }
+  .pc .gl, .pc .g { display: none; }
+  .pc .sh { padding: 0 16px; margin-top: 2px; border-top: 0; }
+  .pc .ser { padding: 0; }
+  .pc .ser + .ser { margin-top: 0; }
+  .pc .pc-h { padding: 0 16px 0 0; }
+  .pc .pc-s { padding: 0 16px; }
+  .pc .bf { padding: 0 16px; }
+  .side .bench > .hd { margin: 32px -16px 0; padding: 0 16px; height: 44px; background: var(--band); color: var(--band-ink); font-size: 17px; }
+  .ov2 { margin: 32px -16px 0; padding: 14px 16px 16px; border-top: 0; background: var(--bar); }
+}
+
+/* Craig, 25 Dec 2026: the team ahead of the player on a Rift tile, and no colour bar beside the name */
+.rt-name i { display: none; }
+.rt-name { grid-template-columns: minmax(0, 1fr); }
+.head { height: 48px; }
+.head h2 { font-size: 20px; }
+/* GAME, K D A and PTS are said once a player, not once a series */
+.pc .ser + .ser .gl { display: none; }
+.pc .ser + .ser .g:first-of-type { border-top: 0; }
+@media (min-width: 701px) {
+  .bench.side2 > .hd { height: 48px; font-size: 20px; }
+  .bench.side2 .b, .bench.side2 .b + .b { background: var(--bar); padding-left: 16px; }
+}
+@media (max-width: 700px) {
+  .rt { width: 88px; }
+  .rt-tc b { display: none; }
+  .rt-tc { left: 3px; top: 3px; }
+  .rt-name { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; height: auto; min-height: 20px; padding: 3px 3px; column-gap: 4px; row-gap: 1px; }
+  .rt-name .code { display: inline; font-size: 12px; font-weight: 600; letter-spacing: 0; }
+  .rt-name .pname { font-size: 12.5px; }
+  .head h2 { font-size: 18px; }
+  /* the bench is a tray: its rows on a tint from its band to its last row */
+  .side .bench { background: var(--bar); margin: 0 -16px; padding: 0 16px 4px; }
+  .side .bench > .hd { margin: 32px -16px 0; }
+  .side .bench { background: none; }
+  .side .bench .b, .side .bench .b + .b { background: var(--bar); margin: 0 -16px; padding: 0 16px; width: calc(100% + 32px); }
+}
+/* Pts and Owned are said once, on the first strip */
+.yg ~ .yg .lab { visibility: hidden; }
+html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18, 56, .17); }
+.yg, .dstrip { background: var(--strip); }
+/* Slots view: the switch where Rift view has it, and the bench as Profile's (a tinted row; on a phone under its band) */
+@media (min-width: 701px) { .bench:not(.side2) { background: var(--strip); border: 0; } .bench:not(.side2) > .hd { padding-left: 16px; } }
+@media (max-width: 700px) {
+  .ttl { flex-wrap: nowrap; align-items: center; } .ttl .tn, .views em { display: none; }
+  .views { order: 0; width: auto; margin: 0 0 0 auto; display: flex; } .views a { height: 44px; padding: 3px 12px 0; font-size: 14px; }
+  .bench:not(.side2) { margin: 28px 0 0; padding: 0 16px; border-top: 0; }
+  .bench:not(.side2) > .hd { height: 48px; margin: 0 -16px; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 18px; }
+}
 </style>
 </head>
 <body>
@@ -477,14 +749,16 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   const SINK = { DK: 1, KC: 1, MKOI: 1 };
   const crest = (t) => `<span class="cr${SINK[t] ? " sink" : ""}"><img src="${H.crest(t)}" alt=""></span>`;
   // A role's icon: all of it in full ink. The Jungle mark's blades carry a hairline of the same ink (Home's).
-  const role = (slot, size) => { const s = H.roleIcon(slot, size, ink, ink, ink); return slot === "jng" ? s.replace(/<path /g, `<path stroke="${ink}" stroke-width="1" stroke-linejoin="round" `) : s; };
+  const role = (slot, size, c) => { c = c || ink; const s = H.roleIcon(slot, size, c, c, c); return slot === "jng" ? s.replace(/<path /g, `<path stroke="${c}" stroke-width="1" stroke-linejoin="round" `) : s; };
   // A league rank is a plain number (48,211; 1,402; 2), as spec/12 (look.md, rule 8).
   const plain = (r) => String(r).replace(/(\d)(st|nd|rd|th)$/, "$1");
   const pl = (t, n) => `<span class="pl"><i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${n}</span></span>`;
   const tri = (up) => `<svg width="11" height="10" viewBox="0 0 12 11" aria-hidden="true"><path fill="currentColor" d="${up ? "M6 0l6 11H0z" : "M0 0h12L6 11z"}"/></svg>`;
   const mv = (up, n) => `<span class="mv n ${up ? "up" : "down"}" aria-label="${up ? "Up" : "Down"} ${n}">${tri(up)}${n}</span>`;
   const cee = `<span class="cee" aria-label="Captain">C</span>`;
-  const page = (r) => "page.html" + (r ? "?r=lec" : "");
+  const view = new URLSearchParams(location.search).get("v") === "slots" ? "slots" : "rift";
+  const here = (r, v) => "page.html" + (r || v === "slots" ? "?" + [r ? "r=lec" : "", v === "slots" ? "v=slots" : ""].filter(Boolean).join("&") : "");
+  const page = (r) => here(r, view);
 
   // Points' own facts, the ones shared.js doesn't hold: Week 3, final, in each region (fixes-2.md's season: the LCK
   // Cup and the LEC's Winter). The lineup, the total, Average and Highest, Overall and the leagues are shared.js's.
@@ -578,11 +852,15 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   const chev = (d, s) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="${{ l: "M10 3 5 8l5 5", r: "M6 3l5 5-5 5", d: "M3 6l5 5 5-5" }[d]}"/></svg>`;
   const to = (d) => `<span class="to" aria-hidden="true">${chev(d, 14)}</span>`;
 
+  // The two views, Pick Team's switch: Rift view first. Each key carries its own small mark.
+  const vIcon = { rift: `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 1.5h9.5V11L11 14.5H1.5V5z"/><path d="M3 13 13 3"/></svg>`, slots: `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 3h3v10H1zM6.5 3h3v10h-3zM12 3h3v10h-3z"/></svg>` };
+  const views = `<div class="views" role="group" aria-label="View"><a href="${here(!lck, "rift")}"${view === "rift" ? ' class="on" aria-current="true"' : ""}>${vIcon.rift}<span>Rift<em> view</em></span></a><a href="${here(!lck, "slots")}"${view === "slots" ? ' class="on" aria-current="true"' : ""}>${vIcon.slots}<span>Slots<em> view</em></span></a></div>`;
+
   // The head. The week sits between a pair of quiet outlined keys; Week 3 is the latest week with points, so the
   // key after it is off. The total is bare, Final under it, Average and Highest either side; Highest is one cell.
   const scene = `<section class="scene">
     <div class="who">
-      <div class="ttl"><h1>Points</h1><span class="tn">${D.account}</span></div>
+      <div class="ttl"><h1>Points</h1><span class="tn">${D.account}</span>${views}</div>
       <div class="overall">${window.tierCrest(D.tier.key, 76)}<span class="lab">Overall</span><span class="t1">${D.tier.name}</span><span class="t2 n">${plain(D.tier.rank)}</span>${mv(D.tier.up, D.tier.move)}</div>
       <div class="gaps">${P.gaps.map((g) => `<span><b class="n">${g[0]}</b> ${g[1]}</span>`).join("")}</div>
     </div>
@@ -599,10 +877,10 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
 
   // The tapped player's week. A series is a column; a game is a row. Drawn twice: under the lineup at 1440, under
   // his own row on a phone (the stylesheet shows one). On a phone a series' head row is the tap to its Series page.
-  const game = (g, i) => `<div class="g${g[5] ? "" : " drop"}"><span class="gn">G${i + 1}</span><span class="wl" aria-label="${g[1] ? "Won" : "Lost"}">${g[1] ? "W" : "L"}</span><span class="ch">${g[0]}</span><span class="kda n">${g[2]}</span><span class="ln">${g[3]}</span><b class="gp n"${g[5] ? "" : ' aria-label="' + g[4] + ', not counted"'}>${g[4]}</b></div>`;
+  const game = (g, i) => `<div class="g${g[5] ? "" : " drop"}"><span class="gn">G${i + 1}</span><span class="wl ${g[1] ? "w" : "l"}" aria-label="${g[1] ? "Won" : "Lost"}">${g[1] ? "W" : "L"}</span><span class="ch">${g[0]}</span><span class="kda n">${g[2]}</span><span class="ln">${g[3]}</span><b class="gp n"${g[5] ? "" : ' aria-label="' + g[4] + ', not counted"'}>${g[4]}</b></div>`;
   const labels = `<div class="gl"><span class="lab gg">Game</span><span class="lab">K D A</span><span class="lab ln">Scored</span><span class="lab r">Pts</span></div>`;
-  const oneSeries = (x) => `<div class="ser">
-    <a class="sh" href="#"><span class="lab">${x.day}</span>${crest(x.opp)}<span class="lnk go">v ${x.opp}</span><span class="rs n">${x.res}</span><b class="sp n">${x.pts}</b>${to("r")}</a>
+  const oneSeries = (x, fold) => `<div class="ser">
+    <a class="sh" href="#"><span class="lab">${x.day}</span>${crest(x.opp)}<span class="lnk go">v ${x.opp}</span><span class="rs n">${x.res}</span><b class="sp n">${x.pts}</b>${to(fold === true ? "d" : "r")}</a>
     ${labels}${x.games.map(game).join("")}</div>`;
   const t = tapped.team;
   const breakdown = (cls) => `<section class="bd ${cls}" aria-label="${t} ${tapped.name}">
@@ -630,27 +908,59 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   const sub = (p) => { const v = P.pts[p.name]; return `<button class="b${v === null ? "" : " one"}" type="button"><span class="ord">${p.order}</span><span class="brole">${role(slotOf[p.role], 22)}<span class="lab">${p.role}</span></span>${tok(p.team)}<span class="bw">${pl(p.team, p.name)}${v === null ? '<span class="bl">Didn\'t play</span>' : ""}</span><span class="bp"><b class="n"${v === null ? ' aria-label="No points"' : ""}>${v === null ? "–" : v}</b></span></button>`; };
   const bench = `<div class="bench"><span class="hd">Bench</span>${D.bench.map(sub).join("")}</div>`;
 
+
+  // Rift view. A tile's centre on the Rift, of 720: Pick Team's places (../pick-team/render.js), a desk's and a phone's.
+  const SPOT = { top: [132, 124], jng: [196, 340], mid: [372, 372], bot: [470, 600], sup: [592, 600], coach: [132, 600], flex: [592, 124] };
+  const SPOT_PHONE = { top: [150, 150], jng: [196, 362], mid: [372, 366], bot: [396, 572], sup: [563, 572], coach: [150, 572], flex: [563, 150] };
+  // The picture is cut to the field's own edge (36 to 684 of the 720 square), so the Rift fills its box; the drawing is untouched.
+  const EDGE = 36, SPAN = 648;
+  const pct = (v) => ((v - EDGE) / SPAN * 100).toFixed(2) + "%";
+  const paint = new URLSearchParams(location.search).get("m") || "calm";
+  const plateInk = css("--plate-ink");
+  // The week's opponents, in the order played (spec/12: under the total, all his week's opponents).
+  const vs = (team) => P.results.filter((r) => r[1] === team || r[2] === team).map((r) => (r[1] === team ? r[2] : r[1])).join(", ");
+  const PH = { top: [48, 56], flex: [342, 56], jng: [90, 180], mid: [195, 180], coach: [48, 334], bot: [248, 334], sup: [342, 334] };
+  const ph = (v) => (v / 390 * 100).toFixed(2) + "%";
+  const rtile = (p) => `<button class="rt${p === tapped ? " is-pick" : ""}${p.slot === "flex" || p.slot === "coach" ? " apart" : ""}" type="button" style="${field(p.team)};--x:${pct(SPOT[p.slot][0])};--y:${pct(SPOT[p.slot][1])};--px:${ph(PH[p.slot][0])};--py:${ph(PH[p.slot][1])}"${p === tapped ? ' aria-expanded="true"' : ""}>
+      <span class="rt-role">${role(p.slot, 20, plateInk)}<span>${H.ROLE_NAME[p.slot]}</span></span>
+      <span class="rt-fld"><img src="${H.shirt(p.team)}" alt=""><span class="rt-tc"><b>${p.team}</b><span class="rt-ic">${role(p.slot, 18, plateInk)}</span></span>${p.captain ? cee : ""}</span>
+      <span class="rt-name"><i></i><span class="code">${p.team}</span><span class="pname">${p.name}</span></span>
+      <span class="rt-pts"><b class="n">${P.pts[p.name]}</b><span class="vs">v ${vs(p.team)}</span></span>
+    </button>`;
+  const riftMap = `<div class="rift">${window.RIFT_MAP(paint).replace('viewBox="0 0 720 720"', `viewBox="${EDGE} ${EDGE} ${SPAN} ${SPAN}"`)}${D.lineup.map(rtile).join("")}</div>`;
+  const card = `<section class="pc" aria-label="${t} ${tapped.name}">
+    <div class="pc-h">${tok(t)}
+      <div class="nm"><h2><i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${tapped.name}</span></h2><div class="tm2">${crest(t)}${H.ROLE_NAME[tapped.slot]}</div></div>
+      <div class="sum"><span class="x"><b class="n">${P.raw}</b> × 1.5</span><b class="big n">${P.pts[tapped.name]}</b><span class="avg"><span>Captains averaged</span><b class="n">${P.captains}</b></span></div>
+    </div>
+    <div class="pc-s"><span class="state"><span class="cee" aria-hidden="true">C</span>Captain</span><span class="avg2">Captains averaged<b class="n">${P.captains}</b></span><a class="lnk go full" href="#">Full card</a></div>
+    <div class="sers">${P.series.map((x) => oneSeries(x, true)).join("")}</div>
+    <a class="bf" href="#"><span>Full card</span>${chev("r", 14)}</a>
+  </section>`;
+
   // Your week (spec/12): the word and its mark head each group, on its first row only. Star and Flop are Home's
   // marks; Killer is the approved picture's crossed swords. All three are one ink on the quiet square.
   const swords = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>`;
   const MK = { Stars: `<span class="mk">${H.mark("star", 18)}</span>`, Flop: `<span class="mk">${H.mark("flop", 18)}</span>`, Killers: `<span class="mk">${swords}</span>` };
-  const group = (word) => P.yours[word].map((r, i) => `<div class="yw${i ? "" : " first"}">${i ? "<span></span><span></span>" : MK[word] + `<span class="w">${word}</span>`}${pl(r[1], r[0])}<b class="p n">${r[2]}</b><span class="o n">${r[3]}</span></div>`).join("");
+  const group = (word) => `<div class="yg">${MK[word]}<span class="w">${word}</span><span class="lab">Pts</span><span class="lab">Owned</span></div>` + P.yours[word].map((r) => `<div class="yw">${pl(r[1], r[0])}<b class="p n">${r[2]}</b><span class="o n">${r[3]}</span></div>`).join("");
   const yours = `<section><div class="head"><h2>Your week</h2></div>
-    <div class="yw cap"><span></span><span></span><span></span><span class="lab">Pts</span><span class="lab">Owned</span></div>
     ${["Stars", "Flop", "Killers"].map(group).join("")}</section>`;
 
   // The week's series with each one's result, by day, mirrored about the result as Home's are about the time.
   const days = [];
   P.results.forEach((s) => { let d = days.find((x) => x[0] === s[0]); if (!d) days.push(d = [s[0], []]); d[1].push(s); });
-  const fx = (s, first) => `<div class="fx"><span class="lab">${first ? s[0] : ""}</span><span class="c1 h">${s[1]}</span>${crest(s[1])}<span class="t n">${s[3]}</span>${crest(s[2])}<span class="c1">${s[2]}</span><span></span></div>`;
-  const series = `<section><div class="head"><h2>${L.week} series</h2></div>
-    ${days.map((d) => `<div class="dayg" style="--n:${d[1].length}">${d[1].map((s, i) => fx(s, i === 0)).join("")}</div>`).join("")}</section>`;
+  const fx = (s) => { const hw = +s[3][0] > +s[3][2]; return `<div class="fx"><span class="c1 h${hw ? "" : " lose"}">${s[1]}</span>${crest(s[1])}<span class="t n">${s[3]}</span>${crest(s[2])}<span class="c1${hw ? " lose" : ""}">${s[2]}</span></div>`; };
+  const series = `<section class="fold"><div class="head"><h2>${L.week} series</h2><span class="fold-ic">${chev("d", 16)}</span></div>
+    ${days.map((d) => `<div class="dayg"><div class="dstrip lab">${d[0]}</div>${d[1].map(fx).join("")}</div>`).join("")}</section>`;
 
   const leagues = `<section><div class="head"><h2>Leagues</h2><a class="more lnk go" href="#">All leagues</a></div>
     ${D.leagues.map((l) => `<div class="lg"><span class="nm">${l[0]}</span><span class="r n">${plain(l[1])}</span>${mv(l[2] > 0, l[3])}</div>`).join("")}</section>`;
 
+  if (view === "rift") document.documentElement.classList.add("rv");
   document.getElementById("page").innerHTML = top + scene
-    + `<main class="work">${bar}${breakdown("wide")}${bench}</main>`
+    + (view === "rift"
+      ? `<main class="work rv2"><div class="stage">${riftMap}<div class="side">${card}${bench.replace('class="bench"', 'class="bench side2"')}<div class="ov2"><div class="overall">${window.tierCrest(D.tier.key, 76)}<span class="lab">Overall</span><span class="t1">${D.tier.name}</span><span class="t2 n">${plain(D.tier.rank)}</span>${mv(D.tier.up, D.tier.move)}</div><div class="gaps">${P.gaps.map((g) => `<span><b class="n">${g[0]}</b> ${g[1]}</span>`).join("")}</div></div></div></div></main>`
+      : `<main class="work">${bar}${breakdown("wide")}${bench}</main>`)
     + `<div class="cols"><div class="c3">${yours}</div><div class="c3">${series}</div><div class="c3">${leagues}</div></div>`
     + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
 })();

@@ -25,6 +25,8 @@ html.lck {
   --rule: rgba(222, 225, 243, .28);
   --act: #FFA584;               /* dawn peach, only where you act */
   --act-ink: #1B1730;
+  --band: #4338A8; --band-ink: #FFFFFF;  /* the band a section's head stands on (Points') */
+  --strip: rgba(222, 225, 243, .14);     /* the strip over a group inside a section */
   --plate: #353058;             /* the dark plate under the warning: its bar in the head, its strip on a tile */
   --plate-ink: #FFFFFF;
   --plate-quiet: #DEE1F3;
@@ -48,6 +50,8 @@ html.lec {
   --rule: rgba(11, 18, 56, .30);
   --act: #FF5A1F;               /* orange is where you act */
   --act-ink: #0B1238;
+  --band: #0B1238; --band-ink: #FFFFFF;
+  --strip: rgba(11, 18, 56, .17);
   --plate: #0B1238;
   --plate-ink: #FFFFFF;
   --plate-quiet: #C9D5EC;
@@ -438,6 +442,48 @@ a.line { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; }
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* Breaking the page up, as Points (Craig, 25 Dec 2026): a section's head on a solid band, a group inside it on a
+   tinted strip. Bench and Next deadlines stay quiet: they are parts of the lineup and the head. */
+.head { align-items: center; height: 48px; padding: 0 16px; margin-bottom: 8px; background: var(--band); color: var(--band-ink); }
+.head h2 { font-size: 20px; }
+.head .more { padding-top: 3px; }
+.fold-ic { display: none; margin-left: auto; }
+.am .grp { background: var(--strip); height: 30px; }
+.dstrip { display: flex; align-items: center; flex: none; height: 30px; padding: 0 12px; background: var(--strip); }
+.dayg + .dayg { border-top: 0; margin-top: 4px; }
+.fx { grid-template-columns: minmax(0, 1fr) 50px 28px 72px 28px 50px minmax(0, 1fr); min-height: 42px; }
+.head + .fw { border-top: 0; }
+@media (min-width: 701px) {
+  .lineup { border-top: 0; margin-top: 12px; }
+  .lineup > .hd { height: 48px; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+  .bench { background: var(--strip); border-top: 0; }
+  .bench > .hd { padding-left: 16px; }
+  .cols { margin-top: 36px; border-top: 0; }
+  .c { padding-top: 0; padding-bottom: 32px; }
+  .c + .c::before { top: 0; }
+  .c section + section { margin-top: 28px; padding-top: 0; border-top: 0; }
+}
+@media (max-width: 700px) {
+  .nav { grid-template-columns: repeat(3, 1fr); }
+  .lineup { margin-top: 16px; }
+  .lineup, .cols { border-top: 0; }
+  .lineup > .hd, .head { height: 48px; margin: 0 -16px; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 18px; }
+  .head h2 { font-size: 18px; }
+  .slot:first-child { border-top: 0; }
+  .bench, .nx.phone { border-top: 0; }
+  .bench > .hd, .nx.phone .hd { height: 36px; margin: 0 -16px; padding: 0 16px; background: var(--strip); font-size: 15px; }
+  .bench .b:first-of-type { border-top: 0; }
+  .nx.phone { padding-bottom: 0; }
+  .nx.phone .d { border-top: 0; border-bottom: 0; }
+  .c section, .c section + section { padding: 32px 0 0; border-top: 0; }
+  .fold-ic { display: block; }
+  .o2:not(.fold) .fold-ic { transform: rotate(180deg); }
+  .fold .dayg { display: none; }
+  .dstrip, .am .grp { margin-left: -16px; margin-right: -16px; padding: 0 16px; }
+  .fx { grid-template-columns: minmax(0, 1fr) 44px 26px 62px 26px 44px minmax(0, 1fr); }
+  .foot { margin-top: 32px; }
+}
 </style>
 </head>
 <body>
@@ -522,7 +568,7 @@ a.line { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; }
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n, i) => `<a href="#"${i === 0 ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n, i) => `<a href="#"${i === 0 ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="page.html"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="page.html?r=lec"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
@@ -598,18 +644,18 @@ a.line { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; }
   const mineOf = (team, s, side) => { const ps = (mine[team] || []).slice().sort((a, b) => marked(b, s) - marked(a, s)); if (side !== "h") ps.reverse(); return `<span class="mine ${side}">${ps.map((p) => me(p, s)).join("")}</span>`; };
   const days = [];
   D.series.forEach((s) => { let d = days.find((x) => x[0] === s[0]); if (!d) days.push(d = [s[0], []]); d[1].push(s); });
-  const fx = (s, first) => `<div class="fx"><span class="lab">${first ? s[0] : ""}</span>${mineOf(s[1], s, "h")}<span class="c1 h">${s[1]}</span>${crest(s[1])}<span class="t${mine[s[1]] || mine[s[2]] ? " lit" : ""}">${s[3]}</span>${crest(s[2])}<span class="c1">${s[2]}</span>${mineOf(s[2], s, "")}</div>`;
-  const series = `<section class="o2"><div class="head"><h2>${D.deadline.week} series</h2></div>
-    ${days.map((d) => `<div class="dayg" style="--n:${d[1].length}">${d[1].map((s, i) => fx(s, i === 0)).join("")}</div>`).join("")}
+  const fx = (s) => `<div class="fx">${mineOf(s[1], s, "h")}<span class="c1 h">${s[1]}</span>${crest(s[1])}<span class="t${mine[s[1]] || mine[s[2]] ? " lit" : ""}">${s[3]}</span>${crest(s[2])}<span class="c1">${s[2]}</span>${mineOf(s[2], s, "")}</div>`;
+  const series = `<section class="o2${new URLSearchParams(location.search).get("open") ? "" : " fold"}"><div class="head"><h2>${D.deadline.week} series</h2><svg class="fold-ic" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></div>
+    ${days.map((d) => `<div class="dayg" style="--n:${d[1].length}"><div class="dstrip lab">${d[0]}</div>${d[1].map(fx).join("")}</div>`).join("")}
   </section>`;
 
   const leagues = `<section class="o3"><div class="head"><h2>Leagues</h2><a class="more lnk go" href="#">All leagues</a></div>
     ${D.leagues.map((l) => `<div class="lg"><span class="n">${l[0]}</span><span class="r">${ord(l[1])}</span>${mv(l[2] > 0, l[3])}</div>`).join("")}</section>`;
 
-  const F = D.following;
+  const F = D.following, TEAM = { Minji: "Hangang Wards", Dan: "Smite Diff", Jae: "Blue Side Seoul", Lena: "Flash on D", Tomas: "Prague Roamers" };
   const vs = (s) => { const t = s.split(" v "); return `${crest(t[0])}<span>${t[0]}</span><span class="v">v</span>${crest(t[1])}<span>${t[1]}</span>`; };
   const following = `<section class="o4"><div class="head"><h2>Following</h2><span class="sub">${F.week}</span><a class="more lnk go" href="#">Following</a></div>
-    ${F.rows.map((r) => `<div class="fw"><div class="n">${r[0]}</div><div class="s">${vs(r[1])}<b class="p">${r[2]}</b><span class="u">pts</span></div><a class="cj lnk go" href="#">Cheer / Jeer</a></div>`).join("")}</section>`;
+    ${F.rows.map((r) => `<div class="fw"><div class="n">${TEAM[r[0]]}</div><div class="s">${vs(r[1])}<b class="p">${r[2]}</b><span class="u">pts</span></div><a class="cj lnk go" href="#">Cheer / Jeer</a></div>`).join("")}</section>`;
 
   document.getElementById("page").innerHTML = top + scene + lineup + nextPhone
     + `<div class="cols"><div class="c">${last}${all}</div><div class="c">${series}</div><div class="c">${leagues}${following}</div></div>`

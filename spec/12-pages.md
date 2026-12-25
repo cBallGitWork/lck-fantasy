@@ -28,7 +28,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     as LiveFPL shows it (Craig, 9 Dec 2026). Example: `4 played · 1 live · 1 to play`.
   - In a week with a points hit, a small line under the total says what it cost and for how many
     transfers: `−6 pts · 1 extra transfer` (Craig, 24 Dec 2026). A week with no hit has no line.
-  - One layout, your starters as a row of slots: no Rift and no second view (the picture, 24 Dec 2026).
+  - Rift view and Slots view, with Pick Team's switch between them (Craig, 25 Dec 2026): the first visit
+    opens on Rift view, then each manager's last choice is remembered.
+  - On a phone the week's series starts shut, as on Home and Pick Team; a tap opens it (Craig, 25 Dec 2026).
   - Your own week (Craig, 14 Nov 2026; Stars and Killers, 27 Nov 2026): three Stars, your Flop and
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
@@ -57,12 +59,14 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - A player's breakdown shows his total alone; only the Captain's has the average Captain's by
     it, as FPL (Craig, 17 Nov 2026): beside his total at desktop width, under it on a phone (the
     picture, 24 Dec 2026).
-  - On a desk the breakdown sits under the slots, a series a column, not over the page; before any
+  - On a desk the breakdown sits beside the Rift, or under the slots with a series a column, never over
+    the page; on a phone it is straight under the Rift, or under his row (Craig, 25 Dec 2026). Before any
     tap it shows the Captain's week. The Captain's breakdown shows his ×1.5 once, by his total
     (`25`, `17 ×1.5`); his tile shows the result alone (Craig, 26 Nov 2026).
   - A tile shows the week's total alone, not each series' points. With a series still to come it
     shows the total so far and that opponent: `7, v GEN` (Craig, 27 Nov 2026). Under the total are all
     his week's opponents, played or to come: `v HLE, GEN`, or a dash with none (Craig, 24 Dec 2026).
+    A phone's Rift tile leaves them out (the picture, 25 Dec 2026).
   - The coach's breakdown ends each series with its own row under its games: `Series win +3` or
     `Series loss −1` (Craig, 17 Nov 2026).
   - A bench player opens his breakdown too, as FPL: his points in grey when they don't count (no

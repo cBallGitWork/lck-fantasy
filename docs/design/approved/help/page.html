@@ -366,6 +366,25 @@ details .body table { margin-top: 4px; }
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; padding: 3px 0 0; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.grp > h2, .pg.cur > h2, .menu .sh { display: flex; align-items: center; height: 48px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+.grp > h2 { min-height: 48px; margin-bottom: 4px; } .menu .sh h2 { font-size: 20px; } .menu .sh { margin-top: 20px; } .pg.cur > h2 { margin: 20px 0 14px; }
+.grp { border-top: 0; padding-bottom: 28px; } .grp:first-child { padding-top: 20px; } .menu ol { border-top: 0; }
+.score tr:has(> th[colspan]) th, .buffs tr:first-child th, .dl tr:first-child th { background: var(--strip); }
+.score tr:has(> th[colspan]) th:first-child, .buffs tr:first-child th:first-child, .dl tr:first-child th:first-child { padding-left: 12px; }
+@media (min-width: 701px) { .score td:first-child, .buffs td:first-child, .dl td:first-child { padding-left: 12px; } }
+@media (max-width: 700px) {
+  .grp > h2, .menu .sh { height: 48px; margin: 0 -12px 4px; padding: 0 16px; font-size: 18px; } .menu .sh h2 { font-size: 18px; }
+  .pg.cur > h2 { height: 48px; margin: 0 -20px 14px; padding: 0 20px; } .menu { border-top: 0; } .menu .sh { margin-top: 8px; }
+  .grp { padding-bottom: 24px; } .grp:first-child { padding-top: 0; }
+  .score tr:has(> th[colspan]) { background: var(--strip); margin: 0 -4px; padding: 0 4px; } .score tr:has(> th[colspan]) th { background: none; padding-left: 0; }
+  .score tr:has(> th[colspan]) th:first-child { padding-left: 8px; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -387,7 +406,7 @@ details .body table { margin-top: 4px; }
         <tr><td>Bench</td><td class="n">2</td><td>come on if a starter doesn't play</td></tr>
         <tr><td>Budget</td><td class="n">₩100.0m</td><td>game money, not real money</td></tr>
         <tr><td>Captain</td><td class="n">×1.5</td><td>his points count one and a half times</td></tr>
-        <tr><td>Buffs</td><td class="n">4</td><td>one-off boosts, one a week</td></tr>
+        <tr><td>Buffs</td><td class="n">3</td><td>one-off boosts, one a week</td></tr>
       </table>
       <p class="lead">Your players score for what they do in real games, such as kills, assists and staying alive. Transfers let you swap players as the season goes on. The aim is the most points over the season: climb the rankings and beat your friends in leagues.</p>
     </div></article>
@@ -460,10 +479,9 @@ details .body table { margin-top: 4px; }
       <table class="buffs"><tr><th>Buff</th><th>What it does</th></tr>
         <tr><td>Remake</td><td>As many free transfers as you like, to rebuild your squad for good</td></tr>
         <tr><td>Limitless</td><td>One week with no budget or team limit, then your old squad comes back</td></tr>
-        <tr><td>Bench Boost</td><td>Your bench players score too</td></tr>
         <tr><td>Double Captain</td><td>A second Captain, so two players score ×2</td></tr>
       </table>
-      <p class="lead">Play Remake and Limitless on Transfers; they're final once you confirm. Play Bench Boost and Double Captain on Pick Team; you can cancel them until the deadline.</p>
+      <p class="lead">Play Remake and Limitless on Transfers; they're final once you confirm. Play Double Captain on Pick Team; you can cancel it until the deadline.</p>
     </div></article>
 
     <article class="pg" id="join-leagues"><h2>Step 7: Join leagues and take on your friends</h2><div class="body">
@@ -484,7 +502,7 @@ details .body table { margin-top: 4px; }
     </div></article>
 
     <article class="pg" id="glossary"><h2>Flol glossary</h2><div class="body">
-      <table class="gloss"><tr class="g"><th colspan="2">The week</th></tr><tr><td>Week</td><td>One LCK match week, usually Wednesday to Sunday. Most teams play two series in it, and your players score for what they do in them.</td></tr><tr><td>Deadline</td><td>15 minutes before a week's first series. Make your changes before it.</td></tr><tr><td>Series</td><td>A match between two LCK teams, best of 3 or best of 5 games.</td></tr><tr><td>Split</td><td>Half of the LCK season. Buffs reset each split.</td></tr><tr><td>Playoffs</td><td>The knockout end of a split, with unlimited transfers and up to 3 players from one team.</td></tr><tr class="g"><th colspan="2">Your squad</th></tr><tr><td>Squad</td><td>Your 9 players.</td></tr><tr><td>Starters</td><td>The 7 who score for you this week.</td></tr><tr><td>Bench</td><td>Your other 2, who come on if a starter doesn't play.</td></tr><tr><td>Positions</td><td>Top, Jungle, Mid, Bot and Support: the five places in a League of Legends team.</td></tr><tr><td>Flex</td><td>A starter from any position.</td></tr><tr><td>Coach</td><td>Your starter that is a whole LCK team, shown by its head coach.</td></tr><tr><td>Captain</td><td>The player whose points count one and a half times.</td></tr><tr><td>Transfer</td><td>Selling one player and buying another.</td></tr><tr><td>Free transfer</td><td>A transfer that costs no points.</td></tr><tr><td>Hit</td><td>The 6 points taken off for each extra transfer.</td></tr><tr><td>Buff</td><td>A one-off boost: Remake, Limitless, Bench Boost or Double Captain.</td></tr><tr class="g"><th colspan="2">In a game</th></tr><tr><td>Kill, assist, death</td><td>Killing an enemy, helping a teammate kill one, and being killed.</td></tr><tr><td>Solo kill</td><td>A kill with no help from a teammate.</td></tr><tr><td>First blood</td><td>The first kill of a game.</td></tr><tr><td>Multikill</td><td>A quadra (four kills in quick succession) or a penta (five).</td></tr><tr><td>Gold lead at 15</td><td>Having more gold at 15 minutes than the player in the same position on the other team.</td></tr><tr><td>Tower</td><td>A defensive building. A team destroys towers on the way to winning.</td></tr><tr><td>Dragon, baron, elder dragon</td><td>Big monsters the two teams fight over for boosts.</td></tr><tr><td>Steal</td><td>Killing a monster the other team was fighting.</td></tr><tr><td>Stand-in</td><td>A player who plays in place of a team's usual starter.</td></tr><tr class="g"><th colspan="2">Prices and leagues</th></tr><tr><td>Price change</td><td>When a player's price goes up or down, once a week at the deadline.</td></tr><tr><td>Overall</td><td>The league with everyone in it.</td></tr><tr><td>Legend and Rise</td><td>The top and bottom halves of Overall in Split 2.</td></tr><tr><td>Rank</td><td>Your place in Overall, shown as a League of Legends rank from Iron to Challenger.</td></tr></table>
+      <table class="gloss"><tr class="g"><th colspan="2">The week</th></tr><tr><td>Week</td><td>One LCK match week, usually Wednesday to Sunday. Most teams play two series in it, and your players score for what they do in them.</td></tr><tr><td>Deadline</td><td>15 minutes before a week's first series. Make your changes before it.</td></tr><tr><td>Series</td><td>A match between two LCK teams, best of 3 or best of 5 games.</td></tr><tr><td>Split</td><td>Half of the LCK season. Buffs reset each split.</td></tr><tr><td>Playoffs</td><td>The knockout end of a split, with unlimited transfers and up to 3 players from one team.</td></tr><tr class="g"><th colspan="2">Your squad</th></tr><tr><td>Squad</td><td>Your 9 players.</td></tr><tr><td>Starters</td><td>The 7 who score for you this week.</td></tr><tr><td>Bench</td><td>Your other 2, who come on if a starter doesn't play.</td></tr><tr><td>Positions</td><td>Top, Jungle, Mid, Bot and Support: the five places in a League of Legends team.</td></tr><tr><td>Flex</td><td>A starter from any position.</td></tr><tr><td>Coach</td><td>Your starter that is a whole LCK team, shown by its head coach.</td></tr><tr><td>Captain</td><td>The player whose points count one and a half times.</td></tr><tr><td>Transfer</td><td>Selling one player and buying another.</td></tr><tr><td>Free transfer</td><td>A transfer that costs no points.</td></tr><tr><td>Hit</td><td>The 6 points taken off for each extra transfer.</td></tr><tr><td>Buff</td><td>A one-off boost: Remake, Limitless or Double Captain.</td></tr><tr class="g"><th colspan="2">In a game</th></tr><tr><td>Kill, assist, death</td><td>Killing an enemy, helping a teammate kill one, and being killed.</td></tr><tr><td>Solo kill</td><td>A kill with no help from a teammate.</td></tr><tr><td>First blood</td><td>The first kill of a game.</td></tr><tr><td>Multikill</td><td>A quadra (four kills in quick succession) or a penta (five).</td></tr><tr><td>Gold lead at 15</td><td>Having more gold at 15 minutes than the player in the same position on the other team.</td></tr><tr><td>Tower</td><td>A defensive building. A team destroys towers on the way to winning.</td></tr><tr><td>Dragon, baron, elder dragon</td><td>Big monsters the two teams fight over for boosts.</td></tr><tr><td>Steal</td><td>Killing a monster the other team was fighting.</td></tr><tr><td>Stand-in</td><td>A player who plays in place of a team's usual starter.</td></tr><tr class="g"><th colspan="2">Prices and leagues</th></tr><tr><td>Price change</td><td>When a player's price goes up or down, once a week at the deadline.</td></tr><tr><td>Overall</td><td>The league with everyone in it.</td></tr><tr><td>Legend and Rise</td><td>The top and bottom halves of Overall in Split 2.</td></tr><tr><td>Rank</td><td>Your place in Overall, shown as a League of Legends rank from Iron to Challenger.</td></tr></table>
     </div></article>
     </div>
     <aside class="menu"><div class="sh"><h2>Help menu</h2></div><ol><li><a href="#in-60">Flol in 60 seconds</a></li><li><a href="#weeks">How a week works</a></li><li><a href="#build-squad"><i>1</i>Build your squad</a></li><li><a href="#pick-starters"><i>2</i>Pick your starters</a></li><li><a href="#choose-captain"><i>3</i>Choose your Captain</a></li><li><a href="#points-scored"><i>4</i>Understand how points are scored</a></li><li><a href="#make-transfers"><i>5</i>Make transfers to improve your squad</a></li><li><a href="#using-buffs"><i>6</i>Use buffs at the right time</a></li><li><a href="#join-leagues"><i>7</i>Join leagues and take on your friends</a></li><li><a href="#weekly-checklist">Your weekly checklist</a></li><li><a href="#glossary">Flol glossary</a></li></ol></aside></div>
@@ -566,12 +584,11 @@ details .body table { margin-top: 4px; }
       <table class="buffs"><tr><th>Buff</th><th>What it does</th><th>Like</th></tr>
       <tr><td>Remake</td><td>Make as many free transfers as you like this week, and keep the new team</td><td class="like">FPL's Wildcard</td></tr>
       <tr><td>Limitless</td><td>For one week, ignore the budget and the limit per LCK team. The team you had before comes back the week after</td><td class="like">UCL Fantasy's Limitless</td></tr>
-      <tr><td>Bench Boost</td><td>Your 2 bench players score too this week</td><td class="like">FPL's Bench Boost</td></tr>
       <tr><td>Double Captain</td><td>Pick a second Captain this week. Both score ×2</td><td class="like">—</td></tr>
     </table>
       <ul>
         <li>You get one of each per split. You can play only one in any week, in any stage, playoffs included.</li>
-        <li>Remake and Limitless are played on Transfers and are final once confirmed. Bench Boost and Double Captain are played on Pick Team and can be cancelled until the deadline.</li>
+        <li>Remake and Limitless are played on Transfers and are final once confirmed. Double Captain is played on Pick Team and can be cancelled until the deadline.</li>
         <li>In a week you play Remake or Limitless, transfers that would have cost points are free. That week doesn't add a free transfer to your saved ones, but you keep the ones you have.</li>
       </ul>
     </div></details>
@@ -722,7 +739,7 @@ details .body table { margin-top: 4px; }
 
   $("#top").outerHTML = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#">${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#">${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span>${caret}</a>

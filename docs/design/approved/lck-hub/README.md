@@ -6,6 +6,8 @@ The league's own fixtures, results, standings and team rosters, with Sheep Espor
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": the LCK hub redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 15 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season ([../shared.js](../shared.js)): the evening before Week 4's deadline, Week 3 final. In the LCK that is the LCK Cup 2027, Week 4 on 20 to 24 Jan, deadline Wed 7:45am, 9h 45m away; in the LEC, LEC Winter 2027, Week 4 on 5 to 7 Feb, deadline Fri 4:45pm. The series and the manager's squad are that file's; the records and the headlines are made up. The source is [docs/design/proposals/2026-12-23-reskin/](../../proposals/2026-12-23-reskin/) (`schedule.html`, `schedule-notes.md`).
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): one band, News; on a phone the days are strips. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 Earlier: approved 15 Nov 2026, "save", when Craig asked for Sheep's articles with thumbnails, "a full league tab, fixtures in its own tab, results in its own tab", and Teams as its own tab, academy rosters included, "as they would be in the game too" ([docs/design/proposals/2026-11-15-lck-hub/](../../proposals/2026-11-15-lck-hub/)); 16 Nov 2026, Standings names each team once, by its code.
 
 | File | Shows |
@@ -50,7 +52,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 On a phone (390):
 
-12. **Top:** the wordmark, the region switcher and the account menu, then the eight pages as two rows of four, 44 high.
+12. **Top:** the wordmark, the region switcher and the account menu, then the eight pages and Rules as three rows of three, 44 high.
 13. **Head:** the name and the competition on one line; under them the deadline and the countdown run the full width on the backdrop, at the size they have at 1440.
 14. **Tabs and stage:** the four tabs are one row; the stages are their own row under it, in equal cells 44 high. The week's line follows, its keys 44 square.
 15. **Series:** each day is a thin bar, its day at the left and its date at the right. Each series is a ruled row 54 high: record, code, crest (30px), time, crest, code, record, ›, with the `W–L` heads once above the first day. Yours is the filled time alone: no role icons, C or warning.

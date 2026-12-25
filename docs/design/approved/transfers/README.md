@@ -6,6 +6,8 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Transfers redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 26 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season (`../shared.js`): the evening before Week 4's deadline, the manager Baron Steal FC in the LCK and Baron Steal EU in the LEC, the Flex just sold (DK Siwoo for ₩11.5m; NAVI Larssen for €7.6m). Names, teams and numbers are made up, not roster data. This binds layout, content and order; plate.md how it is drawn.
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Bench, `Replacing`, Your transfers, Confirmed and, at 1440, Buffs. On a phone Buffs is a plain block with no head. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 Earlier approvals: first drawn 13 to 16 Nov 2026; redrawn in Pick Team's look and approved 26 Nov 2026 ("Yes, save it"); Remake and Limitless added 23 Dec 2026 ("Yes to all, ship it", [#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)).
 
 ## Files

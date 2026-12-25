@@ -6,6 +6,8 @@ Where a manager sets their starters, bench order and Captain, and plays a buff, 
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Pick Team redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 19 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season (`../shared.js`): Week 4, 9h 45m before its deadline, the manager Baron Steal FC in the LCK and Baron Steal EU in the LEC, the Captain tapped (T1 Faker; G2 Caps), the Flex not starting (DK Siwoo; NAVI Larssen), no changes and no buff played.
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Bench, the week's series and, at 1440, Buffs; strips on the days. On a phone the week's series starts shut, and a tap on its band opens it; Buffs is a plain block with no head. Bench Boost is gone from the pictures. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 **Since the picture:** Craig kept the Rift view and its switch on 24 Dec 2026: Rift view first, this picture's slots second as Slots view, the choice shared with Points and Perfect game.
 
 Earlier approvals: Arena, the pick of the look trial, 19 Nov 2026 ("f", then "so build this?"; [proposals/2026-11-19-trial/](../../proposals/2026-11-19-trial/panel-findings.md)); Card view and mid-swap redrawn 25 Nov 2026 ("Same cards", "Yes, save both"); four changes after the design panel, 30 Nov 2026 ("Yes to all").
@@ -56,7 +58,7 @@ Older sources that other pages' mock-ups still load, left as they are: `arena.ht
 
 The phone (390):
 
-14. **Order:** the top bar with all eight pages in two rows of four, 44 high; the head (name and week, the countdown over `Deadline` and its time); starters; Bench; Buffs; the week's series; the foot.
+14. **Order:** the top bar with all eight pages and Rules in three rows of three, 44 high; the head (name and week, the countdown over `Deadline` and its time); starters; Bench; Buffs; the week's series; the foot.
 15. **The nine become rows.** A starter's row is the role's icon, the shirt tile with the C, then three lines (role; team code and name; both series on one line) and Form over price at the right. `Not starting` is the same dark strip at the row's top right. Bench sits under a heavier rule and its title, its rows labelled order then role (`1 · Mid`).
 16. **A tap on the phone:** the tapped row is framed, a row they can swap with is framed with the swap mark at its right end, and the rest are lowered.
 17. **Buffs** are two cells side by side: icon and name, state, then Play across the cell.

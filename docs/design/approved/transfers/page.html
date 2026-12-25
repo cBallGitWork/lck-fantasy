@@ -469,6 +469,24 @@ html.lec .fill.off { font-weight: 400; }   /* quiet by weight on the LEC's groun
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.bench .ph, .sec .ph { display: flex; align-items: center; height: 48px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+.lhead { display: flex; align-items: center; height: 48px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+.lhead .ph { font-size: 18px; } .lhead .pl { color: inherit; } .lhead .pl i { box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+.bench .ph { margin-bottom: 8px; } .sec .ph { margin-bottom: 0; } .sec + .sec { margin-top: 32px; }
+.ph + .cf { border-top: 0; }
+@media (min-width: 701px) { .bench { border-top: 0; padding-top: 0; margin-top: 28px; } }
+@media (max-width: 700px) {
+  .bench { margin: 24px 0 0; padding: 0; border-top: 0; } .bench .slots { padding: 0 12px; } .bench .ph { margin: 0 0 4px; font-size: 18px; }
+  .sec { margin: 28px 16px 0; } .sec .ph { margin: 0 -16px; font-size: 18px; }
+  .side { border-top: 0; padding-top: 0; margin-top: 28px; } .lhead { height: 48px; margin: 0 -12px; } .lhead .ph { margin: 0; font-size: 16px; }
+  .buffs .ph { display: none; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -593,7 +611,7 @@ html.lec .fill.off { font-weight: 400; }   /* quiet by weight on the LEC's groun
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Transfers" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#"${n === "Transfers" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span>${caret}</a>

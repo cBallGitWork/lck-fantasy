@@ -399,6 +399,25 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.bench .ph, .series .ph, .buffs .ph { display: flex; align-items: center; height: 48px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+.bench .ph { margin-bottom: 8px; } .series .ph { margin-bottom: 0; } .buffs .ph { margin-bottom: 4px; }
+.series { margin-top: 32px; }
+@media (min-width: 701px) { .bench { border-top: 0; padding-top: 0; margin-top: 28px; } }
+.days { border-top: 0; } .sday { padding-top: 0; } .sday .d { display: grid; place-items: center; height: 30px; margin: 0 -4px 6px; background: var(--strip); }
+@media (max-width: 700px) {
+  .bench { margin: 24px 0 0; padding: 0; border-top: 0; } .bench .slots { padding: 0 12px; } .bench .ph { margin: 0 0 4px; font-size: 18px; }
+  .buffs { grid-template-columns: 1fr; } .buffs .ph { display: none; }
+  .series { margin: 28px 0 0; } .series .ph { font-size: 18px; }
+  .sday { display: block; padding: 0; border-top: 0; } .sday .d { place-items: center start; height: 30px; margin: 0; padding: 0 16px; line-height: 1; }
+  .series .ph { justify-content: space-between; } .series .ph::after { content: "⌄"; font: 800 24px/1 Pretendard, sans-serif; margin-top: -10px; }
+  .days { display: none; } .foot { margin-top: 32px; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -437,7 +456,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   // The buffs Pick Team plays (spec/06): Bench Boost and Double Captain. Their icons are the approved page's (render.js: BUFF_ICON).
   const svg = (body) => `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   const BUFFS = [
-    ["Bench Boost", svg('<path d="M3 16h18M4 13h16M5 16v4M19 16v4M12 10V3M8.5 6.5 12 3l3.5 3.5"/>')],
     ["Double Captain", svg('<circle cx="15.5" cy="10" r="6.5" fill="currentColor" opacity=".55" stroke="none"/><circle cx="9.5" cy="14" r="7" fill="currentColor" style="stroke:var(--bg)" stroke-width="1.5"/><path d="M12 11.6a3.2 3.2 0 1 0 0 4.8" style="stroke:var(--bg)" stroke-width="2"/>')],
   ];
 
@@ -493,7 +511,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Pick Team" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#"${n === "Pick Team" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>

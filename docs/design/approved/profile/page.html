@@ -388,6 +388,23 @@ a.fill { background: var(--act); color: var(--act-ink); }
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.head { display: flex; align-items: center; height: 48px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+.head { margin-bottom: 4px; } .head h2, .head .cnt { font-size: 20px; }
+.mn span, .mgr { display: none !important; }
+.cols { border-top: 0; margin-top: 32px; } .c3 { padding-top: 0; } .c3 + .c3::before { top: 0; }
+@media (min-width: 701px) { .bench { background: var(--strip); border: 0; } .bench > .hd { padding-left: 16px; } }
+@media (max-width: 700px) {
+  .head { margin: 0 -16px 4px; } .head h2, .head .cnt { font-size: 18px; }
+  .cols { margin-top: 32px; border-top: 0; } .c3, .c3:first-child, .c3:last-child { padding: 0 0 28px; } .c3 + .c3 { border-top: 0; }
+  .bench { margin: 28px 0 0; padding: 0 12px; border-top: 0; } .bench > .hd { height: 48px; margin: 0 -12px; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 18px; }
+  .bench .b:first-of-type { border-top: 0; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -519,7 +536,7 @@ a.fill { background: var(--act); color: var(--act-ink); }
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#">${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#">${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>

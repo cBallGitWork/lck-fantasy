@@ -14,7 +14,7 @@ import { signUpMarket, storeNewTeam } from "../signIn/store";
 import { findSeason, LCK_2027, requireSeason, storeSeason } from "../world/season";
 import { now } from "./clock";
 import { NO_TERMS } from "./testManagerStore";
-import { clearFollows } from "../following/page";
+import { clearFollowing } from "../following/page";
 import { clearEntry } from "./wipe";
 
 /** The deployment setting that marks a Convex deployment as Spark's to hunt on: `true` there, unset everywhere else. */
@@ -99,7 +99,7 @@ async function clearAccount(ctx: MutationCtx, user: Doc<"users">) {
   for (const manager of managers) {
     const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
     for (const { _id: entry } of entries) await clearEntry(ctx, entry);
-    await clearFollows(ctx, manager._id);
+    await clearFollowing(ctx, manager._id);
     await ctx.db.delete(manager._id);
   }
   const writes = await ctx.db.query("accountWrites").withIndex("by_account", (q) => q.eq("account", account)).collect();

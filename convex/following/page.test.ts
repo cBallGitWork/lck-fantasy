@@ -7,7 +7,7 @@ import { add, LCK, world, YEAR } from "../admin/testManagerStore.setup";
 import { refusal } from "../refusal.setup";
 import { signedInAs } from "../test.setup";
 import type { SeasonFile } from "../world/season";
-import { clearFollows } from "./page";
+import { clearFollowing } from "./page";
 
 const page = api.following.page;
 const IN_LCK = { competition: LCK, year: YEAR };
@@ -153,7 +153,7 @@ describe("following stored (spec/14, Following)", () => {
     await follow(jun, dan);
     await minji.as.mutation(page.blockManager, { entry: dan.lck });
     await dan.as.mutation(page.blockManager, { entry: minji.lck });
-    await t.run((ctx) => clearFollows(ctx, minji.id));
+    await t.run((ctx) => clearFollowing(ctx, minji.id));
     expect(await rows()).toEqual({ follows: 1, blocks: 0 });
     expect(await lists(jun)).toEqual({ ...EMPTY, following: [dan.name] });
   });

@@ -24,7 +24,7 @@ export interface FollowManager {
 export type FollowState = "self" | "follow" | "requested" | "following";
 
 /** The signed-in manager; null when nobody is signed in or they have never signed up. */
-async function me(ctx: QueryCtx): Promise<Doc<"managers"> | null> {
+export async function me(ctx: QueryCtx): Promise<Doc<"managers"> | null> {
   const account = await signedInAccount(ctx);
   return account === null ? null : managerOf(ctx, account);
 }
@@ -39,7 +39,7 @@ const blockRow = (ctx: QueryCtx, blocker: Id<"managers">, blocked: Id<"managers"
 export const followsOf = (ctx: QueryCtx, follower: Id<"managers">) => ctx.db.query("follows").withIndex("by_follower", (q) => q.eq("follower", follower)).collect();
 
 /** What the rules need of two managers: all `mine` follows, which the cap counts, and what stands between them. */
-async function between(ctx: QueryCtx, mine: Id<"managers">, theirs: Id<"managers">): Promise<{ follows: Doc<"follows">[]; blocks: Doc<"blocks">[] }> {
+export async function between(ctx: QueryCtx, mine: Id<"managers">, theirs: Id<"managers">): Promise<{ follows: Doc<"follows">[]; blocks: Doc<"blocks">[] }> {
   const back = mine === theirs ? null : await followRow(ctx, theirs, mine);
   const blocks = await Promise.all([blockRow(ctx, mine, theirs), blockRow(ctx, theirs, mine)]);
   return {
@@ -153,13 +153,15 @@ async function nameIn(ctx: QueryCtx, id: Id<"managers">, season: Id<"seasons">):
   return entry && { entry: entry._id, team: entry.teamName };
 }
 
-/** A manager leaving the site takes their follows and blocks, both ways, with them. */
-export async function clearFollows(ctx: MutationCtx, manager: Id<"managers">): Promise<void> {
+/** A manager leaving the site takes their follows, blocks, cheers and jeers, both ways, with them. */
+export async function clearFollowing(ctx: MutationCtx, manager: Id<"managers">): Promise<void> {
   const rows = [
     ...(await followsOf(ctx, manager)),
     ...(await ctx.db.query("follows").withIndex("by_followed", (q) => q.eq("followed", manager)).collect()),
     ...(await ctx.db.query("blocks").withIndex("by_blocker", (q) => q.eq("blocker", manager)).collect()),
     ...(await ctx.db.query("blocks").withIndex("by_blocked", (q) => q.eq("blocked", manager)).collect()),
+    ...(await ctx.db.query("cheers").withIndex("by_from", (q) => q.eq("from", manager)).collect()),
+    ...(await ctx.db.query("cheers").withIndex("by_to", (q) => q.eq("to", manager)).collect()),
   ];
   for (const { _id } of rows) await ctx.db.delete(_id);
 }

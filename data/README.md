@@ -3,6 +3,7 @@
 Seed data held per region, competition and season: teams, kit colours, stages. Data, never constants in code. Each region is one folder, `data/<region>/`, such as `data/lck/`; a new region is a new folder, not new code (#374).
 
 - `invites.json`: how many personal invites to the closed tests Craig can make, across every region (spec/10, The road to launch). `convex/signIn/invites.ts` reads it.
+- `cheer-lines.json`: the draft cheer and jeer lines (spec/14, Lines), each waiting for Craig's approval once an admin loads them (`convex/following/lineStore.ts`).
 - `testManagers.json`: the test managers (spec/10, The road to launch): how many play each competition in the sim and in January, their favourite-team and country weights, the made-up names they show in tables, and how they play. `convex/admin/testManagerStore.ts` reads it.
 - `flags/<country>.svg`: each country's flag, for its country league and a manager's flag (spec/16, Flags), by the country's name in lower case with hyphens (`united-kingdom`), shared by every region. `src/parts/display/Flag.tsx` draws them; 22 countries are drawn so far, and a country with none shows a dashed box.
 - `lck/2025/`: the LCK's 2025 from Oracle's Elixir, the season before 2026 for the sim's first prices (its own README). `tests/support/oe2025.ts` reads it.

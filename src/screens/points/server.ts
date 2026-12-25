@@ -122,6 +122,7 @@ export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: Poin
     ...(hit > 0 && { hit: { points: hit, transfers: week.hits } }),
     final: games.final,
     ...headFigures(figures),
+    perfect: figures?.perfect ?? null,
     live: live?.live && { home: live.teams[0], away: live.teams[1], game: live.live.game },
     starters: starters.map((one) => ({ ...playerOf(one), slot: RIFT_SLOT_OF[one.slot], plays: flexPlays(RIFT_SLOT_OF[one.slot], RIFT_SLOT_OF[one.pick.role]) })),
     bench: bench.map(playerOf),

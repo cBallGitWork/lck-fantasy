@@ -20,7 +20,7 @@ const REST = [
   "HLE Delight", "Wed v T1 1–2 · Sat v GEN 1–2", "9",
 ];
 // The head (What binds 2 and 3): the name and week, the scorebug, then your week with Average and Highest either side.
-const HEAD = ["Live", "Split 1 Week 3", "T1", "1–0", "DK", "Live", "Game 2 · Best of 3", "Average", "74", "Your week", "94", "Not final", "Highest ›", "121"];
+const HEAD = ["Live", "Split 1 Week 3", "T1", "1–0", "DK", "Live", "Game 2 · Best of 3", "Average", "74", "Your week", "94", "Not final", "Highest ›", "110"];
 
 describe("a series live", () => {
   const out = text(<LiveNow {...LIVE_NOW} picker={picker} />);
@@ -111,7 +111,7 @@ describe("a series live", () => {
 
   test("the whole Highest cell opens the week's top manager's team that week, as FPL's (Craig, 8 Dec 2026)", () => {
     expect(page).toMatch(new RegExp(`class="live__side" href="/manager/${LIVE_NOW.panel.week.highest?.by}\\?week=3"[^>]*><span class="link-go live__go">Highest ›`));
-    const noPage = { ...LIVE_NOW.panel, week: { ...LIVE_NOW.panel.week, highest: { points: 121, by: null } } };
+    const noPage = { ...LIVE_NOW.panel, week: { ...LIVE_NOW.panel.week, highest: { points: 110, by: null } } };
     expect(html(<LiveNow {...LIVE_NOW} panel={noPage} picker={picker} />)).not.toContain("/manager/");
   });
 

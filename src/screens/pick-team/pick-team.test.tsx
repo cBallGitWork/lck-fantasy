@@ -484,10 +484,10 @@ test("Pick Team opens on Rift view the first time, then on the view the browser 
   expect(await htmlAt(PATHS.pickTeam)).toBe(first);
 });
 
-test("the view chosen on Pick Team is remembered and shared with Perfect game, and its own with it (spec/12); Points has no views", async () => {
+test("the view chosen on Pick Team is remembered (spec/12); Points has no views", async () => {
   const storage = keptStorage();
   expect(keptView(storage)).toBe("rift");
-  // Slots view chosen here: kept as Card view, which Perfect game opens on.
+  // Slots view chosen here: kept as Card view, whose place the slots took.
   keepView("slots", storage);
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Card view");
   expect(keptView(storage)).toBe("slots");
@@ -495,12 +495,10 @@ test("the view chosen on Pick Team is remembered and shared with Perfect game, a
   stubStorage(storage);
   expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("Slots view");
   expect(chosenView(await htmlAt(PATHS.points))).toBeUndefined();
-  expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Card view");
-  // Rift view chosen here again: both open on the Rift.
+  // Rift view chosen here again: it opens on the Rift.
   keepView("rift", storage);
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Rift view");
   expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("Rift view");
-  expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Rift view");
   // Storage blocked: choosing a view is no error, and nothing is kept.
   expect(() => keepView("slots", blockedStorage)).not.toThrow();
   expect(keptView(blockedStorage)).toBe("rift");

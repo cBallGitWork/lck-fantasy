@@ -17,8 +17,6 @@ import { Home } from "./home";
 import { HOME_IDLE, HOME_LIVE } from "./home/fixtures";
 import { LIVE_NOW } from "./live/fixtures";
 import { LiveNow } from "./live/Live";
-import { PERFECT_WEEK3 } from "./perfect-game/fixtures";
-import { PerfectGame } from "./perfect-game/PerfectGame";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./pick-team/fixtures";
 import { PickTeamView } from "./pick-team/PickTeam";
 import { CARD_FROM_POINTS } from "./player-card/fixtures";
@@ -36,7 +34,7 @@ import { TRANSFERS_PICTURE } from "./transfers/fixtures";
 import { TransfersPage } from "./transfers/TransfersPage";
 
 /** Every figure the pages' data holds points under. */
-const POINT_KEYS = new Set(["points", "total", "before", "weekPoints", "pointsSoFar", "you", "yours"]);
+const POINT_KEYS = new Set(["points", "total", "before", "weekPoints", "pointsSoFar", "you", "perfect"]);
 
 /** What is never below zero: the points to a tier, and how many times a season's line was earned. */
 const NEVER_BELOW_ZERO = new Set(["tierGaps", "lines"]);
@@ -57,8 +55,6 @@ const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: 
 test.each([
   ["Points, a player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Faker" />],
   ["Points, a bench player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Cuzz" />],
-  ["Perfect game", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Rift view" selected="flex" onSelect={noop} />],
-  ["Perfect game in Card view", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Card view" />],
   ["Home, a series live", <Home data={belowZero(HOME_LIVE)} />],
   ["Home, nothing live", <Home data={belowZero(HOME_IDLE)} />],
   ["Live", <LiveNow {...belowZero(LIVE_NOW)} picker={picker} />],

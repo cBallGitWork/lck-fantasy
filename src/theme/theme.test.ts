@@ -128,7 +128,6 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   // Fixtures (Home, Points, Pick Team), Star and Flop, the names on Stats,
   // Series, Following and Price changes, and Help's pager.
   for (const [file, pattern] of [
-    ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
     ["screens/home/columns.tsx", /className="home__feed-key link-go key-bare hit-target"/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
     ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target series__chip"/],

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
-import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
+import { MANAGER, WEEK4_DEADLINE } from "../fixtures/week3";
 import { cssFile, cssRule } from "../testing/css";
 import { html, text } from "../testing/render";
 import { given } from "../testing/steps";
@@ -22,7 +22,6 @@ import {
   PageHead,
   Placeholder,
   RIOT_NOTICE,
-  SeriesList,
   SideSection,
   TabPanel,
   Tabs,
@@ -84,7 +83,7 @@ test("page head shows title, hangul, week, key figure, tags and up to three figu
       tags={<Tag kind="notFinal">Not final</Tag>}
       figures={[
         { label: "Average", value: 74 },
-        { label: "Highest", value: 131, go: { to: "/perfect-game" } },
+        { label: "Highest", value: 131, go: { to: "/leagues" } },
       ]}
     />
   );
@@ -272,18 +271,6 @@ test("loading draws bars, empty a title and a line, error a title, a line and Tr
 test("a placeholder is one word, at the theme's width when given one", () => {
   expect(text(<Placeholder word="Photo" />)).toBe("Photo");
   expect(html(<Placeholder word="Photo" width="cardPhoto" />)).toContain("width:var(--m-card-photo)");
-});
-
-test("the series list shows scores with their state, and times for the next", () => {
-  const out = text(<SeriesList series={WEEK3_SERIES_AT_POINTS} />);
-  expect(out).toContain("SatGEN v HLE2–1 Not final");
-  expect(out).toContain("SatT1 v DK1–0 Live");
-  expect(out).toContain("SunKRX v BRO8:00amSunBFX v DNS10:30am");
-});
-
-test("every series row opens its Series page, on every page that lists one (spec/12-pages.md:88; UI-122, UI-160)", () => {
-  const markup = html(<SeriesList series={WEEK3_SERIES_AT_POINTS} ruled />);
-  for (const s of WEEK3_SERIES_AT_POINTS) expect(markup).toContain(`href="/series/${s.id}"`);
 });
 
 test("the page frame puts the side column after the main", () => {

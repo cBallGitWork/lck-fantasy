@@ -21,7 +21,6 @@ So each screen's issue touches only its own folder:
 - `live/`: Live.
 - `series/`: one series (`/series/$seriesId`), with its Events and Player stats tabs.
 - `compare/`: two players side by side.
-- `perfect-game/`: the week's best team.
 - `price-changes/`: the week's new prices.
 - `settings/`: Settings.
 - `lck-hub/`: the LCK hub: fixtures, results, standings, teams.

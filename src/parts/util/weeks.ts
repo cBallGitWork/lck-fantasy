@@ -1,4 +1,4 @@
-// A week in the address, as Points and Perfect game hold it (`/points/2`, `/perfect-game/3`), and the rows that open a week in a table.
+// A week in the address, as Points and Price changes hold it (`/points/2`, `/price-changes/3`), and the rows that open a week in a table.
 
 import type { Go } from "../../paths";
 

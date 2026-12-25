@@ -81,8 +81,6 @@ this table.
 | `--lower-head`, `--lower-head-far` | pale sky at 84% | navy at 86%, navy at 78% | the same in Compare's head figure, on its backdrop |
 | `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game in a player's week |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
-| `--band`, `--band-ink` | #4338A8, #FFFFFF | #0B1238, #FFFFFF | the band a section's head stands on, and its words |
-| `--strip` | pale sky at 14% | navy at 17% | the strip a group inside a section stands on: a day, a week, a table's head |
 | `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
 | `--rule` | pale sky at 28% | navy at 30% | thin rules |
 | `--act` | #FFA584 | #FF5A1F | where you act: the one filled key, the rule under a link |
@@ -107,6 +105,13 @@ this table.
 | `--disc` | #FFFFFF | #FFFFFF | the pale disc behind a crest that would sink into its ground |
 
 Pale sky is #DEE1F3, navy #0B1238.
+
+Two more join the table with the build that gives them their tokens (a test holds the table to the code):
+
+- `--band`, `--band-ink`: the band a section's head stands on, and its words. #4338A8 and #FFFFFF in
+  the LCK, #0B1238 and #FFFFFF in the LEC.
+- `--strip`: the strip a group inside a section stands on (a day, a week, a table's head, Series'
+  totals). Pale sky at 14% in the LCK, navy at 17% in the LEC.
 
 - The act colour is spent only where you act. A page has one filled key.
 - Green and red are a rise and a fall and nothing else, in both regions, always on the flat chip so

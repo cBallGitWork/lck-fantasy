@@ -126,10 +126,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Two tabs, as FPL's Match details and Player stats: Player stats, which opens first (Craig,
     25 Dec 2026, over 27 Nov's Events first), and Events. On both, the two teams start at the
     centre and run outwards (Craig, 25 Dec 2026).
-  - Player stats: a row a role, the games as columns on each side. Each cell shows the champion,
-    K/D/A and points; a dropped game is greyed, as on Points, where the 2 that count are plain
-    (the pictures, 24 Dec 2026, over 16 Nov's fill). On a phone a closed row shows each game's
-    points alone, and the opened row the champion and K/D/A. Each name sits beside his series
+  - Player stats: a row a role, the games as columns on each side. A closed row shows each game's
+    points alone, and the opened row the champion and K/D/A too. A dropped game is struck through
+    and the total is headed `Best 2` (Craig, 25 Dec 2026, over 24 Dec's champion and K/D/A in every
+    cell and a greyed dropped game). Each name sits beside his series
     total, at the centre, his games outside it (Craig, 25 Dec 2026, over 24 Dec's left team at the
     page's edge).
     A game sits in the row of the role he played in it, not his listed role (Craig, 8 Dec 2026).
@@ -146,6 +146,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - The scorebug shows each team's record as of now. The coach row shows the coach lines that
     scored and the series +3 or −1. Your own players carry a mark (Craig, 16 Nov 2026).
   - One line sets your points from the series beside the average manager's: `You 31 · Average 24`.
+    A phone leaves it out (Craig, 25 Dec 2026).
     No worked difference. Yours are your starters' and your coach's points from the series, with
     no Captain ×1.5, so You adds up from the page; the page shows no Captain's C either (Craig,
     27 Nov 2026). The average is over every manager, 0 for one with nobody in the series, and rounds down:

@@ -93,7 +93,7 @@ Notes:
 | `transfers` | one player out, one in | entry, gameweek, which confirm, out, in, prices, the out player's buy price, the squad and armband just before the confirm (its Undo puts them back); free or a hit (−6) is worked out from the gameweek's rows, never stored |
 | `buffPlays` | a buff used | entry, gameweek, buff |
 | `prices` | a player's price over time | player, season, from gameweek, price in won, academy or not, set by a price move or an admin |
-| `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline, and once final its move in overall rank and whether its score was among the week's highest or lowest; rank and the auto-subs made come later |
+| `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline, and once final its overall rank and its move, its rank in the week alone, and whether its score was among the week's highest or lowest; the auto-subs made come later |
 | `leagues` | a mini-league | name, kind (overall, country, supporter, private, Legend, Rise), join code |
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
 | `follows` | a manager following another, or asking to | follower, followed (managers, so in both regions), accepted or waiting |

@@ -4,6 +4,7 @@ import { useQueries } from "convex/react";
 import { useMemo } from "react";
 import { api } from "../../convex/_generated/api";
 import type { MyLeague } from "../../convex/leagues/page";
+import type { ProfileLeague } from "../../convex/profile/page";
 import type { Standings, StandingsLeague, StandingsRow } from "../../convex/leagues/standings";
 import { overallTier, type Tier } from "../../convex/leagues/tiers";
 import { REGION_SEASON, SEASON_DATA, TIER_CUTOFFS } from "../../shared/region";
@@ -12,6 +13,9 @@ import { LEAGUE_NAME } from "../parts/words";
 
 /** A league's season table: none where the server has none, undefined while it loads. */
 type SeasonTable = Standings | null | undefined;
+
+/** A league as a list names it: yours, or another manager's on their page. */
+type Listed = Pick<MyLeague, "id">;
 
 const NO_LEAGUES: readonly MyLeague[] = [];
 
@@ -23,7 +27,7 @@ function tableRead(read: unknown, league: string): SeasonTable {
 }
 
 /** Each league's season table, by its id. */
-export function useSeasonTables(leagues: readonly MyLeague[] = NO_LEAGUES): (league: string) => SeasonTable {
+export function useSeasonTables(leagues: readonly Listed[] = NO_LEAGUES): (league: string) => SeasonTable {
   // `useQueries` resubscribes whenever its object is a new one, so it is made once per list (#575).
   const queries = useMemo(
     () => Object.fromEntries(leagues.map(({ id }) => [id, { query: api.leagues.standings.leagueStandings, args: { ...REGION_SEASON, league: id } }])),
@@ -61,7 +65,7 @@ export function useSplitStanding(leagues: readonly MyLeague[] = NO_LEAGUES, tabl
 }
 
 /** A league's name as a page shows it: Overall, the country, `T1 supporters`, or a private league's own. */
-export function leagueName(league: MyLeague | StandingsLeague): string {
+export function leagueName(league: MyLeague | StandingsLeague | ProfileLeague): string {
   switch (league.kind) {
     case "overall":
       return LEAGUE_NAME.overall;
@@ -81,3 +85,6 @@ export const tierOf = (row: Pick<StandingsRow, "rank" | "hasTier"> | undefined, 
 
 /** Your row on a league's season table, or none before you hold a rank there. */
 export const myRow = (table: SeasonTable) => table?.rows.find((row) => row.mine);
+
+/** A manager's row on a league's season table, by their entry. */
+export const rowOf = (table: SeasonTable, entry: string) => table?.rows.find((row) => row.entry === entry);

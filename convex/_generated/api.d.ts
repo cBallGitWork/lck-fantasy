@@ -99,6 +99,7 @@ import type * as outbound_healthchecks from "../outbound/healthchecks.js";
 import type * as outbound_liveFeed from "../outbound/liveFeed.js";
 import type * as outbound_schedulePage from "../outbound/schedulePage.js";
 import type * as outbound_settledStats from "../outbound/settledStats.js";
+import type * as profile_page from "../profile/page.js";
 import type * as refusal from "../refusal.js";
 import type * as scoring_game from "../scoring/game.js";
 import type * as scoring_series from "../scoring/series.js";
@@ -233,6 +234,7 @@ declare const fullApi: ApiFromModules<{
   "outbound/liveFeed": typeof outbound_liveFeed;
   "outbound/schedulePage": typeof outbound_schedulePage;
   "outbound/settledStats": typeof outbound_settledStats;
+  "profile/page": typeof profile_page;
   refusal: typeof refusal;
   "scoring/game": typeof scoring_game;
   "scoring/series": typeof scoring_series;

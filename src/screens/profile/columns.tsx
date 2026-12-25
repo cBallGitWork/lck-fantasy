@@ -1,6 +1,7 @@
-import { CHEER_WORD, count, GoLink, ListRow, Panel, weekName } from "../../parts";
+import { CHEER_WORD, GoLink, ListRow, Panel, weekName } from "../../parts";
 import { leagueGo } from "../../paths";
 import type { LeagueRow, Parked } from "./fixtures";
+import { countOrNone } from "./format";
 import { ROW_ARROW, WORDS } from "./words";
 
 /**
@@ -52,7 +53,7 @@ export function Leagues({ leagues }: { leagues: readonly LeagueRow[] }) {
               </span>
             </>
           }
-          figure={<span className="num">{count(league.rank)}</span>}
+          figure={<span className="num">{countOrNone(league.rank ?? undefined)}</span>}
           move={league.move}
         />
       ))}

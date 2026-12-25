@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BuffIcon, FinalTag, Flag, GoLink, GoWord, MainAction, OutlinedKey, OverallLine, pointsOf, RegionBadge, weekName, WeekStep } from "../../parts";
+import { Backdrop, BuffIcon, FinalTag, Flag, GoLink, GoWord, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, weekName, WeekStep } from "../../parts";
 import { managerWeekGo } from "../../paths";
 import { buffEffect } from "./buffs";
 import type { FollowState, PointsWeek, ProfileManager } from "./fixtures";
@@ -70,7 +70,7 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
           )}
         </p>
         <p className="profile__total">
-          <b className="num">{pointsOf(week.points)}</b>
+          <b className="num">{pointsOrNone(week.points)}</b>
           <FinalTag final={week.final} chip />
         </p>
         {week.highest !== undefined && week.highestBy ? (

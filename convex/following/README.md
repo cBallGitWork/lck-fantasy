@@ -11,7 +11,7 @@ Following and the feed (spec/14).
 - `lineStore.ts`: the lines stored, for an admin to add, load the drafts (`data/cheer-lines.json`) and approve.
 - `fit.ts`: the lines that fit a receiver's week, and filling a line's placeholders.
 - `receiver.ts`: a receiver's last final gameweek, read from what the week's finish stored.
-- `weekMoves.ts`: each manager's rank move and whether their score was high or low, kept as a gameweek turns final.
+- `weekMoves.ts`: each manager's ranks, their move and whether their score was high or low, kept as a gameweek turns final.
 - `cheers.ts`: whether a cheer or jeer can be sent.
 - `cheerStore.ts`: the picker's and the page's calls: the lines that fit, sending one, those sent and received.
 - `cheerTables.ts`: `cheers`, each in one region's season, and `cheerLines`, shared by every region.

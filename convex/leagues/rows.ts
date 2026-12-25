@@ -22,11 +22,15 @@ export async function join(ctx: MutationCtx, league: Id<"leagues">, entry: Id<"e
   if ((await membership(ctx, league, entry)) === null) await ctx.db.insert("leagueEntries", { league, entry });
 }
 
+const KIND_ORDER: Doc<"leagues">["kind"][] = ["overall", "country", "team", "private"];
+
+/** A page's order of leagues: Overall, country and team first, then the private ones. */
+export const byKind = (a: Pick<Doc<"leagues">, "kind">, b: Pick<Doc<"leagues">, "kind">) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind);
+
 /** An entry's leagues, Overall, country and team first, then its private ones, each with its member
  *  count; whose entry it is is the caller's to check. */
 export async function leaguesWithSizes(ctx: QueryCtx, entry: Id<"entries">) {
   const rows = await membershipsOf(ctx, entry);
   const leagues = await Promise.all(rows.map(async (row) => ({ ...(await leagueOf(ctx, row)), size: (await membersOf(ctx, row.league)).length })));
-  const order: Doc<"leagues">["kind"][] = ["overall", "country", "team", "private"];
-  return leagues.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  return leagues.sort(byKind);
 }

@@ -1,0 +1,123 @@
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { api, internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import { SIM_SETTING } from "../admin/clock";
+import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
+import { BRO_SQUAD, fourTransfers, T1_SQUAD, world as played } from "../gameweeks/pointsStore.fixture";
+import { signedInAs } from "../test.setup";
+import { LCK } from "../world/season.fixture";
+import { MS_PER_DAY } from "../../shared/time";
+
+const { managerProfile, managerWeek, weekCheers } = api.profile.page;
+
+afterEach(() => vi.unstubAllEnvs());
+
+/** Ace, with four transfers for gameweek 2, and Bo; gameweeks 1 and 2 are past their deadlines, 3 isn't. A visitor asks. */
+async function world() {
+  const w = await played();
+  const { t, season } = w;
+  await patchGameweek(t, season, 3, { deadline: Date.now() + MS_PER_DAY });
+  const ace = await w.entry("Ace", BRO_SQUAD);
+  const bo = await w.entry("Bo", T1_SQUAD);
+  for (const [name, entry] of [["Ace", ace], ["Bo", bo]] as const) await signedInAs(t, name).mutation(internal.leagues.store.enterAutoLeagues, { entry });
+  await fourTransfers(t, ace, 2);
+  const profile = (manager: string) => t.query(managerProfile, { ...LCK, manager });
+  const week = (manager: string, gameweek: number) => t.query(managerWeek, { ...LCK, manager, gameweek });
+  const store = (entry: Id<"entries">, gameweek: number, more: object) =>
+    t.run((ctx) => ctx.db.insert("entryGameweeks", { season, entry, gameweek, points: 40, hitPoints: 0, state: "final", ...more }));
+  return { ...w, ace, bo, profile, week, store };
+}
+
+describe("a manager's page (spec/12, Manager profile)", () => {
+  test("anyone reads the team, its country and its leagues; a private one by its name, never its code", async () => {
+    const { t, season, ace, profile } = await world();
+    await t.run(async (ctx) => {
+      const league = await ctx.db.insert("leagues", { season, kind: "private", name: "Office", code: "SECRET", maker: ace, startGameweek: 1 });
+      await ctx.db.insert("leagueEntries", { league, entry: ace });
+    });
+    const read = (await profile(ace))!;
+    const country = await t.run(async (ctx) => (await ctx.db.get((await ctx.db.get(ace))!.manager))!.country);
+    expect(country).toBeTruthy();
+    expect(read).toMatchObject({ entry: ace, team: "Ace", country });
+    expect(read.leagues.map(({ kind }) => kind)).toEqual(["overall", "country", "team", "private"]);
+    expect(read.leagues.at(-1)).toEqual({ id: expect.any(String), kind: "private", name: "Office" });
+    expect(JSON.stringify(read)).not.toContain("SECRET");
+  });
+
+  test("History: each week past its deadline, newest first, with what was kept of it; a week with nothing kept has none", async () => {
+    const { ace, profile, store } = await world();
+    await store(ace, 1, { points: 52, teamValue: 90_000_000, rank: 7, weekRank: 3, rankMove: 2 });
+    const [second, first] = (await profile(ace))!.weeks;
+    expect(first).toMatchObject({ gameweek: 1, points: 52, rank: 7, weekRank: 3, move: 2, value: 90_000_000, transfers: 0, hit: 0, buff: null });
+    expect(second).toMatchObject({ gameweek: 2, points: null, rank: null, weekRank: null, move: null, value: null, transfers: 4 });
+    expect(second!.hit).toBeGreaterThan(0);
+  });
+
+  test("Transfers: each week's swaps in the slot the player in took, his role where he isn't starting, and what they gained", async () => {
+    const { t, season, ace, profile } = await world();
+    await t.run((ctx) => ctx.db.insert("weekFigures", { season, gameweek: 2, managers: 1, average: 0, captain: 0, highest: null, picks: [{ key: "player:Zeus", counting: 0, weight: 0, points: 9 }, { key: "player:Rich", counting: 0, weight: 0, points: 4 }] }));
+    const { transfers } = (await profile(ace))!;
+    expect(transfers.map((one) => one.gameweek)).toEqual([2]);
+    expect(transfers[0]).toMatchObject({ unlimited: false, at: expect.any(Number) });
+    expect(transfers[0]!.swaps).toHaveLength(4);
+    expect(transfers[0]!.swaps[0]).toMatchObject({ slot: "top", out: { name: "Rich" }, in: { name: "Zeus" }, gained: 5 });
+  });
+
+  test("nothing of a week still open shows: no transfer, no buff, no team", async () => {
+    const { t, ace, profile, week } = await world();
+    const before = (await profile(ace))!;
+    await fourTransfers(t, ace, 3);
+    await t.run((ctx) => ctx.db.insert("buffPlays", { entry: ace, gameweek: 3, buff: "Double Captain" }));
+    expect(await profile(ace)).toEqual(before);
+    expect(before.weeks.map((one) => one.gameweek)).toEqual([2, 1]);
+    expect(before.buffsLeft).toContain("Double Captain");
+    expect(await week(ace, 3)).toBeNull();
+  });
+
+  test("a buff played in the split isn't left; its week names it", async () => {
+    const { t, ace, profile } = await world();
+    await t.run((ctx) => ctx.db.insert("buffPlays", { entry: ace, gameweek: 1, buff: "Double Captain" }));
+    const read = (await profile(ace))!;
+    expect(read.buffsLeft).not.toContain("Double Captain");
+    expect(read.weeks.at(-1)).toMatchObject({ gameweek: 1, buff: "Double Captain" });
+  });
+
+  test("before the team's first deadline the page has no weeks", async () => {
+    const { entry, profile } = await world();
+    expect(await profile(await entry("New", BRO_SQUAD, 3))).toMatchObject({ team: "New", weeks: [], transfers: [] });
+  });
+
+  test("a week's team is as it stood at its deadline", async () => {
+    const { ace, bo, week } = await world();
+    expect(await week(ace, 1)).toMatchObject({ gameweek: 1, armband: { captain: "Clozer" }, hits: 0 });
+    expect(await week(bo, 1)).toMatchObject({ armband: { captain: "Faker" } });
+  });
+
+  test("an address naming nobody, or something that isn't a manager, reads as nobody", async () => {
+    const { t, season, ace, profile, week } = await world();
+    await t.run((ctx) => ctx.db.delete(ace));
+    for (const address of ["nobody", "%3Cscript%3E", season, ace]) {
+      expect(await profile(address)).toBeNull();
+      expect(await week(address, 1)).toBeNull();
+      expect(await t.query(weekCheers, { ...LCK, manager: address, gameweek: 1 })).toEqual([]);
+    }
+  });
+
+  test("the sim gives no time for a transfer: its clock isn't the real one", async () => {
+    const { t, ace, profile } = await world();
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.run((ctx) => ctx.db.insert("simClock", { now: OE_GAME_1.startedAt + 2 * MS_PER_DAY }));
+    expect((await profile(ace))!.transfers[0]!.at).toBeNull();
+  });
+});
+
+test("spec/14: a week's cheers and jeers, the newest first, each from its sender's team; another week's aren't in it", async () => {
+  const { t, season, ace, bo } = await world();
+  await t.run(async (ctx) => {
+    const [to, from] = [(await ctx.db.get(ace))!.manager, (await ctx.db.get(bo))!.manager];
+    for (const [gameweek, kind, text] of [[1, "cheer", "NICE"], [2, "cheer", "GOOD"], [2, "jeer", "BAD"]] as const) await ctx.db.insert("cheers", { season, gameweek, from, to, kind, line: "c01", text });
+  });
+  const cheers = await t.query(weekCheers, { ...LCK, manager: ace, gameweek: 2 });
+  expect(cheers).toEqual([{ kind: "jeer", text: "BAD", from: "Bo" }, { kind: "cheer", text: "GOOD", from: "Bo" }]);
+});

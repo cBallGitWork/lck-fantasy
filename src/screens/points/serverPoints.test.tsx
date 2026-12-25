@@ -112,7 +112,7 @@ describe("the week's figures (spec/12, Points; #758)", () => {
 
   test("the Average, the Highest with nobody's page to open yet, the Perfect score, and the average Captain by your own", () => {
     const read = data({}, {}, [], [], FIGURES);
-    expect(read).toMatchObject({ average: 21, highest: { points: 44, by: null }, perfect: 61 });
+    expect(read).toMatchObject({ average: 21, highest: { points: 44, by: "e1" }, perfect: 61 });
     expect(starter(read, "mid").captain).toEqual({ before: 9, by: 1.5, average: 14 });
     expect(data({}, {}, [], [], { ...FIGURES, average: null, captain: null, highest: null, perfect: null })).toMatchObject({ average: null, highest: null, perfect: null });
   });
@@ -200,10 +200,10 @@ describe("the page", () => {
     for (const absent of [WORDS.didntPlay, WORDS.yourWeek, WORDS.captainsAveraged, "kkOma", "Baron Steal", "샘"]) expect(out).not.toContain(absent);
   });
 
-  test("with the week's figures: the Average, the Highest with no link, the average Captain and Your week", async () => {
+  test("with the week's figures: the Average, the Highest opening its manager's team that week, the average Captain and Your week", async () => {
     server.figures = FIGURES;
     expectInOrder(await page(), ["Average", "21", "Highest", "44", WORDS.perfect, "61", WORDS.captainsAveraged, "14", WORDS.yourWeek, "Star", "Faker", "95%"]);
-    expect(await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).not.toContain("/manager/");
+    expect(await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).toContain('/manager/e1?week=3"');
   });
 
   test("the address's week is the one asked for: none for the latest, and never one for an address that is no number", async () => {

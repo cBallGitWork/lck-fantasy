@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Cake, CaptainMark, Crest, cx, DOT, flexAs, GoLink, Loading, NONE, PlayerName, pointsOf, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
 import { cardGo } from "../../paths";
-import { isBench, ROLE_NAME, RoleIcon, SQUAD_SIZE, type SlotKey } from "../../rift";
+import { EmptySquad, isBench, ROLE_NAME, RoleIcon, SQUAD_SIZE, type SlotKey } from "../../rift";
 import { buffEffect, captainTimes } from "./buffs";
 import type { PickSeries, PointsWeek, ProfilePick } from "./fixtures";
 import { benchRole, captainSum, ROW_ARROW, weekTeam, WORDS } from "./words";
@@ -36,7 +36,7 @@ function SlotSeries({ series }: { series: readonly PickSeries[] }) {
             <span className="profile__opp-crest">
               <Crest team={s.opponent} size="crestCell" />
             </span>
-            <b>{s.opponent}</b> <span className="profile__opp-result num">{s.result}</span>
+            <b>{s.opponent}</b> {s.result && <span className="profile__opp-result num">{s.result}</span>}
           </span>
         </Fragment>
       ))}
@@ -79,7 +79,7 @@ function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
       ) : (
         <b className="profile__pts num">{pointsOf(pick.points)}</b>
       )}
-      {pick.own !== undefined && <span className="profile__sum num">{captainSum(pick.own, times)}</span>}
+      {pick.own !== undefined && <span className="profile__sum num">{captainSum(pick.own, pick.by ?? times)}</span>}
       <SlotSeries series={pick.series} />
       {TO}
     </GoLink>
@@ -116,7 +116,7 @@ function BenchPick({ pick, order }: { pick: ProfilePick; order: number }) {
                 <Fragment key={`${s.day} ${s.opponent}`}>
                   {i > 0 && BETWEEN}
                   <span className="profile__opp-line">
-                    {s.day} {VERSUS} <b>{s.opponent}</b> <b className="num">{s.result}</b>
+                    {s.day} {VERSUS} <b>{s.opponent}</b> {s.result && <b className="num">{s.result}</b>}
                   </span>
                 </Fragment>
               ))}
@@ -136,10 +136,12 @@ function BenchPick({ pick, order }: { pick: ProfilePick; order: number }) {
 
 /**
  * Points (What binds 6 to 8, 17 and 18): the week's seven starters in role order, a small gap before Flex,
- * then the bench in its order. A week whose team the backend hasn't fed yet shows it loading.
+ * then the bench in its order. A week whose team hasn't been read yet shows it loading.
  */
 export function ProfilePoints({ week }: { week: PointsWeek }) {
   if (!week.team) return <Loading rows={SQUAD_SIZE} label={weekTeam(week.week)} />;
+  // No team saved for the split scored zero (spec/03): the slots stand empty, as on Points.
+  if (week.team.length === 0) return <EmptySquad title={weekName(week.week)} />;
   const starters = week.team.filter((pick) => !isBench(pick.slot));
   const bench = week.team.filter((pick) => isBench(pick.slot));
   const times = captainTimes(week.buff);

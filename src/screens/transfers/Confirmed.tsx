@@ -1,6 +1,7 @@
-import { hitPts, NONE, PlayerName } from "../../parts";
+import { useId, useState } from "react";
+import { hitPts, NONE, Panel, PlayerName, ShutPanel, sum, usePhone } from "../../parts";
 import { newestFirst, type Confirm, type Moved } from "./confirm";
-import { confirmedIn, costFor, WORDS } from "./words";
+import { confirmedCost, costFor, WORDS } from "./words";
 
 /** The hit a transfer cost, `−6 pts`, or `No cost`. */
 export const costLabel = (hit: number) => (hit > 0 ? hitPts(hit) : WORDS.free);
@@ -10,10 +11,10 @@ type Side = Moved & { price?: string };
 
 function SideName({ side }: { side: Side }) {
   return (
-    <>
+    <span className="transfers__move-side">
       <PlayerName team={side.team} name={side.name} />
       {side.price !== undefined && <b className="transfers__move-price num">{side.price}</b>}
-    </>
+    </span>
   );
 }
 
@@ -31,18 +32,17 @@ export function MoveLine({ out, into }: { out: Side; into: Side | null }) {
 }
 
 /**
- * Confirmed · Week 4, under Your transfers (approved/transfers/, What binds 5): each confirm this week, newest first,
- * one row: who went out for whom, when, and the cost with what it is for; only the newest has Undo (spec/03).
- * On a phone a confirm stacks its transfers, with when and the cost on a line under them.
+ * Confirmed, under the squad and the list, the page's full width (approved/transfers/, What binds 5): on a desk shut on
+ * its band, which says the week's count and cost and opens on a tap; on a phone always open. Each confirm this week,
+ * newest first, one row: who went out for whom, when, and the cost with what it is for; only the newest has Undo
+ * (spec/03). On a phone a confirm stacks its transfers, with when and the cost on a line under them.
  */
 export function Confirmed({
-  week,
   confirms,
   hitPoints,
   sending,
   onUndo,
 }: {
-  week: string;
   confirms: Confirm[];
   /** What one extra transfer costs, from the season's data: a confirm's cost says how many it paid for. */
   hitPoints: number;
@@ -50,30 +50,49 @@ export function Confirmed({
   sending?: boolean;
   onUndo: (id: string) => void;
 }) {
+  const phone = usePhone();
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
   if (confirms.length === 0) return null;
+  const rows = newestFirst(confirms).map((c, i) => (
+    <div key={c.id} className="transfers__confirm">
+      <div className="transfers__moves">
+        {c.moves.map((m) => (
+          <MoveLine key={`${m.out.name} ${m.in.name}`} out={m.out} into={m.in} />
+        ))}
+      </div>
+      <span className="transfers__meta">
+        <span className="transfers__when">{c.local}</span>
+        <span className="transfers__paid">{c.hit > 0 ? costFor(hitPts(c.hit), c.hit / hitPoints) : WORDS.free}</span>
+      </span>
+      {i === 0 && (
+        <button type="button" className="transfers__undo key-off" disabled={sending} onClick={() => onUndo(c.id)}>
+          {WORDS.undo}
+        </button>
+      )}
+    </div>
+  ));
+  if (phone) {
+    return (
+      <Panel band title={WORDS.confirmedHead} className="transfers__confirms">
+        {rows}
+      </Panel>
+    );
+  }
+  const week = confirmedCost(sum(confirms.map((c) => c.moves.length)), costLabel(sum(confirms.map((c) => c.hit))));
   return (
-    <section className="transfers__confirmed" aria-labelledby="transfers-confirmed">
-      <h2 className="transfers__label" id="transfers-confirmed">
-        {confirmedIn(week)}
-      </h2>
-      {newestFirst(confirms).map((c, i) => (
-        <div key={c.id} className="transfers__confirm">
-          <div className="transfers__moves">
-            {c.moves.map((m) => (
-              <MoveLine key={`${m.out.name} ${m.in.name}`} out={m.out} into={m.in} />
-            ))}
-          </div>
-          <span className="transfers__meta">
-            <span className="transfers__when">{c.local}</span>
-            <span className="transfers__paid">{c.hit > 0 ? costFor(hitPts(c.hit), c.hit / hitPoints) : WORDS.free}</span>
-          </span>
-          {i === 0 && (
-            <button type="button" className="transfers__undo key-off" disabled={sending} onClick={() => onUndo(c.id)}>
-              {WORDS.undo}
-            </button>
-          )}
-        </div>
-      ))}
-    </section>
+    <ShutPanel
+      title={
+        <>
+          {WORDS.confirmedHead} <small className="section-head__note transfers__confirmed-week">{week}</small>
+        </>
+      }
+      className="transfers__confirms"
+      bodyId={bodyId}
+      open={open}
+      onToggle={() => setOpen(!open)}
+    >
+      {rows}
+    </ShutPanel>
   );
 }

@@ -272,6 +272,8 @@ export const measure = {
   quietKeySlot: 34,
   /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
   slotEmpty: 334,
+  /** Transfers' slots, picked or sold: his series on one line. */
+  slotBrief: 287,
   slotEmptyIcon: 60,
   /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
    *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
@@ -647,5 +649,13 @@ export const measure = {
   /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
    *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list. */
   phoneNarrow: 344,
-  transfersRow: 54,
+  transfersRow: 65,
+  transfersRowPhone: 54,
+  /** The tapped player's card as one strip under the squad, its shirt's tile and the shirt in it. */
+  transfersStrip: 72,
+  transfersStripTile: 64,
+  transfersStripShirt: 60,
+  /** A buff as one key beside the money, and the most its words take before they run to a second line. */
+  buffKey: 52,
+  buffKeyWords: 150,
 } as const;

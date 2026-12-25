@@ -501,6 +501,26 @@
   line-height: var(--lh-tight);
 }
 
+/* Transfers' (`brief`): both of his series on one line, where the lines by day stand on a phone. */
+.starter-slot__against {
+  margin: var(--s-2) var(--s-1) 0;
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.starter-slot__against b {
+  font-weight: var(--w-heavy);
+}
+.starter-slot--bench .starter-slot__against {
+  grid-area: series;
+  align-self: start;
+  margin: var(--s-1) 0 0;
+}
+.starter-slot .starter-slot__against + .starter-slot__series {
+  display: none;
+}
+
 /* The phone's short player rows (What binds 15 and 16): the role's icon, the shirt's tile with the C, then three
    lines (role; code and name; his series on one line) and Form over price at the right. A bench row is the same,
    its role's line the order then the role. The frame is drawn inside the row, so it takes nothing from its
@@ -653,6 +673,9 @@
 .starter-slot--acts:not(.starter-slot--bench) {
   min-height: var(--m-slot-empty);
 }
+.starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) {
+  min-height: var(--m-slot-brief);
+}
 .starter-slot--acts .starter-slot__figures {
   align-items: center;
   height: auto;
@@ -670,7 +693,8 @@
 }
 /* The phone: his price, then the key, 44 each way, at the row's right end (What binds 17). */
 @media (max-width: 600px) {
-  .starter-slot--short.starter-slot--acts {
+  .starter-slot--short.starter-slot--acts,
+  .starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) {
     min-height: var(--m-slot-row-short);
     padding-right: 0;
   }
@@ -834,5 +858,13 @@
   }
   .starter-slot--open.starter-slot--tapped::after {
     border-bottom: 0;
+  }
+}
+@media (max-width: 600px) {
+  .starter-slot .starter-slot__against {
+    display: none;
+  }
+  .starter-slot .starter-slot__against + .starter-slot__series {
+    display: flex;
   }
 }

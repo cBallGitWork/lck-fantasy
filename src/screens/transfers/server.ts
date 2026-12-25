@@ -29,17 +29,8 @@ function playerOf(pick: Pick, name: string, priceWon: number, heads: Heads): Lis
   return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, ownedPct: head.ownedPct } : null };
 }
 
-/** His card's figures off his full card's head: his ranks, his price's last move and, for a player who has played, his scoring lines. */
-function factsOf({ role, moveM, ownedPlace, season: { field, place, games, lines } }: CardHead): CardFacts {
-  const count = (line: string) => lines[line] ?? 0;
-  return {
-    among: field,
-    pointsRank: place,
-    ownedRank: ownedPlace,
-    ...(moveM !== 0 && { priceMoveWon: mToWon(moveM) }),
-    ...(role !== "coach" && games > 0 && { season: { games, kills: count("kills"), deaths: count("deaths"), assists: count("assists"), goldLead: count("gd15"), soloKills: count("soloKills"), firstBlood: count("firstBlood") } }),
-  };
-}
+/** His strip's figures off his full card's head: his price's last move. */
+const factsOf = ({ moveM }: CardHead): CardFacts => (moveM === 0 ? {} : { priceMoveWon: mToWon(moveM) });
 
 /**
  * The week's confirms as Confirmed lists them, each with the hit its own transfers took: the free ones go to

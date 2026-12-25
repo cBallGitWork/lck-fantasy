@@ -20,7 +20,12 @@
 /* Beside the page's column at the right, whose measure the page gives, the group ends where the main column does;
    a window too narrow for the two side by side has the group run the bar's width. */
 .save-bar__aside {
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-1) var(--s-3);
 }
 .save-bar__over {
   display: none;
@@ -60,6 +65,11 @@
   .save-bar__row {
     padding: 0 var(--s-6);
   }
+  .save-bar__aside:empty {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
   .save-bar__aside {
     display: none;
   }

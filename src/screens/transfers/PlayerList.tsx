@@ -1,4 +1,4 @@
-import { cx, Empty, firstClick, formatWon, Menu, NONE, orNone, pct, PlayerName, pointsOrNone, QuietKey, VERSUS, WarnMark } from "../../parts";
+import { cx, Empty, firstClick, formatWon, Menu, NONE, orNone, pct, PlayerName, pointsOrNone, QuietKey, SectionHead, VERSUS, WarnMark } from "../../parts";
 import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type SortKey } from "../../rift";
 import { ALL, listRows, type ListFilters, type RoleFilter } from "./list";
 import { outOf, type ListPlayer, type Note, type Plan, type SquadPlayer } from "./plan";
@@ -74,7 +74,7 @@ export function PlayerList({
   const groups = PERSON_ROLES.map((role) => ({ role, rows: rows.filter((p) => p.role === role) })).filter((g) => g.rows.length > 0);
   return (
     <section className="transfers__players" aria-labelledby="transfers-players">
-      <h2 className="transfers__label transfers__players-title" id="transfers-players">
+      <SectionHead band id="transfers-players" className="transfers__players-title">
         {out ? (
           <>
             {REPLACING}{" "}
@@ -85,7 +85,7 @@ export function PlayerList({
         ) : (
           WORDS.players
         )}
-      </h2>
+      </SectionHead>
       <div className="transfers__pin">
         <p className="transfers__note" role="status">
           {note?.refused && <WarnMark />}

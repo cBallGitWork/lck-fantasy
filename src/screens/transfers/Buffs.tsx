@@ -1,5 +1,5 @@
 import type { BuffEffect } from "../../../convex/squads/buffs";
-import { askBuff, BUFF_KEYS, BuffCard, BuffIcon, MainAction, Modal, SheetKeys, type BuffState } from "../../parts";
+import { askBuff, BUFF_KEYS, BuffIcon, BuffKey, MainAction, Modal, SheetKeys, type BuffState } from "../../parts";
 import { fromTo, weekCost, WORDS } from "./words";
 
 /** A buff played from Transfers (spec/06): its name, its icon's effect, its one line, and where it stands this week. */
@@ -11,9 +11,9 @@ export interface TransferBuff {
 }
 
 /**
- * The buffs Transfers plays (approved/transfers/, What binds 16 and 17), the last section of the band under the
- * squad: a row each, icon, name, state and Play; two cells side by side on a phone. Play asks first: the sheet says
- * what the buff does, what happens to a hit already confirmed this week, and that it can't be undone. None has Cancel.
+ * The buffs Transfers plays (approved/transfers/, What binds 16 and 17), always in sight at the top: one key each, at the
+ * right of the money, two side by side under it on a phone. Play asks first: the sheet says what the buff does, what
+ * happens to a hit already confirmed this week, and that it can't be undone. None has Cancel.
  */
 export function Buffs({
   buffs,
@@ -40,12 +40,12 @@ export function Buffs({
   const asked = buffs.find((b) => b.name === asking);
   return (
     <section className="transfers__buffs" aria-labelledby="transfers-buffs">
-      <h2 className="transfers__label" id="transfers-buffs">
+      <h2 className="transfers__buffs-label" id="transfers-buffs">
         {WORDS.buffs}
       </h2>
       <div className="transfers__buff-list">
         {buffs.map((b) => (
-          <BuffCard stays key={b.name} effect={b.effect} name={b.name} does={b.does} state={b.state} onPlay={() => onAsk(b.name)} />
+          <BuffKey key={b.name} effect={b.effect} name={b.name} state={b.state} onPlay={() => onAsk(b.name)} />
         ))}
       </div>
       {asked && (

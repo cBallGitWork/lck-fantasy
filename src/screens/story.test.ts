@@ -106,7 +106,7 @@ describe("one card a player", () => {
     expect([faker?.seasonRank, faker?.ownedRank]).toEqual([TRANSFERS_NOW.cards.faker?.pointsRank, TRANSFERS_NOW.cards.faker?.ownedRank]);
     expect(FAKER.season.rank).toBe(faker?.seasonRank);
     const kkoma = PICK_TEAM_DATA.players.kkoma?.stats;
-    expect([kkoma?.formRank, kkoma?.ownedRank, kkoma?.seasonRank]).toEqual([FROM_PICK_TEAM.meta.formRank, FROM_PICK_TEAM.meta.ownedRank, FROM_PICK_TEAM.season.rank]);
+    expect([kkoma?.formRank, kkoma?.ownedRank, kkoma?.seasonRank]).toEqual([FROM_PICK_TEAM.formPlace, FROM_PICK_TEAM.ownedPlace, FROM_PICK_TEAM.season.place]);
     expect(KKOMA.season.rank).toBe(kkoma?.seasonRank);
   });
 

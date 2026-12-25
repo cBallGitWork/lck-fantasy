@@ -52,7 +52,6 @@ export const measure = {
   side: 360,
   /** The one column of a page read down: Settings, Privacy, Terms and the admin section. */
   reading: 960,
-  modalCard: 1056,
   modalSheet: 544,
   /** The live dot. */
   dot: 8,

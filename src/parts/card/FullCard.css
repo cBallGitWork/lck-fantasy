@@ -1,0 +1,477 @@
+/* The full card, a player's or a coach's, drawn to docs/design/approved/player-card/ and coach-card/. Every value is a token.
+   Above the wrapped top bar's width it is the picture's two columns; narrower, one column in the phone's order; under
+   the narrow window's width its head stacks and its tables take their words' widths; on a phone it is the whole screen. */
+.full-card {
+  padding: 0 var(--s-6) var(--s-5);
+  overflow: clip;
+}
+/* The figures that do not lead (Games, a week's price, Per game): quiet ink, at the body's weight. */
+.full-card__quiet {
+  color: var(--off-ink);
+  font-weight: var(--w-regular);
+}
+/* A small-capitals label: Season beside the head figure, a week on its band. */
+.full-card__label {
+  display: block;
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The head (What binds 2 and 3): the short card's headline at the left; at the right the head figure, his Season, on
+   the region's backdrop, its rank and group at its left. A heavy rule closes it. */
+.full-card__head {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-player-card-rail);
+  column-gap: var(--s-5);
+  align-items: end;
+  padding: var(--s-4) 0 var(--s-3);
+  border-bottom: var(--m-rule-bold) solid var(--ink);
+}
+.full-card__hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: var(--m-player-card-hero);
+  padding-left: var(--s-5);
+  white-space: nowrap;
+}
+.full-card__hero .full-card__backdrop {
+  inset: auto calc(-1 * var(--s-6)) calc(-1 * var(--s-1)) auto;
+  width: calc(100% + var(--s-6) + var(--s-1));
+  height: var(--m-player-card-backdrop);
+}
+.full-card__rank,
+.full-card__group {
+  display: block;
+  margin-top: var(--s-2);
+  line-height: var(--lh-tight);
+}
+.full-card__rank {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+.full-card__group {
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.full-card__total {
+  font-family: var(--font-display);
+  font-size: var(--size-total);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  /* The digits stand on the head's foot, level with the tile's: the line's own room under them is let go. */
+  margin-bottom: calc(-1 * var(--s-3));
+}
+
+/* His news, where he has any: the dark plate's line under his head, on as many lines as it needs. */
+.full-card__news {
+  white-space: normal;
+  margin-top: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+}
+
+/* The act row (What binds 4): Captain as a state, the quiet keys, then Compare at the row's right. */
+.full-card__acts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--m-foot-row);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.full-card__state {
+  margin-right: var(--s-3);
+}
+.full-card__compare {
+  margin-left: auto;
+}
+
+/* Two columns (What binds 5): the strip, tabs and tables at the left, the rail at the right past a rule. */
+.full-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-player-card-rail);
+  column-gap: var(--s-5);
+}
+.full-card__main {
+  min-width: 0;
+}
+.full-card__rail {
+  min-width: 0;
+  padding-left: var(--s-5);
+  border-left: var(--m-rule) solid var(--rule);
+}
+/* The tab row (What binds 7): between two thin rules, the second the tabs' own. */
+.full-card__tabs {
+  height: var(--m-player-card-tabs);
+  border-top: var(--m-rule) solid var(--rule);
+}
+
+/* A section's title in display capitals, what stands beside it at the right in the page's own type. */
+.full-card__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin: var(--s-4) 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.full-card__note {
+  font-family: var(--font-sans);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The card's tables (What binds 8, 9 and 11): ruled rows on the ground, heads in small capitals, Pts leading. History
+   and Past seasons share their columns: the column with no width takes what is left. */
+.full-card__table {
+  table-layout: fixed;
+}
+.full-card__table th {
+  padding: var(--s-2) 0 var(--s-2) var(--s-3);
+  border-bottom: 0;
+  color: var(--ink);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.full-card__table th.full-card__quiet {
+  color: var(--off-ink);
+  font-weight: var(--w-semi);
+}
+.full-card__table td {
+  height: var(--m-player-card-series-row);
+  padding: 0 0 0 var(--s-3);
+  border-top: var(--m-rule) solid var(--rule);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
+}
+.full-card__table td.full-card__quiet {
+  font-weight: var(--w-regular);
+}
+.full-card__table th:first-child,
+.full-card__table td:first-child {
+  padding-left: var(--s-2);
+}
+.full-card__table th:last-child,
+.full-card__table td:last-child {
+  padding-right: var(--s-2);
+}
+.full-card__col-series {
+  width: var(--m-player-card-col-series);
+}
+.full-card__col-games {
+  width: var(--m-player-card-col-games);
+}
+.full-card__col-kda {
+  width: var(--m-player-card-col-kda);
+}
+.full-card__col-aside {
+  width: var(--m-player-card-col-aside);
+}
+.full-card__col-pts {
+  width: var(--m-player-card-col-pts);
+}
+.full-card__table td.full-card__name {
+  font-weight: var(--w-bold);
+}
+.full-card__table td.full-card__pts {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+/* A week's band: its number, his price that week, his total; the series under it carry no rule of their own at first. */
+.full-card__band td {
+  height: var(--s-6);
+  border-top: 0;
+  background: var(--bar);
+}
+.full-card__band + tr td {
+  border-top: 0;
+}
+/* A series in a row, opening its page: the day, then `v`, the other side's crest and code. */
+.full-card__series,
+.full-card__versus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0 var(--s-1);
+}
+.full-card__versus {
+  white-space: nowrap;
+}
+.full-card__versus > b {
+  font-weight: var(--w-heavy);
+}
+/* A fixture in a row, opening its page. */
+.full-card__fixture {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  white-space: pre;
+}
+.full-card__day {
+  flex: none;
+  width: var(--s-7);
+  font-weight: var(--w-bold);
+}
+/* The rail's lines, and its rows above them (What binds 10 and 11): every row one height. */
+.full-card__line-table td {
+  height: var(--s-7);
+}
+/* The Season's lines run the rail's whole width, edge to edge, so the longest name (Gold lead at 15) stays whole. */
+.full-card__line-table th:first-child,
+.full-card__line-table td:first-child {
+  padding-left: 0;
+}
+.full-card__line-table th:last-child,
+.full-card__line-table td:last-child {
+  padding-right: 0;
+}
+/* The first row's rule is the act row's, never drawn twice. */
+.full-card__rows {
+  clip-path: inset(var(--m-rule) 0 0);
+  margin-top: calc(-1 * var(--m-rule));
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.full-card__io {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--s-4);
+  align-items: center;
+  height: var(--s-7);
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
+}
+.full-card__io > dt {
+  font-size: var(--size-body);
+  font-weight: var(--w-bold);
+}
+.full-card__io b {
+  margin-left: var(--s-1);
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+.full-card__lines > .full-card__title {
+  margin: var(--s-5) 0 var(--s-3);
+}
+
+/* A window narrower than the top bar's one row: one column, read as a phone's (What binds 13): the rail's rows, the
+   series, the Season's lines under a heavy rule, the tab row, then the open tab's tables. */
+@media (max-width: 1240px) {
+  .full-card__body {
+    display: flex;
+    flex-direction: column;
+  }
+  .full-card__main,
+  .full-card__rail {
+    display: contents;
+  }
+  .full-card__rows {
+    order: 1;
+  }
+  .full-card__strip {
+    order: 2;
+  }
+  .full-card__lines {
+    order: 3;
+    border-top: var(--m-rule-bold) solid var(--ink);
+  }
+  .full-card__lines > .full-card__title {
+    margin: var(--s-4) 0 var(--s-2);
+  }
+  .full-card__tabs {
+    order: 4;
+    margin-top: var(--s-3);
+  }
+  .full-card__tab {
+    order: 5;
+  }
+}
+/* Narrower still, as 200% zoom on a desk: the head's two sides one over the other, the head figure keeping the width
+   and the backdrop; the tables' columns give way down to their words, so every column stays (What binds 14). */
+@media (max-width: 1000px) {
+  .full-card__head {
+    display: block;
+    padding-bottom: 0;
+  }
+  .full-card__hero {
+    height: var(--m-player-card-hero-phone);
+    margin: var(--s-1) calc(-1 * var(--s-6)) 0;
+    padding: 0 var(--s-6) var(--s-3);
+  }
+  .full-card__hero .full-card__backdrop {
+    inset: auto 0 var(--s-1);
+    width: 100%;
+  }
+  .full-card__table {
+    table-layout: auto;
+  }
+  .full-card__table .full-card__gap {
+    padding: 0;
+  }
+  /* History's price column closes up: a week's price stands before its total, over the K D A column. */
+  .full-card__history .full-card__aside {
+    position: relative;
+    padding: 0;
+  }
+  .full-card__week-price {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+  }
+}
+/* The phone (What binds 12 to 15): the whole screen. Rows 44 high, a Season line 38; the tab row a band across the
+   screen; a series' row 44 high, so its link is; the act row pinned to the foot under a heavy rule, one row. */
+@media (max-width: 600px) {
+  .full-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--s-4);
+  }
+  .full-card__head {
+    padding-top: var(--s-3);
+  }
+  .full-card__hero {
+    margin: var(--s-1) calc(-1 * var(--s-4)) 0;
+    padding: 0 var(--s-4) var(--s-3);
+  }
+  .full-card__acts {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    order: 1;
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+    min-height: var(--m-player-card-foot);
+    margin: auto calc(-1 * var(--s-4)) 0;
+    padding: 0 var(--s-2);
+    border-bottom: 0;
+    border-top: var(--m-rule-heavy) solid var(--ink);
+    background:
+      linear-gradient(var(--bar), var(--bar)),
+      var(--ground) fixed;
+  }
+  .full-card__body {
+    margin-bottom: var(--s-4);
+  }
+  .full-card__state {
+    margin-right: auto;
+  }
+  .full-card__state ~ .full-card__compare {
+    margin-left: 0;
+  }
+  .full-card__news {
+    margin-bottom: var(--s-2);
+  }
+  /* On the narrowest phone the label takes a second line. */
+  .full-card__io {
+    height: auto;
+    min-height: var(--m-target-phone);
+  }
+  .full-card__io > dt {
+    line-height: var(--lh-snug);
+    white-space: normal;
+  }
+  .full-card__tabs {
+    display: flex;
+    height: auto;
+    min-height: var(--m-player-card-tabs);
+    margin: var(--s-3) calc(-1 * var(--s-4)) 0;
+    background: var(--bar);
+  }
+  .full-card__tabs > * {
+    flex: 1;
+  }
+  /* The picture's phone columns. A narrower phone takes the room back from them, and what can takes a second line: a
+     series' day over its opponent, a season's name, Per game's head. */
+  .full-card__table td {
+    height: var(--m-row);
+    font-size: var(--size-sub);
+  }
+  .full-card__table td.full-card__pts {
+    font-size: var(--size-body);
+  }
+  .full-card__table th,
+  .full-card__table td {
+    padding-left: var(--s-1);
+  }
+  .full-card__col-series {
+    width: var(--m-player-card-col-series-phone);
+  }
+  .full-card__col-games {
+    width: var(--m-player-card-col-games-phone);
+  }
+  .full-card__col-kda {
+    width: var(--m-player-card-col-kda-phone);
+  }
+  .full-card__col-aside {
+    width: var(--m-player-card-col-aside-phone);
+  }
+  .full-card__history .full-card__aside {
+    width: 0;
+  }
+  .full-card__col-pts {
+    width: var(--m-player-card-col-pts-phone);
+  }
+  .full-card__line-table .full-card__col-pts {
+    width: var(--m-player-card-col-games-phone);
+  }
+  .full-card__past .full-card__col-series {
+    width: auto;
+  }
+  .full-card__past .full-card__col-games {
+    width: var(--m-player-card-col-pts-phone);
+  }
+  .full-card__past td {
+    padding-left: var(--s-2);
+  }
+  .full-card__day {
+    width: var(--s-6);
+  }
+  .full-card__series {
+    flex-wrap: wrap;
+  }
+  .full-card__table .full-card__name,
+  .full-card__table .full-card__wraps {
+    white-space: normal;
+  }
+  .full-card__title {
+    flex-wrap: wrap;
+  }
+  .full-card__table .full-card__band td.full-card__pts {
+    font-size: var(--size-lead);
+  }
+  .full-card__table .full-card__band td {
+    height: var(--s-6);
+  }
+  .full-card__series-row td {
+    height: var(--m-target-phone);
+  }
+  .full-card__fixture {
+    min-width: var(--m-target-phone);
+  }
+  .full-card__series,
+  .full-card__fixture {
+    min-height: var(--m-target-phone);
+  }
+  .full-card__line-table td {
+    height: var(--m-player-card-line-phone);
+  }
+}

@@ -3,12 +3,13 @@
 import type { ReactElement } from "react";
 import { describe, expect, test } from "vitest";
 import { expectInOrder, noop, text } from "../../testing/render";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { FOLLOWING, FOLLOWING_EMPTY } from "./fixtures";
 import { FollowingPage } from ".";
 import { BlockSheet } from "./BlockSheet";
 import { FollowingView } from "./FollowingView";
 
-const view = (data = FOLLOWING) => <FollowingView data={data} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
+const view = (data = FOLLOWING) => <FollowingView data={data} account={SIGNED_IN} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
 
 describe("Block asks first", () => {
   const minji = FOLLOWING.followers.find((m) => m.id === "minji")!;

@@ -85,6 +85,11 @@ describe("wiping January's test on the live site (#742)", () => {
       await ctx.db.insert("buffPlays", { entry, gameweek: 1, buff: "Remake" });
       await ctx.db.insert("seasonFinishes", { season, entry, manager: real.maker._id, rank: 1, tier: { tier: "gold", division: 3 } });
       await ctx.db.insert("overallGroups", { season, entry, group: "legend" });
+      // The real manager and a test manager follow each other, and block.
+      const [mine, theirs] = [real.maker._id, real.member._id];
+      await ctx.db.insert("follows", { follower: mine, followed: theirs, accepted: true });
+      await ctx.db.insert("follows", { follower: theirs, followed: mine, accepted: false });
+      await ctx.db.insert("blocks", { blocker: mine, blocked: theirs });
     });
     return { t, maker: real.maker };
   }
@@ -103,12 +108,13 @@ describe("wiping January's test on the live site (#742)", () => {
     expect((await t.run((ctx) => ctx.db.query("gameweeks").collect())).filter((week) => week.pointsIn)).toEqual([]);
     // Every manager still has an LEC team, so none is gone yet.
     expect(after.managers).toBe(before.managers);
+    expect([after.follows, after.blocks]).toEqual([2, 1]);
     const leagueSeasons = await t.run(async (ctx) => (await ctx.db.query("leagues").collect()).map((league) => league.season));
     expect(new Set(leagueSeasons).size).toBe(1);
 
     await wipe(t, "LEC");
     const last = await held(t);
-    for (const table of ["entries", "picks", "leagues", "leagueEntries"]) expect([table, last[table]]).toEqual([table, undefined]);
+    for (const table of ["entries", "picks", "leagues", "leagueEntries", "follows", "blocks"]) expect([table, last[table]]).toEqual([table, undefined]);
     // The test managers are gone; the real one keeps their account, to pick a new team.
     expect(await t.run(async (ctx) => (await ctx.db.query("managers").collect()).map((manager) => manager._id))).toEqual([maker._id]);
     expect(await failedJobs(t)).toEqual([]);

@@ -5,6 +5,7 @@ import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { gamePages, games, rawRow } from "./feeds/gameTables";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
+import { blocks, follows } from "./following/followTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
 import { overallGroups } from "./leagues/groupsTable";
@@ -292,6 +293,8 @@ export default defineSchema({
     .index("by_entry", ["entry"])
     .index("by_manager", ["manager"]),
   overallGroups, // convex/leagues/groupsTable.ts
+  follows, // convex/following/followTables.ts
+  blocks, // convex/following/followTables.ts
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
   // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).

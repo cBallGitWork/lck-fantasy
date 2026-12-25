@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
 import { accept, captainNote, decline, movesSummary, receiverLine, removeFollower, sendCheer, unfollow, weekRows, type DeadlineItem } from "./feed";
 import { MANAGERS } from "../../fixtures/managers";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 import { FollowingPage, FollowingScreen } from ".";
 import { FollowingView } from "./FollowingView";
@@ -13,7 +14,7 @@ import { pickerOn } from "./useCheerPicker";
 /** Chovy Was Right There's Double Captain, as the fixture's feed sends it: its name with its effect. */
 const week3Buff = FOLLOWING.feed[0]!.items.find((item): item is DeadlineItem => item.kind === "deadline" && item.buff !== undefined)!.buff!;
 
-const view = (data = FOLLOWING) => <FollowingView data={data} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
+const view = (data = FOLLOWING) => <FollowingView data={data} account={SIGNED_IN} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
 
 /** The page's text from `from` on. */
 const after = (out: string, from: string) => out.slice(out.indexOf(from));

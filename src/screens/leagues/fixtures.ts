@@ -78,7 +78,7 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
       team,
       country: countryOf(manager),
       managerId: managerIdOf(manager),
-      captain: { team: teamOf(captain), name: captain },
+      captains: [{ team: teamOf(captain), name: captain }],
       week,
       total,
       split,

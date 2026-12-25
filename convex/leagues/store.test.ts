@@ -1,3 +1,4 @@
+import { LCK_2027 } from "../world/season";
 import { refusal } from "../refusal.setup";
 import { describe, expect, test } from "vitest";
 import { setWriteLimit } from "../signIn/writeLimits.setup";
@@ -221,6 +222,21 @@ describe("private leagues", () => {
     const { league } = await make(t, craig);
     expect(await refusal((await onPage(t, craig)).rename(league, "  "))).toEqual({ rule: "noName" });
     expect(await kinds(t, craig)).toContain("Pub League");
+  });
+
+  // LG-067, LG-802: the limit is the season's data, checked on the server too (spec/08, Private leagues).
+  test("a name over the season's limit is refused on create and rename, counted as a reader counts it", async () => {
+    const { t, t1 } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const max = LCK_2027.settings.leagueNameMax!;
+    const tooLong = "a".repeat(max + 1);
+    expect(await refusal(make(t, craig, tooLong))).toEqual({ rule: "nameTooLong", max });
+    // Hangul typed as its letters is one character a syllable, as the box counts it.
+    const { league } = await make(t, craig, ` ${"롤".normalize("NFD").repeat(max)} `);
+    const rename = async (name: string) => (await onPage(t, craig)).rename(league, name);
+    expect(await refusal(rename(tooLong))).toEqual({ rule: "nameTooLong", max });
+    await rename("a".repeat(max));
+    expect(await kinds(t, craig)).toContain("a".repeat(max));
   });
 
   test("a rename counts towards the hour's league writes, as a make does (spec/09-onboarding.md:80)", async () => {

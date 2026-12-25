@@ -4,6 +4,7 @@
 // examples. The sample manager and the Pub League's managers in MANAGERS are the shared ones. The backend feeds each of
 // these once it is wired (#38); the panel of Captains and buffs by tier is #485's read.
 
+import { SEASON_DATA } from "../../../shared/region";
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { inLegend } from "../../../convex/leagues/tables";
 import type { TierName } from "../../../convex/leagues/tiers";
@@ -252,8 +253,8 @@ export const MY_LEAGUES_NOW: MyLeagues = { list: LEAGUE_LIST, views: LEAGUES };
 /** How many private leagues a manager can be in (spec/08). Data, per competition. */
 export const PRIVATE_LEAGUE_CAP = 25;
 
-/** The longest league name, as the Create sheet counts it (create.html, `11 / 30`). */
-export const LEAGUE_NAME_MAX = 30;
+/** The longest league name, as the Create sheet counts it (create.html, `11 / 30`): the season's data, as the server checks it. */
+export const LEAGUE_NAME_MAX = SEASON_DATA.settings.leagueNameMax;
 
 /** Week 4's first series, whose day its scoring starts on. */
 const WEEK4_FIRST = seriesById(WEEK4_SERIES, "w4-wed-1");

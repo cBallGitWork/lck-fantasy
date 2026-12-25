@@ -115,9 +115,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Once Split 1 ends, transfers are locked until 2 weeks before Split 2's first deadline. Then they're free and unlimited.",
-              "In Split 2 you pick your team again. You start with an empty squad, the full budget and new prices.",
-              "If you don't save a new team by Split 2's first deadline, you keep your Split 1 team at the new prices. If it's over budget or over the limit per team, Flol fixes it at no points cost.",
-              "To fix it, Flol first sells the most expensive extra from each team over the limit. Then it sells your most expensive picks until you're within budget. Each one is replaced by the cheapest who fits in the same position.",
+              "In Split 2 you pick your team again. Your Split 1 team is wiped, and you start with an empty squad, the full budget and new prices.",
+              "If you don't save a new team by Split 2's first deadline, you score zero that week. You can still pick one for the next week, free and unlimited.",
             ],
           },
         ],

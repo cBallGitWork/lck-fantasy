@@ -334,10 +334,32 @@ describe("the act row, opened from Pick Team (What binds 4)", () => {
 
   test("anyone but your Captain has the one mark key, Make Captain", () => {
     const noop = () => {};
-    const card = <PlayerCard card={CARD_FROM_PICK_TEAM} actions={{ mark: undefined, onMark: noop, onSwap: noop, onTransferOut: noop }} compare={{ to: "/stats" }} initialTab="History" />;
+    const card = <PlayerCard card={CARD_FROM_PICK_TEAM} actions={{ starter: true, mark: undefined, onMark: noop, onSwap: noop, onTransferOut: noop }} compare={{ to: "/stats" }} initialTab="History" />;
     expectInOrder(text(card), ["Make Captain", "Swap with bench", "Sell", "Compare ›"]);
     expect(html(card)).toContain('<button type="button" class="outlined-key key-outlined outlined-key--quiet">Make Captain</button>');
     expect(html(card)).not.toContain("captain-state");
+  });
+
+  test("a starter who isn't your Captain opens with the key, never as your Captain (#891)", () => {
+    const markup = html(<FromPickTeam initialMark={null} />);
+    expect(markup).toContain(">Make Captain</button>");
+    expect(markup).not.toContain("captain-state");
+  });
+
+  test("a bench player's card has no Captain key: only a starter can be Captain (spec/04)", () => {
+    const out = text(<FromPickTeam starter={false} initialMark={null} />).split("This week")[0]!;
+    expectInOrder(out, ["Swap with bench", "Sell", "Compare ›"]);
+    expect(out).not.toContain("Captain");
+  });
+});
+
+describe("a player with no games yet (#891)", () => {
+  const fresh = { ...CARD_FROM_PICK_TEAM, season: { ...CARD_FROM_PICK_TEAM.season, points: null, place: null }, form: null, formPlace: null, ownedPct: null, ownedPlace: null };
+  const out = text(<FromPickTeam card={fresh} />);
+
+  test("shows a dash for his season, form and owned, not 0, and no place", () => {
+    expectInOrder(out, ["Season", "—", "Last 3 series", "Form", "—", "Owned", "—", "Transfers this week"]);
+    expect(out).not.toContain("Among ");
   });
 });
 
@@ -387,9 +409,9 @@ describe("the Season's lines (What binds 11)", () => {
 });
 
 describe("a tab whose data hasn't come", () => {
-  test("shows nothing between the tabs and the rail", () => {
+  test("says so between the tabs and the rail, never a blank panel", () => {
     const out = text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, thisWeek: undefined }} initialTab="This week" />);
-    expect(out).toContain("ChampionsForm18.3");
+    expect(out).toContain("ChampionsNo series yetForm18.3");
   });
 });
 

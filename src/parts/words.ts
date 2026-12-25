@@ -121,6 +121,9 @@ export const CARD_WORDS = {
   among: (group: string) => `Among ${group}`,
 } as const;
 
+/** What a full card's tab shows with nothing in it yet, so the panel is never blank. */
+export const CARD_EMPTY_TAB = { "This week": "No series yet", Fixtures: "No fixtures left", History: "No history yet" } as const;
+
 /** The general leagues' names (spec/08): the one every manager is in, and a favourite team's (`T1 supporters`). */
 export const LEAGUE_NAME = { overall: "Overall", supporters: (team: string) => `${team} supporters` } as const;
 

@@ -1,9 +1,11 @@
 // What a player card shows, as props: the backend feeds these once it is wired (#36, #22, #23, #20, #19).
 
-import type { TeamCode } from "../../fixtures/week3";
 import type { CardFacts, CardFixture, CardSeasons, Score } from "../../parts";
 import type { Mark, RoleKey } from "../../rift";
 import type { TABS } from "./words";
+
+/** A team by its code, in either region: `T1`, `G2`. */
+type TeamCode = string;
 
 /** The card's tabs, in order (`words.ts`). */
 export type CardTab = (typeof TABS)[number];
@@ -55,19 +57,18 @@ export interface CardWeek {
 export interface ChampionRow {
   champion: string;
   games: number;
-  wins: number;
-  losses: number;
-  /** Average points over every game on him. */
-  average: number;
+  /** His results and average points on the champion; none where the server keeps no figures by champion. */
+  scored?: { wins: number; losses: number; average: number };
 }
 
 export interface PlayerCardData extends CardFacts {
-  hangul: string;
+  /** None on the server, which holds no hangul. */
+  hangul?: string;
   role: RoleKey;
   team: TeamCode;
   /** His media-day portrait for the split; his team's crest until it is saved. */
   photo?: string;
-  /** Each tab's content; a tab without it shows nothing yet. */
+  /** Each tab's content; a tab without it says so. */
   thisWeek?: CardWeek;
   fixtures?: CardFixture[];
   history?: CardSeasons;
@@ -85,6 +86,8 @@ export interface CardTransfer {
 
 /** The Pick Team keys, shown when the card opens from Pick Team; from Points there are none. */
 export interface CardActions {
+  /** In the starting five: only a starter can be Captain (spec/04), so a bench player's card has no Captain key. */
+  starter: boolean;
   mark: CardMark;
   onMark: (mark: Mark) => void;
   onSwap: () => void;

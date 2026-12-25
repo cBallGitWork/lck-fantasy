@@ -1,5 +1,4 @@
 // What the coach card shows, as props: the made-up fixture feeds it until the backend does.
-import type { TeamCode } from "../../fixtures/week3";
 import type { CardFacts, CardFixture, CardSeasons, Score } from "../../parts";
 import type { CardFrom } from "../../paths";
 import type { RoleKey } from "../../rift";
@@ -7,6 +6,9 @@ import type { TABS } from "./words";
 
 /** Where the card was opened: from Pick Team it can sell the coach; from Points, or any other page, it only compares. */
 export type CoachFrom = CardFrom;
+
+/** A team by its code, in either region: `T1`, `G2`. */
+type TeamCode = string;
 
 /** The card's tabs, in order (`words.ts`). */
 export type CoachTab = (typeof TABS)[number];
@@ -55,11 +57,15 @@ export interface CoachWeek {
 }
 
 export interface RosterRow {
+  /** His card's id: `faker`. */
+  id: string;
   role: RoleKey;
   name: string;
   priceM: number;
-  points: number;
-  ownedPct: number;
+  /** None before his first game. */
+  points: number | null;
+  /** None before the first deadline. */
+  ownedPct: number | null;
   /** In your team. */
   mine?: boolean;
 }

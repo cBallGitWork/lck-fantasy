@@ -2,12 +2,15 @@ import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Table } from "../display/Table";
 import { bestOfWords } from "../text/figures";
+import { beyondStrip, type StripNext } from "../display/SeriesStrip";
 import { weekStarts } from "../util/weeks";
 import { CARD_WORDS, DOT, faceOff, HEADS, YOUR_TIME } from "../words";
 import type { CardFixture } from "./types";
 
-/** Fixtures: his team's next series, each opening its page, each week's number once, its length written out, and your time. */
-export function CardFixtures({ team, rows }: { team: string; rows: CardFixture[] }) {
+/** Fixtures: his team's next series, each opening its page, each week's number once, its length written out where it is known, and your time. They start after the strip's `next`, or are the strip's own when there are no more. */
+export function CardFixtures({ team, fixtures, next }: { team: string; fixtures: CardFixture[]; next: readonly StripNext[] }) {
+  const beyond = beyondStrip(fixtures, next);
+  const rows = beyond.length > 0 ? beyond : fixtures;
   const starts = weekStarts(rows);
   return (
     <div className="full-card__fixtures">
@@ -29,8 +32,7 @@ export function CardFixtures({ team, rows }: { team: string; rows: CardFixture[]
                 {r.day}
                 {DOT}
                 <b>{faceOff(team, r.opponent)}</b>
-                {DOT}
-                {bestOfWords(r.bestOf)}
+                {r.bestOf !== undefined && `${DOT}${bestOfWords(r.bestOf)}`}
               </GoLink>
             ),
           },

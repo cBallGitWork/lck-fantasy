@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { playerId } from "../../fixtures/week3";
-import { beyondStrip, CardFixtures, CardHistory, Empty, FullCard, OutlinedKey } from "../../parts";
+import { CardFixtures, CardHistory, Empty, FullCard, OutlinedKey } from "../../parts";
 import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import { CoachRoster } from "./CoachRoster";
@@ -13,7 +13,20 @@ import "./coach-card.css";
  * The full coach card (docs/design/approved/coach-card/): the player card with the coach's lines, and a Roster in place
  * of Champions. From Pick Team it can sell him; from any other page, only Compare. A coach is never Captain.
  */
-export function CoachCard({ data, from, initialTab, onTransferOut }: { data: CoachCardData; from?: CoachFrom; initialTab: CoachTab; onTransferOut?: () => void }) {
+export function CoachCard({
+  data,
+  id = playerId(data.name),
+  from,
+  initialTab,
+  onTransferOut,
+}: {
+  data: CoachCardData;
+  /** The coach the address names: his team's code on the server, `t1`. */
+  id?: string;
+  from?: CoachFrom;
+  initialTab: CoachTab;
+  onTransferOut?: () => void;
+}) {
   return (
     <FullCard
       card={data}
@@ -25,7 +38,7 @@ export function CoachCard({ data, from, initialTab, onTransferOut }: { data: Coa
           </OutlinedKey>
         )
       }
-      compare={compareGo(playerId(data.name))}
+      compare={compareGo(id)}
       label={WORDS.card}
       tabs={TABS}
       nameOf={(tab) => TAB_NAMES[tab]}
@@ -41,7 +54,7 @@ function tabBody(data: CoachCardData, tab: CoachTab): ReactNode {
     case "This week":
       return data.week && <CoachThisWeek week={data.week} />;
     case "Fixtures":
-      return data.fixtures && <CardFixtures team={data.team} rows={beyondStrip(data.fixtures, data.next)} />;
+      return data.fixtures && <CardFixtures team={data.team} fixtures={data.fixtures} next={data.next} />;
     case "History":
       return data.history && <CardHistory history={data.history} />;
     case "Roster":

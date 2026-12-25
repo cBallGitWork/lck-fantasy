@@ -22,9 +22,9 @@ export interface StripPast extends StripSeries {
   live?: boolean;
 }
 
-/** A series to come, with its length. */
+/** A series to come, with its length where it is known. */
 export interface StripNext extends StripSeries {
-  bestOf: number;
+  bestOf?: number;
 }
 
 /** The strip's cell key: a team plays once a day. */
@@ -52,7 +52,7 @@ function WhenAndWho({ s }: { s: StripSeries }) {
 
 /**
  * A card's series strip (approved/player-card/, What binds 6): the last 3 with his points (`Live` while live), then the
- * next 3 with their length written out, two halves under their heads with a heavy upright rule between. A cell is three
+ * next 3 with their length written out where it is known, two halves under their heads with a heavy upright rule between. A cell is three
  * lines, the week and day, `v` with the other side's crest and code, then its figure, and opens its series; the next
  * series is heavy in full ink, the two after it quiet.
  */
@@ -79,7 +79,7 @@ export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: 
           {next.map((s, i) => (
             <GoLink key={cellKey(s)} go={seriesGo(s.id)} className={cx("series-strip__cell", i === 0 ? "series-strip__cell--first" : "series-strip__cell--later")}>
               <WhenAndWho s={s} />
-              <span className="series-strip__figure">{bestOfWords(s.bestOf)}</span>
+              {s.bestOf !== undefined && <span className="series-strip__figure">{bestOfWords(s.bestOf)}</span>}
             </GoLink>
           ))}
         </div>

@@ -8,6 +8,7 @@ import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, fourTransfers, world, type Row } from "./pointsStore.fixture";
 import { changeKeptSettings, patchGameweek } from "./gameweek.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
+import { BENCH_BOOST } from "../world/season.fixture";
 import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
@@ -168,7 +169,7 @@ describe("the Series line from stored games (spec/12, Series page)", () => {
 
   test("Bench Boost: the bench's plain points count too (Craig, 28 Nov 2026)", async () => {
     const { t, season, series, entry } = await world();
-    const ace = await entry("Ace", BRO_SQUAD, 1, "Bench Boost");
+    const ace = await entry("Ace", BRO_SQUAD, 1, BENCH_BOOST.name);
     // Rich 4 and Sponge 2 on the bench.
     expect(await t.action(store.seriesLineOf, { season, series, entry: ace })).toMatchObject({ you: 51 });
   });

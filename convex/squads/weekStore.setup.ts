@@ -7,6 +7,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { api, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
+import { gameweeksOf } from "../gameweeks/gameweek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
 import { world as signUpWorld } from "../signIn/store.setup";
 import { pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
@@ -80,7 +81,7 @@ export async function world(data = season()) {
 /** An entry's week as `gameweek` reads it, its buy prices as an object, as a run returns them. */
 export const weekOf = (t: ReturnType<typeof convexTest>, entry: Id<"entries">, gameweek: number) =>
   t.run(async (ctx) => {
-    const read = await storedWeek(ctx, entry, gameweek);
+    const read = await storedWeek(ctx, entry, await gameweeksOf(ctx, (await ctx.db.get(entry))!.season), gameweek);
     return read && { ...read, buyPrices: Object.fromEntries(read.buyPrices) };
   });
 

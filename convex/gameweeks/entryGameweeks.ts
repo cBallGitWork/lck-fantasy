@@ -18,8 +18,9 @@ import { tallyOf, type WeekTally } from "./weekFigures";
 import { seriesPointsOf } from "./weekStats";
 import { pickWeekPoints, scoreLineup, type PickWeekPoints, type ScoringRules } from "./weekPoints";
 
-/** The row of an entry whose team doesn't score in the gameweek yet: a late joiner's before their
- *  first. Every member of a league needs one (convex/leagues/tables.ts). */
+/** The row of an entry whose team doesn't score in the gameweek: a late joiner's before their
+ *  first, or one with no team saved for the split yet (spec/03, Between the splits). Every
+ *  member of a league needs one (convex/leagues/tables.ts). */
 const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, teamValue: 0 };
 
 /** An entry's scoring week as stored: its points after hits, what the hits took off, and the tie

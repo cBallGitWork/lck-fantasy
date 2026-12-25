@@ -13,7 +13,7 @@ import { SIM_SETTING } from "./clock";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { BRO_SQUAD, world as pointsWorld } from "../gameweeks/pointsStore.fixture";
-import { allPicks } from "../squads/squad";
+import { fullStrengthLine } from "../squads/squads.fixture";
 import { weekOf } from "../squads/weekStore.setup";
 import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
 import { oeGames } from "../feeds/oraclesElixir";
@@ -243,19 +243,19 @@ describe("the admin's Sim page (#398)", () => {
   });
 });
 
-describe("a press into Split 2 (spec/03, Between the splits)", () => {
-  /** BRION v DRX as Split 2's first gameweek, 2, an hour after its deadline, and one manager who saved
-   *  no team for it: BRO_SQUAD, six from BRION, is far over the cap. The clock is just before the deadline. */
-  async function intoSplit2() {
+describe("a press past gameweek 2's deadline", () => {
+  /** BRION v DRX as gameweek 2, an hour after its deadline and in `split`, and one manager with BRO_SQUAD
+   *  saved for gameweek 1, in Split 1. The clock is just before the deadline. */
+  async function intoWeek2(split: 1 | 2) {
     const w = await pointsWorld();
     const entry = await w.entry("Ace", BRO_SQUAD);
     const deadline = OE_GAME_1.startedAt - MS_PER_HOUR;
     await w.t.run(async (ctx) => {
       const { settings } = (await ctx.db.get(w.season))!;
       // The fixture's games are 2025's, and a replay reads the season of its game's year.
-      await ctx.db.patch(w.season, { year: 2025, settings: { ...settings, live: { ...settings.live, replaySeconds: 60 }, settled: LCK_2026_SIM.settings.settled } });
+      await ctx.db.patch(w.season, { year: 2025, priceLines: [fullStrengthLine(1)], settings: { ...settings, live: { ...settings.live, replaySeconds: 60 }, settled: LCK_2026_SIM.settings.settled } });
       for (const row of await ctx.db.query("gameweeks").collect()) {
-        await ctx.db.patch(row._id, { split: row.number === 1 ? 1 : 2, state: row.number === 1 ? "final" : "toCome", deadline: deadline + (row.number - 2) * 7 * MS_PER_DAY });
+        await ctx.db.patch(row._id, { split: row.number === 1 ? 1 : split, state: row.number === 1 ? "final" : "toCome", deadline: deadline + (row.number - 2) * 7 * MS_PER_DAY });
       }
     });
     vi.stubEnv(SIM_SETTING, "true");
@@ -263,34 +263,27 @@ describe("a press into Split 2 (spec/03, Between the splits)", () => {
     return { ...w, entry };
   }
 
-  /** Prices every pick only from `fromGameweek`: far off, gameweek 2's fix has none to read and its move throws. */
-  const pricesFrom = (t: Awaited<ReturnType<typeof intoSplit2>>["t"], fromGameweek: number) =>
-    t.run(async (ctx) => {
-      for (const row of await ctx.db.query("prices").collect()) await ctx.db.patch(row._id, { fromGameweek });
-    });
-  const NEVER = 99;
+  /** The season's price line for Split 1 taken away, so gameweek 2's move throws, or put back. */
+  const priceLine = ({ t, season }: Awaited<ReturnType<typeof intoWeek2>>, held: boolean) =>
+    t.run((ctx) => ctx.db.patch(season, { priceLines: held ? [fullStrengthLine(1)] : [] }));
 
-  test.each([["Next day", sim.nextDay], ["Play to end", sim.playToEnd]])("%s scores the week on the team Flol fixed, not the one kept", async (_name, pressed) => {
+  test.each([["Next day", sim.nextDay], ["Play to end", sim.playToEnd]])("%s into Split 2 scores zero for a manager with no team saved for it (spec/03)", async (_name, pressed) => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    const { t, season, entry } = await intoSplit2();
-    const rowOf = () => t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).unique());
+    const { t, entry } = await intoWeek2(2);
     expect(await asAdmin(t).mutation(pressed, await press(t))).toMatchObject({ deadlines: [2] });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-
-    const fixed = (await weekOf(t, entry, 2))!;
-    expect(fixed.savedFor).toBe(2);
-    expect(allPicks(fixed.squad).filter((pick) => pick.teamId === "BRO")).toHaveLength(2);
-    const scored = (await rowOf())!;
-    // Scored again now the team is fixed, nothing changes; BRO_SQUAD unfixed scores 48.
-    await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek: 2, cursor: null });
-    expect(scored).toEqual(await rowOf());
-    expect(scored.points).not.toBe(48);
+    expect(await weekOf(t, entry, 2)).toBeNull();
+    const row = await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).unique());
+    // BRO_SQUAD, had it stood, scores 48.
+    expect(row).toMatchObject({ points: 0, teamValue: 0 });
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ playing: false });
   });
 
   test("a price move that fails holds the points back, and its alert says so", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    const { t } = await intoSplit2();
-    await pricesFrom(t, NEVER);
+    const w = await intoWeek2(1);
+    const { t } = w;
+    await priceLine(w, false);
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     await asAdmin(t).mutation(sim.playToEnd, await press(t));
     await t.finishAllScheduledFunctions(vi.runAllTimers);
@@ -303,8 +296,9 @@ describe("a press into Split 2 (spec/03, Between the splits)", () => {
 
   test("the press after a failed price move runs it again before it stores any points (#768)", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    const { t, season, entry } = await intoSplit2();
-    await pricesFrom(t, NEVER);
+    const w = await intoWeek2(1);
+    const { t, season, entry } = w;
+    await priceLine(w, false);
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     await asAdmin(t).mutation(sim.nextDay, await press(t));
     await t.finishAllScheduledFunctions(vi.runAllTimers);
@@ -313,7 +307,7 @@ describe("a press into Split 2 (spec/03, Between the splits)", () => {
     expect(await points()).toEqual([]);
     expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ playing: false });
 
-    await pricesFrom(t, 1);
+    await priceLine(w, true);
     await t.run(async (ctx) => {
       // One more game, the day after, that passes no deadline.
       const { pair, gameNumber, patch, lengthSeconds, complete, winner, blue, red } = (await ctx.db.query("games").order("desc").first())!;
@@ -323,23 +317,23 @@ describe("a press into Split 2 (spec/03, Between the splits)", () => {
     // Play to end, as the copied game has no stats to replay.
     expect(await asAdmin(t).mutation(sim.playToEnd, await press(t))).toMatchObject({ deadlines: [] });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-    expect((await weekOf(t, entry, 2))!.savedFor).toBe(2);
     expect(await t.run((ctx) => ctx.db.query("priceMoves").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", 2)).collect())).toHaveLength(1);
     expect(await points()).toHaveLength(1);
   });
 
   test.each([["Next day", sim.nextDay], ["Play to end", sim.playToEnd]])("%s runs a price move that failed at the season's last deadline again, with no game left (#768)", async (_name, pressed) => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    const { t, entry } = await intoSplit2();
+    const w = await intoWeek2(1);
+    const { t, entry } = w;
     const points = () => t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).collect());
-    await pricesFrom(t, NEVER);
+    await priceLine(w, false);
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     await asAdmin(t).mutation(sim.playToEnd, await press(t));
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     logged.mockRestore();
     expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ gamesLeft: false, weekLeft: true, playing: false });
 
-    await pricesFrom(t, 1);
+    await priceLine(w, true);
     const { at } = await press(t);
     expect(await asAdmin(t).mutation(pressed, { competition: "LCK", at })).toEqual({ to: at, series: 0, deadlines: [] });
     await t.finishAllScheduledFunctions(vi.runAllTimers);

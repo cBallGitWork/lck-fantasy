@@ -2,13 +2,13 @@
 // gameweek's deadline, with the tier each manager held then, and read as its ten rows. The tier
 // cut-offs are the season's settings (`tierCutoffs`).
 import { v } from "convex/values";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { captainsOf as captainIds } from "../squads/carry";
 import type { Pick } from "../squads/squad";
-import { playedBuff, storedWeek } from "../squads/storedWeek";
-import { deadlinePassed, gameweekOf } from "../gameweeks/gameweek";
+import { playedBuff, requireWiped, storedWeek } from "../squads/storedWeek";
+import { deadlinePassed, gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
 import { pricedPickOf, pricesAt } from "../world/season";
 import { TIER_PICKS_FROM_GAMEWEEK, tierPicks, type DeadlinePicks } from "./tierPicks";
 import { overallTier } from "./tiers";
@@ -30,13 +30,17 @@ export const countTierPicks = internalMutation({
     const effects = new Map(settings.buffs.map((buff) => [buff.name, buff.effect]));
     const ranked = ranks.filter(({ rank }) => rank !== null).length;
 
+    const gameweeks = await gameweeksOf(ctx, season);
     const managers: DeadlinePicks[] = [];
     for (const { entry, rank } of ranks) {
-      if ((await ctx.db.get(entry))?.season !== season) throw new Error(`Entry ${entry} isn't in season ${season}.`);
+      const held = await ctx.db.get(entry);
+      if (held?.season !== season) throw new Error(`Entry ${entry} isn't in season ${season}.`);
       const { tier } = overallTier(rank, ranked, settings.tierCutoffs);
       await ctx.db.insert("deadlineTiers", { season, gameweek, entry, tier });
+      const captains = await captainsOf(ctx, held, gameweeks, gameweek);
+      if (captains === null) continue;
       const buff = await playedBuff(ctx, entry, gameweek, settings.buffs);
-      managers.push({ tier, captains: await captainsOf(ctx, entry, gameweek), buff: buff?.name ?? null });
+      managers.push({ tier, captains, buff: buff?.name ?? null });
     }
 
     const prices = await pricesAt(ctx, season, gameweek);
@@ -78,14 +82,17 @@ const countOf = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
     .unique();
 
 /** The entry's Captains for the gameweek: one, or two under Double Captain, from the squad standing
- *  then, carried over if unchanged. No squad is a broken entry, said so. */
-async function captainsOf(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Pick[]> {
-  const week = await storedWeek(ctx, entry, gameweek);
-  if (week === null) throw new Error(`Entry ${entry} has no Captain in gameweek ${gameweek}.`);
+ *  then, carried over if unchanged. Null with no team saved for the split (spec/03), who counts in no row. */
+async function captainsOf(ctx: QueryCtx, entry: Doc<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<Pick[] | null> {
+  const week = await storedWeek(ctx, entry._id, gameweeks, gameweek);
+  if (week === null) {
+    requireWiped(entry, gameweeks, gameweek);
+    return null;
+  }
   const starters = new Map(week.squad.starters.map(({ pick }) => [pick.id, pick]));
   return captainIds(week.armband).map((id) => {
     const captain = starters.get(id);
-    if (captain === undefined) throw new Error(`Entry ${entry}'s Captain ${id} isn't a starter in gameweek ${gameweek}.`);
+    if (captain === undefined) throw new Error(`Entry ${entry._id}'s Captain ${id} isn't a starter in gameweek ${gameweek}.`);
     return captain;
   });
 }

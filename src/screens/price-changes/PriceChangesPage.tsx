@@ -1,10 +1,9 @@
-import { SIGNED_IN } from "../../fixtures/week3";
-import { Cake, type Column, cx, Empty, GoLink, ArrowLink, MeDot, money, MoveMark, mToWon, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
+import { Backdrop, type Column, cx, Empty, GoLink, LinkGo, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, SectionHead, ShirtTile, Table, Time, weekName, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
-import { ROLE_NAME } from "../../rift";
-import type { PriceMove, PriceWeek } from "./fixtures";
+import { ROLE_NAME, RoleIcon } from "../../rift";
+import type { PriceMove, PriceWeek } from "./types";
 import "./price-changes.css";
-import { weekPrices, WORDS } from "./words";
+import { ownedBy, WORDS } from "./words";
 
 /** A name opens the player's card, or the coach's. */
 export const cardOf = (row: PriceMove) => cardGo(row.id, row.role === "coach");
@@ -14,74 +13,90 @@ const moveWon = (row: PriceMove) => Math.abs(mToWon(row.nowM) - mToWon(row.wasM)
 
 /** A list's rows, the biggest move first, then the most owned (spec/12, Price changes). */
 export const biggestFirst = (rows: readonly PriceMove[]): PriceMove[] =>
-  [...rows].sort((a, b) => moveWon(b) - moveWon(a) || b.ownedPct - a.ownedPct);
+  [...rows].sort((a, b) => moveWon(b) - moveWon(a) || (b.ownedPct ?? 0) - (a.ownedPct ?? 0));
 
 const COLUMNS: Column<PriceMove>[] = [
+  { key: "shirt", head: WORDS.player, headSpan: 2, width: "pricesLead", className: "price-changes__shirt", cell: (row) => <ShirtTile team={row.team} size="row" className="price-changes__tile" /> },
   {
     key: "player",
-    head: WORDS.player,
+    className: "price-changes__who",
     cell: (row) => (
       <>
-        <TeamCode team={row.team} />{" "}
         <GoLink go={cardOf(row)} className="price-changes__name hover-line hit-target">
-          {row.name}
-          <Cake name={row.name} />
+          <PlayerName team={row.team} name={row.name} classes={{ name: "price-changes__handle" }} />
         </GoLink>
-        {row.mine && <MeDot />}
-        <small className="price-changes__meta quiet">{ROLE_NAME[row.role]}</small>
+        {row.mine && <Yours />}
+        <span className="price-changes__role">
+          <RoleIcon role={row.role} solid unread className="price-changes__icon" />
+          {ROLE_NAME[row.role]}
+          {row.ownedPct !== null && <span className="price-changes__owned-phone"> · {ownedBy(pct(row.ownedPct))}</span>}
+        </span>
       </>
     ),
   },
-  { key: "was", head: WORDS.was, figure: true, cell: (row) => <span className="price-changes__was">{money(row.wasM)}</span> },
-  { key: "move", cell: (row) => <MoveMark money={row.nowM - row.wasM} /> },
-  { key: "now", head: WORDS.now, figure: true, cell: (row) => <b>{money(row.nowM)}</b> },
-  { key: "owned", head: WORDS.owned, figure: true, cell: (row) => pct(row.ownedPct) },
+  { key: "was", head: WORDS.was, figure: true, width: "pricesWas", className: "price-changes__was", cell: (row) => money(row.wasM) },
+  { key: "move", figure: true, width: "pricesMove", className: "price-changes__move", cell: (row) => <MoveChip money={row.nowM - row.wasM} className="price-changes__chip" /> },
+  { key: "now", head: WORDS.now, figure: true, width: "pricesNow", className: "price-changes__now", cell: (row) => money(row.nowM) },
+  { key: "owned", head: WORDS.owned, figure: true, width: "pricesOwned", className: "price-changes__owned", headClass: "price-changes__owned", cell: (row) => (row.ownedPct === null ? NONE : pct(row.ownedPct)) },
 ];
 
 function MoveList({ kind, title, rows }: { kind: "rise" | "fall"; title: string; rows: PriceMove[] }) {
   return (
-    <section className={cx("price-changes__list", `price-changes__list--${kind}`)}>
-      <h2 className="price-changes__list-title">{title}</h2>
-      {rows.length === 0 ? <Empty title={WORDS.noMoves} /> : <Table columns={COLUMNS} rows={biggestFirst(rows)} rowKey={(row) => row.id} label={title} />}
+    <section className="price-changes__list">
+      <SectionHead className="price-changes__list-head">
+        <span className={cx(kind, "price-changes__way")} aria-hidden="true" />
+        {title}
+      </SectionHead>
+      {rows.length === 0 ? <Empty title={WORDS.noMoves} /> : <Table own="price-changes__table" columns={COLUMNS} rows={biggestFirst(rows)} rowKey={(row) => row.id} rowClass={(row) => (row.mine ? "price-changes__mine" : undefined)} label={title} />}
     </section>
   );
 }
 
 /**
- * Price changes: one week's new prices, rises left and falls right; before the first move both
- * lists read `No moves yet`. Each list puts the biggest move first. ‹ › go to the week before or
- * after by its address (`/price-changes/3`), absent where there is none.
+ * Price changes (docs/design/approved/price-changes/): one week's new prices. The head: the page's name beside when they
+ * changed and How prices move; the week, the head figure, on the region's backdrop between its two keys. Then rises at
+ * the left and falls at the right, the biggest move first, one list over the other where the window is too narrow for
+ * both. Before the first move both read `No moves yet`. ‹ › go to the week before or after by its address
+ * (`/price-changes/3`), off where there is none.
  */
 export function PriceChangesPage({
+  account,
   week,
   prev,
   next,
   howPricesMove,
 }: {
+  /** The account menu's team name; null for a visitor. */
+  account: string | null;
   week: PriceWeek;
   prev?: Go;
   next?: Go;
-  /** The Help page's formula (spec/02), once Help has a route. */
+  /** The Help page's formula (spec/02). */
   howPricesMove?: Go;
 }) {
   return (
-    <PageFrame screen="price-changes" active="stats" account={SIGNED_IN}>
-      <div className="price-changes__head">
-        <PageHead title={WORDS.title} hangul={WORDS.hangul} />
-        <WeekStep prev={prev} next={next} className="price-changes__week">
-          {weekPrices(week.week)}
-        </WeekStep>
-      </div>
-      {(week.set || howPricesMove) && (
-        <div className="price-changes__when">
-          {week.set && (
-            <span>
-              {WORDS.changed} <Time local={week.set.local} />
-            </span>
-          )}
-          {howPricesMove && <ArrowLink go={howPricesMove}>{WORDS.howPricesMove}</ArrowLink>}
+    <PageFrame screen="price-changes" active="stats" account={account}>
+      <header className="price-changes__head">
+        <div className="price-changes__title">
+          <h1>{WORDS.title}</h1>
+          <div className="price-changes__when">
+            {week.set && (
+              <span className="price-changes__set">
+                {WORDS.changed} <Time local={week.set.local} />
+              </span>
+            )}
+            {howPricesMove && <LinkGo go={howPricesMove}>{WORDS.howPricesMove}</LinkGo>}
+          </div>
         </div>
-      )}
+        <div className="price-changes__scene">
+          <Backdrop className="price-changes__backdrop" />
+          <WeekStep prev={prev} next={next} className="price-changes__step" quiet>
+            <span className="price-changes__week">
+              {weekName(week.week)} <small>{WORDS.prices}</small>
+            </span>
+          </WeekStep>
+        </div>
+      </header>
       <div className="price-changes__lists">
         <MoveList kind="rise" title={WORDS.rises} rows={week.rises} />
         <MoveList kind="fall" title={WORDS.falls} rows={week.falls} />

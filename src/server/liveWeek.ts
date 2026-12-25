@@ -10,6 +10,7 @@ import { coachKey } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
 import { MS_PER_HOUR } from "../../shared/time";
+import { momentIn, type SlotSeries } from "../parts";
 
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
 
@@ -28,6 +29,8 @@ export interface ShownPick extends Omit<PlayedPick, "games"> {
 export interface ShownSeries extends Pick<PlayedWeekSeries, "id" | "startedAt" | "teams" | "score"> {
   id: PlayedWeekSeries["id"];
   state: "final" | "notFinal" | "live";
+  /** When it ended, once it is stored. */
+  endedAt?: number;
   bestOf?: number;
   /** While it is live, the game being played or up next, and whether its feed is down. */
   live?: { game: number; down: boolean };
@@ -56,7 +59,21 @@ type Reading = NonNullable<LiveGame["reading"]>;
 type ReadGame = LiveGame & { reading: Reading; number: number };
 
 const samePair = (a: readonly (string | null)[], b: readonly (string | null)[]) => a.length === b.length && a.every((team) => b.includes(team));
-const known = (teams: readonly (string | null)[]): teams is [string, string] => teams.length === 2 && !teams.includes(null);
+/** Both sides of a series are known: a knockout's may not be yet. */
+export const known = (teams: readonly (string | null)[]): teams is [string, string] => teams.length === 2 && !teams.includes(null);
+
+/** Each team's series in the week, in the order played: the day in `zone` and the other side; a team with none isn't there. */
+export function teamSeries(schedule: readonly WeekSeries[], zone: string): Record<string, SlotSeries[]> {
+  const series = new Map<string, SlotSeries[]>();
+  for (const { teams, startsAt } of [...schedule].sort((a, b) => a.startsAt - b.startsAt)) {
+    if (!known(teams)) continue;
+    const [home, away] = teams;
+    const day = momentIn(startsAt, zone, { time: false });
+    addTo(series, home, { opponent: away, day });
+    addTo(series, away, { opponent: home, day });
+  }
+  return Object.fromEntries(series);
+}
 
 /** The week: `live` is every game with a feed, `schedule` the league page's series, `best` how many games of a series count. */
 export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedule: readonly WeekSeries[], best: number): ShownWeek {
@@ -97,10 +114,10 @@ const gameNumbers = ({ picks }: PlayedWeekSeries) => new Map(picks.flatMap((pick
 /** A stored series as it is; or, while the sim replays it, only the games replayed so far, the one being
  *  replayed at its reading, and still to come before the first. */
 function replayedSeries(series: PlayedWeekSeries, live: readonly LiveGame[], best: number): ShownSeries | ToCome {
-  const { id, startedAt, teams, score, final, picks } = series;
+  const { id, startedAt, endedAt, teams, score, final, picks } = series;
   const numbers = gameNumbers(series);
   const replays = new Map(live.filter((game) => game.state === "polling" && numbers.has(game.id)).map((game) => [game.id, game]));
-  if (replays.size === 0) return { id, startedAt, teams, score, state: final ? "final" : "notFinal", picks };
+  if (replays.size === 0) return { id, startedAt, endedAt, teams, score, state: final ? "final" : "notFinal", picks };
   const now = [...replays.values()].flatMap((game) => (game.reading === null ? [] : [{ ...game, reading: game.reading, number: numbers.get(game.id)! }]));
   const over = picks.map(({ key, team, games }) => ({ key, team, points: 0, games: games.filter((game) => !replays.has(game.id)) as ShownGame[] }));
   const gamesOver = numbers.size - replays.size;

@@ -1,15 +1,26 @@
 .tag {
   display: inline-block;
-  border: var(--m-rule) solid var(--text);
+  border: var(--m-rule) solid var(--ink);
   padding: 0 var(--s-1);
   font: var(--w-regular) var(--size-small) / var(--m-tag-line) var(--font-sans);
-  color: var(--text);
+  color: var(--ink);
   white-space: nowrap;
 }
 .tag--not-final {
   border-style: dashed;
 }
 .tag--live {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+/* The state under a head figure (`chip`; plate.md, Rules 14): small capitals, filled, `Not final` as `Final`. */
+.tag--chip {
+  border-style: solid;
+  background: var(--ink);
+  color: var(--on-ink);
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
 }

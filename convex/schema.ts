@@ -3,25 +3,30 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
+import { gamePages, games, rawRow } from "./feeds/gameTables";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
+import { cheerLines, cheers } from "./following/cheerTables";
+import { SCORE_BANDS } from "./following/fit";
+import { blocks, follows } from "./following/followTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
-import { weekStats } from "./gameweeks/weekStatsTable";
+import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
+import { overallGroups } from "./leagues/groupsTable";
 import { literals } from "./helpers";
 import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
+import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
-
-/** A source's row as it sent it: column name to text (ARCHITECTURE.md, Data). */
-export const rawRow = v.record(v.string(), v.string());
 
 const playerRole = literals(PLAYER_ROLES);
 
 /** A final series as a gameweek's stored points count it. */
 export const countedSeries = v.object({ series: v.id("series"), version: v.number() });
+
+/** Where a manager's score sits among a gameweek's (convex/following/fit.ts, `bandCuts`). */
+export const scoreBandValue = literals(SCORE_BANDS);
 
 /** A gameweek's state (docs/data-model.md, Gameweeks). */
 export const gameweekState = literals(["toCome", "live", "final"]);
@@ -41,17 +46,6 @@ export const pricedPick = {
 /** A price row's marks (spec/02): an academy player, his floor the academy price; who stored it, unset for the season file's. */
 const priceRowFlags = { academy: v.optional(v.boolean()), setBy: v.optional(v.union(v.literal("move"), v.literal("admin"))) };
 
-/** One side of a game: its team's lines for the coach (spec/05, The coach). */
-const teamLine = v.object({
-  team: v.id("teams"),
-  won: v.boolean(),
-  firstTower: v.boolean(),
-  drakes: v.number(),
-  barons: v.number(),
-  elders: v.number(),
-  raw: rawRow,
-});
-
 /** The most points a manager has in a gameweek, and whose; null before anyone has scored. */
 export const highest = v.union(v.object({ entry: v.id("entries"), points: v.number() }), v.null());
 /** A pick by `pickKey`, how many managers have him counting, and that with each one's multiplier, a Captain 1.5. */
@@ -59,7 +53,7 @@ export const pickHeld = { key: v.string(), counting: v.number(), weight: v.numbe
 
 /** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
  *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
-const tierPicksRow = v.object({
+export const tierPicksRow = v.object({
   tier: tierName,
   managers: v.number(),
   captain: v.union(v.object({ ...pricedPick, share: v.number() }), v.null()),
@@ -96,13 +90,14 @@ export default defineSchema({
     state: gameweekState,
     /** Its stage's name, one of its season's `stages`; unset in a season with none. */
     stage: v.optional(v.string()),
-    /** The settings it ran under, kept from its deadline (spec/10): read by world/season.ts's `settingsOf`. */
-    ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
+    /** Its settings as rows before #888 held them, until `moveSettingsOut` moves them to `gameweekSettings`. */
+    ranUnder: v.optional(ranUnder),
     /** Every entry's points for it have been stored at least once: from then league tables count it (spec/08, Tables; #758). */
     pointsIn: v.optional(v.boolean()),
     /** The final series its stored points count, each at the `version` they counted (convex/gameweeks/finishWeek.ts). */
     counted: v.optional(v.array(countedSeries)),
   }).index("by_season", ["season", "number"]),
+  gameweekSettings,
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number(), ...priceRowFlags }).index("by_season", ["season", "fromGameweek"]),
   teams: defineTable({ name: v.string(), oeId: v.string() }).index("by_oeId", ["oeId"]),
@@ -126,29 +121,8 @@ export default defineSchema({
     /** How many times its games were stored or corrected, so a week counts it again; unset for none. */
     version: v.optional(v.number()),
   }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]).index("by_startedAt", ["startedAt"]).index("by_endedAt", ["endedAt"]),
-  games: defineTable({
-    oeId: v.string(),
-    /** Unset for a game out of sequence, for an admin to place. */
-    series: v.optional(v.id("series")),
-    /** The two teams' ids, sorted, to find a pair's games. */
-    pair: v.string(),
-    gameNumber: v.number(),
-    startedAt: v.number(),
-    patch: v.string(),
-    lengthSeconds: v.number(),
-    /** Oracle's Elixir's "complete": a partial game can't settle a series. */
-    complete: v.boolean(),
-    winner: v.id("teams"),
-    blue: teamLine,
-    red: teamLine,
-    /** Leaguepedia's match data, as it sent it, and the page key it came from. */
-    matchData: v.optional(v.any()),
-    matchDataKey: v.optional(v.string()),
-  })
-    .index("by_oeId", ["oeId"])
-    .index("by_pair", ["pair"])
-    .index("by_series", ["series"])
-    .index("by_startedAt", ["startedAt"]),
+  games,
+  gamePages,
   gameLineups: defineTable({
     game: v.id("games"),
     player: v.id("players"),
@@ -187,8 +161,7 @@ export default defineSchema({
     country: v.string(),
     /** When the manager ticked the Terms and Privacy, and which version (spec/09). */
     agreed: v.object({ at: v.number(), version: v.string() }),
-    /** The name a table shows beside the team name (spec/08): a test manager's is made up; a real
-     *  manager's is unset until Convex Auth brings the account's. */
+    /** A test manager's made-up name; unset for a real manager, whose own name is never kept (Craig, 24 Dec 2026). */
     name: v.optional(v.string()),
     /** A test manager's style (spec/10, The road to launch); unset for a real manager. Nothing a
      *  manager reads says test manager (#400). */
@@ -266,6 +239,13 @@ export default defineSchema({
     transfers: v.optional(v.number()),
     captainPoints: v.optional(v.number()),
     teamValue: v.optional(v.number()),
+    /** Places gained (+) or lost on Overall's season table that week, and where the score sits among everyone's, kept as
+     *  the gameweek turns final (convex/following/weekMoves.ts); unset until then, and on one stored before they were kept. */
+    rankMove: v.optional(v.number()),
+    band: v.optional(scoreBandValue),
+    /** The place on Overall's season table after the week, and among the week's own points: a profile's History. Kept with the move. */
+    rank: v.optional(v.number()),
+    weekRank: v.optional(v.number()),
   })
     .index("by_entry", ["entry", "gameweek"])
     .index("by_gameweek", ["season", "gameweek", "entry"]),
@@ -301,7 +281,8 @@ export default defineSchema({
   wrongCodes, // convex/leagues/wrongCodes.ts
   /** A gameweek's figures over every manager whose team scores in it, for the pages to read in one row
    *  (convex/gameweeks/weekFigures.ts): counted at its deadline, and again each time its points are stored.
-   *  The Average, the average Captain and the Highest are null before anyone has scored. */
+   *  The Average, the average Captain, the Highest and the Perfect score are null before anyone has scored;
+   *  a row stored before the Perfect score was kept has none until its points are stored again. */
   weekFigures: defineTable({
     season: v.id("seasons"),
     gameweek: v.number(),
@@ -309,9 +290,11 @@ export default defineSchema({
     average: v.union(v.number(), v.null()),
     captain: v.union(v.number(), v.null()),
     highest,
+    perfect: v.optional(v.union(v.number(), v.null())),
     picks: v.array(v.object({ ...pickHeld, points: v.number() })),
   }).index("by_gameweek", ["season", "gameweek"]),
   weekStats, // convex/gameweeks/weekStatsTable.ts
+  seriesPoints, // convex/gameweeks/weekStatsTable.ts
   deadlineTiers, // convex/gameweeks/deadlineTables.ts
   /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
   tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),
@@ -321,6 +304,11 @@ export default defineSchema({
   seasonFinishes: defineTable({ season: v.id("seasons"), ...seasonFinish })
     .index("by_entry", ["entry"])
     .index("by_manager", ["manager"]),
+  overallGroups, // convex/leagues/groupsTable.ts
+  follows, // convex/following/followTables.ts
+  blocks, // convex/following/followTables.ts
+  cheers, // convex/following/cheerTables.ts
+  cheerLines, // convex/following/cheerTables.ts
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
   // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).

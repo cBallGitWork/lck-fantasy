@@ -7,25 +7,70 @@
 .view-toggle__key {
   font: inherit;
   padding: var(--s-1) var(--s-5);
-  border: var(--m-rule) solid var(--line);
-  background: var(--fill);
-  color: var(--mid);
+  border: var(--m-rule) solid var(--rule);
+  background: var(--bar);
+  color: var(--quiet);
   cursor: pointer;
 }
 .view-toggle__key + .view-toggle__key {
   margin-left: calc(var(--m-rule) * -1);
 }
 .view-toggle__key--on {
-  background: var(--paper);
-  color: var(--text);
+  background: var(--ground) fixed;
+  color: var(--ink);
   font-weight: var(--w-semi);
 }
 .view-toggle__key:hover {
-  border-color: var(--text);
+  border-color: var(--ink);
 }
 /* The phone: 44 tall (plate.md, Accessibility). */
 @media (max-width: 600px) {
   .view-toggle__key {
     min-height: var(--m-target-phone);
+  }
+}
+/* A filter (`filled`; plate.md, Rules 17): one filled strip, no key edged, the chosen cell underlined in ink. */
+.view-toggle--filled {
+  display: grid;
+  grid-auto-flow: column;
+  background: var(--bar);
+}
+.view-toggle--filled .view-toggle__key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--m-target-phone);
+  margin-left: 0;
+  padding: var(--m-rule-bold) var(--s-3) 0;
+  border: 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  background: none;
+  color: var(--ink);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.view-toggle--filled .view-toggle__key:hover {
+  border-bottom-color: var(--rule);
+}
+.view-toggle--filled .view-toggle__key--on,
+.view-toggle--filled .view-toggle__key--on:hover {
+  border-bottom-color: var(--ink);
+  font-weight: var(--w-heavy);
+}
+/* The phone: its cells share the strip's width, none narrower than a thumb; more than fit one line, as Schedule's
+   ten teams, take a second. */
+@media (max-width: 600px) {
+  .view-toggle--filled {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .view-toggle--filled:has(> :nth-child(7)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(var(--m-target-phone), 1fr));
+  }
+  .view-toggle--filled .view-toggle__key {
+    padding-right: 0;
+    padding-left: 0;
   }
 }

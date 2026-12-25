@@ -5,7 +5,8 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { gameweekIn } from "../gameweeks/gameweek";
-import { pickOfPrice, pricedPickKey, pricedPickOf, pricesAt, settingsOf } from "../world/season";
+import type { SettledGameweek } from "../world/gameweekSettings";
+import { pickOfPrice, pricedPickKey, pricedPickOf } from "../world/season";
 import { freesTransfers, type Buff, type BuffGameweek, type BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, startingPlayers, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
@@ -21,16 +22,44 @@ export interface StoredWeek {
   buyPrices: ReadonlyMap<string, number>;
 }
 
-/** A stored week with the gameweek its picks were saved for. */
-type SavedWeek = StoredWeek & { savedFor: number };
+/** An entry's week as it stands for `gameweek`: its picks from the latest gameweek of the split up to it,
+ *  so a squad nobody changed carries over each deadline as it stood, but never into the next split, which
+ *  wipes every team (spec/03, Between the splits). Null with no team in the split yet. `gameweeks` is the
+ *  season's. */
+export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<StoredWeek | null> {
+  return weekFrom(entry, gameweek, await latestPicks(ctx, entry, gameweek, splitStart(gameweeks, gameweek)));
+}
 
-/** An entry's week as it stands for `gameweek`: its picks from the latest gameweek up to it, so a
- *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is
- *  the first captain row stored. The second Captain is the next, only in the gameweek the picks were
- *  saved for: Double Captain is that week's alone (spec/04), so it never carries over. Null before its
- *  first gameweek: no squad yet. */
-export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<SavedWeek | null> {
-  const picks = await latestPicks(ctx, entry, gameweek);
+/** The last team an entry saved, an earlier split's too: what a page shows until he picks the split's own. */
+export async function lastTeam(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
+  return weekFrom(entry, gameweek, await latestPicks(ctx, entry, gameweek, 1));
+}
+
+/** The first gameweek of `gameweek`'s split. */
+export function splitStart(gameweeks: readonly Doc<"gameweeks">[], gameweek: number): number {
+  const { split } = gameweeks.find((one) => one.number === gameweek)!;
+  return Math.min(...gameweeks.filter((one) => one.split === split).map((one) => one.number));
+}
+
+/** Refused as a data fault unless `entry` can be without a team in `gameweek`: only a split that started
+ *  after he joined wipes one, as signing up saves his first (spec/03, Between the splits). */
+export function requireWiped(entry: Doc<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number) {
+  if (splitStart(gameweeks, gameweek) <= entry.firstGameweek) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek}.`);
+}
+
+/** The gameweek an entry's team in `gameweek`'s split was first saved for; null with none by then. */
+export async function teamFrom(ctx: QueryCtx, entry: Id<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<number | null> {
+  const first = await ctx.db
+    .query("picks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry).gte("gameweek", splitStart(gameweeks, gameweek)).lte("gameweek", gameweek))
+    .first();
+  return first && first.gameweek;
+}
+
+/** `picks` as the week they make for `gameweek`, starters in slot order. The Captain is the first captain
+ *  row stored. The second Captain is the next, only in the gameweek the picks were saved for: Double
+ *  Captain is that week's alone (spec/04), so it never carries over. */
+function weekFrom(entry: Id<"entries">, gameweek: number, picks: Doc<"picks">[] | null): StoredWeek | null {
   if (picks === null) return null;
   const squad: Squad = {
     starters: STARTER_SLOTS.flatMap((slot) => picks.filter((row) => row.slot === slot).map((row) => ({ slot, pick: pickOfPrice(row) }))),
@@ -38,24 +67,12 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
   };
   const [captain, second] = picks.filter((row) => row.captain).map((row) => pickOfPrice(row).id);
   if (captain === undefined) throw new Error(`Entry ${entry} has no Captain in gameweek ${gameweek}.`);
-  const savedFor = picks[0]!.gameweek;
-  const secondCaptain = savedFor === gameweek ? second : undefined;
+  const secondCaptain = picks[0]!.gameweek === gameweek ? second : undefined;
   return {
     squad,
     armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
     buyPrices: new Map(picks.map((row) => [pricedPickKey(row), row.buyPrice])),
-    savedFor,
   };
-}
-
-/** The buying prices `gameweek`'s sales read (spec/02, Selling): those stored, but for a squad last
- *  saved in an earlier split, each pick's fresh price at the split's start, so Split 1's rises aren't
- *  halved again (Craig, 8 Dec 2026). `gameweeks` is the season's, in number order. */
-export async function buyPricesIn(ctx: QueryCtx, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, { buyPrices, savedFor }: SavedWeek) {
-  const splitStart = gameweeks.find((one) => one.split === gameweek.split)!;
-  if (savedFor >= splitStart.number) return buyPrices;
-  const fresh = await pricesAt(ctx, gameweek.season, splitStart.number);
-  return new Map([...buyPrices].map(([key, won]) => [key, fresh.get(key) ?? won]));
 }
 
 /** The armband after the squad is arranged (spec/04): a Captain still starting keeps it; one sold or
@@ -76,22 +93,13 @@ export function passArmband(before: StoredWeek, after: Squad): Armband {
   return { captain, secondCaptain: second === captain ? holderOfSlot(captain) : second };
 }
 
-/** Whether `gameweek` opens a later split and the entry has saved no team for it yet (`savedFor`
- *  before it): Split 2 is a reset, so its first week starts on an empty pitch with the split's budget,
- *  as the season's first does (spec/03, Between the splits; Craig, 10 Dec 2026). `gameweeks` is the
- *  season's. */
-export function startsAnew(gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, savedFor: number): boolean {
-  const before = gameweeks.find((one) => one.number === gameweek.number - 1);
-  return before !== undefined && before.split !== gameweek.split && savedFor < gameweek.number;
-}
-
-/** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,
- *  as a squad carries over each deadline nobody changed it, in the order stored. One index range, as a
- *  read over every entry counts them against Convex's limit. Null before its first gameweek. */
-export async function latestPicks(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Doc<"picks">[] | null> {
+/** An entry's pick rows standing for `gameweek`: those of the latest gameweek from `from` up to it that
+ *  has any, as a squad carries over each deadline nobody changed it, in the order stored. One index range, as a
+ *  read over every entry counts them against Convex's limit. Null with none. */
+export async function latestPicks(ctx: QueryCtx, entry: Id<"entries">, gameweek: number, from: number): Promise<Doc<"picks">[] | null> {
   const newestFirst = ctx.db
     .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry).lte("gameweek", gameweek))
+    .withIndex("by_entry", (q) => q.eq("entry", entry).gte("gameweek", from).lte("gameweek", gameweek))
     .order("desc");
   const picks: Doc<"picks">[] = [];
   for await (const row of newestFirst) {
@@ -172,8 +180,8 @@ interface WeekRules {
   unlimited: boolean;
 }
 
-export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): WeekRules {
-  const { settings, stages } = settingsOf(season, gameweek);
+export function weekRules(gameweek: SettledGameweek): WeekRules {
+  const { settings, stages } = gameweek.runsUnder;
   if (gameweek.stage === undefined) {
     return { squad: settings.squad, raise: settings.budget === null ? null : 0, unlimited: false };
   }
@@ -190,23 +198,24 @@ export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): W
  *  price move run in them, or `reopenDays` calendar days before a later split's first deadline, at
  *  the same clock time in the competition's `zone` even across a clock change (Craig, 9 Dec 2026), so
  *  the break is locked; unlimited before a split's first deadline, in an
- *  unlimited stage, and before the entry's own first deadline, as a late joiner's are (spec/09).
+ *  unlimited stage, and until the first deadline of the entry's team in the split, saved first for
+ *  `team` (`teamFrom`; null for none yet): a late joiner's (spec/09), or one who missed the split's
+ *  first week (spec/03).
  *  Remake is the entry's, so `transfersAt` adds it. Top-ups aren't stored yet, so none is topped up. */
 export function transferWeek(
-  season: Doc<"seasons">,
   gameweeks: readonly Doc<"gameweeks">[],
-  gameweek: Doc<"gameweeks">,
-  entry: Pick<Doc<"entries">, "firstGameweek">,
+  gameweek: SettledGameweek,
+  team: number | null,
   zone: string,
 ): TransferGameweek {
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   const opensSplit = before === undefined || before.split !== gameweek.split;
-  const { reopenDays, loadingMinutes = 0 } = settingsOf(season, gameweek).settings.transfers;
+  const { reopenDays, loadingMinutes = 0 } = gameweek.runsUnder.settings.transfers;
   const reopens = () => daysBefore(gameweek.deadline, reopenDays, zone);
   return {
     opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens() : before.deadline + loadingMinutes * MS_PER_MINUTE,
     deadline: gameweek.deadline,
-    unlimited: opensSplit || weekRules(season, gameweek).unlimited || gameweek.number === entry.firstGameweek,
+    unlimited: opensSplit || weekRules(gameweek).unlimited || team === null || gameweek.number === team,
     opensSplit,
     remade: false,
     toppedUp: false,
@@ -227,24 +236,24 @@ export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: numbe
 
 /** An entry's bank as it stood at `gameweek`'s deadline (spec/08, Tables; Craig, 23 Dec 2026), null
  *  with the budget off. Only a confirm, its Undo and a later split's start change a bank, so it is the
- *  bank now less what the later confirms made. Once the entry has a team for the next split its bank
+ *  bank now less what the later confirms made. Once the entry has a team for a later split its bank
  *  has started again from that split's budget: it is then the split's own budget, less what the week's
  *  picks were bought at, plus what each sale since the split's start made on its buying price. A budget
  *  changed between a manager's sign-up and his first deadline is read as changed. */
-export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], entry: Doc<"entries">, gameweek: number): Promise<number | null> {
+export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly SettledGameweek[], entry: Doc<"entries">, gameweek: number): Promise<number | null> {
   const { split } = gameweekIn(gameweeks, season._id, gameweek);
   const nextSplit = gameweeks.find((one) => one.number > gameweek && one.split !== split);
-  const savedForNext = nextSplit && (await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", nextSplit.number)).first());
-  if (!savedForNext) {
+  const savedLater = nextSplit && (await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", nextSplit.number)).first());
+  if (!savedLater) {
     if (entry.bank === null) return null;
     const later = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gt("gameweek", gameweek)).collect();
     return entry.bank - sum(later.map((row) => row.outPrice - row.inPrice));
   }
-  const first = gameweeks.find((one) => one.split === split && one.number >= entry.firstGameweek)!;
-  const { budget } = settingsOf(season, first).settings;
+  const first = (await teamFrom(ctx, entry._id, gameweeks, gameweek))!;
+  const { budget } = gameweekIn(gameweeks, season._id, first).runsUnder.settings;
   if (budget === null) return null;
-  const picks = (await latestPicks(ctx, entry._id, gameweek))!;
-  const made = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", first.number).lte("gameweek", gameweek)).collect();
+  const picks = (await latestPicks(ctx, entry._id, gameweek, first))!;
+  const made = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", first).lte("gameweek", gameweek)).collect();
   return budget - sum(picks.map((pick) => pick.buyPrice)) + sum(made.map((row) => row.outPrice - row.outBuyPrice));
 }
 
@@ -254,8 +263,7 @@ export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, game
  *  its competition's zone come already read: a read over every entry reads them once, not once an entry. */
 export async function transfersAt(
   ctx: QueryCtx,
-  season: Doc<"seasons">,
-  gameweeks: readonly Doc<"gameweeks">[],
+  gameweeks: readonly SettledGameweek[],
   entry: Doc<"entries">,
   gameweek: number,
   zone: string,
@@ -264,10 +272,13 @@ export async function transfersAt(
   const plays = await buffPlaysOf(ctx, entry._id);
   // Unset before the entry's first gameweek, which starts from its own weekly free one.
   let carried: number | undefined;
+  // Each split's team, by the split's number.
+  const teams = new Map<number, number | null>();
   for (const row of gameweeks.filter((one) => one.number >= entry.firstGameweek && one.number <= gameweek)) {
-    const { transfers: settings, buffs } = settingsOf(season, row).settings;
+    const { transfers: settings, buffs } = row.runsUnder.settings;
     const play = plays.find((one) => one.gameweek === row.number);
-    const week = { ...transferWeek(season, gameweeks, row, entry, zone), remade: play !== undefined && freesTransfers(heldBuff(play, buffs)) };
+    if (!teams.has(row.split)) teams.set(row.split, await teamFrom(ctx, entry._id, gameweeks, lastOf(gameweeks, row.split, gameweek)));
+    const week = { ...transferWeek(gameweeks, row, teams.get(row.split)!, zone), remade: play !== undefined && freesTransfers(heldBuff(play, buffs)) };
     const free = freeTransfersFor(carried ?? settings.freePerGameweek, week, settings);
     const made = rows.filter((one) => one.gameweek === row.number).map(confirmedOf);
     const settled = settleTransfers(free, made, week, settings);
@@ -279,6 +290,10 @@ export async function transfersAt(
   }
   throw new Error(`Gameweek ${gameweek} isn't one of entry ${entry._id}'s.`);
 }
+
+/** The last gameweek of `split`, up to `gameweek`. */
+const lastOf = (gameweeks: readonly Doc<"gameweeks">[], split: number, gameweek: number) =>
+  Math.max(...gameweeks.filter((one) => one.split === split && one.number <= gameweek).map((one) => one.number));
 
 /** An entry's free transfers for a gameweek, and the hits its confirms there take and their points. */
 export interface WeekTransfers {

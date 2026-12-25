@@ -2,25 +2,25 @@
 // Tuesday, before the deadline. Not roster data.
 // Both emails are off, as spec/12 sets them by default.
 
-import { SAMPLE_MANAGER, WEEK4_DEADLINE } from "../../fixtures/week3";
+import { MANAGER, WEEK4_DEADLINE } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
-import { BROWSER, type Account, type DeleteRow, type SettingsValues } from "./rules";
+import { BROWSER, type Account, type DeleteRow, type SettingsValues } from "./settings";
 import { followCounts, leagueList, passesTo, ranksIn, weeksPoints, WORDS } from "./words";
 
 /** What Baron Steal FC has saved. */
 export const SAVED: SettingsValues = {
-  teamName: SAMPLE_MANAGER.teamName,
+  teamName: MANAGER.team,
   banner: "",
   favouriteTeam: "T1",
-  country: SAMPLE_MANAGER.country,
+  country: MANAGER.country,
   timeZone: BROWSER,
   theme: "Device",
   deadlineReminder: false,
   weeklyRecap: false,
 };
 
-/** The pictures' moment, opened by `?state=` in dev: the banner typed, not yet saved. */
-export const DRAFT: SettingsValues = { ...SAVED, banner: SAMPLE_MANAGER.hangul };
+/** The pictures' moment, opened by `?state=` in dev: the team's name typed, not yet saved. */
+export const DRAFT: SettingsValues = { ...SAVED, teamName: "Baron Steal Club" };
 
 export const ACCOUNT: Account = { email: "barons.steal.fc@gmail.com", provider: "Google" };
 
@@ -37,12 +37,12 @@ export const BROWSER_ZONE = "Europe/London";
 export const ZONES = ["Europe/London", "Europe/Paris", "America/New_York", "America/Los_Angeles", "Asia/Seoul", "Australia/Sydney"];
 
 /** The countries a manager may pick, until the backend gives the full list. */
-export { COUNTRIES } from "../../fixtures/managers";
+export { COUNTRIES } from "../../../shared/countries";
 
 /** Whether the first deadline has passed, so favourite team and country are locked. */
 export const LOCKED = true;
 
-/** The season's cap on the team name and banner, as sign-up reads it: data/lck's season settings. */
+/** The season's cap on the team name, as sign-up reads it: data/lck's season settings. */
 export const NAME_MAX = SEASON_DATA.settings.teamNameMaxLength;
 
 /** Baron Steal FC's team in the other region, for the `?state=` pictures of a manager in both (spec/16's example name). */

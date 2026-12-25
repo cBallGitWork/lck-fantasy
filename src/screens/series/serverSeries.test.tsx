@@ -101,7 +101,7 @@ const reading = (id: string, finished: boolean): LiveGame => ({
 test("live: the game in play by its clock, one over with its winner once known", () => {
   const view = read(GEN_DK, GAMES, [reading("x1", true), reading("x2", false)], [LISTED]);
   expect(view.state).toBe("live");
-  expect(played(view)).toMatchObject({ when: { format: "Bo3" }, score: [1, 0], games: [{ winner: "GEN" }, { clock: "14:20" }], line: { you: 6 } });
+  expect(played(view)).toMatchObject({ when: { format: "Best of 3" }, score: [1, 0], games: [{ winner: "GEN" }, { clock: "14:20" }], line: { you: 6 } });
   const unsaid = read(GEN_DK, GAMES, [reading("x1", true)], [{ ...LISTED, wins: undefined }]);
   expect(played(unsaid).games).toEqual([{ winner: null, length: "14:20" }]);
 });
@@ -111,7 +111,7 @@ test("to come: both rosters off the week's list, yours marked", () => {
   expect(view).toMatchObject({
     state: "next",
     series: {
-      when: { format: "Bo3", day: "Fri", local: "8:00am" },
+      when: { format: "Best of 3", day: "Fri", local: "8:00am" },
       home: { players: [{ name: "Canyon", role: "jng", mine: true }, { name: "Chobby", role: "mid" }], coach: { id: "gen", name: "Ryu" } },
       away: { players: [{ name: "Siwoo", role: "top", mine: true }] },
     },
@@ -144,27 +144,27 @@ describe("the page", () => {
 
   test("your line beside the series, with no Average or effective ownership before the week's figures are in", async () => {
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "HLE", "1–2", "T1", "Final", "You 20", "Game 1", "T1 won", "30:00", "Gold lead", "Faker"]);
-    for (const absent of [WORDS.average, "EO", WORDS.vod]) expect(out).not.toContain(absent);
+    expectInOrder(out, ["Sam's Nine", "HLE", "HLE 1, T1 2", "Final", "T1", "Game 1", "30:00", "You 20", "Best 2", "Faker"]);
+    for (const absent of [WORDS.average, WORDS.eo, WORDS.vod]) expect(out).not.toContain(absent);
   });
 
   test("the Average once they are, and before a series each player's effective ownership and who to root for", async () => {
     server.figures = FIGURES;
-    expectInOrder(await page(), ["You 20", "Average 9", "Game 1"]);
+    expectInOrder(await page(), ["Game 1", "You 20", "Average 9"]);
     server.place = GEN_DK;
-    expectInOrder(await page(), ["Canyon", "EO 40%", "+0.6", "Chobby", "EO 0%"]);
+    expectInOrder(await page(), ["Canyon", "Effective ownership 40%", "+0.6", "Chobby", "Effective ownership 0%"]);
   });
 
   test("a visitor sees the series with no You, and the server isn't asked for a team", async () => {
     const out = await page(false);
-    expect(out).toContain("T1 won");
+    expect(out).toContain("HLE 1, T1 2");
     expect(out).not.toContain("You ");
     expect(server.asked.some((name) => name.endsWith(":myWeekPoints"))).toBe(false);
   });
 
   test("before it starts, both rosters and Watch; a series there is none of says so; loading until the server answers", async () => {
     server.place = GEN_DK;
-    expectInOrder(await page(), ["GEN", "DK", "Bo3", "Fri 15 Jan", WORDS.watch, "Canyon", "Chobby", "Ryu"]);
+    expectInOrder(await page(), ["Best of 3", "15 Jan", "GEN", WORDS.watch, "DK", "Canyon", "Chobby", "Ryu"]);
     server.place = null;
     expectInOrder(await page(), [WORDS.noSuchSeries, WORDS.hub]);
     server.place = undefined;

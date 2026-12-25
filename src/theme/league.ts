@@ -1,118 +1,207 @@
 // The league's layer: each league's colours and fonts, one map each with the same keys. A colour is
-// named by its job, never its hue, so each name holds in every league. A new league adds a map here;
-// the type refuses one with a key missing or a key too many.
+// named by its job, never its hue, so each name holds in every league (docs/design/plate.md, Colour).
+// A new league adds a map here; the type refuses one with a key missing or a key too many.
 
 /** Every colour a league sets: all but the game's (`game.ts`). */
 type LeagueColour =
-  | "bg"
-  | "paper"
-  | "line"
-  | "fill"
+  | "ground"
+  | "groundFlat"
   | "ink"
   | "onInk"
-  | "text"
-  | "mid"
-  | "soft"
-  | "over"
-  | "banner"
-  | "bannerRule"
-  | "stage"
-  | "stageText"
+  | "quiet"
+  | "offInk"
+  | "lower"
+  | "lowerFar"
+  | "lowerHead"
+  | "lowerHeadFar"
+  | "offOnBar"
+  | "bar"
+  | "mine"
+  | "rule"
+  | "act"
+  | "actInk"
+  | "plate"
+  | "plateInk"
+  | "plateQuiet"
+  | "chip"
+  | "up"
+  | "down"
+  | "star"
+  | "lit"
+  | "litInk"
+  | "litSquare"
+  | "keyline"
+  | "frame"
+  | "frameInk"
+  | "wash"
+  | "barEdge"
+  | "scrim"
+  | "screen"
+  | "motifA"
+  | "motifB"
+  | "seriesSquare"
   | "band"
-  | "headBand"
-  | "onHeadBand"
-  | "signal"
-  | "dim"
-  | "tileCard"
-  | "tilePlate"
-  | "onTilePlate";
+  | "bandInk"
+  | "strip";
 
 export type League = {
   color: Record<LeagueColour, string>;
+  weight: {
+    /** An off key's words. */
+    off: number;
+  };
   font: {
-    /** Words: the Latin face first, then the league's own script. */
+    /** Everything but the display face's jobs. Its figures are tabular (base.css). */
     sans: string;
-    /** Figures, so they line up. */
-    mono: string;
+    /** The wide display face: a page's head figure, its title, section heads, a big total and player names. */
+    display: string;
   };
 };
 
-/** The LCK: Arena, the look trial's pick (Craig, 19 Nov 2026; docs/design/approved/pick-team/): the
- *  LCK's navy as the ground, cool white text, gold where you act, a teal second accent. The banner
- *  and the stage keep their earlier values until their own pictures are redrawn; the map is the game's. */
+/** One design in two palettes (Craig, 23 Dec 2026): both leagues draw with the same two faces. */
+const font: League["font"] = {
+  sans: '"Pretendard Variable", Pretendard, system-ui, sans-serif',
+  display: '"Unbounded Variable", Unbounded, sans-serif',
+};
+
+/** The LCK: a violet-black ground, white ink, dawn peach only where you act (plate.md, The look;
+ *  docs/design/approved/home/page.html). */
 const lck: League = {
   color: {
     /** The page. */
-    bg: "#0A1226",
-    /** Panels and tables. */
-    paper: "#111B36",
-    /** Table rules. */
-    line: "#22305A",
-    /** A selected row, a toggle's ground. */
-    fill: "#18244A",
-    /** Gold, the one accent: the one filled key, the Captain's C, a buff's icon, the wordmark. */
-    ink: "#E0B04A",
-    /** Text on a filled `ink` ground. */
-    onInk: "#0A1226",
-    /** Words and figures. */
-    text: "#EEF1F8",
-    /** Secondary text: 7.0:1 on `paper`, 6.2:1 on `fill`. */
-    mid: "#9AA6C8",
-    /** Never text: dashed outlines and placeholders only. */
-    soft: "#4A5884",
-    /** A figure past its limit: the bank below zero while over the budget. */
-    over: "#FF6B78",
-    /** The hangul on your team's banner, and only there. */
-    banner: "#F0D58C",
-    /** The banner's rule under its hangul. */
-    bannerRule: "#785A28",
-    /** Live's dark stage. */
-    stage: "#000508",
-    /** Grey text on the stage. */
-    stageText: "#9AA6C8",
-    /** The darkest ground: the top bar. */
-    band: "#050A18",
-    /** A panel title's band, a brighter LCK blue (Craig, 26 Nov 2026; plate.md, Panel): Transfers on. */
-    headBand: "#1D46A8",
-    /** Words on that band. */
-    onHeadBand: "#EEF1F8",
-    /** The second accent, used sparingly: the live dot, the focus ring. */
-    signal: "#2BC4B5",
-    /** The page behind a modal. */
-    dim: "rgba(10, 18, 38, 0.72)",
-    /** A Rift tile's card behind his kit: solid, never see-through, so the map's marks stop at it
-     *  (docs/design/approved/pick-team/). */
-    tileCard: "#8A918D",
-    /** A Rift tile's white name plate, and the dark words on it, as FPL's (Craig, 16 Nov 2026). */
-    tilePlate: "#FFFFFF",
-    onTilePlate: "#010A13",
+    ground: "#1B1730",
+    /** The ground as one colour, for a line or a cut-out that can't take a gradient. */
+    groundFlat: "#1B1730",
+    /** Words and figures, rules that carry weight, the chosen tab. */
+    ink: "#FFFFFF",
+    /** Words on a fill of `ink`. */
+    onInk: "#1B1730",
+    /** Secondary words, a role icon's quieter parts. */
+    quiet: "#DEE1F3",
+    /** An off key's words; a figure that doesn't count. */
+    offInk: "rgba(222, 225, 243, 0.74)",
+    /** The lower figure of a pair in Compare, and in its head, where it stands on the brush stroke. This ground is one
+     *  colour, so the second player's side (`Far`) is the same. */
+    lower: "rgba(222, 225, 243, 0.6)",
+    lowerFar: "rgba(222, 225, 243, 0.6)",
+    lowerHead: "rgba(222, 225, 243, 0.84)",
+    lowerHeadFar: "rgba(222, 225, 243, 0.84)",
+    /** A figure that doesn't count, on the quiet tint (a dropped game in a player's week on Points). */
+    offOnBar: "rgba(222, 225, 243, 0.74)",
+    /** The quiet tint: a row's ground, the phone's nav rows, small tiles and keys. */
+    bar: "rgba(222, 225, 243, 0.1)",
+    /** The lifted ground of a row that is yours. */
+    mine: "rgba(222, 225, 243, 0.15)",
+    /** Thin rules. */
+    rule: "rgba(222, 225, 243, 0.28)",
+    /** Where you act: the one filled key, the rule under a link. */
+    act: "#FFA584",
+    /** The words on the filled key; dark words on any bright mark. */
+    actInk: "#1B1730",
+    /** The dark plate: the warning's bar, a tile's strip. */
+    plate: "#353058",
+    /** Words on the plate, and its quieter words. */
+    plateInk: "#FFFFFF",
+    plateQuiet: "#DEE1F3",
+    /** The flat chip under a rise or a fall, so green and red keep their contrast. */
+    chip: "#0E0B1D",
+    /** A rise and a fall, green and red in both regions (Craig, 23 Dec 2026), each with its ▲ or ▼. */
+    up: "#3DD68C",
+    down: "#FF5C61",
+    /** Star's star. */
+    star: "#FFD24A",
+    /** Yours inside a line: the lit chip, the lit time of a series you have players in; its words. */
+    lit: "#5145C8",
+    litInk: "#FFFFFF",
+    /** A game's small square on that chip (Series on a phone). */
+    litSquare: "rgba(0, 0, 0, 0.35)",
+    /** The line round a shirt on its team's colour. */
+    keyline: "#1B1730",
+    /** The frame round a tapped slot and those it can swap with, the swap mark's square, and the words on it. */
+    frame: "#F4F5FC",
+    frameInk: "#1B1730",
+    /** What a lowered tile fades towards: the ground itself. */
+    wash: "#1B1730",
+    /** The line that holds a pale team bar off a pale ground: none needed on this one. */
+    barEdge: "transparent",
+    /** The page behind a sheet. */
+    scrim: "rgba(7, 5, 18, 0.72)",
+    /** A video's own dark. */
+    screen: "#07060F",
+    /** The backdrop behind a page's head figure: the brush stroke's two tones. */
+    motifA: "rgba(96, 82, 230, 0.62)",
+    motifB: "rgba(222, 225, 243, 0.16)",
+    /** The quiet square: Series', under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12); Points', under a game's W or L and a group's mark (approved/points/). */
+    seriesSquare: "#0E0B1D",
+    /** The band a section's head stands on, and its words. */
+    band: "#4338A8",
+    bandInk: "#FFFFFF",
+    /** The strip a group inside a section stands on. */
+    strip: "rgba(222, 225, 243, 0.14)",
   },
-  font: {
-    sans: '"IBM Plex Sans", "IBM Plex Sans KR", sans-serif',
-    mono: '"IBM Plex Mono", monospace',
-  },
+  weight: { off: 600 },
+  font,
 };
 
-/** The LEC: orange where you act and teal title bands with dark words, on near-black indigo (Craig, 29 Nov 2026,
- *  from the LEC's broadcast; docs/design/approved/regions/lec.css). A colour not named there keeps the LCK's (plate.md, Colour). */
+/** The LEC: its broadcast's blue-to-teal ground, navy ink, orange only where you act (plate.md, The
+ *  look; a dark LEC was drawn and turned down, Craig, 23 Dec 2026). */
 const lec: League = {
   color: {
-    ...lck.color,
-    bg: "#0A0820",
-    paper: "#14112E",
-    line: "#2B2752",
-    fill: "#1E1A42",
-    ink: "#FF5A1F",
-    onInk: "#0A0820",
-    text: "#F2F1F8",
-    mid: "#A7A4C8",
-    soft: "#55508A",
-    band: "#050414",
-    headBand: "#2FE0B5",
-    onHeadBand: "#0A0820",
-    signal: "#2FE0B5",
+    ground: "linear-gradient(90deg, #4F8BF0, #35E0C4)",
+    /** The middle of the ground's run. */
+    groundFlat: "#42B6DA",
+    ink: "#0B1238",
+    onInk: "#FFFFFF",
+    /** Darker than the pictures' #1F3A6E, which read at 3.3:1 on the ground's blue end: this is the
+     *  player card's own secondary navy, 4.6:1 there (plate.md, Accessibility). */
+    quiet: "#13224F",
+    offInk: "rgba(11, 18, 56, 0.9)",
+    /** Ink thinned, a step further on the second player's side, where the ground is paler (approved/compare/, What binds 13). */
+    lower: "rgba(11, 18, 56, 0.8)",
+    lowerFar: "rgba(11, 18, 56, 0.7)",
+    lowerHead: "rgba(11, 18, 56, 0.86)",
+    lowerHeadFar: "rgba(11, 18, 56, 0.78)",
+    /** The navy stays whole on the tint, to keep 4.5:1 at the ground's blue end: weight does the telling (approved/points/, What binds 16). */
+    offOnBar: "#0B1238",
+    bar: "rgba(11, 18, 56, 0.1)",
+    /** A pale fill here, never a dark plate. */
+    mine: "rgba(255, 255, 255, 0.36)",
+    rule: "rgba(11, 18, 56, 0.3)",
+    act: "#FF5A1F",
+    actInk: "#0B1238",
+    plate: "#0B1238",
+    plateInk: "#FFFFFF",
+    plateQuiet: "#C9D5EC",
+    /** White is the ground of a rise or a fall here and nothing else. */
+    chip: "#FFFFFF",
+    up: "#08733A",
+    down: "#C2182B",
+    star: "#8A5F00",
+    lit: "#0B1238",
+    litInk: "#FFFFFF",
+    litSquare: "rgba(255, 255, 255, 0.22)",
+    keyline: "#0B1238",
+    /** White here, with the keyline round it, so it shows on the light ground. */
+    frame: "#FFFFFF",
+    frameInk: "#0B1238",
+    /** A pale wash, so a lowered shirt turns pastel, never muddy with the ground's blue. */
+    wash: "#F2F7FC",
+    barEdge: "rgba(11, 18, 56, 0.45)",
+    scrim: "rgba(11, 18, 56, 0.64)",
+    screen: "#0B1238",
+    /** The slanted bands' two tones. */
+    motifA: "rgba(11, 18, 56, 0.09)",
+    motifB: "rgba(255, 255, 255, 0.2)",
+    /** Quiet here too: the white chip is kept for a fall. */
+    seriesSquare: "rgba(11, 18, 56, 0.1)",
+    band: "#0B1238",
+    bandInk: "#FFFFFF",
+    /** The pictures draw 17%, where the navy on it reads at 4.1:1 at the ground's blue end; at 11% it is 4.6:1 (plate.md, Accessibility). */
+    strip: "rgba(11, 18, 56, 0.11)",
   },
-  font: lck.font,
+  /** Off words can't go paler on this ground and keep 4.5:1, so they are quiet by their weight (approved/front-door/, What binds 19). */
+  weight: { off: 400 },
+  font,
 };
 
 /** Each league's map, by its competition's name as its data holds it (`LCK`). */

@@ -2,13 +2,17 @@
 // sends it. Pure, so each is tested without a deployment.
 import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
+import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
+import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { freesTransfers } from "../../../convex/squads/buffs";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
-import { momentIn, refusalLine, weekLine, WON_PER_M } from "../../parts";
-import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
+import { momentIn, refusalLine, WON_PER_M } from "../../parts";
+import { BENCH_SLOTS, isBench, rankedAmong, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
+import { headsById, type CardHead } from "../../server/card";
+import { known } from "../../server/liveWeek";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
-import type { PickPlayer, PickTeamData } from "./fixtures";
-import type { PickTeam } from "./rules";
+import type { PickPlayer, PickSeries, PickStats, PickTeamData } from "./fixtures";
+import type { PickTeam } from "./model";
 import { SAVE_FAILED, SAVE_REFUSED, savesTill } from "./words";
 
 /** What Save sends beside the season and the week. */
@@ -45,20 +49,49 @@ export function sentTeam(team: PickTeam, { squad, buffs }: ServerWeek): SentTeam
   };
 }
 
+/** His figures off his card's head; none for one the season no longer prices. */
+const statsOf = (head: CardHead | undefined): PickStats | null =>
+  head === undefined
+    ? null
+    : {
+        among: rankedAmong(head.season.field, head.role),
+        form: head.form,
+        formRank: head.formPlace,
+        ownedPct: head.ownedPct,
+        ownedRank: head.ownedPlace,
+        season: head.season.points,
+        seasonRank: head.season.place,
+      };
+
+/** The week's series with both sides known, in the order played, each at its day and time in `zone`. */
+const seriesOf = (schedule: readonly WeekSeries[], zone: string): PickSeries[] =>
+  [...schedule]
+    .sort((a, b) => a.startsAt - b.startsAt)
+    .flatMap(({ id, teams, startsAt }) =>
+      known(teams) ? [{ id, day: momentIn(startsAt, zone, { time: false }), local: momentIn(startsAt, zone, { day: false }), home: teams[0], away: teams[1] }] : [],
+    );
+
 /**
  * The page's data: the nine at today's prices, under the names screens show, the deadline in `zone` and the
- * buffs played here: Remake is Transfers' (spec/06, The buffs). No figures or news on a player yet, and no series: the server keeps none of them to read.
+ * buffs played here: Remake is Transfers' (spec/06, The buffs). Each player's figures are his card's (#837),
+ * with no news yet: the server keeps none. The week's series are those with both sides known.
  */
-export function dataOf(week: ServerWeek, onSale: OnSale, zone: string): PickTeamData {
-  const players = heldOf(week, onSale).map(({ pick, name, price }): PickPlayer => ({
-    id: pageId(pick), name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceM: price / WON_PER_M, stats: null,
-  }));
-  const { split, ...facts } = weekFacts(week, zone);
+export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats }: { schedule: readonly WeekSeries[]; stats: SeasonStats | null }, zone: string): PickTeamData {
+  const heads = headsById(stats);
+  const players = heldOf(week, onSale).map(({ pick, name, price }): PickPlayer => {
+    const id = pageId(pick);
+    const role = RIFT_SLOT_OF[pick.role];
+    const head = heads.get(id);
+    return { id, name, team: pick.teamId, role, priceM: price / WON_PER_M, stats: statsOf(head), ...(head && head.moveM !== 0 && { priceMove: head.moveM }) };
+  });
+  const { account, deadline, nextDeadline } = weekFacts(week, zone);
   return {
-    ...facts,
-    week: weekLine(split, week.gameweek),
+    account,
+    deadline,
+    nextDeadline,
+    weekNumber: week.gameweek,
     players: Object.fromEntries(players.map((p) => [p.id, p])),
-    series: [],
+    series: seriesOf(schedule, zone),
     buffs: week.buffs.filter((buff) => !freesTransfers(buff)).map(({ name, effect, playedIn }) => ({ name, does: doesOf(name), here: effect, ...(playedIn !== null && { playedWeek: playedIn }) })),
   };
 }

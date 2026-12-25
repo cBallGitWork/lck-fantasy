@@ -39,7 +39,7 @@ async function season(managers: number, squad: string[]) {
     for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number <= 3) await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
   });
   const entries: Id<"entries">[] = [];
-  for (let i = 0; i < managers; i++) entries.push(await newEntry(t, `Team ${i}`, "KR", t1, lck));
+  for (let i = 0; i < managers; i++) entries.push(await newEntry(t, `Team ${i}`, "South Korea", t1, lck));
   for (const entry of entries) await save(t, entry, 1, squad);
   return { t, t1, lck, entries };
 }
@@ -95,7 +95,7 @@ afterEach(() => {
 });
 
 describe("each deadline's price move stored (spec/02, Price moves)", () => {
-  test("transfers since the last deadline move a pick a step, stored from the next gameweek", async () => {
+  test("10% of managers buying or selling him since the last deadline moves a pick ₩0.2m, stored from the next gameweek", async () => {
     const { t, lck, entries } = await season(20, ["Chovy", "T1"]);
     for (const entry of entries.slice(0, 2)) await save(t, entry, 2, ["Faker", "GEN"]);
     for (const entry of entries.slice(2)) await save(t, entry, 2, ["Chovy", "T1"]);
@@ -110,7 +110,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
   test("a new squad counts as owners, not transfers in; one nobody owns before his first series holds", async () => {
     const { t, t1, lck, entries } = await season(1, ["Chovy"]);
     await save(t, entries[0]!, 2, ["Chovy"]);
-    const late = await newEntry(t, "Late", "KR", t1, lck);
+    const late = await newEntry(t, "Late", "South Korea", t1, lck);
     await save(t, late, 2, ["Ruler"]);
     await move(t, lck, 2);
     const next = await storedFrom(t, lck, 3);
@@ -151,7 +151,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     await move(t, lck, 2);
     const next = await storedFrom(t, lck, 3);
     // Clozer, priced ₩5m, scores far above it on a line where 10 a series on a full-strength team is the top.
-    expect(next.get("Clozer")).toBe(pick("Clozer").won + m(0.2));
+    expect(next.get("Clozer")).toBe(pick("Clozer").won + m(0.3));
     expect(next.get("BRO")).toBe(pick("BRO").won + m(0.2));
     // Nobody owns anyone, so a pick with no series doesn't move.
     expect(next.has("Faker")).toBe(false);
@@ -172,7 +172,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     await move(t, lck, 2);
     const rows = await rowsFrom(t, lck, 3);
     const moved = rows.find((row) => row.handle === "Faker")!;
-    expect(moved).toMatchObject({ team: "T1", won: won + m(0.2) });
+    expect(moved).toMatchObject({ team: "T1", won: won + m(0.3) });
     expect(moved.academy).toBeUndefined();
   });
 
@@ -227,8 +227,8 @@ describe("the real site's deadline job (spec/02, Price moves; spec/03, After a d
     await job(t);
     await job(t);
     expect(await moves(t)).toMatchObject([{ season: lck, gameweek: 3, moved: expect.any(Number) }]);
-    // Faker, bought for gameweek 3, rises a step from gameweek 4, for its transfers.
-    expect((await storedFrom(t, lck, 4)).get("Faker")).toBe(pick("Faker").won + m(0.2));
+    // Faker, bought by everyone for gameweek 3, rises the most from gameweek 4, for its transfers.
+    expect((await storedFrom(t, lck, 4)).get("Faker")).toBe(pick("Faker").won + m(0.3));
     expect((await storedFrom(t, lck, 3)).size).toBe(0);
   });
 
@@ -288,7 +288,7 @@ describe("the move inside Convex's per-function read limits", () => {
     for (const entry of entries.slice(0, 5)) await save(t, entry, 2, ["Ruler"]);
     await t.action(moveAtDeadline, { season: lck, gameweek: 2 });
     const next = await storedFrom(t, lck, 3);
-    expect(next.get("Faker")).toBe(pick("Faker").won + m(0.2));
+    expect(next.get("Faker")).toBe(pick("Faker").won + m(0.1));
     expect(next.has("Ruler")).toBe(false);
     // Each manager's squad at the deadline, and at the one before only for the six who saved since: five on the first page.
     expect(vi.mocked(latestPicks)).toHaveBeenCalledTimes(managers + 6);

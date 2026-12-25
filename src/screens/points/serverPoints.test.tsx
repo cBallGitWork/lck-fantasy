@@ -37,6 +37,10 @@ describe("the week, scored", () => {
     expect(starter(read, "mid")).toMatchObject({ mark: "C", points: 13, counts: true, captain: { before: 9, by: 1.5, average: null } });
     // Zeus 7, Faker 13 and the coach's 4, less 6 for the hit; Bdd's 6 is on the bench.
     expect(read.total).toBe(18);
+    // The week's hit, and the extra transfers it was for: the hit over the season's points a transfer.
+    expect(read.hit).toEqual({ points: 6, transfers: 1 });
+    expect(data({ hits: 2 }).hit).toEqual({ points: 12, transfers: 2 });
+    expect(data({ hits: 0 }).hit).toBeUndefined();
     expect(read.bench[0]).toMatchObject({ name: "Bidi", points: 6, counts: false });
   });
 
@@ -106,11 +110,11 @@ describe("the week's figures (spec/12, Points; #758)", () => {
   const figures = { ...FIGURES, picks: [...FIGURES.picks, { key: "player:Zeka", points: 0, effectiveOwnership: 0.405, counting: 4 }] };
   const yours = (read: ReturnType<typeof data>) => read.yourWeek.map(({ label, name, points, ownedPct }) => [label, name, points, ownedPct]);
 
-  test("the Average, the Highest with nobody's page to open yet, and the average Captain by your own", () => {
+  test("the Average, the Highest with nobody's page to open yet, the Perfect score, and the average Captain by your own", () => {
     const read = data({}, {}, [], [], FIGURES);
-    expect(read).toMatchObject({ average: 21, highest: { points: 44, by: null } });
+    expect(read).toMatchObject({ average: 21, highest: { points: 44, by: "e1" }, perfect: 61 });
     expect(starter(read, "mid").captain).toEqual({ before: 9, by: 1.5, average: 14 });
-    expect(data({}, {}, [], [], { ...FIGURES, average: null, captain: null, highest: null })).toMatchObject({ average: null, highest: null });
+    expect(data({}, {}, [], [], { ...FIGURES, average: null, captain: null, highest: null, perfect: null })).toMatchObject({ average: null, highest: null, perfect: null });
   });
 
   test("Your week: Stars with the Captain's ×1.5 in, the Flop, and Killers from those you don't own, each listed by points", () => {
@@ -140,20 +144,24 @@ describe("the week's figures (spec/12, Points; #758)", () => {
 });
 
 describe("your leagues", () => {
-  test("your rank and its move, with Overall's tier and both gaps in points", () => {
-    const read = leaguesOf([LEAGUE], () => TABLE);
-    expect(read.leagues).toMatchObject([{ name: "Overall", rank: "2", move: 1 }]);
+  const PUB: MyLeague = { id: "pub" as Id<"leagues">, kind: "private", size: 3, name: "Pub League", code: "PUB123", startGameweek: 1, maker: false };
+
+  test("Overall is the head's: its tier, rank and move, with both gaps in points; every other league keeps its rank and move", () => {
+    const read = leaguesOf([LEAGUE, PUB], () => TABLE);
+    expect(read.overall).toMatchObject({ rank: 2, move: 1 });
+    expect(read.overall?.tier.tier).not.toBe("unranked");
+    expect(read.leagues).toMatchObject([{ rank: "2", move: 1 }]);
     expect([read.tierGaps.promote?.points, read.tierGaps.demote?.points]).toEqual([10, 10]);
   });
 
   test("until gameweek 1 is final, your rank with no tier or gaps (Craig, 23 Dec 2026)", () => {
     const underWay = { ...TABLE, rows: TABLE.rows.map((row) => ({ ...row, hasTier: false })) };
-    expect(leaguesOf([LEAGUE], () => underWay)).toEqual({ leagues: [{ name: "Overall", tier: { tier: "unranked" }, rank: "2", move: 1 }], tierGaps: { promote: null, demote: null } });
+    expect(leaguesOf([LEAGUE], () => underWay)).toEqual({ overall: { tier: { tier: "unranked" }, rank: 2, move: 1 }, leagues: [], tierGaps: { promote: null, demote: null } });
   });
 
-  test("a dash before a table holds you, and while it loads", () => {
+  test("no rank before a table holds you, and while it loads: Unranked in the head, a dash in a league's row", () => {
     for (const table of [undefined, null, { ...TABLE, week: null, rows: [] }]) {
-      expect(leaguesOf([LEAGUE], () => table)).toEqual({ leagues: [{ name: "Overall", tier: { tier: "unranked" }, rank: "—", move: null }], tierGaps: { promote: null, demote: null } });
+      expect(leaguesOf([LEAGUE, PUB], () => table)).toMatchObject({ overall: { tier: { tier: "unranked" }, rank: null, move: null }, leagues: [{ rank: "—", move: null }], tierGaps: { promote: null, demote: null } });
     }
   });
 });
@@ -188,14 +196,14 @@ describe("the page", () => {
 
   test("shows the manager's own team, week and points, and no made-up figure", async () => {
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "Split 1 Week 3", "Total", "18", "Not final", "Average", "—", "Highest", "—", "Bidi", "9 ×1.5", "Overall"]);
-    for (const absent of [WORDS.didntPlay, WORDS.yourWeek, "Average Captain", "kkOma", "Baron Steal"]) expect(out).not.toContain(absent);
+    expectInOrder(out, ["Points", "Sam's Nine", "Overall", "Split 1 Week 3", "Average", "—", "18", "Not final", "−6 pts · 1 extra transfer", "Highest", "—", WORDS.perfect, "—", "9 × 1.5", "Bidi"]);
+    for (const absent of [WORDS.didntPlay, WORDS.yourWeek, WORDS.captainsAveraged, "kkOma", "Baron Steal", "샘"]) expect(out).not.toContain(absent);
   });
 
-  test("with the week's figures: the Average, the Highest with no link, the average Captain and Your week", async () => {
+  test("with the week's figures: the Average, the Highest opening its manager's team that week, the average Captain and Your week", async () => {
     server.figures = FIGURES;
-    expectInOrder(await page(), ["Average", "21", "Highest", "44", "Average Captain", "14", WORDS.yourWeek, "Star", "Faker", "95%"]);
-    expect(await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).not.toContain("/manager/");
+    expectInOrder(await page(), ["Average", "21", "Highest", "44", WORDS.perfect, "61", WORDS.captainsAveraged, "14", WORDS.yourWeek, "Star", "Faker", "95%"]);
+    expect(await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).toContain('/manager/e1?week=3"');
   });
 
   test("the address's week is the one asked for: none for the latest, and never one for an address that is no number", async () => {
@@ -203,6 +211,15 @@ describe("the page", () => {
     await page("/points/2");
     await page("/points/nobody");
     expect([...new Set(server.asked)]).toEqual([undefined, 2, 0]);
+  });
+
+  test("spec/03: a week with no team saved for its split scored zero: its slots stand empty, with no Stars or Flop of his own", async () => {
+    server.mine = { ...MINE, week: { ...MY_WEEK, gameweek: 4, split: 2, squad: { starters: [], bench: [] }, armband: { captain: "" }, hits: 0, names: [] } };
+    server.figures = { ...FIGURES };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Week 4", "Average", "21", "0", "Highest", "44", "Top", "Coach", "Bench"]);
+    expect(out).not.toMatch(/Stars|FlopT|played ·|to play/);
+    expect((await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).match(/empty-slot--shut/g)).toHaveLength(9);
   });
 
   test("a week that isn't the team's says so with the latest, and a team before its first deadline has no points yet", async () => {
@@ -216,12 +233,12 @@ describe("the page", () => {
     server.games = undefined;
     const out = await page();
     expect(out).not.toContain("Sam's Nine");
-    expect(out).not.toContain("Total");
+    expect(out).not.toContain("Average");
   });
 
-  test("a finished week says who didn't play, on tile and card", () => {
+  test("a finished week says who didn't play, on his slot and in his week", () => {
     const out = text(<PointsPage data={{ ...data({}, { final: true }), leagues: [], tierGaps: { promote: null, demote: null } }} open="Canyon" />);
-    expect(out).toContain(`Canyon—${WORDS.didntPlay}`);
-    expectInOrder(out, ["Total24Final", "Bench"]);
+    expect(out).toContain(`Canyon${WORDS.didntPlay}—`);
+    expectInOrder(out, ["24Final", `Full card ›${WORDS.didntPlay}—`, "Bench"]);
   });
 });

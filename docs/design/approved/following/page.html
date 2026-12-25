@@ -315,6 +315,28 @@ ul { list-style: none; }
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.hd2 { display: flex; align-items: center; height: 48px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+.hd2 { margin-bottom: 6px; } .hd2 h2 { font-size: 20px; }
+.who span { display: none !important; }
+.cjs { border-top: 0 !important; } .cjs .wk + .cjr { border-top: 0; }
+.sec + .sec { margin-top: 32px; padding-top: 0; border-top: 0; }
+.hd2 + .it, .dl + .it, .hd2 + .rq { border-top: 0; }
+.dl { display: flex; align-items: center; height: 34px; padding: 0 12px; margin-top: 4px; border-top: 0; background: var(--strip); font-weight: 700; }
+.cjs .wk { display: flex; align-items: center; height: 30px; padding: 0 12px; margin: 0; background: var(--strip); }
+.work { border-top: 0; }
+@media (max-width: 700px) {
+  .hd2 { margin: 0 -16px 4px; } .hd2 h2 { font-size: 18px; } .hd2 .to { display: block; margin-left: auto; }
+  .rqs .hd2 { margin-bottom: 0; }
+  .cjs { border-top: 0; padding-top: 24px; } .cjs .hd2 { margin-bottom: 0; } .cjs .wk { margin: 0 -16px; padding: 0 16px; }
+  .feed { border-top: 0; padding-top: 24px; } .sec { padding: 0 0 6px; } .sec + .sec { margin-top: 24px; padding: 0; border-top: 0; }
+  .dl { margin: 4px -16px 0; padding: 0 16px; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -424,7 +446,7 @@ ul { list-style: none; }
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#">${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#">${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
@@ -489,5 +511,6 @@ ul { list-style: none; }
     + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
 })();
 </script>
+<script src="../menu.js"></script>
 </body>
 </html>

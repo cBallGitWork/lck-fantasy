@@ -4,7 +4,8 @@ import type { Id } from "../../convex/_generated/dataModel";
 import type { LiveGame, WeekSeries } from "../../convex/gameweeks/liveWeek";
 import type { PlayedGame, PlayedWeekSeries } from "../../convex/gameweeks/myPoints";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
-import { shownWeek, type ShownWeek } from "./liveWeek";
+import { SCHEDULE } from "../testing/serverWeek";
+import { shownWeek, teamSeries, type ShownWeek } from "./liveWeek";
 
 const T0 = Date.UTC(2027, 0, 13, 8);
 const BEST = 2;
@@ -16,7 +17,7 @@ function stored(won: ("T1" | "GEN")[], points: number[]): PlayedWeekSeries {
   const games = (team: string, of: (i: number) => number): PlayedGame[] => won.map((winner, i) => ({ id: `oe${i + 1}`, game: i + 1, won: winner === team, points: of(i), counted: true, lengthSeconds: 1800, lines: [] }));
   const winsOf = (team: string) => won.filter((one) => one === team).length;
   return {
-    id: "s1" as Id<"series">, startedAt: T0, teams: ["T1", "GEN"], score: [winsOf("T1"), winsOf("GEN")], final: true,
+    id: "s1" as Id<"series">, startedAt: T0, endedAt: T0 + 2 * MS_PER_HOUR, teams: ["T1", "GEN"], score: [winsOf("T1"), winsOf("GEN")], final: true,
     picks: [
       { key: "player:Faker", team: "T1", points: 0, games: games("T1", (i) => points[i]!).map((game) => ({ ...game, player })) },
       { key: "coach:T1", team: "T1", points: 3, coachResult: 3, games: games("T1", () => 0) },
@@ -109,5 +110,15 @@ describe("the sim's replay (spec/15, The replay)", () => {
     expect(now.series).toMatchObject([{ score: [1, 0], state: "live", live: { game: 2, down: false } }]);
     expect(faker(now)).toMatchObject({ points: 8, games: [{ points: 7, won: true }, { points: 1, lengthSeconds: 600 }] });
     expect(week([SERIES], ["oe1", "oe2", "oe3"].map((id) => game(id, "finished", reading(1, true)))).series[0]).toMatchObject({ state: "final", score: [2, 1] });
+  });
+});
+
+test("each team's series in the order played, on the reader's own days; none for a side not known yet", () => {
+  expect(teamSeries(SCHEDULE, "Europe/London")).toEqual({
+    KT: [{ opponent: "T1", day: "Wed" }],
+    T1: [{ opponent: "KT", day: "Wed" }, { opponent: "HLE", day: "Sat" }],
+    NS: [{ opponent: "BFX", day: "Thu" }],
+    BFX: [{ opponent: "NS", day: "Thu" }],
+    HLE: [{ opponent: "T1", day: "Sat" }],
   });
 });

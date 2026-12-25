@@ -1,0 +1,274 @@
+/* A league's table on a narrow window (docs/design/approved/leagues/, 390). Every value is a token. Loaded after
+   Standings.css, whose one-line row it turns into two. */
+
+/* A narrow window (What binds 20): a table row is two lines. Rank, the team, the week and the total; under them the
+   move, the flag and the Captain as bar, code and name, with no crest, and never the manager's own name (spec/08); on
+   your row the chase tag ends the second line; `›` ends the row. The head reads Rank, Team, the week, Total. Overall's tier
+   ends the second line, so its team, Captain and points stay in sight. A table with a split or a Remove column has no
+   picture here: it keeps its one line and scrolls in its own box. */
+@media (max-width: 1000px) {
+  .leagues__table--lines.leagues__table tr {
+    display: grid;
+    column-gap: var(--s-2);
+    padding: 0 var(--s-2) 0 var(--s-3);
+  }
+  .leagues__table--lines.leagues__table thead tr {
+    grid-template-columns: var(--m-leagues-rank-phone) minmax(0, 1fr) auto calc(var(--s-7) + var(--s-1)) var(--s-3);
+    height: calc(var(--m-target) + var(--m-rule-heavy));
+    border-top: 0;
+  }
+  .leagues__table--lines.leagues__table tbody tr {
+    grid-template-columns: var(--m-leagues-rank-phone) var(--m-leagues-flag-phone) minmax(0, 1fr) var(--s-6) calc(var(--s-7) + var(--s-1)) var(--s-3);
+    grid-template-areas: "rank team team week total go" "move flag captain captain captain go";
+    grid-template-rows: 1fr 1fr;
+    row-gap: var(--s-1);
+    height: var(--m-leagues-row-phone);
+  }
+  .leagues__table--lines.leagues__table--long-ranks thead tr {
+    grid-template-columns: var(--m-list-move) minmax(0, 1fr) auto calc(var(--s-7) + var(--s-1)) var(--s-3);
+  }
+  .leagues__table--lines.leagues__table--long-ranks tbody tr {
+    grid-template-columns: var(--m-list-move) var(--m-leagues-flag-phone) minmax(0, 1fr) var(--s-6) calc(var(--s-7) + var(--s-1)) var(--s-3);
+  }
+  /* Overall's one-line least width ends here, named as strongly. */
+  .leagues__table.leagues__table.leagues__table--tiered.leagues__table--lines {
+    min-width: 0;
+  }
+  /* Overall's tier, small, under the week and the total. */
+  .leagues__table--lines.leagues__table--tiered.leagues__table tbody tr {
+    grid-template-areas: "rank team team week total go" "move flag captain tier tier go";
+  }
+  .leagues__table--lines th.leagues__c-tier {
+    display: none;
+  }
+  .leagues__table--lines td.leagues__c-tier {
+    grid-area: tier;
+    align-self: start;
+    justify-self: end;
+    font-size: var(--size-small);
+    line-height: var(--lh-snug);
+    white-space: nowrap;
+  }
+  .leagues__table--lines .leagues__c-tier .leagues__tier {
+    gap: var(--s-1);
+  }
+  .leagues__table--lines.leagues__table th,
+  .leagues__table--lines.leagues__table td {
+    width: auto;
+    min-width: 0;
+  }
+  /* The Captain's cell gives way to its line: the one-line row's least width, named as strongly, ends here. */
+  .leagues__table--lines.leagues__table td.leagues__c-captain {
+    min-width: 0;
+  }
+  .leagues__table--lines.leagues__table th {
+    font-size: var(--size-small);
+  }
+  .leagues__table--lines th.leagues__c-move,
+  .leagues__table--lines th.leagues__c-captain {
+    display: none;
+  }
+  .leagues__table--lines th.leagues__c-rank {
+    grid-column: 1;
+  }
+  .leagues__table--lines th.leagues__c-name {
+    grid-column: 2;
+  }
+  .leagues__table--lines th.leagues__c-week {
+    grid-column: 3;
+  }
+  .leagues__table--lines th.leagues__c-total {
+    grid-column: 4;
+  }
+  .leagues__table--lines td.leagues__c-rank {
+    grid-area: rank;
+    align-self: end;
+  }
+  .leagues__table--lines .leagues__rank {
+    min-width: var(--s-5);
+    margin-left: calc(var(--s-1) * -1);
+    font-size: var(--size-body);
+  }
+  .leagues__table--lines .leagues__pod {
+    height: calc(var(--s-5) - var(--m-rule-heavy));
+    font-size: var(--size-sub);
+    line-height: calc(var(--s-5) - var(--m-rule-heavy));
+  }
+  .leagues__table--lines td.leagues__c-move {
+    grid-area: move;
+    align-self: start;
+    margin-left: calc(var(--s-1) * -1);
+  }
+  .leagues__table--lines .leagues__c-move .leagues__moved {
+    padding: calc(var(--s-1) - var(--m-rule)) var(--s-1);
+    font-size: var(--size-small);
+  }
+  .leagues__table--lines .leagues__c-move .leagues__held {
+    width: var(--s-5);
+    font-size: var(--size-sub);
+    line-height: var(--lh-tight);
+  }
+  .leagues__table--lines td.leagues__c-name,
+  .leagues__table--lines .leagues__name,
+  .leagues__table--lines .leagues__who {
+    display: contents;
+  }
+  /* Two lines hold a row here: a name longer than its line ends in `…`, whole on hover. */
+  .leagues__table--lines .leagues__team {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .leagues__table--lines .leagues__team {
+    grid-area: team;
+    align-self: end;
+    font-size: var(--size-body);
+    line-height: var(--lh-snug);
+  }
+  .leagues__table--lines .leagues__flag {
+    grid-area: flag;
+    align-self: start;
+    width: var(--m-leagues-flag-phone);
+    margin-top: var(--m-rule-heavy);
+  }
+  .leagues__table--lines .leagues__chase {
+    grid-area: captain;
+    align-self: start;
+    justify-self: end;
+    padding: var(--m-rule-heavy) var(--s-2);
+    font-size: var(--size-small);
+  }
+  .leagues__table--lines td.leagues__c-captain {
+    grid-area: captain;
+    align-self: start;
+    line-height: var(--lh-snug);
+  }
+  .leagues__table--lines .leagues__captains {
+    flex-direction: row;
+    gap: var(--s-3);
+  }
+  .leagues__table--lines .leagues__captain {
+    gap: var(--s-1);
+    font-size: var(--size-label);
+  }
+  .leagues__table--lines .leagues__captain-crest {
+    display: none;
+  }
+  .leagues__table--lines .leagues__captain .leagues__captain-bar {
+    height: calc(var(--s-4) - var(--m-rule-heavy));
+  }
+  .leagues__table--lines .leagues__captain-team {
+    font-size: var(--size-label);
+  }
+  .leagues__table--lines .leagues__captain .leagues__captain-name {
+    font-size: var(--size-small);
+  }
+  .leagues__table--lines td.leagues__c-week {
+    grid-area: week;
+    align-self: end;
+    font-size: var(--size-body);
+    line-height: var(--lh-snug);
+  }
+  .leagues__table--lines td.leagues__c-total {
+    grid-area: total;
+    align-self: end;
+    font-size: var(--size-lead);
+    line-height: var(--lh-snug);
+  }
+  /* The arrow's key is wider than its column: it reaches back over the gap, never past the row's end. */
+  .leagues__table--lines .leagues__go {
+    justify-self: end;
+  }
+  .leagues__table--lines td.leagues__go {
+    grid-area: go;
+    align-self: center;
+  }
+  .leagues__table--lines.leagues__table .leagues__gap {
+    display: flex;
+  }
+}
+/* The phone: the tier's crest alone, its name unseen yet still read out, so a Captain's name keeps its line. */
+@media (max-width: 600px) {
+  .leagues__table--lines .leagues__c-tier .leagues__tier-name {
+    position: absolute;
+    width: var(--m-rule);
+    height: var(--m-rule);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .leagues__table--lines.leagues__table--tiered.leagues__table tbody tr {
+    grid-template-areas: "rank team team week total go" "move flag captain captain tier go";
+  }
+}
+/* Captains and buffs on a phone: the tier, its crest over its name, then two lines, the Captain with his share over the buff with its own. The
+   figures stand without the bar, which has no room; the head names the first line. */
+@media (max-width: 600px) {
+  .leagues__tiers-table.leagues__tiers-table {
+    display: block;
+    min-width: 0;
+  }
+  .leagues__tiers-table :is(thead, tbody) {
+    display: block;
+  }
+  .leagues__tiers-table.leagues__tiers-table tr {
+    display: grid;
+    grid-template-columns: calc(var(--s-7) * 2) minmax(0, 1fr) auto;
+    column-gap: var(--s-2);
+    align-items: center;
+    padding: 0 var(--s-2) 0 var(--s-3);
+  }
+  .leagues__tiers-table.leagues__tiers-table tbody tr {
+    grid-template-areas: "tier captain share" "tier buff buff-share";
+    grid-template-rows: 1fr 1fr;
+    height: var(--m-leagues-row-phone);
+  }
+  .leagues__tiers-table.leagues__tiers-table :is(th, td) {
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  /* Your tier's row is filled whole, not a cell at a time. */
+  .leagues__tiers-table.leagues__tiers-table tbody tr {
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .leagues__tiers-table.leagues__tiers-table .leagues__p-mine {
+    background: var(--mine);
+    box-shadow: inset var(--s-1) 0 0 var(--ink);
+  }
+  .leagues__tiers-table td.leagues__p-tier {
+    grid-area: tier;
+    align-self: center;
+  }
+  .leagues__tiers-table .leagues__tier {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: var(--size-small);
+    line-height: var(--lh-tight);
+  }
+  .leagues__tiers-table .leagues__buff {
+    font-size: var(--size-sub);
+    white-space: nowrap;
+  }
+  .leagues__tiers-table td.leagues__p-captain {
+    grid-area: captain;
+  }
+  .leagues__tiers-table td.leagues__p-share {
+    grid-area: share;
+  }
+  .leagues__tiers-table td.leagues__p-buff {
+    grid-area: buff;
+  }
+  .leagues__tiers-table td.leagues__p-buff-share {
+    grid-area: buff-share;
+  }
+  .leagues__tiers-table :is(td.leagues__p-share, td.leagues__p-buff-share, th.leagues__p-share) {
+    text-align: right;
+  }
+  .leagues__tiers-table :is(th.leagues__p-buff, th.leagues__p-buff-share, .leagues__share-bar) {
+    display: none;
+  }
+}

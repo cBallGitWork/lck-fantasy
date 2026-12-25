@@ -6,7 +6,6 @@ import type { ChaseTag, CompetitionTabs, TableTab } from "./types";
 
 export const WORDS = {
   title: SCREEN_NAME.leagues,
-  hangul: "리그",
   /** The list's sections. */
   general: "General",
   private: "Private",
@@ -41,6 +40,8 @@ export const WORDS = {
   table: "Table",
   /** Overall's groups, for a reader. */
   group: "Overall group",
+  /** Overall's groups on Split 2's tab, as the LCK's own (spec/08, Legend and Rise), and the whole table. */
+  groups: { legend: "Legend", rise: "Rise", all: "All" },
   noTable: "No table yet",
   /** A table that didn't load. */
   tableFailed: "Table didn't load",
@@ -51,7 +52,8 @@ export const WORDS = {
   pages: "Pages",
   findMe: "Find me",
   rank: "Rank",
-  teamManager: "Team · Manager",
+  /** The table's name column: a team's name alone, never its manager's own (spec/08). */
+  team: "Team",
   /** Overall's season table: each manager's tier (spec/08). */
   tier: "Tier",
   captain: "Captain",
@@ -103,13 +105,13 @@ export const leagueWritesTill = (when: string) => `Too many league changes. Try 
 export const seasonLine = ({ season, seasonTab }: Pick<CompetitionTabs, "season" | "seasonTab">, tab: TableTab, from?: number) =>
   [season, ...(tab === seasonTab ? [] : [tab]), ...(from === undefined ? [] : [`from ${weekName(from)}`])].join(DOT);
 
-/** `Week 15 starts Wed 11 Aug`: when a table with none yet starts. */
+/** `Week 15 starts 11 Aug`: when a table with none yet starts. */
 export const weekStartsOn = (week: number, starts: string) => `${weekName(week)} starts ${starts}`;
 
 /** `12 managers · scoring from Week 1`: the Delete sheet's line. */
 export const deleteLine = (managers: string, week: number) => `${managers}${DOT}scoring from ${weekName(week)}`;
 
-/** `Week 3 · Wed 13 Jan`: a week scoring can start from, and its first day. */
+/** `Week 3 · 13 Jan`: a week scoring can start from, and its first day. */
 export const weekChoice = (week: number, starts: string) => weekName(week) + DOT + starts;
 
 /** `11 / 30`: the name's length of the most it takes. */

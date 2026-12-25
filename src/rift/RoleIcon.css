@@ -4,15 +4,20 @@
   flex: none;
 }
 .role-icon__a {
-  fill: var(--text);
+  fill: var(--ink);
 }
 .role-icon__b {
-  fill: var(--mid);
+  fill: var(--quiet);
 }
 .role-icon__c {
-  fill: var(--soft);
+  fill: var(--rule);
 }
 .role-icon__line {
   fill: none;
-  stroke: var(--text);
+  stroke: var(--ink);
+}
+/* One tone: every shape in the text colour. */
+.role-icon--solid .role-icon__b,
+.role-icon--solid .role-icon__c {
+  fill: var(--ink);
 }

@@ -2,6 +2,7 @@
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { Tier, TierName } from "../../../convex/leagues/tiers";
+import type { SplitStanding } from "../../parts";
 
 /** A table's tab: the whole season or a split, as the competition names them. */
 export type TableTab = string;
@@ -43,6 +44,16 @@ export interface LeagueSummary {
   size: number;
 }
 
+/** Your rank in the split being played, its own row under Overall's; pressed, it opens Overall on that split's tab (spec/08). */
+export interface SplitRow extends SplitStanding {
+  size: number;
+  /** Its table is the one open. */
+  open: boolean;
+  onOpen: () => void;
+  /** Overall's own row pressed: back to the season's tab. */
+  onSeason: () => void;
+}
+
 /** A player named in a row, as his tile's plate: his team's code, then his name (plate.md, Parts). */
 interface NamedPlayer {
   team: string;
@@ -53,13 +64,12 @@ interface NamedPlayer {
 export interface StandingRow {
   rank: number;
   move: number | null;
-  teamName: string;
-  manager: string;
-  /** The manager's country, for the flag leading the Team · Manager cell (spec/16, Flags). */
+  team: string;
+  /** The manager's country, for the flag leading the Team cell (spec/16, Flags). */
   country: string;
   managerId: string;
-  /** The manager's Captain this week; unset where the server doesn't read one yet, which drops the column. */
-  captain?: NamedPlayer;
+  /** The manager's Captains in the Week column's week: both under Double Captain, none with no team that week; unset until they're read, which drops the column. */
+  captains?: readonly NamedPlayer[];
   week: number;
   total: number;
   /** The grouped split's points, beside season points on a group's table. */
@@ -87,7 +97,7 @@ export interface TierPick {
   mine: boolean;
 }
 
-/** A week a league's scoring can start from, with its first day (`Week 14 · Wed 10 Feb`). */
+/** A week a league's scoring can start from, with its first day (`Week 14 · 10 Feb`). */
 export interface ScoringWeek {
   week: number;
   starts: string;

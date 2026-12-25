@@ -10,6 +10,8 @@ export const WORDS = {
   bench: HEADS.bench,
   /** The player panel's foot, to his card. */
   fullStats: "Full stats",
+  /** After a starter's points on a played week's Rift. */
+  pts: "pts",
 } as const;
 
 /** The roles and lineup slots (spec/01; plate.md, Card view). */
@@ -46,7 +48,6 @@ export const SQUAD_WORDS = {
 
 /** The words both player lists show, Transfers' and the front door's, with each page's third view. */
 export const LIST_WORDS = {
-  listView: "List view",
   players: "Players",
   allRoles: "All roles",
   search: "Find a player",
@@ -72,6 +73,9 @@ export const VIEWS = ["Rift view", "Card view"] as const;
 
 /** A Flex's team on his lineup card, the role he plays after it: `DK · Top`. */
 export const teamPlays = (team: string, role: RoleKey) => `${team} · ${ROLE_NAME[role]}`;
+
+/** `Bench 1`: a bench place's name, where it is empty. */
+export const benchName = (order: number) => `${HEADS.bench} ${order}`;
 
 /** A bench place, over its tile or on its card's strip, as FPL's `1. DEF`: `1. Mid`, or `1.` for an empty one. */
 export const benchPlace = (order: number, role?: PersonRole) => (role ? `${order}. ${ROLE_NAME[role]}` : `${order}.`);

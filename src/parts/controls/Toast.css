@@ -5,8 +5,8 @@
   z-index: 20;
   transform: translateX(-50%);
   padding: var(--s-2) var(--s-4);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: var(--w-semi);
   white-space: nowrap;
 }

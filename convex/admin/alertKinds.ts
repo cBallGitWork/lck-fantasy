@@ -9,7 +9,7 @@ import type { Id } from "../_generated/dataModel";
  *  series (spec/11, Live); the league page names a team that isn't one of ours (#515); a deadline's price
  *  move couldn't run (spec/02, Price moves); a gameweek can't store its points or turn final (spec/10,
  *  Gameweeks; #758); a reloaded season file dropped a price for a week already
- *  played, so it was kept (spec/02, First prices); a test manager's week was refused by a save's rules
+ *  played, so it was kept (spec/02, First prices); an LEC player has no nationality in data (spec/16, Flags); a test manager's week was refused by a save's rules
  *  (#400). */
 export const ALERT_KINDS = [
   "feedDown",
@@ -24,6 +24,7 @@ export const ALERT_KINDS = [
   "priceMove",
   "weekStuck",
   "priceKept",
+  "noNationality",
   "testManagerRefused",
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];

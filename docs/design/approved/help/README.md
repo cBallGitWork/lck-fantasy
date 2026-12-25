@@ -1,8 +1,10 @@
 # Help
 
-The rules and a beginner's guide, as FPL's Help (spec/12, Help). Reached from the Help link in every page's foot, beside Privacy and Terms, and from the team-name ▾ menu. Price changes' `How prices move ›` opens `/help#prices`. Not in the top bar.
+The rules and a beginner's guide, as FPL's Help (spec/12, Help). Reached from the Help link in every page's foot, beside Privacy and Terms, and from the team-name ▾ menu. Price changes' `How prices move ›` opens `/help#prices`. `Rules` in the top bar opens the Rules tab (Craig, 24 Dec 2026, after this picture).
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Help redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 17 Nov 2026 as the layout and the look; the facts and the words are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season: LCK Cup 2027 and LEC Winter 2027, the manager Baron Steal FC (Baron Steal EU in the LEC), a budget of ₩100.0m or €100.0m, and in the Deadlines item Weeks 5 to 7 (27 Jan, 3 Feb and 10 Feb at 7:45am; in the LEC 12 Feb and 19 Feb at 4:45pm, 27 Feb at 2:45pm).
+
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Flol in 60 seconds, the Help menu and each of Rules' seven groups; strips on the tables' heads. Buffs reads 3, and Bench Boost is gone from the words. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
 
 Earlier: approved 17 Nov 2026 ("Approved"), after he asked for tabs, plain words "like a real person", FPL's own layout ("go look at fpl", "we need more sections") and then the guide "broken up" into one page a section ("its just sucha long page"); Captain renamed in [#298](https://github.com/cBallGitWork/lck-fantasy/pull/298); the tier crests on Ranks, 28 Nov 2026.
 
@@ -39,12 +41,12 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 The 17 Nov README had no numbered rules; these are the picture's.
 
-1. **Head:** `Help` at the left; the competition's name at the right on the head's backdrop. No figure. No page is marked in the top bar.
+1. **Head:** `Help` at the left; the competition's name at the right on the head's backdrop. No figure. The top bar marks `Rules` on the Rules tab, and nothing on Help's (Craig, 24 Dec 2026, after this picture).
 2. **Tabs:** `Help` and `Rules` on the second line of nav, in display capitals, the chosen one underlined. Help opens first.
 3. **The intro:** a band across both columns under the tabs, its first paragraph large at the left, its second at the right. On the guide's first page only.
 4. **Two columns under it:** the guide at the left, one page at a time, its title a section head; the Help menu at the right, 452 wide, a rule between them.
 5. **Help menu:** eleven lines in the guide's order, the seven steps numbered 1 to 7. The page you are on is full ink in bold; the rest are quiet. No bar and no lifted ground: those mark a row that is yours. Each line is 50 high and never stretches.
-6. **Flol in 60 seconds:** a ruled table of six rows: Squad 9, Starters 7, Bench 2, Budget, Captain ×1.5, Buffs 4. Each is its name, its figure in the lit column, its words. Starters' row carries the seven slots' icons, each over its name (Top, Jungle, Mid, Bot, Support, Flex, Coach); Captain's row carries the gold C. The paragraph follows the table.
+6. **Flol in 60 seconds:** a ruled table of six rows: Squad 9, Starters 7, Bench 2, Budget, Captain ×1.5, Buffs 3. Each is its name, its figure in the lit column, its words. Starters' row carries the seven slots' icons, each over its name (Top, Jungle, Mid, Bot, Support, Flex, Coach); Captain's row carries the gold C. The paragraph follows the table.
 7. **Back and Next** close a page of the guide, as links: Back at the left, Next at the right. The first page has Next only. The page has no filled key.
 8. **Rules:** seven groups in this order: Selecting your squad, Managing your squad, Transfers, Buffs, Deadlines, Scoring, Leagues. A group's name sits over its items, a heavy rule between groups. An item is a ruled row ending in the small arrow, turned down when open. Only Squad size starts open.
 9. **Rules' jump links:** the seven groups' names as quiet links at the right of the tabs' line. They are not a filter, so no filled segment.
@@ -74,7 +76,7 @@ Changed by the reskin:
 - Ranks ran Challenger down as rows with small crests; it runs Iron to Challenger across, crests large.
 - The rise in Player prices' example was red; it is green.
 - Deadlines' greyed placeholders are dates.
-- The old "Since approval" note is dropped: spec/06 again has Remake, Limitless, Bench Boost and Double Captain, as the page.
+- The old "Since approval" note is dropped: spec/06 again has Remake, Limitless and Double Captain, as the page. Bench Boost was dropped after this picture (Craig, 24 Dec 2026, spec/06), so its row and its name in the lines below it go.
 
 ## Spec lines owed
 

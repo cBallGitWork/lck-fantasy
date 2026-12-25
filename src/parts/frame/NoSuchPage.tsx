@@ -1,5 +1,5 @@
 import type { Go } from "../../paths";
-import { ArrowLink } from "../controls/ArrowLink";
+import { LinkGo } from "../controls/LinkGo";
 import { Empty } from "../display/States";
 import { PageFrame } from "./PageFrame";
 import type { TopBarItem } from "./TopBar";
@@ -26,7 +26,7 @@ export function NoSuchPage({
   return (
     <PageFrame screen={screen} active={active} account={account}>
       <Empty wholePage title={title}>
-        {go && <ArrowLink go={go}>{word}</ArrowLink>}
+        {go && <LinkGo go={go}>{word}</LinkGo>}
       </Empty>
     </PageFrame>
   );

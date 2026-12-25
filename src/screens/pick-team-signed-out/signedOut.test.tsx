@@ -1,13 +1,13 @@
 // @vitest-environment node
 // spec/12, Home (Craig, 9 Dec 2026): any signed-out action, such as Follow or opening Points or Leagues, opens one
-// small window with Log in and Pick a team; after Log in they land where they clicked. Live and Perfect game too
+// small window with Log in and Pick a team; after Log in they land where they clicked. Live too
 // (Craig, 23 Dec 2026). A league's own table opened by its address still shows.
 import { describe, expect, test } from "vitest";
 import { SignedOutPage } from "../../app/router";
 import { MEMBERS_ONLY, membersOnly, PATHS, pathTo, seriesGo } from "../../paths";
 import { NO_SIGN_IN } from "../../parts";
 import { htmlAt, noop, plain, text } from "../../testing/render";
-import { ProfilePage } from "../profile/ProfilePage";
+import { Profile } from "../profile";
 import { PROFILE } from "../profile/fixtures";
 import { SignedOutWindow } from "./SignedOutWindow";
 import { WORDS } from "./words";
@@ -27,8 +27,8 @@ test("the window offers Log in, then Pick a team", () => {
 
 describe("a manager's own page opened signed out shows the window, at its own address", () => {
   const bare = MEMBERS_ONLY.map((key) => PATHS[key]).filter((path) => !path.includes("$"));
-  test("Live and Perfect game are among them", () => expect(bare).toEqual(expect.arrayContaining([PATHS.live, PATHS.perfectGame])));
-  test.each([...bare, "/points/2", "/perfect-game/2"])("%s", async (path) => {
+  test("Live is among them", () => expect(bare).toContain(PATHS.live));
+  test.each([...bare, "/points/2"])("%s", async (path) => {
     const out = await signedOutAt(path);
     expect(out).toContain('data-screen="signed-out"');
     expect(plain(out)).toContain(WORDS.pickATeam);
@@ -50,7 +50,7 @@ test("with the sign-in still loading, or no Convex, a manager's page shows as be
 });
 
 test("a profile seen signed out shows Follow, the window shut until Follow is pressed", () => {
-  const out = text(<ProfilePage data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={null} signedOut />);
+  const out = text(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={null} signedOut />);
   expect(out).toContain("Follow");
   expect(out).not.toContain(WORDS.signedOutTitle);
 });

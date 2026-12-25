@@ -6,6 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import type { AdminRefusal } from "../../../convex/admin/access";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
+import type { CheerLine } from "../../../convex/following/lines";
 import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
 import { REGION } from "../../../shared/region";
 import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
@@ -31,6 +32,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       sim: { query: api.admin.sim.simState, args: {} },
       alerts: { query: api.admin.alerts.alertList, args: {} },
       report: { query: api.admin.seasonReport.seasonReport, args: reportArgs(year) },
+      lines: { query: api.following.lineStore.adminLines, args: {} },
     }),
     [year],
   );
@@ -43,6 +45,9 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   const start = useMutation(api.admin.sim.start);
   const wipe = useMutation(api.admin.sim.wipe);
   const closeAlert = useMutation(api.admin.alerts.closeAlert);
+  const drafts = useMutation(api.following.lineStore.loadDrafts);
+  const addLine = useMutation(api.following.lineStore.addCheerLine);
+  const approve = useMutation(api.following.lineStore.approveCheerLine);
   const sim = reads.sim as Read<SimState>;
   const refused = refusalOf(sim);
   useEffect(() => {
@@ -54,6 +59,10 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       sim={sim}
       alerts={reads.alerts as Read<Alert[]>}
       report={reads.report as Read<SeasonReport>}
+      lines={reads.lines as Read<CheerLine[]>}
+      onDrafts={() => drafts({})}
+      onAdd={(line) => addLine(line)}
+      onApprove={(id) => approve({ id })}
       onSeason={setYear}
       onPress={press}
       onStart={(managers) => start({ managers })}

@@ -1,13 +1,12 @@
-import { BUFF_KEYS, BuffCard, MainAction, Modal, Panel, SheetKeys, type BuffState } from "../../parts";
+import { BUFF_KEYS, BuffCard, MainAction, Modal, SheetKeys, type BuffState } from "../../parts";
 import type { PickBuffInfo } from "./fixtures";
-import type { ViewProps } from "./types";
+import type { ViewProps } from "./format";
 import { buffAsk, WORDS } from "./words";
 
 /**
- * The buffs played on Pick Team (spec/06), Bench Boost and Double Captain: each plays here, then cancels until the deadline. One a week, so while one
- * is on the rest are unavailable; one played in an earlier week says which. A panel beside the Rift on a
- * desk, and a row of tiles over it on a phone (approved/pick-team/); beside the bench under the
- * cards in Card view (1440-cards.png). Play asks first (Craig, 30 Nov 2026): a sheet names the buff and
+ * The buffs played on Pick Team (spec/06), Double Captain alone so far: each plays here, then cancels until the deadline. One a week, so while one
+ * is on the rest are unavailable; one played in an earlier week says which. Ruled rows under the card on a
+ * desk, and cells side by side on a phone (approved/pick-team/, What binds 11 and 17). Play asks first (Craig, 30 Nov 2026): a sheet names the buff and
  * what it does, and nothing changes until its Play.
  */
 export function Buffs({ data, state, dispatch }: ViewProps) {
@@ -19,7 +18,10 @@ export function Buffs({ data, state, dispatch }: ViewProps) {
   };
   const asked = data.buffs.find((b) => b.here === state.asking);
   return (
-    <Panel title={WORDS.buffs} className="pick-team__buffs">
+    <section className="pick-team__buffs" aria-labelledby="pick-team-buffs">
+      <h2 className="pick-team__label" id="pick-team-buffs">
+        {WORDS.buffs}
+      </h2>
       <div className="pick-team__buff-list">
         {data.buffs.map((b) => (
           <BuffCard
@@ -34,7 +36,7 @@ export function Buffs({ data, state, dispatch }: ViewProps) {
         ))}
       </div>
       {asked && <BuffSheet buff={asked} onPlay={() => dispatch({ type: "playBuff", buff: asked.here })} onKeep={() => dispatch({ type: "keepBuffs" })} />}
-    </Panel>
+    </section>
   );
 }
 

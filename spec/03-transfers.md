@@ -83,7 +83,13 @@ Craig, 1 Dec 2026:
 Craig, 13 Nov 2026:
 
 - Once Split 1 ends, transfers are locked through the break.
-- They reopen 2 weeks before Split 2's first deadline, unlimited and free. Example: Split 2's
+- The break starts when the split's last series finishes; for Split 1 that is Road to MSI's. Until
+  then a manager still sees their locked team (Craig, 25 Dec 2026).
+- In the break Pick Team and Transfers show an empty squad with nothing to tap, `Split 1 is over`,
+  and when transfers open, once the date is known. Pick Team has no Rift view then. The picture is
+  `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
+- A new manager can't pick a team in the break; they see the same date (Craig, 25 Dec 2026).
+- Transfers reopen 2 weeks before Split 2's first deadline, unlimited and free. Example: Split 2's
   first series is Wednesday 17:00 KST, so the deadline is 16:45; transfers open at 16:45 two
   Wednesdays before. Two weeks by the calendar, at the same local clock time, even across a clock
   change (Craig, 9 Dec 2026).
@@ -91,11 +97,22 @@ Craig, 13 Nov 2026:
   MSI raise ([spec/10](10-season-and-gameweeks.md)) is gone.
 - Split 2 is a reset: every manager picks their team again, from an empty pitch, with the split's
   budget at its prices, as in the season's first week (Craig, 10 Dec 2026).
-- A manager who saves no Split 2 team by its first deadline keeps their Split 1 team at Split 2's
-  prices, its bank the split's budget minus that value, and Flol fixes it at no points cost
-  (Craig, 10 Dec 2026). Example: a budget of ₩100m and the old team now worth ₩103m leave −₩3m,
-  so Flol sells.
-  1. For each team over the cap of 2, it sells the most expensive extra.
+- Nothing carries over: the Split 1 team is wiped (Craig, 24 Dec 2026, over 10 Dec's rule that Flol
+  kept the old team and fixed it).
+- They pick it on the page a new manager signs up on, `Pick your squad`. Once transfers reopen, Pick
+  Team and Transfers both lead there until a team is saved, then work as normal. After a missed
+  deadline they still do, for the next week (Craig, 25 Dec 2026).
+- A manager with no Split 2 team at its first deadline scores zero that week. They can still pick
+  one for week 2, unlimited and free, and miss that too and it is another zero, and so on (Craig,
+  24 Dec 2026). Example: Split 2 starts in week 12; picking first for week 13 scores zero in week
+  12 and full points from week 13.
+
+### The cap dropping inside a split
+
+- When the cap drops back to 2 after a knockout stage inside a split, such as Road to MSI, a squad
+  over it can be fixed until the next deadline, and Flol fixes any still over then, at no points
+  cost (Craig, 8 Dec 2026):
+  1. For each team over the cap, it sells the most expensive extra.
   2. While the bank is below zero, it sells the most expensive pick left, the coach included
      (Craig, 10 Dec 2026). Example: a ₩16m coach goes before a ₩9m player.
   3. For each sale, it buys the cheapest player of the same role, or the cheapest coach, that
@@ -106,9 +123,6 @@ Craig, 13 Nov 2026:
   2026).
 - A manager whose squad Flol fixed sees it on Transfers, with the week's confirms: what it sold
   and bought (Craig, 8 Dec 2026). Example: `Flol: Peyz → Envyy`.
-- The same holds when the cap drops back to 2 after a knockout stage inside a split, such as Road
-  to MSI: a squad over it can be fixed until the next deadline, and Flol fixes any still over then
-  (Craig, 8 Dec 2026).
 
 ## Top-ups
 

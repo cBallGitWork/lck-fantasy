@@ -59,14 +59,17 @@ it, so all of this is Flol's own.
 ## Test managers
 
 - 1,000 test managers; the number is a setting.
-- Made-up team and manager names from word lists in the Broadcast voice, Korean and Western
-  mixed, not unique, never a real player's or caster's name. E.g. `Faker's Chair`, run by
-  `Minjun K.`
+- Made-up team names from word lists in the Broadcast voice, Korean and Western
+  mixed, not unique, never a real player's or caster's name. E.g. `Faker's Chair`.
 - Favourite teams and countries like real fans: teams weighted to the big ones (T1 and Gen.G
   most), and a loyal-to-one-team manager supports that team; mostly Korea, with a spread of
   others. The weights are data.
 - In January's closed tests, how many play each region is a setting, starting at 400 both, 300
   LCK only, 300 LEC only.
+- The LEC's test managers are European (Craig, 24 Dec 2026: "Yes, European"): European names,
+  team names and countries, and LEC favourite teams. One who plays both regions has an LEC
+  favourite team in the LEC and an LCK one in the LCK; his name and country stay one person's.
+  The LCK's own test managers are as before.
 - Every test manager acts through the same server functions as a real manager, so no rule is
   skipped.
 - Mixed styles, as in [spec/10](10-season-and-gameweeks.md#the-road-to-launch): chases form, loyal
@@ -103,6 +106,8 @@ The replay throws each of these at the game, and points and ranks must end up ri
   alert list. Its pages are plain, with no approved picture: admin-only tools skip the picture
   rule. An admin is a signed-in account the site names as one, with no password (Craig, 1 Dec
   2026, #617).
+- An admin has **Admin** last in the top bar, on every page; nobody else sees it (Craig, 24 Dec
+  2026).
 - Two presses of Next day at once play one day: the second is ignored, with a line saying so
   (Craig, 9 Dec 2026).
 

@@ -1,7 +1,7 @@
 // Every colour, font, size, weight, gap and width the app draws with (docs/design/plate.md), in three
 // layers with the same keys: Flol's core (`core.ts`), the game (`game.ts`) and the league
 // (`league.ts`). Nothing outside src/theme/ holds a colour: parts and screens use the CSS custom
-// properties these become (`var(--ink)`), so a reskin changes src/theme/ only.
+// properties these become (`var(--act)`), so a reskin changes src/theme/ only.
 
 import { REGION } from "../../shared/region";
 import { core } from "./core";
@@ -17,8 +17,8 @@ export function leagueOf(name: string): League {
   return league;
 }
 
-/** The three layers merged for one league: its colours with the game's, its fonts, and the core. */
-export const tokensOf = (league: League) => ({ ...core, color: { ...league.color, ...game.color }, font: league.font });
+/** The three layers merged for one league: its colours with the game's, its weight with the core's, its fonts, and the core. */
+export const tokensOf = (league: League) => ({ ...core, color: { ...league.color, ...game.color }, weight: { ...core.weight, ...league.weight }, font: league.font });
 
 type Tokens = ReturnType<typeof tokensOf>;
 
@@ -45,7 +45,7 @@ export function themeVars(tokens: Tokens = active): [string, string][] {
     ...Object.entries(tokens.opacity).map(([k, v]): [string, string] => [`--opacity-${kebab(k)}`, String(v)]),
     ...Object.entries(tokens.share).map(([k, v]): [string, string] => [`--share-${kebab(k)}`, String(v)]),
     ...Object.entries(tokens.stroke).map(([k, v]): [string, string] => [`--stroke-${k}`, String(v)]),
-    ...Object.entries(tokens.ratio).map(([k, v]): [string, string] => [`--ratio-${k}`, v]),
+    ...Object.entries(tokens.ratio).map(([k, v]): [string, string] => [`--ratio-${kebab(k)}`, v]),
   ];
 }
 

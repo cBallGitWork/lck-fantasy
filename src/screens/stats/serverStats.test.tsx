@@ -7,7 +7,7 @@ import { NO_SIGN_IN, NONE } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { spansOf, statsRowsOf } from "./server";
-import { COACHES, PLAYERS, SEASON } from "./rules";
+import { COACHES, PLAYERS, SEASON } from "./stats";
 
 const NONE_HELD = new Set<string>();
 const on = (key: string, points: number, games: number, lines: Record<string, number>) => ({ key, points, games, series: 1, lines });
@@ -76,7 +76,7 @@ describe("the page", () => {
     Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" }, week: { sells: [{ id: "Faker", teamId: "T1", role: "mid", won: 1 }] } });
     const out = await htmlAt(PATHS.stats);
     expect(plain(out)).toContain("TSM Fans");
-    const dots = (html: string) => html.split("me-dot").length - 1;
+    const dots = (html: string) => html.split('aria-label="Your player"').length - 1;
     server.week = { sells: [] };
     expect(dots(out)).toBeGreaterThan(dots(await htmlAt(PATHS.stats)));
   });

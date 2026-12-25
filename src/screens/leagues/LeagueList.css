@@ -1,72 +1,219 @@
-/* The list of your leagues: General and Private as sub-heads on `--fill`, the private leagues scrolling in place past eight. */
+/* Your leagues (approved/leagues/, What binds 11 to 13): the title, a bar over each group, a row a league, then Create
+   and Join, both outlined, at the column's foot so both columns end level. Every value is a token. */
 .leagues__list {
-  padding-bottom: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
+.leagues__list-title {
+  display: flex;
+  align-items: center;
+  height: calc(var(--m-leagues-key) + var(--s-2));
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* General, Private: a small-capitals label on the quiet bar. */
 .leagues__list-sub {
-  margin: 0 calc(var(--s-4) * -1);
-  padding: var(--s-1) var(--s-4);
-  background: var(--fill);
-  color: var(--mid);
-  font-size: var(--size-small);
-  font-weight: var(--w-regular);
+  display: flex;
+  align-items: center;
+  height: var(--m-row-sub);
+  padding: 0 var(--s-3);
+  background: var(--bar);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
 }
+/* Past eight private leagues the list scrolls in place (Craig, 28 Nov 2026). */
 .leagues__list-scroll {
-  max-height: var(--m-league-list);
+  max-height: var(--m-leagues-list-scroll);
   overflow-y: auto;
-  margin: 0 calc(var(--s-4) * -1);
 }
-.leagues__list-scroll .leagues__list-row {
-  margin: 0;
-}
+/* A league: its mark, its name over what it is out of, your rank over its move. One height, whatever it holds. */
 .leagues__list-row {
   display: grid;
-  grid-template-columns: 1fr auto calc(var(--s-6) * 2 + var(--s-2));
-  gap: 0 var(--s-2);
-  align-items: baseline;
-  margin: 0 calc(var(--s-4) * -1);
-  padding: var(--s-2) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  grid-template-columns: var(--m-leagues-list-mark) minmax(0, 1fr) auto;
+  grid-template-areas: "mark name rank" "mark of move";
+  grid-template-rows: 1fr 1fr;
+  gap: var(--s-2) var(--s-3);
+  align-items: center;
+  height: var(--m-leagues-list-row);
+  padding: 0 var(--s-3);
+  white-space: nowrap;
 }
+/* The split's own row is a key: a link's look, the row's width. */
+button.leagues__list-row {
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.leagues__list-row + .leagues__list-row {
+  border-top: var(--m-rule) solid var(--rule);
+}
+button.leagues__list-row:hover,
 .leagues__list-row:hover {
-  background: var(--fill);
+  background: var(--bar);
+}
+/* The mark's box: a private league has none, and keeps the box so the names line up. The tier crest is its part's own
+   drawing, drawn at the box's width. */
+.leagues__list-mark {
+  --m-tier-crest: var(--m-leagues-list-mark);
+  grid-area: mark;
+  display: grid;
+  place-items: center;
 }
 .leagues__list-name {
-  display: inline-flex;
-  align-items: center;
+  grid-area: name;
+  align-self: end;
+  min-width: 0;
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-snug);
 }
-.leagues__list-row small {
-  grid-column: 1;
-  padding-left: calc(var(--m-mark) + var(--s-2));
-  color: var(--mid);
-  font-size: var(--size-small);
+/* A private league's name is its maker's: a long one ends in `…`, never pushes the rank out. */
+.leagues__list-name bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.leagues__list-of {
+  grid-area: of;
+  align-self: start;
+  font-size: var(--size-sub);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-tight);
+}
+.leagues__list-rank {
+  grid-area: rank;
+  align-self: end;
+  justify-self: end;
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
 }
 .leagues__list-move {
-  text-align: right;
+  grid-area: move;
+  align-self: start;
+  justify-self: end;
 }
-.leagues__list-row--on {
-  box-shadow: inset var(--m-rule-heavy) 0 0 var(--text);
-  background: var(--fill);
-  font-weight: var(--w-semi);
+/* The arrow that opens a league: on a narrow window only. */
+.leagues__list-go {
+  display: none;
 }
-.leagues__list-row--on small {
-  font-weight: var(--w-regular);
+/* The open league, marked as your row is in a table: the lifted ground and a bar of ink at its left. */
+button.leagues__list-row--on,
+.leagues__list-row--on,
+.leagues__list-row--on:hover {
+  background: var(--mine);
+  box-shadow: inset var(--s-1) 0 0 var(--ink);
+}
+.leagues__list-row--on .leagues__list-name {
+  font-weight: var(--w-heavy);
 }
 .leagues__list-none {
-  display: flex;
-  align-items: center;
-  padding: var(--s-3) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  padding: var(--s-4) var(--s-3);
 }
+/* Create a league and Join a league: two outlined keys, side by side, each filling its cell at the row's size. */
 .leagues__list-actions {
-  display: flex;
-  gap: var(--s-2);
-  margin: 0 calc(var(--s-4) * -1);
-  padding: var(--s-3) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-rows: var(--m-leagues-keys);
+  column-gap: var(--s-4);
+  margin-top: auto;
+  padding-top: var(--s-5);
+  font-size: var(--size-lead);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
 }
 .leagues__list-cap {
   display: flex;
   flex-direction: column;
-  padding-bottom: var(--s-3);
-  font-size: var(--size-small);
+  padding-top: var(--s-3);
+  font-size: var(--size-sub);
+}
+/* One column (What binds 17): a league is one line, its mark, name, rank, move and `›`; what it is out of and the
+   list's title are not shown. The open league has no arrow. */
+@media (max-width: 1240px) {
+  .leagues__list-title {
+    display: none;
+  }
+  .leagues__list-sub {
+    height: var(--s-5);
+    padding: 0 var(--s-2);
+    font-size: var(--size-small);
+  }
+  .leagues__list-scroll {
+    max-height: var(--m-leagues-list-scroll-phone);
+  }
+  .leagues__list-row {
+    grid-template-columns: var(--m-leagues-list-mark-phone) minmax(0, 1fr) auto var(--m-list-move) var(--s-3);
+    grid-template-areas: "mark name rank move go";
+    grid-template-rows: auto;
+    column-gap: var(--s-2);
+    height: var(--m-target-phone);
+    padding: 0 var(--s-2);
+  }
+  .leagues__list-mark {
+    --m-tier-crest: var(--m-leagues-list-mark-phone);
+    --m-leagues-list-crest: var(--m-leagues-list-crest-phone);
+  }
+  .leagues__list-name {
+    align-self: center;
+    font-size: var(--size-body);
+  }
+  .leagues__list-of {
+    display: none;
+  }
+  .leagues__list-rank {
+    align-self: center;
+    font-size: var(--size-lead);
+  }
+  .leagues__list-move {
+    align-self: center;
+  }
+  .leagues__list-go {
+    grid-area: go;
+    display: block;
+    font-size: var(--size-head);
+    font-weight: var(--w-heavy);
+    line-height: var(--lh-tight);
+    text-align: right;
+  }
+  .leagues__list-actions {
+    grid-auto-rows: var(--m-target-phone);
+    column-gap: var(--s-2);
+    margin-top: 0;
+    padding-top: var(--s-2);
+    font-size: var(--size-sub);
+  }
+}
+/* The phone: a step tighter, so `Overall · Emerald I`, its rank and its move stand on one line. */
+@media (max-width: 600px) {
+  .leagues__list-row {
+    grid-template-columns: var(--s-6) minmax(0, 1fr) auto var(--m-col-figure) var(--s-3);
+    padding: 0 var(--s-1);
+  }
+  .leagues__list-mark {
+    --m-tier-crest: var(--s-6);
+  }
+  /* `Overall · Emerald I` breaks onto a second line where a 320 window has no room for it, never under its rank. */
+  .leagues__list-name {
+    white-space: normal;
+  }
+  .leagues__list-name bdi {
+    white-space: nowrap;
+  }
+  .leagues__list-rank {
+    font-size: var(--size-body);
+  }
 }

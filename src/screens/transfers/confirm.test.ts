@@ -6,7 +6,7 @@ import { confirmTransfers, newestFirst, reviewBlock } from "./confirm";
 import { bankNow, freeLeft, pendingHit } from "./costs";
 import { CONFIRMS, PICTURE_PLAN, PLAYERS, RULES, SQUAD } from "./fixtures";
 import { lineupIds } from "./lineup";
-import { EMPTY_PLAN } from "./rules";
+import { EMPTY_PLAN } from "./plan";
 
 test("confirms list newest first by when each was made, whatever order they came in", () => {
   const [tue, mon] = CONFIRMS;
@@ -27,7 +27,7 @@ describe("a confirm applied (#215)", () => {
     expect(after.rules.bank).toBe(bankNow(SQUAD, PICTURE_PLAN, RULES.bank));
     expect(after.rules.freeTransfers).toBe(freeLeft(RULES, 1));
     expect(after.hit).toBe(pendingHit(RULES, 1));
-    expect(after.moves).toEqual([{ out: "Siwoo", in: "Kingen" }]);
+    expect(after.moves).toEqual([{ out: { name: "Siwoo", team: "DK" }, in: { name: "Kingen", team: "NS" } }]);
   });
 
   test("the squad after it has no changes to review", () => {

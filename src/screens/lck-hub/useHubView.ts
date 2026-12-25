@@ -1,6 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { PATHS } from "../../paths";
-import { hubFromSearch, hubSearch, nextHub, type HubAction, type HubState } from "./rules";
+import { hubFromSearch, hubSearch, nextHub, type HubAction, type HubState } from "./hubState";
 import type { HubTab, LckHubData } from "./types";
 
 /** The hub's view as its address holds it (`HUB_SEARCH`), so Back, a link or closing a card it opened shows the tab the

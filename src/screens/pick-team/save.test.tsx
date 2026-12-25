@@ -1,25 +1,26 @@
 // @vitest-environment node
-// Save team: what the panel says after a save, and a second press doing nothing.
+// Save team: what the save bar says after a save, and a second press doing nothing.
 import { expect, test } from "vitest";
 import { text } from "../../testing/render";
 import { PICK_TEAM_STATES } from "./fixtures";
-import { canSave, changeCount, pickNews, type PickState } from "./rules";
+import { canSave, changeCount, pickNews, type PickState } from "./model";
 import { playerOf, run, view } from "./pick-team.setup";
 
-const panel = (state: PickState) => text(view(state)).match(/(No changes|Saved|\d+ changes?)Reset/)?.[1];
+/** What leads the save bar, before its key. */
+const panel = (state: PickState) => text(view(state)).match(/(No changes|Saved|\d+ changes?)Save team/)?.[1];
 
-// The QA case: Bench Boost played, Siwoo swapped with Bdd, then Save team double-clicked.
-const changed = run(PICK_TEAM_STATES.rift, { type: "playBuff", buff: "benchBoost" }, { type: "select", id: "siwoo" }, { type: "select", id: "bdd" });
+// The QA case: Double Captain played, Siwoo swapped with Bdd, then Save team double-clicked.
+const changed = run(PICK_TEAM_STATES.pick, { type: "playBuff", buff: "doubleCaptain" }, { type: "select", id: "siwoo" }, { type: "select", id: "bdd" });
 const once = run(changed, { type: "save" });
 
-test("a save says Saved in the panel, where No changes would stand, until the draft next changes", () => {
-  expect(changeCount(changed.saved, changed.draft)).toBe(2);
+test("a save says Saved in the save bar, where No changes would stand, until the draft next changes", () => {
+  expect(changeCount(changed.saved, changed.draft, changed.landed)).toBe(2);
   expect(panel(changed)).toBe("2 changes");
   expect(panel(once)).toBe("Saved");
-  expect(panel(run(once, { type: "select", id: "zeus" }, { type: "view", view: "cards" }))).toBe("Saved");
-  expect(panel(run(once, { type: "makeCaptain", id: "ruler" }))).toBe("1 change");
-  expect(panel(run(once, { type: "makeCaptain", id: "ruler" }, { type: "reset" }))).toBe("No changes");
-  expect(panel(PICK_TEAM_STATES.rift)).toBe("No changes");
+  expect(panel(run(once, { type: "select", id: "zeus" }))).toBe("Saved");
+  expect(panel(run(once, { type: "makeCaptain", id: "zeus" }))).toBe("1 change");
+  expect(panel(run(once, { type: "makeCaptain", id: "zeus" }, { type: "reset" }))).toBe("No changes");
+  expect(panel(PICK_TEAM_STATES.pick)).toBe("No changes");
 });
 
 test("a second press, as a double-click gives, saves nothing and says nothing", () => {

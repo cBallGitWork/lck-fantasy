@@ -1,15 +1,29 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
+import { DEV_STATES } from "../../app/devStates";
+import { MADE_UP_MANAGER_NAMES } from "../../fixtures/managers";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { chaseText, WORDS } from "./words";
 
 describe("the page", () => {
-  test("LG-039: /leagues, as Leagues in the top bar, opens Overall on its Season tab, your leagues on the right, the sponsor and its note last (spec/08-leagues.md:156, :158)", async () => {
+  test("LG-039: /leagues, as Leagues in the top bar, opens Overall on its Season tab, its name and your rank in the head, your leagues on the right (spec/08-leagues.md:156, :158)", async () => {
     const out = await htmlAt("/leagues");
     expect(out).toContain('data-screen="leagues"');
-    expectInOrder(plain(out), ["Leagues", "리그", "Overall", "Season", "Unkillable FC", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league", "Sponsor", "All sponsors are made up."]);
+    expectInOrder(plain(out), ["Leagues", "Overall", "Rank 48,211", "Overall", "Season", "Unkillable FC", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league"]);
     expect(out).toMatch(/leagues__list-row--on[^>]*>.*?Overall/);
-    expect(out).toMatch(/aria-selected="true"[^>]*>Season</);
+    expect(out).toMatch(/aria-pressed="true"[^>]*>Season</);
+  });
+
+  test("opening a private league puts its name and your rank in the page's head, with no hangul under the title", async () => {
+    const out = await htmlAt("/leagues/pub-league");
+    expect(out).toMatch(/<b class="leagues__open-name"><bdi>Pub League<\/bdi><\/b><b class="leagues__figure num"><span class="unseen">Rank <\/span>2<\/b>/);
+    expect(plain(out)).not.toMatch(/[\uac00-\ud7a3]/);
+  });
+
+  test("an address naming no league leaves the head with the page's name alone", async () => {
+    const out = await htmlAt("/leagues/nobody");
+    expect(out).not.toContain("leagues__open-name");
+    expect(out).not.toContain("leagues__figure");
   });
 
   test("a league in the list opens its table", async () => {
@@ -35,6 +49,17 @@ describe("the page", () => {
     expect(plain(out)).not.toContain("Gank Squad");
   });
 
+  test("spec/08: no manager's own name is drawn, only his team's: not in a row, a head, a sheet, a key's name or a hover, on any league or picture state", async () => {
+    const states = DEV_STATES.filter((s) => s.page === "leagues").map((s) => s.url);
+    expect(states.length).toBeGreaterThan(0);
+    expect(MADE_UP_MANAGER_NAMES).toContain("Priya Shah");
+    for (const url of ["/leagues", "/leagues/pub-league", "/leagues/flol-discord", ...states]) {
+      const out = await htmlAt(url);
+      expect(out, url).toContain('data-screen="leagues"');
+      expect(MADE_UP_MANAGER_NAMES.filter((name) => out.includes(name)), url).toEqual([]);
+    }
+  });
+
   test("a row opens that manager's team", async () => {
     expect(await htmlAt("/leagues/pub-league")).toContain('href="/manager/tom-reid"');
   });
@@ -47,13 +72,13 @@ describe("the page", () => {
 
   test("unranked.html: before gameweek 1 is final, Overall has no table, only when Week 1 starts (spec/08)", async () => {
     const out = plain(await htmlAt("/leagues/overall?state=unranked"));
-    expectInOrder(out, ["Overall", "Season", "No table yet", "Week 1 starts Wed 30 Dec", "Overall · Unranked"]);
+    expectInOrder(out, ["Overall", "Season", "No table yet", "Week 1 starts 30 Dec", "Overall · Unranked"]);
     expect(out).not.toContain("Legend");
     expect(out).not.toContain("Find me");
   });
 
   test("soon.html: a league whose scoring hasn't started says when its first week starts", async () => {
-    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "LCK 2027 · from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
+    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "LCK 2027 · from Week 4", "No table yet", "Week 4 starts 20 Jan"]);
   });
 
   test("LG-812: a league you're not in opens by its address, its table and nothing to join it with; your list marks none (spec/08-leagues.md:73)", async () => {

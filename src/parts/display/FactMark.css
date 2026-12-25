@@ -8,20 +8,26 @@
   stroke-width: var(--stroke-fact);
   stroke-linecap: round;
   stroke-linejoin: round;
+  background: var(--chip);
 }
 .fact-mark__fill {
   fill: currentColor;
 }
 .fact-mark--star {
-  color: var(--ink);
+  color: var(--star);
 }
 .fact-mark--bought {
-  color: var(--add);
+  color: var(--up);
 }
 .fact-mark--flop,
 .fact-mark--sold {
   color: var(--down);
 }
 .fact-mark--killer {
-  color: var(--text);
+  color: var(--ink);
+}
+/* One ink on the quiet square (approved/points/, What binds 8): after the kinds, so it wins. */
+.fact-mark--quiet {
+  color: var(--ink);
+  background: var(--series-square);
 }

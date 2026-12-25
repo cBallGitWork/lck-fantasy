@@ -11,12 +11,24 @@ import { entryIn, entryOf, managerOf, signUpMarket, storeNewTeam, type SignUpMar
 import { pickKey } from "../squads/squad";
 import { requireSeason } from "../world/season";
 import { markPlaying, now } from "./clock";
-import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerAccount, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
+import {
+  competitionsOf,
+  rollFavouriteTeam,
+  rollTestManager,
+  testManagerAccount,
+  testManagerCount,
+  type TestManagerGroup,
+  type TestManagerRegion,
+} from "./testManagerRoll";
 import { testManagerFirstSquad, type FirstSquadWeek, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
 import { teamRowsOf } from "../world/teams";
 
-const DATA = testManagerData as typeof testManagerData & { habits: TestManagerHabits; plans: Record<string, TestManagerGroup[]> };
+const DATA = testManagerData as typeof testManagerData & {
+  habits: TestManagerHabits;
+  plans: Record<string, TestManagerGroup[]>;
+  regions: Record<string, TestManagerRegion>;
+};
 
 /** Test managers signed up per mutation: each builds a squad and writes an entry, its picks and its leagues
  *  per region, and Convex stops a mutation whose own code runs for a second, as 25 did on staging. */
@@ -29,23 +41,28 @@ const group = v.object({ competitions: v.array(v.string()), managers: v.number()
 
 /** Signs up a run's test managers from number `from`, `BATCH` at a time, each batch scheduling the
  *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json
- *  (`sim`, `january`), or `groups` given instead. */
+ *  (`sim`, `january`), or `groups` given instead. With `only`, just that competition's half of it: the LEC
+ *  opening alone, the LCK's joining on a later run (spec/10, The road to launch). */
 export const addTestManagers = internalMutation({
-  args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), from: v.optional(v.number()) },
-  handler: async (ctx, { year, plan, groups: given, from = 0 }) => {
+  args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), only: v.optional(v.string()), from: v.optional(v.number()) },
+  handler: async (ctx, { year, plan, groups: given, only, from = 0 }) => {
     const groups = given ?? planOf(plan);
     const total = testManagerCount(groups);
+    if (only !== undefined && !groups.some((one) => one.competitions.includes(only))) throw new Error(`None of the run's test managers play the ${only}.`);
+    const plays = (competition: string) => only === undefined || competition === only;
     const to = Math.min(from + BATCH, total);
     const at = await now(ctx);
     const seasons = new Map<string, SeasonForTestManagers>();
     let added = 0;
     for (let n = from; n < to; n++) {
       const random = seeded(n + 1);
-      const roll = rollTestManager(n, DATA.names, DATA.countries, random);
-      for (const competition of competitionsOf(n, groups)) {
+      const competitions = competitionsOf(n, groups);
+      const roll = rollTestManager(n, regionOf(competitions[0]!), random);
+      for (const competition of competitions.filter(plays)) {
         const season = seasons.get(competition) ?? (await seasonForTestManagers(ctx, competition, year, at));
         seasons.set(competition, season);
-        const favourite = rollFavouriteTeam(season.teamCodes, DATA.favouriteTeams, DATA.otherTeams, random);
+        const { favouriteTeams, otherTeams } = regionOf(competition);
+        const favourite = rollFavouriteTeam(season.teamCodes, favouriteTeams, otherTeams, random);
         const squad = testManagerFirstSquad({ style: roll.style, teamId: favourite }, season.week, DATA.habits, random);
         const manager = await managerOf(ctx, roll.account);
         if ((await entryIn(ctx, manager, season.season._id)) !== null) continue;
@@ -63,8 +80,9 @@ export const addTestManagers = internalMutation({
       }
     }
     await markPlaying(ctx, to < total);
-    if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, from: to });
-    return { added, upTo: to, of: total };
+    if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, only, from: to });
+    const signedUp = (count: number) => Array.from({ length: count }, (_, n) => n).filter((n) => competitionsOf(n, groups).some(plays)).length;
+    return { added, upTo: signedUp(to), of: signedUp(total) };
   },
 });
 
@@ -80,6 +98,13 @@ function planOf(plan: string | undefined): TestManagerGroup[] {
   const groups = plan === undefined ? undefined : DATA.plans[plan];
   if (groups === undefined) throw new Error(`Name a plan in data/testManagers.json (${Object.keys(DATA.plans).join(", ")}) or give groups.`);
   return groups;
+}
+
+/** A competition's fans, from data/testManagers.json. */
+function regionOf(competition: string): TestManagerRegion {
+  const region = DATA.regions[competition];
+  if (region === undefined) throw new Error(`data/testManagers.json has no ${competition} fans (${Object.keys(DATA.regions).join(", ")}).`);
+  return region;
 }
 
 /** What a season's test managers sign up into: the season, what it sells now, its picks and teams. */

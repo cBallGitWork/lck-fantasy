@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { removed } from "../../testing/plans";
 import { PICTURE_PLAN, PLAYERS, SQUAD, TRANSFERS_PICTURE } from "./fixtures";
 import { listRows, NO_FILTERS, roleFilterFor, type ListFilters } from "./list";
-import { EMPTY_PLAN, type Plan } from "./rules";
+import { EMPTY_PLAN, type Plan } from "./plan";
 import { weekAgainst } from "./weekAgainst";
 
 const names = (plan: Plan, filters: Partial<ListFilters> = {}) => listRows(SQUAD, plan, PLAYERS, { ...NO_FILTERS, ...filters }).map((p) => p.name);
@@ -37,7 +37,7 @@ describe("the list", () => {
   });
 
   test("Next is both of the week's opponents in the order played, no day (Craig, 26 Nov 2026)", () => {
-    expect(weekAgainst(TRANSFERS_PICTURE.fixtures, "HLE")).toBe("v DK, NS");
+    expect(weekAgainst(TRANSFERS_PICTURE.fixtures, "HLE")).toBe("DK, NS");
     expect(weekAgainst(TRANSFERS_PICTURE.fixtures, "XXX")).toBe("");
   });
 });

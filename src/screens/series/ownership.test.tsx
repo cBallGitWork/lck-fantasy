@@ -2,25 +2,27 @@
 // Each player's effective ownership, and who to root for before and during the series (spec/12,
 // Series page; Craig, 9 Dec 2026).
 import { describe, expect, test } from "vitest";
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
+import { MANAGER } from "../../fixtures/week3";
 import { html, plain } from "../../testing/render";
 import { MINUS } from "../../parts";
-import { Ownership, rootFor } from "./Board";
+import { Ownership, RootFor, rootFor } from "./Board";
 import { SERIES_VIEWS } from "./fixtures";
 import { SeriesNext } from "./SeriesPage";
 import { StatsBoard } from "./StatsBoard";
 import type { Person } from "./types";
 import { WORDS } from "./words";
 
-const account = SAMPLE_MANAGER.teamName;
+const account = MANAGER.team;
 
 /** A person at an effective ownership, with your stake in him. */
 const at = (eoPct: number, stake?: number): Person => ({ id: "x", name: "X", eoPct, stake });
 
-/** The name cell's ownership line for `name`, as text. */
+/** What stands with `name` on the board: his effective ownership, then who to root for, as text. */
 const ownershipOf = (out: string, name: string) => {
-  const cell = out.split('class="series__name"').find((piece) => piece.includes(`<b>${name}</b>`)) ?? "";
-  return plain(/<small class="series__eo[^"]*">.*?<\/small>/.exec(cell)?.[0] ?? "");
+  const who = out.split('<div class="series__who">').find((piece) => piece.includes(`>${name}</span>`)) ?? "";
+  const eo = /<span class="series__eo[\s\S]*?%<\/span>/.exec(who)?.[0] ?? "";
+  const root = /<span class="hint series__root[\s\S]*?<\/span><\/span>/.exec(who)?.[0] ?? "";
+  return plain(eo + root);
 };
 
 describe("who to root for", () => {
@@ -35,37 +37,47 @@ describe("who to root for", () => {
   });
 
   test("a signed figure, green for and red against, explained by its hover", () => {
-    const forHim = html(<Ownership person={at(40, 1)} root />);
-    expect(plain(forHim)).toBe("EO 40%+0.6");
+    const forHim = html(<RootFor person={at(40, 1)} />);
+    expect(plain(forHim)).toBe("+0.6");
     expect(forHim).toContain("series__root--for");
     expect(forHim).toContain(WORDS.rootForHint);
-    const against = html(<Ownership person={at(40, 0)} root />);
-    expect(plain(against)).toBe(`EO 40%${MINUS}0.4`);
+    const against = html(<RootFor person={at(40, 0)} />);
+    expect(plain(against)).toBe(`${MINUS}0.4`);
     expect(against).toContain("series__root--against");
   });
 
-  test("with no team, or once the series is final, his effective ownership alone", () => {
-    expect(plain(html(<Ownership person={at(40)} root />))).toBe("EO 40%");
-    expect(plain(html(<Ownership person={at(40, 1)} root={false} />))).toBe("EO 40%");
+  test("with no team there is nobody to root for, and nothing is drawn", () => {
+    expect(html(<RootFor person={at(40)} />)).toBe("");
+  });
+});
+
+describe("effective ownership (What binds 15)", () => {
+  test("stands as the figure alone, named in full for a reader and on its hover, never as EO", () => {
+    const out = html(<Ownership person={at(40, 1)} />);
+    expect(out).toBe('<span class="series__eo num" title="Effective ownership"><span class="unseen">Effective ownership </span>40%</span>');
+  });
+
+  test("a person with no figure yet shows none", () => {
+    expect(html(<Ownership person={{ id: "x", name: "X" }} />)).toBe("");
   });
 });
 
 describe("on the Series page", () => {
-  test("before it starts, each player shows his EO and who to root for", () => {
+  test("before it starts, each player shows his effective ownership and who to root for", () => {
     const out = html(<SeriesNext series={SERIES_VIEWS.next.series} account={account} />);
     // Zeus is one of your starters, at 31%; Kanavi isn't yours, at 11%.
-    expect(ownershipOf(out, "Zeus")).toBe("EO 31%+0.69");
-    expect(ownershipOf(out, "Kanavi")).toBe(`EO 11%${MINUS}0.11`);
+    expect(ownershipOf(out, "Zeus")).toBe("Effective ownership 31%+0.69");
+    expect(ownershipOf(out, "Kanavi")).toBe(`Effective ownership 11%${MINUS}0.11`);
   });
 
   test("live, Player stats shows it too: Faker, your Captain at 46%, is +1.04", () => {
     const out = html(<StatsBoard series={SERIES_VIEWS.live.series} live />);
-    expect(ownershipOf(out, "Faker")).toBe("EO 46%+1.04");
-    expect(ownershipOf(out, "Doran")).toBe(`EO 18%${MINUS}0.18`);
+    expect(ownershipOf(out, "Faker")).toBe("Effective ownership 46%+1.04");
+    expect(ownershipOf(out, "Doran")).toBe(`Effective ownership 18%${MINUS}0.18`);
   });
 
-  test("once final, EO alone", () => {
+  test("once final, his effective ownership alone", () => {
     const out = html(<StatsBoard series={SERIES_VIEWS.final.series} live={false} />);
-    expect(ownershipOf(out, "Faker")).toBe("EO 46%");
+    expect(ownershipOf(out, "Faker")).toBe("Effective ownership 46%");
   });
 });

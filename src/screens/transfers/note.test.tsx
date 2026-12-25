@@ -3,16 +3,16 @@
 import { expect, test, vi } from "vitest";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import type { DeadlineAt } from "../../parts";
+import { MainAction, SaveBar } from "../../parts";
 import { html } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed } from "./Confirmed";
 import { TRANSFERS_PICTURE } from "./fixtures";
-import { EMPTY_PLAN } from "./rules";
+import { EMPTY_PLAN } from "./plan";
 import { PlayerList } from "./PlayerList";
-import { RiftSquad } from "./RiftSquad";
+import { Starters } from "./Squad";
 import { TransfersPage } from "./TransfersPage";
-import { YourTransfers } from "./YourTransfers";
 
 /** The deadline read off the clock at each render: a server render runs no timers. */
 vi.mock("../../parts", async (actual) => {
@@ -32,7 +32,7 @@ const held = { squad: TRANSFERS_PICTURE.squad };
 const draw = () => TransfersPage({ ...TRANSFERS_PICTURE, squad: held.squad, initialPlan: EMPTY_PLAN, now: () => clock.now });
 
 const kingen = TRANSFERS_PICTURE.players.find((p) => p.name === "Kingen")!;
-const sellSiwoo: Step = (page) => given(page, RiftSquad).onSell("flex");
+const sellSiwoo: Step = (page) => given(page, Starters).onSell("flex");
 const buyKingen: Step = (page) => given(page, PlayerList).onBuy(kingen);
 const passDeadline: Step = () => {
   clock.now = beforeDeadline + 2 * MS_PER_MINUTE;
@@ -56,9 +56,9 @@ test("a buy is said until something else happens", () => {
 });
 
 test.each<[string, Step[]]>([
-  ["Reset", [(page) => given(page, YourTransfers).onReset()]],
+  ["Reset", [(page) => given(given(page, SaveBar).apart, "button").onClick!({} as never)]],
   ["Undo", [(page) => given(page, Confirmed).onUndo("c2")]],
-  ["Confirm", [(page) => given(page, YourTransfers).onReview(), (page) => given(page, ConfirmSheet).onConfirm()]],
+  ["Confirm", [(page) => given(page, MainAction).onClick!(), (page) => given(page, ConfirmSheet).onConfirm()]],
   ["the deadline passing", [passDeadline]],
   ["a confirm made on another page", [confirmElsewhere]],
 ])("%s clears it with the changes", (_name, steps) => {

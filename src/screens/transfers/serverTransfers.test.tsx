@@ -9,22 +9,29 @@ import { NO_SIGN_IN, savedOrRefused, SEASON_OVER } from "../../parts";
 import { BUY_SEARCH, PATHS, SELL_SEARCH } from "../../paths";
 import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
-import { bdd, cuzz, DEADLINE, faker, ON_SALE, siwoo, WEEK } from "../../testing/serverWeek";
+import { bdd, cuzz, DEADLINE, faker, ON_SALE, SCHEDULE, siwoo, STATS, WEEK } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { reviewBlock } from "./confirm";
 import { listRows, NO_FILTERS } from "./list";
-import { add, EMPTY_PLAN, remove } from "./rules";
-import { dataOf, refusedLine, sentTransfers } from "./server";
+import { add, EMPTY_PLAN, remove } from "./plan";
+import { dataOf, refusedLine, sentTransfers, type Asking } from "./server";
 import { TransfersPage } from "./TransfersPage";
-import { FAILED, NEW_TEAM_FIRST, WORDS } from "./words";
+import { FAILED, WORDS, transfersReady } from "./words";
 
-const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, hasTeam: true as boolean | undefined }));
+const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, schedule: undefined as unknown, stats: undefined as unknown, hasTeam: true as boolean | undefined,
+  rows: {
+    last3: [{ opponent: "KT", points: 12 }, { opponent: "GEN", points: 9 }, { opponent: "DK", points: 6 }],
+    next3: [{ opponent: "HLE", day: "Wed" }],
+  } as unknown,
+}));
+/** A tapped player's series, as his full card reads them (useCard.ts): two played, the last being played, and one to come. */
+vi.mock("../../server/CardSeries", () => ({ CardSeries: ({ children }: { children: (rows: unknown) => unknown }) => children(server.rows) }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":myWeek") ? server.week : server.market;
+    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? null : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : name.endsWith(":seasonStats") ? server.stats : server.market;
   },
   useMutation: () => async () => null,
 }));
@@ -36,7 +43,7 @@ const MARKET = {
   teams: ["T1", "NS", "DK"].map((code) => ({ code })),
 };
 const ZONE = "Europe/London";
-const read = (week: Partial<ServerWeek> = {}) => dataOf({ ...WEEK, ...week }, MARKET, ZONE);
+const read = (week: Partial<ServerWeek> = {}) => dataOf({ ...WEEK, ...week }, MARKET, { schedule: SCHEDULE, stats: STATS }, ZONE);
 const withTransfers = (transfers: Partial<ServerWeek["transfers"]>) => ({ transfers: { ...WEEK.transfers, ...transfers } });
 const data = read();
 const listed = (id: string) => data.players.find((p) => p.id === id)!;
@@ -52,7 +59,7 @@ afterAll(() => vi.unstubAllEnvs());
 afterEach(() => vi.restoreAllMocks());
 beforeEach(() => {
   stubStorage(keptStorage() as Storage);
-  Object.assign(server, { week: WEEK, market: MARKET, hasTeam: true });
+  Object.assign(server, { week: WEEK, market: MARKET, schedule: SCHEDULE, stats: STATS, hasTeam: true });
 });
 
 describe("the page", () => {
@@ -60,24 +67,40 @@ describe("the page", () => {
 
   test("shows the manager's squad, week and bank on the server's clock, and no made-up figure", async () => {
     const out = await page();
-    expectInOrder(out, ["Split 1 Week 4", "2d 0h 0m", "₩9.0m", "Free transfers1", "Cost0", "Budget₩0.5m", WORDS.noChanges]);
+    expectInOrder(out, ["Week 4", "2d 0h 0m", "Bank₩0.5m", "Free transfers1", "Cost0", "₩9.0m", WORDS.noChanges]);
     expect(out).toContain("Sam's Nine");
     expect(out).toContain("Bidi");
-    expect(out).toContain("Sort: Price");
+    expect(out).toContain("SortPrice");
     expect(out).not.toMatch(/\d%|kkOma/);
   });
 
+  test("who each player plays shows in his slot, a line a series, and in the list, a dash where his team has none", async () => {
+    const out = await page();
+    expect(out).toMatch(/T1 Faker\w{3} v KT\w{3} v HLE₩/);
+    expect(out).toMatch(/DK Siwoo₩/);
+    const list = out.slice(out.indexOf("SortPrice"));
+    expect(list).toMatch(/NS Kingen₩6\.5m——v BFX/);
+    expect(list).toMatch(/DK ShowMaker₩20\.0m———/);
+  });
+
   test("opens from a card's Sell with him sold, and from its Buy with his role listed", async () => {
-    expect(await page(`${PATHS.transfers}?${SELL_SEARCH}=siwoo`)).toContain("Replacing Siwoo");
+    expect(await page(`${PATHS.transfers}?${SELL_SEARCH}=siwoo`)).toContain("Replacing DK Siwoo");
     const buying = await page(`${PATHS.transfers}?${BUY_SEARCH}=showmaker`);
     expect(buying).toContain("ShowMaker");
     expect(buying).not.toContain("Kingen");
+  });
+
+  test("the player bought or sold has his card filled, his series read as he is tapped", async () => {
+    const out = await page(`${PATHS.transfers}?${SELL_SEARCH}=faker`);
+    expectInOrder(out, ["Among 2 mids", "Season points21", "1st", "Owned40%", "1st", "Kills per game2.0", "Gold lead at 151", "of 5", "Last 3 series", "KT12", "GEN9", "DK6", "Next 3 series", "HLEWed"]);
   });
 
   test("with no team it goes to pick one, while it loads it shows none, and at the season's end it says so", async () => {
     server.hasTeam = false;
     expect(await page()).not.toContain("Zeus");
     Object.assign(server, { hasTeam: true, week: undefined });
+    expect(await page()).not.toContain("Zeus");
+    Object.assign(server, { week: WEEK, schedule: undefined });
     expect(await page()).not.toContain("Zeus");
     server.week = null;
     expectInOrder(await page(), [SEASON_OVER.title, SEASON_OVER.line]);
@@ -86,10 +109,28 @@ describe("the page", () => {
 
 describe("the server's week as the page's", () => {
   test("each of the nine is at what he sells for, and the list at today's price", () => {
-    expect(data.squad.find((p) => p.slot === "mid")).toEqual({ id: "faker", name: "Faker", team: "T1", role: "mid", priceWon: 9_000_000, stats: null, slot: "mid" });
+    expect(data.squad.find((p) => p.slot === "mid")).toEqual({ id: "faker", name: "Faker", team: "T1", role: "mid", priceWon: 9_000_000, stats: { points: 21, ownedPct: 40 }, slot: "mid" });
     expect(listed("faker").priceWon).toBe(10_500_000);
     expect(data.squad.filter((p) => p.mark).map((p) => p.id)).toEqual(["ruler"]);
     expect(data.squad.find((p) => p.id === "cuzz")).toMatchObject({ name: "Cuzz", slot: "bench2" });
+  });
+
+  test("each one's card holds his season as his full card does (#837): his ranks, his price's move and his scoring lines; none of them before he plays", () => {
+    expect(data.cards).toEqual({
+      faker: { among: 2, pointsRank: 1, ownedRank: 1, priceMoveWon: 500_000, season: { games: 5, kills: 10, deaths: 2, assists: 10, goldLead: 1, soloKills: 0, firstBlood: 0 } },
+      bdd: { among: 2, pointsRank: null, ownedRank: null },
+    });
+    expect(dataOf(WEEK, MARKET, { schedule: SCHEDULE, stats: null }, ZONE).cards).toEqual({});
+  });
+
+  test("each team's opponents in the order played, on the manager's own days; none for a side not known yet", () => {
+    expect(data.fixtures).toEqual({
+      KT: [{ opponent: "T1", day: "Wed" }],
+      T1: [{ opponent: "KT", day: "Wed" }, { opponent: "HLE", day: "Sat" }],
+      NS: [{ opponent: "BFX", day: "Thu" }],
+      BFX: [{ opponent: "NS", day: "Thu" }],
+      HLE: [{ opponent: "T1", day: "Sat" }],
+    });
   });
 
   test("the bank holds a stage's raise, and with the budget off nothing is over it", () => {
@@ -98,7 +139,7 @@ describe("the server's week as the page's", () => {
     expect(off.rules.bank).toBeNull();
     expect(reviewBlock(off.squad, swapSiwoo("showmaker"), off.rules)).toBeUndefined();
     expect(reviewBlock(data.squad, swapSiwoo("showmaker"), data.rules)).toBe(WORDS.overBudget);
-    expect(text(<TransfersPage {...off} />)).toContain("Budget—");
+    expect(text(<TransfersPage {...off} />)).toContain("Bank—");
   });
 
   test("each confirm shows the hit its own transfers took, the free ones going to the first made", () => {
@@ -109,30 +150,29 @@ describe("the server's week as the page's", () => {
     // Two free: the first confirm's one, and one of the second's two.
     const paid = read(withTransfers({ freeLeft: 0, hits: 1, hit: 6, confirms }));
     expect(paid.confirms.map((c) => [c.id, c.local, c.hit])).toEqual([["1", "Mon 6:02pm", 0], ["2", "Tue 9:10pm", 6]]);
-    expect(paid.confirms[1]!.moves).toEqual([{ out: "Faker", in: "ShowMaker" }, { out: "Bidi", in: "Faker" }]);
+    expect(paid.confirms[1]!.moves).toEqual([{ out: { name: "Faker", team: "T1" }, in: { name: "ShowMaker", team: "DK" } }, { out: { name: "Bidi", team: "KT" }, in: { name: "Faker", team: "T1" } }]);
     expect(read(withTransfers({ unlimited: true, confirms })).confirms.map((c) => c.hit)).toEqual([0, 0]);
   });
 
   test("a player with no figures yet comes after those with some, whatever the sort", () => {
-    const some = data.players.map((p) => (p.id === "kingen" ? { ...p, stats: { weekPoints: -2, form: -1, points: -3, ownedPct: 1 } } : p));
+    const some = data.players.map((p) => (p.id === "kingen" ? { ...p, stats: { points: -3, ownedPct: 1 } } : p));
     expect(listRows(data.squad, EMPTY_PLAN, some, { ...NO_FILTERS, sort: "points" }).map((p) => p.id)).toEqual(["kingen", "showmaker"]);
   });
 });
 
 describe("when Confirm is off", () => {
   const plan = swapSiwoo("kingen");
-  const block = (week: Partial<ServerWeek>, now: number) => html(<TransfersPage {...read(week)} initialPlan={plan} now={() => now} />).match(/transfers__block quiet">([^<]*)/)?.[1];
+  const block = (week: Partial<ServerWeek>, now: number) => html(<TransfersPage {...read(week)} initialPlan={plan} now={() => now} />).match(/save-bar__count">([^<]*)/)?.[1];
 
-  test("while next week loads, until its transfers open by the page's own clock", () => {
+  test("while next week loads, until its transfers open by the page's own clock, when the save bar counts the change again", () => {
     const opensAt = DEADLINE - 6 * 24 * MS_PER_HOUR;
     expect(block(withTransfers({ opensAt }), opensAt - MS_PER_MINUTE)).toBe(WORDS.loading);
-    expect(block(withTransfers({ opensAt }), opensAt)).toBeUndefined();
+    expect(block(withTransfers({ opensAt }), opensAt)).toBe(transfersReady(1));
   });
 
-  test("between the splits it says when they open, then to pick the new team first (spec/03)", () => {
+  test("between the splits it says when they open (spec/03)", () => {
     const opensAt = Date.UTC(2027, 6, 7, 7, 45);
-    expect(block({ startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) }, opensAt - MS_PER_HOUR)).toBe("Transfers open Wed 7 Jul 8:45am");
-    expect(block({ startsAnew: true }, DEADLINE - MS_PER_HOUR)).toBe(NEW_TEAM_FIRST);
+    expect(block({ startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) }, opensAt - MS_PER_HOUR)).toBe("Transfers open 7 Jul 8:45am");
   });
 });
 
@@ -141,13 +181,43 @@ test("a confirm sends each pick as the server gave him, one of the nine who has 
   expect(() => sentTransfers([{ out: "showmaker", in: "zeus" }], WEEK, MARKET.picks)).toThrow("showmaker");
 });
 
+describe("Remake (spec/06; approved/transfers/, What binds 16 to 18)", () => {
+  const REMAKE = { name: "Remake", effect: "freeTransfers" as const, problems: [] as ServerWeek["buffs"][number]["problems"], playedIn: null as number | null };
+  const withRemake = (remake: Partial<typeof REMAKE> = {}, week: Partial<ServerWeek> = {}): ServerWeek => ({ ...WEEK, ...week, buffs: [...WEEK.buffs, { ...REMAKE, ...remake }] });
+  const stateIn = (week: ServerWeek) => read(week).buffs?.map(({ name, state }) => [name, state]);
+
+  test("it alone is played here, its line said, and a season without it has no section", () => {
+    expect(read(withRemake()).buffs).toEqual([{ name: "Remake", effect: "freeTransfers", does: "Free, unlimited transfers this week", state: { kind: "available" } }]);
+    expect(read().buffs).toBeUndefined();
+  });
+
+  test("it says it is on, the week it was played, or why it can't be", () => {
+    expect(stateIn(withRemake({ problems: [{ rule: "alreadyUnlimited" }] }, { buff: "Remake" }))).toEqual([["Remake", { kind: "on" }]]);
+    expect(stateIn(withRemake({ playedIn: 3, problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }] }))).toEqual([["Remake", { kind: "played", week: 3 }]]);
+    expect(stateIn(withRemake({ problems: [{ rule: "oneBuffPerGameweek", playedBuffId: "Double Captain" }] }, { buff: "Double Captain" }))).toEqual([["Remake", { kind: "unavailable", why: "Double Captain on" }]]);
+    expect(stateIn(withRemake({ problems: [{ rule: "alreadyUnlimited" }] }))).toEqual([["Remake", { kind: "unavailable", why: WORDS.alreadyUnlimited }]]);
+    expect(stateIn(withRemake({ problems: [{ rule: "notInThisStage", stageId: "playoffs" }] }))).toEqual([["Remake", { kind: "unavailable" }]]);
+  });
+
+  test("the page offers Play; once on, transfers are Unlimited at no cost, and there is no Play or Cancel", async () => {
+    const page = async () => plain(await htmlAt(PATHS.transfers, { ...NO_SIGN_IN, signedIn: true }));
+    server.week = withRemake();
+    expectInOrder(await page(), [WORDS.buffs, "Remake", "Available", "Play"]);
+    server.week = withRemake({ problems: [{ rule: "alreadyUnlimited" }] }, { buff: "Remake", ...withTransfers({ unlimited: true, confirms: [{ confirm: 1, ...made("2027-01-19T09:00:00Z", [siwoo, kingen], [faker, showMaker]) }] }) });
+    const on = await page();
+    expectInOrder(on, [`${WORDS.freeTransfers}${WORDS.unlimited}`, `${WORDS.cost}0`, WORDS.free, "Remake", "On this week"]);
+    expect(on.slice(on.indexOf("On this week"))).not.toMatch(/Play|Cancel/);
+  });
+});
+
 test("each refusal says what didn't happen and why; one with no words is logged and said as a failure", async () => {
-  const refuse = (refusal: Refusal, did: "confirm" | "undo" = "confirm") =>
+  const refuse = (refusal: Refusal, did: Asking = "confirm") =>
     savedOrRefused<Refusal>(async () => Promise.reject(new ConvexError({ ...refusal })), (rule) => refusedLine(rule, did, ZONE), FAILED[did]);
   expect(await refuse({ rule: "overBudget", bank: -1 })).toEqual({ refused: "Not confirmed. You're over budget." });
   expect(await refuse({ rule: "nothingToUndo" }, "undo")).toEqual({ refused: "Not undone. Your transfers have changed." });
-  expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open Wed 7 Jul 8:45am." });
+  expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open 7 Jul 8:45am." });
   expect(await refuse({ rule: "tooManyWrites", kind: "transfers", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not confirmed. Too many tries. Try again Thu 9:00am." });
+  expect(await refuse({ rule: "buff", problems: [{ rule: "alreadyUnlimited" }] }, "play")).toEqual({ refused: "Not played. You can't play that buff this week." });
   const logged = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(await refuse({ rule: "noTransfers" })).toEqual({ refused: FAILED.confirm });
   expect(logged).toHaveBeenCalledOnce();

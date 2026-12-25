@@ -5,9 +5,9 @@ const FPL_LIKE = { privateLeagueCap: 25, privateLeagueSize: null }; // fixture v
 
 describe("autoLeagues", () => {
   test("a new manager joins Overall, their country's league and their team's", () => {
-    expect(autoLeagues({ country: "GB", favouriteTeamId: "t1" })).toEqual([
+    expect(autoLeagues({ country: "United Kingdom", favouriteTeamId: "t1" })).toEqual([
       { kind: "overall" },
-      { kind: "country", country: "GB" },
+      { kind: "country", country: "United Kingdom" },
       { kind: "team", teamId: "t1" },
     ]);
   });

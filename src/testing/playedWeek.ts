@@ -4,6 +4,7 @@ import type { WeekFigures } from "../../convex/gameweeks/weekFigures";
 import type { PlayedGame, PlayedPick, PlayedWeekSeries } from "../../convex/gameweeks/myPoints";
 import type { PlayedGames } from "../server/liveWeek";
 import type { MyPoints } from "../server/myPoints";
+import { MS_PER_HOUR } from "../../shared/time";
 import { WEEK } from "./serverWeek";
 
 const game = (number: number, points: number, counted: boolean, more: Partial<PlayedGame> = {}): PlayedGame => ({
@@ -11,7 +12,7 @@ const game = (number: number, points: number, counted: boolean, more: Partial<Pl
 });
 const pick = (key: string, team: string, points: number, games = [game(1, points, true)], coachResult?: number): PlayedPick => ({ key, team, points, games, coachResult });
 const series = (id: string, startedAt: number, picks: PlayedPick[], more: Partial<PlayedWeekSeries> = {}): PlayedWeekSeries => ({
-  id: id as Id<"series">, startedAt, teams: ["HLE", "T1"], score: [1, 2], final: true, picks, ...more,
+  id: id as Id<"series">, startedAt, endedAt: startedAt + 2 * MS_PER_HOUR, teams: ["HLE", "T1"], score: [1, 2], final: true, picks, ...more,
 });
 
 export const WEDNESDAY = Date.UTC(2027, 0, 13, 8);
@@ -28,7 +29,7 @@ export const GAMES: PlayedGames = {
 const held = (key: string, effectiveOwnership: number, counting: number) => ({ key, effectiveOwnership, counting, points: 0 });
 /** The week's figures over ten managers: seven of them have Faker counting, five as Captain. */
 export const FIGURES: WeekFigures = {
-  managers: 10, average: 21, captain: 14, highest: { points: 44, team: { entry: "e1" as Id<"entries">, teamName: "Baron Nashers" } },
+  managers: 10, average: 21, captain: 14, highest: { points: 44, team: { entry: "e1" as Id<"entries">, teamName: "Baron Nashers" } }, perfect: 61,
   picks: [held("player:Zeus", 0.31, 3), held("player:Faker", 0.95, 7), held("coach:T1", 0.2, 2), held("player:Canyon", 0.4, 4)],
 };
 export const WEEKS = { first: 2, latest: 4 };

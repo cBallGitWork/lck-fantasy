@@ -1,0 +1,108 @@
+/* The Series board (approved/series/, What binds 6 and 9): one table for both teams about a centre spine, each side
+   starting at the centre and running outwards. Here, what both tabs and the rosters share: a name, the role in the
+   spine, who to root for. Events is events.css, Player stats stats.css. Every value is a token. */
+/* A name (What binds 9): his team's bar and code, then his name. Every chip keeps the same inset, filled or not, so the
+   names of a column stand in one line. */
+.series__pl {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--m-series-chip);
+  padding: 0 var(--s-2);
+}
+.series__chip {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+/* A name too long for its place breaks under its code; it is never shrunk or cut. */
+.series__chip .series__nm {
+  flex-wrap: wrap;
+  gap: var(--s-1) calc(var(--s-2) - var(--m-rule-heavy));
+  min-width: 0;
+  font-size: var(--size-body);
+}
+.series__chip .series__nm-name {
+  font-size: var(--size-sub);
+}
+/* Yours stands on the yours fill, Home's for a series that holds your starter; there is no dot. */
+.series__pl--mine {
+  background: var(--lit);
+  color: var(--lit-ink);
+  --ink: var(--lit-ink);
+}
+.series__pl--mine .series__nm-bar {
+  box-shadow: 0 0 0 var(--m-rule) var(--keyline-pale);
+}
+/* A game he sat out. */
+.series__none {
+  font-size: var(--size-lead);
+  font-weight: var(--w-semi);
+}
+/* A role's icon over its word. */
+.series__spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  background: var(--bar);
+}
+.series__spine .series__label {
+  font-size: var(--size-small);
+}
+.series__spine-icon {
+  width: var(--m-series-stats-icon);
+  height: var(--m-series-stats-icon);
+}
+/* His place on a side: his name, his effective ownership quiet under it (What binds 15), then `Sub` and who to root for. */
+.series__who {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--m-rule-heavy);
+  min-width: 0;
+  padding: var(--s-1) calc(var(--s-2) - var(--m-rule-heavy));
+}
+.series__half--home .series__who {
+  align-items: flex-end;
+  text-align: right;
+}
+.series__half--away .series__who {
+  align-items: flex-start;
+}
+.series__half--home .series__nm {
+  justify-content: flex-end;
+}
+.series__eo {
+  font-size: var(--size-label);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+/* `Sub` under a sub's name, and who to root for before and during a series: green for, red against, each on the chip. */
+.series__under {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-2);
+  font-size: var(--size-sub);
+  line-height: var(--lh-tight);
+}
+.series__sub-word {
+  font-size: var(--size-small);
+  font-weight: var(--w-semi);
+}
+.series__root {
+  padding: 0 var(--s-1);
+  font-weight: var(--w-bold);
+}
+.series__root--for {
+  background: var(--chip);
+  color: var(--up);
+}
+.series__root--against {
+  background: var(--chip);
+  color: var(--down);
+}

@@ -1,0 +1,26 @@
+/* The calendar over a table yet to start: line-drawn, 32px, quiet. */
+.leagues__mark {
+  width: var(--s-6);
+  height: var(--s-6);
+  color: var(--quiet);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-fact);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A league's mark in the list. The tier crest takes a keyline where it would sink into the ground: the LEC's is dark,
+   the LCK's is the ground's own and unseen (What binds 22). A country's flag has the same line round it. */
+.leagues__mark-crest {
+  filter: drop-shadow(var(--m-rule) 0 0 var(--keyline)) drop-shadow(calc(-1 * var(--m-rule)) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule) 0 var(--keyline))
+    drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline));
+}
+.leagues__mark-flag {
+  width: var(--m-leagues-list-flag);
+  box-shadow: 0 0 0 var(--m-rule) var(--keyline);
+}
+@media (max-width: 1240px) {
+  .leagues__mark-flag {
+    width: var(--m-leagues-list-flag-phone);
+  }
+}

@@ -1,99 +1,90 @@
 import { useId, useState } from "react";
-import { Columns, Flag, HangulBanner, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark } from "../../parts";
-import { KOREAN } from "../../../shared/region";
+import { cx, FootBar, HEADS, Empty, PageFrame, TabPanel, Tabs } from "../../parts";
 import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
-import type { FollowState, ProfileData, ProfileManager } from "./fixtures";
+import { Cheers, Leagues } from "./columns";
+import type { FollowState, ProfileData } from "./fixtures";
+import { FollowKey, ProfileHead } from "./head";
 import "./profile.css";
 import { ProfileHistory } from "./ProfileHistory";
 import { ProfilePoints } from "./ProfilePoints";
-import { ProfileSide } from "./ProfileSide";
 import { ProfileTransfers } from "./ProfileTransfers";
-import { nextFollow } from "./rules";
-import { FOLLOW_LABEL, TAB_NAMES, TABS, WORDS } from "./words";
+import { TAB_NAMES, TABS, WORDS } from "./words";
 
 export type ProfileTab = (typeof TABS)[number];
 
+/** Following unfollows; Follow sends a request; Requested cancels it, with no confirm (spec/14). */
+export function nextFollow(state: FollowState): FollowState {
+  if (state === "follow") return "requested";
+  if (state === "following" || state === "requested") return "follow";
+  return state;
+}
+
 /**
- * A manager's profile (docs/design/approved/profile/): the hangul banner, then Points, History and
- * Transfers, with her leagues beside each. Fed by props; the fixture feeds it until the backend does.
+ * A manager's profile (docs/design/approved/profile/): the head, its left side whose page it is and their Overall
+ * line, its right the week's figures, on Points alone, and Follow; under a heavy rule the tabs, Points, History and
+ * Transfers; then the week's cheers and jeers beside their leagues. No side column. On a phone it is one column and Follow is pinned in
+ * the foot bar. A manager with no week past a deadline has no points, history or transfers yet.
  */
 export function ProfilePage({
   data,
   account,
   initialTab = "Points",
-  initialWeek = data.currentWeek,
+  weekNo,
+  onWeek,
   onFollow,
   signedOut = false,
 }: {
-  data: ProfileData;
+  data: Omit<ProfileData, "currentWeek">;
   /** Your team's name, for the account menu; null for a visitor. */
   account: string | null;
   initialTab?: ProfileTab;
-  initialWeek?: number;
-  /** Tells the backend the follow key was pressed, with the state it moves to. */
-  onFollow?: (next: FollowState) => void;
+  /** The week on show; none before the manager's first. */
+  weekNo: number | undefined;
+  onWeek: (week: number) => void;
+  /** The follow key was pressed, with the state it moves to. */
+  onFollow: (next: FollowState) => void;
   /** Known signed out: Follow opens the signed-out window, and Log in comes back here (spec/12, Home). */
   signedOut?: boolean;
 }) {
   const [tab, setTab] = useState<ProfileTab>(initialTab);
-  const [weekNo, setWeekNo] = useState(initialWeek);
-  const [follow, setFollow] = useState(data.manager.follow);
   const tabsId = useId();
+  const { follow } = data.manager;
   const week = data.weeks.find((w) => w.week === weekNo);
-  if (!week) throw new Error(`No Week ${weekNo} on ${data.manager.name}'s profile`);
+  if (weekNo !== undefined && !week) throw new Error(`No Week ${weekNo} on ${data.manager.team}'s profile`);
   const hasWeek = (n: number) => data.weeks.some((w) => w.week === n);
 
   const [askingIn, setAskingIn] = useState(false);
-  const pressFollow = () => {
-    if (signedOut) return setAskingIn(true);
-    const next = nextFollow(follow);
-    setFollow(next);
-    onFollow?.(next);
-  };
+  const pressFollow = () => (signedOut ? setAskingIn(true) : onFollow(nextFollow(follow)));
   const openWeek = (n: number) => {
-    setWeekNo(n);
+    onWeek(n);
     setTab("Points");
   };
 
+  const onPoints = tab === "Points" ? week : undefined;
   return (
-    <PageFrame screen="profile" account={account} sponsorNoted>
-      <Banner manager={data.manager} follow={follow} onFollow={pressFollow} />
-      <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
-      <Columns className="profile__grid">
+    <PageFrame screen="profile" account={account}>
+      <ProfileHead manager={data.manager} week={onPoints} follow={follow} onFollow={pressFollow} onWeek={onWeek} hasPrev={week !== undefined && hasWeek(week.week - 1)} hasNext={week !== undefined && hasWeek(week.week + 1)} />
+      <div className="profile__body">
+        <div className="profile__tabs">
+          <Tabs display id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
+        </div>
         <TabPanel id={tabsId} className="profile__main">
-          {tab === "Points" && <ProfilePoints week={week} hasPrev={hasWeek(weekNo - 1)} hasNext={hasWeek(weekNo + 1)} onWeek={setWeekNo} />}
-          {tab === "History" && <ProfileHistory rows={data.history} buffsLeft={data.buffsLeft} pastSeasons={data.pastSeasons} onOpenWeek={openWeek} />}
+          {!week && tab !== "Transfers" && <Empty title={HEADS.noPoints} />}
+          {onPoints && <ProfilePoints week={onPoints} />}
+          {week && tab === "History" && <ProfileHistory rows={data.history} buffsLeft={data.buffsLeft} pastSeasons={data.pastSeasons} onOpenWeek={openWeek} />}
           {tab === "Transfers" && <ProfileTransfers weeks={data.transfers} />}
         </TabPanel>
-        <aside className="profile__side">
-          <ProfileSide leagues={data.leagues} cheers={tab === "Points" ? { week: week.week, list: week.cheers } : undefined} />
-        </aside>
-      </Columns>
-      <SponsorNote />
+      </div>
+      <div className={cx("profile__columns", !onPoints && "profile__columns--alone")}>
+        {onPoints?.cheers && <Cheers week={onPoints.week} list={onPoints.cheers} />}
+        <Leagues leagues={data.leagues} />
+      </div>
+      {follow !== "self" && (
+        <FootBar label={data.manager.team}>
+          <FollowKey follow={follow} onFollow={pressFollow} />
+        </FootBar>
+      )}
       {askingIn && <SignedOutWindow onClose={() => setAskingIn(false)} />}
     </PageFrame>
-  );
-}
-
-/** The hangul banner (spec/13): the team name in hangul in the favourite team's colours, in English, the manager, her Overall tier (spec/08), and the follow key. With no hangul, as in the LEC, the team name alone (Craig, 17 Nov 2026; spec/16). */
-function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow: FollowState; onFollow: () => void }) {
-  const hangul = KOREAN && manager.hangul;
-  return (
-    <header className="profile__banner">
-      <h1 className="profile__hangul">{hangul ? <HangulBanner hangul={hangul} team={manager.favouriteTeam} /> : manager.teamName}</h1>
-      <p className="profile__team">
-        {hangul && <b>{manager.teamName}</b>}
-        <span className="profile__name">
-          <Flag country={manager.country} className="profile__flag" />
-          {manager.name}
-        </span>
-      </p>
-      <TierMark standing={manager.overall} className="profile__tier" />
-      {follow !== "self" && (
-        <span className="profile__follow">
-          <OutlinedKey onClick={onFollow}>{FOLLOW_LABEL[follow]}</OutlinedKey>
-        </span>
-      )}
-    </header>
   );
 }

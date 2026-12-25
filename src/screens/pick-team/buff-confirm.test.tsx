@@ -3,10 +3,11 @@
 // the buff's name, its one line, then Cancel or Play. Nothing changes until its Play.
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { expect, test } from "vitest";
-import { expectInOrder, html, text } from "../../testing/render";
+import { expectInOrder, html, noop, text } from "../../testing/render";
 import { Buffs } from "./Buffs";
 import { PICK_TEAM_DATA, SAVED_TEAM } from "./fixtures";
-import { changeCount, type PickAction, type PickState } from "./rules";
+import { changeCount, type PickAction, type PickState } from "./model";
+import { PickTeamView } from "./PickTeam";
 import { NONE_TAPPED, reduce, view } from "./pick-team.setup";
 
 const SHEET = 'role="dialog"';
@@ -40,9 +41,9 @@ test("Play opens the sheet: the buff's name, its one line, then Cancel and Play;
   expect(changeCount(asked.saved, asked.draft, asked.landed)).toBe(0);
   expect(html(view(NONE_TAPPED))).not.toContain(SHEET);
   expect(html(view(asked))).toContain(SHEET);
-  expectInOrder(text(view(asked)), ["Play Double Captain?", PICK_TEAM_DATA.buffs[1]!.does, "Cancel", "Play"]);
-  // Every buff still says Available behind it.
-  expect(text(view(asked)).match(/Available/g)).toHaveLength(2);
+  expectInOrder(text(view(asked)), ["Play Double Captain?", PICK_TEAM_DATA.buffs[0]!.does, "Cancel", "Play"]);
+  // The buff still says Available behind it.
+  expect(text(view(asked)).match(/Available/g)).toHaveLength(1);
 });
 
 test("Play then Cancel leaves every buff unplayed, and the sheet shut", () => {
@@ -50,19 +51,21 @@ test("Play then Cancel leaves every buff unplayed, and the sheet shut", () => {
   expect(kept.draft).toBe(SAVED_TEAM);
   expect(kept.asking).toBeUndefined();
   expect(html(view(kept))).not.toContain(SHEET);
-  expect(text(view(kept)).match(/Available/g)).toHaveLength(2);
+  expect(text(view(kept)).match(/Available/g)).toHaveLength(1);
 });
 
-test("Play then the sheet's Play plays it and greys the others", () => {
+test("Play then the sheet's Play plays it, and greys any other buff", () => {
   const played = press(asked, sheet, "onPlay");
   expect(played.draft.buff).toBe("doubleCaptain");
   expect(played.asking).toBeUndefined();
-  const out = text(view(played));
+  // Double Captain is Pick Team's only buff now, so the kept Bench Boost stands in for another.
+  const two = { ...PICK_TEAM_DATA, buffs: [{ name: "Bench Boost", does: "", here: "benchBoost" as const }, ...PICK_TEAM_DATA.buffs] };
+  const out = text(<PickTeamView data={two} state={played} dispatch={noop} />);
   expect(out).not.toContain("Play Double Captain?");
   expectInOrder(out, ["Bench Boost", "Unavailable", "Double Captain", "On this week"]);
 });
 
 test("a buff already on this week asks nothing more", () => {
-  const on = reduce(NONE_TAPPED, { type: "playBuff", buff: "benchBoost" });
+  const on = reduce(NONE_TAPPED, { type: "playBuff", buff: "doubleCaptain" });
   expect(reduce(on, { type: "askBuff", buff: "doubleCaptain" })).toBe(on);
 });

@@ -296,6 +296,62 @@ describe("the live site's timer finishes a week (#758)", () => {
     });
   });
 
+  test("Split 1's last gameweek turning final keeps Overall's Legend and Rise (spec/08, Legend and Rise)", async () => {
+    const { t, season, ace, bea, sundayEnds, row, loadSunday, runAt, over } = await live();
+    await t.run(async (ctx) => {
+      const { splits } = (await ctx.db.get(season))!;
+      await ctx.db.patch(season, { splits: [...splits, { number: 2, name: "Split 2" }] });
+      for (const later of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).gt("number", 1)).collect()) await ctx.db.patch(later._id, { split: 2 });
+    });
+    const groups = async () => (await t.run((ctx) => ctx.db.query("overallGroups").collect())).map(({ entry, group }) => [entry, group]);
+    await runAt(DEADLINE);
+    await loadSunday();
+    await over("wednesday");
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect((await row()).state).toBe("final");
+    expect(await groups()).toEqual([[ace, "legend"], [bea, "rise"]]);
+  });
+
+  // spec/08, The Leagues page: Overall's Captains and buffs by tier, from gameweek 2.
+  test("the next week's deadline counts Captains and buffs by tier, in the tiers held then; the first week's counts none", async () => {
+    const { t, season, sundayEnds, loadSunday, runAt, over } = await live();
+    const panel = (gameweek: number) => t.query(api.leagues.tierPicksStore.tierPicksOf, { ...LCK, gameweek });
+    await runAt(DEADLINE);
+    await loadSunday();
+    await over("wednesday");
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await panel(1)).toBeNull();
+    expect(await panel(2)).toBeNull();
+    // Its price move has run, which a week's first step waits for.
+    await t.run((ctx) => ctx.db.insert("priceMoves", { season, gameweek: 2, at: DEADLINE + 7 * MS_PER_DAY, moved: 0 }));
+    await runAt(DEADLINE + 7 * MS_PER_DAY);
+    const counted = (await panel(2))!.rows.filter(({ managers }) => managers > 0);
+    // Of two, 1st is Gold and 2nd is Iron.
+    expect(counted.map(({ tier, managers, captain }) => [tier, managers, captain?.share])).toEqual([["gold", 1, 100], ["iron", 1, 100]]);
+    await runAt(DEADLINE + 7 * MS_PER_DAY + MS_PER_HOUR);
+    expect(await t.run((ctx) => ctx.db.query("tierPicks").collect())).toHaveLength(1);
+  });
+
+  test("a tier count that fails doesn't hold up the week: its step goes on, and the admin is told", async () => {
+    const { t, season, sundayEnds, alerts, loadSunday, runAt, over } = await live();
+    await runAt(DEADLINE);
+    await loadSunday();
+    await over("wednesday");
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await alerts()).toEqual([]);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("priceMoves", { season, gameweek: 2, at: DEADLINE + 7 * MS_PER_DAY, moved: 0 });
+      // A gameweek holds one count: a second is a data fault its read throws on.
+      for (let i = 0; i < 2; i++) await ctx.db.insert("tierPicks", { season, gameweek: 2, rows: [] });
+    });
+    await runAt(DEADLINE + 7 * MS_PER_DAY);
+    expect(await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 2 })).toMatchObject({ managers: 2 });
+    expect(await alerts()).toEqual([{ kind: "weekStuck", message: expect.stringContaining("gameweek 2's Captains and buffs by tier weren't counted") }]);
+  });
+
   test("who holds each pick is counted at the deadline, with no table moved; the Average and Highest come with the first final series, and the auto-subs with the last", async () => {
     const { t, ace, wednesdayEnds, sundayEnds, points, row, loadSunday, runAt, over } = await live();
     const figures = () => t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 });

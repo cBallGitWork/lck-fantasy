@@ -1,16 +1,20 @@
 // Stats' counts (spec/12, Stats): each pick's gameweek counted as its points are stored (weekFigures.ts), and the
-// season read back from those rows, with prices, form and owned.
+// season read back from those rows, with prices, form and owned; and each pick's points per series (#887).
+import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
-import { query, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internal } from "../_generated/api";
+import { internalAction, internalMutation, internalQuery, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { goldLeadEarned, isQuickWin, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
-import { pickKey, type Squad, pickKeysOf } from "../squads/squad";
-import { findSeason, pricedPickKey, priceRowsOf, seasonArgs } from "../world/season";
+import type { StoredPickSeries } from "../stats/storedSeries";
+import { pickKey, type Roster, type Squad, pickKeysOf } from "../squads/squad";
+import { findSeason, marketAt, pricedPickKey, priceRowsOf, pricesFor, seasonArgs } from "../world/season";
 import { sum } from "../../shared/sum";
 import { gameweeksOf } from "./gameweek";
+import { storedWeekSeries } from "./pointsStore";
 import { pricedRoster, type RosterPick } from "./seasonSchedule";
-import type { PickStats } from "./weekStatsTable";
-import type { PickSeries, ScoringRules, WeekGames } from "./weekPoints";
+import type { PickStats, SeriesPoint } from "./weekStatsTable";
+import { pickSeriesPoints, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
 
 /** A quadra or a penta counts as Quadra+. */
 const QUADRA = 4;
@@ -78,6 +82,102 @@ export async function keepStats(ctx: MutationCtx, week: { season: Id<"seasons">;
   else await ctx.db.replace(before._id, { ...week, managers, picks });
 }
 
+/** A gameweek's series as `storedGameweek` reads them; only the final ones count. */
+type WeekSeries = readonly { id: Id<"series">; row: Doc<"series">; startedAt: number; isFinal: boolean; picks: ReadonlyMap<string, StoredPickSeries> }[];
+
+/** Each pick's points in each of a gameweek's final series, and each player on either team's `roster` who played none of it. */
+export function seriesPointsOf(series: WeekSeries, codes: ReadonlyMap<Id<"teams">, string>, roster: Roster, rules: ScoringRules): SeriesPoint[] {
+  return series.filter((one) => one.isFinal).flatMap(({ id, row, startedAt, picks }) => {
+    const teams = row.teams.map((team) => codes.get(team));
+    const opponentOf = (team: string | undefined) => {
+      const other = teams.find((one) => one !== team);
+      if (team === undefined || other === undefined) throw new Error(`Series ${id} has no other team for ${team ?? "a pick with no team"}.`);
+      return other;
+    };
+    const firstGame = Math.min(...[...picks.values()].flatMap((one) => one.games.map((game) => game.gameNumber)));
+    const played = [...picks].map(([key, one]): SeriesPoint => ({
+      key,
+      series: id,
+      startedAt,
+      opponent: opponentOf(one.games[0]?.team ?? roster.get(key)?.teamId),
+      started: one.games.some((game) => game.gameNumber === firstGame),
+      champions: "wonSeries" in one ? [] : one.games.map((game) => game.champion),
+      points: pickSeriesPoints(one, rules).points,
+    }));
+    const benched = [...roster]
+      .filter(([key, pick]) => pick.role !== "coach" && teams.includes(pick.teamId) && !picks.has(key))
+      .map(([key, pick]): SeriesPoint => ({ key, series: id, startedAt, opponent: opponentOf(pick.teamId), started: false, champions: [], points: 0 }));
+    return [...played, ...benched];
+  });
+}
+
+/** A gameweek's series points kept, in place of those before: a corrected series' replace its old ones, and an
+ *  unchanged one writes nothing. */
+export async function keepSeriesPoints(ctx: MutationCtx, week: { season: Id<"seasons">; gameweek: number }, points: readonly SeriesPoint[]): Promise<void> {
+  const idOf = ({ key, series }: Pick<SeriesPoint, "key" | "series">) => `${series} ${key}`;
+  const before = new Map((await ctx.db.query("seriesPoints").withIndex("by_gameweek", (q) => q.eq("season", week.season).eq("gameweek", week.gameweek)).collect()).map((row) => [idOf(row), row]));
+  for (const point of points) {
+    const row = { ...week, ...point };
+    const old = before.get(idOf(point));
+    before.delete(idOf(point));
+    if (old === undefined) await ctx.db.insert("seriesPoints", row);
+    else if (!sameSeriesPoint(old, point)) await ctx.db.replace(old._id, row);
+  }
+  for (const gone of before.values()) await ctx.db.delete(gone._id);
+}
+
+const sameSeriesPoint = (a: SeriesPoint, b: SeriesPoint): boolean =>
+  a.startedAt === b.startedAt && a.opponent === b.opponent && a.started === b.started && a.points === b.points && a.champions.join() === b.champions.join();
+
+/** Every gameweek with points stored, in every season. */
+export const weeksWithPoints = internalQuery({
+  args: {},
+  handler: async (ctx): Promise<{ season: Id<"seasons">; gameweek: number }[]> => {
+    const weeks = await Promise.all((await ctx.db.query("seasons").collect()).map((season) => gameweeksOf(ctx, season._id)));
+    return weeks.flat().filter((row) => row.pointsIn === true).map((row) => ({ season: row.season, gameweek: row.number }));
+  },
+});
+
+/** A gameweek's series points kept from its stored games, as storing its points keeps them. */
+export const fillWeekSeries = internalMutation({
+  args: { season: v.id("seasons"), gameweek: v.number() },
+  handler: async (ctx, week): Promise<null> => {
+    const { series, codes, rules } = await storedWeekSeries(ctx, week.season, week.gameweek);
+    const { roster } = await marketAt(ctx, week.season, week.gameweek);
+    await keepSeriesPoints(ctx, week, seriesPointsOf(series, codes, roster, rules));
+    return null;
+  },
+});
+
+/** Series points kept for every gameweek stored before they were (#887), a gameweek a run; run once by hand on each
+ *  site, `npx convex run gameweeks/weekStats:fillSeriesPoints`. Run again, it writes nothing new. */
+export const fillSeriesPoints = internalAction({
+  args: {},
+  handler: async (ctx): Promise<number> => {
+    const weeks = await ctx.runQuery(internal.gameweeks.weekStats.weeksWithPoints, {});
+    for (const week of weeks) await ctx.runMutation(internal.gameweeks.weekStats.fillWeekSeries, week);
+    return weeks.length;
+  },
+});
+
+/** One series of a pick's season, as his card reads it, with his price that gameweek; null where none is stored. */
+export type PickSeriesPoints = Omit<SeriesPoint, "key"> & { gameweek: number; won: number | null };
+
+/** A player's or coach's season by series, by his `pickKey`, oldest first, the same for everyone, signed in or not;
+ *  null for a season not stored. */
+export const seasonSeries = query({
+  args: { ...seasonArgs, key: v.string() },
+  handler: async (ctx, { competition, year, key }): Promise<PickSeriesPoints[] | null> => {
+    const found = await findSeason(ctx, competition, year);
+    if (found === null) return null;
+    const rows = await ctx.db.query("seriesPoints").withIndex("by_pick", (q) => q.eq("season", found.season._id).eq("key", key)).collect();
+    const prices = (await priceRowsOf(ctx, found.season._id)).filter((row) => pricedPickKey(row) === key);
+    return rows.map(({ gameweek, series, startedAt, opponent, started, champions, points }) => ({
+      gameweek, series, startedAt, opponent, started, champions, points, won: pricesFor(prices, gameweek).get(key) ?? null,
+    }));
+  },
+});
+
 /** A player or coach as Stats lists him, whatever the span. */
 export type StatsPick = RosterPick & {
   /** His price's last weekly move, in won; 0 for none since his split's first price. */
@@ -103,8 +203,7 @@ export const seasonStats = query({
     const { season } = found;
     const { gameweek, picks } = await pricedRoster(ctx, args, season._id, await gameweeksOf(ctx, season._id), await now(ctx));
     const rows = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season._id)).collect();
-    const last = rows.at(-1);
-    const owners = new Map(last?.picks.map((pick) => [pick.key, pick.owners]));
+    const ownedOf = ownedShares(rows.at(-1));
     const moves = await lastMoves(ctx, season._id, gameweek);
     const newestFirst = [...rows].reverse().map((row) => new Map(row.picks.map((pick) => [pick.key, pick])));
     const formOf = (key: string) => {
@@ -114,7 +213,7 @@ export const seasonStats = query({
     return {
       picks: picks.map((pick) => {
         const key = pickKey(pick);
-        return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: last === undefined || last.managers === 0 ? null : (owners.get(key) ?? 0) / last.managers };
+        return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: ownedOf(key) };
       }),
       weeks: rows.flatMap((row) => {
         const played = row.picks.filter((pick) => pick.games > 0).map(({ key, games, series, seriesWon, points, lines }) => ({ key, games, series, seriesWon, points, lines }));
@@ -123,6 +222,12 @@ export const seasonStats = query({
     };
   },
 });
+
+/** Each pick's share of the managers who held him at a gameweek's deadline, 0 to 1, from that week's counts; null before the first. */
+export function ownedShares(week: Doc<"weekStats"> | null | undefined): (key: string) => number | null {
+  const owners = new Map(week?.picks.map((pick) => [pick.key, pick.owners]));
+  return (key) => (!week || week.managers === 0 ? null : (owners.get(key) ?? 0) / week.managers);
+}
 
 /** What each price's newest row up to `gameweek` moved it by, where a weekly move stored that row. */
 async function lastMoves(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<Map<string, number>> {

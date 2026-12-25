@@ -4,6 +4,8 @@ The signed-in start page, at 1440 and at 390. A manager reaches it from **Home**
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Home redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 27 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. Names, teams and numbers are made up ([../shared.js](../shared.js)): the evening before Week 4's deadline with Week 3 final, Baron Steal FC in the LCK (Pick Team's own squad) and Baron Steal EU in the LEC. Earlier approvals: 13 Nov 2026, the first picture; 27 Nov 2026, "Yes, save it", the redraw this one replaces.
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): the lineup, the week's block, All managers, the week's series, Leagues and Following. On a phone the week's series starts shut, and a tap on its band opens it. Following names the team only. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 **Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 
 ## Files
@@ -24,8 +26,8 @@ Their facts hold; their look and layout are this picture's when the state is bui
 | File | Shows |
 |---|---|
 | `1440-idle.png`, `home.html?s=idle` | Nothing live: Tuesday evening before Week 4's deadline |
-| `1440-boost.png`, `home.html?s=idle&b=bb` | Bench Boost played for Week 4, before the deadline |
-| `1440-boost-live.png`, `home.html?b=bb` | Bench Boost on in the live week |
+| `1440-boost.png`, `home.html?s=idle&b=bb` | Bench Boost played for Week 4, before the deadline; dropped since (What binds 9) |
+| `1440-boost-live.png`, `home.html?b=bb` | Bench Boost on in the live week; dropped since |
 | `home.html`, no picture | A series live: Saturday of Week 3, T1 v DK in game 2. Its picture was `1440.png` until this one replaced it |
 
 `render.js` draws these; their styles are Pick Team's (`../pick-team/base.css`, `look.css`).
@@ -41,7 +43,7 @@ The reference shots were of Craig's signed-in pages, so they are not in the repo
 
 ## What binds
 
-1. **Head, left:** the region's badge and the team's name on one line; the name steps down in size to fit and is never cut. Under it Overall as one line: the tier's crest, `Overall`, the tier, the rank as a plain number (`48,211`), its move on a small flat chip. Under that, `Next deadlines`: three thin rows, the week at the left, the date and time at the right, with no day (`Week 5`, `27 Jan 7:45am`). No points to the next tier here (spec/08 keeps that on Points).
+1. **Head, left:** the region's badge and the team's name on one line; the name steps down in size to fit and is never cut. Under it Overall as one line: the tier's crest, `Overall`, the tier, the rank as a plain number (`48,211`), its move on a small flat chip. From the season's second split, your rank in the split being played stands on a second line under it ([picture](../leagues/split-rank.png); Craig, 24 Dec 2026). Under that, `Next deadlines`: three thin rows, the week at the left, the date and time at the right, with no day (`Week 5`, `27 Jan 7:45am`). No points to the next tier here (spec/08 keeps that on Points).
 2. **The object, a series live:** not drawn in this look. Its facts are the 27 Nov picture's: the `Live` tag, the score, the game and series length, **Live ›**; the stream, muted, 16:9; `Streams` with `More ▾` and the picker's rows; then `Your players`: each of your players in this series with his points so far. The Captain's figure is the series' own points, before ×1.5, as Points shows a series.
 3. **The object, nothing live:** `Week N lineup` across the page under a heavy rule. The seven starters in one row, a thin rule between: Top, Jungle, Mid, Bot, Support, Flex, Coach. Each, top to bottom: his role's icon and the role (the Flex with his own, `Flex · Top`); his shirt on a tile of his team's colour, the gold C on the Captain's tile; his team's bar, the team's code over his name; one line for each of his series that week: day, `v`, the opponent's crest and code. `Not starting` and its day is a dark strip across the foot of his tile, its words and triangle yellow; no frame goes round him. Under the seven, one row: `Bench`, then the two bench players in their order, each with his number, role icon and role, a small shirt tile, team bar, code and name.
 4. **Under the lineup, three columns that end level**, a thin rule between: the last final week over All managers; the week's series; Leagues over Following.
@@ -50,7 +52,7 @@ The reference shots were of Craig's signed-in pages, so they are not in the repo
 7. **The week's block:** titled with its week, **Points ›** beside the title; the total as the block's large figure with its tag under it (`Final`), Average at its left and Highest at its right. **All managers** is its own block under it, in two groups, each under a band naming its week: `Week 3` holds Star and Flop, each with points and effective ownership (`19 pts`, `9% owned`); `Week 4 so far` holds Most captained as a share, Most bought and Most sold as counts. Every row is the one size: the mark, the word over the player (team bar, code, name), the figure at the right.
    Star, Flop, Most captained, Most bought and Most sold each carry their mark before the word (Craig, 27 Nov 2026: "Yes, keep them"): a gold star, a red falling line, the Captain's C, a plus in a ring, a minus in a ring.
 8. **Leagues:** each league's rank, a plain number, and its move on a chip; Overall left out since the head shows it; **All leagues ›** beside the title.
-9. **A played buff:** not drawn in this look. Its facts are the older pictures': before the deadline a row with the deadline, carrying the buff's gold icon as on Pick Team (Craig, 27 Nov 2026), and a tag by the lineup's title; Bench Boost puts the bench in the lineup as two more starters (`1. Mid`, `2. Jungle`) and drops the bench row. In the week it is on, a tag by the week's total.
+9. **A played buff:** not drawn in this look. Its facts are the older pictures': before the deadline a row with the deadline, carrying the buff's gold icon as on Pick Team (Craig, 27 Nov 2026), and a tag by the lineup's title. Bench Boost was dropped after this picture (Craig, 24 Dec 2026, spec/06): its states aren't built. In the week it is on, a tag by the week's total.
 10. **The week's series:** titled with its week. By day, the day named once at the left of its first row, a thin rule between days. Each series is mirrored about its time: code, crest, time, crest, code. A series that holds one of your starters has its time filled. At 1440 his role's icon stands beside his team, on the outer side of the row; the Captain's small gold C and, on the series he may not start, the warning triangle stand beside his icon, never on it. Starters only, never the bench. No key or legend says what the marks mean.
 11. **Following:** the title, its week, **Following ›**. Each row: the manager's name; under it the series, crest and code, `v`, crest and code, with the points they took in it on the same line (`GEN v KT 20 pts`); **Cheer / Jeer ›** at the right. No cheer or jeer you received is shown on Home.
 12. **Crests and shirts:** a crest is never under 22px. One that would sink into the region's ground sits on a pale disc: DK in the LCK, KC and MKOI in the LEC. A shirt on a near-black tile (G2) has a pale edge; every other shirt a dark one. Role icons are 20px or more, all in the text colour.
@@ -59,7 +61,7 @@ The reference shots were of Craig's signed-in pages, so they are not in the repo
 
 On a phone (390):
 
-15. **Top:** the wordmark, the region switcher and the account on one row; the eight pages in two rows of four, each 44 high. Nothing slides.
+15. **Top:** the wordmark, the region switcher and the account on one row; then one row of four pages and **More** ([plate.md](../../plate.md), The phone). Nothing slides.
 16. **Head, one column:** the badge and name; Overall on one row; `Week N deadline` and its time; the countdown; Free transfers; the warning, on two lines (the player, then `Not starting` and the day) with `›` at the right.
 17. **Pick Team and Transfers are pinned** in a bar at the foot of the screen, and are not in the head.
 18. **The lineup is seven rows:** the shirt tile, the role's icon, then three lines: the role, the team's code and the name, his series on one line (`Wed v DK · Sat v NS`). The C sits on the tile; `Not starting` and its day is a dark tag at the end of the role's line. Three starters show above the pinned bar on a screen 844 high. The bench is two rows under its own title.
@@ -97,7 +99,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/08, spec/1
 ## Not drawn
 
 - A series live: the stream, its picker and your players (rule 2).
-- A played buff: Bench Boost, Double Captain, Limitless (rule 9).
+- A played buff: Double Captain, Limitless (rule 9).
 - Two or more starters who may not play: one row each, stacked.
 - The tier's other states: Unranked, a division tier, Master or Grandmaster, Challenger.
 - Star and Flop before gameweek 1 is final (spec/12 hides them).

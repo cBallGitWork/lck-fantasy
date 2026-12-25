@@ -3,12 +3,12 @@
 import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
-import { KOREAN, REGION } from "../../../../shared/region";
+import { REGION } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, STARTERS } from "../facts";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEPS, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
 
-/** Faker's price in the prices example, before his one step up. */
+/** Faker's price in the prices example, before he goes up. */
 const PRICE_EXAMPLE = 15_000_000;
 
 /** A Captain's minus score, shown rounding towards zero. */
@@ -49,8 +49,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       { id: "flex", title: "The Flex", blocks: [{ list: ["Your sixth starter can be a player from any position, so a second Mid is fine. The coach can't be your Flex."] }] },
       {
         id: "coach",
-        title: KOREAN ? "The coach 감독" : "The coach",
-        blocks: [{ list: [`Your seventh starter is a whole ${REGION.name} team, shown by its head coach${KOREAN ? " (감독 is Korean for coach)" : ""}. It scores for what the team does, not for its players' points.`, "If that team changes head coach during the season, your pick stays and shows the new one."] }],
+        title: "The coach",
+        blocks: [{ list: [`Your seventh starter is a whole ${REGION.name} team, shown by its head coach. It scores for what the team does, not for its players' points.`, "If that team changes head coach during the season, your pick stays and shows the new one."] }],
       },
       {
         id: "captain",
@@ -115,9 +115,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Once Split 1 ends, transfers are locked until 2 weeks before Split 2's first deadline. Then they're free and unlimited.",
-              "In Split 2 you pick your team again. You start with an empty squad, the full budget and new prices.",
-              "If you don't save a new team by Split 2's first deadline, you keep your Split 1 team at the new prices. If it's over budget or over the limit per team, Flol fixes it at no points cost.",
-              "To fix it, Flol first sells the most expensive extra from each team over the limit. Then it sells your most expensive picks until you're within budget. Each one is replaced by the cheapest who fits in the same position.",
+              "In Split 2 you pick your team again. Your Split 1 team is wiped, and you start with an empty squad, the full budget and new prices.",
+              "If you don't save a new team by Split 2's first deadline, you score zero that week. You can still pick one for the next week, free and unlimited.",
             ],
           },
         ],
@@ -129,13 +128,19 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Every player and coach has a price. Prices change once a week, at the deadline.",
-              `If lots of people playing Flol buy a player, his price goes up ${formatWon(PRICE_STEP)}; if lots sell, it goes down ${formatWon(PRICE_STEP)}.`,
-              `If buying and selling don't move him, his form does: scoring well lately pushes his price up ${formatWon(PRICE_STEP)}, and scoring badly pulls it down ${formatWon(PRICE_STEP)}.`,
+              `If lots of people playing Flol buy a player, his price goes up; if lots sell, it goes down. The more who do, the bigger the change: ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
+              `If buying and selling don't move him, his form does: scoring well lately pushes his price up, and scoring badly pulls it down, by ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
               "A player hardly anyone picks slowly gets cheaper. No price drops below a set minimum.",
               "Sell a player or coach and you get what you paid plus half of any rise, rounded down to ₩0.1m. A fall comes off in full. Bought at ₩15m, Faker sells for ₩15.2m at ₩15.4m, or ₩14.6m at ₩14.6m.",
             ],
           },
-          { ex: `Say lots of people bought Faker, T1's star Mid, in Week 2, and he scored 22, more than any other Mid. Buying counts before form, and a price moves one step a week at most: at the Week 3 deadline his price went up ${formatWon(PRICE_STEP)}, from ${formatWon(PRICE_EXAMPLE)} to ${formatWon(PRICE_EXAMPLE + PRICE_STEP)}.` },
+          {
+            ex: [
+              "Say a huge number of people bought Faker, T1's star Mid, in Week 2, and he scored 22, more than any other Mid. Buying counts before form, and a price changes once a week at most: at the Week 3 deadline his price went up ",
+              { rise: formatWon(PRICE_STEPS.biggest) },
+              `, from ${formatWon(PRICE_EXAMPLE)} to ${formatWon(PRICE_EXAMPLE + PRICE_STEPS.biggest)}.`,
+            ],
+          },
           { link: "priceChanges" },
         ],
       },
@@ -153,7 +158,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
             list: [
               "You get one of each per split. One you haven't played when the split ends is lost.",
               "You can play only one in any week, in any stage, playoffs included.",
-              "Play Bench Boost and Double Captain on Pick Team. They count once you save, and you can cancel one until the deadline.",
+              "Play Double Captain on Pick Team. It counts once you save, and you can cancel it until the deadline.",
               "Play Remake on Transfers. Transfers you've already made that week are free too, and your free transfers still carry over. You can't cancel it, or play it when transfers are already unlimited.",
               "Under Double Captain, either Captain playing no games just scores nothing; nobody steps in.",
             ],

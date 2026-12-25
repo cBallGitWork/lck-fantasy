@@ -2,21 +2,44 @@
 // confirm sends them. Pure, so each is tested without a deployment.
 import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
+import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
+import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
+import { freesTransfers } from "../../../convex/squads/buffs";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import { momentIn, refusalLine, timeIn, weekName } from "../../parts";
+import { momentIn, mToWon, refusalLine, timeIn, weekName, type BuffState } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
-import { heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
+import { headsById, type CardHead } from "../../server/card";
+import { teamSeries } from "../../server/liveWeek";
+import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
+import type { TransferBuff } from "./Buffs";
+import type { CardFacts } from "./card";
 import type { Confirm } from "./confirm";
-import type { ListPlayer } from "./rules";
+import type { ListPlayer } from "./plan";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
-import { FAILED, NEW_TEAM_FIRST, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
+import { buffOn, FAILED, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
 
 type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>["transfers"];
 
-/** A pick as the list shows him. No figures yet: the server keeps none of them to read. */
-const playerOf = (pick: Pick, name: string, priceWon: number): ListPlayer => ({
-  id: pageId(pick), name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: null,
-});
+type Heads = ReadonlyMap<string, CardHead>;
+
+/** A pick as the list shows him, with his season points and owned. */
+function playerOf(pick: Pick, name: string, priceWon: number, heads: Heads): ListPlayer {
+  const id = pageId(pick);
+  const head = heads.get(id);
+  return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, ownedPct: head.ownedPct } : null };
+}
+
+/** His card's figures off his full card's head: his ranks, his price's last move and, for a player who has played, his scoring lines. */
+function factsOf({ role, moveM, ownedPlace, season: { field, place, games, lines } }: CardHead): CardFacts {
+  const count = (line: string) => lines[line] ?? 0;
+  return {
+    among: field,
+    pointsRank: place,
+    ownedRank: ownedPlace,
+    ...(moveM !== 0 && { priceMoveWon: mToWon(moveM) }),
+    ...(role !== "coach" && games > 0 && { season: { games, kills: count("kills"), deaths: count("deaths"), assists: count("assists"), goldLead: count("gd15"), soloKills: count("soloKills"), firstBlood: count("firstBlood") } }),
+  };
+}
 
 /**
  * The week's confirms as Confirmed lists them, each with the hit its own transfers took: the free ones go to
@@ -24,43 +47,56 @@ const playerOf = (pick: Pick, name: string, priceWon: number): ListPlayer => ({
  */
 function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string>, zone: string): Confirm[] {
   const { confirms, hits, hitPoints } = transfers;
-  const nameOf = (pick: Pick) => names.get(pickKey(pick)) ?? pick.id;
+  const who = (pick: Pick) => ({ name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId });
   let free = confirms.reduce((made, one) => made + one.transfers.length, 0) - hits;
   return confirms.map(({ confirm, at, transfers: made }) => {
     const paid = Math.max(0, made.length - free);
     free = Math.max(0, free - made.length);
     const when = new Date(at).toISOString();
-    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: nameOf(m.out), in: nameOf(m.in) })), hit: paid * hitPoints };
+    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: who(m.out), in: who(m.in) })), hit: paid * hitPoints };
   });
 }
 
-/** Why the week's transfers are shut, if they are: next week loading, or the break before a split and its new team (spec/03). */
+/** Why the week's transfers are shut, if they are: next week loading, or the break before a split (spec/03). Once a split's have opened, a new team is picked on Pick your squad first. */
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {
-  if (startsAnew) return { until: null, why: opensAt === null ? NEW_TEAM_FIRST : opensOn(momentIn(opensAt, zone, { date: true })) };
-  return opensAt === null ? undefined : { until: opensAt, why: WORDS.loading };
+  if (opensAt === null) return undefined;
+  return startsAnew ? { until: null, why: opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) } : { until: opensAt, why: WORDS.loading };
+}
+
+/** Where a buff stands this week, and why it is greyed where the picture says (approved/transfers/, What binds 16). */
+function stateOf({ name, problems, playedIn }: ServerWeek["buffs"][number], played: string | null): BuffState {
+  if (played === name) return { kind: "on" };
+  if (playedIn !== null) return { kind: "played", week: playedIn };
+  if (played !== null) return { kind: "unavailable", why: buffOn(played) };
+  if (problems.length === 0) return { kind: "available" };
+  return { kind: "unavailable", ...(problems.some(({ rule }) => rule === "alreadyUnlimited") && { why: WORDS.alreadyUnlimited }) };
+}
+
+/** The buffs played from Transfers, those that free its transfers (spec/06, The buffs); none in a season with none. */
+function buffsOf({ buff, buffs }: ServerWeek): TransferBuff[] | undefined {
+  const here = buffs.filter(freesTransfers).map((one) => ({ name: one.name, effect: one.effect, does: doesOf(one.name), state: stateOf(one, buff) }));
+  return here.length > 0 ? here : undefined;
 }
 
 /**
  * The page's data: the nine at what each sells for, everyone on sale at today's price, and the bank with the
- * stage's raise in it (spec/10). No figures, cards or fixtures: the server keeps none of them to read.
+ * stage's raise in it (spec/10), who each team plays, and each one's figures, his full card's (#837).
  */
-export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonly { code: string }[] }, zone: string) {
-  const { split, ...facts } = weekFacts(week, zone);
+export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonly { code: string }[] }, { schedule, stats }: { schedule: readonly WeekSeries[]; stats: SeasonStats | null }, zone: string) {
+  const heads = headsById(stats);
   const held = new Map(heldOf(week, market.picks).map((one) => [pickKey(one.pick), one]));
   const places = placesOf(week.squad);
   const captains = [week.armband.captain, week.armband.secondCaptain];
   const names = new Map([...[...held].map(([key, one]) => [key, one.name] as const), ...market.picks.map((pick) => [pickKey(pick), pick.name] as const)]);
   const { transfers, rules, bank } = week;
   return {
-    ...facts,
-    competition: split,
+    ...weekFacts(week, zone),
     week: weekName(week.gameweek),
-    lastWeek: week.gameweek > 1 ? week.gameweek - 1 : null,
     squad: SQUAD_SLOTS.map((slot) => {
       const { pick, name, sellsFor } = held.get(pickKey(places[slot]))!;
-      return { ...playerOf(pick, name, sellsFor), slot, ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };
+      return { ...playerOf(pick, name, sellsFor, heads), slot, ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };
     }),
-    players: market.picks.map((pick) => playerOf(pick, pick.name, pick.won)),
+    players: market.picks.map((pick) => playerOf(pick, pick.name, pick.won, heads)),
     rules: {
       freeTransfers: transfers.freeLeft,
       unlimited: transfers.unlimited,
@@ -69,10 +105,11 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
       bank: bank === null || rules.raise === null ? null : bank + rules.raise,
     },
     confirms: confirmsOf(week, names, zone),
-    fixtures: {},
+    fixtures: teamSeries(schedule, zone),
     teams: market.teams.map((team) => team.code).sort(),
-    cards: {},
+    cards: Object.fromEntries([...heads].map(([id, head]) => [id, factsOf(head)])),
     shut: shutOf(week, zone),
+    buffs: buffsOf(week),
   } satisfies TransfersPageProps;
 }
 
@@ -88,11 +125,14 @@ export function sentTransfers(transfers: readonly { out: string; in: string }[],
   return transfers.map((one) => ({ out: pickOf(mine, one.out), in: pickOf(theirs, one.in) }));
 }
 
-/** Why the server refused a confirm or an Undo, in the manager's zone. */
-export function refusedLine(refusal: Refusal, did: "confirm" | "undo", zone: string): string {
+/** What Transfers asks the server to do. */
+export type Asking = keyof typeof FAILED;
+
+/** Why the server refused a confirm, an Undo or a buff, in the manager's zone. */
+export function refusedLine(refusal: Refusal, did: Asking, zone: string): string {
   const said = (why: string) => `${NOT_DONE[did]} ${why}`;
   if (refusal.rule === "tooManyWrites") return said(triesTill(momentIn(refusal.retryAt, zone)));
-  if (refusal.rule === "transfersLocked") return said(`${opensOn(momentIn(refusal.opensAt, zone, { date: true }))}.`);
+  if (refusal.rule === "transfersLocked") return said(`${opensOn(momentIn(refusal.opensAt, zone, { date: true, dayName: false }))}.`);
   const lines = Object.fromEntries(Object.entries(REFUSED_WHY).map(([rule, why]) => [rule, said(why)]));
   return refusalLine(refusal, lines, FAILED[did]);
 }

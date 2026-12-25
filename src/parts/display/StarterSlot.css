@@ -1,0 +1,837 @@
+/* A starter's slot (approved/home/): one of seven across the page, a thin rule between, no frame round it. */
+.starter-slot {
+  position: relative;
+  min-width: 0;
+  padding-bottom: var(--s-3);
+  border-left: var(--m-rule) solid var(--rule);
+}
+.starter-slot:first-child {
+  border-left: 0;
+}
+.starter-slot__role {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-slot-role);
+  padding: 0 var(--s-3);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The icon is the Rift's own drawing: its box sizes it. */
+.starter-slot__icon {
+  display: grid;
+  flex: none;
+  width: var(--m-role-icon);
+  height: var(--m-role-icon);
+}
+.starter-slot__icon > svg {
+  width: 100%;
+  height: 100%;
+}
+.starter-slot__mark {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+}
+/* His news across the foot of his tile, a dark line over it. */
+.starter-slot__strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--m-news-strip);
+  padding: 0 var(--s-3);
+  box-shadow: 0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline);
+}
+.starter-slot__strip .news-strip__note {
+  margin-left: auto;
+}
+.starter-slot .starter-slot__tag {
+  display: none;
+}
+/* The team on its own line over the name, so the longest name keeps the one size. */
+.starter-slot__who {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-2);
+  min-width: 0;
+  margin: var(--s-3) var(--s-3) 0;
+}
+.starter-slot__who > .team-bar {
+  height: auto;
+  margin-right: 0;
+}
+.starter-slot__team,
+.starter-slot__name {
+  display: block;
+}
+.starter-slot__team {
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+}
+.starter-slot__name {
+  margin-top: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.starter-slot__series {
+  margin: var(--s-3) var(--s-3) 0;
+  border-top: var(--m-rule) solid var(--rule);
+  list-style: none;
+}
+.starter-slot__series > li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-slot-series);
+  border-bottom: var(--m-rule) solid var(--rule);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+.starter-slot__day {
+  flex: none;
+  width: var(--m-slot-day);
+}
+.starter-slot__versus {
+  font-weight: var(--w-semi);
+}
+
+/* The phone: a row 78 high. The tile, the role's icon, then three lines: the role, the code and name, his series. */
+@media (max-width: 600px) {
+  .starter-slot {
+    display: grid;
+    grid-template-columns: var(--m-slot-tile-phone) var(--m-role-icon) minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-areas:
+      "tile icon role"
+      "tile icon who"
+      "tile icon series";
+    align-items: center;
+    column-gap: var(--s-2);
+    height: auto;
+    min-height: var(--m-slot-phone);
+    padding: 0;
+    border-top: var(--m-rule) solid var(--rule);
+    border-left: 0;
+  }
+  .starter-slot__role {
+    display: contents;
+  }
+  .starter-slot__icon {
+    grid-area: icon;
+    justify-self: center;
+  }
+  .starter-slot__role-name {
+    grid-area: role;
+    align-self: end;
+    padding-bottom: var(--s-1);
+    font-size: var(--size-small);
+  }
+  .starter-slot__tile {
+    grid-area: tile;
+  }
+  .starter-slot__mark {
+    top: var(--s-1);
+    right: var(--s-1);
+  }
+  .starter-slot .starter-slot__strip {
+    display: none;
+  }
+  /* His news is a tag at the end of the role's line. */
+  .starter-slot .starter-slot__tag {
+    display: flex;
+    grid-area: role;
+    align-self: end;
+    justify-self: end;
+    gap: var(--s-1);
+    margin: 0 var(--s-2) var(--m-rule-heavy) 0;
+    padding: var(--s-1) var(--s-2);
+    font-size: var(--size-label);
+  }
+  .starter-slot__tag .warning-triangle {
+    width: var(--size-body);
+    height: var(--size-body);
+  }
+  .starter-slot__who {
+    grid-area: who;
+    margin: 0;
+  }
+  .starter-slot__who > .team-bar {
+    display: none;
+  }
+  .starter-slot__names {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+  .starter-slot__name {
+    margin: 0;
+    font-size: var(--size-body);
+  }
+  /* His series on one line, a dot between. */
+  .starter-slot__series {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: series;
+    align-items: center;
+    align-self: start;
+    margin: var(--s-1) 0 0;
+    border: 0;
+  }
+  .starter-slot__series > li {
+    gap: var(--s-1);
+    height: auto;
+    border: 0;
+  }
+  .starter-slot__series > li + li::before {
+    content: "·";
+    margin: 0 var(--s-1) 0 var(--s-2);
+    font-weight: var(--w-heavy);
+  }
+  .starter-slot__day {
+    width: auto;
+  }
+  /* The three lines stand together in the row's middle. */
+  .starter-slot:not(.starter-slot--short) {
+    grid-template-rows: minmax(var(--s-2), 1fr) auto auto auto minmax(var(--s-1), 1fr);
+    grid-template-areas:
+      "tile icon ."
+      "tile icon role"
+      "tile icon who"
+      "tile icon series"
+      "tile icon .";
+  }
+  /* On the narrowest phones his second series takes a second line, and the row grows for it. Each series carries its
+     dot in a gutter at its left, and the gutter is clipped, so no line starts with one. */
+  .starter-slot:not(.starter-slot--short) .starter-slot__series {
+    row-gap: 0;
+    margin: 0 0 0 calc(var(--s-5) * -1);
+    clip-path: inset(calc(var(--s-1) * -1) 0 calc(var(--s-1) * -1) var(--s-5));
+  }
+  .starter-slot:not(.starter-slot--short) .starter-slot__series > li::before {
+    content: "·";
+    box-sizing: border-box;
+    width: calc(var(--s-5) - var(--s-1));
+    margin: 0;
+    font-weight: var(--w-heavy);
+    text-align: center;
+  }
+}
+
+/* A slot that is a key. */
+.starter-slot--key {
+  cursor: pointer;
+}
+/* Form and price on one line under his series. */
+.starter-slot__figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  height: var(--m-slot-figures);
+  gap: var(--s-1);
+  margin: 0 var(--s-3);
+  padding-top: var(--s-2);
+  font-size: var(--size-small);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+}
+.starter-slot__figures b {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+}
+
+/* Pick Team's slot (approved/pick-team/, What binds 3): Home's, shorter, seven beside the card. The team's crest
+   stands by its code, and the name under them on the ground. */
+.starter-slot--short {
+  padding-bottom: var(--m-rule-heavy);
+}
+.starter-slot--short .starter-slot__role {
+  gap: var(--s-2);
+  height: var(--m-slot-role-short);
+  padding: 0 var(--s-2);
+  font-size: var(--size-small);
+}
+.starter-slot--short .starter-slot__icon {
+  width: var(--m-target);
+  height: var(--m-target);
+}
+.starter-slot--short .starter-slot__tile {
+  height: var(--m-slot-tile-short);
+}
+.starter-slot--short .starter-slot__tile .shirt-tile__shirt {
+  width: var(--m-slot-shirt-short);
+}
+/* His news with its day, centred on the tile's foot. */
+.starter-slot--short .starter-slot__strip {
+  justify-content: center;
+  gap: var(--s-1);
+  padding: 0;
+  font-size: var(--size-small);
+}
+.starter-slot--short .starter-slot__strip .news-strip__note {
+  margin-left: 0;
+  font-weight: var(--w-heavy);
+}
+.starter-slot--short .starter-slot__strip .warning-triangle {
+  width: var(--size-sub);
+  height: var(--size-sub);
+}
+.starter-slot--short .starter-slot__who {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2) var(--s-1);
+  margin: var(--s-3) var(--s-1) 0;
+}
+.starter-slot--short .starter-slot__who > .team-bar {
+  align-self: stretch;
+}
+.starter-slot--short .starter-slot__names {
+  display: contents;
+}
+.starter-slot--short .starter-slot__team {
+  padding-left: var(--s-1);
+}
+.starter-slot--short .starter-slot__name {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--size-sub);
+}
+.starter-slot--short .starter-slot__series {
+  margin: var(--s-2) var(--s-1) 0;
+}
+.starter-slot--short .starter-slot__series > li {
+  gap: var(--s-1);
+  height: var(--m-slot-series-short);
+}
+.starter-slot--short .starter-slot__series > li > :last-child {
+  margin-left: var(--s-1);
+}
+.starter-slot--short .starter-slot__day {
+  width: var(--s-6);
+}
+.starter-slot--short .starter-slot__figures {
+  margin: 0 var(--s-1);
+}
+/* With a key of its own (approved/front-door/) the page's list leaves the slots less room: the words step down with the
+   slot's width, so the longest name and code stay inside it. */
+.starter-slot--acts {
+  container-type: inline-size;
+}
+.starter-slot--short:where(.starter-slot--acts) .starter-slot__name,
+.starter-slot--short:where(.starter-slot--acts) .starter-slot__series > li {
+  font-size: max(var(--size-small), min(var(--size-sub), calc(var(--share-slot-words) * 100cqw)));
+}
+.starter-slot--short:where(.starter-slot--acts) .starter-slot__day {
+  width: 2.3em;
+}
+
+/* After a tap (What binds 5). A frame means tapped or can swap, nothing else: the tapped slot rises in it, each one
+   he can swap with takes it and the swap mark on its top right corner. No rule stands beside a frame. */
+.starter-slot--tapped,
+.starter-slot--swap {
+  z-index: 1;
+  background: var(--bar);
+  border-left-color: transparent;
+  box-shadow:
+    0 0 0 var(--m-rule-bold) var(--frame),
+    0 0 0 calc(var(--m-rule-bold) + var(--m-rule-heavy)) var(--keyline);
+}
+.starter-slot--tapped {
+  z-index: 2;
+  transform: translateY(calc(-1 * var(--m-slot-rise)));
+}
+.starter-slot--tapped + .starter-slot,
+.starter-slot--swap + .starter-slot {
+  border-left-color: transparent;
+}
+.starter-slot__swap {
+  position: absolute;
+  top: calc(-1 * var(--s-5));
+  right: var(--s-2);
+  z-index: 1;
+}
+/* Everyone else is lowered one step: the tile at about four fifths strength towards the wash, so no shirt turns
+   muddy, the words quieter and still readable. His news stays at full strength. */
+.starter-slot--lowered {
+  --ink: var(--off-ink);
+  color: var(--off-ink);
+}
+.starter-slot--lowered .starter-slot__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wash);
+  opacity: calc(1 - var(--opacity-lowered));
+  pointer-events: none;
+}
+.starter-slot--lowered .starter-slot__strip {
+  z-index: 1;
+}
+
+/* On the bench (What binds 7): the same slot laid on its side, a thin ruled row: his order as a big figure, the
+   role's icon and role, the shirt on its tile, the bar, code and name over his series on one line with no crests,
+   Form over price at the right. */
+.starter-slot--bench {
+  display: grid;
+  grid-template-columns: auto var(--m-slot-bench-tile) minmax(0, 1fr) auto;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "role tile who figures"
+    "role tile series figures";
+  align-items: center;
+  column-gap: var(--s-3);
+  height: var(--m-slot-bench);
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border: solid var(--rule);
+  border-width: var(--m-rule) 0;
+}
+.starter-slot--bench.starter-slot--tapped {
+  transform: none;
+}
+.starter-slot--bench .starter-slot__role {
+  grid-area: role;
+  height: auto;
+  padding: 0;
+}
+.starter-slot--bench .starter-slot__role-name {
+  display: contents;
+}
+.starter-slot--bench .starter-slot__order {
+  order: -1;
+  margin-right: var(--s-1);
+  font-size: var(--size-head);
+}
+.starter-slot--bench .starter-slot__dot {
+  display: none;
+}
+.starter-slot--bench .starter-slot__tile {
+  grid-area: tile;
+  align-self: stretch;
+  height: auto;
+}
+.starter-slot--bench .starter-slot__tile .shirt-tile__shirt {
+  width: var(--m-slot-shirt-short-phone);
+}
+.starter-slot--bench .starter-slot__who {
+  display: flex;
+  grid-area: who;
+  align-self: end;
+  margin: 0 0 var(--s-1);
+}
+.starter-slot--bench .starter-slot__who > .team-bar {
+  align-self: center;
+  height: var(--size-lead);
+}
+.starter-slot--bench .starter-slot__names {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.starter-slot--bench .starter-slot__team {
+  padding-left: var(--s-1);
+  font-size: var(--size-lead);
+}
+.starter-slot--bench .starter-slot__who,
+.starter-slot--bench .starter-slot__series {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.starter-slot--bench .starter-slot__series {
+  display: flex;
+  grid-area: series;
+  align-self: start;
+  margin: var(--s-1) 0 0;
+  border: 0;
+}
+/* With a key at its end the row has less room: a second series that doesn't fit takes a second line, never cut. */
+.starter-slot--bench.starter-slot--acts .starter-slot__series {
+  flex-wrap: wrap;
+  line-height: var(--lh-tight);
+}
+.starter-slot--bench .starter-slot__series > li {
+  gap: var(--s-1);
+  height: auto;
+  border: 0;
+  font-weight: var(--w-semi);
+}
+.starter-slot--bench .starter-slot__series > li > :last-child {
+  margin-left: 0;
+  font-weight: var(--w-heavy);
+}
+.starter-slot--bench .starter-slot__series > li + li::before {
+  content: "·";
+  margin: 0 var(--s-1);
+  font-weight: var(--w-heavy);
+}
+.starter-slot--bench .starter-slot__series :is(.crest, .crest-disc) {
+  display: none;
+}
+.starter-slot--bench .starter-slot__day {
+  width: auto;
+}
+.starter-slot--bench:where(.starter-slot--acts) {
+  column-gap: var(--s-2);
+  padding-right: 0;
+}
+.starter-slot--bench:where(.starter-slot--acts) .starter-slot__series > li {
+  font-size: var(--size-label);
+}
+.starter-slot--bench .starter-slot__figures {
+  flex-direction: column;
+  grid-area: figures;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--s-2);
+  height: auto;
+  margin: 0;
+  padding: 0;
+  line-height: var(--lh-tight);
+}
+
+/* The phone's short player rows (What binds 15 and 16): the role's icon, the shirt's tile with the C, then three
+   lines (role; code and name; his series on one line) and Form over price at the right. A bench row is the same,
+   its role's line the order then the role. The frame is drawn inside the row, so it takes nothing from its
+   neighbours, and the swap mark stands at the row's right end. */
+@media (max-width: 600px) {
+  .starter-slot--short {
+    grid-template-columns: var(--m-slot-icon-short) var(--m-slot-tile-short-phone) minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-areas:
+      "icon tile role role"
+      "icon tile who figures"
+      "icon tile series figures";
+    column-gap: 0;
+    height: auto;
+    min-height: var(--m-slot-row-short);
+    padding: 0 var(--s-2) 0 0;
+    border-width: var(--m-rule) 0 0;
+  }
+  .starter-slot--short .starter-slot__role-name,
+  .starter-slot--short .starter-slot__who,
+  .starter-slot--short .starter-slot__series {
+    margin-left: var(--s-2);
+  }
+  .starter-slot--short .starter-slot__role-name {
+    display: block;
+    padding-top: var(--s-1);
+    line-height: var(--lh-tight);
+  }
+  .starter-slot--short .starter-slot__order {
+    margin: 0;
+    font-size: inherit;
+  }
+  .starter-slot--short .starter-slot__dot {
+    display: inline;
+  }
+  .starter-slot--short .starter-slot__tile {
+    grid-area: tile;
+    width: var(--m-slot-tile-short-phone);
+    height: auto;
+  }
+  .starter-slot--short .starter-slot__tile .shirt-tile__shirt {
+    width: var(--m-slot-shirt-short-phone);
+  }
+  .starter-slot--short .starter-slot__tag {
+    margin: var(--s-1) 0 0;
+    padding: var(--m-rule-heavy) var(--s-1);
+    font-size: var(--size-small);
+  }
+  .starter-slot--short .starter-slot__tag .warning-triangle {
+    width: var(--size-small);
+    height: var(--size-small);
+  }
+  .starter-slot--short .starter-slot__who {
+    display: flex;
+    grid-area: who;
+    align-self: center;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+  }
+  .starter-slot--short .starter-slot__who > :is(.crest, .crest-disc) {
+    display: none;
+  }
+  .starter-slot--short .starter-slot__names {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s-2);
+  }
+  .starter-slot--short .starter-slot__team {
+    padding-left: 0;
+    font-size: var(--size-label);
+    font-weight: var(--w-heavy);
+  }
+  /* Each series carries its dot in a clipped gutter, as Home's do, so a second line never starts with one. */
+  .starter-slot--short .starter-slot__series {
+    margin: 0 0 var(--s-1) calc(var(--s-1) * -1);
+    clip-path: inset(0 0 0 var(--s-3));
+  }
+  .starter-slot--short .starter-slot__series > li {
+    gap: var(--s-1);
+    height: auto;
+    font-size: max(var(--size-small), min(var(--size-label), 3.5vw));
+    font-weight: var(--w-regular);
+    line-height: var(--lh-snug);
+  }
+  .starter-slot--short .starter-slot__series > :is(li, li + li)::before {
+    content: "·";
+    box-sizing: border-box;
+    width: var(--s-3);
+    margin: 0 calc(var(--s-1) * -1) 0 0;
+    font-weight: var(--w-heavy);
+    text-align: center;
+  }
+  .starter-slot--short .starter-slot__series > li > :last-child {
+    margin-left: 0;
+    font-weight: var(--w-heavy);
+  }
+  .starter-slot--short .starter-slot__day {
+    width: auto;
+  }
+  .starter-slot--short .starter-slot__series :is(.crest, .crest-disc) {
+    display: none;
+  }
+  .starter-slot--short .starter-slot__figures {
+    flex-direction: column;
+    grid-area: figures;
+    align-items: flex-end;
+    align-self: center;
+    justify-content: center;
+    gap: var(--s-1);
+    height: auto;
+    margin: 0;
+    padding: 0 0 0 var(--s-2);
+    font-size: max(var(--size-small), min(var(--size-label), 3.5vw));
+    line-height: var(--lh-tight);
+  }
+  .starter-slot--short .starter-slot__figures b {
+    font-size: inherit;
+  }
+  .starter-slot--tapped {
+    transform: none;
+  }
+  .starter-slot--tapped,
+  .starter-slot--swap {
+    box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+  }
+  .starter-slot--tapped::after,
+  .starter-slot--swap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: var(--m-rule-bold) solid var(--frame);
+    pointer-events: none;
+  }
+  .starter-slot--short.starter-slot--swap {
+    padding-right: var(--s-7);
+  }
+  .starter-slot--short .starter-slot__swap {
+    top: 50%;
+    right: var(--s-2);
+    margin-top: calc(var(--m-swap-mark) / -2);
+    box-shadow: none;
+  }
+}
+
+/* A slot with a key of its own (approved/front-door/, What binds 7 and 8): his price, then the key at the line's end;
+   as tall as an empty slot, his series known or not. */
+.starter-slot--acts:not(.starter-slot--bench) {
+  min-height: var(--m-slot-empty);
+}
+.starter-slot--acts .starter-slot__figures {
+  align-items: center;
+  height: auto;
+  margin-top: var(--s-2);
+  padding-top: 0;
+}
+.starter-slot--acts .starter-slot__figures b {
+  font-size: min(var(--size-body), calc(var(--share-slot-price) * 100cqw));
+}
+.starter-slot--bench.starter-slot--acts .starter-slot__figures {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+/* The phone: his price, then the key, 44 each way, at the row's right end (What binds 17). */
+@media (max-width: 600px) {
+  .starter-slot--short.starter-slot--acts {
+    min-height: var(--m-slot-row-short);
+    padding-right: 0;
+  }
+  .starter-slot--acts .starter-slot__role-name {
+    grid-column: 3;
+  }
+  .starter-slot--acts .starter-slot__figures {
+    flex-direction: row;
+    grid-row: 1 / -1;
+    grid-column: 4;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    font-size: var(--size-sub);
+  }
+  .starter-slot--acts .starter-slot__figures b {
+    font-size: inherit;
+  }
+}
+
+/* One bought and not yet confirmed (approved/transfers/): an ink bar down his slot's side, inside it. */
+.starter-slot--marked::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: var(--m-rule-bold);
+  background: var(--ink);
+  pointer-events: none;
+}
+
+/* Points' slot (approved/points/, What binds 3 and 6): his week's total in the display face under his name, with no
+   band and no box, and a line under it (his opponents); a line under his name (`Didn't play`). On the bench the total
+   ends the row, and a name with no line under it stands at the row's middle. */
+.starter-slot__sum {
+  margin: var(--s-1) var(--s-3) var(--s-2);
+}
+.starter-slot__total {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-row);
+  font-family: var(--font-display);
+  font-size: var(--size-mark);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.starter-slot__under {
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-snug);
+}
+.starter-slot__note {
+  margin: var(--s-1) var(--s-3) 0;
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+/* Seven across the whole page, with no card beside them: his words stand in line with his role's icon, his name a
+   step larger than Pick Team's. */
+.starter-slot--totalled:not(.starter-slot--bench) :is(.starter-slot__who, .starter-slot__sum, .starter-slot__note) {
+  margin-right: var(--s-2);
+  margin-left: var(--s-2);
+}
+.starter-slot--totalled .starter-slot__name {
+  font-size: var(--size-body);
+}
+/* The small arrow of a row that opens: the phone's alone. */
+.starter-slot__arrow {
+  display: none;
+  flex: none;
+  width: var(--size-sub);
+  height: var(--size-sub);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-fact);
+  stroke-linecap: square;
+}
+.starter-slot--bench.starter-slot--totalled {
+  padding-left: var(--s-4);
+}
+.starter-slot--bench .starter-slot__sum {
+  display: grid;
+  grid-area: figures;
+  justify-items: end;
+  gap: var(--s-1);
+  margin: 0;
+  white-space: nowrap;
+}
+.starter-slot--bench .starter-slot__total {
+  height: auto;
+  font-size: var(--size-head);
+}
+.starter-slot--bench .starter-slot__note {
+  grid-area: series;
+  align-self: start;
+  margin: var(--s-1) 0 0 var(--s-3);
+}
+.starter-slot--bench.starter-slot--totalled:where(:not(.starter-slot--noted)) .starter-slot__who {
+  grid-row: 1 / -1;
+  align-self: center;
+  margin: 0;
+}
+/* The phone (What binds 13 and 14): the total at the row's right with its line under it, past the name's own line so
+   neither takes the other's room, then the arrow. A row that opens is framed only while open, and its frame is left
+   open at the foot for what the page opens under it. */
+@media (max-width: 600px) {
+  .starter-slot--short.starter-slot--totalled {
+    grid-template-columns: var(--m-slot-icon-short) var(--m-slot-tile-short-phone) minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "icon tile role figures arrow"
+      "icon tile who figures arrow"
+      "icon tile series series arrow";
+    padding-left: 0;
+  }
+  .starter-slot--totalled .starter-slot__sum {
+    display: contents;
+  }
+  .starter-slot--short .starter-slot__total {
+    grid-area: figures;
+    align-self: end;
+    height: auto;
+    padding-left: var(--s-2);
+    font-size: var(--size-head);
+  }
+  .starter-slot--short .starter-slot__under,
+  .starter-slot--short .starter-slot__note {
+    grid-area: series;
+    align-self: start;
+    margin: 0 0 var(--s-1) var(--s-2);
+    font-size: var(--size-label);
+    line-height: var(--lh-snug);
+  }
+  .starter-slot--short .starter-slot__under {
+    justify-self: end;
+  }
+  .starter-slot--short.starter-slot--totalled .starter-slot__who {
+    grid-area: who;
+    align-self: center;
+    margin: 0 0 0 var(--s-2);
+  }
+  .starter-slot__arrow {
+    display: block;
+    grid-area: arrow;
+    align-self: center;
+    margin-left: var(--s-2);
+  }
+  .starter-slot--closed.starter-slot--tapped {
+    z-index: auto;
+    background: none;
+    box-shadow: none;
+  }
+  .starter-slot--closed.starter-slot--tapped::after {
+    content: none;
+  }
+  .starter-slot--open.starter-slot--tapped {
+    box-shadow: none;
+  }
+  .starter-slot--open.starter-slot--tapped::after {
+    border-bottom: 0;
+  }
+}

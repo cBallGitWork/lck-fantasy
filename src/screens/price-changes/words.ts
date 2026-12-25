@@ -1,11 +1,12 @@
 // Price changes' words, named once. Every word a player reads on this screen lives here.
 
-import { HEADS, weekName } from "../../parts";
+import { HEADS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 
 export const WORDS = {
   title: SCREEN_NAME.priceChanges,
-  hangul: "가격 변동",
+  /** After the week in the head: `Week 4 prices`. */
+  prices: "prices",
   /** The table's column heads. */
   player: HEADS.player,
   was: "Was",
@@ -16,7 +17,7 @@ export const WORDS = {
   falls: "Falls",
   /** A list before the first move. */
   noMoves: "No moves yet",
-  /** Before when the week's prices changed: `Changed Wed 13 Jan 7:45am`, in your time. */
+  /** Before when the week's prices changed: `Changed 13 Jan 7:45am`, in your time. */
   changed: "Changed",
   /** The way to the Help page's formula (spec/02). */
   howPricesMove: "How prices move",
@@ -24,5 +25,5 @@ export const WORDS = {
   noWeek: "No price changes for this week",
 } as const;
 
-/** `Week 4 prices`: the week the step bar shows. */
-export const weekPrices = (week: number) => `${weekName(week)} prices`;
+/** `46% owned`, after his role on a phone, where the list has no heads. */
+export const ownedBy = (share: string) => `${share} owned`;

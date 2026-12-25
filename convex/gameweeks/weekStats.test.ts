@@ -88,6 +88,73 @@ describe("a season's stats", () => {
   });
 });
 
+describe("a pick's season by series (#887)", () => {
+  const seriesOf = (t: Awaited<ReturnType<typeof managed>>["t"], key: string) => t.query(api.gameweeks.weekStats.seasonSeries, { ...LCK, key });
+
+  test("each pick's series keeps his points, the opponent, whether he started and his champions", async () => {
+    const { t, series, store } = await managed();
+    expect(await seriesOf(t, "player:Clozer")).toEqual([]);
+    await store();
+    const lineups = await t.run(async (ctx) => {
+      const clozer = (await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", "Clozer")).unique())!;
+      const games = (await ctx.db.query("games").collect()).sort((a, b) => a.gameNumber - b.gameNumber);
+      return Promise.all(games.map(async (game) => (await ctx.db.query("gameLineups").withIndex("by_game", (q) => q.eq("game", game._id)).collect()).find((row) => row.player === clozer._id)!.champion));
+    });
+    const figures = (await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 }))!;
+    const pointsOf = (key: string) => figures.picks.find((pick) => pick.key === key)!.points;
+    const [clozer] = (await seriesOf(t, "player:Clozer"))!;
+    expect(clozer).toMatchObject({ gameweek: 1, series, opponent: "KRX", started: true, champions: lineups, points: pointsOf("player:Clozer") });
+    // His price that week, as the season's prices hold it.
+    const price = await t.run(async (ctx) => (await ctx.db.query("prices").collect()).find((row) => row.handle === "Clozer" && row.fromGameweek <= 1)!.won);
+    expect(clozer!.won).toBe(price);
+    expect(await seriesOf(t, "coach:BRO")).toEqual([expect.objectContaining({ opponent: "KRX", started: true, champions: [], points: pointsOf("coach:BRO") })]);
+    // T1 didn't play.
+    expect(await seriesOf(t, "player:Faker")).toEqual([]);
+    // A player on either roster who played none of it has the series too, with nothing, the other team his opponent.
+    const benched = await t.run(async (ctx) => {
+      const teamOf = new Map((await ctx.db.query("prices").collect()).map((row) => [`player:${row.handle}`, row.team]));
+      return (await ctx.db.query("seriesPoints").collect()).filter((row) => !row.started).map((row) => ({ ...row, team: teamOf.get(row.key) }));
+    });
+    expect(benched.length).toBeGreaterThan(0);
+    for (const row of benched) expect(row).toMatchObject({ champions: [], points: 0, opponent: row.team === "BRO" ? "KRX" : "BRO" });
+  });
+
+  test("a corrected series replaces its figures; stored again unchanged, nothing is written", async () => {
+    const { t, store } = await managed();
+    await store();
+    const before = (await seriesOf(t, "player:Clozer"))!;
+    const ids = await t.run(async (ctx) => (await ctx.db.query("seriesPoints").collect()).map((row) => [row._id, row._creationTime]));
+    await store();
+    expect(await t.run(async (ctx) => (await ctx.db.query("seriesPoints").collect()).map((row) => [row._id, row._creationTime]))).toEqual(ids);
+    await t.run(async (ctx) => {
+      const clozer = (await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", "Clozer")).unique())!;
+      for (const row of await ctx.db.query("gameStats").withIndex("by_player", (q) => q.eq("player", clozer._id)).collect()) await ctx.db.patch(row._id, { kills: row.kills + 5 });
+    });
+    await store();
+    const after = (await seriesOf(t, "player:Clozer"))!;
+    expect(after).toHaveLength(1);
+    expect(after[0]!.points).toBeGreaterThan(before[0]!.points);
+    expect(after[0]!.points).toBe((await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 }))!.picks.find((pick) => pick.key === "player:Clozer")!.points);
+  });
+
+  test("a week stored before series points were is filled in once, as storing it would have", async () => {
+    const { t, store } = await managed();
+    await store();
+    const rows = () => t.run(async (ctx) => (await ctx.db.query("seriesPoints").collect()).map((row) => ({ ...row, _id: undefined, _creationTime: undefined })));
+    const stored = await rows();
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("seriesPoints").collect()) await ctx.db.delete(row._id);
+    });
+    expect(await t.action(internal.gameweeks.weekStats.fillSeriesPoints, {})).toBe(1);
+    expect(await rows()).toEqual(stored);
+  });
+
+  test("none for a season that isn't stored", async () => {
+    const { t } = await world();
+    expect(await t.query(api.gameweeks.weekStats.seasonSeries, { ...LCK, year: 1999, key: "player:Faker" })).toBeNull();
+  });
+});
+
 test("pages of managers add up their owners, and keep the last page's games", () => {
   const row = (owners: number, games: number) => ({ key: "player:Faker", owners, games, series: 1, points: games, lines: { kills: games } });
   expect(addStats([[row(3, 1), { ...row(1, 0), key: "player:Zeus", series: 0, lines: {} }], [row(2, 2)]])).toEqual([row(5, 2), { key: "player:Zeus", owners: 1, games: 0, series: 0, points: 0, lines: {} }]);

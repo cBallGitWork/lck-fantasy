@@ -33,16 +33,16 @@ export const COMPETITION_TITLE = `${COMPETITION} ${season.year}`;
 
 /**
  * The competition's values the pictures share: the Captain's multiplier, each series' length, the
- * most players from one team, the points a transfer over the free ones costs, the three buffs (spec/06).
+ * most players from one team, the points a transfer over the free ones costs, the buffs (spec/06).
  * The multipliers, team cap, hit and buffs are the season's data's settings.
  */
 export const CAPTAIN_MULTIPLIER = season.settings.carryMultiplier;
 /** The games that count in a series: its best two (spec/05). */
-const COUNTED_PER_SERIES = season.settings.scoring.series.bestGames;
+export const COUNTED_PER_SERIES = season.settings.scoring.series.bestGames;
 export const BEST_OF = 3;
 export const TEAM_CAP = season.settings.squad.teamCap;
 export const HIT_POINTS = season.settings.transfers.hitPoints;
-export const BUFFS = ["Bench Boost", "Double Captain", "Remake"] as const;
+export const BUFFS = ["Double Captain", "Remake"] as const;
 export type BuffName = (typeof BUFFS)[number];
 
 /** A buff's multiplier, from the season's data: Double Captain's ×2. */
@@ -57,7 +57,6 @@ export const DOUBLE_CAPTAIN_MULTIPLIER = buffMultiplier("Double Captain");
 
 /** Each buff's one line (spec/06): its card's on Pick Team, or Remake's on Transfers (approved/transfers/). */
 export const BUFF_DOES: Record<BuffName, string> = {
-  "Bench Boost": "Your bench players score this week too",
   "Double Captain": `A second Captain; both score ×${DOUBLE_CAPTAIN_MULTIPLIER}`,
   Remake: "Free, unlimited transfers this week",
 };
@@ -77,8 +76,8 @@ export function seriesPoints(games: readonly number[], coachResult = 0): number 
 }
 
 /** The sample manager every picture shows. */
-export const SAMPLE_MANAGER = {
-  teamName: "Baron Steal FC",
+export const MANAGER = {
+  team: "Baron Steal FC",
   hangul: "바론 스틸 FC",
   /** The team whose colours his hangul banner wears (spec/13). */
   favouriteTeam: "T1",
@@ -87,7 +86,7 @@ export const SAMPLE_MANAGER = {
 } as const;
 
 /** The account the top bar shows on a signed-in screen: the sample manager's team until real sign-in (#42) reads it. */
-export const SIGNED_IN: string = SAMPLE_MANAGER.teamName;
+export const SIGNED_IN: string = MANAGER.team;
 
 /** A player's or coach's id, as his card is reached by: his name in lower case. */
 export const playerId = (name: string) => name.toLowerCase();

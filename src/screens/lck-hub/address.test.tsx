@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import { html } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
 import { LckHubScreen } from ".";
-import { LckHubPage } from "./LckHubPage";
+import { LckHub } from "./LckHub";
 
 const address = vi.hoisted((): { search: Record<string, unknown> } => ({ search: {} }));
 
@@ -18,7 +18,7 @@ const goTo = (search: Record<string, unknown>): Step => () => void (address.sear
 /** The tab and the team chosen once the open page's address has changed as `steps` say. */
 function shown(first: Record<string, unknown>, ...steps: Step[]) {
   address.search = first;
-  const out = html(<Stepped draw={() => LckHubPage(given(LckHubScreen(), LckHubPage))} steps={steps} />);
+  const out = html(<Stepped draw={() => LckHub(given(LckHubScreen(), LckHub))} steps={steps} />);
   return { tab: /aria-selected="true"[^>]*>([^<]+)</.exec(out)?.[1], team: /aria-pressed="true"[^>]*>(?:<[^>]+>)*([A-Z0-9]+)</.exec(out)?.[1] };
 }
 

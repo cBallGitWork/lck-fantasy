@@ -1,0 +1,116 @@
+import type { ReactNode } from "react";
+import { seriesGo } from "../../paths";
+import { GoLink } from "../controls/GoLink";
+import { cx } from "../util/cx";
+import { CAPTAIN_MARK, seriesSaid, starterSaid } from "../words";
+import { CaptainMark } from "./CaptainMark";
+import { Crest } from "./Crest";
+import "./SeriesMirror.css";
+import { WarningTriangle } from "./WarningTriangle";
+
+/** One of your starters who plays in a series. */
+export interface MirrorStarter {
+  team: string;
+  name: string;
+  /** His role in words, for a screen reader: `Mid`. */
+  role: string;
+  /** His role's icon: the Rift's, which a part can't import. */
+  icon: ReactNode;
+  captain?: boolean;
+  /** His news flag, where it holds for this series: `Not starting`. */
+  news?: string;
+}
+
+/** One series as the mirrored list shows it. */
+export interface MirrorSeries {
+  id: string;
+  day: string;
+  /** Its time in the manager's own zone: `8:00am`. */
+  local: string;
+  home: string;
+  away: string;
+  /** Once it has a score, what stands where its time did: `2–1`. */
+  result?: ReactNode;
+  /** Your starters on either side; never the bench. */
+  starters?: readonly MirrorStarter[];
+}
+
+/** The Captain and a starter with news carry a mark beside the icon. */
+const marked = (starter: MirrorStarter) => starter.captain === true || starter.news !== undefined;
+
+/**
+ * A side's starters, whoever carries a mark standing outermost: first on the home side, which runs in from the left,
+ * last on the away side.
+ */
+function sideOf(series: MirrorSeries, side: "home" | "away"): MirrorStarter[] {
+  const theirs = (series.starters ?? []).filter((starter) => starter.team === series[side]);
+  const markedFirst = [...theirs.filter(marked), ...theirs.filter((starter) => !marked(starter))];
+  return side === "home" ? markedFirst : markedFirst.reverse();
+}
+
+function Starters({ starters, side }: { starters: readonly MirrorStarter[]; side: "home" | "away" }) {
+  return (
+    <span className={`series-mirror__starters series-mirror__starters--${side}`}>
+      {starters.map((starter) => {
+        const said = starterSaid(starter.team, starter.name, [starter.role, ...(starter.captain ? [CAPTAIN_MARK.name] : []), ...(starter.news ? [starter.news] : [])]);
+        return (
+          <span key={starter.name} className="series-mirror__starter" role="img" aria-label={said} title={said}>
+            <span className="series-mirror__icon">{starter.icon}</span>
+            {starter.captain && <CaptainMark size="series" unread />}
+            {starter.news && <WarningTriangle />}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** The series in the list's order, each day's together. */
+function byDay(series: readonly MirrorSeries[]): MirrorSeries[][] {
+  const days: MirrorSeries[][] = [];
+  for (const one of series) {
+    const last = days.at(-1);
+    if (last?.[0]?.day === one.day) last.push(one);
+    else days.push([one]);
+  }
+  return days;
+}
+
+/**
+ * The week's series, by day, each mirrored about its time: code, crest, time, crest, code (approved/home/, What binds
+ * 10 and 20; plate.md, Rules 13). The day is named once, at the left of its first row, a thin rule between days. A
+ * series that holds one of your starters has its time lit, his role's icon beside his team on the row's outer side,
+ * and beside the icon, never on it, the Captain's small C and the warning triangle. On a phone the lit time stands
+ * alone. Every row opens its Series page (spec/12, Series page). `columns` is Pick Team's (approved/pick-team/, What
+ * binds 8): a column a day across the page, the day over its rows; rows by day again on a narrow window. `tight` is
+ * Points' (approved/points/, What binds 9): rows closer together on a desk, as nothing beside them stretches the list.
+ */
+export function SeriesMirror({ series, columns = false, tight = false }: { series: readonly MirrorSeries[]; columns?: boolean; tight?: boolean }) {
+  return (
+    <div className={cx("series-mirror", columns && "series-mirror--columns", tight && "series-mirror--tight")}>
+      {byDay(series).map((day) => (
+        <div key={day[0]?.id} className="series-mirror__day">
+          {day.map((one, i) => {
+            const home = sideOf(one, "home");
+            const away = sideOf(one, "away");
+            const yours = home.length + away.length > 0;
+            return (
+              <div key={one.id} className="series-mirror__row">
+                <span className="series-mirror__day-name">{i === 0 ? one.day : ""}</span>
+                <Starters starters={home} side="home" />
+                <GoLink go={seriesGo(one.id)} className="series-mirror__go" label={seriesSaid(one.home, one.away, `${one.day} ${one.local}`)}>
+                  <b className="series-mirror__code series-mirror__code--home">{one.home}</b>
+                  <Crest team={one.home} size={columns ? "crestCell" : "crestGame"} />
+                  <span className={cx("series-mirror__time", yours && "series-mirror__time--lit")}>{one.result ?? one.local}</span>
+                  <Crest team={one.away} size={columns ? "crestCell" : "crestGame"} />
+                  <b className="series-mirror__code">{one.away}</b>
+                </GoLink>
+                <Starters starters={away} side="away" />
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}

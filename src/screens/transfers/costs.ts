@@ -1,6 +1,6 @@
 // What the transfers made now cost: the free ones used and left, the hits, and the bank.
 
-import { moves, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./rules";
+import { moves, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
 import { WORDS } from "./words";
 
 /** Free transfers left: an unlimited week uses none. */

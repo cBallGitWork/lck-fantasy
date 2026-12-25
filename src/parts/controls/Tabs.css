@@ -2,21 +2,105 @@
   display: flex;
   align-items: center;
   margin-top: var(--s-4);
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .tabs__tab {
   padding: var(--s-2) var(--s-4);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .tabs__tab--on {
-  color: var(--text);
+  color: var(--ink);
   font-weight: var(--w-bold);
-  border-bottom: var(--m-rule-heavy) solid var(--text);
+  border-bottom: var(--m-rule-heavy) solid var(--ink);
   margin-bottom: calc(var(--m-rule) * -1);
 }
 /* On the phone the tabs sit closer, so a card's row of them fits (`closePhone`). */
 @media (max-width: 600px) {
   .tabs--close-phone .tabs__tab {
     padding: var(--s-2);
+  }
+}
+/* A page's own tabs (`display`; plate.md, Rules 17): display capitals, the chosen one underlined in ink. They fill the
+   row their page gives them. */
+.tabs--display {
+  align-items: stretch;
+  gap: var(--s-6);
+  height: 100%;
+  margin-top: 0;
+}
+.tabs--display .tabs__tab {
+  display: flex;
+  align-items: center;
+  margin-bottom: calc(var(--m-rule) * -1);
+  padding: var(--m-rule-bold) 0 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tabs--display .tabs__tab--on {
+  border-bottom-color: var(--ink);
+  font-weight: var(--w-black);
+}
+/* The phone: three or more tabs share the row's width, so four fit a 320 window. Two stay at its left, clear of what
+   the page puts at the row's end (Stats' Price changes). */
+@media (max-width: 600px) {
+  .tabs--display {
+    gap: var(--s-4);
+  }
+  .tabs--display:has(> :nth-child(3)) {
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+  .tabs--display .tabs__tab {
+    justify-content: center;
+    min-width: var(--m-target-phone);
+    font-size: var(--size-small);
+  }
+}
+/* A card's row of display tabs on a phone (`display` with `closePhone`; approved/player-card/, 390): a band's whole
+   width, each tab 44 to press; on the narrowest phone the last drops to a row of its own, so none is cut. */
+@media (max-width: 600px) {
+  .tabs--display.tabs--close-phone {
+    flex-wrap: wrap;
+    gap: 0;
+    height: auto;
+    min-height: 100%;
+    padding: 0 var(--s-3);
+  }
+  .tabs--display.tabs--close-phone .tabs__tab {
+    min-height: var(--m-target-phone);
+    padding: var(--m-rule-bold) var(--s-1) 0;
+  }
+}
+/* A page's tabs on the band (`band`; plate.md, Parts): in the band's own word colours, edge to edge on a phone, where
+   they share its width. */
+.tabs--display.tabs--band {
+  --ink: var(--band-ink);
+  justify-content: center;
+  height: var(--m-band);
+  border-bottom: 0;
+  background: var(--band);
+  color: var(--band-ink);
+}
+.tabs--band .tabs__tab {
+  margin-bottom: 0;
+}
+/* The band's edge is the tabs' own, so a focus ring is drawn inside it. */
+.tabs--band .tabs__tab:focus-visible {
+  outline-offset: calc(-1 * var(--s-1));
+}
+@media (max-width: 600px) {
+  .tabs--display.tabs--band {
+    gap: 0;
+    margin-inline: calc(-1 * var(--s-4));
+  }
+  .tabs--band .tabs__tab {
+    flex: 1;
+    font-size: var(--size-body);
   }
 }

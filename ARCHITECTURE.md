@@ -36,6 +36,8 @@ product's set, because it is proven on these services.
 | TypeScript, ESLint | strict types and lint, both in `npm run verify` |
 | Papa Parse | reads Oracle's Elixir's daily CSV, quoted fields included, with errors reported, not skipped (#36) |
 | Playwright | drives Chrome for Forge's QA panel walk tool (`scripts/qa-walk.mjs`); dev only |
+| `pretendard` | the look's text face (`docs/design/plate.md`, Type), served by the site in a variable weight, so no page waits on another host for its words; free (OFL) |
+| `@fontsource-variable/unbounded` | the look's display face, served by the site the same way; free (OFL) |
 
 `convex/_generated/` is the output of `npx convex codegen`, run against the deployment, and is
 committed; never edit it by hand (its headers still say `npx convex dev` until the next run). The
@@ -82,16 +84,17 @@ Each folder has a README saying what goes in it.
 | `convex/squads/` | A manager's entry: picks, lineup, captain, bench, auto-subs, transfers, buffs, prices. |
 | `convex/leagues/` | Global, supporter and private leagues, and their tables. |
 | `convex/following/` | Follow requests, blocks, the feed of followed managers, and cheers and jeers. |
+| `convex/profile/` | A manager's public page: head, leagues, History, Transfers and any past gameweek's team. |
 | `convex/signIn/` | Google and Discord sign-in, and turning a squad picked signed out into an entry. |
 | `convex/admin/` | Admin tools: the server's one clock, the sim's Start, Next day, End of week, Play to end and Wipe, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job. |
 | `convex/outbound/` | Every call that leaves the server: email, the stats sources, the model API. |
-| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the page's address names, out of those the site opens, with its name, address and season label read from its data (`region.ts`), money, counts, `sum`, `addTo`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), an invite's link (`invite.ts`), birthday week (`birthday.ts`), the checks on a typed team name or banner (`names.ts`) and the Terms' version (`legal.ts`). |
+| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the page's address names, out of those the site opens, with its name, address and season label read from its data (`region.ts`), money, counts, `sum`, `addTo`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), an invite's link (`invite.ts`), birthday week (`birthday.ts`), how a typed team name or banner is kept and checked (`names.ts`), the countries a manager picks from and the one a time zone is in (`countries.ts`) and the Terms' version (`legal.ts`). |
 | `src/` | Every screen's path (`paths.ts`) and the folders below. |
 | `src/app/` | The app's entry (`main.tsx`), Convex and its sign-in around the app (`app.tsx`), page errors sent to the admin (`pageErrors.ts`), its routes (`router.tsx`), the page shown when one fails (`ErrorPage.tsx`) and the dev states page. |
 | `src/theme/` | Every colour, font, size, gap and width, as tokens; nothing else holds a colour. |
 | `src/fixtures/` | Made-up data the screens are built on until the backend wires real data. |
 | `src/testing/` | Test helpers: a part or screen rendered to HTML or text inside the app's router. |
-| `src/server/` | A manager's open week read from the backend, for the squad pages to draw (`MyWeek.tsx`), and the shapes they share (`week.ts`); a manager's leagues with their season tables, for Leagues and Points (`leagues.ts`); a gameweek's games as they stand, its live ones laid over the stored (`liveWeek.ts`, `useShownWeek.ts`), and a manager's week scored on them, for Points and Live (`myPoints.ts`); a game's scoring lines and length in words (`games.ts`), the week's Average, Highest and effective ownership (`weekFigures.ts`). Builds on `src/rift` and `src/parts`. |
+| `src/server/` | A manager's open week read from the backend, for the squad pages to draw (`MyWeek.tsx`), and the shapes they share (`week.ts`); the break between two splits, for every page that changes in it (`betweenSplits.ts`, `BreakWeek.tsx`); a manager's leagues with their season tables, for Leagues and Points (`leagues.ts`); a gameweek's games as they stand, its live ones laid over the stored (`liveWeek.ts`, `useShownWeek.ts`), and a manager's week scored on them, for Points and Live (`myPoints.ts`); a game's scoring lines and length in words (`games.ts`), the week's Average, Highest and effective ownership (`weekFigures.ts`). Builds on `src/rift` and `src/parts`. |
 | `src/screens/` | One folder per screen in the site map (`docs/design/site-map.html`), named as it is there. |
 | `src/rift/` | The Rift view and Card view: the map, the tiles, the shirts, the role icons, the bench bar, the player's card under the Rift. Builds on `src/parts`; parts never import it. |
 | `src/parts/` | Parts shared by two or more screens: the top bar and page frame, tables, tabs, tags, keys, modal, menu, form fields, states, in `frame/`, `controls/`, `display/`, `text/` and `util/` (`src/parts/README.md`). |

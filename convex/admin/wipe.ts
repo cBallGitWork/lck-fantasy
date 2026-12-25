@@ -6,6 +6,7 @@
 import { internal } from "../_generated/api";
 import type { Doc, Id, TableNames } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
+import { clearFollowing } from "../following/page";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { deleteLeague } from "../leagues/privateLeagues";
 import { membershipsOf } from "../leagues/rows";
@@ -16,7 +17,8 @@ import { isSim, markPlaying, simClock } from "./clock";
 const ENTRIES_A_BATCH = 10;
 /** Leagues deleted per batch, each empty by then. */
 const LEAGUES_A_BATCH = 50;
-/** Games deleted per batch: each carries its whole Leaguepedia page. */
+/** Games and pages deleted per batch: a page is about 150 KB, as is a game stored before #785 that
+ *  still carries its own. */
 const GAMES_A_BATCH = 15;
 /** Any other rows deleted per batch. */
 const ROWS_A_BATCH = 400;
@@ -49,8 +51,10 @@ const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   () => unmarkPoints(ctx, season),
   () => clearEntries(ctx, season),
   () => clearLeagues(ctx, season),
+  async () => clearRows(ctx, await ctx.db.query("cheers").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("seriesPoints").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("deadlineTiers").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("tierPicks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
@@ -63,8 +67,10 @@ const simSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   async () => clearRows(ctx, await ctx.db.query("gameStats").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameLineups").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("series").take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("gamePages").take(GAMES_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("games").take(GAMES_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("priceMoves").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   // Else the next run's unplaced game, told once ever, would raise nothing.
@@ -84,7 +90,9 @@ async function clearEntries(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
     const manager = await ctx.db.get(entry.manager);
     if (manager?.testStyle === undefined) continue;
     const elsewhere = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).first();
-    if (elsewhere === null) await ctx.db.delete(manager._id);
+    if (elsewhere !== null) continue;
+    await clearFollowing(ctx, manager._id);
+    await ctx.db.delete(manager._id);
   }
   return entries.length;
 }
@@ -116,6 +124,7 @@ export async function clearEntry(ctx: MutationCtx, entry: Id<"entries">) {
   const plays = await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const weeks = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const finishes = await ctx.db.query("seasonFinishes").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
-  await clearRows(ctx, [...picks, ...transfers, ...plays, ...weeks, ...finishes]);
+  const groups = await ctx.db.query("overallGroups").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
+  await clearRows(ctx, [...picks, ...transfers, ...plays, ...weeks, ...finishes, ...groups]);
   await ctx.db.delete(entry);
 }

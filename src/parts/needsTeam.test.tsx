@@ -4,6 +4,7 @@
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { REGION_SEASON } from "../../shared/region";
+import { LandingScreen } from "../app/router";
 import { PATHS } from "../paths";
 import { HOME_LIVE } from "../screens/home/fixtures";
 import { htmlAt } from "../testing/render";
@@ -18,6 +19,7 @@ vi.mock("convex/react", async (actual) => ({
     return args === "skip" || !getFunctionName(query).endsWith(":hasTeam") ? undefined : server.hasTeam;
   },
   useQueries: () => ({}),
+  useMutation: () => async () => null,
 }));
 
 // A static render never moves on, so where the page sends him is drawn instead.
@@ -39,16 +41,16 @@ beforeEach(() => {
 /** The loading bars, and nothing of the made-up team's. */
 const expectLoading = (markup: string) => {
   expect(markup).toContain("state-loading__bar");
-  expect(markup).not.toContain(HOME_LIVE.teamName);
+  expect(markup).not.toContain(HOME_LIVE.team);
   expect(markup).not.toContain("data-sent-to");
 };
 
-describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live, PATHS.perfectGame, "/perfect-game/2", "/perfect-game/99"])("%s", (path) => {
+describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live])("%s", (path) => {
   test("with no team, it sends him to the pick-a-team page, not the made-up team", async () => {
     server.hasTeam = false;
     const out = await htmlAt(path, SIGNED_IN);
     expect(out).toContain(TO_PICK_A_TEAM);
-    expect(out).not.toContain(HOME_LIVE.teamName);
+    expect(out).not.toContain(HOME_LIVE.team);
     expect(server.asked).toEqual([REGION_SEASON]);
   });
 
@@ -56,7 +58,7 @@ describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live, 
     server.hasTeam = true;
     const out = await htmlAt(path, SIGNED_IN);
     if (path === PATHS.home || path.startsWith(PATHS.points) || path === PATHS.live) return expectLoading(out);
-    expect(out).toContain(HOME_LIVE.teamName);
+    expect(out).toContain(HOME_LIVE.team);
     expect(out).not.toContain("data-sent-to");
   });
 
@@ -70,13 +72,15 @@ describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live, 
 
   test("with no server, it shows the made-up season", async () => {
     vi.stubEnv("VITE_CONVEX_URL", "");
-    expect(await htmlAt(path)).toContain(HOME_LIVE.teamName);
+    expect(await htmlAt(path)).toContain(HOME_LIVE.team);
   });
 });
 
-test("a visitor on Home lands on the pick-a-team page, never a made-up team, and the server isn't asked (spec/09, Picking as a guest)", async () => {
+test("a visitor on Home sees the landing page, never a made-up team, and the server isn't asked for his (spec/09, Picking as a guest)", async () => {
+  await LandingScreen.preload?.();
   const out = await htmlAt(PATHS.home, { ...NO_SIGN_IN, signedOut: true });
-  expect(out).toContain(TO_PICK_A_TEAM);
-  expect(out).not.toContain(HOME_LIVE.teamName);
-  expect(server.asked).toEqual(["skip"]);
+  expect(out).toContain("Run your own LCK team");
+  expect(out).not.toContain("data-sent-to");
+  expect(out).not.toContain('class="home');
+  expect(server.asked).not.toContain("skip");
 });

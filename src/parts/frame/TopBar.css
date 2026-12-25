@@ -1,55 +1,80 @@
+/* The top bar (plate.md, Frame; approved/home/): 72 high with 48 each side, level with the page under it. */
 .top-bar {
-  height: var(--m-top-bar);
-  display: flex;
-  align-items: stretch;
-  gap: var(--s-6);
-  padding: 0 var(--s-6);
-  background: var(--band);
-  border-bottom: var(--m-rule) solid var(--line);
-}
-.top-bar a {
   display: flex;
   align-items: center;
+  gap: var(--s-6);
+  max-width: var(--m-page);
+  height: var(--m-top-bar);
+  margin: 0 auto;
+  padding: 0 var(--s-7);
 }
 .top-bar__word {
-  font-size: var(--size-head);
-  font-weight: var(--w-bold);
   color: var(--ink);
-  margin-right: var(--s-4);
+}
+.top-bar__items {
+  display: flex;
+  gap: var(--s-5);
 }
 .top-bar__item {
-  color: var(--mid);
-  border-bottom: var(--m-rule-heavy) solid transparent;
-  margin-bottom: calc(var(--m-rule) * -1);
-}
-.top-bar__item:hover {
-  color: var(--text);
+  display: flex;
+  align-items: center;
+  padding: var(--s-2) 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
 }
 .top-bar__item--on {
-  color: var(--text);
-  font-weight: var(--w-semi);
-  border-bottom-color: var(--text);
+  font-weight: var(--w-heavy);
+  border-bottom-color: var(--ink);
 }
-.top-bar__item--live::before {
+.top-bar__item--live::before,
+.top-bar__more > .menu__item--live::before {
   content: "";
   width: var(--m-dot);
   height: var(--m-dot);
   border-radius: 50%;
-  background: var(--signal);
+  background: var(--ink);
   margin-right: var(--s-1);
 }
 .top-bar__space {
   flex: 1;
 }
-.top-bar__presented {
+.top-bar__regions {
+  display: flex;
+  flex: none;
+  background: var(--bar);
+}
+.top-bar__region {
   display: flex;
   align-items: center;
   gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-1) var(--s-2);
+  border-bottom: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.top-bar__region--on {
+  border-bottom-color: var(--ink);
+}
+/* The account: a long team name is cut, never the pages or the switcher. */
+.top-bar > .menu:has(> .top-bar__me) {
+  min-width: 0;
 }
 .top-bar__me {
-  color: var(--text);
-  font-weight: var(--w-semi);
-  margin-left: calc(var(--s-2) * -1);
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: var(--w-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The page opens from the account menu (Settings): the name carries the rule a page's does. */
+.top-bar__me--on {
+  padding: var(--s-2) 0;
+  box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
 }
 /* `Log in ›` as a key, where the page opens its own Log in sheet (the front door): read as the link. */
 .top-bar__me--key {
@@ -57,48 +82,129 @@
   border: 0;
   padding: 0;
   font: inherit;
-  font-weight: var(--w-semi);
+  font-weight: var(--w-bold);
   cursor: pointer;
 }
-/* `Menu ▾` shows only on a window narrower than the bar. */
-.top-bar > .menu:has(> .top-bar__menu) {
-  display: none;
-}
-.top-bar__menu {
-  font-weight: var(--w-semi);
-}
 
-/* A window narrower than the bar (200% zoom on a desk, a phone; approved/pick-team/390.png): the items
-   and the sponsor give way to `Menu ▾`, and a long team name is cut rather than widen the page. */
-@media (max-width: 1000px) {
-  .top-bar .top-bar__item,
-  .top-bar__presented {
-    display: none;
+/* A window narrower than the one row: the pages take a row of their own, edge to edge under the bar. */
+@media (max-width: 1240px) {
+  .top-bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: var(--s-3) var(--s-6) 0;
+    row-gap: var(--s-3);
   }
-  .top-bar > .menu:has(> .top-bar__menu) {
-    display: flex;
+  .top-bar__items {
+    order: 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    flex: none;
+    width: calc(100% + 2 * var(--s-6));
+    margin: 0 calc(var(--s-6) * -1);
+    border-top: var(--m-rule) solid var(--rule);
+    border-bottom: var(--m-rule) solid var(--rule);
+    background: var(--bar);
   }
-  .top-bar > .menu {
-    min-width: 0;
+  .top-bar__item {
+    justify-content: center;
+    height: var(--m-target-phone);
+    padding: 0;
+    border-bottom: 0;
   }
-  .top-bar__me {
-    min-width: 0;
-    margin-left: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .top-bar__item--on {
+    box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
   }
 }
-/* The phone: 16 each side, and the menus' rows 44 tall (plate.md, Accessibility). */
+/* Narrower still, each link takes the room its word needs, so no two touch. */
+@media (max-width: 1000px) {
+  .top-bar__items {
+    grid-auto-columns: auto;
+  }
+}
+/* The phone (plate.md, The phone): 16 each side, and the pages in one row, 44 high. */
 @media (max-width: 600px) {
   .top-bar {
-    gap: var(--s-4);
-    padding: 0 var(--s-4);
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-4) 0;
   }
   .top-bar__word {
+    display: flex;
+    align-items: center;
     min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
+  }
+  .top-bar__items {
+    position: relative;
+    grid-auto-columns: minmax(0, 1fr);
+    width: calc(100% + 2 * var(--s-4));
+    margin: 0 calc(var(--s-4) * -1);
+    font-size: var(--size-sub);
+  }
+  .top-bar__region {
+    gap: var(--s-1);
+    min-height: var(--m-target-phone);
+    padding: var(--s-1) var(--s-2);
+    font-size: var(--size-small);
+  }
+  .top-bar__region .region-badge {
+    width: var(--m-region-badge-phone);
+    height: var(--m-region-badge-phone);
+  }
+  .top-bar__me {
+    min-height: var(--m-target-phone);
+    font-size: var(--size-sub);
+  }
+  /* A visitor's `Log in ›`, a link, stands level with the wordmark. */
+  a.top-bar__me {
+    display: flex;
+    align-items: center;
   }
   .top-bar .menu__item {
     min-height: var(--m-target-phone);
+  }
+  /* Four pages and More: the two longer names take a little more of the row. */
+  .top-bar__items--folds {
+    grid-template-columns: 1fr 1.12fr 1.12fr 1fr 1fr;
+  }
+  /* More's list spans the row, not its key. */
+  .top-bar__items--folds > .menu {
+    position: static;
+  }
+  .top-bar__items--folds > .menu > .top-bar__item {
+    flex: 1;
+    gap: var(--s-1);
+  }
+  .top-bar__item[aria-expanded="true"] > .top-bar__more-arrow {
+    transform: rotate(180deg);
+  }
+  .top-bar__more {
+    --ink: var(--band-ink);
+    left: 0;
+    width: auto;
+    border: 0;
+    background: var(--band);
+    color: var(--band-ink);
+    font-size: var(--size-body);
+    font-weight: var(--w-semi);
+  }
+  .top-bar .top-bar__more > .menu__item {
+    display: flex;
+    align-items: center;
+    min-height: var(--m-band);
+    padding: 0 var(--s-4);
+    border-bottom: 0;
+  }
+  .top-bar__more > .menu__item + .menu__item {
+    border-top: var(--m-rule) solid var(--band-rule);
+  }
+  .top-bar__more > .menu__item--on {
+    font-weight: var(--w-heavy);
+    box-shadow: inset var(--m-more-on) 0 0 var(--band-ink);
+  }
+  /* A row fills the list edge to edge, so its focus ring is drawn inside it. */
+  .top-bar__more > .menu__item:focus-visible {
+    outline-offset: calc(-1 * var(--s-1));
   }
 }

@@ -11,12 +11,12 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 import { Suspense } from "react";
-import { DEV_STATES_PATH } from "./devStates";
+import { DEV_STATES_PATH, opensLanding } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { ErrorPage, RootErrorPage } from "./ErrorPage";
 import { AppFrame, useSignIn } from "../parts";
 import { REGION_BASE } from "../../shared/region";
-import { BARE_COMPARE, canonicalPath, insideRegion, membersOnly, outOfRegion, pageTitle, partsOf, PATHS, type ScreenKey } from "../paths";
+import { BARE_COMPARE, canonicalPath, insideRegion, membersOnly, outOfRegion, pageTitle, partsOf, PATHS, PRODUCT, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
 import { ThemeStyle } from "../theme";
 
@@ -33,7 +33,6 @@ const TermsScreen = lazyRouteComponent(() => import("../screens/legal"), "TermsS
 const LckHubScreen = lazyRouteComponent(() => import("../screens/lck-hub"), "LckHubScreen");
 const LeaguesScreen = lazyRouteComponent(() => import("../screens/leagues"), "LeaguesScreen");
 const LiveScreen = lazyRouteComponent(() => import("../screens/live"), "LiveScreen");
-const PerfectGameScreen = lazyRouteComponent(() => import("../screens/perfect-game"), "PerfectGameScreen");
 const PickTeamScreen = lazyRouteComponent(() => import("../screens/pick-team"), "PickTeamScreen");
 const FrontDoorScreen = lazyRouteComponent(() => import("../screens/pick-team-signed-out"), "FrontDoorScreen");
 const PlayerCardScreen = lazyRouteComponent(() => import("../screens/player-card"), "PlayerCardScreen");
@@ -46,6 +45,9 @@ const StatsScreen = lazyRouteComponent(() => import("../screens/stats"), "StatsS
 const TransfersScreen = lazyRouteComponent(() => import("../screens/transfers"), "TransfersScreen");
 /** A manager's own page opened signed out (spec/12, Home), with the front door's script. */
 export const SignedOutPage = lazyRouteComponent(() => import("../screens/pick-team-signed-out"), "SignedOutPage");
+
+/** What a visitor sees at the region's address, where a manager has Home (spec/09). */
+export const LandingScreen = lazyRouteComponent(() => import("../screens/landing"), "LandingScreen");
 
 /** Compare's rule, fetched with Compare's script. */
 const toStatsWithNoPlayer = async (playerId: string | undefined) => (await import("../screens/compare")).toStatsWithNoPlayer(playerId);
@@ -62,16 +64,13 @@ function Root() {
   const notFound = settled && partsOf(matched ?? "").length < partsOf(path).length;
   // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
   const { signedOut } = useSignIn();
+  const landingInDev = useRouterState({ select: (s) => import.meta.env.DEV && opensLanding(s.location.search) });
+  const landing = !notFound && routeId === PATHS.home && (signedOut || landingInDev);
+  const visitorPage = landing ? <LandingScreen /> : signedOut && !notFound && membersOnly(routeId) ? <SignedOutPage /> : null;
   return (
-    <AppFrame title={notFound ? NOT_FOUND_TITLE : pageTitle(routeId)} path={insideRegion(path)}>
+    <AppFrame title={notFound ? NOT_FOUND_TITLE : landing ? PRODUCT : pageTitle(routeId)} path={insideRegion(path)}>
       <ThemeStyle />
-      {signedOut && !notFound && membersOnly(routeId) ? (
-        <Suspense fallback={null}>
-          <SignedOutPage />
-        </Suspense>
-      ) : (
-        <Outlet />
-      )}
+      {visitorPage ? <Suspense fallback={null}>{visitorPage}</Suspense> : <Outlet />}
     </AppFrame>
   );
 }
@@ -112,8 +111,6 @@ const routeTree = rootRoute.addChildren([
   screen(PATHS.series, SeriesScreen),
   compareRoute,
   bareCompareRoute,
-  screen(PATHS.perfectGame, PerfectGameScreen),
-  screen(PATHS.perfectGameWeek, PerfectGameScreen),
   screen(PATHS.priceChanges, PriceChangesScreen),
   screen(PATHS.priceChangesWeek, PriceChangesScreen),
   screen(PATHS.settings, SettingsScreen),

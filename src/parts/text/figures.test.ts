@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bestOf, count, money, mToWon, inOut, MINUS, NONE, oneDecimal, ordinal, outcome, pct, perGame, perGameValue, placeOf, pointsOf, pointsOrNone, result, score, signed } from "..";
+import { bestOf, count, money, mToWon, MINUS, NONE, oneDecimal, ordinal, outcome, pct, perGame, perGameValue, placeOf, pointsOf, pointsOrNone, result, score, signed } from "..";
 
 test("a count marks its thousands", () => {
   expect([0, 999, 1204, 48211].map(count)).toEqual(["0", "999", "1,204", "48,211"]);
@@ -14,7 +14,6 @@ test("a place takes st, nd, rd or th, the teens th, and marks its thousands", ()
 test("signed points show + or the minus sign, zero bare", () => {
   expect([6, 0, -1].map(signed)).toEqual(["+6", "0", "−1"]);
   expect(MINUS).toBe("−");
-  expect(inOut(1204, 310)).toBe("+1,204 / −310");
 });
 
 test("a score, its result and a per-game figure", () => {

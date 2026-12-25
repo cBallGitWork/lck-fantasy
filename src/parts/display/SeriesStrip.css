@@ -1,45 +1,97 @@
-/* A card's series strip: the last 3, a 2px --text rule for now, the next 3. */
+/* A card's series strip (approved/player-card/): two halves under their heads, a heavy upright rule between. */
 .series-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) var(--m-rule-heavy) repeat(3, minmax(0, 1fr));
-  padding: var(--s-4) 0;
-  border-bottom: var(--m-rule) solid var(--line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: var(--s-3) 0;
 }
+.series-strip__half + .series-strip__half {
+  padding-left: var(--s-4);
+  border-left: var(--m-rule-bold) solid var(--ink);
+}
+.series-strip__head {
+  margin-bottom: var(--s-2);
+  font-size: var(--size-body);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-snug);
+}
+.series-strip__cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* A cell is three lines; a thin rule between two. */
 .series-strip__cell {
   display: flex;
   flex-direction: column;
-  padding: 0 var(--s-3);
+  gap: var(--s-1);
+  min-width: 0;
+  padding: 0;
+  white-space: nowrap;
 }
-.series-strip__when {
-  font-weight: var(--w-regular);
+.series-strip__cell + .series-strip__cell {
+  padding-left: var(--s-3);
+  border-left: var(--m-rule) solid var(--rule);
 }
-.series-strip__points {
+.series-strip__day {
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+.series-strip__versus {
   display: flex;
   align-items: center;
   gap: var(--s-1);
-  font-size: var(--size-head);
+  font-size: var(--size-body);
   font-weight: var(--w-semi);
-  line-height: var(--lh-snug);
-  color: var(--text);
+  line-height: var(--lh-tight);
 }
-.series-strip__now {
-  background: var(--text);
+.series-strip__versus > b {
+  font-weight: var(--w-heavy);
 }
-.series-strip__next {
+.series-strip__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-1);
+  font-size: var(--size-label);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-body);
+}
+.series-strip__figure > b {
   font-size: var(--size-head);
-  line-height: var(--lh-snug);
-  color: var(--mid);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
 }
-.series-strip__next--first {
-  color: var(--text);
+/* The next series leads in full ink; the two after it are quiet. */
+.series-strip__cell--first .series-strip__figure {
+  font-weight: var(--w-heavy);
+}
+.series-strip__cell--later {
+  color: var(--off-ink);
+}
+.series-strip__cell--later .series-strip__day {
   font-weight: var(--w-semi);
 }
-/* The phone: six cells across, so each is close to its neighbour and Live drops under the points. */
-@media (max-width: 600px) {
-  .series-strip__cell {
-    padding: 0 var(--s-1);
+.series-strip__cell--later .series-strip__versus,
+.series-strip__cell--later .series-strip__versus > b,
+.series-strip__cell--later .series-strip__figure {
+  font-weight: var(--w-regular);
+}
+/* A narrow window and the phone: the next series under the last, a thin rule between, so the longest code has its room. */
+@media (max-width: 1000px) {
+  .series-strip {
+    display: block;
   }
-  .series-strip__points {
-    flex-wrap: wrap;
+  .series-strip__half + .series-strip__half {
+    margin-top: var(--s-3);
+    padding: var(--s-3) 0 0;
+    border-left: 0;
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .series-strip__cell {
+    padding: 0;
+  }
+  .series-strip__cell + .series-strip__cell {
+    padding-left: var(--s-2);
   }
 }

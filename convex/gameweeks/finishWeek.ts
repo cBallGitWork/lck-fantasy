@@ -2,7 +2,7 @@
 // and by the sim's presses. A gameweek is live from its deadline. Each time one of its series turns final,
 // or a final one is corrected, every entry's points are stored again, and ranks move; once its last is, the
 // points are stored with the auto-subs made and the gameweek is final; the season's last keeps every manager's
-// final rank and tier first (spec/08, Overall tiers). What the points count is kept on the
+// final rank and tier first (spec/08, Overall tiers), and Split 1's last keeps Overall's Legend and Rise. What the points count is kept on the
 // gameweek (`counted`), so a run with nothing new reads a few small rows and stores nothing.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
@@ -12,7 +12,10 @@ import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
 import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
+import { keepMoves } from "../following/weekMoves";
+import { keepGroups } from "../leagues/overallGroups";
 import { keepFinishes } from "../leagues/seasonFinishes";
+import { keepTierPicks } from "../leagues/tierPicksStore";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
 import { moveRun } from "../squads/priceMoveStore";
@@ -119,13 +122,19 @@ export const playWeekLater = internalMutation({
   },
 });
 
-/** One step of a gameweek: its points stored a page of entries at a time where there is something new to
- *  count, the season's finishes kept where it ends the season, then what they counted kept with the week's
- *  figures. Before there is anything to count the figures alone are kept, as who holds each pick is fixed at
+/** One step of a gameweek: Overall's Captains and buffs by tier counted, once, then its points stored a page
+ *  of entries at a time where there is something new to count, the season's finishes kept where it ends the
+ *  season, and what the points counted kept with the week's figures. Before there is anything to count the figures alone are kept, as who holds each pick is fixed at
  *  the deadline, and no table moves. */
 async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "replays" | null> {
   const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
   if (step === null || step === "replays") return step;
+  // A count that fails never holds up the week's points: the admin is told, and the week's next step counts again.
+  try {
+    await keepTierPicks(ctx, week);
+  } catch (e) {
+    await ctx.runMutation(internal.gameweeks.finishWeek.tierPicksFailed, { ...week, error: errorText(e) });
+  }
   if (step === "figures") {
     const pages = await everyPage((paginationOpts): Promise<TallyPage> => ctx.runQuery(internal.gameweeks.weekFigures.tallyPage, { ...week, paginationOpts }));
     await ctx.runMutation(internal.gameweeks.weekFigures.storeFigures, { ...week, tally: addTallies(pages) });
@@ -135,6 +144,15 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "repla
   const pages = await everyPage(({ cursor }): Promise<TallyPage> => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: storing.last }));
   // Before the week turns final, so a keeping that fails leaves it open and the next run keeps them again.
   if (endsSeason) await keepFinishes(ctx, week.season);
+  if (storing.last) {
+    await keepGroups(ctx, week);
+    // Only a profile's History and the cheer lines read these, so one that fails never holds up the week: the admin is told.
+    try {
+      await keepMoves(ctx, week);
+    } catch (e) {
+      await ctx.runMutation(internal.gameweeks.finishWeek.movesFailed, { ...week, error: errorText(e) });
+    }
+  }
   return ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...storing, tally: addTallies(pages) });
 }
 
@@ -196,6 +214,28 @@ export const weekFailed = internalMutation({
     const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
     const next = isSim() ? "the next press tries again" : "the job tries again in a few minutes";
     await raiseAlert(ctx, { kind: "weekStuck", message: `${home.name} ${year} gameweek ${gameweek}'s points weren't stored, and ${next}: ${error}`, names, season }, home);
+    return null;
+  },
+});
+
+/** Overall's Captains and buffs by tier that couldn't be counted, said to the admin once a gameweek. */
+export const tierPicksFailed = internalMutation({
+  args: { ...weekArgs, error: v.string() },
+  handler: async (ctx, { season, gameweek, error }): Promise<null> => {
+    const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
+    const message = `${home.name} ${year} gameweek ${gameweek}'s Captains and buffs by tier weren't counted, so Leagues shows none; its points aren't held up, and its next step tries again: ${error}`;
+    await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), "tierPicks"], season }, home, "ever");
+    return null;
+  },
+});
+
+/** Each manager's ranks, move and band that couldn't be kept, said to the admin once a gameweek. */
+export const movesFailed = internalMutation({
+  args: { ...weekArgs, error: v.string() },
+  handler: async (ctx, { season, gameweek, error }): Promise<null> => {
+    const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
+    const message = `${home.name} ${year} gameweek ${gameweek}'s ranks and top and bottom scores weren't kept, so managers' History shows none and no cheer or jeer about them fits; its points aren't held up: ${error}`;
+    await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), "moves"], season }, home, "ever");
     return null;
   },
 });

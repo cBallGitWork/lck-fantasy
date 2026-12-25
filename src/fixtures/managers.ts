@@ -4,37 +4,33 @@
 
 import { sum } from "../../shared/sum";
 import type { SquadSlot } from "../rift";
-import { captained, HIT_POINTS, SAMPLE_MANAGER } from "./competition";
+import { isBench } from "../rift/roles"; // Not the index: it would load the Rift's styles after a screen's own.
+import { DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS, MANAGER } from "./competition";
 import { weekPointsOf } from "./players";
-
-/** The countries a manager may pick, in Settings and at sign-up, until the backend gives the full list. */
-export const COUNTRIES = ["United Kingdom", "South Korea", "United States", "France", "Germany", "Vietnam"];
 
 export interface MadeUpManager {
   id: string;
   name: string;
-  /** How Home's feed names him: the first name. */
-  first: string;
-  teamName: string;
+  team: string;
   /** The country set at sign-up: their flag in league tables and on their profile (spec/16, Flags). */
   country: string;
 }
 
 export const MANAGERS = {
-  minji: { id: "minji", name: "Minji Park", first: "Minji", teamName: "Chovy Was Right There", country: "South Korea" },
-  jae: { id: "jae", name: "Jae Kim", first: "Jae", teamName: "Deft Tomorrow", country: "South Korea" },
-  dan: { id: "dan", name: "Dan Okafor", first: "Dan", teamName: "Peanut Butter Gank", country: "United Kingdom" },
-  ella: { id: "ella", name: "Ella Wong", first: "Ella", teamName: "Ruler of None", country: "Netherlands" },
-  joe: { id: "joe", name: "Joe Grant", first: "Joe", teamName: "BeryL Backup Plan", country: "United Kingdom" },
-  tom: { id: "tom", name: "Tom Reid", first: "Tom", teamName: "Kiin Bean", country: "United Kingdom" },
-  sam: { id: "sam", name: "Sam Hill", first: "Sam", teamName: "Guma Gang", country: "United Kingdom" },
-  priya: { id: "priya", name: "Priya Shah", first: "Priya", teamName: "Zeus Juice", country: "United Kingdom" },
+  minji: { id: "minji", name: "Minji Park", team: "Chovy Was Right There", country: "South Korea" },
+  jae: { id: "jae", name: "Jae Kim", team: "Deft Tomorrow", country: "South Korea" },
+  dan: { id: "dan", name: "Dan Okafor", team: "Peanut Butter Gank", country: "United Kingdom" },
+  ella: { id: "ella", name: "Ella Wong", team: "Ruler of None", country: "Netherlands" },
+  joe: { id: "joe", name: "Joe Grant", team: "BeryL Backup Plan", country: "United Kingdom" },
+  tom: { id: "tom", name: "Tom Reid", team: "Kiin Bean", country: "United Kingdom" },
+  sam: { id: "sam", name: "Sam Hill", team: "Guma Gang", country: "United Kingdom" },
+  priya: { id: "priya", name: "Priya Shah", team: "Zeus Juice", country: "United Kingdom" },
 } as const satisfies Record<string, MadeUpManager>;
 
 /** Each manager's country in Leagues' tables, for his flag (spec/16, Flags): the sample manager's and MANAGERS', then the
  *  rest, as the flags picture's (`approved/regions/flags-leagues.html`) and made up past it. */
 const COUNTRY_OF: Record<string, string> = {
-  [SAMPLE_MANAGER.name]: SAMPLE_MANAGER.country,
+  [MANAGER.name]: MANAGER.country,
   ...Object.fromEntries(Object.values(MANAGERS).map((m) => [m.name, m.country])),
   "Liam Byrne": "Ireland",
   "Chris Lee": "United Kingdom",
@@ -61,6 +57,9 @@ const COUNTRY_OF: Record<string, string> = {
   "Ivy Moss": "United States",
 };
 
+/** Every made-up manager's own name, the sample manager's first: what no page draws beside a team's (spec/08). */
+export const MADE_UP_MANAGER_NAMES: readonly string[] = Object.keys(COUNTRY_OF);
+
 /** A made-up manager's id, from his name, as his league rows link it: `Tom Reid` is `tom-reid`. */
 export const managerIdOf = (name: string) => name.toLowerCase().replace(/\W+/g, "-");
 
@@ -84,13 +83,13 @@ export interface WeekPick {
   mark?: "C";
 }
 
-/** Minji's Week 3 nine, Bench Boost on: her profile draws them, and her week is worked from them. */
+/** Minji's Week 3 nine, Double Captain on, so two wear the C: her profile draws them, and her week is worked from them. */
 export const MINJI_WEEK3_TEAM: readonly WeekPick[] = [
   { slot: "top", name: "Kiin" },
   { slot: "jng", name: "Canyon" },
   { slot: "mid", name: "Chovy" },
   { slot: "bot", name: "Ruler", mark: "C" },
-  { slot: "sup", name: "Keria" },
+  { slot: "sup", name: "Keria", mark: "C" },
   { slot: "flex", name: "Kingen" },
   { slot: "coach", name: "kkOma" },
   { slot: "bench1", name: "Bdd" },
@@ -100,11 +99,11 @@ export const MINJI_WEEK3_TEAM: readonly WeekPick[] = [
 /** The transfers Minji paid for in Week 3, over her free one. */
 export const MINJI_WEEK3_HITS = 3;
 
-/** A Week 3 pick's points so far, the Captain's ×1.5 in. */
-export const weekPickPoints = (p: WeekPick) => (p.mark === "C" ? captained(weekPointsOf(p.name, 3)) : weekPointsOf(p.name, 3));
+/** Her Week 3 pick's points so far, Double Captain's ×2 in for her two Captains. */
+export const weekPickPoints = (p: WeekPick) => weekPointsOf(p.name, 3) * (p.mark === "C" ? DOUBLE_CAPTAIN_MULTIPLIER : 1);
 
-/** Minji's Week 3 so far: her nine with Bench Boost, less her hits. */
-const MINJI_WEEK3_POINTS = sum(MINJI_WEEK3_TEAM.map(weekPickPoints)) - MINJI_WEEK3_HITS * HIT_POINTS;
+/** Minji's Week 3 so far: her seven starters, less her hits. */
+const MINJI_WEEK3_POINTS = sum(MINJI_WEEK3_TEAM.filter((p) => !isBench(p.slot)).map(weekPickPoints)) - MINJI_WEEK3_HITS * HIT_POINTS;
 
 /** Minji's Week 3 at the preview's moment, not final, and her season total then: her profile, Following and Pub League show them. */
 export const MINJI_WEEK3 = { points: MINJI_WEEK3_POINTS, total: MINJI_EARLIER_WEEKS[0] + MINJI_EARLIER_WEEKS[1] + MINJI_WEEK3_POINTS } as const;
@@ -116,8 +115,8 @@ export const WEEK3_SO_FAR = { minji: MINJI_WEEK3.points, dan: 77, jae: 66 } as c
 export const TOP_MANAGER = {
   id: "marco-ruiz",
   name: "Marco Ruiz",
-  first: "Marco",
-  teamName: "Bang Bang Bot",
+ 
+  team: "Bang Bang Bot",
   country: "Spain",
 } as const satisfies MadeUpManager;
 

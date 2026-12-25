@@ -1,9 +1,10 @@
 /* An error's warning triangle (plate.md, States): before a field's line at the line's size, or over a panel's title. */
 .warn-mark {
   flex: none;
-  width: var(--size-body);
-  height: var(--size-body);
+  width: var(--size-sub);
+  height: var(--size-sub);
   color: var(--down);
+  background: var(--chip);
   fill: none;
   stroke: currentColor;
   stroke-width: var(--stroke-fact);

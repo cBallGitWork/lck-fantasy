@@ -1,9 +1,9 @@
-// The Rift view and Card view. They build on src/parts (through its index); parts never import these.
+// The Rift and what stands on it. It builds on src/parts (through its index); parts never import these.
 export { BenchBar, BenchTile } from "./BenchBar";
-export { Lineup, LineupCard, type LineupCardProps } from "./Lineup";
-export { PanelFoot, PanelGame, PanelSeries, PanelSum, PanelSumLabel, PlayerPanel } from "./PlayerPanel";
-export { CardPoints, ResultChip, RiftCard } from "./RiftCard";
+export { BreakPage, type BreakPageData, type NextSplit } from "./BreakPage";
+export { EmptySquad } from "./EmptySquad";
 export { RiftMap } from "./RiftMap";
+export { WeekRift, type WeekStarter } from "./WeekRift";
 export { RoleIcon } from "./RoleIcon";
 export {
   BENCH_SLOTS,
@@ -26,11 +26,9 @@ export { Shirt } from "./Shirt";
 export { ofRift } from "./riftPlan";
 export { RIFT_SLOTS, type RiftPoint } from "./slots";
 export { DoubleCaptainOn, MarkBadge, type Mark } from "./MarkBadge";
-export { NewsFlag } from "./NewsFlag";
-export { Rift } from "./Rift";
-export { Tile } from "./Tile";
-export { RIFT_VIEW, type BoardView } from "./views";
+export { NewsFlag, Rift, Tile } from "./Tile";
 export {
+  benchName,
   benchPlace,
   keyFor,
   LIST_WORDS,

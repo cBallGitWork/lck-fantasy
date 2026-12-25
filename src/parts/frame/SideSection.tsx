@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
+import { cx } from "../util/cx";
+import "./SectionHead.css";
 import "./SideSection.css";
+import "./Band.css";
 
-/** A titled section of the side column: a 2px rule, a 16px title, its count or state after it. */
-export function SideSection({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+/** A titled section of the side column: a rule, its name in display capitals, its count or state at the right; `band` stands the head on a band in place of the rule (plate.md, Parts). */
+export function SideSection({ title, note, band, children }: { title: string; note?: ReactNode; band?: boolean; children: ReactNode }) {
   return (
-    <section className="side-section">
-      <h2 className="side-section__title">
+    <section className={cx("side-section", band && "side-section--band")}>
+      <h2 className={cx("side-section__title", band && "band")}>
         {title}
-        {note !== undefined && <span className="side-section__note quiet">{note}</span>}
+        {note !== undefined && <span className="side-section__note">{note}</span>}
       </h2>
       {children}
     </section>

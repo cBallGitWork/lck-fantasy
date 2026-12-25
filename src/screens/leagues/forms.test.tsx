@@ -7,7 +7,7 @@ import { Stepped } from "../../testing/steps";
 import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import { ELSEWHERE } from "./otherLeagues";
-import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type OpenForm } from "./rules";
+import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type OpenForm } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { useSheet } from "./useSheet";
 import { joinPausedTill, otherRegionCode, WORDS } from "./words";
@@ -23,7 +23,7 @@ const disabledKey = (out: string, label: string) => new RegExp(`<button[^>]*disa
 describe("each sheet holds its picture's content in order", () => {
   test("create.html: name with its count, the week scoring starts, Back, Create, the private count", () => {
     const sheet = <CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} initialName={NEW_LEAGUE.name} onCreate={resolves} onClose={noop} />;
-    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · Wed 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
+    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
     expect(html(sheet)).toContain('value="Office Rift"');
     expect(html(sheet)).toContain('maxLength="30"');
   });
@@ -31,8 +31,8 @@ describe("each sheet holds its picture's content in order", () => {
   test("create.html: this week is chosen first, and later weeks follow", () => {
     expectInOrder(html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={resolves} onClose={noop} />), [
       '<option value="3" selected="">Week 3',
-      "Week 4 · Wed 20 Jan",
-      "Week 5 · Wed 27 Jan",
+      "Week 4 · 20 Jan",
+      "Week 5 · 27 Jan",
     ]);
   });
 
@@ -82,7 +82,7 @@ describe("each sheet holds its picture's content in order", () => {
   });
 
   test("remove.html: the team, that they can't rejoin, Back, Remove on a red edge (spec/08)", () => {
-    const sheet = <RemoveSheet teamName="Zeus Juice" onRemove={noop} onClose={noop} />;
+    const sheet = <RemoveSheet team="Zeus Juice" onRemove={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can't rejoin.", "Back", "Remove"]);
     expect(html(sheet)).toContain('class="outlined-key key-outlined outlined-key--ends"');
   });
@@ -102,7 +102,7 @@ describe("what the forms do to the leagues", () => {
   });
 
   test("spec/08: a new league scoring from a later week has no table and no rank yet, in the list and its table alike", () => {
-    const startsOn = { week: 15, starts: "Wed 11 Aug" };
+    const startsOn = { week: 15, starts: "11 Aug" };
     const made = makeLeague("Office Rift", 15, "OFF-9R3D", NEW_TABLE, { startsOn });
     expect(made.summary).toEqual({ id: "off-9r3d", name: "Office Rift", kind: "private", mark: { kind: "group" }, rank: null, move: null, size: 1 });
     expect(made.view).toMatchObject({ id: "off-9r3d", code: "OFF-9R3D", scoringFrom: 15, role: "maker", tables: {}, startsOn });
@@ -151,7 +151,7 @@ describe("what the forms do to the leagues", () => {
   test("removing a manager drops their row from the league's tables, the league one smaller", () => {
     const after = removeManager(MINE, "pub-league", "priya-shah");
     const rows = after.views["pub-league"]?.tables.Season?.runs.flat() ?? [];
-    expect(rows.map((r) => r.manager)).not.toContain("Priya Shah");
+    expect(rows.map((r) => r.managerId)).not.toContain("priya-shah");
     expect(rows).toHaveLength(11);
     expect(after.list.find((l) => l.id === "pub-league")?.size).toBe(11);
   });

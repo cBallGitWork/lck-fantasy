@@ -77,10 +77,19 @@ describe("wiping January's test on the live site (#742)", () => {
       await ctx.db.insert("tierPicks", { season, gameweek: 1, rows: [] });
       await ctx.db.insert("weekFigures", { season, gameweek: 1, managers: 1, average: 50, captain: 0, highest: { entry, points: 50 }, picks: [] });
       await ctx.db.insert("weekStats", { season, gameweek: 1, managers: 1, picks: [] });
+      const teams = (await ctx.db.query("teams").take(2)).map((team) => team._id);
+      const series = await ctx.db.insert("series", { teams, score: [2, 0], endedAt: 0, settledStatsIn: true, waiting: [] });
+      await ctx.db.insert("seriesPoints", { season, gameweek: 1, key: "player:Faker", series, startedAt: 0, opponent: "GEN", started: true, champions: ["Azir"], points: 9 });
       await ctx.db.insert("testManagerWeeks", { season, gameweek: 1 });
       await ctx.db.insert("priceMoves", { season, gameweek: 1, at: 0, moved: null });
       await ctx.db.insert("buffPlays", { entry, gameweek: 1, buff: "Remake" });
       await ctx.db.insert("seasonFinishes", { season, entry, manager: real.maker._id, rank: 1, tier: { tier: "gold", division: 3 } });
+      await ctx.db.insert("overallGroups", { season, entry, group: "legend" });
+      // The real manager and a test manager follow each other, and block.
+      const [mine, theirs] = [real.maker._id, real.member._id];
+      await ctx.db.insert("follows", { follower: mine, followed: theirs, accepted: true });
+      await ctx.db.insert("follows", { follower: theirs, followed: mine, accepted: false });
+      await ctx.db.insert("blocks", { blocker: mine, blocked: theirs });
     });
     return { t, maker: real.maker };
   }
@@ -93,18 +102,19 @@ describe("wiping January's test on the live site (#742)", () => {
     await wipe(t, LCK);
     const after = await held(t);
     for (const table of ["competitions", "seasons", "gameweeks", "prices", "teams", "priceMoves"]) expect([table, after[table]]).toEqual([table, before[table]]);
-    for (const table of ["leagueRemovals", "entryGameweeks", "seasonFinishes", "deadlineTiers", "tierPicks", "weekFigures", "weekStats", "testManagerWeeks", "buffPlays"]) expect([table, after[table]]).toEqual([table, undefined]);
+    for (const table of ["leagueRemovals", "entryGameweeks", "seasonFinishes", "overallGroups", "deadlineTiers", "tierPicks", "weekFigures", "weekStats", "seriesPoints", "testManagerWeeks", "buffPlays"]) expect([table, after[table]]).toEqual([table, undefined]);
     expect(after.entries).toBe(lecEntries);
     // A new league's table must not count a week whose points are gone (#758).
     expect((await t.run((ctx) => ctx.db.query("gameweeks").collect())).filter((week) => week.pointsIn)).toEqual([]);
     // Every manager still has an LEC team, so none is gone yet.
     expect(after.managers).toBe(before.managers);
+    expect([after.follows, after.blocks]).toEqual([2, 1]);
     const leagueSeasons = await t.run(async (ctx) => (await ctx.db.query("leagues").collect()).map((league) => league.season));
     expect(new Set(leagueSeasons).size).toBe(1);
 
     await wipe(t, "LEC");
     const last = await held(t);
-    for (const table of ["entries", "picks", "leagues", "leagueEntries"]) expect([table, last[table]]).toEqual([table, undefined]);
+    for (const table of ["entries", "picks", "leagues", "leagueEntries", "follows", "blocks"]) expect([table, last[table]]).toEqual([table, undefined]);
     // The test managers are gone; the real one keeps their account, to pick a new team.
     expect(await t.run(async (ctx) => (await ctx.db.query("managers").collect()).map((manager) => manager._id))).toEqual([maker._id]);
     expect(await failedJobs(t)).toEqual([]);

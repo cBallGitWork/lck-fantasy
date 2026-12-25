@@ -4,6 +4,7 @@
 // examples. The sample manager and the Pub League's managers in MANAGERS are the shared ones. The backend feeds each of
 // these once it is wired (#38); the panel of Captains and buffs by tier is #485's read.
 
+import { SEASON_DATA } from "../../../shared/region";
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { inLegend } from "../../../convex/leagues/tables";
 import type { TierName } from "../../../convex/leagues/tiers";
@@ -11,8 +12,9 @@ import { countryOf, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FA
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
-import { SAMPLE_MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
-import type { MyLeagues } from "./rules";
+import { MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
+import type { MyLeagues } from "./forms";
+import { WORDS } from "./words";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow, TierPick } from "./types";
 
 const WEEK = POINTS_WEEK.week;
@@ -23,7 +25,7 @@ export const COMPETITION: CompetitionTabs = {
   tabs: ["Season", "Split 1", "Split 2"],
   seasonTab: "Season",
   groupedTab: "Split 2",
-  groups: ["Legend", "Rise", "All"],
+  groups: Object.values(WORDS.groups),
 };
 
 /** The split being played at Week 3. */
@@ -62,22 +64,21 @@ export const LEAGUE_LIST: LeagueSummary[] = [
   }),
 ];
 
-type Line = [rank: number, move: number | null, teamName: string, manager: string, captain: string, week: number, total: number, split?: number];
+type Line = [rank: number, move: number | null, team: string, manager: string, captain: string, week: number, total: number, split?: number];
 
 /** A table's rows from its lines, each Captain with his team; the sample manager's row is marked yours, and with `chasing` tagged with the points to the row above. */
 function rows(lines: Line[], chasing = false): StandingRow[] {
-  return lines.map(([rank, move, teamName, manager, captain, week, total, split], i) => {
-    const mine = teamName === SAMPLE_MANAGER.teamName;
+  return lines.map(([rank, move, team, manager, captain, week, total, split], i) => {
+    const mine = team === MANAGER.team;
     const above = lines[i - 1];
     const chase: StandingRow["chase"] = mine && chasing && above ? { kind: "chasing", points: above[6] - total, rank: above[0] } : null;
     return {
       rank,
       move,
-      teamName,
-      manager,
+      team,
       country: countryOf(manager),
       managerId: managerIdOf(manager),
-      captain: { team: teamOf(captain), name: captain },
+      captains: [{ team: teamOf(captain), name: captain }],
       week,
       total,
       split,
@@ -91,14 +92,14 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
 function me(leagueId: MyLeague["id"] | "overall", total: number): Line {
   const league = leagueId === "overall" ? MY_OVERALL : MY_LEAGUES.find((l) => l.id === leagueId);
   if (!league) throw new Error(`Baron Steal FC is not in ${leagueId}`);
-  return [league.rank, league.move, SAMPLE_MANAGER.teamName, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, total];
+  return [league.rank, league.move, MANAGER.team, MANAGER.name, "Faker", MY_WEEK3.liveTotal, total];
 }
 
 /** A made-up manager's row: his team and name from MANAGERS. */
-const theirs = ({ teamName, name }: MadeUpManager, rank: number, move: number | null, captain: string, week: number, total: number): Line => [rank, move, teamName, name, captain, week, total];
+const theirs = ({ team, name }: MadeUpManager, rank: number, move: number | null, captain: string, week: number, total: number): Line => [rank, move, team, name, captain, week, total];
 
 /** A row whose total counts only this week: a league scoring from Week 3. */
-const fromThisWeek = (rank: number, move: number | null, teamName: string, manager: string, captain: string, week: number): Line => [rank, move, teamName, manager, captain, week, week];
+const fromThisWeek = (rank: number, move: number | null, team: string, manager: string, captain: string, week: number): Line => [rank, move, team, manager, captain, week, week];
 
 const PUB_LEAGUE: LeagueView = {
   kind: "private",
@@ -135,7 +136,7 @@ const PUB_LEAGUE: LeagueView = {
 };
 
 /** The row the Remove pictures pick (remove-pick, remove). */
-export const REMOVE_PICK = PUB_LEAGUE.tables.Season?.runs[0]?.find((r) => r.manager === MANAGERS.priya.name);
+export const REMOVE_PICK = PUB_LEAGUE.tables.Season?.runs[0]?.find((r) => r.managerId === managerIdOf(MANAGERS.priya.name));
 
 /** Flol Discord's first page: 86 managers, yours 14th, so the top five, a gap, then 12th to 16th (spec/08's example; `firstPage`). */
 const FLOL_DISCORD: LeagueView = {
@@ -181,7 +182,7 @@ const OVERALL_STANDINGS: Standings = {
   runs: [
     tiered([
       [1, null, "Unkillable FC", "Ha-eun Seo", "Faker", 112, 352],
-      [2, 3, TOP_MANAGER.teamName, TOP_MANAGER.name, "Ruler", POINTS_WEEK.highest, 349],
+      [2, 3, TOP_MANAGER.team, TOP_MANAGER.name, "Ruler", POINTS_WEEK.highest, 349],
       [3, -1, "Faker's Fan Club", "Yuna Choi", "Faker", 88, 347],
       [4, -1, "Showmaker's Shadow", "Ben Price", "ShowMaker", 94, 344],
       [5, 2, "GenG Got Game", "Kenji Sato", "Chovy", 109, 342],
@@ -199,7 +200,7 @@ const OVERALL_STANDINGS: Standings = {
 };
 
 /** The buffs as the panel names them, with their icons. */
-const BUFF: Record<BuffName, BuffEffect> = { "Bench Boost": "benchBoost", "Double Captain": "doubleCaptain", Remake: "freeTransfers" };
+const BUFF: Record<BuffName, BuffEffect> = { "Double Captain": "doubleCaptain", Remake: "freeTransfers" };
 
 type PickLine = [tier: TierName, captain: string, share: number, buff: BuffName | null, buffShare: number];
 
@@ -208,13 +209,13 @@ const TIER_PICKS: TierPick[] = (
   [
     ["challenger", "Chovy", 61, "Double Captain", 9],
     ["grandmaster", "Chovy", 54, "Double Captain", 7],
-    ["master", "Faker", 47, "Bench Boost", 6],
-    ["diamond", "Faker", 44, "Bench Boost", 5],
+    ["master", "Faker", 47, "Double Captain", 6],
+    ["diamond", "Faker", 44, "Double Captain", 5],
     ["emerald", "Faker", 41, "Remake", 4],
-    ["platinum", "Faker", 39, "Bench Boost", 4],
-    ["gold", "Faker", 43, "Bench Boost", 3],
+    ["platinum", "Faker", 39, "Double Captain", 4],
+    ["gold", "Faker", 43, "Double Captain", 3],
     ["silver", "Faker", 48, "Remake", 3],
-    ["bronze", "Faker", 52, "Bench Boost", 2],
+    ["bronze", "Faker", 52, "Double Captain", 2],
     ["iron", "Faker", 58, null, 0],
   ] satisfies PickLine[]
 ).map(([tier, captain, captainShare, buff, buffShare]) => ({
@@ -232,7 +233,7 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   deadlinePassed: true,
   openTab: COMPETITION.seasonTab,
   // Split 2 opens on your own group: the sample manager's rank, as Split 1's, puts him in Legend or Rise (spec/08).
-  openGroup: inLegend(MY_OVERALL.rank, MY_OVERALL.size) ? "Legend" : "Rise",
+  openGroup: inLegend(MY_OVERALL.rank, MY_OVERALL.size) ? WORDS.groups.legend : WORDS.groups.rise,
   tables: seasonAndThisSplit(OVERALL_STANDINGS),
   tierPicks: TIER_PICKS,
 };
@@ -252,17 +253,17 @@ export const MY_LEAGUES_NOW: MyLeagues = { list: LEAGUE_LIST, views: LEAGUES };
 /** How many private leagues a manager can be in (spec/08). Data, per competition. */
 export const PRIVATE_LEAGUE_CAP = 25;
 
-/** The longest league name, as the Create sheet counts it (create.html, `11 / 30`). */
-export const LEAGUE_NAME_MAX = 30;
+/** The longest league name, as the Create sheet counts it (create.html, `11 / 30`): the season's data, as the server checks it. */
+export const LEAGUE_NAME_MAX = SEASON_DATA.settings.leagueNameMax;
 
 /** Week 4's first series, whose day its scoring starts on. */
 const WEEK4_FIRST = seriesById(WEEK4_SERIES, "w4-wed-1");
 
 /** This week on, this week first: scoring can start no earlier (spec/08). Week 5's day is made up. */
 export const SCORING_WEEKS: ScoringWeeks = [
-  { week: WEEK, starts: `${WEEK3_DEADLINE.day} ${WEEK3_DEADLINE.date}` },
-  { week: WEEK + 1, starts: `${WEEK4_FIRST.day} ${WEEK4_FIRST.date}` },
-  { week: WEEK + 2, starts: "Wed 27 Jan" },
+  { week: WEEK, starts: WEEK3_DEADLINE.date },
+  { week: WEEK + 1, starts: WEEK4_FIRST.date },
+  { week: WEEK + 2, starts: "27 Jan" },
 ];
 
 /** The league the Create picture makes, and the code it is given (create.html, created.html). */
@@ -274,7 +275,7 @@ export const NEW_TABLE: NewTable = { week: WEEK, deadlinePassed: true, openTab: 
 /** A league made to score from this week, its maker alone in it: his Week 3 so far is his total. */
 export const NEW_LEAGUE_TABLES = seasonAndThisSplit({
   pages: 1,
-  runs: [rows([[1, null, SAMPLE_MANAGER.teamName, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
+  runs: [rows([[1, null, MANAGER.team, MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
 });
 
 /** Dragon Pit's code: the league the sample manager was removed from. */

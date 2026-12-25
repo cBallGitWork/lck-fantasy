@@ -1,163 +1,237 @@
-import { useRef, useState } from "react";
-import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce } from "../../parts";
-import { REGION } from "../../../shared/region";
-import { DeleteSheet } from "./DeleteSheet";
-import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
+import { useId } from "react";
 import {
+  Crest,
+  Deadline,
+  Flag,
+  MainAction,
+  OutlinedKey,
+  PageFrame,
+  plainOptions,
+  ProviderMark,
+  Select,
+  TabPanel,
+  Tabs,
+  timeIn,
+  ViewToggle,
+} from "../../parts";
+import { teamName } from "../../fixtures/week3";
+import { CappedInput, Pick, Row, TEAM_OPTIONS, Value } from "./form";
+import {
+  BROWSER,
   canSave,
-  changedFields,
-  keepTheme,
-  keptTheme,
+  dirtyTabs,
+  TABS,
+  THEMES,
+  zoneOf,
   type Account,
-  type DeleteRow,
   type Deleting,
   type SettingsTab,
   type SettingsValues,
-} from "./rules";
-import { SettingsView } from "./SettingsView";
-import { WORDS } from "./words";
+  type ThemeChoice,
+} from "./settings";
+import "./saveBar.css";
+import "./settings.css";
+import { browserZoneLabel, changeCount, changeNames, deleteTeam, fromProvider, hoursBefore, sentTo, TAB_NAMES, THEME_NAMES, WORDS } from "./words";
 
-const DATA_FILE = "flol-data.json";
+const ON_OFF = [
+  { value: "on", label: WORDS.on },
+  { value: "off", label: WORDS.off },
+] as const;
+const THEME_OPTIONS = THEMES.map((value) => ({ value, label: THEME_NAMES[value] }));
 
-/** What is saved, the theme as this browser keeps it. */
-const savedHere = (): SettingsValues => ({ ...SAVED, theme: keptTheme() });
-
-/** Until the backend (#42) feeds an action, using it warns rather than doing nothing. */
-const notConnected = (action: string) => () => console.warn(`Settings: ${action} is not connected to the backend yet (#42)`);
-
-/** Saves the manager's data as a JSON file at once; until #42 it holds settings and account only. */
-function saveJson(data: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = DATA_FILE;
-  link.click();
-  URL.revokeObjectURL(url);
+/** Settings' data from the backend, and what the manager does with it. */
+interface SettingsProps {
+  tab: SettingsTab;
+  onTab: (tab: SettingsTab) => void;
+  saved: SettingsValues;
+  draft: SettingsValues;
+  /** The settings the draft changes. */
+  changed: (keyof SettingsValues)[];
+  onChange: (patch: Partial<SettingsValues>) => void;
+  onReset: () => void;
+  onSave: () => void;
+  account: Account;
+  /** The first deadline has passed: favourite team and country no longer change. */
+  locked: boolean;
+  /** The season's cap on the team name (spec/12). */
+  nameMax: number;
+  /** The next deadline, as an instant. */
+  deadlineAt: string;
+  /** How many hours before a deadline the reminder email goes. */
+  reminderHours: number;
+  browserZone: string;
+  zones: string[];
+  countries: readonly string[];
+  onSignOut: () => void;
+  onDownload: () => void;
+  onDelete: (deleting: Deleting) => void;
+  /** This region's name, as the team key reads it: `LCK`. */
+  region: string;
+  /** The manager's team in the other region: Account then offers deleting this region's team alone (spec/12). */
+  otherTeam?: string;
 }
 
-/** Settings (docs/design/approved/settings/), holding the draft (the saved settings, unless given) until Save; the backend saves, signs out and deletes for real. */
-export function SettingsPage({
-  saved: savedAtStart,
-  draft: draftAtStart,
-  account = ACCOUNT,
-  locked = LOCKED,
-  nameMax = NAME_MAX,
-  deadlineAt = DEADLINE_AT,
-  reminderHours = REMINDER_HOURS,
-  browserZone: zoneAtStart,
-  zones = ZONES,
-  countries = COUNTRIES,
-  deleteRows = DELETE_ROWS,
-  firstTab = "Team",
-  deleting: deletingAtStart = null,
-  region = REGION.name,
-  otherTeam,
-  signingOut: signingOutAtStart = false,
-  onSave = notConnected("Save"),
-  onSignOut = notConnected("Sign out"),
-  onDeleteAccount = notConnected("Delete account"),
-  onDeleteTeam = notConnected("Delete team"),
-}: {
-  saved?: SettingsValues;
-  draft?: SettingsValues;
-  account?: Account;
-  locked?: boolean;
-  nameMax?: number;
-  deadlineAt?: string;
-  reminderHours?: number;
-  browserZone?: string;
-  zones?: string[];
-  countries?: string[];
-  deleteRows?: DeleteRow[];
-  firstTab?: SettingsTab;
-  /** The Delete sheet opens at once, for the account or this region's team. */
-  deleting?: Deleting | null;
-  /** This region's name: `LCK`. */
-  region?: string;
-  /** The manager's team in the other region, if they have one (spec/12: delete one region's team or the whole account). */
-  otherTeam?: string;
-  /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
-  signingOut?: boolean;
-  onSave?: (values: SettingsValues) => void;
-  /** Rejects when it fails: the page then says so and keeps what isn't saved. */
-  onSignOut?: () => void | Promise<void>;
-  onDeleteAccount?: () => void;
-  onDeleteTeam?: () => void;
-}) {
-  const [tab, setTab] = useState<SettingsTab>(firstTab);
-  const [saved, setSaved] = useState(() => savedAtStart ?? savedHere());
-  const announce = useAnnounce();
-  const [draft, setDraft] = useState(draftAtStart ?? saved);
-  const [zone] = useState(() => zoneAtStart ?? browserZone());
-  const [deleting, setDeleting] = useState(deletingAtStart);
-  const [signingOut, setSigningOut] = useState(signingOutAtStart);
-  /** Sign outs that failed, while the toast says so; 0 shows none. */
-  const [signOutsFailed, setSignOutsFailed] = useState(0);
-  const changed = changedFields(saved, draft);
-  const unsaved = changed.length > 0;
-  const download = () => saveJson({ settings: saved, account });
-  // Leave has asked already, so the guard lets the move Sign out starts go while it runs. With nothing
-  // unsaved nobody was asked, so the guard stays: a change made while a slow Sign out runs still asks.
-  const letGo = useRef(false);
-  const signOut = async () => {
-    letGo.current = unsaved;
-    setSigningOut(false);
-    try {
-      await onSignOut();
-      setDraft(saved);
-    } catch (error) {
-      console.error("Sign out failed:", error);
-      setSignOutsFailed((failed) => failed + 1);
-    } finally {
-      letGo.current = false;
-    }
-  };
+/**
+ * Settings (docs/design/approved/settings/): the word Settings over a rule the window's width, the four tabs, the chosen
+ * tab's fields as ruled rows, then the foot; while anything is unsaved, the save bar pinned to the window's foot. It
+ * opens from the team's name in the top bar, which carries the rule and shows the saved name.
+ */
+export function SettingsPage(props: SettingsProps) {
+  const { tab, onTab, saved, draft, changed, onReset, onSave } = props;
+  const dirty = dirtyTabs(changed);
+  // A tab holding an unsaved change carries a dot after its word (What binds 3).
+  const tabLabel = (t: SettingsTab) => (
+    <>
+      {TAB_NAMES[t]}
+      {dirty.has(t) && <span className="settings__dot" role="img" aria-label={WORDS.unsaved} />}
+    </>
+  );
+  const tabsId = useId();
+  return (
+    <PageFrame screen="settings" account={saved.teamName} accountOn flush footMore={WORDS.privacyEmail} {...(changed.length > 0 ? { footClassName: "settings__foot" } : {})}>
+      <header className="settings__head">
+        <h1 className="settings__title">{WORDS.title}</h1>
+      </header>
+      <div className="settings__work">
+        <div className="settings__tabs">
+          <Tabs id={tabsId} label={WORDS.tabs} tabs={TABS} nameOf={tabLabel} chosen={tab} onChoose={onTab} display />
+        </div>
+        <TabPanel id={tabsId}>
+          {tab === "Team" && <TeamTab {...props} />}
+          {tab === "Display" && <DisplayTab {...props} />}
+          {tab === "Emails" && <EmailsTab {...props} />}
+          {tab === "Account" && <AccountTab {...props} />}
+        </TabPanel>
+      </div>
+      {changed.length > 0 && (
+        <div className="settings__save">
+          <div className="settings__save-in">
+            <div className="settings__save-group">
+              <span className="settings__save-line">
+                <span>{changeCount(changed)}</span> <span>{changeNames(changed)}</span>
+              </span>
+              {/* A blank team name keeps Save grey, as sign-up's Save team. */}
+              <MainAction wide saves className="settings__save-main" keyClassName="settings__save-key" disabledReason={canSave(changed, draft) ? undefined : ""} onClick={onSave}>
+                {WORDS.save}
+              </MainAction>
+              <span className="settings__save-apart">
+                <button type="button" className="settings__reset key-bare" onClick={onReset}>
+                  {WORDS.reset}
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </PageFrame>
+  );
+}
+
+/**
+ * Team: name, favourite team, country. Once `locked`, the last two are each their one value, the crest or the flag and
+ * the name, with the lock line under the label; before then each is picked from a list.
+ */
+function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps) {
+  return (
+    <section>
+      <Row label={WORDS.teamName}>
+        <CappedInput label={WORDS.teamName} value={draft.teamName} max={nameMax} onChange={(teamName) => onChange({ teamName })} />
+      </Row>
+      <Row label={WORDS.favouriteTeam} locked={locked}>
+        {locked ? (
+          <Value mark={<Crest team={draft.favouriteTeam} size="settingsCrest" />}>{teamName(draft.favouriteTeam)}</Value>
+        ) : (
+          <Pick>
+            <Select label={WORDS.favouriteTeam} value={draft.favouriteTeam} options={TEAM_OPTIONS} onChange={(favouriteTeam) => onChange({ favouriteTeam })} />
+          </Pick>
+        )}
+      </Row>
+      <Row label={WORDS.country} locked={locked}>
+        {locked ? (
+          <Value mark={<Flag country={draft.country} className="settings__flag" />}>{draft.country}</Value>
+        ) : (
+          <Pick>
+            <Select label={WORDS.country} value={draft.country} options={plainOptions(countries)} onChange={(country) => onChange({ country })} />
+          </Pick>
+        )}
+      </Row>
+    </section>
+  );
+}
+
+/** Display: time zone, with the next deadline in it; theme. */
+function DisplayTab({ draft, onChange, browserZone, zones, deadlineAt }: SettingsProps) {
+  const zoneOptions = [{ value: BROWSER, label: browserZoneLabel(browserZone) }, ...plainOptions(zones)];
+  const deadline = timeIn(deadlineAt, zoneOf(draft.timeZone, browserZone));
+  return (
+    <section>
+      <Row label={WORDS.timeZone}>
+        <Pick>
+          <Select label={WORDS.timeZone} value={draft.timeZone} options={zoneOptions} onChange={(timeZone) => onChange({ timeZone })} />
+        </Pick>
+        <p className="settings__sub">
+          <Deadline {...deadline} />
+        </p>
+      </Row>
+      <Row label={WORDS.theme}>
+        <ViewToggle<ThemeChoice> label={WORDS.theme} options={THEME_OPTIONS} chosen={draft.theme} onChoose={(theme) => onChange({ theme })} />
+      </Row>
+    </section>
+  );
+}
+
+function OnOffRow({ label, when, on, onChoose }: { label: string; when: string; on: boolean; onChoose: (on: boolean) => void }) {
+  return (
+    <Row label={label}>
+      <span className="settings__switch">
+        <span className="settings__switch-when">{when}</span>
+        <ViewToggle label={label} options={ON_OFF} chosen={on ? "on" : "off"} onChoose={(choice) => onChoose(choice === "on")} />
+      </span>
+    </Row>
+  );
+}
+
+/** Emails: the deadline reminder and the weekly recap, and the address they go to. */
+function EmailsTab({ draft, onChange, account, reminderHours }: SettingsProps) {
+  return (
+    <section>
+      <OnOffRow label={WORDS.deadlineReminder} when={hoursBefore(reminderHours)} on={draft.deadlineReminder} onChoose={(deadlineReminder) => onChange({ deadlineReminder })} />
+      <OnOffRow label={WORDS.weeklyRecap} when={WORDS.recapWhen} on={draft.weeklyRecap} onChoose={(weeklyRecap) => onChange({ weeklyRecap })} />
+      <p className="settings__sent-to">{sentTo(account.email)}</p>
+    </section>
+  );
+}
+
+/** Account: the email and Sign out, what is public, Download my data, then Delete account, after Delete LCK team for a manager in both regions. */
+function AccountTab({ account, onSignOut, onDownload, onDelete, region, otherTeam }: SettingsProps) {
   return (
     <>
-      <SettingsView
-        tab={tab}
-        onTab={setTab}
-        saved={saved}
-        draft={draft}
-        changed={changed}
-        onChange={(patch) => setDraft({ ...draft, ...patch })}
-        onReset={() => setDraft(saved)}
-        onSave={() => {
-          if (!canSave(changed, draft)) return;
-          setSaved(draft);
-          keepTheme(draft.theme);
-          onSave(draft);
-          announce(SAVED_NEWS);
-        }}
-        account={account}
-        locked={locked}
-        nameMax={nameMax}
-        deadlineAt={deadlineAt}
-        reminderHours={reminderHours}
-        browserZone={zone}
-        zones={zones}
-        countries={countries}
-        onSignOut={unsaved ? () => setSigningOut(true) : () => void signOut()}
-        onDownload={download}
-        onDelete={setDeleting}
-        region={region}
-        {...(otherTeam !== undefined ? { otherTeam } : {})}
-      />
-      {deleting && (
-        <DeleteSheet
-          deleting={deleting}
-          teamName={saved.teamName}
-          {...(otherTeam !== undefined ? { otherTeam } : {})}
-          region={region}
-          rows={deleteRows}
-          onBack={() => setDeleting(null)}
-          onDelete={deleting === "team" ? onDeleteTeam : onDeleteAccount}
-          onDownload={download}
-        />
-      )}
-      {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={() => void signOut()} />}
-      <LeaveGuard unsaved={unsaved} letGo={letGo} />
-      {signOutsFailed > 0 && <Toast message={WORDS.signOutFailed} n={signOutsFailed} onDone={() => setSignOutsFailed(0)} />}
+      <section>
+        <Row label={WORDS.email}>
+          <span className="settings__acts">
+            <span className="settings__email">
+              <span>
+                <ProviderMark provider={account.provider} />
+                {account.email}
+              </span>
+              <span className="settings__from">{fromProvider(account.provider)}</span>
+            </span>
+            <OutlinedKey onClick={onSignOut}>{WORDS.signOut}</OutlinedKey>
+          </span>
+        </Row>
+        <Row label={WORDS.public}>
+          <p className="settings__public">{WORDS.publicList}</p>
+        </Row>
+        <Row label={WORDS.yourData}>
+          <OutlinedKey onClick={onDownload}>{WORDS.download}</OutlinedKey>
+        </Row>
+      </section>
+      <div className="settings__danger">
+        <span className="settings__acts">
+          {otherTeam !== undefined && <OutlinedKey onClick={() => onDelete("team")}>{deleteTeam(region)}</OutlinedKey>}
+          <OutlinedKey onClick={() => onDelete("account")}>{WORDS.deleteAccount}</OutlinedKey>
+        </span>
+      </div>
     </>
   );
 }

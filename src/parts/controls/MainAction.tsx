@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { cx } from "../util/cx";
 import { useOnline } from "../util/online";
+import type { Go } from "../../paths";
+import { GoLink } from "./GoLink";
 import "./MainAction.css";
 
 /**
- * The screen's one main action, filled `--ink` gold (`Save team`). Disabled, it is mid on fill, with the
+ * The screen's one main action, the filled key in the act colour (`Save team`). Off, it is grey (`.key-off`), with the
  * reason beside it (`No changes`).
  */
 export function MainAction({
@@ -12,7 +14,10 @@ export function MainAction({
   onClick,
   disabledReason,
   wide,
+  tall,
   saves,
+  className,
+  keyClassName,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -20,17 +25,31 @@ export function MainAction({
   disabledReason?: string;
   /** As wide as its box (Pick Team's Save panel). */
   wide?: boolean;
+  /** As tall as its box (the save bar's key; the profile's Follow, in the head and in the foot bar). */
+  tall?: boolean;
   /** A Save or Confirm: off while the connection is down, as the offline line says, and nothing queues to land later (spec/12). */
   saves?: boolean;
+  /** The page's own class on the action, and on its key (Settings' save bar: the key's width and height). */
+  className?: string;
+  keyClassName?: string;
 }) {
   const online = useOnline();
   const off = disabledReason !== undefined || (saves === true && !online);
   return (
-    <span className={cx("main-action", wide && "main-action--wide")}>
-      {off &&<span className="main-action__reason">{disabledReason}</span>}
-      <button type="button" className={cx("main-action__key", off && "key-off")} disabled={off} onClick={onClick}>
+    <span className={cx("main-action", wide && "main-action--wide", tall && "main-action--tall", className)}>
+      {off && <span className="main-action__reason">{disabledReason}</span>}
+      <button type="button" className={cx("main-action__key", off && "key-off", keyClassName)} disabled={off} onClick={onClick}>
         {children}
       </button>
     </span>
+  );
+}
+
+/** The filled key where the action is only to go to a page (the landing page's `Pick your squad ›`): a link in the key's look. */
+export function MainLink({ go, className, children }: { go: Go; className?: string; children: ReactNode }) {
+  return (
+    <GoLink go={go} className={cx("main-action__key", "main-action__key--link", className)}>
+      {children} ›
+    </GoLink>
   );
 }

@@ -4,15 +4,27 @@ Craig's answers only, from chat on 11 Nov 2026 and the `/grill` of 13 Nov 2026. 
 is silent the rule is FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open
 questions are in [docs/to-grill.md](../docs/to-grill.md).
 
-Copies UCL Fantasy: the first page is one where you can just pick a team, with no sign-up wall.
-"Its a great way to get people in" (Craig, 11 Nov 2026).
+Copies UCL Fantasy: a visitor can just pick a team, with no sign-up wall. "Its a great way to get
+people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol is (Craig, 25 Dec
+2026).
+
+**Contents:** [Picking as a guest](#picking-as-a-guest) · [Signing up](#signing-up) ·
+[Signing in again](#signing-in-again) · [Joining late](#joining-late) · [Later](#later)
 
 ## Picking as a guest
 
 - The front door asks for the visitor's favourite team first, from a row of crests (Craig, 30 Nov
   2026, "Yes to all").
-- A new visitor lands straight on the pick-a-team page, as UCL Fantasy's visitors do. A returning
-  manager has a Log in link there.
+- A new visitor lands on the landing page: what Flol is, how it works in four steps, and one key,
+  `Pick your squad`, into the pick-a-team page. The picture is `docs/design/approved/landing/`
+  (Craig, 25 Dec 2026, over 11 Nov's rule that a visitor lands straight on picking). A returning
+  manager has a Log in link on both. A signed-in manager never sees it.
+- Between the splits ([spec/03](03-transfers.md#between-the-splits)) nobody can pick a team, so no
+  account can be made. A visitor stays on the landing page: in place of `Pick your squad` it says
+  `Split 1 is over` and, once the date is known, when `Picking opens` and the next split's first
+  deadline. Its crests are only the league's teams; the favourite team is chosen when picking opens.
+  The picture is `docs/design/approved/landing/` (Craig, 25 Dec 2026, over the same day's page of
+  empty slots, which only a signed-in manager with no team in the region still sees).
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and
   FPL have. It picks at random, different each press, but spends close to the budget, so it
   suggests a half-decent team (Craig, 17 Nov 2026).
@@ -20,6 +32,8 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - The pick-a-team page lists the real players, prices and teams, and Save team saves for real.
   Until the server keeps a player's season points and Owned %, both show `–` and the list sorts
   by price (Craig, 10 Dec 2026).
+- A player with no games yet shows a dash for points, not 0, there and on every page (Craig, 24 Dec
+  2026).
 - A guest's squad is kept in that browser if they leave before signing up. Example: close the
   tab, come back tomorrow, and the squad is still there. It is not entered or scored until
   sign-up.

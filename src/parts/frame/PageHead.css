@@ -1,5 +1,26 @@
 .page-head {
-  margin-bottom: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+/* The name at the left, the head figure on its backdrop at the right. */
+.page-head__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+}
+.page-head__name {
+  flex: 1;
+  min-width: 0;
+}
+/* The figure's box, the region's backdrop under it; its own stacking, so the backdrop stays behind the figure alone. */
+.page-head__scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--m-head-scene);
+  height: var(--m-head-scene-h);
 }
 .page-head__title-line {
   display: flex;
@@ -9,24 +30,22 @@
 }
 .page-head__title {
   font-size: var(--size-title);
-  font-weight: var(--w-bold);
   line-height: var(--lh-snug);
-  letter-spacing: var(--track-head);
 }
 .page-head__hangul {
-  color: var(--mid);
-  font-size: var(--size-lead);
+  color: var(--quiet);
+  font-size: var(--size-body);
   font-weight: var(--w-regular);
   margin-left: var(--s-2);
 }
 /* A squad page's title line, after its title: the week, then the deadline after a rule, then the views
    at the right. The week is named inside its line, so its size wins over `.quiet`'s whichever file loads first. */
 .page-head__title-line .page-head__line-week {
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
 }
 .page-head__deadline {
   padding-left: var(--s-4);
-  border-left: var(--m-rule) solid var(--line);
+  border-left: var(--m-rule) solid var(--rule);
 }
 .page-head__views {
   margin-left: auto;
@@ -57,28 +76,45 @@
   gap: var(--s-3);
 }
 .page-head__figure {
-  font-size: var(--size-key);
-  font-weight: var(--w-bold);
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
   line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
 }
 .page-head__figures {
   display: flex;
-  gap: var(--s-3);
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
   align-items: baseline;
-  color: var(--mid);
-  font-size: var(--size-lead);
+  color: var(--quiet);
+  font-size: var(--size-body);
 }
 .page-head__fig b {
-  color: var(--text);
+  color: var(--ink);
 }
 .page-head__fig--link {
-  color: var(--mid);
+  color: var(--quiet);
   display: inline-flex;
   align-items: baseline;
   min-height: var(--m-target);
 }
 .page-head__fig--link i {
   font-style: normal;
-  color: var(--text);
+  color: var(--ink);
   margin-left: var(--s-1);
+}
+/* The phone: the name steps down, and the figure keeps the width and the backdrop, under it (plate.md, The phone). */
+@media (max-width: 600px) {
+  .page-head__top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-3);
+  }
+  .page-head__title {
+    font-size: var(--size-head);
+  }
+  .page-head__scene {
+    width: auto;
+  }
 }

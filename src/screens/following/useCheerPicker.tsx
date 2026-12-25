@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { CheerKind } from "../../parts";
 import { CheerPicker } from "./CheerPicker";
-import { receiverLine, sendCheer, type FollowingData } from "./rules";
+import { receiverLine, sendCheer, type FollowingData } from "./feed";
 
 /** The picker's state: whose cheer or jeer, which kind, which line. */
 export interface Picking {
@@ -11,7 +11,7 @@ export interface Picking {
 }
 
 /** The kind the picker opens on. */
-const OPENS_ON: CheerKind = "cheer";
+export const OPENS_ON: CheerKind = "cheer";
 
 /** The picker on a manager and kind, its first line of that kind picked: as it opens, or as the kind changes. */
 export function pickerOn(data: FollowingData, managerId: string, kind: CheerKind = OPENS_ON): Picking {

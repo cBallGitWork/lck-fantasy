@@ -1,5 +1,5 @@
 import { PLAYERS, RULES, SQUAD } from "../screens/transfers/fixtures";
-import { add, EMPTY_PLAN, remove, type Plan } from "../screens/transfers/rules";
+import { add, EMPTY_PLAN, remove, type Plan } from "../screens/transfers/plan";
 import type { SquadSlot } from "../rift";
 
 // A Transfers plan taken through steps for a test, on the picture's squad and list.

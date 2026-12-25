@@ -1,51 +1,53 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { STATS_PLAYERS } from "../../fixtures/week3";
-import { PATHS, SCREEN_NAME } from "../../paths";
-import { expectInOrder, html, htmlAt, text } from "../../testing/render";
-import { weekNav, weekOf } from ".";
-import { WEEK3_PRICES, WEEK4_PRICES, type PriceMove } from "./fixtures";
+import { SIGNED_IN, STATS_PLAYERS } from "../../fixtures/week3";
+import { RIOT_NOTICE } from "../../parts";
+import { PATHS } from "../../paths";
+import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
+import { PRICE_WEEKS, WEEK3_PRICES, WEEK4_PRICES } from "./fixtures";
 import { biggestFirst, cardOf, PriceChangesPage } from "./PriceChangesPage";
+import { weekNav, weekOf } from "./PriceWeeks";
+import type { PriceMove } from "./types";
 import { WORDS } from "./words";
 
 const WEEK3 = { to: PATHS.priceChangesWeek, params: { week: "3" } } as const;
 const WEEK4 = { to: PATHS.priceChangesWeek, params: { week: "4" } } as const;
 /** Week 4 drawn with no week before it. */
-const WEEK4_PAGE = html(<PriceChangesPage week={WEEK4_PRICES} />);
+const WEEK4_PAGE = html(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} />);
 
 describe("Week 4 prices", () => {
-  const out = text(<PriceChangesPage week={WEEK4_PRICES} prev={WEEK3} />);
+  const out = text(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} prev={WEEK3} />);
 
   test("shows the head, then when the prices were set, then Rises before Falls", () => {
-    expectInOrder(out, ["Price changes", "가격 변동", "‹", "Week 4 prices", "›", "Changed Wed 13 Jan 7:45am", "Rises", "Falls"]);
+    expectInOrder(out, ["Price changes", "Changed 13 Jan 7:45am", "‹", "Week 4 prices", "›", "Rises", "Falls"]);
   });
 
   test("lists each move: team, name and role, was, now, owned", () => {
     const rises = out.slice(out.indexOf("Rises"), out.indexOf("Falls"));
-    const falls = out.slice(out.indexOf("Falls"), out.indexOf(`${SCREEN_NAME.help}${SCREEN_NAME.privacy}${SCREEN_NAME.terms}`));
-    expect(rises).toContain("PlayerWasNowOwnedT1 FakerMid₩18.0m₩18.5m46%GEN ChovyMid₩17.0m₩17.5m41%");
-    expect(rises.endsWith("KRX HypeBot₩5.0m₩5.5m1%")).toBe(true);
-    expect(falls).toContain("PlayerWasNowOwnedHLE GumayusiBot₩16.0m₩15.5m26%");
-    expect(falls.endsWith("BRO EdgarCoach₩5.0m₩4.5m1%")).toBe(true);
-    expectInOrder(rises, ["Faker", "Chovy", "Peyz", "Siwoo", "BuLLDoG", "Lucid", "Kingen", "Ssong", "Hype"]);
-    // Every move is ₩0.5m, so the most owned leads: Doran (18%) before ShowMaker (9%) and Aiming (8%).
+    const falls = out.slice(out.indexOf("Falls"), out.indexOf(RIOT_NOTICE));
+    expect(rises).toContain("PlayerWasNowOwnedDK LucidJungle · 5% owned₩8.7m0.3₩9.0m5%T1 FakerMid · 46% owned₩18.3m0.2₩18.5m46%");
+    expect(rises.endsWith("KRX HypeBot · 1% owned₩5.4m0.1₩5.5m1%")).toBe(true);
+    expect(falls).toContain("PlayerWasNowOwnedHLE GumayusiBot · 26% owned₩15.7m0.2₩15.5m26%");
+    expect(falls.endsWith("BRO EdgarCoach · 1% owned₩4.6m0.1₩4.5m1%")).toBe(true);
+    // The biggest move leads, then the most owned: Lucid's ₩0.3m, then the ₩0.2m moves from Faker (46%) to BuLLDoG.
+    expectInOrder(rises, ["Lucid", "Faker", "Chovy", "Peyz", "Siwoo", "BuLLDoG", "Kingen", "Ssong", "Hype"]);
     expectInOrder(falls, ["Gumayusi", "Doran", "ShowMaker", "Aiming", "DuDu", "Clear", "DanDy", "Edgar"]);
   });
 
-  test("a row draws its team's bar, then the code, then the name (plate.md, A team's colour)", () => {
-    expect(WEEK4_PAGE).toMatch(/<i class="team-bar"[^>]*><\/i>T1 <a[^>]*>Faker<\/a>/);
+  test("a row draws the shirt on its team's tile, then his team's bar, code and name, never the name bare", () => {
+    expect(WEEK4_PAGE.match(/shirt-tile--row/g)).toHaveLength(WEEK4_PRICES.rises.length + WEEK4_PRICES.falls.length);
+    expect(WEEK4_PAGE).toMatch(/<a[^>]*href="\/player\/faker"[^>]*><span class="player-name"><i class="team-bar[^>]*><\/i><span[^>]*>T1<\/span> <span[^>]*>Faker<\/span>/);
   });
 
-  test("marks a risen row ▲ and a fallen row ▼ between Was and Now, said up or down (plate.md, never colour alone)", () => {
-    const rise = '<span class="rise" role="img" aria-label="up"></span>';
-    const fall = '<span class="fall" role="img" aria-label="down"></span>';
-    expect(WEEK4_PAGE.split(rise)).toHaveLength(WEEK4_PRICES.rises.length + 1);
-    expect(WEEK4_PAGE.split(fall)).toHaveLength(WEEK4_PRICES.falls.length + 1);
-    expect(WEEK4_PAGE).toMatch(new RegExp(`₩18\\.0m</span></td><td[^>]*>${rise}</td><td[^>]*><b>₩18\\.5m`));
+  test("puts each move on its chip between Was and Now, ▲ or ▼ and how far, said up or down (plate.md, never colour alone)", () => {
+    expect(WEEK4_PAGE.match(/<span class="rise price-changes__chip" role="img" aria-label="up /g)).toHaveLength(WEEK4_PRICES.rises.length);
+    expect(WEEK4_PAGE.match(/<span class="fall price-changes__chip" role="img" aria-label="down /g)).toHaveLength(WEEK4_PRICES.falls.length);
+    expect(WEEK4_PAGE).toMatch(/₩18\.3m<\/td><td[^>]*><span class="rise[^>]*aria-label="up 0\.2">0\.2<\/span><\/td><td[^>]*>₩18\.5m/);
   });
 
-  test("marks your own players with the dot", () => {
-    expect(WEEK4_PAGE.match(/me-dot/g)).toHaveLength(2);
+  test("marks your own players' rows as yours: barred and lifted, and said to a screen reader", () => {
+    expect(WEEK4_PAGE.match(/<tr class="price-changes__mine">/g)).toHaveLength(2);
+    expect(WEEK4_PAGE.match(/aria-label="Your player"/g)).toHaveLength(2);
     expect(WEEK4_PRICES.rises.filter((row) => row.mine).map((row) => row.name)).toEqual(["Faker", "Siwoo"]);
   });
 
@@ -81,7 +83,7 @@ describe("biggest move first (spec/12)", () => {
   test("a fall's size is how far it fell, so the biggest drop leads Falls", () => {
     const falls = [row("Dip", 9.0, 8.5, 50), row("Drop", 12.0, 11.0, 2)];
     expect(biggestFirst(falls).map((r) => r.name)).toEqual(["Drop", "Dip"]);
-    const page = text(<PriceChangesPage week={{ week: 4, rises: [], falls }} />);
+    const page = text(<PriceChangesPage account={SIGNED_IN} week={{ week: 4, rises: [], falls }} />);
     expectInOrder(page, ["Falls", "Drop", "Dip"]);
   });
 });
@@ -94,46 +96,52 @@ describe("controls", () => {
   });
 
   test("‹ and › link to a week's address only where there is one; the other is a disabled key", () => {
-    const latest = html(<PriceChangesPage week={WEEK4_PRICES} prev={WEEK3} />);
+    const latest = html(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} prev={WEEK3} />);
     expect(latest).toMatch(/<a[^>]*href="\/price-changes\/3"[^>]*>‹<\/a>/);
     expect(latest).toContain('<button type="button" class="week-arrow key-off" aria-label="Next week" disabled="">');
   });
 
   test("stepping goes to the week's address and stops at the first and the latest week", () => {
-    expect(weekNav(4).prev).toEqual(WEEK3);
-    expect(weekNav(3).next).toEqual(WEEK4);
-    expect(weekNav(4).next).toBeUndefined();
-    expect(weekNav(3).prev).toBeUndefined();
+    expect(weekNav(4, PRICE_WEEKS).prev).toEqual(WEEK3);
+    expect(weekNav(3, PRICE_WEEKS).next).toEqual(WEEK4);
+    expect(weekNav(4, PRICE_WEEKS).next).toBeUndefined();
+    expect(weekNav(3, PRICE_WEEKS).prev).toBeUndefined();
+  });
+
+  test("a week with no prices between two is stepped over: ‹ from Week 4 goes to Week 2", () => {
+    const gapped = new Map([2, 4].map((week) => [week, { week, rises: [], falls: [] }]));
+    expect(weekNav(4, gapped).prev).toEqual({ to: PATHS.priceChangesWeek, params: { week: "2" } });
+    expect(weekNav(2, gapped).next).toEqual(WEEK4);
   });
 
   test("How prices move › shows only once it has somewhere to go", () => {
-    expect(text(<PriceChangesPage week={WEEK4_PRICES} />)).not.toContain("How prices move");
-    expect(text(<PriceChangesPage week={WEEK4_PRICES} howPricesMove={{ to: "/stats" }} />)).toContain("Changed Wed 13 Jan 7:45amHow prices move ›");
+    expect(text(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} />)).not.toContain("How prices move");
+    expect(text(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} howPricesMove={{ to: "/stats" }} />)).toContain("Changed 13 Jan 7:45amHow prices move ›");
   });
 });
 
 describe("each week has its own address (spec/12)", () => {
   test("bare /price-changes is the latest week, /price-changes/3 is Week 3, any other is none", () => {
-    expect(weekOf(undefined)).toBe(4);
-    expect(weekOf("3")).toBe(3);
-    for (const bad of ["2", "5", "03x", "three", ""]) expect(weekOf(bad)).toBeUndefined();
+    expect(weekOf(undefined, PRICE_WEEKS)).toBe(4);
+    expect(weekOf("3", PRICE_WEEKS)).toBe(3);
+    for (const bad of ["2", "5", "03x", "three", ""]) expect(weekOf(bad, PRICE_WEEKS)).toBeUndefined();
   });
 
   test("/price-changes/3 opens Week 3, its › going to /price-changes/4", async () => {
     const page = await htmlAt("/price-changes/3");
-    expect(page).toContain("Week 3 prices");
+    expect(plain(page)).toContain("Week 3 prices");
     expect(page).toMatch(/<a[^>]*href="\/price-changes\/4"[^>]*>›<\/a>/);
   });
 
   test("bare /price-changes opens Week 4; a week with no prices says so", async () => {
-    expect(await htmlAt("/price-changes")).toContain("Week 4 prices");
+    expect(plain(await htmlAt("/price-changes"))).toContain("Week 4 prices");
     expect(await htmlAt("/price-changes/9")).toContain(WORDS.noWeek);
   });
 });
 
 describe("before the first move", () => {
   test("both lists read No moves yet", () => {
-    const out = text(<PriceChangesPage week={WEEK3_PRICES} next={WEEK4} />);
+    const out = text(<PriceChangesPage account={SIGNED_IN} week={WEEK3_PRICES} next={WEEK4} />);
     expect(out).toContain(`Week 3 prices›${WORDS.rises}${WORDS.noMoves}${WORDS.falls}${WORDS.noMoves}`);
     expect(out).not.toContain("Changed ");
   });

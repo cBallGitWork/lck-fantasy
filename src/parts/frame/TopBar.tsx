@@ -1,36 +1,90 @@
-import { PATHS, PRODUCT, SCREEN_NAME } from "../../paths";
+import { REGION, REGION_KEY, SITE_REGIONS } from "../../../shared/region";
+import { PATHS, PRODUCT, rulesGo, SCREEN_NAME, type Go } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Menu, type MenuItem } from "../controls/Menu";
+import { Logo } from "../display/Logo";
+import { RegionBadge } from "../display/RegionBadge";
 import { cx } from "../util/cx";
+import { usePhone } from "../util/usePhone";
 import { LOG_IN, WORDS } from "../words";
-import { Placeholder } from "./Placeholder";
 import "./TopBar.css";
 
-const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live"] as const;
+const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live", "rules"] as const;
 
-export type TopBarItem = (typeof TOP_BAR_ITEMS)[number];
+/** The pages in a phone's one row; the rest are under its More (plate.md, The phone; Craig, 25 Dec 2026). */
+const PHONE_ROW: readonly TopBarItem[] = ["home", "pickTeam", "transfers", "points"];
+
+/** Shown last, to an admin alone (spec/15, Playing along). */
+const ADMIN_ITEM = "admin";
+
+export type TopBarItem = (typeof TOP_BAR_ITEMS)[number] | typeof ADMIN_ITEM;
 
 /** A visitor's items: only what needs no team (front door picture, Craig 17 Nov 2026). */
-const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub"];
+const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub", "rules"];
 
 /** The team-name ▾ menu: Settings, and Help (spec/12, Help). */
-export const ACCOUNT_MENU: MenuItem[] = linksTo(["settings", "help"]);
+export const ACCOUNT_MENU: MenuItem[] = (["settings", "help"] as const).map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
 
-/** A menu row per screen, named and linked as the top bar names it. */
-function linksTo(keys: readonly (TopBarItem | "settings" | "help")[]): MenuItem[] {
-  return keys.map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
+/** An item's word in the bar: a page's name, but the league's own page reads as its league, `LCK` or `LEC` (Craig, 24 Dec 2026). */
+const itemName = (key: TopBarItem) => (key === "hub" ? REGION.name : key === "rules" ? WORDS.rules : SCREEN_NAME[key]);
+
+/** Where an item goes: its page, or Rules to Help's Rules tab (Craig, 24 Dec 2026). */
+const itemGo = (key: TopBarItem): Go => (key === "rules" ? rulesGo : { to: PATHS[key] });
+
+/**
+ * The region switcher: each region the site opens with its badge, the one you are in underlined. A site
+ * that opens one region draws none. Each is a plain link, not the router's: a region is read once as
+ * the page loads, so changing it loads the page. What a change carries over is #739.
+ */
+function RegionSwitch() {
+  if (SITE_REGIONS.length < 2) return null;
+  return (
+    <div className="top-bar__regions" role="group" aria-label={WORDS.region}>
+      {SITE_REGIONS.map(({ key, name, address }) => {
+        const here = key === REGION_KEY;
+        return (
+          <a key={key} href={address} className={cx("top-bar__region", here && "top-bar__region--on")} aria-current={here ? "true" : undefined}>
+            <RegionBadge region={key} />
+            {name}
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A phone's More: the pages its row doesn't hold, a list on the band over the page. Its key is underlined while you are on one of them. */
+function More({ pages, active, seriesLive }: { pages: readonly TopBarItem[]; active?: TopBarItem; seriesLive: boolean }) {
+  return (
+    <Menu
+      label={
+        <>
+          {WORDS.morePages}
+          <span className="top-bar__more-arrow" aria-hidden="true">
+            ▾
+          </span>
+        </>
+      }
+      items={pages.map((key) => ({ label: itemName(key), go: itemGo(key), on: key === active, live: key === "live" && seriesLive }))}
+      className={cx("top-bar__item", pages.some((key) => key === active) && "top-bar__item--on")}
+      listClassName="top-bar__more"
+    />
+  );
 }
 
 /**
- * The same on every screen: Flol, the eight items (Live's dot only while a series is live, UI-012), `presented by` the
- * sponsor, then the account menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`.
- * On a window narrower than the bar the items and the sponsor give way to `Menu ▾`, which lists the
- * items (approved/pick-team/390.png).
+ * The same on every screen (plate.md, Parts): Flol, the eight pages and Rules with the one you are on bold and
+ * underlined (Live's dot only while a series is live, UI-012), the region switcher, then the account
+ * menu. A visitor (`account` null) gets Stats, Schedule and Rules, then `Log in ›`. An admin has Admin after them. On a window narrower than
+ * the one row the pages take a row of their own under it, and on a phone that row is four pages
+ * and More, which opens the rest over the page. A visitor's few pages need no More. Nothing slides (plate.md, The phone).
  */
 export function TopBar({
   active,
   account,
   accountMenu,
+  accountOn = false,
+  admin = false,
   seriesLive = false,
   onLogIn,
 }: {
@@ -38,33 +92,40 @@ export function TopBar({
   /** A series is live now: Live carries its dot. */
   seriesLive?: boolean;
   account: string | null;
+  /** The signed-in account is an admin. */
+  admin?: boolean;
   /** A visitor's `Log in ›` opens the page's own Log in sheet (the front door, spec/09); else it is a link. */
   onLogIn?: () => void;
   /** The account menu's items: Settings and Help, until a picture settles more. */
   accountMenu?: MenuItem[];
+  /** The page opens from the account menu (Settings): the team's name carries the rule, as the page you are on does. */
+  accountOn?: boolean;
 }) {
-  const menu = accountMenu ?? ACCOUNT_MENU;
-  const items = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
+  const shared: readonly TopBarItem[] = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
+  const items: readonly TopBarItem[] = admin ? [...shared, ADMIN_ITEM] : shared;
+  const folds = usePhone() && account !== null;
+  const inRow = folds ? PHONE_ROW : items;
+  const underMore = items.filter((key) => !inRow.includes(key));
   return (
     <nav className="top-bar" aria-label={PRODUCT}>
       <GoLink className="top-bar__word" go={{ to: PATHS.home }}>
-        {PRODUCT}
+        <Logo />
       </GoLink>
-      {items.map((key) => (
-        <GoLink
-          key={key}
-          go={{ to: PATHS[key] }}
-          className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
-          current={key === active}
-        >
-          {SCREEN_NAME[key]}
-        </GoLink>
-      ))}
+      <div className={cx("top-bar__items", folds && "top-bar__items--folds")}>
+        {inRow.map((key) => (
+          <GoLink
+            key={key}
+            go={itemGo(key)}
+            className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
+            current={key === active}
+          >
+            {itemName(key)}
+          </GoLink>
+        ))}
+        {folds && <More pages={underMore} active={active} seriesLive={seriesLive} />}
+      </div>
       <span className="top-bar__space" />
-      <span className="top-bar__presented quiet">
-        {WORDS.presentedBy} <Placeholder word={WORDS.sponsor} width="sponsorTopW" height="target" />
-      </span>
-      <Menu label={WORDS.menu} items={linksTo(items)} className="top-bar__menu" />
+      <RegionSwitch />
       {account === null && onLogIn !== undefined ? (
         <button type="button" className="top-bar__me top-bar__me--key" onClick={onLogIn}>
           {LOG_IN}
@@ -74,7 +135,7 @@ export function TopBar({
           {LOG_IN}
         </GoLink>
       ) : (
-        <Menu label={`${account} ▾`} items={menu} className="top-bar__me" />
+        <Menu label={`${account} ▾`} items={accountMenu ?? ACCOUNT_MENU} className={cx("top-bar__me", accountOn && "top-bar__me--on")} />
       )}
     </nav>
   );

@@ -1,7 +1,7 @@
 // Private leagues stored (spec/08): made, joined, renamed, left and deleted. Each action is run by its
 // Leagues page call (page.ts) for `acting`, the signed-in account's own entry. The cap and size and the
 // gameweeks are read from the entry's season, never sent.
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { gameweeksOf } from "../gameweeks/gameweek";
@@ -10,21 +10,30 @@ import { countActing, refuseLeague, type Acting } from "./acting";
 import { joinCode, joinProblems, mayAct, normalCode, startGameweekChoices, type LeagueSettings, type PrivateLeagueAction } from "./membership";
 import { join, leagueOf, membersOf, membership, membershipsOf } from "./rows";
 import { joinPausedUntil, wrongCode, type WrongCode } from "./wrongCodes";
+import { cleanName, nameLength } from "../../shared/names";
+
+/** A private league's name as it is stored, whoever names it: cleaned as a team's is, and refused when it shows nothing or
+ *  runs over its season's limit (spec/08). */
+export function leagueName(name: string, { leagueNameMax }: Pick<Doc<"seasons">["settings"], "leagueNameMax">): string {
+  const kept = cleanName(name);
+  if (kept === "") throw refuseLeague({ rule: "noName" });
+  if (leagueNameMax !== undefined && nameLength(kept) > leagueNameMax) throw refuseLeague({ rule: "nameTooLong", max: leagueNameMax });
+  return kept;
+}
 
 /** A private league in its maker's season, so its region, its maker its first member, counting from
  *  the next gameweek open for transfers or a later one, never a locked one. */
 export async function createPrivateLeagueFor(ctx: MutationCtx, acting: Acting, { name, startGameweek }: { name: string; startGameweek: number }) {
   await countActing(ctx, acting, "leagues");
   const { entry: { _id: entry }, season: { _id: season, settings } } = acting;
-  const trimmed = name.trim();
-  if (trimmed === "") throw refuseLeague({ rule: "noName" });
+  const stored = leagueName(name, settings);
   const choices = startGameweekChoices(await gameweeksOf(ctx, season), await now(ctx)).map((gameweek) => gameweek.number);
   if (!choices.includes(startGameweek)) throw refuseLeague({ rule: "startGameweek", choices });
   await checkJoin(ctx, entry, 0, settings);
   let code: string;
-  do code = joinCode(trimmed, Math.random);
+  do code = joinCode(stored, Math.random);
   while ((await leagueByCode(ctx, code)) !== null);
-  const league = await ctx.db.insert("leagues", { season, kind: "private", name: trimmed, code, maker: entry, startGameweek });
+  const league = await ctx.db.insert("leagues", { season, kind: "private", name: stored, code, maker: entry, startGameweek });
   await join(ctx, league, entry);
   return { league, code };
 }
@@ -66,9 +75,7 @@ export async function joinPrivateLeagueFor(ctx: MutationCtx, acting: Acting, cod
 
 export async function renamePrivateLeagueFor(ctx: MutationCtx, acting: Acting, league: Id<"leagues">, name: string) {
   await allowed(ctx, "rename", acting, league);
-  const trimmed = name.trim();
-  if (trimmed === "") throw refuseLeague({ rule: "noName" });
-  await ctx.db.patch(league, { name: trimmed });
+  await ctx.db.patch(league, { name: leagueName(name, acting.season.settings) });
 }
 
 /** The maker takes a manager out of the league for good: they can't rejoin it (spec/08). */

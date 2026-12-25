@@ -167,8 +167,10 @@ As FPL's (Craig, 13 Nov 2026):
 - It lists the manager's leagues: Overall, their country, their team, then their private leagues,
   each with their rank and how it moved. Example: Overall 12,408 ▲, United Kingdom 311 ▼, T1
   1,920 ▲, Pub League 3. Ranks are plain numbers ([spec/12](12-pages.md)).
-- A league's table shows rank, a movement arrow, team and manager name, gameweek points and total,
+- A league's table shows rank, a movement arrow, team name, gameweek points and total,
   with the season and each split as tabs above it. A row opens that manager's team.
+- No page shows a manager's own name, only the team name, though the pictures draw one beside it
+  (Craig, 24 Dec 2026). FPL shows both. Sign-in keeps no name or picture either.
 - A Captain column shows each manager's Captain for the gameweek in the Week column, on every tab.
   It shows only once that gameweek's deadline has passed, as FPL hides picks until then (Craig,
   14 Nov 2026). The Week column shows from then too, not as a column of dashes before it (Craig,
@@ -185,8 +187,15 @@ As FPL's (Craig, 13 Nov 2026):
     managers, 10 play Double Captain on Chovy and Faker and 30 others captain Chovy: Chovy 40%,
     Faker 10%.
   - Captains tied on share: the most expensive shows, then the first by name.
-  - Buffs tied on share: the first by name (Craig, 9 Dec 2026). Example: Bench Boost before
-    Double Captain.
+  - From the season's second split, your rank in the split being played stands beside your Overall rank,
+    with its own move: a second line under Overall's on Home and Points, and its own row under
+    Overall's in the Leagues page's list, which opens Overall on that split's tab. It is the rank in
+    the whole split's table, not Legend's or Rise's. It shows once the split's first series is final;
+    in the first split the two ranks are the same, so only Overall's shows
+    ([picture](../docs/design/approved/leagues/split-rank.png); Craig, 24 Dec 2026). Example:
+    Overall, Emerald I, 48,211th; Split 2, 31,406th.
+  - Buffs tied on share: the first by name (Craig, 9 Dec 2026). Example: Double Captain
+    before Remake.
   - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
   lead over 2nd when 1st (+16 clear), and nothing when level on points, ranked apart by

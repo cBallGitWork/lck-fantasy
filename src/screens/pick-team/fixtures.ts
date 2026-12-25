@@ -3,10 +3,11 @@
 // form, owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
 import { last3PlayedBy, rankAmong } from "../../fixtures/players";
-import { BUFF_DOES, COMPETITION, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick, type Series } from "../../fixtures/week3";
-import { weekLine, type DeadlineAt } from "../../parts";
+import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick } from "../../fixtures/week3";
+import { opponent } from "../../fixtures/series";
+import type { Countdown, DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
-import type { PickBuff, PickState, PickTeam } from "./rules";
+import type { PickBuff, PickState, PickTeam } from "./model";
 
 /** A squad member with what his card shows (spec/12, The player card). */
 export interface PickPlayer {
@@ -18,7 +19,7 @@ export interface PickPlayer {
   priceM: number;
   /** His last price move in m; absent before it first moves. */
   priceMove?: number;
-  /** His figures, each with its rank; null until the server keeps them (#678). */
+  /** His figures, each with its rank; null where nobody by him is in the season's figures. */
   stats: PickStats | null;
   /** The admin's flag and its note: `Not starting` `Wed`. */
   news?: { flag: string; note: string };
@@ -28,14 +29,24 @@ export interface PickPlayer {
 export interface PickStats {
   /** The group his form, owned and season rank among, said once over the ranks: `10 mids`. */
   among: string;
-  form: number;
-  formRank: number;
-  ownedPct: number;
-  ownedRank: number;
-  season: number;
-  seasonRank: number;
-  /** His points in each of his last three series, oldest first. */
-  last3: readonly number[];
+  /** None before his first game, and owned none before the first deadline. */
+  form: number | null;
+  formRank: number | null;
+  ownedPct: number | null;
+  ownedRank: number | null;
+  season: number | null;
+  seasonRank: number | null;
+  /** His points in each of his last three series, oldest first, and the side he played where the data names it; on the server read as he is tapped. */
+  last3?: readonly { opponent?: string; points: number }[];
+}
+
+/** One of the week's series: its day and time in the manager's zone, and its two sides' codes. */
+export interface PickSeries {
+  id: string;
+  day: string;
+  local: string;
+  home: string;
+  away: string;
 }
 
 /** A buff's box: name, one line (spec/06), the week it was played in, if it was, and the buff it plays. */
@@ -51,13 +62,13 @@ export interface PickBuffInfo {
 export interface PickTeamData {
   /** The manager's team name, for the account menu. */
   account: string;
-  /** `Split 1 Week 4`. */
-  week: string;
+  /** The gameweek the team is picked for: the head says `Week 4`, the series `Week 4 series`. */
+  weekNumber: number;
   players: Record<string, PickPlayer>;
   /** The week's series; none where the server has none to give. */
-  series: readonly Series[];
+  series: readonly PickSeries[];
   /** This week's deadline, the one Save is for, as the data gives it at the preview's moment. */
-  deadline: DeadlineAt & { countdown: string };
+  deadline: DeadlineAt & { countdown: string; left?: Countdown };
   /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). None after the season's last. */
   nextDeadline: DeadlineAt | null;
   buffs: readonly PickBuffInfo[];
@@ -65,7 +76,7 @@ export interface PickTeamData {
 
 
 /** His points in his last three series, oldest first (spec/12, the player card's front): every page's, T1 v DK so far. */
-const last3Of = (name: string): number[] => last3PlayedBy(name).map((s) => s.points);
+const last3Of = (name: string, team: string) => last3PlayedBy(name).map(({ series, points }) => ({ opponent: opponent(series, team), points }));
 
 /** Each player's card words, by name; his ranks are among his role in Stats (form is season points over the weeks, so it ranks as they do). */
 const CARDS: Record<string, Pick<PickStats, "among"> & Pick<PickPlayer, "priceMove" | "news">> = {
@@ -100,7 +111,7 @@ const player = (p: PickTeamPick): PickPlayer => {
       ownedRank: rankAmong(p.name, (o) => o.ownedPct),
       season: points,
       seasonRank: byPoints,
-      last3: last3Of(p.name),
+      last3: last3Of(p.name, p.team),
     },
     ...head,
   };
@@ -108,13 +119,12 @@ const player = (p: PickTeamPick): PickPlayer => {
 
 export const PICK_TEAM_DATA: PickTeamData = {
   account: SIGNED_IN,
-  week: weekLine(COMPETITION, 4),
+  weekNumber: 4,
   players: Object.fromEntries(PICK_TEAM_SQUAD.map((p) => [playerId(p.name), player(p)])),
   series: WEEK4_SERIES,
   deadline: WEEK4_DEADLINE,
   nextDeadline: WEEK5_DEADLINE,
   buffs: [
-    { name: "Bench Boost", does: BUFF_DOES["Bench Boost"], here: "benchBoost" },
     { name: "Double Captain", does: BUFF_DOES["Double Captain"], here: "doubleCaptain" },
   ],
 };
@@ -131,12 +141,12 @@ export const SAVED_TEAM: PickTeam = {
   captain: markOf("C"),
 };
 
-/** The three states the picture folder draws. */
-export const PICK_TEAM_STATES: Record<"rift" | "cards" | "swap", PickState> = {
-  /** 1440.png: Rift view, Faker tapped (Bdd lit to swap with him), no changes. */
-  rift: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "rift", selected: "faker" },
-  /** 1440-cards.png: Card view, Faker tapped. */
-  cards: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "cards", selected: "faker" },
-  /** 1440-swap.png: Siwoo, the Flex, tapped (Zeus and both bench players lit), Bench Boost on and unsaved. */
-  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "benchBoost" }, view: "rift", selected: "siwoo" },
+/** The states the page opens in, in dev. */
+export const PICK_TEAM_STATES: Record<"pick" | "slots" | "swap", PickState> = {
+  /** Rift view, as a first visit opens: Faker tapped (Bdd lit to swap with him), no changes. */
+  pick: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "rift", selected: "faker" },
+  /** 1440.png: Slots view, Faker tapped (Bdd framed to swap with him), no changes. */
+  slots: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "slots", selected: "faker" },
+  /** Mid-swap in Rift view: Siwoo, the Flex, tapped (Zeus and both bench players lit), Double Captain on and unsaved, its second C landed on Ruler. */
+  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "doubleCaptain", secondCaptain: "ruler" }, landed: "ruler", view: "rift", selected: "siwoo" },
 };

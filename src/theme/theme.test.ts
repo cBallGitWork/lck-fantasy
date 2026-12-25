@@ -43,7 +43,7 @@ test("the colour check catches hex, functions and names, but not an issue number
   for (const bad of ["a { color: #fff; }", 'const c = "#C89B3C";', "a { color: oklch(0.7 0.1 80); }", "a { background: white; }", "a { color: color-mix(in srgb, red, blue); }"]) {
     expect(hasColour(bad)).toBe(true);
   }
-  for (const fine of ["// Built for issue #133.", "/* #135 */", "a { color: var(--ink); }", "a { background: transparent; }", "a { color: currentColor; }", ".gold-rule { border: 0; }"]) {
+  for (const fine of ["// Built for issue #133.", "/* #135 */", "a { color: var(--act); }", "a { background: transparent; }", "a { color: currentColor; }", ".gold-rule { border: 0; }"]) {
     expect(hasColour(fine)).toBe(false);
   }
 });
@@ -52,7 +52,7 @@ test("the colour check catches hex, functions and names, but not an issue number
 // viewBox's own units (`strokeWidth="44"`) is drawing, not a size, and is allowed.
 const SIZE_LITERAL = /\b\d+(?:\.\d+)?px\b|line-height:\s*[\d.]+\s*[;}]|\/\s*[\d.]+\s+var\(--font/;
 
-/** A media query can't read a token, so its width is written in each one, always `measure.phone` or `measure.narrow`. */
+/** A media query can't read a token, so its width is written in each one, always `measure.phone`, `measure.narrow` or `measure.barWrap`. */
 const MEDIA_WIDTH = /@media \(max-width: (\d+)px\)/g;
 
 test("nothing outside src/theme/ holds a size", () => {
@@ -63,10 +63,10 @@ test("nothing outside src/theme/ holds a size", () => {
   expect("a { line-height: var(--lh-mid); }").not.toMatch(SIZE_LITERAL);
 });
 
-test("every media query is the phone's or the narrow window's, at the theme's widths", () => {
+test("every media query is the phone's, the narrow window's or the wrapped top bar's, at the theme's widths", () => {
   const widths = SOURCES.flatMap((path) => [...code(path).matchAll(MEDIA_WIDTH)].map((m) => Number(m[1])));
   expect(widths.length).toBeGreaterThan(0);
-  expect(new Set(widths)).toEqual(new Set([measure.phone, measure.narrow]));
+  expect(new Set(widths)).toEqual(new Set([measure.phone, measure.narrow, measure.barWrap]));
 });
 
 test("every var(--name) the app uses is a token", () => {
@@ -88,95 +88,144 @@ test("no type size is under the plate's smallest, so every tag is 12px", () => {
   expect(themeCss()).not.toMatch(underSmallest);
 });
 
-test("a hover underline has one look, .hover-line: 1px, 4px below, and no page draws its own", () => {
+test("a hover underline has one look, .hover-line: 1px, 4px below, and no page draws its own; a link's own rule turns to its words' colour", () => {
   expect(rule(".hover-line:hover")).toContain("text-decoration-thickness: var(--m-rule)");
   expect(rule(".hover-line:hover")).toContain("text-underline-offset: var(--s-1)");
   expect(themeVars()).toContainEqual(["--m-rule", "1px"]);
   expect(themeVars()).toContainEqual(["--s-1", "4px"]);
-  expect(offenders(/:hover[^{]*\{[^}]*text-decoration/)).toEqual([]);
+  expect(offenders(/:hover[^{]*\{[^}]*text-decoration/)).toEqual([join("parts", "controls", "LinkGo.css")]);
+  expect(code(join(SRC, "parts", "controls", "LinkGo.css"))).toMatch(/text-decoration-color: var\(--act\);\s*text-decoration-thickness: var\(--m-rule-heavy\);/);
 });
 
-test("a key that can't be pressed has one look, .key-off: mid on fill, no edge, and no part draws its own", () => {
-  expect(rule(".key-off:disabled")).toMatch(/color: var\(--mid\);\s*background: var\(--fill\);\s*border-color: var\(--fill\);/);
+test("a key that can't be pressed has one look, .key-off: grey words and a grey line with no fill, and no part draws its own", () => {
+  expect(rule(".key-off:disabled")).toMatch(/color: var\(--off-ink\);\s*background: none;\s*border-color: var\(--rule\);/);
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);
 });
 
-test("focus always shows: the 2px signal ring on every control, and no input hides it but Field's, whose box shows its focus (plate.md, Accessibility; UI-055)", () => {
-  expect(rule(":focus-visible")).toContain("outline: var(--m-rule-heavy) solid var(--signal)");
+test("focus always shows: the 2px ink ring on every control, and no input hides it but Field's, whose box shows its focus (plate.md, Accessibility; UI-055)", () => {
+  expect(rule(":focus-visible")).toContain("outline: var(--m-rule-heavy) solid var(--ink)");
   expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css")]);
 });
 
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);
-  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a ArrowLink), Points' `v HLE ›` and Home's `More ▾`.
+  // Stats' sort heads, Series' VOD (a LinkGo) and Home's `More ▾`. Transfers draws no key under 24 (its own tests).
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
-    ["screens/transfers/RiftSquad.tsx", /className="transfers__x hit-target"/],
-    ["parts/controls/ArrowLink.tsx", /className="arrow-link hover-line hit-target"/],
-    ["screens/points/PointsCard.tsx", /className="points__card-go hover-line hit-target"/],
-    ["screens/home/StreamPanel.tsx", /className="home__picker-more key-bare quiet hit-target"/],
+    ["parts/controls/LinkGo.tsx", /className="link-go hit-target"/],
+    ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
+  // Points' `v HLE ›` is its series' whole head, a row 44 tall on every width.
+  expect(code(join(SRC, "screens/points/PointsSeries.tsx"))).toMatch(/<GoLink go=\{seriesGo\(s\.id\)\} className="points__series-head">/);
+  expect(code(join(SRC, "screens/points/PointsSeries.css"))).toMatch(/\.points__series-head \{[^}]*height: var\(--m-target-phone\);/);
+  expect(themeVars()).toContainEqual(["--m-target-phone", "44px"]);
 });
 
 test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, Accessibility; UI-057)", () => {
-  // Fixtures (Home, Points, Pick Team), Star and Flop, Transfers' role tabs and names, the names on Stats,
+  // Fixtures (Home, Points, Pick Team), Star and Flop, the names on Stats,
   // Series, Following and Price changes, and Help's pager.
   for (const [file, pattern] of [
-    ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
-    ["screens/home/Side.tsx", /className="hover-line hit-target"/],
-    ["screens/transfers/PlayerList.tsx", /cx\("transfers__tab hit-target"/],
-    ["screens/transfers/PlayerList.tsx", /className="key-bare hit-target" aria-pressed/],
+    ["screens/home/columns.tsx", /className="home__feed-key link-go key-bare hit-target"/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
-    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target">/],
+    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target series__chip"/],
     ["screens/price-changes/PriceChangesPage.tsx", /className="price-changes__name hover-line hit-target"/],
     ["screens/help/HelpPage.tsx", /className="help__pager-link hit-target"/],
     ["screens/help/HelpPage.tsx", /className="help__pager-link help__pager-link--next hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
-  const following = code(join(SRC, "screens/following/FollowingView.tsx"));
-  expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(2);
-  const stats = code(join(SRC, "screens/stats/stats.css"));
-  // A Stats name's hit area is clipped by no box round it but sideways, for its ellipsis.
-  expect(stats).toMatch(/\.stats__lead \{[^}]*overflow-x: clip;/);
-  expect(stats).toMatch(/\.stats__name \{[^}]*overflow-x: clip;/);
-  // Stats' filters: the select fills its box's height, so all of it opens the list.
-  expect(stats).toMatch(/\.stats__select \{[^}]*padding: 0 var\(--s-3\);/);
-  expect(stats).toMatch(/\.stats__select-input \{[^}]*padding-block: var\(--s-2\);/);
+  const following = code(join(SRC, "screens/following/Who.tsx"));
+  expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(1);
+  // A Stats name's hit area is clipped by no box round it: its list's rows clip nothing.
+  expect(code(join(SRC, "screens/stats/list.css"))).not.toMatch(/overflow/);
+  // Stats' filters: the select fills its key's height, so all of it opens the list.
+  const statsFilters = code(join(SRC, "screens/stats/filters.css"));
+  expect(statsFilters).toMatch(/\.stats__key \{[^}]*height: var\(--m-target-phone\);/);
+  expect(statsFilters).toMatch(/\.stats__key-input \{[^}]*align-self: stretch;/);
 });
 
+/** A colour's solid stops: one for a flat colour, each end for a ground that runs between two. */
+const stops = (value: string) => value.match(/#[0-9A-F]{6}/gi) ?? [];
+
+/** Words on their ground, each at 4.5:1 or more; a ground that runs between two colours is read at both ends. */
 const PAIRS = [
-  ["text", "bg"],
-  ["text", "paper"],
-  ["text", "fill"],
-  ["mid", "bg"],
-  ["mid", "paper"],
-  ["mid", "fill"],
-  ["text", "band"],
-  ["mid", "band"],
-  ["ink", "band"],
-  ["ink", "paper"],
+  ["ink", "ground"],
+  ["quiet", "ground"],
   ["onInk", "ink"],
-  ["up", "paper"],
-  ["down", "paper"],
-  ["rise", "paper"],
-  ["fall", "paper"],
-  ["over", "bg"],
-  ["banner", "stage"],
-  ["stageText", "stage"],
+  ["actInk", "act"],
+  ["plateInk", "plate"],
+  ["plateQuiet", "plate"],
+  ["warn", "plate"],
+  ["up", "chip"],
+  ["down", "chip"],
+  ["star", "chip"],
+  ["litInk", "lit"],
+  ["captainInk", "captain"],
+  ["warnInk", "warn"],
+  ["plateInk", "screen"],
   ["onTilePlate", "tilePlate"],
-  ["onHeadBand", "headBand"],
-  ["bg", "add"],
-  ["bg", "rise"],
+  ["bandInk", "band"],
 ] as const;
 
 describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
   const { color: theirs } = tokensOf(leagueOf(name));
   test.each(PAIRS)("%s reads on %s at 4.5:1 or more", (fg, bg) => {
-    expect(contrast(theirs[fg], theirs[bg])).toBeGreaterThanOrEqual(4.5);
+    for (const ground of stops(theirs[bg])) expect(contrast(theirs[fg], ground)).toBeGreaterThanOrEqual(4.5);
+  });
+  test.each([["lower", 0], ["lowerFar", -1]] as const)("%s, a pair's lower figure in Compare, is bold and 22px, so it reads on its side of the ground at 3:1 or more", (fg, side) => {
+    const [r, g, b, alpha] = [...theirs[fg].matchAll(/[\d.]+/g)].map(Number) as [number, number, number, number];
+    const ground = stops(theirs.ground).at(side)!;
+    const mixed = [r, g, b].map((ink, i) => Math.round(ink * alpha + parseInt(ground.slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - alpha)).toString(16).padStart(2, "0"));
+    expect(contrast(`#${mixed.join("")}`, ground)).toBeGreaterThanOrEqual(3);
+  });
+  test.each([["lowerHead", 0], ["lowerHeadFar", -1]] as const)("%s, the lower Season in Compare's head, reads at 3:1 or more on its side of the ground and on the backdrop over it", (fg, side) => {
+    const ground = stops(theirs.ground).at(side)!;
+    const toneA = laidOver(theirs.motifA, ground);
+    for (const under of [ground, toneA, laidOver(theirs.motifB, ground), laidOver(theirs.motifB, toneA)]) expect(contrast(laidOver(theirs[fg], under), under)).toBeGreaterThanOrEqual(3);
+  });
+  test("the focus ring, drawn in ink, shows on the ground at 3:1 or more (WCAG 1.4.11)", () => {
+    for (const ground of stops(theirs.ground)) expect(contrast(theirs.ink, ground)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/** A colour laid over a solid one, as a hex: a solid colour is itself, a tint (`rgba(…, 0.1)`) is mixed by its share. */
+function laidOver(colour: string, under: string): string {
+  const tint = colour.match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/);
+  if (!tint) return colour;
+  const share = Number(tint[4]);
+  const mixed = [1, 3, 5].map((at, i) => Math.round(Number(tint[i + 1]) * share + parseInt(under.slice(at, at + 2), 16) * (1 - share)));
+  return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Inside a player's week on Points the quiet figures sit on the quiet tint, where the LEC's paler navy falls short (approved/points/, What binds 16). */
+describe.each(Object.keys(leagues))("in the %s's colours, on the quiet tint", (name) => {
+  const { color: theirs } = tokensOf(leagueOf(name));
+  test("a figure that doesn't count reads at 4.5:1 or more, at each end of the ground", () => {
+    for (const ground of stops(theirs.ground)) {
+      const tint = laidOver(theirs.bar, ground);
+      expect(contrast(laidOver(theirs.offOnBar, tint), tint)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test("words on a group's strip read at 4.5:1 or more, at each end of the ground", () => {
+    for (const ground of stops(theirs.ground)) {
+      const strip = laidOver(theirs.strip, ground);
+      expect(contrast(theirs.ink, strip)).toBeGreaterThanOrEqual(4.5);
+    }
+    // The LEC's quiet navy falls short there, so quiet words on a strip are drawn in ink.
+    expect(code(join(SRC, "parts/frame/Band.css"))).toMatch(/\.strip \{\s*--quiet: var\(--ink\);/);
+  });
+  test("the quiet square is never white, and a game's W or L reads on it as large text, at 3:1 or more (plate.md, Accessibility)", () => {
+    const letter = code(join(SRC, "screens/points/PointsSeries.css")).match(/\.points__game-result \{([^}]*)\}/)![1]!;
+    expect(letter).toContain("font-size: var(--size-head);");
+    expect(letter).toContain("font-weight: var(--w-heavy);");
+    for (const ground of stops(theirs.ground)) {
+      const tint = laidOver(theirs.bar, ground);
+      expect(contrast(theirs.ink, laidOver(theirs.seriesSquare, tint))).toBeGreaterThanOrEqual(3);
+    }
+    expect(theirs.seriesSquare.toUpperCase()).not.toBe("#FFFFFF");
   });
 });
 
@@ -190,11 +239,11 @@ test("every league's map has every key the LCK's has, and none of the game's", (
 
 test("the type refuses a league map with a key missing or a key too many", () => {
   const lck = leagueOf("LCK");
-  const { signal, ...short } = lck.color;
-  // @ts-expect-error a colour missing: `signal`
+  const { act, ...short } = lck.color;
+  // @ts-expect-error a colour missing: `act`
   const missing: League = { ...lck, color: short };
   // @ts-expect-error a colour too many
-  const extra: League = { ...lck, color: { ...lck.color, accent: signal } };
+  const extra: League = { ...lck, color: { ...lck.color, accent: act } };
   expect([missing, extra]).toHaveLength(2);
 });
 
@@ -202,25 +251,56 @@ test("a league with no map is an error, never another league's look", () => {
   expect(() => leagueOf("LPL")).toThrow(/No theme for the league LPL/);
 });
 
-test("the LEC draws in its approved colours (docs/design/approved/regions/lec.css; Craig, 29 Nov 2026)", () => {
-  const css = readFileSync(join(SRC, "../docs/design/approved/regions/lec.css"), "utf8");
-  // The picture's names for the tokens the app names by their job.
-  const APP_NAME: Record<string, string> = { gold: "ink", "on-gold": "on-ink", wordmark: "ink" };
-  const approved = [...css.matchAll(/--([\w-]+): (#[0-9A-F]{6})/g)].map(([, name = "", value = ""]) => [`--${APP_NAME[name] ?? name}`, value]);
-  expect(approved).toHaveLength(14);
-  const drawn = themeVars(tokensOf(leagueOf("LEC")));
-  for (const token of approved) expect(drawn).toContainEqual(token);
+/** The plate's Colour table: each job's CSS name, then its value in the LCK and in the LEC. */
+function plateColours(): { name: string; lck: string; lec: string }[] {
+  const plate = readFileSync(join(SRC, "../docs/design/plate.md"), "utf8");
+  const table = plate.slice(plate.indexOf("## Colour"), plate.indexOf("## Parts"));
+  return [...table.matchAll(/^\| ((?:`--[\w-]+`(?:, )?)+) \| ([^|]+) \| ([^|]+) \|/gm)].flatMap(([, names = "", lck = "", lec = ""]) => {
+    const each = (cell: string) => cell.split(",").map((value) => value.trim());
+    return [...names.matchAll(/`(--[\w-]+)`/g)].map(([, name = ""], i) => ({ name, lck: each(lck)[i] ?? each(lck)[0]!, lec: each(lec)[i] ?? each(lec)[0]! }));
+  });
+}
+
+test("each league draws in the plate's colours, job for job (docs/design/plate.md, Colour)", () => {
+  const rows = plateColours();
+  expect(rows.length).toBeGreaterThanOrEqual(24);
+  for (const [league, column] of [["LCK", "lck"], ["LEC", "lec"]] as const) {
+    const drawn = Object.fromEntries(themeVars(tokensOf(leagueOf(league))));
+    for (const row of rows) {
+      // A tint (`navy at 10%`) is written in words: its token must exist; a solid colour must match.
+      expect(drawn[row.name], `${row.name} in the ${league}`).toBeDefined();
+      for (const hex of stops(row[column])) expect(drawn[row.name], `${row.name} in the ${league}`).toContain(hex);
+    }
+  }
 });
 
-/** Every rule that fills with the title band's colour sets its words' colour with it: the LEC's band is teal, its words dark. */
-test("words on a title band are drawn in the band's own word colour", () => {
+/** A rule that fills with the dark plate or the screen points `--ink` and `--quiet` at the plate's own, so the words inside it read in both regions: the LEC's ink is navy, as its plate is. */
+test("words on the dark plate are drawn in the plate's own word colours", () => {
   const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
-    [...code(path).matchAll(/([^{}]+)\{([^}]*background: var\(--head-band\)[^}]*)\}/g)].filter(([, , body = ""]) => !body.includes("color: var(--on-head-band)")).map(([, selector = ""]) => selector.trim()),
+    [...code(path).matchAll(/([^{}]+)\{([^}]*background(?:-color)?: var\(--(?:plate|screen)\)[^}]*)\}/g)].filter(([, , body = ""]) => !["--ink: var(--plate-ink)", "--on-ink: var(--plate)", "--quiet: var(--plate-quiet)"].every((line) => body.includes(line)) || !/[^-\w]color:/.test(body)).map(([, selector = ""]) => selector.trim()),
   );
   expect(bare).toEqual([]);
 });
 
-/** The colour a rule in a stylesheet draws a property with, from its token: `border: … var(--mid)` gives mid's hex. */
+/** A fill takes its own word colour: ink's is `on-ink`, the act colour's is `act-ink`. In the LEC ink and `act-ink` are the same navy, so the wrong one hides the words. */
+test("words on a fill of ink or of the act colour are drawn in that fill's own word colour", () => {
+  const wrong = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
+    [...code(path).matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter(([, , body = ""]) => (/background(?:-color)?: var\(--ink\)/.test(body) && /[^-\w]color: var\(--act-ink\)/.test(body)) || (/background(?:-color)?: var\(--act\)/.test(body) && /[^-\w]color: var\(--on-ink\)/.test(body)))
+      .map(([, selector = ""]) => selector.trim()),
+  );
+  expect(wrong).toEqual([]);
+});
+
+/** Green and red are a rise and a fall, always on the flat chip, so they keep their contrast on either ground (plate.md, Colour). */
+test("words in green or red sit on a ground of their own, never straight on the page", () => {
+  const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
+    [...code(path).matchAll(/([^{}]+)\{([^}]*[^-\w]color: var\(--(?:up|down)\)[^}]*)\}/g)].filter(([, selector = "", body = ""]) => !body.includes("background") && !selector.includes("fact-mark") && !/^\s*\.(rise|fall|rank-up|rank-down)\s*$/.test(selector)).map(([, selector = ""]) => selector.trim()),
+  );
+  expect(bare).toEqual([]);
+});
+
+/** The colour a rule in a stylesheet draws a property with, from its token: `border: … var(--quiet)` gives mid's hex. */
 function colourIn(css: string, selector: string, property: string): string {
   const body = css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
   const name = body.match(new RegExp(`(?:^|;|\\s)${property}:[^;]*(var\\(--[\\w-]+\\))\\s*;`))?.[1]?.slice(4, -1);
@@ -230,7 +310,7 @@ function colourIn(css: string, selector: string, property: string): string {
 }
 
 test("a search field's edge reads at 3:1 or more on its ground (WCAG 1.4.11)", () => {
-  expect(contrast(colourIn(BASE, 'input[type="search"]', "border"), color.paper)).toBeGreaterThanOrEqual(3);
+  for (const ground of stops(color.ground)) expect(contrast(colourIn(BASE, 'input[type="search"]', "border"), ground)).toBeGreaterThanOrEqual(3);
 });
 
 test("a dimmed tile is darkened, never faded, so the map can't show through it", () => {
@@ -243,14 +323,28 @@ test("a tile's card is solid, never see-through", () => {
   expect(color.tileCard).toMatch(/^#[0-9A-F]{6}$/i);
 });
 
-test("the plate's colour roles all stay as tokens", () => {
+test("the plate's colour jobs are all tokens, and the page's ground leads them", () => {
   const names = themeVars().map(([name]) => name);
-  for (const role of ["ink", "mid", "soft", "line", "fill", "bg", "paper", "rise", "fall", "banner", "stage"]) {
-    expect(names).toContain(`--${role}`);
+  for (const job of ["ground", "ink", "quiet", "bar", "rule", "act", "act-ink", "plate", "chip", "up", "down", "star", "lit", "lit-ink", "captain", "warn", "disc"]) {
+    expect(names).toContain(`--${job}`);
   }
-  expect(themeCss()).toMatch(/^:root\{--bg:#0A1226;/);
+  expect(themeCss()).toMatch(/^:root\{--ground:#1B1730;/);
+});
+
+test("the two faces are Pretendard and Unbounded, and figures line up without a third (plate.md, Type)", () => {
+  const drawn = Object.fromEntries(themeVars());
+  expect(drawn["--font-sans"]).toMatch(/^"Pretendard Variable"/);
+  expect(drawn["--font-display"]).toMatch(/^"Unbounded Variable"/);
+  expect(Object.keys(drawn).filter((name) => name.startsWith("--font-"))).toHaveLength(2);
+  expect(rule("body")).toContain("font-variant-numeric: tabular-nums");
 });
 
 test("a stream's frame shape is a token", () => {
   expect(themeVars()).toContainEqual(["--ratio-stream", "16 / 9"]);
+});
+
+test("an off key's words are quieter by weight in the LEC, where off ink is nearly full ink (approved/front-door/, What binds 19)", () => {
+  const off = (name: string) => themeVars(tokensOf(leagueOf(name))).find(([token]) => token === "--w-off")?.[1];
+  expect([off("LCK"), off("LEC")]).toEqual(["600", "400"]);
+  expect(rule(".key-off:disabled")).toContain("font-weight: var(--w-off);");
 });

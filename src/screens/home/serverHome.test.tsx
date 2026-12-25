@@ -17,6 +17,8 @@ import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWe
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { DEADLINE, ON_SALE, WEEK } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
+import type { FollowingData, SeriesItem } from "../following/feed";
+import { FOLLOWING } from "../following/fixtures";
 import { HOME_LIVE } from "./fixtures";
 import { homeOf, type HomeReads } from "./server";
 
@@ -38,8 +40,9 @@ const row = (rank: number, mine = false): StandingsRow => ({ entry: `e${rank}` a
 const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1), row(2, true), row(3)] };
 
 const played = (live: LiveGame[] = [], schedule: WeekSeries[] = [], final = false): NonNullable<HomeReads["played"]> => ({ week: MY_WEEK, games: shownWeek({ ...GAMES, final }, live, schedule, 2), figures: FIGURES });
+const NOBODY: FollowingData = { ...FOLLOWING, feed: [], following: [] };
 const home = (more: Partial<HomeReads> = {}) =>
-  homeOf({ facts: FACTS, played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, leagues: LEAGUES, tableOf: (id) => (id === "p" ? null : TABLE), pickedStream: "x", now: DEADLINE - 90 * MS_PER_MINUTE, zone: "Europe/London", ...more });
+  homeOf({ facts: FACTS, played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, leagues: LEAGUES, tableOf: (id) => (id === "p" ? null : TABLE), following: NOBODY, pickedStream: "x", now: DEADLINE - 90 * MS_PER_MINUTE, zone: "Europe/London", ...more });
 const idle = (more: Partial<HomeReads> = {}) => {
   const data = home(more);
   if (data.state !== "idle") throw new Error("A series is live.");
@@ -49,7 +52,7 @@ const idle = (more: Partial<HomeReads> = {}) => {
 describe("the shapes", () => {
   test("the week: his own total as Points has it, its Average and Highest, and the last final week's star and flop", () => {
     expect(home().week).toEqual({
-      week: 3, final: false, points: 18, average: 21, highest: 44, highestBy: null,
+      week: 3, final: false, points: 18, average: 21, highest: 44, highestBy: "e1",
       starFlop: { week: 2, stars: [{ name: "Kiin", team: "GEN", points: 15, eoPct: 8 }], flops: [{ name: "Faker", team: "T1", points: 2, eoPct: 62, mine: true }] },
     });
     expect(home({ facts: { ...FACTS, starFlop: null } }).week).not.toHaveProperty("starFlop");
@@ -68,11 +71,31 @@ describe("the shapes", () => {
     expect(data.leagues).toEqual([{ id: "t", name: "T1 supporters", rank: 2, move: 1 }, { id: "p", name: "Pub League", rank: null, move: null }]);
   });
 
+  test("the split's rank goes in the head with Overall's, and nowhere when there is none", () => {
+    const overallSplit = { name: "Split 2", rank: 4, move: -1 };
+    expect(home({ overallSplit }).overallSplit).toEqual(overallSplit);
+    expect(home()).not.toHaveProperty("overallSplit");
+  });
+
+  test("Following: the latest week's three newest series, each manager's points in it; nothing before one has ended", () => {
+    const ended = (id: string): SeriesItem => ({ kind: "series", id, manager: { id: "minji", team: "Minji's Mains" }, points: 24, home: "HLE", away: "T1", score: [1, 2], players: [] });
+    const week = { week: 3, notFinal: true, cheerable: true, items: ["a", "b", "c", "d"].map(ended) };
+    const { following } = home({ following: { ...NOBODY, feed: [week, { ...week, week: 2 }] } });
+    expect(following).toMatchObject({ week: 3, final: false, cheerable: true });
+    expect(following!.items.map(({ id }) => id)).toEqual(["a", "b", "c"]);
+    expect(following!.items[0]).toEqual({ id: "a", managerId: "minji", manager: "Minji's Mains", series: "HLE v T1", points: 24 });
+    const moves = { kind: "deadline" as const, id: "m", manager: { id: "minji", team: "Minji's Mains" }, transfers: 1, swaps: [] };
+    expect(home({ following: { ...NOBODY, feed: [{ ...week, items: [moves] }] } }).following).toBeNull();
+    expect(home().following).toBeNull();
+  });
+
   test("the deadline: what is left on the clock given, free transfers, the buff, and those after with a new split named", () => {
     expect(home().deadline).toMatchObject({ week: 4, countdown: { days: 0, hours: 1, minutes: 30 }, freeTransfers: 1, doubts: [], next: [{ week: 5 }, { week: 6, split: splitName(2) }] });
     expect(home().deadline!.next[0]).not.toHaveProperty("split");
-    const boosted = { ...WEEK, buff: "Bench Boost", transfers: { ...WEEK.transfers, unlimited: true } };
-    expect(home({ open: { week: boosted, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "benchBoost", name: "Bench Boost" } });
+    const boosted = { ...WEEK, buff: "Double Captain", transfers: { ...WEEK.transfers, unlimited: true } };
+    expect(home({ open: { week: boosted, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "doubleCaptain", name: "Double Captain" } });
+    const remade: typeof WEEK = { ...boosted, buff: "Remake", buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems: [], playedIn: null }] };
+    expect(home({ open: { week: remade, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "freeTransfers", name: "Remake" } });
     expect(home({ open: null }).deadline).toBeNull();
   });
 
@@ -132,6 +155,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name === "weekSchedule") return server.schedule[gameweek!] ?? [];
     return server.reads[name];
   },
+  useMutation: () => async () => null,
 }));
 
 describe("the page", () => {
@@ -140,7 +164,7 @@ describe("the page", () => {
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
     Object.assign(server, {
-      reads: { homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES } },
+      reads: { betweenSplits: null, homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null },
       live: [],
       schedule: { 4: [NEXT_WEEK] },
     });
@@ -150,10 +174,39 @@ describe("the page", () => {
 
   test("his own team, lineup, series, deadline, week and leagues, with nothing of the made-up season", async () => {
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "Week 3 lineup", "Zeus", "Bench", "Bidi", "Week 3 series", "HLE", "2", "KT", "Week 4 deadline", "1h30m", "Free transfers", "1", `${splitName(2)} Week 6`, "Week 3", "18", "Not final", "Average", "21", "Highest", "44", "Star", "Kiin", "Flop", "Faker", "T1 supporters"]);
-    for (const made of [HOME_LIVE.teamName, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
+    expectInOrder(out, [
+      ...["Sam's Nine", `${splitName(2)} Week 6`, "Week 4 deadline", "1h30m", "Free transfers", "1"],
+      ...["Week 3 lineup", "Zeus", "Bench", "Bidi"],
+      ...["Week 3", "Average", "21", "18", "Not final", "Highest", "44", "Star", "Kiin", "Flop", "Faker"],
+      ...["Week 3 series", "HLE", "2", "KT", "T1 supporters"],
+    ]);
+    for (const made of [HOME_LIVE.team, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
     // Nobody's profile runs on real managers yet.
     expect(await markup()).not.toContain('href="/manager/');
+  });
+
+  test("spec/03: once transfers reopen, the slots are empty until a team is saved for the new split, never the wiped one", async () => {
+    Object.assign(server.reads, { playedGames: { ...GAMES, final: true }, myWeek: { ...WEEK, split: 2, startsAnew: true } });
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Week 4 lineup", "Top", "Coach", "Bench", "Week 3"]);
+    expect(out).not.toMatch(/Zeus|Bidi/);
+  });
+
+  test("between the splits: when transfers open, the next split's first deadlines, the season's points and the last week", async () => {
+    const opensAt = DEADLINE + 16 * MS_PER_DAY;
+    server.reads.betweenSplits = { simNow: opensAt - 9 * MS_PER_DAY, split: 1, name: "Split 1", gameweek: 3, next: { split: 2, name: "Split 2", opensAt, deadline: opensAt + 14 * MS_PER_DAY }, teams: [] };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Split 2 deadlines", "Week 6", "19 Feb", "Split 1 is over", "Transfers open", "5 Feb", "9d", "Season points", "0", "Week 3", "Average", "18", "All managers", "Star", "Kiin", "Leagues", "T1 supporters"]);
+    // Nothing to work to: no lineup, series, free transfers or keys, and none of Split 1's deadlines.
+    expect(out).not.toMatch(/lineup|Week 3 series|Free transfers|Next deadlines|Week 4|Week 5/);
+    expect(await markup()).not.toMatch(/class="foot-bar|home__keys/);
+  });
+
+  test("between the splits with no dates out, only that the split is over", async () => {
+    server.reads.betweenSplits = { simNow: null, split: 1, name: "Split 1", gameweek: 3, next: null, teams: [] };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Split 1 is over", "Season points", "Week 3"]);
+    expect(out).not.toMatch(/Transfers open|deadlines/);
   });
 
   test("a series live: the stream, its score, and his players in it", async () => {
@@ -165,19 +218,34 @@ describe("the page", () => {
   test("before his first deadline: the lineup he picked and no points panel", async () => {
     server.reads.myWeekPoints = { ...MINE, weeks: null, week: null };
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "Week 4 lineup", "Week 4 series", "Week 4 deadline"]);
+    expectInOrder(out, ["Sam's Nine", "Week 4 deadline", "Week 4 lineup", "Week 4 series"]);
     expect(out).not.toContain("Average");
   });
 
   test("after the season's last deadline: his last week, with no countdown", async () => {
     Object.assign(server.reads, { myWeek: null, frontDoor: null, playedGames: { ...GAMES, final: true } });
     const out = await page();
-    expectInOrder(out, ["Week 3 lineup", "Week 3 series", "Week 3", "Final"]);
+    expectInOrder(out, ["Week 3 lineup", "Week 3", "Final", "Week 3 series"]);
     expect(out).not.toContain("deadline");
   });
 
+  test("Following shows a manager you follow, with the cheer key once a line is approved, and what you sent", async () => {
+    const minji = { entry: "minji" as Id<"entries">, team: "Minji's Mains" };
+    const cheers = { gameweek: 3, open: true, received: [], sent: [] as object[] };
+    const followed = { gameweek: 3, latest: 3, deadline: WEDNESDAY - MS_PER_DAY, managers: [{ ...minji, squad: WEEK.squad, armband: { captain: "Faker" }, buff: null, buffName: null, hits: 0, transfers: [] }], names: [], rules: { captainMultiplier: 1.5, hitPoints: 6, bestGames: 2 } };
+    Object.assign(server.reads, { myFollowing: { followCap: 50, following: [minji], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: followed, myCheers: cheers });
+    const row = ["Following", "Week 3", "Not final", "Minji's Mains", "HLE", "T1", "24"];
+    expectInOrder(await page(), [...row, "Cheer / Jeer"]);
+    server.reads.myCheers = { ...cheers, sent: [{ entry: minji.entry, kind: "jeer" }] };
+    expectInOrder(await page(), [...row, "Jeer sent"]);
+    server.reads.myCheers = { ...cheers, open: false };
+    const shut = await page();
+    expectInOrder(shut, row);
+    expect(shut).not.toContain("Cheer / Jeer");
+  });
+
   test("it loads until every read is in", async () => {
-    for (const read of ["homeFacts", "myWeekPoints", "myWeek", "frontDoor", "myLeagues", "weekFigures", "playedGames"]) {
+    for (const read of ["homeFacts", "myWeekPoints", "myWeek", "frontDoor", "myLeagues", "weekFigures", "playedGames", "myFollowing", "followedWeeks", "myCheers"]) {
       const held = server.reads[read];
       server.reads[read] = undefined;
       expect(await markup(), read).toContain("state-loading__bar");

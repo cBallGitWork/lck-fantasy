@@ -12,6 +12,9 @@ import { BENCH_SLOTS, RIFT_SLOT_OF, type SquadSlot } from "../rift";
 
 /** A manager's open week. */
 export type ServerWeek = NonNullable<FunctionReturnType<typeof api.squads.weekStore.myWeek>>;
+/** Whether the manager must pick a new team before anything else: none is saved for this split and its transfers have
+ *  opened, or it is a week he has already missed one for, the hour it loads included (spec/03). */
+export const needsNewTeam = ({ startsAnew, transfers: { opensAt, opensSplit } }: ServerWeek) => startsAnew && (opensAt === null || !opensSplit);
 /** The players on sale this week with their prices and names (convex/signIn/frontDoor.ts). */
 export type OnSale = readonly (Pick & { won: number; name: string })[];
 /** Why a save, a confirm or an undo was refused, by its rule. */
@@ -50,12 +53,11 @@ export function doesOf(name: string): string {
 /** A split's name in the season's data. */
 export const splitName = (split: number) => SEASON_DATA.splits.find((one) => one.number === split)?.name ?? REGION.name;
 
-/** What a page's title line says of the week: whose team, the split's name, and the two deadlines in `zone`. */
+/** What a page's title line says of the week: whose team, and the two deadlines in `zone`. */
 export function weekFacts(week: ServerWeek, zone: string) {
   const deadlineAt = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
   return {
     account: week.teamName,
-    split: splitName(week.split),
     deadline: { ...deadlineAt(week.deadline), countdown: "" },
     nextDeadline: week.nextDeadline === null ? null : deadlineAt(week.nextDeadline),
   };

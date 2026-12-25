@@ -71,12 +71,14 @@ leagues and tables, on the same rules and the same pages.
 - The chooser sets the two regions side by side. Each shows Flol's badge for it, its week and
   deadline, its ten teams and the week's series, and one filled key: `Pick an LCK team` in gold,
   `Pick an LEC team` in orange (Craig, 29 Nov 2026).
+- Each key opens that region's landing page ([spec/09](09-onboarding.md)) for a visitor, as it comes
+  before picking.
 - The region switcher is two keys, LCK and LEC, in the top bar on every page. A visitor sees it too
   (Craig, 29 Nov 2026).
-- The league's own page is `Schedule` in the top bar in both regions (Craig, 29 Nov 2026; was
-  `LCK`).
-- Signed in with no team in a region, a manager sees a short bar there, Stats and Schedule, and
-  their own name in place of a team name, until the team is saved (Craig, 29 Nov 2026).
+- The league's own page reads as its league in the top bar: `LCK` in the LCK, `LEC` in the LEC
+  (Craig, 24 Dec 2026; was `Schedule` in both, 29 Nov 2026).
+- Signed in with no team in a region, a manager sees a short bar there, Stats and the league's page, with
+  no name until the team is saved (Craig, 29 Nov 2026; no own name, 24 Dec 2026).
 - Times read the same in every league, as the LCK's (`Sat 4:45pm`): one format, never one per
   region (Craig, 30 Nov 2026).
 - The picture is `docs/design/approved/regions/` (Craig, 30 Nov 2026).
@@ -106,8 +108,8 @@ leagues and tables, on the same rules and the same pages.
 
 ## Flags
 
-- A manager's country flag shows by their name in league tables and on their profile, in both
-  regions.
+- A manager's country flag shows by their team name in league tables and on their profile, in
+  both regions.
 - A player's nationality flag shows by his name in the player list and the player pop-up, in the
   LEC only. Each player's nationality is data. A player with none stored shows no flag, and the
   load raises an admin alert to fill it in (Craig, 9 Dec 2026).

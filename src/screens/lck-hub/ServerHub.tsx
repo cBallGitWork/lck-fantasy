@@ -4,7 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, Empty, Loading, PageFrame, useSignIn } from "../../parts";
 import { useClock } from "../../server/useClock";
-import { LckHubPage } from "./LckHubPage";
+import { LckHub } from "./LckHub";
 import { hubOf } from "./server";
 import type { LckHubData } from "./types";
 import { useHubView } from "./useHubView";
@@ -25,7 +25,7 @@ export function ServerHub() {
 }
 
 function Hub({ data, account, now }: { data: LckHubData; account: string | null; now: () => number }) {
-  return <LckHubPage data={data} account={account} now={now} {...useHubView(data)} />;
+  return <LckHub data={data} account={account} now={now} {...useHubView(data)} />;
 }
 
 /** The page while it loads, or with no season to show. */

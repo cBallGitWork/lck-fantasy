@@ -3,14 +3,17 @@
 // what Save team says when the server refuses it.
 import { ConvexError } from "convex/values";
 import { describe, expect, test, vi } from "vitest";
-import { COUNTRIES } from "../../fixtures/managers";
+import { COUNTRIES } from "../../../shared/countries";
 import { expectInOrder, html, noop, text } from "../../testing/render";
-import { EMPTY_SQUAD, guestPlayerOf, pickOf } from "./rules";
-import { FrontDoorPage, type FrontDoorProps } from "./FrontDoorPage";
+import { SignInProvider, NO_SIGN_IN } from "../../parts";
+import { PLAYERS, PART_SQUAD, RULES } from "./fixtures";
+import { autoFilled, EMPTY_SQUAD, guestPlayerOf, pickOf, possible } from "./pick";
+import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { MADE_UP } from "./index";
 import { listed } from "./PlayerList";
-import { refusedLine, savedOrRefused } from "./save";
+import { newTeamRefusedLine, refusedLine, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
+import { CHECK_SQUAD, DISCORD_UNFINISHED, NEW_TEAM_REFUSED } from "./words";
 
 const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
 
@@ -20,6 +23,51 @@ const SERVER_PLAYERS = [
   { id: "Faker", teamId: "T1", role: "mid" as const, won: 18_500_000, name: "Faker" },
   { id: "KT", teamId: "KT", role: "coach" as const, won: 5_500_000, name: "KT" },
 ].map(guestPlayerOf);
+
+// spec/09, Picking as a guest: "A kept squad that can't be a squad, such as one with 12 starters, is dropped" (Craig, 8 Dec 2026).
+describe("a kept squad that can't be a squad", () => {
+  const [first] = PART_SQUAD.starters;
+  test.each([
+    ["more starters than there are places", { ...PART_SQUAD, starters: [...PART_SQUAD.starters, { ...first!, pick: { ...first!.pick, id: "Twelfth" } }] }],
+    ["a pick twice", { ...PART_SQUAD, bench: [first!.pick] }],
+    ["a pick in a place his role can't fill", { ...EMPTY_SQUAD, starters: [{ slot: "coach" as const, pick: first!.pick }] }],
+  ])("%s: dropped, and logged", (_, kept) => {
+    const error = vi.spyOn(console, "error").mockImplementation(noop);
+    const everyone = [...PLAYERS, { ...PLAYERS.find(({ id }) => id === first!.pick.id)!, id: "Twelfth" }];
+    expect(possible(kept, everyone, RULES.squad)).toBe(EMPTY_SQUAD);
+    expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+
+  test("a squad still being picked is kept as it is", () => {
+    expect(possible(PART_SQUAD, PLAYERS, RULES.squad)).toBe(PART_SQUAD);
+    expect(possible(EMPTY_SQUAD, PLAYERS, RULES.squad)).toBe(EMPTY_SQUAD);
+  });
+});
+
+// spec/09, Signing in again: "A Discord account with no verified email can't sign up: it is told to verify its email on
+// Discord or use Google" (Craig, 8 Dec 2026).
+describe("back from Discord with no sign-in", () => {
+  const back = (unfinished: string | null, squad = EMPTY_SQUAD) => {
+    const signIn = { ...NO_SIGN_IN, unfinished };
+    return text(<SignInProvider value={signIn}><FrontDoor {...props} signIn={signIn} players={PLAYERS} rules={RULES} initialSquad={squad} /></SignInProvider>);
+  };
+
+  test("the Log in sheet opens by itself and says what to do", () => {
+    expectInOrder(back("discord"), ["Log in", DISCORD_UNFINISHED, "Continue with Google"]);
+  });
+
+  test("with a whole squad picked, it is Save team's sheet that says so", () => {
+    expectInOrder(back("discord", autoFilled(PART_SQUAD, PLAYERS, RULES, () => 0.5)), ["Save your team", DISCORD_UNFINISHED, "Continue with Google"]);
+  });
+
+  test("nothing opens after Google, or on an ordinary visit", () => {
+    for (const unfinished of ["google", null]) {
+      expect(back(unfinished)).not.toContain(DISCORD_UNFINISHED);
+      expect(back(unfinished)).not.toContain("Continue with Google");
+    }
+  });
+});
 
 describe("the list from the server (spec/09, Picking as a guest)", () => {
   test("a server pick is the list's player, a coach by his team's code, with no points or Owned % yet", () => {
@@ -31,12 +79,12 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
     const renamed = guestPlayerOf({ id: "Clozer", teamId: "BRO", role: "mid", won: 9_000_000, name: "ClozerNew" });
     expect(renamed.name).toBe("ClozerNew");
     expect(pickOf(renamed)).toEqual({ id: "Clozer", teamId: "BRO", role: "mid" });
-    expect(text(<FrontDoorPage {...props} players={[renamed]} />)).toContain("ClozerNew");
+    expect(text(<FrontDoor {...props} players={[renamed]} />)).toContain("ClozerNew");
   });
 
   test("Points and Owned % show –, and the list sorts by price", () => {
-    const out = text(<FrontDoorPage {...props} players={SERVER_PLAYERS} />);
-    expectInOrder(out, ["Sort: Price ▾", "Faker", "₩18.5m", "——", "Chovy", "₩17.0m", "——", "KT", "₩5.5m"]);
+    const out = text(<FrontDoor {...props} players={SERVER_PLAYERS} />);
+    expectInOrder(out, ["Sort", "Price", "T1 Faker ₩18.5m — pts — owned", "GEN Chovy ₩17.0m — pts — owned", "KT KT ₩5.5m — pts — owned"]);
   });
 
   test("a player with no points yet sorts last by Points", () => {
@@ -45,19 +93,19 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
   });
 
   test("step 2 offers the server's teams by full name, Save team sending the team's id", () => {
-    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", label: "Gen.G" });
-    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", label: "XYZ" });
+    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", code: "GEN", label: "Gen.G" });
+    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", code: "XYZ", label: "XYZ" });
   });
 });
 
 // spec/09, Signing in again; Craig, 10 Dec 2026.
 describe("Log in", () => {
   test("the top bar's Log in opens the page's sheet, not a link", () => {
-    expect(html(<FrontDoorPage {...props} />)).toContain('<button type="button" class="top-bar__me top-bar__me--key">Log in ›</button>');
+    expect(html(<FrontDoor {...props} />)).toContain('<button type="button" class="top-bar__me top-bar__me--key">Log in ›</button>');
   });
 
   test("step 1's sheet, titled Log in: the two keys and the privacy line, no step count, no kept-squad line", () => {
-    const out = text(<FrontDoorPage {...props} initialStep="logIn" />);
+    const out = text(<FrontDoor {...props} initialStep="logIn" />);
     expectInOrder(out, ["Log in", "GContinue with Google", "DContinue with Discord", "No password is stored.", "Privacy ›", "Terms ›"]);
     expect(out).not.toContain("1 of 2");
     expect(out).not.toContain("is kept while you sign up");
@@ -95,4 +143,11 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
     expect(error).toHaveBeenCalledOnce();
     error.mockRestore();
   });
+});
+
+test("a new split's team refused says when transfers open, the week's state, or to check the squad (spec/03)", () => {
+  const line = (refusal: Parameters<typeof newTeamRefusedLine>[0]) => newTeamRefusedLine(refusal, "Europe/London");
+  expect(line({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toBe("Not saved. Transfers open 7 Jul 8:45am.");
+  expect(line({ rule: "notOpen", gameweek: 13 })).toBe(NEW_TEAM_REFUSED.notOpen);
+  expect(line({ rule: "unpriced", pickId: "Faker" })).toBe(CHECK_SQUAD);
 });

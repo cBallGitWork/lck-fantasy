@@ -6,14 +6,16 @@ import { GoLink } from "./GoLink";
 import "./Menu.css";
 
 /** One item: a link, or an action. `apart` sets it off under a rule, as `Delete league…` is; `off`
- *  greys an action that can't be chosen now, as a stream not live is. */
-export type MenuItem = { label: string; apart?: boolean } & ({ go: Go } | { onChoose: () => void; off?: boolean });
+ *  greys an action that can't be chosen now, as a stream not live is; `on` is the page you are on, and `live`
+ *  gives Live its dot, in the top bar's More. */
+export type MenuItem = { label: string; apart?: boolean; on?: boolean; live?: boolean } & ({ go: Go } | { onChoose: () => void; off?: boolean });
 
 /**
  * A key that opens a list of links and actions under it (the account menu, a league's Admin menu).
  * Esc, a choice or a click outside it closes it; Esc and a choice give focus back to its key. `startOpen` opens it at once, as a picture draws it.
+ * The list ends level with its key's right; `fromLeft`, it starts level with its left, for a key at the left of a narrow window. `listClassName`, a look of its own (the top bar's More).
  */
-export function Menu({ label, items, className, startOpen = false }: { label: ReactNode; items: MenuItem[]; className?: string; startOpen?: boolean }) {
+export function Menu({ label, items, className, startOpen = false, fromLeft = false, listClassName }: { label: ReactNode; items: MenuItem[]; className?: string; startOpen?: boolean; fromLeft?: boolean; listClassName?: string }) {
   const [open, setOpen] = useState(startOpen);
   const id = useId();
   const root = useRef<HTMLSpanElement>(null);
@@ -40,11 +42,11 @@ export function Menu({ label, items, className, startOpen = false }: { label: Re
         {label}
       </button>
       {open && (
-        <span id={id} className="menu__list">
+        <span id={id} className={cx("menu__list", fromLeft && "menu__list--from-left", listClassName)}>
           {items.map((item) => {
-            const cls = cx("menu__item key-bare", item.apart && "menu__item--apart");
+            const cls = cx("menu__item key-bare", item.apart && "menu__item--apart", item.on && "menu__item--on", item.live && "menu__item--live");
             return "go" in item ? (
-              <GoLink key={item.label} className={cls} go={item.go} onClick={close}>
+              <GoLink key={item.label} className={cls} go={item.go} current={item.on} onClick={close}>
                 {item.label}
               </GoLink>
             ) : (

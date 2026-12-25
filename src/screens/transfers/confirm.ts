@@ -2,7 +2,7 @@
 
 import { SQUAD_SLOTS, type SquadSlot } from "../../rift";
 import { bankAfter, bankNow, freeLeft, pendingHit } from "./costs";
-import { emptySlots, transfersMade, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./rules";
+import { emptySlots, transfersMade, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
 import { toBuy, WORDS } from "./words";
 
 /** Why Review and confirm is off: players still to buy, nothing to confirm, or over the budget. */
@@ -14,6 +14,12 @@ export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRul
   return undefined;
 }
 
+/** A player in a confirm's line: his name and the team he was with. */
+export interface Moved {
+  name: string;
+  team: string;
+}
+
 /** One confirm this week: when, who went out and came in, and its hit (0 is free). */
 export interface Confirm {
   id: string;
@@ -21,7 +27,7 @@ export interface Confirm {
   at: string;
   /** `Tue 9:10pm`: `at` in the manager's zone. */
   local: string;
-  moves: { out: string; in: string }[];
+  moves: { out: Moved; in: Moved }[];
   hit: number;
 }
 
@@ -65,7 +71,7 @@ export function confirmTransfers(
       return p.mark || !passed.has(slot) ? p : { ...p, mark: passed.get(slot) };
     }),
     rules: { ...rules, freeTransfers: freeLeft(rules, pairs.length), bank: bankAfter(pairs, rules.bank) },
-    moves: pairs.map((m) => ({ out: m.out.name, in: m.in.name })),
+    moves: pairs.map((m) => ({ out: { name: m.out.name, team: m.out.team }, in: { name: m.in.name, team: m.in.team } })),
     hit: pendingHit(rules, pairs.length),
   };
 }

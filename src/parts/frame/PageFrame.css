@@ -1,6 +1,15 @@
 /* The columns' grid is Columns.css's; `page-frame--two` marks a page with a side column. */
+/* 48 each side, as the top bar, and 1440 at its widest, in the middle of a wider window (plate.md, Frame). */
 .page-frame {
-  padding: var(--s-5) var(--s-6) var(--s-7);
+  max-width: var(--m-page);
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-7) var(--s-7);
+}
+/* A window narrower than the top bar's one row: 32 each side. */
+@media (max-width: 1240px) {
+  .page-frame {
+    padding: var(--s-5) var(--s-6) var(--s-7);
+  }
 }
 /* Transfers' frame: the 424 side column for its player list, and the main column stuck while the list scrolls. */
 .page-frame--wide-side {
@@ -34,38 +43,56 @@
     position: static;
   }
 }
-/* The foot: Riot's notice, small, under a rule. */
+/* The page ends at the foot (`flush`), on every width. */
+.page-frame--flush {
+  padding-bottom: 0;
+}
+/* The foot (approved/home/): Riot's notice at the left, Help, Privacy and Terms at its right, over a rule. */
 .page-frame__foot {
-  margin: 0 var(--s-6);
-  padding: var(--s-4) 0 var(--s-6);
-  border-top: var(--m-rule) solid var(--soft);
-  font-size: var(--size-small);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-6);
+  margin: 0 max(var(--s-7), calc((100% - var(--m-page)) / 2 + var(--s-7)));
+  padding: var(--s-5) 0 var(--s-6);
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-sub);
 }
 .page-frame__foot p {
+  max-width: var(--m-foot-notice);
   margin: 0;
 }
-/* Help, Privacy and Terms, in a row above the notice. */
 .page-frame__foot-links {
   display: flex;
+  flex: none;
   gap: var(--s-5);
-  margin-bottom: var(--s-3);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
 }
 .page-frame__foot-link {
   display: inline-flex;
   align-items: center;
   min-height: var(--m-target);
-  color: var(--mid);
+  color: var(--ink);
 }
+/* The page you are on takes the rule (approved/help/, What binds 15). */
 .page-frame__foot-link[aria-current="page"] {
-  color: var(--text);
+  font-weight: var(--w-heavy);
+  box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
 }
-/* The phone: each foot link 44 each way (plate.md, Accessibility). */
+@media (max-width: 1240px) {
+  .page-frame__foot {
+    margin: 0 var(--s-6);
+  }
+}
+/* The phone: the links over the notice, each 44 high (plate.md, The phone). */
 @media (max-width: 600px) {
-  .page-frame__foot-links {
-    gap: var(--s-3);
+  .page-frame__foot {
+    flex-direction: column-reverse;
+    gap: var(--s-2);
+    margin: 0 var(--s-4);
   }
   .page-frame__foot-link {
-    justify-content: center;
     min-width: var(--m-target-phone);
     min-height: var(--m-target-phone);
   }
@@ -77,8 +104,8 @@
   top: var(--s-2);
   z-index: 30;
   padding: var(--s-2) var(--s-3);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: var(--w-semi);
   transform: translateY(-200%);
 }

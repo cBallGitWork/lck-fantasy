@@ -1,117 +1,455 @@
-/* Help (docs/design/approved/help/): the guide and Rules at a reading width, the menu beside them. */
-.help {
-  margin-top: var(--s-5);
+/* Help, drawn to docs/design/approved/help/ (page.html). Every value is a token. The phone is the theme's
+   `measure.phone`, a narrow window `measure.narrow`, the wrapped top bar `measure.barWrap` (a media query can't
+   read a token). */
+
+/* 1. The head (What binds 1): the page's name at the left, the competition at the right on the region's backdrop,
+   then a rule of ink across the whole page. It runs out through the frame's padding to the page's edges. */
+.help__head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5);
+  box-sizing: content-box;
+  height: calc(var(--m-head-scene-h) - var(--s-5));
+  margin: calc(var(--s-5) * -1) calc(var(--s-7) * -1) 0;
+  padding: 0 var(--s-7) var(--s-5);
+  border-bottom: var(--m-rule-bold) solid var(--ink);
+}
+.help__head .help__backdrop {
+  inset: 0 0 auto auto;
+  width: var(--m-head-scene);
+}
+.help__title {
+  font-size: var(--size-title);
+  line-height: var(--lh-tight);
+}
+.help__comp {
+  font-family: var(--font-display);
+  font-size: var(--size-mark);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+
+/* 2. The second line of nav (What binds 2 and 9): the two tabs in display capitals, the chosen one with the rule the
+   top bar's page has; on Rules its seven groups follow as quiet links. They only jump down the page, so they are
+   not a filter's filled segments. */
+.help__bar {
+  display: flex;
+  align-items: stretch;
+  height: var(--m-help-bar);
   font-size: var(--size-lead);
 }
-.help__page,
-.help__p,
-.help__list,
-.help__ex,
-.help__table,
-.help__pager {
-  max-width: calc(var(--s-6) * 22.5);
+/* What is left of the tabs' line: it carries the line's rule on, and on Rules the groups' names at its right. */
+.help__bar-rest {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  border-bottom: var(--m-rule) solid var(--rule);
 }
-.help__p {
-  margin: var(--s-4) 0 0;
+.help__jump {
+  display: flex;
+  gap: var(--s-5);
 }
-.help__p--big {
-  margin-top: 0;
-  font-size: var(--size-head);
+.help__jump-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--m-target-phone);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
 }
+
+/* The narrow window's picker (What binds 16): one quiet key under the tabs, 44 high, the tab's name and the page's
+   or the group's, with a caret. It stays at the top of the window as the page scrolls. Not drawn on a desk. */
+.help__pick {
+  display: none;
+}
+.help__pick-key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--m-target-phone);
+  background: var(--bar);
+  border-top: var(--m-rule) solid var(--rule);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.help__pick-tab {
+  position: absolute;
+  left: var(--s-3);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.help__pick-select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--s-6) 0 calc(var(--s-7) + var(--s-2));
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--w-heavy);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.help__pick-key--rules .help__pick-select {
+  padding-left: var(--s-8);
+}
+/* The opened list is the browser's own; its lines read on the region's ground. */
+.help__pick-select option {
+  background: var(--ground-flat);
+  color: var(--ink);
+}
+.help__pick-caret {
+  position: absolute;
+  right: var(--s-3);
+  font-size: var(--size-small);
+  line-height: var(--lh-tight);
+  pointer-events: none;
+}
+.help__pick-caret::after {
+  content: "▼";
+}
+
+/* A section's head on this page: as tall as the tabs' line, its words centred in it. */
+.help .help__section {
+  align-items: center;
+  min-height: var(--m-help-bar);
+  margin: 0;
+  line-height: var(--lh-snug);
+}
+
+/* 3. The intro (What binds 3): a band across both columns, its first paragraph large at the left, its second at the right. */
 .help__intro {
-  padding-bottom: var(--s-5);
-  margin-bottom: var(--s-5);
-  border-bottom: var(--m-rule) solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-help-menu);
+  column-gap: var(--s-8);
+  align-items: center;
+  padding: var(--s-6) 0;
+  border-bottom: var(--m-rule) solid var(--rule);
+  font-size: var(--size-lead);
 }
-.help__page-title {
-  margin: 0 0 var(--s-4);
-  font-size: var(--size-title);
+.help__intro-big {
+  font-size: var(--size-mark);
   font-weight: var(--w-bold);
+  line-height: var(--lh-mid);
+  letter-spacing: var(--track-head);
+}
+
+/* 4. The guide beside the Help menu (What binds 4). The two columns end level: the rule between them runs to the
+   foot of the page's column, and the menu's lines keep their own height. */
+.help__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-help-menu);
+  column-gap: var(--s-8);
+}
+.help__page,
+.help__menu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.help__menu::before {
+  content: "";
+  position: absolute;
+  top: var(--s-5);
+  bottom: 0;
+  left: calc(var(--s-6) * -1);
+  width: var(--m-rule);
+  background: var(--rule);
+}
+
+/* Words, the page's job: one size for reading, never under 16. */
+.help__p,
+.help__ex,
+.help__list li {
+  font-size: var(--size-lead);
+}
+.help__p,
+.help__ex,
+.help__list {
+  max-width: var(--m-help-prose);
+  margin: 0 0 var(--s-4);
 }
 .help__list {
-  margin: var(--s-3) 0 0;
-  padding-left: var(--s-5);
+  list-style: none;
 }
 .help__list li {
+  position: relative;
+  margin-bottom: var(--s-2);
+  padding-left: var(--s-5);
+}
+/* A list's mark is a small square of ink; a checklist's an empty box. */
+.help__list li::before {
+  content: "";
+  position: absolute;
+  top: var(--s-2);
+  left: var(--m-rule-heavy);
+  width: var(--s-2);
+  height: var(--s-2);
+  background: var(--ink);
+}
+.help__list--check li::before {
+  top: calc(var(--s-1) + var(--m-rule-heavy));
+  left: 0;
+  width: var(--s-3);
+  height: var(--s-3);
+  background: none;
+  box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--ink);
+}
+/* A worked example: set in from a rule of ink. */
+.help__ex {
+  padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  border-left: var(--m-rule-bold) solid var(--ink);
+}
+.help__ex .help__rise {
+  white-space: nowrap;
+}
+.help__go {
+  margin-top: var(--s-4);
+}
+/* The Captain's C in a line of words. */
+.help .help__captain {
+  display: inline-grid;
+  margin-right: var(--s-2);
+  vertical-align: text-bottom;
+}
+
+/* A ruled list of facts: a name in bold, then its words. */
+.help__facts {
+  margin: 0 0 var(--s-5);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.help__fact {
+  display: grid;
+  grid-template-columns: var(--m-help-fact-name) minmax(0, 1fr);
+  min-height: var(--m-help-fact-row);
+}
+.help__fact > dt,
+.help__fact > dd {
+  display: flex;
+  align-items: center;
+  padding: var(--s-3) var(--s-4) var(--s-3) 0;
+  border-bottom: var(--m-rule) solid var(--rule);
+  font-size: var(--size-lead);
+}
+.help__fact > dt {
+  font-weight: var(--w-heavy);
+}
+/* Flol in 60 seconds (What binds 6): a fact's figure is the lit column, one bar of the region's lit colour down the
+   rows, in the wide face. */
+.help__facts--lit .help__fact {
+  grid-template-columns: var(--m-help-fact-name) var(--m-help-fact-figure) minmax(0, 1fr);
+}
+.help__fact > .help__fact-figure {
+  justify-content: center;
+  padding: 0 var(--s-2);
+  background: var(--lit);
+  color: var(--lit-ink);
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.help__facts--lit .help__fact-words {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-left: var(--s-5);
+}
+/* The Starters row carries the seven slots' own icons, each over its name. */
+.help__slots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  max-width: var(--m-help-slots);
   margin-top: var(--s-2);
 }
-.help__list--check {
-  list-style: "☐  ";
+.help__slots > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  font-size: var(--size-small);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
 }
-.help__mark {
-  margin-right: var(--s-2);
+.help__slots .help__slot-icon {
+  width: var(--m-help-slot-icon);
+  height: var(--m-help-slot-icon);
 }
-.help__ex {
-  margin: var(--s-4) 0 0;
-  padding: var(--s-1) 0 var(--s-1) var(--s-4);
-  border-left: var(--m-rule-heavy) solid var(--line);
-  font-size: var(--size-body);
-}
+
+/* A ruled table: a buff, a glossary's word, a week's deadline. */
 .help__table {
-  margin-top: var(--s-3);
-  background: var(--paper);
-  font-size: var(--size-body);
+  width: 100%;
+  margin: 0 0 var(--s-5);
+  border-collapse: collapse;
+}
+.help__table th,
+.help__table td {
+  border-bottom: var(--m-rule) solid var(--rule);
+  text-align: left;
+  vertical-align: middle;
 }
 .help__table th {
-  padding: var(--s-2) var(--s-3);
-  border-bottom: var(--m-rule) solid var(--line);
-  color: var(--mid);
-  font-size: var(--size-small);
-  font-weight: var(--w-regular);
-  text-align: left;
+  height: var(--m-row);
+  padding: 0 var(--s-4) var(--s-2) 0;
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+  text-transform: uppercase;
+  vertical-align: bottom;
 }
 .help__table td {
-  height: var(--m-row);
-  padding: 0 var(--s-3);
-  border-bottom: var(--m-rule) solid var(--line);
+  height: var(--m-help-fact-row);
+  padding: var(--s-3) var(--s-4) var(--s-3) 0;
+}
+.help__table--named td:first-child {
+  width: var(--m-help-named);
+  font-weight: var(--w-heavy);
+}
+.help__table .help__like {
+  width: var(--m-help-named);
+}
+.help__table .help__when {
+  font-weight: var(--w-heavy);
+}
+/* A glossary's group, after the first: its head a little lower. */
+.help__table tbody + tbody th {
+  height: var(--m-help-rule);
+}
+
+/* The scoring tables (What binds 11): the stat's name in bold, its words, then the figures. Points is the last
+   column in both tables, a quiet band at one place: a +1 in quiet ink, any other value large in the wide face. */
+.help__table .help__stat {
+  min-width: var(--m-help-fact-name);
+  padding-right: var(--s-5);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  white-space: nowrap;
+}
+.help__table .help__does {
+  width: 100%;
 }
 .help__table .help__n {
-  text-align: right;
+  width: var(--m-help-score-col);
+  min-width: var(--m-help-score-col);
+  padding-right: var(--s-2);
+  padding-left: var(--s-2);
+  text-align: center;
   white-space: nowrap;
 }
-.help__table--named td:first-child,
-.help__facts td:first-child {
-  font-weight: var(--w-semi);
-  white-space: nowrap;
-}
-.help__facts td:nth-child(2) {
+.help__table td.help__cap {
   font-weight: var(--w-semi);
 }
-/* A fact's note: grey at the table's own size, never 12 (approved/help/1440.png). */
-.help__note {
-  color: var(--mid);
+.help__table .help__pts {
+  background: var(--bar);
 }
+.help__table td.help__pts {
+  color: var(--off-ink);
+}
+.help__table td.help__pts--odd {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+
+/* Back and Next under the page (What binds 7): links, never keys; Back at the left, Next at the right. */
 .help__pager {
   display: flex;
-  margin-top: var(--s-7);
-  padding-top: var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: var(--s-5) 0;
+  font-size: var(--size-lead);
 }
+/* A link's look (LinkGo's): bold, a rule in the act colour under it. */
 .help__pager-link {
-  font-weight: var(--w-semi);
+  font-weight: var(--w-bold);
+  text-decoration: underline;
+  text-decoration-color: var(--act);
+  text-decoration-thickness: var(--m-rule-heavy);
+  text-underline-offset: var(--s-1);
 }
 .help__pager-link--next {
   margin-left: auto;
 }
-.help__group + .help__group {
-  margin-top: var(--s-6);
+
+/* The Help menu (What binds 5). A line is one height in both regions and never stretches. The page you are on is
+   full ink in bold, the rest quiet: no bar and no lifted ground, which mean a row that is yours. */
+.help__menu ol {
+  border-top: var(--m-rule) solid var(--rule);
+  list-style: none;
 }
-.help__group-title {
-  margin: 0;
-  padding-top: var(--s-2);
-  border-top: var(--m-rule-heavy) solid var(--text);
-  font-size: var(--size-head);
-  font-weight: var(--w-bold);
+.help__menu li {
+  display: flex;
+  height: var(--m-help-menu-row);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
-.help__rule {
-  border-bottom: var(--m-rule) solid var(--line);
+.help__menu-line {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--off-ink);
+  font-size: var(--size-lead);
+  line-height: var(--lh-snug);
+}
+.help__menu-line--on {
+  color: var(--ink);
+  font-weight: var(--w-heavy);
+}
+.help__step {
+  flex: none;
+  width: var(--s-5);
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: var(--w-black);
+}
+
+/* 5. Rules (What binds 8 and 10): seven groups, a heavy rule between them. An item is a ruled row ending in the
+   small arrow a row that opens has, turned down once open. Lists and tables are one width, the page's: a list
+   sets in two columns so its lines stay short. */
+.help__group {
+  padding-bottom: var(--s-2);
+  border-top: var(--m-rule-heavy) solid var(--ink);
+}
+.help__group:first-child {
+  border-top: 0;
+}
+.help__group .help__section {
+  min-height: 0;
+  padding: var(--s-6) 0 var(--s-2);
+}
+.help__rule + .help__rule {
+  border-top: var(--m-rule) solid var(--rule);
 }
 .help__rule-title {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  min-height: var(--m-row);
-  font-weight: var(--w-semi);
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--m-help-rule);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
   cursor: pointer;
   list-style: none;
 }
@@ -119,40 +457,448 @@
   display: none;
 }
 .help__rule-title::after {
-  content: "▾";
-  color: var(--mid);
-  font-size: var(--size-body);
+  content: "›";
+  flex: none;
+  width: var(--s-5);
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-align: center;
 }
 .help__rule[open] > .help__rule-title::after {
-  content: "▴";
+  transform: rotate(90deg);
 }
 .help__rule-body {
-  padding-bottom: var(--s-5);
+  padding: var(--s-1) 0 var(--s-5);
 }
-.help__side {
-  position: sticky;
-  top: var(--s-5);
-  align-self: start;
+.help__rule-body .help__list {
+  max-width: none;
+  columns: 2;
+  column-gap: var(--s-8);
 }
-.help__menu {
-  margin: 0;
+.help__rule-body .help__list li {
+  break-inside: avoid;
+}
+.help__rule-body .help__p,
+.help__rule-body .help__ex {
+  max-width: var(--m-help-rule-prose);
+}
+.help__rule-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Ranks (What binds 12): the ten tier crests in one row, Iron to Challenger, each over its name and a bar of its
+   colour; under them a row a division. A crest fills its column up to its drawn width. In the LEC it takes a navy
+   keyline; the LCK's keyline is the ground's own colour, so there it shows nothing. */
+.help__tiers {
+  --m-tier-crest-home: 100%;
+  width: 100%;
+  margin-top: var(--s-5);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.help__tiers th,
+.help__tiers td {
   padding: 0;
-  list-style: none;
+  text-align: center;
+}
+.help__tiers thead th {
   font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  vertical-align: bottom;
 }
-.help__menu-line {
+.help__tiers th:first-child {
+  width: var(--m-help-tier-head);
+  text-align: left;
+}
+.help__tiers thead th:first-child {
+  padding-bottom: var(--s-4);
+  border-bottom: var(--m-rule) solid var(--rule);
+  font-size: var(--size-label);
+  line-height: var(--lh-mid);
+  text-transform: uppercase;
+}
+.help__tier {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: var(--m-row);
-  padding: var(--s-2) var(--s-3);
-  border-bottom: var(--m-rule) solid var(--line);
+  gap: var(--s-2);
 }
-.help__menu-line--on {
-  font-weight: var(--w-semi);
-  box-shadow: inset var(--m-rule-heavy) 0 0 var(--text);
+.help__tier .help__crest,
+.help__tier-crest .help__crest {
+  max-width: var(--m-help-crest);
+  filter: drop-shadow(var(--m-rule) 0 0 var(--keyline)) drop-shadow(calc(var(--m-rule) * -1) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule) 0 var(--keyline))
+    drop-shadow(0 calc(var(--m-rule) * -1) 0 var(--keyline));
 }
-.help__step {
-  width: var(--s-5);
-  color: var(--mid);
-  font-style: normal;
+.help__tier-bar {
+  background: currentColor;
+  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
+}
+.help__tier .help__tier-bar {
+  width: 100%;
+  height: var(--m-help-tier-bar);
+  margin-top: var(--s-1);
+}
+.help__tiers tbody th,
+.help__tiers tbody td {
+  height: var(--m-help-tier-row);
+  border-bottom: var(--m-rule) solid var(--rule);
+  font-size: var(--size-lead);
+}
+.help__tiers tbody th {
+  font-weight: var(--w-heavy);
+}
+.help__tiers tbody td {
+  font-weight: var(--w-bold);
+}
+/* Ranks as rows, a tier each, on a narrow window (What binds 18): its colour bar, crest, name, and the four figures. */
+.help__tier-rows {
+  --m-tier-crest-home: var(--m-help-crest-phone);
+  display: none;
+  width: 100%;
+  margin-top: var(--s-4);
+}
+.help__tier-rows thead,
+.help__tier-rows tbody {
+  display: block;
+}
+.help__tier-rows tr {
+  display: grid;
+  grid-template-columns: var(--m-help-tier-bar) calc(var(--m-help-crest-phone) + var(--s-2)) minmax(0, 1fr) repeat(4, calc(var(--s-7) - var(--s-1)));
+  align-items: center;
+  min-height: var(--m-help-tier-row);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.help__tier-rows thead tr {
+  min-height: var(--s-6);
+}
+.help__tier-rows th,
+.help__tier-rows td {
+  display: block;
+  padding: 0;
+  font-weight: var(--w-bold);
+  text-align: center;
+}
+.help__tier-rows thead th {
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.help__tier-rows .help__tier-rows-head {
+  grid-column: 1 / 4;
+  text-align: left;
+}
+.help__tier-rows .help__tier-bar {
+  align-self: stretch;
+  margin: var(--s-2) 0;
+}
+.help__tier-rows .help__tier-crest {
+  display: grid;
+  place-items: center;
+}
+.help__tier-rows .help__tier-name {
+  padding-left: var(--s-1);
+  font-weight: var(--w-heavy);
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* A window narrower than the top bar's one row: the frame's sides are 32, and a tier's name steps down to fit its column. */
+@media (max-width: 1240px) {
+  .help__head {
+    margin-right: calc(var(--s-6) * -1);
+    margin-left: calc(var(--s-6) * -1);
+    padding-right: var(--s-6);
+    padding-left: var(--s-6);
+  }
+  .help__tiers thead th {
+    font-size: var(--size-sub);
+  }
+}
+
+/* A narrow window, as 200% zoom on a desk: one column. The picker stands in for the groups' names; the Help menu
+   moves under the page; Ranks is a row a tier. A rule a link opens lands clear of the picker. */
+@media (max-width: 1000px) {
+  .help__jump {
+    display: none;
+  }
+  .help__pick {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 calc(var(--s-6) * -1);
+    padding: var(--s-3) var(--s-6);
+    background: var(--ground) fixed;
+  }
+  .help__rule {
+    scroll-margin-top: calc(var(--m-target-phone) + var(--s-7));
+  }
+  .help__intro {
+    display: block;
+    padding: var(--s-2) 0 var(--s-5);
+  }
+  .help__intro-big {
+    margin-bottom: var(--s-3);
+  }
+  .help__cols {
+    display: block;
+  }
+  .help__menu {
+    border-top: var(--m-rule-heavy) solid var(--ink);
+  }
+  .help__menu::before {
+    display: none;
+  }
+  .help__tiers {
+    display: none;
+  }
+  .help__tier-rows {
+    display: block;
+  }
+
+  /* Flol in 60 seconds (What binds 17): a row is its name over its words, the figure in a lit tile at the row's end;
+     the seven slots take the row's whole width under it. */
+  .help__facts--lit .help__fact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--m-help-fact-figure-phone);
+    grid-template-areas:
+      "name figure"
+      "words figure"
+      "slots slots";
+    min-height: 0;
+    padding: 0;
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .help__facts--lit .help__fact > dt,
+  .help__facts--lit .help__fact > dd {
+    border: 0;
+  }
+  .help__facts--lit .help__fact > dt {
+    grid-area: name;
+    display: block;
+    padding: var(--s-3) var(--s-3) var(--s-1) 0;
+  }
+  .help__facts--lit .help__fact > .help__fact-figure {
+    grid-area: figure;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: var(--size-body);
+  }
+  .help__facts--lit .help__fact-words {
+    display: contents;
+  }
+  .help__fact-line {
+    grid-area: words;
+    padding: 0 var(--s-3) var(--s-3) 0;
+  }
+  .help__slots {
+    grid-area: slots;
+    max-width: none;
+    margin: 0;
+    padding-bottom: var(--s-3);
+  }
+  .help__slots > span {
+    align-items: center;
+  }
+}
+
+/* The phone (What binds 16 to 19): the same parts, set for one hand. A table becomes rows; nothing slides. */
+@media (max-width: 600px) {
+  .help__head {
+    align-items: center;
+    height: var(--m-help-head-phone);
+    margin: calc(var(--s-4) * -1) calc(var(--s-4) * -1) 0;
+    padding: 0 var(--s-4);
+  }
+  .help__head .help__backdrop {
+    width: var(--m-help-backdrop-phone);
+  }
+  .help__title {
+    font-size: var(--size-head);
+  }
+  .help__comp {
+    font-size: var(--size-body);
+  }
+  .help__bar {
+    height: var(--s-7);
+  }
+  .help__pick {
+    margin: 0 calc(var(--s-4) * -1);
+    padding: var(--s-3) var(--s-4);
+  }
+  .help .help__section {
+    min-height: 0;
+    padding: var(--s-5) 0 var(--s-3);
+    font-size: var(--size-lead);
+  }
+  .help__intro,
+  .help__p,
+  .help__ex,
+  .help__list li,
+  .help__fact > dt,
+  .help__fact > dd,
+  .help__menu-line {
+    font-size: var(--size-body);
+  }
+  .help__intro-big {
+    font-size: var(--size-head);
+  }
+
+  /* A fact is its name over its words. */
+  .help__fact {
+    display: block;
+    min-height: 0;
+    padding: var(--s-3) 0;
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .help__fact > dt,
+  .help__fact > dd {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .help__fact > dt {
+    padding-bottom: var(--s-1);
+    font-size: var(--size-lead);
+  }
+
+  /* A buff or a glossary's word: its name over its words, with no head row. */
+  .help__table--stack,
+  .help__table--stack tbody,
+  .help__table--stack tr,
+  .help__table--stack th,
+  .help__table--stack td {
+    display: block;
+  }
+  .help__table--stack thead {
+    display: none;
+  }
+  .help__table--stack tr {
+    padding: var(--s-3) 0;
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .help__table--stack th,
+  .help__table--stack td,
+  .help__table--stack td:first-child,
+  .help__table--stack .help__like {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .help__table--stack td:first-child {
+    padding-bottom: var(--s-1);
+    font-size: var(--size-lead);
+  }
+  .help__table--stack .help__like {
+    padding-top: var(--s-1);
+    font-weight: var(--w-semi);
+  }
+  .help__table--stack tbody + tbody th {
+    height: auto;
+  }
+  .help__table--stack tbody + tbody tr:first-child {
+    padding-top: var(--s-5);
+  }
+
+  /* A scoring row (What binds 18): the stat's name over its words, then Cap per game and Points as two narrow
+     columns, Points at the row's end in both tables. */
+  .help__score,
+  .help__score thead,
+  .help__score tbody {
+    display: block;
+  }
+  .help__score tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--m-help-score-col-phone) var(--m-help-score-col-phone);
+    grid-template-areas:
+      "stat cap points"
+      "does cap points";
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .help__score--coach tr {
+    grid-template-columns: minmax(0, 1fr) var(--m-help-score-col-phone);
+    grid-template-areas:
+      "stat points"
+      "does points";
+  }
+  .help__score th,
+  .help__score td,
+  .help__score .help__n {
+    display: block;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .help__score th {
+    font-size: var(--size-small);
+  }
+  .help__score .help__score-what {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: end;
+    padding: var(--s-3) var(--s-2) var(--s-2) 0;
+  }
+  .help__score th.help__n {
+    display: grid;
+    place-items: end center;
+    padding: var(--s-3) 0 var(--s-2);
+    white-space: normal;
+  }
+  .help__score td.help__n {
+    display: grid;
+    place-items: center;
+  }
+  .help__score .help__cap {
+    grid-area: cap;
+  }
+  .help__score .help__pts {
+    grid-area: points;
+  }
+  .help__score .help__stat {
+    grid-area: stat;
+    padding: var(--s-3) var(--s-3) 0 0;
+    white-space: normal;
+  }
+  .help__score .help__does {
+    grid-area: does;
+    padding: 0 var(--s-3) var(--s-3) 0;
+  }
+  .help__table td.help__pts--odd {
+    font-size: var(--size-lead);
+  }
+
+  /* Back and Next each take their own line, 44 high: Back at the left, Next at the right. */
+  .help__pager {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-1);
+    padding: var(--s-2) 0 var(--s-5);
+  }
+  .help__pager-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--m-target-phone);
+  }
+  .help__pager-link--next {
+    align-self: flex-end;
+    text-align: right;
+  }
+  .help__menu li {
+    height: var(--m-help-menu-row-phone);
+  }
+
+  .help__group .help__section {
+    padding: var(--s-5) 0 var(--s-2);
+  }
+  .help__rule-title {
+    min-height: var(--m-help-rule-phone);
+    padding: var(--s-2) 0;
+  }
+  .help__rule-body .help__list {
+    columns: auto;
+  }
 }

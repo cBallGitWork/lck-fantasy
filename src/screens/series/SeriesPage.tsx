@@ -1,186 +1,217 @@
 import { useId, useState, type ReactNode } from "react";
-import { Crest, cx, DOT, FinalTag, GoLink, ArrowLink, LiveTag, NotFinalTag, PageFrame, pointsOf, score, TabPanel, Tabs, Tag, teamColour, Time, VERSUS, weekLine } from "../../parts";
+import { Backdrop, Crest, cx, FinalTag, gameNo, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, usePhone, VERSUS } from "../../parts";
 import { PATHS } from "../../paths";
+import type { SlotKey } from "../../rift";
 import "./series.css";
 import { RosterBoard } from "./Board";
 import { EventsBoard } from "./EventsBoard";
 import { StatsBoard } from "./StatsBoard";
 import type { NextSeries, PlayedSeries, SeriesView, SeriesWhen, Side } from "./types";
-import { gameName, TAB_NAMES, TABS, WORDS, wonBy, type SeriesTab } from "./words";
+import { gameName, scoreSaid, TAB_NAMES, TABS, whatLine, WORDS, wonBy, type SeriesTab } from "./words";
 
-/** The page, its one h1 the series (`T1 v DK`), unseen as Live's: the scorebug draws it (UI-811). */
-function Frame({ home, away, account, children }: { home: Side; away: Side; account: string | null; children: ReactNode }) {
+/** A team at its outer edge of the head (What binds 1): its crest with nothing behind it, its code, its name where that is more than the code, its record. The loser's code drops to a light weight. */
+function Team({ side, end, lost }: { side: Side; end: "home" | "away"; lost: boolean }) {
   return (
-    <PageFrame screen="series" active="hub" account={account}>
-      <h1 className="unseen">{`${home.code} ${VERSUS} ${away.code}`}</h1>
-      <div className="series__crumb">
-        <GoLink go={{ to: PATHS.hub }}>{WORDS.backToHub}</GoLink>
-      </div>
-      {children}
-    </PageFrame>
-  );
-}
-
-/** The scorebug: each team's crest, code and record in a box, the series score (or `v`) between (spec/13-korean-touches.md:29). */
-function Scorebug({ home, away, middle, loser }: { home: Side; away: Side; middle: string; loser?: "home" | "away" }) {
-  const named = (s: Side) => s.name !== s.code;
-  return (
-    <div className="series__bug">
-      <div className={cx("series__bug-team", loser === "home" && "series__bug-team--lost")}>
-        <Crest team={home.code} size="crestBug" />
-        <b className="series__bug-code">{home.code}</b>
-        <small className="quiet num">{named(home) ? `${home.name}${DOT}${home.record}` : home.record}</small>
-      </div>
-      <div className={cx("series__bug-score num", middle === VERSUS && "series__bug-score--v")}>{middle}</div>
-      <div className={cx("series__bug-team series__bug-team--away", loser === "away" && "series__bug-team--lost")}>
-        <small className="quiet num">{named(away) ? `${away.record}${DOT}${away.name}` : away.record}</small>
-        <b className="series__bug-code">{away.code}</b>
-        <Crest team={away.code} size="crestBug" />
+    <div className={cx("series__team", `series__team--${end}`, lost && "series__team--lost")}>
+      <span className="series__crest">
+        <Crest team={side.code} size="seriesHeadCrest" bare />
+      </span>
+      <div className="series__id">
+        <b className="series__code">{side.code}</b>
+        <p className="series__sub">
+          {side.name !== side.code && <span>{side.name}</span>} <b className="num">{side.record}</b>
+        </p>
       </div>
     </div>
   );
 }
 
-const whenLine = (w: SeriesWhen) => `${weekLine(w.competition, w.week)}${DOT}${w.day} ${w.date}`;
-
-/** The line under the scorebug: its tags and words, the time, then Watch › while live or before,
- *  and `end` at the right. */
-function Meta({ when, watch, end, children }: { when: SeriesWhen; watch: boolean; end?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="series__meta">
-      {children}
-      <Time local={when.local} />
-      {watch && <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>}
-      {end}
-    </div>
-  );
-}
-
-/** `You 31 · Average 24`: no worked difference; signed out or with no team, `Average 24` alone; `You 31` alone until there is an Average. */
-function YouAverage({ line }: { line: PlayedSeries["line"] }) {
-  return (
-    <span className="series__versus">
-      {line.you !== null && (
-        <>
-          <span className="series__you">
-            {WORDS.you} <b className="num">{pointsOf(line.you)}</b>
-          </span>
-          {line.average !== null && <i>{DOT}</i>}
-        </>
-      )}
-      {line.average !== null && (
-        <>
-          {WORDS.average} <b className="num">{line.average}</b>
-        </>
-      )}
-    </span>
-  );
-}
-
-/** A line a game, side by side, its left edge the winner's colour: `Game 1`, his crest and `T1 won`, the length and VOD ↗, no Player of the Game (Craig, 8 Dec 2026); a live game its Live tag and clock. */
-function GameLines({ series }: { series: PlayedSeries }) {
-  return (
-    <div className="series__games" style={{ gridTemplateColumns: `repeat(${series.games.length}, minmax(0, 1fr))` }}>
-      {series.games.map((game, i) => {
-        return "clock" in game ? (
-          <div key={i} className="series__game-line">
-            <b>{gameName(i + 1)}</b>
-            <LiveTag />
-            <span className="series__game-end num">{game.clock}</span>
-          </div>
-        ) : (
-          <div key={i} className="series__game-line" style={game.winner === null ? undefined : { borderLeftColor: teamColour(game.winner) }}>
-            <b>{gameName(i + 1)}</b>
-            {game.winner !== null && (
-              <>
-                <Crest team={game.winner} size="crestGame" />
-                <span className="series__won">{wonBy(game.winner)}</span>
-              </>
-            )}
-            <span className="series__game-end num">{game.length}</span>
-            {game.vod && <ArrowLink out={game.vod}>{WORDS.vod}</ArrowLink>}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** The two tabs, centred over the spine, and the chosen one's board. */
-function Boards({ series, live, openOn }: { series: PlayedSeries; live: boolean; openOn: SeriesTab }) {
-  const id = useId();
-  const [tab, setTab] = useState<SeriesTab>(openOn);
+/**
+ * The head is the score (What binds 1, 2 and 16): the back link top left; over the score one line, what the series is
+ * and its date and time (yours), with no day; each team at its outer edge; in the centre, on the region's backdrop,
+ * `figure` with `state` under it. Then the rule of each team's colour on its own half, edge to edge. The page's one h1
+ * is the series (`T1 v DK`), unseen: the head draws it (UI-811).
+ */
+function Head({ home, away, when, loser, figure, state }: { home: Side; away: Side; when: SeriesWhen; loser?: "home" | "away"; figure: ReactNode; state: ReactNode }) {
   return (
     <>
-      <div className="series__tabs">
-        <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} />
+      <header className="series__head">
+        <h1 className="unseen">{`${home.code} ${VERSUS} ${away.code}`}</h1>
+        <div className="series__crumb">
+          <GoLink go={{ to: PATHS.hub }} className="link-go">
+            {WORDS.backToHub}
+          </GoLink>
+        </div>
+        <p className="series__caps">
+          <span className="series__label">{whatLine(when.format, when.competition, when.week)}</span> <b className="num">{`${when.date} ${when.local}`}</b>
+        </p>
+        <Team side={home} end="home" lost={loser === "home"} />
+        <div className="series__score">
+          <Backdrop className="series__backdrop" centred />
+          {figure}
+          <div className="series__state">{state}</div>
+        </div>
+        <Team side={away} end="away" lost={loser === "away"} />
+      </header>
+      <div className="series__sides" aria-hidden="true">
+        <i style={{ background: teamColour(home.code) }} />
+        <i style={{ background: teamColour(away.code) }} />
       </div>
-      <TabPanel id={id}>{tab === "Events" ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} />}</TabPanel>
     </>
   );
 }
 
-function Played({ series, live, final = false, account, openOn }: { series: PlayedSeries; live: boolean; final?: boolean; account: string | null; openOn: SeriesTab }) {
-  const { home, away, when } = series;
+/** Each team's games won as the page's head figure, a dash between; the loser's drops to a light weight. */
+function Digits({ series, loser }: { series: PlayedSeries; loser?: "home" | "away" }) {
+  const [h, a] = series.score;
+  return (
+    <p className="series__digits num">
+      <span className="unseen">{scoreSaid(series.home.code, h, series.away.code, a)}</span>
+      <span className={cx(loser === "home" && "series__digit--lost")} aria-hidden="true">
+        {h}
+      </span>
+      <i aria-hidden="true" />
+      <span className={cx(loser === "away" && "series__digit--lost")} aria-hidden="true">
+        {a}
+      </span>
+    </p>
+  );
+}
+
+/** You and Average, ending the games' row, a phone's aside (What binds 4): `You` with its figure on the yours fill, then `Average` and its figure, no worked difference; signed out or with no team, Average alone; You alone until there is an Average. */
+function YouAverage({ line }: { line: PlayedSeries["line"] }) {
+  if (line.you === null && line.average === null) return null;
+  return (
+    <p className="series__versus">
+      {line.you !== null && (
+        <span className="series__you">
+          <span className="series__label">{WORDS.you}</span> <b className="num">{pointsOf(line.you)}</b>
+        </span>
+      )}
+      {line.average !== null && (
+        <span className="series__average">
+          <span className="series__label">{WORDS.average}</span> <b className="num">{line.average}</b>
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** The most games a phone sets on one line each, two to a row; past it a cell has two lines, and its VOD the arrow alone (What binds 17). */
+const ONE_LINE_GAMES = 2;
+
+/** A cell a game, side by side (What binds 3 and 17): its name, the winner's crest, the length and VOD ↗, no Player of the Game (Craig, 8 Dec 2026); a live game its Live tag and clock. Then You and Average, but on a phone. */
+function Games({ series }: { series: PlayedSeries }) {
+  const phone = usePhone();
+  const tall = phone && series.games.length > ONE_LINE_GAMES;
+  return (
+    <div className={cx("series__games", tall && "series__games--tall")}>
+      {series.games.map((game, i) => (
+        <div key={i} className="series__game">
+          <b className="series__label">{phone ? gameNo(i + 1) : gameName(i + 1)}</b>
+          {"clock" in game ? (
+            <LiveTag />
+          ) : (
+            game.winner !== null && (
+              <span className="series__winner" role="img" aria-label={wonBy(game.winner)}>
+                <Crest team={game.winner} size="crestBand" />
+              </span>
+            )
+          )}
+          <span className="series__len num">{"clock" in game ? game.clock : game.length}</span>
+          {"vod" in game && game.vod && (
+            <span className="series__vod">
+              <LinkGo out={game.vod}>{tall ? <span className="unseen">{WORDS.vod}</span> : WORDS.vod}</LinkGo>
+            </span>
+          )}
+        </div>
+      ))}
+      {!phone && <YouAverage line={series.line} />}
+    </div>
+  );
+}
+
+/** The two tabs on the band, centred over the spine (What binds 5), and the chosen one's board. `openRow` is the Player stats row that arrives opened. */
+function Boards({ series, live, openOn, openRow }: { series: PlayedSeries; live: boolean; openOn: SeriesTab; openRow?: SlotKey }) {
+  const id = useId();
+  const [tab, setTab] = useState<SeriesTab>(openOn);
+  return (
+    <>
+      <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} band />
+      <TabPanel id={id}>{tab === TABS[1] ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} open={openRow} />}</TabPanel>
+    </>
+  );
+}
+
+interface PlayedProps {
+  series: PlayedSeries;
+  account: string | null;
+  openOn?: SeriesTab;
+  /** The Player stats row that arrives opened, as the phone's pictures draw Mid's. */
+  openRow?: SlotKey;
+}
+
+function Played({ series, live, final = false, account, openOn = TABS[0], openRow }: PlayedProps & { live: boolean; final?: boolean }) {
+  const { home, away } = series;
   const [h, a] = series.score;
   const loser = live || h === a ? undefined : h < a ? "home" : "away";
   return (
-    <Frame home={home} away={away} account={account}>
-      <Scorebug home={home} away={away} middle={score(series.score)} loser={loser} />
-      <Meta when={when} watch={live} end={<YouAverage line={series.line} />}>
-        {live ? (
-          <span className="series__tags">
-            <LiveTag />
-            <NotFinalTag />
-          </span>
-        ) : (
-          <FinalTag final={final} />
-        )}
-        <span>{[when.format, whenLine(when)].filter(Boolean).join(DOT)}</span>
-      </Meta>
-      {series.games.length > 0 && (
-        <>
-          <GameLines series={series} />
-          <Boards series={series} live={live} openOn={openOn} />
-        </>
-      )}
-    </Frame>
+    <PageFrame screen="series" active="hub" account={account}>
+      <Head
+        home={home}
+        away={away}
+        when={series.when}
+        loser={loser}
+        figure={<Digits series={series} loser={loser} />}
+        state={
+          live ? (
+            <>
+              <LiveTag chip />
+              <NotFinalTag chip />
+              <span className="series__go">
+                <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+              </span>
+            </>
+          ) : (
+            <FinalTag final={final} chip />
+          )
+        }
+      />
+      <Games series={series} />
+      {series.games.length > 0 && <Boards series={series} live={live} openOn={openOn} openRow={openRow} />}
+    </PageFrame>
   );
 }
 
-/** Over, Not final until its points are: the loser's code at plain weight, the coach's W +3 or L −1 (1440.png, 1440-21.png). Opens on Events unless `openOn` says. */
-export function SeriesFinal({ series, account, final = true, openOn = "Events" }: { series: PlayedSeries; account: string | null; final?: boolean; openOn?: SeriesTab }) {
-  return <Played series={series} live={false} final={final} account={account} openOn={openOn} />;
+/** Over, Not final until its points are: the loser's code and figure at a light weight, the coach's W +3 or L −1 (1440.png, 1440-three.png). Opens on Player stats unless `openOn` says. */
+export function SeriesFinal({ final = true, ...props }: PlayedProps & { final?: boolean }) {
+  return <Played {...props} live={false} final={final} />;
 }
 
-/** Live: the live game's clock, `Not final`, and Watch › (1440-live.png). */
-export function SeriesLive({ series, account, openOn = "Events" }: { series: PlayedSeries; account: string | null; openOn?: SeriesTab }) {
-  return <Played series={series} live account={account} openOn={openOn} />;
+/** Live: the live game's clock, `Live` and `Not final` under the score, and Watch › (1440-live.png). */
+export function SeriesLive(props: PlayedProps) {
+  return <Played {...props} live />;
 }
 
-/** Before it starts: both rosters facing each other, coach last, and no tabs (1440-next.png). */
+/** Before it starts: `v` where the score will be, Watch › under it, then both rosters facing each other, coach last, and no tabs (1440-next.png). */
 export function SeriesNext({ series, account }: { series: NextSeries; account: string | null }) {
-  const { home, away, when } = series;
+  const { home, away } = series;
   return (
-    <Frame home={home} away={away} account={account}>
-      <Scorebug home={home} away={away} middle={VERSUS} />
-      <Meta when={when} watch>
-        {when.format && <Tag>{when.format}</Tag>}
-        <span>{whenLine(when)}</span>
-      </Meta>
+    <PageFrame screen="series" active="hub" account={account}>
+      <Head home={home} away={away} when={series.when} figure={<p className="series__digits series__digits--v">{VERSUS}</p>} state={<LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>} />
       <RosterBoard home={home} away={away} />
-    </Frame>
+    </PageFrame>
   );
 }
 
-/** The Series page in whichever state its series is in. */
-export function SeriesPage({ view, account }: { view: SeriesView; account: string | null }) {
+/** The Series page in whichever state its series is in. `openOn` and `openRow` open a played series as a picture draws it. */
+export function SeriesPage({ view, account, ...opened }: { view: SeriesView; account: string | null } & Pick<PlayedProps, "openOn" | "openRow">) {
   switch (view.state) {
     case "final":
     case "notFinal":
-      return <SeriesFinal series={view.series} account={account} final={view.state === "final"} />;
+      return <SeriesFinal series={view.series} account={account} final={view.state === "final"} {...opened} />;
     case "live":
-      return <SeriesLive series={view.series} account={account} />;
+      return <SeriesLive series={view.series} account={account} {...opened} />;
     case "next":
       return <SeriesNext series={view.series} account={account} />;
   }

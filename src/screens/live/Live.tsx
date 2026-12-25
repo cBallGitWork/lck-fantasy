@@ -1,0 +1,53 @@
+import type { ReactNode } from "react";
+import { DOT, PageFrame, pointsOf, score as scoreText, useAnnounceChange } from "../../parts";
+import { BugFinal, BugNow, LiveHead } from "./Head";
+import { PointsPanel } from "./Panel";
+import { NextScreen, Screen, StreamPicker } from "./Stage";
+import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, Panel, Picker, WeekTotal } from "./types";
+import { WORDS } from "./words";
+// After the parts' and the Rift's CSS, so the page's own sizes for a shirt tile and a role's icon win; live.css last, for the phone's sizes.
+import "./head.css";
+import "./panel.css";
+import "./stage.css";
+import "./live.css";
+
+/** What the live region says as a series moves: the score, then your week (`T1 1–0 DK · Your week 94`). */
+export const liveNews = (bug: LiveBug, week: WeekTotal) => `${bug.home} ${scoreText(bug.score)} ${bug.away}${DOT}${WORDS.yourWeek} ${pointsOf(week.total)}`;
+
+/**
+ * The page (approved/live/): the head, the series at its left and your week at its right; under a heavy rule the
+ * stream with its picker in the main column, and your players in the 420 column beside it. No side column of the
+ * frame's: on a phone the stream stands between the head's two sides.
+ */
+function LiveFrame({ account, stage, bug, screen, picker, panel, down, seriesLive = true }: { account: string; stage?: string; bug?: ReactNode; screen: ReactNode; picker: Picker; panel: Panel; down?: boolean; seriesLive?: boolean }) {
+  return (
+    <PageFrame screen="live" active="live" account={account} seriesLive={seriesLive}>
+      <div className="live">
+        <LiveHead stage={stage} bug={bug} week={panel.week} />
+        <div className="live__work">
+          <div className="live__stage">
+            {screen}
+            <StreamPicker {...picker} />
+          </div>
+          <PointsPanel panel={panel} down={down} />
+        </div>
+      </div>
+    </PageFrame>
+  );
+}
+
+/** A series live: the stream, the scorebug with the live game, your live points; a screen reader hears the score and your week as they move. */
+export function LiveNow({ account, bug, panel, picker }: LiveNowProps) {
+  useAnnounceChange(liveNews(bug, panel.week));
+  return <LiveFrame account={account} stage={bug.stage} bug={<BugNow bug={bug} />} screen={<Screen bug={bug} />} picker={picker} panel={panel} />;
+}
+
+/** The live feed down: the same page; the panel says so, and every point stays at the last reading (spec/11, Live). */
+export function LiveDown({ account, bug, panel, picker }: LiveDownProps) {
+  return <LiveFrame account={account} stage={bug.stage} bug={<BugNow bug={bug} />} screen={<Screen bug={bug} />} picker={picker} panel={panel} down />;
+}
+
+/** Nothing live: the next series and a countdown in the stream's place, the last series on the scorebug. */
+export function LiveIdle({ account, next, last, panel, picker }: LiveIdleProps) {
+  return <LiveFrame account={account} stage={last?.stage ?? next?.stage} bug={last && <BugFinal bug={last} />} screen={<NextScreen next={next} />} picker={picker} panel={panel} seriesLive={false} />;
+}

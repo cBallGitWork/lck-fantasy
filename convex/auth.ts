@@ -1,7 +1,7 @@
 // Google and Discord sign-in, through Convex Auth (ARCHITECTURE.md, Sign-in; spec/09). Convex Auth
 // wants this file at `convex/auth.ts`: its React client calls `auth:signIn` and `auth:signOut`.
 // Each provider reads its keys from the deployment's settings (`convex/signIn/providers.ts` names them).
-import Discord from "@auth/core/providers/discord";
+import Discord, { type DiscordProfile } from "@auth/core/providers/discord";
 import Google from "@auth/core/providers/google";
 import { convexAuth } from "@convex-dev/auth/server";
 
@@ -11,7 +11,32 @@ import { convexAuth } from "@convex-dev/auth/server";
  */
 export const DISCORD_ISSUER = "https://discord.com";
 
-/** The sign-ins, as Convex Auth configures them. */
-export const PROVIDERS = [Google, Discord({ issuer: DISCORD_ISSUER })];
+/** Why a Discord sign-in is turned away, in the deployment's log; the browser comes back signed out, and the sign-in sheet says what to do. */
+export const UNVERIFIED_DISCORD = "This Discord account's email isn't verified, so it can't sign in.";
 
-export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({ providers: PROVIDERS });
+const discord = Discord({ issuer: DISCORD_ISSUER });
+
+/**
+ * Discord's profile, its email known to be verified. One email is one account, whichever way in (Craig, 8 Dec 2026): Convex
+ * Auth opens the account already holding a verified email. One that isn't verified can't sign in at all (spec/09, Signing in
+ * again), so it never takes another's team.
+ */
+export function discordProfile(profile: DiscordProfile, tokens: Parameters<NonNullable<typeof discord.profile>>[1]) {
+  if (profile.verified !== true) throw new Error(UNVERIFIED_DISCORD);
+  return { ...discord.profile!(profile, tokens), emailVerified: true };
+}
+
+/** The sign-ins, as Convex Auth configures them. */
+export const PROVIDERS = [Google, Discord({ issuer: DISCORD_ISSUER, profile: discordProfile })];
+
+/**
+ * Google and Discord also send the person's name and picture, which Convex Auth would keep. Flol keeps the
+ * email and account id alone (docs/legal/privacy.md; Craig, 24 Dec 2026), so both are cleared in the same
+ * transaction that saves them, and from an account saved before this at its next sign-in.
+ */
+export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
+  providers: PROVIDERS,
+  callbacks: {
+    afterUserCreatedOrUpdated: (ctx, { userId }) => ctx.db.patch(userId, { name: undefined, image: undefined }),
+  },
+});

@@ -1,4 +1,5 @@
 // A season's settings and its stages' (docs/data-model.md): every value Craig may tune, as data.
+import { defineTable } from "convex/server";
 import { v } from "convex/values";
 import { TIER_NAMES } from "../leagues/tiers";
 import { BUFF_EFFECTS } from "../squads/buffs";
@@ -70,6 +71,10 @@ export const seasonSettings = v.object({
   /** convex/leagues/membership.ts's LeagueSettings (spec/08, Private leagues). Required, as `live` is. */
   privateLeagueCap: v.number(),
   privateLeagueSize: v.union(v.number(), v.null()),
+  /** The longest private league name, in characters as a reader counts them (shared/names.ts), on create
+   *  and rename (spec/08, Private leagues). Missing, as on a season stored before it, is no limit; loading
+   *  data/<region> sets it. */
+  leagueNameMax: v.optional(v.number()),
   /** How many managers one can follow, requests waiting included (spec/14, Following). Required,
    *  as `live` is. */
   followCap: v.number(),
@@ -87,6 +92,13 @@ export const seasonSettings = v.object({
   /** convex/gameweeks/yourWeek.ts's YourWeekSettings: how many Stars and Killers Points' Your week lists
    *  (spec/12, Points). The page reads it from data/<region>; missing, as leagueTablePage's is. */
   yourWeek: v.optional(v.object({ picks: v.number() })),
+  /** A Captain on this many or more in one series, after the multiplier, is a big Captain on the feed (spec/14,
+   *  The feed). The page reads it from data/<region>; missing, as leagueTablePage's is. */
+  bigCaptainPoints: v.optional(v.number()),
+  /** The cheer lines' numbers (spec/14, Lines): the points a Captain blanks on and a dear player flops on, or fewer, and
+   *  the share of managers whose score is high, and low. Missing, as on a season stored before it, no line fits; loading
+   *  data/<region> sets it. */
+  cheerLines: v.optional(v.object({ blankPoints: v.number(), flopPoints: v.number(), bandShare: v.number() })),
   /** convex/leagues/tiers.ts's TierCutoff lines, best first: Overall's tier cut-offs (spec/08,
    *  Overall tiers). Required, as `live` is. */
   tierCutoffs: v.array(
@@ -142,13 +154,15 @@ export const seasonSettings = v.object({
     top: v.number(),
     coachTop: v.number(),
     rounding: v.number(),
-    gap: v.object({ low: v.number(), high: v.number() }),
+    gap: v.optional(v.object({ low: v.number(), high: v.number() })),
     spacing: v.number(),
     academy: v.number(),
     formWeeks: v.number(),
     formGap: v.number(),
     step: v.number(),
     transferShare: v.number(),
+    /** Missing, as on a season stored before it (the sim started 24 Dec 2026), every move is `step`. */
+    biggerMoves: v.optional(v.array(v.object({ step: v.number(), formGap: v.number(), transferShare: v.number() }))),
     lowOwnership: v.number(),
   }),
 });
@@ -181,3 +195,10 @@ export const stage = v.object({
   budget: v.union(v.number(), v.null()),
   unlimitedTransfers: v.boolean(),
 });
+
+/** The settings and stages a gameweek runs under: its season's until its deadline, then those it kept (spec/10). */
+export const ranUnder = v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) });
+
+/** Each gameweek's `ranUnder`, apart from its row, so the many reads of a gameweek row, such as the
+ *  minute deadline job's, stay small (#888): read through gameweekSettings.ts. */
+export const gameweekSettings = defineTable({ season: v.id("seasons"), gameweek: v.number(), ...ranUnder.fields }).index("by_gameweek", ["season", "gameweek"]);

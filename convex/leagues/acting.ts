@@ -12,8 +12,10 @@ export type LeagueRefusal =
   | { rule: "signedOut" | "notYours" }
   | ReturnType<typeof joinProblems>[number]
   | { rule: "noName" | "notMaker" | "makerLeaves" | "notMember" | "favouriteTeamFixed" | "countryFixed" | "noCountry" }
+  | { rule: "nameTooLong"; max: number }
   | { rule: "startGameweek"; choices: number[] }
   | { rule: "unknownTeam"; teamId: string }
+  | { rule: "unknownCountry"; country: string }
   | { rule: "joinPaused"; retryAt: number };
 
 export const refuseLeague = refuse<LeagueRefusal>;

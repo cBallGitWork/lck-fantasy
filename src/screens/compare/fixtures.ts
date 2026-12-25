@@ -4,7 +4,6 @@
 // have lines until the backend (#36).
 
 import { last3PlayedBy, rankAmong, roleCount } from "../../fixtures/players";
-import { hangulOf } from "../../fixtures/rosters";
 import { opponent, weekOfSeries } from "../../fixtures/series";
 import { gamesOf } from "../../fixtures/standings";
 import { FAKER_SEASON, KKOMA_SEASON, T1_NEXT3, type T1MemberSeason } from "../../fixtures/t1Season";
@@ -12,12 +11,11 @@ import { formOf, pickedAt, playerId, statsOf, STATS_PLAYERS, type TeamCode } fro
 import type { PersonRole } from "../../rift";
 import { canFace } from "./rules";
 
-
 /** A series already played: its week and day, the opponent, his points. */
 export interface PastSeries {
   week: number;
   day: string;
-  opponent: TeamCode;
+  opponent: string;
   points: number;
 }
 
@@ -25,33 +23,35 @@ export interface PastSeries {
 export interface NextSeries {
   week: number;
   day: string;
-  opponent: TeamCode;
+  opponent: string;
 }
 
 /** One scoring line: its season total and points. A series line (a coach's won or lost) has no per-game figure. */
 interface ScoringLine {
   line: string;
   total: number;
-  points: number;
+  /** None where the server keeps no points by line. */
+  points: number | null;
   series?: boolean;
 }
 
 /** One side of Compare. */
 export interface ComparePlayer {
-  /** His card's param (`/player/faker`, `/coach/kkoma`). */
+  /** His card's param (`/player/faker`; a coach's his team's code on the server, `/coach/t1`). */
   id: string;
   name: string;
-  hangul: string;
-  team: TeamCode;
+  team: string;
   role: PersonRole;
   games: number;
-  /** Season points, his rank and how many he is ranked among (`2nd of 10 mids`). */
-  season: { points: number; rank: number; among: number };
-  form: number;
+  /** Season points, his rank and how many he is ranked among (`2nd of 10 mids`); no points or rank before his first game. */
+  season: { points: number | null; rank: number | null; among: number };
+  /** None before his first series. */
+  form: number | null;
   priceM: number;
-  /** This week's price rise in m, if any. */
-  riseM?: number;
-  ownedPct: number;
+  /** His price's last move in m, up or down, if it has moved. */
+  moveM?: number;
+  /** None before the first deadline. */
+  ownedPct: number | null;
   last3: PastSeries[];
   next3: NextSeries[];
   lines: ScoringLine[];
@@ -66,14 +66,13 @@ function t1Member(season: T1MemberSeason, role: PersonRole): ComparePlayer {
   return {
     id: playerId(name),
     name,
-    hangul: hangulOf(name),
     team: "T1",
     role,
     games: season.games,
     season: { points: statsOf(name).points, rank: season.place, among: season.of },
     form: pick.form,
     priceM: pick.priceM,
-    riseM: season.riseM,
+    moveM: season.riseM,
     ownedPct: statsOf(name).ownedPct,
     last3: last3Of(name, "T1"),
     next3: NEXT_T1,
@@ -91,14 +90,13 @@ function fromStats(name: string, next3: NextSeries[], lines: ScoringLine[]): Com
   return {
     id: playerId(name),
     name,
-    hangul: hangulOf(name),
     team: stats.team,
     role: stats.role,
     games: gamesOf(stats.team),
     season: { points: stats.points, rank: rankAmong(name, (p) => p.points), among: roleCount(name) },
     form: formOf(stats.points),
     priceM: stats.priceM,
-    ...(stats.move > 0 ? { riseM: RISE_M } : {}),
+    ...(stats.move === 0 ? {} : { moveM: Math.sign(stats.move) * MOVE_M }),
     ownedPct: stats.ownedPct,
     last3: last3Of(name, stats.team),
     next3,
@@ -114,8 +112,8 @@ const NEXT_GEN: NextSeries[] = [
 
 export const FAKER: ComparePlayer = t1Member(FAKER_SEASON, "mid");
 
-/** A price rise this week, in m: Stats marks the risers. */
-const RISE_M = 0.5;
+/** A price's move this week, in m: Stats marks who rose and who fell. */
+const MOVE_M = 0.5;
 
 export const CHOVY: ComparePlayer = fromStats("Chovy", NEXT_GEN, [
   { line: "Kills", total: 70, points: 24 },
@@ -123,9 +121,9 @@ export const CHOVY: ComparePlayer = fromStats("Chovy", NEXT_GEN, [
   { line: "Deaths", total: 9, points: -2 },
   { line: "Gold lead at 15", total: 11, points: 11 },
   { line: "Solo kills", total: 8, points: 8 },
-  { line: "First bloods", total: 3, points: 3 },
+  { line: "First blood", total: 3, points: 3 },
   { line: "Deathless", total: 4, points: 4 },
-  { line: "Quadra kills", total: 1, points: 1 },
+  { line: "Quadra+", total: 1, points: 1 },
   { line: "Steals", total: 0, points: 0 },
 ]);
 
@@ -151,12 +149,14 @@ export const fixtureSecond = (first: ComparePlayer): ComparePlayer | null =>
 
 /** A row of the second player's search: name, team, price in m, season points. */
 export interface SearchRow {
+  id: string;
   name: string;
-  team: TeamCode;
+  team: string;
   role: PersonRole;
   priceM: number;
-  points: number;
+  /** None before his first game. */
+  points: number | null;
 }
 
 /** The search's players: the Stats picture's list. */
-export const SEARCH_ROWS: SearchRow[] = STATS_PLAYERS.map(({ name, team, role, priceM, points }) => ({ name, team, role, priceM, points }));
+export const SEARCH_ROWS: SearchRow[] = STATS_PLAYERS.map(({ name, team, role, priceM, points }) => ({ id: playerId(name), name, team, role, priceM, points }));

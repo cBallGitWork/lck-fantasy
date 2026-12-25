@@ -4,6 +4,8 @@ The Live page: a stream beside the manager's live points (spec/12, Live). It is 
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Live redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 14 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use one made-up season at one moment, Saturday of Week 3 with game 2 live. LCK Cup 2027: T1 1–0 DK, Baron Steal FC on 94, Average 74, Highest 131. LEC Winter 2027: G2 1–0 KC, Baron Steal EU on 34, Average 27, Highest 52. Each player's points for a finished series are Points'; the two live series are Series'. The source is [docs/design/proposals/2026-12-23-reskin/](../../proposals/2026-12-23-reskin/) (`live-notes.md`).
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): one band, Rest of your week, with **Points ›** on it. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 Earlier: approved 14 Nov 2026 ("save"; he asked for "live first", and to keep Average and Highest beside the total, "Keep them"); 16 Nov 2026, More shows only when there are streams past the six chips, and lists only those.
 
 | File | Shows |
@@ -45,7 +47,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 11. **Foot:** Riot's notice, with Help, Privacy and Terms at its right.
 12. **Phone, head:** the name with the competition and week beside it; the scorebug on a line of its own; then the live mark, the game and the length.
 13. **Phone, order:** the stream, edge to edge; one row with the stream you're watching and **More ▾**, which holds every other stream; the total at full width on its backdrop, 64, with Average, Highest and `Not final`; your players in the live series; Rest of your week; the foot, its links above the notice.
-14. **Phone, rows:** 62 high (live) and 58 (rest), the shirt's tile at the screen's left filling the row's height, each row ending in a small arrow. The first 844px ends on the third live player. Nothing is pinned: no bar at the foot. The top bar's eight pages are two rows of four.
+14. **Phone, rows:** 62 high (live) and 58 (rest), the shirt's tile at the screen's left filling the row's height, each row ending in a small arrow. The first 844px ends on the third live player. Nothing is pinned: no bar at the foot. The top bar's pages are one row of four pages and **More** ([plate.md](../../plate.md), The phone); Live is under More.
 15. **Two palettes:** the video and the live mark are dark in both: near-black in the LCK, navy in the LEC. A crest that would sink into its ground (DK, KC; G2 on the video) sits on a pale disc.
 16. **Nothing live** (not drawn in this look): the stream's place shows the next series, its time (your local time) and a countdown. The scorebug shows the last series as final, and every chip is off.
 17. **Feed down** (not drawn in this look): a bar at the top of the panel, "Live points down · Final points follow". The live series' games show dashes, and the total leaves them out.

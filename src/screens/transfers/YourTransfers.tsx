@@ -1,78 +1,54 @@
-import { Cake, cx, formatWon, hitPts, MainAction, NONE, Panel } from "../../parts";
-import type { Move } from "./rules";
+import { cx, formatWon, hitPts, NONE } from "../../parts";
+import { MoveLine } from "./Confirmed";
+import type { ListPlayer, Move } from "./plan";
 import { WORDS } from "./words";
 
+/** A side of a draft row: his team, his name and his price. */
+const side = (p: ListPlayer) => ({ team: p.team, name: p.name, price: formatWon(p.priceWon) });
+
 /**
- * Your transfers, the panel beside the Rift (approved/transfers/, What binds 4): Free transfers, Cost and
- * Budget, the draft's rows (out → in with each price and its hit), why the key is off, Reset, and Review
- * and confirm ›, the page's one main action. Green on the bank, red on a cost and a bank below zero.
+ * The money, over the squad (approved/transfers/, What binds 4): Bank, Free transfers and Cost as three big figures,
+ * all ink. Over the budget the bank is red on the flat chip (spec/12).
  */
-export function YourTransfers({
-  free,
-  hit,
-  bank,
-  draft,
-  block,
-  onReset,
-  onReview,
-}: {
-  /** The count, or `Unlimited`. */
-  free: number | string;
-  hit: number;
-  /** Null with the budget off. */
-  bank: number | null;
-  /** Each sold slot: who went out, who came in (none yet), and what it costs. */
-  draft: (Move & { hit: number })[];
-  /** Why Review and confirm is off, or nothing. */
-  block?: string;
-  onReset: () => void;
-  onReview: () => void;
-}) {
+export function Money({ bank, free, hit }: { /** Null with the budget off. */ bank: number | null; /** The count, or `Unlimited`. */ free: number | string; hit: number }) {
   return (
-    <Panel title={WORDS.yourTransfers} band className="transfers__yours">
-      <dl className="transfers__figs">
-        <div>
-          <dt>{WORDS.freeTransfers}</dt>
-          <dd className="num">{free}</dd>
-        </div>
-        <div>
-          <dt>{WORDS.cost}</dt>
-          <dd className={cx("num", hit > 0 && "transfers__chip-red")}>{hit > 0 ? hitPts(hit) : hit}</dd>
-        </div>
-        <div>
-          <dt>{WORDS.bank}</dt>
-          <dd className={cx("num", bank !== null && (bank < 0 ? "transfers__chip-red" : "transfers__chip-green"))}>{bank === null ? NONE : formatWon(bank)}</dd>
-        </div>
-      </dl>
+    <dl className="transfers__money" aria-label={WORDS.money}>
+      <div>
+        <dt>{WORDS.bank}</dt>
+        <dd className={cx("num", bank !== null && bank < 0 && "transfers__money-over")}>{bank === null ? NONE : formatWon(bank)}</dd>
+      </div>
+      <div>
+        <dt>{WORDS.freeTransfers}</dt>
+        <dd className="num">{free}</dd>
+      </div>
+      <div>
+        <dt>{WORDS.cost}</dt>
+        <dd className="num">{hit > 0 ? hitPts(hit) : hit}</dd>
+      </div>
+    </dl>
+  );
+}
+
+/**
+ * Your transfers, in the band under the squad (What binds 4): the draft's rows, out → in with each price
+ * (`DK Siwoo ₩11.5m → —`), and the hit a row past the free ones takes. Nothing while there is no draft: the save
+ * bar says No changes.
+ */
+export function YourTransfers({ draft }: { /** Each sold slot: who went out, who came in (none yet), and what it costs. */ draft: (Move & { hit: number })[] }) {
+  if (draft.length === 0) return null;
+  return (
+    <section className="transfers__yours" aria-labelledby="transfers-yours">
+      <h2 className="transfers__label" id="transfers-yours">
+        {WORDS.yourTransfers}
+      </h2>
       <ul className="transfers__draft">
         {draft.map((m) => (
           <li key={m.out.slot}>
-            <span>
-              <s className="quiet">{m.out.name}</s>
-              <Cake name={m.out.name} /> <span className="num">{formatWon(m.out.priceWon)}</span> →{" "}
-              {m.in ? (
-                <>
-                  <b>{m.in.name}</b>
-                  <Cake name={m.in.name} /> <span className="num">{formatWon(m.in.priceWon)}</span>
-                </>
-              ) : (
-                <span className="quiet">{NONE}</span>
-              )}
-            </span>
+            <MoveLine out={side(m.out)} into={m.in && side(m.in)} />
             {m.in && m.hit > 0 && <b className="num">{hitPts(m.hit)}</b>}
           </li>
         ))}
       </ul>
-      {block && <p className="transfers__block quiet">{block}</p>}
-      <div className="transfers__keys">
-        <button type="button" className="transfers__reset key-bare hover-line" onClick={onReset}>
-          {WORDS.reset}
-        </button>
-        {/* Why it is off is said above, so the key's own reason stays empty. */}
-        <MainAction wide disabledReason={block === undefined ? undefined : ""} onClick={onReview}>
-          {WORDS.review}
-        </MainAction>
-      </div>
-    </Panel>
+    </section>
   );
 }

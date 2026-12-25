@@ -3,11 +3,9 @@
 // value changes the text with it.
 import type { PlayerRole } from "../../../convex/squads/squad";
 import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/week3";
-import { NONE } from "../../parts";
+import { NONE, SCORING_LINE } from "../../parts";
 import { RIFT_SLOT_OF, ROLE_NAME } from "../../rift";
 import type { CoachRow, PlayerRow, RoleGroup } from "./facts";
-
-export const HANGUL = "도움말";
 
 /** The page's two tabs, by id. */
 export const TABS = ["Help", "Rules"] as const;
@@ -23,11 +21,17 @@ export const TAB_NAMES: Record<HelpTab, string> = {
 export type Block =
   | { p: string }
   | { list: readonly string[]; captainMark?: true; check?: true }
-  | { ex: string }
-  | { facts: readonly (readonly [string, string, string?])[] }
+  | { ex: string | readonly ExPart[] }
+  | { facts: readonly Fact[] }
   | { table: "players" | "coach" | "buffs" | "tiers" | "deadlines" | "glossary" }
   | { notes: "players" | "coach" }
   | { link: "fullScoring" | "priceChanges" };
+
+/** A piece of a worked example: its words, or a price's rise, drawn on the green chip. */
+export type ExPart = string | { rise: string };
+
+/** A fact's row: its name, its value, then for a figure its words and what the row carries: the seven slots' icons, or the Captain's C. */
+export type Fact = readonly [name: string, value: string, note?: string, mark?: "slots" | "captain"];
 
 /** A guide page or a rule: its id (`/help#prices`), its title and its text. */
 export interface Item {
@@ -52,7 +56,9 @@ export const DEADLINE_RULE = "The deadline is 15 minutes before the week's first
 export const orList = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : (names[0] ?? ""));
 
 export const MENU_TITLE = "Help menu";
-export const RULES_MENU_TITLE = "Rules";
+
+/** A guide page's title over the page and in Back and Next: a step leads with its number, `Step 4: Understand how points are scored`. */
+export const pageTitle = (item: Item) => (item.step === undefined ? item.title : `Step ${item.step}: ${item.title}`);
 export const LINKS = { fullScoring: "Full scoring table", priceChanges: "Price changes" } as const;
 
 /** Scoring's notes, which read the series rules. */
@@ -87,7 +93,45 @@ const MULTIKILL: Record<number, string> = {
   5: "A penta kill (five). Only the biggest multikill in a game scores",
 };
 
-/** A line of the players' table in words. */
+/** A multikill's name by its size; any other is written `5 kills`. */
+const MULTIKILL_NAME: Record<number, string> = { 2: "Doubles", 3: "Triples", 4: "Quadras", 5: "Pentas" };
+
+/** The name that leads a line of the players' table, one name on every page (plate.md, rule 15). */
+export function playerStat(row: PlayerRow): string {
+  switch (row.line) {
+    case "kills":
+      return "Kills";
+    case "deaths":
+      return "Deaths";
+    case "assists":
+      return "Assists";
+    case "goldLeadAt":
+      return SCORING_LINE.goldLead;
+    case "multikill":
+      return MULTIKILL_NAME[row.size] ?? `${row.size} kills`;
+    case "soloKill":
+      return SCORING_LINE.soloKills;
+    case "firstBlood":
+      return SCORING_LINE.firstBlood;
+    case "deathless":
+      return SCORING_LINE.deathless;
+    case "steal":
+      return SCORING_LINE.steals;
+  }
+}
+
+/** The name that leads a line of the coach's table; the series' win and loss are their names alone. */
+export const COACH_STAT: Record<CoachRow["line"], string> = {
+  firstTower: SCORING_LINE.firstTower,
+  mostDrakes: SCORING_LINE.drakes,
+  mostBarons: SCORING_LINE.barons,
+  mostElders: SCORING_LINE.elders,
+  quickWin: "Quick win",
+  seriesWin: "Wins",
+  seriesLoss: "Loses",
+};
+
+/** A line of the players' table in words, after its name. */
 export function playerLine(row: PlayerRow): string {
   switch (row.line) {
     case "kills":
@@ -103,7 +147,7 @@ export function playerLine(row: PlayerRow): string {
     case "soloKill":
       return "Each kill with no help from a teammate";
     case "firstBlood":
-      return "First blood (the game's first kill)";
+      return "(the game's first kill)";
     case "deathless":
       return "Not dying all game";
     case "steal":
@@ -116,11 +160,11 @@ const COACH_LINE: Record<Exclude<CoachRow["line"], "quickWin">, string> = {
   mostDrakes: "Kills more dragons than the other team",
   mostBarons: "Kills more barons than the other team",
   mostElders: "Kills more elder dragons than the other team",
-  seriesWin: "Wins",
-  seriesLoss: "Loses",
+  seriesWin: "",
+  seriesLoss: "",
 };
 
-/** A line of the coach's table in words; the quick win's minutes are the table's. */
+/** A line of the coach's table in words, after its name; the quick win's minutes are the table's. */
 export const coachLine = (line: CoachRow["line"], quickWinMinutes: number) => (line === "quickWin" ? `Wins in under ${quickWinMinutes} minutes` : COACH_LINE[line]);
 
 export const PLAYER_HEADS = { what: "In a game", points: "Points", cap: "Cap per game" };
@@ -131,7 +175,6 @@ export const DEADLINE_HEADS = { week: "Week", deadline: "Deadline" };
 
 /** What each buff is like elsewhere (spec/06). */
 export const BUFF_LIKE: Record<BuffName, string> = {
-  "Bench Boost": "FPL's Bench Boost",
   "Double Captain": NONE,
   Remake: "FPL's Wildcard",
 };

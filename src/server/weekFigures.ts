@@ -11,11 +11,10 @@ export type { WeekFigures };
 export const useWeekFigures = (week: { gameweek: number } | null | undefined): WeekFigures | null | undefined =>
   useQuery(api.gameweeks.weekFigures.weekFigures, week ? { ...REGION_SEASON, gameweek: week.gameweek } : "skip");
 
-/** The Average and the Highest beside a week's total. The Highest opens nobody's team yet: a manager's
- *  profile still runs on made-up managers, so a real one's has no page. */
+/** The Average and the Highest beside a week's total; the Highest is `by` whoever's team opens from it, null for one since gone. */
 export const headFigures = (figures: WeekFigures | null) => ({
   average: figures?.average ?? null,
-  highest: figures?.highest ? { points: figures.highest.points, by: null } : null,
+  highest: figures?.highest ? { points: figures.highest.points, by: figures.highest.team?.entry ?? null } : null,
 });
 
 /** Each pick's effective ownership by `pickKey`, 0 for one nobody has counting; null with no figures yet. */

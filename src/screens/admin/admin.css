@@ -3,7 +3,7 @@
   width: var(--m-reading);
   max-width: 100%;
   margin-top: var(--s-5);
-  color: var(--text);
+  color: var(--ink);
 }
 .admin__presses {
   display: flex;
@@ -26,9 +26,9 @@
 .admin__press {
   font: inherit;
   padding: var(--s-2) var(--s-4);
-  color: var(--text);
+  color: var(--ink);
   background: none;
-  border: var(--m-rule) solid var(--text);
+  border: var(--m-rule) solid var(--ink);
   cursor: pointer;
 }
 .admin__alerts :is(td, th) {

@@ -1,0 +1,16 @@
+/* Flol's logo (docs/design/approved/logo/, What binds 1 and 2). */
+.logo {
+  display: flex;
+  flex: none;
+}
+.logo__drawn {
+  display: block;
+  width: auto;
+  height: var(--m-logo);
+  fill: currentColor;
+}
+@media (max-width: 600px) {
+  .logo__drawn {
+    height: var(--m-logo-phone);
+  }
+}

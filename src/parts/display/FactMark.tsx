@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "../util/cx";
 import "./FactMark.css";
 
 /** The facts drawn with their own mark; Most captained's is the Captain's C (src/rift's MarkBadge). */
@@ -26,12 +27,13 @@ const MARK: Record<FactKind, ReactNode> = {
 /**
  * A fact's 20px mark before its word (plate.md, Parts, A fact's mark): Star a gold star, Flop a red
  * falling line, Most bought a green plus in a ring, Most sold a red minus in a ring, Killer crossed
- * swords in `--text`. One mark a fact, the same on every page; the word beside it names the fact, so a
- * screen reader skips the mark.
+ * swords in `--ink`. One mark a fact, the same on every page; the word beside it names the fact, so a
+ * screen reader skips the mark. `quiet`: one ink on the quiet square, where a page's picture keeps
+ * colour for a rise and a fall alone (approved/points/, What binds 8).
  */
-export function FactMark({ kind }: { kind: FactKind }) {
+export function FactMark({ kind, quiet = false }: { kind: FactKind; quiet?: boolean }) {
   return (
-    <svg className={`fact-mark fact-mark--${kind}`} viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={cx("fact-mark", `fact-mark--${kind}`, quiet && "fact-mark--quiet")} viewBox="0 0 24 24" aria-hidden="true">
       {MARK[kind]}
     </svg>
   );

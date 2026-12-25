@@ -10,13 +10,13 @@ import { deadlineAt, untilChange, useDeadline } from "./util/deadline";
 const week4 = Date.parse(WEEK4_DEADLINE.at);
 
 test("before the deadline, its own time and what is left, a part-minute counted as a minute", () => {
-  expect(deadlineAt(WEEK4_DEADLINE, WEEK5_DEADLINE, week4 - 9 * 60 * MS_PER_MINUTE - 45 * MS_PER_MINUTE)).toEqual({ passed: false, local: "Wed 7:45am", countdown: "9h 45m" });
-  expect(deadlineAt(WEEK4_DEADLINE, WEEK5_DEADLINE, week4 - 30 * MS_PER_SECOND)).toEqual({ passed: false, local: "Wed 7:45am", countdown: "0h 1m" });
+  expect(deadlineAt(WEEK4_DEADLINE, WEEK5_DEADLINE, week4 - 9 * 60 * MS_PER_MINUTE - 45 * MS_PER_MINUTE)).toEqual({ passed: false, local: "Wed 7:45am", countdown: "9h 45m", left: { days: 0, hours: 9, minutes: 45 } });
+  expect(deadlineAt(WEEK4_DEADLINE, WEEK5_DEADLINE, week4 - 30 * MS_PER_SECOND)).toMatchObject({ passed: false, local: "Wed 7:45am", countdown: "0h 1m" });
 });
 
 test("at the deadline, the week locks and the countdown turns to the next gameweek's", () => {
   expect(WEEK5_DEADLINE.local).toBe("Wed 7:45am");
-  expect(deadlineAt(WEEK4_DEADLINE, WEEK5_DEADLINE, week4)).toEqual({ passed: true, local: WEEK5_DEADLINE.local, countdown: "7d 0h 0m" });
+  expect(deadlineAt(WEEK4_DEADLINE, WEEK5_DEADLINE, week4)).toMatchObject({ passed: true, local: WEEK5_DEADLINE.local, countdown: "7d 0h 0m" });
   expect(deadlineAt(WEEK4_DEADLINE, WEEK5_DEADLINE, week4 + MS_PER_MINUTE).countdown).toBe("6d 23h 59m");
 });
 

@@ -1,11 +1,14 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { MS_PER_DAY } from "../../shared/time";
 import lckTeams from "../../data/lck/teams.json";
-import { api } from "../_generated/api";
+import { SIM_SETTING } from "../admin/clock";
+import { api, internal } from "../_generated/api";
 import { LCK } from "../world/season.fixture";
 import { inKnockouts, season, world } from "./store.setup";
 
 const frontDoor = api.signIn.frontDoor.frontDoor;
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("the front door reads the server (spec/09, Picking as a guest; Craig, 10 Dec 2026)", () => {
   test("a guest reads the players at the prices Save team buys at, the teams and the next deadline", async () => {
@@ -23,6 +26,15 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     expect(read?.nameMax).toBeGreaterThan(0);
     expect(read?.picks).toContainEqual({ id: "Faker", teamId: "T1", role: "mid", won: 24_800_000, name: "Faker" });
     expect(read?.picks).toContainEqual({ id: "KT", teamId: "KT", role: "coach", won: 5_500_000, name: "KT" });
+  });
+
+  test("the sim's clock goes with its deadline, for the page to count down by; the real site gives none", async () => {
+    const { t } = await world();
+    expect((await t.query(frontDoor, LCK))?.simNow).toBeNull();
+    vi.stubEnv(SIM_SETTING, "true");
+    const at = Date.now();
+    await t.mutation(internal.admin.clock.startSimClock, { at });
+    expect((await t.query(frontDoor, LCK))?.simNow).toBe(at);
   });
 
   test("a coach shows by his name that season, his team's code where the data names none", async () => {

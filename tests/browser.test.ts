@@ -4,13 +4,14 @@
 import type { Locator, Page } from "@playwright/test";
 import type { AnyRouter } from "@tanstack/react-router";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { PAGE_FAILED, WORDS } from "../src/parts/words";
+import { REGION } from "../shared/region";
+import { CLOSE, PAGE_FAILED, WORDS } from "../src/parts/words";
 import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words";
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { DELETED } from "../src/screens/leagues/otherLeagues";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
-import { WORDS as SETTINGS_WORDS } from "../src/screens/settings/words";
-import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, SCREEN_NAME, tabTitle } from "../src/paths";
+import { gamesOf } from "../src/screens/series/words";
+import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, SCREEN_NAME, seriesGo, tabTitle } from "../src/paths";
 import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The first load waits for the dev server to bundle; a page drawn once is quick. */
@@ -54,13 +55,14 @@ test("each page opens in its region: the typed address gains `/lck`, a link keep
   expect(page.url()).toMatch(new RegExp(`^${inLck(PATHS.stats)}\\??$`));
   await followInTopBar(page, SCREEN_NAME.home);
   await drawnAt(page, PATHS.home);
-  await followInTopBar(page, SCREEN_NAME.hub);
+  // The league's own page reads as its league in the bar: `LCK` here.
+  await followInTopBar(page, REGION.name);
   await drawnAt(page, PATHS.hub);
   expect(page.url()).toBe(inLck(PATHS.hub));
   await page.goBack();
   await drawnAt(page, PATHS.home);
   expect(page.url()).toBe(inLck(PATHS.home));
-  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe(SCREEN_NAME.hub);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe(REGION.name);
   await page.close();
 }, 180_000);
 
@@ -216,7 +218,72 @@ test("Copy link copies a league's link and Copy code its code, and Open league c
   await page.close();
 }, 180_000);
 
-test("Compare never loses focus: Change › opens on the search, and picking the same player again gives it back to Change ›", async () => {
+test("Compare opens with focus on the first key drawn: Close on the desk, Change in a phone's top row", async () => {
+  const page = await open(pathTo(compareGo("faker")));
+  await expectFocus(page.getByRole("button", { name: CLOSE }), "Close");
+  // The phone's own Change comes first in its pinned row, and is hidden on the desk.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload({ waitUntil: "commit" });
+  const change = page.locator(".modal__act").getByRole("button", { name: COMPARE_WORDS.change });
+  await change.waitFor(DRAWN);
+  await expectFocus(change, "the phone's Change");
+  await page.close();
+}, 180_000);
+
+test("a phone's More opens the pages its row doesn't hold; Esc and a press outside shut it, and a page chosen opens with it shut", async () => {
+  const page = await open(PATHS.home);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bar = page.locator(".top-bar__items");
+  const more = bar.getByRole("button", { name: WORDS.morePages });
+  await more.waitFor(DRAWN);
+  expect(await bar.getByRole("link").allTextContents()).toEqual([SCREEN_NAME.home, SCREEN_NAME.pickTeam, SCREEN_NAME.transfers, SCREEN_NAME.points]);
+  const list = page.locator(".top-bar__more");
+  await more.click();
+  expect(await list.getByRole("link").allTextContents()).toEqual([SCREEN_NAME.leagues, SCREEN_NAME.stats, REGION.name, SCREEN_NAME.live, WORDS.rules]);
+  await page.keyboard.press("Escape");
+  expect(await list.count()).toBe(0);
+  await expectFocus(more, "More");
+  await more.click();
+  await page.mouse.click(200, 700);
+  await list.waitFor({ state: "detached" });
+  await more.click();
+  await list.getByRole("link", { name: SCREEN_NAME.stats, exact: true }).click();
+  await page.waitForURL(`**${PATHS.stats}`);
+  await list.waitFor({ state: "detached" });
+  // On one of its pages More carries the underline, and that page's row is marked.
+  await page.locator(".top-bar__item--on", { hasText: WORDS.morePages }).waitFor(DRAWN);
+  await more.click();
+  expect(await list.locator('[aria-current="page"]').textContent()).toBe(SCREEN_NAME.stats);
+  await page.close();
+}, 180_000);
+
+test("Compare's two names step down together until each stands on one line, whatever its letters' widths", async () => {
+  const page = await open(pathTo(compareGo("faker")));
+  await page.locator(".compare__head[data-names]").waitFor(DRAWN);
+  await page.evaluate(() => document.fonts.ready);
+  /** Each name's type size and how many lines it stands on, with `name` in the second player's place. */
+  const drawn = (name: string) =>
+    page.locator(".compare__name").evaluateAll((names, text) => {
+      names[1]!.firstChild!.nodeValue = text;
+      window.dispatchEvent(new Event("resize"));
+      return names.map((e) => ({ size: getComputedStyle(e).fontSize, lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) }));
+    }, name);
+  const [full] = await drawn("Chovy");
+  for (const width of [1440, 1241, 720, 601]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ["Jojopyun", "ShowMaker", "SkewMond", "BrokenBlade"]) {
+      const [first, second] = await drawn(name);
+      expect([first!.lines, second!.lines], `${name} at ${width}`).toEqual([1, 1]);
+      expect(first!.size, `${name} at ${width}`).toBe(second!.size);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect((await drawn("Jojopyun"))[1]).toEqual(full);
+  expect((await drawn("ShowMaker"))[1]!.size).not.toBe(full!.size);
+  await page.close();
+}, 180_000);
+
+test("Compare never loses focus: Change opens on the search, and picking the same player again gives it back to Change", async () => {
   const page = await open(pathTo(compareGo("faker")));
   const change = page.getByRole("button", { name: COMPARE_WORDS.change });
   const search = page.getByRole("searchbox");
@@ -232,29 +299,31 @@ test("Compare never loses focus: Change › opens on the search, and picking the
   await page.waitForURL(/with=chovy/, DRAWN);
   await change.press("Enter");
   await pickChovy();
-  await expectFocus(change, "Change ›");
+  await expectFocus(change, "Change");
   await page.close();
 }, 180_000);
 
-test("picking Compare's second player leaves focus on Change › once the page has caught up with the address naming him", async () => {
+test("picking Compare's second player leaves focus on Change once the page has caught up with the address naming him", async () => {
   const page = await open(pathTo(compareGo("faker")));
   const change = page.getByRole("button", { name: COMPARE_WORDS.change });
   await change.press("Enter");
   await page.locator(".compare__result--pick").press("Enter");
   await drawnAt(page, `${pathTo(compareGo("faker"))}?${COMPARE_WITH_SEARCH}=chovy`);
-  await expectFocus(change, "Change ›");
+  await expectFocus(change, "Change");
   await page.close();
 }, 180_000);
 
-test("Settings' banner preview keeps its height as the first letter is typed", async () => {
-  const page = await open(PATHS.settings);
-  const banner = page.getByLabel(SETTINGS_WORDS.banner);
-  const height = () => page.locator(".settings__banner").evaluate((el) => el.getBoundingClientRect().height);
-  await banner.fill("");
-  const empty = await height();
-  for (const letter of ["바", "B"]) {
-    await banner.fill(letter);
-    expect(await height(), letter).toBe(empty);
-  }
+test("a Series row opens on a tap and by its arrow from the keyboard, and shuts again; a name in it opens his card instead", async () => {
+  const page = await open(pathTo(seriesGo("w3-sat-1")));
+  const arrow = page.getByRole("button", { name: gamesOf("Mid") });
+  const opened = page.locator(".series__more");
+  await arrow.press("Enter");
+  await opened.waitFor(DRAWN);
+  await arrow.press("Enter");
+  await opened.waitFor({ ...DRAWN, state: "detached" });
+  await page.locator(".series__st", { has: arrow }).locator(".series__tot").first().click();
+  await opened.waitFor(DRAWN);
+  await page.getByRole("link", { name: /Chovy/ }).click();
+  await page.waitForURL(/\/player\/chovy/, DRAWN);
   await page.close();
 }, 180_000);

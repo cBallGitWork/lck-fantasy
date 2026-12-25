@@ -1,8 +1,8 @@
 import { SIGNED_IN } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
-import { SPANS, statsRows } from "./fixtures";
+import { SPANS, STATS_DUE, statsRows } from "./fixtures";
 import { ServerStats } from "./ServerStats";
-import { COACHES, nextView, PER_GAME, START_VIEW } from "./rules";
+import { COACHES, nextView, PER_GAME, START_VIEW } from "./stats";
 import { StatsPage } from "./StatsPage";
 import { useStatsView } from "./useStatsView";
 
@@ -12,5 +12,5 @@ export function StatsScreen() {
   const devView = useDevState({ pergame: nextView(START_VIEW, { figures: PER_GAME }), coaches: nextView(START_VIEW, { tab: COACHES }) });
   const { view, onChange } = useStatsView(SPANS, statsRows, devView);
   if (devView === undefined && import.meta.env.VITE_CONVEX_URL) return <ServerStats />;
-  return <StatsPage account={SIGNED_IN} view={view} rows={statsRows(view)} spans={SPANS} onChange={onChange} />;
+  return <StatsPage account={SIGNED_IN} view={view} rows={statsRows(view)} spans={SPANS} due={STATS_DUE} onChange={onChange} />;
 }

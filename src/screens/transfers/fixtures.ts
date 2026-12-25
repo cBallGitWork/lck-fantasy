@@ -1,11 +1,11 @@
-// The Transfers picture's moment (transfers.html): Week 4, Tuesday night before the deadline,
-// Siwoo sold and Kingen bought into the Flex at −6. Built on the shared made-up week
+// The Transfers picture's week (docs/design/approved/transfers/): Week 4, Tuesday night before the deadline,
+// Siwoo sold (the picture's moment, `SOLD_PLAN`) or sold and Kingen bought into the Flex at −6 (`PICTURE_PLAN`). Built on the shared made-up week
 // (src/fixtures/week3.ts); the list's players and the week's confirms are the picture's own.
 
+import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
-  COMPETITION,
-  formOf,
+  BUFF_DOES,
   HIT_POINTS,
   SIGNED_IN,
   PICK_TEAM_SQUAD,
@@ -21,12 +21,13 @@ import {
   WEEK5_DEADLINE,
   type TeamCode,
 } from "../../fixtures/week3";
+import { SEASON_DATA } from "../../../shared/region";
 import { mToWon, sum, timeIn, weekName } from "../../parts";
-import { last3PlayedBy, weekPointsOf } from "../../fixtures/players";
+import { last3PlayedBy } from "../../fixtures/players";
 import { SEASON_PLAYERS } from "../stats/fixtures";
-import type { CardFacts } from "./types";
-import type { Confirm } from "./confirm";
-import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./rules";
+import type { CardFacts } from "./card";
+import type { Confirm, Moved } from "./confirm";
+import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
 import type { Fixture } from "./weekAgainst";
 import type { TransfersPageProps } from "./TransfersPage";
 
@@ -49,14 +50,14 @@ export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p) => ({
   team: p.team,
   role: p.role,
   priceWon: mToWon(p.priceM),
-  stats: { weekPoints: weekPointsOf(p.name, 3), form: p.form, points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
+  stats: { points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
   mark: p.mark,
 }));
 
 /** A player in Stats' list: his form follows from his season points, his Week 3 is every page's. */
 function listed(name: string): ListPlayer {
   const { role, team, priceM, points, ownedPct } = statsOf(name);
-  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { weekPoints: weekPointsOf(name, 3), form: formOf(points), points, ownedPct } };
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct } };
 }
 
 /** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */
@@ -84,15 +85,18 @@ const ZONE = "Europe/London";
 /** When a confirm was made: the instant, and it in London. */
 const madeAt = (at: string) => ({ at, ...timeIn(at, ZONE) });
 
+/** A player in a confirm's line, with the team Stats lists him at. */
+const moved = (name: string): Moved => ({ name, team: statsOf(name).team });
+
 /** The week's confirms, newest first: Tuesday 9:10pm and Monday 6:02pm in London. */
 export const CONFIRMS: Confirm[] = [
-  { id: "c2", ...madeAt("2027-01-19T21:10:00Z"), moves: [{ out: "Kiin", in: "Zeus" }], hit: HIT_POINTS },
+  { id: "c2", ...madeAt("2027-01-19T21:10:00Z"), moves: [{ out: moved("Kiin"), in: moved("Zeus") }], hit: HIT_POINTS },
   {
     id: "c1",
     ...madeAt("2027-01-18T18:02:00Z"),
     moves: [
-      { out: "Peyz", in: "Ruler" },
-      { out: "Lehends", in: "Delight" },
+      { out: moved("Peyz"), in: moved("Ruler") },
+      { out: moved("Lehends"), in: moved("Delight") },
     ],
     hit: 0,
   },
@@ -103,8 +107,17 @@ const freeLeft = Math.max(0, WEEK4_FREE_TRANSFERS - sum(CONFIRMS.map((c) => c.mo
 
 export const RULES: TransferRules = { freeTransfers: freeLeft, unlimited: false, hitPoints: HIT_POINTS, teamCap: TEAM_CAP, bank: mToWon(0.5) };
 
+/** The picture's moment (approved/transfers/1440.png): Siwoo just sold, his Flex slot empty. */
+export const SOLD_PLAN: Plan = { sold: { flex: null }, replacing: "flex" };
+
 /** Siwoo sold, Kingen in. */
 export const PICTURE_PLAN: Plan = { sold: { flex: PLAYERS.find((p) => p.name === "Kingen") ?? null }, replacing: null };
+
+/** Remake, the buff Transfers plays (spec/06), as the season's data names it: free to play in the picture. */
+const FREES: BuffEffect = "freeTransfers";
+const remake = SEASON_DATA.settings.buffs.find((buff) => buff.effect === FREES);
+if (!remake) throw new Error("The season's data has no buff that frees the week's transfers.");
+export const REMAKE = { name: remake.name, effect: FREES, does: BUFF_DOES.Remake };
 
 /** Week 5's first series for each team, made up, so every card has its next 3. */
 const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
@@ -135,6 +148,7 @@ function cardOf(p: ListPlayer): CardFacts {
   };
   return {
     among: roleCount(p.name),
+    priceMoveWon: statsOf(p.name).move * SEASON_DATA.settings.prices.step || undefined,
     pointsRank: rankAmong(p.name, (o) => o.points),
     ownedRank: rankAmong(p.name, (o) => o.ownedPct),
     season: row && {
@@ -154,9 +168,7 @@ function cardOf(p: ListPlayer): CardFacts {
 /** Everything the picture shows, as the page's props. */
 export const TRANSFERS_PICTURE: TransfersPageProps = {
   account: SIGNED_IN,
-  competition: COMPETITION,
   week: weekName(4),
-  lastWeek: 3,
   deadline: WEEK4_DEADLINE,
   nextDeadline: WEEK5_DEADLINE,
   squad: SQUAD,
@@ -166,6 +178,7 @@ export const TRANSFERS_PICTURE: TransfersPageProps = {
   fixtures: FIXTURES,
   teams: TEAMS_PLAYING,
   initialPlan: PICTURE_PLAN,
+  buffs: [{ ...REMAKE, state: { kind: "available" } }],
   cards: Object.fromEntries([...SQUAD, ...PLAYERS].map((p) => [p.id, cardOf(p)])),
 };
 

@@ -1,6 +1,6 @@
 import { MainAction, Modal } from "../../parts";
-import { rowsDeleted, type DeleteRow, type Deleting } from "./rules";
-import "./settings.css";
+import { rowsDeleted, type DeleteRow, type Deleting } from "./settings";
+import "./deleteSheet.css";
 import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
 
 /**
@@ -10,7 +10,7 @@ import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
  */
 export function DeleteSheet({
   deleting = "account",
-  teamName,
+  team,
   otherTeam,
   region,
   rows,
@@ -19,7 +19,7 @@ export function DeleteSheet({
   onDownload,
 }: {
   deleting?: Deleting;
-  teamName: string;
+  team: string;
   /** The manager's team in the other region, if they have one. */
   otherTeam?: string;
   /** This region's name, as the team key reads it: `LCK`. */
@@ -30,7 +30,7 @@ export function DeleteSheet({
   onDownload: () => void;
 }) {
   const teamOnly = deleting === "team" && otherTeam !== undefined;
-  const goes = teamOnly || otherTeam === undefined ? [teamName] : [teamName, otherTeam];
+  const goes = teamOnly || otherTeam === undefined ? [team] : [team, otherTeam];
   return (
     <Modal kind="sheet" title={teamOnly ? deleteTeamTitle(region) : WORDS.deleteTitle} onClose={onBack}>
       <p className="settings__lead">

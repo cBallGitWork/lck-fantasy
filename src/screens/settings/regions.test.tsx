@@ -5,14 +5,14 @@ import { describe, expect, test } from "vitest";
 import { expectInOrder, noop, text } from "../../testing/render";
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DELETE_ROWS, OTHER_TEAM, SAVED } from "./fixtures";
-import { SettingsPage } from "./SettingsPage";
-import type { Deleting } from "./rules";
+import { Settings } from "./index";
+import type { Deleting } from "./settings";
 
 const sheet = (deleting: Deleting, otherTeam?: string) =>
   text(
     <DeleteSheet
       deleting={deleting}
-      teamName={SAVED.teamName}
+      team={SAVED.teamName}
       {...(otherTeam !== undefined ? { otherTeam } : {})}
       region="LCK"
       rows={DELETE_ROWS}
@@ -23,11 +23,11 @@ const sheet = (deleting: Deleting, otherTeam?: string) =>
   );
 
 const account = (props: { otherTeam?: string; deleting?: Deleting } = {}) =>
-  text(<SettingsPage firstTab="Account" browserZone={BROWSER_ZONE} {...props} />);
+  text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} {...props} />);
 
 describe("a manager with a team in both regions", () => {
   test("Account offers Delete LCK team, then Delete account; a manager in one region sees Delete account alone", () => {
-    expectInOrder(account({ otherTeam: OTHER_TEAM }), ["Download my data", "Delete LCK team", "Delete account", "Privacy ›"]);
+    expectInOrder(account({ otherTeam: OTHER_TEAM }), ["Download my data", "Delete LCK team", "Delete account", "Privacy"]);
     expect(account()).not.toContain("Delete LCK team");
   });
 

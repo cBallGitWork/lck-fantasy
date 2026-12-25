@@ -1,14 +1,15 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
-import draftJson from "../../docs/research/truck-lines.json?raw";
-import { fillLine, linesThatFit, pickWeighted, scoreBand, type Receiver, type ReceiverWeek } from "./fit";
+import draftLines from "../../data/cheer-lines.json";
+import { bandCuts, fillLine, linesThatFit, scoreBand, type Receiver, type ReceiverWeek } from "./fit";
 import { LINE_SETTINGS } from "./following.fixture";
-import { approveLine, seedLines, type NewLine, type CheerLine } from "./lines";
+import { addLine, approveLine, type CheerLine, type NewLine } from "./lines";
 
+/** The draft set, every line waiting. */
+const waiting = (draftLines as NewLine[]).reduce(addLine, [] as CheerLine[]);
 /** The draft set, every line approved. */
 const draft: CheerLine[] = (() => {
-  const seeded = seedLines(JSON.parse(draftJson) as NewLine[]);
-  return seeded.reduce((lines, line) => approveLine(lines, line.id), seeded);
+  return waiting.reduce((lines, line) => approveLine(lines, line.id), waiting);
 })();
 
 /** A middling week that fits no trigger but "any". */
@@ -20,7 +21,7 @@ const quiet: ReceiverWeek = {
   rankMove: 0,
   buffPlayed: false,
   globalAverage: 45,
-  carry: { name: "Chovy", points: 9, bestSeries: 6 },
+  captain: { name: "Chovy", points: 9, bestSeries: 6 },
   starters: [
     { name: "Chovy", price: 12 * WON_PER_M, points: 9 },
     { name: "Zeus", price: 10 * WON_PER_M, points: 8 },
@@ -36,7 +37,7 @@ function receiver(week: Partial<ReceiverWeek> | null, leagues: Partial<Receiver[
   };
 }
 
-function fitIds(kind: "cheer" | "jeer" | "sponsor", who: Receiver): string[] {
+function fitIds(kind: "cheer" | "jeer", who: Receiver): string[] {
   return linesThatFit(draft, kind, who, LINE_SETTINGS).map((one) => one.line.id);
 }
 
@@ -49,9 +50,9 @@ describe("lines that fit the receiver's week (spec/14, Lines)", () => {
 
   test("each trigger fits its week (Craig's answers on #90)", () => {
     const cases: [Partial<ReceiverWeek>, Partial<Receiver["leagues"]>, "cheer" | "jeer", string][] = [
-      // Faker as the Carry on 3 after the ×1.5 is no blank; on 2 he is.
-      [{ carry: { name: "Faker", points: 2, bestSeries: 2 } }, {}, "jeer", "p01"],
-      [{ carry: { name: "Faker", points: 30, bestSeries: 21 } }, {}, "cheer", "c01"],
+      // Faker as the Captain on 3 after the ×1.5 is no blank; on 2 he is.
+      [{ captain: { name: "Faker", points: 2, bestSeries: 2 } }, {}, "jeer", "p01"],
+      [{ captain: { name: "Faker", points: 30, bestSeries: 21 } }, {}, "cheer", "c01"],
       [{ hits: 6 }, {}, "jeer", "p05"],
       [{ rankMove: -12_000 }, {}, "jeer", "p08"],
       [{ rankMove: 12_000 }, {}, "cheer", "c03"],
@@ -66,7 +67,7 @@ describe("lines that fit the receiver's week (spec/14, Lines)", () => {
       [{ band: "low" }, {}, "jeer", "p23"],
     ];
     for (const [week, leagues, kind, id] of cases) expect(fitIds(kind, receiver(week, leagues))).toContain(id);
-    expect(fitIds("jeer", receiver({ carry: { name: "Faker", points: 3, bestSeries: 3 } }))).not.toContain("p01");
+    expect(fitIds("jeer", receiver({ captain: { name: "Faker", points: 3, bestSeries: 3 } }))).not.toContain("p01");
   });
 
   test("a dear player's flop is the dearest starter's, not a cheaper one's", () => {
@@ -83,22 +84,14 @@ describe("lines that fit the receiver's week (spec/14, Lines)", () => {
   });
 
   test("an unapproved line never fits", () => {
-    expect(linesThatFit(seedLines(JSON.parse(draftJson) as NewLine[]), "jeer", receiver({}), LINE_SETTINGS)).toEqual([]);
+    expect(linesThatFit(waiting, "jeer", receiver({}), LINE_SETTINGS)).toEqual([]);
   });
 
   test("a top-10% score is high, a bottom-10% one low, level with the cut-off counts", () => {
     const scores = Array.from({ length: 20 }, (_, i) => i * 5); // 0 to 95
-    expect(scoreBand(90, scores, 0.1)).toBe("high");
-    expect(scoreBand(85, scores, 0.1)).toBe("middle");
-    expect(scoreBand(5, scores, 0.1)).toBe("low");
-  });
-
-  test("a line is drawn by its weight", () => {
-    const fitting = linesThatFit(draft, "cheer", receiver(null), LINE_SETTINGS).filter((one) => ["c13", "c19"].includes(one.line.id));
-    // c13 weighs 3 and c19 1: the first three quarters draw c13.
-    expect(pickWeighted(fitting, 0.74)?.line.id).toBe("c13");
-    expect(pickWeighted(fitting, 0.75)?.line.id).toBe("c19");
-    expect(pickWeighted([], 0.5)).toBeUndefined();
+    expect(scoreBand(90, bandCuts(scores, 0.1))).toBe("high");
+    expect(scoreBand(85, bandCuts(scores, 0.1))).toBe("middle");
+    expect(scoreBand(5, bandCuts(scores, 0.1))).toBe("low");
   });
 });
 
@@ -110,11 +103,11 @@ describe("a line fills in the receiver's own numbers (spec/14, Lines)", () => {
     expect(fillLine(line("p20"), flopWeek, LINE_SETTINGS)).toBe("₩12.0M SPENT. WE DEMAND TO SEE THE SPREADSHEET.");
   });
 
-  test("hits, rank moves, leagues, the Carry and the team", () => {
+  test("hits, rank moves, leagues, the Captain and the team", () => {
     expect(fillLine(line("p05"), receiver({ hits: 12 }), LINE_SETTINGS)).toBe("THIS TRUCK WAS FUNDED BY YOUR -12.");
     expect(fillLine(line("p08"), receiver({ rankMove: -12_345 }), LINE_SETTINGS)).toBe("RED ARROW, 12,345. 책임져라 (TAKE RESPONSIBILITY).");
     expect(fillLine(line("p11"), receiver({}, { bottomOf: ["Office"] }), LINE_SETTINGS)).toBe("LAST IN Office. PAST GLORY IS ALL WE HAVE LEFT.");
-    expect(fillLine(line("c01"), receiver({ carry: { name: "Faker", points: 30, bestSeries: 21 } }), LINE_SETTINGS)).toBe(
+    expect(fillLine(line("c01"), receiver({ captain: { name: "Faker", points: 30, bestSeries: 21 } }), LINE_SETTINGS)).toBe(
       "30 FROM Faker. 수고했어요 (WELL PLAYED)!",
     );
     expect(fillLine(line("c11"), receiver({ points: 88 }), LINE_SETTINGS)).toBe("88 POINTS! 커피차 (COFFEE TRUCK) FOR Minji FC!");

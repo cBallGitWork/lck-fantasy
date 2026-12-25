@@ -9,16 +9,18 @@ import { allPicks, pickKey, playerKey, type Pick as SquadPick, type Squad } from
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import { STREAMS } from "../../fixtures/streams";
-import { countdownOf, momentIn } from "../../parts";
+import { countdownOf, faceOff, momentIn, type SplitStanding } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { seriesRow } from "../../server/games";
+import type { FollowingData, SeriesItem } from "../following/feed";
+import type { ShownBreak } from "../../server/betweenSplits";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { shownWeek, type ShownSeries, type ShownWeek, type ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
 import { doesOf, heldOf, splitName, type OnSale, type ServerWeek } from "../../server/week";
 import { headFigures, wholePct, type WeekFigures } from "../../server/weekFigures";
-import { nextDeadlines, type Deadline } from "./deadlines";
-import type { HomeData, HomeDeadline, HomeIdleData, HomeShared, HomeWeek, InSeries, PlayedBuff, WeekPick } from "./types";
+import { firstDeadlines, nextDeadlines, type Deadline } from "./deadlines";
+import type { HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeShared, HomeWeek, InSeries, PlayedBuff, WeekPick } from "./types";
 
 /** What Home is drawn from. `played` is the team's latest week past its deadline, none before its first; `open` the
  *  week being picked for, none once the season's last deadline has passed. */
@@ -29,6 +31,12 @@ export interface HomeReads {
   onSale: OnSale;
   leagues: readonly MyLeague[];
   tableOf: (league: string) => Standings | null | undefined;
+  /** Who you follow, with the latest gameweek's feed. */
+  following: FollowingData;
+  /** The break between two splits, and nothing of a week being picked for; none outside one. */
+  between?: ShownBreak | null;
+  /** Your rank in the split being played, where it stands beside Overall's. */
+  overallSplit?: SplitStanding;
   /** The manager's remembered stream. */
   pickedStream: string;
   now: number;
@@ -90,12 +98,13 @@ function weekOf({ facts, played }: HomeReads, mine: ReadonlySet<string>): HomeWe
 }
 
 /** Overall as the head's tier, and the other leagues' ranks. */
-function leaguesOf({ leagues, tableOf }: HomeReads): Pick<HomeShared, "overall" | "leagues"> {
+function leaguesOf({ leagues, tableOf, overallSplit }: HomeReads): Pick<HomeShared, "overall" | "overallSplit" | "leagues"> {
   const overall = leagues.find(({ kind }) => kind === "overall");
   const table = overall && tableOf(overall.id);
   const row = myRow(table);
   return {
     overall: { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null },
+    ...(overallSplit && { overallSplit }),
     leagues: leagues.filter((one) => one !== overall).map((league) => {
       const mine = myRow(tableOf(league.id));
       return { id: league.id, name: leagueName(league), rank: mine?.rank ?? null, move: mine?.move ?? null };
@@ -131,21 +140,54 @@ function inSeriesOf({ week, games }: NonNullable<HomeReads["played"]>, live: Sho
   });
 }
 
-/** The page's data: a series live, or the lineup and series of the week being played until it is final, then of the
- *  week being picked for. Following and All managers hide until the server keeps them (#764). */
+/** The break between two splits (spec/12, Home): the next split's first deadlines once its dates are out, and the season's points. */
+function breakOf({ facts, leagues, tableOf, zone }: HomeReads, { over, next }: ShownBreak): Pick<HomeBreakData, "state" | "over" | "next" | "seasonPoints"> {
+  const overall = leagues.find(({ kind }) => kind === "overall");
+  return {
+    state: "break",
+    over,
+    next: next && {
+      split: next.split,
+      opens: next.opens,
+      countdown: next.countdown,
+      deadlines: firstDeadlines(facts.deadlines.filter(({ split }) => split === next.number)).map(({ gameweek, at }) => ({ week: gameweek, local: momentIn(at, zone, { date: true }) })),
+    },
+    seasonPoints: myRow(overall && tableOf(overall.id))?.total ?? null,
+  };
+}
+
+/** The rows Following shows on Home (docs/design/approved/home/). */
+const FOLLOWING_ROWS = 3;
+
+/** The latest gameweek's newest series of the managers you follow; none before one has ended. */
+function followingOf({ feed: [latest] }: FollowingData): HomeFollowing | null {
+  const series = (latest?.items ?? []).filter((item): item is SeriesItem => item.kind === "series").slice(0, FOLLOWING_ROWS);
+  if (latest === undefined || series.length === 0) return null;
+  return {
+    week: latest.week,
+    final: !latest.notFinal,
+    cheerable: latest.cheerable,
+    items: series.map(({ id, manager, home, away, points }) => ({ id, managerId: manager.id, manager: manager.team, series: faceOff(home, away), points })),
+  };
+}
+
+/** The page's data: between the splits, or a series live, or the lineup and series of the week being played until it is final, then of the
+ *  week being picked for. All managers hides until the server keeps it (#764). */
 export function homeOf(reads: HomeReads): HomeData {
   const { facts, played, open, onSale, zone } = reads;
-  const latest = open?.week.squad ?? played?.week.squad;
+  // A wiped team is nobody's (spec/03): the open week's nine are the manager's only once saved for its split.
+  const latest = open && !open.week.startsAnew ? open.week.squad : played?.week.squad;
   const base = {
-    teamName: facts.teamName,
+    team: facts.teamName,
     hangul: facts.banner ?? undefined,
     favouriteTeam: facts.favouriteTeam,
     ...leaguesOf(reads),
     deadline: deadlineOf(reads),
-    following: null,
+    following: followingOf(reads.following),
     managers: [],
     week: weekOf(reads, new Set(latest ? allPicks(latest).map(pickKey) : [])),
   };
+  if (reads.between && played !== null) return { ...base, deadline: null, series: { week: played.week.gameweek, rows: [] }, ...breakOf(reads, reads.between) };
   const rowsOf = (series: readonly (ShownSeries | ToCome)[]) => series.map((one) => seriesRow(one, zone));
 
   if (played !== null && (!played.games.final || open === null)) {
@@ -163,6 +205,8 @@ export function homeOf(reads: HomeReads): HomeData {
   if (open === null) throw new Error("A team with no week played and none open has no Home.");
   const { week, schedule } = open;
   const { toCome } = shownWeek({ final: false, series: [] }, [], schedule, 0);
+  const own = { ...base, series: { week: week.gameweek, rows: rowsOf(toCome) }, state: "idle" as const, lineupWeek: week.gameweek };
+  if (week.startsAnew) return { ...own, lineup: [], bench: [] };
   const names = new Map(heldOf(week, onSale).map(({ pick, name }) => [pickKey(pick), name]));
-  return { ...base, series: { week: week.gameweek, rows: rowsOf(toCome) }, state: "idle", lineupWeek: week.gameweek, ...lineupOf(week.squad, week.armband, base.deadline?.buff, (pick) => names.get(pickKey(pick)) ?? pick.id, toCome) };
+  return { ...own, ...lineupOf(week.squad, week.armband, base.deadline?.buff, (pick) => names.get(pickKey(pick)) ?? pick.id, toCome) };
 }

@@ -1,11 +1,18 @@
-import { ArrowLink, Placeholder, SideSection } from "../../parts";
+import { LinkGo, Placeholder, SectionHead } from "../../parts";
 import type { HubNews } from "./types";
 import { moreOn, WORDS } from "./words";
 
-/** News: the source's latest LCK headlines, each with its thumbnail and date, linking out; then `More on <source> ↗`. */
+/**
+ * News (approved/lck-hub/, What binds 7 and 16): headed `News` with its source opposite; the source's latest
+ * headlines as ruled rows, each a small 16:9 picture, the headline, and under it the date with ↗, linking out; then
+ * `More on <source> ↗`.
+ */
 export function News({ news }: { news: HubNews }) {
   return (
-    <SideSection title={WORDS.news} note={news.source}>
+    <aside className="lck-hub__news">
+      <SectionHead className="lck-hub__news-head" noteClass="lck-hub__note" note={news.source}>
+        {WORDS.news}
+      </SectionHead>
       {news.headlines.map((h) => (
         <a key={h.headline} className="lck-hub__story" href={h.url} target="_blank" rel="noreferrer">
           <span className="lck-hub__thumb">
@@ -13,13 +20,13 @@ export function News({ news }: { news: HubNews }) {
           </span>
           <span>
             <b className="lck-hub__headline hover-line">{h.headline}</b>
-            <small className="quiet">{h.date} ↗</small>
+            <span className="lck-hub__story-date">{h.date} ↗</span>
           </span>
         </a>
       ))}
       <div className="lck-hub__more">
-        <ArrowLink out={news.moreUrl}>{moreOn(news.source)}</ArrowLink>
+        <LinkGo out={news.moreUrl}>{moreOn(news.source)}</LinkGo>
       </div>
-    </SideSection>
+    </aside>
   );
 }

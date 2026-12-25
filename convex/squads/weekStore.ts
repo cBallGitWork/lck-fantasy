@@ -1,8 +1,8 @@
 // A manager's week saved (#523): transfers confirmed and undone, the lineup and Captain, and a buff,
 // each before the gameweek's deadline. Each checks the pure rules (spec/01, 03, 04, 06), then writes
 // the gameweek's picks and what was spent. Real and test managers alike call these and nothing else.
-// The pages call `myWeek`, `confirmTransfers`, `undoTransfers` and `saveTeam` (#814), and Transfers will
-// call `playBuff` for Remake (#752). Each reads or saves
+// The pages call `myWeek`, `confirmTransfers`, `undoTransfers` and `saveTeam` (#814), and Transfers
+// `playBuff` for Remake (#752). Each reads or saves
 // for the signed-in account, read from the sign-in and never from an argument (SQ-809); a test manager,
 // who never signs in, runs the same save for his own account from server code
 // (convex/admin/testManagerDeadline.ts).
@@ -11,16 +11,17 @@ import type { Doc } from "../_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { refuse } from "../refusal";
-import { deadlinePassed, gameweeksOf, openGameweek } from "../gameweeks/gameweek";
+import { deadlinePassed, openGameweek } from "../gameweeks/gameweek";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
-import { findSeason, marketAt, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs, settingsOf } from "../world/season";
+import { settledGameweeksOf } from "../world/gameweekSettings";
+import { findSeason, marketAt, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
 import { bankAfterTransfers, priceOf, priciestStarter, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, freesTransfers, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
 import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
-import { buffPlaysOf, buffRules, buyPricesIn, passArmband, playedBuff, startsAnew, storedWeek, transfersAt, transferWeek, transfersIn, weekRules, writeWeek } from "./storedWeek";
+import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, weekRules, writeWeek } from "./storedWeek";
 import { transfersOpen, type TransferGameweek } from "./transfers";
 
 /** Why a save was refused, for the screen to say; never a silent no. */
@@ -93,26 +94,39 @@ export async function requireAccount(ctx: MutationCtx, args: { competition: stri
 
 /** The gameweek being picked for, refused once its deadline has passed or while an earlier one's is
  *  still to come; with the account's entry, the gameweek's prices and roster, and its squad as it
- *  stands, each pick on the team the roster lists him with now (spec/01; Craig, 8 Dec 2026). In a
- *  later split's first week, once its window opens, the Split 1 team can't be changed until a new one
- *  is saved (spec/03, Between the splits); `newTeam` is that save, refused once one is. */
-export async function openWeek(ctx: MutationCtx, { account, at, season, competition }: Saver, args: WeekArgs, newTeam = false) {
+ *  stands, each pick on the team the roster lists him with now (spec/01; Craig, 8 Dec 2026). A
+ *  later split wipes every team, so nothing can be changed until a new one is saved, in its first week or
+ *  any after it (spec/03, Between the splits). */
+export async function openWeek(ctx: MutationCtx, saver: Saver, args: WeekArgs) {
+  const { stored, ...open } = await openedWeek(ctx, saver, args);
+  if (stored === null) throw refuseWeek({ rule: "noTeamYet", gameweek: args.gameweek });
+  return { ...open, stored: { ...stored, squad: onRoster(stored.squad, open.roster) } };
+}
+
+/** `openWeek` for a split's new team: refused once one is saved. */
+export async function openNewTeamWeek(ctx: MutationCtx, saver: Saver, args: WeekArgs) {
+  const { stored, ...open } = await openedWeek(ctx, saver, args);
+  if (stored !== null) throw refuseWeek({ rule: "teamSaved", gameweek: args.gameweek });
+  return open;
+}
+
+async function openedWeek(ctx: MutationCtx, { account, at, season, competition }: Saver, args: WeekArgs) {
   const entry = await entryOf(ctx, account, season._id);
   if (entry === null) throw refuseWeek({ rule: "noEntry" });
-  const gameweeks = await gameweeksOf(ctx, season._id);
+  const gameweeks = await settledGameweeksOf(ctx, season);
   const gameweek = gameweeks.find((one) => one.number === args.gameweek);
   if (gameweek === undefined) throw new Error(`No gameweek ${args.gameweek} in ${competition.name} ${season.year}.`);
   if (deadlinePassed(gameweek.deadline, at)) throw refuseWeek({ rule: "deadlinePassed", gameweek: gameweek.number });
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   if (before !== undefined && at < before.deadline) throw refuseWeek({ rule: "notOpen", gameweek: gameweek.number });
-  const stored = await storedWeek(ctx, entry._id, gameweek.number);
-  if (stored === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek.number}.`);
-  const anew = startsAnew(gameweeks, gameweek, stored.savedFor);
-  if (anew) refuseLocked(transferWeek(season, gameweeks, gameweek, entry, competition.timeZone), at);
-  if (anew !== newTeam) throw refuseWeek({ rule: anew ? "noTeamYet" : "teamSaved", gameweek: gameweek.number });
+  const stored = await storedWeek(ctx, entry._id, gameweeks, gameweek.number);
+  const window = transferWeek(gameweeks, gameweek, await teamFrom(ctx, entry._id, gameweeks, gameweek.number), competition.timeZone);
+  if (stored === null) {
+    requireWiped(entry, gameweeks, gameweek.number);
+    refuseLocked(window, at);
+  }
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  const buyPrices = await buyPricesIn(ctx, gameweeks, gameweek, stored);
-  return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, prices, roster, stored: { ...stored, squad: onRoster(stored.squad, roster), buyPrices } };
+  return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, window, prices, roster, stored };
 }
 
 /** Refused while the gameweek's transfers are shut: between the splits, or while it loads (spec/03). */
@@ -147,11 +161,11 @@ export const confirmTransfers = mutation({
 
 /** `confirmTransfers` for `saver`. */
 export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: WeekArgs & { transfers: Transfer[] }) {
-  const { at, season, zone, entry, gameweeks, gameweek, prices, roster, stored } = await openWeek(ctx, saver, args);
+  const { at, zone, entry, gameweeks, gameweek, window, prices, roster, stored } = await openWeek(ctx, saver, args);
   if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
-  refuseLocked(transferWeek(season, gameweeks, gameweek, entry, zone), at);
+  refuseLocked(window, at);
   refuseOnMarket(args.transfers.flatMap((t) => [t.out, t.in]), prices, roster);
-  const rules = weekRules(season, gameweek);
+  const rules = weekRules(gameweek);
   const problems = transferProblems(stored.squad, args.transfers, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "transfers", problems });
   const bank = entry.bank === null ? null : bankAfterTransfers(entry.bank, args.transfers, prices, stored.buyPrices);
@@ -177,7 +191,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: 
   const squad = arrangeByRole(stored.squad, args.transfers);
   await writeWeek(ctx, entry._id, gameweek.number, { squad, armband: passArmband(stored, squad), buyPrices });
   if (bank !== null) await ctx.db.patch(entry._id, { bank });
-  const { free, hits, hit } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number, zone);
+  const { free, hits, hit } = await transfersAt(ctx, gameweeks, entry, gameweek.number, zone);
   return { confirm, bank, free, hits, hit };
 }
 
@@ -198,7 +212,7 @@ function armbandBefore(before: Armband, now: Armband, squad: Squad, prices: Pric
 export const undoTransfers = mutation({
   args: { ...weekArgs, confirm: v.number() },
   handler: async (ctx, args) => {
-    const { season, zone, entry, gameweeks, gameweek, prices, roster, stored } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
+    const { zone, entry, gameweeks, gameweek, prices, roster, stored } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
     const rows = await transfersIn(ctx, entry._id, gameweek.number);
     if (rows.length === 0) throw refuseWeek({ rule: "nothingToUndo" });
     const latest = Math.max(...rows.map((row) => row.confirm));
@@ -214,7 +228,7 @@ export const undoTransfers = mutation({
     for (const row of undone) await ctx.db.delete(row._id);
     const bank = entry.bank === null ? null : entry.bank + undone.reduce((total, row) => total + row.inPrice - row.outPrice, 0);
     if (bank !== null) await ctx.db.patch(entry._id, { bank });
-    const { free, hits, hit } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number, zone);
+    const { free, hits, hit } = await transfersAt(ctx, gameweeks, entry, gameweek.number, zone);
     return { bank, free, hits, hit };
   },
 });
@@ -255,7 +269,7 @@ export async function saveLineupFor(ctx: MutationCtx, saver: Saver, args: WeekAr
   const same = sent.length === held.size && new Set(sent.map(pickKey)).size === held.size && offRoster(sent, held).length === 0;
   if (!same) throw refuseWeek({ rule: "notYourSquad" });
   const armband: Armband = args.secondCaptain === undefined ? { captain: args.captain } : { captain: args.captain, secondCaptain: args.secondCaptain };
-  const problems = [...squadProblems(args.squad, { ...weekRules(season, gameweek).squad, teamCap: null }), ...armbandProblems(args.squad, armband)];
+  const problems = [...squadProblems(args.squad, { ...weekRules(gameweek).squad, teamCap: null }), ...armbandProblems(args.squad, armband)];
   if (problems.length > 0) throw refuseWeek({ rule: "lineup", problems });
   const doubleCaptain = (await playedBuff(ctx, entry._id, gameweek.number, season.settings.buffs))?.effect === "doubleCaptain";
   if (doubleCaptain !== (args.secondCaptain !== undefined)) throw refuseWeek({ rule: "secondCaptain", doubleCaptain });
@@ -273,7 +287,7 @@ export const playBuff = mutation({
 
 /** `playBuff` for `saver`. */
 export async function playBuffFor(ctx: MutationCtx, saver: Saver, args: WeekArgs & { buff: string | null }) {
-  const { season, zone, entry, gameweeks, gameweek, prices, stored } = await openWeek(ctx, saver, args);
+  const { season, entry, gameweeks, gameweek, window, prices, stored } = await openWeek(ctx, saver, args);
   const plays = await buffPlaysOf(ctx, entry._id);
   if (args.buff === null) {
     const played = plays.find((play) => play.gameweek === gameweek.number);
@@ -286,7 +300,7 @@ export async function playBuffFor(ctx: MutationCtx, saver: Saver, args: WeekArgs
   }
   const held = season.settings.buffs.find((one) => one.name === args.buff);
   if (held === undefined) throw refuseWeek({ rule: "noSuchBuff", buff: args.buff });
-  const rules = buffRules(season, gameweeks, gameweek, plays, transferWeek(season, gameweeks, gameweek, entry, zone));
+  const rules = buffRules(season, gameweeks, gameweek, plays, window);
   const problems = buffProblems(rules.buffs.find((buff) => buff.id === held.name)!, rules.plays, rules.gameweek);
   if (problems.length > 0) throw refuseWeek({ rule: "buff", problems });
   await ctx.db.insert("buffPlays", { entry: entry._id, gameweek: gameweek.number, buff: held.name });
@@ -314,18 +328,18 @@ export const myWeek = query({
 /** `entry`'s open week, as `myWeek` returns it. */
 async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "account" | "at">, entry: Doc<"entries">) {
   const at = await now(ctx);
-  const gameweeks = await gameweeksOf(ctx, season._id);
+  const gameweeks = await settledGameweeksOf(ctx, season);
   const gameweek = openGameweek(gameweeks, at);
   if (gameweek === undefined) return null;
-  const stored = await storedWeek(ctx, entry._id, gameweek.number);
-  if (stored === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek.number}.`);
+  const team = await storedWeek(ctx, entry._id, gameweeks, gameweek.number);
+  const shown = team ?? (await lastTeam(ctx, entry._id, gameweek.number));
+  if (shown === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek.number}.`);
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  const squad = onRoster(stored.squad, roster);
-  const buyPrices = await buyPricesIn(ctx, gameweeks, gameweek, stored);
-  const window = transferWeek(season, gameweeks, gameweek, entry, competition.timeZone);
-  const { free, hits, hit, unlimited } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number, competition.timeZone);
+  const squad = onRoster(shown.squad, roster);
+  const window = transferWeek(gameweeks, gameweek, await teamFrom(ctx, entry._id, gameweeks, gameweek.number), competition.timeZone);
+  const { free, hits, hit, unlimited } = await transfersAt(ctx, gameweeks, entry, gameweek.number, competition.timeZone);
   const made = await transfersIn(ctx, entry._id, gameweek.number);
-  const rules = weekRules(season, gameweek);
+  const rules = weekRules(gameweek);
   const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id), window);
   const playedEarlier = (buff: string) => {
     const play = buffs.plays.find((one) => one.buffId === buff && one.splitId === buffs.gameweek.splitId && one.gameweekId !== buffs.gameweek.id);
@@ -340,27 +354,30 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
     deadline: gameweek.deadline,
     /** The deadline after, for a page left open past this one; null in the last gameweek. */
     nextDeadline: gameweeks.find((one) => one.number === gameweek.number + 1)?.deadline ?? null,
-    /** A later split's first week with no team saved for it yet: `squad` is the split before's (spec/03). */
-    startsAnew: startsAnew(gameweeks, gameweek, stored.savedFor),
+    /** No team saved for this split yet, in its first week or any after it: `squad` is the split before's,
+     *  wiped, and scores nothing (spec/03). */
+    startsAnew: team === null,
     squad,
-    armband: stored.armband,
+    armband: shown.armband,
     /** The buff played this gameweek, by name; and each buff with why it can't be played now, if it can't, and the
      *  earlier gameweek of this split it was played in, if it was. */
     buff: buffs.plays.find((play) => play.gameweekId === buffs.gameweek.id)?.buffId ?? null,
     buffs: buffs.buffs.map((buff) => ({ name: buff.name, effect: buff.effect, problems: buffProblems(buff, buffs.plays, buffs.gameweek), playedIn: playedEarlier(buff.id) })),
     bank: entry.bank,
-    /** What each of the nine sells for now (spec/02, Selling). */
-    sells: allPicks(squad).map((pick) => ({ ...pick, won: requireSellingPrice(pick, prices, buyPrices) })),
+    /** What each of the nine sells for now (spec/02, Selling); a wiped team's are its prices now. */
+    sells: allPicks(squad).map((pick) => ({ ...pick, won: team === null ? requirePrice(pick, prices) : requireSellingPrice(pick, prices, team.buyPrices) })),
     /** `raise` is how far below zero this stage lets the bank go (spec/10). */
     rules: { squad: rules.squad, raise: rules.raise },
     transfers: {
       /** When this gameweek's transfers open; null once they have. */
       opensAt: transfersOpen(window, at) ? null : window.opensAt,
+      /** The gameweek is its split's first, so shut transfers are the break's, not an hour's loading. */
+      opensSplit: window.opensSplit,
       /** Free and unlimited: a split's or the manager's own first week, or Remake on. */
       unlimited,
       /** Free transfers still to use. */
       freeLeft: unlimited ? free : Math.max(0, free - made.length),
-      hitPoints: settingsOf(season, gameweek).settings.transfers.hitPoints,
+      hitPoints: gameweek.runsUnder.settings.transfers.hitPoints,
       hits,
       hit,
       /** Each confirm in order, with its transfers; only the last can be undone. */

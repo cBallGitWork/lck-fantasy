@@ -25,6 +25,8 @@ export interface SoldFrom {
  * it is a thin bench row: its order, `+` on the dashed place, its line. On a phone it is a short row: the icon, `+` on
  * the dashed place, its line, and its role over the line only where the two differ (the Flex's).
  *
+ * With no `onSelect` it is shut (approved/between-splits/, What binds 3): a thin solid edge, no `+` and nothing to tap.
+ *
  * Transfers' (approved/transfers/, What binds 3 and 20) is `sold`: the whole slot is dashed, not the place; who left
  * stands under the line in lowered ink; and it holds two keys, `↺` that puts him back and `+` that fills it.
  */
@@ -48,24 +50,25 @@ export function EmptySlot({
   inPlay?: boolean;
   /** Who was sold out of it: the slot is his until it is filled. */
   sold?: SoldFrom;
-  /** Puts the slot in play: a tap on it, or on a sold slot its `+`. */
-  onSelect: () => void;
+  /** Puts the slot in play: a tap on it, or on a sold slot its `+`. None while nobody can pick. */
+  onSelect?: () => void;
 }) {
   const bench = benchOrder !== undefined;
   /** A sold slot's `+` is a key of its own; an empty one's is the mark alone, the slot being the key. */
-  const plus = sold && { label: sold.fillLabel, onClick: onSelect };
+  const plus = sold && onSelect && { label: sold.fillLabel, onClick: onSelect };
   return (
     <div
       className={cx(
         "starter-slot starter-slot--short",
-        !sold && "starter-slot--key",
+        !sold && onSelect && "starter-slot--key",
+        !onSelect && "empty-slot--shut",
         "empty-slot",
         bench && "starter-slot--bench",
         role !== takes && "empty-slot--named",
         inPlay && "starter-slot--tapped",
         sold && "empty-slot--sold",
       )}
-      {...(sold ? { role: "group" } : selectable(onSelect, inPlay))}
+      {...(sold || !onSelect ? { role: "group" } : selectable(onSelect, inPlay))}
       aria-label={emptySaid(role, takes)}
     >
       <div className="starter-slot__role">
@@ -74,7 +77,7 @@ export function EmptySlot({
       </div>
       <span className="empty-slot__place">
         {icon !== undefined && <span className="empty-slot__icon">{icon}</span>}
-        <QuietKey mark="plus" className="empty-slot__plus" {...plus} />
+        {onSelect && <QuietKey mark="plus" className="empty-slot__plus" {...plus} />}
       </span>
       <span className="empty-slot__takes">{takes}</span>
       {sold && (
@@ -85,7 +88,7 @@ export function EmptySlot({
           <QuietKey mark="back" size="slot" className="empty-slot__back" label={sold.backLabel} onClick={sold.onBack} />
         </>
       )}
-      <QuietKey mark="plus" size="slot" className="empty-slot__key" {...plus} />
+      {onSelect && <QuietKey mark="plus" size="slot" className="empty-slot__key" {...plus} />}
     </div>
   );
 }

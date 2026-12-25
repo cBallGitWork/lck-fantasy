@@ -46,9 +46,11 @@ function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplie
         <span>{item.home}</span> <span className="following__score num">{score(item.score)}</span> <Crest team={item.away} size={crest} />
         <span>{item.away}</span>
       </div>
-      <div className="following__when">
-        {WORDS.ended} <Time {...item.ended} sans />
-      </div>
+      {item.ended && (
+        <div className="following__when">
+          {WORDS.ended} <Time {...item.ended} sans />
+        </div>
+      )}
       <Who manager={item.manager} />
       <div className="following__pts">
         <b className="num">{pointsOf(item.points)}</b> <span>{WORDS.pts}</span>

@@ -35,7 +35,8 @@ const followRow = (ctx: QueryCtx, follower: Id<"managers">, followed: Id<"manage
 const blockRow = (ctx: QueryCtx, blocker: Id<"managers">, blocked: Id<"managers">) =>
   ctx.db.query("blocks").withIndex("by_blocker", (q) => q.eq("blocker", blocker).eq("blocked", blocked)).unique();
 
-const followsOf = (ctx: QueryCtx, follower: Id<"managers">) => ctx.db.query("follows").withIndex("by_follower", (q) => q.eq("follower", follower)).collect();
+/** Everyone `follower` follows or has asked to. */
+export const followsOf = (ctx: QueryCtx, follower: Id<"managers">) => ctx.db.query("follows").withIndex("by_follower", (q) => q.eq("follower", follower)).collect();
 
 /** What the rules need of two managers: all `mine` follows, which the cap counts, and what stands between them. */
 async function between(ctx: QueryCtx, mine: Id<"managers">, theirs: Id<"managers">): Promise<{ follows: Doc<"follows">[]; blocks: Doc<"blocks">[] }> {

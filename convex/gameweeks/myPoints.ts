@@ -48,6 +48,7 @@ export interface PlayedPick {
 export interface PlayedWeekSeries {
   id: Id<"series">;
   startedAt: number;
+  endedAt: number;
   teams: [string, string];
   score: [number, number];
   /** It is final, or its week is: until then its points are provisional (spec/11, Final). */
@@ -109,6 +110,7 @@ export const playedGames = query({
       return {
         id,
         startedAt,
+        endedAt: stored.endedAt,
         teams,
         score: stored.score as [number, number],
         final: final || isFinalSeries(stored, season.settings.settled, at),

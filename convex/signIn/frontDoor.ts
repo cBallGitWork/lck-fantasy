@@ -42,7 +42,7 @@ export const frontDoor = query({
 });
 
 /** Each team once, by code, at its current row: the row Save team's favourite team names. */
-function teamsByCode(codes: Map<Id<"teams">, string>): { id: Id<"teams">; code: string }[] {
+export function teamsByCode(codes: Map<Id<"teams">, string>): { id: Id<"teams">; code: string }[] {
   const first = new Map<string, Id<"teams">>();
   for (const [id, code] of codes) if (!first.has(code)) first.set(code, id);
   return [...first].map(([code, id]) => ({ id, code }));

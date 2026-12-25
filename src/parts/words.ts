@@ -270,6 +270,21 @@ export function tierHangul(tier: Tier): string | null {
 /** A squad page once the season's last deadline has passed: nothing is left to pick. */
 export const SEASON_OVER = { title: "The season's over", line: "Every deadline has passed." } as const;
 
+/** `Split 1 is over`: every page's line between the splits (spec/03; approved/between-splits/). */
+export const splitOver = (split: string) => `${split} is over`;
+
+/** The pages' words between the splits (approved/between-splits/). */
+export const BREAK_WORDS = {
+  transfersOpen: "Transfers open",
+  /** The front door's, as a visitor has nobody to transfer. */
+  pickingOpens: "Picking opens",
+  firstDeadline: "First deadline",
+  seasonPoints: "Season points",
+  points: "Points",
+  /** The seven, over their rows on a phone. */
+  team: "Team",
+} as const;
+
 /** The Captain's mark: the letter on the round gold C, and its name for a screen reader (spec/04, The name). */
 export const CAPTAIN_MARK = { letter: "C", name: "Captain" } as const;
 

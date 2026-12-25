@@ -25,6 +25,11 @@
   min-width: 0;
   padding: var(--s-3) 0 var(--s-5);
 }
+/* Between the splits with no dates out: nothing under Overall, so it stays by the name. */
+.home__head--over .home__team {
+  justify-content: flex-start;
+  gap: var(--s-6);
+}
 /* The region's badge and the team's name: the name steps down a size as it grows, and wraps before it is cut. */
 .home__name {
   display: flex;
@@ -115,6 +120,38 @@
   .home__count-box .home__backdrop {
     width: calc(100% + 2 * var(--s-6));
   }
+}
+/* Between the splits (approved/between-splits/, Home): the split that is over, on its own line. */
+.home__over {
+  padding-top: var(--s-3);
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+.home__deadline--break {
+  display: flex;
+  flex-direction: column;
+}
+/* The season's points stand at the head's foot, level with the last deadline. */
+.home__season {
+  margin-top: auto;
+  border-top: var(--m-rule) solid var(--rule);
+}
+/* With no dates out it stands on the backdrop alone. */
+.home__count-box--over {
+  display: grid;
+  place-items: center;
+  height: var(--m-home-backdrop);
+  margin-top: 0;
+}
+.home__count-box--over .home__backdrop {
+  top: 0;
+}
+.home__count-box--over .home__over {
+  padding-top: 0;
+  font-size: var(--size-title);
 }
 /* The countdown, the biggest thing on the page; its units small. */
 .home__count {
@@ -331,6 +368,20 @@
 .home__column + .home__column {
   border-left: var(--m-rule) solid var(--rule);
 }
+/* Between the splits there is no object over them, so theirs is the page's heavy rule, and the three are equal. */
+.home__columns--break {
+  position: relative;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 calc(var(--s-7) * -1);
+  padding: 0 var(--s-7);
+  border-top: var(--m-rule-bold) solid var(--ink);
+}
+@media (max-width: 1240px) {
+  .home__columns--break {
+    margin: 0 calc(var(--s-6) * -1);
+    padding: 0 var(--s-6);
+  }
+}
 /* A block is a panel with no rule over the column's first. */
 .home__block {
   flex: none;
@@ -352,6 +403,11 @@
 }
 .home__feed {
   flex: 1 1 auto;
+}
+/* Between the splits they end where their rows do. */
+.home__columns--break .home__leagues,
+.home__columns--break .home__following {
+  flex: none;
 }
 /* The week's block: the total with Average and Highest either side. */
 .home__status {
@@ -549,6 +605,9 @@
     border-top: var(--m-rule) solid var(--rule);
     border-left: 0;
   }
+  .home__columns--break {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .home__stream {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -667,6 +726,8 @@
   .home__columns {
     display: flex;
     flex-direction: column;
+    margin: 0;
+    padding: 0;
     border-top: 0;
   }
   .home__column {

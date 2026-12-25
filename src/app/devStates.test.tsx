@@ -21,6 +21,13 @@ const KEY: Record<string, string> = {
   "transfers/confirm": "Confirm your transfers",
   "transfers/ask-remake": "Play Remake?",
   "transfers/remake": "On this week",
+  "between-splits/break": "Transfers open",
+  "between-splits/break-no-dates": "deadline-head__over\">Split 1 is over</b>",
+  "between-splits/break-transfers": "First deadline",
+  "between-splits/front-door": "Picking opens",
+  "between-splits/front-door-no-dates": "deadline-head__over\">LCK 2027</b>",
+  "between-splits/home": "Split 2 deadlines",
+  "between-splits/home-no-dates": "Season points",
   "points/points": "Zeus",
   "leagues/league": "Pub League",
   "leagues/overall": "Unkillable FC",
@@ -56,7 +63,7 @@ const KEY: Record<string, string> = {
   "compare/compare": "Chovy",
   "compare/pick": 'placeholder="Find a player"',
   "compare/coaches": "Ryu",
-  "price-changes/patch": "Week 4",
+  "price-changes/week-4": "Week 4",
   "settings/settings": 'value="Baron Steal Club"',
   "settings/display": "Time zone",
   "settings/emails": "Deadline reminder",
@@ -101,7 +108,7 @@ test.each(named)("$name opens at $url and shows its picture's key content", asyn
   const warn = vi.spyOn(console, "warn");
   expect(await htmlAt(url)).toContain(KEY[name]);
   expect(warn).not.toHaveBeenCalled();
-  expect(picture).toMatch(/^docs\/design\/approved\/[a-z-]+\/1440(-[\w-]+)?\.png$/);
+  expect(picture).toMatch(/^docs\/design\/approved\/[a-z-]+\/([a-z]+-)*1440(-[\w-]+)?\.png$/);
 });
 
 test.each(named)("$name never says Truck", async ({ url }) => {

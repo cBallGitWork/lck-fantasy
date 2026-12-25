@@ -1,5 +1,5 @@
 {
-  "note": "The test managers (spec/10, The road to launch, steps 1 and 2; spec/15, Test managers; Craig, 19 Nov 2026 on #400). plans: how many play each competition, by run: the sim's 1,000 in the LCK, and January's 400 in both regions, 300 LCK only, 300 LEC only. favouriteTeams: each team code's weight, like real fans, T1 and Gen.G most; a team not listed weighs otherTeams. countries: each country's weight, mostly Korea. names: made-up team and manager names, Korean and Western mixed, never a real player's or caster's. habits: how they play. convex/admin/testManagerStore.ts reads it.",
+  "note": "The test managers (spec/10, The road to launch, steps 1 and 2; spec/15, Test managers; Craig, 19 Nov 2026 on #400; the LEC's European, Craig, 24 Dec 2026 on #897). plans: how many play each competition, by run: the sim's 1,000 in the LCK, and January's 400 in both regions, 300 LCK only, 300 LEC only. regions: each competition's fans. A test manager's name, team name and country come from his group's first competition, so one who plays both regions is one person; each competition he plays gives him a favourite team by its own weights. favouriteTeams: each team code's weight, like real fans: T1 and Gen.G most in the LCK, G2, Fnatic and Karmine Corp in the LEC; a team not listed weighs otherTeams. countries: each country's weight, mostly Korea in the LCK, European in the LEC, each with a flag in data/flags/ there. names: made-up team and manager names, never a real player's or caster's: Korean and Western mixed in the LCK, European in the LEC. habits: how they play. convex/admin/testManagerStore.ts reads it.",
   "plans": {
     "sim": [{ "competitions": ["LCK"], "managers": 1000 }],
     "january": [
@@ -8,42 +8,87 @@
       { "competitions": ["LEC"], "managers": 300 }
     ]
   },
-  "favouriteTeams": { "T1": 30, "GEN": 20, "HLE": 12, "DK": 10, "KT": 8 },
-  "otherTeams": 4,
-  "countries": {
-    "South Korea": 70,
-    "Vietnam": 5,
-    "United States": 4,
-    "Philippines": 3,
-    "China": 3,
-    "Japan": 2,
-    "United Kingdom": 3,
-    "Germany": 2,
-    "France": 2,
-    "Spain": 2,
-    "Poland": 2,
-    "Brazil": 2
-  },
-  "names": {
-    "teamFirst": [
-      "Drake Soul", "Elder", "Blue Buff", "Red Buff", "Nexus", "Baron", "Herald", "Rift", "Late Game", "Level 1", "Flash", "Ramyun",
-      "Soju", "PC Bang", "Hangang", "Gangnam", "Busan", "Wardless", "Dive", "Split Push", "Gochujang", "Kimbap", "Night Owl", "Inhib",
-      "Tteokbokki", "Chimaek", "Mapo", "Teamfight", "Backdoor", "Mid Prio", "Base Race", "Grubs"
-    ],
-    "teamLast": [
-      "Diff", "Enjoyers", "FC", "Gaming", "Club", "Crew", "Army", "Academy", "Squad", "United", "Five", "Merchants",
-      "Society", "Fan Club", "Believers", "Lads", "Kings", "Gap"
-    ],
-    "people": [
-      {
-        "given": ["Minjun", "Seoyeon", "Jiho", "Hayoon", "Dohyun", "Jiwoo", "Seojun", "Yuna", "Hyunwoo", "Eunji", "Taeyang", "Sora"],
-        "initials": ["K", "L", "P", "C", "J", "Y", "H", "S"]
+  "regions": {
+    "LCK": {
+      "favouriteTeams": { "T1": 30, "GEN": 20, "HLE": 12, "DK": 10, "KT": 8 },
+      "otherTeams": 4,
+      "countries": {
+        "South Korea": 70,
+        "Vietnam": 5,
+        "United States": 4,
+        "Philippines": 3,
+        "China": 3,
+        "Japan": 2,
+        "United Kingdom": 3,
+        "Germany": 2,
+        "France": 2,
+        "Spain": 2,
+        "Poland": 2,
+        "Brazil": 2
       },
-      {
-        "given": ["Tom", "Lily", "Jack", "Emma", "Lukas", "Sofia", "Mateo", "Chloe", "Finn", "Amelie", "Marco", "Nina"],
-        "initials": ["S", "M", "B", "T", "W", "R", "D", "F"]
+      "names": {
+        "teamFirst": [
+          "Drake Soul", "Elder", "Blue Buff", "Red Buff", "Nexus", "Baron", "Herald", "Rift", "Late Game", "Level 1", "Flash", "Ramyun",
+          "Soju", "PC Bang", "Hangang", "Gangnam", "Busan", "Wardless", "Dive", "Split Push", "Gochujang", "Kimbap", "Night Owl", "Inhib",
+          "Tteokbokki", "Chimaek", "Mapo", "Teamfight", "Backdoor", "Mid Prio", "Base Race", "Grubs"
+        ],
+        "teamLast": [
+          "Diff", "Enjoyers", "FC", "Gaming", "Club", "Crew", "Army", "Academy", "Squad", "United", "Five", "Merchants",
+          "Society", "Fan Club", "Believers", "Lads", "Kings", "Gap"
+        ],
+        "people": [
+          {
+            "given": ["Minjun", "Seoyeon", "Jiho", "Hayoon", "Dohyun", "Jiwoo", "Seojun", "Yuna", "Hyunwoo", "Eunji", "Taeyang", "Sora"],
+            "initials": ["K", "L", "P", "C", "J", "Y", "H", "S"]
+          },
+          {
+            "given": ["Tom", "Lily", "Jack", "Emma", "Lukas", "Sofia", "Mateo", "Chloe", "Finn", "Amelie", "Marco", "Nina"],
+            "initials": ["S", "M", "B", "T", "W", "R", "D", "F"]
+          }
+        ]
       }
-    ]
+    },
+    "LEC": {
+      "favouriteTeams": { "G2": 25, "FNC": 20, "KC": 18, "MKOI": 10, "VIT": 8, "TH": 6 },
+      "otherTeams": 4,
+      "countries": {
+        "France": 16,
+        "Germany": 14,
+        "Spain": 14,
+        "United Kingdom": 12,
+        "Poland": 8,
+        "Sweden": 5,
+        "Denmark": 5,
+        "Netherlands": 5,
+        "Italy": 5,
+        "Portugal": 4,
+        "Belgium": 4,
+        "Greece": 3,
+        "Norway": 3,
+        "Ireland": 2
+      },
+      "names": {
+        "teamFirst": [
+          "Drake Soul", "Elder", "Nexus", "Baron", "Herald", "Rift", "Late Game", "Level 1", "Flash", "Teamfight", "Backdoor", "Base Race",
+          "Grubs", "Split Push", "Wardless", "Dive", "Croissant", "Paella", "Tapas", "Kebab", "Döner", "Bratwurst", "Schnitzel", "Pierogi",
+          "Frites", "Espresso", "Fika", "Bocadillo", "Pub Quiz", "Tea Time", "Night Bus", "Away End"
+        ],
+        "teamLast": [
+          "Diff", "Enjoyers", "FC", "Gaming", "Club", "Crew", "Army", "Academy", "Squad", "United", "Five", "Society",
+          "Fan Club", "Believers", "Lads", "Kings", "Gap", "Ultras", "Athletic", "Wanderers"
+        ],
+        "people": [
+          {
+            "given": ["Lukas", "Sofia", "Mateo", "Chloe", "Finn", "Amelie", "Marco", "Nina", "Tom", "Emma", "Jakub", "Zofia"],
+            "initials": ["M", "B", "S", "D", "K", "R", "L", "W"]
+          },
+          {
+            "given": ["Pablo", "Lucia", "Louis", "Camille", "Erik", "Freja", "Luca", "Giulia", "Daan", "Sanne", "Felix", "Mia"],
+            "initials": ["V", "N", "G", "H", "P", "E", "A", "C"]
+          }
+        ]
+      }
+    }
   },
   "habits": { "bankChance": 0.3, "hitChance": 0.15, "buffChance": 0.25, "unlimitedTransfers": 3, "shortlist": 3 }
 }

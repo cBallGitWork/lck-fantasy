@@ -23,7 +23,7 @@ import {
   type SignIn,
   type SlotSeries,
 } from "../../parts";
-import { BENCH_SLOTS, firstSort, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
+import { benchName, BENCH_SLOTS, firstSort, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
 import { PlayerList, type ListFilters } from "./PlayerList";
 import {
   add,
@@ -42,7 +42,7 @@ import {
   type GuestPlayer,
 } from "./pick";
 import { continueSignIn, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
-import { benchPlace, joinedCheer, WORDS } from "./words";
+import { joinedCheer, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
 /** What Save team hands the host: the squad and the sign-up answers; who saves is the sign-in's. */
@@ -252,7 +252,7 @@ export function FrontDoor(props: FrontDoorProps) {
         <EmptySlot
           key={slot}
           icon={benchOrder === undefined ? <RoleIcon role={slot as keyof typeof ROLE_NAME} solid unread /> : undefined}
-          role={benchOrder === undefined ? ROLE_NAME[slot as keyof typeof ROLE_NAME] : benchPlace(benchOrder)}
+          role={benchOrder === undefined ? ROLE_NAME[slot as keyof typeof ROLE_NAME] : benchName(benchOrder)}
           takes={takes}
           benchOrder={benchOrder}
           inPlay={inPlay === slot}

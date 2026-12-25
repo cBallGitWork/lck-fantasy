@@ -13,3 +13,5 @@ The Rift: the map, the tiles, the shirts, the role icons and the bench. Import t
 - `sort.ts`: how a list of players to pick from is sorted, one with no figure yet last.
 - `words.ts`: the Rift's words, and those the squad's screens share: `SQUAD_WORDS`, a role's players as a group (`ROLE_PLURAL`), and the player lists' (`LIST_WORDS`, `SORT_WORDS`, `sortLabel`, `teamLabel`, `keyFor`).
 - `BenchBar.tsx`: the bench, a panel on the Rift's ground, its tiles (`BenchTile`: the Rift's own `Tile` under its order and role, `1. Mid`, as FPL's bench and its `1. DEF`; it can be chosen). No swap key: tap one bench player, then the other (Craig, 16 Nov 2026).
+- `EmptySquad.tsx`: the squad between the splits, on Pick Team, Transfers and the front door: seven shut slots and the bench's two, nothing to tap (`docs/design/approved/between-splits/`).
+- `BreakPage.tsx`: Pick Team and Transfers between the splits, the same page under each one's name.

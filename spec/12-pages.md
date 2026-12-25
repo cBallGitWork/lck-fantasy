@@ -249,6 +249,11 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 - A signed-in manager with no team yet sees the pick-a-team start on Home, as a visitor does
   (Craig, 8 Dec 2026).
+- **Between the splits** ([spec/03](03-transfers.md#between-the-splits)), a manager who played the
+  split just ended sees how they finished, though their team is wiped: Overall, season points, the
+  last week, leagues and Following, with `Split 1 is over`, when transfers open and the next split's
+  deadlines, once the dates are known. No lineup, Pick Team or Transfers buttons. The picture is
+  `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
 - Any signed-out action, such as Follow or opening Points or Leagues, opens one small window with
   two ways on: Log in, for a returning manager, and Pick a team, for someone new. After Log in they
   land where they clicked (Craig, 9 Dec 2026). Live opens it too (Craig, 23 Dec

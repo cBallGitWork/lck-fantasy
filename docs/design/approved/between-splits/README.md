@@ -13,7 +13,7 @@ What [Pick Team](../pick-team/) and [Transfers](../transfers/) show from the end
 | `390-lec.png`, `page.html?r=lec&p=transfers` at 390 | Transfers on a phone, the LEC |
 | `390-no-dates-lec.png`, `page.html?r=lec&d=none` at 390 | No dates yet, on a phone |
 
-## What binds
+## What binds on Pick Team and Transfers
 
 1. **Head, left:** the page's name, then `Split 1 is over` (`Spring is over`).
 2. **Head, right**, on the backdrop: `Transfers open`, the date and your local time (`7 Jul 8:45am`), and the countdown to it. With no dates yet it is `Split 1 is over` alone, and the left has only the page's name.
@@ -22,11 +22,31 @@ What [Pick Team](../pick-team/) and [Transfers](../transfers/) show from the end
 5. **The side column:** the season (`LCK 2027`) with the tier's crest, `Overall ›`, the tier and your rank; `Points ›` and the season's points; then the next split's name and its first deadline. With no dates yet the last block is left out. The tier is the season's, so it never stands under a split's name ([spec/08](../../../../spec/08-leagues.md#overall-tiers)).
 6. **On a phone** the side column comes first, then `Team` and `Bench`.
 
+## Home
+
+**Approved:** Craig, 25 Dec 2026, "Yes, open it". The approved [Home](../home/) in this state; what isn't named here is as it is there. The numbers and dates are made up.
+
+| File | Shows |
+|---|---|
+| `home-1440.png`, `home.html` | The LCK, Split 1 over |
+| `home-1440-lec.png`, `home.html?r=lec` | The LEC, Spring over |
+| `home-1440-no-dates.png`, `home.html?d=none` | The next split's dates not out yet |
+| `home-390.png`, `home-390-lec.png`, `home-390-no-dates-lec.png` | The same at 390 |
+
+1. **Head, right:** `Split 1 is over`, `Transfers open` with its date and time, the countdown on the backdrop, then `Season points`. With no dates yet, `Split 1 is over` stands on the backdrop alone, over `Season points`.
+2. **Head, left:** the name and Overall as on Home. After a later split, your rank in the split just ended stays on its second line under Overall. Then `Split 2 deadlines` (`Summer deadlines`), left out with no dates yet.
+3. **Gone:** Pick Team and Transfers, on a phone too, so no pinned bar; Free transfers; the warning; the lineup and bench; the week's series; Most captained, bought and sold.
+4. **Three equal columns:** the split's last week (`Week 11`, never `Road to MSI`) over All managers, with Star and Flop only; Leagues; Following. Leagues and Following end where their rows do, never stretched.
+5. **Cheer / Jeer** stays, as it is open until the next week starts ([spec/14](../../../../spec/14-following.md#cheers-and-jeers)).
+6. **On a phone:** the head, the split's deadlines, the last week, Leagues, Following, All managers.
+7. **Who sees it:** a manager who played the split just ended ([spec/12](../../../../spec/12-pages.md#home)).
+
 ## Controls
 
 - **Overall ›**: Leagues, on Overall. **Points ›**: Points, on the split's last week.
 
 ## Not drawn
 
+- Home for a manager who signs up in the break: no rank or points to show.
 - The two weeks when transfers are open: the empty squad to pick from.
 - The signed-out page in the break, which carries the same `Transfers open` date.

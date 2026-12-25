@@ -96,6 +96,7 @@ function followed(who: keyof typeof FOLLOWED_WEEK3) {
 const following = (final: boolean): HomeFollowing => ({
   week: 3,
   final,
+  cheerable: true,
   items: [followed("minji"), followed("dan"), followed("jae")],
   received: { cheer: "jeer", line: "Sell your bot laner", from: MANAGERS.minji.team, week: 3 },
 });

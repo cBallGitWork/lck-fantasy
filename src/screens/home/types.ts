@@ -67,6 +67,8 @@ export interface Received {
 export interface HomeFollowing {
   week: number;
   final: boolean;
+  /** Its rows can be cheered or jeered. */
+  cheerable: boolean;
   items: FeedItem[];
   received?: Received;
 }

@@ -18,6 +18,7 @@ vi.mock("convex/react", async (actual) => ({
     return args === "skip" || !getFunctionName(query).endsWith(":hasTeam") ? undefined : server.hasTeam;
   },
   useQueries: () => ({}),
+  useMutation: () => async () => null,
 }));
 
 // A static render never moves on, so where the page sends him is drawn instead.

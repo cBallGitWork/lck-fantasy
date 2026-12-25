@@ -4,6 +4,7 @@ import { cx } from "../util/cx";
 import "../display/Table.css";
 import "./SectionHead.css";
 import "./Panel.css";
+import "./Band.css";
 
 /**
  * A panel: a section with no box round it (plate.md, Frame), a rule over it and its name in display
@@ -11,6 +12,7 @@ import "./Panel.css";
  * more than its name, laid in a row at the body's size, as Home's object.
  * `titleAs="div"` draws the title as a row, not a heading, where `label` names the panel and the title
  * is more than its name (Home's live band: `Live`, the score, the game).
+ * `band` stands the head on a band in place of the rule over it (plate.md, Parts).
  * `panel__rows` on a table gives it the ruled 40px rows, the panel's width.
  */
 export function Panel({
@@ -19,6 +21,7 @@ export function Panel({
   sub,
   label,
   flush,
+  band,
   go,
   className,
   children,
@@ -31,15 +34,16 @@ export function Panel({
   sub?: ReactNode;
   label?: string;
   flush?: boolean;
+  band?: boolean;
   /** A link at the band's right, as Home's `Points ›` (approved/home/). */
   go?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <section className={cx("panel", flush && "panel--flush", className)} aria-label={label}>
+    <section className={cx("panel", flush && "panel--flush", band && "panel--band", className)} aria-label={label}>
       {title && (
-        <Title className="panel__title">
+        <Title className={cx("panel__title", band && "band")}>
           {title}
           {sub && <span className="panel__sub">{sub}</span>}
           {go && <span className="panel__go">{go}</span>}

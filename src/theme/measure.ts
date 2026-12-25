@@ -180,6 +180,10 @@ export const measure = {
   teamBarWide: 6,
   /** Home's stream picker, beside the stream (approved/home/, What binds 2). */
   streamPicker: 296,
+  /** A section's head on its band, a card's a step lower, and the strip over a group inside a section (plate.md, Parts). */
+  band: 48,
+  bandCard: 44,
+  strip: 30,
   /** A panel's grey sub-band over its rows (`Week 3`, `Next`, `Your players`), approved/home/. */
   rowSub: 28,
   /** The new look's shared parts (approved/home/; plate.md, Parts). A shirt on a tile of its team's colour:

@@ -12,8 +12,10 @@ const size = {
   sub: 14,
   /** Body words, the top bar's pages, a section head, a key. */
   body: 16,
-  /** A player's name in a row; a row's main words. */
+  /** A player's name in a row; a row's main words; a band's head on a phone and on a card. */
   lead: 18,
+  /** A section's head on its band. */
+  band: 20,
   /** A row's figure, a sub-head. */
   head: 22,
   /** The wordmark, a big figure in a row, a name on a card. */
@@ -54,9 +56,9 @@ const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buf
  *  second line, of the list's. A slot with a key of its own: its words and its price, of the slot's. */
 const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1, tilePhone: 78 / 356, tileCardPhone: 60 / 356, shirtPhone: 44 / 356, displayLetter: 0.72, phoneTotal: 0.21, doorDue: 0.055, doorCount: 0.135, doorCountLong: 0.075, doorCountBeside: 0.037, doorCode: 0.0508, doorNick: 0.0452, doorFacts: 0.0394, slotWords: 0.1065, slotPrice: 0.1275 } as const;
 
-/** SVG strokes, in the drawing's own units: the plain shirt's edge, a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line (approved/home/), and a tier crest's Unranked
+/** SVG strokes, in the drawing's own units: the plain shirt's edge, a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line and a shut section's arrow (approved/home/), and a tier crest's Unranked
  *  ring and the fine rim on its 48 blades (approved/tier-crests/). */
-const stroke = { shirt: 1.6, icon: 1.2, coin: 1.5, cut: 2, fact: 2, ring: 2.6, rim: 0.5 } as const;
+const stroke = { shirt: 1.6, icon: 1.2, coin: 1.5, cut: 2, fact: 2, arrow: 2.4, ring: 2.6, rim: 0.5 } as const;
 
 /** Frame shapes: a stream's picture, the same on Home and Live; the Rift, square at any width. Then a column's share of
  *  its row: a name's place beside a Series game's cell, and beside three of them (approved/series/, What binds 11). */

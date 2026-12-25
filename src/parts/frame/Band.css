@@ -1,0 +1,85 @@
+/* The band (plate.md, Parts): a section's head on a solid bar, its count, week or link standing on it. It carries its own
+   word colours, so what stands on it reads in both regions: the LEC's ink is navy, as its band is. */
+.band {
+  --ink: var(--band-ink);
+  --on-ink: var(--band);
+  --quiet: var(--band-ink);
+  align-items: center;
+  min-height: var(--m-band);
+  margin-bottom: 0;
+  padding: 0 var(--s-4);
+  background: var(--band);
+  color: var(--band-ink);
+  font-size: var(--size-band);
+}
+/* The air over a band, wherever something stands above it. */
+* + .section-head.band,
+* + .side-section--band,
+* + .panel--band {
+  margin-top: var(--s-6);
+}
+/* A player's or a coach's card: a step smaller, inside the card's own sides. */
+.band--card {
+  min-height: var(--m-band-card);
+  font-size: var(--size-lead);
+}
+/* A section on a band has no rule over it: the band parts it from the one above. */
+.side-section.side-section--band,
+.panel.panel--band {
+  padding-top: 0;
+  border-top: 0;
+}
+/* A phone: edge to edge past the page's sides. */
+@media (max-width: 600px) {
+  .band:not(.band--card) {
+    margin-inline: calc(-1 * var(--s-4));
+    font-size: var(--size-lead);
+  }
+}
+
+/* The strip: a group inside a section (a day, a week), its label in the body's face. Its words are all in ink: the LEC's
+   quiet navy falls under 4.5:1 on it at the ground's blue end. */
+.strip {
+  --quiet: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--m-strip);
+  padding: 0 var(--s-3);
+  background: var(--strip);
+}
+@media (max-width: 600px) {
+  .strip {
+    margin-inline: calc(-1 * var(--s-4));
+    padding: 0 var(--s-4);
+  }
+}
+
+/* A section shut to its band on a phone: the band is the key, its whole width and height. */
+.fold__key {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--m-band);
+  margin: 0 calc(-1 * var(--s-4));
+  padding: 0 var(--s-4);
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+}
+/* The key fills the band edge to edge, so its focus ring is drawn inside it. */
+.fold__key:focus-visible {
+  outline-offset: calc(-1 * var(--s-1));
+}
+.fold__arrow {
+  flex: none;
+  width: var(--s-4);
+  height: var(--s-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-arrow);
+}
+.fold__key[aria-expanded="true"] .fold__arrow {
+  transform: rotate(180deg);
+}

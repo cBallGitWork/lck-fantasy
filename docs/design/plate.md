@@ -81,6 +81,8 @@ this table.
 | `--lower-head`, `--lower-head-far` | pale sky at 84% | navy at 86%, navy at 78% | the same in Compare's head figure, on its backdrop |
 | `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game in a player's week |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
+| `--band`, `--band-ink` | #4338A8, #FFFFFF | #0B1238, #FFFFFF | the band a section's head stands on, and its words |
+| `--strip` | pale sky at 14% | navy at 11% | the strip a group inside a section stands on: a day, a week, a table's head, Series' totals |
 | `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
 | `--rule` | pale sky at 28% | navy at 30% | thin rules |
 | `--act` | #FFA584 | #FF5A1F | where you act: the one filled key, the rule under a link |
@@ -105,13 +107,6 @@ this table.
 | `--disc` | #FFFFFF | #FFFFFF | the pale disc behind a crest that would sink into its ground |
 
 Pale sky is #DEE1F3, navy #0B1238.
-
-Two more join the table with the build that gives them their tokens (a test holds the table to the code):
-
-- `--band`, `--band-ink`: the band a section's head stands on, and its words. #4338A8 and #FFFFFF in
-  the LCK, #0B1238 and #FFFFFF in the LEC.
-- `--strip`: the strip a group inside a section stands on (a day, a week, a table's head, Series'
-  totals). Pale sky at 14% in the LCK, navy at 17% in the LEC.
 
 - The act colour is spent only where you act. A page has one filled key.
 - Green and red are a rise and a fall and nothing else, in both regions, always on the flat chip so
@@ -328,9 +323,10 @@ Every page is drawn at 390 in both regions.
 
 - Text 4.5:1 against its ground, large text and marks 3:1, in both regions. The values in this file
   are the pictures', measured as they went into `src/theme/` (24 Dec 2026); `theme.test.ts` holds
-  each pair. One fell short and was changed: the LEC's quiet words, #1F3A6E in the pictures, read
+  each pair. Two fell short and were changed: the LEC's quiet words, #1F3A6E in the pictures, read
   at 3.3:1 on the ground's blue end, so they are #13224F, the player card's own secondary navy
-  (4.6:1).
+  (4.6:1); and the LEC's strip, navy at 17% in the pictures, where ink read at 4.1:1, is at 11%
+  (4.6:1), and words on a strip are always ink.
 - Every target at least 24px on the desk, 44px on the phone.
 - Focus always shows.
 

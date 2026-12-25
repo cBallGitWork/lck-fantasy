@@ -32,7 +32,7 @@ describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)",
   const CAPTAIN_STATE = "captain-state";
   const PICK_TEAM_ONLY = ["Make Captain", "Swap with bench", WORDS.transferOut];
   /** The act row's own markup, the tabs' tables left out: History's words are not its keys'. */
-  const acts = (markup: string) => markup.slice(markup.indexOf('class="player-card__acts"'), markup.indexOf('class="player-card__body"'));
+  const acts = (markup: string) => markup.slice(markup.indexOf('class="full-card__acts"'), markup.indexOf('class="full-card__body"'));
 
   test("from Pick Team: Captain as a state, then Swap with bench, Sell and Compare", async () => {
     const markup = await htmlAt("/player/faker?from=pickTeam");

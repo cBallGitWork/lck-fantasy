@@ -27,33 +27,9 @@ test("a section head is an h2 with its note, if any, in a small", () => {
   expect(html(<SectionHead className="live__apart">The rest</SectionHead>)).toBe('<h2 class="section-head live__apart">The rest</h2>');
 });
 
-test("a series strip holds the last series with points, the rule, then the next with their length, the first in --ink", () => {
+test("a series strip is two halves, a cell three lines, a series' length written out", () => {
   const out = html(
     <SeriesStrip
-      past={[
-        { id: "w3-wed-1", week: 3, day: "Wed", opponent: "HLE", points: 12 },
-        { id: "w3-sat-2", week: 3, day: "Sat", opponent: "DK", points: 10, live: true },
-      ]}
-      next={[
-        { id: "w4-wed-2", week: 4, day: "Wed", opponent: "KT", bestOf: 3 },
-        { id: "w4-sat-1", week: 4, day: "Sat", opponent: "GEN", bestOf: 3 },
-      ]}
-    />,
-  );
-  expect(out).toMatch(/^<div class="series-strip">/);
-  // Each cell opens its series (spec/12-pages.md:88; UI-160).
-  for (const id of ["w3-wed-1", "w3-sat-2", "w4-wed-2", "w4-sat-1"]) expect(out).toContain(`href="/series/${id}"`);
-  expect(out).toContain('<span class="series-strip__when quiet">W3 · Wed</span><b class="series-strip__points num">12</b><span class="series-strip__when quiet">v HLE</span>');
-  expect(out).toContain('<b class="series-strip__points num">10<span class="tag tag--live">Live</span></b>');
-  expect(out.indexOf("v DK")).toBeLessThan(out.indexOf('<span class="series-strip__now"></span>'));
-  expect(out).toContain('W4 · Wed · Bo3</span><span class="series-strip__next num series-strip__next--first">v KT</span>');
-  expect(out).toContain('<span class="series-strip__next num">v GEN</span>');
-});
-
-test("a series strip with heads is two halves, a cell three lines, a series' length written out", () => {
-  const out = html(
-    <SeriesStrip
-      heads={{ past: "Last 3 series", next: "Next 3 series" }}
       past={[{ id: "w3-sat-2", week: 3, day: "Sat", opponent: "DK", points: 10, live: true }]}
       next={[
         { id: "w4-wed-2", week: 4, day: "Wed", opponent: "KT", bestOf: 3 },
@@ -61,7 +37,7 @@ test("a series strip with heads is two halves, a cell three lines, a series' len
       ]}
     />,
   );
-  expect(out).toMatch(/^<div class="series-strip series-strip--halves">/);
+  expect(out).toMatch(/^<div class="series-strip">/);
   for (const id of ["w3-sat-2", "w4-wed-2", "w4-sat-1"]) expect(out).toContain(`href="/series/${id}"`);
   expect(out.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")).toBe("|Last 3 series|W3 · Sat|v | |DK|10| pts|Live|Next 3 series|W4 · Wed|v | |KT|Best of 3|W4 · Sat|v | |GEN|Best of 5|");
   expect(out.match(/alt="(DK|KT|GEN) crest"/g)).toHaveLength(3);

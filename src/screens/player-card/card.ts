@@ -1,7 +1,7 @@
 // What a player card shows, as props: the backend feeds these once it is wired (#36, #22, #23, #20, #19).
 
 import type { TeamCode } from "../../fixtures/week3";
-import type { Score, StripNext, StripPast } from "../../parts";
+import type { CardFacts, CardFixture, CardSeasons, Score } from "../../parts";
 import type { Mark, RoleKey } from "../../rift";
 import type { TABS } from "./words";
 
@@ -52,42 +52,6 @@ export interface CardWeek {
   total: number;
 }
 
-export interface FixtureRow {
-  id: string;
-  week: number;
-  day: string;
-  opponent: TeamCode;
-  bestOf: number;
-  local: string;
-}
-
-/** A series in History: his points, and that week's price. */
-export interface HistoryRow {
-  id: string;
-  week: number;
-  day: string;
-  opponent: TeamCode;
-  score: Score;
-  games: number;
-  kda: string;
-  priceM: number;
-  points: number;
-}
-
-/** A past LCK season, scored by Flol. */
-export interface PastSeason {
-  name: string;
-  games: number;
-  kda: string;
-  points: number;
-}
-
-export interface CardHistory {
-  competition: string;
-  rows: HistoryRow[];
-  pastSeasons: PastSeason[];
-}
-
 export interface ChampionRow {
   champion: string;
   games: number;
@@ -97,40 +61,16 @@ export interface ChampionRow {
   average: number;
 }
 
-/** A scoring line's season total, and the points it gave. */
-export interface SeasonLine {
-  line: string;
-  total: number;
-  points: number;
-}
-
-export interface PlayerCardData {
-  name: string;
+export interface PlayerCardData extends CardFacts {
   hangul: string;
-  legalName: string;
   role: RoleKey;
   team: TeamCode;
   /** His media-day portrait for the split; his team's crest until it is saved. */
   photo?: string;
-  /** An admin's news line, shown as a bar over the card. */
-  news?: string;
-  season: { points: number; place: number; field: string; games: number; lines: SeasonLine[] };
-  priceM: number;
-  /** The last move, in m. */
-  priceMove: number;
-  form: number;
-  formPlace: number;
-  ownedPct: number;
-  ownedPlace: number;
-  /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
-  transfers?: { in: number; out: number };
-  /** The last 3 series, then the next 3. */
-  past: StripPast[];
-  next: StripNext[];
   /** Each tab's content; a tab without it shows nothing yet. */
   thisWeek?: CardWeek;
-  fixtures?: FixtureRow[];
-  history?: CardHistory;
+  fixtures?: CardFixture[];
+  history?: CardSeasons;
   champions?: ChampionRow[];
 }
 

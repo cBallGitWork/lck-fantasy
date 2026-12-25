@@ -1,4 +1,4 @@
-import { Cake, type Column, DOT, GoLink, money, signed, Table, TeamCode, Time, weekName } from "../../parts";
+import { Cake, type Column, DOT, GoLink, money, NONE, signed, Table, TeamCode, Time, weekName } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { Transfer, TransferWeek } from "./fixtures";
@@ -15,15 +15,19 @@ export function ProfileTransfers({ weeks }: { weeks: TransferWeek[] }) {
       <Table
         columns={SWAP_COLUMNS}
         rows={rows}
-        rowKey={(r) => `${r.week.week}-${r.swap.slot}`}
+        rowKey={(r) => `${r.week.week}-${r.week.transfers.indexOf(r.swap)}`}
         subAbove={({ week, swap }) =>
           swap === week.transfers[0]
             ? {
                 head: (
                   <>
                     <b>{weekName(week.week)}</b>
-                    {DOT}
-                    <Time local={week.at.local} />
+                    {week.at && (
+                      <>
+                        {DOT}
+                        <Time local={week.at.local} />
+                      </>
+                    )}
                   </>
                 ),
                 aside: week.cost,
@@ -65,5 +69,5 @@ const SWAP_COLUMNS: Column<SwapRow>[] = [
     ),
   },
   { key: "space", head: "", cell: () => null },
-  { key: "gained", head: WORDS.ptsGained, figure: true, width: "colSwap", cell: ({ swap }) => signed(swap.gained) },
+  { key: "gained", head: WORDS.ptsGained, figure: true, width: "colSwap", cell: ({ swap }) => (swap.gained === undefined ? NONE : signed(swap.gained)) },
 ];

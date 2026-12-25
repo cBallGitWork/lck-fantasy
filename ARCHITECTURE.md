@@ -84,10 +84,11 @@ Each folder has a README saying what goes in it.
 | `convex/squads/` | A manager's entry: picks, lineup, captain, bench, auto-subs, transfers, buffs, prices. |
 | `convex/leagues/` | Global, supporter and private leagues, and their tables. |
 | `convex/following/` | Follow requests, blocks, the feed of followed managers, and cheers and jeers. |
+| `convex/profile/` | A manager's public page: head, leagues, History, Transfers and any past gameweek's team. |
 | `convex/signIn/` | Google and Discord sign-in, and turning a squad picked signed out into an entry. |
 | `convex/admin/` | Admin tools: the server's one clock, the sim's Start, Next day, End of week, Play to end and Wipe, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job. |
 | `convex/outbound/` | Every call that leaves the server: email, the stats sources, the model API. |
-| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the page's address names, out of those the site opens, with its name, address and season label read from its data (`region.ts`), money, counts, `sum`, `addTo`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), an invite's link (`invite.ts`), birthday week (`birthday.ts`), the checks on a typed team name or banner (`names.ts`) and the Terms' version (`legal.ts`). |
+| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the page's address names, out of those the site opens, with its name, address and season label read from its data (`region.ts`), money, counts, `sum`, `addTo`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), an invite's link (`invite.ts`), birthday week (`birthday.ts`), how a typed team name or banner is kept and checked (`names.ts`), the countries a manager picks from and the one a time zone is in (`countries.ts`) and the Terms' version (`legal.ts`). |
 | `src/` | Every screen's path (`paths.ts`) and the folders below. |
 | `src/app/` | The app's entry (`main.tsx`), Convex and its sign-in around the app (`app.tsx`), page errors sent to the admin (`pageErrors.ts`), its routes (`router.tsx`), the page shown when one fails (`ErrorPage.tsx`) and the dev states page. |
 | `src/theme/` | Every colour, font, size, gap and width, as tokens; nothing else holds a colour. |

@@ -36,12 +36,13 @@ import {
   mostFromATeam,
   removeAt,
   saveBlock,
+  possible,
   stillListed,
   unpicked,
   type FrontDoorRules,
   type GuestPlayer,
 } from "./pick";
-import { continueSignIn, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
+import { continueSignIn, discordUnfinished, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
 import { joinedCheer, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
@@ -66,7 +67,8 @@ export interface FrontDoorProps {
   competition: string;
   week: string;
   deadline: { local: string; countdown?: string };
-  countries: string[];
+  /** The fixed list a country is picked from (spec/09). */
+  countries: readonly string[];
   /** Where the visitor is (spec/09: country is filled in from it). */
   country: string;
   nameMax: number;
@@ -182,7 +184,7 @@ const Of = ({ of }: { of: number | string }) => <span className="pick-team-signe
  */
 export function FrontDoor(props: FrontDoorProps) {
   const { players, rules, signIn = NO_SIGN_IN, newTeam, onJoined } = props;
-  const [picked, setPicked] = useState(props.initialSquad);
+  const [picked, setPicked] = useState(() => possible(props.initialSquad, players, rules.squad));
   const squad = stillListed(picked, players);
   const [tapped, setTapped] = useState<SquadSlot | null>(props.initialInPlay ?? null);
   const [filters, setFilters] = useState<ListFilters>({
@@ -192,7 +194,7 @@ export function FrontDoor(props: FrontDoorProps) {
     sort: firstSort(players.map((p) => p.points)),
   });
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
-  const [step, setStep] = useState<Sheet>(props.initialStep ?? 0);
+  const [step, setStep] = useState<Sheet>(props.initialStep ?? (!discordUnfinished(signIn) ? 0 : leftToPick(squad, rules.squad) === 0 ? 1 : "logIn"));
   const [answers, setAnswers] = useState<SignUpAnswers>({
     teamName: "",
     favouriteTeam: props.favouriteTeams.find((team) => team.value === props.initialFavourite)?.value ?? null,

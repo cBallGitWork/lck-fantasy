@@ -152,7 +152,7 @@ describe("Points", () => {
   });
 
   test("two cheers of one kind from one team both show, each its own row", () => {
-    const twice = withWeek3((week) => ({ ...week, cheers: [week.cheers[1]!, { ...week.cheers[1]!, line: "Second coffee, same team." }] }));
+    const twice = withWeek3((week) => ({ ...week, cheers: [week.cheers![1]!, { ...week.cheers![1]!, line: "Second coffee, same team." }] }));
     expectInOrder(text(page("Points", twice)), ["Cheers and jeers", "2", "Cheer", "This coffee is Keria-tier support.", "Deft Tomorrow", "Cheer", "Second coffee, same team.", "Deft Tomorrow"]);
   });
 

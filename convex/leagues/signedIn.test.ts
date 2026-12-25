@@ -12,9 +12,9 @@ type Caller = Pick<T, "mutation" | "query">;
 /** Craig's league with Sam in it, Sam's own league, and Jo, in neither, signed in. */
 async function leagues() {
   const { t, t1, gen } = await world();
-  const craig = await entryOf(t, "Faker Fan", "GB", t1);
-  const sam = await entryOf(t, "Sam's Squad", "GB", t1);
-  const jo = await entryOf(t, "Jo's Rift", "GB", t1);
+  const craig = await entryOf(t, "Faker Fan", "United Kingdom", t1);
+  const sam = await entryOf(t, "Sam's Squad", "United Kingdom", t1);
+  const jo = await entryOf(t, "Jo's Rift", "United Kingdom", t1);
   const { league, code } = await make(t, craig);
   await (await onPage(t, sam)).join(code);
   const { code: samsCode } = await make(t, sam, "Sam's League");
@@ -29,7 +29,7 @@ type Call = [string, (caller: Caller, w: World) => Promise<unknown>];
 const ENTRY_CALLS: Call[] = [
   ["enterAutoLeagues", (c, { craig }) => c.mutation(store.enterAutoLeagues, { entry: craig })],
   ["changeFavouriteTeam", (c, { craig, gen }) => c.mutation(store.changeFavouriteTeam, { entry: craig, team: gen })],
-  ["changeCountry", (c, { craig }) => c.mutation(store.changeCountry, { entry: craig, country: "KR" })],
+  ["changeCountry", (c, { craig }) => c.mutation(store.changeCountry, { entry: craig, country: "South Korea" })],
   ["leaguesOf", (c, { craig }) => c.query(store.leaguesOf, { entry: craig })],
 ];
 

@@ -61,7 +61,7 @@ interface SettingsProps {
   reminderHours: number;
   browserZone: string;
   zones: string[];
-  countries: string[];
+  countries: readonly string[];
   onSignOut: () => void;
   onDownload: () => void;
   onDelete: (deleting: Deleting) => void;

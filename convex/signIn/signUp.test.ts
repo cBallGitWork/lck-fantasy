@@ -8,7 +8,7 @@ import { firstCaptain, overBudgetBy, signUpProblems } from "./signUp";
 const prices = byPick(allPicks(validSquad()).map((pick) => [pick, 10 * WON_PER_M]));
 // Fixture values: FPL caps team names at 20 characters; the real cap and teams are data.
 const RULES = { squad: REGULAR_SETTINGS, budget: 100 * WON_PER_M, teamNameMaxLength: 20, teamIds: ["t1", "gen", "hle"] };
-const FIELDS = { teamName: "Faker's Chair", favouriteTeamId: "t1", country: "GB" };
+const FIELDS = { teamName: "Faker's Chair", favouriteTeamId: "t1", country: "United Kingdom" };
 
 describe("signUpProblems", () => {
   test("a valid squad with a team name, favourite team and country becomes an entry", () => {
@@ -27,6 +27,18 @@ describe("signUpProblems", () => {
     expect(signUpProblems(validSquad(), dear, FIELDS, RULES)).toEqual([
       { rule: "squad", problem: { rule: "overBudget", budget: 100 * WON_PER_M, cost: 110 * WON_PER_M } },
     ]);
+  });
+
+  // spec/09-onboarding.md (Signing up): "Country is picked from a fixed list, so one country is one league".
+  test("the country is one of the fixed list's", () => {
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, country: "Narnia" }, RULES)).toEqual([{ rule: "unknownCountry", country: "Narnia" }]);
+  });
+
+  // spec/09-onboarding.md (Signing up): a line break becomes a space and invisible characters are removed, so a name that
+  // looks blank is empty (Craig, 9 Dec 2026).
+  test("a name is counted as it is kept: a line break is a space, and a soft hyphen alone is no name", () => {
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: "Faker's\nChair" }, RULES)).toEqual([]);
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: String.fromCodePoint(0xad, 0xad) }, RULES)).toEqual([{ rule: "missing", field: "teamName" }]);
   });
 
   test("each of the three fields is required", () => {

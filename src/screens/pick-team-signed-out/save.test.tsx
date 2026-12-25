@@ -3,15 +3,17 @@
 // what Save team says when the server refuses it.
 import { ConvexError } from "convex/values";
 import { describe, expect, test, vi } from "vitest";
-import { COUNTRIES } from "../../fixtures/managers";
+import { COUNTRIES } from "../../../shared/countries";
 import { expectInOrder, html, noop, text } from "../../testing/render";
-import { EMPTY_SQUAD, guestPlayerOf, pickOf } from "./pick";
+import { SignInProvider, NO_SIGN_IN } from "../../parts";
+import { PLAYERS, PART_SQUAD, RULES } from "./fixtures";
+import { autoFilled, EMPTY_SQUAD, guestPlayerOf, pickOf, possible } from "./pick";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { MADE_UP } from "./index";
 import { listed } from "./PlayerList";
 import { newTeamRefusedLine, refusedLine, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
-import { CHECK_SQUAD, NEW_TEAM_REFUSED } from "./words";
+import { CHECK_SQUAD, DISCORD_UNFINISHED, NEW_TEAM_REFUSED } from "./words";
 
 const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
 
@@ -21,6 +23,51 @@ const SERVER_PLAYERS = [
   { id: "Faker", teamId: "T1", role: "mid" as const, won: 18_500_000, name: "Faker" },
   { id: "KT", teamId: "KT", role: "coach" as const, won: 5_500_000, name: "KT" },
 ].map(guestPlayerOf);
+
+// spec/09, Picking as a guest: "A kept squad that can't be a squad, such as one with 12 starters, is dropped" (Craig, 8 Dec 2026).
+describe("a kept squad that can't be a squad", () => {
+  const [first] = PART_SQUAD.starters;
+  test.each([
+    ["more starters than there are places", { ...PART_SQUAD, starters: [...PART_SQUAD.starters, { ...first!, pick: { ...first!.pick, id: "Twelfth" } }] }],
+    ["a pick twice", { ...PART_SQUAD, bench: [first!.pick] }],
+    ["a pick in a place his role can't fill", { ...EMPTY_SQUAD, starters: [{ slot: "coach" as const, pick: first!.pick }] }],
+  ])("%s: dropped, and logged", (_, kept) => {
+    const error = vi.spyOn(console, "error").mockImplementation(noop);
+    const everyone = [...PLAYERS, { ...PLAYERS.find(({ id }) => id === first!.pick.id)!, id: "Twelfth" }];
+    expect(possible(kept, everyone, RULES.squad)).toBe(EMPTY_SQUAD);
+    expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+
+  test("a squad still being picked is kept as it is", () => {
+    expect(possible(PART_SQUAD, PLAYERS, RULES.squad)).toBe(PART_SQUAD);
+    expect(possible(EMPTY_SQUAD, PLAYERS, RULES.squad)).toBe(EMPTY_SQUAD);
+  });
+});
+
+// spec/09, Signing in again: "A Discord account with no verified email can't sign up: it is told to verify its email on
+// Discord or use Google" (Craig, 8 Dec 2026).
+describe("back from Discord with no sign-in", () => {
+  const back = (unfinished: string | null, squad = EMPTY_SQUAD) => {
+    const signIn = { ...NO_SIGN_IN, unfinished };
+    return text(<SignInProvider value={signIn}><FrontDoor {...props} signIn={signIn} players={PLAYERS} rules={RULES} initialSquad={squad} /></SignInProvider>);
+  };
+
+  test("the Log in sheet opens by itself and says what to do", () => {
+    expectInOrder(back("discord"), ["Log in", DISCORD_UNFINISHED, "Continue with Google"]);
+  });
+
+  test("with a whole squad picked, it is Save team's sheet that says so", () => {
+    expectInOrder(back("discord", autoFilled(PART_SQUAD, PLAYERS, RULES, () => 0.5)), ["Save your team", DISCORD_UNFINISHED, "Continue with Google"]);
+  });
+
+  test("nothing opens after Google, or on an ordinary visit", () => {
+    for (const unfinished of ["google", null]) {
+      expect(back(unfinished)).not.toContain(DISCORD_UNFINISHED);
+      expect(back(unfinished)).not.toContain("Continue with Google");
+    }
+  });
+});
 
 describe("the list from the server (spec/09, Picking as a guest)", () => {
   test("a server pick is the list's player, a coach by his team's code, with no points or Owned % yet", () => {

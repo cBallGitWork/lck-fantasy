@@ -12,8 +12,8 @@ const page = api.leagues.page;
 /** Craig's Pub League with Sam in it. */
 async function pub() {
   const { t, t1, gen, lck } = await world();
-  const craig = await entryOf(t, "Faker Fan", "GB", t1);
-  const sam = await entryOf(t, "Sam's Squad", "KR", gen);
+  const craig = await entryOf(t, "Faker Fan", "United Kingdom", t1);
+  const sam = await entryOf(t, "Sam's Squad", "South Korea", gen);
   const asCraig = await as(t, craig);
   const asSam = await as(t, sam);
   const { league, code } = await asCraig.mutation(page.createLeague, { ...LCK, name: "Pub League", startGameweek: 1 });
@@ -27,7 +27,7 @@ describe("the Leagues page's list (spec/08, The Leagues page)", () => {
     expect(await asSam.query(page.myLeagues, LCK)).toEqual({
       leagues: [
         { id: expect.any(String), size: 2, kind: "overall" },
-        { id: expect.any(String), size: 1, kind: "country", country: "KR" },
+        { id: expect.any(String), size: 1, kind: "country", country: "South Korea" },
         { id: expect.any(String), size: 1, kind: "team", team: "GEN" },
         { id: league, size: 2, kind: "private", name: "Pub League", code, startGameweek: 1, maker: false },
       ],

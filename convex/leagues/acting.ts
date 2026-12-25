@@ -15,6 +15,7 @@ export type LeagueRefusal =
   | { rule: "nameTooLong"; max: number }
   | { rule: "startGameweek"; choices: number[] }
   | { rule: "unknownTeam"; teamId: string }
+  | { rule: "unknownCountry"; country: string }
   | { rule: "joinPaused"; retryAt: number };
 
 export const refuseLeague = refuse<LeagueRefusal>;

@@ -25,6 +25,13 @@ const refuseCheer = refuse<CheerRefusal>;
 /** The most cheers and jeers a page lists, the newest: any number of followers may send one. */
 const RECEIVED_SHOWN = 100;
 
+/** The cheers and jeers a manager was sent on a gameweek, the newest first; a list cut short is logged. */
+export async function receivedIn(ctx: QueryCtx, to: Id<"managers">, season: Id<"seasons">, gameweek: number): Promise<Doc<"cheers">[]> {
+  const rows = await ctx.db.query("cheers").withIndex("by_to", (q) => q.eq("to", to).eq("season", season).eq("gameweek", gameweek)).order("desc").take(RECEIVED_SHOWN + 1);
+  if (rows.length > RECEIVED_SHOWN) console.warn(`Gameweek ${gameweek}: a manager has more than ${RECEIVED_SHOWN} cheers and jeers; only the newest ${RECEIVED_SHOWN} show.`);
+  return rows.slice(0, RECEIVED_SHOWN);
+}
+
 /** The gameweek a cheer parks for; null before the season's first deadline. */
 async function currentGameweek(ctx: QueryCtx, season: Id<"seasons">): Promise<number | null> {
   const at = await now(ctx);
@@ -116,13 +123,12 @@ export const myCheers = query({
     if (found === null || mine === null || gameweek === null) return null;
     const season = found.season._id;
     const teamOf = async (manager: Id<"managers">) => entryIn(ctx, await ctx.db.get(manager), season);
-    const received = await ctx.db.query("cheers").withIndex("by_to", (q) => q.eq("to", mine.manager._id).eq("season", season).eq("gameweek", gameweek)).order("desc").take(RECEIVED_SHOWN + 1);
-    if (received.length > RECEIVED_SHOWN) console.warn(`Gameweek ${gameweek}: a manager has more than ${RECEIVED_SHOWN} cheers and jeers; only the newest ${RECEIVED_SHOWN} show.`);
+    const received = await receivedIn(ctx, mine.manager._id, season, gameweek);
     const sent = await sentBy(ctx, mine.manager._id, season, gameweek);
     return {
       gameweek,
       open: (await storedLines(ctx)).some((line) => line.approved),
-      received: (await Promise.all(received.slice(0, RECEIVED_SHOWN).map(async ({ _id, kind, text, from }) => {
+      received: (await Promise.all(received.map(async ({ _id, kind, text, from }) => {
         const entry = await teamOf(from);
         return entry === null ? [] : [{ id: _id, kind, text, from: { entry: entry._id, team: entry.teamName } }];
       }))).flat(),

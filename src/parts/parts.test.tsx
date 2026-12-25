@@ -33,6 +33,11 @@ import {
 } from ".";
 
 describe("top bar", () => {
+  test("opens with Flol's logo, drawn and unread, its name said once, linked to Home (approved/logo/)", () => {
+    const out = html(<TopBar account={null} />);
+    expect(out).toMatch(/<a class="top-bar__word[^>]*href="\/"[^>]*><span class="logo"><svg class="logo__drawn"[^>]*aria-hidden="true">[\s\S]*?<\/svg><span class="unseen">Flol<\/span><\/span><\/a>/);
+  });
+
   test("names Flol, the eight pages in order, Rules and the account, with no sponsor and no folded menu; the league's page reads as its league, LCK (Craig, 24 Dec 2026)", () => {
     const out = text(<TopBar active="points" account={MANAGER.team} />);
     expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsLCKLiveRulesBaron Steal FC ▾");

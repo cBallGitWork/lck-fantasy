@@ -25,6 +25,9 @@ export const measure = {
   page: 1440,
   /** The top bar is 72 high (plate.md, Frame). */
   topBar: 72,
+  /** Flol's logo in the top bar, and on a phone (approved/logo/, What binds 2). */
+  logo: 24,
+  logoPhone: 17,
   /** A page head's figure on its backdrop, at the head's right (approved/stats/). */
   headScene: 452,
   headSceneH: 96,

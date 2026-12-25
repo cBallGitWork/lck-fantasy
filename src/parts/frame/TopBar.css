@@ -9,11 +9,6 @@
   padding: 0 var(--s-7);
 }
 .top-bar__word {
-  font-family: var(--font-display);
-  font-size: var(--size-mark);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   color: var(--ink);
 }
 .top-bar__items {
@@ -139,7 +134,6 @@
     align-items: center;
     min-width: var(--m-target-phone);
     min-height: var(--m-target-phone);
-    font-size: var(--size-head);
   }
   .top-bar__items {
     position: relative;

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Flol's tab icon: the wordmark's F in the plate's ink on its ground, the LCK's values (docs/design/plate.md, Colour). One icon serves both regions. Drawn, not typed, so it needs no font. -->
+  <!-- Flol's tab icon: the logo's F joined up, so it holds at 16 pixels, in the plate's ink on its ground, the LCK's values. One icon serves both regions. -->
   <rect width="32" height="32" fill="#1B1730"/>
-  <path d="M9 6h15v4.5H14v4h8.5V19H14v7H9z" fill="#FFFFFF"/>
+  <path transform="translate(5.7 5) scale(0.22)" d="M0 20L20 0H94L68 28H32V42H84L58 68H32V80L12 100H0Z" fill="#FFFFFF"/>
 </svg>

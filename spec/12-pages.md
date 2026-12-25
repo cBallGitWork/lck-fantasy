@@ -189,8 +189,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Rises and falls side by side. A rise is green, a fall red, on every screen that shows a
     price move, in both regions (Craig, 23 Dec 2026: "keep arrows the same, green and red", over
     16 Nov's Korean red and blue).
-  - Each row: player, team and role, the price before and after, and owned. A dot marks your
-    own players. Titled by the gameweek the prices are for ("Gameweek 4 prices"), with when they
+  - Each row: player, team and role, the price before and after, and owned. Your own players'
+    rows have a bar at the left and a lifted ground, as on Stats (the picture, Craig, 25 Dec 2026).
+    Titled by the gameweek the prices are for ("Gameweek 4 prices"), with when they
     were set; no next move, no filters, no explainer lines (Craig, 15 Nov 2026). The picture is
     `docs/design/approved/price-changes/`.
   - Before the first move: "No moves yet", and no Set line (Craig, 17 Nov 2026).
@@ -248,6 +249,11 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 - A signed-in manager with no team yet sees the pick-a-team start on Home, as a visitor does
   (Craig, 8 Dec 2026).
+- **Between the splits** ([spec/03](03-transfers.md#between-the-splits)), a manager who played the
+  split just ended sees how they finished, though their team is wiped: Overall, season points, the
+  last week, leagues and Following, with `Split 1 is over`, when transfers open and the next split's
+  deadlines, once the dates are known. No lineup, Pick Team or Transfers buttons. The picture is
+  `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
 - Any signed-out action, such as Follow or opening Points or Leagues, opens one small window with
   two ways on: Log in, for a returning manager, and Pick a team, for someone new. After Log in they
   land where they clicked (Craig, 9 Dec 2026). Live opens it too (Craig, 23 Dec

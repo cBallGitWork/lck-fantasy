@@ -100,10 +100,10 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
             <div key={m.id} className="following__request">
               <Who manager={m} />
               <div className="following__request-keys">
-                <OutlinedKey className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.team)}>
+                <OutlinedKey className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.teamName)}>
                   {WORDS.accept}
                 </OutlinedKey>
-                <button type="button" className="following__quiet-key key-bare" aria-label={named(WORDS.decline, m.team)} onClick={() => onDecline(m.id)}>
+                <button type="button" className="following__quiet-key key-bare" aria-label={named(WORDS.decline, m.teamName)} onClick={() => onDecline(m.id)}>
                   {WORDS.decline}
                 </button>
               </div>

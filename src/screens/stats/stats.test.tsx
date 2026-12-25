@@ -12,7 +12,7 @@ import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, stat
 import { Find, StatsList, StatsPage, toggled } from "./StatsPage";
 
 const page = (view: Partial<StatsView>, rows = SEASON_PLAYERS) => (
-  <StatsPage account={MANAGER.team} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} due={STATS_DUE} onChange={() => {}} />
+  <StatsPage account={MANAGER.teamName} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} due={STATS_DUE} onChange={() => {}} />
 );
 
 /** The first page of names, in order, at the preview's moment (stats.html's frame; the points are every page's). */
@@ -182,7 +182,7 @@ describe("the new look (approved/stats/, What binds)", () => {
   });
 
   test("with no deadline given, the head is the page's name alone", () => {
-    const bare = html(<StatsPage account={MANAGER.team} view={START_VIEW} rows={SEASON_PLAYERS} spans={SPANS} onChange={noop} />);
+    const bare = html(<StatsPage account={MANAGER.teamName} view={START_VIEW} rows={SEASON_PLAYERS} spans={SPANS} onChange={noop} />);
     expect(bare).not.toContain("stats__scene");
     expect(bare).not.toContain("Deadline");
     expect(bare).toContain(">Stats</h1>");

@@ -107,8 +107,8 @@ export function ProfileHead({
             <RegionBadge region={REGION_KEY} className="profile__badge" />
             <Flag country={manager.country} className="profile__flag" />
             <span className="profile__team-box">
-              <span className="profile__team-name" style={nameSize(manager.team)}>
-                {manager.team}
+              <span className="profile__team-name" style={nameSize(manager.teamName)}>
+                {manager.teamName}
               </span>
             </span>
           </h1>

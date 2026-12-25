@@ -64,7 +64,7 @@ interface NamedPlayer {
 export interface StandingRow {
   rank: number;
   move: number | null;
-  team: string;
+  teamName: string;
   /** The manager's country, for the flag leading the Team cell (spec/16, Flags). */
   country: string;
   managerId: string;

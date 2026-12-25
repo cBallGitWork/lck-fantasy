@@ -8,7 +8,7 @@ import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 /** A manager, as the page names them: by their team's name, never their own (spec/08, Leagues). */
 export interface Manager {
   id: string;
-  team: string;
+  teamName: string;
 }
 
 export interface When {

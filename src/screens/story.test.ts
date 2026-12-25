@@ -139,11 +139,11 @@ test("a followed manager's week so far is the same in Following's picker, the Pu
   const pub = LEAGUES["pub-league"]?.tables.Season?.runs.flat() ?? [];
   for (const [id, points] of Object.entries(WEEK3_SO_FAR)) {
     const manager = MANAGERS[id as keyof typeof WEEK3_SO_FAR];
-    expect(pub.find((r) => r.team === manager.team)?.week, id).toBe(points);
+    expect(pub.find((r) => r.teamName === manager.teamName)?.week, id).toBe(points);
     expect(FOLLOWING.receivers[id]?.pointsSoFar ?? points, id).toBe(points);
   }
   expect(PROFILES[MANAGERS.minji.id]?.weeks.find((w) => w.week === 3)?.points).toBe(WEEK3_SO_FAR.minji);
-  const minjiRow = pub.find((r) => r.team === MANAGERS.minji.team);
+  const minjiRow = pub.find((r) => r.teamName === MANAGERS.minji.teamName);
   expect(PROFILES[MANAGERS.minji.id]?.leagues.find((l) => l.id === "pub-league")?.rank).toBe(minjiRow?.rank);
 });
 

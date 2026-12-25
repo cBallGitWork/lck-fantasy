@@ -115,7 +115,7 @@ export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: Poin
   const hit = week.hits * week.rules.hitPoints;
   const to = (n: number): Go => ({ to: PATHS.pointsWeek, params: { week: String(n) } });
   return {
-    team: mine.teamName,
+    teamName: mine.teamName,
     week: { label: weekLine(splitName(week.split), week.gameweek), ...weekSteps(week.gameweek, weeks.latest, to, weeks.first) },
     weekNumber: week.gameweek,
     total,

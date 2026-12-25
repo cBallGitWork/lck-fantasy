@@ -88,12 +88,12 @@ export function PointsPage({
   const toggle = (name: string) => setOpen((was) => (was === name ? undefined : name));
   const team = { open, shown: shown?.name, onOpen: toggle };
   return (
-    <PageFrame screen="points" active="points" account={data.team} seriesLive={data.live !== undefined}>
+    <PageFrame screen="points" active="points" account={data.teamName} seriesLive={data.live !== undefined}>
       <header className="points__head">
         <div className="points__who">
           <div className="points__title">
             <h1>{WORDS.title}</h1>
-            <span className="points__team">{data.team}</span>
+            <span className="points__team">{data.teamName}</span>
           </div>
           {data.overall && <OverallLine compact standing={data.overall} split={data.overallSplit} className="points__overall" />}
           <TierGapsLine tierGaps={data.tierGaps} />

@@ -11,20 +11,20 @@ import { weekPointsOf } from "./players";
 export interface MadeUpManager {
   id: string;
   name: string;
-  team: string;
+  teamName: string;
   /** The country set at sign-up: their flag in league tables and on their profile (spec/16, Flags). */
   country: string;
 }
 
 export const MANAGERS = {
-  minji: { id: "minji", name: "Minji Park", team: "Chovy Was Right There", country: "South Korea" },
-  jae: { id: "jae", name: "Jae Kim", team: "Deft Tomorrow", country: "South Korea" },
-  dan: { id: "dan", name: "Dan Okafor", team: "Peanut Butter Gank", country: "United Kingdom" },
-  ella: { id: "ella", name: "Ella Wong", team: "Ruler of None", country: "Netherlands" },
-  joe: { id: "joe", name: "Joe Grant", team: "BeryL Backup Plan", country: "United Kingdom" },
-  tom: { id: "tom", name: "Tom Reid", team: "Kiin Bean", country: "United Kingdom" },
-  sam: { id: "sam", name: "Sam Hill", team: "Guma Gang", country: "United Kingdom" },
-  priya: { id: "priya", name: "Priya Shah", team: "Zeus Juice", country: "United Kingdom" },
+  minji: { id: "minji", name: "Minji Park", teamName: "Chovy Was Right There", country: "South Korea" },
+  jae: { id: "jae", name: "Jae Kim", teamName: "Deft Tomorrow", country: "South Korea" },
+  dan: { id: "dan", name: "Dan Okafor", teamName: "Peanut Butter Gank", country: "United Kingdom" },
+  ella: { id: "ella", name: "Ella Wong", teamName: "Ruler of None", country: "Netherlands" },
+  joe: { id: "joe", name: "Joe Grant", teamName: "BeryL Backup Plan", country: "United Kingdom" },
+  tom: { id: "tom", name: "Tom Reid", teamName: "Kiin Bean", country: "United Kingdom" },
+  sam: { id: "sam", name: "Sam Hill", teamName: "Guma Gang", country: "United Kingdom" },
+  priya: { id: "priya", name: "Priya Shah", teamName: "Zeus Juice", country: "United Kingdom" },
 } as const satisfies Record<string, MadeUpManager>;
 
 /** Each manager's country in Leagues' tables, for his flag (spec/16, Flags): the sample manager's and MANAGERS', then the
@@ -116,7 +116,7 @@ export const TOP_MANAGER = {
   id: "marco-ruiz",
   name: "Marco Ruiz",
  
-  team: "Bang Bang Bot",
+  teamName: "Bang Bang Bot",
   country: "Spain",
 } as const satisfies MadeUpManager;
 

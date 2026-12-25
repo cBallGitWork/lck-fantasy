@@ -145,7 +145,7 @@ describe("cheers and jeers on the server (spec/14)", () => {
   const onPicker = (press: (picker: ReturnType<typeof given<typeof CheerPicker>>) => void): Step => (page) => press(given(given(page, FollowingLists).sheet, CheerPicker));
 
   test("the key opens the picker on Cheer, its first line picked, over the points so far; Jeer picks its own first", () => {
-    expect(given(pickerAfter(open), CheerPicker)).toMatchObject({ receiver: { team: "Minji's Mains" }, kind: "cheer", picked: "c13", line: `Week 3${DOT}24 pts so far` });
+    expect(given(pickerAfter(open), CheerPicker)).toMatchObject({ receiver: { teamName: "Minji's Mains" }, kind: "cheer", picked: "c13", line: `Week 3${DOT}24 pts so far` });
     expect(given(pickerAfter(open, onPicker((picker) => picker.onKind("jeer"))), CheerPicker)).toMatchObject({ kind: "jeer", picked: "p26" });
   });
 
@@ -170,7 +170,7 @@ describe("a gameweek of the feed", () => {
     const [{ items, deadline }] = feedOf(gameweek([week])) as [ReturnType<typeof feedOf>[number]];
     expect(deadline).toEqual({ local: "13 Jan 7:45am" });
     expect(items.at(-1)).toEqual({
-      kind: "deadline", id: "3-minji", manager: { id: "minji", team: "Minji's Mains" }, buff: { name: "Double Captain", effect: "doubleCaptain" }, transfers: 1, hit: 6,
+      kind: "deadline", id: "3-minji", manager: { id: "minji", teamName: "Minji's Mains" }, buff: { name: "Double Captain", effect: "doubleCaptain" }, transfers: 1, hit: 6,
       swaps: [{ out: "Bidi", in: "Faker", teams: { out: "KT", in: "T1" }, soFar: 3 }],
     });
     // Both Captains take its ×2, not the season's ×1.5.

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce, useDevState, useSignIn } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { REGION } from "../../../shared/region";
-import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, OTHER_TEAM, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
+import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, OTHER_TEAM_NAME, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
 import {
   canSave,
   changedFields,
@@ -42,15 +42,15 @@ function saveJson(data: unknown) {
  * manager with a team in the other region too.
  */
 export function SettingsScreen() {
-  const dev = useDevState<{ firstTab: SettingsTab; draft?: SettingsValues; deleting?: Deleting; otherTeam?: string }>({
+  const dev = useDevState<{ firstTab: SettingsTab; draft?: SettingsValues; deleting?: Deleting; otherTeamName?: string }>({
     settings: { firstTab: "Team", draft: DRAFT },
     display: { firstTab: "Display", draft: DRAFT },
     emails: { firstTab: "Emails", draft: DRAFT },
     account: { firstTab: "Account" },
     delete: { firstTab: "Account", deleting: "account" },
-    both: { firstTab: "Account", otherTeam: OTHER_TEAM },
-    "delete-team": { firstTab: "Account", otherTeam: OTHER_TEAM, deleting: "team" },
-    "delete-both": { firstTab: "Account", otherTeam: OTHER_TEAM, deleting: "account" },
+    both: { firstTab: "Account", otherTeamName: OTHER_TEAM_NAME },
+    "delete-team": { firstTab: "Account", otherTeamName: OTHER_TEAM_NAME, deleting: "team" },
+    "delete-both": { firstTab: "Account", otherTeamName: OTHER_TEAM_NAME, deleting: "account" },
   });
   const { signedIn, signOut } = useSignIn();
   return <Settings {...dev} {...(signedIn ? { onSignOut: signOut } : {})} />;
@@ -72,7 +72,7 @@ export function Settings({
   firstTab = "Team",
   deleting: deletingAtStart = null,
   region = REGION.name,
-  otherTeam,
+  otherTeamName,
   signingOut: signingOutAtStart = false,
   onSave = notConnected("Save"),
   onSignOut = notConnected("Sign out"),
@@ -96,7 +96,7 @@ export function Settings({
   /** This region's name: `LCK`. */
   region?: string;
   /** The manager's team in the other region, if they have one (spec/12: delete one region's team or the whole account). */
-  otherTeam?: string;
+  otherTeamName?: string;
   /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
   signingOut?: boolean;
   onSave?: (values: SettingsValues) => void;
@@ -162,13 +162,13 @@ export function Settings({
         onDownload={download}
         onDelete={setDeleting}
         region={region}
-        {...(otherTeam !== undefined ? { otherTeam } : {})}
+        {...(otherTeamName !== undefined ? { otherTeamName } : {})}
       />
       {deleting && (
         <DeleteSheet
           deleting={deleting}
-          team={saved.teamName}
-          {...(otherTeam !== undefined ? { otherTeam } : {})}
+          teamName={saved.teamName}
+          {...(otherTeamName !== undefined ? { otherTeamName } : {})}
           region={region}
           rows={deleteRows}
           onBack={() => setDeleting(null)}

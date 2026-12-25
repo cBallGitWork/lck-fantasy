@@ -28,7 +28,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
   const between = data.state === "break";
   const leagues = <Leagues leagues={data.leagues} />;
   return (
-    <PageFrame screen="home" active="home" account={data.team} seriesLive={data.state === "live"}>
+    <PageFrame screen="home" active="home" account={data.teamName} seriesLive={data.state === "live"}>
       <HomeHead data={data} {...keys} />
       {data.state === "live" ? (
         <StreamPanel data={data} onPickStream={actions.onPickStream} />

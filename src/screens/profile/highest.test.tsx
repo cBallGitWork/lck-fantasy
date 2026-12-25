@@ -17,7 +17,7 @@ vi.mock("@tanstack/react-router", async (actual) => ({
 test("Highest ›, in the head, opens the top manager's team on the week the head shows", () => {
   const weeks = PROFILE.weeks.map((week) => (week.week === 1 ? { ...week, average: 61, highest: 112, highestBy: TOP_MANAGER.id } : week));
   const data: ProfileData = { ...PROFILE, weeks };
-  expect(html(<Profile data={data} account={MANAGER.team} initialWeek={1} />)).toContain(`href="/manager/${TOP_MANAGER.id}?week=1"`);
+  expect(html(<Profile data={data} account={MANAGER.teamName} initialWeek={1} />)).toContain(`href="/manager/${TOP_MANAGER.id}?week=1"`);
 });
 
 test("from one week's profile to another week's of the same manager, the page opens afresh on that week", () => {

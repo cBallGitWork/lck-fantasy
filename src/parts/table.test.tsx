@@ -13,7 +13,7 @@ test("a table right-aligns figures and truncates a long name with its full text"
     <Table
       rows={rows}
       rowKey={(r) => r.name}
-      selected={(r) => r.name === MANAGER.team}
+      selected={(r) => r.name === MANAGER.teamName}
       stickyHead
       columns={[
         { key: "name", head: "Team", cell: (r) => r.name, fullText: (r) => r.name },

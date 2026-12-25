@@ -9,7 +9,7 @@ import { followCounts, leagueList, passesTo, ranksIn, weeksPoints, WORDS } from 
 
 /** What Baron Steal FC has saved. */
 export const SAVED: SettingsValues = {
-  teamName: MANAGER.team,
+  teamName: MANAGER.teamName,
   banner: "",
   favouriteTeam: "T1",
   country: MANAGER.country,
@@ -46,7 +46,7 @@ export const LOCKED = true;
 export const NAME_MAX = SEASON_DATA.settings.teamNameMaxLength;
 
 /** Baron Steal FC's team in the other region, for the `?state=` pictures of a manager in both (spec/16's example name). */
-export const OTHER_TEAM = "Baron Steal EU";
+export const OTHER_TEAM_NAME = "Baron Steal EU";
 
 /** What the Delete sheet lists for Baron Steal FC. */
 export const DELETE_ROWS: DeleteRow[] = [

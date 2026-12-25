@@ -123,7 +123,7 @@ describe("a table", () => {
   test("spec/08: rows carry the manager's flag and a tier on Overall's season table only; no Captains until they are read", () => {
     const read = table({ kind: "overall" }, [row(1, true), row(2)]);
     const [first] = rowsOf(read, true);
-    expect(first).toMatchObject({ rank: 1, team: "Team 1", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
+    expect(first).toMatchObject({ rank: 1, teamName: "Team 1", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
     expect(first).not.toHaveProperty("captains");
     expect(rowsOf(read, false)[0]?.tier).toBeUndefined();
   });

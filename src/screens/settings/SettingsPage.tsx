@@ -68,7 +68,7 @@ interface SettingsProps {
   /** This region's name, as the team key reads it: `LCK`. */
   region: string;
   /** The manager's team in the other region: Account then offers deleting this region's team alone (spec/12). */
-  otherTeam?: string;
+  otherTeamName?: string;
 }
 
 /**
@@ -203,7 +203,7 @@ function EmailsTab({ draft, onChange, account, reminderHours }: SettingsProps) {
 }
 
 /** Account: the email and Sign out, what is public, Download my data, then Delete account, after Delete LCK team for a manager in both regions. */
-function AccountTab({ account, onSignOut, onDownload, onDelete, region, otherTeam }: SettingsProps) {
+function AccountTab({ account, onSignOut, onDownload, onDelete, region, otherTeamName }: SettingsProps) {
   return (
     <>
       <section>
@@ -228,7 +228,7 @@ function AccountTab({ account, onSignOut, onDownload, onDelete, region, otherTea
       </section>
       <div className="settings__danger">
         <span className="settings__acts">
-          {otherTeam !== undefined && <OutlinedKey onClick={() => onDelete("team")}>{deleteTeam(region)}</OutlinedKey>}
+          {otherTeamName !== undefined && <OutlinedKey onClick={() => onDelete("team")}>{deleteTeam(region)}</OutlinedKey>}
           <OutlinedKey onClick={() => onDelete("account")}>{WORDS.deleteAccount}</OutlinedKey>
         </span>
       </div>

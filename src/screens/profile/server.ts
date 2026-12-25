@@ -39,7 +39,7 @@ export function dataOf(reads: ProfileReads): Omit<ProfileData, "currentWeek"> {
   const table = overall && tableOf(overall.id);
   const row = rowOf(table, profile.entry);
   return {
-    manager: { id: profile.entry, team: profile.team, country: profile.country, follow, overall: { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null } },
+    manager: { id: profile.entry, teamName: profile.team, country: profile.country, follow, overall: { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null } },
     weeks: profile.weeks.map((week) => weekOf(week, reads)),
     history: historyOf(profile, row),
     buffsLeft: profile.buffsLeft,

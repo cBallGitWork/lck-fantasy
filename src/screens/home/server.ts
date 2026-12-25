@@ -167,7 +167,7 @@ function followingOf({ feed: [latest] }: FollowingData): HomeFollowing | null {
     week: latest.week,
     final: !latest.notFinal,
     cheerable: latest.cheerable,
-    items: series.map(({ id, manager, home, away, points }) => ({ id, managerId: manager.id, manager: manager.team, series: faceOff(home, away), points })),
+    items: series.map(({ id, manager, home, away, points }) => ({ id, managerId: manager.id, manager: manager.teamName, series: faceOff(home, away), points })),
   };
 }
 
@@ -178,7 +178,7 @@ export function homeOf(reads: HomeReads): HomeData {
   // A wiped team is nobody's (spec/03): the open week's nine are the manager's only once saved for its split.
   const latest = open && !open.week.startsAnew ? open.week.squad : played?.week.squad;
   const base = {
-    team: facts.teamName,
+    teamName: facts.teamName,
     hangul: facts.banner ?? undefined,
     favouriteTeam: facts.favouriteTeam,
     ...leaguesOf(reads),

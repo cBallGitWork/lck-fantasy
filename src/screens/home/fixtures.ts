@@ -90,7 +90,7 @@ const SECOND_CAPTAIN = "Ruler";
 function followed(who: keyof typeof FOLLOWED_WEEK3) {
   const { seriesId, points } = FOLLOWED_WEEK3[who];
   const { home, away } = seriesById(WEEK3_SERIES_AT_POINTS, seriesId);
-  return { id: `${who}-${seriesId}`, managerId: MANAGERS[who].id, manager: MANAGERS[who].team, series: faceOff(home, away), points };
+  return { id: `${who}-${seriesId}`, managerId: MANAGERS[who].id, manager: MANAGERS[who].teamName, series: faceOff(home, away), points };
 }
 
 const following = (final: boolean): HomeFollowing => ({
@@ -98,11 +98,11 @@ const following = (final: boolean): HomeFollowing => ({
   final,
   cheerable: true,
   items: [followed("minji"), followed("dan"), followed("jae")],
-  received: { cheer: "jeer", line: "Sell your bot laner", from: MANAGERS.minji.team, week: 3 },
+  received: { cheer: "jeer", line: "Sell your bot laner", from: MANAGERS.minji.teamName, week: 3 },
 });
 
-const SHARED: Pick<HomeShared, "team" | "hangul" | "favouriteTeam" | "overall" | "leagues"> = {
-  team: MANAGER.team,
+const SHARED: Pick<HomeShared, "teamName" | "hangul" | "favouriteTeam" | "overall" | "leagues"> = {
+  teamName: MANAGER.teamName,
   hangul: MANAGER.hangul,
   favouriteTeam: MANAGER.favouriteTeam,
   overall: { tier: MY_OVERALL.tier, rank: MY_OVERALL.rank, move: MY_OVERALL.move },

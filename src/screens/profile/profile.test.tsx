@@ -11,7 +11,7 @@ import { WORDS } from "./words";
 import { nextFollow, Profile, type ProfileTab } from ".";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
+  <Profile data={data} account={MANAGER.teamName} initialTab={tab} initialWeek={week} />
 );
 
 /** The profile with its Week 3 changed. */
@@ -175,7 +175,7 @@ test("no hangul is drawn on the profile, in any tab (approved/profile/, Changed 
 });
 
 test("the team's name is one heading with the region's badge and the flag, sized from its length to fill the box beside them, in theme values alone", () => {
-  const size = (team: string) => html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, team } })).match(/<span class="profile__team-name" style="font-size:([^"]*)">/)?.[1];
+  const size = (teamName: string) => html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, teamName } })).match(/<span class="profile__team-name" style="font-size:([^"]*)">/)?.[1];
   expect(size("Chovy Was Right There")).toBe("max(var(--size-lead), min(var(--size-title), calc(100cqi / (21 * var(--share-display-letter)))))");
   expect(size("Chovy Was Right There, And So Was Ruler")).toContain("100cqi / (39 * var(--share-display-letter))");
   expect(html(page("Points"))).toMatch(
@@ -233,7 +233,7 @@ test("no manager's own name is drawn on the profile, in any tab, a label or a ho
   const names = [MANAGER.name, TOP_MANAGER.name, ...Object.values(MANAGERS).map((m) => m.name)];
   const pages = [
     ...(["Points", "History", "Transfers"] as const).flatMap((tab) => [html(page(tab)), html(page(tab, TOP_PROFILE))]),
-    html(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={MANAGER.team} />),
+    html(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={MANAGER.teamName} />),
     await htmlAt(`/manager/${PROFILE.manager.id}`),
     await htmlAt(`/manager/${TOP_MANAGER.id}`),
   ];
@@ -242,8 +242,8 @@ test("no manager's own name is drawn on the profile, in any tab, a label or a ho
     for (const name of names) expect(markup).not.toContain(name);
   }
   // Whose page it is, and who sent a cheer, is the team's name.
-  expectInOrder(pages[0]!, [PROFILE.manager.team, MANAGERS.dan.team, MANAGERS.jae.team]);
-  expect(pages[1]).toContain(TOP_PROFILE.manager.team);
+  expectInOrder(pages[0]!, [PROFILE.manager.teamName, MANAGERS.dan.teamName, MANAGERS.jae.teamName]);
+  expect(pages[1]).toContain(TOP_PROFILE.manager.teamName);
 });
 
 test("the team's name is drawn once, whatever hangul the manager has set (spec/13; Craig, 17 Nov 2026)", () => {
@@ -251,7 +251,7 @@ test("the team's name is drawn once, whatever hangul the manager has set (spec/1
     const markup = html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, hangul } }));
     expect(markup).not.toContain("hangul-banner");
     // Drawn once, in the head; the phone's foot bar is named for it too, for a screen reader.
-    expect(markup.split(`>${PROFILE.manager.team}<`)).toHaveLength(2);
+    expect(markup.split(`>${PROFILE.manager.teamName}<`)).toHaveLength(2);
   }
 });
 
@@ -368,7 +368,7 @@ test("AC-836: an address naming no manager says so, never another manager's prof
     const out = await htmlAt(`/manager/${id}`);
     expect(out).toContain('data-screen="profile"');
     expectInOrder(plain(out), [WORDS.noSuchManager, `${WORDS.leagues} ›`]);
-    expect(out).not.toContain(PROFILE.manager.team);
+    expect(out).not.toContain(PROFILE.manager.teamName);
   }
 });
 
@@ -390,5 +390,5 @@ test("no page is marked in the top bar: the profile is none of the eight", async
 
 test("a manager a league row links to opens a profile, not No such manager", async () => {
   expect(plain(await htmlAt("/manager/tom-reid"))).not.toContain(WORDS.noSuchManager);
-  expect(plain(await htmlAt(`/manager/${PROFILE.manager.id}`))).toContain(PROFILE.manager.team);
+  expect(plain(await htmlAt(`/manager/${PROFILE.manager.id}`))).toContain(PROFILE.manager.teamName);
 });

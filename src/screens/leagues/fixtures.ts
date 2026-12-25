@@ -199,7 +199,7 @@ const OVERALL_STANDINGS: Standings = {
 };
 
 /** The buffs as the panel names them, with their icons. */
-const BUFF: Record<BuffName, BuffEffect> = { "Bench Boost": "benchBoost", "Double Captain": "doubleCaptain", Remake: "freeTransfers" };
+const BUFF: Record<BuffName, BuffEffect> = { "Double Captain": "doubleCaptain", Remake: "freeTransfers" };
 
 type PickLine = [tier: TierName, captain: string, share: number, buff: BuffName | null, buffShare: number];
 
@@ -208,13 +208,13 @@ const TIER_PICKS: TierPick[] = (
   [
     ["challenger", "Chovy", 61, "Double Captain", 9],
     ["grandmaster", "Chovy", 54, "Double Captain", 7],
-    ["master", "Faker", 47, "Bench Boost", 6],
-    ["diamond", "Faker", 44, "Bench Boost", 5],
+    ["master", "Faker", 47, "Double Captain", 6],
+    ["diamond", "Faker", 44, "Double Captain", 5],
     ["emerald", "Faker", 41, "Remake", 4],
-    ["platinum", "Faker", 39, "Bench Boost", 4],
-    ["gold", "Faker", 43, "Bench Boost", 3],
+    ["platinum", "Faker", 39, "Double Captain", 4],
+    ["gold", "Faker", 43, "Double Captain", 3],
     ["silver", "Faker", 48, "Remake", 3],
-    ["bronze", "Faker", 52, "Bench Boost", 2],
+    ["bronze", "Faker", 52, "Double Captain", 2],
     ["iron", "Faker", 58, null, 0],
   ] satisfies PickLine[]
 ).map(([tier, captain, captainShare, buff, buffShare]) => ({

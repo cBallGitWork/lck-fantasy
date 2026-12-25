@@ -114,7 +114,7 @@ describe("the server's week as the page's", () => {
 
   test("Remake is Transfers': not among Pick Team's buffs, and while it is on a Save sends it back (spec/06, The buffs)", () => {
     const remade: ServerWeek = { ...WEEK, buff: "Remake", buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems: [], playedIn: null }] };
-    expect(dataOf(remade, ON_SALE, "UTC").buffs.map((buff) => buff.name)).toEqual(["Bench Boost", "Double Captain"]);
+    expect(dataOf(remade, ON_SALE, "UTC").buffs.map((buff) => buff.name)).toEqual(["Double Captain"]);
     expect(sentTeam(teamOf(remade), remade).buff).toBe("Remake");
   });
 

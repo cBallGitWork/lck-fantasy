@@ -118,7 +118,7 @@ export interface FollowingData {
 /** Swaps a deadline row lists before `+ 2 more` (the picture). */
 export const SWAPS_SHOWN = 3;
 
-/** `Bench Boost, 5 transfers, −18 pts`, `2 transfers, −6 pts`, `no transfers`. */
+/** `Double Captain, 5 transfers, −18 pts`, `2 transfers, −6 pts`, `no transfers`. */
 export function movesSummary(item: DeadlineItem): string {
   const transfers = item.transfers === 0 ? WORDS.noTransfers : transferCount(item.transfers);
   return [item.buff?.name, transfers, item.hit ? hitPts(item.hit) : undefined].filter(Boolean).join(", ");

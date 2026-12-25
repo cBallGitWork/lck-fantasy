@@ -184,13 +184,13 @@ export const moveWay = (up: boolean) => (up ? "up" : "down");
 /** A move in words, as a screen reader says it: `up 0.5`, `down 1`. */
 export const moveWords = (up: boolean, figure: string) => `${moveWay(up)} ${figure}`;
 
-/** A buff card's Play, for a screen reader: `Play Bench Boost`. */
+/** A buff card's Play, for a screen reader: `Play Double Captain`. */
 export const playBuff = (buff: string) => `${WORDS.play} ${buff}`;
 
 /** A buff's keys, on its card and on the sheet that asks before it plays: Play, and Cancel. */
 export const BUFF_KEYS = { play: WORDS.play, cancel: WORDS.cancel } as const;
 
-/** A buff card's Cancel, for a screen reader: `Cancel Bench Boost`. */
+/** A buff card's Cancel, for a screen reader: `Cancel Double Captain`. */
 export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 
 /** A buff's state under its name (plate.md, A buff); one played earlier says its week. Never a count. */

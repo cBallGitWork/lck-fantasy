@@ -21,7 +21,7 @@ const withWeek3 = (change: (week: PointsWeek) => PointsWeek): ProfileData => ({ 
 // 3.06%, Diamond III (2.4% to 3.3%). Then the head's right side: the week between its keys, its figures, Follow.
 const WHO = ["Chovy Was Right There", "Overall", "Diamond III", "21,804", "3,112"];
 const KEY_AND_TABS = ["✓ Following", "Points", "History", "Transfers"];
-const WEEK_FIGURES = ["‹", "Week 3", "Bench Boost", "›", "Average", "74", "87", "Not final", "Highest ›", "121"];
+const WEEK_FIGURES = ["‹", "Week 3", "Double Captain", "›", "Average", "74", "92", "Not final", "Highest ›", "121"];
 const HEAD = [...WHO, ...WEEK_FIGURES, ...KEY_AND_TABS];
 // History and Transfers have no week's keys or figures in the head: those are Points' (Craig, 24 Dec 2026).
 const HEAD_OFF_POINTS = [...WHO, ...KEY_AND_TABS];
@@ -37,8 +37,8 @@ describe("Points", () => {
       "Top", "GEN", "Kiin", "14", "Wed v KT W 2–0", "Sat v HLE W 2–1",
       "Jungle", "Canyon", "14",
       "Mid", "Chovy", "22",
-      "Bot", "Ruler", "21", "14 × 1.5",
-      "Support", "T1", "Keria", "7", "Wed v HLE W 2–1", "Sat v DK W 1–0",
+      "Bot", "Ruler", "28", "14 × 2",
+      "Support", "T1", "Keria", "14", "7 × 2", "Wed v HLE W 2–1", "Sat v DK W 1–0",
       "Flex · Top", "NS", "Kingen", "8", "Thu v DK L 0–2", "Fri v KRX L 0–2",
       "Coach", "kkOma", "10",
       "Bench",
@@ -67,21 +67,21 @@ describe("Points", () => {
     expect(markup).toContain('<div class="profile__cell profile__cell--apart"><a class="profile__slot" href="/player/kingen"');
   });
 
-  test("a slot draws the shirt on its team's tile, the team's bar, crest and code, then the name; the C is on the Captain's tile alone, and there is no V", () => {
+  test("a slot draws the shirt on its team's tile, the team's bar, crest and code, then the name; the C is on both Captains' tiles under Double Captain, and there is no V", () => {
     const markup = html(page("Points"));
     expect(markup).toMatch(/<span class="shirt-tile shirt-tile--slot[^"]* profile__tile"[^>]*><img class="shirt-tile__shirt"[^>]*><\/span><span class="profile__who-line"><i class="team-bar team-bar--wide profile__bar"[^>]*><\/i><span class="profile__crest"><img class="crest"[^>]*alt="GEN crest"[^>]*><\/span><span class="profile__code">GEN<\/span> <span class="profile__pname">Kiin/);
-    expect(markup.match(/class="captain-mark captain-mark--tile profile__c"/g)).toHaveLength(1);
+    expect(markup.match(/class="captain-mark captain-mark--tile profile__c"/g)).toHaveLength(2);
     const captains = markup.split('class="profile__slot"').filter((slot) => slot.includes('profile__c" role="img" aria-label="Captain">C</span></span>'));
-    expect(captains).toHaveLength(1);
+    expect(captains).toHaveLength(2);
     expect(captains[0]).toContain('<span class="profile__pname">Ruler');
     expect(plain(markup)).not.toMatch(/\bV\b/);
   });
 
   test("the Captain's points are after his multiplier, with the sum once beside them: ×1.5, or ×2 under Double Captain", () => {
-    expect(out.match(/ × [\d.]+/g)).toEqual([` × ${CAPTAIN_MULTIPLIER}`]);
-    expect(html(page("Points"))).toContain(`<b class="profile__pts num">21</b><span class="profile__sum num">14 × ${CAPTAIN_MULTIPLIER}</span>`);
-    const double = text(page("Points", withWeek3((week) => ({ ...week, buff: "Double Captain" }))));
-    expect(double).toContain(`14 × ${DOUBLE_CAPTAIN_MULTIPLIER}`);
+    expect(out.match(/ × [\d.]+/g)).toEqual([` × ${DOUBLE_CAPTAIN_MULTIPLIER}`, ` × ${DOUBLE_CAPTAIN_MULTIPLIER}`]);
+    expect(html(page("Points"))).toContain(`<b class="profile__pts num">28</b><span class="profile__sum num">14 × ${DOUBLE_CAPTAIN_MULTIPLIER}</span>`);
+    const plainWeek = text(page("Points", withWeek3((week) => ({ ...week, buff: undefined }))));
+    expect(plainWeek).toContain(`14 × ${CAPTAIN_MULTIPLIER}`);
   });
 
   test("a series is read from the player's side with the other side's crest; a result is plain words, never green or red", () => {
@@ -110,18 +110,18 @@ describe("Points", () => {
   });
 
   test("the bench's points are quiet unless the week's buff made the bench count, by the buff's effect in the season's data", () => {
-    expect(buffEffect("Bench Boost")).toBe("benchBoost");
-    expect(html(page("Points"))).toContain('class="profile__bench profile__bench--counts"');
+    expect(buffEffect("Double Captain")).toBe("doubleCaptain");
+    // None of the season's buffs makes it count: Bench Boost was dropped (spec/06), its effect kept unused.
     for (const buff of ["Remake", "Double Captain", undefined] as const) expect(html(page("Points", withWeek3((week) => ({ ...week, buff }))))).toContain('class="profile__bench"');
   });
 
   test("the Captain's multiplier is scoring's: the season's Double Captain multiplier under that effect, the Captain's under any other buff or none", () => {
     expect(captainTimes("Double Captain")).toBe(DOUBLE_CAPTAIN_MULTIPLIER);
-    for (const buff of ["Bench Boost", "Remake", "No such buff", undefined]) expect(captainTimes(buff)).toBe(CAPTAIN_MULTIPLIER);
+    for (const buff of ["Remake", "No such buff", undefined]) expect(captainTimes(buff)).toBe(CAPTAIN_MULTIPLIER);
   });
 
   test("the week's buff stands by the week's name as its icon and name; a week with none has neither", () => {
-    expect(html(page("Points"))).toMatch(/<span class="profile__buff"><span class="profile__buff-box"><svg class="buff-icon profile__buff-icon"[^>]*>.*?<\/svg><\/span>Bench Boost<\/span>/);
+    expect(html(page("Points"))).toMatch(/<span class="profile__buff"><span class="profile__buff-box"><svg class="buff-icon profile__buff-icon"[^>]*>.*?<\/svg><\/span>Double Captain<\/span>/);
     expect(html(page("Points", withWeek3((week) => ({ ...week, buff: undefined }))))).not.toContain("profile__buff");
   });
 
@@ -201,10 +201,10 @@ describe("History", () => {
     expectInOrder(text(page("History")), [
       ...HEAD_OFF_POINTS,
       "Week", "Pts", "Total", "Week rank", "Overall rank", "Rank move", "Transfers", "Cost", "Budget", "Value", "Buff",
-      "Week 3", "87", "309", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Bench Boost", "›",
+      "Week 3", "92", "314", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Double Captain", "›",
       "Week 2", "112", "222", "4,211", "24,916", "9,870", "1", "—", "₩1.0m", "₩100.6m", "—", "›",
       "Week 1", "110", "110", "34,786", "34,786", "—", "—", "—", "₩2.5m", "₩100.0m", "—", "›",
-      "Buffs left: Double Captain · Remake",
+      "Buffs left: Remake",
       ...LEAGUES,
     ]);
   });
@@ -218,7 +218,7 @@ describe("History", () => {
   test("Past seasons, under the weeks, one row a season: Season, Tier, Rank; hidden until a season has ended (spec/08)", () => {
     expect(text(page("History"))).not.toContain("Past seasons");
     const ended: ProfileData = { ...PROFILE, pastSeasons: [{ season: "LCK 2027", tier: { tier: "diamond", division: 2 }, rank: 2_104 }] };
-    expectInOrder(text(page("History", ended)), ["Buffs left: Double Captain · Remake", "Past seasons", "Season", "Tier", "Rank", "LCK 2027", "Diamond II", "2,104th", "Leagues"]);
+    expectInOrder(text(page("History", ended)), ["Buffs left: Remake", "Past seasons", "Season", "Tier", "Rank", "LCK 2027", "Diamond II", "2,104th", "Leagues"]);
     expect(html(page("History", ended))).toContain('<span class="tier-tag"><svg class="tier-crest tier-ink--diamond"');
   });
 });
@@ -274,7 +274,7 @@ describe("Transfers", () => {
     expectInOrder(text(page("Transfers")), [
       ...HEAD_OFF_POINTS,
       "Slot", "Out", "In", "Pts gained",
-      "Week 3", "Tue 9:00am", "Bench Boost · 3 hits",
+      "Week 3", "Tue 9:00am", "Double Captain · 3 hits",
       "Top", "T1 Doran ₩13.0m", "→", "GEN Kiin ₩13.5m", "+1",
       "Bot", "T1 Peyz ₩13.0m", "→", "GEN Ruler ₩16.0m", "+4",
       "Support", "NS Lehends ₩10.0m", "→", "T1 Keria ₩12.0m", "−1",
@@ -293,7 +293,7 @@ describe("Transfers", () => {
   test("is the Table part's, each week a sub-row with its cost on the right", () => {
     const markup = html(page("Transfers"));
     expect(markup.match(/<tr class="table__sub"><td colSpan="6"><b>Week \d<\/b>/g)).toHaveLength(2);
-    expect(markup).toContain('<span class="table__sub-aside">Bench Boost · 3 hits</span>');
+    expect(markup).toContain('<span class="table__sub-aside">Double Captain · 3 hits</span>');
   });
 });
 

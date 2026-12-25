@@ -3,13 +3,16 @@
 import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
+import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { freesTransfers } from "../../../convex/squads/buffs";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import { momentIn, refusalLine, timeIn, weekName, type BuffState } from "../../parts";
+import { momentIn, mToWon, refusalLine, timeIn, weekName, type BuffState } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
+import { headsById, type CardHead } from "../../server/card";
 import { teamSeries } from "../../server/liveWeek";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { TransferBuff } from "./Buffs";
+import type { CardFacts } from "./card";
 import type { Confirm } from "./confirm";
 import type { ListPlayer } from "./plan";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
@@ -17,10 +20,26 @@ import { buffOn, FAILED, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from
 
 type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>["transfers"];
 
-/** A pick as the list shows him. No figures yet: the server keeps none of them to read. */
-const playerOf = (pick: Pick, name: string, priceWon: number): ListPlayer => ({
-  id: pageId(pick), name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: null,
-});
+type Heads = ReadonlyMap<string, CardHead>;
+
+/** A pick as the list shows him, with his season points and owned. */
+function playerOf(pick: Pick, name: string, priceWon: number, heads: Heads): ListPlayer {
+  const id = pageId(pick);
+  const head = heads.get(id);
+  return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, ownedPct: head.ownedPct } : null };
+}
+
+/** His card's figures off his full card's head: his ranks, his price's last move and, for a player who has played, his scoring lines. */
+function factsOf({ role, moveM, ownedPlace, season: { field, place, games, lines } }: CardHead): CardFacts {
+  const count = (line: string) => lines[line] ?? 0;
+  return {
+    among: field,
+    pointsRank: place,
+    ownedRank: ownedPlace,
+    ...(moveM !== 0 && { priceMoveWon: mToWon(moveM) }),
+    ...(role !== "coach" && games > 0 && { season: { games, kills: count("kills"), deaths: count("deaths"), assists: count("assists"), goldLead: count("gd15"), soloKills: count("soloKills"), firstBlood: count("firstBlood") } }),
+  };
+}
 
 /**
  * The week's confirms as Confirmed lists them, each with the hit its own transfers took: the free ones go to
@@ -61,9 +80,10 @@ function buffsOf({ buff, buffs }: ServerWeek): TransferBuff[] | undefined {
 
 /**
  * The page's data: the nine at what each sells for, everyone on sale at today's price, and the bank with the
- * stage's raise in it (spec/10), and who each team plays. No figures or cards: the server keeps none of them to read.
+ * stage's raise in it (spec/10), who each team plays, and each one's figures, his full card's (#837).
  */
-export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonly { code: string }[] }, schedule: readonly WeekSeries[], zone: string) {
+export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonly { code: string }[] }, { schedule, stats }: { schedule: readonly WeekSeries[]; stats: SeasonStats | null }, zone: string) {
+  const heads = headsById(stats);
   const held = new Map(heldOf(week, market.picks).map((one) => [pickKey(one.pick), one]));
   const places = placesOf(week.squad);
   const captains = [week.armband.captain, week.armband.secondCaptain];
@@ -74,9 +94,9 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
     week: weekName(week.gameweek),
     squad: SQUAD_SLOTS.map((slot) => {
       const { pick, name, sellsFor } = held.get(pickKey(places[slot]))!;
-      return { ...playerOf(pick, name, sellsFor), slot, ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };
+      return { ...playerOf(pick, name, sellsFor, heads), slot, ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };
     }),
-    players: market.picks.map((pick) => playerOf(pick, pick.name, pick.won)),
+    players: market.picks.map((pick) => playerOf(pick, pick.name, pick.won, heads)),
     rules: {
       freeTransfers: transfers.freeLeft,
       unlimited: transfers.unlimited,
@@ -87,7 +107,7 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
     confirms: confirmsOf(week, names, zone),
     fixtures: teamSeries(schedule, zone),
     teams: market.teams.map((team) => team.code).sort(),
-    cards: {},
+    cards: Object.fromEntries([...heads].map(([id, head]) => [id, factsOf(head)])),
     shut: shutOf(week, zone),
     buffs: buffsOf(week),
   } satisfies TransfersPageProps;

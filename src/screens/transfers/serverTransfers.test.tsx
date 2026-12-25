@@ -9,7 +9,7 @@ import { NO_SIGN_IN, savedOrRefused, SEASON_OVER } from "../../parts";
 import { BUY_SEARCH, PATHS, SELL_SEARCH } from "../../paths";
 import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
-import { bdd, cuzz, DEADLINE, faker, ON_SALE, SCHEDULE, siwoo, WEEK } from "../../testing/serverWeek";
+import { bdd, cuzz, DEADLINE, faker, ON_SALE, SCHEDULE, siwoo, STATS, WEEK } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { reviewBlock } from "./confirm";
 import { listRows, NO_FILTERS } from "./list";
@@ -18,13 +18,20 @@ import { dataOf, refusedLine, sentTransfers, type Asking } from "./server";
 import { TransfersPage } from "./TransfersPage";
 import { FAILED, WORDS, transfersReady } from "./words";
 
-const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, schedule: undefined as unknown, hasTeam: true as boolean | undefined }));
+const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, schedule: undefined as unknown, stats: undefined as unknown, hasTeam: true as boolean | undefined,
+  rows: {
+    last3: [{ opponent: "KT", points: 12 }, { opponent: "GEN", points: 9 }, { opponent: "DK", points: 6 }],
+    next3: [{ opponent: "HLE", day: "Wed" }],
+  } as unknown,
+}));
+/** A tapped player's series, as his full card reads them (useCard.ts): two played, the last being played, and one to come. */
+vi.mock("../../server/CardSeries", () => ({ CardSeries: ({ children }: { children: (rows: unknown) => unknown }) => children(server.rows) }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? null : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : server.market;
+    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? null : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : name.endsWith(":seasonStats") ? server.stats : server.market;
   },
   useMutation: () => async () => null,
 }));
@@ -36,7 +43,7 @@ const MARKET = {
   teams: ["T1", "NS", "DK"].map((code) => ({ code })),
 };
 const ZONE = "Europe/London";
-const read = (week: Partial<ServerWeek> = {}) => dataOf({ ...WEEK, ...week }, MARKET, SCHEDULE, ZONE);
+const read = (week: Partial<ServerWeek> = {}) => dataOf({ ...WEEK, ...week }, MARKET, { schedule: SCHEDULE, stats: STATS }, ZONE);
 const withTransfers = (transfers: Partial<ServerWeek["transfers"]>) => ({ transfers: { ...WEEK.transfers, ...transfers } });
 const data = read();
 const listed = (id: string) => data.players.find((p) => p.id === id)!;
@@ -52,7 +59,7 @@ afterAll(() => vi.unstubAllEnvs());
 afterEach(() => vi.restoreAllMocks());
 beforeEach(() => {
   stubStorage(keptStorage() as Storage);
-  Object.assign(server, { week: WEEK, market: MARKET, schedule: SCHEDULE, hasTeam: true });
+  Object.assign(server, { week: WEEK, market: MARKET, schedule: SCHEDULE, stats: STATS, hasTeam: true });
 });
 
 describe("the page", () => {
@@ -83,6 +90,11 @@ describe("the page", () => {
     expect(buying).not.toContain("Kingen");
   });
 
+  test("the player bought or sold has his card filled, his series read as he is tapped", async () => {
+    const out = await page(`${PATHS.transfers}?${SELL_SEARCH}=faker`);
+    expectInOrder(out, ["Among 2 mids", "Season points21", "1st", "Owned40%", "1st", "Kills per game2.0", "Gold lead at 151", "of 5", "Last 3 series", "KT12", "GEN9", "DK6", "Next 3 series", "HLEWed"]);
+  });
+
   test("with no team it goes to pick one, while it loads it shows none, and at the season's end it says so", async () => {
     server.hasTeam = false;
     expect(await page()).not.toContain("Zeus");
@@ -97,10 +109,18 @@ describe("the page", () => {
 
 describe("the server's week as the page's", () => {
   test("each of the nine is at what he sells for, and the list at today's price", () => {
-    expect(data.squad.find((p) => p.slot === "mid")).toEqual({ id: "faker", name: "Faker", team: "T1", role: "mid", priceWon: 9_000_000, stats: null, slot: "mid" });
+    expect(data.squad.find((p) => p.slot === "mid")).toEqual({ id: "faker", name: "Faker", team: "T1", role: "mid", priceWon: 9_000_000, stats: { points: 21, ownedPct: 40 }, slot: "mid" });
     expect(listed("faker").priceWon).toBe(10_500_000);
     expect(data.squad.filter((p) => p.mark).map((p) => p.id)).toEqual(["ruler"]);
     expect(data.squad.find((p) => p.id === "cuzz")).toMatchObject({ name: "Cuzz", slot: "bench2" });
+  });
+
+  test("each one's card holds his season as his full card does (#837): his ranks, his price's move and his scoring lines; none of them before he plays", () => {
+    expect(data.cards).toEqual({
+      faker: { among: 2, pointsRank: 1, ownedRank: 1, priceMoveWon: 500_000, season: { games: 5, kills: 10, deaths: 2, assists: 10, goldLead: 1, soloKills: 0, firstBlood: 0 } },
+      bdd: { among: 2, pointsRank: null, ownedRank: null },
+    });
+    expect(dataOf(WEEK, MARKET, { schedule: SCHEDULE, stats: null }, ZONE).cards).toEqual({});
   });
 
   test("each team's opponents in the order played, on the manager's own days; none for a side not known yet", () => {
@@ -135,7 +155,7 @@ describe("the server's week as the page's", () => {
   });
 
   test("a player with no figures yet comes after those with some, whatever the sort", () => {
-    const some = data.players.map((p) => (p.id === "kingen" ? { ...p, stats: { weekPoints: -2, form: -1, points: -3, ownedPct: 1 } } : p));
+    const some = data.players.map((p) => (p.id === "kingen" ? { ...p, stats: { points: -3, ownedPct: 1 } } : p));
     expect(listRows(data.squad, EMPTY_PLAN, some, { ...NO_FILTERS, sort: "points" }).map((p) => p.id)).toEqual(["kingen", "showmaker"]);
   });
 });

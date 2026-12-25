@@ -28,6 +28,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":myWeek")) return server.week;
     if (name.endsWith(":frontDoor")) return { picks: ON_SALE, teams: [] };
     if (name.endsWith(":weekSchedule")) return SCHEDULE;
+    if (name.endsWith(":seasonStats")) return null;
     if (name.endsWith(":homeFacts")) return { teamName: "Sam's Nine" };
     if (name.endsWith(":myLeagues")) return { leagues: [{ id: "all", kind: "overall", name: "Overall" }] };
     return undefined;

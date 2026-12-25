@@ -1,7 +1,7 @@
-import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, pct, pointsOf, ShortCard } from "../../parts";
+import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, orNone, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, ROLE_NAME } from "../../rift";
-import type { PickPlayer } from "./fixtures";
+import type { PickPlayer, PickStats } from "./fixtures";
 import type { ViewProps } from "./format";
 import { DOUBLE_CAPTAIN, slotOf } from "./model";
 import { among, secondCaptainKey, WORDS } from "./words";
@@ -11,11 +11,13 @@ type CardProps = Omit<ViewProps, "data"> & { player: PickPlayer };
 /**
  * The tapped player's short card (approved/pick-team/, What binds 9): his shirt, his team and name, role and price
  * with its last move; his news; form, owned and season each with its rank, the group said once over the ranks; his
- * last 3 series; then Captain as a state or its key, and his full card. His series are on his slot.
+ * last 3 series; then Captain as a state or its key, and his full card. His series are on his slot. `last3` is
+ * his last 3 off the server.
  */
-export function PlayerCard({ state, player: p, dispatch }: CardProps) {
+export function PlayerCard({ state, player: p, dispatch, last3: series }: CardProps & { last3?: PickStats["last3"] }) {
   const { stats, priceMove: move } = p;
-  const rank = (place: number | undefined) => (place === undefined ? undefined : ordinal(place));
+  const last3 = series ?? stats?.last3 ?? [];
+  const rank = (place: number | null | undefined) => (place == null ? undefined : ordinal(place));
   return (
     <div className="pick-team__card">
       <ShortCard
@@ -27,11 +29,11 @@ export function PlayerCard({ state, player: p, dispatch }: CardProps) {
         news={p.news}
         among={stats ? among(stats.among) : undefined}
         rows={[
-          { label: WORDS.form, figure: stats ? oneDecimal(stats.form) : NONE, rank: rank(stats?.formRank) },
-          { label: WORDS.owned, figure: stats ? pct(stats.ownedPct) : NONE, rank: rank(stats?.ownedRank) },
-          { label: WORDS.season, figure: stats ? pointsOf(stats.season) : NONE, rank: rank(stats?.seasonRank) },
+          { label: WORDS.form, figure: orNone(stats?.form ?? null, oneDecimal), rank: rank(stats?.formRank) },
+          { label: WORDS.owned, figure: orNone(stats?.ownedPct ?? null, pct), rank: rank(stats?.ownedRank) },
+          { label: WORDS.season, figure: pointsOrNone(stats?.season), rank: rank(stats?.seasonRank) },
         ]}
-        last={{ label: WORDS.last3, series: stats ? stats.last3.map((one) => ({ opponent: one.opponent, points: pointsOf(one.points) })) : [{ points: NONE }] }}
+        last={{ label: WORDS.last3, series: last3.length > 0 ? last3.map((one) => ({ opponent: one.opponent, points: pointsOf(one.points) })) : [{ points: NONE }] }}
       >
         <CardKeys state={state} player={p} dispatch={dispatch} />
       </ShortCard>

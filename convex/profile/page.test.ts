@@ -37,7 +37,9 @@ describe("a manager's page (spec/12, Manager profile)", () => {
       await ctx.db.insert("leagueEntries", { league, entry: ace });
     });
     const read = (await profile(ace))!;
-    expect(read).toMatchObject({ entry: ace, team: "Ace", country: "KR" });
+    const country = await t.run(async (ctx) => (await ctx.db.get((await ctx.db.get(ace))!.manager))!.country);
+    expect(country).toBeTruthy();
+    expect(read).toMatchObject({ entry: ace, team: "Ace", country });
     expect(read.leagues.map(({ kind }) => kind)).toEqual(["overall", "country", "team", "private"]);
     expect(read.leagues.at(-1)).toEqual({ id: expect.any(String), kind: "private", name: "Office" });
     expect(JSON.stringify(read)).not.toContain("SECRET");

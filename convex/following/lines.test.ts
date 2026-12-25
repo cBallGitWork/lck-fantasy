@@ -1,26 +1,17 @@
 import { describe, expect, test } from "vitest";
-import draftJson from "../../docs/research/truck-lines.json?raw";
-import { addLine, approveLine, lineProblems, placeholdersIn, seedLines, type NewLine } from "./lines";
+import draftLines from "../../data/cheer-lines.json";
+import { addLine, approveLine, lineProblems, placeholdersIn, type CheerLine, type NewLine } from "./lines";
 import { refusal } from "../refusal.setup";
 
-const draft = JSON.parse(draftJson) as NewLine[];
+const draft = draftLines as NewLine[];
 
 const cheer: NewLine = { id: "x01", kind: "cheer", text: "{player} IN YOUR SQUAD.", trigger: "any", weight: 1 };
 
 describe("cheer lines (spec/14, Lines)", () => {
-  test("the 63 draft lines load as unapproved seed rows", () => {
-    const lines = seedLines(draft);
-    expect(lines).toHaveLength(63);
+  test("every draft line can be added, and waits for its yes", () => {
+    const lines = draft.reduce(addLine, [] as CheerLine[]);
+    expect(lines).toHaveLength(draft.length);
     expect(lines.every((line) => !line.approved)).toBe(true);
-    expect(lines.find((line) => line.id === "s01")).toEqual({
-      id: "s01",
-      kind: "sponsor",
-      text: "WINNER WINNER, GANK CHICKEN. {points} PTS.",
-      trigger: "high_score",
-      weight: 3,
-      sponsor: "갱 치킨 Gank Chicken",
-      approved: false,
-    });
   });
 
   test("every draft jeer row passes the no-player check", () => {
@@ -30,7 +21,7 @@ describe("cheer lines (spec/14, Lines)", () => {
   });
 
   test("a jeer line naming a player is refused; a cheer line may", async () => {
-    for (const placeholder of ["player", "carry"]) {
+    for (const placeholder of ["player", "captain"]) {
       const jeer = { ...cheer, kind: "jeer" as const, text: `EXPLAIN {${placeholder}}.` };
       expect(await refusal(() => addLine([], jeer))).toEqual({ rule: "jeerNamesPlayer", placeholder });
     }
@@ -49,7 +40,6 @@ describe("cheer lines (spec/14, Lines)", () => {
       { rule: "badWeight", weight: 0 },
       { rule: "unknownPlaceholder", placeholder: "nope" },
     ]);
-    expect(lineProblems([], { ...cheer, kind: "sponsor" })).toEqual([{ rule: "sponsorMissing" }]);
   });
 
   test("placeholders are read from the text", () => {

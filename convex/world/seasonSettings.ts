@@ -95,6 +95,10 @@ export const seasonSettings = v.object({
   /** A Captain on this many or more in one series, after the multiplier, is a big Captain on the feed (spec/14,
    *  The feed). The page reads it from data/<region>; missing, as leagueTablePage's is. */
   bigCaptainPoints: v.optional(v.number()),
+  /** The cheer lines' numbers (spec/14, Lines): the points a Captain blanks on and a dear player flops on, or fewer, and
+   *  the share of managers whose score is high, and low. Missing, as on a season stored before it, no line fits; loading
+   *  data/<region> sets it. */
+  cheerLines: v.optional(v.object({ blankPoints: v.number(), flopPoints: v.number(), bandShare: v.number() })),
   /** convex/leagues/tiers.ts's TierCutoff lines, best first: Overall's tier cut-offs (spec/08,
    *  Overall tiers). Required, as `live` is. */
   tierCutoffs: v.array(

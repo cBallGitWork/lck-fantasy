@@ -93,11 +93,13 @@ Notes:
 | `transfers` | one player out, one in | entry, gameweek, which confirm, out, in, prices, the out player's buy price, the squad and armband just before the confirm (its Undo puts them back); free or a hit (−6) is worked out from the gameweek's rows, never stored |
 | `buffPlays` | a buff used | entry, gameweek, buff |
 | `prices` | a player's price over time | player, season, from gameweek, price in won, academy or not, set by a price move or an admin |
-| `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline; rank and the auto-subs made come later |
+| `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline, and once final its move in overall rank and whether its score was among the week's highest or lowest; rank and the auto-subs made come later |
 | `leagues` | a mini-league | name, kind (overall, country, supporter, private, Legend, Rise), join code |
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
 | `follows` | a manager following another, or asking to | follower, followed (managers, so in both regions), accepted or waiting |
 | `blocks` | a manager stopped from following another | blocker, blocked |
+| `cheers` | a cheer or jeer sent | season, gameweek, from, to (managers), kind, line, its text as filled in when sent |
+| `cheerLines` | a preset line | id, kind, text, trigger, weight, approved or waiting; shared by every region |
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline; none while Unranked | season, gameweek, entry, tier |
 | `seasonFinishes` | an entry's final place in a season that has ended | season, entry, manager, final Overall rank, tier and division; kept as the season's last gameweek turns final |
 | `weekFigures` | a gameweek's figures over every manager | season, gameweek, how many score in it, the Average, the average Captain, the Highest and whose (none before anyone has scored), and each pick's points, managers counting and weight with multipliers; counted at the deadline, then with each storing of points |

@@ -74,6 +74,11 @@
     "privateLeagueSize": null,
     "followCap": 50,
     "bigCaptainPoints": 20,
+    "cheerLines": {
+      "blankPoints": 2,
+      "flopPoints": 2,
+      "bandShare": 0.1
+    },
     "signUpOpen": true,
     "overallSplits": true,
     "leagueTablePage": {

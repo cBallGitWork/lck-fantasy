@@ -3,12 +3,12 @@
 // shows only once Craig approves it. `fit.ts` picks the lines that fit a receiver's week.
 import { refuse, refuseFirst } from "../refusal";
 
-export const CHEER_KINDS = ["cheer", "jeer", "sponsor"] as const;
+export const CHEER_KINDS = ["cheer", "jeer"] as const;
 export type CheerKind = (typeof CHEER_KINDS)[number];
 
-const TRIGGERS = [
-  "carry_blank",
-  "carry_big",
+export const TRIGGERS = [
+  "captain_blank",
+  "captain_big",
   "took_hits",
   "rank_up",
   "rank_down",
@@ -25,11 +25,11 @@ const TRIGGERS = [
 ] as const;
 export type Trigger = (typeof TRIGGERS)[number];
 
-export const PLACEHOLDERS = ["carryPts", "carry", "hits", "move", "team", "league", "bench", "price", "points", "player"] as const;
+export const PLACEHOLDERS = ["captainPts", "captain", "hits", "move", "team", "league", "bench", "price", "points", "player"] as const;
 export type Placeholder = (typeof PLACEHOLDERS)[number];
 
 /** Placeholders that name a real player: a jeer line never carries one (spec/14). */
-const PLAYER_PLACEHOLDERS: readonly Placeholder[] = ["player", "carry"];
+const PLAYER_PLACEHOLDERS: readonly Placeholder[] = ["player", "captain"];
 
 export const PLACEHOLDER_PATTERN = /\{(\w+)\}/g;
 
@@ -40,8 +40,6 @@ export interface CheerLine {
   text: string;
   trigger: Trigger;
   weight: number;
-  /** The made-up sponsor's name, on a sponsor line only (spec/13). */
-  sponsor?: string;
   /** Live only once Craig approves it. */
   approved: boolean;
 }
@@ -54,7 +52,6 @@ type LineProblem =
   | { rule: "unknownTrigger"; trigger: string }
   | { rule: "unknownPlaceholder"; placeholder: string }
   | { rule: "jeerNamesPlayer"; placeholder: string }
-  | { rule: "sponsorMissing" }
   | { rule: "badWeight"; weight: number }
   | { rule: "noLine"; id: string };
 
@@ -74,7 +71,6 @@ export function lineProblems(lines: readonly CheerLine[], line: NewLine): LinePr
   if (!isOneOf(CHEER_KINDS, line.kind)) problems.push({ rule: "unknownKind", kind: line.kind });
   if (!isOneOf(TRIGGERS, line.trigger)) problems.push({ rule: "unknownTrigger", trigger: line.trigger });
   if (!(line.weight > 0)) problems.push({ rule: "badWeight", weight: line.weight });
-  if (line.kind === "sponsor" && !line.sponsor) problems.push({ rule: "sponsorMissing" });
   for (const placeholder of placeholdersIn(line.text)) {
     if (!isOneOf(PLACEHOLDERS, placeholder)) problems.push({ rule: "unknownPlaceholder", placeholder });
     else if (line.kind === "jeer" && PLAYER_PLACEHOLDERS.includes(placeholder)) {
@@ -88,14 +84,6 @@ export function lineProblems(lines: readonly CheerLine[], line: NewLine): LinePr
 export function addLine(lines: readonly CheerLine[], line: NewLine): CheerLine[] {
   refuseFirst(lineProblems(lines, line));
   return [...lines, { ...line, approved: false }];
-}
-
-/** Seed rows, each added as an admin adds a line, so each waits for approval. Fields a row carries
- *  beyond a line's (the draft's `placeholders` and `top`) are left out. */
-export function seedLines(rows: readonly NewLine[]): CheerLine[] {
-  return rows.reduce<CheerLine[]>((lines, { id, kind, text, trigger, weight, sponsor }) => {
-    return addLine(lines, { id, kind, text, trigger, weight, ...(sponsor === undefined ? {} : { sponsor }) });
-  }, []);
 }
 
 /** Craig approves a line, and it goes live. */

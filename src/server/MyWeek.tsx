@@ -1,3 +1,4 @@
+import { Navigate } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import type { ReactNode } from "react";
@@ -5,10 +6,11 @@ import { api } from "../../convex/_generated/api";
 import type { WeekSeries } from "../../convex/gameweeks/liveWeek";
 import { REGION_SEASON } from "../../shared/region";
 import { browserZone, LoadingPage, SeasonOver } from "../parts";
+import { PATHS } from "../paths";
 import { BreakWeek } from "./BreakWeek";
 import { useBetweenSplits } from "./betweenSplits";
 import { useClock } from "./useClock";
-import type { ServerWeek } from "./week";
+import { needsNewTeam, type ServerWeek } from "./week";
 
 type Market = NonNullable<FunctionReturnType<typeof api.signIn.frontDoor.frontDoor>>;
 
@@ -30,7 +32,7 @@ const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
 /**
  * A squad page on the server (spec/12, Pick Team and Transfers): the manager's own open week and the players on
  * sale for it, with the week's series. It shows what the server holds now, a save made on another page included.
- * Between the splits it is the break's page (spec/03). Loading until all three are read, and the season's end once every deadline has passed.
+ * Between the splits it is the break's page, and once transfers reopen the manager goes to Pick your squad until a team is saved for the new split (spec/03). Loading until all three are read, and the season's end once every deadline has passed.
  */
 export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfers"; hangul?: string; children: (read: MyWeekRead) => ReactNode }) {
   const between = useBetweenSplits(browserZone());
@@ -43,6 +45,7 @@ export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfe
   if (between !== null) return <BreakWeek page={page} between={between} />;
   if (week === undefined || market === undefined) return <LoadingPage page={page} />;
   if (week === null) return <SeasonOver page={page} hangul={hangul} />;
+  if (needsNewTeam(week)) return <Navigate to={PATHS.createTeam} replace />;
   if (schedule === undefined) return <LoadingPage page={page} />;
   return children({ week, market: market ?? NOTHING_ON_SALE, schedule, now, zone: browserZone() });
 }

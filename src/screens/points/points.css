@@ -113,7 +113,7 @@
   text-align: center;
   text-transform: uppercase;
 }
-/* The total, bare, Average and Highest either side, on the region's one backdrop, out to the page's edge. */
+/* The total, bare, Average at its left, Highest and Perfect score at its right, on the region's one backdrop, out to the page's edge. */
 .points__status {
   position: relative;
   z-index: 0;
@@ -138,6 +138,11 @@
   font-weight: var(--w-bold);
   white-space: nowrap;
 }
+.points__bests {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-5);
+}
 .points__beside b {
   font-size: var(--size-mark);
   font-weight: var(--w-heavy);
@@ -148,7 +153,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--s-2);
-  padding: 0 var(--s-5);
+  padding: 0 var(--s-3);
 }
 .points__total-figure {
   font-family: var(--font-display);
@@ -178,8 +183,21 @@
     grid-template-columns: minmax(0, 1fr) var(--m-points-week-narrow);
     column-gap: var(--s-6);
   }
+  /* The total alone, then Average, Highest and Perfect score in a row of three: here and on a phone. */
+  .points__status {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3) 0;
+  }
   .points__status .points__backdrop {
     width: calc(100% + 2 * var(--s-6));
+  }
+  .points__total {
+    grid-column: 1 / -1;
+    order: -1;
+    padding: 0;
+  }
+  .points__bests {
+    display: contents;
   }
 }
 /* Narrower still, as 200% zoom on a desk: the head's two sides one over the other. */
@@ -243,9 +261,6 @@
   }
   .points__beside b {
     font-size: var(--size-head);
-  }
-  .points__total {
-    padding: 0 var(--s-3);
   }
   .points__total-figure {
     font-size: min(var(--size-total), calc(100vw * var(--share-phone-total)));

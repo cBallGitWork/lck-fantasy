@@ -98,7 +98,7 @@ Notes:
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
 | `follows` | a manager following another, or asking to | follower, followed (managers, so in both regions), accepted or waiting |
 | `blocks` | a manager stopped from following another | blocker, blocked |
-| `deadlineTiers` | an entry's Overall tier at a gameweek's deadline | season, gameweek, entry, tier |
+| `deadlineTiers` | an entry's Overall tier at a gameweek's deadline; none while Unranked | season, gameweek, entry, tier |
 | `seasonFinishes` | an entry's final place in a season that has ended | season, entry, manager, final Overall rank, tier and division; kept as the season's last gameweek turns final |
 | `weekFigures` | a gameweek's figures over every manager | season, gameweek, how many score in it, the Average, the average Captain, the Highest and whose (none before anyone has scored), and each pick's points, managers counting and weight with multipliers; counted at the deadline, then with each storing of points |
 | `weekStats` | a gameweek's counts for Stats | season, gameweek, how many managers, and each pick's owners, games, series, points and each line's count, its final series alone; stored with `weekFigures` |

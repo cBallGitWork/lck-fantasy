@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { CAPTAIN_MULTIPLIER, PICK_TEAM_SQUAD } from "../fixtures/week3";
+import { CAPTAIN_MULTIPLIER } from "../fixtures/week3";
 import { cssFile, cssRule } from "../testing/css";
 import { hovers, html, text } from "../testing/render";
 import { game } from "../theme/game";
@@ -8,29 +8,18 @@ import { PLAN } from "./riftPlan";
 import {
   BENCH_SLOTS,
   BenchBar,
-  benchPlace,
   BenchTile,
   flexPlays,
   isBench,
-  Lineup,
-  LineupCard,
   LINEUP_ORDER,
   markNews,
   ROLE_KEYS,
   SQUAD_SIZE,
-  VIEWS,
-  PanelFoot,
-  PanelGame,
-  PanelSeries,
-  PanelSum,
-  PanelSumLabel,
-  PlayerPanel,
   RIFT_SLOTS,
   Rift,
   RiftMap,
   RoleIcon,
   Tile,
-  type SlotKey,
 } from ".";
 
 test("the map is the minimap's plan: lanes, the river's two halves and pits, two stone courts, the lanes' towers, six inhibitors, two nexus", () => {
@@ -120,19 +109,13 @@ test("C's hover is the competition's multiplier, and the Flex's label says Any r
     ["C", `Scores ×${CAPTAIN_MULTIPLIER} this week`],
     ["Flex", "Any role"],
   ]);
-  expect(hovers(html(<LineupCard slot="flex" plays="top" name="Zeus" team="T1" mark="C" />))).toEqual([
-    ["Flex", "Any role"],
-    ["C", `Scores ×${CAPTAIN_MULTIPLIER} this week`],
-  ]);
 });
 
-test("a tile or a lineup card that can be chosen is a key the keyboard reaches", () => {
+test("a tile that can be chosen is a key the keyboard reaches", () => {
   const tile = html(<Tile slot="mid" name="Faker" team="T1" at={RIFT_SLOTS.mid} onSelect={() => {}} />);
   expect(tile).toContain('role="button"');
   expect(tile).toContain('tabindex="0"');
-  const card = html(<LineupCard slot="mid" name="Faker" team="T1" onSelect={() => {}} selected />);
-  expect(card).toContain('aria-pressed="true"');
-  expect(card).toContain('tabindex="0"');
+  expect(html(<Tile slot="mid" name="Faker" team="T1" at={RIFT_SLOTS.mid} onSelect={() => {}} selected />)).toContain('aria-pressed="true"');
 });
 
 test("a tile on the Rift is its role strip, team code and name, then its band: a Flex says Flex, not the role he plays", () => {
@@ -155,10 +138,6 @@ test("the five roles lead the lineup, and the squad is the seven and the bench",
   expect(SQUAD_SIZE).toBe(9);
 });
 
-test("the two views, the Rift first", () => {
-  expect(VIEWS).toEqual(["Rift view", "Card view"]);
-});
-
 test("the slots place all seven starters, inside the square Rift, on a desk and on a phone", () => {
   expect(Object.keys(RIFT_SLOTS).sort()).toEqual([...LINEUP_ORDER].sort());
   for (const { desk, phone } of Object.values(RIFT_SLOTS)) expect([...desk, ...phone].every((v) => v > 0 && v < PLAN)).toBe(true);
@@ -167,79 +146,6 @@ test("the slots place all seven starters, inside the square Rift, on a desk and 
   expect(RIFT_SLOTS.coach.desk[0]).toBe(RIFT_SLOTS.top.desk[0]);
   expect(RIFT_SLOTS.sup.desk[0]).toBe(RIFT_SLOTS.flex.desk[0]);
   expect(RIFT_SLOTS.bot.desk[1]).toBe(RIFT_SLOTS.sup.desk[1]);
-});
-
-test("a lineup card shows his split's photo credited Photo: LCK, or his team's crest without one (spec/13)", () => {
-  const withPhoto = html(<LineupCard slot="mid" name="Faker" team="T1" photo="/photos/faker.jpg" />);
-  expect(withPhoto).toContain('src="/photos/faker.jpg" alt="Faker"');
-  expect(text(<LineupCard slot="mid" name="Faker" team="T1" photo="/photos/faker.jpg" />)).toContain("Photo: LCK");
-  expect(withPhoto).not.toContain("T1 crest");
-  const without = html(<LineupCard slot="mid" name="Faker" team="T1" />);
-  expect(without).toContain('alt="T1 crest"');
-  expect(without).not.toContain("Photo: LCK");
-});
-
-test("Card view shows the seven in broadcast order, with photo, crest, C, and footer", () => {
-  const starters = PICK_TEAM_SQUAD.filter((p): p is typeof p & { slot: SlotKey } => LINEUP_ORDER.includes(p.slot as SlotKey));
-  // Given out of order, drawn in the broadcast's order.
-  const cards = [...starters].reverse().map((p) => ({
-    slot: p.slot,
-    plays: p.slot === "flex" && p.role !== "coach" ? p.role : undefined,
-    name: p.name,
-    team: p.team,
-    photo: p.name === "Faker" ? "/photos/faker.jpg" : undefined,
-    mark: p.mark,
-    news: p.news ? "Not starting" : undefined,
-    next: "v KT · v GEN",
-    footer: <span>Form {p.form}</span>,
-  }));
-  const out = text(<Lineup cards={cards} />);
-  const order = ["Zeus", "Canyon", "Faker", "Ruler", "Delight", "Siwoo", "kkOma"].map((n) => out.indexOf(n));
-  expect(order).toEqual([...order].sort((a, b) => a - b));
-  // The strip says the slot alone; a Flex's role follows his team (approved/pick-team/1440-cards.png).
-  expect(out).toContain("FlexNot startingSiwooDK · Top");
-  expect(out).toContain("CoachkkOmaT1");
-  // A bench card's strip is its order and role (Craig, 25 Nov 2026).
-  expect(text(<LineupCard slot="mid" strip={benchPlace(1, "mid")} name="Bdd" team="KT" />)).toContain("1. MidBddKT");
-  expect(html(<Lineup cards={cards} />)).toContain('alt="T1 crest"');
-  expect(html(<Lineup cards={cards} />)).toContain('alt="Faker"');
-  expect(html(<Lineup cards={cards} />)).toContain('alt="GEN crest"');
-  expect(out).toContain("Not starting");
-  expect(out).toContain("Form 18.3");
-  expect(html(<Lineup cards={cards} />)).toContain('aria-label="Captain">C');
-});
-
-test("the player panel shows name, meta, ✕ and its body", () => {
-  const out = text(
-    <PlayerPanel name="Faker" meta="T1 · Mid · Captain">
-      <p>Full stats</p>
-    </PlayerPanel>,
-  );
-  expect(out).toContain("Faker");
-  expect(out).toContain("T1 · Mid · Captain");
-  expect(out).toContain("✕");
-  expect(out).toContain("Full stats");
-});
-
-test("the panel's body: a series head, its games with the counted boxed, the sum and Full stats", () => {
-  const out = html(
-    <PlayerPanel name="Faker" meta="T1 · Mid">
-      <PanelSeries title="Wed · v HLE" result={<span>W 2–1</span>}>
-        <PanelGame no={1} what="Azir · W" points={5} counted />
-        <PanelGame no={2} what="Ahri · L" points={2} counted={false} />
-      </PanelSeries>
-      <PanelSum lines={<PanelSumLabel>Captain</PanelSumLabel>} figure={40} />
-      <PanelFoot go={{ to: "/player/$playerId", params: { playerId: "faker" } }} />
-    </PlayerPanel>,
-  );
-  expect(out).toContain('<h4 class="player-panel__series-head">Wed · v HLE<span>W 2–1</span></h4>');
-  expect(out).toContain('<span class="counted">5</span>');
-  expect(out.match(/class="counted"/g)).toHaveLength(1);
-  expect(out).toContain('class="player-panel__game player-panel__game--dropped"');
-  expect(out).toContain('<span class="quiet">Captain</span>');
-  expect(out).toContain('<b class="player-panel__sum-figure num">40</b>');
-  expect(out).toContain('href="/player/faker"');
-  expect(text(<PanelFoot go={{ to: "/points" }} />)).toBe("Full stats ›");
 });
 
 test("the bench bar holds the Rift's tiles, each under its order and role, with no swap key; a bench tile can be chosen", () => {

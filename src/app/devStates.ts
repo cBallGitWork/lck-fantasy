@@ -132,10 +132,6 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "pick", go: compareGo("faker"), param: true },
     { state: "coaches", go: compareGo("kkoma") },
   ]),
-  ...page("perfect-game", [
-    { state: "rift", go: { to: PATHS.perfectGame }, param: true },
-    { state: "card", go: { to: PATHS.perfectGame }, param: true },
-  ]),
   ...page("price-changes", [{ state: "week-4", go: { to: PATHS.priceChanges } }]),
   ...page("settings", [
     { state: "settings", go: { to: PATHS.settings }, param: true },

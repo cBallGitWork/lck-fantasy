@@ -103,8 +103,11 @@ export interface PointsData {
   average: number | null;
   /** The week's Highest and the id of the manager who has it: Highest › opens their team for the week (Craig, 8 Dec 2026), the number alone where they have no page (`by` null). A dash before anyone has scored. */
   highest: { points: number; by: string | null } | null;
+  /** The most a team could have scored in the week (spec/12, Perfect score). A dash before anyone has scored. */
+  perfect: number | null;
   /** The series being played now, if one is. */
   live?: { home: string; away: string; game: number };
+  /** Empty, as the bench, in a week with no team saved for its split (spec/03). */
   starters: PointsStarter[];
   bench: PointsPlayer[];
   /** No Flop row until a starter has played (Craig, 9 Dec 2026). */

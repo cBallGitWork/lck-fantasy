@@ -40,5 +40,6 @@ export function useCardReads(id: string, coach: boolean): CardRead {
   const now = useClock(schedule?.simNow ?? null);
   if (stats === null || schedule === null || (stats !== undefined && pick === undefined)) return { account, state: "none" };
   if (stats === undefined || schedule === undefined || pick === undefined || stored === undefined || week === undefined || (signedIn && mine === undefined)) return { account, state: "loading" };
+  // Null is a season not stored, which `stats` has already answered as `none`; the two reads can only differ for a moment.
   return { account, state: "found", stats, pick, stored: stored ?? [], schedule, week, mine: mine ?? null, now: now(), zone: browserZone() };
 }

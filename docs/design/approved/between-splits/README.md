@@ -49,11 +49,11 @@ What [Pick Team](../pick-team/) and [Transfers](../transfers/) show from the end
 
 - Home for a manager who signs up in the break: no rank or points to show.
 - The two weeks when transfers are open: the empty squad to pick from.
-- The front door for a signed-in manager with no team in the region: the page below, under the short bar with no `Log in` ([spec/16](../../../../spec/16-regions.md)).
+- The front door's short bar: the pictures below still have a visitor's `Log in`.
 
 ## The front door
 
-**Approved:** Craig, 25 Dec 2026, "Yes, open it". What a visitor sees in the break, when nobody can pick a team or make an account. The approved [front door](../front-door/) in this state; what isn't named here is as it is there. The dates are made up.
+**Approved:** Craig, 25 Dec 2026, "Yes, open it". What a signed-in manager with no team in the region sees in the break, when nobody can pick a team; under the short bar with no `Log in` ([spec/16](../../../../spec/16-regions.md)). A visitor gets the [landing page](../landing/README.md#between-the-splits) instead (Craig, 25 Dec 2026, "Yes, save them both"). The approved [front door](../front-door/) in this state; what isn't named here is as it is there. The dates are made up.
 
 | File | Shows |
 |---|---|

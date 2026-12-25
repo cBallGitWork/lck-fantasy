@@ -52,7 +52,7 @@ At 1440:
 
 On a phone (390):
 
-14. **Top**: Flol, the region switch and the account in one row; the eight pages in two rows of four under it.
+14. **Top**: Flol, the region switch and the account in one row; one row of four pages and **More** ([plate.md](../../plate.md), The phone) under it; Stats is under More.
 15. **Head**: `Stats`, then a band the width of the screen on the backdrop: `Deadline` and the day and time at the left, the countdown at the right.
 16. **Tabs** as at 1440, with **Price changes ›** at the row's end.
 17. **Filters**, three rows: the role strip, six cells, each role's name under its icon; four keys across, Team, Max price, Span and Sort; then `Totals | Per game` beside the search box.

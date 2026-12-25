@@ -329,6 +329,17 @@ b, .pts { font-variant-numeric: tabular-nums; }
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.shd { display: flex; align-items: center; height: 48px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 20px; }
+.shd { margin-bottom: 4px; } .shd h2 { font-size: 20px; } .shd .more { padding-top: 3px; }
+@media (max-width: 700px) {
+  .shd { height: 48px; margin: 0 -16px 4px; } .shd h2 { font-size: 18px; } .sec.rest { border-top: 0; margin-top: 24px; } .rest .shd + .pr { border-top: 0; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -430,7 +441,7 @@ b, .pts { font-variant-numeric: tabular-nums; }
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Live" ? ' class="on live" aria-label="Live, a series is live"' : ""}>${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#"${n === "Live" ? ' class="on live" aria-label="Live, a series is live"' : ""}>${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span>${caret}</a>
@@ -476,5 +487,6 @@ b, .pts { font-variant-numeric: tabular-nums; }
     + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
 })();
 </script>
+<script src="../menu.js"></script>
 </body>
 </html>

@@ -4,6 +4,8 @@ Any manager's public page, with three tabs: Points, History, Transfers. Reached 
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Profile redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 14 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. Names, teams and numbers are a made-up LCK Cup 2027, Week 3, final, with Week 4's deadline next: the same Minji Park as Following's and Leagues' pictures, with Points' results and Points' figures for each player; the LEC's pictures are a matching LEC Winter 2027 Week 3, Following's Lena Brandt. Not roster data. The drawer's notes are in [docs/design/proposals/2026-12-23-reskin/](../../proposals/2026-12-23-reskin/) (`profile-notes.md`).
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Cheers and jeers and Leagues, and on a phone on Bench too; at 1440 the bench is one tinted row. The head and the rows name the team only, never the person (spec/08). A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 **Earlier:** approved 14 Nov 2026 (three tabs, private leagues shown, a History row opens that week), redrawn to plate.md on 15 Nov; on 16 Nov the series were turned to read from the player's side and the tier crest lost its division.
 
 **Contents:** [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
@@ -39,14 +41,14 @@ Their facts hold; their look and layout are this picture's when the state is bui
 At 1440:
 
 1. **Top bar:** Home's. No page is marked: Profile is none of the eight.
-2. **Head, left:** the region's badge and the team's name in the display face on one line (the name steps down in size to fit, never cut), the person's name quiet under it. Then Overall as one line: the tier crest with no division, `OVERALL`, `Emerald I`, the rank as a plain number, its move on a chip.
+2. **Head, left:** the region's badge and the team's name in the display face on one line (the name steps down in size to fit, never cut). Then Overall as one line: the tier crest with no division, `OVERALL`, `Emerald I`, the rank as a plain number, its move on a chip.
 3. **Head, right** is Points' head. The week between two outlined keys, `‹ WEEK 3 ›`, the later key grey at the latest week; the buff played that week beside the week's name, as its icon and `Limitless`. Under it the week's total, bare, on the region's backdrop, with `Final` on a filled chip under it; Average at its left and Highest › at its right.
 4. **Follow** is the page's one filled key, under the week's figures and as wide as them.
 5. **Tabs:** `POINTS`, `HISTORY`, `TRANSFERS` in display capitals under the head's rule, the open one underlined.
 6. **The week's team** is Points' row of seven slots in role order, with a small gap before Flex and Coach. A slot, top to bottom: the role's icon and name (`FLEX · TOP` says the role the Flex plays); the shirt on a tile of its team's colour, the Captain's C on the tile's corner and nothing else; the team's bar, crest and code; the name; the week's points in the display face, with no box; then a line a series read from the player's side, `Wed v KT W 2–0`, with the opponent's crest. Nobody is tapped or lowered.
 7. **The Captain's points** are after his ×1.5, with the sum once beside them: `25`, then `17 × 1.5`. There is no vice-captain.
 8. **Bench:** one thin row under the slots: `BENCH`, then each player in order with his number, role, shirt, team and name, his series on one line under his name (`Wed v GEN L 0–2 · Fri v BFX W 2–1`) and his points at the end, quiet because they don't count. With no games: `Didn't play`, and a dash where the figure goes. The Bench ends inside the first screen.
-9. **Cheers and jeers**, under the bench, two thirds of the width: its head with the count beside it and the week at the far end. Each is a plain row: `JEER` or `CHEER` as its label, the line in bold, the sender under it as team name in bold then person. No panel, no truck, no credit.
+9. **Cheers and jeers**, under the bench, two thirds of the width: its head with the count beside it and the week at the far end. Each is a plain row: `JEER` or `CHEER` as its label, the line in bold, the sender under it as the team's name in bold. No panel, no truck, no credit.
 10. **Leagues**, beside it: the manager's other leagues (country, supporters, private), each a row 58 high: name, rank as a plain number, move on its chip. Private leagues show (Craig, 14 Nov 2026).
 11. **Colour:** a series result is plain words in ink. Green and red are a rank's rise and fall and nothing else, in both regions.
 12. **Foot:** Riot's notice at the left; Help, Privacy, Terms at the right.
@@ -54,7 +56,7 @@ At 1440:
 
 At 390:
 
-14. **Head, in this order:** the team's name and the person's; the week row with its two keys at the screen's edges, each 44 high; the total at the full width on its backdrop, Average and Highest either side, the whole Highest cell a tap; then the Overall line.
+14. **Head, in this order:** the team's name; the week row with its two keys at the screen's edges, each 44 high; the total at the full width on its backdrop, Average and Highest either side, the whole Highest cell a tap; then the Overall line.
 15. **Follow is pinned** in a bar at the foot of the screen, and leaves the head.
 16. **Tabs:** one row 46 high.
 17. **The slots become rows 56 high:** the role's icon in the gutter, the shirt on its colour with the C, the role, team then name, the points at the right beside the name, then the arrow. His series are one line under the name, without crests, and run on under the points: `Wed v KT W 2–0 · Sat v HLE W 2–1`. The Captain's sum ends the role's line, by his points.

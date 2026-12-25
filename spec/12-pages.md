@@ -28,7 +28,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     as LiveFPL shows it (Craig, 9 Dec 2026). Example: `4 played · 1 live · 1 to play`.
   - In a week with a points hit, a small line under the total says what it cost and for how many
     transfers: `−6 pts · 1 extra transfer` (Craig, 24 Dec 2026). A week with no hit has no line.
-  - One layout, your starters as a row of slots: no Rift and no second view (the picture, 24 Dec 2026).
+  - Rift view and Slots view, with Pick Team's switch between them (Craig, 25 Dec 2026): the first visit
+    opens on Rift view, then each manager's last choice is remembered.
+  - On a phone the week's series starts shut, as on Home and Pick Team; a tap opens it (Craig, 25 Dec 2026).
   - Your own week (Craig, 14 Nov 2026; Stars and Killers, 27 Nov 2026): three Stars, your Flop and
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
@@ -57,12 +59,14 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - A player's breakdown shows his total alone; only the Captain's has the average Captain's by
     it, as FPL (Craig, 17 Nov 2026): beside his total at desktop width, under it on a phone (the
     picture, 24 Dec 2026).
-  - On a desk the breakdown sits under the slots, a series a column, not over the page; before any
+  - On a desk the breakdown sits beside the Rift, or under the slots with a series a column, never over
+    the page; on a phone it is straight under the Rift, or under his row (Craig, 25 Dec 2026). Before any
     tap it shows the Captain's week. The Captain's breakdown shows his ×1.5 once, by his total
     (`25`, `17 ×1.5`); his tile shows the result alone (Craig, 26 Nov 2026).
   - A tile shows the week's total alone, not each series' points. With a series still to come it
     shows the total so far and that opponent: `7, v GEN` (Craig, 27 Nov 2026). Under the total are all
     his week's opponents, played or to come: `v HLE, GEN`, or a dash with none (Craig, 24 Dec 2026).
+    A phone's Rift tile leaves them out (the picture, 25 Dec 2026).
   - The coach's breakdown ends each series with its own row under its games: `Series win +3` or
     `Series loss −1` (Craig, 17 Nov 2026).
   - A bench player opens his breakdown too, as FPL: his points in grey when they don't count (no
@@ -119,16 +123,15 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     against, explained once by a hover (Craig, 9 Dec 2026). Example: you start Chovy at 40%
     effective ownership, so `+0.6`; you don't have Faker at 40%, so `−0.4`.
   - A page with its own link, opened from every series row anywhere (Craig, 16 Nov 2026).
-  - Two tabs, as FPL's Match details and Player stats: Events, which opens first, and Player stats
-    (Craig, 27 Nov 2026). On both, the two teams face each other across the centre, as the
-    broadcast's lineup.
-  - Player stats: a row a role, the games as columns on each side. Each cell shows the champion,
-    K/D/A and points; a dropped game is greyed, as on Points, where the 2 that count are plain
-    (the pictures, 24 Dec 2026, over 16 Nov's fill). On a phone a closed row shows each game's
-    points alone, and the opened row the champion and K/D/A. The right team's name sits beside his
-    series total, at the centre; the left team's is at the page's left edge, his games between it
-    and his total. On a phone both sit beside the total (Craig, 24 Dec 2026, over 27 Nov's both
-    names at the centre).
+  - Two tabs, as FPL's Match details and Player stats: Player stats, which opens first (Craig,
+    25 Dec 2026, over 27 Nov's Events first), and Events. On both, the two teams start at the
+    centre and run outwards (Craig, 25 Dec 2026).
+  - Player stats: a row a role, the games as columns on each side. A closed row shows each game's
+    points alone, and the opened row the champion and K/D/A too. A dropped game is struck through
+    and the total is headed `Best 2` (Craig, 25 Dec 2026, over 24 Dec's champion and K/D/A in every
+    cell and a greyed dropped game). Each name sits beside his series
+    total, at the centre, his games outside it (Craig, 25 Dec 2026, over 24 Dec's left team at the
+    page's edge).
     A game sits in the row of the role he played in it, not his listed role (Craig, 8 Dec 2026).
   - Each game shows its winner, length and a VOD link to lolesports. No POG badge, as no data
     holds it (Craig, 8 Dec 2026). No series POG, picks, bans or sides: "i dont think we need
@@ -136,12 +139,14 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Events lists the series' events as FPL lists a finished match's: first blood, solo kills,
     steals, quadras and pentas, gold leads at 15, deathless games and the coach lines. Each event
     is centred, its name beside its mark (the picture, 24 Dec 2026), with each team's names either
-    side and a count when over one, `Faker (2)`; a coach line names the coach and its games, `kkOma Game 1 Game 2`. Only an
-    event somebody earned shows. The page is cut by team throughout, not by game (Craig, 27 Nov
+    side and a count when over one, `Faker ×2`. By the event stands how many times each team earned
+    it, `9` against `2`. Each coach is named once, over the coach lines; a line then shows only its
+    games, `Game 1 Game 2` (Craig, 25 Dec 2026). Only an event somebody earned shows. The page is cut by team throughout, not by game (Craig, 27 Nov
     2026).
   - The scorebug shows each team's record as of now. The coach row shows the coach lines that
     scored and the series +3 or −1. Your own players carry a mark (Craig, 16 Nov 2026).
   - One line sets your points from the series beside the average manager's: `You 31 · Average 24`.
+    A phone leaves it out (Craig, 25 Dec 2026).
     No worked difference. Yours are your starters' and your coach's points from the series, with
     no Captain ×1.5, so You adds up from the page; the page shows no Captain's C either (Craig,
     27 Nov 2026). The average is over every manager, 0 for one with nobody in the series, and rounds down:
@@ -326,12 +331,11 @@ Grilled 14 Nov 2026.
 - On Transfers no row is greyed: a buy Flol refuses says why at the top of the player list, where + was pressed (Craig, 26 Nov 2026). Over the
   budget is allowed while choosing; the budget turns red and Review and confirm is off, as FPL. So
   a full team is the only refusal a buy shows for money or cap (Craig, 16 and 18 Nov 2026).
-- On Transfers at desktop width the tapped player's card sits under the squad, not over the page:
-  his season points and owned with their rank, the scoring lines' season figures (kills, deaths
-  and assists per game, gold lead at 15, solo kills, first blood) and no Form, his last 3 series
-  each with its opponent, his next 3, and the one key to sell or buy him. Before any tap it shows
-  the player just sold (Craig, 26 Nov 2026), his key reading `Put back` (the picture, 24 Dec
-  2026).
+- On Transfers at desktop width the tapped player's card is one strip under the squad, not over the
+  page: his price and its last move, his season points, owned and next 3 series, Full card › for the
+  rest, and the one key to sell or buy him (the picture, 25 Dec 2026). Before any tap it shows
+  the player just sold (Craig, 26 Nov 2026), his key reading `Put back`.
+- On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026).
 - A sold player's slot is a dashed empty slot with his role and `+`, as the front door's, and ↺
   puts him back (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
@@ -353,9 +357,9 @@ Grilled 14 Nov 2026.
 - A save made as the sign-in runs out asks to log in again, then finishes the save if the deadline
   hasn't passed (Craig, 9 Dec 2026).
 - Transfers planned but not confirmed clear when the deadline passes (Craig, 8 Dec 2026).
-- Transfers lists each of the gameweek's confirms under the squad, below the transfers being
-  planned, each with one Undo ([spec/03](03-transfers.md#undoing-a-transfer)) (the picture, 24 Dec
-  2026, over the top of the page).
+- Transfers lists each of the gameweek's confirms under the squad, each with one Undo
+  ([spec/03](03-transfers.md#undoing-a-transfer)). At desktop width the list is shut to one line
+  with the week's count and cost, and a tap opens it (the picture, 25 Dec 2026).
 
 ## The player card
 

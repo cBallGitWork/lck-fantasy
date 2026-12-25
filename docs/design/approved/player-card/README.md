@@ -6,6 +6,8 @@ The full player card. It opens from **Full card ›** on a page's short card, or
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": the player card redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 14 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures show one made-up season: LCK Cup 2027, Week 3 final and Week 4's deadline next, the Captain's card, T1 Faker (Season 58, 2nd of 10 mids); and LEC Winter 2027 at the same moment, G2 Caps (63, 1st). The page behind and the coming series are Pick Team's and `../shared.js`'s; the card's own figures are `page.html`'s. This binds layout, content and order; plate.md how it is drawn.
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Season, the split and Past seasons; strips on the weeks of History. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 History: approved 14 Nov 2026 ("save"), after a first drawing Craig called "a sea of info": grouped by series, not by week, the price once a week, Season on every tab. Changed 16 Nov 2026: the page says each thing once.
 
 | File | Shows |

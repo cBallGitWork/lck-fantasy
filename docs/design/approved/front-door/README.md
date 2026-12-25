@@ -1,6 +1,6 @@
 # Front door
 
-The signed-out pick-a-team page. A new visitor lands here straight, with no sign-up wall (spec/09, Picking as a guest). The squad is at the left with its bench under it, the player list at the right (Craig, 16 Nov 2026: FPL's squad selection is its Transfers page).
+The signed-out pick-a-team page. Reached from `Pick your squad` on the [landing page](../landing/) (Craig, 25 Dec 2026), with no sign-up wall (spec/09, Picking as a guest). The squad is at the left with its bench under it, the player list at the right (Craig, 16 Nov 2026: FPL's squad selection is its Transfers page).
 
 **Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 

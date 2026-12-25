@@ -110,11 +110,11 @@ describe("the week's figures (spec/12, Points; #758)", () => {
   const figures = { ...FIGURES, picks: [...FIGURES.picks, { key: "player:Zeka", points: 0, effectiveOwnership: 0.405, counting: 4 }] };
   const yours = (read: ReturnType<typeof data>) => read.yourWeek.map(({ label, name, points, ownedPct }) => [label, name, points, ownedPct]);
 
-  test("the Average, the Highest with nobody's page to open yet, and the average Captain by your own", () => {
+  test("the Average, the Highest with nobody's page to open yet, the Perfect score, and the average Captain by your own", () => {
     const read = data({}, {}, [], [], FIGURES);
-    expect(read).toMatchObject({ average: 21, highest: { points: 44, by: null } });
+    expect(read).toMatchObject({ average: 21, highest: { points: 44, by: null }, perfect: 61 });
     expect(starter(read, "mid").captain).toEqual({ before: 9, by: 1.5, average: 14 });
-    expect(data({}, {}, [], [], { ...FIGURES, average: null, captain: null, highest: null })).toMatchObject({ average: null, highest: null });
+    expect(data({}, {}, [], [], { ...FIGURES, average: null, captain: null, highest: null, perfect: null })).toMatchObject({ average: null, highest: null, perfect: null });
   });
 
   test("Your week: Stars with the Captain's ×1.5 in, the Flop, and Killers from those you don't own, each listed by points", () => {
@@ -196,13 +196,13 @@ describe("the page", () => {
 
   test("shows the manager's own team, week and points, and no made-up figure", async () => {
     const out = await page();
-    expectInOrder(out, ["Points", "Sam's Nine", "Overall", "Split 1 Week 3", "Average", "—", "18", "Not final", "−6 pts · 1 extra transfer", "Highest", "—", "9 × 1.5", "Bidi"]);
+    expectInOrder(out, ["Points", "Sam's Nine", "Overall", "Split 1 Week 3", "Average", "—", "18", "Not final", "−6 pts · 1 extra transfer", "Highest", "—", WORDS.perfect, "—", "9 × 1.5", "Bidi"]);
     for (const absent of [WORDS.didntPlay, WORDS.yourWeek, WORDS.captainsAveraged, "kkOma", "Baron Steal", "샘"]) expect(out).not.toContain(absent);
   });
 
   test("with the week's figures: the Average, the Highest with no link, the average Captain and Your week", async () => {
     server.figures = FIGURES;
-    expectInOrder(await page(), ["Average", "21", "Highest", "44", WORDS.captainsAveraged, "14", WORDS.yourWeek, "Star", "Faker", "95%"]);
+    expectInOrder(await page(), ["Average", "21", "Highest", "44", WORDS.perfect, "61", WORDS.captainsAveraged, "14", WORDS.yourWeek, "Star", "Faker", "95%"]);
     expect(await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).not.toContain("/manager/");
   });
 
@@ -211,6 +211,15 @@ describe("the page", () => {
     await page("/points/2");
     await page("/points/nobody");
     expect([...new Set(server.asked)]).toEqual([undefined, 2, 0]);
+  });
+
+  test("spec/03: a week with no team saved for its split scored zero: its slots stand empty, with no Stars or Flop of his own", async () => {
+    server.mine = { ...MINE, week: { ...MY_WEEK, gameweek: 4, split: 2, squad: { starters: [], bench: [] }, armband: { captain: "" }, hits: 0, names: [] } };
+    server.figures = { ...FIGURES };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Week 4", "Average", "21", "0", "Highest", "44", "Top", "Coach", "Bench"]);
+    expect(out).not.toMatch(/Stars|FlopT|played ·|to play/);
+    expect((await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).match(/empty-slot--shut/g)).toHaveLength(9);
   });
 
   test("a week that isn't the team's says so with the latest, and a team before its first deadline has no points yet", async () => {

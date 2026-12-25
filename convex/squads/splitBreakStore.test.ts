@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
+import { signedInAs } from "../test.setup";
 import { LCK, MADE_UP_2027 } from "../world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
 
@@ -48,6 +49,17 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     // Once saved, the split's first week trades as the season's first: transfers, free and unlimited.
     expect(await refusal(saveSplitTeam(2, team))).toEqual({ rule: "teamSaved", gameweek: 2 });
     expect(await confirm(2, [clozer, scout])).toMatchObject({ hit: 0 });
+  });
+
+  test("TR-849: a page saves it for whoever is signed in: signed out, or with no team this season, it is refused", async () => {
+    const { t, saveSplitTeam, read } = await split2();
+    const save = { ...LCK, gameweek: 2, squad: SQUAD };
+    const { saveSplitTeam: call } = api.squads.splitBreakStore;
+    expect(await refusal(t.mutation(call, save))).toEqual({ rule: "signedOut" });
+    expect(await refusal(signedInAs(t, "stranger").mutation(call, save))).toEqual({ rule: "noEntry" });
+    expect(await read(2)).toBeNull();
+    await saveSplitTeam(2, SQUAD);
+    expect((await read(2))!.squad).toEqual(SQUAD);
   });
 
   test("TR-436: a Split 1 player picked again is bought at Split 2's price, so his Split 1 rise isn't halved again (spec/02, Selling)", async () => {
@@ -103,16 +115,16 @@ describe("a manager with no Split 2 team at its first deadline (spec/03; Craig, 
     expect(await one.read(1)).not.toBeNull();
     expect(await one.read(2)).toBeNull();
     expect(await scored(one, 2)).toMatchObject({ points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, teamValue: 0 });
-    // Points shows no week for it, and Split 1's still.
+    // Points has the week with nobody in it, and Split 1's still.
     const points = (gameweek: number) => one.me.query(api.gameweeks.myPoints.myWeekPoints, { ...LCK, gameweek });
-    expect(await points(2)).toMatchObject({ weeks: { first: 1, latest: 2 }, week: null });
+    expect(await points(2)).toMatchObject({ weeks: { first: 1, latest: 2 }, week: { gameweek: 2, split: 2, squad: { starters: [], bench: [] }, buff: null, hits: 0, names: [] } });
     expect(await points(1)).toMatchObject({ week: { gameweek: 1 } });
   });
 
   test("TR-845: he picks for the split's second week, unlimited and free, and scores from then", async () => {
     const one = await split2(season([1, 2, 2, 2]));
     await one.deadline();
-    expect(await one.myWeek()).toMatchObject({ gameweek: 3, startsAnew: true, transfers: { unlimited: true, hit: 0 } });
+    expect(await one.myWeek()).toMatchObject({ gameweek: 3, startsAnew: true, transfers: { opensSplit: false, unlimited: true, hit: 0 } });
     expect(await refusal(one.confirm(3, [clozer, scout]))).toEqual({ rule: "noTeamYet", gameweek: 3 });
     await one.saveSplitTeam(3, SQUAD);
     expect(await one.bank()).toBe(BUDGET - m(94));

@@ -1,7 +1,7 @@
 // Split 2 is a reset (spec/03, Between the splits; Craig, 10 and 24 Dec 2026): every team is wiped, and
 // every manager picks one again from an empty pitch, with the split's budget at its prices, as in the
 // season's first week. One with none at a deadline scores zero that week and can pick for the next.
-import { internalMutation, type MutationCtx } from "../_generated/server";
+import { mutation, type MutationCtx } from "../_generated/server";
 import { firstCaptain } from "../signIn/signUp";
 import { buyPricesAt } from "./budget";
 import { allPicks, squadArg, squadProblems, type Squad } from "./squad";
@@ -13,7 +13,7 @@ import { openNewTeamWeek, refuseOnMarket, refuseOverBudget, refuseWeek, requireA
  *  nine picks within the squad's rules and the split's budget at its prices, the priciest starting
  *  player Captain, as at sign-up (spec/09). Refused before the window opens and once a team is saved for the split, whose changes
  *  are transfers then. Returns the bank and the Captain. */
-export const saveSplitTeam = internalMutation({
+export const saveSplitTeam = mutation({
   args: { ...weekArgs, squad: squadArg },
   handler: async (ctx, args) => saveSplitTeamFor(ctx, await requireAccount(ctx, args, "transfers"), args),
 });

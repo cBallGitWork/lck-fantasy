@@ -11,7 +11,7 @@ import { heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type Se
 import type { Confirm } from "./confirm";
 import type { ListPlayer } from "./plan";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
-import { FAILED, NEW_TEAM_FIRST, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
+import { FAILED, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
 
 type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>["transfers"];
 
@@ -36,10 +36,10 @@ function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string
   });
 }
 
-/** Why the week's transfers are shut, if they are: next week loading, or the break before a split and its new team (spec/03). */
+/** Why the week's transfers are shut, if they are: next week loading, or the break before a split (spec/03). Once a split's have opened, a new team is picked on Pick your squad first. */
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {
-  if (startsAnew) return { until: null, why: opensAt === null ? NEW_TEAM_FIRST : opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) };
-  return opensAt === null ? undefined : { until: opensAt, why: WORDS.loading };
+  if (opensAt === null) return undefined;
+  return startsAnew ? { until: null, why: opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) } : { until: opensAt, why: WORDS.loading };
 }
 
 /**

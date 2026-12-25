@@ -157,7 +157,8 @@ function breakOf({ facts, leagues, tableOf, zone }: HomeReads, { over, next }: S
  *  week being picked for. Following and All managers hide until the server keeps them (#764). */
 export function homeOf(reads: HomeReads): HomeData {
   const { facts, played, open, onSale, zone } = reads;
-  const latest = open?.week.squad ?? played?.week.squad;
+  // A wiped team is nobody's (spec/03): the open week's nine are the manager's only once saved for its split.
+  const latest = open && !open.week.startsAnew ? open.week.squad : played?.week.squad;
   const base = {
     team: facts.teamName,
     hangul: facts.banner ?? undefined,
@@ -186,6 +187,8 @@ export function homeOf(reads: HomeReads): HomeData {
   if (open === null) throw new Error("A team with no week played and none open has no Home.");
   const { week, schedule } = open;
   const { toCome } = shownWeek({ final: false, series: [] }, [], schedule, 0);
+  const own = { ...base, series: { week: week.gameweek, rows: rowsOf(toCome) }, state: "idle" as const, lineupWeek: week.gameweek };
+  if (week.startsAnew) return { ...own, lineup: [], bench: [] };
   const names = new Map(heldOf(week, onSale).map(({ pick, name }) => [pickKey(pick), name]));
-  return { ...base, series: { week: week.gameweek, rows: rowsOf(toCome) }, state: "idle", lineupWeek: week.gameweek, ...lineupOf(week.squad, week.armband, base.deadline?.buff, (pick) => names.get(pickKey(pick)) ?? pick.id, toCome) };
+  return { ...own, ...lineupOf(week.squad, week.armband, base.deadline?.buff, (pick) => names.get(pickKey(pick)) ?? pick.id, toCome) };
 }

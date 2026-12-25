@@ -8,13 +8,15 @@ import { NO_SIGN_IN } from "../parts";
 import { PATHS } from "../paths";
 import { expectInOrder, htmlAt, plain } from "../testing/render";
 import { keptStorage, stubStorage } from "../testing/storage";
+import { ON_SALE, SCHEDULE, WEEK } from "../testing/serverWeek";
 import { breakOf, inBreak } from "./betweenSplits";
+import { needsNewTeam } from "./week";
 
 const OPENS = Date.UTC(2027, 6, 7, 7, 45);
 const NEXT = { split: 2, name: "Split 2", opensAt: OPENS, deadline: OPENS + 14 * MS_PER_DAY };
 const READ = { simNow: OPENS - 9 * MS_PER_DAY - 4 * MS_PER_HOUR, split: 1, name: "Split 1", gameweek: 11, next: NEXT as typeof NEXT | null, teams: [] };
 
-const server = vi.hoisted(() => ({ between: undefined as unknown }));
+const server = vi.hoisted(() => ({ between: undefined as unknown, week: undefined as unknown }));
 const ROW = { entry: "me", rank: 1, move: 3, teamName: "Sam's Nine", manager: null, country: "GB", week: 40, total: 1187, mine: true, hasTier: true, chase: null };
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
@@ -23,6 +25,9 @@ vi.mock("convex/react", async (actual) => ({
     const name = getFunctionName(query);
     if (name.endsWith(":hasTeam")) return true;
     if (name.endsWith(":betweenSplits")) return server.between;
+    if (name.endsWith(":myWeek")) return server.week;
+    if (name.endsWith(":frontDoor")) return { picks: ON_SALE, teams: [] };
+    if (name.endsWith(":weekSchedule")) return SCHEDULE;
     if (name.endsWith(":homeFacts")) return { teamName: "Sam's Nine" };
     if (name.endsWith(":myLeagues")) return { leagues: [{ id: "all", kind: "overall", name: "Overall" }] };
     return undefined;
@@ -36,6 +41,7 @@ afterAll(() => vi.unstubAllEnvs());
 beforeEach(() => {
   stubStorage(keptStorage() as Storage);
   server.between = READ;
+  server.week = undefined;
 });
 
 describe("the break", () => {
@@ -51,6 +57,25 @@ describe("the break", () => {
 
   test("its times are the manager's own, with no day's name", () => {
     expect(breakOf(READ, "9d 4h 0m", "Europe/London")).toMatchObject({ over: "Split 1", gameweek: 11, next: { split: "Split 2", opens: "7 Jul 8:45am", countdown: "9d 4h 0m", firstDeadline: "21 Jul 8:45am" } });
+  });
+});
+
+describe("a new split's team (spec/03; Craig, 25 Dec 2026)", () => {
+  const anew = (transfers: Partial<typeof WEEK.transfers>, startsAnew = true) => ({ ...WEEK, startsAnew, transfers: { ...WEEK.transfers, ...transfers } });
+
+  test("is picked first once transfers open, and in the hour after a missed deadline; not while the break shuts them", () => {
+    expect(needsNewTeam(anew({ opensSplit: true }))).toBe(true);
+    expect(needsNewTeam(anew({ opensAt: OPENS }))).toBe(true);
+    expect(needsNewTeam(anew({ opensAt: OPENS, opensSplit: true }))).toBe(false);
+    expect(needsNewTeam(anew({ opensSplit: true }, false))).toBe(false);
+  });
+
+  test.each([PATHS.pickTeam, PATHS.transfers])("%s never shows the wiped team while it is still to pick", async (path) => {
+    server.between = null;
+    server.week = anew({ opensSplit: true });
+    expect(plain(await htmlAt(path, { ...NO_SIGN_IN, signedIn: true }))).not.toMatch(/Zeus|Ruler/);
+    server.week = WEEK;
+    expect(plain(await htmlAt(path, { ...NO_SIGN_IN, signedIn: true }))).toMatch(/Zeus/);
   });
 });
 

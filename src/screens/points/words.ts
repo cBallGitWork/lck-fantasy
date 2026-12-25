@@ -12,6 +12,7 @@ export const WORDS = {
   bench: HEADS.bench,
   average: HEADS.average,
   highest: HEADS.highest,
+  perfect: "Perfect score",
   watch: "Watch",
   /** A player with no games this week, under his name on his slot and his bench row. */
   didntPlay: "Didn't play",

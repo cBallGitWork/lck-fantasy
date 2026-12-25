@@ -79,6 +79,19 @@ describe("a gameweek's figures over every manager (#758)", () => {
     expect(Math.floor(total / week.managers)).toBe(line.average);
   });
 
+  test("the Perfect score: the best of everyone priced, whether or not anyone picked them, the cap on; a week kept before there was one reads null", async () => {
+    const w = await world();
+    await w.entry("Bea", T1_SQUAD);
+    const week = await figures(w);
+    // Two a team: KRX's coach 10 and Ucal 9, the Captain's 13; BRO's Morgan 8 and Hype 8; then Andil's 4 for NS, and two who scored nothing.
+    expect(week).toMatchObject({ highest: { points: 0 }, perfect: 43 });
+    await w.t.run(async (ctx) => {
+      const row = (await ctx.db.query("weekFigures").first())!;
+      await ctx.db.patch(row._id, { perfect: undefined });
+    });
+    expect((await read(w))!.perfect).toBeNull();
+  });
+
   test("past one page of managers, every page counts; the Highest, level, is whose team was made first", async () => {
     const w = await world();
     const first = await w.entry("First", BRO_SQUAD);
@@ -89,13 +102,13 @@ describe("a gameweek's figures over every manager (#758)", () => {
     expect(pickOf(week, key("BRO", "mid", "Clozer"))).toMatchObject({ points: 6, counting: 2 });
   });
 
-  test("before anyone has scored, ownership alone: no Average, average Captain or Highest", async () => {
+  test("before anyone has scored, ownership alone: no Average, average Captain, Highest or Perfect score", async () => {
     const w = await world();
     await w.entry("Ace", BRO_SQUAD);
     const page = await w.t.query(internal.gameweeks.weekFigures.tallyPage, { season: w.season, gameweek: 1, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
     await w.t.mutation(internal.gameweeks.weekFigures.storeFigures, { season: w.season, gameweek: 1, tally: page.tally });
     const week = (await read(w))!;
-    expect(week).toMatchObject({ managers: 1, average: null, captain: null, highest: null });
+    expect(week).toMatchObject({ managers: 1, average: null, captain: null, highest: null, perfect: null });
     expect(pickOf(week, key("BRO", "mid", "Clozer"))).toMatchObject({ effectiveOwnership: 1.5 });
     // His games are stored, and give nothing away.
     expect(week.picks.every((pick) => pick.points === 0)).toBe(true);

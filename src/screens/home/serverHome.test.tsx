@@ -167,6 +167,13 @@ describe("the page", () => {
     expect(await markup()).not.toContain('href="/manager/');
   });
 
+  test("spec/03: once transfers reopen, the slots are empty until a team is saved for the new split, never the wiped one", async () => {
+    Object.assign(server.reads, { playedGames: { ...GAMES, final: true }, myWeek: { ...WEEK, split: 2, startsAnew: true } });
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Week 4 lineup", "Top", "Coach", "Bench", "Week 3"]);
+    expect(out).not.toMatch(/Zeus|Bidi/);
+  });
+
   test("between the splits: when transfers open, the next split's first deadlines, the season's points and the last week", async () => {
     const opensAt = DEADLINE + 16 * MS_PER_DAY;
     server.reads.betweenSplits = { simNow: opensAt - 9 * MS_PER_DAY, split: 1, name: "Split 1", gameweek: 3, next: { split: 2, name: "Split 2", opensAt, deadline: opensAt + 14 * MS_PER_DAY }, teams: [] };

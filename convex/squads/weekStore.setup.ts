@@ -61,7 +61,7 @@ export async function world(data = season()) {
     /** Pick Team's Save: the lineup, the Captain and the buff together. */
     saveTeam: (gameweek: number, team: { squad: Squad; captain: string; secondCaptain?: string; buff: string | null }) => me.mutation(week.saveTeam, { ...args(gameweek), ...team }),
     myWeek: () => me.query(week.myWeek, LCK),
-    saveSplitTeam: (gameweek: number, squad: Squad) => me.mutation(internal.squads.splitBreakStore.saveSplitTeam, { ...args(gameweek), squad }),
+    saveSplitTeam: (gameweek: number, squad: Squad) => me.mutation(api.squads.splitBreakStore.saveSplitTeam, { ...args(gameweek), squad }),
     read: (gameweek: number) => weekOf(t, entry, gameweek),
     bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),
     /** A price for `pick` from `fromGameweek`, as a move or a split's fresh prices store it. */

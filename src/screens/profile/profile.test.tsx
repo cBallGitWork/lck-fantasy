@@ -21,7 +21,7 @@ const withWeek3 = (change: (week: PointsWeek) => PointsWeek): ProfileData => ({ 
 // 3.06%, Diamond III (2.4% to 3.3%). Then the head's right side: the week between its keys, its figures, Follow.
 const WHO = ["Chovy Was Right There", "Overall", "Diamond III", "21,804", "3,112"];
 const KEY_AND_TABS = ["✓ Following", "Points", "History", "Transfers"];
-const WEEK_FIGURES = ["‹", "Week 3", "Bench Boost", "›", "Average", "74", "87", "Not final", "Highest ›", "121"];
+const WEEK_FIGURES = ["‹", "Week 3", "Bench Boost", "›", "Average", "74", "87", "Not final", "Highest ›", "110"];
 const HEAD = [...WHO, ...WEEK_FIGURES, ...KEY_AND_TABS];
 // History and Transfers have no week's keys or figures in the head: those are Points' (Craig, 24 Dec 2026).
 const HEAD_OFF_POINTS = [...WHO, ...KEY_AND_TABS];

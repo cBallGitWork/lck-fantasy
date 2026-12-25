@@ -87,6 +87,9 @@ export interface FrontDoorProps {
   signIn?: SignIn;
   /** Save team on the server: saved, or the line saying why not. */
   onSave: (saved: SavedTeam) => Promise<SaveOutcome>;
+  /** A manager who has a team name but no team for the new split (spec/03): the same page under his own top bar, with nothing
+   *  asked at sign-up; Save team saves at once. */
+  newTeam?: { account: string; onSave: (squad: Squad) => Promise<SaveOutcome> };
   /** Once the cheer has shown: the host takes the new manager to Pick Team (spec/09). */
   onJoined?: () => void;
 }
@@ -178,7 +181,7 @@ const Of = ({ of }: { of: number | string }) => <span className="pick-team-signe
  * the window's foot. No Rift. On a phone the slots are short rows and the list comes straight after the bench.
  */
 export function FrontDoor(props: FrontDoorProps) {
-  const { players, rules, signIn = NO_SIGN_IN, onJoined } = props;
+  const { players, rules, signIn = NO_SIGN_IN, newTeam, onJoined } = props;
   const [picked, setPicked] = useState(props.initialSquad);
   const squad = stillListed(picked, players);
   const [tapped, setTapped] = useState<SquadSlot | null>(props.initialInPlay ?? null);
@@ -206,15 +209,18 @@ export function FrontDoor(props: FrontDoorProps) {
 
   const say = (message: string) => setToast({ message, n: (toast?.n ?? 0) + 1 });
   const signInWith = (chosen: Provider) => void continueSignIn(chosen, signIn).then((line) => line && say(line));
-  const save = async (favouriteTeam: string) => {
+  const save = async (saved: Promise<SaveOutcome>, teamName: string) => {
     setSaving(true);
-    const outcome = await props.onSave({ squad, answers: { ...answers, favouriteTeam } });
+    const outcome = await saved;
     setSaving(false);
     if ("refused" in outcome) return say(outcome.refused);
     setStep(0);
     setJoined(true);
-    say(joinedCheer(answers.teamName));
+    say(joinedCheer(teamName));
   };
+  const signUp = (favouriteTeam: string) => save(props.onSave({ squad, answers: { ...answers, favouriteTeam } }), answers.teamName);
+  /** Save team: the sign-up sheet, or a new split's team at once. */
+  const press = () => (newTeam ? void save(newTeam.onSave(squad), newTeam.account) : setStep(firstSignUpStep(signIn.signedIn)));
   const answer = (patch: Partial<SignUpAnswers>) => {
     setAnswers({ ...answers, ...patch });
     if (patch.favouriteTeam) props.onFavourite?.(patch.favouriteTeam);
@@ -277,11 +283,11 @@ export function FrontDoor(props: FrontDoorProps) {
   };
 
   return (
-    <PageFrame screen="pick-team-signed-out" account={null} onLogIn={() => setStep("logIn")}>
+    <PageFrame screen="pick-team-signed-out" account={newTeam?.account ?? null} {...(!newTeam && { onLogIn: () => setStep("logIn") })}>
       <Head week={`${props.competition} ${props.week}`} deadline={props.deadline} />
       <div className="pick-team-signed-out__work">
         <div className="pick-team-signed-out__stage">
-          {count === 0 && <YourTeam teams={props.favouriteTeams} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => answer({ favouriteTeam })} />}
+          {count === 0 && !newTeam && <YourTeam teams={props.favouriteTeams} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => answer({ favouriteTeam })} />}
           <div className="pick-team-signed-out__money">
             <Figure label={WORDS.picked}>
               {count} <Of of={count + left} />
@@ -329,7 +335,7 @@ export function FrontDoor(props: FrontDoorProps) {
         <PlayerList players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} onFilters={setFilters} onPick={pick} />
       </div>
       <SaveBar label={WORDS.saveLabel} count={block ?? ""}>
-        <MainAction wide tall disabledReason={block === undefined && !joined ? undefined : ""} onClick={() => setStep(firstSignUpStep(signIn.signedIn))}>
+        <MainAction wide tall disabledReason={block === undefined && !joined && !(newTeam && saving) ? undefined : ""} onClick={press}>
           {WORDS.save}
         </MainAction>
       </SaveBar>
@@ -345,7 +351,7 @@ export function FrontDoor(props: FrontDoorProps) {
           deadline={props.deadline}
           saving={saving}
           onBack={() => setStep(1)}
-          onSave={() => answers.favouriteTeam && void save(answers.favouriteTeam)}
+          onSave={() => answers.favouriteTeam && void signUp(answers.favouriteTeam)}
           onClose={() => setStep(0)}
         />
       )}

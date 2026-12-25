@@ -18,6 +18,7 @@ import { finalTiers, type RankedTier, type TierCutoff } from "./tiers";
 interface Finisher {
   entry: Id<"entries">;
   manager: Id<"managers">;
+  firstGameweek: number;
   member: LeagueMember;
 }
 
@@ -30,12 +31,12 @@ export interface FinishersPage {
   isDone: boolean;
 }
 
-/** One page of the season's Overall table, or split `split`'s: each member whose first gameweek is in it, as the table ranks them. */
+/** One page of the season's Overall table, split `split`'s, or the season's as it stood after gameweek `through`: each member whose first gameweek is in it, as the table ranks them. */
 export const finishersPage = internalQuery({
-  args: { season: v.id("seasons"), split: v.optional(v.number()), paginationOpts: paginationOptsValidator },
-  handler: async (ctx, { season: seasonId, split, paginationOpts }): Promise<FinishersPage> => {
+  args: { season: v.id("seasons"), split: v.optional(v.number()), through: v.optional(v.number()), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { season: seasonId, split, through = Infinity, paginationOpts }): Promise<FinishersPage> => {
     const { season } = await requireSeasonById(ctx, seasonId, "A final rank");
-    const weeks = (await gameweeksOf(ctx, seasonId)).filter((gameweek) => split === undefined || gameweek.split === split);
+    const weeks = (await gameweeksOf(ctx, seasonId)).filter((gameweek) => gameweek.number <= through && (split === undefined || gameweek.split === split));
     if (weeks.length === 0) throw new Error(`Season ${seasonId} has no split ${split}.`);
     const range = { first: weeks[0]!.number, last: weeks.at(-1)!.number };
     const base = { range, cutoffs: season.settings.tierCutoffs };
@@ -43,7 +44,7 @@ export const finishersPage = internalQuery({
     if (overall === null) return { ...base, finishers: [], continueCursor: "", isDone: true };
     const page = await ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", overall._id)).paginate(paginationOpts);
     const entries = (await Promise.all(page.page.map((row) => ctx.db.get(row.entry)))).flatMap((entry) => (entry !== null && entry.firstGameweek <= range.last ? [entry] : []));
-    const finishers = await Promise.all(entries.map(async (entry) => ({ entry: entry._id, manager: entry.manager, member: await memberOf(ctx, entry, range.first, range.last) })));
+    const finishers = await Promise.all(entries.map(async (entry) => ({ entry: entry._id, manager: entry.manager, firstGameweek: entry.firstGameweek, member: await memberOf(ctx, entry, range.first, range.last) })));
     return { ...base, finishers, continueCursor: page.continueCursor, isDone: page.isDone };
   },
 });

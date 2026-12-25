@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { VIEW_KEYS } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
-import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
+import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { HIT_POINTS, MANAGER } from "../../fixtures/competition";
 import { POINTS_FIXTURE } from "./fixtures";
 import type { PointsData, PointsSeries } from "./types";
@@ -23,7 +23,8 @@ test("the page holds its head, the seven slots, the Captain's week, the bench, t
     "Average 74",
     "94",
     "Not final",
-    "Highest › 121",
+    "Highest › 110",
+    "Perfect score 114",
     "Live",
     "T1 v DK, game 2",
     "Watch ›",
@@ -55,13 +56,13 @@ test("the page holds its head, the seven slots, the Captain's week, the bench, t
   ]);
 });
 
-test("the page shows no hangul, no manager's own name, no Rift, no view switch, no side column and no link to Perfect game", () => {
+test("the page shows no hangul, no manager's own name, no Rift, no view switch, no side column and no link off Perfect score", () => {
   const out = html(PICTURE);
   expect(plain(out)).not.toMatch(/[\u3131-\uD79D]/);
   expect(plain(out)).toContain(MANAGER.team);
   expect(plain(out)).not.toContain(MANAGER.name);
   expect(plain(out)).not.toMatch(/Rift view|Card view/);
-  for (const gone of ["rift-map", "view-toggle", "page-frame__side", "page-frame--stick", "/perfect-game", 'role="dialog"']) expect(out).not.toContain(gone);
+  for (const gone of ["rift-map", "view-toggle", "page-frame__side", "page-frame--stick", 'role="dialog"']) expect(out).not.toContain(gone);
 });
 
 test("Overall is in the head, on one line with its tier's crest, the only tier crest on the page, and is not among Leagues", () => {
@@ -215,11 +216,10 @@ test("a week where Bench Boost was played reads right: the bench's points count,
   expect(plainWeek).toContain("points__off");
 });
 
-test("Points keeps no view of its own: a remembered Card view changes nothing here, and Perfect game still opens on it", async () => {
+test("Points keeps no view of its own: a remembered Card view changes nothing here, for it is Pick Team's", async () => {
   const rift = await htmlAt(PATHS.points);
   stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   expect(await htmlAt(PATHS.points)).toBe(rift);
-  expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Card view");
   stubStorage(blockedStorage);
   expect(await htmlAt(PATHS.points)).toBe(rift);
 });

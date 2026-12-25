@@ -1,6 +1,6 @@
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { BenchRow, captainHint, cx, flexAs, StarterSlot, Tag, type SeriesRow } from "../../parts";
-import { benchPlace, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
+import { benchPlace, EmptySquad, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { newsOf, seriesOf } from "./lineup";
 import type { Doubt, HomeIdleData, PlayedBuff } from "./types";
 import { lineupTitle, WORDS } from "./words";
@@ -13,10 +13,18 @@ const iconOf = (role: SlotKey) => <RoleIcon role={role} solid unread />;
  * starters in one row, then the bench in its order. With Bench Boost played the bench stands in the lineup as two
  * more starters (`1. Mid`) and its row goes; the played buff is a tag by the title. `week` is the week's series,
  * where they are the lineup's week's, so each starter's series carry their day; `doubts` the starters who may not play.
+ * With no team saved for the split the slots stand empty (spec/03).
  */
 export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; buff?: PlayedBuff; week?: readonly SeriesRow[]; doubts: readonly Doubt[] }) {
   const boost = buff?.effect === "benchBoost";
   const title = lineupTitle(data.lineupWeek);
+  if (data.lineup.length === 0)
+    return (
+      <section className="home__lineup" aria-label={title}>
+        <h2 className="home__label home__lineup-head">{title}</h2>
+        <EmptySquad />
+      </section>
+    );
   const plays = (team: string, opponents: readonly string[]) => (week ? seriesOf(team, week) : opponents.map((opponent) => ({ day: "", opponent })));
   return (
     <section className="home__lineup" aria-label={title}>

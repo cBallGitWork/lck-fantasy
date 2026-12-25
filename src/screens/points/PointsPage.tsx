@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Backdrop, FinalTag, GoLink, GoWord, Hint, HINTS, LiveTag, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
+import { EmptySquad } from "../../rift";
 import "./points.css";
 import { PlayerWeek } from "./PointsCard";
 import { Leagues, WeekSeries, YourWeek } from "./PointsSide";
@@ -27,9 +28,11 @@ function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
 /**
  * The week's total (What binds 2 and 12), bare on the region's backdrop: `Final` under it, `Not final` until the week
  * is, and until then `4 played · 1 live · 1 to play`; in a week with a points hit, what its extra transfers took.
- * Average at its left, a dash before anyone scores; Highest › at its right, that manager's team for the week.
+ * Average at its left, a dash before anyone scores; Highest › at its right, that manager's team for the week, and Perfect
+ * score after it, which is not a link.
  */
 function Total({ data }: { data: PointsData }) {
+  const progress = progressLine(startersProgress(data.starters));
   const highest = (
     <>
       {data.highest?.by ? <GoWord>{WORDS.highest}</GoWord> : <span>{WORDS.highest}</span>}{" "}
@@ -46,15 +49,20 @@ function Total({ data }: { data: PointsData }) {
         <b className="points__total-figure num">{pointsOf(data.total)}</b>
         <FinalTag chip final={data.final} />
         {data.hit && <p className="points__under num">{hitLine(data.hit.points, data.hit.transfers)}</p>}
-        {!data.final && <p className="points__under">{progressLine(startersProgress(data.starters))}</p>}
+        {!data.final && progress && <p className="points__under">{progress}</p>}
       </div>
-      {data.highest?.by ? (
-        <GoLink go={managerWeekGo(data.highest.by, data.weekNumber)} className="points__beside">
-          {highest}
-        </GoLink>
-      ) : (
-        <p className="points__beside">{highest}</p>
-      )}
+      <div className="points__bests">
+        {data.highest?.by ? (
+          <GoLink go={managerWeekGo(data.highest.by, data.weekNumber)} className="points__beside">
+            {highest}
+          </GoLink>
+        ) : (
+          <p className="points__beside">{highest}</p>
+        )}
+        <p className="points__beside">
+          <span>{WORDS.perfect}</span> <b className="num">{data.perfect === null ? NONE : pointsOf(data.perfect)}</b>
+        </p>
+      </div>
     </div>
   );
 }
@@ -63,7 +71,7 @@ function Total({ data }: { data: PointsData }) {
  * Points (docs/design/approved/points/), one column: the head with the week's total; the lineup as a row of seven
  * slots; the tapped player's week under it, the Captain's before any tap; the bench; then Your week, the week's
  * series and Leagues side by side. On a phone the lineup is rows, every one closed as the page arrives, and a
- * player's week opens under his own row.
+ * player's week opens under his own row. A week with no team saved for its split scored zero: the slots stand empty (spec/03).
  */
 export function PointsPage({
   data,
@@ -105,9 +113,15 @@ export function PointsPage({
         </div>
       </header>
       <div className="points__work">
-        <Lineup starters={data.starters} {...team} />
-        {shown && <PlayerWeek player={shown} />}
-        <Bench bench={data.bench} {...team} />
+        {squad.length === 0 ? (
+          <EmptySquad title={WORDS.lineup} />
+        ) : (
+          <>
+            <Lineup starters={data.starters} {...team} />
+            {shown && <PlayerWeek player={shown} />}
+            <Bench bench={data.bench} {...team} />
+          </>
+        )}
       </div>
       <div className="points__columns">
         <div className="points__column">{data.yourWeek.length > 0 && <YourWeek picks={data.yourWeek} />}</div>

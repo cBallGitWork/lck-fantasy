@@ -87,6 +87,17 @@
   margin-right: 0;
 }
 
+/* No time to give (between the splits with no dates out): the line alone, in the display face at the right. */
+.deadline-head__deadline .deadline-head__over {
+  font-family: var(--font-display);
+  font-size: var(--size-mark);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-head);
+}
+.deadline-head__deadline:has(.deadline-head__over) {
+  margin-left: auto;
+}
+
 /* A window narrower than the top bar's one row: 32 each side; a head too long for one line puts the deadline under
    the name, at the right. */
 @media (max-width: 1240px) {
@@ -212,6 +223,13 @@
     align-items: end;
     gap: var(--s-4) var(--s-3);
   }
+  /* With no week beside it the name has its line to itself, so its length never pushes the countdown out. */
+  .deadline-head--wide:not(:has(.deadline-head__week)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title title"
+      "deadline count";
+  }
   .deadline-head--wide .deadline-head__week {
     flex-wrap: wrap;
     align-self: end;
@@ -233,6 +251,13 @@
   }
   .deadline-head--wide .deadline-head__deadline b {
     font-size: var(--size-head);
+  }
+  .deadline-head--wide .deadline-head__deadline .deadline-head__over {
+    font-size: var(--size-mark);
+  }
+  .deadline-head--wide .deadline-head__deadline:has(.deadline-head__over) {
+    grid-column: 1 / -1;
+    margin-left: 0;
   }
   .deadline-head--wide .deadline-head__count {
     font-size: var(--size-title);

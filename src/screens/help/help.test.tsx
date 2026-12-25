@@ -174,9 +174,10 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(out).not.toContain("before the deadline costs nothing");
   });
 
-  test("Split 2 is a new pick from an empty squad; Flol fixes only the old team of someone who saves none (spec/03, Between the splits)", () => {
+  test("Split 2 is a new pick from an empty squad, and a week with no team scores zero (spec/03, Between the splits)", () => {
     const out = plain(page("between-splits"));
-    expectInOrder(out, ["In Split 2 you pick your team again", "empty squad", "If you don't save a new team", "you keep your Split 1 team", "at no points cost"]);
+    expectInOrder(out, ["In Split 2 you pick your team again", "Your Split 1 team is wiped", "empty squad", "If you don't save a new team", "you score zero that week", "free and unlimited"]);
+    expect(out).not.toContain("keep your Split 1 team");
   });
 
   test("the listed position is for squad places; kills and deaths go by the one played (spec/01, Roles; spec/05, The player table)", () => {

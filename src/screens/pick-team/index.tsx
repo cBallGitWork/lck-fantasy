@@ -1,7 +1,9 @@
 import { useSearch } from "@tanstack/react-router";
 import { SWAP_SEARCH } from "../../paths";
 import { NeedsTeam, useDevState } from "../../parts";
+import { BREAK, BREAK_NO_DATES } from "../../fixtures/break";
 import { previewNow } from "../../fixtures/weeks";
+import { BreakPage, type BreakPageData } from "../../rift";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
 import { slotOf } from "./model";
 import { PickTeamPage } from "./PickTeam";
@@ -25,10 +27,11 @@ export function PickTeamScreen() {
   );
 }
 
-/** Without Convex: the made-up team, a save lasting until a reload, its clock the preview's, running on. `?state=slots` opens Slots view and `swap` mid-swap, in dev. */
+/** Without Convex: the made-up team, a save lasting until a reload, its clock the preview's, running on. `?state=slots` opens Slots view and `swap` mid-swap, `break` and `break-no-dates` between the splits, in dev. */
 function MadeUpPickTeam({ swapping }: { swapping?: string }) {
   const { pick, slots, swap } = PICK_TEAM_STATES;
-  const dev = useDevState({ slots, swap });
+  const dev = useDevState<typeof slots | typeof swap | BreakPageData>({ slots, swap, break: BREAK, "break-no-dates": BREAK_NO_DATES });
+  if (dev && "over" in dev) return <BreakPage page="pickTeam" data={dev} />;
   const initial = dev ?? { ...pick, view: keptView(), ...(swapping && slotOf(pick.draft, swapping) && { selected: swapping }) };
   return <PickTeamPage data={PICK_TEAM_DATA} initial={initial} now={previewNow} onView={keepView} />;
 }

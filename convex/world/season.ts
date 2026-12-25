@@ -21,6 +21,8 @@ const seasonFile = v.object({
   madeUp: v.boolean(),
   competition: v.object(competitionFields),
   year: v.number(),
+  /** How many splits the season has, those with no dates yet counted; unset where `splits` holds them all. Read by the pages, not stored. */
+  splitCount: v.optional(v.number()),
   splits: v.array(split),
   settings: seasonSettings,
   stages: v.optional(v.array(stage)),

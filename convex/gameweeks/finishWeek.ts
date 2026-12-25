@@ -14,6 +14,7 @@ import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
 import { keepGroups } from "../leagues/overallGroups";
 import { keepFinishes } from "../leagues/seasonFinishes";
+import { keepTierPicks } from "../leagues/tierPicksStore";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
 import { moveRun } from "../squads/priceMoveStore";
@@ -120,13 +121,19 @@ export const playWeekLater = internalMutation({
   },
 });
 
-/** One step of a gameweek: its points stored a page of entries at a time where there is something new to
- *  count, the season's finishes kept where it ends the season, then what they counted kept with the week's
- *  figures. Before there is anything to count the figures alone are kept, as who holds each pick is fixed at
+/** One step of a gameweek: Overall's Captains and buffs by tier counted, once, then its points stored a page
+ *  of entries at a time where there is something new to count, the season's finishes kept where it ends the
+ *  season, and what the points counted kept with the week's figures. Before there is anything to count the figures alone are kept, as who holds each pick is fixed at
  *  the deadline, and no table moves. */
 async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "replays" | null> {
   const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
   if (step === null || step === "replays") return step;
+  // A count that fails never holds up the week's points: the admin is told, and the week's next step counts again.
+  try {
+    await keepTierPicks(ctx, week);
+  } catch (e) {
+    await ctx.runMutation(internal.gameweeks.finishWeek.tierPicksFailed, { ...week, error: errorText(e) });
+  }
   if (step === "figures") {
     const pages = await everyPage((paginationOpts): Promise<TallyPage> => ctx.runQuery(internal.gameweeks.weekFigures.tallyPage, { ...week, paginationOpts }));
     await ctx.runMutation(internal.gameweeks.weekFigures.storeFigures, { ...week, tally: addTallies(pages) });
@@ -198,6 +205,17 @@ export const weekFailed = internalMutation({
     const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
     const next = isSim() ? "the next press tries again" : "the job tries again in a few minutes";
     await raiseAlert(ctx, { kind: "weekStuck", message: `${home.name} ${year} gameweek ${gameweek}'s points weren't stored, and ${next}: ${error}`, names, season }, home);
+    return null;
+  },
+});
+
+/** Overall's Captains and buffs by tier that couldn't be counted, said to the admin once a gameweek. */
+export const tierPicksFailed = internalMutation({
+  args: { ...weekArgs, error: v.string() },
+  handler: async (ctx, { season, gameweek, error }): Promise<null> => {
+    const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
+    const message = `${home.name} ${year} gameweek ${gameweek}'s Captains and buffs by tier weren't counted, so Leagues shows none; its points aren't held up, and its next step tries again: ${error}`;
+    await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), "tierPicks"], season }, home, "ever");
     return null;
   },
 });

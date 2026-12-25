@@ -118,9 +118,8 @@ export const buyA = (role: string) => `Buy a ${role}`;
 /** `Confirmed · Week 4`. */
 export const confirmedIn = (week: string) => `Confirmed${DOT}${week}`;
 
-/** Why Confirm stays off between the splits: when transfers open, and then that the split starts a new team (spec/03). */
+/** Why Confirm stays off between the splits: when transfers open (spec/03). */
 export const opensOn = (when: string) => `Transfers open ${when}`;
-export const NEW_TEAM_FIRST = "Pick your new team first";
 
 /** What a refusal opens with: what didn't happen. */
 export const NOT_DONE = { confirm: "Not confirmed.", undo: "Not undone." } as const;

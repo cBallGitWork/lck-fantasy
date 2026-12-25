@@ -3,6 +3,7 @@
   "madeUp": true,
   "competition": { "name": "LCK", "region": "Korea", "timeZone": "Asia/Seoul", "currency": "₩" },
   "year": 2027,
+  "splitCount": 2,
   "splits": [{ "number": 1, "name": "Split 1" }],
   "settings": {
     "squad": {
@@ -22,6 +23,7 @@
     ],
     "teamNameMaxLength": 20,
     "privateLeagueCap": 25,
+    "leagueNameMax": 30,
     "privateLeagueSize": null,
     "followCap": 50,
     "signUpOpen": true,

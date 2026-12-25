@@ -5,7 +5,7 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
-import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { raiseAlert, raiseAlerts } from "../admin/alerts";
 import { isSim, now } from "../admin/clock";
 import { requireSeason, requireSeasonById } from "../world/season";
@@ -45,6 +45,12 @@ export async function startWatching(ctx: MutationCtx, season: Id<"seasons">, esp
 function stillChecked(row: Doc<"liveFrames">, live: Doc<"seasons">["settings"]["live"], at: number): boolean {
   return at < row.since + live.stopAfterHours * MS_PER_HOUR;
 }
+
+/** The last frame a game's reading holds, which its next read goes on from; null before its first. */
+export const lastFrameAt = internalQuery({
+  args: { esportsGameId: v.string() },
+  handler: async (ctx, { esportsGameId }): Promise<number | null> => (await liveRow(ctx, esportsGameId))?.reading?.lastFrameAt ?? null,
+});
 
 /** One read of the feed: its window, or what went wrong. A new frame updates the reading, a down
  *  game's too, which then reads on as before; a game quiet for the season's `downAfterSeconds` after

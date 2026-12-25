@@ -9,10 +9,12 @@ import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAM
 import { PlayerCard } from "./PlayerCard";
 import { PlayerCardPage } from ".";
 
-const CSS = cssFile(import.meta.dirname, "player-card.css");
+const PARTS = `${import.meta.dirname}/../../parts`;
+/** The shared full card's styles, then the player card's own. */
+const CSS = cssFile(PARTS, "card/FullCard.css");
+const OWN_CSS = cssFile(import.meta.dirname, "player-card.css");
 /** A stylesheet's rules for a window this wide or narrower. */
 const upTo = (css: string, width: number) => css.split(`@media (max-width: ${width}px)`)[1]?.split("@media")[0] ?? "";
-const PARTS = `${import.meta.dirname}/../../parts`;
 /** The headline: team, name, role, legal name, price and its last move; then the season's rank, group and points. */
 const HEAD = ["T1", "Faker", "Mid", "Lee Sang-hyeok", "₩18.5m", "₩0.5m", "Season", "2nd", "Among 10 mids", "55"];
 const STRIP_NEXT = ["Next 3 series", "W4 · Wed", "v", "KT", "Best of 3", "W4 · Sat", "v", "GEN", "Best of 3", "W5 · Thu", "v", "BRO", "Best of 3"];
@@ -73,7 +75,7 @@ describe("History, opened from Pick Team", () => {
   test("shows each week's price and total once, on its band", () => {
     expect(out.match(/₩17\.5m/g)).toHaveLength(1);
     expect(out.match(/₩18\.0m/g)).toHaveLength(1);
-    const bands = [...html(<FromPickTeam />).matchAll(/<tr class="player-card__band">(.*?)<\/tr>/g)].map((m) => plain(m[1] ?? ""));
+    const bands = [...html(<FromPickTeam />).matchAll(/<tr class="full-card__band">(.*?)<\/tr>/g)].map((m) => plain(m[1] ?? ""));
     expect(bands).toEqual(["Week 1₩17.5m18", "Week 2₩18.0m20", "Week 3₩18.5m12"]);
   });
 
@@ -85,12 +87,12 @@ describe("History, opened from Pick Team", () => {
 
   test("puts his rank and group beside the season's points, the points bare (What binds 3)", () => {
     expect(html(<FromPickTeam />)).toMatch(
-      /player-card__label">Season<\/span><b class="player-card__rank">2nd<\/b><span class="player-card__group">Among 10 mids<\/span><\/p><b class="player-card__total num">55<\/b>/,
+      /full-card__label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total num">55<\/b>/,
     );
   });
 
   test("the backdrop reaches the sheet's right edge behind the points, never stopping short of them (What binds 3)", () => {
-    const backdrop = cssRule(CSS, ".player-card__hero .player-card__backdrop");
+    const backdrop = cssRule(CSS, ".full-card__hero .full-card__backdrop");
     expect(backdrop).toContain("inset: auto calc(-1 * var(--s-6)) ");
     expect(backdrop).toContain("width: calc(100% + var(--s-6) + var(--s-1));");
   });
@@ -125,7 +127,7 @@ describe("a sheet at 1440, the whole screen on a phone (What binds 1 and 12)", (
       const out = text(<FromPickTeam initialTab={tab as (typeof TABS)[number] & Parameters<typeof PlayerCardPage>[0]["initialTab"]} />);
       expectInOrder(out, [...HEAD, ...STRIP, ...TABS, ...RAIL, ...SEASON]);
     }
-    expect(markup).toMatch(/<aside class="player-card__rail"><dl class="player-card__rows">/);
+    expect(markup).toMatch(/<aside class="full-card__rail"><dl class="full-card__rows">/);
   });
 });
 
@@ -153,13 +155,13 @@ describe("the phone's layout (What binds 12 to 15)", () => {
 
   test("one column: the rail's rows, the series and the Season's lines stand above the tab row, then the open tab", () => {
     const column = upTo(CSS, 1240);
-    expect(cssRule(column, ".player-card__body")).toContain("flex-direction: column;");
-    const order = [".player-card__rows", ".player-card__strip", ".player-card__lines", ".player-card__tabs", ".player-card__tab"];
+    expect(cssRule(column, ".full-card__body")).toContain("flex-direction: column;");
+    const order = [".full-card__rows", ".full-card__strip", ".full-card__lines", ".full-card__tabs", ".full-card__tab"];
     expect(order.map((part) => cssRule(column, part).match(/order: (\d)/)?.[1])).toEqual(["1", "2", "3", "4", "5"]);
   });
 
   test("the act row is pinned at the foot, 56 high, after the rest of the card", () => {
-    const acts = cssRule(phone, ".player-card__acts");
+    const acts = cssRule(phone, ".full-card__acts");
     expect(acts).toContain("position: sticky;");
     expect(acts).toContain("bottom: 0;");
     expect(acts).toContain("order: 1;");
@@ -167,7 +169,7 @@ describe("the phone's layout (What binds 12 to 15)", () => {
   });
 
   test("Swap with bench shortens to Swap", () => {
-    expect(cssRule(phone, ".player-card__wide")).toContain("display: none;");
+    expect(cssRule(upTo(OWN_CSS, 600), ".player-card__wide")).toContain("display: none;");
   });
 });
 
@@ -200,7 +202,7 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
     expect(markup).not.toContain("captain-state");
     expect(markup).not.toContain("outlined-key--quiet\">Sell");
     for (const key of ["Make Captain", "Swap with bench", "Sell"]) expect(out).not.toContain(key);
-    expect(markup).toMatch(/<div class="player-card__acts" role="group" aria-label="Actions"><span class="player-card__compare"><a[^>]*>Compare ›<\/a><\/span><\/div>/);
+    expect(markup).toMatch(/<div class="full-card__acts" role="group" aria-label="Actions"><span class="full-card__compare"><a[^>]*>Compare ›<\/a><\/span><\/div>/);
   });
 
   test("strikes through the game that doesn't count", () => {
@@ -219,7 +221,7 @@ describe("the series strip (What binds 6)", () => {
   const markup = html(<FromPickTeam />);
 
   test("is two halves under their heads, a cell three lines with the other side's crest", () => {
-    expect(markup).toContain('<div class="series-strip series-strip--halves">');
+    expect(markup).toContain('<div class="series-strip">');
     expect(markup.match(/series-strip__head/g)).toHaveLength(2);
     expect(markup).toMatch(/series-strip__day">W2 · Fri<\/span><span class="series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><b class="num">11<\/b> pts<\/span>/);
   });
@@ -282,11 +284,11 @@ describe("Fixtures, with a news line", () => {
   });
 
   test("the news is the dark plate's line with its triangle, between his head and the act row", () => {
-    expect(html(screen)).toMatch(/<\/header><span class="news-strip player-card__news">.*?Rested for Wednesday&#x27;s series.*?<\/span><div class="player-card__acts"/);
+    expect(html(screen)).toMatch(/<\/header><span class="news-strip full-card__news">.*?Rested for Wednesday&#x27;s series.*?<\/span><div class="full-card__acts"/);
   });
 
   test("a long line wraps, never cut at the card's edge", () => {
-    expect(cssRule(CSS, ".player-card__news")).toContain("white-space: normal;");
+    expect(cssRule(CSS, ".full-card__news")).toContain("white-space: normal;");
   });
 
   test("shows no news line when there is no news", () => {
@@ -323,7 +325,7 @@ describe("Champions", () => {
 describe("the act row, opened from Pick Team (What binds 4)", () => {
   test("Captain is a state, never a key; Swap with bench and Sell are quiet keys; Compare is a link at the row's right", () => {
     const markup = html(<FromPickTeam />);
-    expect(markup).toMatch(/<span class="captain-state player-card__state"><span class="captain-mark captain-mark--state" aria-hidden="true">C<\/span>Captain<\/span>/);
+    expect(markup).toMatch(/<span class="captain-state full-card__state"><span class="captain-mark captain-mark--state" aria-hidden="true">C<\/span>Captain<\/span>/);
     expect(markup).toMatch(/<button type="button" class="outlined-key key-outlined outlined-key--quiet"><svg class="swap-icon"[^>]*>.*?<\/svg><span>Swap<span class="player-card__wide"> with bench<\/span><\/span><\/button>/);
     expect(markup).toContain('<button type="button" class="outlined-key key-outlined outlined-key--quiet">Sell</button>');
     expect(markup).not.toContain("main-action");
@@ -433,7 +435,7 @@ describe("the route", () => {
 });
 
 test("the week's transfers in and out show once the game is live, never before (spec/12, The player card: Header; UI-244)", () => {
-  expect(html(<FromPickTeam />)).toMatch(/<div class="player-card__io"><dt>Transfers this week<\/dt><dd>In <b class="num">1,204<\/b><\/dd><dd>Out <b class="num">310<\/b><\/dd><\/div>/);
+  expect(html(<FromPickTeam />)).toMatch(/<div class="full-card__io"><dt>Transfers this week<\/dt><dd>In <b class="num">1,204<\/b><\/dd><dd>Out <b class="num">310<\/b><\/dd><\/div>/);
   const before = text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, transfers: undefined }} />);
   expect(before).not.toContain("Transfers this week");
   expectInOrder(before, ["Owned", "46%", "1st", "Season", "13 games"]);

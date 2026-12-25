@@ -8,8 +8,8 @@ import { photoOf } from "../../fixtures/photos";
 import { hangulOf } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { FAKER_SEASON, last3, playedBy, T1_FIXTURES, T1_NEXT3 } from "../../fixtures/t1Season";
-import type { StripNext, StripPast } from "../../parts";
-import type { CardGame, CardWeek, FixtureRow, PlayerCardData, WeekSeries } from "./card";
+import type { CardFixture, StripNext, StripPast } from "../../parts";
+import type { CardGame, CardWeek, PlayerCardData, WeekSeries } from "./card";
 
 const NAME = "Faker";
 const TEAM: TeamCode = "T1";
@@ -29,7 +29,7 @@ function rawPointsIn(id: string): number {
 }
 
 /** T1's next series, from the shared T1 season. */
-const FIXTURES: FixtureRow[] = [...T1_FIXTURES];
+const FIXTURES: CardFixture[] = [...T1_FIXTURES];
 
 const NEXT: StripNext[] = T1_NEXT3.map(({ id, week, day, bestOf, opponent }) => ({ id, week, day, bestOf, opponent }));
 

@@ -20,9 +20,11 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
   (Craig, 25 Dec 2026, over 11 Nov's rule that a visitor lands straight on picking). A returning
   manager has a Log in link on both. A signed-in manager never sees it.
 - Between the splits ([spec/03](03-transfers.md#between-the-splits)) nobody can pick a team, so no
-  account can be made. The page says `Split 1 is over` and, once the date is known, when `Picking
-  opens` and the next split's first deadline. The favourite team can still be chosen, and the browser
-  keeps it for sign-up. The picture is `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
+  account can be made. A visitor stays on the landing page: in place of `Pick your squad` it says
+  `Split 1 is over` and, once the date is known, when `Picking opens` and the next split's first
+  deadline. Its crests are only the league's teams; the favourite team is chosen when picking opens.
+  The picture is `docs/design/approved/landing/` (Craig, 25 Dec 2026, over the same day's page of
+  empty slots, which only a signed-in manager with no team in the region still sees).
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and
   FPL have. It picks at random, different each press, but spends close to the budget, so it
   suggests a half-decent team (Craig, 17 Nov 2026).

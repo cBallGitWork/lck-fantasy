@@ -762,14 +762,6 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
 .nine .plus { background: none; outline: 2px dashed var(--off-ink); outline-offset: -6px; font-weight: 700; font-size: 30px; }
 .nine .bk { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-weight: 700; font-size: 16px; }
 .nine .bk b { font-family: Unbounded, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -.03em; }
-.cap { display: grid; grid-template-rows: 150px minmax(0, 1fr); }
-.cap .big1 { position: relative; display: grid; place-items: center; background: var(--tc); }
-.cap .big1 img { width: 134px; filter: drop-shadow(2px 0 0 var(--k)) drop-shadow(-2px 0 0 var(--k)) drop-shadow(0 2px 0 var(--k)) drop-shadow(0 -2px 0 var(--k)); }
-.cap .cee { position: absolute; right: 12px; top: 12px; width: 46px; height: 46px; font-size: 21px; }
-.cap .sum1 { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; position: relative; }
-.cap .sum1 .pl { font-size: 19px; }
-.cap .sum1 .x1 { margin-top: 18px; font-weight: 700; font-size: 20px; } .cap .sum1 .x1 b { font-size: 26px; font-weight: 800; }
-.cap .sum1 .tot { position: absolute; right: 16px; bottom: 26px; font-family: Unbounded, sans-serif; font-weight: 900; font-size: 64px; line-height: 1; letter-spacing: -.05em; }
 .pts1 { display: flex; flex-direction: column; }
 .pts1 .hd1, .pts1 .sum2 { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px; font-weight: 700; font-size: 15px; }
 .pts1 .sum2 { height: 60px; border-top: 1px solid var(--rule); } .pts1 .sum2 b { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 26px; letter-spacing: -.04em; }
@@ -793,16 +785,19 @@ html.lck .last .backdrop { transform: scaleX(-1); }
 .last .count { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 62px; line-height: 1; letter-spacing: -.045em; margin-right: auto; margin-left: 48px; }
 .last .count .u { font-size: 25px; letter-spacing: 0; margin: 0 10px 0 3px; }
 .foot { margin-top: 0; border-top: 0; }
+.lu { display: flex; flex-direction: column; padding: 4px 0; } .lr { position: relative; flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 15px; } .lr > svg, .lr > b { width: 20px; text-align: center; flex: none; } .lr .lw { width: 62px; font-weight: 600; font-size: 14px; }
+.lr .cee, .cw .cee { position: static; width: 26px; height: 26px; font-size: 12px; } .lr .cee { margin-left: auto; } .cw { display: flex; align-items: center; gap: 9px; }
+.lub { padding: 7px 16px; margin: 4px 0; background: var(--plate); color: var(--plate-ink); font-weight: 700; font-size: 13px; line-height: 1; }
+.lgt .all { grid-template-columns: 30px minmax(0, 1fr) auto; } .lgt .all b { font-size: 15px; }
+.how .rules { grid-column: 1 / -1; justify-self: start; font-size: 17px; }
 .how:last-child { margin-bottom: 44px; }
 /* between the splits: the brush stands behind when picking opens, where the key was; the crests can be chosen */
+.opn + .tms { margin-top: 30px; }
 .opn { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 40px; row-gap: 16px; margin: 30px 0 0 -48px; padding: 22px 0 22px 48px; overflow: hidden; }
 .opn > * { position: relative; } .opn .backdrop { position: absolute; z-index: 0; left: 0; right: auto; top: -30px; width: 704px; height: 232px; } html.lck .opn .backdrop { transform: scaleX(-1); }
 .opn .isov { grid-column: 1 / -1; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -.03em; }
 .opn .dl b { display: block; margin-top: 9px; font-weight: 800; font-size: 26px; line-height: 1; }
 .opn .count { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 58px; line-height: .86; letter-spacing: -.045em; } .opn .count .u { font-size: 24px; letter-spacing: 0; margin: 0 10px 0 3px; }
-.yt { margin-top: 26px; font-size: 16px; font-weight: 900; line-height: 1; text-transform: uppercase; } .yt + .tms { margin-top: 14px; padding: 0; border: 0; justify-content: stretch; gap: 0; }
-.pickt .tm1 { flex: 1; padding: 10px 0 8px; background: var(--bar); border-bottom: 3px solid transparent; } .pickt .tm1.on { border-color: var(--ink); }
-.pickt .cr, .pickt .cr img { width: 52px; height: 52px; }
 @media (max-width: 700px) {
   .top { flex-wrap: wrap; height: auto; padding: 12px 16px 0; gap: 10px; }
   .mark { font-size: 24px; }
@@ -825,15 +820,14 @@ html.lck .last .backdrop { transform: scaleX(-1); }
   .tms { display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; gap: 14px; margin: 0; padding: 20px 16px 0; border: 0; }
   .say .tms { display: none; }
   .how { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 0; }
-  .how section { margin: 0; padding: 0; } .how .head { padding: 0 16px; margin: 0; } .how .head h2 { font-size: 18px; } .how .pic { height: auto; } .how .nine { height: 318px; } .how .pts1, .how .lgt { height: 320px; } .how .cap { height: 170px; grid-template-rows: none; grid-template-columns: 46% minmax(0, 1fr); } .hero .rt-pts { height: 22px; padding-top: 1px; gap: 4px; } .hero .rt-pts .vs { font-size: 11px; } .hero .rt .rt-tc { display: none; } .hero .rt.apart .rt-tc, .hero .rt.apart .rt-tc b { display: flex; } .hero .rt.apart .rt-ic { display: none; } .note { text-align: center; }
-  .cap .sum1 .tot { position: static; margin-top: 10px; font-size: 52px; } .cap .sum1 .x1 { margin-top: 14px; }
+  .how section { margin: 0; padding: 0; } .how .head { padding: 0 16px; margin: 0; } .how .head h2 { font-size: 18px; } .how .pic { height: auto; } .how .nine { height: 318px; } .how .pts1, .how .lgt { height: 320px; } .how .lu { height: 340px; } .hero .rt-pts { height: 22px; padding-top: 1px; gap: 4px; } .hero .rt-pts .vs { font-size: 11px; } .hero .rt .rt-tc { display: none; } .hero .rt.apart .rt-tc, .hero .rt.apart .rt-tc b { display: flex; } .hero .rt.apart .rt-ic { display: none; } .note { text-align: center; }
+  .how .rules { margin-left: 16px; }
   .last { display: grid; grid-template-columns: auto auto; justify-content: space-between; height: auto; margin-top: 28px; padding: 20px 16px; row-gap: 18px; }
   .last .count { margin: 0; font-size: 44px; } .last .count .u { font-size: 20px; margin: 0 6px 0 2px; } .last .dl b { font-size: 21px; }
   .last .fill { grid-column: 1 / -1; width: 100%; height: 54px; font-size: 19px; }
 }
-@media (min-width: 701px) { .hero > .tms, .hero > .yt { display: none; } }
+@media (min-width: 701px) { .hero > .tms { display: none; } }
 @media (max-width: 700px) {
-  .say .yt { display: none; } .hero > .yt { margin: 22px 16px 0; } .hero > .yt + .tms { margin: 12px 0 0; padding: 0; justify-items: stretch; }
   .opn { margin: 18px -16px 0; padding: 18px 16px; column-gap: 24px; justify-content: space-between; grid-template-columns: auto auto; } .opn .backdrop { width: 100%; height: 130px; top: 0; }
   .opn .isov { font-size: 21px; } .opn .dl b { font-size: 21px; } .opn .count { font-size: 42px; } .opn .count .u { font-size: 19px; margin: 0 6px 0 2px; }
 }
@@ -962,12 +956,12 @@ html.lck .last .backdrop { transform: scaleX(-1); }
 
 
   // Between the splits (?s=over; &d=none before the next split's dates are out): nobody can pick, so the key gives way
-  // to when picking opens, and the crests are the favourite team, chosen now and kept. The dates are ../between-splits/'s.
+  // to when picking opens. The dates are ../between-splits/'s.
   const F = {
-    lck: { was: "Split 1", next: "Split 2", opens: "7 Jul 8:45am", first: "21 Jul 8:45am", count: [[9, "d"], [4, "h"]], fan: "T1" },
-    lec: { was: "Spring", next: "Summer", opens: "16 Jul 4:45pm", first: "30 Jul 4:45pm", count: [[9, "d"], [4, "h"]], fan: "G2" },
+    lck: { was: "Split 1", next: "Split 2", opens: "7 Jul 8:45am", first: "21 Jul 8:45am", count: [[9, "d"], [4, "h"]] },
+    lec: { was: "Spring", next: "Summer", opens: "16 Jul 4:45pm", first: "30 Jul 4:45pm", count: [[9, "d"], [4, "h"]] },
   }[H.region];
-  const teams = `${OVER ? '<h2 class="yt">Your team</h2>' : ""}<div class="tms${OVER ? " pickt" : ""}">${Object.keys(H.teamColour).map((t) => OVER ? `<button class="tm1${t === F.fan ? " on" : ""}" type="button">${crest(t)}${t}</button>` : `<span class="tm1">${crest(t)}${t}</span>`).join("")}</div>`;
+  const teams = `<div class="tms">${Object.keys(H.teamColour).map((t) => `<span class="tm1">${crest(t)}${t}</span>`).join("")}</div>`;
   const step = (n, h, pic) => `<section><div class="head"><span class="no">${n}</span><h2>${h}</h2></div>${pic}</section>`;
   const LAB = ["Top", "Jungle", "Mid", "Bot", "Support", "Flex", "Coach", "Bench", "Bench"];
   const one = (p, i) => `<span class="n1" style="${field(p.team)}"><img src="${H.shirt(p.team)}" alt=""><span>${LAB[i]}</span></span>`;
@@ -976,9 +970,10 @@ html.lck .last .backdrop { transform: scaleX(-1); }
     : [["Hans Sama Claus", 303], ["Caps Lock On", 292], ["Baron Steal EU", 286], ["Yike Tyson", 273], ["Caliste Thenics", 265]];
   const how = `<div class="how">
     ${step(1, "Pick a squad of nine", `<div class="pic nine">${nine.map(one).join("")}<span class="bk">Budget<b>${cur}100.0m</b></span></div>`)}
-    ${step(2, "Score points", `<div class="pic pts1"><span class="hd1">${pl(cap.team, cap.name)}<span>Best 2 per series</span></span>${P.series.map((x) => `<span class="sr1"><span class="o1">v ${crest(x.opp)}${x.opp} <small>${x.res}</small></span><b class="n">${x.pts}</b><span class="gm">${x.games.map((g, i) => `<span${g[5] ? "" : ' class="no1"'}>G${i + 1}<b class="n">${g[4]}</b></span>`).join("")}</span></span>`).join("")}<span class="sum2">Week<b class="n">${P.raw} pts</b></span></div>`)}
-    ${step(3, "Name a Captain", `<div class="pic cap"><span class="big1" style="${field(cap.team)}"><img src="${H.shirt(cap.team)}" alt="">${cee}</span><span class="sum1">${pl(cap.team, cap.name)}<span class="x1"><b class="n">${P.raw}</b> × 1.5</span><span class="tot n">${P.pts[cap.name]}</span></span></div>`)}
-    ${step(4, "Beat friends", `<div class="pic lgt"><span class="hd1">Your league<span>Join with a code</span></span>${LG.map((l, i) => `<span class="rw${/^Baron/.test(l[0]) ? " you" : ""}"><b class="n">${i + 1}</b><span>${l[0]}</span><b class="n">${l[1]}</b></span>`).join("")}</div>`)}
+    ${step(2, "Choose your starters", `<div class="pic lu">${nine.map((p, i) => (i === 7 ? '<span class="lub">Bench</span>' : "") + `<span class="lr">${i < 7 ? `${role(p.slot, 18)}<span class="lw">${LAB[i]}</span>` : `<b class="n">${i - 6}</b><span class="lw"></span>`}${pl(p.team, p.name)}${p === cap ? cee : ""}</span>`).join("")}</div>`)}
+    ${step(3, "Score points", `<div class="pic pts1"><span class="hd1">${pl(cap.team, cap.name)}<span>Best 2 per series</span></span>${P.series.map((x) => `<span class="sr1"><span class="o1">v ${crest(x.opp)}${x.opp} <small>${x.res}</small></span><b class="n">${x.pts}</b><span class="gm">${x.games.map((g, i) => `<span${g[5] ? "" : ' class="no1"'}>G${i + 1}<b class="n">${g[4]}</b></span>`).join("")}</span></span>`).join("")}<span class="sum2"><span class="cw">${cee}Captain ${P.raw} × 1.5</span><b class="n">${P.pts[cap.name]}</b></span></div>`)}
+    ${step(4, "Beat your friends", `<div class="pic lgt"><span class="hd1">Your league<span>Join with a code</span></span>${LG.map((l, i) => `<span class="rw${/^Baron/.test(l[0]) ? " you" : ""}"><b class="n">${i + 1}</b><span>${l[0]}</span><b class="n">${l[1]}</b></span>`).join("")}<span class="rw all">${window.tierCrest(D.tier.key, 30)}<span>Overall</span><b>${D.tier.name}</b></span></div>`)}
+    <a class="lnk go rules" href="#">Full rules</a>
   </div>`;
   document.documentElement.classList.add("rv");
   const bd = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${lck ? strokes() : cells()}</svg></div>`;

@@ -77,8 +77,10 @@ describe("the shapes", () => {
   test("the deadline: what is left on the clock given, free transfers, the buff, and those after with a new split named", () => {
     expect(home().deadline).toMatchObject({ week: 4, countdown: { days: 0, hours: 1, minutes: 30 }, freeTransfers: 1, doubts: [], next: [{ week: 5 }, { week: 6, split: splitName(2) }] });
     expect(home().deadline!.next[0]).not.toHaveProperty("split");
-    const boosted = { ...WEEK, buff: "Bench Boost", transfers: { ...WEEK.transfers, unlimited: true } };
-    expect(home({ open: { week: boosted, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "benchBoost", name: "Bench Boost" } });
+    const boosted = { ...WEEK, buff: "Double Captain", transfers: { ...WEEK.transfers, unlimited: true } };
+    expect(home({ open: { week: boosted, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "doubleCaptain", name: "Double Captain" } });
+    const remade: typeof WEEK = { ...boosted, buff: "Remake", buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems: [], playedIn: null }] };
+    expect(home({ open: { week: remade, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "freeTransfers", name: "Remake" } });
     expect(home({ open: null }).deadline).toBeNull();
   });
 

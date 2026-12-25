@@ -104,6 +104,9 @@ describe("a pick's season by series (#887)", () => {
     const pointsOf = (key: string) => figures.picks.find((pick) => pick.key === key)!.points;
     const [clozer] = (await seriesOf(t, "player:Clozer"))!;
     expect(clozer).toMatchObject({ gameweek: 1, series, opponent: "KRX", started: true, champions: lineups, points: pointsOf("player:Clozer") });
+    // His price that week, as the season's prices hold it.
+    const price = await t.run(async (ctx) => (await ctx.db.query("prices").collect()).find((row) => row.handle === "Clozer" && row.fromGameweek <= 1)!.won);
+    expect(clozer!.won).toBe(price);
     expect(await seriesOf(t, "coach:BRO")).toEqual([expect.objectContaining({ opponent: "KRX", started: true, champions: [], points: pointsOf("coach:BRO") })]);
     // T1 didn't play.
     expect(await seriesOf(t, "player:Faker")).toEqual([]);

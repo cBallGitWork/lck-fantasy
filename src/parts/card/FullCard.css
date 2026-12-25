@@ -374,6 +374,10 @@
   .full-card__state {
     margin-right: auto;
   }
+  /* The keys stand near their edges, so Make Captain, Swap, Sell and Compare keep one row. */
+  .full-card__acts .outlined-key {
+    padding: 0 var(--s-2);
+  }
   .full-card__state ~ .full-card__compare {
     margin-left: 0;
   }

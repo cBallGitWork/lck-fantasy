@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { cx, DeadlineHead, hitPts, LeaveGuard, LinkGo, MainAction, PageFrame, SaveBar, sum, useAnnounce, useDeadline, useToast, type DeadlineAt, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
 import type { SquadSlot } from "../../rift";
 import { Buffs, type TransferBuff } from "./Buffs";
-import type { CardFacts } from "./card";
+import type { CardFacts, CardSeriesFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed } from "./Confirmed";
 import { reviewBlock, type Confirm } from "./confirm";
@@ -50,6 +50,8 @@ export interface TransfersPageProps {
   teams: string[];
   /** Each person's card figures, by id. */
   cards: Record<string, CardFacts>;
+  /** Draws the tapped player's card with his series, where they are read as he is tapped. */
+  withSeries?: (player: ListPlayer, draw: (series: CardSeriesFacts | undefined) => ReactNode) => ReactNode;
   initialPlan?: Plan;
   /** A player not in the nine, picked as a card's Buy opens Transfers: his card shows and the list is on his role. */
   picked?: string;
@@ -193,6 +195,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const now = props.now?.();
   const shut = props.shut && (props.shut.until === null || now === undefined || now < props.shut.until) ? props.shut.why : undefined;
   const block = deadline.passed ? WORDS.loading : (shut ?? reviewBlock(squad, plan, rules));
+  const withSeries = props.withSeries ?? ((_, draw) => draw(undefined));
   const squadProps = { holders, fixtures, tapped, isNew, onShow: (holder: SlotHolder) => tap(holder.player.id), onSell: sell, onFill: fill, onBack: putBack };
   const weekHit = sum(props.confirms.map((c) => c.hit));
   /** The tapped player's row in a phone's foot, in his card's place. */
@@ -216,7 +219,7 @@ export function TransfersPage(props: TransfersPageProps) {
         </div>
         {under && (
           <div className={cx("transfers__under", card === undefined && "transfers__under--bare")}>
-            {card && <TransferCard player={card} facts={props.cards[card.id]} {...cardKey(card)} />}
+            {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} {...cardKey(card)} />)}
             <div className="transfers__stack">
               <YourTransfers draft={draft} />
               <Confirmed week={props.week} confirms={props.confirms} hitPoints={rules.hitPoints} sending={sending} onUndo={undo} />

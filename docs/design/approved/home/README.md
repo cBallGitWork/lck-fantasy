@@ -24,8 +24,8 @@ Their facts hold; their look and layout are this picture's when the state is bui
 | File | Shows |
 |---|---|
 | `1440-idle.png`, `home.html?s=idle` | Nothing live: Tuesday evening before Week 4's deadline |
-| `1440-boost.png`, `home.html?s=idle&b=bb` | Bench Boost played for Week 4, before the deadline |
-| `1440-boost-live.png`, `home.html?b=bb` | Bench Boost on in the live week |
+| `1440-boost.png`, `home.html?s=idle&b=bb` | Bench Boost played for Week 4, before the deadline; dropped since (What binds 9) |
+| `1440-boost-live.png`, `home.html?b=bb` | Bench Boost on in the live week; dropped since |
 | `home.html`, no picture | A series live: Saturday of Week 3, T1 v DK in game 2. Its picture was `1440.png` until this one replaced it |
 
 `render.js` draws these; their styles are Pick Team's (`../pick-team/base.css`, `look.css`).

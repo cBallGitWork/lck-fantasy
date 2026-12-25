@@ -192,7 +192,7 @@ export const PROFILE: ProfileData = {
       ...figuresOf(3),
       highestBy: TOP_MANAGER.id,
       final: false,
-      buff: "Bench Boost",
+      buff: "Double Captain",
       team: WEEK3_TEAM,
       cheers: [
         { kind: "jeer", line: "The template was right there, mate.", fromTeam: MANAGERS.dan.team },
@@ -201,17 +201,17 @@ export const PROFILE: ProfileData = {
     },
   ],
   history: [
-    { week: 3, ...MINJI_WEEK3, overall: OVERALL.rank, move: OVERALL.move, transfers: 5, cost: MINJI_WEEK3_HITS * HIT_POINTS, bankM: 0.5, valueM: 100.9, buff: "Bench Boost" },
+    { week: 3, ...MINJI_WEEK3, overall: OVERALL.rank, move: OVERALL.move, transfers: 5, cost: MINJI_WEEK3_HITS * HIT_POINTS, bankM: 0.5, valueM: 100.9, buff: "Double Captain" },
     { week: 2, points: W2, total: W1 + W2, weekRank: 4_211, overall: 24_916, move: 9_870, transfers: 1, bankM: 1.0, valueM: 100.6 },
     { week: 1, points: W1, total: W1, weekRank: 34_786, overall: 34_786, bankM: 2.5, valueM: 100.0 },
   ],
-  buffsLeft: ["Double Captain", "Remake"],
+  buffsLeft: ["Remake"],
   pastSeasons: [],
   transfers: [
     {
       week: 3,
       at: { local: "Tue 9:00am" },
-      cost: "Bench Boost · 3 hits",
+      cost: "Double Captain · 3 hits",
       transfers: [
         { slot: "top", out: { ...player("Doran", "T1"), priceM: 13.0 }, in: { ...player("Kiin", "GEN"), priceM: 13.5 }, gained: 1 },
         { slot: "bot", out: { ...player("Peyz", "T1"), priceM: 13.0 }, in: { ...player("Ruler", "GEN"), priceM: 16.0 }, gained: 4 },
@@ -275,7 +275,7 @@ export const TOP_PROFILE: ProfileData = {
     valueM: 101.2,
     ...(week === 3 && { buff: "Double Captain" as const }),
   })),
-  buffsLeft: ["Bench Boost", "Remake"],
+  buffsLeft: ["Remake"],
   pastSeasons: [],
   transfers: [],
   leagues: [{ id: OVERALL_LEAGUE, name: "Overall", ...TOP_OVERALL }],

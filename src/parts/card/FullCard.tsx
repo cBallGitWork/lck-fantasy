@@ -7,12 +7,15 @@ import { NewsStrip } from "../display/NewsStrip";
 import { SeriesStrip } from "../display/SeriesStrip";
 import { CardFigureRow, CardHeadline } from "../display/ShortCard";
 import { Backdrop } from "../frame/Backdrop";
-import { count, oneDecimal, ordinal, pct, pointsOf } from "../text/figures";
+import { count, oneDecimal, ordinal, orNone, pct, pointsOrNone } from "../text/figures";
 import { money } from "../text/money";
 import { CARD_WORDS, HEADS } from "../words";
 import "./FullCard.css";
 import { SeasonLines } from "./SeasonLines";
-import type { CardFacts } from "./types";
+import type { CardFacts, Place } from "./types";
+
+/** `2nd`; nothing before he has the figure. */
+const rankOf = (place: Place) => (place === null ? undefined : ordinal(place));
 
 /**
  * The full card, a player's or a coach's (approved/player-card/ and approved/coach-card/): the short card's headline
@@ -63,10 +66,14 @@ export function FullCard<T extends string>({
           <Backdrop className="full-card__backdrop" />
           <p>
             <span className="full-card__label">{HEADS.season}</span>
-            <b className="full-card__rank">{ordinal(season.place)}</b>
-            <span className="full-card__group">{CARD_WORDS.among(season.field)}</span>
+            {season.place !== null && (
+              <>
+                <b className="full-card__rank">{ordinal(season.place)}</b>
+                <span className="full-card__group">{CARD_WORDS.among(season.field)}</span>
+              </>
+            )}
           </p>
-          <b className="full-card__total num">{pointsOf(season.points)}</b>
+          <b className="full-card__total num">{pointsOrNone(season.points)}</b>
         </div>
       </header>
       {card.news !== undefined && <NewsStrip news={{ flag: card.news, note: "" }} className="full-card__news" />}
@@ -90,8 +97,8 @@ export function FullCard<T extends string>({
         </div>
         <aside className="full-card__rail">
           <dl className="full-card__rows">
-            <CardFigureRow tall label={HEADS.form} figure={oneDecimal(card.form)} rank={ordinal(card.formPlace)} />
-            <CardFigureRow tall label={HEADS.owned} figure={pct(card.ownedPct)} rank={ordinal(card.ownedPlace)} />
+            <CardFigureRow tall label={HEADS.form} figure={orNone(card.form, oneDecimal)} rank={rankOf(card.formPlace)} />
+            <CardFigureRow tall label={HEADS.owned} figure={orNone(card.ownedPct, pct)} rank={rankOf(card.ownedPlace)} />
             {card.transfers && (
               <div className="full-card__io">
                 <dt>{CARD_WORDS.transfers}</dt>

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { playerId } from "../../fixtures/week3";
 import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, PlayerName, pointsOrNone, QuietKey, VERSUS, type SlotSeries } from "../../parts";
 import { cardGo } from "../../paths";
 import { highestFirst, keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type PersonRole, type SortKey } from "../../rift";
-import type { GuestPlayer } from "./pick";
+import { pageId } from "../../server/week";
+import { pickOf, type GuestPlayer } from "./pick";
 import { WORDS } from "./words";
 
 /** The list's filters: a role (null for all), a search, a team (null for all), a sort. */
@@ -114,7 +114,7 @@ export function PlayerList({
             return (
               <li key={`${p.role}:${p.team}:${p.name}`} className={cx("pick-team-signed-out__row", allRoles && "pick-team-signed-out__row--icon")}>
                 {allRoles && <RoleIcon role={p.role} solid className="pick-team-signed-out__row-icon" />}
-                <GoLink go={cardGo(playerId(p.name), p.role === "coach")} className="pick-team-signed-out__who">
+                <GoLink go={cardGo(pageId(pickOf(p)), p.role === "coach")} className="pick-team-signed-out__who">
                   <PlayerName team={p.team} name={p.name} className="pick-team-signed-out__player" classes={{ team: "pick-team-signed-out__code", name: "pick-team-signed-out__nick" }} />{" "}
                   <b className="pick-team-signed-out__price num">{formatWon(p.priceWon)}</b>{" "}
                   <span className="pick-team-signed-out__facts num">

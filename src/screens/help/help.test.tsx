@@ -200,11 +200,11 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(plain(out)).toContain("There's no vice-captain.");
   });
 
-  test("the buffs are the season's three, with no Coach Diff or Limitless anywhere", () => {
+  test("the buffs are the season's two, with no Bench Boost, Coach Diff or Limitless anywhere", () => {
     const out = plain(page("buffs"));
-    expectInOrder(out, ["Bench Boost", "Double Captain", "both score ×2", "Remake", "Free, unlimited transfers this week", "Play Bench Boost and Double Captain on Pick Team", "Play Remake on Transfers"]);
+    expectInOrder(out, ["Double Captain", "both score ×2", "Remake", "Free, unlimited transfers this week", "Play Double Captain on Pick Team", "Play Remake on Transfers"]);
     for (const hash of [...GUIDE.map((g) => g.id), RULES_HASH]) {
-      expect(plain(page(hash))).not.toMatch(/Coach Diff|Limitless/);
+      expect(plain(page(hash))).not.toMatch(/Bench Boost|Coach Diff|Limitless/);
     }
   });
 });

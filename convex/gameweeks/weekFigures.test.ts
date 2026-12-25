@@ -3,7 +3,7 @@ import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { pickKey } from "../squads/squad";
 import { LCK_2027, pickOfPrice } from "../world/season";
-import { LCK } from "../world/season.fixture";
+import { BENCH_BOOST, LCK } from "../world/season.fixture";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { addTallies, keepFigures, type TallyPage, type WeekFigures } from "./weekFigures";
@@ -11,7 +11,6 @@ import { addTallies, keepFigures, type TallyPage, type WeekFigures } from "./wee
 type World = Awaited<ReturnType<typeof world>>;
 
 const buffNamed = (effect: string) => LCK_2027.settings.buffs.find((buff) => buff.effect === effect)!.name;
-const BENCH_BOOST = buffNamed("benchBoost");
 const DOUBLE_CAPTAIN = buffNamed("doubleCaptain");
 
 const key = (team: string, role: string, handle?: string) => pickKey(pickOfPrice({ team, role: role as "mid", handle }));
@@ -59,7 +58,7 @@ describe("a gameweek's figures over every manager (#758)", () => {
 
   test("Bench Boost's bench counts, and Double Captain's two weigh 2 each", async () => {
     const w = await world();
-    await w.entry("Ace", BRO_SQUAD, 1, BENCH_BOOST);
+    await w.entry("Ace", BRO_SQUAD, 1, BENCH_BOOST.name);
     await w.entry("Bea", BRO_SQUAD.map((row): Row => (row[3] === "Hype" ? ["bot", "BRO", "bot", "Hype", true] : row)), 1, DOUBLE_CAPTAIN);
     const week = await figures(w);
     expect(pickOf(week, key("KRX", "top", "Rich"))).toMatchObject({ effectiveOwnership: 0.5, counting: 1 });
@@ -68,7 +67,7 @@ describe("a gameweek's figures over every manager (#758)", () => {
 
   test("the Series line's Average is one sum over the series' picks: points × counting, over the managers", async () => {
     const w = await world();
-    await w.entry("Ace", BRO_SQUAD, 1, BENCH_BOOST);
+    await w.entry("Ace", BRO_SQUAD, 1, BENCH_BOOST.name);
     // T1's Doran has no game, so Rich is subbed on for him.
     await w.entry("Bea", BRO_SQUAD.map((row): Row => (row[0] === "top" ? ["top", "T1", "top", "Doran"] : row)));
     await w.entry("Cal", T1_SQUAD);

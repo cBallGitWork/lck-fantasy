@@ -32,7 +32,6 @@ export const WEEK: ServerWeek = {
   armband: { captain: "Ruler" },
   buff: null,
   buffs: [
-    { name: "Bench Boost", effect: "benchBoost", problems: [], playedIn: null },
     { name: "Double Captain", effect: "doubleCaptain", problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }], playedIn: 2 },
   ],
   bank: 500_000,

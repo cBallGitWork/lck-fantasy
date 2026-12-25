@@ -8,7 +8,8 @@ import schema from "../schema";
 import { modules } from "../test.setup";
 import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { pickKey, type Pick } from "../squads/squad";
-import { pickOfPrice, priceRowsOf } from "../world/season";
+import { LCK_2027, pickOfPrice, priceRowsOf } from "../world/season";
+import { withBenchBoost } from "../world/season.fixture";
 import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { patchGameweek } from "./gameweek.setup";
@@ -56,10 +57,11 @@ export const settleAll = (t: TestConvex<typeof schema>) =>
     for (const { _id } of await ctx.db.query("series").collect()) await ctx.db.patch(_id, { settledStatsIn: true, waiting: [] });
   });
 
-/** BRION v DRX loaded and final, as gameweek 1 of the LCK's 2027 season, DRX's row as KRX's, and both squads priced. */
+/** BRION v DRX loaded and final, as gameweek 1 of the LCK's 2027 season, DRX's row as KRX's, and both squads priced.
+ *  Bench Boost can be played beside the season's own buffs, for the tests of its kept effect. */
 export async function world() {
   const t = convexTest(schema, modules);
-  const season = await t.mutation(internal.world.season.loadSeason, {});
+  const season = await t.mutation(internal.world.season.loadSeason, { data: withBenchBoost(LCK_2027) });
   await t.run(async (ctx) => {
     const picks = new Map([...BRO_SQUAD, ...T1_SQUAD].map(([, team, role, handle]) => {
       const priced = { team, role: role as Pick["role"], handle };

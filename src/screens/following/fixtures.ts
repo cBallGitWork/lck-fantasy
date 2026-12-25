@@ -79,7 +79,7 @@ export const FOLLOWING: FollowingData = {
           kind: "deadline",
           id: "f4",
           manager: MINJI,
-          buff: buffOf("Bench Boost"),
+          buff: buffOf("Double Captain"),
           transfers: 5,
           hit: 3 * HIT_POINTS,
           swaps: [
@@ -153,7 +153,7 @@ export const FOLLOWING: FollowingData = {
     minji: {
       pointsSoFar: WEEK3_SO_FAR.minji,
       lines: [
-        { id: "c09", kind: "cheer", text: "BENCH BOOST IN WEEK 3? BIG PLAY." },
+        { id: "c09", kind: "cheer", text: "DOUBLE CAPTAIN IN WEEK 3? BIG PLAY." },
         { id: "c13", kind: "cheer", text: "CHOVY CS. RULER DPS. YOUR SQUAD." },
         { id: "p26", kind: "jeer", text: "THE TEMPLATE WAS RIGHT THERE, MATE." },
         { id: "p29", kind: "jeer", text: "MANAGEMENT IS STILL IN BASE. RECALL IS NOT A PLAN." },

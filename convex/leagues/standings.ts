@@ -4,7 +4,9 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
-import { gameweeksOf } from "../gameweeks/gameweek";
+import { now } from "../admin/clock";
+import { deadlinePassed, gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
+import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -13,6 +15,7 @@ import { overallGroup } from "./groupsTable";
 import { groupOf, legendOf } from "./overallGroups";
 import { membersOf } from "./rows";
 import { chaseTag, groupedSplits, leagueTable, legendRiseTable, rankMovement, type ChaseTag, type EntryGameweek, type LeagueMember, type OverallGroup, type TableRow } from "./tables";
+import { captainsOf } from "./tierPicksStore";
 import { hasTier } from "./tiers";
 
 /** A table of Overall on its grouped split's tab: Legend's, Rise's, or the whole league's, `all`. */
@@ -41,7 +44,7 @@ export interface StandingsRow {
   /** Unset until the account brings one (convex/schema.ts, `managers.name`). */
   manager: string | null;
   country: string;
-  /** Points in the gameweek counted last. */
+  /** Points in the table's `week`: 0 from its deadline until it is first scored. */
   week: number;
   total: number;
   /** On Legend's and Rise's tables, where `total` is season points: the split's own points beside it. */
@@ -53,7 +56,7 @@ export interface StandingsRow {
   chase: ChaseTag | null;
 }
 
-/** The table, or no table yet (`week` null): before a series is final in any gameweek of the tab from the
+/** The table, `week` the gameweek in its Week column, or no table yet (`week` null): before a series is final in any gameweek of the tab from the
  *  league's start, or before a member's first gameweek has one. */
 export interface Standings {
   league: StandingsLeague;
@@ -109,12 +112,18 @@ async function leagueOf(ctx: QueryCtx, competition: string, league: Doc<"leagues
 const latestStored = (gameweeks: readonly Doc<"gameweeks">[], last: number): number | null =>
   gameweeks.filter((gameweek) => gameweek.pointsIn === true && gameweek.number <= last).at(-1)?.number ?? null;
 
+/** The gameweek the Week column shows on a table counted up to `upTo`: the latest up to `last` whose deadline has
+ *  passed, scored or not (spec/08, The Leagues page). */
+const weekShown = (gameweeks: readonly Doc<"gameweeks">[], upTo: number, last: number, at: number): number =>
+  Math.max(upTo, ...gameweeks.filter((gameweek) => gameweek.number <= last && deadlinePassed(gameweek.deadline, at)).map((gameweek) => gameweek.number));
+
 /**
  * A league's table on a tab: the season, or split `split` (Road to MSI inside Split 1's), from a
  * private league's first gameweek, up to the latest gameweek stored. Ranked on total points and the
  * tie chain (`leagueTable`). It starts with gameweek 1's first final series, and a late joiner's row with
  * their first gameweek's (Craig, 23 Dec 2026); the tier waits for the week to be final (`hasTier`). Movement is
- * against the same table a gameweek earlier. Null when the address names none of the season's leagues.
+ * against the same table a gameweek earlier. From a deadline until that gameweek is first scored the week shown is
+ * the new one at 0, on the table as it stood. Null when the address names none of the season's leagues.
  * Overall on its grouped split's tab is `group`'s table, the reader's own group's when not given (Legend
  * for a reader with no entry): Legend's and Rise's rank on season points with the split's beside them,
  * `all` is the split's whole table (spec/08, Legend and Rise).
@@ -147,6 +156,7 @@ export const leagueStandings = query({
     const from = Math.max(range.first, league.kind === "private" ? league.startGameweek : range.first);
     const upTo = latestStored(gameweeks, range.last);
     if (upTo === null || upTo < from) return noTable;
+    const week = weekShown(gameweeks, upTo, range.last, await now(ctx));
 
     const finals = gameweeks.filter((gameweek) => gameweek.state === "final").map((gameweek) => gameweek.number);
     const lastFinal = finals.length > 0 ? Math.max(...finals) : null;
@@ -178,7 +188,7 @@ export const leagueStandings = query({
           teamName: entry.teamName,
           manager: manager.name ?? null,
           country: manager.country,
-          week: row.gameweekPoints,
+          week: week === upTo ? row.gameweekPoints : 0,
           total: row.total,
           ...(row.splitTotal === undefined ? {} : { split: row.splitTotal }),
           mine: isMine,
@@ -187,6 +197,34 @@ export const leagueStandings = query({
         };
       }),
     );
-    return { ...noTable, week: upTo, rows };
+    return { ...noTable, week, rows };
+  },
+});
+
+/** An entry's Captains in a gameweek: two under Double Captain, none with no team saved for the split. */
+export interface EntryCaptains {
+  entry: Id<"entries">;
+  captains: { team: string; name: string }[];
+}
+
+/** The Captain column of one page of a table (spec/08, The Leagues page): each entry's Captains for `gameweek`, read
+ *  apart from the table so a big league's costs no more. Null until the gameweek's deadline has passed. */
+export const weekCaptains = query({
+  args: { ...seasonArgs, gameweek: v.number(), entries: v.array(v.id("entries")) },
+  handler: async (ctx, { competition, year, gameweek, entries }): Promise<EntryCaptains[] | null> => {
+    if (entries.length > ENTRIES_PER_PAGE) throw new Error(`${entries.length} entries' Captains asked for at once: the most is ${ENTRIES_PER_PAGE}.`);
+    const season = (await findSeason(ctx, competition, year))?.season._id;
+    if (season === undefined) return null;
+    const gameweeks = await gameweeksOf(ctx, season);
+    if (!deadlinePassed(gameweekIn(gameweeks, season, gameweek).deadline, await now(ctx))) return null;
+    const read = await Promise.all(
+      entries.map(async (id): Promise<EntryCaptains[]> => {
+        const entry = await ctx.db.get(id);
+        if (entry === null || entry.season !== season) return [];
+        const captains = await captainsOf(ctx, entry, gameweeks, gameweek);
+        return [{ entry: id, captains: (captains ?? []).map((pick) => ({ team: pick.teamId, name: pick.id })) }];
+      }),
+    );
+    return read.flat();
   },
 });

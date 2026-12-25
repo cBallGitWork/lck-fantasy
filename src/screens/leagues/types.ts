@@ -68,8 +68,8 @@ export interface StandingRow {
   /** The manager's country, for the flag leading the Team cell (spec/16, Flags). */
   country: string;
   managerId: string;
-  /** The manager's Captain this week; unset where the server doesn't read one yet, which drops the column. */
-  captain?: NamedPlayer;
+  /** The manager's Captains in the Week column's week: both under Double Captain, none with no team that week; unset until they're read, which drops the column. */
+  captains?: readonly NamedPlayer[];
   week: number;
   total: number;
   /** The grouped split's points, beside season points on a group's table. */

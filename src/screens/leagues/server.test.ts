@@ -9,7 +9,7 @@ import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, tierPicksRows, withCaptains } from "./server";
 import { atCap, WORDS } from "./words";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
@@ -120,11 +120,11 @@ describe("a table", () => {
     expect(() => splitOf("Split 9")).toThrow();
   });
 
-  test("spec/08: rows carry the manager's flag and a tier on Overall's season table only; no Captain until the server reads one", () => {
+  test("spec/08: rows carry the manager's flag and a tier on Overall's season table only; no Captains until they are read", () => {
     const read = table({ kind: "overall" }, [row(1, true), row(2)]);
     const [first] = rowsOf(read, true);
     expect(first).toMatchObject({ rank: 1, team: "Team 1", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
-    expect(first).not.toHaveProperty("captain", expect.anything());
+    expect(first).not.toHaveProperty("captains");
     expect(rowsOf(read, false)[0]?.tier).toBeUndefined();
   });
 
@@ -138,6 +138,28 @@ describe("a table", () => {
     expect(pageWithMe(rows, 50)).toBe(1);
     expect(pageWithMe(rowsOf(table({ kind: "overall" }, Array.from({ length: 86 }, (_, i) => row(i + 1, i === 60))), false), 50)).toBe(2);
     expect(pageWithMe([], 50)).toBe(1);
+  });
+
+  test("spec/08: a page's Captains join its rows, both under Double Captain, none for a manager with no team; unread, the page stays as it is", () => {
+    const page = pageOf(rowsOf(table({ kind: "overall" }, [row(1), row(2), row(3)]), false), 1, PAGE_CUT);
+    const [faker, peyz] = [{ team: "T1", name: "Faker" }, { team: "T1", name: "Peyz" }];
+    const entry = (rank: number) => row(rank).entry;
+    const read = [{ entry: entry(1), captains: [faker, peyz] }, { entry: entry(2), captains: [faker] }, { entry: entry(3), captains: [] }];
+    expect(withCaptains(page, read).runs[0]?.map((r) => r.captains)).toEqual([[faker, peyz], [faker], []]);
+    for (const none of [null, undefined]) expect(withCaptains(page, none)).toBe(page);
+  });
+
+  test("spec/08: the tier panel's rows name each Captain and mark your tier; none before the count", () => {
+    const buff = { name: "Double Captain", effect: "doubleCaptain" as const, share: 9 };
+    const rows = [
+      { tier: "challenger" as const, managers: 4, captain: { team: "GEN", role: "mid" as const, handle: "Chovy", share: 61 }, buff },
+      { tier: "iron" as const, managers: 0, captain: null, buff: null },
+    ];
+    expect(tierPicksRows({ rows, mine: "iron" })).toEqual([
+      { tier: "challenger", captain: { player: { team: "GEN", name: "Chovy" }, share: 61 }, buff, mine: false },
+      { tier: "iron", captain: null, buff: null, mine: true },
+    ]);
+    for (const none of [null, undefined]) expect(tierPicksRows(none)).toEqual([]);
   });
 
   test("spec/08: a visitor reads a private league with no code; a member gets the code", () => {

@@ -29,4 +29,22 @@ What [Pick Team](../pick-team/) and [Transfers](../transfers/) show from the end
 ## Not drawn
 
 - The two weeks when transfers are open: the empty squad to pick from.
-- The signed-out page in the break, which carries the same `Transfers open` date.
+- The front door for a signed-in manager with no team in the region: the page below, under the short bar with no `Log in` ([spec/16](../../../../spec/16-regions.md)).
+
+## The front door
+
+**Approved:** Craig, 25 Dec 2026, "Yes, open it". What a visitor sees in the break, when nobody can pick a team or make an account. The approved [front door](../front-door/) in this state; what isn't named here is as it is there. The dates are made up.
+
+| File | Shows |
+|---|---|
+| `front-door-1440.png`, `front-door.html` | The LCK, Split 1 over |
+| `front-door-1440-lec.png`, `front-door.html?r=lec` | The LEC, Spring over |
+| `front-door-1440-no-dates.png`, `front-door.html?d=none` | The next split's dates not out yet |
+| `front-door-390.png`, `front-door-390-lec.png`, `front-door-390-no-dates-lec.png` | The same at 390 |
+
+1. **Top bar:** Stats, `LCK` (`LEC`), Rules; the switcher; `Log in ›`.
+2. **Head:** `Split 1 is over` is the page's name; there is no `Pick your squad`. At the right, on the backdrop, `Picking opens` (never `Transfers open`, as a visitor has nobody to transfer), its date and time, and the countdown. With no dates yet, `LCK 2027` stands there alone.
+3. **Your team** comes first and can be chosen: the crest chosen has the ink line under it. The browser keeps the choice for sign-up.
+4. **One row under it:** `LCK 2027 Split 2`, `First deadline` and its date. Only the first deadline. Left out with no dates yet.
+5. **The squad** is one row of seven solid-edged slots across the whole page, then the bench's two. Nothing in it can be tapped. No money row, Reset, Auto-fill, player list or save bar, so no side column.
+6. **On a phone:** the head, Your team as two rows of five, the first deadline, `Squad`, `Bench`.

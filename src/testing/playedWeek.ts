@@ -28,7 +28,7 @@ export const GAMES: PlayedGames = {
 const held = (key: string, effectiveOwnership: number, counting: number) => ({ key, effectiveOwnership, counting, points: 0 });
 /** The week's figures over ten managers: seven of them have Faker counting, five as Captain. */
 export const FIGURES: WeekFigures = {
-  managers: 10, average: 21, captain: 14, highest: { points: 44, team: { entry: "e1" as Id<"entries">, teamName: "Baron Nashers" } },
+  managers: 10, average: 21, captain: 14, highest: { points: 44, team: { entry: "e1" as Id<"entries">, teamName: "Baron Nashers" } }, perfect: 61,
   picks: [held("player:Zeus", 0.31, 3), held("player:Faker", 0.95, 7), held("coach:T1", 0.2, 2), held("player:Canyon", 0.4, 4)],
 };
 export const WEEKS = { first: 2, latest: 4 };

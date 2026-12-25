@@ -19,7 +19,6 @@ const TEAM_PAGES = {
   transfers: { screen: "transfers", active: "transfers" },
   points: { screen: "points", active: "points" },
   live: { screen: "live", active: "live" },
-  perfectGame: { screen: "perfect-game", active: "points" },
 } as const satisfies Partial<Record<ScreenKey, { screen: string; active: TopBarItem }>>;
 
 type TeamPage = keyof typeof TEAM_PAGES;
@@ -30,7 +29,7 @@ interface NeedsTeamProps {
 }
 
 /** A page only a manager with a team has: anyone else is sent to pick one (spec/12: Home, Craig, 8 Dec 2026;
- *  Points, Live and Perfect game, 23 Dec 2026; Pick Team and Transfers, which have no team to show). Without Convex there is nobody to ask about, so the page shows its made-up data. */
+ *  Points and Live, 23 Dec 2026; Pick Team and Transfers, which have no team to show). Without Convex there is nobody to ask about, so the page shows its made-up data. */
 export function NeedsTeam(props: NeedsTeamProps) {
   if (!import.meta.env.VITE_CONVEX_URL) return props.children;
   return <AskedForTeam {...props} />;

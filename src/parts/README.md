@@ -22,7 +22,7 @@ The page's frame and its sections.
 - `SideSection.tsx`: a side column section: a rule, its name in display capitals, its count or state at the right.
 - `FootBar.tsx`: the phone's foot bar: a page's keys in one row, pinned to the window's foot; not drawn on the desk.
 - `SaveBar.tsx`: the save bar pinned to the window's foot: the count of changes, the page's one filled key, then the key that drops them set apart past a rule (`No changes`, `Save team`, `Reset`); `aside`, the measure of the page's column at the right, ends the group where the main column does; on a phone the foot is one row, the page's own (`over`) standing there in the bar's place.
-- `NeedsTeam.tsx`: a page only a manager with a team has (Home, Pick Team, Transfers, Points, Live, Perfect game): anyone else goes to the pick-a-team page; the loading bars until the server says; `SeasonOver`, a squad page once every deadline has passed.
+- `NeedsTeam.tsx`: a page only a manager with a team has (Home, Pick Team, Transfers, Points, Live): anyone else goes to the pick-a-team page; the loading bars until the server says; `SeasonOver`, a squad page once every deadline has passed.
 - `NoSuchPage.tsx`: an address that names nothing: the page's frame, one line and at most one link on (`No such player`, `Stats ›`).
 - `Placeholder.tsx`: a dashed box with one word (a photo to come).
 
@@ -59,8 +59,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `RowPlayer.tsx`: a player named in a row: his team's bar and code, then his name (`T1 Faker`).
 - `Hint.tsx`: a word's hover (spec/12, Words): one short line on hover, or on tap on the phone; the words-alone lines (`HINTS`) and C's (`captainHint`).
 - `Table.tsx`: 40px rows, figures right, long names truncated with their full text, a sorted head, column groups, a rule above a row starting a group (`ruleAbove`), a row's `›` (`open`); sticky head and name column for the wide table. A page that draws a table its own way passes its class as `own`, which turns the part's rows, padding, rules and hover off; it can leave out the head row, span a head, choose a row (`onRow`) and add a row under one (`rowBelow`).
-- `SeriesList.tsx`: the week's series: day, teams, then score and state, or the time.
-- `SeriesPanel.tsx`: the week's series panel, one part on Points and Home: its title on the band, then each series in a ruled row with both teams' bars, its result, `Live` with the score, or its time.
+- `SeriesResult.tsx`: a series' score with its state, or its time before it starts.
 - `SeriesStrip.tsx`: a card's series strip: the last 3 with points (`Live` while live), a 2px `--ink` rule, the next 3 with `Bo3`, the first in `--ink` (coach card). With `heads` it is the new look's two halves, each under its head (`Last 3 series`, `Next 3 series`), a cell three lines: week and day, `v` crest and code, then his points with `pts` or the series' length written out (player card).
 - `States.tsx`: `Loading` (fill bars), `Empty` (a mark where drawn, a title, one line), `ErrorState` (the warning mark, a title, one line, `Try again ›`); `wholePage`, its title is the page's h1.
 - `WarnMark.tsx`: the warning triangle in `--down` every error carries, before a field's line or over a panel's title (plate.md, States).
@@ -112,8 +111,8 @@ Helpers with no look of their own.
 - `cx.ts`: joins class names.
 - `selectable.ts`: makes a tile or card a key: click, Enter or Space.
 - `byFileName.ts`: a folder of drawings keyed by file name (`T1`): the crests, kits and flags.
-- `weeks.ts`: a week in the address (`/points/2`, `/perfect-game/3`), and the rows that open a week in a table (`weekStarts`).
-- `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team and Perfect game share one; Transfers has one view and keeps none).
+- `weeks.ts`: a week in the address (`/points/2`, `/price-changes/3`), and the rows that open a week in a table (`weekStarts`).
+- `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team's two; Transfers has one view and keeps none).
 - `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).
 - `backToOpener.ts`: `useBackToOpener`, a card's or Compare's Close back to whichever page opened it; opened from a link, to the page named as `behind` (Compare's first player's card), else Stats.
 - `ownOf.ts`: a record's value under a key an address gave, never a word every object holds (`constructor`): a series, a league, a dev state.

@@ -77,7 +77,6 @@ function goesTo(pathname: string, searchStr = "", hash = "") {
 // spec/12, The pages (Craig, 9 Dec 2026): one address per page (SC-814, UI-042, UI-804).
 test.each([
   ["/Points/02/", "/points/2"],
-  ["/perfect-game/003", "/perfect-game/3"],
   ["/STATS", "/stats"],
   ["/stats/", "/stats"],
   ["//pick-team", "/pick-team"],
@@ -134,7 +133,7 @@ test("a page that fails keeps the top bar, says so as its h1 and offers Try agai
 });
 
 // Focus lands on a page's h1 (pageFocus.ts), so a page that is only an Empty has one too (UI-027).
-test.each(["/nope", "/points/99", "/perfect-game/0", "/price-changes/1", "/series/abc", "/manager/abc"])("%s, a page with nothing to show, has one h1: what it says", async (path) => {
+test.each(["/nope", "/points/99", "/price-changes/1", "/series/abc", "/manager/abc"])("%s, a page with nothing to show, has one h1: what it says", async (path) => {
   const out = await htmlAt(path);
   expect(out.match(/<h1/g)).toHaveLength(1);
   expect(out).toMatch(/<h1 class="state__title">No /);

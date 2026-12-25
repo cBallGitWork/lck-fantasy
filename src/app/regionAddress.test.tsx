@@ -82,12 +82,12 @@ test("a site that opens both regions draws the top bar's switcher, the region yo
 });
 
 test("the head figure's backdrop is the region's own: the LCK's two brush strokes, the LEC's slanted bands (plate.md, The look)", async () => {
-  const backdrop = (html: string) => html.match(/<svg class="backdrop"[^>]*>.*?<\/svg>/)?.[0] ?? "";
-  const lck = backdrop(await (await siteAt("/lck", "lck,lec")).htmlAt("/lck/perfect-game"));
+  const backdrop = (html: string) => html.match(/<svg class="[^"]*backdrop[^"]*"[^>]*>.*?<\/svg>/)?.[0] ?? "";
+  const lck = backdrop(await (await siteAt("/lck", "lck,lec")).htmlAt("/lck/points"));
   expect(lck.match(/<mask /g)).toHaveLength(2);
   expect(lck).not.toContain("<clipPath");
   vi.resetModules();
-  const lec = backdrop(await (await siteAt("/lec", "lck,lec")).htmlAt("/lec/perfect-game"));
+  const lec = backdrop(await (await siteAt("/lec", "lck,lec")).htmlAt("/lec/points"));
   expect(lec).toContain("skewX(-20)");
   expect(lec).not.toContain("<mask");
   expect(lec.match(/<rect /g)?.length).toBeGreaterThan(20);

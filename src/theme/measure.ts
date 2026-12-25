@@ -301,7 +301,7 @@ export const measure = {
    *  and a series' head; Your week's row, its word's column and its two figures', and the three where it has less room; a league's row; a game's number, result square, champion
    *  and K D A columns, and its points'. */
   overallCrestCompact: 76,
-  pointsWeek: 560,
+  pointsWeek: 648,
   pointsWeekNarrow: 440,
   pointsStatus: 116,
   pointsBackdrop: 136,

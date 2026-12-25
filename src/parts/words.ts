@@ -60,7 +60,7 @@ export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 /** A week's name: `Week 3`. */
 export const weekName = (week: number) => `Week ${week}`;
 
-/** A week's series' title, on Home and Perfect game: `Week 3 series`. */
+/** A week's series' title, on Home: `Week 3 series`. */
 export const weekSeries = (week: number) => `${weekName(week)} series`;
 
 /** `EO 40%`: a player's effective ownership for the week, on Series and his card (Craig, 9 Dec 2026). */

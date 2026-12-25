@@ -3,6 +3,7 @@
 # changes, or a commit since the session began), blocks the stop with exit 2 and the output when they
 # fail, never checks a tree that already passed again, and lets go at once when stop_hook_active.
 . "$(dirname "$0")/helpers.sh"
+unset GITHUB_ACTIONS  # set on CI's runner, where the hook never checks
 
 repo="$tmp/repo" && git init -q -b main "$repo" && git -C "$repo" "${as_tester[@]}" commit -q --allow-empty -m start
 mkdir -p "$repo/.studio"
@@ -24,6 +25,7 @@ silent quick_check.py "$(event SessionStart)"
 stop_is 0 && [ "$(runs)" = 0 ] || fail "quick_check.py: ran on a turn that changed nothing"
 echo x > "$repo/new.txt"
 stop_is 2 "The quick checks fail"
+silent quick_check.py "$(event Stop)" GITHUB_ACTIONS=true  # a build or the lead: never checked
 printf '%s' "$(event Stop true)" | "$hooks/quick_check.py" || fail "quick_check.py: blocked though stop_hook_active"
 quick 'echo all good'
 stop_is 0 && before=$(runs)

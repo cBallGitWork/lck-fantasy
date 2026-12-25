@@ -6,6 +6,7 @@
 import { internal } from "../_generated/api";
 import type { Doc, Id, TableNames } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
+import { clearFollows } from "../following/page";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { deleteLeague } from "../leagues/privateLeagues";
 import { membershipsOf } from "../leagues/rows";
@@ -88,7 +89,9 @@ async function clearEntries(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
     const manager = await ctx.db.get(entry.manager);
     if (manager?.testStyle === undefined) continue;
     const elsewhere = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).first();
-    if (elsewhere === null) await ctx.db.delete(manager._id);
+    if (elsewhere !== null) continue;
+    await clearFollows(ctx, manager._id);
+    await ctx.db.delete(manager._id);
   }
   return entries.length;
 }

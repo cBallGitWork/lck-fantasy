@@ -3,6 +3,8 @@
 Following and the feed (spec/14).
 
 - `follows.ts`: follow requests, accepting, unfollowing, removing and blocking a follower.
+- `page.ts`: the calls the profile and the Following page make: follow, stop, accept, remove, block and unblock, each by `follows.ts`'s rules, and the lists they read.
+- `followTables.ts`: `follows` and `blocks`, between managers, so in both regions.
 - `feed.ts`: a manager's feed: followed managers' moves and swaps, series points and big Carries.
 - `lines.ts`: the cheer lines' rules: adding, approving and seeding lines, the no-player check. No table holds them yet.
 - `fit.ts`: the lines that fit a receiver's week, weighted, and filling a line's placeholders.

@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
+import { signedInAs } from "../test.setup";
 import { LCK, MADE_UP_2027 } from "../world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
 
@@ -48,6 +49,17 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     // Once saved, the split's first week trades as the season's first: transfers, free and unlimited.
     expect(await refusal(saveSplitTeam(2, team))).toEqual({ rule: "teamSaved", gameweek: 2 });
     expect(await confirm(2, [clozer, scout])).toMatchObject({ hit: 0 });
+  });
+
+  test("TR-849: a page saves it for whoever is signed in: signed out, or with no team this season, it is refused", async () => {
+    const { t, saveSplitTeam, read } = await split2();
+    const save = { ...LCK, gameweek: 2, squad: SQUAD };
+    const { saveSplitTeam: call } = api.squads.splitBreakStore;
+    expect(await refusal(t.mutation(call, save))).toEqual({ rule: "signedOut" });
+    expect(await refusal(signedInAs(t, "stranger").mutation(call, save))).toEqual({ rule: "noEntry" });
+    expect(await read(2)).toBeNull();
+    await saveSplitTeam(2, SQUAD);
+    expect((await read(2))!.squad).toEqual(SQUAD);
   });
 
   test("TR-436: a Split 1 player picked again is bought at Split 2's price, so his Split 1 rise isn't halved again (spec/02, Selling)", async () => {

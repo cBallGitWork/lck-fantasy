@@ -52,11 +52,6 @@
     "carryMultiplier": 1.5,
     "buffs": [
       {
-        "name": "Bench Boost",
-        "effect": "benchBoost",
-        "perSplit": 1
-      },
-      {
         "name": "Double Captain",
         "effect": "doubleCaptain",
         "multiplier": 2,
@@ -73,6 +68,7 @@
     "leagueNameMax": 30,
     "privateLeagueSize": null,
     "followCap": 50,
+    "bigCaptainPoints": 20,
     "signUpOpen": true,
     "overallSplits": true,
     "leagueTablePage": {

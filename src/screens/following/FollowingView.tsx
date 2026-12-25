@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, SectionHead, weekName } from "../../parts";
-import { SIGNED_IN } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
 import { Week } from "./feedRows";
@@ -11,6 +10,8 @@ import { named, ofCap, WORDS } from "./words";
 import "./following.css";
 
 interface FollowingActions {
+  /** The signed-in team's name, for the top bar. */
+  account: Parameters<typeof PageFrame>[0]["account"];
   onCheer: (managerId: string) => void;
   onAccept: (managerId: string) => void;
   onDecline: (managerId: string) => void;
@@ -25,7 +26,7 @@ interface FollowingActions {
  */
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
   return (
-    <PageFrame screen="following" account={SIGNED_IN}>
+    <PageFrame screen="following" account={act.account}>
       <GoLink go={{ to: PATHS.home }} className="following__back link-go">
         {WORDS.back}
       </GoLink>
@@ -116,13 +117,13 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
 }
 
 /** Cheers and jeers with its count and the week (What binds 9): each a plain row, `Cheer` or `Jeer`, the line, then its sender. */
-function Received({ cheers, week }: { cheers: ReceivedCheer[]; week: number }) {
+function Received({ cheers, week }: { cheers: ReceivedCheer[]; week?: number }) {
   return (
     <section className="following__received">
       <SectionHead className="following__section following__section--close" note={<Count n={cheers.length} />}>
         {CHEERS_RECEIVED}
       </SectionHead>
-      <p className="following__received-week">{weekName(week)}</p>
+      {week !== undefined && <p className="following__received-week">{weekName(week)}</p>}
       {cheers.length === 0 && <Empty title={WORDS.noCheers} />}
       {cheers.map((c) => (
         <div key={c.id} className="following__cheer">

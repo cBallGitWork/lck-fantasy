@@ -18,7 +18,7 @@ export function wrapFocus<T>(inside: readonly T[], active: T | null, back: boole
 }
 
 /**
- * A card (1056 wide) or a sheet (544) over a dimmed page: ✕ top right, Esc closes, the page behind
+ * A sheet (544 wide) over a dimmed page: ✕ top right, Esc closes, the page behind
  * is inert and focus stays inside until it closes, then returns to where it was. `full` is the new look's full card
  * (approved/player-card/): a sheet 1,184 wide with a thin edge, `Close ✕` a quiet key at its top right corner; on a
  * phone the whole screen, the page behind not shown, its top row pinned with `name` at the left and Close at the right
@@ -35,7 +35,7 @@ export function Modal({
   act,
   children,
 }: {
-  kind: "card" | "sheet" | "full";
+  kind: "sheet" | "full";
   /** A full card's name in the phone's pinned top row, beside Close. */
   name?: ReactNode;
   /** A full card that is Compare's wider sheet. */

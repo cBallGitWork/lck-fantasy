@@ -121,6 +121,12 @@
     box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
   }
 }
+/* Narrower still, each link takes the room its word needs, so no two touch. */
+@media (max-width: 1000px) {
+  .top-bar__items {
+    grid-auto-columns: auto;
+  }
+}
 /* The phone (plate.md, The phone): 16 each side, and all eight pages and Rules as three rows of three, 44 high. */
 @media (max-width: 600px) {
   .top-bar {

@@ -10,6 +10,8 @@ import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
 import { opponent, seriesById, seriesOf } from "../../fixtures/series";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import {
+  captained,
+  DOUBLE_CAPTAIN_MULTIPLIER,
   BEST_OF,
   COMPETITION,
   countdown,
@@ -79,7 +81,10 @@ function buffOf(name: BuffName): PlayedBuff {
   return { effect, name, does: buff.does };
 }
 
-const BENCH_BOOST: BuffName = "Bench Boost";
+const DOUBLE_CAPTAIN: BuffName = "Double Captain";
+
+/** Who wears the second C with it on. */
+const SECOND_CAPTAIN = "Ruler";
 
 /** A followed manager's Week 3 series, as the Following panel lists it. */
 function followed(who: keyof typeof FOLLOWED_WEEK3) {
@@ -127,8 +132,13 @@ const starFlopOf = (week: number, field: readonly WeekPlayer[]) => {
   return { week, stars: stars.map(pickOf), flops: flops.map(pickOf) };
 };
 
-/** Baron Steal FC's bench's points in Week 3 so far, which count with Bench Boost on. */
-const BENCH_WEEK3 = sum(POINTS_SQUAD.filter((p) => p.slot === "bench").map((p) => rawWeekOf(p)));
+/** What Double Captain adds to Baron Steal FC's Week 3 so far: each Captain's points at its ×2, over what they give without it. */
+const DOUBLE_CAPTAIN_ADDS = sum(
+  POINTS_SQUAD.map((p) => {
+    if (p.mark) return rawWeekOf(p) * DOUBLE_CAPTAIN_MULTIPLIER - captained(rawWeekOf(p));
+    return p.name === SECOND_CAPTAIN ? rawWeekOf(p) * (DOUBLE_CAPTAIN_MULTIPLIER - 1) : 0;
+  }),
+);
 
 /** All managers' made-up facts. */
 const fact = (kind: ManagersWeek["facts"][number]["kind"], name: string, value: number) => ({ kind, ...named(name), value });
@@ -187,11 +197,16 @@ export const HOME_IDLE: Full<HomeIdleData> = {
   bench: PICK_TEAM_SQUAD.filter((p) => isBench(p.slot)).map((p) => ({ role: p.role, name: p.name, team: p.team, opponents: opponentsOf(p.team) })),
 };
 
-/** Bench Boost played for Week 4, before the deadline (1440-boost.png). */
-export const HOME_BOOST: Full<HomeIdleData> = { ...HOME_IDLE, deadline: deadline(IDLE_AT, buffOf(BENCH_BOOST)), lineupBuff: buffOf(BENCH_BOOST) };
+/** Double Captain played for Week 4, before the deadline. */
+export const HOME_BUFF: Full<HomeIdleData> = {
+  ...HOME_IDLE,
+  deadline: deadline(IDLE_AT, buffOf(DOUBLE_CAPTAIN)),
+  lineupBuff: buffOf(DOUBLE_CAPTAIN),
+  lineup: HOME_IDLE.lineup.map((p) => (p.name === SECOND_CAPTAIN ? { ...p, mark: "C" as const } : p)),
+};
 
-/** Bench Boost on in the live week (1440-boost-live.png): its tag by the total, the bench's points in it. */
-export const HOME_BOOST_LIVE: Full<HomeLiveData> = { ...HOME_LIVE, week: { ...HOME_LIVE.week, points: HOME_LIVE.week.points + BENCH_WEEK3, buff: BENCH_BOOST } };
+/** Double Captain on in the live week: its tag by the total, both Captains' ×2 in it. */
+export const HOME_BUFF_LIVE: Full<HomeLiveData> = { ...HOME_LIVE, week: { ...HOME_LIVE.week, points: HOME_LIVE.week.points + DOUBLE_CAPTAIN_ADDS, buff: DOUBLE_CAPTAIN } };
 
 /** Between the splits (approved/between-splits/): Split 1 over after its Week 11. */
 const LAST_WEEK = 11;
@@ -212,4 +227,4 @@ export const HOME_BREAK: HomeBreakData = {
 const HOME_BREAK_NO_DATES: HomeBreakData = { ...HOME_BREAK, next: null };
 
 /** Every state the pictures draw, by its dev name. */
-export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, boost: HOME_BOOST, "boost-live": HOME_BOOST_LIVE, break: HOME_BREAK, "break-no-dates": HOME_BREAK_NO_DATES };
+export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, buff: HOME_BUFF, "buff-live": HOME_BUFF_LIVE, break: HOME_BREAK, "break-no-dates": HOME_BREAK_NO_DATES };

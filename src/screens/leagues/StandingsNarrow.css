@@ -143,6 +143,10 @@
     align-self: start;
     line-height: var(--lh-snug);
   }
+  .leagues__table--lines .leagues__captains {
+    flex-direction: row;
+    gap: var(--s-3);
+  }
   .leagues__table--lines .leagues__captain {
     gap: var(--s-1);
     font-size: var(--size-label);

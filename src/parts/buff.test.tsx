@@ -4,12 +4,12 @@ import { html, press, text } from "../testing/render";
 import { BuffCard, type BuffState } from ".";
 
 test("a buff shows its name, what it does as its hover, its state and its key, never a count (plate.md, A buff)", () => {
-  const buff = (state: BuffState) => <BuffCard effect="benchBoost" name="Bench Boost" does="Your bench scores too" state={state} />;
-  expect(text(buff({ kind: "available" }))).toBe("Bench BoostAvailablePlay");
-  expect(text(buff({ kind: "on" }))).toBe("Bench BoostOn this weekCancel");
-  expect(text(buff({ kind: "unavailable" }))).toBe("Bench BoostUnavailable");
-  expect(text(buff({ kind: "played", week: 3 }))).toBe("Bench BoostPlayed Week 3");
-  expect(html(buff({ kind: "available" }))).toMatch(/class="buff-icon buff-card__icon".*role="tooltip"[^>]*>Your bench scores too</);
+  const buff = (state: BuffState) => <BuffCard effect="doubleCaptain" name="Double Captain" does="A second Captain" state={state} />;
+  expect(text(buff({ kind: "available" }))).toBe("Double CaptainAvailablePlay");
+  expect(text(buff({ kind: "on" }))).toBe("Double CaptainOn this weekCancel");
+  expect(text(buff({ kind: "unavailable" }))).toBe("Double CaptainUnavailable");
+  expect(text(buff({ kind: "played", week: 3 }))).toBe("Double CaptainPlayed Week 3");
+  expect(html(buff({ kind: "available" }))).toMatch(/class="buff-icon buff-card__icon".*role="tooltip"[^>]*>A second Captain</);
 });
 
 test("a buff that stays has no Cancel once on, and an unavailable one can say why", () => {

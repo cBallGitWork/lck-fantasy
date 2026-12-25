@@ -8,8 +8,8 @@ import { photoOf } from "../../fixtures/photos";
 import { hangulOf } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { FAKER_SEASON, last3, playedBy, T1_FIXTURES, T1_NEXT3 } from "../../fixtures/t1Season";
-import type { StripNext, StripPast } from "../../parts";
-import type { CardGame, CardWeek, FixtureRow, PlayerCardData, WeekSeries } from "./card";
+import type { CardFixture, StripNext, StripPast } from "../../parts";
+import type { CardGame, CardWeek, PlayerCardData, WeekSeries } from "./card";
 
 const NAME = "Faker";
 const TEAM: TeamCode = "T1";
@@ -29,7 +29,7 @@ function rawPointsIn(id: string): number {
 }
 
 /** T1's next series, from the shared T1 season. */
-const FIXTURES: FixtureRow[] = [...T1_FIXTURES];
+const FIXTURES: CardFixture[] = [...T1_FIXTURES];
 
 const NEXT: StripNext[] = T1_NEXT3.map(({ id, week, day, bestOf, opponent }) => ({ id, week, day, bestOf, opponent }));
 
@@ -127,12 +127,12 @@ export const CARD_FROM_PICK_TEAM: PlayerCardData = {
   },
   // His 13 games so far, the season panel's.
   champions: [
-    { champion: "Azir", games: 4, wins: 3, losses: 1, average: 4.8 },
-    { champion: "Galio", games: 3, wins: 3, losses: 0, average: 5.7 },
-    { champion: "Orianna", games: 2, wins: 1, losses: 1, average: 4.0 },
-    { champion: "Sylas", games: 2, wins: 2, losses: 0, average: 4.0 },
-    { champion: "Taliyah", games: 1, wins: 0, losses: 1, average: 2.0 },
-    { champion: "Ryze", games: 1, wins: 1, losses: 0, average: 1.0 },
+    { champion: "Azir", games: 4, scored: { wins: 3, losses: 1, average: 4.8 } },
+    { champion: "Galio", games: 3, scored: { wins: 3, losses: 0, average: 5.7 } },
+    { champion: "Orianna", games: 2, scored: { wins: 1, losses: 1, average: 4.0 } },
+    { champion: "Sylas", games: 2, scored: { wins: 2, losses: 0, average: 4.0 } },
+    { champion: "Taliyah", games: 1, scored: { wins: 0, losses: 1, average: 2.0 } },
+    { champion: "Ryze", games: 1, scored: { wins: 1, losses: 0, average: 1.0 } },
   ],
 };
 

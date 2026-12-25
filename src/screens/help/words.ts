@@ -175,7 +175,6 @@ export const DEADLINE_HEADS = { week: "Week", deadline: "Deadline" };
 
 /** What each buff is like elsewhere (spec/06). */
 export const BUFF_LIKE: Record<BuffName, string> = {
-  "Bench Boost": "FPL's Bench Boost",
   "Double Captain": NONE,
   Remake: "FPL's Wildcard",
 };

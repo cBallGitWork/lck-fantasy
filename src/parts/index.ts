@@ -48,7 +48,6 @@ export {
   count,
   gameNo,
   hitPts,
-  inOut,
   MINUS,
   NONE,
   oneDecimal,
@@ -61,6 +60,7 @@ export {
   plural,
   pointsOf,
   pointsOrNone,
+  orNone,
   result,
   score,
   seriesResult,
@@ -91,6 +91,10 @@ export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
 export { SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesResult";
+export { CardFixtures } from "./card/CardFixtures";
+export { CardHistory } from "./card/CardHistory";
+export { FullCard } from "./card/FullCard";
+export type { CardFacts, CardFixture, CardSeasons, CardSeries, SeasonLine } from "./card/types";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
 export { SideSection } from "./frame/SideSection";
 export { Empty, ErrorState, Loading } from "./display/States";
@@ -112,6 +116,7 @@ export {
   BACK,
   BUFF_KEYS,
   captainHint,
+  CARD_EMPTY_TAB,
   CARD_WORDS,
   CHEER_KEY,
   CHEER_LABEL,

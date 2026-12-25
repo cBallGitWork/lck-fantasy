@@ -96,6 +96,8 @@ Notes:
 | `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline; rank and the auto-subs made come later |
 | `leagues` | a mini-league | name, kind (overall, country, supporter, private, Legend, Rise), join code |
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
+| `follows` | a manager following another, or asking to | follower, followed (managers, so in both regions), accepted or waiting |
+| `blocks` | a manager stopped from following another | blocker, blocked |
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline; none while Unranked | season, gameweek, entry, tier |
 | `seasonFinishes` | an entry's final place in a season that has ended | season, entry, manager, final Overall rank, tier and division; kept as the season's last gameweek turns final |
 | `weekFigures` | a gameweek's figures over every manager | season, gameweek, how many score in it, the Average, the average Captain, the Highest and whose (none before anyone has scored), and each pick's points, managers counting and weight with multipliers; counted at the deadline, then with each storing of points |

@@ -2,9 +2,10 @@
 // game's own code: what Points and Live both show. Pure, so it is tested without a deployment.
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../convex/_generated/api";
+import type { ManagerWeek } from "../../convex/gameweeks/weekPoints";
 import { buffLineup, type BuffLineup } from "../../convex/squads/buffs";
 import { captainsOf, lineupPoints } from "../../convex/squads/carry";
-import { pickKey, pickKeysOf, playerKey, type Pick, type StarterSlot } from "../../convex/squads/squad";
+import { pickKey, pickKeysOf, playerKey, type Pick as SquadPick, type StarterSlot } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
 import type { ShownPick, ShownSeries, ShownWeek } from "./liveWeek";
@@ -15,7 +16,7 @@ export type MyWeek = NonNullable<MyPoints["week"]>;
 
 /** One of the nine with his week so far. */
 export interface MyPick {
-  pick: Pick;
+  pick: SquadPick;
   /** The id his card is reached by. */
   id: string;
   name: string;
@@ -29,9 +30,9 @@ export interface MyPick {
   played: { series: ShownSeries; pick: ShownPick }[];
 }
 
-/** Who scores for the manager, and who is multiplied. Auto-subs are made once the week is final (spec/01), so
+/** Who scores for a manager, and who is multiplied. Auto-subs are made once the week is final (spec/01), so
  *  until then each starter stands. */
-export const scoringLineup = ({ squad, armband, buff, rules }: MyWeek, { final, series }: ShownWeek): BuffLineup =>
+export const scoringLineup = ({ squad, armband, buff, rules }: Pick<ManagerWeek, "squad" | "armband" | "buff"> & { rules: Pick<MyWeek["rules"], "captainMultiplier"> }, { final, series }: ShownWeek): BuffLineup =>
   buffLineup(buff, squad, armband, final ? new Set(series.flatMap((one) => one.picks.map(({ key }) => key))) : pickKeysOf(squad), rules.captainMultiplier);
 
 /** The nine and their total, less what paid transfers cost. */
@@ -44,7 +45,7 @@ export function scoredWeek(week: MyWeek, games: ShownWeek): { total: number; sta
   const scored = new Map(lineupPoints(lineup, weekPoints, multipliers).map((one) => [pickKey(one.pick), one.points]));
   const nameOf = new Map(names.map(({ key, name }) => [key, name]));
   const captains = new Set(captainsOf(armband).map(playerKey));
-  const mine = (pick: Pick): MyPick => {
+  const mine = (pick: SquadPick): MyPick => {
     const key = pickKey(pick);
     const before = weekPoints.get(key);
     return {

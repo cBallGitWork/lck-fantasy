@@ -146,7 +146,7 @@ const countOf = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
 
 /** The entry's Captains for the gameweek: one, or two under Double Captain, from the squad standing
  *  then, carried over if unchanged. Null with no team saved for the split (spec/03), who counts in no row. */
-async function captainsOf(ctx: QueryCtx, entry: Doc<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<Pick[] | null> {
+export async function captainsOf(ctx: QueryCtx, entry: Doc<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<Pick[] | null> {
   const week = await storedWeek(ctx, entry._id, gameweeks, gameweek);
   if (week === null) {
     requireWiped(entry, gameweeks, gameweek);

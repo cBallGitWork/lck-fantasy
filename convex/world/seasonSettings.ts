@@ -92,6 +92,9 @@ export const seasonSettings = v.object({
   /** convex/gameweeks/yourWeek.ts's YourWeekSettings: how many Stars and Killers Points' Your week lists
    *  (spec/12, Points). The page reads it from data/<region>; missing, as leagueTablePage's is. */
   yourWeek: v.optional(v.object({ picks: v.number() })),
+  /** A Captain on this many or more in one series, after the multiplier, is a big Captain on the feed (spec/14,
+   *  The feed). The page reads it from data/<region>; missing, as leagueTablePage's is. */
+  bigCaptainPoints: v.optional(v.number()),
   /** convex/leagues/tiers.ts's TierCutoff lines, best first: Overall's tier cut-offs (spec/08,
    *  Overall tiers). Required, as `live` is. */
   tierCutoffs: v.array(

@@ -17,10 +17,29 @@ export interface SignIn {
   teamName?: string | null;
   /** The signed-in account is an admin, so the top bar links to the admin section; left out until read. */
   admin?: boolean;
+  /** The provider this tab left for and came back from with no sign-in, as Discord sends back an account whose email isn't
+   *  verified (spec/09, Signing in again); left out where none did. */
+  unfinished?: string | null;
   /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. */
   signIn: (provider: string) => Promise<void>;
   /** Rejects when it fails, for the screen to say. */
   signOut: () => Promise<void>;
+}
+
+type TabStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** The tab's storage key for the provider a sign-in left for. */
+const TRIED_KEY = "flol.signInTried";
+
+/** Kept as the browser leaves for `provider`, for `unfinishedSignIn` when it is back. */
+export const keepTried = (storage: TabStorage | undefined, provider: string) => storage?.setItem(TRIED_KEY, provider);
+
+/** The provider the tab came back from with no sign-in, read once as the app opens: a sign-in that worked comes back with
+ *  its code in the address (Convex Auth), one turned away or given up without. */
+export function unfinishedSignIn(storage: TabStorage | undefined, search: string): string | null {
+  const tried = storage?.getItem(TRIED_KEY) ?? null;
+  storage?.removeItem(TRIED_KEY);
+  return new URLSearchParams(search).has("code") ? null : tried;
 }
 
 const nothing = async () => {};

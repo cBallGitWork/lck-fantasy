@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { budgetProblems } from "../../../convex/squads/budget";
 import { squadProblems } from "../../../convex/squads/squad";
-import { COUNTRIES } from "../../fixtures/managers";
+import { COUNTRIES } from "../../../shared/countries";
 import { PATHS } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
@@ -12,7 +12,7 @@ import { NAME_MAX, PART_SQUAD, PLAYERS, RULES, WEEK } from "./fixtures";
 import { MADE_UP } from "./index";
 import { FrontDoor, YourTeam, type FrontDoorProps } from "./FrontDoor";
 import { listed, PlayerList } from "./PlayerList";
-import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, removeAt, saveBlock, unpicked, type GuestPlayer } from "./pick";
+import { add, autoFilled, bankOf, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, removeAt, saveBlock, unpicked, type GuestPlayer } from "./pick";
 import { EmptySlot, formatWon, NO_SIGN_IN, OutlinedKey, StarterSlot } from "../../parts";
 import { themeVars } from "../../theme/tokens";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
@@ -433,12 +433,5 @@ describe("the sign-up sheets", () => {
 
   test("Save team cheers the new team by its name", () => {
     expect(joinedCheer("  Baron Steal FC ")).toBe("Baron Steal FC is in. 화이팅!");
-  });
-
-  test("country is filled in from where the visitor is, when it is offered", () => {
-    expect(countryFrom("en-GB", COUNTRIES)).toBe("United Kingdom");
-    expect(countryFrom("ko", COUNTRIES)).toBe("South Korea");
-    expect(countryFrom("pt-BR", COUNTRIES)).toBe("");
-    expect(countryFrom(undefined, COUNTRIES)).toBe("");
   });
 });

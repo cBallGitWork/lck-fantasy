@@ -90,7 +90,7 @@ export async function world(data = season()) {
       squad: SQUAD,
       teamName: "Baron Steal FC",
       favouriteTeam: t1,
-      country: "GB",
+      country: "United Kingdom",
       agreedVersion: AGREED_VERSION,
       ...fields,
     });

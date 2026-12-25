@@ -42,8 +42,8 @@ const panel = async (t: T, gameweek: number, reader?: Id<"entries">) => {
 /** Two managers on spec/08's cut-offs: of two, 1st is Gold III and 2nd is Iron IV. */
 async function twoManagers() {
   const { t, t1, lck } = await world();
-  const ace = await entryOf(t, "Ace", "GB", t1);
-  const bea = await entryOf(t, "Bea", "KR", t1);
+  const ace = await entryOf(t, "Ace", "United Kingdom", t1);
+  const bea = await entryOf(t, "Bea", "South Korea", t1);
   for (const gameweek of [2, 3]) await patchGameweek(t, lck, gameweek, { deadline: Date.now() - MS_PER_HOUR });
   const count = async (gameweek: number, ...order: Id<"entries">[]) => {
     await finishBefore(t, lck, gameweek, order);
@@ -77,7 +77,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await patchGameweek(t, lck, 2, { deadline: Date.now() - MS_PER_HOUR });
     const entries: Id<"entries">[] = [];
     for (const firstGameweek of [1, 1, 2, 2]) {
-      const entry = await entryOf(t, `Manager ${entries.length}`, "GB", t1);
+      const entry = await entryOf(t, `Manager ${entries.length}`, "United Kingdom", t1);
       await t.run((ctx) => ctx.db.patch(entry, { firstGameweek }));
       await pick(t, entry, 2, "Faker");
       entries.push(entry);
@@ -174,9 +174,9 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     const { t, t1, lck } = await world({ transactionLimits: true });
     await patchGameweek(t, lck, 2, { deadline: Date.now() - MS_PER_HOUR });
     const MANAGERS = 2_000;
-    const entries = [await entryOf(t, "Manager 0", "GB", t1)];
+    const entries = [await entryOf(t, "Manager 0", "United Kingdom", t1)];
     const overall = await t.run(async (ctx) => (await ctx.db.query("leagues").withIndex("by_kind", (q) => q.eq("season", lck).eq("kind", "overall")).first())!._id);
-    for (let i = 1; i < MANAGERS; i++) entries.push(await newEntry(t, `Manager ${i}`, "GB", t1, lck));
+    for (let i = 1; i < MANAGERS; i++) entries.push(await newEntry(t, `Manager ${i}`, "United Kingdom", t1, lck));
     for (let from = 0; from < MANAGERS; from += 500) {
       await t.run(async (ctx) => {
         for (const [i, entry] of entries.slice(from, from + 500).entries()) {

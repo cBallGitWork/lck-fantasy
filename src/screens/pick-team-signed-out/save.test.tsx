@@ -3,7 +3,7 @@
 // what Save team says when the server refuses it.
 import { ConvexError } from "convex/values";
 import { describe, expect, test, vi } from "vitest";
-import { COUNTRIES } from "../../fixtures/managers";
+import { COUNTRIES } from "../../../shared/countries";
 import { expectInOrder, html, noop, text } from "../../testing/render";
 import { EMPTY_SQUAD, guestPlayerOf, pickOf } from "./pick";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";

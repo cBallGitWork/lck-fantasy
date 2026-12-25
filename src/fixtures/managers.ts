@@ -8,9 +8,6 @@ import { isBench } from "../rift/roles"; // Not the index: it would load the Rif
 import { DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS, MANAGER } from "./competition";
 import { weekPointsOf } from "./players";
 
-/** The countries a manager may pick, in Settings and at sign-up, until the backend gives the full list. */
-export const COUNTRIES = ["United Kingdom", "South Korea", "United States", "France", "Germany", "Vietnam"];
-
 export interface MadeUpManager {
   id: string;
   name: string;

@@ -1,10 +1,10 @@
 // The two sign-up sheets over the front door on Save team (spec/09, Signing up; the Settings
 // picture's sign-up sheets, docs/design/approved/settings/).
 import { teamName } from "../../fixtures/competition";
-import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time, type SignIn } from "../../parts";
+import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time, useSignIn, type SignIn } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName, isBlankName, nameLength } from "../../../shared/names";
-import { continueWith, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, WORDS } from "./words";
+import { continueWith, DISCORD_UNFINISHED, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, WORDS } from "./words";
 
 const PROVIDERS = ["Google", "Discord"] as const;
 export type Provider = (typeof PROVIDERS)[number];
@@ -23,6 +23,9 @@ export async function continueSignIn(provider: Provider, { open, signIn }: SignI
     return SIGN_IN_FAILED;
   }
 }
+
+/** Back from Discord with no sign-in: the sheet opens by itself, to say what to do. */
+export const discordUnfinished = ({ unfinished }: SignIn) => unfinished === "discord";
 
 /** Save team's first sheet: step 1 picks a sign-in, so a signed-in browser skips to step 2. */
 export const firstSignUpStep = (signedIn: boolean): 1 | 2 => (signedIn ? 2 : 1);
@@ -73,10 +76,12 @@ export function LogInSheet({ onContinue, onClose }: { onContinue: (provider: Pro
   );
 }
 
-/** The Google and Discord keys, then the line that no password is stored. */
+/** The Google and Discord keys, over them why Discord didn't work where it just didn't, then the line that no password is stored. */
 function Providers({ onContinue }: { onContinue: (provider: Provider) => void }) {
+  const signIn = useSignIn();
   return (
     <>
+      {discordUnfinished(signIn) && <p role="status">{DISCORD_UNFINISHED}</p>}
       <div className="pick-team-signed-out__providers">
         {PROVIDERS.map((provider) => (
           <OutlinedKey key={provider} onClick={() => onContinue(provider)}>
@@ -115,7 +120,7 @@ export function SignUpStepTwo({
   onChange: (patch: Partial<SignUpAnswers>) => void;
   /** The competition's teams, one of them the favourite (spec/08). */
   teams: TeamOption[];
-  countries: string[];
+  countries: readonly string[];
   /** The season's cap on a team name (data, spec/09). */
   nameMax: number;
   /** The manager's first deadline, when favourite team and country lock. */

@@ -37,7 +37,7 @@ export const BROWSER_ZONE = "Europe/London";
 export const ZONES = ["Europe/London", "Europe/Paris", "America/New_York", "America/Los_Angeles", "Asia/Seoul", "Australia/Sydney"];
 
 /** The countries a manager may pick, until the backend gives the full list. */
-export { COUNTRIES } from "../../fixtures/managers";
+export { COUNTRIES } from "../../../shared/countries";
 
 /** Whether the first deadline has passed, so favourite team and country are locked. */
 export const LOCKED = true;

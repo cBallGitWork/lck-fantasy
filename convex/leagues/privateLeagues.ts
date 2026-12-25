@@ -10,15 +10,15 @@ import { countActing, refuseLeague, type Acting } from "./acting";
 import { joinCode, joinProblems, mayAct, normalCode, startGameweekChoices, type LeagueSettings, type PrivateLeagueAction } from "./membership";
 import { join, leagueOf, membersOf, membership, membershipsOf } from "./rows";
 import { joinPausedUntil, wrongCode, type WrongCode } from "./wrongCodes";
-import { isBlankName, nameLength } from "../../shared/names";
+import { cleanName, nameLength } from "../../shared/names";
 
-/** A private league's name as it is stored, whoever names it: trimmed, and refused when it shows nothing or
+/** A private league's name as it is stored, whoever names it: cleaned as a team's is, and refused when it shows nothing or
  *  runs over its season's limit (spec/08). */
 export function leagueName(name: string, { leagueNameMax }: Pick<Doc<"seasons">["settings"], "leagueNameMax">): string {
-  if (isBlankName(name)) throw refuseLeague({ rule: "noName" });
-  const trimmed = name.trim();
-  if (leagueNameMax !== undefined && nameLength(trimmed) > leagueNameMax) throw refuseLeague({ rule: "nameTooLong", max: leagueNameMax });
-  return trimmed;
+  const kept = cleanName(name);
+  if (kept === "") throw refuseLeague({ rule: "noName" });
+  if (leagueNameMax !== undefined && nameLength(kept) > leagueNameMax) throw refuseLeague({ rule: "nameTooLong", max: leagueNameMax });
+  return kept;
 }
 
 /** A private league in its maker's season, so its region, its maker its first member, counting from

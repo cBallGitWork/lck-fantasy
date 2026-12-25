@@ -123,16 +123,15 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     against, explained once by a hover (Craig, 9 Dec 2026). Example: you start Chovy at 40%
     effective ownership, so `+0.6`; you don't have Faker at 40%, so `−0.4`.
   - A page with its own link, opened from every series row anywhere (Craig, 16 Nov 2026).
-  - Two tabs, as FPL's Match details and Player stats: Events, which opens first, and Player stats
-    (Craig, 27 Nov 2026). On both, the two teams face each other across the centre, as the
-    broadcast's lineup.
+  - Two tabs, as FPL's Match details and Player stats: Player stats, which opens first (Craig,
+    25 Dec 2026, over 27 Nov's Events first), and Events. On both, the two teams start at the
+    centre and run outwards (Craig, 25 Dec 2026).
   - Player stats: a row a role, the games as columns on each side. Each cell shows the champion,
     K/D/A and points; a dropped game is greyed, as on Points, where the 2 that count are plain
     (the pictures, 24 Dec 2026, over 16 Nov's fill). On a phone a closed row shows each game's
-    points alone, and the opened row the champion and K/D/A. The right team's name sits beside his
-    series total, at the centre; the left team's is at the page's left edge, his games between it
-    and his total. On a phone both sit beside the total (Craig, 24 Dec 2026, over 27 Nov's both
-    names at the centre).
+    points alone, and the opened row the champion and K/D/A. Each name sits beside his series
+    total, at the centre, his games outside it (Craig, 25 Dec 2026, over 24 Dec's left team at the
+    page's edge).
     A game sits in the row of the role he played in it, not his listed role (Craig, 8 Dec 2026).
   - Each game shows its winner, length and a VOD link to lolesports. No POG badge, as no data
     holds it (Craig, 8 Dec 2026). No series POG, picks, bans or sides: "i dont think we need
@@ -140,8 +139,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Events lists the series' events as FPL lists a finished match's: first blood, solo kills,
     steals, quadras and pentas, gold leads at 15, deathless games and the coach lines. Each event
     is centred, its name beside its mark (the picture, 24 Dec 2026), with each team's names either
-    side and a count when over one, `Faker (2)`; a coach line names the coach and its games, `kkOma Game 1 Game 2`. Only an
-    event somebody earned shows. The page is cut by team throughout, not by game (Craig, 27 Nov
+    side and a count when over one, `Faker ×2`. By the event stands how many times each team earned
+    it, `9` against `2`. Each coach is named once, over the coach lines; a line then shows only its
+    games, `Game 1 Game 2` (Craig, 25 Dec 2026). Only an event somebody earned shows. The page is cut by team throughout, not by game (Craig, 27 Nov
     2026).
   - The scorebug shows each team's record as of now. The coach row shows the coach lines that
     scored and the series +3 or −1. Your own players carry a mark (Craig, 16 Nov 2026).

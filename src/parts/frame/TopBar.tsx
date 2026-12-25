@@ -2,6 +2,7 @@ import { REGION, REGION_KEY, SITE_REGIONS } from "../../../shared/region";
 import { PATHS, PRODUCT, rulesGo, SCREEN_NAME, type Go } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Menu, type MenuItem } from "../controls/Menu";
+import { Logo } from "../display/Logo";
 import { RegionBadge } from "../display/RegionBadge";
 import { cx } from "../util/cx";
 import { usePhone } from "../util/usePhone";
@@ -108,7 +109,7 @@ export function TopBar({
   return (
     <nav className="top-bar" aria-label={PRODUCT}>
       <GoLink className="top-bar__word" go={{ to: PATHS.home }}>
-        {PRODUCT}
+        <Logo />
       </GoLink>
       <div className={cx("top-bar__items", folds && "top-bar__items--folds")}>
         {inRow.map((key) => (

@@ -18,7 +18,7 @@ const size = {
   band: 20,
   /** A row's figure, a sub-head. */
   head: 22,
-  /** The wordmark, a big figure in a row, a name on a card. */
+  /** A big figure in a row, a name on a card. */
   mark: 30,
   /** A page's name in its head; a head's smaller figure. */
   title: 52,

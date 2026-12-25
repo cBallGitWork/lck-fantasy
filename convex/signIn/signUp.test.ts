@@ -29,6 +29,18 @@ describe("signUpProblems", () => {
     ]);
   });
 
+  // spec/09-onboarding.md (Signing up): "Country is picked from a fixed list, so one country is one league".
+  test("the country is one of the fixed list's", () => {
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, country: "Narnia" }, RULES)).toEqual([{ rule: "unknownCountry", country: "Narnia" }]);
+  });
+
+  // spec/09-onboarding.md (Signing up): a line break becomes a space and invisible characters are removed, so a name that
+  // looks blank is empty (Craig, 9 Dec 2026).
+  test("a name is counted as it is kept: a line break is a space, and a soft hyphen alone is no name", () => {
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: "Faker's\nChair" }, RULES)).toEqual([]);
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: String.fromCodePoint(0xad, 0xad) }, RULES)).toEqual([{ rule: "missing", field: "teamName" }]);
+  });
+
   test("each of the three fields is required", () => {
     const blank = { teamName: " ", favouriteTeamId: "", country: "" };
     expect(signUpProblems(validSquad(), prices, blank, RULES)).toEqual([

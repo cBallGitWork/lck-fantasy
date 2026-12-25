@@ -90,7 +90,7 @@ export const SIGN_IN_NOT_OPEN = "Sign-in isn't open yet. Your squad is kept in t
 export const SIGN_IN_FAILED = "Couldn't sign in. Try again. Your squad is kept in this browser.";
 
 /** Back from Discord with no sign-in, as for an account whose email isn't verified (spec/09, Signing in again). */
-export const DISCORD_UNFINISHED = "Discord didn't sign you in. Verify your email on Discord, or use Google.";
+export const DISCORD_UNFINISHED = "Couldn't sign in with Discord. Check your email is verified there, or use Google.";
 
 /** `Baron Steal FC is in. 화이팅!`, in the LEC `Baron Steal EU is in. FIGHTING!`: the one cheer on Save team (spec/09, spec/16). */
 export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. ${FIGHTING}`;

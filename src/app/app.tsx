@@ -42,13 +42,13 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   const teamName = useQuery(api.signIn.store.myTeamName, isAuthenticated ? REGION_SEASON : "skip") ?? null;
   const admin = useQuery(api.admin.access.amAdmin, isAuthenticated ? {} : "skip") ?? false;
   const actions = useAuthActions();
-  const [unfinished] = useState(() => (typeof window === "undefined" ? null : unfinishedSignIn(tabStorage(), window.location.search)));
+  const [unfinished, setUnfinished] = useState(() => (typeof window === "undefined" ? null : unfinishedSignIn(tabStorage(), window.location.search)));
   const signIn = async (provider: string) => {
     keepTried(tabStorage(), provider);
     await actions.signIn(provider, { redirectTo: here() });
   };
   const signedOut = !isLoading && !isAuthenticated;
-  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, admin, unfinished, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
+  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, admin, unfinished, forgetUnfinished: () => setUnfinished(null), signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
 }
 
 /** Where Convex Auth keeps the sign-in: this browser's storage, or, where that is blocked, this page until it closes, so the app still opens. */

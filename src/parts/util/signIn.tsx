@@ -20,6 +20,8 @@ export interface SignIn {
   /** The provider this tab left for and came back from with no sign-in, as Discord sends back an account whose email isn't
    *  verified (spec/09, Signing in again); left out where none did. */
   unfinished?: string | null;
+  /** Drops `unfinished` once it has been read, so it isn't said again on the next page. */
+  forgetUnfinished?: () => void;
   /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. */
   signIn: (provider: string) => Promise<void>;
   /** Rejects when it fails, for the screen to say. */

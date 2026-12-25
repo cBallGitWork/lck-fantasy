@@ -27,6 +27,15 @@ export async function continueSignIn(provider: Provider, { open, signIn }: SignI
 /** Back from Discord with no sign-in: the sheet opens by itself, to say what to do. */
 export const discordUnfinished = ({ unfinished }: SignIn) => unfinished === "discord";
 
+/** Closes a sign-in sheet, and what it said of an unfinished sign-in with it. */
+function useClose(onClose: () => void) {
+  const { forgetUnfinished } = useSignIn();
+  return () => {
+    forgetUnfinished?.();
+    onClose();
+  };
+}
+
 /** Save team's first sheet: step 1 picks a sign-in, so a signed-in browser skips to step 2. */
 export const firstSignUpStep = (signedIn: boolean): 1 | 2 => (signedIn ? 2 : 1);
 
@@ -58,8 +67,9 @@ function Step({ of }: { of: 1 | 2 }) {
 
 /** Step 1, on Save team: sign in with Google or Discord. */
 export function SignUpStepOne({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
+  const close = useClose(onClose);
   return (
-    <Modal kind="sheet" title={WORDS.saveTitle} onClose={onClose}>
+    <Modal kind="sheet" title={WORDS.saveTitle} onClose={close}>
       <Step of={1} />
       <Providers onContinue={onContinue} />
     </Modal>
@@ -69,8 +79,9 @@ export function SignUpStepOne({ onContinue, onClose }: { onContinue: (provider: 
 /** Log in (spec/09, Signing in again; Craig, 10 Dec 2026): step 1's sheet titled Log in, with no step
  *  count. */
 export function LogInSheet({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
+  const close = useClose(onClose);
   return (
-    <Modal kind="sheet" title={WORDS.logIn} onClose={onClose}>
+    <Modal kind="sheet" title={WORDS.logIn} onClose={close}>
       <Providers onContinue={onContinue} />
     </Modal>
   );

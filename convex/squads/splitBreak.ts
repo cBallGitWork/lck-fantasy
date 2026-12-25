@@ -1,17 +1,16 @@
-// Between the splits (spec/03-transfers.md): each split has fresh prices and Split 2 is a reset, every
-// manager picking a team again from an empty pitch. One who saves none by its first deadline keeps
-// his Split 1 team at Split 2's prices, and Flol fixes it, at no points cost (Craig, 10 Dec 2026).
+// Between the splits and the cap dropping inside one (spec/03-transfers.md): Split 2 is a reset, its new
+// team bought with the split's budget at its fresh prices; and Flol's fix of a squad left over the cap when
+// a knockout stage ends part-way through a split, at no points cost (Craig, 8 Dec 2026).
 import { priceOf, requirePrice, squadCost, type Prices } from "./budget";
 import { allPicks, pickKey, pickKeysOf, picksPerTeam, type Pick, type Squad } from "./squad";
 
-/** The money bank of a Split 1 team kept into Split 2: the split's budget less the team's value at
- *  the split's fresh prices, so team value and the Road to MSI raise are gone. It may fall below
- *  zero, and Flol's fix then sells: a ₩100m budget and a team now worth ₩103m leave −₩3m (spec/03). */
+/** The bank of a new split's team: the split's budget less the team's value at its fresh prices, so
+ *  Split 1's team value and the Road to MSI raise are gone (spec/03). */
 export function bankAtSplitStart(squad: Squad, freshPrices: Prices, budget: number): number {
   return budget - squadCost(squad, freshPrices);
 }
 
-interface SplitFix {
+interface CapFix {
   squad: Squad;
   bank: number;
   sold: Pick[];
@@ -23,8 +22,9 @@ interface SplitFix {
  *  the bank is below zero, sell the most expensive pick left of the squad he had, the coach included
  *  (Craig, 10 Dec 2026), never one Flol just bought, so the loop ends; (3) for each sale, buy the cheapest
  *  pick of the same role (a coach for a coach) that keeps the squad within the cap. The bank is
- *  read after each sale's buy. `pool` is every pick on sale. */
-export function fixSquadForSplit(squad: Squad, bank: number, teamCap: number, pool: Pick[], prices: Prices): SplitFix {
+ *  read after each sale's buy. `pool` is every pick on sale.
+ *  No deadline runs it yet: in every season stored, a knockout stage ends its split, which wipes the team. */
+export function fixSquadOverCap(squad: Squad, bank: number, teamCap: number, pool: Pick[], prices: Prices): CapFix {
   let current = squad;
   let money = bank;
   const sold: Pick[] = [];

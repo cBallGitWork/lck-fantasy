@@ -75,7 +75,8 @@ export interface ScoringEntry {
 
 /** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
  *  its buff (under the gameweek's settings), its hits and its regular transfers, from its season,
- *  gameweeks and competition's zone already read. Null before its first gameweek: no squad yet. */
+ *  gameweeks and competition's zone already read. Null with no team: before its first gameweek, or none saved
+ *  in the split yet, a week that scores zero (spec/03, Between the splits). */
 export async function entryWeek(
   ctx: QueryCtx,
   gameweeks: readonly SettledGameweek[],
@@ -84,7 +85,7 @@ export async function entryWeek(
   buffs: Doc<"seasons">["settings"]["buffs"],
   zone: string,
 ): Promise<ScoringEntry | null> {
-  const stored = await storedWeek(ctx, entry._id, gameweek);
+  const stored = await storedWeek(ctx, entry._id, gameweeks, gameweek);
   if (stored === null) return null;
   const held = await playedBuff(ctx, entry._id, gameweek, buffs);
   const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };

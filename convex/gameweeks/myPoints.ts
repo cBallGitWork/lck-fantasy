@@ -10,6 +10,7 @@ import { scoreCoachGame, scorePlayerGame, type CoachLine, type PlayerLine } from
 import { bestGames } from "../scoring/series";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { allPicks, coachKey, pickKey, type PlayerRole, type Squad } from "../squads/squad";
+import { requireWiped } from "../squads/storedWeek";
 import type { StoredPickSeries } from "../stats/storedSeries";
 import { settledGameweeksOf, withSettings } from "../world/gameweekSettings";
 import { findSeason, pickName, seasonArgs } from "../world/season";
@@ -127,7 +128,8 @@ type MyWeek = Omit<ManagerWeek, "manager"> & {
 };
 
 /** The signed-in manager's week: `gameweek`'s, or the latest whose deadline has passed. `first` and `latest` are
- *  the weeks there are to show, null before the team's first deadline; `week` is null for any other. Null with
+ *  the weeks there are to show, null before the team's first deadline; `week` is null for any other, and for one
+ *  with no team saved for its split (spec/03). Null with
  *  no team this season. `simNow` is the sim's clock, null on the real site, for a page to count down by. */
 export const myWeekPoints = query({
   args: { ...seasonArgs, gameweek: v.optional(v.number()) },
@@ -148,7 +150,11 @@ export const myWeekPoints = query({
     if (row === undefined) return { ...team, weeks, week: null };
     const { settings } = row.runsUnder;
     const scoring = await entryWeek(ctx, gameweeks, entry, row.number, settings.buffs, competition.timeZone);
-    if (scoring === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${row.number}.`);
+    // No team saved for the split by then: a week that scored zero (spec/03, Between the splits).
+    if (scoring === null) {
+      requireWiped(entry, gameweeks, row.number);
+      return { ...team, weeks, week: null };
+    }
     const { squad, armband, buff, hits } = scoring.week;
     const { captainMultiplier, hitPoints, series } = scoringRulesOf(settings);
     return { ...team, weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names: await namesOf(ctx, { competition: competition.name, year }, squad), rules: { captainMultiplier, hitPoints, bestGames: series.bestGames } } };

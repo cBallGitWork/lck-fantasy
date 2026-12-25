@@ -61,7 +61,7 @@ test.each([
   ["a profile's Points", <Profile data={belowZero(PROFILE)} account={null} />],
   ["a profile's History", <Profile data={belowZero(PROFILE)} account={null} initialTab="History" />],
   ["Series", <SeriesFinal series={belowZero(SERIES_VIEWS.final.series)} account={null} />],
-  ["Following", <FollowingView data={belowZero(FOLLOWING)} {...following} />],
+  ["Following", <FollowingView data={belowZero(FOLLOWING)} account={null} {...following} />],
   ["the coach card's This week", <CoachCard data={belowZero(FROM_POINTS)} from="points" tab="This week" onTab={noop} />],
   ["the coach card's History", <CoachCard data={belowZero(FROM_POINTS)} from="points" tab="History" onTab={noop} />],
   ["the coach card's Roster", <CoachCard data={belowZero(FROM_POINTS)} from="points" tab="Roster" onTab={noop} />],

@@ -17,7 +17,7 @@ function stored(won: ("T1" | "GEN")[], points: number[]): PlayedWeekSeries {
   const games = (team: string, of: (i: number) => number): PlayedGame[] => won.map((winner, i) => ({ id: `oe${i + 1}`, game: i + 1, won: winner === team, points: of(i), counted: true, lengthSeconds: 1800, lines: [] }));
   const winsOf = (team: string) => won.filter((one) => one === team).length;
   return {
-    id: "s1" as Id<"series">, startedAt: T0, teams: ["T1", "GEN"], score: [winsOf("T1"), winsOf("GEN")], final: true,
+    id: "s1" as Id<"series">, startedAt: T0, endedAt: T0 + 2 * MS_PER_HOUR, teams: ["T1", "GEN"], score: [winsOf("T1"), winsOf("GEN")], final: true,
     picks: [
       { key: "player:Faker", team: "T1", points: 0, games: games("T1", (i) => points[i]!).map((game) => ({ ...game, player })) },
       { key: "coach:T1", team: "T1", points: 3, coachResult: 3, games: games("T1", () => 0) },

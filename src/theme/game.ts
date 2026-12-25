@@ -14,6 +14,8 @@ export const game = {
     disc: "#FFFFFF",
     /** The line round a shirt on a near-black tile, where the keyline wouldn't show (G2), and a team's bar's edge on the dark plate. */
     keylinePale: "rgba(255, 255, 255, 0.62)",
+    /** The line between two rows on the band, dark in every league: the phone's More (approved/menu.js). */
+    bandRule: "rgba(255, 255, 255, 0.22)",
     /** The region badges, Flol's own and fixed (docs/design/approved/regions/badges.js): the LCK's star and the
      *  LEC's rim, the LEC's shield and its ribbon. */
     badgePale: "#F4F6FA",

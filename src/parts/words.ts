@@ -10,6 +10,8 @@ export const WORDS = {
   skip: "Skip to content",
   /** The top bar's region switcher, for a screen reader. */
   region: "Region",
+  /** A phone's top bar: the key that opens the pages its one row doesn't hold. */
+  morePages: "More",
   /** The top bar's link to Help's Rules tab. */
   rules: "Rules",
   /** The deadline's word, before its time. */

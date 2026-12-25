@@ -14,7 +14,7 @@ import { keptStorage, stubStorage } from "../../testing/storage";
 import { reviewBlock } from "./confirm";
 import { listRows, NO_FILTERS } from "./list";
 import { add, EMPTY_PLAN, remove } from "./plan";
-import { dataOf, refusedLine, sentTransfers } from "./server";
+import { dataOf, refusedLine, sentTransfers, type Asking } from "./server";
 import { TransfersPage } from "./TransfersPage";
 import { FAILED, WORDS, transfersReady } from "./words";
 
@@ -181,13 +181,43 @@ test("a confirm sends each pick as the server gave him, one of the nine who has 
   expect(() => sentTransfers([{ out: "showmaker", in: "zeus" }], WEEK, MARKET.picks)).toThrow("showmaker");
 });
 
+describe("Remake (spec/06; approved/transfers/, What binds 16 to 18)", () => {
+  const REMAKE = { name: "Remake", effect: "freeTransfers" as const, problems: [] as ServerWeek["buffs"][number]["problems"], playedIn: null as number | null };
+  const withRemake = (remake: Partial<typeof REMAKE> = {}, week: Partial<ServerWeek> = {}): ServerWeek => ({ ...WEEK, ...week, buffs: [...WEEK.buffs, { ...REMAKE, ...remake }] });
+  const stateIn = (week: ServerWeek) => read(week).buffs?.map(({ name, state }) => [name, state]);
+
+  test("it alone is played here, its line said, and a season without it has no section", () => {
+    expect(read(withRemake()).buffs).toEqual([{ name: "Remake", effect: "freeTransfers", does: "Free, unlimited transfers this week", state: { kind: "available" } }]);
+    expect(read().buffs).toBeUndefined();
+  });
+
+  test("it says it is on, the week it was played, or why it can't be", () => {
+    expect(stateIn(withRemake({ problems: [{ rule: "alreadyUnlimited" }] }, { buff: "Remake" }))).toEqual([["Remake", { kind: "on" }]]);
+    expect(stateIn(withRemake({ playedIn: 3, problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }] }))).toEqual([["Remake", { kind: "played", week: 3 }]]);
+    expect(stateIn(withRemake({ problems: [{ rule: "oneBuffPerGameweek", playedBuffId: "Double Captain" }] }, { buff: "Double Captain" }))).toEqual([["Remake", { kind: "unavailable", why: "Double Captain on" }]]);
+    expect(stateIn(withRemake({ problems: [{ rule: "alreadyUnlimited" }] }))).toEqual([["Remake", { kind: "unavailable", why: WORDS.alreadyUnlimited }]]);
+    expect(stateIn(withRemake({ problems: [{ rule: "notInThisStage", stageId: "playoffs" }] }))).toEqual([["Remake", { kind: "unavailable" }]]);
+  });
+
+  test("the page offers Play; once on, transfers are Unlimited at no cost, and there is no Play or Cancel", async () => {
+    const page = async () => plain(await htmlAt(PATHS.transfers, { ...NO_SIGN_IN, signedIn: true }));
+    server.week = withRemake();
+    expectInOrder(await page(), [WORDS.buffs, "Remake", "Available", "Play"]);
+    server.week = withRemake({ problems: [{ rule: "alreadyUnlimited" }] }, { buff: "Remake", ...withTransfers({ unlimited: true, confirms: [{ confirm: 1, ...made("2027-01-19T09:00:00Z", [siwoo, kingen], [faker, showMaker]) }] }) });
+    const on = await page();
+    expectInOrder(on, [`${WORDS.freeTransfers}${WORDS.unlimited}`, `${WORDS.cost}0`, WORDS.free, "Remake", "On this week"]);
+    expect(on.slice(on.indexOf("On this week"))).not.toMatch(/Play|Cancel/);
+  });
+});
+
 test("each refusal says what didn't happen and why; one with no words is logged and said as a failure", async () => {
-  const refuse = (refusal: Refusal, did: "confirm" | "undo" = "confirm") =>
+  const refuse = (refusal: Refusal, did: Asking = "confirm") =>
     savedOrRefused<Refusal>(async () => Promise.reject(new ConvexError({ ...refusal })), (rule) => refusedLine(rule, did, ZONE), FAILED[did]);
   expect(await refuse({ rule: "overBudget", bank: -1 })).toEqual({ refused: "Not confirmed. You're over budget." });
   expect(await refuse({ rule: "nothingToUndo" }, "undo")).toEqual({ refused: "Not undone. Your transfers have changed." });
   expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open 7 Jul 8:45am." });
   expect(await refuse({ rule: "tooManyWrites", kind: "transfers", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not confirmed. Too many tries. Try again Thu 9:00am." });
+  expect(await refuse({ rule: "buff", problems: [{ rule: "alreadyUnlimited" }] }, "play")).toEqual({ refused: "Not played. You can't play that buff this week." });
   const logged = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(await refuse({ rule: "noTransfers" })).toEqual({ refused: FAILED.confirm });
   expect(logged).toHaveBeenCalledOnce();

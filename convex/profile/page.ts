@@ -7,6 +7,7 @@ import { isSim, now } from "../admin/clock";
 import { deadlinePassed } from "../gameweeks/gameweek";
 import { entryPoints, type MyWeek } from "../gameweeks/myPoints";
 import { figuresOf } from "../gameweeks/weekFigures";
+import { receivedIn } from "../following/cheerStore";
 import type { CheerKind } from "../following/lines";
 import { byKind, leagueOf, membershipsOf } from "../leagues/rows";
 import { teamCodeOf } from "../leagues/page";
@@ -137,9 +138,6 @@ export const managerWeek = query({
   },
 });
 
-/** The most cheers and jeers a week lists, the newest. */
-const CHEERS_SHOWN = 100;
-
 /** The cheers and jeers parked on a manager's gameweek, the newest first, each with its sender's team (spec/14). */
 export const weekCheers = query({
   args: { ...profileArgs, gameweek: v.number() },
@@ -147,7 +145,7 @@ export const weekCheers = query({
     const named = await namedIn(ctx, args);
     if (named === null) return [];
     const season = named.found.season._id;
-    const rows = await ctx.db.query("cheers").withIndex("by_to", (q) => q.eq("to", named.manager._id).eq("season", season).eq("gameweek", gameweek)).order("desc").take(CHEERS_SHOWN);
+    const rows = await receivedIn(ctx, named.manager._id, season, gameweek);
     const cheers = await Promise.all(rows.map(async ({ kind, text, from }) => {
       const sender = await entryIn(ctx, await ctx.db.get(from), season);
       return sender === null ? [] : [{ kind, text, from: sender.teamName }];

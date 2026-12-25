@@ -249,9 +249,6 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-.home__slots--nine {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-}
 .home__bench {
   display: flex;
   align-items: center;
@@ -587,8 +584,7 @@
     width: calc(100% + 2 * var(--s-4));
     height: var(--m-home-backdrop-phone);
   }
-  .home__slots,
-  .home__slots--nine {
+  .home__slots {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .home__bench {
@@ -709,8 +705,7 @@
   .home__lineup {
     margin-top: var(--s-1);
   }
-  .home__slots,
-  .home__slots--nine {
+  .home__slots {
     grid-template-columns: minmax(0, 1fr);
   }
   .home__bench {

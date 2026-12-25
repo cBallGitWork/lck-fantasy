@@ -41,7 +41,7 @@ function rosterOf({ stats, pick, mine }: CardReads): RosterRow[] {
 export function coachCardOf(reads: CardReads): CoachCardData {
   const { stats, schedule, pick, now, zone } = reads;
   const head = headOf(stats, pick);
-    const played = playedRowsOf({ ...reads, coach: true }, zone);
+  const played = playedRowsOf({ ...reads, coach: true }, zone);
   const coming = comingRowsOf(schedule, pick.teamId, now, zone);
   return {
     team: head.team,

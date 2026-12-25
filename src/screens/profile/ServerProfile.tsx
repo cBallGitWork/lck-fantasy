@@ -10,7 +10,7 @@ import { useSeasonTables } from "../../server/leagues";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
 import type { FollowState } from "./fixtures";
-import { ProfilePage } from "./ProfilePage";
+import { ProfileView } from "./ProfileView";
 import { dataOf, refusedLine } from "./server";
 import { WORDS } from "./words";
 
@@ -56,7 +56,7 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
   const data = dataOf({ profile, follow: state ?? "follow", shown, week, games, figures, cheers, tableOf, zone: browserZone() });
   return (
     <>
-      <ProfilePage data={data} account={teamName} weekNo={shown} onWeek={setWeekNo} onFollow={(next) => void onFollow(next)} signedOut={!signedIn} />
+      <ProfileView data={data} account={teamName} weekNo={shown} onWeek={setWeekNo} onFollow={(next) => void onFollow(next)} signedOut={!signedIn} />
       {toast}
     </>
   );

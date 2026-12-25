@@ -12,7 +12,7 @@ import { expectInOrder, htmlAt, htmlOn, noop, plain, routerAt } from "../../test
 import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { SCHEDULE, WEEK } from "../../testing/serverWeek";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
-import type { FrontDoorProps } from "./FrontDoor";
+import type { FrontDoorProps } from "./FrontDoorPage";
 import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
@@ -31,13 +31,13 @@ vi.mock("convex/react", async (actual) => ({
 
 // What the page last gave the front door, so a test can press Save team.
 const door = vi.hoisted(() => ({ props: undefined as FrontDoorProps | undefined }));
-vi.mock("./FrontDoor", async (actual) => {
-  const real = await actual<typeof import("./FrontDoor")>();
+vi.mock("./FrontDoorPage", async (actual) => {
+  const real = await actual<typeof import("./FrontDoorPage")>();
   return {
     ...real,
-    FrontDoor: (props: FrontDoorProps) => {
+    FrontDoorPage: (props: FrontDoorProps) => {
       door.props = props;
-      return real.FrontDoor(props);
+      return real.FrontDoorPage(props);
     },
   };
 });

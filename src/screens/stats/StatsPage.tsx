@@ -8,7 +8,7 @@ import {
   type DeadlineAt,
   Empty,
   GoLink,
-  LinkGo,
+  ArrowLink,
   money,
   NONE,
   oneDecimal,
@@ -105,7 +105,7 @@ export function StatsPage({ account, view, rows, spans, due, onChange }: StatsPa
         <div className="stats__bar">
           <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={(tab) => onChange({ tab })} label={WORDS.tabsLabel} display />
           <span className="stats__changes">
-            <LinkGo go={{ to: PATHS.priceChanges }}>{WORDS.priceChanges}</LinkGo>
+            <ArrowLink go={{ to: PATHS.priceChanges }}>{WORDS.priceChanges}</ArrowLink>
           </span>
         </div>
         <TabPanel id={tabsId}>

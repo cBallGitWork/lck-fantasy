@@ -21,7 +21,7 @@
 .points__series-head > .points__small {
   width: var(--s-6);
 }
-/* `v HLE` wears the shared link's rule (LinkGo), a step larger. */
+/* `v HLE` wears the shared link's rule (ArrowLink), a step larger. */
 .points__series-go {
   gap: 0;
   font-size: var(--size-lead);

@@ -22,7 +22,7 @@ export interface FollowedGames {
   games: ShownWeek;
 }
 
-const managersOf = (list: MyFollowing["following"]): Manager[] => list.map(({ entry, team }) => ({ id: entry, team }));
+const managersOf = (list: MyFollowing["following"]): Manager[] => list.map(({ entry, team }) => ({ id: entry, teamName: team }));
 
 /** Where a pick stands in a row: by role, the coach last. */
 const roleOrder = ({ role }: SquadPick) => (role === "coach" ? PLAYER_ROLES.length : PLAYER_ROLES.indexOf(role));
@@ -35,7 +35,7 @@ export function dataOf(lists: MyFollowing, weeks: readonly FollowedGames[], chee
     week: weeks[0]?.followed.gameweek,
     feed: feed.filter(({ items }) => items.length > 0),
     requests: managersOf(lists.requests),
-    cheers: (cheers?.received ?? []).map(({ id, kind, text, from }) => ({ id, kind, text, from: { id: from.entry, team: from.team } })),
+    cheers: (cheers?.received ?? []).map(({ id, kind, text, from }) => ({ id, kind, text, from: { id: from.entry, teamName: from.team } })),
     following: managersOf(lists.following),
     followers: managersOf(lists.followers),
     followCap: lists.followCap,
@@ -73,7 +73,7 @@ function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: 
   const player = ({ pick, points, multiplied }: SeriesPick): SeriesPlayer => ({ ...named(pick), points, ...(multiplied && pick.role !== "coach" && { captain: multiplied }) });
   const itemOf = (item: RuleItem): FeedItem => {
     const week = byId.get(item.managerId)!;
-    const manager = { id: item.managerId, team: week.team };
+    const manager = { id: item.managerId, teamName: week.team };
     if (item.kind === "moves") {
       return {
         kind: "deadline",

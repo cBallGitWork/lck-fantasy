@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from "react";
-import { CaptainMark, DOT, gameNo, GoLink, LinkGo, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, VERSUS } from "../../parts";
+import { CaptainMark, DOT, gameNo, GoLink, ArrowLink, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, VERSUS } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { RoleIcon } from "../../rift";
 import { LiveMark } from "./Head";
-import type { Panel, PanelPlayer, RestPlayer } from "./types";
+import type { PointsPanelData, PanelPlayer, RestPlayer } from "./types";
 import { captainSum, WORDS } from "./words";
 
 /**
@@ -82,7 +82,7 @@ function RestRow({ player }: { player: RestPlayer }) {
  * under its head, Points › at the right. The two groups stand at the panel's two ends. With the live feed down, a bar
  * at its top says so (What binds 17).
  */
-export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
+export function PointsPanel({ panel, down }: { panel: PointsPanelData; down?: boolean }) {
   return (
     <aside className="live__panel">
       <section className="live__now">
@@ -101,7 +101,7 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         <div className="live__rest-head">
           {panel.series && <SectionHead className="live__rest-name">{WORDS.rest}</SectionHead>}
           <span className="live__rest-go">
-            <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>
+            <ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>
           </span>
         </div>
         {panel.rest.map((p) => (

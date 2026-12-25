@@ -96,7 +96,7 @@ export function rowsOf(read: StandingsRead, tiered: boolean): StandingRow[] {
   return read.rows.map((row) => ({
     rank: row.rank,
     move: row.move,
-    team: row.teamName,
+    teamName: row.teamName,
     country: row.country,
     managerId: row.entry,
     week: row.week,

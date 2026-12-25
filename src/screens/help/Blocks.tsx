@@ -1,5 +1,5 @@
 import { BUFFS } from "../../fixtures/week3";
-import { CaptainMark, cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierCrest, tierInk, tierName, Time, weekName } from "../../parts";
+import { CaptainMark, cx, DIVISION_NUMERAL, ArrowLink, NONE, signed, TierCrest, tierInk, tierName, Time, weekName } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tiersUp, type CoachRow, type HelpData } from "./facts";
@@ -306,7 +306,7 @@ export function BlockView({ block, data }: { block: Block; data: HelpData }) {
   const go: Go = block.link === "priceChanges" ? { to: PATHS.priceChanges } : helpGo(SCORING_RULE);
   return (
     <p className="help__p help__go">
-      <LinkGo go={go}>{LINKS[block.link]}</LinkGo>
+      <ArrowLink go={go}>{LINKS[block.link]}</ArrowLink>
     </p>
   );
 }

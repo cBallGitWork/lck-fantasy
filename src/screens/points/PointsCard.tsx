@@ -1,4 +1,4 @@
-import { Cake, CaptainState, Crest, cx, GoLink, LinkGo, pointsOf, pointsOrNone, ShirtTile, TeamBar } from "../../parts";
+import { Cake, CaptainState, Crest, cx, GoLink, ArrowLink, pointsOf, pointsOrNone, ShirtTile, TeamBar } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import "./PointsCard.css";
@@ -52,7 +52,7 @@ export function PlayerWeek({ player, phone = false }: { player: PointsPlayer & P
             </p>
           </div>
           {captain && <CaptainState />}
-          <LinkGo go={full}>{WORDS.fullCard}</LinkGo>
+          <ArrowLink go={full}>{WORDS.fullCard}</ArrowLink>
           <div className="points__sum">
             {working}
             {player.satOut && <span className="points__sum-note">{WORDS.didntPlay}</span>}

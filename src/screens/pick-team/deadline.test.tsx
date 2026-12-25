@@ -5,7 +5,7 @@ import { expect, test } from "vitest";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import { html, text } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
-import { PickTeamPage } from "./PickTeam";
+import { PickTeamPage } from "./PickTeamPage";
 import { reduce } from "./pick-team.setup";
 import { WORDS } from "./words";
 

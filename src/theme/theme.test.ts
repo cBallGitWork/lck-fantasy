@@ -93,8 +93,8 @@ test("a hover underline has one look, .hover-line: 1px, 4px below, and no page d
   expect(rule(".hover-line:hover")).toContain("text-underline-offset: var(--s-1)");
   expect(themeVars()).toContainEqual(["--m-rule", "1px"]);
   expect(themeVars()).toContainEqual(["--s-1", "4px"]);
-  expect(offenders(/:hover[^{]*\{[^}]*text-decoration/)).toEqual([join("parts", "controls", "LinkGo.css")]);
-  expect(code(join(SRC, "parts", "controls", "LinkGo.css"))).toMatch(/text-decoration-color: var\(--act\);\s*text-decoration-thickness: var\(--m-rule-heavy\);/);
+  expect(offenders(/:hover[^{]*\{[^}]*text-decoration/)).toEqual([join("parts", "controls", "ArrowLink.css")]);
+  expect(code(join(SRC, "parts", "controls", "ArrowLink.css"))).toMatch(/text-decoration-color: var\(--act\);\s*text-decoration-thickness: var\(--m-rule-heavy\);/);
 });
 
 test("a key that can't be pressed has one look, .key-off: grey words and a grey line with no fill, and no part draws its own", () => {
@@ -110,11 +110,11 @@ test("focus always shows: the 2px ink ring on every control, and no input hides 
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);
-  // Stats' sort heads, Series' VOD (a LinkGo) and Home's `More ▾`. Transfers draws no key under 24 (its own tests).
+  // Stats' sort heads, Series' VOD (an ArrowLink) and Home's `More ▾`. Transfers draws no key under 24 (its own tests).
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
-    ["parts/controls/LinkGo.tsx", /className="link-go hit-target"/],
-    ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
+    ["parts/controls/ArrowLink.tsx", /className="arrow-link hit-target"/],
+    ["screens/home/StreamPanel.tsx", /className="home__picker-more key-bare quiet hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
@@ -128,7 +128,7 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   // Fixtures (Home, Points, Pick Team), Star and Flop, the names on Stats,
   // Series, Following and Price changes, and Help's pager.
   for (const [file, pattern] of [
-    ["screens/home/columns.tsx", /className="home__feed-key link-go key-bare hit-target"/],
+    ["screens/home/Columns.tsx", /className="home__feed-key arrow-link key-bare hit-target"/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
     ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target series__chip"/],
     ["screens/price-changes/PriceChangesPage.tsx", /className="price-changes__name hover-line hit-target"/],

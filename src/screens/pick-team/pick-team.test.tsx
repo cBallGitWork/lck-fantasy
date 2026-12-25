@@ -7,7 +7,7 @@ import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render"
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
 import { changeCount, pickNews, swapIds, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { PickTeamView } from "./PickTeamView";
 import { keepView, keptView } from "./views";
 import { NONE_TAPPED, playerOf, reduce, RIFT_NONE_TAPPED, run, SLOTS_SWAP, view } from "./pick-team.setup";
 
@@ -215,7 +215,7 @@ test("Slots view, Faker tapped, no changes: the picture's content in its order (
   expect(markup.match(/aria-label="Play /g)).toHaveLength(1);
   expect(hovers(markup)).toContainEqual(["Double Captain", "A second Captain; both score ×2"]);
   expect(out).not.toMatch(/\d left/);
-  expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
+  expect(markup).not.toMatch(/class="arrow-link[^"]*" href="\/transfers"/);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
   // Every series opens its own page.
   expect(markup.match(/class="series-mirror__go"/g)).toHaveLength(10);

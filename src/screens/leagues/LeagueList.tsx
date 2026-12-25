@@ -3,7 +3,7 @@ import { count, cx, DOT, GoLink, Hint, HINTS, NONE, OutlinedKey, plural, RankMov
 import { leagueGo } from "../../paths";
 import { capReason } from "./forms";
 import "./LeagueList.css";
-import { LeagueMark } from "./Marks";
+import { LeagueMark } from "./LeagueMark";
 import type { LeagueSummary, PrivateCount, SplitRow } from "./types";
 import { ofSize, privateCountLine, WORDS } from "./words";
 

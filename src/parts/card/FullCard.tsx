@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import type { Go } from "../../paths";
-import { LinkGo } from "../controls/LinkGo";
+import { ArrowLink } from "../controls/ArrowLink";
 import { TabPanel, Tabs } from "../controls/Tabs";
 import { BirthdayBanner } from "../display/BirthdayBanner";
 import { NewsStrip } from "../display/NewsStrip";
@@ -80,7 +80,7 @@ export function FullCard<T extends string>({
       <div className="full-card__acts" role="group" aria-label={CARD_WORDS.acts}>
         {keys}
         <span className="full-card__compare">
-          <LinkGo go={compare}>{CARD_WORDS.compare}</LinkGo>
+          <ArrowLink go={compare}>{CARD_WORDS.compare}</ArrowLink>
         </span>
       </div>
       <div className="full-card__body">

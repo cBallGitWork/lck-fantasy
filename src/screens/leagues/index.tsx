@@ -78,7 +78,7 @@ const newLeagueOpens = (scoringFrom: number): NewLeagueOpens => {
 };
 
 /** The Remove pictures' picked row, as the confirm opens on it. */
-const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: PICTURE_LEAGUE_ID, managerId: REMOVE_PICK.managerId, team: REMOVE_PICK.team } : null;
+const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: PICTURE_LEAGUE_ID, managerId: REMOVE_PICK.managerId, teamName: REMOVE_PICK.teamName } : null;
 
 /**
  * Leagues and one league's table (`/leagues/$leagueId`), on the shared Week 3 of Split 1, with the league forms as sheets over it.
@@ -188,7 +188,7 @@ function MadeUpLeagues() {
   const actions: LeagueActions = {
     onCopyLink: () => copyLink(league),
     onRename: (name) => setMine(renameLeague(mine, league.id, name)),
-    onRemove: (row) => open({ kind: "remove", id: league.id, managerId: row.managerId, team: row.team }),
+    onRemove: (row) => open({ kind: "remove", id: league.id, managerId: row.managerId, teamName: row.teamName }),
     onDelete: () => open({ kind: "delete", id: league.id }),
     onLeave: () => open({ kind: "leave", id: league.id }),
   };
@@ -261,7 +261,7 @@ function MadeUpLeagues() {
       )}
       {form?.kind === "remove" && (
         <RemoveSheet
-          team={form.team}
+          teamName={form.teamName}
           onRemove={() => {
             setMine(removeManager(mine, form.id, form.managerId));
             close();

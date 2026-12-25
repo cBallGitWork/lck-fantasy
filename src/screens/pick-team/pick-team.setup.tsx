@@ -2,7 +2,7 @@
 import { noop } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, type PickPlayer } from "./fixtures";
 import { pickReducer, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { PickTeamView } from "./PickTeamView";
 
 export const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
 

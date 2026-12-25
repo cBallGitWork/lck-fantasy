@@ -1,4 +1,4 @@
-import { cx, type FactKind, FactMark, Hint, HINTS, LinkGo, ListRow, Panel, pct, PlayerName, pointsOf, SeriesMirror, SeriesResult, type SeriesRow, weekSeries } from "../../parts";
+import { cx, type FactKind, FactMark, Hint, HINTS, ArrowLink, ListRow, Panel, pct, PlayerName, pointsOf, SeriesMirror, SeriesResult, type SeriesRow, weekSeries } from "../../parts";
 import { PATHS } from "../../paths";
 import "./PointsSide.css";
 import type { PointsData, WeekPick } from "./types";
@@ -51,7 +51,7 @@ export function WeekSeries({ week, series }: { week: number; series: readonly Se
 /** Leagues, the right column (What binds 10): each league with your rank as a plain number and its move on a chip; All leagues › in its head. Overall is in the page's head. */
 export function Leagues({ leagues }: Pick<PointsData, "leagues">) {
   return (
-    <Panel title={WORDS.leagues} go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="points__block">
+    <Panel title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="points__block">
       {leagues.map((l) => (
         <ListRow className="points__league" key={l.name} name={l.name} figure={<span className="num">{l.rank}</span>} move={l.move} />
       ))}

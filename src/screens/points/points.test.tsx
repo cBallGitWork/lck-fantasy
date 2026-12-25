@@ -4,7 +4,7 @@ import { VIEW_KEYS } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
-import { HIT_POINTS, MANAGER } from "../../fixtures/competition";
+import { HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/competition";
 import { POINTS_FIXTURE } from "./fixtures";
 import type { PointsData, PointsSeries } from "./types";
 import { PointsPage } from "./PointsPage";
@@ -59,8 +59,8 @@ test("the page holds its head, the seven slots, the Captain's week, the bench, t
 test("the page shows no hangul, no manager's own name, no Rift, no view switch, no side column and no link off Perfect score", () => {
   const out = html(PICTURE);
   expect(plain(out)).not.toMatch(/[\u3131-\uD79D]/);
-  expect(plain(out)).toContain(MANAGER.team);
-  expect(plain(out)).not.toContain(MANAGER.name);
+  expect(plain(out)).toContain(SAMPLE_MANAGER.teamName);
+  expect(plain(out)).not.toContain(SAMPLE_MANAGER.name);
   expect(plain(out)).not.toMatch(/Rift view|Card view/);
   for (const gone of ["rift-map", "view-toggle", "page-frame__side", "page-frame--stick", 'role="dialog"']) expect(out).not.toContain(gone);
 });

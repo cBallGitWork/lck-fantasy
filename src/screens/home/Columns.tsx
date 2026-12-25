@@ -7,7 +7,7 @@ import {
   Crest,
   FactMark,
   FinalTag,
-  LinkGo,
+  ArrowLink,
   ListRow,
   NONE,
   NotFinalTag,
@@ -26,7 +26,7 @@ import {
 import { PATHS } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { Doubt, FactKind, FeedItem, HomeFollowing, HomeIdleData, HomeLeague, HomeWeek, ManagersWeek, Named } from "./types";
-import { Who } from "./who";
+import { Who } from "./Who";
 import { FACT_WORD, sentWord, seriesTitle, weekSoFar, WORDS } from "./words";
 
 /**
@@ -36,7 +36,7 @@ import { FACT_WORD, sentWord, seriesTitle, weekSoFar, WORDS } from "./words";
  */
 export function WeekBlock({ week }: { week: HomeWeek }) {
   return (
-    <Panel title={weekName(week.week)} go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__block home__week">
+    <Panel title={weekName(week.week)} go={<ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>} className="home__block home__week">
       <div className="home__status">
         <p className="home__status-side">
           <span>{WORDS.average}</span> <b className="num">{week.average ?? NONE}</b>
@@ -154,7 +154,7 @@ export function WeekSeries({ week, rows, starters = [], doubts }: { week: number
 /** Each league's rank, a plain number, and its move (What binds 8); Overall is left out, since the head shows it. */
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
-    <Panel title={WORDS.leagues} go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__block home__leagues">
+    <Panel title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="home__block home__leagues">
       {leagues.map((l) => (
         <ListRow key={l.id} name={l.name} figure={<span className="num">{l.rank === null ? NONE : count(l.rank)}</span>} move={l.move} />
       ))}
@@ -202,7 +202,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
         <span className="home__feed-key">{sentWord(CHEER_WORD[already])}</span>
       ) : (
         onCheer && (
-          <button type="button" className="home__feed-key link-go key-bare hit-target" aria-label={`${CHEER_LABEL} ${item.manager}`} onClick={() => onCheer(item.managerId)}>
+          <button type="button" className="home__feed-key arrow-link key-bare hit-target" aria-label={`${CHEER_LABEL} ${item.manager}`} onClick={() => onCheer(item.managerId)}>
             {WORDS.cheer}
           </button>
         )
@@ -227,7 +227,7 @@ export function Following({ following, sent, onCheer }: { following: HomeFollowi
           )}
         </>
       }
-      go={<LinkGo go={{ to: PATHS.following }}>{WORDS.following}</LinkGo>}
+      go={<ArrowLink go={{ to: PATHS.following }}>{WORDS.following}</ArrowLink>}
       className="home__block home__following"
     >
       {following.items.map((item) => (

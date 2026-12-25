@@ -148,13 +148,13 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
  * deadlines. Right: the deadline, gone once the season's last has passed; between the splits, when transfers open.
  */
 export function HomeHead({ data, ...keys }: { data: HomeData } & DeadlineKeys) {
-  const { deadline, team } = data;
+  const { deadline, teamName } = data;
   return (
     <header className={cx("home__head", data.state === "break" && data.next === null && "home__head--over", deadline === null && data.state !== "break" && "home__head--alone")}>
       <div className="home__team">
-        <h1 className={cx("home__name", team.length > LONGER_NAME ? "home__name--longer" : team.length > LONG_NAME && "home__name--long")}>
+        <h1 className={cx("home__name", teamName.length > LONGER_NAME ? "home__name--longer" : teamName.length > LONG_NAME && "home__name--long")}>
           <RegionBadge region={REGION_KEY} className="home__badge" />
-          <span>{team}</span>
+          <span>{teamName}</span>
         </h1>
         <OverallLine standing={data.overall} split={data.overallSplit} className="home__overall" />
         {deadline && <NextDeadlines next={deadline.next} />}

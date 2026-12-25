@@ -17,7 +17,7 @@ export type FollowState = "following" | "follow" | "requested" | "self";
 export interface ProfileManager {
   id: string;
   /** The team's name: all a page shows of a manager, never their own name (spec/08). */
-  team: string;
+  teamName: string;
   /** The manager's country: the flag by their team's name (spec/16, Flags). */
   country: string;
   /** The team name in hangul (spec/13); empty for none. The profile no longer draws it (approved/profile/, Changed by the reskin). */
@@ -183,7 +183,7 @@ const OVERALL = { rank: 21_804, move: 3_112 };
 export const PROFILE: ProfileData = {
   manager: {
     id: MANAGERS.minji.id,
-    team: MANAGERS.minji.team,
+    teamName: MANAGERS.minji.teamName,
     country: MANAGERS.minji.country,
     hangul: "쵸비는 바로 거기 있었다",
     favouriteTeam: "GEN",
@@ -203,8 +203,8 @@ export const PROFILE: ProfileData = {
       buff: "Double Captain",
       team: WEEK3_TEAM,
       cheers: [
-        { kind: "jeer", line: "The template was right there, mate.", fromTeam: MANAGERS.dan.team },
-        { kind: "cheer", line: "This coffee is Keria-tier support.", fromTeam: MANAGERS.jae.team },
+        { kind: "jeer", line: "The template was right there, mate.", fromTeam: MANAGERS.dan.teamName },
+        { kind: "cheer", line: "This coffee is Keria-tier support.", fromTeam: MANAGERS.jae.teamName },
       ],
     },
   ],
@@ -255,7 +255,7 @@ const topTotal = (upTo: number) => TOP_WEEKS.filter((w) => w.week <= upTo).reduc
 export const TOP_PROFILE: ProfileData = {
   manager: {
     id: TOP_MANAGER.id,
-    team: TOP_MANAGER.team,
+    teamName: TOP_MANAGER.teamName,
     country: TOP_MANAGER.country,
     hangul: "뱅뱅 봇",
     favouriteTeam: "HLE",

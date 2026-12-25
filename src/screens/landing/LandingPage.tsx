@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { REGION, REGION_KEY, SEASON_DATA } from "../../../shared/region";
-import { Backdrop, BREAK_WORDS, CaptainMark, countdownFiguresIn, Crest, cx, formatWon, gameNo, LinkGo, MainLink, PageFrame, PlayerName, pointsOf, regionTeams, result, SectionHead, ShirtTile, splitOver, TierCrest, tierName, Time, VERSUS } from "../../parts";
+import { Backdrop, BREAK_WORDS, CaptainMark, countdownFiguresIn, Crest, cx, formatWon, gameNo, ArrowLink, MainLink, PageFrame, PlayerName, pointsOf, regionTeams, result, SectionHead, ShirtTile, splitOver, TierCrest, tierName, Time, VERSUS } from "../../parts";
 import { PATHS, rulesGo } from "../../paths";
 import { ROLE_NAME, RoleIcon, WeekRift, type NextSplit } from "../../rift";
 import { exampleOf } from "./example";
@@ -256,7 +256,7 @@ function FootStrip({ deadline, between }: Pick<LandingProps, "deadline" | "betwe
 }
 
 /** The landing page (docs/design/approved/landing/): what Flol is, how it works in four steps, and one key to the front door. */
-export function Landing({ deadline, between, onLogIn }: LandingProps) {
+export function LandingPage({ deadline, between, onLogIn }: LandingProps) {
   return (
     <PageFrame screen="landing" account={null} onLogIn={onLogIn} flush>
       <div className="landing__hero">
@@ -273,7 +273,7 @@ export function Landing({ deadline, between, onLogIn }: LandingProps) {
         <Friends />
       </div>
       <p className="landing__rules">
-        <LinkGo go={rulesGo}>{WORDS.fullRules}</LinkGo>
+        <ArrowLink go={rulesGo}>{WORDS.fullRules}</ArrowLink>
       </p>
       <FootStrip deadline={deadline} between={between} />
     </PageFrame>

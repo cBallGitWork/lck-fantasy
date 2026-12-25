@@ -9,7 +9,7 @@ import { NO_SIGN_IN, SignInProvider } from "../../parts";
 import { PATHS } from "../../paths";
 import { html } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
-import { ProfilePage } from "./ProfilePage";
+import { ProfileView } from "./ProfileView";
 import { ServerProfile } from "./ServerProfile";
 
 const PROFILE: ManagerProfile = { entry: "e1" as Id<"entries">, team: "Baron Nashers", country: "KR", leagues: [], weeks: [], transfers: [], buffsLeft: [], pastSeasons: [] };
@@ -36,7 +36,7 @@ beforeEach(() => Object.assign(server, { called: [], went: [] }));
 /** The key pressed `times` on a page whose key reads `follow`; null for one signed in with no team. */
 function press(follow: ServerFollow | null, next: "requested" | "follow", times = 1) {
   server.follow = follow;
-  const step: Step = (page) => given(page, ProfilePage).onFollow(next);
+  const step: Step = (page) => given(page, ProfileView).onFollow(next);
   html(
     <SignInProvider value={{ ...NO_SIGN_IN, signedIn: true, teamName: "Sam's Nine" }}>
       <Stepped draw={() => ServerProfile({ managerId: "e1", asked: NaN })} steps={Array<Step>(times).fill(step)} />

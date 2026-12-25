@@ -7,7 +7,7 @@ import { useBetweenSplits } from "../../server/betweenSplits";
 import { useClock } from "../../server/useClock";
 import { WEEK } from "../pick-team-signed-out/fixtures";
 import { useLogIn } from "../pick-team-signed-out/useLogIn";
-import { Landing, type LandingProps } from "./Landing";
+import { LandingPage, type LandingProps } from "./LandingPage";
 
 type Shown = Omit<LandingProps, "onLogIn">;
 
@@ -40,9 +40,9 @@ function ServerLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {
   const between = useBetweenSplits(zone) ?? null;
   const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, useClock(read?.simNow ?? null));
-  return <Landing between={between} deadline={read ? { local: momentIn(read.deadline, zone), countdown: due.countdown } : null} onLogIn={onLogIn} />;
+  return <LandingPage between={between} deadline={read ? { local: momentIn(read.deadline, zone), countdown: due.countdown } : null} onLogIn={onLogIn} />;
 }
 
 function MadeUpLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {
-  return <Landing {...(useDevState(DEV) ?? PICKING)} onLogIn={onLogIn} />;
+  return <LandingPage {...(useDevState(DEV) ?? PICKING)} onLogIn={onLogIn} />;
 }

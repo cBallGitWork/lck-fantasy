@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, SectionHead, usePhone, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
-import { Week } from "./feedRows";
+import { Week } from "./FeedRows";
 import type { ListKind } from "./Lists";
 import { Who } from "./Who";
 import { named, ofCap, WORDS } from "./words";
@@ -26,7 +26,7 @@ interface FollowingActions {
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
   return (
     <PageFrame screen="following" account={act.account}>
-      <GoLink go={{ to: PATHS.home }} className="following__back link-go">
+      <GoLink go={{ to: PATHS.home }} className="following__back arrow-link">
         {WORDS.back}
       </GoLink>
       <header className="following__head">
@@ -100,10 +100,10 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
             <div key={m.id} className="following__request">
               <Who manager={m} />
               <div className="following__request-keys">
-                <OutlinedKey className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.team)}>
+                <OutlinedKey className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.teamName)}>
                   {WORDS.accept}
                 </OutlinedKey>
-                <button type="button" className="following__quiet-key key-bare" aria-label={named(WORDS.decline, m.team)} onClick={() => onDecline(m.id)}>
+                <button type="button" className="following__quiet-key key-bare" aria-label={named(WORDS.decline, m.teamName)} onClick={() => onDecline(m.id)}>
                   {WORDS.decline}
                 </button>
               </div>

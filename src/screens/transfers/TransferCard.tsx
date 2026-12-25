@@ -1,4 +1,4 @@
-import { firstClick, FootPlayer, formatWon, LinkGo, orNone, ordinal, pct, perGame, pointsOf, pointsOrNone, QuietMark, ShortCard } from "../../parts";
+import { firstClick, FootPlayer, formatWon, ArrowLink, orNone, ordinal, pct, perGame, pointsOf, pointsOrNone, QuietMark, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { CardFacts, CardSeriesFacts } from "./card";
@@ -24,7 +24,7 @@ function Keys({ player: p, does, onKey }: CardProps) {
       <button type="button" className="transfers__card-key" onClick={firstClick(onKey)}>
         <QuietMark mark={KEYS[does].mark} /> {KEYS[does].word}
       </button>
-      <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>
+      <ArrowLink go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</ArrowLink>
     </>
   );
 }

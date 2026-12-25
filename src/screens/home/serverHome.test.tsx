@@ -78,13 +78,13 @@ describe("the shapes", () => {
   });
 
   test("Following: the latest week's three newest series, each manager's points in it; nothing before one has ended", () => {
-    const ended = (id: string): SeriesItem => ({ kind: "series", id, manager: { id: "minji", team: "Minji's Mains" }, points: 24, home: "HLE", away: "T1", score: [1, 2], players: [] });
+    const ended = (id: string): SeriesItem => ({ kind: "series", id, manager: { id: "minji", teamName: "Minji's Mains" }, points: 24, home: "HLE", away: "T1", score: [1, 2], players: [] });
     const week = { week: 3, notFinal: true, cheerable: true, items: ["a", "b", "c", "d"].map(ended) };
     const { following } = home({ following: { ...NOBODY, feed: [week, { ...week, week: 2 }] } });
     expect(following).toMatchObject({ week: 3, final: false, cheerable: true });
     expect(following!.items.map(({ id }) => id)).toEqual(["a", "b", "c"]);
     expect(following!.items[0]).toEqual({ id: "a", managerId: "minji", manager: "Minji's Mains", series: "HLE v T1", points: 24 });
-    const moves = { kind: "deadline" as const, id: "m", manager: { id: "minji", team: "Minji's Mains" }, transfers: 1, swaps: [] };
+    const moves = { kind: "deadline" as const, id: "m", manager: { id: "minji", teamName: "Minji's Mains" }, transfers: 1, swaps: [] };
     expect(home({ following: { ...NOBODY, feed: [{ ...week, items: [moves] }] } }).following).toBeNull();
     expect(home().following).toBeNull();
   });
@@ -180,7 +180,7 @@ describe("the page", () => {
       ...["Week 3", "Average", "21", "18", "Not final", "Highest", "44", "Star", "Kiin", "Flop", "Faker"],
       ...["Week 3 series", "HLE", "2", "KT", "T1 supporters"],
     ]);
-    for (const made of [HOME_LIVE.team, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
+    for (const made of [HOME_LIVE.teamName, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
     // Nobody's profile runs on real managers yet.
     expect(await markup()).not.toContain('href="/manager/');
   });

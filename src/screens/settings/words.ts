@@ -101,7 +101,7 @@ export const erased = (teams: readonly string[]) =>
   `${teams.join(" and ")} ${teams.length > 1 ? "are" : "is"} deleted at once. You can't undo this.`;
 
 /** `Baron Steal EU and your account stay.`: what deleting one region's team keeps (spec/12, Settings). */
-export const stays = (otherTeam: string) => `${otherTeam} and your account stay.`;
+export const stays = (otherTeamName: string) => `${otherTeamName} and your account stay.`;
 
 /** `Delete LCK team`: the key deleting this region's team alone, for a manager with a team in another region too (spec/12). */
 export const deleteTeam = (region: string) => `Delete ${region} team`;

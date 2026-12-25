@@ -168,7 +168,7 @@ export function ServerLeagues() {
     const actions: LeagueActions = {
       onCopyLink: () => copyLink(league),
       onRename: (name) => void act(() => renameLeague({ ...REGION_SEASON, league: asLeague(leagueId), name })),
-      onRemove: (row) => openForm({ kind: "remove", id: leagueId, managerId: row.managerId, team: row.team }),
+      onRemove: (row) => openForm({ kind: "remove", id: leagueId, managerId: row.managerId, teamName: row.teamName }),
       onDelete: () => openForm({ kind: "delete", id: leagueId }),
       onLeave: () => openForm({ kind: "leave", id: leagueId }),
     };
@@ -211,7 +211,7 @@ export function ServerLeagues() {
       {form?.kind === "leave" && summary && <LeaveSheet name={summary.name} rank={summary.rank} size={summary.size} onLeave={() => void drop(form.id, leaveLeague)} onClose={close} />}
       {form?.kind === "remove" && (
         <RemoveSheet
-          team={form.team}
+          teamName={form.teamName}
           onRemove={() => {
             close();
             void act(() => removeFromLeague({ ...REGION_SEASON, league: asLeague(form.id), member: form.managerId as Id<"entries"> }));

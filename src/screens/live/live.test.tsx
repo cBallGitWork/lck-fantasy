@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { DEFAULT_STREAM, STREAMS, type Stream } from "../../fixtures/streams";
 import { IDLE_STREAMS, LIVE_DOWN, LIVE_IDLE, LIVE_NOW } from "./fixtures";
-import { LiveDown, LiveIdle, liveNews, LiveNow } from "./Live";
+import { LiveDown, LiveIdle, liveNews, LiveNow } from "./LivePage";
 import { languageOf } from "./words";
 
 const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: () => {} };
@@ -110,7 +110,7 @@ describe("a series live", () => {
   });
 
   test("the whole Highest cell opens the week's top manager's team that week, as FPL's (Craig, 8 Dec 2026)", () => {
-    expect(page).toMatch(new RegExp(`class="live__side" href="/manager/${LIVE_NOW.panel.week.highest?.by}\\?week=3"[^>]*><span class="link-go live__go">Highest ›`));
+    expect(page).toMatch(new RegExp(`class="live__side" href="/manager/${LIVE_NOW.panel.week.highest?.by}\\?week=3"[^>]*><span class="arrow-link live__go">Highest ›`));
     const noPage = { ...LIVE_NOW.panel, week: { ...LIVE_NOW.panel.week, highest: { points: 110, by: null } } };
     expect(html(<LiveNow {...LIVE_NOW} panel={noPage} picker={picker} />)).not.toContain("/manager/");
   });

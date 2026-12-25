@@ -1,4 +1,4 @@
-import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, orNone, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
+import { CaptainState, flexAs, FootPlayer, ArrowLink, money, NONE, oneDecimal, ordinal, orNone, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, ROLE_NAME } from "../../rift";
 import type { PickPlayer, PickStats } from "./fixtures";
@@ -14,7 +14,7 @@ type CardProps = Omit<ViewProps, "data"> & { player: PickPlayer };
  * last 3 series; then Captain as a state or its key, and his full card. His series are on his slot. `last3` is
  * his last 3 off the server.
  */
-export function PlayerCard({ state, player: p, dispatch, last3: series }: CardProps & { last3?: PickStats["last3"] }) {
+export function PickCard({ state, player: p, dispatch, last3: series }: CardProps & { last3?: PickStats["last3"] }) {
   const { stats, priceMove: move } = p;
   const last3 = series ?? stats?.last3 ?? [];
   const rank = (place: number | null | undefined) => (place == null ? undefined : ordinal(place));
@@ -42,7 +42,7 @@ export function PlayerCard({ state, player: p, dispatch, last3: series }: CardPr
 }
 
 /** The phone's one row for the tapped player, in the foot of the window in place of his card (What binds 19). */
-export function PlayerFoot({ state, player: p, dispatch }: CardProps) {
+export function PickFoot({ state, player: p, dispatch }: CardProps) {
   return (
     <FootPlayer team={p.team} name={p.name}>
       <CardKeys state={state} player={p} dispatch={dispatch} />
@@ -58,7 +58,7 @@ export function PlayerFoot({ state, player: p, dispatch }: CardProps) {
  */
 function CardKeys({ state, player: p, dispatch }: CardProps) {
   const slot = slotOf(state.draft, p.id);
-  const full = <LinkGo go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</LinkGo>;
+  const full = <ArrowLink go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</ArrowLink>;
   if (p.role === "coach" || slot === undefined || isBench(slot)) return full;
   const { captain, secondCaptain, buff } = state.draft;
   const second = buff === DOUBLE_CAPTAIN;

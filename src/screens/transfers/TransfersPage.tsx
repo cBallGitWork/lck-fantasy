@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { cx, DeadlineHead, hitPts, LeaveGuard, LinkGo, MainAction, PageFrame, SaveBar, sum, useAnnounce, useDeadline, useToast, type DeadlineAt, type SaveOutcome } from "../../parts";
+import { cx, DeadlineHead, hitPts, LeaveGuard, ArrowLink, MainAction, PageFrame, SaveBar, sum, useAnnounce, useDeadline, useToast, type DeadlineAt, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
 import type { SquadSlot } from "../../rift";
 import { Buffs, type TransferBuff } from "./Buffs";
@@ -206,7 +206,7 @@ export function TransfersPage(props: TransfersPageProps) {
   return (
     <PageFrame screen="transfers" active="transfers" account={props.account}>
       <DeadlineHead title={WORDS.title} week={props.week} local={deadline.local} countdown={deadline.countdown} wide>
-        <LinkGo go={{ to: PATHS.priceChanges }}>{WORDS.priceChanges}</LinkGo>
+        <ArrowLink go={{ to: PATHS.priceChanges }}>{WORDS.priceChanges}</ArrowLink>
       </DeadlineHead>
       <div className="transfers__work">
         <div className="transfers__stage">

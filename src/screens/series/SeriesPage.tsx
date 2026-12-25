@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { Backdrop, Crest, cx, FinalTag, gameNo, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, usePhone, VERSUS } from "../../parts";
+import { Backdrop, Crest, cx, FinalTag, gameNo, GoLink, ArrowLink, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, usePhone, VERSUS } from "../../parts";
 import { PATHS } from "../../paths";
 import type { SlotKey } from "../../rift";
 import "./series.css";
@@ -38,7 +38,7 @@ function Head({ home, away, when, loser, figure, state }: { home: Side; away: Si
       <header className="series__head">
         <h1 className="unseen">{`${home.code} ${VERSUS} ${away.code}`}</h1>
         <div className="series__crumb">
-          <GoLink go={{ to: PATHS.hub }} className="link-go">
+          <GoLink go={{ to: PATHS.hub }} className="arrow-link">
             {WORDS.backToHub}
           </GoLink>
         </div>
@@ -121,7 +121,7 @@ function Games({ series }: { series: PlayedSeries }) {
           <span className="series__len num">{"clock" in game ? game.clock : game.length}</span>
           {"vod" in game && game.vod && (
             <span className="series__vod">
-              <LinkGo out={game.vod}>{tall ? <span className="unseen">{WORDS.vod}</span> : WORDS.vod}</LinkGo>
+              <ArrowLink out={game.vod}>{tall ? <span className="unseen">{WORDS.vod}</span> : WORDS.vod}</ArrowLink>
             </span>
           )}
         </div>
@@ -169,7 +169,7 @@ function Played({ series, live, final = false, account, openOn = TABS[0], openRo
               <LiveTag chip />
               <NotFinalTag chip />
               <span className="series__go">
-                <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+                <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>
               </span>
             </>
           ) : (
@@ -198,7 +198,7 @@ export function SeriesNext({ series, account }: { series: NextSeries; account: s
   const { home, away } = series;
   return (
     <PageFrame screen="series" active="hub" account={account}>
-      <Head home={home} away={away} when={series.when} figure={<p className="series__digits series__digits--v">{VERSUS}</p>} state={<LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>} />
+      <Head home={home} away={away} when={series.when} figure={<p className="series__digits series__digits--v">{VERSUS}</p>} state={<ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>} />
       <RosterBoard home={home} away={away} />
     </PageFrame>
   );

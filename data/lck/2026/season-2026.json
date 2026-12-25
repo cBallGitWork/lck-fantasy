@@ -73,6 +73,7 @@
     "leagueNameMax": 30,
     "privateLeagueSize": null,
     "followCap": 50,
+    "bigCaptainPoints": 20,
     "signUpOpen": true,
     "overallSplits": true,
     "leagueTablePage": {

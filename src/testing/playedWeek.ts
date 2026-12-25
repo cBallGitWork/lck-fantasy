@@ -4,6 +4,7 @@ import type { WeekFigures } from "../../convex/gameweeks/weekFigures";
 import type { PlayedGame, PlayedPick, PlayedWeekSeries } from "../../convex/gameweeks/myPoints";
 import type { PlayedGames } from "../server/liveWeek";
 import type { MyPoints } from "../server/myPoints";
+import { MS_PER_HOUR } from "../../shared/time";
 import { WEEK } from "./serverWeek";
 
 const game = (number: number, points: number, counted: boolean, more: Partial<PlayedGame> = {}): PlayedGame => ({
@@ -11,7 +12,7 @@ const game = (number: number, points: number, counted: boolean, more: Partial<Pl
 });
 const pick = (key: string, team: string, points: number, games = [game(1, points, true)], coachResult?: number): PlayedPick => ({ key, team, points, games, coachResult });
 const series = (id: string, startedAt: number, picks: PlayedPick[], more: Partial<PlayedWeekSeries> = {}): PlayedWeekSeries => ({
-  id: id as Id<"series">, startedAt, teams: ["HLE", "T1"], score: [1, 2], final: true, picks, ...more,
+  id: id as Id<"series">, startedAt, endedAt: startedAt + 2 * MS_PER_HOUR, teams: ["HLE", "T1"], score: [1, 2], final: true, picks, ...more,
 });
 
 export const WEDNESDAY = Date.UTC(2027, 0, 13, 8);

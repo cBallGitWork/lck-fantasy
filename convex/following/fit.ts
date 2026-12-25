@@ -13,7 +13,7 @@ export interface LineSettings {
   /** The dearest starter on this many or fewer flopped: 2. */
   flopPoints: number;
   /** A Carry scoring this many or more in one series is a big Carry: 20 (spec/14, The feed). */
-  bigCarryPoints: number;
+  bigCaptainPoints: number;
 }
 
 export interface WeekPlayer {
@@ -90,7 +90,7 @@ function fitsTrigger(trigger: Trigger, receiver: Receiver, settings: LineSetting
     case "carry_blank":
       return week.carry !== null && week.carry.points <= settings.blankPoints;
     case "carry_big":
-      return week.carry !== null && week.carry.bestSeries >= settings.bigCarryPoints;
+      return week.carry !== null && week.carry.bestSeries >= settings.bigCaptainPoints;
     case "took_hits":
       return week.hits > 0;
     case "rank_up":

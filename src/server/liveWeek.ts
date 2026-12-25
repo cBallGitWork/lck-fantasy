@@ -29,6 +29,8 @@ export interface ShownPick extends Omit<PlayedPick, "games"> {
 export interface ShownSeries extends Pick<PlayedWeekSeries, "id" | "startedAt" | "teams" | "score"> {
   id: PlayedWeekSeries["id"];
   state: "final" | "notFinal" | "live";
+  /** When it ended, once it is stored. */
+  endedAt?: number;
   bestOf?: number;
   /** While it is live, the game being played or up next, and whether its feed is down. */
   live?: { game: number; down: boolean };
@@ -112,10 +114,10 @@ const gameNumbers = ({ picks }: PlayedWeekSeries) => new Map(picks.flatMap((pick
 /** A stored series as it is; or, while the sim replays it, only the games replayed so far, the one being
  *  replayed at its reading, and still to come before the first. */
 function replayedSeries(series: PlayedWeekSeries, live: readonly LiveGame[], best: number): ShownSeries | ToCome {
-  const { id, startedAt, teams, score, final, picks } = series;
+  const { id, startedAt, endedAt, teams, score, final, picks } = series;
   const numbers = gameNumbers(series);
   const replays = new Map(live.filter((game) => game.state === "polling" && numbers.has(game.id)).map((game) => [game.id, game]));
-  if (replays.size === 0) return { id, startedAt, teams, score, state: final ? "final" : "notFinal", picks };
+  if (replays.size === 0) return { id, startedAt, endedAt, teams, score, state: final ? "final" : "notFinal", picks };
   const now = [...replays.values()].flatMap((game) => (game.reading === null ? [] : [{ ...game, reading: game.reading, number: numbers.get(game.id)! }]));
   const over = picks.map(({ key, team, games }) => ({ key, team, points: 0, games: games.filter((game) => !replays.has(game.id)) as ShownGame[] }));
   const gamesOver = numbers.size - replays.size;

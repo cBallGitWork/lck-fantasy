@@ -1,0 +1,129 @@
+/* A shirt on a tile of its team's colour (approved/home/). The line round the shirt follows the shirt's own shape:
+   four hard shadows, one each way. */
+.shirt-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+}
+.shirt-tile__shirt {
+  display: block;
+  max-width: 100%;
+  aspect-ratio: 1;
+  filter: drop-shadow(var(--m-rule-heavy) 0 0 var(--keyline)) drop-shadow(calc(-1 * var(--m-rule-heavy)) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule-heavy) 0 var(--keyline))
+    drop-shadow(0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline));
+}
+/* A near-black tile (G2): the line is pale. */
+.shirt-tile--pale .shirt-tile__shirt {
+  filter: drop-shadow(var(--m-rule-heavy) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule-heavy)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule-heavy) 0 var(--keyline-pale))
+    drop-shadow(0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline-pale));
+}
+/* A starter's tile: as wide as its slot. */
+.shirt-tile--slot {
+  height: var(--m-slot-tile);
+}
+.shirt-tile--slot .shirt-tile__shirt {
+  width: var(--m-slot-tile);
+}
+/* A bench row's and the warning bar's. */
+.shirt-tile--row {
+  width: var(--m-row-tile);
+  height: var(--m-row-shirt);
+}
+.shirt-tile--row .shirt-tile__shirt {
+  width: var(--m-row-shirt);
+}
+/* The short player card's: square. */
+.shirt-tile--card {
+  width: var(--m-short-card-tile);
+  height: var(--m-short-card-tile);
+}
+.shirt-tile--card .shirt-tile__shirt {
+  width: var(--m-short-card-shirt);
+}
+/* A side's in Compare (approved/compare/, What binds 2 and 11): square, and small from a narrow window down. */
+.shirt-tile--face {
+  width: var(--m-compare-tile);
+  height: var(--m-compare-tile);
+}
+.shirt-tile--face .shirt-tile__shirt {
+  width: var(--m-compare-shirt);
+}
+@media (max-width: 1000px) {
+  .shirt-tile--face {
+    width: var(--m-compare-tile-phone);
+    height: var(--m-compare-tile-phone);
+  }
+  .shirt-tile--face .shirt-tile__shirt {
+    width: var(--m-compare-shirt-phone);
+  }
+}
+/* The head of a player's week on Points: square, as tall as the head. */
+.shirt-tile--head {
+  width: var(--m-points-card-head);
+  height: var(--m-points-card-head);
+}
+.shirt-tile--head .shirt-tile__shirt {
+  width: var(--m-points-card-shirt);
+}
+/* A row's tile a step bigger (approved/live/, What binds 6): square, and the small tile's phone size in a window
+   narrower than the top bar's one row. On a phone it is the small tile's. */
+.shirt-tile--big {
+  width: var(--m-live-tile);
+  height: var(--m-live-tile);
+}
+.shirt-tile--big .shirt-tile__shirt {
+  width: var(--m-live-shirt);
+}
+@media (max-width: 1240px) {
+  .shirt-tile--big {
+    width: var(--m-row-tile-phone);
+    height: var(--m-row-tile-phone);
+  }
+  .shirt-tile--big .shirt-tile__shirt {
+    width: var(--m-row-shirt-phone);
+  }
+}
+/* The phone: a starter's tile leads his row and is as tall; the small tile is square, as tall as its row. */
+@media (max-width: 600px) {
+  .shirt-tile--slot {
+    align-self: stretch;
+    width: var(--m-slot-tile-phone);
+    height: auto;
+  }
+  .shirt-tile--slot .shirt-tile__shirt {
+    width: var(--m-slot-shirt-phone);
+  }
+  .shirt-tile--row {
+    align-self: stretch;
+    width: var(--m-row-tile-phone);
+    height: auto;
+  }
+  .shirt-tile--row .shirt-tile__shirt {
+    width: var(--m-row-shirt-phone);
+  }
+  .shirt-tile--pale .shirt-tile__shirt {
+    filter: drop-shadow(var(--m-rule) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule) 0 var(--keyline-pale))
+      drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline-pale));
+  }
+}
+/* A played week's (`played`): a starter's tile is lower; from a narrow window down each is the phone row's. */
+.shirt-tile--played.shirt-tile--slot {
+  height: var(--m-profile-tile);
+}
+.shirt-tile--played.shirt-tile--slot .shirt-tile__shirt {
+  width: var(--m-profile-shirt);
+}
+@media (max-width: 1000px) {
+  .shirt-tile--played.shirt-tile--slot,
+  .shirt-tile--played.shirt-tile--row {
+    align-self: stretch;
+    width: var(--m-row-tile-phone);
+    height: auto;
+  }
+  .shirt-tile--played.shirt-tile--slot .shirt-tile__shirt,
+  .shirt-tile--played.shirt-tile--row .shirt-tile__shirt {
+    width: var(--m-row-shirt-phone);
+  }
+}

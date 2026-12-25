@@ -22,7 +22,8 @@ export interface SeriesRow {
   state: SeriesState;
 }
 
-function Result({ s }: { s: SeriesRow }) {
+/** A series' score and its state, or its time before it starts. */
+export function SeriesResult({ s }: { s: SeriesRow }) {
   if (s.state === "next" || !s.score) return <Time local={s.local} />;
   const games = score(s.score);
   if (s.state === "live")
@@ -68,7 +69,7 @@ export function SeriesList({ series, ruled }: { series: readonly SeriesRow[]; ru
               </GoLink>
             </span>
             <span className="series-list__result num">
-              <Result s={s} />
+              <SeriesResult s={s} />
             </span>
           </div>
         );

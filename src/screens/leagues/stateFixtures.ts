@@ -84,7 +84,7 @@ const beforeWeek1 = (view: LeagueView): LeagueView => ({
   deadlinePassed: false,
   openTab: COMPETITION.seasonTab,
   tables: {},
-  startsOn: { week: 1, starts: `${WEEK1_FIRST.day} ${WEEK1_FIRST.date}` },
+  startsOn: { week: 1, starts: WEEK1_FIRST.date },
 });
 
 /** Before gameweek 1 is final (unranked.html; spec/08): everyone Unranked, no league with a table or a rank. */

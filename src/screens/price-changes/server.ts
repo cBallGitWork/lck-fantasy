@@ -25,7 +25,7 @@ export function priceWeeksOf({ current, weeks }: PriceChanges, mine: ReadonlySet
   return new Map(
     weeks.map(({ gameweek, at, changes }) => {
       const rows = changes.map((change) => moveOf(change, mine));
-      return [gameweek, { week: gameweek, set: { local: momentIn(at, zone, { date: true }) }, rises: rows.filter((row) => row.nowM > row.wasM), falls: rows.filter((row) => row.nowM < row.wasM) }];
+      return [gameweek, { week: gameweek, set: { local: momentIn(at, zone, { date: true, dayName: false }) }, rises: rows.filter((row) => row.nowM > row.wasM), falls: rows.filter((row) => row.nowM < row.wasM) }];
     }),
   );
 }

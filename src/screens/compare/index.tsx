@@ -3,14 +3,15 @@ import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { PageFrame, useBackToOpener, useDevState } from "../../parts";
 import { cardGo, COMPARE_WITH_SEARCH, compareGo, PATHS } from "../../paths";
-import { CompareSheet, HeadToHead } from "./HeadToHead";
 import { COMPARE_PLAYERS, FAKER, fixtureSecond, SEARCH_ROWS, type ComparePlayer, type SearchRow } from "./fixtures";
+import { CompareSheet } from "./Head";
+import { HeadToHead } from "./HeadToHead";
 import { PickSecond } from "./PickSecond";
 import { canFace } from "./rules";
 
 /**
- * Compare (docs/design/approved/compare/): two players side by side, a card over the card it
- * opened from. Change › reopens the search; picking a player compares him; ✕ goes back to the
+ * Compare (docs/design/approved/compare/): two players side by side, a sheet over the card it
+ * opened from. Change reopens the search; picking a player compares him; Close goes back to the
  * card it opened from, or, opened from a link, to the first player's. The made-up Faker v Chovy
  * until the backend feeds these props.
  */
@@ -77,7 +78,7 @@ export function secondFromSearch(left: ComparePlayer, search: Record<string, unk
  * changed so a reload, Back or a pasted link opens the same pair (spec/12, The pages); with none named, the fixture's second
  * player (`/compare/kkoma` is kkOma v Ryu). `?state=pick` opens the search, in dev.
  * Keyed by the first player alone: only a pick changes the second in the address, and a sheet drawn afresh for that
- * would move focus to ✕ and drop a key pressed meanwhile.
+ * would move focus to Close and drop a key pressed meanwhile.
  */
 export function CompareScreen() {
   const { playerId } = useParams({ strict: false });

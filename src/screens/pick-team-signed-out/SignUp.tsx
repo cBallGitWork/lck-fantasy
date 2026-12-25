@@ -35,14 +35,15 @@ export interface SignUpAnswers {
   ticked: boolean;
 }
 
-/** A favourite team step 2 offers: its value as Save team sends it, its name as the sheet shows it. */
+/** A favourite team on offer: its value as Save team sends it, its code as Your team shows it, its name as step 2 does. */
 export interface TeamOption {
   value: string;
+  code: string;
   label: string;
 }
 
-/** A team as step 2 offers it: by its full name where it has one, else its code. */
-export const teamOption = (value: string, code: string): TeamOption => ({ value, label: teamName(code) });
+/** A team on offer: by its full name where it has one, else its code. */
+export const teamOption = (value: string, code: string): TeamOption => ({ value, code, label: teamName(code) });
 
 /** Save team is offered once the team is named (spaces alone are no name), a favourite team picked,
  *  a country set and the 16+ box ticked (spec/09). */

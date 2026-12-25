@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, Hangul, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
+import { Backdrop, beyondStrip, BirthdayBanner, CaptainState, CardFigureRow, CardHeadline, count, LinkGo, money, NewsStrip, oneDecimal, ordinal, OutlinedKey, pct, pointsOf, SeriesStrip, SwapIcon, TabPanel, Tabs } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
 import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
@@ -8,11 +8,10 @@ import { FixturesTab } from "./FixturesTab";
 import { History } from "./History";
 import { SeasonRail } from "./SeasonRail";
 import { ThisWeek } from "./ThisWeek";
-import { formPlace, ownedPlace, seasonPlace, TAB_NAMES, TABS, transfersThisWeek, WORDS } from "./words";
+import { among, TAB_NAMES, TABS, WORDS } from "./words";
 import "./player-card.css";
 
-
-/** Each tab's content; a tab whose data hasn't come yet shows nothing. Fixtures and History start after the strip's series. */
+/** Each tab's content; a tab whose data hasn't come yet shows nothing. History lists every series; Fixtures starts after the strip's. */
 function tabBody(tab: CardTab, card: PlayerCardData): ReactNode {
   switch (tab) {
     case "This week":
@@ -20,16 +19,18 @@ function tabBody(tab: CardTab, card: PlayerCardData): ReactNode {
     case "Fixtures":
       return card.fixtures && <FixturesTab team={card.team} rows={beyondStrip(card.fixtures, card.next)} />;
     case "History":
-      return card.history && <History history={card.history} shown={beyondStrip(card.history.rows, card.past)} />;
+      return card.history && <History history={card.history} />;
     case "Champions":
       return card.champions && <Champions rows={card.champions} />;
   }
 }
 
 /**
- * The full player card (docs/design/approved/player-card/): the lower third with the season's
- * points, the meta line, the series strip, the tabs and the Season panel. From Pick Team it carries
- * the Pick Team keys (`actions`); from Points, only Compare; from any other page, its transfer key (`transfer`).
+ * The full player card (docs/design/approved/player-card/): the short card's headline with the season's points on the
+ * region's backdrop; the act row; then the series strip, the tabs and the open tab's tables at the left, and at the
+ * right the rail, Form, Owned, the week's transfers and the Season's lines. On a phone one column, the rail's rows and
+ * the Season above the tab row, the act row pinned to the foot. From Pick Team it carries the Pick Team keys
+ * (`actions`); from Points, only Compare; from any other page, its transfer key (`transfer`).
  */
 export function PlayerCard({
   card,
@@ -46,73 +47,97 @@ export function PlayerCard({
 }) {
   const [tab, setTab] = useState(initialTab);
   const tabsId = useId();
+  const { season, priceMove: move } = card;
   return (
     <div className="player-card">
-      {card.news !== undefined && <p className="player-card__news">! {card.news}</p>}
       <BirthdayBanner name={card.name} />
       <header className="player-card__head">
-        <span className="player-card__portrait">
-          <PlayerPhoto photo={card.photo} name={card.name} team={card.team} crest="crestSheet" />
-        </span>
-        <div>
-          <Tag>
-            {ROLE_NAME[card.role]} · {card.team}
-          </Tag>
-          <h1 className="player-card__name">
-            {card.name}
-            <Cake name={card.name} />
-            <Hangul className="player-card__hangul">{card.hangul}</Hangul>
-          </h1>
-          <p className="player-card__quiet quiet">{card.legalName}</p>
-        </div>
-        <div className="player-card__side">
-          <p className="player-card__hero">
-            <b className="num">{pointsOf(card.season.points)}</b>
-            <span className="player-card__quiet quiet">{seasonPlace(placeOf(card.season.place, card.season.field))}</span>
+        <CardHeadline
+          team={card.team}
+          name={card.name}
+          role={ROLE_NAME[card.role]}
+          price={money(card.priceM)}
+          move={move ? { up: move > 0, amount: money(Math.abs(move)) } : undefined}
+          full={{ legalName: card.legalName }}
+        />
+        <div className="player-card__hero">
+          <Backdrop className="player-card__backdrop" />
+          <p>
+            <span className="player-card__label">{WORDS.season}</span>
+            <b className="player-card__rank">{ordinal(season.place)}</b>
+            <span className="player-card__group">{among(season.field)}</span>
           </p>
-          <div className="player-card__actions">
-            {actions && <PickTeamKeys actions={actions} />}
-            {transfer && <OutlinedKey onClick={transfer.onTransfer}>{transfer.mine ? WORDS.transferOut : WORDS.transferIn}</OutlinedKey>}
-            <LinkGo go={compare}>{WORDS.compare}</LinkGo>
-          </div>
+          <b className="player-card__total num">{pointsOf(season.points)}</b>
         </div>
       </header>
-      <div className="player-card__meta">
-        <span className="player-card__quiet quiet">
-          <b className="player-card__figure num">{money(card.priceM)}</b>
-          {WORDS.price} <PriceMove money={card.priceMove} />
+      {card.news !== undefined && <NewsStrip news={{ flag: card.news, note: "" }} className="player-card__news" />}
+      <div className="player-card__acts" role="group" aria-label={WORDS.acts}>
+        {actions && <PickTeamKeys actions={actions} />}
+        {transfer && (
+          <OutlinedKey quiet onClick={transfer.onTransfer}>
+            {transfer.mine ? WORDS.transferOut : WORDS.transferIn}
+          </OutlinedKey>
+        )}
+        <span className="player-card__compare">
+          <LinkGo go={compare}>{WORDS.compare}</LinkGo>
         </span>
-        <span className="player-card__quiet quiet">
-          <b className="player-card__figure num">{oneDecimal(card.form)}</b>
-          {formPlace(ordinal(card.formPlace))}
-        </span>
-        <span className="player-card__quiet quiet">
-          <b className="player-card__figure num">{pct(card.ownedPct)}</b>
-          {ownedPlace(ordinal(card.ownedPlace))}
-        </span>
-        {card.transfers && <span className="player-card__quiet quiet">{transfersThisWeek(inOut(card.transfers.in, card.transfers.out))}</span>}
       </div>
-      <div className="player-card__body table__words-narrow">
+      <div className="player-card__body">
         <div className="player-card__main">
-          <SeriesStrip past={card.past} next={card.next} />
-          <Tabs closePhone id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.card} />
+          <div className="player-card__strip">
+            <SeriesStrip past={card.past} next={card.next} heads={WORDS.stripHeads} />
+          </div>
+          <div className="player-card__tabs">
+            <Tabs display closePhone id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.card} />
+          </div>
           <TabPanel id={tabsId} className="player-card__tab">
             {tabBody(tab, card)}
           </TabPanel>
         </div>
-        <SeasonRail season={card.season} />
+        <aside className="player-card__rail">
+          <dl className="player-card__rows">
+            <CardFigureRow tall label={WORDS.form} figure={oneDecimal(card.form)} rank={ordinal(card.formPlace)} />
+            <CardFigureRow tall label={WORDS.owned} figure={pct(card.ownedPct)} rank={ordinal(card.ownedPlace)} />
+            {card.transfers && (
+              <div className="player-card__io">
+                <dt>{WORDS.transfers}</dt>
+                <dd>
+                  {WORDS.transfersIn} <b className="num">{count(card.transfers.in)}</b>
+                </dd>
+                <dd>
+                  {WORDS.transfersOut} <b className="num">{count(card.transfers.out)}</b>
+                </dd>
+              </div>
+            )}
+          </dl>
+          <SeasonRail season={season} />
+        </aside>
       </div>
     </div>
   );
 }
 
-/** ✓ Captain (or Make Captain), Swap with bench, Sell. */
+/** Captain as a state, never a key, on your Captain (Make Captain's key on anyone else), then Swap with bench and Sell, quiet keys. */
 function PickTeamKeys({ actions }: { actions: CardActions }) {
   return (
     <>
-      <OutlinedKey onClick={() => actions.onMark("C")}>{markKey("C", actions.mark === "C")}</OutlinedKey>
-      <OutlinedKey onClick={actions.onSwap}>{WORDS.swap}</OutlinedKey>
-      <OutlinedKey onClick={actions.onTransferOut}>{WORDS.transferOut}</OutlinedKey>
+      {actions.mark === "C" ? (
+        <CaptainState className="player-card__state" />
+      ) : (
+        <OutlinedKey quiet onClick={() => actions.onMark("C")}>
+          {markKey("C", false)}
+        </OutlinedKey>
+      )}
+      <OutlinedKey quiet onClick={actions.onSwap}>
+        <SwapIcon />
+        <span>
+          {WORDS.swap}
+          <span className="player-card__wide">{WORDS.swapWide}</span>
+        </span>
+      </OutlinedKey>
+      <OutlinedKey quiet onClick={actions.onTransferOut}>
+        {WORDS.transferOut}
+      </OutlinedKey>
     </>
   );
 }

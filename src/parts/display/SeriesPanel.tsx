@@ -10,7 +10,7 @@ import "./SeriesPanel.css";
  */
 export function SeriesPanel({ title, series, className }: { title: string; series: readonly SeriesRow[]; className?: string }) {
   return (
-    <Panel title={title} band className={cx("series-panel", className)}>
+    <Panel title={title} className={cx("series-panel", className)}>
       <SeriesList series={series} ruled />
     </Panel>
   );

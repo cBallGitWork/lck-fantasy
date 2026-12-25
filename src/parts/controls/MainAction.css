@@ -16,13 +16,17 @@
 .main-action--wide .main-action__key {
   flex: 1;
 }
+.main-action--tall {
+  align-items: stretch;
+}
+/* The filled key, one a page (plate.md, Parts). Its edge is unseen until the key is off, when `.key-off` greys it. */
 .main-action__key {
   font: inherit;
-  font-weight: var(--w-bold);
+  font-weight: var(--w-heavy);
   padding: var(--s-2) var(--s-5);
   background: var(--act);
   color: var(--act-ink);
-  border: 0;
+  border: var(--m-rule-heavy) solid transparent;
   cursor: pointer;
 }
 /* The phone: 44 tall (plate.md, Accessibility). */

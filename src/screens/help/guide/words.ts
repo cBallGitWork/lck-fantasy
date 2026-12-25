@@ -2,7 +2,7 @@
 // glossary (spec/12, Help).
 import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP, TEAMS } from "../../../fixtures/week3";
 import { plural } from "../../../parts";
-import { KOREAN, REGION, SEASON_DATA } from "../../../../shared/region";
+import { REGION, SEASON_DATA } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
 import { BANK_CAP, BENCH, BUDGET, FREE_PER_WEEK, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "../words";
@@ -25,10 +25,10 @@ export const GUIDE: readonly Item[] = [
       {
         facts: [
           ["Squad", `${SQUAD_SIZE}`, `real ${REGION.name} players`],
-          ["Starters", `${STARTERS}`, `one in each position, a Flex, and a whole ${REGION.name} team as your coach`],
+          ["Starters", `${STARTERS}`, `one in each position, a Flex, and a whole ${REGION.name} team as your coach`, "slots"],
           ["Bench", `${BENCH}`, "come on if a starter doesn't play"],
           ["Budget", BUDGET, "game money, not real money"],
-          ["Captain", `×${CAPTAIN_MULTIPLIER}`, `his points count ${CAPTAIN_TIMES}`],
+          ["Captain", `×${CAPTAIN_MULTIPLIER}`, `his points count ${CAPTAIN_TIMES}`, "captain"],
           ["Buffs", `${BUFFS.length}`, "one-offs you play, one a week at most"],
         ],
       },
@@ -172,7 +172,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
       ["Bench", `Your other ${BENCH}, who come on if a starter doesn't play.`],
       ["Positions", "Top, Jungle, Mid, Bot and Support: the five places in a League of Legends team."],
       ["Flex", "A starter from any position."],
-      [KOREAN ? "Coach 감독" : "Coach", `Your starter that is a whole ${REGION.name} team, shown by its head coach.`],
+      ["Coach", `Your starter that is a whole ${REGION.name} team, shown by its head coach.`],
       ["Captain", `The player whose points count ${CAPTAIN_TIMES}.`],
       ["Transfer", "Selling one player and buying another."],
       ["Free transfer", "A transfer that costs no points."],

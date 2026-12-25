@@ -22,9 +22,9 @@ export const browserZone = () => shownZone(Intl.DateTimeFormat().resolvedOptions
 
 /**
  * A moment in a zone, the one format every screen prints: `Wed 7:45am`; with the date, `Wed 30 Dec 7:45am`;
- * with the date and no time, `Wed 30 Dec`; the time alone, beside its day, `7:45am`; its day in full, `Wednesday`. A zone this browser doesn't know shows UTC. Times are am/pm, lower case, no space, no leading zero (Craig, 19 Nov 2026).
+ * with the date and no time, `Wed 30 Dec`; with `dayName` off, `30 Dec 7:45am`, as a date in a line reads (spec/12, Craig, 23 Dec 2026); the time alone, beside its day, `7:45am`; its day in full, `Wednesday`. A zone this browser doesn't know shows UTC. Times are am/pm, lower case, no space, no leading zero (Craig, 19 Nov 2026).
  */
-export function momentIn(instant: string | number, zone: string, { date = false, time = true, day: named = true, long = false } = {}): string {
+export function momentIn(instant: string | number, zone: string, { date = false, time = true, day: named = true, dayName = true, long = false } = {}): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: shownZone(zone),
     weekday: long ? "long" : "short",
@@ -35,7 +35,7 @@ export function momentIn(instant: string | number, zone: string, { date = false,
     hourCycle: "h12",
   }).formatToParts(new Date(instant));
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
-  const day = date ? `${part("weekday")} ${part("day")} ${part("month")}` : part("weekday");
+  const day = date ? [dayName && part("weekday"), part("day"), part("month")].filter(Boolean).join(" ") : part("weekday");
   const clock = time && `${part("hour")}:${part("minute")}${part("dayPeriod").toLowerCase()}`;
   return [named && day, clock].filter(Boolean).join(" ");
 }
@@ -60,3 +60,10 @@ export const countdownFigures = ({ days, hours, minutes }: Countdown) => [{ n: d
 
 /** A countdown in words: `9h 45m`, with days when there are any: `3d 19h 35m`. */
 export const countdownText = (countdown: Countdown) => countdownFigures(countdown).map(({ n, unit }) => `${n}${unit}`).join(" ");
+
+/** The figures of a countdown a page holds in `countdownText`'s words, as `countdownFigures` gives them; none where it has no words. */
+export const countdownFiguresIn = (words: string) =>
+  words
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => ({ n: Number(part.slice(0, -1)), unit: part.slice(-1) }));

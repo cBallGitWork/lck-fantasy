@@ -1,6 +1,6 @@
 // Each deadline's price move stored (spec/02, Price moves; Craig, 30 Nov 2026): straight after a
 // gameweek's deadline, its transfers and owners, and form up to the week before from stored games,
-// move each pick a step at most; the new prices are stored from the next gameweek, for its transfers.
+// move each pick once at most; the new prices are stored from the next gameweek, for its transfers.
 // Form goes through the split's line from its first prices, stored with the season. The move is an
 // action: form is read one gameweek a query and demand one page of managers a query, so each stays
 // inside Convex's per-function read limits however late the season; one mutation then stores it whole.
@@ -11,6 +11,7 @@ import { internal } from "../_generated/api";
 import { internalAction, internalMutation, internalQuery, type ActionCtx, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
+import { testManagersDue } from "../admin/testManagerDeadline";
 import { errorText } from "../helpers";
 import { sum } from "../../shared/sum";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
@@ -42,7 +43,7 @@ type PickDemand = Demand["picks"][number];
 
 /**
  * At each of `gameweeks`' deadlines in turn, the first now and each next in its own run once the one
- * before is stored: every priced pick moved a step at most and stored from the next gameweek. A
+ * before is stored: every priced pick moved once at most and stored from the next gameweek. A
  * split's first deadline doesn't move prices, nor does its last, as the next split starts on fresh
  * ones; both return `moved: null`. Transfers are the changes from each squad saved at the last
  * deadline; a new squad counts only as owners. At a later split's first deadline, each team no one
@@ -67,21 +68,21 @@ export const movePrices = internalAction({
   },
 });
 
-/**
- * The real site's deadline job, on the server's clock (spec/02 and spec/03, After a deadline): each
- * season's latest passed deadline whose move hasn't run gets it, straight after, in its own run. Only
- * the latest: once the next deadline passes, an earlier move is too late, so none is run late.
- * The sim's presses run their own moves at each deadline they pass, so it does nothing there.
- */
+/** The real site's deadline job, on the server's clock (spec/02 and spec/03, After a deadline): each season's
+ *  latest passed deadline whose move hasn't run gets it, straight after, in its own run; an earlier one is
+ *  too late, so none is run late. Once it is stored and the next week's transfers open, its test managers
+ *  make that week, once (#890). The sim's presses do both themselves, so it does nothing there. */
 export const moveDuePrices = internalMutation({
   args: {},
   handler: async (ctx) => {
     if (isSim()) return;
     const at = await now(ctx);
     for (const season of await ctx.db.query("seasons").collect()) {
-      const due = (await gameweeksOf(ctx, season._id)).filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
-      if (due === undefined || (await moveRun(ctx, season._id, due.number)) !== null) continue;
-      await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
+      const gameweeks = await gameweeksOf(ctx, season._id);
+      const due = gameweeks.filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
+      if (due === undefined) continue;
+      if ((await moveRun(ctx, season._id, due.number)) === null) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
+      else if (await testManagersDue(ctx, season._id, gameweeks, at)) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id });
     }
   },
 });

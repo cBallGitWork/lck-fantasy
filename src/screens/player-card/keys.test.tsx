@@ -11,6 +11,7 @@ describe("the Pick Team keys go on", () => {
 
   test("Swap with bench to Pick Team with him tapped, Bdd lit to swap with him", async () => {
     expect(goes.swap).toBe("/pick-team?swap=faker");
+    // Pick Team opens on Rift view on a first visit (spec/12).
     const markup = await htmlAt(goes.swap);
     expect(markup).toMatch(/class="tile tile--selected[^"]*"(?:(?!class="tile ).)*title="Faker"/);
     expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);
@@ -21,42 +22,51 @@ describe("the Pick Team keys go on", () => {
     // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on mids.
     const markup = await htmlAt(goes.transferOut);
     expect(markup).toContain('aria-label="Restore Faker"');
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>Mid</);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Mid</);
     expect(markup).not.toContain('aria-label="Sell Faker"');
   });
 });
 
 describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)", () => {
-  const PICK_TEAM_ONLY = ["✓ Captain", "Make Captain", "Swap with bench", WORDS.transferOut];
+  /** Captain as a state, in the markup; then the keys' words. */
+  const CAPTAIN_STATE = "captain-state";
+  const PICK_TEAM_ONLY = ["Make Captain", "Swap with bench", WORDS.transferOut];
+  /** The act row's own markup, the tabs' tables left out: History's words are not its keys'. */
+  const acts = (markup: string) => markup.slice(markup.indexOf('class="player-card__acts"'), markup.indexOf('class="player-card__body"'));
 
-  test("from Pick Team: Captain, Swap with bench and Sell", async () => {
-    expectInOrder(plain(await htmlAt("/player/faker?from=pickTeam")), ["✓ Captain", "Swap with bench", WORDS.transferOut, "Compare ›"]);
+  test("from Pick Team: Captain as a state, then Swap with bench, Sell and Compare", async () => {
+    const markup = await htmlAt("/player/faker?from=pickTeam");
+    expect(acts(markup)).toContain(CAPTAIN_STATE);
+    expectInOrder(plain(acts(markup)), ["Captain", "Swap with bench", WORDS.transferOut, "Compare ›"]);
   });
 
   test("from Points: Compare alone", async () => {
-    const out = plain(await htmlAt("/player/faker?from=points"));
-    expect(out).toContain("Compare ›");
-    for (const key of [...PICK_TEAM_ONLY, WORDS.transferIn]) expect(out).not.toContain(key);
+    const markup = acts(await htmlAt("/player/faker?from=points"));
+    expect(plain(markup)).toContain("Compare ›");
+    expect(markup).not.toContain(CAPTAIN_STATE);
+    for (const key of [...PICK_TEAM_ONLY, WORDS.transferIn]) expect(plain(markup)).not.toContain(key);
   });
 
   test("from Stats, the hub or any other page: Sell for one of your nine, never Pick Team's other keys (Craig, 1 Dec 2026, on #585)", async () => {
     for (const path of ["/player/faker", "/player/faker?from=stats"]) {
-      const out = plain(await htmlAt(path));
-      expectInOrder(out, [WORDS.transferOut, "Compare ›"]);
-      for (const key of ["✓ Captain", "Make Captain", "Swap with bench", WORDS.transferIn]) expect(out).not.toContain(key);
+      const markup = acts(await htmlAt(path));
+      expectInOrder(plain(markup), [WORDS.transferOut, "Compare ›"]);
+      expect(markup).not.toContain(CAPTAIN_STATE);
+      for (const key of ["Make Captain", "Swap with bench", WORDS.transferIn]) expect(plain(markup)).not.toContain(key);
     }
   });
 
   test("from any other page: Buy for a player not in your nine", async () => {
-    const out = plain(await htmlAt("/player/chovy"));
-    expectInOrder(out, [WORDS.transferIn, "Compare ›"]);
-    for (const key of PICK_TEAM_ONLY) expect(out).not.toContain(key);
+    const markup = acts(await htmlAt("/player/chovy"));
+    expectInOrder(plain(markup), [WORDS.transferIn, "Compare ›"]);
+    expect(markup).not.toContain(CAPTAIN_STATE);
+    for (const key of PICK_TEAM_ONLY) expect(plain(markup)).not.toContain(key);
   });
 
   test("Buy opens Transfers on his role with him picked, nobody sold", async () => {
     expect(cardKeysGo("chovy").transferIn).toBe("/transfers?buy=chovy");
     const markup = await htmlAt("/transfers?buy=chovy");
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>Mid</);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Mid</);
     expect(markup).toContain('href="/player/chovy"');
     expect(markup).not.toContain('aria-label="Restore');
   });

@@ -1,15 +1,12 @@
 // Home's words, named once. Every word a player reads on this screen lives here
 // (approved/home/, as the pictures have them).
 
-import { REGION } from "../../../shared/region";
 import { DOT, HEADS, weekName, weekSeries } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { WORDS as TRANSFERS } from "../transfers/words";
 import type { FactKind } from "./types";
 
 export const WORDS = {
-  /** The one line under the head saying what Flol is, from Help's intro (spec/12, Home). Home alone. */
-  what: `Flol is a free fantasy game for the ${REGION.name}. Pick real players and score from their games.`,
   live: "Live",
   streams: "Streams",
   more: "More ▾",
@@ -23,8 +20,13 @@ export const WORDS = {
   unlimited: TRANSFERS.unlimited,
   /** The Deadline panel's row for the buff played for the coming week. */
   buff: "Buff",
-  /** The sub-band over the next three deadlines. */
-  next: HEADS.next,
+  /** Over the next three deadlines. */
+  nextDeadlines: "Next deadlines",
+  /** The phone's foot bar, Pick Team and Transfers, for a screen reader. */
+  yourTeam: "Your team",
+  /** After a figure in a row: `19 pts`, `9% owned`. */
+  ptsAfter: "pts",
+  ownedAfter: "owned",
   bench: HEADS.bench,
   points: "Points",
   average: HEADS.average,
@@ -34,8 +36,8 @@ export const WORDS = {
   allManagers: "All managers",
   leagues: SCREEN_NAME.leagues,
   allLeagues: HEADS.allLeagues,
-  /** The sponsor's badge by Overall's tier, its slot until its name is approved. */
-  badge: "Sponsor",
+  /** A followed manager's key, as the picture has it; it opens the picker. */
+  cheer: "Cheer / Jeer",
   /** A stream's picker, for a screen reader. */
   stream: "Stream",
 } as const;
@@ -63,12 +65,6 @@ export const weekSoFar = (week: number) => `${weekName(week)} so far`;
 
 /** `Game 2 · Bo3`: the live series' game and length. */
 export const gameOf = (game: number, bestOf?: string) => [`Game ${game}`, ...(bestOf === undefined ? [] : [bestOf])].join(DOT);
-
-/** `Jeer from Minji · Week 3`: under a cheer or jeer received. */
-export const fromLine = (kind: string, from: string) => `${kind} from ${from}`;
-
-/** `×3`: the coach's multiplier on his card while Coach Diff is on. */
-export const times = (by: number) => `×${by}`;
 
 /** `Cheer sent`: a feed row's key once this week's cheer or jeer is sent. */
 export const sentWord = (kind: string) => `${kind} sent`;

@@ -46,10 +46,14 @@ function Paths({ role }: { role: SlotKey }) {
   }
 }
 
-/** A role's icon, 16 units square, drawn at the size its box gives it. */
-export function RoleIcon({ role, className }: { role: SlotKey; className?: string }) {
+/**
+ * A role's icon, 16 units square, drawn at the size its box gives it. `solid` draws it all in the text colour, as the
+ * new look's lineup and series do (approved/home/, What binds 12). `unread` where the role's word stands beside it.
+ */
+export function RoleIcon({ role, className, solid = false, unread = false }: { role: SlotKey; className?: string; solid?: boolean; unread?: boolean }) {
+  const said = unread ? ({ "aria-hidden": true } as const) : ({ role: "img", "aria-label": ROLE_NAME[role] } as const);
   return (
-    <svg className={cx("role-icon", className)} viewBox="0 0 16 16" role="img" aria-label={ROLE_NAME[role]}>
+    <svg className={cx("role-icon", solid && "role-icon--solid", className)} viewBox="0 0 16 16" {...said}>
       <Paths role={role} />
     </svg>
   );

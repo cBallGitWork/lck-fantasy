@@ -8,11 +8,11 @@ import { benchPlace, WORDS } from "./words";
 /**
  * The bench, beside or under the Rift: a panel on the Rift's own ground, `Bench`, then each bench
  * player's tile. Under the cards (`cards`), a plain panel of their lineup cards, each a starter's width
- * (plate.md, Card view). `band` sets its title on the blue band, as every panel from Transfers on.
+ * (plate.md, Card view).
  */
-export function BenchBar({ className, cards, band, children }: { className?: string; cards?: boolean; band?: boolean; children: ReactNode }) {
+export function BenchBar({ className, cards, children }: { className?: string; cards?: boolean; children: ReactNode }) {
   return (
-    <Panel title={WORDS.bench} band={band} className={cx("bench-bar", cards && "bench-bar--cards", className)}>
+    <Panel title={WORDS.bench} className={cx("bench-bar", cards && "bench-bar--cards", className)}>
       <div className="bench-bar__tiles">{children}</div>
     </Panel>
   );
@@ -45,6 +45,8 @@ export function BenchTile({
   empty?: boolean;
   /** The week's fixtures, or under his points, such as `Didn't play`. */
   line?: ReactNode;
+  /** The line wraps, never cut (Tile). */
+  wholeLine?: boolean;
   points?: ReactNode;
   /** `out` didn't play; `dim` while another is moved; `fit` where a move could go. */
   state?: "out" | "dim" | "fit";

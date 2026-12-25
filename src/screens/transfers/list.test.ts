@@ -37,7 +37,7 @@ describe("the list", () => {
   });
 
   test("Next is both of the week's opponents in the order played, no day (Craig, 26 Nov 2026)", () => {
-    expect(weekAgainst(TRANSFERS_PICTURE.fixtures, "HLE")).toBe("v DK, NS");
+    expect(weekAgainst(TRANSFERS_PICTURE.fixtures, "HLE")).toBe("DK, NS");
     expect(weekAgainst(TRANSFERS_PICTURE.fixtures, "XXX")).toBe("");
   });
 });

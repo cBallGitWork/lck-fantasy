@@ -1,122 +1,135 @@
-/* The Series board (approved/series/, Layout): one panel for both teams, mirrored about the spine.
-   Every value is a token; a Player stats side's columns are set where it is drawn (Board.tsx). */
-.series__board {
-  margin-top: var(--s-5);
-  background: var(--ground) fixed;
-  border: var(--m-rule) solid var(--rule);
+/* The Series board (approved/series/, What binds 6 to 15, 18 and 19): one table for both teams about a centre spine,
+   with no head band of its own; rows parted by thin rules, a 2px rule over the coach's lines. Every value is a token. */
+/* A name (What binds 9): his role's icon, his team's bar and code, then his name. Every chip keeps the same inset,
+   filled or not, so the team bars of a column stand in one line. */
+.series__pl {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
 }
-.series__head {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--plate);
-  color: var(--plate-ink);
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
-}
-.series__band {
+.series__chip {
   display: flex;
   align-items: center;
-  gap: var(--s-3);
-  min-height: calc(var(--s-7) + var(--s-2));
-  padding: 0 var(--s-4);
-  border-bottom: var(--s-1) solid var(--ink);
-  font-size: var(--size-head);
-  letter-spacing: var(--track-head);
+  gap: calc(var(--s-2) - var(--m-rule-heavy));
+  min-width: 0;
+  max-width: calc(100% + var(--s-2));
+  min-height: var(--m-series-chip);
+  margin-left: calc(var(--s-2) * -1);
+  padding-left: var(--s-2);
 }
-.series__band--away {
-  justify-content: flex-end;
+.series__pl-role {
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
 }
-.series__band b {
-  font-weight: var(--w-bold);
+/* A name too long for its place breaks under its code; it is never shrunk or cut. */
+.series__chip .series__nm {
+  flex-wrap: wrap;
+  gap: var(--s-1) calc(var(--s-2) - var(--m-rule-heavy));
+  min-width: 0;
+  font-size: var(--size-body);
+}
+.series__chip .series__nm-name {
+  font-size: var(--size-sub);
+}
+/* Yours stands on the yours fill, Home's for a series that holds your starter; there is no dot. */
+.series__pl--mine .series__chip {
+  padding-right: var(--s-2);
+  background: var(--lit);
+  color: var(--lit-ink);
+  --ink: var(--lit-ink);
+}
+.series__pl--mine .series__chip .series__nm-bar {
+  box-shadow: 0 0 0 var(--m-rule) var(--keyline-pale);
+}
+/* A side that didn't earn it, a game he sat out. */
+.series__none {
+  font-size: var(--size-lead);
+  font-weight: var(--w-semi);
 }
 
-/* Events: a row an event, its mark over its word in the centre, each team's names facing it. */
+/* Events (What binds 7 and 8): a row an event somebody earned. The spine holds its mark and its name; the left
+   team's names start at the page's left edge, the right team's by the spine; only a dash stands against the centre. */
 .series__ev {
   display: grid;
-  grid-template-columns: 1fr var(--m-series-event) 1fr;
-  min-height: calc(var(--s-7) + var(--s-2));
-  border-top: var(--m-rule) solid var(--rule);
+  grid-template-columns: minmax(0, 1fr) var(--m-series-event-spine) minmax(0, 1fr);
+  min-height: var(--m-series-event-row);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
-.series__head + .series__ev {
-  border-top: 0;
+.series__ev--ruled,
+.series__st--ruled {
+  margin-top: calc(var(--m-rule) * -1);
+  border-top: var(--m-rule-heavy) solid var(--ink);
 }
-.series__ev--ruled {
-  border-top: var(--m-rule-heavy) solid var(--rule);
+.series__ev-mid {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-2) 0 var(--s-3);
+  background: var(--bar);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
 }
 .series__ev-side {
   display: flex;
   flex-wrap: wrap;
+  align-content: center;
   align-items: center;
   gap: var(--s-1) var(--s-5);
-  padding: var(--s-2) var(--s-5);
-  font-size: var(--size-body);
+  min-width: 0;
+  padding: var(--s-1) var(--s-4) var(--s-1) 0;
 }
-.series__ev-side--home {
-  justify-content: flex-end;
+.series__ev-side--away {
+  padding: var(--s-1) 0 var(--s-1) var(--s-5);
 }
-.series__ev-side b {
-  font-weight: var(--w-semi);
+.series__ev-side--home .series__none {
+  margin-left: auto;
 }
-.series__ev-coach {
-  display: flex;
-  gap: var(--s-5);
-}
-.series__ev-mid {
-  display: flex;
-  flex-direction: column;
+/* A name with its count when over one, `Faker (2)`; a coach with the line's games, `kkOma Game 1 Game 2`. */
+.series__e1 {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--s-1);
-  padding: var(--s-2) var(--s-4);
-  background: var(--plate);
-  font-weight: var(--w-semi);
-  text-align: center;
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
-  color: var(--plate-ink);
+  gap: var(--s-2);
+  min-width: 0;
+  max-width: 100%;
+}
+.series__ev-count,
+.series__ev-games {
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.series__ev-games {
+  display: flex;
+  gap: var(--s-2);
 }
 
-/* Player stats and the rosters: a row a role, the spine between the two sides. */
-.series__row {
+/* Player stats (What binds 11 to 15): a row a role, its icon over its word in the spine. The left team reads player,
+   a cell a game, series total; the right team total, player, a cell a game. */
+.series__st {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--m-series-spine) minmax(0, 1fr);
-  border-top: var(--m-rule) solid var(--rule);
+  grid-template-columns: minmax(0, 1fr) var(--m-series-stats-total) var(--m-series-stats-spine) var(--m-series-stats-total) minmax(0, 1fr);
+  min-height: var(--m-series-stats-row);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
-.series__row--head,
-.series__head + .series__row {
-  border-top: 0;
+.series__st--head {
+  min-height: var(--m-series-stats-head);
 }
-.series__row--coach {
-  border-top: var(--m-rule-heavy) solid var(--rule);
+.series__half--home {
+  grid-column: 1;
 }
-.series__half {
-  display: grid;
-  align-items: center;
-  min-height: var(--m-series-row);
+.series__tt--home {
+  grid-column: 2;
 }
-/* A sub's line under the player he replaced: a rule between them on their side alone. */
-.series__half--home + .series__half--home,
-.series__half--away + .series__half--away {
-  border-top: var(--m-rule) solid var(--rule);
+.series__spine {
+  grid-column: 3;
 }
-.series__half--head {
-  min-height: var(--m-row);
-  font-size: var(--size-small);
+.series__tt--away {
+  grid-column: 4;
 }
-.series__half--roster {
-  grid-template-columns: 1fr;
-  min-height: calc(var(--s-7) + var(--s-4));
-}
-.series__half--mine {
-  background: var(--bar);
-}
-.series__half--home.series__half--mine {
-  box-shadow: inset var(--s-1) 0 0 var(--ink);
-}
-.series__half--away.series__half--mine {
-  box-shadow: inset calc(var(--s-1) * -1) 0 0 var(--ink);
+.series__half--away {
+  grid-column: 5;
 }
 .series__spine {
   display: flex;
@@ -124,186 +137,506 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
-  background: var(--plate);
+  background: var(--bar);
+}
+.series__spine .series__label {
   font-size: var(--size-small);
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
-  color: var(--plate-ink);
 }
 .series__spine-icon {
-  width: var(--m-series-role-icon);
-  height: var(--m-series-role-icon);
+  width: var(--m-series-stats-icon);
+  height: var(--m-series-stats-icon);
 }
-.series__row--roster .series__spine-icon {
-  width: var(--s-6);
-  height: var(--s-6);
+/* A side: the name's place, then a column a game, each side's columns the same shares, so a head stands over its cells. */
+.series__half {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: minmax(0, var(--ratio-series-name));
+  align-items: center;
+  min-width: 0;
 }
-.series__name {
-  padding: 0 var(--s-4);
-  font-size: var(--size-body);
+.series__board--three .series__half {
+  grid-template-columns: minmax(0, var(--ratio-series-name-three));
+}
+/* A sub's line under the player he replaced: a rule between them on their side alone. */
+.series__half--home ~ .series__half--home,
+.series__half--away ~ .series__half--away,
+.series__tt--home ~ .series__tt--home,
+.series__tt--away ~ .series__tt--away {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.series__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: flex-end;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
+  padding: var(--s-1) 0;
+}
+.series__half--away .series__who {
+  padding-left: var(--s-3);
+}
+/* His effective ownership (What binds 15): quiet, under his name, in line with his team's code. */
+.series__who .series__pl {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--m-rule-heavy);
+}
+.series__eo {
+  margin-left: calc(var(--m-role-icon-small) + var(--s-5) - var(--m-rule-heavy));
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
   white-space: nowrap;
 }
-.series__name b {
-  font-weight: var(--w-bold);
-}
-.series__name small {
-  display: block;
-  font-size: var(--size-small);
-}
-.series__half--home .series__name {
-  text-align: right;
-}
-.series__row--roster .series__name {
-  font-size: var(--size-head);
-}
-
-/* The series total beside the name, at the spine: a filled column, a minus on red (Craig, 27 Nov 2026). */
-.series__tot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  align-self: stretch;
-  background: var(--plate);
-  color: var(--plate-ink);
-  font-size: var(--size-mark);
-  font-weight: var(--w-bold);
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
-}
-.series__tot small {
-  font-size: var(--size-small);
-  font-weight: var(--w-regular);
-}
-.series__tot--minus {
-  background: var(--chip);
-  color: var(--down);
-}
-
-/* A game column's head: `Game 1` and its W or L chip. */
-.series__gh {
+/* `Sub` under a sub's name, and who to root for before and during a series: green for, red against, each on the chip. */
+.series__under {
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  align-self: stretch;
-  padding: 0 var(--s-3);
+  font-size: var(--size-sub);
+  line-height: var(--lh-tight);
+}
+.series__sub-word {
+  font-size: var(--size-small);
   font-weight: var(--w-semi);
 }
-.series__gh--tot {
-  justify-content: center;
-  font-weight: var(--w-regular);
-}
-.series__chip {
-  min-width: var(--m-target);
+.series__root {
   padding: 0 var(--s-1);
-  border: var(--m-rule) solid;
-  text-align: center;
+  font-weight: var(--w-bold);
 }
-.series__chip--won {
+.series__root--for {
+  background: var(--chip);
   color: var(--up);
-  background: var(--chip);
 }
-.series__chip--lost {
+.series__root--against {
+  background: var(--chip);
   color: var(--down);
-  background: var(--chip);
 }
-
-/* A game cell: the champion and the points on one line, K/D/A under it. */
-.series__cell {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--s-1);
+/* A game's cell is one line (What binds 12): the champion, kills/deaths/assists under the head `K D A`, and the game's
+   points on the quiet square. */
+.series__gc,
+.series__gh {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-series-stats-kda) var(--m-series-stats-pts);
+  align-items: center;
   align-self: stretch;
-  padding: var(--s-2) var(--s-3);
-}
-.series__half--home > .series__cell,
-.series__half--home > .series__gh:not(.series__gh--tot) {
-  border-right: var(--m-rule) solid var(--rule);
-}
-.series__half--away > .series__cell,
-.series__half--away > .series__gh:not(.series__gh--tot) {
+  column-gap: var(--s-2);
+  min-width: 0;
+  padding: 0 var(--s-2);
   border-left: var(--m-rule) solid var(--rule);
 }
-.series__cell-top {
+.series__gh {
+  border-left-color: transparent;
+}
+.series__gh .series__label:nth-child(2),
+.series__kda {
+  text-align: center;
+}
+.series__ch {
+  overflow: hidden;
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.series__kda {
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.series__p,
+.series__w {
+  display: grid;
+  place-items: center;
+  min-width: var(--m-series-stats-pts);
+  height: var(--m-series-chip);
+  padding: 0 var(--s-1);
+  background: var(--series-square);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+/* A fall alone stands on the chip, red. */
+.series__p--minus {
+  background: var(--chip);
+  color: var(--down);
+}
+/* A dropped game, outside the best 2: greyed and bare. */
+.series__gc--drop,
+.series__ml-side--drop,
+.series__sum-drop {
+  opacity: var(--opacity-dim);
+}
+.series__gc--drop .series__p,
+.series__ml-side--drop .series__p {
+  background: none;
+}
+/* The coach's cell (What binds 14): the marks of the lines he scored, then his points. */
+.series__lines {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  grid-column: span 2;
   align-items: center;
   gap: var(--s-2);
 }
-.series__champ {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--size-small);
+/* W or L over a game's points. */
+.series__w {
+  height: var(--s-5);
+  font-size: var(--size-label);
 }
-.series__pts,
-.series__lines {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-  flex: none;
-}
-.series__box,
-.series__bare {
-  min-width: calc(var(--s-5) + var(--s-1));
-  font-size: var(--size-body);
-  font-weight: var(--w-bold);
-  line-height: var(--lh-body);
-  text-align: center;
-}
-.series__box {
-  background: var(--ink);
-  color: var(--on-ink);
-}
-.series__box--minus {
-  background: var(--down);
-}
-.series__bare {
+.series__w--lost {
   font-weight: var(--w-regular);
-  color: var(--quiet);
 }
-/* K/D/A: each figure behind its own mark, kills in --ink, deaths red, assists green. */
-.series__kda {
-  display: flex;
-  font-size: var(--size-body);
-  font-weight: var(--w-semi);
+.series__gh-live {
+  justify-self: center;
 }
-.series__kda span {
+/* With three games the old picture's cell holds: the champion over his K/D/A, the points beside them. */
+.series__board--three .series__gc,
+.series__board--three .series__gh {
+  grid-template-columns: minmax(0, 1fr) var(--m-series-stats-pts);
+  row-gap: var(--s-1);
+  align-content: center;
+}
+.series__board--three .series__gc .series__kda {
+  grid-row: 2;
+  text-align: left;
+}
+.series__board--three .series__gc .series__p {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+.series__board--three .series__lines {
+  grid-column: 1;
+}
+.series__board--three .series__gh .series__label:nth-child(2) {
+  display: none;
+}
+/* The series total (What binds 13) stands by the spine; a minus is red on the chip. */
+.series__tt {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--s-1);
-  width: calc(var(--s-6) + var(--s-2));
 }
-.series__kda span:nth-child(2) {
+.series__tt--home {
+  border-left: var(--m-rule) solid var(--rule);
+}
+.series__st--head .series__tt--home {
+  border-left-color: transparent;
+}
+.series__tot {
+  font-family: var(--font-display);
+  font-size: var(--size-mark);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+.series__tot--minus {
+  padding: var(--s-1) var(--s-2);
+  background: var(--chip);
   color: var(--down);
-  background: var(--chip);
 }
-.series__kda span:nth-child(3) {
-  color: var(--up);
-  background: var(--chip);
+.series__tt small {
+  font-size: var(--size-label);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
 }
-.series__kda .series__mark {
-  width: var(--s-4);
-  height: var(--s-4);
+/* A narrow window's own: each side's games in order, the row's arrow and its opened lines. */
+.series__sum,
+.series__arrow,
+.series__more {
+  display: none;
 }
-/* A dropped game, outside the best 2: grey, its points bare. */
-.series__cell--dropped,
-.series__cell--dropped .series__kda span {
-  color: var(--quiet);
+/* Before it starts: both rosters across the spine, with no totals and no games. */
+.series__st--roster {
+  grid-template-columns: minmax(0, 1fr) var(--m-series-stats-spine) minmax(0, 1fr);
+}
+.series__st--roster .series__spine {
+  grid-column: 2;
+}
+.series__st--roster .series__half--away {
+  grid-column: 3;
+}
+.series__half--roster {
+  display: block;
+  align-self: center;
 }
 
-/* The phone: the board, wider than the screen, scrolls in its own box, never the page (#592). */
-@media (max-width: 600px) {
-  .series__board {
-    overflow-x: auto;
+/* A window too narrow for a cell a game, and the phone (What binds 19): a row a role, each side the player (code and
+   effective ownership, name, then his games in order) with his total by the role's icon. Every row ends in the small
+   arrow and opens on a tap to a line a game. */
+@media (max-width: 1240px) {
+  .series__st {
+    grid-template-columns: minmax(0, 1fr) var(--m-series-stats-total-phone) var(--m-series-stats-spine-phone) var(--m-series-stats-total-phone) minmax(0, 1fr) var(--s-3);
+    min-height: var(--s-8);
+    cursor: pointer;
   }
-  .series__head,
-  .series__row,
+  .series__st--roster {
+    grid-template-columns: minmax(0, 1fr) var(--m-series-stats-spine-phone) minmax(0, 1fr);
+    cursor: auto;
+  }
+  .series__st--head,
+  .series__gc,
+  .series__spine .series__label {
+    display: none;
+  }
+  .series__half {
+    display: block;
+    align-self: center;
+  }
+  .series__tt--home {
+    border-left: 0;
+  }
+  .series__who {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .series__half--away .series__who {
+    padding-left: var(--s-1);
+  }
+  /* Three columns (the bar, the code, the rest) and three rows (the code and his ownership, his name, his games). His
+     link lies over the whole of it on the same lines, holding the bar, the code and the name; his ownership and his
+     games stand beside it, in the places it leaves. */
+  .series__who .series__pl {
+    display: grid;
+    grid-template-rows: repeat(3, auto);
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-1) 0;
+    margin-left: calc(var(--s-1) * -1);
+    padding: var(--s-1) 0 var(--s-1) var(--s-1);
+  }
+  .series__who .series__chip {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: subgrid;
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+    gap: var(--s-1) 0;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    /* Yours is filled by the whole place (below): a fill here would lie over his ownership and his games. */
+    background: none;
+  }
+  .series__who .series__nm {
+    display: contents;
+  }
+  .series__who .series__pl-role {
+    display: none;
+  }
+  .series__who .series__chip .series__nm-bar {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    align-self: stretch;
+    height: auto;
+    margin-right: calc(var(--s-2) - var(--m-rule-heavy));
+  }
+  .series__who .series__nm-team {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: var(--size-label);
+    font-weight: var(--w-heavy);
+    line-height: var(--lh-tight);
+  }
+  .series__who .series__eo {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: start;
+    margin-left: var(--s-2);
+    font-size: var(--size-label);
+  }
+  .series__who .series__nm-name {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    min-width: 0;
+    font-size: var(--size-label);
+    line-height: var(--lh-tight);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  /* His birthday's cake, the one piece left: at the far end of the code's line. */
+  .series__who .series__chip [role="img"] {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: end;
+  }
+  .series__sum {
+    display: block;
+    grid-row: 3;
+    grid-column: 2 / -1;
+    font-size: var(--size-label);
+    font-weight: var(--w-semi);
+    line-height: var(--lh-snug);
+  }
+  .series__who .series__pl--mine {
+    padding-right: var(--s-1);
+    background: var(--lit);
+    color: var(--lit-ink);
+  }
+  .series__arrow {
+    display: grid;
+    grid-column: 6;
+    place-items: center;
+    align-self: stretch;
+    justify-self: end;
+    font-size: var(--size-head);
+    font-weight: var(--w-heavy);
+    line-height: var(--lh-tight);
+  }
+  .series__st--open {
+    border-bottom: 0;
+    background: var(--bar);
+  }
+  .series__st--open .series__spine {
+    background: none;
+  }
+  .series__st--open .series__arrow span {
+    transform: rotate(90deg);
+  }
+  .series__tot {
+    font-size: var(--size-head);
+  }
+  .series__tot--minus {
+    padding: var(--s-1);
+  }
+  .series__tt small {
+    font-size: var(--size-small);
+  }
+  /* The opened row: a line a game, champion, K/D/A and points for each team, either side of `G1`. */
+  .series__more {
+    display: block;
+    padding: 0 var(--s-3) var(--s-2) 0;
+    border-bottom: var(--m-rule) solid var(--rule);
+    background: var(--bar);
+  }
+  .series__ml {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--m-series-stats-pts) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--s-1);
+    height: var(--m-series-stats-head);
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .series__ml--head {
+    height: var(--s-5);
+    border-top: 0;
+  }
+  .series__ml .series__label {
+    font-size: var(--size-small);
+    text-align: center;
+  }
+  .series__ml-side {
+    display: grid;
+    align-items: center;
+    column-gap: var(--s-1);
+    min-width: 0;
+  }
+  .series__ml-side--home {
+    grid-template-columns: minmax(0, 1fr) var(--m-series-stats-kda-phone) var(--m-series-stats-pts);
+  }
+  .series__ml-side--away {
+    grid-template-columns: var(--m-series-stats-pts) var(--m-series-stats-kda-phone) minmax(0, 1fr);
+  }
+  .series__ml-side > * {
+    grid-row: 1;
+  }
+  .series__ml-side--home .series__kda {
+    grid-column: 2;
+  }
+  .series__ml-side--home .series__p {
+    grid-column: 3;
+  }
+  .series__ml-side--away .series__p {
+    grid-column: 1;
+  }
+  .series__ml-side--away .series__kda {
+    grid-column: 2;
+  }
+  .series__ml-side--away .series__ch {
+    grid-column: 3;
+  }
+  .series__ml-side--home .series__lines {
+    grid-column: 1 / span 2;
+  }
+  .series__ml-side--away .series__lines {
+    grid-column: 2 / span 2;
+  }
+  .series__ml .series__p {
+    height: var(--s-5);
+    font-size: var(--size-body);
+  }
+}
+/* The phone, Events (What binds 18): an event is a short bar, its mark and name, then the two teams either side of a
+   centre rule, a player a line. No role icons beside names; a coach's games sit under his name. */
+@media (max-width: 600px) {
   .series__ev {
-    min-width: var(--m-series-board);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 0;
+  }
+  .series__ev-mid {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-content: center;
+    height: var(--m-series-event-bar);
+    padding: 0;
+    font-size: var(--size-sub);
+  }
+  .series__ev-mid .series__square {
+    width: var(--m-series-chip);
+    height: var(--m-series-chip);
+  }
+  .series__ev-mid .series__mark {
+    width: var(--m-series-mark);
+    height: var(--m-series-mark);
+  }
+  .series__ev-side {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    grid-row: 2;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--m-rule-heavy);
+    padding: var(--s-2) var(--s-2) var(--s-2) 0;
+  }
+  .series__ev-side--home {
+    grid-column: 1;
+    border-right: var(--m-rule) solid var(--rule);
+  }
+  .series__ev-side--away {
+    grid-column: 2;
+    padding: var(--s-2) 0 var(--s-2) var(--s-3);
+  }
+  .series__ev .series__pl-role {
+    display: none;
+  }
+  .series__e1 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--m-rule-heavy) var(--s-2);
+  }
+  .series__e1--coach {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .series__e1--coach .series__ev-games {
+    padding: 0 0 var(--s-1) var(--s-2);
+    font-size: var(--size-label);
+  }
+  .series__ev-side .series__none {
+    align-self: flex-end;
+    margin: 0;
+  }
+  .series__ev-side--away .series__none {
+    align-self: flex-start;
   }
 }

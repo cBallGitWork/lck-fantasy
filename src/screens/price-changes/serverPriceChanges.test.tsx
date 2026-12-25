@@ -7,6 +7,7 @@ import { NO_SIGN_IN, NONE } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { priceWeeksOf } from "./server";
+import { WORDS as PARTS_WORDS } from "../../parts/words";
 import { WORDS } from "./words";
 
 const NONE_HELD = new Set<string>();
@@ -32,7 +33,7 @@ describe("the server's moves as the page's weeks", () => {
     const weeks = priceWeeksOf(READ, new Set(["player:Bdd"]), "UTC");
     expect([...weeks.keys()]).toEqual([2, 4]);
     const week = weeks.get(4)!;
-    expect(week.set).toEqual({ local: "Wed 13 Jan 10:45am" });
+    expect(week.set).toEqual({ local: "13 Jan 10:45am" });
     expect(week.rises.map((row) => [row.id, row.wasM, row.nowM, row.ownedPct, row.mine])).toEqual([["bdd", 14, 14.5, 46, true], ["guwon", 4, 4.2, null, false]]);
     expect(week.falls).toMatchObject([{ id: "kt", name: "Score", role: "coach", team: "KT", nowM: 5.5 }]);
   });
@@ -83,10 +84,10 @@ describe("the page", () => {
     expect(await page()).toContain(WORDS.noMoves);
   });
 
-  test("a manager's own squad carries the dot, and their team name is on the page", async () => {
+  test("a manager's own squad is marked yours, and their team name is on the page", async () => {
     Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" }, week: { sells: [{ id: "Bdd", teamId: "KT", role: "mid", won: 1 }] } });
     const out = await htmlAt(PATHS.priceChanges);
     expect(plain(out)).toContain("TSM Fans");
-    expect(out.split("me-dot").length - 1).toBe(1);
+    expect(out.split(`aria-label="${PARTS_WORDS.yourPlayer}"`).length - 1).toBe(1);
   });
 });

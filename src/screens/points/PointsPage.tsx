@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Backdrop, FinalTag, GoLink, GoWord, Hint, HINTS, LiveTag, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, WeekStep } from "../../parts";
+import { Backdrop, FinalTag, GoLink, GoWord, Hint, HINTS, LiveTag, ArrowLink, NONE, OverallLine, PageFrame, pointsOf, tierName, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { EmptySquad } from "../../rift";
 import "./points.css";
@@ -107,7 +107,7 @@ export function PointsPage({
             <p className="points__live">
               <LiveTag />
               <b>{liveGame(data.live.home, data.live.away, data.live.game)}</b>
-              <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+              <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>
             </p>
           )}
         </div>

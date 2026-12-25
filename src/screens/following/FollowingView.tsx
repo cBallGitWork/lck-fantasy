@@ -26,7 +26,7 @@ interface FollowingActions {
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
   return (
     <PageFrame screen="following" account={act.account}>
-      <GoLink go={{ to: PATHS.home }} className="following__back link-go">
+      <GoLink go={{ to: PATHS.home }} className="following__back arrow-link">
         {WORDS.back}
       </GoLink>
       <header className="following__head">

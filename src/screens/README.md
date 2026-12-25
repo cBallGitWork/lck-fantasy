@@ -10,7 +10,7 @@ So each screen's issue touches only its own folder:
 - Its files are named one way: the screen's own CSS and tests after its folder (`points.css`, `points.test.tsx`), a component's CSS after the component (`TransferCard.css`). A unit with tests of its own may have its own test file beside the folder's, named after it (`PointsCard.test.tsx`, `double-captain.test.tsx`). What a folder's tests share is in `<folder>.setup.tsx` (`pick-team.setup.tsx`).
 - Every word it shows lives in its `words.ts`.
 - Its own tests and its own made-up data live in its folder; data two screens share goes in `src/fixtures/`.
-- Links go through `GoLink`, `LinkGo` or the parts' `go` props, typed by `src/paths.ts`.
+- Links go through `GoLink`, `ArrowLink` or the parts' `go` props, typed by `src/paths.ts`.
 
 - `landing/`: what a visitor sees at the region's address, where a manager has Home (`src/app/router.tsx`): what Flol is, four steps and the key to the front door; in dev, `/?state=visitor`.
 - `home/`: Home, your team's name as its title.

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { MANAGER, WEEK4_SERIES as WEEK4 } from "../../fixtures/week3";
+import { SAMPLE_MANAGER, WEEK4_SERIES as WEEK4 } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { LCK_HUB } from "./fixtures";
@@ -9,7 +9,7 @@ import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";
 
-const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.teamName} tab={tab} />;
+const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={SAMPLE_MANAGER.teamName} tab={tab} />;
 
 const HEAD = ["Schedule", "Split 1 2027", "Deadline", "Wed 7:45am", "3d 19h 35m"];
 const TABS = ["Fixtures", "Results", "Standings", "Teams"];
@@ -129,7 +129,7 @@ describe("each state renders from the fixture, in the picture's order", () => {
 });
 
 describe("the new look's layout (approved/lck-hub/, What binds)", () => {
-  const week4 = () => html(<LckHub data={LCK_HUB} account={MANAGER.teamName} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />);
+  const week4 = () => html(<LckHub data={LCK_HUB} account={SAMPLE_MANAGER.teamName} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />);
   /** The row of the series `home` hosts on `date`, from its link to its `›`. */
   const rowOf = (out: string, id: string) => out.slice(out.indexOf(`href="/series/${id}"`)).split("›")[0]!;
 
@@ -150,7 +150,7 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
 
   test("opening the lineup's week lights the time of each series one of your starters plays, and marks him on his team's outer side", () => {
     const out = week4();
-    expect(text(<LckHub data={LCK_HUB} account={MANAGER.teamName} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />)).toContain("‹Week 4›");
+    expect(text(<LckHub data={LCK_HUB} account={SAMPLE_MANAGER.teamName} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />)).toContain("‹Week 4›");
     const lit = [...out.matchAll(/lck-hub__time--lit/g)].length;
     expect(lit).toBeGreaterThan(0);
     expect(lit).toBeLessThan(WEEK4.length);
@@ -174,7 +174,7 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
     const series = WEEK4[0]!;
     type Starters = NonNullable<LckHubData["yours"]>["starters"];
     const rowWith = (starters: Starters) =>
-      rowOf(html(<LckHub data={{ ...LCK_HUB, yours: { ...LCK_HUB.yours!, starters } }} account={MANAGER.teamName} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />), series.id);
+      rowOf(html(<LckHub data={{ ...LCK_HUB, yours: { ...LCK_HUB.yours!, starters } }} account={SAMPLE_MANAGER.teamName} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />), series.id);
     const pair = (team: string): Starters => [
       { team, name: "Plain", role: "top" },
       { team, name: "Marked", role: "mid", captain: true },
@@ -193,7 +193,7 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
   test("the marks are for the lineup's stage and week: a week of the same name in another stage carries none", () => {
     const groups = LCK_HUB.stages[0]!;
     const twoStages: LckHubData = { ...LCK_HUB, stages: [groups, { ...groups, name: "Second" }] };
-    const at = (stage: number) => html(<LckHub data={twoStages} account={MANAGER.teamName} state={{ ...startHub(twoStages), stage, fixturesWeek: 1 }} />);
+    const at = (stage: number) => html(<LckHub data={twoStages} account={SAMPLE_MANAGER.teamName} state={{ ...startHub(twoStages), stage, fixturesWeek: 1 }} />);
     expect(at(0)).toContain("lck-hub__time--lit");
     expect(at(1)).toContain("Week 4");
     expect(at(1)).not.toContain("lck-hub__time--lit");
@@ -337,7 +337,7 @@ describe("the address keeps the view, so closing a card comes back to its link (
 });
 
 test("when the news source can't be reached, the headlines hide, with no error (Craig, 9 Dec 2026)", () => {
-  const out = text(<LckHub data={{ ...LCK_HUB, news: null }} account={MANAGER.teamName} />);
+  const out = text(<LckHub data={{ ...LCK_HUB, news: null }} account={SAMPLE_MANAGER.teamName} />);
   expect(out).not.toContain(LCK_HUB.news!.headlines[0]!.headline);
   expect(out).not.toContain(LCK_HUB.news!.source);
   expect(out).toContain(LCK_HUB.title);

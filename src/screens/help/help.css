@@ -380,7 +380,7 @@
   padding: var(--s-5) 0;
   font-size: var(--size-lead);
 }
-/* A link's look (LinkGo's): bold, a rule in the act colour under it. */
+/* A link's look (ArrowLink's): bold, a rule in the act colour under it. */
 .help__pager-link {
   font-weight: var(--w-bold);
   text-decoration: underline;

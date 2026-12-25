@@ -215,7 +215,7 @@ test("Slots view, Faker tapped, no changes: the picture's content in its order (
   expect(markup.match(/aria-label="Play /g)).toHaveLength(1);
   expect(hovers(markup)).toContainEqual(["Double Captain", "A second Captain; both score ×2"]);
   expect(out).not.toMatch(/\d left/);
-  expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
+  expect(markup).not.toMatch(/class="arrow-link[^"]*" href="\/transfers"/);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
   // Every series opens its own page.
   expect(markup.match(/class="series-mirror__go"/g)).toHaveLength(10);

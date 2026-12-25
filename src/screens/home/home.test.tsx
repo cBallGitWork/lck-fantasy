@@ -277,7 +277,7 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
 
   test("Cheer sent and the cheer key are words, never figures", () => {
     expect(LIVE).toContain('<span class="home__feed-key">Cheer sent</span>');
-    expect(LIVE).toMatch(/<button type="button" class="home__feed-key link-go key-bare hit-target" aria-label="Cheer or jeer Chovy Was Right There">Cheer \/ Jeer<\/button>/);
+    expect(LIVE).toMatch(/<button type="button" class="home__feed-key arrow-link key-bare hit-target" aria-label="Cheer or jeer Chovy Was Right There">Cheer \/ Jeer<\/button>/);
   });
 });
 

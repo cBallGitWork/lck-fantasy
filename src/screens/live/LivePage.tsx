@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { DOT, PageFrame, pointsOf, score as scoreText, useAnnounceChange } from "../../parts";
 import { BugFinal, BugNow, LiveHead } from "./Head";
-import { PointsPanel } from "./Panel";
+import { PointsPanel } from "./PointsPanel";
 import { NextScreen, Screen, StreamPicker } from "./Stage";
-import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, Panel, Picker, WeekTotal } from "./types";
+import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, PointsPanelData, Picker, WeekTotal } from "./types";
 import { WORDS } from "./words";
 // After the parts' and the Rift's CSS, so the page's own sizes for a shirt tile and a role's icon win; live.css last, for the phone's sizes.
 import "./head.css";
-import "./panel.css";
+import "./PointsPanel.css";
 import "./stage.css";
 import "./live.css";
 
@@ -19,7 +19,7 @@ export const liveNews = (bug: LiveBug, week: WeekTotal) => `${bug.home} ${scoreT
  * stream with its picker in the main column, and your players in the 420 column beside it. No side column of the
  * frame's: on a phone the stream stands between the head's two sides.
  */
-function LiveFrame({ account, stage, bug, screen, picker, panel, down, seriesLive = true }: { account: string; stage?: string; bug?: ReactNode; screen: ReactNode; picker: Picker; panel: Panel; down?: boolean; seriesLive?: boolean }) {
+function LiveFrame({ account, stage, bug, screen, picker, panel, down, seriesLive = true }: { account: string; stage?: string; bug?: ReactNode; screen: ReactNode; picker: Picker; panel: PointsPanelData; down?: boolean; seriesLive?: boolean }) {
   return (
     <PageFrame screen="live" active="live" account={account} seriesLive={seriesLive}>
       <div className="live">

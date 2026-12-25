@@ -35,7 +35,7 @@ Keys, links, tabs, sheets and fields.
 - `WeekArrow.tsx`: `WeekStep`, `‹ Week 3 ›` on every page that steps through weeks; each `WeekArrow` a 32px key, a link or a button, disabled where there is no week that way; `quiet` is the new look's pair of quiet outlined keys, 44 square.
 - `ViewToggle.tsx`: butted keys, the chosen one on paper (`Rift view | Card view`); `filled`, the new look's filter, one filled strip with its chosen cell underlined (Stats' roles).
 - `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word, and any mark after it (Settings' dot); `display`, a page's own tabs in display capitals (Stats); `band`, those on a band, sharing a phone's width; `TabPanel`, the chosen one's section.
-- `LinkGo.tsx`: a link, bold with a rule in the act colour under it, ending `›` (`go`), or `↗` leaving Flol (`out`); `GoWord`, its words inside a larger link.
+- `ArrowLink.tsx`: a link, bold with a rule in the act colour under it, ending `›` (`go`), or `↗` leaving Flol (`out`); `GoWord`, its words inside a larger link.
 - `GoLink.tsx`: a link inside Flol through the router, typed by `src/paths.ts` (`Go`).
 - `Menu.tsx`: a key that opens a list of links and actions (a league's Admin menu; the account menu once its items are settled); `fromLeft`, its list starts at the key's left (the front door's Sort).
 - `Modal.tsx`: a sheet (544) over a dimmed page; ✕, Esc, focus kept inside. A sheet shows its title. `full` is the full player card's: a sheet 1184 wide at the page's top, the whole screen on a phone, its top row the `name` it is given (shown on a phone) and Close as a quiet key. `wide` is Compare's, 1280 wide; `act` is a key beside Close in the phone's top row.

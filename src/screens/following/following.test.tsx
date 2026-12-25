@@ -26,7 +26,7 @@ describe("the page (approved/following/1440.png)", () => {
   test("the head shows the title, then the two counts, each a key that opens its list", () => {
     expectInOrder(out, ["Following", "Following 3 of 50 ›", "Followers 5 ›"]);
     expect(markup.match(/<button type="button" class="following__count key-bare">/g)).toHaveLength(2);
-    expect(markup).toMatch(/<a class="following__back link-go[^>]*href="\/"/);
+    expect(markup).toMatch(/<a class="following__back arrow-link[^>]*href="\/"/);
     expect(out).toContain("‹ Home");
   });
 

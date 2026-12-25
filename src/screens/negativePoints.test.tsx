@@ -16,7 +16,7 @@ import { FollowingView } from "./following/FollowingView";
 import { Home } from "./home";
 import { HOME_IDLE, HOME_LIVE } from "./home/fixtures";
 import { LIVE_NOW } from "./live/fixtures";
-import { LiveNow } from "./live/Live";
+import { LiveNow } from "./live/LivePage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./pick-team/fixtures";
 import { PickTeamView } from "./pick-team/PickTeam";
 import { CARD_FROM_POINTS } from "./player-card/fixtures";

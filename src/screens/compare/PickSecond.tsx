@@ -61,7 +61,7 @@ export function PickSecond({
         </section>
       ))}
       {showMore && (
-        <button type="button" className="compare__more link-go key-bare" onClick={widen}>
+        <button type="button" className="compare__more arrow-link key-bare" onClick={widen}>
           {moreRoles(first.role)}
         </button>
       )}

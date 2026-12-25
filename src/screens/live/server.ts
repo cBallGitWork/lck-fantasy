@@ -8,7 +8,7 @@ import { scoredWeek, type MyPick, type MyWeek } from "../../server/myPoints";
 import { splitName } from "../../server/week";
 import { headFigures, type WeekFigures } from "../../server/weekFigures";
 import { MS_PER_MINUTE } from "../../../shared/time";
-import type { FinalBug, LiveBug, NextSeries, Panel, PanelPlayer, RestPlayer, WeekSeries } from "./types";
+import type { FinalBug, LiveBug, NextSeries, PointsPanelData, PanelPlayer, RestPlayer, WeekSeries } from "./types";
 
 /** The series on the stage: the one being played, else the week's last. */
 export const onStage = ({ series }: ShownWeek): ShownSeries | undefined => series.find((one) => one.live !== undefined) ?? series.at(-1);
@@ -46,7 +46,7 @@ function weekSeriesOf(team: string, { series, toCome }: ShownWeek, zone: string)
 }
 
 /** The panel: the week's total, then who scores for the manager in the series on the stage, and the rest of them with their week's series, each day in `zone`. */
-export function panelOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null, zone: string): Panel {
+export function panelOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null, zone: string): PointsPanelData {
   const { total, starters, bench } = scoredWeek(week, games);
   const stage = onStage(games);
   const inSeries = (one: MyPick) => one.played.find(({ series }) => series === stage)?.pick;

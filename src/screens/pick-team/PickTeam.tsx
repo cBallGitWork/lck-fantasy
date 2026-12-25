@@ -6,7 +6,7 @@ import { Buffs } from "./Buffs";
 import type { PickPlayer, PickStats, PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
 import { canSave, changeCount, pickNews, pickReducer, DOUBLE_CAPTAIN, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
-import { PlayerCard, PlayerFoot } from "./PlayerCard";
+import { PickCard, PickFoot } from "./PickCard";
 import { Bench, Starters } from "./slots";
 import { VIEWS } from "./views";
 import { changes as changesWord, WORDS } from "./words";
@@ -61,7 +61,7 @@ export function PickTeamView({ data, state, dispatch, locked = false, withSeries
           )}
         </div>
         <div className="pick-team__side">
-          {selected && withSeries(selected, (last3) => <PlayerCard state={state} dispatch={dispatch} player={selected} last3={last3} />)}
+          {selected && withSeries(selected, (last3) => <PickCard state={state} dispatch={dispatch} player={selected} last3={last3} />)}
           <Buffs {...props} />
         </div>
       </div>
@@ -83,7 +83,7 @@ function SaveRow({ data, state, dispatch, locked }: ViewProps & { locked: boolea
       aside="pickCard"
       label={WORDS.saveLabel}
       count={changes > 0 ? changesWord(changes) : state.justSaved ? WORDS.saved : WORDS.noChanges}
-      over={selected && changes === 0 ? <PlayerFoot state={state} dispatch={dispatch} player={selected} /> : undefined}
+      over={selected && changes === 0 ? <PickFoot state={state} dispatch={dispatch} player={selected} /> : undefined}
       apart={
         // With nothing to clear Reset stands grey, as the picture, and does nothing.
         <button type="button" className={cx("pick-team__reset key-bare hover-line", changes === 0 && "pick-team__reset--idle")} onClick={() => dispatch({ type: "reset" })}>

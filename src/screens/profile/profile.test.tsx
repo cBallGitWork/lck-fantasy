@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { MANAGERS, TOP_MANAGER } from "../../fixtures/managers";
-import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS, MANAGER } from "../../fixtures/week3";
+import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/week3";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { buffEffect, captainTimes } from "./buffs";
 import { PROFILE, TOP_PROFILE, type PointsWeek, type ProfileData } from "./fixtures";
@@ -11,7 +11,7 @@ import { WORDS } from "./words";
 import { nextFollow, Profile, type ProfileTab } from ".";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={MANAGER.teamName} initialTab={tab} initialWeek={week} />
+  <Profile data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
 );
 
 /** The profile with its Week 3 changed. */
@@ -230,10 +230,10 @@ test("her country's flag stands by her team's name in the head, named, and nowhe
 });
 
 test("no manager's own name is drawn on the profile, in any tab, a label or a hover text: a manager is their team's name (spec/08)", async () => {
-  const names = [MANAGER.name, TOP_MANAGER.name, ...Object.values(MANAGERS).map((m) => m.name)];
+  const names = [SAMPLE_MANAGER.name, TOP_MANAGER.name, ...Object.values(MANAGERS).map((m) => m.name)];
   const pages = [
     ...(["Points", "History", "Transfers"] as const).flatMap((tab) => [html(page(tab)), html(page(tab, TOP_PROFILE))]),
-    html(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={MANAGER.teamName} />),
+    html(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={SAMPLE_MANAGER.teamName} />),
     await htmlAt(`/manager/${PROFILE.manager.id}`),
     await htmlAt(`/manager/${TOP_MANAGER.id}`),
   ];
@@ -247,7 +247,7 @@ test("no manager's own name is drawn on the profile, in any tab, a label or a ho
 });
 
 test("the team's name is drawn once, whatever hangul the manager has set (spec/13; Craig, 17 Nov 2026)", () => {
-  for (const hangul of ["", MANAGER.hangul]) {
+  for (const hangul of ["", SAMPLE_MANAGER.hangul]) {
     const markup = html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, hangul } }));
     expect(markup).not.toContain("hangul-banner");
     // Drawn once, in the head; the phone's foot bar is named for it too, for a screen reader.

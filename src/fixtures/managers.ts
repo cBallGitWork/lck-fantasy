@@ -5,7 +5,7 @@
 import { sum } from "../../shared/sum";
 import type { SquadSlot } from "../rift";
 import { isBench } from "../rift/roles"; // Not the index: it would load the Rift's styles after a screen's own.
-import { DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS, MANAGER } from "./competition";
+import { DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS, SAMPLE_MANAGER } from "./competition";
 import { weekPointsOf } from "./players";
 
 export interface MadeUpManager {
@@ -30,7 +30,7 @@ export const MANAGERS = {
 /** Each manager's country in Leagues' tables, for his flag (spec/16, Flags): the sample manager's and MANAGERS', then the
  *  rest, as the flags picture's (`approved/regions/flags-leagues.html`) and made up past it. */
 const COUNTRY_OF: Record<string, string> = {
-  [MANAGER.name]: MANAGER.country,
+  [SAMPLE_MANAGER.name]: SAMPLE_MANAGER.country,
   ...Object.fromEntries(Object.values(MANAGERS).map((m) => [m.name, m.country])),
   "Liam Byrne": "Ireland",
   "Chris Lee": "United Kingdom",

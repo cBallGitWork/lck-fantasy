@@ -1,4 +1,4 @@
-import { Backdrop, type Column, cx, Empty, GoLink, LinkGo, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, SectionHead, ShirtTile, Table, Time, weekName, WeekStep } from "../../parts";
+import { Backdrop, type Column, cx, Empty, GoLink, ArrowLink, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, SectionHead, ShirtTile, Table, Time, weekName, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { PriceMove, PriceWeek } from "./types";
@@ -85,7 +85,7 @@ export function PriceChangesPage({
                 {WORDS.changed} <Time local={week.set.local} />
               </span>
             )}
-            {howPricesMove && <LinkGo go={howPricesMove}>{WORDS.howPricesMove}</LinkGo>}
+            {howPricesMove && <ArrowLink go={howPricesMove}>{WORDS.howPricesMove}</ArrowLink>}
           </div>
         </div>
         <div className="price-changes__scene">

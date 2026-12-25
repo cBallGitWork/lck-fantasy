@@ -3,7 +3,7 @@ import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewTogg
 import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
 import "./LeagueHead.css";
-import { CalendarMark } from "./Marks";
+import { CalendarMark } from "./LeagueMark";
 import { Pager } from "./Pager";
 import { QuietKey } from "./QuietKey";
 import { COLUMN, Standings, TABLE, type Removing } from "./Standings";

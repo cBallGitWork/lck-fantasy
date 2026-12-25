@@ -32,7 +32,7 @@ export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
 export { LeaveGuard, LeaveSheet, leavesPage } from "./controls/LeaveGuard";
-export { GoWord, LinkGo } from "./controls/LinkGo";
+export { GoWord, ArrowLink } from "./controls/ArrowLink";
 export { MainAction, MainLink } from "./controls/MainAction";
 export { Yours } from "./display/Yours";
 export { RegionBadge } from "./display/RegionBadge";

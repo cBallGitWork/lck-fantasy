@@ -1,5 +1,5 @@
 /* A link (plate.md, Parts): bold, a rule in the act colour under it, ending `›`. Data never has either. */
-.link-go {
+.arrow-link {
   display: inline-flex;
   align-items: center;
   gap: 0 var(--s-1);
@@ -13,16 +13,16 @@
   white-space: pre;
 }
 /* Hovered, the rule takes the words' colour. */
-.link-go:hover {
+.arrow-link:hover {
   text-decoration-color: currentColor;
 }
 /* The phone: 44 tall (plate.md, Accessibility). */
 @media (max-width: 600px) {
-  .link-go {
+  .arrow-link {
     min-height: var(--m-target-phone);
   }
 }
 /* A link's words inside a larger link (`GoWord`): the cell is the target, so the words take no height of their own. */
-.link-go--word {
+.arrow-link--word {
   min-height: 0;
 }

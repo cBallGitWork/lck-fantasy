@@ -1,7 +1,6 @@
-# The local gate, on every pull request and on main: `npm run verify` (the hook tests and the doc checks) and
-# actionlint over the workflows. The job named `verify` is the result the `main` ruleset requires
-# (docs/PIPELINE.md). The repo has no app yet, so there is no build and no smoke job: they go where the comment
-# at the bottom says. Until package.json exists, `npm run verify` is skipped with a notice and the job stays green.
+# The local gate, on every pull request and on main: `verify` runs `npm run verify` (the doc and hook checks, lint,
+# types and tests) and actionlint over the workflows, and `build` makes the production bundle, so a break shows here
+# before Vercel. The `main` ruleset requires `verify` (docs/PIPELINE.md).
 # Actions pinned to the SHAs claude-build.yml uses.
 name: verify
 
@@ -20,7 +19,6 @@ concurrency:  # a newer push to a pull request cancels its older run; a run on m
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  DEFAULT_NODE: 24  # used until the repo has an .nvmrc
   # actionlint checks every workflow, and the shell in its `run:` blocks through shellcheck, at warning and above.
   # Pinned, and its download checked against the release's checksum.
   ACTIONLINT_VERSION: 1.7.12
@@ -35,27 +33,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           fetch-depth: 0  # origin/main and the branch's commits, for checks that read git history
-      - id: repo
-        name: See what the repo has
-        run: |
-          if [ -f package.json ]; then echo "package=true" >> "$GITHUB_OUTPUT"; else
-            echo "package=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No package.json yet: \`npm run verify\` is skipped. Only actionlint runs."
-          fi
-          if [ -f .nvmrc ]; then echo "node=$(tr -d 'v[:space:]' < .nvmrc)" >> "$GITHUB_OUTPUT"; else echo "node=$DEFAULT_NODE" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
-        if: steps.repo.outputs.package == 'true'
         with:
-          node-version: ${{ steps.repo.outputs.node }}
+          node-version-file: .nvmrc
       # the hook checks run on the runner's own bash, python3, git and jq: say which
-      - if: steps.repo.outputs.package == 'true'
-        run: bash --version | head -1 && python3 --version && git --version && jq --version
-      - name: Install
-        if: steps.repo.outputs.package == 'true'
-        run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-      - name: npm run verify
-        if: steps.repo.outputs.package == 'true'
-        run: npm run verify
+      - run: bash --version | head -1 && python3 --version && git --version && jq --version
+      - run: npm ci
+      - run: npm run verify
       # the metered API key is out of every workflow (claude-build.yml's header): builds bill the subscription only
       - name: No workflow reads the metered API key
         run: |
@@ -71,5 +55,16 @@ jobs:
           shellcheck --version | sed -n 2p
           ./actionlint -color
 
-  # When the app exists, its jobs go here, beside `verify`: `build` (the production bundle) and `smoke` (the app
-  # loaded in a browser). Add `smoke` to the `main` ruleset's required checks then (docs/PIPELINE.md).
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run build
+
+  # `smoke` (the app loaded in a browser) goes here. Add it to the `main` ruleset's required checks then
+  # (docs/PIPELINE.md).

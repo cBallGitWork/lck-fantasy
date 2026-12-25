@@ -189,8 +189,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Rises and falls side by side. A rise is green, a fall red, on every screen that shows a
     price move, in both regions (Craig, 23 Dec 2026: "keep arrows the same, green and red", over
     16 Nov's Korean red and blue).
-  - Each row: player, team and role, the price before and after, and owned. A dot marks your
-    own players. Titled by the gameweek the prices are for ("Gameweek 4 prices"), with when they
+  - Each row: player, team and role, the price before and after, and owned. Your own players'
+    rows have a bar at the left and a lifted ground, as on Stats (the picture, Craig, 25 Dec 2026).
+    Titled by the gameweek the prices are for ("Gameweek 4 prices"), with when they
     were set; no next move, no filters, no explainer lines (Craig, 15 Nov 2026). The picture is
     `docs/design/approved/price-changes/`.
   - Before the first move: "No moves yet", and no Set line (Craig, 17 Nov 2026).

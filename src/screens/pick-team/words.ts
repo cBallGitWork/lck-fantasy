@@ -49,7 +49,8 @@ export const { among } = CARD_WORDS;
 
 /** Why the server refused a save, by its rule (convex/squads/weekStore.ts). The page keeps the changes. */
 export const SAVE_REFUSED = {
-  signedOut: "Not saved. Log in again, then save.",
+  /** Log in opens with it; once back, the save goes through (spec/12). */
+  signedOut: "Not saved yet. Log in and it saves.",
   noEntry: "Not saved. Pick a team first.",
   deadlinePassed: "Not saved. The deadline has passed.",
   notOpen: "Not saved. This week isn't open yet.",

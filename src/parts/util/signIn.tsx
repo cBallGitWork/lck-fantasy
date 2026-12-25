@@ -28,7 +28,17 @@ export interface SignIn {
   signOut: () => Promise<void>;
 }
 
-type TabStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+export type TabStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** This tab's storage, which a sign-in's trip to the provider and back keeps; undefined where the browser blocks it. */
+export function tabStorage(): Storage | undefined {
+  try {
+    return typeof sessionStorage === "undefined" ? undefined : sessionStorage;
+  } catch (error) {
+    console.error("This browser blocks the tab's storage:", error);
+    return undefined;
+  }
+}
 
 /** The tab's storage key for the provider a sign-in left for. */
 const TRIED_KEY = "flol.signInTried";

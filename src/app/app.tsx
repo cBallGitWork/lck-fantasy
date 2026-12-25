@@ -4,7 +4,7 @@ import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { StrictMode, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { REGION_SEASON } from "../../shared/region";
-import { browserStorage, keepTried, SignInProvider, unfinishedSignIn } from "../parts";
+import { browserStorage, keepTried, SignInProvider, tabStorage, unfinishedSignIn } from "../parts";
 import { router } from "./router";
 
 /** Said once when the app starts without Convex. */
@@ -21,16 +21,6 @@ export function convexClient(convexUrl: string | undefined): ConvexReactClient |
 
 /** Where a sign-in comes back to: the page it left from. */
 const here = () => window.location.pathname + window.location.search;
-
-/** This tab's storage; undefined where the browser blocks it, so a sign-in turned away isn't explained but still works. */
-function tabStorage(): Storage | undefined {
-  try {
-    return typeof sessionStorage === "undefined" ? undefined : sessionStorage;
-  } catch (error) {
-    console.error("This browser blocks the tab's storage:", error);
-    return undefined;
-  }
-}
 
 /** Convex Auth's sign-in, handed to the screens (`useSignIn`): the providers open, and whether this
  *  browser is signed in, which it stays until Sign out (spec/09, Signing in again). */

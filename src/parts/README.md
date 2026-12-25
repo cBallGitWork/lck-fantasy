@@ -73,7 +73,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `Flag.tsx`: a country's flag, from `data/flags/<country>.svg`, named on hover: a country league's, and a manager's in league tables and on the profile (spec/16, Flags); a dashed box where none is drawn.
 - `Cake.tsx`: a cake after a name in his birthday's gameweek, on every screen (spec/13, Birthday week); nothing otherwise.
 - `BirthdayBanner.tsx`: the band across a card's top in its player's or coach's birthday week.
-- `TeamBar.tsx`: a small bar of a team's own kit colour before its code, wherever a list names a team; the first kit colour that shows on the ground (`data/<region>/teams.json`).
+- `TeamBar.tsx`: a small bar of the team's colour (`colour` in `data/<region>/teams.json`) before its code, wherever a list names a team, with an edge that holds a pale one off the LEC's ground.
 - `Hangul.tsx`: a name's hangul beside it, read out as Korean; nothing in the LEC (spec/16).
 - `HangulBanner.tsx`: a team name in hangul as a banner in the favourite team's colours: Home's head and the profile's top (spec/13); nothing in the LEC.
 - `TeamCode.tsx`: a team's bar, then its code, wherever a row names a team; `wide` is Transfers' 6px bar.

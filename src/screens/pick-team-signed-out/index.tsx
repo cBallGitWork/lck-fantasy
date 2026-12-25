@@ -1,4 +1,4 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
@@ -90,7 +90,7 @@ function Shut({ loading }: { loading: boolean }) {
  * to Pick Team, its guest squad dropped (spec/09, Signing in again). A league link opened on the way
  * sends the manager on to Join a league with its code in instead (spec/08, Private leagues). A closed
  * test's invite link (`/invite/$code`) opens it too, its code kept for Save team to send (spec/10). Between the splits
- * nobody can pick, so it is the break's page until picking opens (spec/09). A manager with no team for the split picks his next one here (spec/03).
+ * nobody can pick, so until picking opens a visitor goes to the landing page and a signed-in manager with no team gets the break's page (spec/09). A manager with no team for the split picks his next one here (spec/03).
  */
 function ServerFrontDoor() {
   const guest = useGuest();
@@ -130,6 +130,8 @@ function ServerFrontDoor() {
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
   if (read === undefined || between === undefined || (hasTeam === true && anew === null)) return <Shut loading />;
   if (between !== null) {
+    // Nobody can pick, so a visitor has nothing to do here: the landing page says when picking opens.
+    if (guest.signIn.signedOut) return <Navigate to={PATHS.home} replace />;
     const { over, next, teams } = between;
     return <FrontDoorBreak {...{ over, next }} favouriteTeams={teams.map(({ id, code }) => teamOption(id, code))} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
   }

@@ -65,6 +65,9 @@ export const weekName = (week: number) => `Week ${week}`;
 /** A week's series' title, on Home: `Week 3 series`. */
 export const weekSeries = (week: number) => `${weekName(week)} series`;
 
+/** `Week 4 lineup`: the lineup's title. */
+export const lineupTitle = (week: number) => `${weekName(week)} lineup`;
+
 /** `EO 40%`: a player's effective ownership for the week, on Series and his card (Craig, 9 Dec 2026). */
 export const eoOf = (pct: string) => `EO ${pct}`;
 

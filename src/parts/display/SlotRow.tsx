@@ -1,0 +1,27 @@
+import type { ReactNode } from "react";
+import { SectionHead } from "../frame/SectionHead";
+import { HEADS } from "../words";
+import "./SlotRow.css";
+
+/** The week's lineup, the same on every page (approved/home/, What binds 3): its name on a band, then the seven in one row of equal columns; rows on a phone. `after` stands by its name (a tag). */
+export function SlotRow({ title, after, children }: { title: string; after?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="slot-row" aria-label={title}>
+      <SectionHead band>
+        {title}
+        {after}
+      </SectionHead>
+      <div className="slot-row__slots">{children}</div>
+    </section>
+  );
+}
+
+/** The bench under it: one strip, its name, then its players side by side; on a phone its name is on a band over their rows. */
+export function BenchStrip({ children }: { children: ReactNode }) {
+  return (
+    <section className="slot-bench" aria-label={HEADS.bench}>
+      <h2 className="slot-bench__name">{HEADS.bench}</h2>
+      {children}
+    </section>
+  );
+}

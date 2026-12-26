@@ -1,10 +1,9 @@
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { captainHint, DOT, Hint, HINTS, money, oneDecimal, orNone, SectionHead, StarterSlot, type SlotState } from "../../parts";
-import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
+import { BenchStrip, captainHint, DOT, Hint, HINTS, money, oneDecimal, lineupTitle, orNone, SlotRow, StarterSlot, type SlotState } from "../../parts";
+import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { isCaptain, seriesLines, type ViewProps } from "./format";
 import { DOUBLE_CAPTAIN, swapIds } from "./model";
-import { WORDS } from "./words";
 
 /**
  * Where each slot stands after a tap (approved/pick-team/, What binds 5): the tapped one, those he can swap with,
@@ -52,21 +51,15 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
   );
 }
 
-/** The seven starters, in the lineup's order (What binds 3): the five roles, then, a little apart, the Flex and the Coach. */
+/** The seven starters, in the lineup's order, as Home draws them. */
 export function Starters(props: ViewProps) {
   const stateOf = slotState(props);
-  const group = (name: string, slots: readonly SquadSlot[]) => (
-    <div className={name}>
-      {slots.map((slot) => (
+  return (
+    <SlotRow title={lineupTitle(props.data.weekNumber)}>
+      {LINEUP_ORDER.map((slot) => (
         <Slot key={slot} {...props} slot={slot} stateOf={stateOf} />
       ))}
-    </div>
-  );
-  return (
-    <section className="pick-team__slots" aria-label={WORDS.starters}>
-      {group("pick-team__roles", LINEUP_ORDER.slice(0, ROLE_KEYS.length))}
-      {group("pick-team__apart", LINEUP_ORDER.slice(ROLE_KEYS.length))}
-    </section>
+    </SlotRow>
   );
 }
 
@@ -74,15 +67,10 @@ export function Starters(props: ViewProps) {
 export function Bench(props: ViewProps) {
   const stateOf = slotState(props);
   return (
-    <section className="pick-team__bench" aria-labelledby="pick-team-bench">
-      <SectionHead band id="pick-team-bench">
-        {WORDS.bench}
-      </SectionHead>
-      <div className="pick-team__bench-rows">
-        {BENCH_SLOTS.map((slot, i) => (
-          <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} stateOf={stateOf} />
-        ))}
-      </div>
-    </section>
+    <BenchStrip>
+      {BENCH_SLOTS.map((slot, i) => (
+        <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} stateOf={stateOf} />
+      ))}
+    </BenchStrip>
   );
 }

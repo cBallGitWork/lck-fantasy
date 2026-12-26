@@ -287,28 +287,13 @@
   height: var(--size-sub);
 }
 .starter-slot--short .starter-slot__who {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s-2) var(--s-1);
-  margin: var(--s-3) var(--s-1) 0;
-}
-.starter-slot--short .starter-slot__who > .team-bar {
-  align-self: stretch;
-}
-.starter-slot--short .starter-slot__names {
-  display: contents;
-}
-.starter-slot--short .starter-slot__team {
-  padding-left: var(--s-1);
+  margin: var(--s-3) var(--s-2) 0;
 }
 .starter-slot--short .starter-slot__name {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: var(--size-sub);
+  font-size: var(--size-body);
 }
 .starter-slot--short .starter-slot__series {
-  margin: var(--s-2) var(--s-1) 0;
+  margin: var(--s-2) var(--s-2) 0;
 }
 .starter-slot--short .starter-slot__series > li {
   gap: var(--s-1);
@@ -321,7 +306,7 @@
   width: var(--s-6);
 }
 .starter-slot--short .starter-slot__figures {
-  margin: 0 var(--s-1);
+  margin: 0 var(--s-2);
 }
 /* With a key of its own (approved/front-door/) the page's list leaves the slots less room: the words step down with the
    slot's width, so the longest name and code stay inside it. */
@@ -349,7 +334,6 @@
 }
 .starter-slot--tapped {
   z-index: 2;
-  transform: translateY(calc(-1 * var(--m-slot-rise)));
 }
 .starter-slot--tapped + .starter-slot,
 .starter-slot--swap + .starter-slot {

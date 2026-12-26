@@ -226,7 +226,7 @@ export function TransfersPage(props: TransfersPageProps) {
               />
             )}
           </div>
-          <Starters {...squadProps} />
+          <Starters {...squadProps} title={`${props.week} lineup`} />
           <Bench {...squadProps} />
           {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} {...cardKey(card)} />)}
         </div>

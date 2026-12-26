@@ -1,0 +1,53 @@
+/* The week's lineup and its bench, the same on every page (approved/home/, What binds 3). */
+.slot-row > .section-head {
+  margin-bottom: 0;
+}
+.slot-row__slots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.slot-bench {
+  display: grid;
+  grid-template-columns: auto;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: stretch;
+  background: var(--strip);
+}
+.slot-bench__name {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--s-4);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+}
+/* A window narrower than the top bar: a row a player, under the name. */
+@media (max-width: 1240px) {
+  .slot-bench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+  .slot-bench__name {
+    padding: var(--s-3) var(--s-4) var(--s-1);
+  }
+}
+@media (max-width: 1000px) {
+  .slot-row__slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .slot-row__slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slot-bench {
+    background: none;
+  }
+  .slot-bench__name {
+    padding: var(--s-3) var(--s-4);
+    background: var(--strip);
+  }
+}

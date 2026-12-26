@@ -151,7 +151,6 @@ export function StarterSlot({
       {news && <NewsStrip news={news} className="starter-slot__tag" />}
       <div className="starter-slot__who">
         <TeamBar team={team} wide />
-        {short && !brief && benchOrder === undefined && <Crest team={team} size="crestCell" />}
         <div className="starter-slot__names">
           <span className="starter-slot__team">{team}</span>{" "}
           <span className="starter-slot__name">

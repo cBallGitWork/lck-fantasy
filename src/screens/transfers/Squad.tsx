@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { EmptySlot, firstClick, formatWon, QuietKey, SectionHead, StarterSlot } from "../../parts";
-import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, RoleIcon, type PersonRole, type SquadSlot } from "../../rift";
+import { BenchStrip, EmptySlot, firstClick, formatWon, QuietKey, SlotRow, StarterSlot } from "../../parts";
+import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, type PersonRole, type SquadSlot } from "../../rift";
 import type { SlotHolder } from "./lineup";
 import type { Fixture } from "./weekAgainst";
 import { benchPlace, buyA, flexPlays, WORDS } from "./words";
@@ -69,35 +69,24 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
   );
 }
 
-/** The seven starters in one row, a column a slot (What binds 1): five roles, a gap, then the Flex and the Coach. */
-export function Starters(props: SquadProps) {
-  const group = (name: string, slots: readonly SquadSlot[]) => (
-    <div className={name}>
-      {slots.map((slot) => (
+/** The seven starters, as Home draws them. */
+export function Starters({ title, ...props }: SquadProps & { title: string }) {
+  return (
+    <SlotRow title={title}>
+      {LINEUP_ORDER.map((slot) => (
         <Slot key={slot} {...props} slot={slot} />
       ))}
-    </div>
-  );
-  return (
-    <section className="transfers__slots" aria-label={WORDS.starters}>
-      {group("transfers__roles-row", LINEUP_ORDER.slice(0, ROLE_KEYS.length))}
-      {group("transfers__apart", LINEUP_ORDER.slice(ROLE_KEYS.length))}
-    </section>
+    </SlotRow>
   );
 }
 
-/** The bench under them, its head on a band (What binds 1): two thin rows side by side, each his order, role, shirt, team and name, both series, price and `×`. */
+/** The bench under them: each his order, role, shirt, team and name, both series, price and `×`. */
 export function Bench(props: SquadProps) {
   return (
-    <section className="transfers__bench" aria-labelledby="transfers-bench">
-      <SectionHead band id="transfers-bench" className="transfers__bench-title">
-        {WORDS.bench}
-      </SectionHead>
-      <div className="transfers__bench-rows">
-        {BENCH_SLOTS.map((slot, i) => (
-          <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} />
-        ))}
-      </div>
-    </section>
+    <BenchStrip>
+      {BENCH_SLOTS.map((slot, i) => (
+        <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} />
+      ))}
+    </BenchStrip>
   );
 }

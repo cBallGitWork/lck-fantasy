@@ -159,7 +159,7 @@ export {
   VERSUS,
   weekLine,
   weekName,
-  weekSeries,
+  lineupTitle, weekSeries,
   YOUR_TIME,
 } from "./words";
 // The new look's shared display parts (docs/design/approved/home/; issue 865).
@@ -172,6 +172,7 @@ export { OverallLine } from "./display/OverallLine";
 export { PlayerName } from "./display/PlayerName";
 export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/SeriesMirror";
 export { ShirtTile, takesPaleKeyline } from "./display/ShirtTile";
+export { BenchStrip, SlotRow } from "./display/SlotRow";
 export { StarterSlot, type SlotSeries, type SlotState } from "./display/StarterSlot";
 export { EmptySlot } from "./display/EmptySlot";
 export { SwapIcon, SwapMark } from "./display/SwapMark";

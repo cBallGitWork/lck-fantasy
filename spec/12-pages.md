@@ -336,16 +336,22 @@ Grilled 14 Nov 2026.
 - Make Captain shows only on a starter, never on the bench or the coach, as FPL
   ([spec/04](04-captain.md)). Any starter can be made Captain, one not starting this week
   included, as FPL; his card says Not starting (Craig, 17 Nov 2026).
-- On Transfers no row is greyed: a buy Flol refuses says why at the top of the player list, where + was pressed (Craig, 26 Nov 2026). Over the
-  budget is allowed while choosing; the budget turns red and Review and confirm is off, as FPL. So
-  a full team is the only refusal a buy shows for money or cap (Craig, 16 and 18 Nov 2026).
+- On Transfers no row is greyed: a buy or a `Put back` Flol refuses says why where it was pressed, on the
+  player's row or slot, and a player over the team cap says so on his row while a slot is open (Craig, 26 Dec 2026;
+  it was the top of the list, 26 Nov 2026). Over the budget is allowed while choosing; the budget turns red, the
+  page says by how much and the confirm is off, as FPL. So a full team is the only refusal a buy shows for money
+  or cap (Craig, 16 and 18 Nov 2026).
+- Transfers always shows every swap not confirmed yet, who goes and who comes, and its one filled key says the
+  next thing to do: choose a player, or review the transfers. With no free transfers left it says what the next
+  buy costs before it is made. A confirm says so on the page, with each swap, the cost and Undo (Craig, 26 Dec 2026).
+- On a phone, selling a player on Transfers opens the list over the page, on his role (Craig, 26 Dec 2026).
 - On Transfers at desktop width the tapped player's card is one strip under the squad, not over the
   page: his price and its last move, his season points, owned and next 3 series, Full card › for the
   rest, and the one key to sell or buy him (the picture, 25 Dec 2026). Before any tap it shows
-  the player just sold (Craig, 26 Nov 2026), his key reading `Put back`.
+  the player just sold (Craig, 26 Nov 2026), his key reading `Put back`, or the one just bought.
 - On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026).
-- A sold player's slot is a dashed empty slot with his role and `+`, as the front door's, and ↺
-  puts him back (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026).
+- A sold player's slot is a dashed empty slot with his role and `+`, as the front door's, his name, and
+  `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
   player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, and
   your own players are left out of it (Craig, 26 Nov 2026, approving the picture).

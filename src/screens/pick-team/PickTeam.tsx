@@ -111,6 +111,7 @@ export function PickTeamPage({
   team,
   now,
   onSave,
+  keptForLogIn = false,
   onView,
   withSeries,
 }: {
@@ -121,6 +122,8 @@ export function PickTeamPage({
   /** The clock, in ms. */
   now?: () => number;
   onSave?: (team: PickTeam) => Promise<SaveOutcome>;
+  /** A save is kept for after Log in, so the browser leaves for the provider without asking. */
+  keptForLogIn?: boolean;
   /** The chosen view, for the browser to remember (spec/12). */
   onView?: (view: PickView) => void;
   withSeries?: WithSeries;
@@ -167,7 +170,7 @@ export function PickTeamPage({
     <>
       <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} withSeries={withSeries} />
       {toast}
-      <LeaveGuard unsaved={canSave(state)} />
+      <LeaveGuard unsaved={canSave(state) && !keptForLogIn} />
     </>
   );
 }

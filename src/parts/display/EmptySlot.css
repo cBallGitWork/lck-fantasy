@@ -89,7 +89,6 @@
    place is one big `+` over `Selling`; who is going stands under it, his name under his code where the two are too long
    for one line, and the key that puts him back is at the slot's foot. */
 .empty-slot--sold {
-  min-height: var(--m-slot-brief);
   outline: var(--m-rule-heavy) dashed var(--quiet);
   outline-offset: calc(-1 * var(--m-rule-heavy));
   border-left-color: transparent;
@@ -134,13 +133,6 @@
   padding: 0 var(--s-3);
   font-size: var(--size-sub);
   white-space: nowrap;
-}
-/* An upright slot can be narrow, so its key is the word alone. */
-.empty-slot--sold:not(.starter-slot--bench) .empty-slot__back {
-  padding: 0;
-}
-.empty-slot--sold:not(.starter-slot--bench) .empty-slot__back .quiet-key__mark {
-  display: none;
 }
 /* On the bench: its order, `+`, who is going, his way back. */
 .empty-slot--sold.starter-slot--bench {
@@ -293,8 +285,5 @@
     min-height: var(--m-target-phone);
     margin: 0;
     padding: 0 var(--s-3);
-  }
-  .empty-slot--sold.empty-slot .empty-slot__back .quiet-key__mark {
-    display: inline;
   }
 }

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { firstClick, mToWon, VIEW_KEYS } from "../../parts";
+import { firstClick, mToWon, SideOver, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
 import { BUFFS } from "../../fixtures/week3";
 import { cssFile, cssRule } from "../../testing/css";
@@ -14,7 +14,7 @@ import { confirmTransfers } from "./confirm";
 import { NO_FILTERS } from "./list";
 import { EMPTY_PLAN, moves, type Plan, type SquadPlayer } from "./plan";
 import { PlayerList } from "./PlayerList";
-import { Bench, Starters } from "./Squad";
+import { Squad } from "./Squad";
 import { Foot } from "./Foot";
 import { JustDone } from "./JustDone";
 import { TransferCard } from "./TransferCard";
@@ -51,32 +51,32 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
 
   test("the money over the squad: Bank, Free transfers and Cost to confirm, all ink, then the buffs", () => {
     expectInOrder(out, ["Bank₩5.5m", "Free transfers0", "Cost to confirm−6 pts", "Buffs", "Remake", "Top"]);
-    expect(between(page, "transfers__money", "slot-row__slots")).not.toMatch(/rise|fall|transfers__over/);
+    expect(between(page, "transfers__money", "transfers__squad")).not.toMatch(/rise|fall|transfers__over/);
   });
 
-  test("the seven starters by slot, then the bench's two in order; each its role, team and name, season points, both of the week's series on one line and by day for a phone, its price and ×", () => {
+  test("the seven starters by slot, then the bench's two in order; under the columns' heads, in the player list's order: each its role, team and name, price, season points, the week's series by day, and ×", () => {
     expectInOrder(out, [
-      "TopHLE Zeus44 ptsv DK, NSWed v DKSat v NS₩14.0m",
+      "PricePointsFixtures",
+      "TopHLE Zeus₩14.0m44 ptsWed DKSat NS",
       "JungleGEN Canyon",
       "MidT1 Faker",
       "BotGEN Ruler",
       "SupportHLE Delight",
-      "Flex · TopBuying for SiwooNS Kingenfor Siwoo24 ptsv DNS, HLEThu v DNSSat v HLE₩6.5m",
+      "Flex · TopNS KingenBuying for Siwoo₩6.5m24 ptsThu DNSSat HLE",
       "CoachT1 kkOma",
       "Bench",
-      "1 · MidKT Bdd22 ptsv T1, DKWed v T1Fri v DK₩5.0m",
+      "1 · MidKT Bdd₩5.0m22 ptsWed T1Fri DK",
       "2 · JungleKT Cuzz",
       "Players",
     ]);
-    expect(page.match(/class="starter-slot /g)).toHaveLength(9);
-    expect(page.match(/starter-slot--bench/g)).toHaveLength(2);
+    expect(page.match(/id="transfers-[a-z0-9]+" class="transfers__row/g)).toHaveLength(9);
     expect(page).toContain('aria-label="Sell Zeus"');
   });
 
-  test("the bought player's tile says Buying, and who he is for; no other does, and nothing in the squad is green", () => {
-    expect(page.match(/starter-slot__going"/g)).toHaveLength(1);
-    expect(page).toMatch(/starter-slot__going">Buying<span class="starter-slot__going-for"> for Siwoo/);
-    expect(between(page, "slot-row__slots", 'class="transfers__card"')).not.toMatch(/class="(rise|fall)/);
+  test("the bought player's row says Buying, and who he is for; no other does, and nothing in the squad is green", () => {
+    expect(page.match(/class="transfers__chip"/g)).toHaveLength(1);
+    expect(page).toMatch(/class="transfers__chip">Buying for Siwoo/);
+    expect(between(page, 'class="transfers__squad"', "transfers__side")).not.toMatch(/class="(rise|fall)/);
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, form, owned, both opponents and +", () => {
@@ -90,9 +90,11 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
     expect(between(page, "transfers__players", "transfers__under")).not.toMatch(/class="(rise|fall)"/);
   });
 
-  test("the strip under the bench shows the player just bought: his key, his price and its last move with nothing paid yet, his points, form, owned and next 3, the week after's past a dot", () => {
-    const strip = between(page, 'class="transfers__card"', "transfers__side");
-    expect(strip.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")).toMatch(/NS Kingen.*Full card ›.*Sell.*Price₩6\.5m.*₩0\.1m.*Points24Form8\.0Owned3%Next 3DNS, HLE · KRX/);
+  test("no card is open before a tap; the player just bought, tapped, has his price and its last move with nothing paid yet, his form, owned and next 3, the week after's past a dot", () => {
+    expect(page).not.toContain('class="transfers__card"');
+    const tapped = html(<Stepped draw={() => TransfersPage(TRANSFERS_PICTURE)} steps={[(drawn) => given(drawn, Squad).onShow({ slot: "flex", empty: false, player: named("Kingen") })]} />);
+    const card = between(tapped, 'class="transfers__card"', "transfers__bench");
+    expect(card.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")).toMatch(/Price₩6\.5m.*₩0\.1m.*Form8\.0Owned3%Next 3DNS, HLE · KRX.*Full card ›.*Sell/);
     expect(out).not.toMatch(/› ›|Among|Season points|Last 3|Gold lead/);
   });
 
@@ -118,9 +120,9 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={SOLD_PLAN} />);
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={SOLD_PLAN} />);
 
-  test("his slot is dashed: the slot's name, Selling, who is going, then Put back; the list is Replacing him, his own figures first, on his role", () => {
-    expectInOrder(out, ["Flex", "Selling", "DK Siwoo", "Put back", "Coach"]);
-    expect(page.match(/empty-slot--sold/g)).toHaveLength(1);
+  test("his row is dashed: his place, who is going, Selling, then Put back; the list is Replacing him, his own figures first, on his role", () => {
+    expectInOrder(out, ["Flex · Top", "DK Siwoo", "Selling", "Put back", "Coach"]);
+    expect(page.match(/transfers__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a Top"');
     expect(page).toContain('aria-label="Put back Siwoo"');
     expectInOrder(out, ["Replacing", "DK Siwoo₩11.5m27 pts12% owned", "Put back", "All roles"]);
@@ -149,17 +151,17 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={EMPTY_PLAN} />)).not.toContain('class="warning');
   });
 
-  test("before any tap the card shows the player just sold, with Put back; his slot is framed as the one being filled, and no row is", () => {
-    expectInOrder(between(out, "2 · Jungle", "Replacing"), ["DK Siwoo", "Full card ›", "Put back", "Sells for₩11.5m", "Paid₩11.2m", "Price now₩11.8m"]);
-    expect(page).toMatch(/starter-slot--tapped empty-slot--sold/);
-    expect(page).not.toContain("transfers__row--shown");
+  test("his row is framed as the one being filled; no other is, and no card is open", () => {
+    expect(page).toMatch(/id="transfers-flex" class="transfers__row transfers__row--sold transfers__row--shown"/);
+    expect(page.match(/transfers__row--shown/g)).toHaveLength(1);
+    expect(page).not.toContain('class="transfers__card"');
   });
 
   test("a sold bench player's row says its order and offers him back", () => {
     const bench = { sold: { bench1: null }, replacing: "bench1" as const };
     const sold = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={bench} />);
-    expect(sold).toMatch(/starter-slot--bench[^"]* empty-slot--sold" role="group" aria-label="Bench 1, Any role, empty"/);
-    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={bench} />), ["Bench", "1", "Selling", "KT Bdd", "Put back", "2 · JungleKT Cuzz"]);
+    expect(sold).toMatch(/id="transfers-bench1" class="transfers__row transfers__row--sold/);
+    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={bench} />), ["Bench", "1 · Mid", "KT Bdd", "Selling", "Put back", "2 · JungleKT Cuzz"]);
     expect(sold).toContain('aria-label="Put back Bdd"');
   });
 
@@ -176,14 +178,17 @@ describe("a tap shows a player's card (What binds 14; Controls)", () => {
   const draw = () => TransfersPage({ ...TRANSFERS_PICTURE, initialPlan: SOLD_PLAN });
   const after = (...steps: Step[]) => html(<Stepped draw={draw} steps={steps} />);
   const tapRow: Step = (page) => given(page, PlayerList).onShow(named("PerfecT"));
-  const tapSlot: Step = (page) => given(page, Starters).onShow({ slot: "mid", empty: false, player: named("Faker") as SquadPlayer });
-  const card = (page: string) => between(page, 'class="transfers__card"', "transfers__side");
+  const tapSlot: Step = (page) => given(page, Squad).onShow({ slot: "mid", empty: false, player: named("Faker") as SquadPlayer });
+  /** The one card open, and no more than one. */
+  const card = (page: string) => {
+    expect(page.match(/class="transfers__card"/g)).toHaveLength(1);
+    return between(page, 'class="transfers__card"', "</section>");
+  };
 
-  test("a list row tapped is framed and pressed, and his card has + Buy ", () => {
+  test("a list row tapped is framed and his card opens under it, with + Buy", () => {
     const page = after(tapRow);
-    expect(page).toMatch(/transfers__row transfers__row--shown"><button[^>]*aria-pressed="true"[^>]*>(?:(?!<\/button>).)*PerfecT/);
-    expect(card(page)).toMatch(/PerfecT.*<\/svg> Buy</s);
-    expect(page.match(/transfers__row--shown/g)).toHaveLength(1);
+    expect(page).toMatch(/transfers__row transfers__row--shown"><button[^>]*aria-expanded="true"[^>]*>(?:(?!<\/button>).)*PerfecT(?:(?!<\/li>).)*class="transfers__card"/);
+    expect(card(page)).toMatch(/aria-label="KT PerfecT".*<\/svg> Buy</s);
   });
 
   test("one of yours says what he sells for, what he cost and his price now, half his rise kept (spec/02, Selling); a player to buy says his price alone", () => {
@@ -199,22 +204,32 @@ describe("a tap shows a player's card (What binds 14; Controls)", () => {
     expect(foot(after(tapRow))).not.toMatch(/Sells|Paid/);
   });
 
-  test("a slot tapped is framed, and his card has × Sell", () => {
+  test("one of yours tapped is framed and his card opens under his row, with × Sell", () => {
     const page = after(tapSlot);
-    expect(page).toMatch(/starter-slot--tapped[^>]*>(?:(?!class="starter-slot ).)*Faker/);
-    expect(card(page)).toMatch(/Faker.*<\/svg> Sell</s);
+    expect(page).toMatch(/id="transfers-mid" class="transfers__row transfers__row--shown">(?:(?!<\/li>).)*Faker(?:(?!<\/li>).)*class="transfers__card"/);
+    expect(card(page)).toMatch(/aria-label="T1 Faker".*Sells for.*Paid.*Price now.*Form.*Owned.*<\/svg> Sell</s);
   });
 
-  test("tapped again he is let go: no row is framed, and no slot but the one being filled", () => {
-    expect(after(tapRow, tapRow)).not.toContain("transfers__row--shown");
-    expect(after(tapSlot, tapSlot).match(/starter-slot--tapped/g)).toHaveLength(1);
+  test("tapped again his card shuts: no row is framed but the one being filled", () => {
+    for (const twice of [after(tapRow, tapRow), after(tapSlot, tapSlot)]) {
+      expect(twice).not.toContain('class="transfers__card"');
+      expect(twice.match(/transfers__row--shown/g)).toHaveLength(1);
+    }
   });
 
-  test("the card's key acts on him: + Buy fills the empty slot, and the card then offers × Sell", () => {
+  test("the card's key acts on him and shuts it: + Buy fills the empty slot", () => {
     const tapDuDu: Step = (drawn) => given(drawn, PlayerList).onShow(named("DuDu"));
-    const page = after(tapDuDu, (drawn) => given(drawn, TransferCard).onKey());
+    const page = after(tapDuDu, (drawn) => given(given(drawn, PlayerList).cardOf(named("DuDu")), TransferCard).onKey());
     expect(page).toContain('aria-label="Sell DuDu"');
-    expect(card(page)).toMatch(/DuDu.*<\/svg> Sell</s);
+    expect(page).not.toContain('class="transfers__card"');
+  });
+
+  test("arriving from a player card's Buy, his row is open in the list", () => {
+    const arriving = { ...TRANSFERS_PICTURE, initialPlan: EMPTY_PLAN, picked: named("PerfecT").id };
+    expect(card(html(<TransfersPage {...arriving} />))).toContain('aria-label="KT PerfecT"');
+    let open: boolean[] = [];
+    html(<Stepped draw={() => { const drawn = TransfersPage(arriving); open = [...open, given(drawn, SideOver).open]; return drawn; }} steps={[(drawn) => given(drawn, SideOver).onClose()]} />);
+    expect([open[0], open.at(-1)]).toEqual([true, false]);
   });
 
   test("on a phone the card is not drawn: a tapped player has the foot's one row, with the card's key, in the save bar's place, and a second tap gives the bar back", () => {
@@ -366,7 +381,7 @@ describe("each step says what it did where it was pressed (What binds 8 and 12)"
   test("a refused + says why in full on his own row, and nobody is bought", () => {
     const page = after(buy("PerfecT"));
     expect(page).toMatch(/PerfecT(?:(?!<\/li>).)*role="alert"(?:(?!<\/li>).)*Max 2 from KT/s);
-    expect(page).toContain("empty-slot--sold");
+    expect(page).toContain("transfers__row--sold");
   });
 
   test("the warning goes with the next step", () => {
@@ -374,20 +389,20 @@ describe("each step says what it did where it was pressed (What binds 8 and 12)"
   });
 
   test("with nobody sold, a + says to sell first", () => {
-    expect(alerts(after((page) => given(page, Starters).onBack("flex"), buy("Kingen")))).toEqual(["Sell a player first"]);
+    expect(alerts(after((page) => given(page, Squad).onBack("flex"), buy("Kingen")))).toEqual(["Sell a player first"]);
   });
 
   test("a refused Put back says why on his slot", () => {
     // Siwoo out, his Flex empty, and two more of DK in for Zeus and Canyon: he would be the third.
     const plan: Plan = { sold: { flex: null, top: { ...named("PerfecT"), team: "DK" }, jng: named("Lucid") }, replacing: "flex" };
-    const page = html(<Stepped draw={() => TransfersPage({ ...TRANSFERS_PICTURE, initialPlan: plan })} steps={[(drawn) => given(drawn, Starters).onBack("flex")]} />);
+    const page = html(<Stepped draw={() => TransfersPage({ ...TRANSFERS_PICTURE, initialPlan: plan })} steps={[(drawn) => given(drawn, Squad).onBack("flex")]} />);
     expect(between(page, 'id="transfers-flex"', 'id="transfers-coach"')).toMatch(/role="alert".*Max 2 from DK/s);
   });
 
   test("Choose, and an empty slot, put that slot in play: the list turns to its role", () => {
     const plan: Plan = { sold: { top: null, mid: null }, replacing: "mid" };
     const open = (step: Step) => html(<Stepped draw={() => TransfersPage({ ...TRANSFERS_PICTURE, initialPlan: plan })} steps={[step]} />);
-    for (const page of [open((drawn) => given(drawn, Foot).onChoose("top")), open((drawn) => given(drawn, Bench).onFill("top"))]) {
+    for (const page of [open((drawn) => given(drawn, Foot).onChoose("top")), open((drawn) => given(drawn, Squad).onFill("top"))]) {
       expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Top</);
       expect(between(page, "transfers__leaving", "transfers__put-back")).toContain("Zeus");
     }
@@ -400,7 +415,7 @@ describe("each step says what it did where it was pressed (What binds 8 and 12)"
     const page = html(<Stepped draw={justConfirmed} steps={[]} />);
     expectInOrder(plain(between(page, '"transfers__done"', "transfers__money")), ["Transfers confirmed", "−6 pts · 1 extra transfer", "DK Siwoo", "→", "NS Kingen", "Undo"]);
     expect(page).not.toContain('class="save-bar');
-    const next: Step[] = [(drawn) => given(drawn, JustDone).onClose(), (drawn) => given(drawn, Starters).onSell("top")];
+    const next: Step[] = [(drawn) => given(drawn, JustDone).onClose(), (drawn) => given(drawn, Squad).onSell("top")];
     for (const step of next) {
       const left = html(<Stepped draw={justConfirmed} steps={[step]} />);
       expect(left).not.toContain('"transfers__done"');
@@ -416,7 +431,7 @@ describe("each step says what it did where it was pressed (What binds 8 and 12)"
 
 describe("the list", () => {
   const list = (role: (typeof NO_FILTERS)["role"]) =>
-    html(<PlayerList {...TRANSFERS_PICTURE} plan={EMPTY_PLAN} filters={{ ...NO_FILTERS, role }} warned={null} bank={0} free={0} cost={0} refusedWhy={() => undefined} tapped={null} onClose={() => {}} onBack={() => {}} onFilters={() => {}} onShow={() => {}} onBuy={() => {}} />);
+    html(<PlayerList {...TRANSFERS_PICTURE} plan={EMPTY_PLAN} filters={{ ...NO_FILTERS, role }} warned={null} bank={0} free={0} cost={0} refusedWhy={() => undefined} tapped={null} cardOf={() => null} onClose={() => {}} onBack={() => {}} onFilters={() => {}} onShow={() => {}} onBuy={() => {}} />);
 
   test("under All roles each role heads its own rows; with one role chosen there is no head", () => {
     expect(list(NO_FILTERS.role).match(/transfers__group-role/g)).toHaveLength(6);
@@ -547,9 +562,9 @@ describe("the buffs (spec/06; What binds 20 and 21)", () => {
   });
 });
 
-test("a view kept for another page, or from when Transfers had two, changes nothing: the slots, and the kept views left alone (TR-044; Craig, 24 Dec 2026)", async () => {
+test("a view kept for another page, or from when Transfers had two, changes nothing: the squad, and the kept views left alone (TR-044; Craig, 24 Dec 2026)", async () => {
   const fresh = await htmlAt(PATHS.transfers);
-  expect(fresh.match(/class="starter-slot /g)).toHaveLength(9);
+  expect(fresh.match(/id="transfers-[a-z0-9]+" class="transfers__row/g)).toHaveLength(9);
   /** Where a browser still holds the view it last chose on Transfers. */
   const oldKey = "flol.transfersView";
   const kept = keptStorage({ [VIEW_KEYS.board]: "Card view", [oldKey]: "List view" });
@@ -561,7 +576,7 @@ test("a view kept for another page, or from when Transfers had two, changes noth
 test("arriving from a player card's Sell, his slot is sold, whatever slot he stands in", async () => {
   expect(await htmlAt(transfersSelling("faker"))).toContain('aria-label="Put back Faker"');
   expect(await htmlAt(transfersSelling("bdd"))).toContain('aria-label="Put back Bdd"');
-  expect(await htmlAt(transfersSelling("nobody"))).not.toContain("empty-slot--sold");
+  expect(await htmlAt(transfersSelling("nobody"))).not.toContain("transfers__row--sold");
 });
 
 test("a double click acts once: its second click is dropped, so × Sell can't turn into + Buy and buy him back; a keyboard press acts", () => {

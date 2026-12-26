@@ -77,10 +77,10 @@ describe("the page", () => {
     expect(out).not.toMatch(/\d%|kkOma/);
   });
 
-  test("who each player plays shows in his slot, on one line and by day, and in the list, a dash where his team has none", async () => {
+  test("who each player plays shows in his row by day, and in the list, a dash where his team has none", async () => {
     const out = await page();
-    expect(out).toMatch(/T1 Faker\d+ ptsv KT, HLE\w{3} v KT\w{3} v HLE₩/);
-    expect(out).toMatch(/DK Siwoo₩/);
+    expect(out).toMatch(/T1 Faker₩[\d.]+m\d+ pts\w{3} KT\w{3} HLE/);
+    expect(out).toMatch(/DK Siwoo₩[\d.]+m(\d+|—) pts(?!\w{3} [A-Z])/);
     const list = out.slice(out.indexOf("SortPoints"));
     expect(list).toMatch(/NS Kingen₩6\.5m———v BFX/);
     expect(list).toMatch(/DK ShowMaker₩20\.0m————/);
@@ -93,9 +93,9 @@ describe("the page", () => {
     expect(buying).not.toContain("Kingen");
   });
 
-  test("the player bought or sold has his card filled, his series read as he is tapped", async () => {
-    const out = await page(`${PATHS.transfers}?${SELL_SEARCH}=faker`);
-    expectInOrder(out, ["Full card ›", "Put back", "Sells for₩9.0m", "Paid₩7.5m", "Price now₩10.5m", "Points21", "Owned40%", "Next 3HLE"]);
+  test("the player picked to buy has his card filled, his series read as he is tapped", async () => {
+    const out = await page(`${PATHS.transfers}?${BUY_SEARCH}=showmaker`);
+    expectInOrder(out, ["DK ShowMaker", "Price₩20.0m", "Next 3HLE", "Full card ›", "Buy"]);
   });
 
   test("with no team it goes to pick one, while it loads it shows none, and at the season's end it says so", async () => {

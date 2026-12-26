@@ -497,25 +497,6 @@
   line-height: var(--lh-tight);
 }
 
-/* Transfers' (`brief`): both of his series on one line, where the lines by day stand on a phone. */
-.starter-slot__against {
-  margin: var(--s-2) var(--s-2) 0;
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.starter-slot__against b {
-  font-weight: var(--w-heavy);
-}
-.starter-slot--bench .starter-slot__against {
-  grid-area: series;
-  align-self: start;
-  margin: var(--s-1) 0 0;
-}
-.starter-slot .starter-slot__against + .starter-slot__series {
-  display: none;
-}
 
 /* The phone's short player rows (What binds 15 and 16): the role's icon, the shirt's tile with the C, then three
    lines (role; code and name; his series on one line) and Form over price at the right. A bench row is the same,
@@ -673,9 +654,6 @@
 .starter-slot--acts:not(.starter-slot--bench) {
   min-height: var(--m-slot-empty);
 }
-.starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) {
-  min-height: var(--m-slot-brief);
-}
 .starter-slot--acts .starter-slot__figures {
   flex-wrap: nowrap;
   align-items: center;
@@ -694,8 +672,7 @@
 }
 /* The phone: his price, then the key, 44 each way, at the row's right end (What binds 17). */
 @media (max-width: 600px) {
-  .starter-slot--short.starter-slot--acts,
-  .starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) {
+  .starter-slot--short.starter-slot--acts:nth-child(n) {
     min-height: var(--m-slot-row-short);
     padding-right: 0;
   }
@@ -850,15 +827,6 @@
     border-bottom: 0;
   }
 }
-@media (max-width: 600px) {
-  .starter-slot .starter-slot__against {
-    display: none;
-  }
-  .starter-slot .starter-slot__against + .starter-slot__series {
-    display: flex;
-  }
-}
-
 /* Transfers' slot while a swap is open: `Buying` across the tile's foot (`Selling` on the empty one), and who he is for;
    his season points. */
 .starter-slot__going {
@@ -879,42 +847,7 @@
   font-weight: var(--w-semi);
   line-height: var(--lh-tight);
 }
-.starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) {
-  display: flex;
-  flex-direction: column;
-}
-.starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) .starter-slot__figures {
-  margin-top: auto;
-  padding-top: var(--s-2);
-}
-/* On the desk who he is for stands on the strip, so every slot's lines stay level. */
-.starter-slot--brief .starter-slot__note {
-  display: none;
-}
-.starter-slot--bench.starter-slot--brief .starter-slot__pts {
-  grid-area: figures;
-  align-self: start;
-  margin: var(--s-2) calc(var(--m-quiet-key) + var(--s-2)) 0 0;
-  text-align: right;
-}
-.starter-slot--bench.starter-slot--brief .starter-slot__figures > b {
-  align-self: flex-end;
-  margin-bottom: var(--s-2);
-}
-.starter-slot--bench.starter-slot--brief .starter-slot__figures {
-  height: 100%;
-}
-.starter-slot--bench .starter-slot__going {
-  padding: 0;
-  font-size: var(--size-small);
-}
-.starter-slot--bench .starter-slot__going-for {
-  display: none;
-}
 @media (max-width: 600px) {
-  .starter-slot--brief.starter-slot--acts.starter-slot--short {
-    display: grid;
-  }
   .starter-slot--brief.starter-slot--short .starter-slot__pts {
     grid-area: role;
     align-self: end;
@@ -934,22 +867,8 @@
     font-size: var(--size-small);
     font-weight: var(--w-heavy);
   }
-  .starter-slot__going-for {
-    display: none;
-  }
   .starter-slot--short .starter-slot__going {
     padding: 0;
     font-size: var(--size-small);
-  }
-  .starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) .starter-slot__figures {
-    margin-top: 0;
-    padding-top: 0;
-  }
-  .starter-slot--bench.starter-slot--brief .starter-slot__figures {
-    height: auto;
-  }
-  .starter-slot--bench.starter-slot--brief .starter-slot__figures > b {
-    align-self: center;
-    margin-bottom: 0;
   }
 }

@@ -98,7 +98,7 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
 /** The seven starters, as Home draws them. */
 export function Starters({ title, after, ...props }: SquadProps & { title: string; after?: ReactNode }) {
   return (
-    <SlotRow title={title} after={after} className="transfers__lineup">
+    <SlotRow close title={title} after={after}>
       {LINEUP_ORDER.map((slot) => (
         <Slot key={slot} {...props} slot={slot} />
       ))}
@@ -109,7 +109,7 @@ export function Starters({ title, after, ...props }: SquadProps & { title: strin
 /** The bench under them: each his order, role, shirt, team and name, both series, price and `×`. */
 export function Bench(props: SquadProps) {
   return (
-    <BenchStrip>
+    <BenchStrip close>
       {BENCH_SLOTS.map((slot, i) => (
         <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} />
       ))}

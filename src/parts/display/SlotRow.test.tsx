@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { cssFile, cssRule } from "../../testing/css";
 import { html, htmlAt } from "../../testing/render";
-import { BenchStrip, SlotRow } from "..";
+import { BenchStrip, SlotRow, StarterSlot } from "..";
 
 const css = cssFile(import.meta.dirname, "SlotRow.css");
 const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
@@ -30,6 +30,14 @@ test("the bench is one strip straight under the seven: its name, then its player
 test("on a phone the band and the bench's name run past the page's own sides, whatever they are", () => {
   expect(cssRule(phone, ".slot-row > .band,\n  .slot-bench__name")).toContain("margin-inline: calc(-1 * var(--m-page-side-phone));");
   expect(cssRule(phone, ".slot-row__slots,\n  .slot-bench")).toContain("display: block;");
+});
+
+test("a long name can break at its own capital, and only a row drawn close lets it", () => {
+  const name = (is: string) => html(<StarterSlot icon={null} role="Mid" team="DK" name={is} short series={[]} />);
+  expect(name("ShowMaker")).toContain(">Show<wbr/>Maker<");
+  expect(name("PerfecT")).toContain(">PerfecT<");
+  expect(cssRule(css, ".slot-row--close > div .starter-slot__name")).toContain("white-space: normal;");
+  expect(cssRule(cssFile(import.meta.dirname, "StarterSlot.css").slice(1), "\n.starter-slot__name")).toContain("white-space: nowrap;");
 });
 
 test.each(["/?state=idle", "/pick-team?state=slots", "/transfers", "/create-team"])("%s draws its lineup with the shared row", async (path) => {

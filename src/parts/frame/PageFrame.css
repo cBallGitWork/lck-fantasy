@@ -11,6 +11,11 @@
     padding: var(--s-5) var(--s-6) var(--s-7);
   }
 }
+/* A page that fills the window as far as the top bar does (Transfers), its save bar and its foot with it. */
+.page-frame--wide,
+.page-frame--wide + .page-frame__foot {
+  --m-page: var(--m-page-wide);
+}
 /* Transfers' frame: the 424 side column for its player list, and the main column stuck while the list scrolls. */
 .page-frame--wide-side {
   grid-template-columns: minmax(0, 1fr) var(--m-transfers-side);

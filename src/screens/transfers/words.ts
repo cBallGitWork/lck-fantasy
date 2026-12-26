@@ -37,6 +37,9 @@ export const WORDS = {
   players: LIST_WORDS.players,
   allRoles: LIST_WORDS.allRoles,
   search: "Search a player",
+  player: HEADS.player,
+  price: HEADS.price,
+  form: HEADS.form,
   sort: "Sort",
   team: "Team",
   all: LIST_WORDS.all,
@@ -77,6 +80,11 @@ export const WORDS = {
   points: SORT_WORDS.points,
   owned: HEADS.owned,
   next3: "Next 3",
+  /** One of yours: what he sells for, what he cost and his price now (spec/02, Selling); `Sells` on a phone. */
+  sellsFor: "Sells for",
+  sells: "Sells",
+  paid: "Paid",
+  priceNow: "Price now",
   buffs: "Buffs",
   /** Under a buff's sheet (spec/06): once played it stays. */
   noUndo: "You can't undo this",

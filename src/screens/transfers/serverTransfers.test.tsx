@@ -82,8 +82,8 @@ describe("the page", () => {
     expect(out).toMatch(/T1 Faker\d+ ptsv KT, HLE\w{3} v KT\w{3} v HLE₩/);
     expect(out).toMatch(/DK Siwoo₩/);
     const list = out.slice(out.indexOf("SortPoints"));
-    expect(list).toMatch(/NS Kingen₩6\.5m——v BFX/);
-    expect(list).toMatch(/DK ShowMaker₩20\.0m———/);
+    expect(list).toMatch(/NS Kingen₩6\.5m———v BFX/);
+    expect(list).toMatch(/DK ShowMaker₩20\.0m————/);
   });
 
   test("opens from a card's Sell with him sold, and from its Buy with his role listed", async () => {
@@ -95,7 +95,7 @@ describe("the page", () => {
 
   test("the player bought or sold has his card filled, his series read as he is tapped", async () => {
     const out = await page(`${PATHS.transfers}?${SELL_SEARCH}=faker`);
-    expectInOrder(out, ["Points21", "Owned40%", "Next 3HLE", "Full card ›", "Put back"]);
+    expectInOrder(out, ["Full card ›", "Put back", "Sells for₩9.0m", "Paid₩7.5m", "Price now₩10.5m", "Points21", "Owned40%", "Next 3HLE"]);
   });
 
   test("with no team it goes to pick one, while it loads it shows none, and at the season's end it says so", async () => {
@@ -111,8 +111,8 @@ describe("the page", () => {
 });
 
 describe("the server's week as the page's", () => {
-  test("each of the nine is at what he sells for, and the list at today's price", () => {
-    expect(data.squad.find((p) => p.slot === "mid")).toEqual({ id: "faker", name: "Faker", team: "T1", role: "mid", priceWon: 9_000_000, stats: { points: 21, ownedPct: 40 }, slot: "mid" });
+  test("each of the nine is at what he sells for, with what he cost and costs now, and the list at today's price", () => {
+    expect(data.squad.find((p) => p.slot === "mid")).toEqual({ id: "faker", name: "Faker", team: "T1", role: "mid", priceWon: 9_000_000, stats: { points: 21, form: 9, ownedPct: 40 }, slot: "mid", bought: { paidWon: 7_500_000, nowWon: 10_500_000 } });
     expect(listed("faker").priceWon).toBe(10_500_000);
     expect(data.squad.filter((p) => p.mark).map((p) => p.id)).toEqual(["ruler"]);
     expect(data.squad.find((p) => p.id === "cuzz")).toMatchObject({ name: "Cuzz", slot: "bench2" });
@@ -158,7 +158,7 @@ describe("the server's week as the page's", () => {
   });
 
   test("a player with no figures yet comes after those with some, whatever the sort", () => {
-    const some = data.players.map((p) => (p.id === "kingen" ? { ...p, stats: { points: -3, ownedPct: 1 } } : p));
+    const some = data.players.map((p) => (p.id === "kingen" ? { ...p, stats: { points: -3, form: -3, ownedPct: 1 } } : p));
     expect(listRows(data.squad, EMPTY_PLAN, some, { ...NO_FILTERS, sort: "points" }).map((p) => p.id)).toEqual(["kingen", "showmaker"]);
   });
 });

@@ -7,19 +7,23 @@ import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./p
 export const ALL = "all";
 export type RoleFilter = PersonRole | typeof ALL;
 
+/** What the list sorts by: the shared sorts, and form, which its columns add. */
+export type ListSort = SortKey | "form";
+
 export interface ListFilters {
   role: RoleFilter;
   search: string;
   team: string | typeof ALL;
-  sort: SortKey;
+  sort: ListSort;
 }
 
 /** The list with nothing filtered, best points first. */
 export const NO_FILTERS: ListFilters = { role: ALL, search: "", team: ALL, sort: "points" };
 
-const SORT_VALUE: Record<SortKey, (p: ListPlayer) => number | null> = {
+const SORT_VALUE: Record<ListSort, (p: ListPlayer) => number | null> = {
   points: (p) => p.stats?.points ?? null,
   price: (p) => p.priceWon,
+  form: (p) => p.stats?.form ?? null,
   owned: (p) => p.stats?.ownedPct ?? null,
 };
 

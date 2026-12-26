@@ -1,6 +1,6 @@
-import { cx, Empty, firstClick, formatWon, Menu, NONE, orNone, OutlinedKey, pct, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, VERSUS, Warning } from "../../parts";
+import { cx, Empty, firstClick, formatWon, Menu, NONE, oneDecimal, orNone, OutlinedKey, pct, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, VERSUS, Warning } from "../../parts";
 import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type SortKey, type SquadSlot } from "../../rift";
-import { ALL, listRows, type ListFilters, type RoleFilter } from "./list";
+import { ALL, listRows, type ListFilters, type ListSort, type RoleFilter } from "./list";
 import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 import { Bank } from "./Money";
 import { weekAgainst, type Fixture } from "./weekAgainst";
@@ -33,7 +33,7 @@ function Tool({ name, chosen, items }: { name: string; chosen: string; items: { 
 
 /** `v KT, GEN`: his team's opponents this week, or `—`. */
 const Against = ({ opponents }: { opponents: string }) => (
-  <span>
+  <span className="transfers__against">
     {opponents && `${VERSUS} `}
     <b>{opponents || NONE}</b>
   </span>
@@ -49,17 +49,28 @@ function RowWarning({ tried, known }: { tried?: string; known?: string }) {
   );
 }
 
-/** His figures under his name: `27 pts`, `3% owned`, `v T1, DK`. */
-const Figures = ({ player: p, fixtures }: { player: ListPlayer; fixtures: Record<string, Fixture[]> }) => (
+/** The columns past the player, each head a key that sorts by it. */
+const COLUMNS: { sort: ListSort; head: string }[] = [
+  { sort: "price", head: WORDS.price },
+  { sort: "points", head: WORDS.points },
+  { sort: "form", head: WORDS.form },
+  { sort: "owned", head: WORDS.owned },
+];
+
+/** A figure in its column, with the word it has where no head says what it is. */
+const Figure = ({ value, unit, className }: { value: string; unit?: string; className?: string }) => (
+  <span className={className}>
+    <b>{value}</b>
+    {unit && value !== NONE && <span className="transfers__unit"> {unit}</span>}
+  </span>
+);
+
+/** His figures past his price: points, form where a head names it, owned and the week's opponents. */
+const Figures = ({ player: p, fixtures, form }: { player: ListPlayer; fixtures: Record<string, Fixture[]>; form?: boolean }) => (
   <span className="transfers__sub num">
-    <span>
-      <b>{pointsOrNone(p.stats?.points)}</b>
-      {p.stats && p.stats.points !== null && <> {WORDS.pts}</>}
-    </span>
-    <span>
-      <b>{orNone(p.stats?.ownedPct ?? null, pct)}</b>
-      {p.stats && p.stats.ownedPct !== null && <> {WORDS.ownedBy}</>}
-    </span>
+    <Figure value={pointsOrNone(p.stats?.points)} unit={WORDS.pts} />
+    {form && <Figure value={orNone(p.stats?.form ?? null, oneDecimal)} className="transfers__form" />}
+    <Figure value={orNone(p.stats?.ownedPct ?? null, pct)} unit={WORDS.ownedBy} />
     <Against opponents={weekAgainst(fixtures, p.team)} />
   </span>
 );
@@ -67,11 +78,13 @@ const Figures = ({ player: p, fixtures }: { player: ListPlayer; fixtures: Record
 /**
  * The player list, the right column (approved/transfers/, What binds 9 to 11 and 24): its title, `Replacing` or
  * `Players`; while someone is sold, him and his figures, so the two can be weighed, and his way back; what the next buy
- * costs where it takes a hit; the search; the role filter in words, an icon over each on a phone; Sort and Team on one
- * line; then a ruled row a player. Under All roles the rows stand by role. None greyed, your own left out, no price
- * arrows: one who can't be bought says why on his row. A row shows his card.
+ * costs where it takes a hit; the search and Team; the role filter in words; then a table, a ruled row a player, whose
+ * heads sort it. On a phone Sort is a menu beside Team, an icon stands over each role, and a row is two lines. Under All
+ * roles the rows stand by role. None greyed, your own left out, no price arrows: one who can't be bought says why on his
+ * row. A row shows his card.
  */
 export function PlayerList({
+  week,
   squad,
   players,
   fixtures,
@@ -92,6 +105,8 @@ export function PlayerList({
   onShow,
   onBuy,
 }: {
+  /** `Week 4`: the head of the week's opponents. */
+  week: string;
   squad: SquadPlayer[];
   players: ListPlayer[];
   fixtures: Record<string, Fixture[]>;
@@ -131,36 +146,38 @@ export function PlayerList({
         </button>
       </SectionHead>
       <div className="transfers__pin">
-        {slot && out && (
-          <div className="transfers__leaving">
-            <span className="transfers__leaving-who">
-              <PlayerName team={out.team} name={out.name} />
-              <b className="transfers__row-price num">{formatWon(out.priceWon)}</b>
-              <Figures player={out} fixtures={fixtures} />
+        <div className="transfers__said">
+          {slot && out && (
+            <div className="transfers__leaving">
+              <span className="transfers__leaving-who">
+                <PlayerName team={out.team} name={out.name} />
+                <b className="transfers__row-price num">{formatWon(out.priceWon)}</b>
+                <Figures player={out} fixtures={fixtures} />
+              </span>
+              <OutlinedKey quiet className="transfers__put-back" onClick={firstClick(() => onBack(slot))}>
+                <QuietMark mark="back" /> {WORDS.putBack}
+              </OutlinedKey>
+              {warned?.id === out.id && <Warning className="transfers__row-warned">{warned.text}</Warning>}
+            </div>
+          )}
+          <p className="transfers__can-spend">
+            <span>
+              {WORDS.bank} <Bank bank={bank} />
             </span>
-            <OutlinedKey quiet className="transfers__put-back" onClick={firstClick(() => onBack(slot))}>
-              <QuietMark mark="back" /> {WORDS.putBack}
-            </OutlinedKey>
-            {warned?.id === out.id && <Warning className="transfers__row-warned">{warned.text}</Warning>}
-          </div>
-        )}
-        <p className="transfers__can-spend">
-          <span>
-            {WORDS.bank} <Bank bank={bank} />
-          </span>
-          <span>
-            {WORDS.freeShort} <b className="num">{free}</b>
-          </span>
-          <span>
-            {WORDS.cost} <b className="num">{cost}</b>
-          </span>
-        </p>
-        {costs && (
-          <Warning>
-            {WORDS.noneFree} {costs}
-          </Warning>
-        )}
-        {over && <Warning>{over}</Warning>}
+            <span>
+              {WORDS.freeShort} <b className="num">{free}</b>
+            </span>
+            <span>
+              {WORDS.cost} <b className="num">{cost}</b>
+            </span>
+          </p>
+          {costs && (
+            <Warning>
+              {WORDS.noneFree} {costs}
+            </Warning>
+          )}
+          {over && <Warning>{over}</Warning>}
+        </div>
         <input
           id={SEARCH_ID}
           className="transfers__search"
@@ -188,7 +205,7 @@ export function PlayerList({
       <div className="transfers__tools">
         <Tool
           name={WORDS.sort}
-          chosen={SORT_WORDS[filters.sort]}
+          chosen={COLUMNS.find((column) => column.sort === filters.sort)!.head}
           items={(Object.keys(SORT_WORDS) as SortKey[]).map((sort) => ({ label: SORT_WORDS[sort], onChoose: () => onFilters({ ...filters, sort }) }))}
         />
         <Tool
@@ -196,6 +213,15 @@ export function PlayerList({
           chosen={filters.team === ALL ? WORDS.all : filters.team}
           items={[ALL, ...teams].map((team) => ({ label: team === ALL ? WORDS.all : team, onChoose: () => onFilters({ ...filters, team }) }))}
         />
+      </div>
+      <div className="transfers__heads">
+        <span className="transfers__head-player">{WORDS.player}</span>
+        {COLUMNS.map(({ sort, head }) => (
+          <button key={sort} type="button" className={cx("transfers__head key-bare", filters.sort === sort && "transfers__head--on")} aria-pressed={filters.sort === sort} onClick={() => onFilters({ ...filters, sort })}>
+            {head}
+          </button>
+        ))}
+        <span className="transfers__head-week">{week}</span>
       </div>
       <div className="transfers__rows">
         {groups.length === 0 ? (
@@ -213,11 +239,12 @@ export function PlayerList({
                 {rows.map((p) => (
                   <li key={p.id} className={cx("transfers__row", tapped === p.id && "transfers__row--shown")}>
                     <button type="button" className="transfers__who key-bare" aria-pressed={tapped === p.id} onClick={() => onShow(p)}>
-                      <PlayerName team={p.team} name={p.name} />
+                      <ShirtTile team={p.team} size="row" className="transfers__row-shirt" />
+                      <PlayerName team={p.team} name={p.name} className="transfers__name" classes={{ bar: "transfers__name-bar" }} />
                       <b className="transfers__row-price num">
                         {slot && bank !== null && p.priceWon > bank ? <Warning kind="figure">{formatWon(p.priceWon)}</Warning> : formatWon(p.priceWon)}
                       </b>
-                      <Figures player={p} fixtures={fixtures} />
+                      <Figures form player={p} fixtures={fixtures} />
                     </button>
                     <QuietKey mark="plus" label={keyFor(WORDS.buy, p.name)} onClick={firstClick(() => onBuy(p))} />
                     <RowWarning tried={warned?.id === p.id ? warned.text : undefined} known={refusedWhy(p)} />

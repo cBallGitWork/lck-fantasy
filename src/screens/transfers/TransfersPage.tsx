@@ -282,7 +282,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const tappedCard = tapped && card ? { player: card, ...cardKey(card) } : undefined;
 
   return (
-    <PageFrame screen="transfers" active="transfers" account={props.account}>
+    <PageFrame wide screen="transfers" active="transfers" account={props.account}>
       <DeadlineHead title={WORDS.title} week={props.week} local={deadline.local} countdown={deadline.countdown} wide>
         <LinkGo go={{ to: PATHS.priceChanges }}>{WORDS.priceChanges}</LinkGo>
       </DeadlineHead>
@@ -316,7 +316,7 @@ export function TransfersPage(props: TransfersPageProps) {
             }
           />
           <Bench {...squadProps} />
-          {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} {...cardKey(card)} />)}
+          {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} thisWeek={fixtures[card.team]?.length ?? 0} {...cardKey(card)} />)}
         </div>
         <SideOver open={choosingFor === madeFor} label={WORDS.players} onClose={close} className="transfers__side">
           <PlayerList

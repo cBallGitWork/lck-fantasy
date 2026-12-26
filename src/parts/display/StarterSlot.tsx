@@ -21,6 +21,12 @@ export interface SlotSeries {
 /** Where a slot stands after a tap (approved/pick-team/, What binds 5): the tapped one, one he can swap with, or one lowered a step. */
 export type SlotState = "tapped" | "swap" | "lowered";
 
+/** Where a run-together name can break, `Show|Maker`: only a row drawn close lets it, in a slot too narrow for it. */
+const NAME_BREAK = /(?<=[a-z])(?=[A-Z][a-z])/;
+/** The longest name every slot holds on one line. */
+const SHORT_NAME = 7;
+const breakable = (name: string): ReactNode => (name.length <= SHORT_NAME ? name : name.split(NAME_BREAK).map((part, i) => (i === 0 ? part : [<wbr key={part} />, part])));
+
 /** The small arrow that ends a row that opens (approved/points/, What binds 13): right while closed, down while open. */
 const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
 
@@ -157,7 +163,7 @@ export function StarterSlot({
         <div className="starter-slot__names">
           <span className="starter-slot__team">{team}</span>{" "}
           <span className="starter-slot__name">
-            {name}
+            {breakable(name)}
             <Cake name={name} />
           </span>
         </div>

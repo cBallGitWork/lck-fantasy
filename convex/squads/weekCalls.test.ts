@@ -81,13 +81,13 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     expect(await refusal(t.mutation(week.playBuff, { ...LCK, gameweek: 2, buff: "Remake" }))).toEqual({ rule: "signedOut" });
   });
 
-  test("each of the nine carries what he sells for, half his rise kept (spec/02, Selling)", async () => {
+  test("each of the nine carries what he sells for, half his rise kept, and what he cost (spec/02, Selling)", async () => {
     const { myWeek, pass, price } = await world();
     await pass(1);
     await price(faker, 2, won("Faker") + m(0.4));
     const { sells } = (await myWeek())!;
     expect(sells).toHaveLength(9);
-    expect(sells.find((pick) => pick.id === "Faker")).toEqual({ ...faker, won: won("Faker") + m(0.2) });
+    expect(sells.find((pick) => pick.id === "Faker")).toEqual({ ...faker, won: won("Faker") + m(0.2), paid: won("Faker") });
   });
 
   test("while the week loads after a deadline it says when transfers open (spec/03)", async () => {

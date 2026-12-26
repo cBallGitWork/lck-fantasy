@@ -133,6 +133,14 @@
   margin: auto var(--s-2) var(--s-2);
   padding: 0 var(--s-3);
   font-size: var(--size-sub);
+  white-space: nowrap;
+}
+/* An upright slot can be narrow, so its key is the word alone. */
+.empty-slot--sold:not(.starter-slot--bench) .empty-slot__back {
+  padding: 0;
+}
+.empty-slot--sold:not(.starter-slot--bench) .empty-slot__back .quiet-key__mark {
+  display: none;
 }
 /* On the bench: its order, `+`, who is going, his way back. */
 .empty-slot--sold.starter-slot--bench {
@@ -161,7 +169,7 @@
 }
 .empty-slot--sold.starter-slot--bench .empty-slot__back {
   grid-area: back;
-  margin: 0;
+  margin: 0 var(--s-2) 0 0;
 }
 
 /* Shut, between the splits (approved/between-splits/, What binds 3): a thin solid edge, as a dashed one can be filled,
@@ -284,5 +292,9 @@
     grid-area: back;
     min-height: var(--m-target-phone);
     margin: 0;
+    padding: 0 var(--s-3);
+  }
+  .empty-slot--sold.empty-slot .empty-slot__back .quiet-key__mark {
+    display: inline;
   }
 }

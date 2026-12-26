@@ -69,8 +69,9 @@ export const measure = {
   landingBackdropH: 232,
   landingBackdropPhone: 132,
   landingFootBackdropPhone: 100,
-  /** The page at its widest, the top bar and the foot with it (plate.md, Frame). */
+  /** The page at its widest, the foot with it; and the widest page's, Transfers', which is the top bar's on every page (plate.md, Frame). */
   page: 1440,
+  pageWide: 1920,
   /** The top bar is 72 high (plate.md, Frame). */
   topBar: 72,
   /** Flol's logo in the top bar, and on a phone (approved/logo/, What binds 2). */
@@ -291,6 +292,13 @@ export const measure = {
   /** The quiet key (approved/front-door/): its plus or cross on the tint, and its height beside a slot's price. */
   quietKey: 40,
   quietKeySlot: 34,
+  /** A row of slots drawn close (Transfers): the role's icon and the key at their smallest, the bench's key, the bench row
+   *  that keeps two side by side, and its tile. */
+  closeIcon: 16,
+  closeKeyMin: 28,
+  closeKeyBench: 32,
+  closeBenchRow: 304,
+  closeBenchTile: 48,
   /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
   slotEmpty: 334,
   /** Transfers' slots, picked or sold: his series on one line. */
@@ -660,16 +668,35 @@ export const measure = {
   pricesTilePhone: 48,
   pricesShirtPhone: 42,
   /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
-   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list. */
+   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list, and on a phone. */
   phoneNarrow: 344,
-  transfersRow: 65,
+  transfersRow: 45,
   transfersRowPhone: 54,
   /** The most the swaps take over the foot before they scroll. */
   transfersTray: 360,
-  /** The tapped player's card as one strip under the squad, its shirt's tile and the shirt in it. */
-  transfersStrip: 72,
-  transfersStripTile: 64,
-  transfersStripShirt: 60,
+  /** The list's columns at their narrowest: price, points, form, owned and the week's opponents; Team beside the search;
+   *  and the list's width under which a row has no shirt. */
+  transfersColPrice: 67,
+  transfersColPoints: 48,
+  transfersColForm: 42,
+  transfersColOwned: 48,
+  transfersColWeek: 76,
+  transfersTeam: 160,
+  transfersList: 560,
+  /** The squad at its widest, the list taking the rest; and the width under which its figures close up. */
+  transfersStage: 960,
+  transfersClose: 640,
+  /** A slot's shirt tile, on a laptop and in a tall, wide window; what else stands in the window's height with it; and
+   *  what stands over the list. */
+  transfersTile: 96,
+  transfersTileTall: 156,
+  transfersRest: 804,
+  transfersOver: 195,
+  /** The tapped player's card as one strip under the squad, its line of figures, its shirt's tile and the shirt in it. */
+  transfersStrip: 92,
+  transfersFigures: 47,
+  transfersStripTile: 96,
+  transfersStripShirt: 88,
   /** A buff as one key beside the money, and the most its words take before they run to a second line. */
   buffKey: 52,
   buffKeyWords: 150,

@@ -11,6 +11,8 @@ import { added, removed, restored, roleEmpty, WORDS } from "./words";
 interface PlayerFigures {
   /** Season points; none before his first game. */
   points: number | null;
+  /** His average over the last 2 gameweeks; none before his first game. */
+  form: number | null;
   /** None before the first deadline. */
   ownedPct: number | null;
 }
@@ -25,9 +27,11 @@ export interface ListPlayer {
   stats: PlayerFigures | null;
 }
 
-/** One of the nine: his slot, his sell price, his C. */
+/** One of the nine: his slot, his sell price, what he cost and costs now, his C. */
 export interface SquadPlayer extends ListPlayer {
   slot: SquadSlot;
+  /** What he was bought at and his price now, which his sell price comes from (spec/02, Selling); none on a wiped team. */
+  bought?: { paidWon: number; nowWon: number };
   mark?: Mark;
 }
 

@@ -37,10 +37,10 @@ describe("the page", () => {
   });
 
   test("Sell opens Transfers with the coach sold, his slot picked for the list to fill", async () => {
-    // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on coaches.
+    // His slot is the dashed empty slot, `Put back` under it (spec/12, A sold player's slot), the list on coaches.
     expect(TRANSFER_OUT).toBe("/transfers?sell=coach");
     const sold = await htmlAt(TRANSFER_OUT);
-    expect(sold).toContain('aria-label="Restore kkOma"');
+    expect(sold).toContain('aria-label="Put back kkOma"');
     expect(sold).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Coach</);
     const unsold = await htmlAt(PATHS.transfers);
     expect(unsold).not.toContain("empty-slot--sold");

@@ -24,6 +24,8 @@ import { WORDS } from "./words";
 const named = (name: string) => [...TRANSFERS_PICTURE.squad, ...TRANSFERS_PICTURE.players].find((p) => p.name === name)!;
 const css = cssFile(import.meta.dirname, "transfers.css");
 /** The shared key `×`, `↺` and `+` stand on. */
+const roleStrip = cssFile(import.meta.dirname, "../../rift/RoleStrip.css");
+const pickerKey = cssFile(import.meta.dirname, "../../parts/controls/PickerKey.css");
 const quietKey = cssFile(import.meta.dirname, "../../parts/controls/QuietKey.css");
 /** One part of the page's markup, from a class to the next; both must be on it, so a renamed class can't leave a check with nothing to read. */
 const between = (page: string, from: string, to: string) => {
@@ -253,8 +255,8 @@ test("past three swaps the foot's band counts them, with the money, and opens on
 test("over the budget the bank is red on the flat chip (spec/12), and by how much stands beside the key, which is off, and in the list", () => {
   const over = { ...TRANSFERS_PICTURE, rules: { ...TRANSFERS_PICTURE.rules, bank: mToWon(-6) } };
   const page = html(<TransfersPage {...over} />);
-  expect(page).toMatch(/class="num transfers__over">−₩1\.0m/);
-  expect(cssRule(css, ".transfers__over")).toMatch(/background: var\(--chip\);\s*color: var\(--down\);/);
+  expect(page).toMatch(/class="num bank-figure--over">−₩1\.0m/);
+  expect(cssRule(cssFile(import.meta.dirname, "../../parts/display/BankFigure.css"), ".bank-figure--over")).toMatch(/background: var\(--chip\);\s*color: var\(--down\);/);
   expect(page).toMatch(/save-bar__count"><p class="warning" role="alert">.*?Over budget by ₩1\.0m/s);
   expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Review 1 transfer/);
   expect(text(<TransfersPage {...over} />).match(/Over budget by ₩1\.0m/g)).toHaveLength(2);
@@ -434,7 +436,7 @@ describe("the list", () => {
     expect(cssRule(phone, ".transfers__side .transfers__players-title")).toMatch(/position: sticky;\s*top: 0;/);
     expect(cssRule(phone, ".transfers__pin")).toMatch(/position: sticky;\s*top: var\(--m-band\);/);
     expect(cssRule(css, ".transfers__pin")).not.toContain("sticky");
-    expect(list("mid")).toMatch(/transfers__pin">.*transfers__search.*transfers__roles.*<\/div><div class="transfers__tools"/s);
+    expect(list("mid")).toMatch(/transfers__pin">.*transfers__search.*role-strip.*<\/div><div class="transfers__tools"/s);
   });
 
   test("on a desk the rows scroll beside the squad, so Confirmed under both stays in reach; from one column down they run with the page", () => {
@@ -446,16 +448,15 @@ describe("the list", () => {
 
   test("on a desk no key is drawn under 24, so none needs a grown hit area: × and + are a row wide, a role's cell and a row's own key 44 high or more", () => {
     expect(cssRule(quietKey, ".quiet-key")).toMatch(/width: var\(--m-quiet-key\);\s*height: var\(--m-quiet-key\);/);
-    expect(cssRule(css, ".transfers__role")).toContain("height: var(--m-target-phone);");
+    expect(cssRule(roleStrip, ".role-strip__cell")).toContain("height: var(--m-target-phone);");
     expect(css).toMatch(/\n\.transfers__who \{[^}]*min-height: var\(--m-transfers-row\);/);
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).not.toMatch(/transfers__[a-z-]+ hit-target/);
   });
 
   test("a phone's keys are 44 each way: × and + on a slot, + on a row, a role's cell, Sort and Team", () => {
-    const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
     expect(cssRule(quietKey.slice(quietKey.indexOf("@media (max-width: 600px)")), ".quiet-key,\n  .quiet-key--slot")).toMatch(/width: var\(--m-target-phone\);\s*height: var\(--m-target-phone\);/);
-    expect(cssRule(phone, ".transfers__roles")).toContain("repeat(6, minmax(var(--m-target-phone), 1fr))");
-    expect(cssRule(css, ".transfers__tool")).toContain("height: var(--m-target-phone);");
+    expect(cssRule(roleStrip.slice(roleStrip.indexOf("@media (max-width: 600px)")), ".role-strip")).toContain("repeat(6, minmax(var(--m-target-phone), 1fr))");
+    expect(cssRule(pickerKey, ".picker-key")).toContain("height: var(--m-target-phone);");
   });
 });
 

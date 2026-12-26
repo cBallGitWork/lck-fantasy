@@ -1,0 +1,34 @@
+/* A picker: its name small over what is chosen, on the quiet key, a caret at its end; 44 high. */
+.picker-key {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--s-1);
+  height: var(--m-target-phone);
+  padding: 0 var(--s-5) 0 var(--s-3);
+  background: var(--bar);
+  border: solid var(--rule);
+  border-width: var(--m-rule) 0;
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.picker-key__caret {
+  position: absolute;
+  top: calc(50% - var(--s-1));
+  right: var(--s-3);
+  width: var(--s-3);
+  height: var(--s-2);
+  fill: currentColor;
+}
+.picker-key__name {
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.picker-key b {
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+}

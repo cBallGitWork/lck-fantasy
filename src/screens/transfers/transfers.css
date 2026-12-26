@@ -78,15 +78,6 @@
   line-height: var(--lh-mid);
   letter-spacing: var(--track-head);
 }
-/* Over the budget the bank is red, on the flat chip so it keeps its contrast (spec/12), wherever it is said. */
-.transfers__over {
-  display: inline-block;
-  margin: calc(-1 * var(--s-1)) 0;
-  padding: var(--s-1) var(--s-2);
-  background: var(--chip);
-  color: var(--down);
-}
-
 /* The buffs: a key each, side by side. */
 .transfers__buff-list {
   display: flex;
@@ -270,36 +261,8 @@
 .transfers__pin > .transfers__search {
   grid-column: 1;
 }
-/* The role filter: a strip on the quiet tint, a cell a role in words, the chosen one's under an ink rule. */
 .transfers__roles {
-  display: flex;
   grid-row: 4;
-  margin-top: var(--s-2);
-  background: var(--bar);
-}
-.transfers__role {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  height: var(--m-target-phone);
-  padding: var(--m-rule-bold) 0 0;
-  background: none;
-  border: 0;
-  border-bottom: var(--m-rule-bold) solid transparent;
-  color: var(--ink);
-  font: inherit;
-  font-weight: var(--w-semi);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.transfers__role--on {
-  border-bottom-color: var(--ink);
-  font-weight: var(--w-heavy);
-}
-.transfers__role > svg {
-  display: none;
 }
 /* Team, and on a phone Sort beside it: each its name small over what is chosen, on the quiet key, a caret at its end. */
 .transfers__players > .transfers__tools {
@@ -310,39 +273,6 @@
 }
 .transfers__tools > :first-child {
   display: none;
-}
-.transfers__tool {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: var(--s-1);
-  height: var(--m-target-phone);
-  padding: 0 var(--s-5) 0 var(--s-3);
-  background: var(--bar);
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.transfers__caret {
-  position: absolute;
-  top: calc(50% - var(--s-1));
-  right: var(--s-3);
-  width: var(--s-3);
-  height: var(--s-2);
-  fill: currentColor;
-}
-.transfers__tool-name {
-  font-size: var(--size-small);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
-}
-.transfers__tool b {
-  font-size: var(--size-sub);
-  font-weight: var(--w-heavy);
 }
 /* The table's heads and its rows share their columns; the shirt goes where the list is too narrow for it and a long name. */
 .transfers__heads,
@@ -903,26 +833,6 @@
     margin: 0 calc(-1 * var(--s-3));
     padding: var(--s-2) var(--s-3);
     background: var(--ground) fixed;
-  }
-  /* The role filter: `All roles` in a wider first cell, then an icon with the role's name under it; each cell a
-     phone can press, so the narrowest window runs the strip to its edges. */
-  .transfers__roles {
-    display: grid;
-    grid-template-columns: minmax(var(--m-target-phone), 1.35fr) repeat(6, minmax(var(--m-target-phone), 1fr));
-    margin-right: clamp(calc(-1 * var(--s-3)), calc((100vw - var(--m-phone-narrow)) * 999), 0rem);
-    margin-left: clamp(calc(-1 * var(--s-3)), calc((100vw - var(--m-phone-narrow)) * 999), 0rem);
-  }
-  .transfers__role {
-    flex-direction: column;
-    gap: var(--s-1);
-    height: calc(var(--m-target-phone) + var(--s-3));
-    font-size: var(--size-small);
-    white-space: normal;
-  }
-  .transfers__role > svg {
-    display: block;
-    width: var(--m-target);
-    height: var(--m-target);
   }
   .transfers__players {
     display: flex;

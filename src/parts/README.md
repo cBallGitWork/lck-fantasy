@@ -46,6 +46,7 @@ Keys, links, tabs, sheets and fields.
 - `SheetKeys.tsx`: a sheet's foot: `Back`, a text link, then its main action (a league's Leave, Following's Block).
 - `MainAction.tsx`: the screen's one filled key; disabled with its reason; `wide` and `tall` fill its box. `className` and `keyClassName`, the page's own classes on the action and its key (Settings' save bar).
 - `OutlinedKey.tsx`: any other key; disabled with its reason. `tall` is 48 high, 44 on a phone. `quiet` is a quiet key on a tinted bar with a thin rule over and under it (the player card's act row and Close). `low` is a key in a head, 34 high on the desk (Compare's Change); `autoFocus` takes focus as it is drawn. `className`, where a page's row sets its size.
+- `PickerKey.tsx`: a list's Sort or Team: its name small over what is chosen, a caret at its end (Transfers, Pick your squad).
 - `QuietKey.tsx`: the quiet key: an ink plus, cross or `↺` on the ground's tint between two thin rules, 40 wide, 44 each way on a phone: `slot` beside a slot's price (`×`), `row` at a list row's end (`+`). Without `onClick` it is the mark alone, inside a part that is the key.
 - `LeaveGuard.tsx`: `Leave without saving?` when a page with changes not saved is left; the browser's own question on a reload or a closed tab.
 
@@ -86,6 +87,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a keyline round the shirt, pale where the tile is near black (`takesPaleKeyline`); `slot` a starter's, `row` the small one, `big` a row's a step bigger, `card` the short player card's square one, `played` a played week's, `face` a side of Compare's head; what it is given lies over it.
 - `CaptainMark.tsx`: the Captain's round gold C, said `Captain`: `tile` on a shirt tile, `short` on a short slot's, `fact` before a fact's word, `series` in the week's series, `state` beside the word; `unread` where words beside it say it. `CaptainState`: Captain as a state, the C then the word (`2nd Captain` with `word`), never a key.
 - `PlayerName.tsx`: a player in a line in the new look: his team's bar, the code, his name in the display face (`T1 Faker`), a cake in his birthday's week; `row` drops the bar in a phone's row; `phoneSmall` a step smaller on a phone.
+- `BankFigure.tsx`: what is left in the bank, red on the flat chip once over the budget (Transfers, Pick your squad).
 - `Warning.tsx`: a warning in words where the manager is looking: the triangle and yellow words on the dark plate; `small` on a row before he is tried, `figure` round a price past the bank (Transfers).
 - `WarningTriangle.tsx`: a player's yellow warning triangle, its mark dark; `sign` in the warning bar's box. Not an error's `WarnMark`.
 - `NewsStrip.tsx`: a player's news on the dark plate, the triangle and the words yellow (`Not starting` `Wed`): across a tile's foot, or a tag on a phone; `PlayerNews`, the flag and its note.

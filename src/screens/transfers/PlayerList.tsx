@@ -1,6 +1,6 @@
-import { cx, Empty, firstClick, formatWon, Menu, NONE, oneDecimal, orNone, OutlinedKey, pct, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, VERSUS, Warning } from "../../parts";
-import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type SortKey, type SquadSlot } from "../../rift";
-import { ALL, listRows, type ListFilters, type ListSort, type RoleFilter } from "./list";
+import { cx, Empty, firstClick, formatWon, NONE, oneDecimal, orNone, OutlinedKey, pct, PickerKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, VERSUS, Warning } from "../../parts";
+import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, RoleStrip, SORT_CHOICES, type SquadSlot } from "../../rift";
+import { ALL, listRows, type ListFilters, type ListSort } from "./list";
 import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 import { Bank } from "./Money";
 import { weekAgainst, type Fixture } from "./weekAgainst";
@@ -8,28 +8,6 @@ import { REPLACING, WORDS } from "./words";
 
 /** The search field's id, so the page can lead to it. */
 export const SEARCH_ID = "transfers-search";
-
-/** All roles, the five roles, then Coach, so coaches can be browsed without selling yours first (Craig, 18 Nov 2026). */
-const ROLE_TABS: { value: RoleFilter; label: string }[] = [{ value: ALL, label: WORDS.allRoles }, ...PERSON_ROLES.map((role) => ({ value: role, label: ROLE_NAME[role] }))];
-
-/** A tool's key: its name small over what is chosen, as the picture's Sort and Team. */
-function Tool({ name, chosen, items }: { name: string; chosen: string; items: { label: string; onChoose: () => void }[] }) {
-  return (
-    <Menu
-      className="transfers__tool"
-      label={
-        <>
-          <span className="transfers__tool-name">{name}</span>
-          <b>{chosen}</b>
-          <svg className="transfers__caret" viewBox="0 0 10 7" aria-hidden="true">
-            <path d="M0 0h10L5 7z" />
-          </svg>
-        </>
-      }
-      items={items}
-    />
-  );
-}
 
 /** `v KT, GEN`: his team's opponents this week, or `—`. */
 const Against = ({ opponents }: { opponents: string }) => (
@@ -187,31 +165,15 @@ export function PlayerList({
           value={filters.search}
           onChange={(e) => onFilters({ ...filters, search: e.target.value })}
         />
-        <div className="transfers__roles">
-          {ROLE_TABS.map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              className={cx("transfers__role", filters.role === tab.value && "transfers__role--on")}
-              aria-pressed={filters.role === tab.value}
-              onClick={() => onFilters({ ...filters, role: tab.value })}
-            >
-              {tab.value !== ALL && <RoleIcon role={tab.value} solid unread />}
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <RoleStrip className="transfers__roles" chosen={filters.role === ALL ? null : filters.role} onChoose={(role) => onFilters({ ...filters, role: role ?? ALL })} />
       </div>
       <div className="transfers__tools">
-        <Tool
-          name={WORDS.sort}
-          chosen={COLUMNS.find((column) => column.sort === filters.sort)!.head}
-          items={(Object.keys(SORT_WORDS) as SortKey[]).map((sort) => ({ label: SORT_WORDS[sort], onChoose: () => onFilters({ ...filters, sort }) }))}
-        />
-        <Tool
+        <PickerKey name={WORDS.sort} chosen={COLUMNS.find((column) => column.sort === filters.sort)!.head} choices={SORT_CHOICES} onChoose={(sort) => onFilters({ ...filters, sort })} />
+        <PickerKey
           name={WORDS.team}
           chosen={filters.team === ALL ? WORDS.all : filters.team}
-          items={[ALL, ...teams].map((team) => ({ label: team === ALL ? WORDS.all : team, onChoose: () => onFilters({ ...filters, team }) }))}
+          choices={[ALL, ...teams].map((team) => ({ value: team, label: team === ALL ? WORDS.all : team }))}
+          onChoose={(team) => onFilters({ ...filters, team })}
         />
       </div>
       <div className="transfers__heads">

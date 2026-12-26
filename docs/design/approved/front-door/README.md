@@ -81,10 +81,10 @@ None: on this one the spec stands, and the build follows it, not the picture.
 - **An empty slot**: puts it in play and filters the list to its role.
 - **A picked slot's ×**: removes him.
 - **Search, the role chips, Sort, Team**: filter and order the list.
-- **A row's +**: picks that player; a refused pick says why in a short message, as Transfers (`Team full: 2 from T1`).
+- **A row's +**: picks that player; a refused pick says why in yellow on his row, as Transfers (`Max 2 from T1`; Craig, 26 Dec 2026: "update other parts of site so its using shared looks").
 - **Reset**: shown from the first pick, beside Auto-fill; empties the squad.
 - **Auto-fill**: fills the empty slots with a valid squad under budget (spec/09); off once all 9 are picked.
-- **Save team**: opens the approved sign-up sheet ([settings](../settings/)).
+- **Save team**: with all nine in and the squad over the budget or a team's cap it is off, and why is said in yellow under the money, in the bar on a phone; else it opens the approved sign-up sheet ([settings](../settings/)).
 - **Help, Privacy, Terms**: the foot's links.
 
 ## Not drawn

@@ -189,8 +189,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-  margin-right: var(--s-6);
-  padding-right: var(--s-6);
+  margin-right: var(--s-5);
+  padding-right: var(--s-5);
   border-right: var(--m-rule) solid var(--rule);
   white-space: nowrap;
 }
@@ -212,11 +212,6 @@
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
   letter-spacing: var(--track-head);
-}
-/* Over the budget: red on the flat chip, never on the ground. */
-.pick-team-signed-out__figure--over b {
-  color: var(--down);
-  background: var(--chip);
 }
 .pick-team-signed-out__of {
   margin-left: var(--s-2);
@@ -273,77 +268,12 @@
   font: inherit;
   font-size: var(--size-sub);
 }
-/* The role chips in words: a filled strip, the chosen one underlined in ink. Their icons are a phone's. */
-.pick-team-signed-out__roles {
-  display: flex;
-  margin-top: var(--s-2);
-  background: var(--bar);
-}
-.pick-team-signed-out__chip {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  height: var(--m-door-field);
-  padding: var(--m-rule-bold) 0 0;
-  background: none;
-  border: 0;
-  border-bottom: var(--m-rule-bold) solid transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--size-label);
-  font-weight: var(--w-semi);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.pick-team-signed-out__chip--on {
-  border-bottom-color: var(--ink);
-  font-weight: var(--w-heavy);
-}
-.pick-team-signed-out__chip-icon {
-  display: none;
-}
-/* Sort and Team share a line: each its name over its choice on the tint, a caret at its right. */
+/* Sort and Team share a line. */
 .pick-team-signed-out__tools {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
   margin-top: var(--s-2);
-}
-.pick-team-signed-out__tool {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: var(--s-1);
-  height: var(--m-door-field);
-  padding: 0 var(--s-5) 0 var(--s-3);
-  background: var(--bar);
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.pick-team-signed-out__tool-name {
-  font-size: var(--size-small);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
-}
-.pick-team-signed-out__tool b {
-  font-size: var(--size-sub);
-  font-weight: var(--w-heavy);
-}
-.pick-team-signed-out__caret {
-  position: absolute;
-  top: 50%;
-  right: var(--s-3);
-  width: var(--m-door-caret-w);
-  height: var(--m-door-caret-h);
-  margin-top: calc(var(--m-door-caret-h) / -2);
-  fill: currentColor;
 }
 /* The rows (What binds 11): ruled, 54 high, scrolling in the column's own height beside the squad. Their words
    step down with the list's width, so a name and both opponents show in the narrowest. */
@@ -361,12 +291,21 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--s-3);
-  height: var(--m-door-row);
+  min-height: var(--m-door-row);
   border-bottom: var(--m-rule) solid var(--rule);
 }
 /* On All roles a row leads with its role's icon. */
 .pick-team-signed-out__row--icon {
   grid-template-columns: var(--m-role-icon-small) minmax(0, 1fr) auto;
+}
+/* Why his `+` was refused: the row's width, under him. */
+.pick-team-signed-out__refused {
+  grid-column: 1 / -1;
+  margin-bottom: var(--s-2);
+}
+/* Why the full squad can't be saved, under the money. */
+.pick-team-signed-out__blocked {
+  margin-top: var(--s-3);
 }
 .pick-team-signed-out__row-icon {
   width: var(--m-role-icon-small);
@@ -383,7 +322,7 @@
   align-items: center;
   gap: 0 var(--s-3);
   min-width: 0;
-  height: 100%;
+  height: var(--m-door-row);
   color: var(--ink);
   line-height: var(--lh-tight);
   text-decoration: none;
@@ -614,33 +553,6 @@
   }
   .pick-team-signed-out__search {
     width: 100%;
-  }
-  /* On the narrowest phone the strip runs wider than the column, so each chip keeps 44 across. */
-  .pick-team-signed-out__roles {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    margin-right: min(0rem, calc((100% - 7 * var(--m-target-phone)) / 2));
-    margin-left: min(0rem, calc((100% - 7 * var(--m-target-phone)) / 2));
-  }
-  .pick-team-signed-out__chip {
-    flex-direction: column;
-    gap: var(--s-1);
-    height: var(--m-door-chip-phone);
-    font-size: var(--size-small);
-  }
-  /* `All roles` takes two lines, as it has no icon. */
-  .pick-team-signed-out__chip:first-child {
-    line-height: var(--lh-snug);
-    text-align: center;
-    white-space: normal;
-  }
-  .pick-team-signed-out__chip:first-child > span {
-    width: min-content;
-  }
-  .pick-team-signed-out__chip-icon {
-    display: block;
-    width: var(--m-target);
-    height: var(--m-target);
   }
   .pick-team-signed-out__row,
   .pick-team-signed-out__row--icon {

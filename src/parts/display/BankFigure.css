@@ -1,0 +1,9 @@
+/* Over the budget the bank is red, on the flat chip so it keeps its contrast (spec/12). The chip
+   hangs past the figure, so the line it stands on keeps its width. */
+.bank-figure--over {
+  display: inline-block;
+  margin: calc(-1 * var(--s-1)) calc(-1 * var(--s-2));
+  padding: var(--s-1) var(--s-2);
+  background: var(--chip);
+  color: var(--down);
+}

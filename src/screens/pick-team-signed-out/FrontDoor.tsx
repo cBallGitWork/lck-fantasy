@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import {
+  BankFigure,
   BenchStrip,
   Backdrop,
   Crest,
@@ -22,6 +23,7 @@ import {
   Time,
   Toast,
   usePhone,
+  Warning,
   type SaveOutcome,
   type SignIn,
   type SlotSeries,
@@ -36,6 +38,7 @@ import {
   filterFor,
   holders,
   leftToPick,
+  listKey,
   mostFromATeam,
   removeAt,
   saveBlock,
@@ -169,9 +172,9 @@ export function YourTeam({ teams, chosen, onChoose }: { teams: readonly TeamOpti
 }
 
 /** One of the money row's big figures: its label over it. */
-function Figure({ label, over = false, last = false, children }: { label: string; over?: boolean; last?: boolean; children: ReactNode }) {
+function Figure({ label, last = false, children }: { label: string; last?: boolean; children: ReactNode }) {
   return (
-    <span className={cx("pick-team-signed-out__figure", over && "pick-team-signed-out__figure--over", last && "pick-team-signed-out__figure--last")}>
+    <span className={cx("pick-team-signed-out__figure", last && "pick-team-signed-out__figure--last")}>
       <span className="pick-team-signed-out__figure-label">{label}</span> <b className="num">{children}</b>
     </span>
   );
@@ -198,6 +201,8 @@ export function FrontDoor(props: FrontDoorProps) {
     sort: firstSort(players.map((p) => p.points)),
   });
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
+  // Why the last `+` was refused, said on his row until the squad changes.
+  const [refused, setRefused] = useState<{ key: string; text: string } | null>(null);
   const [step, setStep] = useState<Sheet>(props.initialStep ?? (!discordUnfinished(signIn) ? 0 : leftToPick(squad, rules.squad) === 0 ? 1 : "logIn"));
   const [answers, setAnswers] = useState<SignUpAnswers>({
     teamName: "",
@@ -233,11 +238,12 @@ export function FrontDoor(props: FrontDoorProps) {
   };
   const change = (next: Squad) => {
     setPicked(next);
+    setRefused(null);
     props.onSquad?.(next);
   };
   const pick = (player: GuestPlayer) => {
     const done = add(squad, player, rules.squad);
-    if ("refused" in done) return say(done.refused);
+    if ("refused" in done) return setRefused({ key: listKey(player), text: done.refused });
     change(done.squad);
     say(done.news);
   };
@@ -254,11 +260,11 @@ export function FrontDoor(props: FrontDoorProps) {
   const block = saveBlock(squad, players, rules);
   const cap = mostFromATeam(squad);
   const busy = joined || (newTeam !== undefined && saving);
-  // Off, it says why only where the page doesn't already: a phone's bar has the reason, and Picked how many are left.
-  const said = busy || phone || left > 0;
+  // All nine in and still not a team to save, as over the budget: a warning, under the money or in a phone's bar.
+  const blocked = left === 0 && block !== undefined && <Warning className={phone ? undefined : "pick-team-signed-out__blocked"}>{block}</Warning>;
   /** Save team, the page's one filled key: beside Reset and Auto-fill, or in a phone's save bar (What binds 12). */
   const saveKey = (
-    <MainAction wide={phone} tall={phone} keyClassName={phone ? undefined : "pick-team-signed-out__save"} disabledReason={busy || block !== undefined ? (said ? "" : block) : undefined} onClick={press}>
+    <MainAction wide={phone} tall={phone} keyClassName={phone ? undefined : "pick-team-signed-out__save"} disabledReason={busy || block !== undefined ? "" : undefined} onClick={press}>
       {WORDS.save}
     </MainAction>
   );
@@ -308,8 +314,8 @@ export function FrontDoor(props: FrontDoorProps) {
               {count} <Of of={count + left} />
             </Figure>
             {bank !== null && (
-              <Figure label={WORDS.bank} over={bank < 0}>
-                {formatWon(bank)}
+              <Figure label={WORDS.bank}>
+                <BankFigure won={bank} />
               </Figure>
             )}
             <Figure label={WORDS.teamCap} last>
@@ -338,13 +344,14 @@ export function FrontDoor(props: FrontDoorProps) {
               {!phone && saveKey}
             </span>
           </div>
+          {!phone && blocked}
           <SlotRow title={`${props.week} lineup`} className="pick-team-signed-out__lineup">{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
           <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
         </div>
-        <PlayerList players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} onFilters={setFilters} onPick={pick} />
+        <PlayerList players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} onFilters={setFilters} onPick={pick} />
       </div>
       {phone && (
-        <SaveBar label={WORDS.saveLabel} count={block ?? ""}>
+        <SaveBar label={WORDS.saveLabel} count={blocked || block}>
           {saveKey}
         </SaveBar>
       )}

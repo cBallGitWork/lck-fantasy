@@ -314,9 +314,6 @@ export const measure = {
   doorDue: 355,
   doorRow: 54,
   doorField: 44,
-  doorChipPhone: 58,
-  doorCaretW: 10,
-  doorCaretH: 7,
   doorCrest: 30,
   /** Points (approved/points/): Overall's crest in Leagues; the head, and the total's row in a narrower window; the head
    *  of a player's week and the shirt on its tile, and both on a phone; the line under it; the least a day of the week's series takes with its scores in. */

@@ -29,6 +29,9 @@ export const game = {
     tileCard: "#8A918D",
     tilePlate: "#FFFFFF",
     onTilePlate: "#010A13",
+    /** The faint panel behind a shirt on a phone's Rift in a played week, so the map shows through, and the word on it (approved/landing/390.png). */
+    tileShade: "rgba(12, 10, 28, 0.5)",
+    tileShadeInk: "#FFFFFF",
     /** Summoner's Rift, the game's own and the same in every league (Craig, 19 Nov 2026: "the rift is
      *  sacred"): the approved picture's map (docs/design/approved/pick-team/map.js, its calm painting).
      *  The jungle's walls, the ground you walk, the lanes and the river and its pits. */

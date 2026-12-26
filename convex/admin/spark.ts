@@ -12,6 +12,7 @@ import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated
 import { autoFill, randomChooser } from "../signIn/autoFill";
 import { signUpMarket, storeNewTeam } from "../signIn/store";
 import { findSeason, LCK_2027, requireSeason, storeSeason } from "../world/season";
+import { storeTeams } from "../world/teams";
 import { now } from "./clock";
 import { NO_TERMS } from "./testManagerStore";
 import { clearFollowing } from "../following/page";
@@ -86,10 +87,7 @@ const userOf = (ctx: QueryCtx, email: string) => ctx.db.query("users").withIndex
 
 /** The region's teams and season, on a deployment that has neither: a new one hunts with no loading by hand. */
 async function storeWorldOnce(ctx: MutationCtx) {
-  for (const { name, oeId } of lckTeams.teams) {
-    const stored = await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", oeId)).unique();
-    if (stored === null) await ctx.db.insert("teams", { name, oeId });
-  }
+  await storeTeams(ctx, REGION_SEASON.competition, lckTeams.teams.map(({ code }) => code));
   if ((await findSeason(ctx, REGION_SEASON.competition, REGION_SEASON.year)) === null) await storeSeason(ctx, LCK_2027);
 }
 

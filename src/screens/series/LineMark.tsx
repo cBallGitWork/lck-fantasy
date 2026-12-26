@@ -56,8 +56,8 @@ const DRAWN: Record<MarkKind, (cut: string) => ReactNode> = {
 
 /**
  * A scoring line's mark, in the ink of the line it stands on: no mark is gold, green or red (What binds 10). `label`
- * names it for a reader where no word beside it does (a coach's marks in his game's cell); `square` sets it on the
- * quiet tile, beside its name on Events.
+ * names it for a reader where no word beside it does (a coach's marks in his opened row); `square` sets it on a square
+ * of the band's colour, beside its name on Events.
  */
 export function LineMark({ kind, label, square }: { kind: MarkKind; label?: string; square?: boolean }) {
   const cut = useId();

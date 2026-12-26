@@ -63,7 +63,6 @@
 .starter-slot__who > .team-bar {
   height: auto;
   margin-right: 0;
-  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
 }
 .starter-slot__team,
 .starter-slot__name {

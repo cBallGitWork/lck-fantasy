@@ -55,7 +55,7 @@ from memory.
   it room.
 - Eleven sizes, each with one job: 12 a table's head, a tag, the smallest note; 13 a small-capitals
   label; 14 secondary lines, chips, the foot; 16 body words, the top bar, a section head, a key;
-  18 a player's name in a row, a band's head on a phone; 20 a band's head; 22 a row's figure, a sub-head; 30 the wordmark, a big figure in a
+  18 a player's name in a row, a band's head on a phone; 20 a band's head; 22 a row's figure, a sub-head; 30 a big figure in a
   row, a name on a card; 52 a page's name in its head, a head's smaller figure; 96 a big total;
   168 Home's countdown. A size in a reference page that is off this list takes the nearest when
   its page is built.
@@ -95,6 +95,7 @@ this table.
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼ |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
 | `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |
+| `--lit-square` | black at 35% | white at 22% | a game's small square on the lit chip, on Series on a phone |
 | `--keyline` | #1B1730 | #0B1238 | the line round a shirt on its team's colour |
 | `--keyline-pale` | white at 62% | white at 62% | the line round a shirt on a near-black tile (G2); a team's bar's edge on the dark plate |
 | `--bar-edge` | none | navy at 45% | the line that holds a pale team bar off a pale ground |
@@ -128,7 +129,7 @@ approved picture.
 
 From Home ([approved/home/](approved/home/README.md)):
 
-- **Top bar:** the Flol wordmark; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
+- **Top bar:** Flol's logo ([approved/logo/](approved/logo/README.md)), 24 high, 17 on a phone; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
   Stats, the league's page as `LCK` or `LEC`, Live), then `Rules`, Help's Rules tab (Craig,
   24 Dec 2026), the one you are on bold with an ink underline; the LCK / LEC switcher with
   its badges; the account menu.
@@ -167,7 +168,8 @@ From Pick Team ([approved/pick-team/](approved/pick-team/README.md)):
 - **The save bar:** the count of changes, Save team, Reset, pinned to the window's foot.
 - **The phone's short player rows** and its one-row foot bar.
 
-Artwork that is fixed and never redrawn: team crests and shirts
+Artwork that is fixed and never redrawn: Flol's logo and icons
+([approved/logo/](approved/logo/README.md)), team crests and shirts
 ([approved/crests/](approved/crests/README.md), [approved/shirts/](approved/shirts/README.md), the
 LEC's in [approved/lec-crests/](approved/lec-crests/README.md) and
 [approved/lec-shirts/](approved/lec-shirts/README.md)), the role icons, the tier crest, the region

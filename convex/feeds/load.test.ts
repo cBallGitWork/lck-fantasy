@@ -13,6 +13,7 @@ import type { OeRow } from "./oraclesElixir";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { storedSeriesGames } from "../stats/storedSeries";
 import { pickKey } from "../squads/squad";
+import { LEC_2027 } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { OE_2026_GAMES } from "../../tests/support/oe2026";
 import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
@@ -178,6 +179,28 @@ describe("re-running a load", () => {
   });
 
   // spec/11-live-points.md, Final: "shown under the new name" (Craig, 8 Dec 2026), whatever order games load in.
+  test("a player is stored with the nationality his league's roster gives him, and one stored before gets it on his next load (spec/16, Flags)", async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
+    // Clozer's rows as an LEC player on 2027's roster, under a feed id of his own; of the rest only Hype is on it too.
+    const rows = OE_FIXTURE_ROWS.map((row) => ({ ...row, league: "LEC", ...(row.playername === "Clozer" ? { playername: "Yike" } : {}) }));
+    const loadLec = () => t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: "LEC" });
+    const nationalities = () => t.run(async (ctx) => (await ctx.db.query("players").collect()).filter((player) => player.nationality !== undefined).map(({ handle, nationality }) => [handle, nationality]));
+    await loadLec();
+    expect(await nationalities()).toEqual([["Yike", "Sweden"], ["Hype", "South Korea"]]);
+    // The eight others on no LEC roster: an admin hears of each once, however often he plays or is loaded.
+    const alerted = () => t.run(async (ctx) => (await ctx.db.query("alerts").collect()).filter((alert) => alert.kind === "noNationality").map(({ names }) => names[0]));
+    const flagless = await t.run(async (ctx) => (await ctx.db.query("players").collect()).filter((player) => player.nationality === undefined).map(({ handle }) => handle));
+    expect((await alerted()).sort()).toEqual([...flagless].sort());
+    expect(flagless).toHaveLength(8);
+    await t.run(async (ctx) => {
+      for (const player of await ctx.db.query("players").collect()) await ctx.db.patch(player._id, { nationality: undefined });
+    });
+    await loadLec();
+    expect(await nationalities()).toEqual([["Yike", "Sweden"], ["Hype", "South Korea"]]);
+    expect(await alerted()).toHaveLength(8);
+  });
+
   test("an older game corrected after a rename leaves the new names, a player's and a team's; a later game back under the old ones shows them", async () => {
     const t = convexTest(schema, modules);
     /** The fixture's series again, `days` later. */

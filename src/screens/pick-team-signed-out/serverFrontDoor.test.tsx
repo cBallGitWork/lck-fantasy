@@ -10,7 +10,7 @@ import { browserZone, momentIn, NO_SIGN_IN, SignInProvider, teamFull } from "../
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { expectInOrder, htmlAt, htmlOn, noop, plain, routerAt } from "../../testing/render";
 import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
-import { SCHEDULE, WEEK } from "../../testing/serverWeek";
+import { SCHEDULE, STATS, WEEK } from "../../testing/serverWeek";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import type { FrontDoorProps } from "./FrontDoor";
 import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
@@ -18,13 +18,15 @@ import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
 import { overAtToday, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn(), saveSplit: vi.fn() }));
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, stats: null as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn(), saveSplit: vi.fn() }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? server.between : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : server.frontDoor;
+    const answers: Record<string, unknown> = { hasTeam: server.hasTeam, betweenSplits: server.between, myWeek: server.week, weekSchedule: server.schedule, seasonStats: server.stats };
+    const answer = Object.entries(answers).find(([read]) => name.endsWith(`:${read}`));
+    return answer ? answer[1] : server.frontDoor;
   },
   useMutation: (mutation: FunctionReference<"mutation">) => (getFunctionName(mutation).endsWith(":saveSplitTeam") ? server.saveSplit : server.save),
 }));
@@ -78,6 +80,7 @@ beforeEach(() => {
   server.schedule = SCHEDULE;
   server.hasTeam = undefined;
   server.between = null;
+  server.stats = null;
   server.week = WEEK;
   server.saveSplit.mockReset().mockResolvedValue({ bank: 0, captain: "Faker" });
   server.save.mockReset().mockResolvedValue(null);
@@ -209,6 +212,19 @@ describe("the week's series on the server (What binds 7 and 11)", () => {
 
   test("the page waits for them, so a row doesn't change as they come", () => {
     server.schedule = undefined;
+    expect(open().markup).toContain(`aria-label="${WORDS.loading}"`);
+  });
+});
+
+describe("each one's season on the server (#678)", () => {
+  test("the list shows Stats' points and Owned %, a dash where none, and sorts by Points", () => {
+    keepGuestSquad(browser, COMPETITION_ID, EMPTY_SQUAD);
+    server.stats = STATS;
+    expectInOrder(plain(open().markup), ["Points", "T1 Faker ₩", "21 pts 40% owned", "— pts — owned"]);
+  });
+
+  test("the page waits for them, so the list's first sort is set from its points", () => {
+    server.stats = undefined;
     expect(open().markup).toContain(`aria-label="${WORDS.loading}"`);
   });
 });

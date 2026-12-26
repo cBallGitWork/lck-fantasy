@@ -7,7 +7,7 @@ import type { Person, Roster } from "./types";
 import { WORDS } from "./words";
 
 // The Series board's shared pieces (approved/series/, What binds 6, 8 and 9): one table for both teams about a
-// centre spine, with no head band of its own. Events and Player stats draw on it, and the rosters before a
+// centre spine, each side starting at the centre and running outwards. Events and Player stats draw on it, and the rosters before a
 // series starts.
 
 /** Home is drawn left of the spine, away right of it. */
@@ -17,15 +17,14 @@ export type End = "home" | "away";
 const NAME_PIECES = { bar: "series__nm-bar", team: "series__nm-team", name: "series__nm-name" };
 
 /**
- * A name (What binds 9): his role's icon, his team's bar and code, then his name, the link that opens his card. Yours
+ * A name (What binds 9): his team's bar and code, then his name, the link that opens his card, with no role icon. Yours
  * stands on the yours fill; there is no dot. `children` stand beside the link, never in it: what a narrow window sets
  * with his name (Player stats).
  */
-export function Name({ person, team, role, coach = false, children }: { person: Person; team: string; role: SlotKey; coach?: boolean; children?: ReactNode }) {
+export function Name({ person, team, coach = false, children }: { person: Person; team: string; coach?: boolean; children?: ReactNode }) {
   return (
     <span className={cx("series__pl", person.mine && "series__pl--mine")}>
       <GoLink go={cardGo(person.id, coach)} className="hit-target series__chip">
-        <RoleIcon role={role} solid unread className="series__pl-role" />
         <PlayerName team={team} name={person.name} className="series__nm" classes={NAME_PIECES} />
         {person.mine && <Yours />}
       </GoLink>
@@ -72,11 +71,11 @@ export function Spine({ icon, rows = 1 }: { icon: SlotKey; rows?: number }) {
   );
 }
 
-/** A name's place on a side, with what stands under it: his ownership beside his link, then `Sub` and who to root for. */
-export function Who({ person, team, role, coach, root, sub, children }: { person: Person; team: string; role: SlotKey; coach?: boolean; root: boolean; sub?: boolean; children?: ReactNode }) {
+/** A name's place on a side, with what stands under it: his ownership, then `Sub` and who to root for. */
+export function Who({ person, team, coach, root, sub, children }: { person: Person; team: string; coach?: boolean; root: boolean; sub?: boolean; children?: ReactNode }) {
   return (
     <div className="series__who">
-      <Name person={person} team={team} role={role} coach={coach}>
+      <Name person={person} team={team} coach={coach}>
         <Ownership person={person} />
         {children}
       </Name>
@@ -95,13 +94,13 @@ export function RosterBoard({ home, away }: { home: Roster; away: Roster }) {
   const half = (side: Roster, people: readonly Person[], end: End, role: SlotKey) => (
     <div className={cx("series__half", `series__half--${end}`, "series__half--roster")}>
       {people.map((person) => (
-        <Who key={person.id} person={person} team={side.code} role={role} coach={role === "coach"} root />
+        <Who key={person.id} person={person} team={side.code} coach={role === "coach"} root />
       ))}
     </div>
   );
   const inRole = (side: Roster, role: RoleKey) => side.players.filter((player) => player.role === role);
   return (
-    <div className="series__board">
+    <div className="series__board series__board--roster">
       {ROLE_KEYS.map((role) => (
         <div key={role} className="series__st series__st--roster">
           {half(home, inRole(home, role), "home", role)}
@@ -109,7 +108,7 @@ export function RosterBoard({ home, away }: { home: Roster; away: Roster }) {
           {half(away, inRole(away, role), "away", role)}
         </div>
       ))}
-      <div className="series__st series__st--roster series__st--ruled">
+      <div className="series__st series__st--roster series__st--coach">
         {half(home, [home.coach], "home", "coach")}
         <Spine icon="coach" />
         {half(away, [away.coach], "away", "coach")}

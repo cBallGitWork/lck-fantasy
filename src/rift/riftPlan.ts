@@ -11,6 +11,12 @@ export const PLAN = 720;
 /** A point on the square Rift as a share of it, so what stands on it stays on its lane at any width. */
 export const ofRift = (v: number) => `${(v / PLAN) * 100}%`;
 
+/** The playfield's own edge in the plan: a Rift cut to it fills its box, the drawing untouched (approved/points/). */
+export const PLAYFIELD = { from: 36, span: 648 } as const;
+
+/** A point as a share of a Rift cut to its playfield. */
+export const ofPlayfield = (v: number) => `${((v - PLAYFIELD.from) / PLAYFIELD.span) * 100}%`;
+
 /** The walls: the dark left between the lanes and the jungle's paths. Each is a ring of points. */
 export const WALLS: readonly string[] = [
   "72,74 79,77 82,82 68,96 65,96 59,88 68,86 71,82",

@@ -3,7 +3,10 @@ import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
 import { sum } from "../../shared/sum";
 import { LCK } from "../world/season.fixture";
-import { BRO_SQUAD, SQUAD_PRICE, T1_SQUAD, world } from "./pointsStore.fixture";
+import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { MS_PER_DAY } from "../../shared/time";
+import { patchGameweek } from "./gameweek.setup";
+import { BRO_SQUAD, loadSecondSeries, SQUAD_PRICE, T1_SQUAD, world } from "./pointsStore.fixture";
 import { addStats } from "./weekStats";
 
 /** `world` with two managers, one on BRION and one on T1. */
@@ -55,6 +58,22 @@ describe("a season's stats", () => {
     for (const id of ["Clozer", "Rich", "Faker"]) expect([id, (await pick(id)).owned]).toEqual([id, 0.5]);
     expect((await pick("Clozer")).form).toBe(weeks[0]!.picks.find((one) => one.key === "player:Clozer")!.points);
     expect(await pick("Faker")).toMatchObject({ form: 0 });
+  });
+
+  // #678: what the pick-a-team list and Transfers show as each one's Points and Owned %.
+  test("three squads and two series: his season points are both series', his owned the share of the three holding him", async () => {
+    const { t, season, entry, store, read, pick } = await managed();
+    // The week not final yet, so its Sunday series loads, and next week's deadline after it.
+    await patchGameweek(t, season, 1, { state: "toCome" });
+    await patchGameweek(t, season, 2, { state: "toCome", deadline: OE_GAME_1.startedAt + 7 * MS_PER_DAY });
+    await loadSecondSeries(t, 4 * MS_PER_DAY);
+    await entry("Cal", BRO_SQUAD);
+    await store();
+    const series = await t.run((ctx) => ctx.db.query("seriesPoints").collect()).then((rows) => rows.filter((row) => row.key === "player:Clozer"));
+    expect(series).toHaveLength(2);
+    const counted = (await read()).weeks.flatMap((week) => week.picks).filter((one) => one.key === "player:Clozer");
+    expect([sum(counted.map((one) => one.series)), sum(counted.map((one) => one.points))]).toEqual([2, sum(series.map((row) => row.points))]);
+    expect([(await pick("Clozer")).owned, (await pick("Faker")).owned, (await pick("Chovy")).owned]).toEqual([2 / 3, 1 / 3, 0]);
   });
 
   test("stored again, a week's counts are replaced, not added; a week with no game yet is no span but its owners count", async () => {

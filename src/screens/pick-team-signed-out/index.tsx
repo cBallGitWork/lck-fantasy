@@ -1,4 +1,4 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
@@ -18,7 +18,7 @@ import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WE
 import { FrontDoor, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
 import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
-import { EMPTY_SQUAD, guestPlayerOf } from "./pick";
+import { EMPTY_SQUAD, guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
@@ -85,12 +85,12 @@ function Shut({ loading }: { loading: boolean }) {
 
 /**
  * The front door on the server (spec/09; Craig, 10 Dec 2026): its players, prices, teams and deadline
- * read from `frontDoor`, the week's series from `weekSchedule`, and Save team calls `saveNewTeam`. Points and Owned % show `–` and the list
- * sorts by price until the server keeps them (#678). A signed-in account that already has a team goes
+ * read from `frontDoor`, the week's series from `weekSchedule`, each one's season points and Owned % from `seasonStats` (#678), and Save team
+ * calls `saveNewTeam`. A signed-in account that already has a team goes
  * to Pick Team, its guest squad dropped (spec/09, Signing in again). A league link opened on the way
  * sends the manager on to Join a league with its code in instead (spec/08, Private leagues). A closed
  * test's invite link (`/invite/$code`) opens it too, its code kept for Save team to send (spec/10). Between the splits
- * nobody can pick, so it is the break's page until picking opens (spec/09). A manager with no team for the split picks his next one here (spec/03).
+ * nobody can pick, so until picking opens a visitor goes to the landing page and a signed-in manager with no team gets the break's page (spec/09). A manager with no team for the split picks his next one here (spec/03).
  */
 function ServerFrontDoor() {
   const guest = useGuest();
@@ -124,17 +124,21 @@ function ServerFrontDoor() {
     onward();
   }, [leaving, onward]);
 
-  const players = useMemo(() => read?.picks.map(guestPlayerOf) ?? [], [read]);
+  const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
+  const players = useMemo(() => (read ? guestPlayersOf(read.picks, stats ?? null) : []), [read, stats]);
   // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown).
   const now = useClock(read?.simNow ?? null);
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
   if (read === undefined || between === undefined || (hasTeam === true && anew === null)) return <Shut loading />;
   if (between !== null) {
+    // Nobody can pick, so a visitor has nothing to do here: the landing page says when picking opens.
+    if (guest.signIn.signedOut) return <Navigate to={PATHS.home} replace />;
     const { over, next, teams } = between;
     return <FrontDoorBreak {...{ over, next }} favouriteTeams={teams.map(({ id, code }) => teamOption(id, code))} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
   }
   if (read === null) return <Shut loading={false} />;
-  if (schedule === undefined) return <Shut loading />;
+  // The list's first sort is set from its points, so it waits for them.
+  if (schedule === undefined || stats === undefined) return <Shut loading />;
 
   const onSave = async ({ squad, answers }: SavedTeam): Promise<SaveOutcome> => {
     setSaving(true);

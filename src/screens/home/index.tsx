@@ -45,7 +45,7 @@ function HomeWithKeys({ data, onPickStream, cheering: { sheet, ...cheering } }: 
   );
 }
 
-/** The route, for a manager with a team; a visitor, or a manager with none, goes to the pick-a-team page (spec/09, spec/12). */
+/** The route, for a manager with a team; a manager with none goes to the pick-a-team page (spec/12), and a visitor sees the landing page in its place (src/app/router.tsx). */
 export function HomeScreen() {
   return (
     <NeedsTeam page="home">

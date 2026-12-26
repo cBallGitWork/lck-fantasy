@@ -23,7 +23,7 @@ const SORT_VALUE: Record<SortKey, (p: ListPlayer) => number | null> = {
   owned: (p) => p.stats?.ownedPct ?? null,
 };
 
-/** The list as it opens: on `role`, by points, or by price while any player has none yet, as the front door's (spec/09). */
+/** The list as it opens: on `role`, by points, or by price while no player has any yet, as the front door's (spec/09). */
 export const firstFilters = (players: readonly ListPlayer[], role: RoleFilter): ListFilters => ({ ...NO_FILTERS, role, sort: firstSort(players.map(SORT_VALUE.points)) });
 
 /** The role tab the list opens on: the sold player's role once someone is sold, All roles before (approved/transfers/, What binds 9). */

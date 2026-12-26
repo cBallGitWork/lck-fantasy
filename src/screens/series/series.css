@@ -1,5 +1,5 @@
-/* Series, drawn to docs/design/approved/series/ (page.html): the head, the rule under it, the games' row and the
-   tabs (the board is board.css). Every value is a token. A narrow window is the theme's `measure.narrow`, a phone
+/* Series, drawn to docs/design/approved/series/ (page.html): the head, the rule under it and the
+   games' row (the tabs are the shared ones, on the band; the board is board.css). Every value is a token. A narrow window is the theme's `measure.narrow`, a phone
    `measure.phone` (a media query can't read a token). */
 /* A small-capitals label: what the series is, `Game 1`, `You`, a role, a head's word. */
 .series__label {
@@ -9,8 +9,8 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-/* The head is the score (What binds 1). The two teams face each other across it: at each outer edge the crest on a
-   tile of its team's colour, then the code, the name and the record; in the centre the score on the region's
+/* The head is the score (What binds 1). The two teams face each other across it: at each outer edge the crest, nothing
+   behind it, then the code, the name and the record; in the centre the score on the region's
    backdrop, what the series is over it and its state under it. It starts at the top bar: the frame's own gap is taken back. */
 .series__head {
   position: relative;
@@ -18,15 +18,16 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-areas:
-    "crumb caps ."
+    "caps caps caps"
     "home score away";
-  grid-template-rows: var(--m-series-head-crumb) var(--m-series-head-tile);
-  column-gap: var(--s-5);
+  grid-template-rows: var(--m-series-head-crumb) var(--m-series-head-row);
+  column-gap: var(--s-3);
   margin-top: calc(var(--s-5) * -1);
 }
 .series__crumb {
   display: flex;
-  grid-area: crumb;
+  grid-row: 1;
+  grid-column: 1;
   align-items: center;
   justify-self: start;
 }
@@ -36,6 +37,7 @@
   align-items: baseline;
   align-self: end;
   justify-content: center;
+  justify-self: center;
   gap: var(--s-3);
   padding-bottom: var(--s-2);
   white-space: nowrap;
@@ -63,14 +65,8 @@
   grid-area: away;
   text-align: right;
 }
-/* The tile is the team's colour at full strength (set where it is drawn); the crest stands on it bare, with no disc. */
-.series__tile {
-  display: grid;
+.series__crest {
   flex: none;
-  place-items: center;
-  width: var(--m-series-head-tile);
-  height: var(--m-series-head-tile);
-  box-shadow: inset 0 0 0 var(--m-rule) var(--bar-edge);
 }
 .series__id {
   min-width: 0;
@@ -126,7 +122,7 @@
   display: flex;
   align-items: center;
   gap: var(--s-6);
-  height: var(--m-series-head-crest);
+  height: var(--m-series-head-figure);
   font-family: var(--font-display);
   font-size: var(--m-series-head-score);
   font-weight: var(--w-black);
@@ -150,7 +146,7 @@
   gap: var(--s-2);
   margin-top: var(--s-3);
 }
-/* A link after what it follows: Watch after the state, VOD after a game's length. */
+/* Watch, after the state. */
 .series__go {
   margin-left: var(--s-2);
 }
@@ -164,45 +160,28 @@
 .series__sides i {
   box-shadow: inset 0 0 0 var(--m-rule) var(--bar-edge);
 }
-/* Under the head (What binds 3 and 4): a cell a game, side by side, then You and Average. */
+/* Under the head (What binds 3 and 4): a cell a game from the left, then You and Average at the row's end. More games than
+   the row holds, as in a best of five, run to a second line. */
 .series__games {
   display: flex;
-  align-items: stretch;
-  min-height: var(--m-series-games);
-  border-bottom: var(--m-rule) solid var(--rule);
+  flex-wrap: wrap;
 }
 .series__game {
   display: flex;
-  flex: 1 1 0;
   align-items: center;
   gap: var(--s-3);
-  min-width: 0;
+  min-height: var(--m-series-games);
   padding: 0 var(--s-5);
   white-space: nowrap;
 }
 .series__game:first-child {
   padding-left: 0;
 }
-.series__game + .series__game,
-.series__game + .series__versus {
+.series__game + .series__game {
   border-left: var(--m-rule) solid var(--rule);
 }
-.series__game .series__label {
-  margin-right: var(--s-2);
-}
-.series__game-bar {
-  flex: none;
-  width: var(--m-team-bar-wide);
-  height: var(--s-5);
-  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
-}
-.series__won {
-  font-size: var(--size-lead);
-  font-weight: var(--w-heavy);
-}
 .series__len {
-  margin-left: auto;
-  font-size: var(--size-lead);
+  font-size: var(--size-band);
   font-weight: var(--w-bold);
 }
 .series__versus {
@@ -210,8 +189,8 @@
   flex: none;
   align-items: center;
   gap: var(--s-4);
+  min-height: var(--m-series-games);
   margin-left: auto;
-  padding-left: var(--s-5);
   white-space: nowrap;
 }
 .series__you,
@@ -240,14 +219,6 @@
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
 }
-/* The two tabs, centred over the spine (What binds 5): the shared display capitals, as tall as this row. The rule runs
-   edge to edge under them, where the tabs' own rule lies. */
-.series__tabs {
-  display: flex;
-  justify-content: center;
-  height: var(--m-series-tabs);
-  box-shadow: inset 0 calc(var(--m-rule) * -1) 0 var(--rule);
-}
 /* A window narrower than the top bar's one row: the frame is 32 each side. */
 @media (max-width: 1240px) {
   .series__sides {
@@ -255,19 +226,18 @@
   }
 }
 /* A narrow window, and the phone (What binds 16 and 17): the back link on its own row; the line of what and when;
-   the two tiles either side of the score on the backdrop; under each tile its code, name and record, the state under
-   the score. Then You and Average in one row, a row a game, and the tabs. */
+   the two crests either side of the score on the backdrop; under each its code, name and record, the state under the
+   score. */
 @media (max-width: 1000px) {
   .series__head {
     grid-template-areas:
       "crumb crumb crumb"
       "caps caps caps"
-      "tile-home score tile-away"
+      "crest-home score crest-away"
       "id-home state id-away";
-    grid-template-rows: var(--m-target-phone) auto var(--m-series-head-tile) auto;
+    grid-template-rows: var(--m-target-phone) auto var(--m-series-head-row-phone) auto;
     column-gap: var(--s-2);
     padding-bottom: var(--s-3);
-    --m-series-head-tile: var(--m-series-head-tile-phone);
     --m-series-head-crest: var(--m-series-head-crest-phone);
   }
   /* The line of what and when breaks before the date where one line is too long, never off the screen's edge. */
@@ -285,11 +255,11 @@
   .series__score {
     display: contents;
   }
-  .series__team--home .series__tile {
-    grid-area: tile-home;
+  .series__team--home .series__crest {
+    grid-area: crest-home;
   }
-  .series__team--away .series__tile {
-    grid-area: tile-away;
+  .series__team--away .series__crest {
+    grid-area: crest-away;
     justify-self: end;
   }
   .series__team--home .series__id {
@@ -347,54 +317,6 @@
     height: var(--m-series-head-backdrop-phone);
     margin-left: 0;
   }
-  .series__games {
-    flex-wrap: wrap;
-    min-height: 0;
-    border-bottom: 0;
-  }
-  .series__versus {
-    flex: 0 0 100%;
-    order: -1;
-    height: calc(var(--s-7) + var(--s-2));
-    margin-left: 0;
-    padding: 0;
-    border-bottom: var(--m-rule) solid var(--rule);
-  }
-  .series__game + .series__versus {
-    border-left: 0;
-  }
-  .series__average {
-    margin-left: auto;
-  }
-  .series__you b {
-    min-width: var(--s-7);
-    height: var(--m-series-you-h-phone);
-    font-size: var(--size-head);
-  }
-  .series__average b {
-    font-size: var(--size-head);
-  }
-  .series__game,
-  .series__game + .series__game {
-    flex: 0 0 100%;
-    gap: var(--s-2);
-    height: var(--s-7);
-    padding: 0;
-    border-bottom: var(--m-rule) solid var(--rule);
-    border-left: 0;
-  }
-  .series__game .series__label {
-    min-width: calc(var(--s-7) + var(--s-3));
-    margin-right: 0;
-  }
-  .series__won,
-  .series__len {
-    font-size: var(--size-body);
-  }
-  .series__tabs {
-    height: var(--s-7);
-    margin-top: var(--s-2);
-  }
 }
 /* The phone: the frame is 16 each side and at its top. */
 @media (max-width: 600px) {
@@ -404,20 +326,34 @@
   .series__sides {
     margin: 0 calc(var(--s-4) * -1);
   }
-  /* A row a game holds its winner, length and VOD inside 320: closer set, the label its own width alone, and only
-     a winner's words too long for the row are cut. */
+  /* The games side by side on the strip: two on one line each. A cell never holds less than its words, so where two don't
+     fit, as on the narrowest phone, each takes a row. */
+  .series__games {
+    margin: var(--s-4) 0;
+  }
   .series__game,
-  .series__game + .series__game {
+  .series__game:first-child {
+    flex: 1 1 40%;
+    justify-content: space-between;
     gap: var(--s-1);
+    min-width: max-content;
+    min-height: var(--m-series-game-phone);
+    padding: 0 var(--s-2);
+    background: var(--strip);
+    --m-crest-band: var(--m-series-game-crest-phone);
   }
-  .series__game .series__label {
-    flex: none;
-    min-width: 0;
-    margin-right: var(--s-1);
+  .series__len {
+    font-size: var(--size-body);
   }
-  .series__won {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  /* Three or more: two lines a game, three to a row. */
+  .series__games--tall .series__game {
+    display: grid;
+    flex-basis: 30%;
+    grid-template-columns: 1fr auto;
+    align-content: center;
+    min-height: var(--m-series-game-tall);
+  }
+  .series__games--tall .series__game > :nth-child(even) {
+    justify-self: end;
   }
 }

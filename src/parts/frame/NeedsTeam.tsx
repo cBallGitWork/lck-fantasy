@@ -29,8 +29,8 @@ interface NeedsTeamProps {
   children: ReactNode;
 }
 
-/** A page only a manager with a team has: anyone else is sent to pick one (spec/12: Home, Craig, 8 Dec 2026;
- *  Points and Live, 23 Dec 2026; Following, which follows nobody without one; Pick Team and Transfers, which have no team to show). Without Convex there is nobody to ask about, so the page shows its made-up data. */
+/** A page only a manager with a team has: one with none is sent to pick one (spec/12: Home, Craig, 8 Dec 2026;
+ *  Points and Live, 23 Dec 2026; Following, which follows nobody without one; Pick Team and Transfers, which have no team to show). A visitor never opens one: the router shows him the landing page or the signed-out window. Without Convex there is nobody to ask about, so the page shows its made-up data. */
 export function NeedsTeam(props: NeedsTeamProps) {
   if (!import.meta.env.VITE_CONVEX_URL) return props.children;
   return <AskedForTeam {...props} />;
@@ -38,9 +38,9 @@ export function NeedsTeam(props: NeedsTeamProps) {
 
 /** The page once the sign-in and the server have both answered; until then it loads. */
 function AskedForTeam({ page, children }: NeedsTeamProps) {
-  const { signedIn, signedOut } = useSignIn();
+  const { signedIn } = useSignIn();
   const hasTeam = useQuery(api.signIn.store.hasTeam, signedIn ? REGION_SEASON : "skip");
-  if (signedOut || hasTeam === false) return <Navigate to={PATHS.createTeam} replace />;
+  if (hasTeam === false) return <Navigate to={PATHS.createTeam} replace />;
   if (hasTeam === undefined) return <LoadingPage page={page} />;
   return children;
 }

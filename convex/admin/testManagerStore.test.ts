@@ -27,6 +27,15 @@ describe("test managers sign up as managers do (#400)", () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout"] }));
   afterEach(() => vi.useRealTimers());
 
+  test("`only` signs up one region's half of a run while the other's season isn't stored (spec/10, The road to launch)", async () => {
+    const t = await world();
+    const groups = [{ competitions: [LCK, "LEC"], managers: 2 }, { competitions: ["LEC"], managers: 1 }, { competitions: [LCK], managers: 1 }];
+    const run = (only?: string) => t.mutation(internal.admin.testManagerStore.addTestManagers, { year: LCK_2027.year, groups, only });
+    await expect(run()).rejects.toThrow("No LEC 2027 season is stored.");
+    expect(await run(LCK)).toEqual({ added: 3, upTo: 3, of: 3 });
+    await expect(run("Lck")).rejects.toThrow("None of the run's test managers play the Lck.");
+  });
+
   test("a run past one batch signs up every one, each with a legal squad, his name and his three leagues", async () => {
     const t = await world();
     expect(await add(t, 30)).toEqual({ added: 10, upTo: 10, of: 30 });

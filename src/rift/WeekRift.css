@@ -1,5 +1,6 @@
 /* A played week on the Rift (approved/landing/, What binds 4): the map, a line of the keyline round its own shape, and
-   the starters' tiles stood on it. As wide as its box. */
+   the starters' tiles stood on it. As wide as its box. A desk's tile and its words are shares of the Rift, so they grow
+   with it (Craig, 26 Dec 2026). */
 .week-rift {
   position: relative;
   aspect-ratio: var(--ratio-rift);
@@ -18,7 +19,7 @@
   position: absolute;
   display: flex;
   flex-direction: column;
-  width: min(var(--m-week-tile), calc(var(--share-week-tile) * 100cqw));
+  width: calc(var(--share-week-tile) * 100cqw);
   transform: translate(-50%, -50%);
   box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
   line-height: var(--lh-tight);
@@ -34,18 +35,23 @@
   --on-ink: var(--plate);
   --quiet: var(--plate-quiet);
 }
+/* His role's icon on the shirt's corner, the Flex's own beside the role he plays. */
 .week-rift__role {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
   align-items: center;
-  gap: var(--s-2);
-  height: var(--m-week-tile-role);
-  padding: 0 var(--s-2);
-  font-size: var(--size-small);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
+  gap: var(--s-1);
+  height: calc(var(--share-week-tile-role) * 100cqw);
+  padding: 0 var(--s-1);
+}
+.week-rift__role-hint {
+  display: flex;
 }
 .week-rift__icon {
-  width: var(--m-role-icon-small);
-  height: var(--m-role-icon-small);
+  width: calc(var(--share-week-tile-icon) * 100cqw);
+  height: calc(var(--share-week-tile-icon) * 100cqw);
 }
 .week-rift__captain {
   position: absolute;
@@ -57,16 +63,16 @@
   flex-direction: column;
   justify-content: center;
   gap: var(--s-1);
-  height: var(--m-week-tile-name);
+  height: calc(var(--share-week-tile-name) * 100cqw);
   padding: 0 var(--s-2);
   overflow: hidden;
-  font-size: var(--size-sub);
+  font-size: calc(var(--share-week-tile-nick) * 100cqw);
 }
 .week-rift__name b {
   font-weight: var(--w-heavy);
 }
 .week-rift__team {
-  font-size: var(--size-small);
+  font-size: calc(var(--share-week-tile-word) * 100cqw);
   font-weight: var(--w-bold);
 }
 .week-rift__points {
@@ -74,16 +80,16 @@
   align-items: baseline;
   justify-content: center;
   gap: var(--s-1);
-  height: var(--m-week-tile-points);
+  height: calc(var(--share-week-tile-points) * 100cqw);
   background: var(--frame);
   color: var(--frame-ink);
-  font-size: var(--size-label);
+  font-size: calc(var(--share-week-tile-word) * 100cqw);
   font-weight: var(--w-bold);
-  line-height: var(--m-week-tile-points);
+  line-height: calc(var(--share-week-tile-points) * 100cqw);
 }
 .week-rift__points b {
   font-family: var(--font-display);
-  font-size: var(--size-head);
+  font-size: calc(var(--share-week-tile-sum) * 100cqw);
   font-weight: var(--w-black);
   letter-spacing: var(--track-head);
 }
@@ -105,14 +111,11 @@
     0 0 0 calc(var(--m-rule-heavy) + var(--s-1)) var(--frame),
     0 0 0 calc(2 * var(--m-rule-heavy) + var(--s-1)) var(--keyline);
 }
-.week-rift__sub {
-  margin-left: auto;
-}
 .week-rift__points--foot {
   flex-direction: column;
   align-items: center;
-  height: var(--m-week-tile-foot);
-  font-size: var(--size-small);
+  height: calc(var(--share-week-tile-foot) * 100cqw);
+  font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
@@ -123,16 +126,12 @@
 .week-rift__sum .live-mark {
   margin-left: var(--s-1);
 }
-.week-rift__next {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-}
 /* Pick Team's (approved/pick-team/, What binds 21 to 24), before the week is played: his opponents alone on the foot, his
-   news across the shirt's; a tap frames those he can swap with, their mark on the corner, and lowers the rest a step, as a slot's. */
+   news across the shirt's; a tap frames those he can swap with, their mark on the corner, and dims the rest's shirts, every word at full strength. */
 .week-rift__points--plan {
-  height: var(--m-week-tile-role);
+  height: calc(var(--share-week-tile-plan) * 100cqw);
   align-items: center;
-  font-size: var(--size-label);
+  font-size: calc(var(--share-week-tile-against) * 100cqw);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
   white-space: nowrap;
@@ -145,7 +144,7 @@
   gap: var(--s-1);
   padding: var(--m-rule-heavy) 0;
   color: var(--warn);
-  font-size: var(--size-small);
+  font-size: calc(var(--share-week-tile-word) * 100cqw);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
   text-align: left;
@@ -153,42 +152,11 @@
 .week-rift__news-note {
   display: block;
 }
-.week-rift__plays {
-  margin-left: auto;
-}
-/* The low tiles end inside the map, and Bot stands clear of Support. */
-.week-rift__tile--coach,
-.week-rift__tile--bot,
-.week-rift__tile--sup {
-  margin-top: calc(-1 * var(--s-2));
-}
-.week-rift__tile--bot {
-  margin-left: calc(-1 * var(--s-2));
-}
-.week-rift__tile--plan .week-rift__role {
-  gap: var(--s-1);
-  padding: 0 var(--s-1);
-}
-/* The foot's fill goes towards its own ink, so its words keep their colour. */
-.week-rift__tile--lowered .week-rift__points {
-  position: relative;
-}
-.week-rift__tile--lowered .week-rift__points::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--frame-ink);
-  opacity: calc(1 - var(--opacity-lowered));
-  pointer-events: none;
-}
 .week-rift__swap {
   position: absolute;
   z-index: 1;
   top: calc(-1 * var(--s-2));
   right: calc(-1 * var(--s-2));
-}
-.week-rift__tile--lowered :is(.week-rift__role, .week-rift__name) {
-  --ink: var(--plate-quiet);
 }
 .week-rift__tile--lowered .shirt-tile::after {
   content: "";
@@ -206,8 +174,20 @@
   .week-rift .rift-map {
     filter: none;
   }
+  /* A name on two lines takes its room from the shirt's, so no tile grows over the next. */
+  .week-rift__tile,
+  .week-rift__key {
+    max-height: calc(var(--share-week-tile-tall-phone) * 100cqw);
+  }
+  .week-rift__tile .shirt-tile {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .week-rift__tile :is(.week-rift__name, .week-rift__points) {
+    flex: none;
+  }
   .week-rift__tile {
-    width: min(var(--m-week-tile-phone), calc(var(--share-week-tile-phone) * 100cqw));
+    width: calc(var(--share-week-tile-phone) * 100cqw);
     background: var(--tile-shade);
     box-shadow: 0 0 0 var(--m-rule) var(--tile-shade);
   }
@@ -224,12 +204,13 @@
     flex-flow: row wrap;
     align-items: center;
     height: auto;
-    min-height: var(--m-role-icon-small);
+    min-height: var(--m-week-tile-name-phone);
     padding: var(--m-rule-heavy);
     gap: var(--m-rule) var(--s-1);
-    font-size: var(--size-small);
+    font-size: var(--size-sub);
   }
   .week-rift__team {
+    font-size: var(--size-small);
     font-weight: var(--w-semi);
   }
   .week-rift__points {
@@ -238,7 +219,7 @@
     line-height: var(--m-week-tile-points-phone);
   }
   .week-rift__points b {
-    font-size: var(--size-body);
+    font-size: var(--size-lead);
   }
   /* On the tile's dark panel in both regions, so in the panel's own ink. */
   .week-rift__named-icon {
@@ -264,15 +245,13 @@
   }
   .week-rift__points--plan {
     height: var(--m-week-tile-points-phone);
-    font-size: var(--size-small);
-  }
-  .week-rift__tile--plan {
-    margin: 0;
+    font-size: var(--size-sub);
   }
   .week-rift__named {
     display: flex;
   }
   .week-rift__news {
+    font-size: var(--size-label);
     padding: var(--m-rule-heavy) var(--s-1);
     justify-content: flex-start;
   }
@@ -283,7 +262,7 @@
   }
   /* Clear of the C above it and of his news at the left. */
   .week-rift__swap {
-    top: calc(min(var(--m-week-tile-box-phone), calc(var(--share-week-tile-box-phone) * 100cqw)) - var(--m-swap-mark));
+    top: calc(var(--share-week-tile-box-phone) * 100cqw - var(--m-swap-mark));
     right: 0;
   }
   /* The shirt alone: his news stays at full strength (approved/pick-team/, What binds 22). */

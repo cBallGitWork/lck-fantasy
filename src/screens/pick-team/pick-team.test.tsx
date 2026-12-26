@@ -159,7 +159,7 @@ test("a phone's Rift: his news and the Flex's role on the tile, and Not starting
   // The Captain's C is inside his tile's corner, so Support's tile beside a Bot Captain never covers it; the swap mark on a phone is clear of it.
   expect(cssRule(css, ".week-rift__captain")).toContain("right: var(--s-1);");
   const [, phone = ""] = css.split("@media (max-width: 600px)");
-  expect(cssRule(phone, ".week-rift__swap")).toContain("top: calc(min(var(--m-week-tile-box-phone), calc(var(--share-week-tile-box-phone) * 100cqw)) - var(--m-swap-mark));");
+  expect(cssRule(phone, ".week-rift__swap")).toContain("top: calc(var(--share-week-tile-box-phone) * 100cqw - var(--m-swap-mark));");
 });
 
 test("Slots view, Faker tapped, no changes: the picture's content in its order (approved/pick-team/1440.png)", () => {

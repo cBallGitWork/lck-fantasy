@@ -9,7 +9,7 @@ import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, tierPicksRows, withCaptains } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { atCap, WORDS } from "./words";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
@@ -149,19 +149,6 @@ describe("a table", () => {
     for (const none of [null, undefined]) expect(withCaptains(page, none)).toBe(page);
   });
 
-  test("spec/08: the tier panel's rows name each Captain and mark your tier; none before the count", () => {
-    const buff = { name: "Double Captain", effect: "doubleCaptain" as const, share: 9 };
-    const rows = [
-      { tier: "challenger" as const, managers: 4, captain: { team: "GEN", role: "mid" as const, handle: "Chovy", share: 61 }, buff },
-      { tier: "iron" as const, managers: 0, captain: null, buff: null },
-    ];
-    expect(tierPicksRows({ rows, mine: "iron" })).toEqual([
-      { tier: "challenger", captain: { player: { team: "GEN", name: "Chovy" }, share: 61 }, buff, mine: false },
-      { tier: "iron", captain: null, buff: null, mine: true },
-    ]);
-    for (const none of [null, undefined]) expect(tierPicksRows(none)).toEqual([]);
-  });
-
   test("spec/08: a visitor reads a private league with no code; a member gets the code", () => {
     const visiting = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "visitor" }, [row(1)]), HEADS.season, undefined, []);
     expect(visiting).toMatchObject({ kind: "private", role: "visitor", code: "", name: "Pub League", week: 3, deadlinePassed: true });
@@ -191,7 +178,7 @@ describe("a table", () => {
   });
 
   test("Overall and the other general leagues open on the Season tab", () => {
-    expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "overall", openTab: HEADS.season, tierPicks: [] });
+    expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "overall", openTab: HEADS.season });
     expect(viewOf("t", table({ kind: "team", team: "T1" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "general", name: "T1 supporters", openTab: HEADS.season });
   });
 });

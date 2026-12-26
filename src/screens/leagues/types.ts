@@ -1,7 +1,6 @@
 // What the Leagues page is fed: the backend's shapes (convex/leagues/tables.ts), as props.
 
-import type { BuffEffect } from "../../../convex/squads/buffs";
-import type { Tier, TierName } from "../../../convex/leagues/tiers";
+import type { Tier } from "../../../convex/leagues/tiers";
 import type { SplitStanding } from "../../parts";
 
 /** A table's tab: the whole season or a split, as the competition names them. */
@@ -88,15 +87,6 @@ export interface Standings {
   splitColumn?: TableTab;
 }
 
-/** A tier's row on Overall's panel of Captains and buffs (spec/08; convex/leagues/tierPicks.ts): its most picked Captain and his share, its most played buff and its share; null where nobody played one, and both null in a tier nobody held. Shares are of every manager in the tier, in per cent. */
-export interface TierPick {
-  tier: TierName;
-  captain: { player: NamedPlayer; share: number } | null;
-  buff: { name: string; effect: BuffEffect; share: number } | null;
-  /** The tier you held at the deadline. */
-  mine: boolean;
-}
-
 /** A week a league's scoring can start from, with its first day (`Week 14 · 10 Feb`). */
 export interface ScoringWeek {
   week: number;
@@ -120,7 +110,7 @@ interface LeagueBase {
 export type LeagueView =
   /** A `visitor` reads the table by its address, as anyone may, with no code and nothing to do (spec/08). */
   | (LeagueBase & { kind: "private"; code: string; scoringFrom: number; role: "maker" | "member" | "visitor" })
-  | (LeagueBase & { kind: "overall"; openGroup: OverallGroup; tierPicks: TierPick[] })
+  | (LeagueBase & { kind: "overall"; openGroup: OverallGroup })
   | (LeagueBase & { kind: "general" });
 
 export type PrivateLeague = Extract<LeagueView, { kind: "private" }>;

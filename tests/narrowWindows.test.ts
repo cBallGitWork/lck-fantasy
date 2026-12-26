@@ -67,6 +67,12 @@ const riftFaults = (page: Page) =>
     return found;
   });
 
+/** Every starter given the longest name in either league, which on a phone takes a second line. */
+const longestNames = (page: Page) =>
+  page.evaluate(() => {
+    for (const name of document.querySelectorAll(".pick-team__rift .week-rift__name b")) name.textContent = "BrokenBlade";
+  });
+
 /** Bot made Captain, as a manager does it: his tile tapped, then Make Captain, on his card or, on a phone, his row in the foot. */
 async function makeBotCaptain(page: Page) {
   await page.locator(".pick-team__rift .week-rift__tile").filter({ hasText: "Ruler" }).click();
@@ -100,6 +106,8 @@ test("Pick Team's Rift view and Slots view at 320 and 390: no sideways scroll, e
         expect(await page.locator(".pick-team__rift .week-rift__captain").count(), `${state.state} at ${width}`).toBe(1);
         expect(await riftFaults(page), `${state.state} at ${width}, Bot Captain`).toEqual([]);
         expect(await pageWidth(page), `${state.state} at ${width}, Bot Captain`).toBe(width);
+        await longestNames(page);
+        expect(await riftFaults(page), `${state.state} at ${width}, long names`).toEqual([]);
       }
       await page.close();
     }

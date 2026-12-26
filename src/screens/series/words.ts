@@ -2,7 +2,6 @@
 
 import { COUNTED_PER_SERIES } from "../../fixtures/competition";
 import { DOT, HEADS, SCORING_LINE, weekName } from "../../parts";
-import { SCREEN_NAME } from "../../paths";
 import { REGION } from "../../../shared/region";
 
 /** The page's two tabs, by id, Player stats first (spec/12, Series page). */
@@ -10,8 +9,6 @@ export const TABS = ["Player stats", "Events"] as const;
 export type SeriesTab = (typeof TABS)[number];
 
 export const WORDS = {
-  /** The way back to the region's hub, top left of the head, named as the top bar names it: `‹ Schedule` (UI-189). */
-  backToHub: `‹ ${SCREEN_NAME.hub}`,
   watch: "Watch",
   vod: "VOD",
   /** The page's two tabs (`TABS`). */

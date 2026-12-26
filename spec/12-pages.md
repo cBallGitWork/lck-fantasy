@@ -14,6 +14,11 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   goes to it: `/Points/02/` opens `/points/2` (Craig, 9 Dec 2026).
 - When the connection drops, a small `Offline, reconnecting` line shows and Save and Confirm are
   off until it is back; nothing queues to land later (Craig, 9 Dec 2026).
+- A page the menu doesn't hold has `‹ Back` at its top left, to the page that opened it: a manager's
+  page, one league, a series, Price changes, Following, Settings, Help, Privacy and Terms (Craig,
+  26 Dec 2026). Weeks stepped through on the page are passed over. Example: Points, Highest, two
+  weeks back on his page, then `‹ Back` is Points again. Opened from a link, it goes to Home; Price
+  changes to Stats, a league to Leagues, a series to Schedule.
 - No other site can show Flol inside a frame (Craig, 9 Dec 2026).
 - A date shows no day name (Craig, 23 Dec 2026). Example: `27 Jan 7:45am`, not `Wed 27 Jan
   7:45am`.

@@ -73,7 +73,7 @@ describe("final, 2–0 (1440.png)", () => {
   });
 
   test("heads the page with the back link, what and when, then each team either side of the score and Final (What binds 1 to 3)", () => {
-    expect(headOf(out)).toBe("T1 v DK‹ ScheduleBest of 3 · Split 1 · Week 3 16 Jan 10:30amT1 5–1T1 2, DK 020FinalDKDplus KIA 3–3");
+    expect(headOf(out)).toBe("T1 v DK‹ BackBest of 3 · Split 1 · Week 3 16 Jan 10:30amT1 5–1T1 2, DK 020FinalDKDplus KIA 3–3");
     expect(words).not.toContain("Watch");
   });
 
@@ -264,7 +264,7 @@ describe("final, 2–1 (1440-three.png)", () => {
   const out = html(view);
 
   test("names the teams in the head and the three games", () => {
-    expect(headOf(out)).toBe("GEN v HLE‹ ScheduleBest of 3 · Split 1 · Week 3 16 Jan 8:00amGENGen.G 6–0GEN 2, HLE 121FinalHLEHanwha Life 4–2");
+    expect(headOf(out)).toBe("GEN v HLE‹ BackBest of 3 · Split 1 · Week 3 16 Jan 8:00amGENGen.G 6–0GEN 2, HLE 121FinalHLEHanwha Life 4–2");
     expectInOrder(text(view), ["Game 1", "29:05", "Game 2", "34:48", "Game 3", "26:31"]);
   });
 
@@ -328,7 +328,7 @@ describe("live (drawn before the reskin, 1440-live.png)", () => {
   const out = html(view);
 
   test("shows the score so far, Live and Not final, Watch ›, and the live game's Live tag and clock", () => {
-    expect(headOf(out)).toBe("T1 v DK‹ ScheduleBest of 3 · Split 1 · Week 3 16 Jan 10:30amT1 4–1T1 1, DK 010LiveNot finalWatch ›DKDplus KIA 3–2");
+    expect(headOf(out)).toBe("T1 v DK‹ BackBest of 3 · Split 1 · Week 3 16 Jan 10:30amT1 4–1T1 1, DK 010LiveNot finalWatch ›DKDplus KIA 3–2");
     expectInOrder(text(view), ["Game 1", "31:42", "VOD ↗", "Game 2", "Live", "14:20"]);
     expect(out).toContain('href="/live"');
     expect(text(view).match(/14:20/g)).toHaveLength(1);
@@ -365,7 +365,7 @@ describe("before it starts (drawn before the reskin, 1440-next.png)", () => {
   const out = html(view);
 
   test("shows v for the score, what and when, Watch ›, then both rosters, and no tabs, games or You", () => {
-    expect(headOf(out)).toBe("HLE v DK‹ ScheduleBest of 3 · Split 1 · Week 4 20 Jan 8:00amHLEHanwha Life 4–2vWatch ›DKDplus KIA 3–2");
+    expect(headOf(out)).toBe("HLE v DK‹ BackBest of 3 · Split 1 · Week 4 20 Jan 8:00amHLEHanwha Life 4–2vWatch ›DKDplus KIA 3–2");
     expectInOrder(text(view), ["Watch ›", "Zeus", "Siwoo"]);
     expect(out).not.toContain('role="tab"');
     expect(out).not.toContain("series__games");

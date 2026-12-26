@@ -58,6 +58,7 @@ export function confirmTransfers(
   lineup: Record<SquadSlot, string>,
 ): AfterConfirm {
   /** The squad's own over the list's copy, which has no C. */
+  const kept = new Set(squad.map((p) => p.id));
   const byId = new Map<string, ListPlayer>([...players, ...squad].map((p) => [p.id, p]));
   const find = (id: string) => {
     const p = byId.get(id);
@@ -69,7 +70,8 @@ export function confirmTransfers(
   const passed = new Map(squad.filter((p) => p.mark && soldIds.has(p.id)).map((p) => [p.slot, p.mark]));
   return {
     squad: SQUAD_SLOTS.map((slot) => {
-      const p: SquadPlayer = { ...find(lineup[slot]), slot };
+      const found = find(lineup[slot]);
+      const p: SquadPlayer = { ...found, slot, ...(!kept.has(found.id) && { bought: { paidWon: found.priceWon, nowWon: found.priceWon } }) };
       return p.mark || !passed.has(slot) ? p : { ...p, mark: passed.get(slot) };
     }),
     rules: { ...rules, freeTransfers: freeLeft(rules, pairs.length), bank: bankAfter(pairs, rules.bank) },

@@ -34,12 +34,12 @@ export function placesOf({ starters, bench }: Squad): Record<SquadSlot, Pick> {
   ]) as Record<SquadSlot, Pick>;
 }
 
-/** Each of the nine with what he sells for, and his name and price on the list: one who has left it since goes by his handle, at what he sells for. */
+/** Each of the nine with what he sells for and cost (null on a wiped team), and his name and price on the list: one who has left it since goes by his handle, at what he sells for. */
 export function heldOf({ sells }: ServerWeek, onSale: OnSale) {
   const listed = new Map(onSale.map((pick) => [pickKey(pick), pick]));
   return sells.map((held) => {
     const now = listed.get(pickKey(held));
-    return { pick: held as Pick, sellsFor: held.won, name: now?.name ?? held.id, price: now?.won ?? held.won };
+    return { pick: held as Pick, sellsFor: held.won, paid: held.paid, name: now?.name ?? held.id, price: now?.won ?? held.won };
   });
 }
 

@@ -6,6 +6,7 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   BUFF_DOES,
+  formOf,
   LIMITLESS as SIM_LIMITLESS,
   HIT_POINTS,
   SIGNED_IN,
@@ -40,22 +41,27 @@ const FIXTURES: Record<string, Fixture[]> = Object.fromEntries(
   ]),
 );
 
+/** How far each of the nine has risen past what he sells for, in ₩0.1m, made up: he cost as much under it (spec/02, Selling). */
+const RISES = [0, 1, 3, 0, 2, 3, 1, 0, 0];
+const boughtAt = (sellsM: number, i: number) => ({ paidWon: mToWon(sellsM - RISES[i]! / 10), nowWon: mToWon(sellsM + RISES[i]! / 10) });
+
 /** Baron Steal FC before this week's unconfirmed changes (pick.html's squad and prices); owned %, season and Week 3 as Stats and Points give them. */
-export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p) => ({
+export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p, i) => ({
   slot: p.slot,
   id: playerId(p.name),
   name: p.name,
   team: p.team,
   role: p.role,
   priceWon: mToWon(p.priceM),
-  stats: { points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
+  stats: { points: statsOf(p.name).points, form: formOf(statsOf(p.name).points), ownedPct: statsOf(p.name).ownedPct },
+  bought: boughtAt(p.priceM, i),
   mark: p.mark,
 }));
 
 /** A player in Stats' list: his form follows from his season points, his Week 3 is every page's. */
 function listed(name: string): ListPlayer {
   const { role, team, priceM, points, ownedPct } = statsOf(name);
-  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct } };
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, form: formOf(points), ownedPct } };
 }
 
 /** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */

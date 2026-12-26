@@ -1,9 +1,10 @@
-/* The top bar (plate.md, Frame; approved/home/): 72 high with 48 each side, level with the page under it. */
+/* The top bar (plate.md, Frame; approved/home/): 72 high with 48 each side, and as wide as the widest page, so it stands
+   in one place on every page. */
 .top-bar {
   display: flex;
   align-items: center;
   gap: var(--s-6);
-  max-width: var(--m-page);
+  max-width: var(--m-page-wide);
   height: var(--m-top-bar);
   margin: 0 auto;
   padding: 0 var(--s-7);

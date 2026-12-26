@@ -77,8 +77,8 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
     expect(between(page, "slot-row__slots", 'class="transfers__card"')).not.toMatch(/class="(rise|fall)/);
   });
 
-  test("the list at the right: its name, the search, the roles in words, Sort and Team, then rows by role, each with price, points, owned, both opponents and +", () => {
-    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "Top", "KT PerfecT₩7.0m27 pts3% ownedv T1, DK", "Jungle", "Mid", "GEN Chovy"]);
+  test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, form, owned, both opponents and +", () => {
+    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerPricePointsFormOwnedWeek 4", "Top", "KT PerfecT₩7.0m27 pts9.03% ownedv T1, DK", "Jungle", "Mid", "GEN Chovy"]);
     expect(page).toContain('placeholder="Search a player"');
     expect(page).toMatch(/class="transfers__note" role="status"><\/p>/);
   });
@@ -89,9 +89,9 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
     expect(between(page, "transfers__players", "transfers__under")).not.toMatch(/class="(rise|fall)"/);
   });
 
-  test("the strip under the bench shows the player just bought: his price and its last move, his points, owned and next 3, Full card and × Sell", () => {
+  test("the strip under the bench shows the player just bought: his key, his price and its last move with nothing paid yet, his points, form, owned and next 3, the week after's past a dot", () => {
     const strip = between(page, 'class="transfers__card"', "transfers__side");
-    expect(strip.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")).toMatch(/NS Kingen₩6\.5m.*₩0\.1m.*Points24Owned3%Next 3DNS, HLE, KRX.*Full card ›.*Sell/);
+    expect(strip.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")).toMatch(/NS Kingen.*Full card ›.*Sell.*Price₩6\.5m.*₩0\.1m.*Points24Form8\.0Owned3%Next 3DNS, HLE · KRX/);
     expect(out).not.toMatch(/› ›|Among|Season points|Last 3|Gold lead/);
   });
 
@@ -141,7 +141,7 @@ describe("a player just sold (approved/transfers/1440.png, What binds 3)", () =>
   });
 
   test("before any tap the card shows the player just sold, with Put back, and no slot or row is framed", () => {
-    expectInOrder(between(out, "2 · Jungle", "Replacing"), ["DK Siwoo", "₩11.5m", "Full card ›", "Put back"]);
+    expectInOrder(between(out, "2 · Jungle", "Replacing"), ["DK Siwoo", "Full card ›", "Put back", "Sells for₩11.5m", "Paid₩11.2m", "Price now₩11.8m"]);
     expect(page).not.toMatch(/starter-slot--tapped|transfers__row--shown/);
   });
 
@@ -171,6 +171,19 @@ describe("a tap shows a player's card (What binds 6; Controls)", () => {
     expect(page).toMatch(/transfers__row transfers__row--shown"><button[^>]*aria-pressed="true"[^>]*>(?:(?!<\/button>).)*PerfecT/);
     expect(card(page)).toMatch(/PerfecT.*<\/svg> Buy</s);
     expect(page.match(/transfers__row--shown/g)).toHaveLength(1);
+  });
+
+  test("one of yours says what he sells for, what he cost and his price now, half his rise kept (spec/02, Selling); a player to buy says his price alone", () => {
+    const words = (page: string) => card(page).replace(/<[^>]*>/g, "");
+    expect(words(after(tapSlot))).toMatch(/Sells for₩18\.5mPaid₩18\.2mPrice now₩18\.8m/);
+    expect(words(after(tapRow))).toMatch(/Price₩7\.0m/);
+    expect(words(after(tapRow))).not.toMatch(/Sells for|Paid|Price now/);
+  });
+
+  test("on a phone the foot says what one of yours sells for and cost, and nothing of a player to buy", () => {
+    const foot = (page: string) => between(page, "save-bar__over", "save-bar__row").replace(/<[^>]*>/g, "");
+    expect(foot(after(tapSlot))).toContain("Sells ₩18.5mPaid ₩18.2m");
+    expect(foot(after(tapRow))).not.toMatch(/Sells|Paid/);
   });
 
   test("a slot tapped is framed, and his card has × Sell", () => {
@@ -349,6 +362,12 @@ describe("the list", () => {
     expect(list("mid")).not.toContain("transfers__group-role");
   });
 
+  test("a head over each column sorts by it, and the one sorted by is pressed", () => {
+    const page = html(<TransfersPage {...TRANSFERS_PICTURE} />);
+    const heads = [...page.matchAll(/aria-pressed="(true|false)">(Price|Points|Form|Owned)</g)].map(([, on, head]) => [head, on]);
+    expect(heads).toEqual([["Price", "false"], ["Points", "true"], ["Form", "false"], ["Owned", "false"]]);
+  });
+
   test("on a phone the search and the role filter stay under the window's top while the list scrolls; on a desk only the note sticks", () => {
     const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
     expect(cssRule(phone, ".transfers__pin")).toMatch(/position: sticky;\s*top: 0;/);
@@ -359,8 +378,8 @@ describe("the list", () => {
 
   test("on a desk the rows scroll beside the squad, so Confirmed under both stays in reach; from one column down they run with the page", () => {
     const rows = ".transfers__players > .transfers__rows";
-    expect(cssRule(css, rows)).toMatch(/min-height: 0;[\s\S]*overflow-y: auto;/);
-    expect(css.slice(css.indexOf("@media (max-width: 1240px)"))).toContain(`${rows} {\n    max-height: none;\n    overflow-y: visible;`);
+    expect(cssRule(css, rows)).toMatch(/position: relative;[\s\S]*height: 0;\s*min-height: 100%;\s*overflow-y: auto;/);
+    expect(css.slice(css.indexOf("@media (max-width: 1240px)"))).toContain(`${rows} {\n    height: auto;\n    overflow-y: visible;`);
     expect(list("mid")).toMatch(/transfers__tools".*class="transfers__rows">.*transfers__list/s);
   });
 
@@ -368,7 +387,7 @@ describe("the list", () => {
     expect(cssRule(quietKey, ".quiet-key")).toMatch(/width: var\(--m-quiet-key\);\s*height: var\(--m-quiet-key\);/);
     expect(cssRule(css, ".transfers__role")).toContain("height: var(--m-target-phone);");
     expect(cssRule(css, ".transfers__row")).toContain("height: var(--m-transfers-row);");
-    expect(cssRule(css, ".transfers__who")).toContain("height: 100%;");
+    expect(css).toMatch(/\n\.transfers__who \{[^}]*height: 100%;/);
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).not.toMatch(/transfers__[a-z-]+ hit-target/);
   });
 

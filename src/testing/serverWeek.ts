@@ -37,7 +37,7 @@ export const WEEK: ServerWeek = {
     { name: "Double Captain", effect: "doubleCaptain", problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }], playedIn: 2 },
   ],
   bank: 500_000,
-  sells: NINE.map((pick) => ({ ...pick, won: 9_000_000 })),
+  sells: NINE.map((pick) => ({ ...pick, won: 9_000_000, paid: 7_500_000 })),
   rules: { squad: SEASON_DATA.settings.squad, raise: 0 },
   transfers: { opensAt: null, opensSplit: false, unlimited: false, freeLeft: 1, hitPoints: 6, hits: 0, hit: 0, confirms: [] },
 };

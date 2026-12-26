@@ -72,7 +72,7 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
 /** The seven starters, as Home draws them. */
 export function Starters({ title, ...props }: SquadProps & { title: string }) {
   return (
-    <SlotRow title={title} className="transfers__lineup">
+    <SlotRow close title={title}>
       {LINEUP_ORDER.map((slot) => (
         <Slot key={slot} {...props} slot={slot} />
       ))}
@@ -83,7 +83,7 @@ export function Starters({ title, ...props }: SquadProps & { title: string }) {
 /** The bench under them: each his order, role, shirt, team and name, both series, price and `×`. */
 export function Bench(props: SquadProps) {
   return (
-    <BenchStrip>
+    <BenchStrip close>
       {BENCH_SLOTS.map((slot, i) => (
         <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} />
       ))}

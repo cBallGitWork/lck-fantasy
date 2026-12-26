@@ -34,7 +34,8 @@ from memory.
 ## Frame
 
 - Drawn at 1440 and at 390, in both regions: four pictures a page.
-- The page is 1440 at its widest. The top bar is 72 high with 48 each side; on a phone the sides are 16.
+- The page is 1440 at its widest; Transfers, whose list wants the room, fills a window up to 1920. The top bar is 72
+  high with 48 each side, and up to 1920 wide on every page so it never moves between them (Craig, 26 Dec 2026); on a phone the sides are 16.
 - The head: the page's name, or your team's name, at the left; the head figure on its backdrop at the
   right. On a phone the head figure keeps the width and the backdrop.
 - Under the head, sections: on a page of several, each section's head on a band (Parts), then ruled
@@ -235,7 +236,8 @@ The numbers are the ones the pages' notes cite.
 24. In the LEC, white is the ground of a rise or fall chip and nothing else; small tiles, squares and
     keys sit on the quiet tint.
 25. A series result is plain words in ink (`W 2–1`), with no chip.
-26. One list to pick players from, on Transfers and the front door: in the right column at 1440, on
+26. One list to pick players from, on Transfers and the front door (Transfers' is a table since 26 Dec 2026; the front door's
+    is still to follow): in the right column at 1440, on
     the role of the slot in play; filter in words; the team's code at the name's size; both of the
     week's series; remove under the shirt, never on its corner.
 27. One played week, on Points and a manager's profile: points in display type under the name, the

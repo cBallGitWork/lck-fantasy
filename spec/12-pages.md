@@ -340,9 +340,15 @@ Grilled 14 Nov 2026.
   budget is allowed while choosing; the budget turns red and Review and confirm is off, as FPL. So
   a full team is the only refusal a buy shows for money or cap (Craig, 16 and 18 Nov 2026).
 - On Transfers at desktop width the tapped player's card is one strip under the squad, not over the
-  page: his price and its last move, his season points, owned and next 3 series, Full card › for the
-  rest, and the one key to sell or buy him (the picture, 25 Dec 2026). Before any tap it shows
+  page: his price and its last move, his season points, form, owned and next 3 series, Full card ›
+  for the rest, and the one key to sell or buy him (the picture, 25 Dec 2026). Before any tap it shows
   the player just sold (Craig, 26 Nov 2026), his key reading `Put back`.
+- One of yours, tapped on Transfers, says what he sells for, what you paid and his price now, as FPL
+  ([spec/02](02-prices-and-budget.md#selling)); on a phone the row at the foot says the first two
+  (Craig, 26 Dec 2026). Example: Faker, paid ₩18.2m, now ₩18.8m, sells for ₩18.5m.
+- Transfers' list at desktop width is a table nearly half the page wide: price, points, form, owned
+  and the week's opponents. A column's name sorts by it; Form is there and not on a phone. Transfers
+  fills a big screen, and the top bar is as wide on every page (Craig, 26 Dec 2026).
 - On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026).
 - A sold player's slot is a dashed empty slot with his role and `+`, as the front door's, and ↺
   puts him back (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026).

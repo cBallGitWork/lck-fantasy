@@ -74,7 +74,7 @@ test.each([
   ["Stats", <StatsPage account={null} view={START_VIEW} rows={belowZero(SEASON_PLAYERS)} spans={SPANS} onChange={noop} />],
   ["Pick Team, a player's card open", <PickTeamView data={{ ...PICK_TEAM_DATA, players: pickPlayersBelowZero }} state={PICK_TEAM_STATES.pick} dispatch={noop} />],
   ["Transfers", <TransfersPage {...TRANSFERS_PICTURE} squad={belowZero(TRANSFERS_PICTURE.squad)} players={belowZero(TRANSFERS_PICTURE.players)} />],
-  ["Transfers' card", <TransferCard player={belowZero(TRANSFERS_PICTURE.players[0]!)} does="buy" onKey={noop} />],
+  ["Transfers' card", <TransferCard thisWeek={0} player={belowZero(TRANSFERS_PICTURE.players[0]!)} does="buy" onKey={noop} />],
 ])("points below zero read −7, never -7, on %s", (_, page) => {
   const out = plain(html(page));
   expect(out.match(/.{0,20}-\d.{0,10}/g) ?? []).toEqual([]);

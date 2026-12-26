@@ -63,6 +63,20 @@ export const tierPicksRow = v.object({
 /** Where an entry finished its season: its rank and tier on the whole Overall table (`seasonFinishes`). */
 export const seasonFinish = { entry: v.id("entries"), manager: v.id("managers"), rank: v.number(), tier: v.object({ tier: tierName, division: tierDivision }) };
 
+/** One of an entry's nine in a gameweek. */
+const pickRow = {
+  entry: v.id("entries"),
+  gameweek: v.number(),
+  slot: v.union(literals(STARTER_SLOTS), v.literal("bench")),
+  /** On the bench: 1 is bench 1. */
+  benchOrder: v.optional(v.number()),
+  ...pricedPick,
+  /** The Captain; there is no vice-captain (spec/04). */
+  captain: v.boolean(),
+  /** In won: the price it was bought at. */
+  buyPrice: v.number(),
+};
+
 export default defineSchema({
   ...authTables, // Convex Auth's accounts and sessions (convex/auth.ts); a manager's `account` is its `users` id.
   // The real world (convex/world): filled by feeds, corrected by an admin, never written by the game.
@@ -194,18 +208,10 @@ export default defineSchema({
     .index("by_manager", ["manager", "season"])
     .index("by_season", ["season"]),
   /** An entry's squad for one gameweek (docs/data-model.md, `picks`). */
-  picks: defineTable({
-    entry: v.id("entries"),
-    gameweek: v.number(),
-    slot: v.union(literals(STARTER_SLOTS), v.literal("bench")),
-    /** On the bench: 1 is bench 1. */
-    benchOrder: v.optional(v.number()),
-    ...pricedPick,
-    /** The Captain; there is no vice-captain (spec/04). */
-    captain: v.boolean(),
-    /** In won: the price it was bought at. */
-    buyPrice: v.number(),
-  }).index("by_entry", ["entry", "gameweek"]),
+  picks: defineTable(pickRow).index("by_entry", ["entry", "gameweek"]),
+  /** An entry's squad for its Limitless week alone, as `picks` holds the saved one, which stays there untouched and
+   *  is back at the next deadline (spec/06, Limitless; convex/squads/storedWeek.ts). */
+  limitlessPicks: defineTable(pickRow).index("by_entry", ["entry", "gameweek"]),
   /** One player out and one in, of a confirm an entry made before a gameweek's deadline
    *  (docs/data-model.md, `transfers`; spec/03). A confirm is undone whole, the latest first. Its
    *  hits are worked out from the gameweek's rows, never stored (convex/squads/storedWeek.ts, `transfersAt`). */
@@ -223,6 +229,8 @@ export default defineSchema({
     outBuyPrice: v.number(),
     /** The week just before the confirm, on each of its rows, which its Undo puts back; missing on rows before #686. */
     weekBefore: v.optional(placedWeekArg),
+    /** Made in the Limitless week's squad: no money moved, and it counts for no hit, bank or tie-break (spec/06). */
+    limitless: v.optional(v.literal(true)),
   }).index("by_entry", ["entry", "gameweek", "confirm"]),
   /** An entry's points for a gameweek as last scored (docs/data-model.md, `entryGameweeks`; #622): its
    *  total after hits, the points its hits took off, and whether its gameweek was live or final then.

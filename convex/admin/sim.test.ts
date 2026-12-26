@@ -19,6 +19,7 @@ import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
 import { oeGames } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { simLoadSteps } from "./simLoad";
+import { LIMITLESS } from "../world/season.fixture";
 import { isFinalSeries } from "../world/series";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
 import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
@@ -365,11 +366,17 @@ describe("the 2026 sim on its snapshot (#577)", () => {
     try {
       const t = convexTest(schema, modules);
       for (const step of simLoadSteps(OE_2026_ROWS, leaguepedia2026Pages())) await t.mutation(step.fn, step.args);
+      // The season holds Limitless once Transfers plays it (#754); its test managers play it here first (#753).
+      await t.run(async (ctx) => {
+        // On the season and on each week's own copy, as a load stores both.
+        const rows = [...(await ctx.db.query("seasons").collect()), ...(await ctx.db.query("gameweekSettings").collect())];
+        for (const { _id, settings } of rows) await ctx.db.patch(_id, { settings: { ...settings, buffs: [...settings.buffs, LIMITLESS] } });
+      });
       await t.mutation(internal.admin.testManagerStore.addTestManagers, { year: SIM_PLAN.year, groups: [{ competitions: [SIM_PLAN.league], managers: 10 }] });
       await asAdmin(t).mutation(sim.playToEnd, await press(t, SIM_PLAN.league));
       await t.finishAllScheduledFunctions(vi.runAllTimers, MAX_RUNS);
 
-      const { now, series, stats, gameweeks, points, figures, checks, transfers, buffPlays, splitTwoTeams, playedWeeks, alerts } = await t.run(async (ctx) => ({
+      const { now, series, stats, gameweeks, points, figures, checks, transfers, buffPlays, splitTwoTeams, limitlessWeeks, playedWeeks, alerts } = await t.run(async (ctx) => ({
         now: (await ctx.db.query("simClock").unique())!.now,
         series: await ctx.db.query("series").collect(),
         stats: await ctx.db.query("gameStats").collect(),
@@ -380,6 +387,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         buffPlays: await ctx.db.query("buffPlays").collect(),
         // Each manager's Split 2 team, saved for its first gameweek.
         splitTwoTeams: new Set((await ctx.db.query("picks").collect()).filter((row) => row.gameweek === SPLIT_TWO_STARTS).map((row) => row.entry)).size,
+        limitlessWeeks: (await ctx.db.query("limitlessPicks").collect()).filter((row) => row.slot === "coach").map((row) => `${row.entry} ${row.gameweek}`),
         playedWeeks: (await ctx.db.query("testManagerWeeks").collect()).map((row) => row.gameweek),
         alerts: (await ctx.db.query("alerts").collect()).map(({ kind, names }) => ({ kind, names })),
         checks: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.name === "admin/seasonCheck:checkGameweek"),
@@ -417,6 +425,11 @@ describe("the 2026 sim on its snapshot (#577)", () => {
       expect(buffPlays.some((play) => play.gameweek > 1 && play.gameweek < SPLIT_TWO_STARTS)).toBe(true);
       expect(buffPlays.some((play) => play.gameweek >= SPLIT_TWO_STARTS)).toBe(true);
       expect(splitTwoTeams).toBe(10);
+      // Limitless in both splits, each with a squad of its own that week and transfers that moved no money.
+      const limitless = buffPlays.filter((play) => play.buff === LIMITLESS.name);
+      expect(limitless.some((play) => play.gameweek < SPLIT_TWO_STARTS) && limitless.some((play) => play.gameweek >= SPLIT_TWO_STARTS)).toBe(true);
+      expect(limitlessWeeks.sort()).toEqual(limitless.map((play) => `${play.entry} ${play.gameweek}`).sort());
+      expect(new Set(transfers.filter((row) => row.limitless).map((row) => `${row.entry} ${row.gameweek}`))).toEqual(new Set(limitlessWeeks));
       expect(playedWeeks).toEqual(gameweeks.map((gameweek) => gameweek.number).filter((number) => number > 1));
 
       // Each gameweek's stored points are checked against the backtest's, with no mismatch, and the

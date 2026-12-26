@@ -122,8 +122,9 @@ export function scoreLineup(week: ManagerWeek, { weekPoints, played }: Pick<Pick
     benchBoost: benchPoints,
     doubleCaptain: week.armband.secondCaptain === undefined ? 0 : extra(playerKey(week.armband.secondCaptain)),
     coachMultiplier: coach === undefined ? 0 : extra(pickKey(coach.pick)),
-    // Remake scores nothing itself.
+    // Remake and Limitless score nothing themselves.
     freeTransfers: 0,
+    limitless: 0,
   }[week.buff?.effect ?? "none"];
   const captains = new Set(captainsOf(week.armband).map(playerKey));
   return {

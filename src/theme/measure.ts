@@ -274,6 +274,8 @@ export const measure = {
   slotBench: 64,
   /** The narrowest a bench player's row stands beside another on the bench's strip. */
   slotBenchRow: 380,
+  /** A page's sides on a phone, which the lineup's bands run past; a page with narrower ones sets its own. */
+  pageSidePhone: 16,
   slotBenchTile: 56,
   /** The Captain's C on a short slot's tile, and beside the word where Captain is a state. */
   markShort: 30,

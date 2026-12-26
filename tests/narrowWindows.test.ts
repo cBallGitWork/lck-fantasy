@@ -80,8 +80,8 @@ test("Pick Team's Rift view and Slots view at 320 and 390: no sideways scroll, e
       const page = await open(state.url, { width, height: 844 });
       const rift = state.state !== SLOTS_VIEW;
       // Each state opens the view it names.
-      expect(await page.locator(rift ? ".pick-team__rift .rift-map" : ".pick-team__slots").count(), `${state.state} at ${width}`).toBe(1);
-      expect(await page.locator(rift ? ".pick-team__slots" : ".pick-team__rift").count(), `${state.state} at ${width}`).toBe(0);
+      expect(await page.locator(rift ? ".pick-team__rift .rift-map" : ".pick-team__work .slot-row__slots").count(), `${state.state} at ${width}`).toBe(1);
+      expect(await page.locator(rift ? ".pick-team__work .slot-row__slots" : ".pick-team__rift").count(), `${state.state} at ${width}`).toBe(0);
       // A Rift this narrow takes the phone's tile sizes and places once it has measured itself.
       if (rift) await page.locator(".pick-team__rift .rift--phone").waitFor();
       expect(await pageWidth(page), `${state.state} at ${width}`).toBe(width);
@@ -116,7 +116,7 @@ test("Pick Team's Rift view and Slots view at 200% zoom: one column, nothing ove
     const rift = state.state !== SLOTS_VIEW;
     const groups = rift
       ? [[".deadline-head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .tile"]]
-      : [[".deadline-head", ".pick-team__slots", ".pick-team__bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
+      : [[".deadline-head", ".pick-team__work .slot-row__slots", ".pick-team__work .slot-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
     for (const selectors of groups) {
       const boxes = await page.evaluate((list) => {
         const found = list.length === 1 ? [...document.querySelectorAll(list[0] ?? "")] : list.map((s) => document.querySelector(s));

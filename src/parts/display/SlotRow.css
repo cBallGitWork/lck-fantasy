@@ -45,7 +45,7 @@
 @media (max-width: 600px) {
   .slot-row > .band,
   .slot-bench__name {
-    margin-inline: calc(-1 * var(--page-side, var(--s-4)));
+    margin-inline: calc(-1 * var(--m-page-side-phone));
   }
   .slot-row__slots,
   .slot-bench {

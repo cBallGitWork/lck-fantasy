@@ -28,7 +28,7 @@ test("the bench is one strip straight under the seven: its name, then its player
 });
 
 test("on a phone the band and the bench's name run past the page's own sides, whatever they are", () => {
-  expect(cssRule(phone, ".slot-row > .band,\n  .slot-bench__name")).toContain("margin-inline: calc(-1 * var(--page-side, var(--s-4)));");
+  expect(cssRule(phone, ".slot-row > .band,\n  .slot-bench__name")).toContain("margin-inline: calc(-1 * var(--m-page-side-phone));");
   expect(cssRule(phone, ".slot-row__slots,\n  .slot-bench")).toContain("display: block;");
 });
 

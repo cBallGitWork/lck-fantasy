@@ -125,7 +125,7 @@
    the buffs two cells side by side; the card gives way to the tapped player's row in the foot. */
 @media (max-width: 600px) {
   .pick-team__work {
-    --page-side: var(--s-3);
+    --m-page-side-phone: var(--s-3);
     gap: var(--s-4);
     margin: 0 calc(-1 * var(--s-4));
     padding: 0 var(--s-3);

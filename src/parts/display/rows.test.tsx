@@ -74,9 +74,9 @@ describe("the week's series, mirrored", () => {
   });
 
   test("Points' list has the same day strips, and the side that lost is quiet", () => {
-    const tight = html(<SeriesMirror series={SERIES.map((s, i) => (i === 0 ? { ...s, lost: "away" as const } : s))} tight />);
-    expect(tight.match(/series-mirror__day-strip/g)).toHaveLength(4);
-    expect(tight.match(/series-mirror__code--lost">([^<]*)</g)).toEqual([`series-mirror__code--lost">${SERIES[0]!.away}<`]);
+    const results = html(<SeriesMirror series={SERIES.map((s, i) => (i === 0 ? { ...s, lost: "away" as const } : s))} columns results />);
+    expect(results.match(/series-mirror__day-strip/g)).toHaveLength(4);
+    expect(results.match(/series-mirror__code--lost">([^<]*)</g)).toEqual([`series-mirror__code--lost">${SERIES[0]!.away}<`]);
   });
 
   test("a series with one of your starters has its time lit, and no other has", () => {

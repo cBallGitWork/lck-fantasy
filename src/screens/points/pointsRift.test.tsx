@@ -10,8 +10,7 @@ import type { PointsData, PointsSeries } from "./types";
 
 const FINAL = POINTS_WEEKS.get(2)!;
 const stateOf = (state: keyof typeof STATES): PointsData => ({ ...FINAL, ...STATES[state](FINAL) });
-const board = (out: string) => out.split('class="points__board"')[1]!.split('class="points__columns"')[0]!;
-const rift = (data: PointsData, open?: string) => board(html(<PointsPage data={data} open={open} />));
+const rift = (data: PointsData, open?: string) => html(<PointsPage data={data} open={open} />).split('class="points__board"')[1]!;
 const tiles = (out: string) => out.split("<li ").slice(1).map((tile) => tile.split("</li>")[0]!);
 const tileOf = (out: string, name: string) => tiles(out).find((tile) => plain(`<li ${tile}`).includes(name))!;
 
@@ -35,28 +34,28 @@ test("the Captain's tile alone is framed before any tap; a tap frames that playe
   expect(zeus).toContain('aria-label="HLE Zeus"');
 });
 
-test("beside the Rift: the Captain's week, a series a block with the heads over its games said once, then Bench on its band", () => {
-  const out = rift(POINTS_FIXTURE).split('class="points__beside-rift"')[1]!;
-  expectInOrder(plain(out), [
-    "T1 Faker Mid17 × 1.525Captains averaged 19",
-    "CCaptainFull card ›",
-    "Wedv HLE › W 2–112",
-    "GameK D AScoredPts",
-    "G1WAzir 6/1/9",
-    "Satv DK ›Live 1–05",
-    "G1WOrianna",
+test("beside the Rift the bench on its band; at the page's side the Captain's week, a series a block", () => {
+  const out = rift(POINTS_FIXTURE);
+  expect(out).toContain('id="points-bench" class="section-head band points__bench-band"');
+  expectInOrder(plain(out.split("points__rift-bench")[1]!), [
     "Bench",
     "1 Mid KT Bdd Didn't play —",
     "2 Jungle KT Cuzz",
+    "Week 3 series",
+    "T1 Faker Mid25",
+    "CCaptain17 × 1.5Full card ›",
+    "Wedv HLE › W 2–112",
+    "G1WAzir 6/1/9",
+    "Satv DK ›Live 1–05",
+    "G1WOrianna",
+    "Leagues",
   ]);
-  expect(plain(out).match(/K D A/g)).toHaveLength(1);
-  expect(out).toContain('id="points-bench" class="section-head band points__bench-band"');
 });
 
-test("any player but the Captain has Full card in his head and no Captain row; a coach has no K D A, and Series win under his games", () => {
+test("any player but the Captain has Full card alone on the line under his head; a coach has no K D A, and Series win under his games", () => {
   const zeus = plain(rift(FINAL, "Zeus"));
-  expectInOrder(zeus, ["HLE Zeus TopFull card ›15"]);
-  expect(zeus.split("HLE Zeus TopFull card")[1]).not.toMatch(/×|Captains averaged/);
+  expectInOrder(zeus, ["HLE Zeus Top15Full card ›"]);
+  expect(zeus.split("HLE Zeus Top15")[1]).not.toContain("×");
   const coach = plain(rift(FINAL, "kkOma")).split("T1 kkOma Coach")[1]!;
   expect(coach).not.toContain("K D A");
   expect(coach.match(/Series win\+3/g)).toHaveLength(2);
@@ -80,8 +79,8 @@ test("a bench player tapped has his cell framed, and every figure of his is quie
   expect(out).toContain("points__card--off");
   expect(out).toContain('<b class="points__sum-total num points__off">9</b>');
   // With no games his week is his head alone.
-  const bdd = rift(POINTS_FIXTURE, "Bdd").split("points__card--rift")[1]!.split("points__rift-bench")[0]!;
-  expect(plain(`<i ${bdd}`)).toContain("Full card ›Didn't play—");
+  const bdd = rift(POINTS_FIXTURE, "Bdd").split("points__card--side")[1]!.split("points__leagues")[0]!;
+  expect(plain(`<i ${bdd}`)).toContain("KT Bdd MidDidn't play—Full card ›");
   expect(bdd).not.toContain("points__series");
 });
 
@@ -93,7 +92,7 @@ test("an auto-sub stands in the slot he fills and the starter he replaced takes 
   expect(out.match(/aria-label="Auto-sub"/g)).toHaveLength(2);
   expect(tileOf(out, on)).toContain('aria-label="Auto-sub"');
   expect(plain(`<li ${tileOf(out, on)}`)).toMatch(/^Flex/);
-  const bench = out.split('class="points__bench-cells"')[1]!;
+  const bench = out.split('class="points__bench-cells"')[1]!.split("points__series-panel")[0]!;
   expect(bench).not.toContain(on);
   expect(plain(`<i>${bench}`)).toMatch(new RegExp(`${off} Didn't play —`));
   // Slots view marks the same two.
@@ -104,11 +103,11 @@ test("under Double Captain both Captains wear the C and the working is × 2; a t
   const double = rift(stateOf("double"), "Faker");
   expect(tiles(double).filter((tile) => tile.includes("captain-mark"))).toHaveLength(2);
   expect(plain(double)).toContain("20 × 2");
-  expect(rift(stateOf("three")).match(/points__series--block/g)).toHaveLength(3);
+  expect(rift(stateOf("three")).match(/class="points__series"/g)).toHaveLength(3);
 });
 
-test("a points hit is one line under Final, and a week with no team saved keeps its empty slots in either view", () => {
-  expectInOrder(text(<PointsPage data={stateOf("hit")} />), ["Final", "−6 pts · 1 extra transfer", "Highest"]);
+test("a points hit is beside the total, under Final, and a week with no team saved keeps its empty slots in either view", () => {
+  expectInOrder(text(<PointsPage data={stateOf("hit")} />), ["Highest", "Final", "−6 pts 1 extra transfer", "Week 2 lineup"]);
   for (const view of ["rift", "slots"] as const) {
     const out = html(<PointsPage view={view} data={stateOf("missed")} />);
     expect(out.match(/empty-slot--shut/g)).toHaveLength(9);

@@ -333,45 +333,29 @@ export const measure = {
   doorCaretW: 10,
   doorCaretH: 7,
   doorCrest: 30,
-  /** Points (approved/points/): the Overall line's crest under the page's name; the head's right side, and in a narrower window, the total's row on its backdrop and the backdrop behind it,
-   *  both on a phone; the head of a player's week and the shirt on its tile; a game's row, the heads over the games
-   *  and a series' head; Your week's row, its word's column and its two figures', and the three where it has less room; a league's row; a game's number, result square, champion
-   *  and K D A columns, and its points'. */
-  overallCrestCompact: 76,
-  pointsWeek: 648,
-  pointsWeekNarrow: 440,
-  pointsStatus: 116,
-  pointsBackdrop: 136,
-  pointsStatusPhone: 112,
-  pointsBackdropPhone: 122,
-  pointsCardHead: 72,
-  pointsCardShirt: 66,
-  pointsGame: 38,
-  /** Points' Rift view (approved/points/, What binds 18 to 22): the Rift; the head of a player's week beside it and the
-   *  shirt on its tile, and on a phone; the Captain's row; a bench cell and its shirt's tile; a phone's row of the total, and the backdrop behind it. */
+  /** Points (approved/points/): Overall's crest in Leagues; the head, and the total's row in a narrower window; the head
+   *  of a player's week and the shirt on its tile, and both on a phone; the line under it; the Rift; a bench cell and its
+   *  shirt's tile; the least a day of the week's series takes with its scores in. */
+  overallCrestCompact: 56,
+  pointsHead: 96,
+  pointsTotal: 80,
+  pointsCardHead: 76,
+  pointsCardShirt: 70,
+  pointsCardHeadPhone: 56,
+  pointsCardShirtPhone: 50,
+  pointsCardLine: 46,
   pointsRift: 620,
-  pointsRiftHead: 76,
-  pointsRiftShirt: 70,
-  pointsRiftHeadPhone: 56,
-  pointsRiftShirtPhone: 50,
-  pointsRiftCaptain: 46,
   pointsRiftBench: 88,
   pointsRiftTile: 64,
-  pointsRiftStatusPhone: 92,
-  pointsRiftBackdropPhone: 108,
+  mirrorColumnResults: 152,
   liveDot: 7,
+  /** Points' own rows: Your week's and its two figures; a league's; a game's number, result square and points. */
   pointsPick: 42,
-  pointsPickFact: 92,
   pointsPickPoints: 40,
   pointsPickOwned: 54,
-  pointsPickFactSmall: 80,
-  pointsPickPointsSmall: 30,
-  pointsPickOwnedSmall: 44,
   pointsLeague: 58,
   pointsGameNo: 26,
   pointsGameResult: 28,
-  pointsGameChampion: 92,
-  pointsGameKda: 64,
   pointsGamePoints: 30,
   /** The player card (approved/player-card/): the sheet it opens as at 1440, and the rail beside its tabs; the crest by
    *  his role (spec/13); the head figure's box and the backdrop behind it, and both on a phone; a week's series in

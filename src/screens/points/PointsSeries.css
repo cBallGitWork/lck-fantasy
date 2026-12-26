@@ -1,19 +1,17 @@
-/* A series and its games in a player's week on Points (approved/points/, What binds 5 and 14): a series a column, a
-   game a row. Every value a token; the widths in the media queries are the theme's: a narrow window, where a series
-   stands under a series, and the phone, where a game is two lines. */
+/* A series and its games in a player's week on Points (approved/points/, What binds 5, 14 and 22): a series under a
+   series, a game on two lines. Every value a token; the width in the media query is the theme's phone. */
 .points__series {
   min-width: 0;
-  padding: 0 var(--s-5) var(--s-2);
-}
-.points__series + .points__series {
-  border-left: var(--m-rule) solid var(--rule);
 }
 /* A series' head, the tap to its Series page: day, crest, `v HLE ›`, the result in plain ink, its points. */
 .points__series-head {
   display: flex;
   align-items: center;
   gap: var(--s-2);
+  width: 100%;
   height: var(--m-target-phone);
+  padding: 0 var(--s-2);
+  background: var(--strip);
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
@@ -41,16 +39,26 @@
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
 }
-/* A game, a row one height: G1, W or L on its square, the champion, K/D/A, the lines that scored, its points.
-   Nothing is boxed, and no result is green or red. */
+.points__series-games {
+  padding: 0 var(--s-2) var(--s-3);
+}
+.points__series-games:empty {
+  padding-bottom: var(--s-1);
+}
+/* A game, two lines: G1, W or L on its square, the champion, K/D/A and its points; then the lines that scored. Nothing
+   is boxed, and no result is green or red. */
 .points__game {
   display: grid;
-  grid-template-columns: var(--m-points-game-no) var(--m-points-game-result) var(--m-points-game-champion) var(--m-points-game-kda) minmax(0, 1fr) var(--m-points-game-points);
+  grid-template-columns: var(--m-points-game-no) var(--m-points-game-result) minmax(0, 1fr) auto var(--m-points-game-points);
+  grid-template-rows: var(--s-6) auto;
   align-items: center;
   column-gap: var(--s-2);
-  min-height: var(--m-points-game);
+  padding: var(--s-1) 0 var(--s-2);
   border-top: var(--m-rule) solid var(--rule);
   white-space: nowrap;
+}
+.points__game:first-child {
+  border-top: 0;
 }
 .points__game--coach {
   grid-template-columns: var(--m-points-game-no) var(--m-points-game-result) minmax(0, 1fr) var(--m-points-game-points);
@@ -58,18 +66,16 @@
 .points__game--result {
   grid-template-columns: minmax(0, 1fr) var(--m-points-game-points);
 }
-.points__game--heads {
-  min-height: var(--s-5);
+.points__game--heads,
+.points__game--result {
+  grid-template-rows: auto;
+  padding: var(--s-1) 0;
 }
-.points__game--heads .points__game-points,
-.points__game--heads .points__game-lines {
+.points__game--heads .points__game-points {
   font: inherit;
 }
 .points__game-first {
   grid-column: 1 / 4;
-}
-.points__game--coach .points__game-first {
-  grid-column: 1 / 3;
 }
 .points__game-no {
   font-size: var(--size-sub);
@@ -109,13 +115,20 @@
   font-size: var(--size-small);
   font-weight: var(--w-semi);
 }
-/* The lines take a second line where one has no room, inside the row's own height. */
 .points__game-lines {
-  font-size: var(--size-sub);
+  grid-row: 2;
+  grid-column: 3 / -1;
+  font-size: var(--size-label);
   line-height: var(--lh-snug);
   white-space: normal;
 }
+.points__game--coach .points__game-lines {
+  grid-row: 1;
+  grid-column: 3;
+}
 .points__game-points {
+  grid-row: 1;
+  grid-column: -2;
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
@@ -131,18 +144,15 @@
   color: var(--off-on-bar);
   font-weight: var(--w-regular);
 }
-@media (max-width: 1000px) {
-  .points__series + .points__series {
-    border-left: 0;
-  }
-}
 @media (max-width: 600px) {
-  .points__series {
-    padding: 0 var(--s-3);
-  }
   .points__series-head {
     height: var(--s-7);
-    border-top: var(--m-rule) solid var(--rule);
+    margin-top: var(--m-rule-heavy);
+    padding: 0 var(--s-4);
+  }
+  .points__series-games,
+  .points__series-games:empty {
+    padding: 0 var(--s-4);
   }
   .points__series-go {
     font-size: var(--size-body);
@@ -158,38 +168,7 @@
   .points__series-points {
     margin-right: var(--s-1);
   }
-  /* A game on a phone, two lines: the figures, then the lines that scored. */
-  .points__game {
-    grid-template-columns: var(--m-points-game-no) var(--m-points-game-result) minmax(0, 1fr) auto var(--m-points-game-points);
-    grid-template-rows: var(--s-6) auto;
-    min-height: 0;
-    padding: var(--s-1) 0 var(--s-2);
-  }
-  .points__game--coach {
-    grid-template-columns: var(--m-points-game-no) var(--m-points-game-result) minmax(0, 1fr) var(--m-points-game-points);
-  }
-  .points__game--heads,
-  .points__game--result {
-    grid-template-rows: auto;
-    padding: var(--s-1) 0;
-  }
-  .points__game--heads .points__game-lines {
-    display: none;
-  }
-  .points__game-first {
-    grid-column: 1 / 4;
-  }
-  .points__game-lines {
-    grid-row: 2;
-    grid-column: 3 / -1;
-    font-size: var(--size-label);
-  }
-  .points__game--coach:not(.points__game--heads) .points__game-lines {
-    grid-row: 1;
-    grid-column: 3;
-  }
-  .points__game-points {
-    grid-row: 1;
-    grid-column: -2;
+  .points__card--row :is(.points__series-head, .points__series-games) {
+    padding-inline: var(--s-3);
   }
 }

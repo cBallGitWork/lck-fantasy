@@ -24,13 +24,12 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   Transfers](#pick-team-and-transfers).
 - **Points**: the current or last gameweek. Each player opens their series, with each game's
   points. Ranks show how far they moved, overall and in each league.
-  - During the week, a line under the total counts your starters played, live now and to play,
-    as LiveFPL shows it (Craig, 9 Dec 2026). Example: `4 played · 1 live · 1 to play`.
-  - In a week with a points hit, a small line under the total says what it cost and for how many
-    transfers: `−6 pts · 1 extra transfer` (Craig, 24 Dec 2026). A week with no hit has no line.
+  - In a week with a points hit, a small line beside the total says what it cost and for how many
+    transfers: `−6 pts`, `1 extra transfer` (Craig, 24 Dec 2026). A week with no hit has no line.
   - Rift view and Slots view, with Pick Team's switch between them (Craig, 25 Dec 2026): the first visit
     opens on Rift view, then each manager's last choice is remembered.
   - On a phone the week's series starts shut, as on Home and Pick Team; a tap opens it (Craig, 25 Dec 2026).
+    So does Your week (Craig, 26 Dec 2026).
   - Your own week (Craig, 14 Nov 2026; Stars and Killers, 27 Nov 2026): three Stars, your Flop and
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
@@ -45,7 +44,6 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     - The coach is in the running for both. A Star tie goes to the lower effective ownership, a
       Killer tie to the higher.
     - They show while series are in play, under the Not final tag, as the rest of Points.
-  - The Captain's games show your Captain's points beside the average Captain's.
   - The week's Average and the average Captain's (Craig, 30 Nov 2026):
     - The Average is over every team that scores that week, as the Series line's: a manager whose
       first scoring week is later is left out, and one whose players all sat out counts as 0.
@@ -56,12 +54,11 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
       game counted as 0, rounded down. Example: Captains on 25, 19 and 0 average 14. Under Double
       Captain only the first Captain counts, at Double Captain's ×2 (Craig, 8 Dec 2026).
       Example: Faker 10 and Chovy 8 under Double Captain put 20 into the average.
-  - A player's breakdown shows his total alone; only the Captain's has the average Captain's by
-    it, as FPL (Craig, 17 Nov 2026): beside his total at desktop width, under it on a phone (the
-    picture, 24 Dec 2026).
-  - On a desk the breakdown sits beside the Rift, or under the slots with a series a column, never over
-    the page; on a phone it is straight under the Rift, or under his row (Craig, 25 Dec 2026). Before any
-    tap it shows the Captain's week. The Captain's breakdown shows his ×1.5 once, by his total
+  - A player's breakdown shows his total alone. The average Captain's is on your Captain's full card
+    ([This week](#the-player-card)), not on the page (Craig, 26 Dec 2026).
+  - On a desk the breakdown sits at the right of the lineup in both views, never over the page (Craig,
+    26 Dec 2026); on a phone it is straight under the Rift, or under his row (Craig, 25 Dec 2026). Before any
+    tap it shows the Captain's week. The Captain's breakdown shows his ×1.5 once, under his total
     (`25`, `17 ×1.5`); his tile shows the result alone (Craig, 26 Nov 2026).
   - A tile shows the week's total alone, not each series' points. With a series still to come it
     shows the total so far and that opponent: `7, v GEN` (Craig, 27 Nov 2026). Under the total are all
@@ -76,7 +73,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     comes on, so Cuzz stands at Flex and Siwoo on the bench.
   - A player whose series is live has `Live` by his total (Craig, 26 Dec 2026).
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
-    ([spec/08](08-leagues.md#overall-tiers)).
+    ([spec/08](08-leagues.md#overall-tiers)), at the top of Leagues (Craig, 26 Dec 2026).
   - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).
     Opening it sends them to pick a team, as Home does (Craig, 23 Dec 2026).
   - An address for a week that doesn't exist says so, with a link to the latest week (Craig,
@@ -389,7 +386,7 @@ F1 Fantasy, Sleeper and gol.gg).
 - **Tabs**:
   - This week: each series and each game, with the champion, the scoring lines, the points, and
     which 2 games counted. The Captain's line shows the sum, rounding done: `Captain 17 ×1.5 = 25`
-    (Craig, 8 Dec 2026).
+    (Craig, 8 Dec 2026). Under it, what Captains averaged that week (Craig, 26 Dec 2026).
   - Fixtures: his team's next series, Best of 3 or Best of 5.
   - History: each series' points, with each gameweek's price and total shown once, then past
     seasons: past LCK seasons scored by Flol's lines, as many years as the data allows (Craig,

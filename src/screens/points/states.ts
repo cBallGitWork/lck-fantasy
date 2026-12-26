@@ -27,7 +27,7 @@ const double: State = ({ starters }) => {
     starters: starters.map((one) => {
       const before = one.captain?.before ?? one.points;
       if ((!one.captain && one !== second) || before === undefined) return one;
-      return { ...one, mark: "C", points: before * by, captain: { before, by, average: starters.find(({ captain }) => captain)?.captain?.average ?? null } };
+      return { ...one, mark: "C", points: before * by, captain: { before, by } };
     }),
   };
 };

@@ -85,12 +85,12 @@ function byDay(series: readonly MirrorSeries[]): MirrorSeries[][] {
  * series that holds one of your starters has its time lit, his role's icon beside his team on the row's outer side,
  * and beside the icon, never on it, the Captain's small C and the warning triangle. On a phone the lit time stands
  * alone. Every row opens its Series page (spec/12, Series page). `columns` is Pick Team's (approved/pick-team/, What
- * binds 8): a column a day across the page, the day over its rows; rows by day again on a narrow window. `tight` is
- * Points' (approved/points/, What binds 9): rows closer together on a desk, as nothing beside them stretches the list.
+ * binds 8): a column a day across the page, the day over its rows; rows by day again on a narrow window. `results` is
+ * that with the week's scores in it (approved/points/, What binds 9).
  */
-export function SeriesMirror({ series, columns = false, tight = false }: { series: readonly MirrorSeries[]; columns?: boolean; tight?: boolean }) {
+export function SeriesMirror({ series, columns = false, results = false }: { series: readonly MirrorSeries[]; columns?: boolean; results?: boolean }) {
   return (
-    <div className={cx("series-mirror", columns && "series-mirror--columns", tight && "series-mirror--tight")}>
+    <div className={cx("series-mirror", columns && "series-mirror--columns", results && "series-mirror--results")}>
       {byDay(series).map((day) => (
         <div key={day[0]?.id} className="series-mirror__day">
           <Strip className="series-mirror__day-strip">{day[0]?.day}</Strip>

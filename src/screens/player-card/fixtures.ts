@@ -78,6 +78,8 @@ const WEEK3_AT_POINTS: CardWeek = {
     };
   }),
   captain: CAPTAIN_MULTIPLIER,
+  // Made up, until the season has managers.
+  captainsAverage: 19,
   // Made up as his Stats owned share, as Series' is, until the backend counts it (#36).
   eoPct: IN_STATS.ownedPct,
   total: livePointsOf(playerId(NAME)),

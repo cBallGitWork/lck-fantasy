@@ -126,7 +126,7 @@ export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: Poin
       ...played.map((one) => startedSeries(one.series, one.pick, zone)),
       ...games.toCome.filter(({ teams }) => teams.includes(pick.teamId)).map((one) => comingSeries(one, pick.teamId, zone)),
     ],
-    ...(by !== undefined && before !== undefined && { captain: { before, by, average: figures?.captain ?? null } }),
+    ...(by !== undefined && before !== undefined && { captain: { before, by } }),
   });
   const live = games.series.find((series) => series.live !== undefined);
   // The week's hit, as scoredWeek takes it off the total and entryGameweeks stores it (spec/03).

@@ -192,6 +192,8 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
       "G2", "Sylas", "· 14:20", "1/0/2", "1",
       // His effective ownership for the week beside the total (spec/12, Series page; Craig, 9 Dec 2026).
       "Week 3", "EO 46%", "Captain 17 ×1.5 =", "25",
+      // Craig, 26 Dec 2026: it moved here from Points.
+      "Captains averaged", "19",
       ...RAIL,
       ...SEASON,
     ]);

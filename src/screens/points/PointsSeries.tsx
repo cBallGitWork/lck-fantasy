@@ -84,7 +84,7 @@ interface SeriesProps {
   counts: boolean;
 }
 
-/** A series' games: the heads over them, a game a row; the coach's end with `Series win +3` or `Series loss −1`. */
+/** A series' games, on a phone with the heads over them, a game a row; the coach's end with `Series win +3` or `Series loss −1`. */
 function Games({ s, coach, counts, heads = true }: SeriesProps & { heads?: boolean }) {
   if (s.state === "next") return null;
   return (
@@ -93,7 +93,6 @@ function Games({ s, coach, counts, heads = true }: SeriesProps & { heads?: boole
         <div className={cx("points__game points__game--heads points__small", coach && "points__game--coach")}>
           <span className="points__game-first">{WORDS.game}</span>
           {!coach && <span>{WORDS.kda}</span>}
-          <span className="points__game-lines">{WORDS.scored}</span>
           <span className="points__game-points">{WORDS.pts}</span>
         </div>
       )}
@@ -110,29 +109,31 @@ function Games({ s, coach, counts, heads = true }: SeriesProps & { heads?: boole
   );
 }
 
-/** Slots view's: a series a column (What binds 5), its head over its games. */
+/** A series and its games, under a player's own row on a phone (What binds 14). */
 export function Series(series: SeriesProps) {
   return (
     <div className="points__series">
       <SeriesHead s={series.s} />
-      <Games {...series} />
+      <div className="points__series-games">
+        <Games {...series} />
+      </div>
     </div>
   );
 }
 
 /**
- * Rift view's: a series a block, its head on a strip (What binds 20), the heads over its games said by the `first` alone.
- * On a phone it is a row, shut, that opens its games (What binds 22); one still to come has none to open.
+ * A series in the week at the page's side (What binds 5): its head on a strip over its games. On a phone, under the Rift, it
+ * is a row, shut, that opens its games (What binds 22); one still to come has none to open.
  */
-export function SeriesBlock({ first, ...series }: Omit<SeriesProps, "counts"> & { first: boolean }) {
+export function SeriesBlock(series: Omit<SeriesProps, "counts">) {
   const phone = usePhone();
   const [open, setOpen] = useState(false);
   if (phone && series.s.state !== "next") return <SeriesFold {...series} open={open} onToggle={() => setOpen(!open)} />;
   return (
-    <div className="points__series points__series--block">
+    <div className="points__series">
       <SeriesHead s={series.s} />
       <div className="points__series-games">
-        <Games {...series} counts heads={first} />
+        <Games {...series} counts heads={false} />
       </div>
     </div>
   );
@@ -142,7 +143,7 @@ export function SeriesBlock({ first, ...series }: Omit<SeriesProps, "counts"> & 
 export function SeriesFold({ s, coach, open, onToggle }: Omit<SeriesProps, "counts"> & { open: boolean; onToggle: () => void }) {
   const gamesId = useId();
   return (
-    <div className="points__series points__series--block">
+    <div className="points__series">
       <button type="button" className="points__series-head points__series-head--opens key-bare" aria-expanded={open} aria-controls={gamesId} onClick={onToggle}>
         <SeriesFacts s={s} opens />
       </button>

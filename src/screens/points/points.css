@@ -1,7 +1,7 @@
-/* Points (docs/design/approved/points/page.html), every value a token: what the page shares, and its head. The
-   lineup and the bench are PointsTeam.css's, a player's week PointsCard.css's and PointsSeries.css's, the three
-   columns PointsSide.css's. The phone is the theme's
-   `measure.phone`, a narrow window `measure.narrow`, the wrapped top bar `measure.barWrap` (a media query can't read a token). */
+/* Points (docs/design/approved/points/), every value a token: what the page shares, and its head. The work area and
+   the lineup are PointsTeam.css's, the Rift and the bench beside it PointsRift.css's, a player's week PointsCard.css's
+   and PointsSeries.css's, the sections PointsSide.css's. The phone is the theme's `measure.phone`, a narrow window
+   `measure.narrow`, the wrapped top bar `measure.barWrap` (a media query can't read a token). */
 /* A small-capitals label: a series' day, the heads over its games, Your week's heads. */
 .points__small {
   font-size: var(--size-small);
@@ -39,124 +39,81 @@
   stroke-width: var(--stroke-fact);
   stroke-linecap: square;
 }
-.points__view-icon {
-  flex: none;
-  width: var(--size-body);
-  height: var(--size-body);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--stroke-arrow);
-}
-/* The head, two sides (What binds 1 and 2). Left: the page's name and the team's, Overall on one line, both tier
-   gaps. Right: the week between its two keys, then the week's total on the backdrop. */
+/* The head, one row as Pick Team's (What binds 1): the page's name, the week between its keys, the view switch; at the
+   right the three figures, then the week's total on the region's backdrop, out to the page's edge. */
 .points__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--m-points-week);
-  column-gap: var(--s-7);
-  margin-top: calc(-1 * var(--s-4));
-}
-.points__who {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--s-3);
-  min-width: 0;
-  padding: var(--s-1) 0 var(--s-4);
+  align-items: center;
+  gap: var(--s-4);
+  min-height: var(--m-points-head);
+  margin-top: calc(-1 * var(--s-5));
 }
-.points__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--s-4);
-}
-.points__title h1 {
+.points__head h1 {
   font-size: var(--size-title);
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
-.points__team {
-  font-size: var(--size-head);
-  font-weight: var(--w-bold);
-  overflow-wrap: anywhere;
-}
-/* Beside the team's name; under it where the two have no room on one line. */
-.points__views {
-  align-self: center;
-}
-.points__gaps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-1) var(--s-6);
-  font-size: var(--size-lead);
-  font-weight: var(--w-semi);
-  line-height: var(--lh-tight);
-}
-.points__gap {
-  white-space: nowrap;
-}
-.points__gap b {
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-}
-.points__week {
-  min-width: 0;
-  padding-bottom: var(--s-4);
-}
 .points__step {
-  justify-content: center;
+  flex: none;
   gap: var(--s-3);
+  margin-left: var(--s-2);
 }
 .points__week-name {
   font-family: var(--font-display);
-  font-size: var(--size-head);
+  font-size: var(--size-lead);
   font-weight: var(--w-black);
   line-height: var(--lh-tight);
   letter-spacing: var(--track-head);
   text-align: center;
   text-transform: uppercase;
-}
-/* The total, bare, Average at its left, Highest and Perfect score at its right, on the region's one backdrop, out to the page's edge. */
-.points__status {
-  position: relative;
-  z-index: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  min-height: var(--m-points-status);
-  margin-top: var(--s-2);
-}
-.points__status .points__backdrop {
-  inset: calc(-1 * var(--s-3)) auto auto calc(-1 * var(--s-6));
-  width: calc(100% + var(--s-6) + var(--s-7));
-  height: var(--m-points-backdrop);
-}
-.points__beside {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
-  color: var(--ink);
-  font-size: var(--size-body);
-  font-weight: var(--w-bold);
   white-space: nowrap;
 }
-.points__bests {
+.points__week-name span {
+  display: block;
+}
+/* The competition, small over its week. */
+.points__week-of {
+  font-family: var(--font-sans);
+  font-size: var(--size-label);
+  letter-spacing: 0;
+}
+.points__figures {
   display: flex;
-  justify-content: center;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--s-6);
+  margin-left: auto;
+}
+.points__facts {
+  display: flex;
   gap: var(--s-5);
 }
-.points__beside b {
-  font-size: var(--size-mark);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-}
-.points__total {
+.points__fact {
   display: flex;
   flex-direction: column;
+  gap: var(--s-1);
+  color: var(--ink);
+  font-size: var(--size-label);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.points__fact b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+.points__total {
+  position: relative;
+  z-index: 0;
+  display: flex;
   align-items: center;
-  gap: var(--s-2);
-  padding: 0 var(--s-3);
+  align-self: stretch;
+  gap: var(--s-3);
+}
+.points__total .points__backdrop {
+  inset: 0 calc(-1 * var(--s-7)) 0 auto;
+  width: calc(100% + var(--s-8) + var(--s-6));
 }
 .points__total-figure {
   font-family: var(--font-display);
@@ -165,184 +122,123 @@
   line-height: var(--lh-tight);
   letter-spacing: var(--track-head);
 }
-/* Under the total: what a hit took, and the week so far until it is final. */
-.points__under {
-  font-size: var(--size-sub);
+/* Beside the total: Final, and in a week with a points hit what it took, a line for each half (What binds 30). */
+.points__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+}
+.points__hit {
+  font-size: var(--size-small);
   font-weight: var(--w-bold);
-  line-height: var(--lh-tight);
+  line-height: var(--lh-snug);
   white-space: nowrap;
 }
-/* The live game, with Watch ›. */
+.points__hit span {
+  display: block;
+}
+/* The live game, with Watch ›: at the right of the lineup's band; on a phone in the head. */
 .points__live {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: var(--s-3);
-  margin-top: var(--s-3);
 }
-/* A window narrower than the top bar's one row: 32 each side. */
+.points__live--band {
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-size: var(--size-sub);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* A window narrower than the top bar's one row: the figures and the total on a line of their own. */
 @media (max-width: 1240px) {
   .points__head {
-    grid-template-columns: minmax(0, 1fr) var(--m-points-week-narrow);
-    column-gap: var(--s-6);
-  }
-  /* The total alone, then Average, Highest and Perfect score in a row of three: here and on a phone. */
-  .points__status {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-3) 0;
-  }
-  .points__status .points__backdrop {
-    width: calc(100% + 2 * var(--s-6));
-  }
-  .points__total {
-    grid-column: 1 / -1;
-    order: -1;
-    padding: 0;
-  }
-  .points__bests {
-    display: contents;
-  }
-}
-/* Narrower still, as 200% zoom on a desk: the head's two sides one over the other. */
-@media (max-width: 1000px) {
-  .points__head {
-    grid-template-columns: minmax(0, 1fr);
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
     margin-top: 0;
   }
+  .points__total {
+    min-height: var(--m-points-total);
+  }
+  .points__total .points__backdrop {
+    right: calc(-1 * var(--s-6));
+  }
 }
-/* The phone (What binds 12): the head in reading order: the page and the team, the week with its keys at the edges,
-   the total, Overall, the gaps. */
+/* The phone (What binds 12): the name and the total; the week and the views; the three figures; the live game. */
 @media (max-width: 600px) {
   .points__head {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "title total"
+      "week views"
+      "facts facts"
+      "live live";
+    gap: var(--s-2) var(--s-3);
+    min-height: 0;
     padding-bottom: var(--s-3);
   }
-  .points__who,
-  .points__week {
-    display: contents;
-  }
-  .points__title {
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    order: 1;
-    gap: var(--s-3);
-  }
-  .points__title h1 {
+  .points__head h1 {
+    grid-area: title;
     font-size: var(--size-mark);
   }
-  .points__team {
-    display: none;
-  }
-  .points__title .points__views button {
-    padding: var(--m-rule-bold) var(--s-3) 0;
-    font-size: var(--size-sub);
-  }
   .points__step {
-    order: 2;
-    justify-content: space-between;
-    margin-top: var(--s-3);
+    grid-area: week;
+    gap: var(--s-2);
+    margin: 0;
   }
   .points__week-name {
     font-size: var(--size-body);
   }
-  .points__status {
-    order: 3;
-    min-height: var(--m-points-status-phone);
-    margin-top: var(--s-3);
+  .points__views {
+    grid-area: views;
   }
-  .points__status .points__backdrop {
-    inset: calc(-1 * var(--s-2)) auto auto calc(-1 * var(--s-4));
-    width: calc(100% + 2 * var(--s-4));
-    height: var(--m-points-backdrop-phone);
+  .points__figures {
+    display: contents;
   }
-  .points__live {
-    order: 3;
+  .points__total {
+    grid-area: total;
+    align-self: center;
+    justify-self: end;
+    min-height: 0;
   }
-  .points__beside {
-    gap: var(--s-1);
-    font-size: var(--size-sub);
-  }
-  /* Highest is a whole cell to tap. */
-  a.points__beside {
-    align-self: stretch;
-    justify-content: center;
-  }
-  .points__beside b {
-    font-size: var(--size-head);
+  .points__total .points__backdrop {
+    inset: calc(-1 * var(--s-2)) calc(-1 * var(--s-4)) auto auto;
+    width: calc(100% + var(--s-7));
+    height: var(--s-8);
   }
   .points__total-figure {
-    font-size: min(var(--size-total), calc(100vw * var(--share-phone-total)));
+    font-size: var(--size-title);
   }
-  .points__under {
-    font-size: var(--size-small);
+  .points__facts {
+    grid-area: facts;
+    justify-content: space-between;
+    gap: var(--s-2);
   }
-  .points__overall {
-    order: 4;
-    margin-top: var(--s-3);
+  .points__fact {
+    flex-direction: row;
+    align-items: baseline;
   }
-  .points__gaps {
-    order: 5;
-    gap: 0;
-    margin: var(--s-2) 0 0 calc(-1 * var(--s-4));
-    clip-path: inset(calc(-1 * var(--s-2)) calc(-1 * var(--s-2)) calc(-1 * var(--s-2)) var(--s-4));
-    font-size: var(--size-sub);
+  .points__fact b {
+    font-size: var(--size-lead);
   }
-  .points__gap b {
-    font-size: var(--size-body);
+  /* Highest and Watch are 44 high to tap, inside the line's own height. */
+  a.points__fact,
+  .points__live a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--m-target-phone);
+    margin: calc(-1 * var(--s-3)) 0;
   }
-  /* A dot between the two; the one that starts a line falls outside the block and is cut off. */
-  .points__gap::before {
-    content: "·";
-    display: inline-block;
-    width: var(--s-4);
-    text-align: center;
-    font-weight: var(--w-heavy);
+  .points__live {
+    grid-area: live;
+    justify-content: center;
   }
   .points__arrow {
     display: block;
-  }  [aria-expanded="true"] > .points__arrow--opens {
+  }
+  [aria-expanded="true"] > .points__arrow--opens {
     transform: rotate(180deg);
-  }
-  /* Rift view's head is short so the Rift starts high (What binds 21): Average at the total's left, Highest over
-     Perfect score at its right. */
-  .points__head--rift .points__step {
-    margin-top: var(--s-2);
-  }
-  .points__head--rift .points__status {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: 0 var(--s-1);
-    min-height: var(--m-points-rift-status-phone);
-    margin-top: var(--s-2);
-  }
-  .points__head--rift .points__status .points__backdrop {
-    height: var(--m-points-rift-backdrop-phone);
-  }
-  .points__head--rift .points__total {
-    grid-column: auto;
-    order: 0;
-    align-self: start;
-  }
-  .points__head--rift .points__total-figure {
-    font-size: calc(100vw * var(--share-rift-total));
-  }
-  .points__head--rift .points__bests {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-1);
-    align-self: start;
-  }
-  .points__head--rift .points__beside {
-    font-size: var(--size-label);
-  }
-  .points__head--rift .points__beside b {
-    font-size: var(--size-head);
-  }
-  /* Overall and its gaps, under the bench. */
-  .points__standing {
-    margin: var(--s-6) calc(-1 * var(--s-4)) 0;
-    padding: var(--s-1) var(--s-4) var(--s-4);
-    background: var(--bar);
   }
 }

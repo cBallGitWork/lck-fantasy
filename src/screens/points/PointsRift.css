@@ -1,129 +1,44 @@
-/* Points' Rift view (approved/points/, What binds 18 to 30): the Rift, and beside it the tapped player's week and the
-   bench. Every value a token; the widths in the media queries are the theme's: the wrapped top bar, the phone. */
+/* Points' Rift view (approved/points/, What binds 18 to 30): the Rift under the lineup's band, the bench in a column beside
+   it. Every value a token; the widths in the media queries are the theme's: a narrow window, the phone. */
+.points__lineup-band {
+  margin-bottom: var(--s-4);
+}
 .points__board {
   display: grid;
-  grid-template-columns: var(--m-points-rift) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--m-points-rift)) minmax(var(--m-pick-bench), 1fr);
   align-items: start;
-  column-gap: var(--s-6);
+  column-gap: var(--s-4);
 }
-.points__beside-rift {
-  min-width: 0;
+/* The Rift's lowest tiles reach past its foot: the next band keeps its air. */
+.points__work--rift .points__series-panel {
+  margin-top: var(--s-7);
 }
-/* His week: its head a step taller than Slots view's, the Captain's row under it, then a series a block. */
-.points__card--rift {
-  --m-points-card-head: var(--m-points-rift-head);
-  --m-points-card-shirt: var(--m-points-rift-shirt);
-}
-.points__card--rift .points__card-name {
-  font-size: var(--size-head);
-}
-.points__card--rift .points__sum-average {
-  margin-left: 0;
-  padding-left: var(--s-4);
-  font-size: var(--size-label);
-}
-.points__card--rift .points__sum-average b {
-  font-size: var(--size-head);
-}
-.points__card--rift .points__card-head > .points__card-full {
-  margin-left: auto;
-}
-.points__card--rift .points__card-head > .points__card-full + .points__sum {
-  min-width: var(--s-8);
-  margin-left: var(--s-2);
-  justify-content: flex-end;
-}
-.points__card--rift .points__card-captain {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  min-height: var(--m-points-rift-captain);
-  padding: 0 var(--s-5);
-  border-top: var(--m-rule) solid var(--rule);
-}
-/* A series: its head on a strip, its games inside the card's sides, air before the next. */
-.points__series--block {
-  padding: 0;
-}
-.points__series--block + .points__series--block {
-  border-left: 0;
-}
-.points__series--block > .points__series-head {
-  width: 100%;
-  padding: 0 var(--s-5);
-  background: var(--strip);
-}
-.points__series--block > .points__series-games {
-  padding: 0 var(--s-5) var(--s-3);
-}
-.points__series--block > .points__series-games:empty {
-  padding: 0 0 var(--s-1);
-}
-/* A bench player's points that don't count: every figure quiet, his games' words still read (What binds 28). */
-.points__card--off :is(.points__series-points, b.points__game-points) {
-  color: var(--off-on-bar);
-  font-weight: var(--w-regular);
-}
-/* Air between his week and the bench. */
-.points__rift-bench {
-  margin-top: var(--s-5);
-}
-/* A window narrower than the top bar's one row: the Rift, then his week and the bench under it. */
-@media (max-width: 1240px) {
+/* A narrow window: the Rift the column's width, the bench under it. */
+@media (max-width: 1000px) {
   .points__board {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--s-5);
   }
   .points__rift {
-    width: 100%;
     max-width: var(--m-points-rift);
   }
 }
-/* The phone (What binds 22): the Rift edge to edge, his week straight under it with each series shut, then the bench a
-   row a player. */
+/* The phone (What binds 22): the Rift edge to edge, his week straight under it, then the bench a row a player. */
 @media (max-width: 600px) {
+  .points__work--rift .points__lineup,
   .points__board {
+    display: contents;
+  }
+  .points__rift {
+    order: 1;
+    max-width: none;
     margin: 0 calc(-1 * var(--s-3));
-    row-gap: 0;
   }
-  .points__card--rift {
-    --m-points-card-head: var(--m-points-rift-head-phone);
-    --m-points-card-shirt: var(--m-points-rift-shirt-phone);
-  }
-  .points__card--rift .points__card-head {
-    flex-wrap: nowrap;
-    gap: var(--s-2);
-    padding: 0 var(--s-4) 0 0;
-  }
-  .points__card--rift :is(.points__card-role, .points__sum-note) {
-    font-size: var(--size-sub);
-  }
-  .points__card--rift .points__sum {
-    gap: var(--s-2);
-  }
-  .points__card--rift .points__sum-total {
-    font-size: var(--size-mark);
-  }
-  .points__card--rift :is(.points__card-captain, .points__card-foot) {
-    padding: 0 var(--s-4);
-  }
-  .points__card--rift .points__card-captain {
-    min-height: var(--m-target-phone);
-  }
-  .points__series--block > .points__series-head {
-    margin-top: var(--m-rule-heavy);
-    padding: 0 var(--s-4);
-    border-top: 0;
-  }
-  .points__series--block > .points__series-games,
-  .points__series--block > .points__series-games:empty {
-    padding: 0 var(--s-4);
+  .points__rift-bench {
+    order: 2;
+    margin: var(--s-5) calc(-1 * var(--s-3)) 0;
   }
   .points__rift-bench > .points__bench-band {
     margin-inline: 0;
-  }
-  .points__rift-bench {
-    margin-top: var(--s-6);
   }
 }

@@ -1,8 +1,7 @@
 // Points' words, named once. Every word a player reads on this screen lives here.
 
-import { against, DOT, faceOff, HEADS, hitPts } from "../../parts";
+import { against, faceOff, HEADS, hitPts } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import type { StartersProgress } from "./progress";
 import type { WeekPick } from "./types";
 
 export const WORDS = {
@@ -25,12 +24,9 @@ export const WORDS = {
   leagues: "Leagues",
   allLeagues: HEADS.allLeagues,
   fullCard: "Full card",
-  /** Before what Captains averaged, by the Captain's total. */
-  captainsAveraged: "Captains averaged",
   /** The heads over a series' games; a coach's has no K D A. */
   game: "Game",
   kda: "K D A",
-  scored: "Scored",
   pts: HEADS.pts,
   /** Your week's head over who owns each pick. */
   owned: HEADS.owned,
@@ -46,11 +42,7 @@ export const WORDS = {
 /** Your week's groups, each word on its group's first row. */
 export const PICK_WORDS = { Star: "Stars", Flop: "Flop", Killer: "Killers" } as const satisfies Record<WeekPick["label"], string>;
 
-/** `4 played · 1 live · 1 to play`: the starters so far, under the week's total until it is final; a part at 0 is left out. */
-export const progressLine = ({ played, live, toPlay }: StartersProgress) =>
-  [played > 0 && `${played} played`, live > 0 && `${live} live`, toPlay > 0 && `${toPlay} to play`].filter(Boolean).join(DOT);
-
-/** `T1 v DK, game 2`: the live game, in the Total panel. */
+/** `T1 v DK, game 2`: the live game. */
 export const liveGame = (home: string, away: string, game: number) => `${faceOff(home, away)}, game ${game}`;
 
 /** `, v GEN`: after a tile's total, the series he still has to play. */
@@ -68,5 +60,8 @@ export const captainTimes = (by: number) => `× ${by}`;
 /** `8/1/7`: a game's kills, deaths and assists under `K D A`. */
 export const kdaLine = (kda: readonly [number, number, number]) => kda.join("/");
 
-/** `−6 pts · 1 extra transfer`: under the total in a week with a points hit (Craig, 24 Dec 2026). */
-export const hitLine = (points: number, transfers: number) => `${hitPts(points)}${DOT}${transfers} extra transfer${transfers === 1 ? "" : "s"}`;
+/** `−6 pts` over `1 extra transfer`: beside the total in a week with a points hit (Craig, 24 Dec 2026). */
+export const hitLines = (points: number, transfers: number) => [hitPts(points), `${transfers} extra transfer${transfers === 1 ? "" : "s"}`] as const;
+
+/** `Split 1` over `Week 3`: the week's name in the head's one row. */
+export const weekLines = (label: string) => label.split(/ (?=Week \d)/);

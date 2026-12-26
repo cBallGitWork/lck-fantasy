@@ -97,34 +97,6 @@
   color: var(--off-ink);
   font-weight: var(--w-regular);
 }
-/* Points' list (approved/points/): its rows closer together on a desk, and what stands for the time a step larger. */
-.series-mirror--tight .series-mirror__row {
-  grid-template-columns: minmax(0, 1fr);
-  min-height: var(--m-mirror-row-short);
-}
-/* As tall as it needs: a score with its mark under it makes its own row taller. */
-.series-mirror--tight .series-mirror__time {
-  gap: var(--s-1);
-  height: auto;
-  padding: var(--s-1) 0;
-  font-size: var(--size-body);
-}
-/* Inside the page's sides on a phone, as its rows are. */
-.series-mirror--tight .series-mirror__day-strip {
-  margin-inline: 0;
-}
-.series-mirror--tight .series-mirror__starters:empty {
-  display: none;
-}
-.series-mirror--tight .series-mirror__go {
-  grid-template-columns: minmax(0, 1fr) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) minmax(0, 1fr);
-}
-@media (max-width: 1000px) {
-  .series-mirror--tight .series-mirror__row {
-    min-height: var(--m-mirror-row);
-  }
-}
-
 /* A column a day (approved/pick-team/): the day's strip over its rows, a thin rule between two days, each row at its own
    height. Where the days don't all fit across, the last ones stand under the first at
    the same width; the rule at a line's left end is cut off. */
@@ -163,6 +135,27 @@
   font-size: var(--size-sub);
 }
 .series-mirror--columns .series-mirror__time {
+  font-size: var(--size-label);
+}
+/* With the week's results (approved/points/, What binds 9): five days on one line at any desk width, and a row as tall as
+   a score with its mark under it needs. */
+.series-mirror--results {
+  --m-mirror-column: var(--m-mirror-column-results);
+}
+.series-mirror--results .series-mirror__row + .series-mirror__row {
+  margin-top: var(--s-1);
+}
+.series-mirror--results .series-mirror__go {
+  column-gap: var(--m-rule-heavy);
+  height: auto;
+  min-height: var(--m-mirror-row-short);
+}
+.series-mirror--results .series-mirror__time {
+  gap: var(--m-rule-heavy);
+  height: auto;
+  padding: var(--m-rule-heavy) 0;
+}
+.series-mirror--results .series-mirror__code {
   font-size: var(--size-label);
 }
 /* A narrow window: rows by day again, the strip across the block. */

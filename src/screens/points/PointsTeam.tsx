@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { against, AutoSubMark, BenchStrip, captainHint, cx, DOT, Hint, HINTS, LiveMark, NONE, pointsOrNone, SlotRow, StarterSlot, usePhone } from "../../parts";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import { BenchCell } from "./PointsBench";
-import { PlayerWeek } from "./PointsCard";
+import { RowWeek } from "./PointsCard";
 import "./PointsTeam.css";
 import type { PointsPlayer, PointsStarter } from "./types";
 import { stillToPlay, WORDS } from "./words";
@@ -34,7 +35,7 @@ const opponentsOf = ({ series }: PointsPlayer) => (series.length > 0 ? against(s
 interface TeamProps {
   /** The player whose week a tap opened, by name: on a phone it opens under his row. */
   open?: string;
-  /** The player whose week shows under the lineup: the tapped one, the Captain before any tap. */
+  /** The player whose week shows at the page's side: the tapped one, the Captain before any tap. */
   shown?: string;
   onOpen: (name: string) => void;
 }
@@ -61,10 +62,10 @@ const slotOf = (p: PointsPlayer, { open, shown, onOpen }: TeamProps) =>
     onSelect: () => onOpen(p.name),
   }) as const;
 
-/** The seven starters in one row, in role order (What binds 3 and 4): the five roles, then the Flex and the Coach. */
-export function Lineup({ title, starters, ...team }: TeamProps & { title: string; starters: PointsStarter[] }) {
+/** The seven starters in one row, in role order (What binds 3 and 4): the five roles, then the Flex and the Coach; `after` stands at the right of its band. */
+export function Lineup({ title, after, starters, ...team }: TeamProps & { title: string; after?: ReactNode; starters: PointsStarter[] }) {
   return (
-    <SlotRow title={title}>
+    <SlotRow title={title} after={after}>
       {starters.map((p) => (
         <div key={p.slot} className={cx("points__slot", p.name === team.shown && "points__slot--tapped")}>
           <StarterSlot
@@ -87,7 +88,7 @@ export function Lineup({ title, starters, ...team }: TeamProps & { title: string
             captain={p.mark === "C"}
             captainLine={p.captain && captainHint(p.captain.by)}
           />
-          {p.name === team.open && <PlayerWeek player={p} phone />}
+          {p.name === team.open && <RowWeek player={p} />}
         </div>
       ))}
     </SlotRow>
@@ -102,7 +103,7 @@ function PhoneBench({ bench, open, onOpen }: TeamProps & { bench: PointsPlayer[]
         {bench.map((p, i) => (
           <div key={p.name} className="points__bench-one">
             <BenchCell player={p} order={i + 1} tapped={p.name === open} onTap={onOpen} opens />
-            {p.name === open && <PlayerWeek player={p} phone />}
+            {p.name === open && <RowWeek player={p} />}
           </div>
         ))}
       </div>
@@ -110,7 +111,7 @@ function PhoneBench({ bench, open, onOpen }: TeamProps & { bench: PointsPlayer[]
   );
 }
 
-/** The bench, one thin row on the strip under the player's week (What binds 6): each in his order, his points at the row's end. */
+/** The bench, one thin row on the strip under the lineup (What binds 6): each in his order, his points at the row's end. */
 export function Bench({ bench, ...team }: TeamProps & { bench: PointsPlayer[] }) {
   if (usePhone()) return <PhoneBench bench={bench} {...team} />;
   return (
@@ -118,7 +119,7 @@ export function Bench({ bench, ...team }: TeamProps & { bench: PointsPlayer[] })
       {bench.map((p, i) => (
         <div key={p.name} className={cx("points__slot", p.name === team.shown && "points__slot--tapped")}>
           <StarterSlot {...slotOf(p, team)} icon={<RoleIcon role={p.role} solid unread />} role={<>{ROLE_NAME[p.role]}{subMark(p)}</>} benchOrder={i + 1} />
-          {p.name === team.open && <PlayerWeek player={p} phone />}
+          {p.name === team.open && <RowWeek player={p} />}
         </div>
       ))}
     </BenchStrip>

@@ -19,8 +19,6 @@ export const WORDS = {
   /** After it over the squad on a desk: `Cost to confirm`. */
   toConfirm: "to confirm",
   /** The seven slots' name for a screen reader: they have no title. */
-  starters: "Starters",
-  bench: HEADS.bench,
   /** What a sold player's Flex or bench slot takes. */
   anyRole: "Any role",
   yourTransfers: "Your transfers",

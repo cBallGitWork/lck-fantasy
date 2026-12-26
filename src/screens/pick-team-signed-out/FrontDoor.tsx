@@ -338,7 +338,7 @@ export function FrontDoor(props: FrontDoorProps) {
               {!phone && saveKey}
             </span>
           </div>
-          <SlotRow title={`${props.week} lineup`}>{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
+          <SlotRow title={`${props.week} lineup`} className="pick-team-signed-out__lineup">{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
           <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
         </div>
         <PlayerList players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} onFilters={setFilters} onPick={pick} />

@@ -31,9 +31,9 @@ const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
  * it is a row: the tile, the icon, then the role, the code and name, and his series on one line, his news a tag at the
  * end of the role's line.
  *
- * Pick Team's slot is the same, `short` (approved/pick-team/, What binds 3 to 7 and 15 to 16): a lower tile, the
- * team's crest by its code, and `figures`, Form and price, on a line under his series. With `onSelect` it is a key;
- * after a tap its `state` frames it and lifts it, frames it with the swap mark, or lowers it a step. With `benchOrder`
+ * Pick Team's slot is the same, `short` (approved/pick-team/, What binds 3 to 7 and 15 to 16): a lower tile
+ * and `figures`, Form and price, on a line under his series. With `onSelect` it is a key;
+ * after a tap its `state` frames it, frames it with the swap mark, or lowers it a step. With `benchOrder`
  * it is laid on its side, a thin row with his order first. On a phone a short slot is a short row: the role's icon,
  * the tile, three lines, and Form over price at the right. The front door's (approved/front-door/, What binds 7 and
  * 17) has his price alone and an `action`, its `×` on a quiet key, beside it; so has Transfers' (approved/transfers/,
@@ -81,7 +81,7 @@ export function StarterSlot({
   news?: PlayerNews;
   /** His series in the week; none where the slot shows his `total`. */
   series?: readonly SlotSeries[];
-  /** Pick Team's slot: a lower tile, the team's crest by its code; a short row on a phone. */
+  /** Pick Team's slot: a lower tile; a short row on a phone. */
   short?: boolean;
   /** Form and price, as the page writes them, on a line under his series: `11.0`, `₩18.5m`; his price alone where the page has no Form. */
   figures?: { form?: string; price: string };
@@ -133,7 +133,7 @@ export function StarterSlot({
               <span className="starter-slot__dot">{DOT}</span>
             </>
           )}
-          {role}
+          {benchOrder === undefined ? role : <span className="starter-slot__role-word">{role}</span>}
         </span>
       </div>
       <ShirtTile team={team} size="slot" className="starter-slot__tile">

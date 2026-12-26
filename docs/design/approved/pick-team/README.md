@@ -8,6 +8,8 @@ Where a manager sets their starters, bench order and Captain, and plays a buff, 
 
 **Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Bench, the week's series and, at 1440, Buffs; strips on the days. On a phone the week's series starts shut, and a tap on its band opens it; Buffs is a plain block with no head. Bench Boost is gone from the pictures. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
 
+**Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. A tapped slot is framed and stays in line; the swap mark on a bench row is at its right end. The pictures are from before it.
+
 **Since the picture:** Craig kept the Rift view and its switch on 24 Dec 2026: Rift view first, this picture's slots second as Slots view, the choice shared with Points and Perfect game.
 
 Earlier approvals: Arena, the pick of the look trial, 19 Nov 2026 ("f", then "so build this?"; [proposals/2026-11-19-trial/](../../proposals/2026-11-19-trial/panel-findings.md)); Card view and mid-swap redrawn 25 Nov 2026 ("Same cards", "Yes, save both"); four changes after the design panel, 30 Nov 2026 ("Yes to all").

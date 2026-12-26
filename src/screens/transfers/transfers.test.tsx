@@ -44,7 +44,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
 
   test("the money over the squad: Bank, Free transfers and Cost to confirm, all ink, then the buffs", () => {
     expectInOrder(out, ["Bank₩5.5m", "Free transfers0", "Cost to confirm−6 pts", "Buffs", "Remake", "Top"]);
-    expect(between(page, "transfers__money", "transfers__slots")).not.toMatch(/rise|fall|transfers__money-over/);
+    expect(between(page, "transfers__money", "slot-row__slots")).not.toMatch(/rise|fall|transfers__money-over/);
   });
 
   test("the seven starters by slot, then the bench's two in order; each its role, team and name, both of the week's series on one line and by day for a phone, its price and ×", () => {
@@ -201,13 +201,6 @@ describe("four of one role fit (the Rift's tiles ran off the page)", () => {
 
   test("each stands in his own slot, one a slot: Top, the Flex and both bench rows", () => {
     expectInOrder(out, ["TopHLE Zeus", "Flex · TopNS Kingen", "1 · TopKT PerfecT", "2 · TopDNS DuDu"]);
-  });
-
-  test("the slots are a fixed five and two across and the bench two, whoever holds them, and each column can shrink", () => {
-    expect(cssRule(css, ".transfers__roles-row")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr));");
-    expect(cssRule(css.slice(css.lastIndexOf(".transfers__apart {\n  flex")), ".transfers__apart")).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
-    expect(cssRule(css.slice(css.indexOf("@media (max-width: 1240px)")), ".transfers__slots")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));");
-    expect(cssRule(css, ".transfers__bench-rows")).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
   });
 });
 

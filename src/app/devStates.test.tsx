@@ -20,7 +20,7 @@ const KEY: Record<string, string> = {
   "landing/visitor-break": "Picking opens",
   "landing/visitor-break-no-dates": "landing__over\">Split 1 is over</b>",
   "pick-team/pick": "rift-map",
-  "pick-team/slots": "pick-team__slots",
+  "pick-team/slots": "slot-row__slots",
   "pick-team/swap": "On this week",
   "front-door/front": "Picked",
   "front-door/part": "Remove Zeus",

@@ -64,12 +64,12 @@ describe("Points", () => {
     expect(markup.match(/class="profile__slot"/g)).toHaveLength(7);
     expect(markup.match(/class="profile__sub"/g)).toHaveLength(2);
     expect(markup).not.toContain("<table");
-    expect(markup).toContain('<div class="profile__cell profile__cell--apart"><a class="profile__slot" href="/player/kingen"');
+    expect(markup).toContain('<div class="profile__cell"><a class="profile__slot" href="/player/kingen"');
   });
 
-  test("a slot draws the shirt on its team's tile, the team's bar, crest and code, then the name; the C is on both Captains' tiles under Double Captain, and there is no V", () => {
+  test("a slot draws the shirt on its team's tile, the team's bar, its code over the name; the C is on both Captains' tiles under Double Captain, and there is no V", () => {
     const markup = html(page("Points"));
-    expect(markup).toMatch(/<span class="shirt-tile shirt-tile--slot[^"]* profile__tile"[^>]*><img class="shirt-tile__shirt"[^>]*><\/span><span class="profile__who-line"><i class="team-bar team-bar--wide profile__bar"[^>]*><\/i><span class="profile__crest"><img class="crest"[^>]*alt="GEN crest"[^>]*><\/span><span class="profile__code">GEN<\/span> <span class="profile__pname">Kiin/);
+    expect(markup).toMatch(/<span class="shirt-tile shirt-tile--slot[^"]* profile__tile"[^>]*><img class="shirt-tile__shirt"[^>]*><\/span><span class="profile__who-line"><i class="team-bar team-bar--wide profile__bar"[^>]*><\/i><span class="profile__code">GEN<\/span> <span class="profile__pname">Kiin/);
     expect(markup.match(/class="captain-mark captain-mark--tile profile__c"/g)).toHaveLength(2);
     const captains = markup.split('class="profile__slot"').filter((slot) => slot.includes('profile__c" role="img" aria-label="Captain">C</span></span>'));
     expect(captains).toHaveLength(2);

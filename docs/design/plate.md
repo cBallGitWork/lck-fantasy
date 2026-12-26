@@ -141,6 +141,11 @@ From Home ([approved/home/](approved/home/README.md)):
 - **The starter slot:** role icon and role; the shirt on a tile of its team's colour, with a pale
   edge; the team's bar, code and the name; a line for each series with its day. The Captain's C is
   round and gold.
+- **The lineup** (Craig, 26 Dec 2026), the same on every page: `Week 4 lineup` on a band; the seven in
+  one row of equal columns, a rule between two, no gap before Flex and Coach; the team's bar beside its
+  code over the name, with no crest of his own; then, straight under, the bench's one strip, its name and
+  its two players. On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip. Beside a
+  card or a list the slots are smaller, and each page keeps its own facts under the name.
 - **The bench row.**
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
   column, edge to edge on a phone, with 28 to 44 of air above it; its count, week or link stands on it.

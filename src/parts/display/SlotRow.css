@@ -1,17 +1,16 @@
-/* The week's lineup and its bench, the same on every page (approved/home/, What binds 3). */
-.slot-row > .section-head {
-  margin-bottom: 0;
+/* The week's lineup and its bench, the same on every page (approved/home/, What binds 3): the band, seven equal columns,
+   then the bench's strip straight under them. */
+.slot-row > .band {
+  margin-top: 0;
 }
 .slot-row__slots {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
+/* The strip: its name, then the players side by side, or one over the other where a name would be cut. */
 .slot-bench {
   display: grid;
-  grid-template-columns: auto;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  align-items: stretch;
+  grid-template-columns: auto minmax(0, 1fr);
   background: var(--strip);
 }
 .slot-bench__name {
@@ -21,46 +20,51 @@
   font-family: var(--font-display);
   font-size: var(--size-body);
   font-weight: var(--w-black);
+  line-height: var(--lh-tight);
   letter-spacing: var(--track-head);
   text-transform: uppercase;
 }
-/* On the strip a player's row has no rules of its own, only one between two. */
-.slot-bench .starter-slot--bench {
+.slot-bench__rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--m-slot-bench-row)), 1fr));
+}
+/* No rules of their own on the strip, only the upright one at each row's left. */
+.slot-bench__rows .starter-slot--bench {
   border-width: 0;
 }
-.slot-bench > * + .starter-slot--bench {
-  border-left-width: var(--m-rule);
-}
-.slot-row__slots .starter-slot {
-  padding-top: 0;
-}
-/* A window narrower than the top bar: a row a player, under the name. */
-@media (max-width: 1240px) {
-  .slot-bench {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-flow: row;
-  }
-  .slot-bench__name {
-    padding: var(--s-3) var(--s-4) var(--s-1);
-  }
-  .slot-bench > * + .starter-slot--bench {
-    border-width: var(--m-rule) 0 0;
-  }
+.slot-bench__rows > :nth-child(n) {
+  min-width: 0;
+  border-left: var(--m-rule) solid var(--rule);
 }
 @media (max-width: 1000px) {
   .slot-row__slots {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* A phone: rows, the band edge to edge past the page's own sides, the bench's name on the strip as wide. */
 @media (max-width: 600px) {
-  .slot-row__slots {
-    grid-template-columns: minmax(0, 1fr);
+  .slot-row > .band,
+  .slot-bench__name {
+    margin-inline: calc(-1 * var(--page-side, var(--s-4)));
+  }
+  .slot-row__slots,
+  .slot-bench {
+    display: block;
   }
   .slot-bench {
     background: none;
   }
   .slot-bench__name {
-    padding: var(--s-3) var(--s-4);
+    min-height: var(--m-row);
     background: var(--strip);
+  }
+  .slot-bench__rows {
+    display: block;
+  }
+  .slot-bench__rows > :nth-child(n) {
+    border-left: 0;
+  }
+  .slot-bench__rows > .starter-slot--bench:nth-child(n) {
+    border-top: var(--m-rule) solid var(--rule);
   }
 }

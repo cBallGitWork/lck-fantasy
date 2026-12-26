@@ -12,6 +12,8 @@ Your gameweek: what each of your players scored. Reached from **Points** in the 
 
 **Approved:** Craig, 26 Dec 2026, "Approve and build it": Rift view's other states, eight pictures at 1440 and at 390, in the LCK. Rules 24 to 30 are new. The LEC's are the same in its palette.
 
+**Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The tapped slot is framed and stays in line. It is Slots view's; Rift view is as it was. The pictures are from before it.
+
 History: first drawn 14 to 17 Nov 2026; redrawn and approved 27 Nov 2026 ("Yes, save both": Points, and the player card it shares with Transfers), after the card round of that day.
 
 | File | Shows |

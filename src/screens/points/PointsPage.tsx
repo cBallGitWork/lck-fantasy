@@ -162,7 +162,7 @@ export function PointsPage({
       </header>
       <div className="points__work">
         {squad.length === 0 ? (
-          <EmptySquad title={WORDS.lineup} />
+          <EmptySquad title={lineupTitle(data.weekNumber)} />
         ) : rift ? (
           <RiftBoard starters={data.starters} bench={data.bench} player={shown} onTap={setOpen} />
         ) : (

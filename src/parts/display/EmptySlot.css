@@ -276,18 +276,18 @@
      differs, what it takes and who left, one under the other, and `↺` at the row's end. */
   .empty-slot--sold.empty-slot,
   .empty-slot--sold.starter-slot--bench {
-    grid-template-columns: var(--m-slot-icon-short) var(--m-slot-tile-short-phone) minmax(0, 1fr) auto;
+    grid-template-columns: var(--m-slot-tile-short-phone) var(--m-slot-icon-short) minmax(0, 1fr) auto;
     grid-template-rows: 1fr auto 1fr;
     grid-template-areas:
-      "icon tile role back"
-      "icon tile takes back"
-      "icon tile out back";
+      "tile icon role back"
+      "tile icon takes back"
+      "tile icon out back";
     align-items: center;
     padding: 0;
   }
   .empty-slot--sold.empty-slot .empty-slot__place {
     grid-row: 1 / -1;
-    grid-column: 2;
+    grid-column: 1;
     margin: 0;
   }
   .empty-slot--sold .empty-slot__plus {

@@ -7,8 +7,8 @@
   padding: var(--s-6) var(--s-7) 0;
   border-top: var(--m-rule-bold) solid var(--ink);
 }
-/* The seven starters in one row (What binds 3): five roles, a small gap, then the Flex and the Coach; a thin
-   upright rule between two, none beside the tapped one's frame. */
+/* The seven starters and the bench (What binds 3 and 6) stand in the shared row (SlotRow.css): a thin upright rule
+   between two, none beside the tapped one's frame. */
 .points__slot {
   position: relative;
   min-width: 0;
@@ -28,77 +28,19 @@
   display: inline-grid;
   vertical-align: middle;
 }
-/* The bench (What binds 6): one thin row on the strip, its name, then a column for each player the season's bench holds. */
-.points__bench {
-  background: var(--strip);
-  display: grid;
-  grid-template-columns: auto;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  align-items: stretch;
-  margin-top: var(--s-4);
-}
-/* Its name is the row's first cell; an upright rule between two players. */
-.points__bench > .points__label {
-  align-items: center;
-  min-width: var(--m-points-pick-fact);
-  margin: 0;
-  padding: 0 var(--s-7) 0 var(--s-4);
-}
-.points__bench > .points__slot > * {
-  border-width: 0;
-}
-.points__bench > .points__slot + .points__slot {
-  border-left: var(--m-rule) solid var(--rule);
-}
 @media (max-width: 1240px) {
   .points__work {
     margin: 0 calc(-1 * var(--s-6));
     padding: var(--s-6) var(--s-6) 0;
   }
-  /* The bench a row a player, under its name: two side by side have no room for the longest name. */
-  .points__bench {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-flow: row;
-  }
-  .points__bench > .points__label {
-    padding: var(--s-3) var(--s-4) var(--s-1);
-  }
-  .points__bench > .points__slot + .points__slot {
-    border-top: var(--m-rule) solid var(--rule);
-    border-left: 0;
-  }
-}
-@media (max-width: 1000px) {
-  .points__slots {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: var(--s-6);
-  }
-  .points__slots > .points__slot + .points__slot--apart {
-    grid-column: auto;
-    border-left: var(--m-rule) solid var(--rule);
-  }
 }
 @media (max-width: 600px) {
   .points__work {
     margin: 0 calc(-1 * var(--s-4));
+    --page-side: var(--s-3);
     padding: 0 var(--s-3);
   }
-  .points__slots {
-    display: block;
-    border-bottom: var(--m-rule) solid var(--rule);
-  }
-  .points__slots > .points__slot + .points__slot {
+  .points__slot + .points__slot {
     border-left: 0;
-  }
-  .points__slots > .points__slot--apart {
-    margin-top: var(--s-1);
-  }
-  /* The bench: its own block, its band edge to edge. */
-  .points__phone-bench {
-    margin: var(--s-6) calc(-1 * var(--s-3)) 0;
-  }
-  .points__phone-bench > .points__bench-band {
-    margin-inline: 0;
   }
 }

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Cake, CaptainMark, Crest, cx, DOT, flexAs, GoLink, Loading, NONE, PlayerName, pointsOf, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
+import { Cake, CaptainMark, Crest, cx, DOT, flexAs, GoLink, lineupTitle, Loading, NONE, PlayerName, pointsOf, SectionHead, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
 import { cardGo } from "../../paths";
 import { EmptySquad, isBench, ROLE_NAME, RoleIcon, SQUAD_SIZE, type SlotKey } from "../../rift";
 import { buffEffect, captainTimes } from "./buffs";
@@ -46,7 +46,7 @@ function SlotSeries({ series }: { series: readonly PickSeries[] }) {
 
 /**
  * A starter's slot, Points' (What binds 6 and 7): the role's icon and name; the shirt on a tile of his team's colour,
- * the Captain's C on its corner; his team's bar, crest and code, then his name; the week's points in the display face,
+ * the Captain's C on its corner; his team's bar, his code over his name; the week's points in the display face,
  * a Captain's sum once beside them; then a line a series. On a phone it is a row (What binds 17). It opens his card.
  */
 function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
@@ -63,9 +63,6 @@ function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
       </ShirtTile>
       <span className="profile__who-line">
         <TeamBar team={pick.team} wide className="profile__bar" />
-        <span className="profile__crest">
-          <Crest team={pick.team} size="crestCell" />
-        </span>
         <span className="profile__code">{pick.team}</span>{" "}
         <span className="profile__pname">
           {pick.name}
@@ -135,21 +132,22 @@ function BenchPick({ pick, order }: { pick: ProfilePick; order: number }) {
 }
 
 /**
- * Points (What binds 6 to 8, 17 and 18): the week's seven starters in role order, a small gap before Flex,
+ * Points (What binds 6 to 8, 17 and 18): the week's seven starters on a band, in role order,
  * then the bench in its order. A week whose team hasn't been read yet shows it loading.
  */
 export function ProfilePoints({ week }: { week: PointsWeek }) {
   if (!week.team) return <Loading rows={SQUAD_SIZE} label={weekTeam(week.week)} />;
   // No team saved for the split scored zero (spec/03): the slots stand empty, as on Points.
-  if (week.team.length === 0) return <EmptySquad title={weekName(week.week)} />;
+  if (week.team.length === 0) return <EmptySquad title={lineupTitle(week.week)} />;
   const starters = week.team.filter((pick) => !isBench(pick.slot));
   const bench = week.team.filter((pick) => isBench(pick.slot));
   const times = captainTimes(week.buff);
   return (
     <section className="profile__points" aria-label={weekName(week.week)}>
+      <SectionHead band>{lineupTitle(week.week)}</SectionHead>
       <div className="profile__slots">
         {starters.map((pick) => (
-          <div key={pick.slot} className={cx("profile__cell", pick.slot === "flex" && "profile__cell--apart")}>
+          <div key={pick.slot} className="profile__cell">
             <Slot pick={pick} times={times} />
           </div>
         ))}

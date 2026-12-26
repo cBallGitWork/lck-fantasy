@@ -1,9 +1,9 @@
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { BenchRow, captainHint, flexAs, SectionHead, StarterSlot, Tag, type SeriesRow } from "../../parts";
+import { BenchRow, captainHint, flexAs, lineupTitle, type SeriesRow, SlotRow, StarterSlot, Tag } from "../../parts";
 import { EmptySquad, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { newsOf, seriesOf } from "./lineup";
 import type { Doubt, HomeIdleData, PlayedBuff } from "./types";
-import { lineupTitle, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** A role's icon as the lineup draws it: all in the text colour, unread, since the role's word stands beside it. */
 const iconOf = (role: SlotKey) => <RoleIcon role={role} solid unread />;
@@ -18,20 +18,22 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
   const title = lineupTitle(data.lineupWeek);
   if (data.lineup.length === 0)
     return (
-      <section className="home__lineup" aria-label={title}>
-        <SectionHead band>{title}</SectionHead>
-        <EmptySquad />
-      </section>
+      <div className="home__lineup">
+        <EmptySquad title={title} />
+      </div>
     );
   const plays = (team: string, opponents: readonly string[]) => (week ? seriesOf(team, week) : opponents.map((opponent) => ({ day: "", opponent })));
   return (
-    <section className="home__lineup" aria-label={title}>
-      <SectionHead band>
-        {title}
-        {buff && <Tag>{buff.name}</Tag>}
-        {data.unsaved && <Tag>{WORDS.notSaved}</Tag>}
-      </SectionHead>
-      <div className="home__slots">
+    <div className="home__lineup">
+      <SlotRow
+        title={title}
+        after={
+          <>
+            {buff && <Tag>{buff.name}</Tag>}
+            {data.unsaved && <Tag>{WORDS.notSaved}</Tag>}
+          </>
+        }
+      >
         {data.lineup.map((p) => (
           <StarterSlot
             key={p.slot}
@@ -45,13 +47,13 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
             series={plays(p.team, p.opponents)}
           />
         ))}
-      </div>
+      </SlotRow>
       <div className="home__bench">
         <h3 className="home__label">{WORDS.bench}</h3>
         {data.bench.map((p, i) => (
           <BenchRow key={p.name} order={i + 1} icon={iconOf(p.role)} role={ROLE_NAME[p.role]} team={p.team} name={p.name} />
         ))}
       </div>
-    </section>
+    </div>
   );
 }

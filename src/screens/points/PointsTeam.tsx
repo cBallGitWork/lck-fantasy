@@ -1,4 +1,4 @@
-import { against, AutoSubMark, BenchStrip, captainHint, cx, DOT, Hint, HINTS, LiveMark, NONE, pointsOrNone, SectionHead, SlotRow, StarterSlot, usePhone } from "../../parts";
+import { against, AutoSubMark, BenchStrip, captainHint, cx, DOT, Hint, HINTS, LiveMark, NONE, pointsOrNone, SlotRow, StarterSlot, usePhone } from "../../parts";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import { BenchCell } from "./PointsBench";
 import { PlayerWeek } from "./PointsCard";
@@ -61,7 +61,7 @@ const slotOf = (p: PointsPlayer, { open, shown, onOpen }: TeamProps) =>
     onSelect: () => onOpen(p.name),
   }) as const;
 
-/** The seven starters in one row, in role order (What binds 3 and 4): five roles, a small gap, then the Flex and the Coach. */
+/** The seven starters in one row, in role order (What binds 3 and 4): the five roles, then the Flex and the Coach. */
 export function Lineup({ title, starters, ...team }: TeamProps & { title: string; starters: PointsStarter[] }) {
   return (
     <SlotRow title={title}>
@@ -94,13 +94,10 @@ export function Lineup({ title, starters, ...team }: TeamProps & { title: string
   );
 }
 
-/** The bench on a phone (What binds 15): its own block on a band, a row a player, his week opening under his own row. */
+/** The bench on a phone (What binds 15): under its name on the strip, a row a player, his week opening under his own row. */
 function PhoneBench({ bench, open, onOpen }: TeamProps & { bench: PointsPlayer[] }) {
   return (
-    <section className="points__phone-bench" aria-labelledby="points-bench">
-      <SectionHead band id="points-bench" className="points__bench-band">
-        {WORDS.bench}
-      </SectionHead>
+    <BenchStrip>
       <div className="points__bench-cells">
         {bench.map((p, i) => (
           <div key={p.name} className="points__bench-one">
@@ -109,7 +106,7 @@ function PhoneBench({ bench, open, onOpen }: TeamProps & { bench: PointsPlayer[]
           </div>
         ))}
       </div>
-    </section>
+    </BenchStrip>
   );
 }
 

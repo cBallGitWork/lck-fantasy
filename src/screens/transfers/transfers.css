@@ -84,39 +84,9 @@
   margin-top: var(--s-2);
 }
 
-/* The seven starters in one row (What binds 1): five roles, a gap, then the Flex and the Coach. Where the window has no
-   room for seven beside the list, those two stand under the roles at a role's width, as Pick Team's. */
-.transfers__slots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-5) var(--s-4);
+/* The starters and the bench (What binds 1) are the shared row and strip (SlotRow.css). */
+.transfers__lineup {
   margin-top: var(--s-4);
-  padding-top: var(--s-3);
-}
-.transfers__roles-row,
-.transfers__apart {
-  display: grid;
-  min-width: 0;
-}
-.transfers__roles-row {
-  flex: 5 1 calc(5 * var(--m-pick-slot));
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.transfers__apart {
-  flex: 2 1 calc(2 * var(--m-pick-slot));
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 40%;
-}
-
-/* The bench (What binds 1): its band, then its two thin rows side by side. */
-.transfers__bench {
-  margin-top: var(--s-5);
-}
-.transfers__bench-rows {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--s-3);
-  margin-top: var(--s-2);
 }
 
 /* The player list (What binds 8): its title, the search, the role filter in words, Sort and Team on one line, then
@@ -599,19 +569,6 @@
     padding-left: 0;
     border-left: 0;
   }
-  /* Seven across again, the page's width. */
-  .transfers__slots {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
-    gap: 0;
-  }
-  .transfers__roles-row,
-  .transfers__apart {
-    display: contents;
-  }
-  .transfers__apart > :first-child {
-    grid-column: 7;
-  }
   .transfers__stage,
   .transfers__side,
   .transfers__under,
@@ -623,20 +580,8 @@
     overflow-y: visible;
   }
 }
-/* Narrower still, as 200% zoom on a desk: the slots four a row; the bench's two rows one over the
-   other; and the change waiting under the list, as the save bar has no room for it. */
+/* Narrower still, as 200% zoom on a desk: the change waiting under the list, as the save bar has no room for it. */
 @media (max-width: 1000px) {
-  .transfers__slots {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: var(--s-5);
-  }
-  .transfers__apart > :first-child {
-    grid-column: auto;
-  }
-  .transfers__bench-rows {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--s-2);
-  }
   .transfers__yours {
     display: block;
   }
@@ -674,6 +619,7 @@
   .transfers__work {
     gap: var(--s-4);
     margin: 0 calc(-1 * var(--s-4));
+    --page-side: var(--s-3);
     padding: 0 var(--s-3) var(--s-4);
     border-top-width: var(--m-rule-heavy);
   }
@@ -711,18 +657,7 @@
     line-height: var(--lh-tight);
     font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-head));
   }
-  .transfers__slots,
-  .transfers__bench-rows {
-    display: block;
-    margin-top: 0;
-    padding-top: 0;
-    border-bottom: var(--m-rule) solid var(--rule);
-  }
-  .transfers__bench-rows {
-    margin-top: var(--s-1);
-  }
-  /* These two bands stand in the page's narrower sides, and run to its edges as every other does. */
-  .transfers__bench > .transfers__bench-title,
+  /* This band stands in the page's narrower sides, and runs to its edges as every other does. */
   .transfers__players > .transfers__players-title {
     margin-inline: calc(-1 * var(--s-3));
   }

@@ -7,8 +7,6 @@ import { SQUAD_WORDS } from "../../rift";
 export const WORDS = {
   title: SCREEN_NAME.pickTeam,
   /** The seven slots' name for a screen reader: they have no title. */
-  starters: "Starters",
-  bench: HEADS.bench,
   /** The two views' name for a screen reader. */
   view: HEADS.view,
   noChanges: "No changes",

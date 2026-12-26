@@ -267,12 +267,13 @@ export const measure = {
   slotShirtShort: 112,
   slotSeriesShort: 28,
   slotFigures: 32,
-  slotRise: 14,
   slotRowShort: 57,
   slotIconShort: 32,
   slotTileShortPhone: 58,
   slotShirtShortPhone: 54,
   slotBench: 64,
+  /** The narrowest a bench player's row stands beside another on the bench's strip. */
+  slotBenchRow: 380,
   slotBenchTile: 56,
   /** The Captain's C on a short slot's tile, and beside the word where Captain is a state. */
   markShort: 30,
@@ -300,12 +301,10 @@ export const measure = {
   mirrorTimeShort: 56,
   mirrorColumn: 180,
   /** Pick Team (approved/pick-team/): the card's column at the right with the rule's room, and the least it narrows
-   *  to; the least the seven slots stand across in one row, and the slot the row is counted from, a shade under a
-   *  seventh so a rounded width never wraps it; the head's deadline, and its backdrop on a phone. */
+   *  to; the least its seven slots stand across in one row; the head's deadline, and its backdrop on a phone. */
   pickCard: 380,
   pickCardMin: 320,
   pickStage: 912,
-  pickSlot: 126,
   pickDue: 355,
   pickBackdrop: 452,
   pickBackdropPhone: 150,
@@ -321,7 +320,7 @@ export const measure = {
   /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
    *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
    *  deadline; a row of the list; a role's chip, a picker and the search, and a chip on a
-   *  phone; a picker's caret; a crest in Your team; the least a bench row takes beside another. */
+   *  phone; a picker's caret; a crest in Your team. */
   doorList: 380,
   doorListMin: 320,
   doorRest: 986,
@@ -332,7 +331,6 @@ export const measure = {
   doorCaretW: 10,
   doorCaretH: 7,
   doorCrest: 30,
-  doorBench: 460,
   /** Points (approved/points/): the Overall line's crest under the page's name; the head's right side, and in a narrower window, the total's row on its backdrop and the backdrop behind it,
    *  both on a phone; the head of a player's week and the shirt on its tile; a game's row, the heads over the games
    *  and a series' head; Your week's row, its word's column and its two figures', and the three where it has less room; a league's row; a game's number, result square, champion

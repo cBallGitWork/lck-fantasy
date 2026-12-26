@@ -23,8 +23,13 @@ const named = (name: string) => [...TRANSFERS_PICTURE.squad, ...TRANSFERS_PICTUR
 const css = cssFile(import.meta.dirname, "transfers.css");
 /** The shared key `×`, `↺` and `+` stand on. */
 const quietKey = cssFile(import.meta.dirname, "../../parts/controls/QuietKey.css");
-/** One part of the page's markup, from a class to the next. */
-const between = (page: string, from: string, to: string) => page.slice(page.indexOf(from), page.indexOf(to, page.indexOf(from)));
+/** One part of the page's markup, from a class to the next; both must be on it, so a renamed class can't leave a check with nothing to read. */
+const between = (page: string, from: string, to: string) => {
+  const start = page.indexOf(from);
+  const end = page.indexOf(to, start);
+  if (start < 0 || end < 0) throw new Error(`The page has no ${start < 0 ? from : to}`);
+  return page.slice(start, end);
+};
 
 describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} />);
@@ -44,7 +49,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
 
   test("the money over the squad: Bank, Free transfers and Cost to confirm, all ink, then the buffs", () => {
     expectInOrder(out, ["Bank₩5.5m", "Free transfers0", "Cost to confirm−6 pts", "Buffs", "Remake", "Top"]);
-    expect(between(page, "transfers__money", "transfers__slots")).not.toMatch(/rise|fall|transfers__money-over/);
+    expect(between(page, "transfers__money", "slot-row__slots")).not.toMatch(/rise|fall|transfers__money-over/);
   });
 
   test("the seven starters by slot, then the bench's two in order; each its role, team and name, both of the week's series on one line and by day for a phone, its price and ×", () => {
@@ -69,7 +74,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
   test("the bought player's slot carries the ink bar, the only one that does, and nothing on it is green", () => {
     expect(page.match(/starter-slot--marked/g)).toHaveLength(1);
     expect(page).toMatch(/starter-slot--marked[^>]*>(?:(?!class="starter-slot ).)*Kingen/);
-    expect(between(page, "transfers__slots", 'class="transfers__card"')).not.toMatch(/class="(rise|fall)/);
+    expect(between(page, "slot-row__slots", 'class="transfers__card"')).not.toMatch(/class="(rise|fall)/);
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, then rows by role, each with price, points, owned, both opponents and +", () => {
@@ -201,13 +206,6 @@ describe("four of one role fit (the Rift's tiles ran off the page)", () => {
 
   test("each stands in his own slot, one a slot: Top, the Flex and both bench rows", () => {
     expectInOrder(out, ["TopHLE Zeus", "Flex · TopNS Kingen", "1 · TopKT PerfecT", "2 · TopDNS DuDu"]);
-  });
-
-  test("the slots are a fixed five and two across and the bench two, whoever holds them, and each column can shrink", () => {
-    expect(cssRule(css, ".transfers__roles-row")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr));");
-    expect(cssRule(css.slice(css.lastIndexOf(".transfers__apart {\n  flex")), ".transfers__apart")).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
-    expect(cssRule(css.slice(css.indexOf("@media (max-width: 1240px)")), ".transfers__slots")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));");
-    expect(cssRule(css, ".transfers__bench-rows")).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
   });
 });
 

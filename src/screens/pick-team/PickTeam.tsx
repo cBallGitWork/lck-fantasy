@@ -45,10 +45,10 @@ export function PickTeamView({ data, state, dispatch, locked = false, withSeries
               </DoubleCaptainOn>
             </div>
           ) : (
-            <>
+            <div className="pick-team__lineup">
               <Starters {...props} />
               <Bench {...props} />
-            </>
+            </div>
           )}
           {data.series.length > 0 && (
             <FoldPanel title={weekSeries(data.weekNumber)} className="pick-team__series">

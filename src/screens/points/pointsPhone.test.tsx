@@ -31,7 +31,7 @@ test("a series' row opens its games on a tap, and says which it is", () => {
 test("Slots view: Overall stays in the head, and a bench player's week opens under his own row", () => {
   const shut = html(<PointsPage view="slots" data={FINAL} />);
   expectInOrder(plain(shut), ["Overall", "Average", "Perfect score", "TopHLE Zeus", "Bench", "1 Mid KT Bdd", "2 Jungle KT Cuzz"]);
-  const bench = html(<PointsPage view="slots" data={FINAL} open="Bdd" />).split('class="points__phone-bench"')[1]!;
+  const bench = html(<PointsPage view="slots" data={FINAL} open="Bdd" />).split('class="slot-bench"')[1]!;
   expect(bench).toMatch(/points__bench-cell--open" aria-expanded="true"/);
   expectInOrder(plain(`<i>${bench}`), ["KT Bdd", "Full card", "KT Cuzz"]);
 });

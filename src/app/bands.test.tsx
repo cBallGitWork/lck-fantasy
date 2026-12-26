@@ -9,7 +9,7 @@ const bandsOf = (page: string) => [...page.matchAll(/<h2[^>]*class="[^"]*\bband\
 test.each([
   ["/?state=idle", ["Week 4 lineup", "Week 3", "All managers", "Week 4 series", "Leagues", "Following"]],
   ["/following", ["Requests", "Cheers and jeers", "Week 3", "Week 2"]],
-  ["/manager/minji", ["Cheers and jeers", "Leagues"]],
+  ["/manager/minji", ["Week 3 lineup", "Cheers and jeers", "Leagues"]],
   ["/live", ["Rest of your week"]],
   ["/schedule", ["News"]],
   ["/help", ["Flol in 60 seconds", "Help menu"]],

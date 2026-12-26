@@ -14,8 +14,6 @@ export const WORDS = {
   autoFill: "Auto-fill",
   save: SQUAD_WORDS.save,
   /** The row of seven, for a screen reader. */
-  starters: "Starters",
-  bench: HEADS.bench,
   /** Over the empty seven on a phone, between the splits. */
   squad: "Squad",
   /** What an empty Flex or bench place takes; an empty Flex is named Flex, as Pick Team names the slot. */

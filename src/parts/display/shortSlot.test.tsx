@@ -18,17 +18,17 @@ const SERIES = [
 const faker = { icon, role: "Mid", team: "T1", name: "Faker", series: SERIES, figures: { form: "11.0", price: "₩18.5m" } };
 
 describe("the short starter slot", () => {
-  test("reads role, team and name, each series, then Form and price on one line, with his team's crest by its code", () => {
+  test("reads role, team and name, each series, then Form and price on one line, his team's bar beside its code over his name, with no crest of his own", () => {
     const out = html(<StarterSlot {...faker} short captain />);
     expect(text(<StarterSlot {...faker} short captain />)).toBe("MidCT1 FakerWed v KTSat v GENForm 11.0 ₩18.5m");
     expect(out).toContain('<div class="starter-slot starter-slot--short">');
     expect(out).toContain('<span class="captain-mark captain-mark--short starter-slot__mark" role="img" aria-label="Captain">C</span>');
-    expect(out).toMatch(/starter-slot__who">.*?alt="T1 crest".*?starter-slot__names/);
+    expect(out).not.toContain('alt="T1 crest"');
     expect(out).toContain('<div class="starter-slot__figures"><span>Form <b>11.0</b></span> <b>₩18.5m</b></div>');
     // Without `short` and `figures` the slot is Home's, untouched.
     const plain = html(<StarterSlot icon={icon} role="Mid" team="T1" name="Faker" series={SERIES} />);
     expect(plain).toContain('<div class="starter-slot">');
-    expect(plain).not.toMatch(/starter-slot__figures|starter-slot__who">.*?alt="T1 crest".*?starter-slot__names/);
+    expect(plain).not.toMatch(/starter-slot__figures|alt="T1 crest"/);
   });
 
   test("is shorter than Home's: the tile 120 high, the role's line 40, a series' line 28, Form and price's 32", () => {
@@ -47,12 +47,12 @@ describe("the short starter slot", () => {
     expect(taps).toBe(1);
   });
 
-  test("a frame means tapped or can swap: the tapped slot rises in it, one he can swap with carries the swap mark too, and the rest are lowered with no frame", () => {
+  test("a frame means tapped or can swap: the tapped slot has it and stays in line with the rest, one he can swap with carries the swap mark too, and the rest are lowered with no frame", () => {
     const sheet = css("StarterSlot");
     const framed = cssRule(sheet, ".starter-slot--tapped,\n.starter-slot--swap");
     expect(framed).toContain("0 0 0 var(--m-rule-bold) var(--frame)");
     expect(framed).toContain("var(--keyline)");
-    expect(cssRule(sheet, ".starter-slot--tapped")).toContain("transform: translateY(calc(-1 * var(--m-slot-rise)));");
+    expect(sheet).not.toContain("translateY(calc(-1 * var(--m-slot-rise)))");
     expect(html(<StarterSlot {...faker} short state="swap" />)).toContain('<span class="swap-mark starter-slot__swap" role="img" aria-label="Can swap">');
     for (const state of ["tapped", "lowered", undefined] as const) expect(html(<StarterSlot {...faker} short state={state} />)).not.toContain("swap-mark");
     // Lowered: the tile fades towards the wash at the theme's strength, the words quieter; his news stays over the fade.
@@ -71,19 +71,19 @@ describe("the short starter slot", () => {
     const out = html(row);
     expect(out).toContain('class="starter-slot starter-slot--short starter-slot--bench"');
     expect(out).toContain('<b class="starter-slot__order">1</b>');
-    expect(out).not.toMatch(/starter-slot__who">.*?alt="T1 crest".*?starter-slot__names/);
+    expect(out).not.toContain('alt="T1 crest"');
     const bench = cssRule(css("StarterSlot"), ".starter-slot--bench");
     expect(bench).toContain("height: var(--m-slot-bench);");
     expect(bench).toContain('"role tile who figures"');
     expect(px("--m-slot-bench")).toBe("64px");
   });
 
-  test("on a phone it is a short row: the role's icon, the tile, three lines, and Form over price at the right; the frame is drawn inside the row", () => {
+  test("on a phone it is a short row: the shirt first, the role's icon, three lines, and Form over price at the right; the frame is drawn inside the row", () => {
     const [, phone = ""] = css("StarterSlot").split("/* The phone's short player rows");
     const row = cssRule(phone, ".starter-slot--short");
-    expect(row).toContain('"icon tile role role"');
-    expect(row).toContain('"icon tile who figures"');
-    expect(row).toContain('"icon tile series figures"');
+    expect(row).toContain('"tile icon role role"');
+    expect(row).toContain('"tile icon who figures"');
+    expect(row).toContain('"tile icon series figures"');
     expect(row).toContain("min-height: var(--m-slot-row-short);");
     expect(px("--m-slot-row-short")).toBe("57px");
     expect(cssRule(phone, ".starter-slot--tapped")).toContain("transform: none;");

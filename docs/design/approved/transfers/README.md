@@ -10,6 +10,8 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Changed by Craig, 25 Dec 2026** (a calmer page: "Yes" to saving it, with "Buffs needs to prob stand out a bit more"): every player who read the old picture called it a wall of text, so at 1440 the card is one strip, a slot's two series are one line, Confirmed is shut, Your transfers is gone, and the buffs stand beside the money. The phone keeps its order, with the buffs moved up under the money. The pictures are redrawn with it.
 
+**Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The pictures are from before it.
+
 Earlier approvals: first drawn 13 to 16 Nov 2026; redrawn in Pick Team's look and approved 26 Nov 2026 ("Yes, save it"); Remake and Limitless added 23 Dec 2026 ("Yes to all, ship it", [#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)).
 
 ## Files

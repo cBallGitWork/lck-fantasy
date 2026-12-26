@@ -168,7 +168,7 @@
 /* The week's team: seven slots in role order, a thin rule between two, a small gap before Flex. */
 .profile__slots {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: start;
 }
 .profile__cell {
@@ -176,9 +176,6 @@
 }
 .profile__cell + .profile__cell {
   border-left: var(--m-rule) solid var(--rule);
-}
-.profile__cell--apart {
-  grid-column-start: 7;
 }
 /* A slot: the role, the shirt on its team's colour, the team, the name, the week's points, a line a series. */
 .profile__slot {
@@ -218,20 +215,17 @@
   height: var(--s-6);
   font-size: var(--size-sub);
 }
-/* His team's bar, crest and code, then his name under them. */
+/* His team's bar, his code over his name. */
 .profile__slot .profile__who-line {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--s-2);
   margin: var(--s-3) var(--s-2) 0;
 }
 .profile__slot .profile__bar {
-  height: var(--s-5);
+  grid-row: 1 / 3;
+  height: auto;
   margin-right: 0;
-}
-.profile__crest {
-  display: flex;
 }
 .profile__code {
   font-size: var(--size-sub);
@@ -239,8 +233,7 @@
   line-height: var(--lh-tight);
 }
 .profile__pname {
-  grid-column: 1 / -1;
-  margin-top: var(--s-2);
+  margin-top: var(--s-1);
   font-family: var(--font-display);
   font-size: var(--size-body);
   font-weight: var(--w-heavy);
@@ -337,7 +330,6 @@
   display: flex;
   align-items: center;
   height: var(--m-profile-bench);
-  margin-top: var(--s-3);
   background: var(--strip);
 }
 .profile__bench-head {
@@ -572,9 +564,6 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: var(--s-4);
   }
-  .profile__cell--apart {
-    grid-column-start: auto;
-  }
   .profile__cell:nth-child(4n + 1) {
     border-left: 0;
   }
@@ -619,19 +608,16 @@
     border-top: var(--m-rule) solid var(--rule);
     border-left: 0;
   }
-  .profile__cell--apart {
-    margin-top: var(--s-1);
-  }
   .profile__slot,
   .profile__sub,
   .profile__sub + .profile__sub {
     display: grid;
-    grid-template-columns: var(--s-6) var(--m-row-tile-phone) minmax(0, 1fr) auto auto var(--s-3);
+    grid-template-columns: var(--m-row-tile-phone) var(--s-6) minmax(0, 1fr) auto auto var(--s-3);
     grid-template-rows: 1fr auto 1fr;
     grid-template-areas:
-      "icon tile role sum pts to"
-      "icon tile who who pts to"
-      "icon tile opp opp opp to";
+      "tile icon role sum pts to"
+      "tile icon who who pts to"
+      "tile icon opp opp opp to";
     align-items: center;
     gap: 0;
     min-height: var(--m-row-tile-phone);
@@ -675,8 +661,7 @@
     line-height: var(--lh-snug);
     white-space: nowrap;
   }
-  .profile__slot .profile__bar,
-  .profile__crest {
+  .profile__slot .profile__bar {
     display: none;
   }
   .profile__code {
@@ -755,10 +740,7 @@
     justify-self: end;
     font-weight: var(--w-heavy);
   }
-  /* The bench: its own block, under its name; the same rows, numbered in the role's line. */
-  .profile__bench {
-    margin-top: var(--s-5);
-  }
+  /* The bench: the same rows under its name, numbered in the role's line. */
   .profile__sub-order,
   .profile__sub-role {
     display: none;
@@ -866,12 +848,10 @@
     font-weight: var(--w-heavy);
     pointer-events: none;
   }
-  /* The bench's name is a section's on a phone, so it stands on a band. */
+  /* The bench's name on a strip straight under the seven, as every lineup's (SlotRow.css). */
   .profile__bench-head {
-    height: var(--m-band);
+    height: var(--m-row);
     margin: 0 calc(-1 * var(--s-4));
-    background: var(--band);
-    color: var(--band-ink);
-    font-size: var(--size-lead);
+    background: var(--strip);
   }
 }

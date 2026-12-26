@@ -116,15 +116,13 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), backdrop)).toContain("width: calc(100% + 2 * var(--s-4));");
   });
 
-  test("no Rift and no view switch: the starters are one row of seven slots, Flex and Coach after a gap, and the bench two thin rows (What binds 1 and 6)", () => {
+  test("no Rift and no view switch: the starters are one row of seven slots, and the bench two thin rows on its strip (What binds 1 and 6)", () => {
     const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
     expect(markup).not.toMatch(/class="rift|Rift view|List view|view-toggle/);
-    const starters = markup.slice(markup.indexOf("pick-team-signed-out__slots"), markup.indexOf("pick-team-signed-out__bench"));
+    const starters = markup.slice(markup.indexOf("slot-row__slots"), markup.indexOf("slot-bench"));
     expect(starters.match(/class="starter-slot /g)).toHaveLength(7);
-    const bench = markup.slice(markup.indexOf("pick-team-signed-out__bench-rows"), markup.indexOf("pick-team-signed-out__side"));
+    const bench = markup.slice(markup.indexOf("slot-bench__rows"), markup.indexOf("pick-team-signed-out__side"));
     expect(bench.match(/class="starter-slot [^"]*starter-slot--bench/g)).toHaveLength(2);
-    expect(cssRule(css, ".pick-team-signed-out__slots")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));");
-    expect(cssRule(css, ".pick-team-signed-out__slots > :nth-child(6)")).toContain("grid-column: 7;");
   });
 
   test("the head carries the deadline's day and time and its countdown, on the backdrop, and no hangul (What binds 3)", () => {
@@ -228,21 +226,19 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
     expect(markup).not.toContain('class="save-bar');
     expect(markup.match(/main-action__key/g)).toHaveLength(1);
-    const keys = markup.slice(markup.indexOf('class="pick-team-signed-out__keys"'), markup.indexOf('class="pick-team-signed-out__slots"'));
+    const keys = markup.slice(markup.indexOf('class="pick-team-signed-out__keys"'), markup.indexOf('class="slot-row__slots"'));
     expect(keys).toMatch(/disabled="">Save team/);
     expect(plain(keys)).not.toContain("to pick");
   });
 
-  test("on a phone the keys are 44 high side by side, the slots are rows with the bench past a strong rule, and the list follows the bench with a chip an icon over its name (What binds 16 and 17)", () => {
+  test("on a phone the keys are 44 high side by side, and the list follows the bench with a chip an icon over its name (What binds 16 and 17)", () => {
     const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
     expect(cssRule(phone, ".pick-team-signed-out__keys")).toContain("grid-auto-columns: minmax(0, 1fr);");
-    expect(cssRule(phone, ".pick-team-signed-out__slots > :nth-child(6)")).toContain("margin-top: var(--s-2);");
-    expect(cssRule(phone, ".pick-team-signed-out__bench")).toContain("border-top: var(--m-rule-heavy) solid var(--ink);");
     expect(cssRule(phone, ".pick-team-signed-out__chip")).toContain("flex-direction: column;");
     expect(cssRule(phone, ".pick-team-signed-out__chip-icon")).toContain("display: block;");
     expect(cssRule(css, ".pick-team-signed-out__chip-icon")).toContain("display: none;");
     const markup = html(<FrontDoor {...props} />);
-    expect(markup.indexOf("pick-team-signed-out__side")).toBeGreaterThan(markup.indexOf("pick-team-signed-out__bench-rows"));
+    expect(markup.indexOf("pick-team-signed-out__side")).toBeGreaterThan(markup.indexOf("slot-bench__rows"));
     expect(markup.match(/pick-team-signed-out__chip-icon/g)).toHaveLength(6);
   });
 

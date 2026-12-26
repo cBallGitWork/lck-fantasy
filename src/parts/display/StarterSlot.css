@@ -234,9 +234,11 @@
 /* Form and price on one line under his series. */
 .starter-slot__figures {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  height: var(--m-slot-figures);
+  min-height: var(--m-slot-figures);
+  padding-bottom: var(--s-1);
   gap: var(--s-1);
   margin: 0 var(--s-3);
   padding-top: var(--s-2);
@@ -287,41 +289,23 @@
   height: var(--size-sub);
 }
 .starter-slot--short .starter-slot__who {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s-2) var(--s-1);
-  margin: var(--s-3) var(--s-1) 0;
-}
-.starter-slot--short .starter-slot__who > .team-bar {
-  align-self: stretch;
-}
-.starter-slot--short .starter-slot__names {
-  display: contents;
-}
-.starter-slot--short .starter-slot__team {
-  padding-left: var(--s-1);
+  margin: var(--s-3) var(--s-2) 0;
 }
 .starter-slot--short .starter-slot__name {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: var(--size-sub);
+  font-size: var(--size-body);
 }
 .starter-slot--short .starter-slot__series {
-  margin: var(--s-2) var(--s-1) 0;
+  margin: var(--s-2) var(--s-2) 0;
 }
 .starter-slot--short .starter-slot__series > li {
   gap: var(--s-1);
   height: var(--m-slot-series-short);
 }
-.starter-slot--short .starter-slot__series > li > :last-child {
-  margin-left: var(--s-1);
-}
 .starter-slot--short .starter-slot__day {
-  width: var(--s-6);
+  width: 2.3em;
 }
 .starter-slot--short .starter-slot__figures {
-  margin: 0 var(--s-1);
+  margin: 0 var(--s-2);
 }
 /* With a key of its own (approved/front-door/) the page's list leaves the slots less room: the words step down with the
    slot's width, so the longest name and code stay inside it. */
@@ -349,7 +333,6 @@
 }
 .starter-slot--tapped {
   z-index: 2;
-  transform: translateY(calc(-1 * var(--m-slot-rise)));
 }
 .starter-slot--tapped + .starter-slot,
 .starter-slot--swap + .starter-slot {
@@ -412,8 +395,22 @@
   margin-right: var(--s-1);
   font-size: var(--size-head);
 }
-.starter-slot--bench .starter-slot__dot {
-  display: none;
+/* His role's word gives its room to his series; a reader still hears it. */
+.starter-slot--bench .starter-slot__dot,
+.starter-slot--bench .starter-slot__role-word {
+  position: absolute;
+  overflow: hidden;
+  width: var(--m-rule);
+  height: var(--m-rule);
+  clip-path: inset(50%);
+}
+/* The swap mark at the row's end, clear of the slots over it. */
+.starter-slot--bench.starter-slot--swap {
+  padding-right: calc(var(--m-swap-mark) + var(--s-3));
+}
+.starter-slot--bench .starter-slot__swap {
+  top: 50%;
+  margin-top: calc(var(--m-swap-mark) / -2);
 }
 .starter-slot--bench .starter-slot__tile {
   grid-area: tile;
@@ -502,7 +499,7 @@
 
 /* Transfers' (`brief`): both of his series on one line, where the lines by day stand on a phone. */
 .starter-slot__against {
-  margin: var(--s-2) var(--s-1) 0;
+  margin: var(--s-2) var(--s-2) 0;
   font-size: var(--size-sub);
   font-weight: var(--w-semi);
   line-height: var(--lh-tight);
@@ -526,12 +523,12 @@
    neighbours, and the swap mark stands at the row's right end. */
 @media (max-width: 600px) {
   .starter-slot--short {
-    grid-template-columns: var(--m-slot-icon-short) var(--m-slot-tile-short-phone) minmax(0, 1fr) auto;
+    grid-template-columns: var(--m-slot-tile-short-phone) var(--m-slot-icon-short) minmax(0, 1fr) auto;
     grid-template-rows: 1fr auto 1fr;
     grid-template-areas:
-      "icon tile role role"
-      "icon tile who figures"
-      "icon tile series figures";
+      "tile icon role role"
+      "tile icon who figures"
+      "tile icon series figures";
     column-gap: 0;
     height: auto;
     min-height: var(--m-slot-row-short);
@@ -552,8 +549,12 @@
     margin: 0;
     font-size: inherit;
   }
-  .starter-slot--short .starter-slot__dot {
-    display: inline;
+  .starter-slot--short :is(.starter-slot__dot, .starter-slot__role-word) {
+    position: static;
+    overflow: visible;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
   .starter-slot--short .starter-slot__tile {
     grid-area: tile;
@@ -676,6 +677,7 @@
   min-height: var(--m-slot-brief);
 }
 .starter-slot--acts .starter-slot__figures {
+  flex-wrap: nowrap;
   align-items: center;
   height: auto;
   margin-top: var(--s-2);
@@ -805,11 +807,11 @@
    open at the foot for what the page opens under it. */
 @media (max-width: 600px) {
   .starter-slot--short.starter-slot--totalled {
-    grid-template-columns: var(--m-slot-icon-short) var(--m-slot-tile-short-phone) minmax(0, 1fr) auto auto;
+    grid-template-columns: var(--m-slot-tile-short-phone) var(--m-slot-icon-short) minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "icon tile role figures arrow"
-      "icon tile who figures arrow"
-      "icon tile series series arrow";
+      "tile icon role figures arrow"
+      "tile icon who figures arrow"
+      "tile icon series series arrow";
     padding-left: 0;
   }
   .starter-slot--totalled .starter-slot__sum {

@@ -60,8 +60,6 @@ export const deadlineTitle = (week: number) => `${weekName(week)} deadline`;
 /** `Split 2 deadlines`: over the next split's first deadlines, between the splits. */
 export const splitDeadlines = (split: string) => `${split} deadlines`;
 
-/** `Week 4 lineup`: the lineup's title. */
-export const lineupTitle = (week: number) => `${weekName(week)} lineup`;
 
 /** `Week 3 series`: the series panel's title. */
 export const seriesTitle = weekSeries;

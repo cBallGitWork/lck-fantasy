@@ -249,29 +249,9 @@
   align-self: stretch;
 }
 
-/* The seven starters in one row (What binds 6): five roles, a gap, then the Flex and the Coach. The row's head room
-   is what the slot in play rises into. */
-.pick-team-signed-out__slots {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+/* The starters and the bench (What binds 6) are the shared row and strip (SlotRow.css), a little under the money. */
+.pick-team-signed-out__lineup {
   margin-top: var(--s-4);
-  padding-top: var(--s-4);
-}
-.pick-team-signed-out__slots > :nth-child(6) {
-  grid-column: 7;
-}
-
-/* The bench (What binds 6): its name, then its two thin rows side by side, or one over the other where a name would be
-   cut. */
-.pick-team-signed-out__bench {
-  margin-top: var(--s-5);
-  padding-top: var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
-}
-.pick-team-signed-out__bench-rows {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--m-door-bench)), 1fr));
-  gap: var(--s-3);
 }
 
 /* The list (What binds 10): its name and the search on one line. */
@@ -494,16 +474,6 @@
     top: 0;
     height: 100%;
   }
-  .pick-team-signed-out__slots {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: var(--s-5);
-  }
-  .pick-team-signed-out__slots > :nth-child(6) {
-    grid-column: auto;
-  }
-  .pick-team-signed-out__bench-rows {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 /* The phone (What binds 15 to 18): the deadline and its countdown keep the width, on the backdrop; the money one
    strip of three with Reset and Auto-fill side by side under it; the slots short rows, the bench past a strong rule;
@@ -555,6 +525,7 @@
   .pick-team-signed-out__work {
     gap: 0;
     margin: 0 calc(-1 * var(--s-4));
+    --m-page-side-phone: var(--s-3);
     padding: 0 var(--s-3);
     border-top-width: var(--m-rule-heavy);
   }
@@ -628,40 +599,8 @@
     grid-auto-flow: column;
     margin: 0;
   }
-  .pick-team-signed-out__slots,
-  .pick-team-signed-out__bench-rows {
-    display: block;
-  }
-  .pick-team-signed-out__slots {
-    margin: 0;
-    padding: 0;
-    border-bottom: var(--m-rule) solid var(--rule);
-  }
-  /* The Flex and the Coach after a small gap, a rule either side of it. */
-  .pick-team-signed-out__slots > :nth-child(6) {
-    margin-top: var(--s-2);
-  }
-  .pick-team-signed-out__slots > :nth-child(6)::before {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + var(--s-2));
-    left: 0;
-    border-top: var(--m-rule) solid var(--rule);
-  }
-  .pick-team-signed-out__bench {
-    margin-top: var(--s-3);
-    padding-top: var(--s-2);
-    border-top: var(--m-rule-heavy) solid var(--ink);
-  }
   .pick-team-signed-out__label {
     font-size: var(--size-label);
-  }
-  .pick-team-signed-out__bench .pick-team-signed-out__label {
-    margin: 0 var(--s-1) var(--s-2);
-  }
-  .pick-team-signed-out__bench-rows {
-    border-bottom: var(--m-rule) solid var(--rule);
   }
   .pick-team-signed-out__side {
     margin-top: var(--s-5);

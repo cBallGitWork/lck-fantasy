@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import {
+  BenchStrip,
   Backdrop,
   Crest,
   cx,
@@ -15,6 +16,7 @@ import {
   PageFrame,
   QuietKey,
   SaveBar,
+  SlotRow,
   StarterSlot,
   TeamBar,
   Time,
@@ -336,15 +338,8 @@ export function FrontDoor(props: FrontDoorProps) {
               {!phone && saveKey}
             </span>
           </div>
-          <section className="pick-team-signed-out__slots" aria-label={WORDS.starters}>
-            {LINEUP_ORDER.map((slot) => slotOf(slot))}
-          </section>
-          <section className="pick-team-signed-out__bench" aria-labelledby="pick-team-signed-out-bench">
-            <h2 className="pick-team-signed-out__label" id="pick-team-signed-out-bench">
-              {WORDS.bench}
-            </h2>
-            <div className="pick-team-signed-out__bench-rows">{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</div>
-          </section>
+          <SlotRow title={`${props.week} lineup`} className="pick-team-signed-out__lineup">{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
+          <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
         </div>
         <PlayerList players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} onFilters={setFilters} onPick={pick} />
       </div>

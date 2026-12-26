@@ -6,6 +6,8 @@ The signed-out pick-a-team page. Reached from `Pick your squad` on the [landing 
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": the front door redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 17 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use one made-up season: Week 4 of the LCK Cup 2027, deadline Wed 7:45am, and Week 4 of the LEC Winter 2027, deadline Fri 4:45pm, each 9h 45m away, with the week's series, prices and figures of `../shared.js` and Stats. Not roster data.
 
+**Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The pictures are from before it.
+
 History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewers and Craig's five calls of 16 Nov; on 30 Nov 2026 he had the favourite team asked first, which this picture draws.
 
 ## Files

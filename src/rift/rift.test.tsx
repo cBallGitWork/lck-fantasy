@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { cssFile } from "../testing/css";
+import { cssFile, cssRule } from "../testing/css";
 import { html, noop, plain, text } from "../testing/render";
 import { game } from "../theme/game";
 import { PLAN } from "./riftPlan";
@@ -79,6 +79,12 @@ test("a starter of a week still to play has his opponents on the foot, where a p
   expect(text(<WeekRift starters={[FAKER]} label="Week 4 lineup" onTap={noop} />)).toBe("MidT1 Fakerv KT, GEN");
   expect(rift(FAKER)).toContain('class="week-rift__points week-rift__points--plan">v KT, GEN<');
   expect(rift({ ...FAKER, plan: undefined, points: 14, against: "v KT, GEN" })).not.toContain("--plan");
+});
+
+test("a desk's tile says its role by its icon alone, the word kept for a screen reader, and every size on it is a share of the Rift", () => {
+  expect(rift(FAKER)).toContain('<span class="unseen">Mid</span>');
+  const [desk = ""] = cssFile(import.meta.dirname, "WeekRift.css").split("@media (max-width: 600px)");
+  for (const part of [".week-rift__name", ".week-rift__team", ".week-rift__points", ".week-rift__points b", ".week-rift__points--plan"]) expect(cssRule(desk, part), part).toMatch(/font-size: calc\(var\(--share-week-tile-[a-z]+\) \* 100cqw\)/);
 });
 
 test("a frame is a tapped tile or one he can swap with, which alone carries the swap mark; a lowered tile has neither", () => {

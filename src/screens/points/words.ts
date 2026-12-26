@@ -7,6 +7,8 @@ import type { WeekPick } from "./types";
 
 export const WORDS = {
   title: SCREEN_NAME.points,
+  /** The two views' name for a screen reader. */
+  view: HEADS.view,
   /** The seven, named for a screen reader. */
   lineup: "Lineup",
   bench: HEADS.bench,
@@ -53,6 +55,9 @@ export const liveGame = (home: string, away: string, game: number) => `${faceOff
 
 /** `, v GEN`: after a tile's total, the series he still has to play. */
 export const stillToPlay = (opponent: string) => `, ${against([opponent])}`;
+
+/** A view's key on a phone, its last word left off: `Rift`, `Slots`. */
+export const shortView = (view: string) => view.replace(/ view$/, "");
 
 /** `≈6`: a tier gap's points, ≈ as others still score; `pts to` or `pts clear of` and the tier follow. */
 export const approx = (points: number) => `≈${points}`;

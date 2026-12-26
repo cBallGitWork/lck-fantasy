@@ -1,5 +1,5 @@
 import { cx } from "../util/cx";
-import { SWAP_MARK } from "../words";
+import { AUTO_SUB_MARK, SWAP_MARK } from "../words";
 import "./SwapMark.css";
 
 /**
@@ -10,6 +10,15 @@ import "./SwapMark.css";
 export function SwapMark({ className }: { className?: string }) {
   return (
     <span className={cx("swap-mark", className)} role="img" aria-label={SWAP_MARK}>
+      <SwapIcon />
+    </span>
+  );
+}
+
+/** An auto-sub's mark on Points (approved/points/, What binds 29): the same arrows, smaller, beside a slot's name or on a phone's shirt. */
+export function AutoSubMark({ className }: { className?: string }) {
+  return (
+    <span className={cx("swap-mark swap-mark--sub", className)} role="img" aria-label={AUTO_SUB_MARK}>
       <SwapIcon />
     </span>
   );

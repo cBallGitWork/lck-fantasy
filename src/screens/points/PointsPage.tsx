@@ -1,14 +1,15 @@
-import { useState } from "react";
-import { Backdrop, FinalTag, GoLink, GoWord, Hint, HINTS, LiveTag, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, WeekStep } from "../../parts";
+import { useState, type ReactNode } from "react";
+import { Backdrop, cx, FinalTag, GoLink, GoWord, Hint, HINTS, LiveMark, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, usePhone, ViewToggle, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
-import { EmptySquad } from "../../rift";
+import { BOARD_VIEWS, EmptySquad, type BoardView } from "../../rift";
 import "./points.css";
 import { PlayerWeek } from "./PointsCard";
+import { RiftBoard } from "./PointsRift";
 import { Leagues, WeekSeries, YourWeek } from "./PointsSide";
 import { Bench, Lineup } from "./PointsTeam";
 import { startersProgress } from "./progress";
 import type { PointsData } from "./types";
-import { approx, hitLine, liveGame, progressLine, WORDS } from "./words";
+import { approx, hitLine, liveGame, progressLine, shortView, WORDS } from "./words";
 
 /** Both tier gaps under Overall (What binds 1): `≈6 pts to Diamond IV`, `≈5 pts clear of Emerald II`, the number alone bold. */
 function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
@@ -67,36 +68,83 @@ function Total({ data }: { data: PointsData }) {
   );
 }
 
+/** Each view's icon on its key: the Rift with its mid lane, and three slots (What binds 17). */
+const VIEW_ICON: Record<BoardView, ReactNode> = {
+  rift: <path d="M5 1.5h9.5V11L11 14.5H1.5V5zM3 13 13 3" />,
+  slots: <path d="M2.5 3v10M8 3v10M13.5 3v10" />,
+};
+
+/** `Rift view | Slots view` beside the team's name; `Rift | Slots` on a phone (What binds 17). */
+function Views({ view, onChoose }: { view: BoardView; onChoose: (view: BoardView) => void }) {
+  const phone = usePhone();
+  const options = BOARD_VIEWS.map(({ value, label }) => ({
+    value,
+    label: (
+      <>
+        <svg className="points__view-icon" viewBox="0 0 16 16" aria-hidden="true">
+          {VIEW_ICON[value]}
+        </svg>
+        {phone ? shortView(label) : label}
+      </>
+    ),
+  }));
+  return (
+    <span className="points__views">
+      <ViewToggle filled label={WORDS.view} options={options} chosen={view} onChoose={onChoose} />
+    </span>
+  );
+}
+
 /**
- * Points (docs/design/approved/points/), one column: the head with the week's total; the lineup as a row of seven
- * slots; the tapped player's week under it, the Captain's before any tap; the bench; then Your week, the week's
- * series and Leagues side by side. On a phone the lineup is rows, every one closed as the page arrives, and a
- * player's week opens under his own row. A week with no team saved for its split scored zero: the slots stand empty (spec/03).
+ * Points (docs/design/approved/points/), one column: the head with the week's total; the lineup, in Rift view on the
+ * Rift with the tapped player's week and the bench beside it, in Slots view as a row of seven slots with his week and
+ * the bench under it, the Captain's week before any tap; then Your week, the week's series and Leagues side by side.
+ * On a phone Rift view's head is short and Overall stands under the bench; in Slots view the lineup is rows, every one
+ * closed as the page arrives, and a player's week opens under his own row. A week with no team saved for its split scored zero: the slots stand empty (spec/03).
  */
 export function PointsPage({
   data,
   open: firstOpen,
+  view: firstView = "rift",
+  onView,
 }: {
   data: PointsData;
+  /** The view it opens on: the one last chosen (spec/12). */
+  view?: BoardView;
+  /** The chosen view, for the browser to remember. */
+  onView?: (view: BoardView) => void;
   /** The player whose week is open, by name; none until a tap. */
   open?: string;
 }) {
   const [open, setOpen] = useState(firstOpen);
+  const [view, setView] = useState(firstView);
+  const phone = usePhone();
+  const rift = view === "rift";
+  const chooseView = (chosen: BoardView) => {
+    setView(chosen);
+    onView?.(chosen);
+  };
   const squad = [...data.starters, ...data.bench];
   // Before any tap the desk shows the Captain's week; a phone's rows stay closed.
   const shown = squad.find((p) => p.name === open) ?? data.starters.find((p) => p.mark === "C");
   const toggle = (name: string) => setOpen((was) => (was === name ? undefined : name));
   const team = { open, shown: shown?.name, onOpen: toggle };
+  const standing = (
+    <>
+      {data.overall && <OverallLine compact standing={data.overall} split={data.overallSplit} className="points__overall" />}
+      <TierGapsLine tierGaps={data.tierGaps} />
+    </>
+  );
   return (
     <PageFrame screen="points" active="points" account={data.team} seriesLive={data.live !== undefined}>
-      <header className="points__head">
+      <header className={cx("points__head", rift && "points__head--rift")}>
         <div className="points__who">
           <div className="points__title">
             <h1>{WORDS.title}</h1>
             <span className="points__team">{data.team}</span>
+            <Views view={view} onChoose={chooseView} />
           </div>
-          {data.overall && <OverallLine compact standing={data.overall} split={data.overallSplit} className="points__overall" />}
-          <TierGapsLine tierGaps={data.tierGaps} />
+          {!(phone && rift) && standing}
         </div>
         <div className="points__week">
           <WeekStep quiet prev={data.week.prev} next={data.week.next} className="points__step">
@@ -105,7 +153,7 @@ export function PointsPage({
           <Total data={data} />
           {data.live && (
             <p className="points__live">
-              <LiveTag />
+              <LiveMark />
               <b>{liveGame(data.live.home, data.live.away, data.live.game)}</b>
               <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
             </p>
@@ -115,6 +163,8 @@ export function PointsPage({
       <div className="points__work">
         {squad.length === 0 ? (
           <EmptySquad title={WORDS.lineup} />
+        ) : rift ? (
+          <RiftBoard starters={data.starters} bench={data.bench} player={shown} onTap={setOpen} />
         ) : (
           <>
             <Lineup starters={data.starters} {...team} />
@@ -123,6 +173,7 @@ export function PointsPage({
           </>
         )}
       </div>
+      {phone && rift && <div className="points__standing">{standing}</div>}
       <div className="points__columns">
         <div className="points__column">{data.yourWeek.length > 0 && <YourWeek picks={data.yourWeek} />}</div>
         <div className="points__column">{data.series.length > 0 && <WeekSeries week={data.weekNumber} series={data.series} />}</div>

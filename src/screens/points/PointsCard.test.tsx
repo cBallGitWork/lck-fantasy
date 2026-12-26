@@ -10,7 +10,7 @@ import { PointsPage } from "./PointsPage";
 const week = (out: string) => (out.split("points__card--desk")[1] ?? "").split('class="points__bench"')[0] ?? "";
 
 test("the Coach's week (1440-coach.png): his lines, no champion and no K D A, each series' result its own row under its games, no C or Captains averaged, and his coach card", () => {
-  const coach = <PointsPage data={POINTS_FIXTURE} open="kkOma" />;
+  const coach = <PointsPage view="slots" data={POINTS_FIXTURE} open="kkOma" />;
   expect(html(coach)).toContain('href="/coach/kkoma?from=points"');
   const out = plain(week(html(coach)));
   expect(out).not.toMatch(/Captain|K D A/);
@@ -34,13 +34,13 @@ test("a coach's lost series ends with Series loss −1, and the live one with no
   if (!coach) throw new Error("No coach");
   const lost = { ...coach, series: coach.series.map((s, i) => (i === 0 ? { ...s, score: [1, 2] as const, coachResult: -1 } : s)) };
   const data = { ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p) => (p === coach ? lost : p)) };
-  const out = plain(week(html(<PointsPage data={data} open="kkOma" />)));
+  const out = plain(week(html(<PointsPage view="slots" data={data} open="kkOma" />)));
   expectInOrder(out, ["Wedv HLE › L 1–2", "G3", "Series loss−1", "Satv DK ›Live 1–0", "G2Live14:20 0"]);
   expect(out.match(/Series (win|loss)/g)).toHaveLength(1);
 });
 
 test("both bench rows are keys, the one who didn't play too, each the short slot laid on its side with its order", () => {
-  const bench = html(<PointsPage data={POINTS_FIXTURE} />).split('class="points__bench"')[1]!.split('class="points__columns"')[0]!;
+  const bench = html(<PointsPage view="slots" data={POINTS_FIXTURE} />).split('class="points__bench"')[1]!.split('class="points__columns"')[0]!;
   expect(bench.match(/role="button"/g)).toHaveLength(2);
   expect(bench.match(/starter-slot--bench/g)).toHaveLength(2);
   expect(bench.match(/starter-slot--noted/g)).toHaveLength(1);
@@ -48,7 +48,7 @@ test("both bench rows are keys, the one who didn't play too, each the short slot
 });
 
 test("a bench player's points are quiet on his row and in his week, where they don't count with no auto-sub; every game of his is quiet too", () => {
-  const cuzz = html(<PointsPage data={POINTS_FIXTURE} open="Cuzz" />);
+  const cuzz = html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Cuzz" />);
   const body = week(cuzz);
   expect(plain(body)).toContain("KT Cuzz JungleFull card ›9Wedv GEN › L 0–21GameK D AScoredPts");
   expect(body).toContain('<b class="points__sum-total num points__off">9</b>');
@@ -57,10 +57,10 @@ test("a bench player's points are quiet on his row and in his week, where they d
 });
 
 test("a bench player with no games (1440-bench.png): his head, Didn't play and a dash, Full card, and no series", () => {
-  const body = week(html(<PointsPage data={POINTS_FIXTURE} open="Bdd" />));
+  const body = week(html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Bdd" />));
   expectInOrder(plain(body), ["KT Bdd Mid", "Full card ›", "Didn't play", "—"]);
   expect(plain(body)).not.toMatch(/Game|v [A-Z]+/);
   expect(body).not.toContain("points__series");
   // On a phone his row opens on Full card alone.
-  expect(text(<PointsPage data={POINTS_FIXTURE} open="Bdd" />)).toContain("1 · MidKT BddDidn't play—Full card2 · Jungle");
+  expect(text(<PointsPage view="slots" data={POINTS_FIXTURE} open="Bdd" />)).toContain("1 · MidKT BddDidn't play—Full card2 · Jungle");
 });

@@ -18,7 +18,7 @@
   position: absolute;
   display: flex;
   flex-direction: column;
-  width: var(--m-week-tile);
+  width: min(var(--m-week-tile), calc(var(--share-week-tile) * 100cqw));
   transform: translate(-50%, -50%);
   box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
   line-height: var(--lh-tight);
@@ -86,6 +86,46 @@
   font-weight: var(--w-black);
   letter-spacing: var(--track-head);
 }
+/* Points' (approved/points/, What binds 18 to 25): a tile is a key; the tapped one is framed over its neighbours; the foot
+   is the total alone, with who he still plays or Live beside it, over his week's opponents. */
+.week-rift__key {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  line-height: inherit;
+  text-align: left;
+}
+.week-rift__tile--tapped {
+  z-index: 1;
+  margin-top: calc(-1 * var(--s-1));
+  box-shadow:
+    0 0 0 var(--m-rule-heavy) var(--keyline),
+    0 0 0 calc(var(--m-rule-heavy) + var(--s-1)) var(--frame),
+    0 0 0 calc(2 * var(--m-rule-heavy) + var(--s-1)) var(--keyline);
+}
+.week-rift__sub {
+  margin-left: auto;
+}
+.week-rift__points--foot {
+  flex-direction: column;
+  align-items: center;
+  height: var(--m-week-tile-foot);
+  font-size: var(--size-small);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.week-rift__sum {
+  display: flex;
+  align-items: baseline;
+}
+.week-rift__sum .live-mark {
+  margin-left: var(--s-1);
+}
+.week-rift__next {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+}
 /* A phone: the shirt on a faint panel, so the Rift shows; the name in the middle, on a second line where it runs long. */
 @media (max-width: 600px) {
   .week-rift .rift-map {
@@ -124,5 +164,27 @@
   }
   .week-rift__points b {
     font-size: var(--size-body);
+  }
+  /* On the tile's dark panel in both regions, so in the panel's own ink. */
+  .week-rift__named-icon {
+    --ink: var(--tile-shade-ink);
+    display: block;
+    width: var(--m-week-tile-icon-phone);
+    height: var(--m-week-tile-icon-phone);
+  }
+  .week-rift__tile--tapped {
+    margin-top: 0;
+    box-shadow:
+      0 0 0 var(--m-rule-bold) var(--frame),
+      0 0 0 calc(var(--m-rule-bold) + var(--m-rule)) var(--keyline);
+  }
+  .week-rift__points--foot {
+    justify-content: center;
+    height: var(--m-week-tile-points-phone);
+  }
+  .week-rift__points--live .week-rift__sum {
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 var(--s-1) 0 var(--s-2);
   }
 }

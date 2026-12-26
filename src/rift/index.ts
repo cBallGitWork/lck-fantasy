@@ -1,5 +1,6 @@
 // The Rift and what stands on it. It builds on src/parts (through its index); parts never import these.
 export { BenchBar, BenchTile } from "./BenchBar";
+export { BOARD_VIEWS, keepView, keptView, type BoardView } from "./boardView";
 export { BreakPage, type BreakPageData, type NextSplit } from "./BreakPage";
 export { EmptySquad } from "./EmptySquad";
 export { RiftMap } from "./RiftMap";
@@ -38,6 +39,7 @@ export {
   rankedAmong,
   ROLE_NAME,
   ROLE_PLURAL,
+  SLOTS_VIEW,
   SORT_WORDS,
   sortLabel,
   SQUAD_WORDS,

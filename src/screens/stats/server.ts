@@ -1,10 +1,13 @@
 // The server's season as Stats' list (spec/12, Stats). Pure, so it is tested without a deployment.
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../../../convex/_generated/api";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { pickKey } from "../../../convex/squads/squad";
 import { WON_PER_M } from "../../../shared/money";
 import { sum, weekName } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
 import { pageId } from "../../server/week";
+import type { Captains } from "./CaptainsTab";
 import { linesFor, PLAYERS, SEASON, type StatsRow, type StatsView } from "./stats";
 import { WORDS } from "./words";
 
@@ -43,3 +46,18 @@ export function statsRowsOf(season: SeasonStats, { tab, span }: Pick<StatsView, 
     });
 }
 
+
+/** The Captains tab's read (convex/leagues/tierPicksStore.ts). */
+type TierPicksRead = FunctionReturnType<typeof api.leagues.tierPicksStore.tierPicksOf>;
+
+/** The last counted week's Captains and buffs by tier; null before the first count (spec/08). A Captain is always a player, so has a handle. */
+export const captainsOf = (read: NonNullable<TierPicksRead> | null): Captains | null =>
+  read && {
+    week: read.gameweek,
+    picks: read.rows.map(({ tier, captain, buff }) => ({
+      tier,
+      captain: captain && { player: { team: captain.team, name: captain.handle! }, share: captain.share },
+      buff,
+      mine: tier === read.mine,
+    })),
+  };

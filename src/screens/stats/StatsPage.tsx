@@ -82,8 +82,8 @@ interface StatsPageProps {
   spans: readonly { value: string; label: string }[];
   /** The head's deadline; without one the head is the page's name alone. */
   due?: StatsDeadline;
-  /** The Captains tab's week and rows; none before a week has any. */
-  captains?: Captains;
+  /** The Captains tab's week and rows; null before the first count, undefined while it loads. */
+  captains?: Captains | null;
   /** A control changed: the new values. */
   onChange: (change: Partial<StatsView>) => void;
 }

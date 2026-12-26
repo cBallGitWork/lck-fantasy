@@ -1,8 +1,19 @@
-import { BuffIcon, cx, Empty, NONE, pct, RowPlayer, Table, tierInk, TierTag, type Column, weekName } from "../../parts";
-import type { TierPick } from "../leagues/types";
+import { BuffIcon, cx, Empty, Loading, NONE, pct, RowPlayer, Table, tierInk, TierTag, type Column, weekName } from "../../parts";
+import type { TierName } from "../../../convex/leagues/tiers";
+import type { BuffEffect } from "../../../convex/squads/buffs";
 import { WORDS } from "./words";
 import "./captains.css";
 
+/** A tier's row on Stats' Captains tab (spec/08; convex/leagues/tierPicks.ts): its most picked Captain and his share, its most played buff and its share; null where nobody played one, and both null in a tier nobody held. Shares are of every manager in the tier, in per cent. */
+export interface TierPick {
+  tier: TierName;
+  captain: { player: { team: string; name: string }; share: number } | null;
+  buff: { name: string; effect: BuffEffect; share: number } | null;
+  /** The tier you held at the deadline. */
+  mine: boolean;
+}
+
+/** A week's ten rows, Challenger first. */
 export interface Captains {
   week: number;
   picks: readonly TierPick[];
@@ -11,10 +22,12 @@ export interface Captains {
 /**
  * Stats' Captains tab (spec/08): a row a tier, Challenger down to Iron, each with its most picked Captain and his share as a
  * bar in the tier's colour, then its most played buff and its share. A dash where nobody played one, and for both in a tier
- * nobody held. Your tier's row is marked.
+ * nobody held. Your tier's row is marked. `null` before the
+ * first count, which is Week 2's; undefined while it loads.
  */
-export function CaptainsTab({ captains }: { captains: Captains | undefined }) {
-  if (!captains || captains.picks.length === 0) return <Empty title={WORDS.noCaptains} />;
+export function CaptainsTab({ captains }: { captains: Captains | null | undefined }) {
+  if (captains === undefined) return <Loading />;
+  if (captains === null) return <Empty title={WORDS.noCaptains} />;
   return (
     <section className="stats__captains">
       <h2 className="stats__captains-week">{weekName(captains.week)}</h2>

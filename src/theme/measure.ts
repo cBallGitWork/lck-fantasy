@@ -123,10 +123,9 @@ export const measure = {
   colFigure: 72,
   colPrice: 80,
   colRole: 112,
-  /** A league table's rank, Overall's Tier (the crest and `Grandmaster`), Captain, and points (the week's, the split's, Total) columns. */
+  /** A league table's rank, Overall's Tier (the crest and `Grandmaster`), and points (the week's, the split's, Total) columns. */
   colRank: 64,
   colTier: 152,
-  colCaptain: 152,
   colScore: 120,
   /** A manager's flag (plate.md, A flag): leading a league table's Team · Manager cell, and before the name on the profile. */
   flagRow: 20,

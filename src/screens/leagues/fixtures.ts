@@ -2,20 +2,18 @@
 // the deadline, so Captain shows. The pictures (docs/design/approved/leagues/) draw a made-up Split 2
 // Week 14; they bind the layout, tabs and groups, and this file holds Week 3's figures. Names and numbers are
 // examples. The sample manager and the Pub League's managers in MANAGERS are the shared ones. The backend feeds each of
-// these once it is wired (#38); the panel of Captains and buffs by tier is #485's read.
+// these once it is wired (#38).
 
 import { SEASON_DATA } from "../../../shared/region";
-import type { BuffEffect } from "../../../convex/squads/buffs";
 import { inLegend } from "../../../convex/leagues/tables";
-import type { TierName } from "../../../convex/leagues/tiers";
 import { countryOf, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
-import { MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
+import { MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
 import type { MyLeagues } from "./forms";
 import { WORDS } from "./words";
-import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow, TierPick } from "./types";
+import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow } from "./types";
 
 const WEEK = POINTS_WEEK.week;
 
@@ -199,32 +197,6 @@ const OVERALL_STANDINGS: Standings = {
   ],
 };
 
-/** The buffs as the panel names them, with their icons. */
-const BUFF: Record<BuffName, BuffEffect> = { "Double Captain": "doubleCaptain", Remake: "freeTransfers" };
-
-type PickLine = [tier: TierName, captain: string, share: number, buff: BuffName | null, buffShare: number];
-
-/** Week 3's Captains and buffs by tier, Challenger down to Iron, as the overall picture's; your tier's row marked. */
-export const TIER_PICKS: TierPick[] = (
-  [
-    ["challenger", "Chovy", 61, "Double Captain", 9],
-    ["grandmaster", "Chovy", 54, "Double Captain", 7],
-    ["master", "Faker", 47, "Double Captain", 6],
-    ["diamond", "Faker", 44, "Double Captain", 5],
-    ["emerald", "Faker", 41, "Remake", 4],
-    ["platinum", "Faker", 39, "Double Captain", 4],
-    ["gold", "Faker", 43, "Double Captain", 3],
-    ["silver", "Faker", 48, "Remake", 3],
-    ["bronze", "Faker", 52, "Double Captain", 2],
-    ["iron", "Faker", 58, null, 0],
-  ] satisfies PickLine[]
-).map(([tier, captain, captainShare, buff, buffShare]) => ({
-  tier,
-  captain: { player: { team: teamOf(captain), name: captain }, share: captainShare },
-  buff: buff && { name: buff, effect: BUFF[buff], share: buffShare },
-  mine: MY_OVERALL.tier.tier === tier,
-}));
-
 const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   kind: "overall",
   id: "overall",
@@ -235,7 +207,6 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   // Split 2 opens on your own group: the sample manager's rank, as Split 1's, puts him in Legend or Rise (spec/08).
   openGroup: inLegend(MY_OVERALL.rank, MY_OVERALL.size) ? WORDS.groups.legend : WORDS.groups.rise,
   tables: seasonAndThisSplit(OVERALL_STANDINGS),
-  tierPicks: TIER_PICKS,
 };
 
 /** Each league the list opens, by its id. The two general leagues past Overall have no picture yet. */

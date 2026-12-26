@@ -17,6 +17,7 @@ export const WORDS = {
   topBuff: "Top buff",
   /** Both shares, for a reader. */
   share: "Share",
+  /** Before the first count, at Week 2's deadline. */
   noCaptains: "No captains yet",
   all: "All",
   role: HEADS.role,

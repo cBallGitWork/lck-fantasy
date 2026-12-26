@@ -61,8 +61,13 @@
     display: block;
     min-width: 0;
   }
+  /* The heads are said to a reader alone. */
   .stats__captains-table thead {
-    display: none;
+    position: absolute;
+    width: var(--m-rule);
+    height: var(--m-rule);
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .stats__captains-table tbody {
     display: block;

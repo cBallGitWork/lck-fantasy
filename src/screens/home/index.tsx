@@ -32,6 +32,7 @@ export function Home({
 function HomeWithKeys({ data, onPickStream, cheering: { sheet, ...cheering } }: { data: HomeData; onPickStream?: (id: string) => void; cheering: HomeCheering }) {
   const navigate = useNavigate();
   const actions = {
+    onPickSquad: () => void navigate({ to: PATHS.createTeam }),
     onPickTeam: () => void navigate({ to: PATHS.pickTeam }),
     onTransfers: () => void navigate({ to: PATHS.transfers }),
     onPickStream,

@@ -21,7 +21,7 @@ interface HomeActions extends Cheering, DeadlineKeys {
  */
 export function HomePage({ data, actions }: { data: HomeData; actions: HomeActions }) {
   const { deadline, series } = data;
-  const keys = { onPickTeam: actions.onPickTeam, onTransfers: actions.onTransfers };
+  const keys = { onPickSquad: actions.onPickSquad, onPickTeam: actions.onPickTeam, onTransfers: actions.onTransfers };
   const doubts = deadline?.doubts ?? [];
   // The series are the lineup's own week's: each starter's series carry their day, and he stands in the list.
   const lineupSeries = data.state === "idle" && series.week === data.lineupWeek;
@@ -50,7 +50,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
       </div>
       {deadline && (
         <FootBar label={WORDS.yourTeam}>
-          <TeamKeys {...keys} />
+          <TeamKeys needsTeam={deadline.needsTeam} {...keys} />
         </FootBar>
       )}
     </PageFrame>

@@ -7,6 +7,7 @@ import { deadlineTitle, splitDeadlines, WORDS } from "./words";
 
 /** What the deadline's keys do; the route wires them. */
 export interface DeadlineKeys {
+  onPickSquad?: () => void;
   onPickTeam?: () => void;
   onTransfers?: () => void;
 }
@@ -15,8 +16,15 @@ export interface DeadlineKeys {
 const LONG_NAME = 18;
 const LONGER_NAME = 26;
 
-/** Pick Team, the page's one filled key, and Transfers: in the head on a desk, in the foot bar on a phone (What binds 6 and 17). */
-export function TeamKeys({ onPickTeam, onTransfers }: DeadlineKeys) {
+/** Pick Team, the page's one filled key, and Transfers: in the head on a desk, in the foot bar on a phone (What binds 6 and 17).
+ *  With no team saved for the split, Pick your squad alone (spec/12, Home). */
+export function TeamKeys({ needsTeam, onPickSquad, onPickTeam, onTransfers }: DeadlineKeys & Pick<HomeDeadline, "needsTeam">) {
+  if (needsTeam)
+    return (
+      <MainAction wide tall onClick={onPickSquad}>
+        {WORDS.pickSquad}
+      </MainAction>
+    );
   return (
     <>
       <MainAction wide tall onClick={onPickTeam}>
@@ -115,8 +123,8 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
         </b>
       </p>
       <CountdownFigures words={countdownText(deadline.countdown)} />
-      <div className="home__keys">
-        <TeamKeys {...keys} />
+      <div className={cx("home__keys", deadline.needsTeam && "home__keys--one")}>
+        <TeamKeys needsTeam={deadline.needsTeam} {...keys} />
       </div>
       <div className="home__figures">
         <FigureRow label={WORDS.freeTransfers} figure={<span className="num">{deadline.freeTransfers ?? WORDS.unlimited}</span>} />

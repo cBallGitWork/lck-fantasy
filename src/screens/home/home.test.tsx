@@ -238,7 +238,7 @@ describe("the head's deadlines (What binds 1 and 6)", () => {
 
 describe("the week's block (spec/12, Points and Home; Craig, 8 and 9 Dec 2026)", () => {
   test("before anyone has scored, the Average is a dash, not 0", () => {
-    expectInOrder(text(<WeekBlock week={{ ...HOME_IDLE.week, average: null }} />), ["Average", NONE, "Highest"]);
+    expectInOrder(text(<WeekBlock week={{ ...HOME_IDLE.week, average: null }} now={3} />), ["Average", NONE, "Highest"]);
   });
 
   test("before Week 1 is final, no star or flop row", () => {

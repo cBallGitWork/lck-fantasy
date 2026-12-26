@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cx, Empty, firstClick, formatWon, NONE, oneDecimal, orNone, OutlinedKey, pct, PickerKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, VERSUS, Warning } from "../../parts";
 import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, RoleStrip, SORT_CHOICES, type SquadSlot } from "../../rift";
 import { ALL, listRows, type ListFilters, type ListSort } from "./list";
@@ -59,7 +60,7 @@ const Figures = ({ player: p, fixtures, form }: { player: ListPlayer; fixtures: 
  * costs where it takes a hit; the search and Team; the role filter in words; then a table, a ruled row a player, whose
  * heads sort it. On a phone Sort is a menu beside Team, an icon stands over each role, and a row is two lines. Under All
  * roles the rows stand by role. None greyed, your own left out, no price arrows: one who can't be bought says why on his
- * row. A row shows his card.
+ * row. A row opens his card under it.
  */
 export function PlayerList({
   week,
@@ -79,6 +80,7 @@ export function PlayerList({
   onClose,
   onBack,
   tapped,
+  cardOf,
   onFilters,
   onShow,
   onBuy,
@@ -105,8 +107,9 @@ export function PlayerList({
   /** Back to the squad, where the list stands over the page. */
   onClose: () => void;
   onBack: (slot: SquadSlot) => void;
-  /** The tapped player, whose row is marked. */
+  /** The tapped player: his row is framed and his card open under it. */
   tapped: string | null;
+  cardOf: (player: ListPlayer) => ReactNode;
   onFilters: (filters: ListFilters) => void;
   onShow: (player: ListPlayer) => void;
   onBuy: (player: ListPlayer) => void;
@@ -200,7 +203,7 @@ export function PlayerList({
               <ul className="transfers__list">
                 {rows.map((p) => (
                   <li key={p.id} className={cx("transfers__row", tapped === p.id && "transfers__row--shown")}>
-                    <button type="button" className="transfers__who key-bare" aria-pressed={tapped === p.id} onClick={() => onShow(p)}>
+                    <button type="button" className="transfers__who key-bare" aria-expanded={tapped === p.id} onClick={() => onShow(p)}>
                       <ShirtTile team={p.team} size="row" className="transfers__row-shirt" />
                       <PlayerName team={p.team} name={p.name} className="transfers__name" classes={{ bar: "transfers__name-bar" }} />
                       <b className="transfers__row-price num">
@@ -210,6 +213,7 @@ export function PlayerList({
                     </button>
                     <QuietKey mark="plus" label={keyFor(WORDS.buy, p.name)} onClick={firstClick(() => onBuy(p))} />
                     <RowWarning tried={warned?.id === p.id ? warned.text : undefined} known={refusedWhy(p)} />
+                    {tapped === p.id && cardOf(p)}
                   </li>
                 ))}
               </ul>

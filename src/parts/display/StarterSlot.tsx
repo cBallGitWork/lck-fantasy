@@ -21,12 +21,6 @@ export interface SlotSeries {
 /** Where a slot stands after a tap (approved/pick-team/, What binds 5): the tapped one, one he can swap with, or one lowered a step. */
 export type SlotState = "tapped" | "swap" | "lowered";
 
-/** Where a run-together name can break, `Show|Maker`: only a row drawn close lets it, in a slot too narrow for it. */
-const NAME_BREAK = /(?<=[a-z])(?=[A-Z][a-z])/;
-/** The longest name every slot holds on one line. */
-const SHORT_NAME = 7;
-const breakable = (name: string): ReactNode => (name.length <= SHORT_NAME ? name : name.split(NAME_BREAK).map((part, i) => (i === 0 ? part : [<wbr key={part} />, part])));
-
 /** The small arrow that ends a row that opens (approved/points/, What binds 13): right while closed, down while open. */
 const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
 
@@ -44,7 +38,7 @@ const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
  * the tile, three lines, and Form over price at the right. The front door's (approved/front-door/, What binds 7 and
  * 17) has his price alone and an `action`, its `×` on a quiet key, beside it; so has Transfers' (approved/transfers/,
  * What binds 2 and 20), with `marked` on one bought and not yet confirmed: an ink bar down his slot's side. Transfers'
- * is `brief` too: on a desk his week's opponents are one line, `v DK, NS`, with no crest and no day; a phone keeps the days.
+ * is `brief` too: a phone's row with his season points, and who he is bought for in his role's place; a desk has its own list.
  *
  * Points' slot is the short one with `total` (approved/points/, What binds 3, 6 and 13): his week's total in the
  * display face under his name, in place of his series, and at the row's right end on the bench and on a phone; `under`
@@ -94,7 +88,7 @@ export function StarterSlot({
   figures?: { form?: string; price: string };
   /** A key of his own beside his price (the front door's `×`, which takes him out); on a phone at the row's right end. */
   action?: ReactNode;
-  /** On a desk both of his series on one line, `v DK, NS`, and no crest (Transfers). */
+  /** Transfers' row, which only a phone draws. */
   brief?: boolean;
   /** His season points, `31 pts` (Transfers), so he can be weighed against the list. */
   pts?: string;
@@ -163,19 +157,13 @@ export function StarterSlot({
         <div className="starter-slot__names">
           <span className="starter-slot__team">{team}</span>{" "}
           <span className="starter-slot__name">
-            {breakable(name)}
+            {name}
             <Cake name={name} />
           </span>
         </div>
       </div>
       {note !== undefined && <p className="starter-slot__note">{note}</p>}
       {pts !== undefined && <p className="starter-slot__pts">{pts}</p>}
-      {/* The desk's line and a phone's: each width hides the other, from a screen reader too. */}
-      {brief && series.length > 0 && (
-        <p className="starter-slot__against">
-          {VERSUS} <b>{series.map((one) => one.opponent).join(", ")}</b>
-        </p>
-      )}
       {total === undefined && (
         <ul className="starter-slot__series">
           {series.map(({ day, opponent }) => (

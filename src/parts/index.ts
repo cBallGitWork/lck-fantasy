@@ -41,6 +41,8 @@ export { Yours } from "./display/Yours";
 export { RegionBadge } from "./display/RegionBadge";
 export { BirthdayBanner } from "./display/BirthdayBanner";
 export { Cake } from "./display/Cake";
+export { BackKey } from "./controls/BackKey";
+export { leaveTrail, stepsToOpener } from "./util/trail";
 export { Menu, type MenuItem } from "./controls/Menu";
 export { PickerKey } from "./controls/PickerKey";
 export { Modal } from "./controls/Modal";
@@ -164,6 +166,11 @@ export {
   VERSUS,
   weekLine,
   weekName,
+  weekBeside,
+  weekLines,
+  weekNo,
+  weekOfSeason,
+  type SeasonSplits,
   lineupTitle, weekSeries,
   YOUR_TIME,
 } from "./words";

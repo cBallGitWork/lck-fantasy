@@ -1,6 +1,6 @@
 # Transfers
 
-Where a manager sells and buys players. Reached from **Transfers** in the top bar. The money and the buffs are at the top, the squad under them, the player list in the right column, then the player's card as one strip and the week's confirms shut on a band. The foot of the window says what to do next and every swap not confirmed yet.
+Where a manager sells and buys players. Reached from **Transfers** in the top bar. The money and the buffs are at the top, the squad under them, the player list in the right column, then the week's confirms shut on a band. A tapped player's card opens under his row. The foot of the window says what to do next and every swap not confirmed yet.
 
 **Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders) · [For the build](#for-the-build)
 
@@ -16,6 +16,8 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Changed by Craig, 26 Dec 2026**, "Yes, build it": "the list of players on desktop really small, we barely use the page", and FPL's sell price for your players. The list is a table nearly half the page wide, the page fills a big screen, and one of yours says what he sells for, what you paid and his price now. The rules below are changed with it.
 
+**Changed by Craig, 26 Dec 2026**, "Yes, build the list", after "1 row is hard to read, is a vertical list better?" and "fantasy lcs did that": on a desk the squad is a list, a row a player, in the player list's own columns, with the week's fixtures by day. An FPL player and a UX reviewer compared it with the row and both chose it. Transfers alone: every other page keeps the row, and the phone keeps its rows. The rules below are changed with it.
+
 Earlier approvals: first drawn 13 to 16 Nov 2026; redrawn in Pick Team's look and approved 26 Nov 2026 ("Yes, save it"); Remake and Limitless added 23 Dec 2026 ("Yes to all, ship it", [#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)).
 
 ## Files
@@ -25,9 +27,9 @@ The pictures are shot from the built page. `page.html` is the drawing before 26 
 | File | Shows |
 |---|---|
 | `1440.png` | The LCK at 1440: two swaps made, Delight sold and nobody chosen for him yet, the list on Supports, the next buy's −6 said first, the three swaps in the foot |
-| `1440-sold.png` | One player sold: his slot, the list on his role, `Max 2 from T1` on a row before it is tried |
+| `1440-sold.png` | One player sold: his row, the list on his role, `Max 2 from T1` on a row before it is tried |
 | `1440-over.png` | Over the budget: the bank red, `Over budget by ₩7.5m` in the list and beside the off key |
-| `1440-refused.png` | A `Put back` refused, why said on his slot |
+| `1440-refused.png` | A `Put back` refused, why said on his row |
 | `1440-confirm.png` | The confirm sheet |
 | `1440-confirmed.png` | Just confirmed: who went for whom, the cost, Undo |
 | `1440-lec.png` | `1440.png` in the LEC |
@@ -36,7 +38,7 @@ The pictures are shot from the built page. `page.html` is the drawing before 26 
 | `390-swaps.png` | The foot's band opened on the swaps |
 | `390-over.png`, `390-confirm.png`, `390-confirmed.png` | Over the budget, the confirm sheet, just confirmed |
 | `390-lec.png` | `390.png` in the LEC |
-| `1440-yours.png` | Faker, one of yours, tapped: `Sells for`, `Paid` and `Price now` on his strip; the list on All roles |
+| `1440-yours.png` | Faker, one of yours, tapped: his card open under his row, with `Sells for`, `Paid` and `Price now`; the list on All roles |
 | `1920.png` | The same on a big screen |
 | `390-yours.png` | Faker tapped on a phone: `Sells` and `Paid` in the foot |
 
@@ -58,6 +60,7 @@ Also drawn there, not shot: `?s=sold` and `?s=confirm`, `transfers.html` (Siwoo 
 
 ## Borrowed
 
+- **Fantasy LCS**: the squad as a list down the page.
 - **FPL's Transfers**: the squad beside a player list with role, search, sort and team filters; `×` and the price on each player; every row buyable and a refusal said in a short message; then a confirm step.
 - **The front door** ([../front-door/](../front-door/README.md)): the layout (squad left, list right) and the list itself. The two pages draw one list part.
 - **Pick Team** ([../pick-team/](../pick-team/README.md)): the slot, the bench row, the card's ruled rows, the buff row and the save bar.
@@ -65,24 +68,24 @@ Also drawn there, not shot: `?s=sold` and `?s=confirm`, `transfers.html` (Siwoo 
 
 ## What binds
 
-1. **The squad** is Home's lineup and bench, seven columns then one strip ([plate.md](../../plate.md), Parts, The lineup), with no Rift.
-2. **A slot**: the role's icon and name; the shirt on its team's colour; the team's bar and code; the name; his season points (`44 pts`), so he can be weighed against the list; both of the week's opponents on one line (`v DK, NS`), with no crest and no day; then the price and `×` on a quiet key. The bench has his points too. No Captain's C and no news. A name too long for a narrow slot breaks at its own capital or space (`Show` / `Maker`). On the bench his points and price stand under the name's line, so no name is cut.
-3. **A sold player's slot** is empty and dashed, the page's one dashed line (spec/12): one big `+` where his shirt was, `Selling` on a strip under it, his team bar, code and name, and `Put back` as a key with its word. The one being filled is framed.
-4. **A player bought and not confirmed** has `Buying for Canyon` on a strip across his shirt's foot; on a phone the strip says `Buying`, and `for Canyon` stands in his role's place.
+1. **The squad**, on a desk, is a list on its band (`Week 4 lineup`), with no Rift: the seven starters, then the bench's two under a `Bench` strip, a row 44 high each. The band has the columns' heads: Price, Points, Fixtures, in the player list's own order, so the two compare. The nine are all in sight at 1440 by 900 with a card open. On a phone it is Home's rows ([plate.md](../../plate.md), Parts, The lineup).
+2. **A row**: the role's icon and name (`Flex · Top`; the bench `1 · Mid`, its order first); the shirt on its team's colour; the team's bar and code; the name; his price; his season points; both of the week's series, each its day, crest and code; then `×` on a quiet key. No Captain's C and no news. Where the squad has less room the role's name goes under its icon, the name is a step smaller, and a name too long for its column goes under the code.
+3. **A sold player's row** is empty and dashed, the page's one dashed line (spec/12): `+` where his shirt was, his team bar, code and name, `Selling` on the band's colour, and `Put back` as a key with its word. The one being filled is framed. On a phone his slot has one big `+` with `Selling` on a strip under it.
+4. **A player bought and not confirmed** has `Buying for Canyon` on the band's colour under his name; on a phone `Buying` is a strip across his shirt's foot, and `for Canyon` stands in his role's place.
 5. **The money** sits over the squad as three big figures: Bank, Free transfers, `Cost to confirm` (`Cost` on a phone): what the changes waiting will cost, never what the week has already cost, which stands on Confirmed. All ink; the bank is red on the flat chip while over the budget.
-6. **The foot of the window** is one line at 1440: the page's one filled key, the swaps, then Reset. The key says the next thing to do: `Choose a Jungle ›` (`Choose a player ›` for the Flex and the bench), `Choose 2 players ›`, then `Review 3 transfers ›`. The swaps stand on a band headed `Not confirmed`, each who goes → who comes, or `Choose`. Past three swaps, and on a phone, the band is a line of its own over the key, `Not confirmed · 3` with the bank and any cost, and a tap opens the swaps. Over the budget the warning stands beside the key, which is off; on a phone it takes the key's place.
+6. **The foot of the window** is one line at 1440: the page's one filled key, the swaps, then Reset. The key says the next thing to do: `Choose a Jungle ›` (`Choose a player ›` for the Flex and the bench), `Choose 2 players ›`, then `Review 3 transfers ›`. The swaps stand on a band headed `Not confirmed`, each who goes → who comes, or `Choose`. Past three swaps, and on a window 1240 wide or narrower, the band is a line of its own over the key, `Not confirmed · 3` with the bank and any cost, and a tap opens the swaps. Over the budget the warning stands beside the key, which is off; on a phone it takes the key's place.
 7. **With nothing waiting** the key is off, and beside it is `No changes`, or once the week has a confirm, `Confirmed · 3 transfers · −6 pts`, which leads to the week's confirms.
-8. **Warnings** are yellow words after the triangle on the dark plate ([plate.md](../../plate.md), Colour), said where the manager is looking: a refused `+` on that player's row, a refused `Put back` on his slot, or in the list where it was pressed there. Good news never looks like one. One goes when the manager moves on.
+8. **Warnings** are yellow words after the triangle on the dark plate ([plate.md](../../plate.md), Colour), said where the manager is looking: a refused `+` on that player's row, a refused `Put back` on his row, or in the list where it was pressed there. Good news never looks like one. One goes when the manager moves on.
 9. **The player list**, the right column, nearly half the page, and all that is past the squad's 960 on a big screen; its rows scroll beside the squad, down to the foot, with Confirmed's band in sight under both. Its title, `Replacing` or `Players`. While someone is sold, he stands first with his price, points, owned and opponents and his own `Put back`. Then `No free transfers left. The next buy costs −6 pts`, when it would; the search and Team on one line; the role filter in words; then a table: Player, Price, Points, Form, Owned and the week (`Week 4`), each figure's head a key that sorts by it, the sort's underlined; a ruled row a player: shirt, team bar, code, name, his figures and both of the week's opponents, with `+` at the row's end. Under All roles each role's icon and name heads its own rows and stays under the heads while they pass. The shirt goes on a narrower laptop, and a name too long for its column goes under the code. No flag in the LEC.
 10. **A player who can't be bought** says so before he is tried, and only while a slot is open: a small warning on his row (`Max 2 from T1`), and the triangle before a price over the bank. No row is greyed and every `+` is live; your own players are left out.
 11. **The list opens on the sold player's role** once someone is sold, and on All roles before. A buy moves it to the next slot to fill.
 12. **Just confirmed**, a block over the money until the next step: `Transfers confirmed`, the cost and what it is for, each swap, Undo and a cross. The foot goes while it shows. After an Undo it says `Transfers undone`.
 13. **Confirmed**, under the squad and the list, the page's full width: at 1440 shut on its band, which says the week's count and cost (`3 transfers · −6 pts`) and opens on a tap; on a phone open. Each confirm this week, newest first, one row: who went out for whom, when, and the cost with what it is for (`−6 pts · 1 extra transfer`, or `No cost`; spec/03). Only the latest has Undo.
-14. **The player's card** is one strip under the bench, as wide as the squad: his shirt, team bar, code and name, Full card › and his one key; under them his figures. One of yours: `Sells for`, the largest, `Paid`, and `Price now` with its last move (half a rise is kept, spec/02); anyone else, one just bought too: `Price` with its last move. Then past a rule Points, Form, Owned and Next 3, the week's own opponents before a dot and the next after it (`KT, GEN · DK`). Next 3 goes where the strip has no room. His ranks, scoring figures and last 3 series are behind Full card. Before any tap it shows the player just sold, his key `Put back`, or the one just bought. Not drawn on a phone: a tapped player has one row in the foot, and one of yours says there `Sells` and `Paid`.
+14. **The player's card** opens under his row, in the squad or the list, in the row's frame: one line of figures, then Full card › and his one key, `× Sell`, `+ Buy` or `Put back`. It says only what the row doesn't. One of yours: `Sells for`, the largest, `Paid`, and `Price now` with its last move (half a rise is kept, spec/02); anyone else, one just bought too: `Price` with its last move. Then past a rule Form and Owned, in the squad, and Next 3, the week's own opponents before a dot and the next after it (`KT, GEN · DK`). What has no room goes, Next 3 first. His ranks, scoring figures and last 3 series are behind Full card. One card is open at a time, and none before a tap. Not drawn on a phone: a tapped player has one row in the foot, and one of yours says there `Sells` and `Paid`.
 15. **Several transfers in one go**, as FPL: sell and buy several, then one confirm. Over the budget is allowed while choosing (spec/12).
 16. **The confirm sheet**: one row a transfer, out → in with each price (two lines on a phone), then Free transfers used, Cost with what it is for, Bank before and after, the deadline, Back and Confirm. On a phone the two keys stay in view.
 17. **Any role for any role** (spec/03): the squad keeps at least one of each role; a buy that would leave a role empty is refused with why.
-18. **No price ▲/▼ arrows** on a slot or a list row (Craig, 16 and 26 Nov 2026). The card alone shows his last move, with its amount.
+18. **No price ▲/▼ arrows** on a row (Craig, 16 and 26 Nov 2026). The card alone shows his last move, with its amount.
 19. **Colour**: `×`, `+` and `Put back` are ink on quiet keys; a cost is ink, never yellow. Green and red are a rise and a fall, and red the bank over the budget.
 20. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)) stand at the top so they are always in sight: at 1440 at the right of the money's row, on a phone two side by side under it. Remake then Limitless, each one key on the band's colour: icon, name and `Play`. One a week: with any buff on, the rest are greyed with why (`Unavailable, Double Captain on`). Also greyed with no key: `Played Week 3`, and Remake in a week already unlimited (`Unavailable, already unlimited`). Neither has Cancel once on. Until Limitless goes live, Remake stands alone.
 21. **Play asks first**: what the buff does, what happens to a −6 already confirmed, and `You can't undo this`; Back or Play. Limitless says when the old squad is back.
@@ -96,10 +99,10 @@ None. The spec was changed to match this picture on 24, 25 and 26 Dec 2026 (spec
 
 ## Controls
 
-- **A slot's ×, a bench row's ×**: sells him; his slot empties and the list opens on his role, over the page on a phone.
-- **`+` on an empty slot, `Choose` in a swap, the foot's `Choose a Jungle ›`**: puts that slot in play and leads to the list.
-- **Put back**, on his slot, over the list and on his card: puts him back, or says why not.
-- **A row in the list**: shows his card under the squad. **Its +**: buys him; a refused buy says why on his row.
+- **A player's ×**: sells him; his place empties and the list opens on his role, over the page on a phone.
+- **`+` on an empty place, `Choose` in a swap, the foot's `Choose a Jungle ›`**: puts that slot in play and leads to the list.
+- **Put back**, on his row, over the list and on his card: puts him back, or says why not.
+- **A row in the squad or the list**: opens his card under it; a second tap shuts it. **Its +**, in the list: buys him; a refused buy says why on his row.
 - **All players ›**, on a phone: opens the list with nobody sold.
 - **Full card ›**: opens the whole player card (spec/12).
 - **Reset**: clears the unconfirmed changes. **Review 3 transfers ›**: opens the confirm sheet.
@@ -113,7 +116,7 @@ None. The spec was changed to match this picture on 24, 25 and 26 Dec 2026 (spec
 ## Not drawn
 
 - Before any sale: the list titled `Players` on All roles, grouped by role.
-- A tapped slot or list row and its mark; a tapped player's row in a phone's foot.
+- A tapped list row and its card; a tapped player's row in a phone's foot.
 - The buffs' sheets, a buff on, a buff greyed with why.
 - The locked hour after a deadline, and a deadline passing with a swap open: the plan clears, and the phone's list closes.
 - Every picture under [Drawn before the reskin](#drawn-before-the-reskin) counts as not drawn in this look.

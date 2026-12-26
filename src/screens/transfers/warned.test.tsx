@@ -10,7 +10,7 @@ import { TRANSFERS_PICTURE } from "./fixtures";
 import { Foot } from "./Foot";
 import { EMPTY_PLAN } from "./plan";
 import { PlayerList } from "./PlayerList";
-import { Starters } from "./Squad";
+import { Squad } from "./Squad";
 import { TransfersPage } from "./TransfersPage";
 
 /** The deadline read off the clock at each render: a server render runs no timers. */
@@ -31,7 +31,7 @@ const held = { squad: TRANSFERS_PICTURE.squad };
 const draw = () => TransfersPage({ ...TRANSFERS_PICTURE, squad: held.squad, initialPlan: EMPTY_PLAN, now: () => clock.now });
 
 const kingen = TRANSFERS_PICTURE.players.find((p) => p.name === "Kingen")!;
-const sellSiwoo: Step = (page) => given(page, Starters).onSell("flex");
+const sellSiwoo: Step = (page) => given(page, Squad).onSell("flex");
 const buyKingen: Step = (page) => given(page, PlayerList).onBuy(kingen);
 const passDeadline: Step = () => {
   clock.now = beforeDeadline + 2 * MS_PER_MINUTE;

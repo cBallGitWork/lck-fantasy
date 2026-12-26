@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Strip, Time, usePhone, weekName } from "../../parts";
+import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Strip, Time, usePhone, weekOfSeason } from "../../parts";
 import { captainNote, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem } from "./feed";
 import { Who } from "./Who";
 import { more, named, sent, transfersWord, WORDS } from "./words";
@@ -15,7 +15,7 @@ export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingD
   return (
     <section className="following__week">
       <SectionHead band note={state ? <FinalTag final={!week.notFinal} chip /> : undefined}>
-        {weekName(week.week)}
+        {weekOfSeason(week.week)}
       </SectionHead>
       {series.map((item) => (
         <SeriesRow key={item.id} item={item} multiplier={data.captainMultiplier} cheerKey={key(item)} />

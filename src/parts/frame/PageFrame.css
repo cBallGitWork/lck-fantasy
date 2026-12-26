@@ -5,6 +5,11 @@
   margin: 0 auto;
   padding: var(--s-5) var(--s-7) var(--s-7);
 }
+/* `‹ Back` close under the top bar. Its foot is the room a page's head takes back to reach the frame's top. */
+.page-frame__back {
+  display: flex;
+  margin: calc(var(--s-4) * -1) 0 var(--s-5);
+}
 /* A window narrower than the top bar's one row: 32 each side. */
 @media (max-width: 1240px) {
   .page-frame {
@@ -40,6 +45,9 @@
 @media (max-width: 600px) {
   .page-frame {
     padding: var(--s-4) var(--s-4) var(--s-7);
+  }
+  .page-frame__back {
+    margin: calc(var(--s-4) * -1) 0 var(--s-4);
   }
   .page-frame--wide-side {
     grid-template-columns: minmax(0, 1fr);

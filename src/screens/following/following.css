@@ -1,9 +1,5 @@
 /* Following, drawn to docs/design/approved/following/ (page.html). Every value is a token. The phone is the theme's
    `measure.phone`, a narrow window `measure.narrow`, the wrapped top bar `measure.barWrap` (a media query can't read a token). */
-/* The phone's way back, over the title; not drawn on the desk. */
-.following__back {
-  display: none;
-}
 /* The head (What binds 2): the title at the left, the two counts on the backdrop at the right, out to the page's edge;
    a heavy rule under it, edge to edge. */
 .following__head {
@@ -555,10 +551,6 @@
 /* The phone (What binds 12 to 15): the way back, 44 high; the counts across the width on the backdrop; Requests one
    closed row that opens; each sender on one line; a manager's team name over the person. */
 @media (max-width: 600px) {
-  .following__back {
-    display: inline-flex;
-    margin-top: calc(var(--s-4) * -1);
-  }
   .following__head {
     margin: 0 calc(var(--s-4) * -1);
     padding: 0 var(--s-4);

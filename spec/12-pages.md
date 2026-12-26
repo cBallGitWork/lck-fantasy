@@ -14,6 +14,11 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   goes to it: `/Points/02/` opens `/points/2` (Craig, 9 Dec 2026).
 - When the connection drops, a small `Offline, reconnecting` line shows and Save and Confirm are
   off until it is back; nothing queues to land later (Craig, 9 Dec 2026).
+- A page the menu doesn't hold has `‹ Back` at its top left, to the page that opened it: a manager's
+  page, one league, a series, Price changes, Following, Settings, Help, Privacy and Terms (Craig,
+  26 Dec 2026). Weeks stepped through on the page are passed over. Example: Points, Highest, two
+  weeks back on his page, then `‹ Back` is Points again. Opened from a link, it goes to Home; Price
+  changes to Stats, a league to Leagues, a series to Schedule.
 - No other site can show Flol inside a frame (Craig, 9 Dec 2026).
 - A date shows no day name (Craig, 23 Dec 2026). Example: `27 Jan 7:45am`, not `Wed 27 Jan
   7:45am`.
@@ -327,8 +332,10 @@ Grilled 14 Nov 2026.
   starter with the week's opponents where the points will be (Craig, 26 Dec 2026).
 - On a phone the tapped player's row stays at the foot over Save once there is a change, so he can be
   made Captain before saving (Craig, 26 Dec 2026).
-- Transfers has one view, the squad as slots with the player list beside it: no Rift and no switch
-  (Craig, 24 Dec 2026).
+- Transfers has one view, the squad with the player list beside it: no Rift and no switch (Craig,
+  24 Dec 2026). At desktop width the squad is a list, a row a player: role, shirt, team and name, price,
+  season points and each of the week's series by day; every other page keeps the row of slots, and a
+  phone its rows (Craig, 26 Dec 2026).
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.
 - Pick Team's bar counts the changes not yet saved: each swap is one, a new Captain one, a buff
@@ -346,10 +353,9 @@ Grilled 14 Nov 2026.
   next thing to do: choose a player, or review the transfers. With no free transfers left it says what the next
   buy costs before it is made. A confirm says so on the page, with each swap, the cost and Undo (Craig, 26 Dec 2026).
 - On a phone, selling a player on Transfers opens the list over the page, on his role (Craig, 26 Dec 2026).
-- On Transfers at desktop width the tapped player's card is one strip under the squad, not over the
-  page: his price and its last move, his season points, form, owned and next 3 series, Full card ›
-  for the rest, and the one key to sell or buy him (the picture, 25 Dec 2026). Before any tap it shows
-  the player just sold (Craig, 26 Nov 2026), his key reading `Put back`, or the one just bought.
+- On Transfers at desktop width the tapped player's card opens under his row, in the squad or the list,
+  not over the page: his price and its last move, his form, owned and next 3 series, Full card › for the
+  rest, and the one key to sell or buy him. No card is open before a tap (Craig, 26 Dec 2026).
 - One of yours, tapped on Transfers, says what he sells for, what you paid and his price now, as FPL
   ([spec/02](02-prices-and-budget.md#selling)); on a phone the row at the foot says the first two
   (Craig, 26 Dec 2026). Example: Faker, paid ₩18.2m, now ₩18.8m, sells for ₩18.5m.
@@ -357,7 +363,7 @@ Grilled 14 Nov 2026.
   and the week's opponents. A column's name sorts by it; Form is there and not on a phone. Transfers
   fills a big screen, and the top bar is as wide on every page (Craig, 26 Dec 2026).
 - On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026).
-- A sold player's slot is a dashed empty slot with his role and `+`, as the front door's, his name, and
+- A sold player's place is a dashed empty one with his role and `+`, as the front door's, his name, and
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
   player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, and

@@ -12,6 +12,7 @@ import { ROW_ARROW, WORDS } from "./words";
 export function Cheers({ week, list }: { week: number; list: readonly Parked[] }) {
   return (
     <Panel
+      band
       title={<span className="profile__block-name">{WORDS.cheers}</span>}
       sub={list.length > 0 && <b className="profile__count num">{list.length}</b>}
       go={weekName(week)}
@@ -38,7 +39,7 @@ export function Cheers({ week, list }: { week: number; list: readonly Parked[] }
 export function Leagues({ leagues }: { leagues: readonly LeagueRow[] }) {
   if (leagues.length === 0) return null;
   return (
-    <Panel title={<span className="profile__block-name">{WORDS.leagues}</span>} className="profile__block profile__leagues">
+    <Panel band title={<span className="profile__block-name">{WORDS.leagues}</span>} className="profile__block profile__leagues">
       {leagues.map((league) => (
         <ListRow
           key={league.id}

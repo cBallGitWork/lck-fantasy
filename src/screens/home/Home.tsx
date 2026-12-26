@@ -43,7 +43,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
           {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} />}
         </div>
         {between ? <div className="home__column">{leagues}</div> : <div className="home__column">{series.rows.length > 0 && <WeekSeries week={series.week} rows={series.rows} doubts={doubts} {...(data.state === "idle" && lineupSeries && { starters: data.lineup })} />}</div>}
-        <div className="home__column">
+        <div className={cx("home__column", !between && "home__column--under")}>
           {!between && leagues}
           {data.following && <Following following={data.following} sent={actions.sent} onCheer={actions.onCheer} />}
         </div>

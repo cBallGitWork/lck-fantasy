@@ -107,21 +107,22 @@
 .live__to {
   display: none;
 }
-.live__rest-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  margin-bottom: var(--s-3);
-}
-.live__rest-head .live__rest-name {
-  margin: 0;
+.live__rest-name {
   white-space: nowrap;
 }
+.live__rest-name + .live__row {
+  border-top: 0;
+}
 .live__rest-go {
-  display: flex;
   margin-left: auto;
   font-size: var(--size-sub);
+}
+/* With no series on there is no head: the link stands at the right alone. */
+.live__rest-go--alone {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: var(--s-3);
 }
 /* A window narrower than the top bar's one row: the rows a step shorter, so the two columns still end near level. */
 @media (max-width: 1240px) {
@@ -132,7 +133,7 @@
     height: var(--m-live-rest-phone);
   }
 }
-/* A narrow window and the phone: under the stream, across the page, each group under a heavy rule. */
+/* A narrow window and the phone: under the stream, across the page under a heavy rule. */
 @media (max-width: 1000px) {
   .live__panel {
     display: block;
@@ -146,9 +147,9 @@
     border-top: 0;
   }
   .live__rest {
-    border-top: var(--m-rule-bold) solid var(--ink);
+    margin-top: var(--s-5);
   }
-  .live__rest-head {
+  .live__rest-go--alone {
     height: var(--m-target-phone);
     margin: 0;
   }
@@ -158,9 +159,6 @@
   .live__panel {
     margin: var(--s-1) calc(-1 * var(--s-4)) 0;
     padding: 0 var(--s-4);
-  }
-  .live__rest-head .live__rest-name {
-    font-size: var(--size-lead);
   }
   .live__row {
     grid-template-columns: auto var(--m-target) minmax(0, 1fr) auto auto;

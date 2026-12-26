@@ -1,6 +1,6 @@
-/* The week's series, mirrored about its time (approved/home/). A day's rows sit together, a thin rule between days. */
+/* The week's series, mirrored about its time (approved/home/). A day's rows sit together under its strip. */
 .series-mirror__day + .series-mirror__day {
-  border-top: var(--m-rule) solid var(--rule);
+  margin-top: var(--s-1);
 }
 /* Where its block is taller than its rows, the days and their rows share what is over (Home's three columns end level). */
 .series-mirror,
@@ -12,16 +12,16 @@
 .series-mirror__row {
   flex: 1 1 auto;
 }
-/* The day, your starters on the home side, the series, your starters on the away side. */
+/* Your starters on the home side, the series, your starters on the away side. */
 .series-mirror__row {
   display: grid;
-  grid-template-columns: var(--m-mirror-day) minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: var(--s-1);
   min-height: var(--m-mirror-row);
 }
+.series-mirror__day-strip,
 .series-mirror__day-name {
-  grid-column: 1;
   font-size: var(--size-label);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
@@ -32,7 +32,6 @@
 .series-mirror__go {
   display: grid;
   grid-template-columns: var(--m-mirror-code) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) var(--m-mirror-code);
-  grid-column: 3;
   align-items: center;
   align-self: stretch;
   /* Room for a crest's pale disc, which reaches past its box. */
@@ -70,11 +69,7 @@
   gap: var(--s-2);
 }
 .series-mirror__starters--home {
-  grid-column: 2;
   justify-content: flex-end;
-}
-.series-mirror__starters--away {
-  grid-column: 4;
 }
 /* The icon stands nearest his team, his marks on its outer side. */
 .series-mirror__starter {
@@ -98,8 +93,14 @@
   height: 100%;
 }
 
-/* Points' list (approved/points/): its rows closer together on a desk, and what stands for the time a step larger. */
+/* Points' list (approved/points/): the day at the left of its first row, its rows closer together on a desk, and what
+   stands for the time a step larger. */
+.series-mirror--tight > .series-mirror__day + .series-mirror__day {
+  margin-top: 0;
+  border-top: var(--m-rule) solid var(--rule);
+}
 .series-mirror--tight .series-mirror__row {
+  grid-template-columns: var(--m-mirror-day) minmax(0, 1fr) auto minmax(0, 1fr);
   min-height: var(--m-mirror-row-short);
 }
 /* As tall as it needs: a score with its tag under it makes its own row taller. */
@@ -107,6 +108,18 @@
   height: auto;
   padding: var(--s-1) 0;
   font-size: var(--size-body);
+}
+.series-mirror--tight .series-mirror__day-name {
+  grid-column: 1;
+}
+.series-mirror--tight .series-mirror__starters--home {
+  grid-column: 2;
+}
+.series-mirror--tight .series-mirror__go {
+  grid-column: 3;
+}
+.series-mirror--tight .series-mirror__starters--away {
+  grid-column: 4;
 }
 .series-mirror--tight .series-mirror__starters:empty {
   display: none;
@@ -134,22 +147,21 @@
   }
 }
 
-/* A column a day (approved/pick-team/): the day over its rows, a thin rule between two days, each row at its own
-   height under a rule across them all. Where the days don't all fit across, the last ones stand under the first at
+/* A column a day (approved/pick-team/): the day's strip over its rows, a thin rule between two days, each row at its own
+   height. Where the days don't all fit across, the last ones stand under the first at
    the same width; the rule at a line's left end is cut off. */
 .series-mirror--columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--m-mirror-column), 1fr));
   row-gap: var(--s-3);
   overflow-x: clip;
-  border-top: var(--m-rule) solid var(--rule);
 }
 .series-mirror--columns > .series-mirror__day {
   justify-content: flex-start;
   min-width: 0;
+  margin-top: 0;
   margin-left: calc(-1 * var(--m-rule));
-  padding: var(--s-3) var(--s-1) 0;
-  border-top: 0;
+  padding: 0 var(--s-1);
   border-left: var(--m-rule) solid var(--rule);
 }
 .series-mirror--columns .series-mirror__row {
@@ -157,12 +169,10 @@
   flex: none;
   min-height: 0;
 }
-.series-mirror--columns .series-mirror__day-name {
-  display: block;
-  margin-bottom: var(--s-1);
-  text-align: center;
+.series-mirror--columns .series-mirror__day-strip {
+  justify-content: center;
+  margin: 0 calc(-1 * var(--s-1)) var(--s-2);
 }
-.series-mirror--columns .series-mirror__day-name:empty,
 .series-mirror--columns .series-mirror__starters:empty {
   display: none;
 }
@@ -177,29 +187,25 @@
 .series-mirror--columns .series-mirror__time {
   font-size: var(--size-label);
 }
-/* A narrow window: rows by day again, the day at the left of its first row. */
+/* A narrow window: rows by day again, the strip across the block. */
 @media (max-width: 1000px) {
   .series-mirror--columns {
     display: flex;
     flex-direction: column;
-    row-gap: 0;
-    border-top: 0;
+    row-gap: var(--s-1);
   }
   .series-mirror--columns > .series-mirror__day {
     margin-left: 0;
     padding: 0;
-    border-top: var(--m-rule) solid var(--rule);
     border-left: 0;
   }
   .series-mirror--columns .series-mirror__row {
     display: grid;
     min-height: var(--m-target-phone);
   }
-  .series-mirror--columns .series-mirror__day-name,
-  .series-mirror--columns .series-mirror__day-name:empty {
-    display: block;
+  .series-mirror--columns .series-mirror__day-strip {
+    justify-content: flex-start;
     margin: 0;
-    text-align: left;
   }
   .series-mirror--columns .series-mirror__go {
     grid-template-columns: var(--m-mirror-code) var(--m-crest-cell) var(--m-mirror-time) var(--m-crest-cell) var(--m-mirror-code);
@@ -218,15 +224,22 @@
   .series-mirror__row,
   .series-mirror--columns .series-mirror__row {
     position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .series-mirror--columns .series-mirror__day-strip {
+    margin-inline: calc(-1 * var(--s-4));
+  }
+  .series-mirror--tight .series-mirror__row {
     grid-template-columns: var(--m-mirror-day) minmax(0, 1fr);
   }
   .series-mirror__go {
     grid-template-columns: minmax(0, 1fr) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) minmax(0, 1fr);
+  }
+  .series-mirror--tight .series-mirror__go {
     grid-column: 2;
   }
   .series-mirror--columns .series-mirror__go {
     grid-template-columns: minmax(0, 1fr) var(--m-crest-cell) var(--m-mirror-time) var(--m-crest-cell) minmax(0, 1fr);
-    grid-column: 2;
   }
   .series-mirror__day-name {
     font-size: var(--size-small);

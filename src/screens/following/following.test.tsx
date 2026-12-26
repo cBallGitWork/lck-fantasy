@@ -217,7 +217,7 @@ describe("the page (approved/following/1440.png)", () => {
 
   test("the phone's Requests head is the SectionHead part, a key that opens it; no head's classes are written by hand", () => {
     const source = readFileSync(new URL("./FollowingView.tsx", import.meta.url), "utf8");
-    expect(source).toMatch(/<SectionHead className="following__section following__requests-head">\s*<button type="button" className="following__requests-key key-bare" aria-expanded=\{open\}/);
+    expect(source).toMatch(/<SectionHead band className="following__requests-head">\s*<button type="button" className="following__requests-key key-bare" aria-expanded=\{open\}/);
     expect(source).not.toMatch(/className="[^"]*section-head/);
   });
 

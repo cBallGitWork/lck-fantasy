@@ -75,7 +75,7 @@ describe("History, opened from Pick Team", () => {
   test("shows each week's price and total once, on its band", () => {
     expect(out.match(/₩17\.5m/g)).toHaveLength(1);
     expect(out.match(/₩18\.0m/g)).toHaveLength(1);
-    const bands = [...html(<FromPickTeam />).matchAll(/<tr class="full-card__band">(.*?)<\/tr>/g)].map((m) => plain(m[1] ?? ""));
+    const bands = [...html(<FromPickTeam />).matchAll(/<tr class="full-card__week">(.*?)<\/tr>/g)].map((m) => plain(m[1] ?? ""));
     expect(bands).toEqual(["Week 1₩17.5m18", "Week 2₩18.0m20", "Week 3₩18.5m12"]);
   });
 

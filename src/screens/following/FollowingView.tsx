@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, SectionHead, usePhone, weekName } from "../../parts";
+import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, SectionHead, Strip, usePhone, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
 import { Week } from "./feedRows";
@@ -83,13 +83,13 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
   return (
     <section className="following__requests">
       {phone ? (
-        <SectionHead className="following__section following__requests-head">
+        <SectionHead band className="following__requests-head">
           <button type="button" className="following__requests-key key-bare" aria-expanded={open} onClick={() => setOpen(!open)}>
             {WORDS.requests} <Count n={requests.length} /> <Opens />
           </button>
         </SectionHead>
       ) : (
-        <SectionHead className="following__section" note={<Count n={requests.length} />}>
+        <SectionHead band note={<Count n={requests.length} />}>
           {WORDS.requests}
         </SectionHead>
       )}
@@ -119,10 +119,10 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
 function Received({ cheers, week }: { cheers: ReceivedCheer[]; week?: number }) {
   return (
     <section className="following__received">
-      <SectionHead className="following__section following__section--close" note={<Count n={cheers.length} />}>
+      <SectionHead band note={<Count n={cheers.length} />}>
         {CHEERS_RECEIVED}
       </SectionHead>
-      {week !== undefined && <p className="following__received-week">{weekName(week)}</p>}
+      {week !== undefined && <Strip className="following__strip">{weekName(week)}</Strip>}
       {cheers.length === 0 && <Empty title={WORDS.noCheers} />}
       {cheers.map((c) => (
         <div key={c.id} className="following__cheer">

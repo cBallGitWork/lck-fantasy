@@ -122,12 +122,12 @@
   content: "▼";
 }
 
-/* A section's head on this page: as tall as the tabs' line, its words centred in it. */
+/* A section's head on its band, with air under the tabs or the intro. */
 .help .help__section {
-  align-items: center;
-  min-height: var(--m-help-bar);
-  margin: 0;
-  line-height: var(--lh-snug);
+  margin-top: var(--s-5);
+}
+.help__page > .help__section {
+  margin-bottom: var(--s-3);
 }
 
 /* 3. The intro (What binds 3): a band across both columns, its first paragraph large at the left, its second at the right. */
@@ -306,13 +306,26 @@
   vertical-align: middle;
 }
 .help__table th {
-  height: var(--m-row);
-  padding: 0 var(--s-4) var(--s-2) 0;
+  height: var(--m-strip);
+  padding: 0 var(--s-4) 0 0;
   font-size: var(--size-label);
   font-weight: var(--w-heavy);
   line-height: var(--lh-snug);
   text-transform: uppercase;
-  vertical-align: bottom;
+}
+/* A table's head, and a group's inside it, stands on a strip. */
+.help__table tr:has(> th) {
+  background: var(--strip);
+}
+/* What ends a strip, where its table has no words for it. */
+.help__table tr:has(> th) > td {
+  height: auto;
+  padding-block: 0;
+}
+/* A row's first words line up with its head's on the strip. */
+.help__table th:first-child,
+.help__table td:first-child {
+  padding-left: var(--s-3);
 }
 .help__table td {
   height: var(--m-help-fact-row);
@@ -327,10 +340,6 @@
 }
 .help__table .help__when {
   font-weight: var(--w-heavy);
-}
-/* A glossary's group, after the first: its head a little lower. */
-.help__table tbody + tbody th {
-  height: var(--m-help-rule);
 }
 
 /* The scoring tables (What binds 11): the stat's name in bold, its words, then the figures. Points is the last
@@ -358,6 +367,9 @@
 }
 .help__table .help__pts {
   background: var(--bar);
+}
+.help__table tr:has(> th) > .help__pts {
+  background: none;
 }
 .help__table td.help__pts {
   color: var(--off-ink);
@@ -395,7 +407,6 @@
 /* The Help menu (What binds 5). A line is one height in both regions and never stretches. The page you are on is
    full ink in bold, the rest quiet: no bar and no lifted ground, which mean a row that is yours. */
 .help__menu ol {
-  border-top: var(--m-rule) solid var(--rule);
   list-style: none;
 }
 .help__menu li {
@@ -424,19 +435,11 @@
   font-weight: var(--w-black);
 }
 
-/* 5. Rules (What binds 8 and 10): seven groups, a heavy rule between them. An item is a ruled row ending in the
+/* 5. Rules (What binds 8 and 10): seven groups, each under its band. An item is a ruled row ending in the
    small arrow a row that opens has, turned down once open. Lists and tables are one width, the page's: a list
    sets in two columns so its lines stay short. */
 .help__group {
-  padding-bottom: var(--s-2);
-  border-top: var(--m-rule-heavy) solid var(--ink);
-}
-.help__group:first-child {
-  border-top: 0;
-}
-.help__group .help__section {
-  min-height: 0;
-  padding: var(--s-6) 0 var(--s-2);
+  padding-bottom: var(--s-1);
 }
 .help__rule + .help__rule {
   border-top: var(--m-rule) solid var(--rule);
@@ -644,9 +647,6 @@
   .help__cols {
     display: block;
   }
-  .help__menu {
-    border-top: var(--m-rule-heavy) solid var(--ink);
-  }
   .help__menu::before {
     display: none;
   }
@@ -728,11 +728,6 @@
     margin: 0 calc(var(--s-4) * -1);
     padding: var(--s-3) var(--s-4);
   }
-  .help .help__section {
-    min-height: 0;
-    padding: var(--s-5) 0 var(--s-3);
-    font-size: var(--size-lead);
-  }
   .help__intro,
   .help__p,
   .help__ex,
@@ -762,6 +757,12 @@
   .help__fact > dt {
     padding-bottom: var(--s-1);
     font-size: var(--size-lead);
+  }
+
+  /* The rows run from the page's side, their heads still set in on the strip. */
+  .help__table td:first-child,
+  .help__table--stack th:first-child {
+    padding-left: 0;
   }
 
   /* A buff or a glossary's word: its name over its words, with no head row. */
@@ -796,11 +797,12 @@
     padding-top: var(--s-1);
     font-weight: var(--w-semi);
   }
-  .help__table--stack tbody + tbody th {
-    height: auto;
+  .help__table--stack tr:has(> th) {
+    padding: var(--s-2) var(--s-3);
+    border: 0;
   }
   .help__table--stack tbody + tbody tr:first-child {
-    padding-top: var(--s-5);
+    margin-top: var(--s-5);
   }
 
   /* A scoring row (What binds 18): the stat's name over its words, then Cap per game and Points as two narrow
@@ -840,12 +842,12 @@
   .help__score .help__score-what {
     grid-area: 1 / 1 / 3 / 2;
     align-self: end;
-    padding: var(--s-3) var(--s-2) var(--s-2) 0;
+    padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
   }
   .help__score th.help__n {
     display: grid;
     place-items: end center;
-    padding: var(--s-3) 0 var(--s-2);
+    padding: var(--s-2) 0;
     white-space: normal;
   }
   .help__score td.help__n {
@@ -891,9 +893,6 @@
     height: var(--m-help-menu-row-phone);
   }
 
-  .help__group .help__section {
-    padding: var(--s-5) 0 var(--s-2);
-  }
   .help__rule-title {
     min-height: var(--m-help-rule-phone);
     padding: var(--s-2) 0;

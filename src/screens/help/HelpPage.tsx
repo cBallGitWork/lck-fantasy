@@ -95,7 +95,7 @@ function Pager({ back, next }: { back?: Item; next?: Item }) {
 function Menu({ page }: { page: Item }) {
   return (
     <aside className="help__menu">
-      <SectionHead className="help__section">{MENU_TITLE}</SectionHead>
+      <SectionHead band className="help__section">{MENU_TITLE}</SectionHead>
       <ol>
         {GUIDE.map((item) => (
           <li key={item.id}>
@@ -123,7 +123,7 @@ function Guide({ page, data }: { page: Item; data: HelpData }) {
       )}
       <div className="help__cols">
         <article className="help__page">
-          <SectionHead className="help__section">{pageTitle(page)}</SectionHead>
+          <SectionHead band className="help__section">{pageTitle(page)}</SectionHead>
           {page.blocks.map((block, i) => (
             <BlockView key={i} block={block} data={data} />
           ))}
@@ -139,7 +139,7 @@ function Guide({ page, data }: { page: Item; data: HelpData }) {
 function RulesList({ open, data }: { open: string; data: HelpData }) {
   return RULES.map(({ group, items }) => (
     <section key={group} className="help__group">
-      <SectionHead className="help__section">{group}</SectionHead>
+      <SectionHead band className="help__section">{group}</SectionHead>
       {items.map((item) => (
         <details key={item.id} id={item.id} className="help__rule" open={item.id === open}>
           <summary className="help__rule-title">{item.title}</summary>

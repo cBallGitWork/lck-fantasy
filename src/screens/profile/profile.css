@@ -338,12 +338,12 @@
   align-items: center;
   height: var(--m-profile-bench);
   margin-top: var(--s-3);
-  border-top: var(--m-rule) solid var(--rule);
-  border-bottom: var(--m-rule) solid var(--rule);
+  background: var(--strip);
 }
 .profile__bench-head {
   flex: none;
   width: var(--m-profile-bench-head);
+  padding-left: var(--s-4);
   font-family: var(--font-display);
   font-size: var(--size-body);
   font-weight: var(--w-black);
@@ -420,8 +420,7 @@
 .profile__columns {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  margin-top: var(--s-5);
-  border-top: var(--m-rule) solid var(--rule);
+  margin-top: var(--s-6);
 }
 .profile__columns--alone {
   grid-template-columns: minmax(0, 1fr);
@@ -429,8 +428,8 @@
 .profile__block {
   position: relative;
   min-width: 0;
-  padding: var(--s-5) var(--s-6) var(--s-6);
-  border-top: 0;
+  margin-top: 0;
+  padding: 0 var(--s-6) var(--s-6);
 }
 .profile__block:first-child {
   padding-left: 0;
@@ -441,7 +440,7 @@
 .profile__block + .profile__block::before {
   content: "";
   position: absolute;
-  top: var(--s-5);
+  top: 0;
   bottom: var(--s-6);
   left: 0;
   width: var(--m-rule);
@@ -585,13 +584,17 @@
   .profile__bench {
     display: block;
     height: auto;
-    border-bottom: 0;
+    background: none;
   }
   .profile__bench-head {
     display: flex;
     align-items: center;
     width: auto;
     height: var(--m-row);
+    background: var(--strip);
+  }
+  .profile__bench-head + .profile__sub {
+    border-top: 0;
   }
   .profile__sub,
   .profile__sub + .profile__sub {
@@ -752,9 +755,9 @@
     justify-self: end;
     font-weight: var(--w-heavy);
   }
-  /* The bench: its own block, past a strong rule and its label; the same rows, numbered in the role's line. */
+  /* The bench: its own block, under its name; the same rows, numbered in the role's line. */
   .profile__bench {
-    border-top: var(--m-rule-bold) solid var(--ink);
+    margin-top: var(--s-5);
   }
   .profile__sub-order,
   .profile__sub-role {
@@ -766,16 +769,12 @@
   /* Cheers and jeers, then Leagues, at the full width. */
   .profile__columns {
     display: block;
-    margin-top: var(--s-3);
-    border-top: var(--m-rule-bold) solid var(--ink);
+    margin-top: var(--s-6);
   }
   .profile__block,
   .profile__block:first-child,
   .profile__block:last-child {
-    padding: var(--s-5) 0 var(--s-4);
-  }
-  .profile__block + .profile__block {
-    border-top: var(--m-rule) solid var(--rule);
+    padding: 0 0 var(--s-5);
   }
   .profile__block + .profile__block::before {
     display: none;
@@ -860,10 +859,19 @@
     padding-right: var(--s-5);
   }
   .profile__league-to {
-    display: block;
+    display: grid;
+    align-content: center;
     position: absolute;
-    right: 0;
+    inset: 0 0 0 auto;
     font-weight: var(--w-heavy);
     pointer-events: none;
+  }
+  /* The bench's name is a section's on a phone, so it stands on a band. */
+  .profile__bench-head {
+    height: var(--m-band);
+    margin: 0 calc(-1 * var(--s-4));
+    background: var(--band);
+    color: var(--band-ink);
+    font-size: var(--size-lead);
   }
 }

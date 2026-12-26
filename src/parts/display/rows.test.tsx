@@ -67,9 +67,16 @@ describe("the week's series, mirrored", () => {
     expect(seriesSaid("T1", "KT", "Wed 10:30am")).toBe("T1 v KT, Wed 10:30am");
   });
 
-  test("a day is named once, on its first row, and each day's rows sit together", () => {
-    expect(rows.map((row) => row.match(/<span class="series-mirror__day-name">([^<]*)</)?.[1])).toEqual(["Wed", "", "Thu", "Sat", "Sun"]);
-    expect(out.match(/<div class="series-mirror__day">/g)).toHaveLength(4);
+  test("a day is named once, on a strip over its rows, which sit together", () => {
+    const days = out.split('<div class="series-mirror__day">').slice(1);
+    expect(days.map((day) => day.match(/^<div class="strip series-mirror__day-strip">([^<]*)</)?.[1])).toEqual(["Wed", "Thu", "Sat", "Sun"]);
+    expect(days.map((day) => day.split('<div class="series-mirror__row">').length - 1)).toEqual([2, 1, 1, 1]);
+  });
+
+  test("Points' list names a day at the left of its first row, with no strip", () => {
+    const tight = html(<SeriesMirror series={SERIES} tight />);
+    expect([...tight.matchAll(/<span class="series-mirror__day-name">([^<]*)</g)].map((m) => m[1])).toEqual(["Wed", "", "Thu", "Sat", "Sun"]);
+    expect(tight).not.toContain("strip");
   });
 
   test("a series with one of your starters has its time lit, and no other has", () => {

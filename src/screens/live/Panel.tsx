@@ -79,10 +79,11 @@ function RestRow({ player }: { player: RestPlayer }) {
 
 /**
  * The panel (What binds 6 to 9): your players in the series at its top, with no head; then the rest of your week
- * under its head, Points › at the right. The two groups stand at the panel's two ends. With the live feed down, a bar
+ * under its band, Points › at the right. The two groups stand at the panel's two ends. With the live feed down, a bar
  * at its top says so (What binds 17).
  */
 export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
+  const points = <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>;
   return (
     <aside className="live__panel">
       <section className="live__now">
@@ -98,12 +99,13 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         ))}
       </section>
       <section className="live__rest">
-        <div className="live__rest-head">
-          {panel.series && <SectionHead className="live__rest-name">{WORDS.rest}</SectionHead>}
-          <span className="live__rest-go">
-            <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>
-          </span>
-        </div>
+        {panel.series ? (
+          <SectionHead band className="live__rest-name" noteClass="live__rest-go" note={points}>
+            {WORDS.rest}
+          </SectionHead>
+        ) : (
+          <div className="live__rest-go live__rest-go--alone">{points}</div>
+        )}
         {panel.rest.map((p) => (
           <RestRow key={p.id} player={p} />
         ))}

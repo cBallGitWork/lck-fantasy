@@ -210,14 +210,15 @@
   width: var(--s-5);
   height: var(--s-5);
 }
-/* The object, nothing live: the lineup across the page under a heavy rule, seven slots, then the bench. */
-.home__lineup,
+/* The object, nothing live: the lineup across the page, its head on a band, seven slots, then the bench. */
+.home__lineup {
+  margin-top: var(--s-3);
+}
+/* Live, it is the stream, under a rule the page's whole width, as the rule under every other page's head. */
 .home__object {
   position: relative;
   padding-top: var(--m-rule-bold);
 }
-/* The rule runs the page's whole width, as the rule under every other page's head. */
-.home__lineup::before,
 .home__object::before {
   content: "";
   position: absolute;
@@ -225,36 +226,35 @@
   border-top: var(--m-rule-bold) solid var(--ink);
 }
 @media (max-width: 1240px) {
-  .home__lineup::before,
   .home__object::before {
     inset: 0 calc(var(--s-6) * -1) auto;
   }
 }
 @media (max-width: 600px) {
-  .home__lineup::before,
   .home__object::before {
     inset: 0 calc(var(--s-4) * -1) auto;
   }
-}
-.home__lineup-head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  height: var(--m-target-phone);
-  font-family: var(--font-display);
-  font-size: var(--size-body);
-  font-weight: var(--w-black);
 }
 .home__slots {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .home__bench {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: center;
-  gap: var(--s-6);
   min-height: var(--m-home-keys);
-  border-top: var(--m-rule) solid var(--rule);
+  background: var(--strip);
+}
+/* The bench's name in the display face, over the first slot; each player two slots wide. */
+.home__bench > .home__label {
+  padding-left: var(--s-4);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+}
+.home__bench > :not(.home__label) {
+  grid-column: span 2;
 }
 /* A series live: the stream, muted, 16:9; the picker beside it, then your players in this series. */
 .home__stream {
@@ -348,13 +348,13 @@
 .home__columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--m-home-series) minmax(0, 1fr);
-  border-top: var(--m-rule) solid var(--rule);
+  margin-top: var(--s-6);
 }
 .home__column {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: var(--s-5) var(--s-6) var(--s-6);
+  padding: 0 var(--s-6) var(--s-6);
 }
 .home__column:first-child {
   padding-left: 0;
@@ -365,30 +365,46 @@
 .home__column + .home__column {
   border-left: var(--m-rule) solid var(--rule);
 }
+/* A window too narrow for the three side by side: Leagues and Following take a row of their own under the other two. */
+@media (max-width: 1240px) {
+  .home__columns {
+    grid-template-columns: minmax(0, 1fr) var(--m-home-series);
+  }
+  .home__column:nth-child(2) {
+    padding-right: 0;
+  }
+  .home__column--under {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: var(--s-6);
+  }
+  .home__column.home__column--under {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .home__column--under > .home__block {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-top: 0;
+  }
+}
 /* Between the splits there is no object over them, so theirs is the page's heavy rule, and the three are equal. */
 .home__columns--break {
   position: relative;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 calc(var(--s-7) * -1);
-  padding: 0 var(--s-7);
+  padding: var(--s-5) var(--s-7) 0;
   border-top: var(--m-rule-bold) solid var(--ink);
 }
 @media (max-width: 1240px) {
   .home__columns--break {
     margin: 0 calc(var(--s-6) * -1);
-    padding: 0 var(--s-6);
+    padding: var(--s-5) var(--s-6) 0;
   }
 }
-/* A block is a panel with no rule over the column's first. */
+/* A block is a panel on a band. */
 .home__block {
   flex: none;
-  padding-top: 0;
-  border-top: 0;
-}
-.home__block + .home__block {
-  margin-top: var(--s-5);
-  padding-top: var(--s-5);
-  border-top: var(--m-rule) solid var(--rule);
 }
 /* The other two columns' rows share what the tallest leaves over. */
 .home__series,
@@ -447,14 +463,7 @@
   display: flex;
   gap: var(--s-2);
 }
-/* All managers: two groups, each under a band naming its week. Every row is the one size. */
-.home__band {
-  display: flex;
-  align-items: center;
-  height: var(--m-row-sub);
-  padding: 0 var(--s-3);
-  background: var(--bar);
-}
+/* All managers: two groups, each under a strip naming its week. Every row is the one size. */
 .home__group + .home__group {
   margin-top: var(--s-2);
 }
@@ -522,6 +531,8 @@
   align-items: center;
   gap: var(--s-2) var(--s-4);
   min-height: var(--m-home-feed-row);
+}
+.home__feed + .home__feed {
   border-top: var(--m-rule) solid var(--rule);
 }
 .home__feed-name {
@@ -588,18 +599,32 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .home__bench {
+    display: flex;
     flex-wrap: wrap;
     gap: var(--s-3) var(--s-5);
-    padding: var(--s-3) 0;
+    padding: var(--s-3) var(--s-4);
+  }
+  .home__bench > .home__label {
+    padding-left: 0;
   }
   .home__column,
   .home__column:first-child,
   .home__column:last-child {
-    padding: var(--s-5) 0;
+    padding: 0;
   }
   .home__column + .home__column {
-    border-top: var(--m-rule) solid var(--rule);
+    margin-top: var(--s-6);
     border-left: 0;
+  }
+  .home__column--under {
+    flex-direction: column;
+    gap: 0;
+  }
+  .home__column--under > .home__block {
+    flex: none;
+  }
+  .home__column--under > .home__block + .home__block {
+    margin-top: var(--s-6);
   }
   .home__columns--break {
     grid-template-columns: minmax(0, 1fr);
@@ -640,18 +665,26 @@
   .home__next--strip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-bottom: var(--s-4);
-    border-top: var(--m-rule-bold) solid var(--ink);
   }
-  .home__next--strip .home__next-head {
+  /* The bench's head and the next deadlines' on strips, edge to edge. */
+  .home__next--strip .home__next-head,
+  .home__bench > .home__label {
+    display: flex;
     grid-column: 1 / -1;
+    align-items: center;
     height: var(--m-home-next-head);
+    margin: 0 calc(-1 * var(--s-4));
+    padding: 0 var(--s-4);
+    background: var(--strip);
+    font-family: var(--font-display);
+    font-size: var(--size-body);
+    font-weight: var(--w-black);
   }
   .home__next--strip .home__next-row {
     display: block;
     height: auto;
     padding: var(--s-2) 0 var(--s-2) var(--s-3);
-    border-bottom: var(--m-rule) solid var(--rule);
+    border-top: 0;
     border-left: var(--m-rule) solid var(--rule);
     font-size: var(--size-sub);
     font-weight: var(--w-semi);
@@ -703,20 +736,15 @@
     font-size: var(--size-head);
   }
   .home__lineup {
-    margin-top: var(--s-1);
+    margin-top: var(--s-4);
   }
   .home__slots {
     grid-template-columns: minmax(0, 1fr);
   }
   .home__bench {
     display: block;
-    padding: 0 0 var(--s-3);
-    border-top: var(--m-rule-bold) solid var(--ink);
-  }
-  .home__bench > .home__label {
-    display: flex;
-    align-items: center;
-    height: var(--m-home-next-head);
+    padding: 0;
+    background: none;
   }
   .home__columns {
     display: flex;
@@ -729,10 +757,8 @@
     display: contents;
   }
   .home__block,
-  .home__block + .home__block {
-    margin-top: 0;
-    padding: var(--s-4) 0 var(--s-5);
-    border-top: var(--m-rule-bold) solid var(--ink);
+  .home__column--under > .home__block {
+    margin-top: var(--s-6);
   }
   .home__week {
     order: 1;

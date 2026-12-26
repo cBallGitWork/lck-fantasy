@@ -1,5 +1,5 @@
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { BenchRow, captainHint, flexAs, StarterSlot, Tag, type SeriesRow } from "../../parts";
+import { BenchRow, captainHint, flexAs, SectionHead, StarterSlot, Tag, type SeriesRow } from "../../parts";
 import { EmptySquad, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { newsOf, seriesOf } from "./lineup";
 import type { Doubt, HomeIdleData, PlayedBuff } from "./types";
@@ -9,7 +9,7 @@ import { lineupTitle, WORDS } from "./words";
 const iconOf = (role: SlotKey) => <RoleIcon role={role} solid unread />;
 
 /**
- * The object with nothing live (approved/home/, What binds 3, 9 and 18): `Week N lineup` under a heavy rule, the seven
+ * The object with nothing live (approved/home/, What binds 3, 9 and 18): `Week N lineup` on its band, the seven
  * starters in one row, then the bench in its order. A played buff is a tag by the title. `week` is the week's series,
  * where they are the lineup's week's, so each starter's series carry their day; `doubts` the starters who may not play.
  * With no team saved for the split the slots stand empty (spec/03).
@@ -19,17 +19,17 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
   if (data.lineup.length === 0)
     return (
       <section className="home__lineup" aria-label={title}>
-        <h2 className="home__label home__lineup-head">{title}</h2>
+        <SectionHead band>{title}</SectionHead>
         <EmptySquad />
       </section>
     );
   const plays = (team: string, opponents: readonly string[]) => (week ? seriesOf(team, week) : opponents.map((opponent) => ({ day: "", opponent })));
   return (
     <section className="home__lineup" aria-label={title}>
-      <h2 className="home__label home__lineup-head">
+      <SectionHead band>
         {title}
         {buff && <Tag>{buff.name}</Tag>}
-      </h2>
+      </SectionHead>
       <div className="home__slots">
         {data.lineup.map((p) => (
           <StarterSlot

@@ -146,7 +146,7 @@ describe("Points", () => {
     expect(markup).toContain(
       '<div class="profile__cheer"><span class="profile__cheer-kind">Jeer</span><b class="profile__cheer-line">The template was right there, mate.</b><p class="profile__cheer-by">Peanut Butter Gank</p></div>',
     );
-    const cheers = markup.match(/<section class="panel profile__block profile__cheers">.*?<\/section>/)?.[0] ?? "";
+    const cheers = markup.match(/<section class="panel panel--band profile__block profile__cheers">.*?<\/section>/)?.[0] ?? "";
     expect(plain(cheers)).toMatch(/Keria-tier support\.Deft Tomorrow$/);
     expect(plain(cheers)).not.toMatch(/\bfrom\b|sponsor/i);
   });

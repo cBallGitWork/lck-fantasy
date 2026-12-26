@@ -13,8 +13,8 @@ describe("the Pick Team keys go on", () => {
     expect(goes.swap).toBe("/pick-team?swap=faker");
     // Pick Team opens on Rift view on a first visit (spec/12).
     const markup = await htmlAt(goes.swap);
-    expect(markup).toMatch(/class="tile tile--selected[^"]*"(?:(?!class="tile ).)*title="Faker"/);
-    expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);
+    expect(markup).toMatch(/week-rift__tile--tapped(?:(?!<li ).)*<b>Faker</);
+    expect(markup.match(/rift-bench-row--swap/g)).toHaveLength(1);
   });
 
   test("Sell to Transfers with him already sold", async () => {

@@ -20,7 +20,6 @@
   flex: 1;
   align-items: center;
   gap: var(--s-2);
-  min-width: 0;
   white-space: nowrap;
 }
 .foot-player__who > .team-bar {

@@ -40,26 +40,22 @@ const tracking = { head: "-0.01em" } as const;
 /** The one scale of gaps, in px (plate.md, Frame). No other gap, padding or margin. */
 const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64 } as const;
 
-/** Opacities: an empty slot's shirt outline (front door picture). A
- *  dimmed tile is darkened, never see-through: its brightness and its colour, kept (approved/pick-team/).
- *  The towers, inhibitors and nexus on the Rift, quieter than the tiles. The coin behind Double Captain's icon.
+/** Opacities: the towers, inhibitors and nexus on the Rift, quieter than the tiles. The coin behind Double Captain's icon.
  *  A flag's faint light edge (approved/regions/flags.js). How much of a lowered slot's tile is left, a step down
  *  with its colour still itself (approved/pick-team/, What binds 5). */
-const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4, lowered: 0.78 } as const;
+const opacity = { mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4, lowered: 0.78 } as const;
 
-/** A Rift tile's sizes as shares of the Rift's side, so tiles size with it (approved/pick-team/): the
- *  tile, its card, its kit; and on a phone's Rift narrower than 356, the narrowest phones, where the phone's tile
- *  (`tileWPhone`) would stand on the one beside it. A letter of the display face at its heaviest, as a share of its
+/** Sizes as shares of what holds them. A letter of the display face at its heaviest, as a share of its
  *  size: a name sized to fill its line is sized from it (approved/profile/). A phone's head total, and Points' over its Rift, as a share of the
  *  window's width. The front door (approved/front-door/): a phone's deadline, its countdown, the countdown with days
  *  in it, and that one beside the page's name on a narrow desk, as shares of the window's width; a list row's code, his name with his price, and its
  *  second line, of the list's. A slot with a key of its own: its words and its price, of the slot's. The landing page (approved/landing/): its name and a crest,
- *  of their column's, and a step's name, of its step's. A tile of a week on a phone's Rift, of the Rift's side. */
-const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1, tilePhone: 78 / 356, tileCardPhone: 60 / 356, shirtPhone: 44 / 356, displayLetter: 0.72, phoneTotal: 0.21, riftTotal: 62 / 390, doorDue: 0.055, doorCount: 0.135, doorCountLong: 0.075, doorCountBeside: 0.037, doorCode: 0.0508, doorNick: 0.0452, doorFacts: 0.0394, slotWords: 0.1065, slotPrice: 0.1275, landingTitle: 74 / 688, landingCrest: 58 / 688, landingStepName: 16 / 318, weekTile: 116 / 620, weekTilePhone: 88 / 390 } as const;
+ *  of their column's, and a step's name, of its step's. A tile on the Rift, on a phone's and its shirt's box there, of the Rift's side. */
+const share = { displayLetter: 0.72, phoneTotal: 0.21, riftTotal: 62 / 390, doorDue: 0.055, doorCount: 0.135, doorCountLong: 0.075, doorCountBeside: 0.037, doorCode: 0.0508, doorNick: 0.0452, doorFacts: 0.0394, slotWords: 0.1065, slotPrice: 0.1275, landingTitle: 74 / 688, landingCrest: 58 / 688, landingStepName: 16 / 318, weekTile: 116 / 620, weekTilePhone: 88 / 390, weekTileBoxPhone: 56 / 390 } as const;
 
-/** SVG strokes, in the drawing's own units: the plain shirt's edge, a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line and a shut section's arrow (approved/home/), and a tier crest's Unranked
+/** SVG strokes, in the drawing's own units: a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line and a shut section's arrow (approved/home/), and a tier crest's Unranked
  *  ring and the fine rim on its 48 blades (approved/tier-crests/). */
-const stroke = { shirt: 1.6, icon: 1.2, coin: 1.5, cut: 2, fact: 2, arrow: 2.4, ring: 2.6, rim: 0.5 } as const;
+const stroke = { icon: 1.2, coin: 1.5, cut: 2, fact: 2, arrow: 2.4, ring: 2.6, rim: 0.5 } as const;
 
 /** Frame shapes: a stream's picture, the same on Home and Live; the Rift, square at any width. */
 const ratio = { stream: "16 / 9", rift: "1 / 1" } as const;

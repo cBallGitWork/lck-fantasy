@@ -8,9 +8,6 @@ import type { RiftPoint } from "./slots";
 /** The plan's own square: every point below, and each tile's place (slots.ts), is in it. */
 export const PLAN = 720;
 
-/** A point on the square Rift as a share of it, so what stands on it stays on its lane at any width. */
-export const ofRift = (v: number) => `${(v / PLAN) * 100}%`;
-
 /** The playfield's own edge in the plan: a Rift cut to it fills its box, the drawing untouched (approved/points/). */
 export const PLAYFIELD = { from: 36, span: 648 } as const;
 

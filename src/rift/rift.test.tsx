@@ -1,25 +1,22 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { CAPTAIN_MULTIPLIER } from "../fixtures/week3";
-import { cssFile, cssRule } from "../testing/css";
-import { hovers, html, text } from "../testing/render";
+import { cssFile } from "../testing/css";
+import { html, noop, plain, text } from "../testing/render";
 import { game } from "../theme/game";
 import { PLAN } from "./riftPlan";
 import {
   BENCH_SLOTS,
-  BenchBar,
-  BenchTile,
+  RiftBenchRow,
   flexPlays,
   isBench,
   LINEUP_ORDER,
-  markNews,
   ROLE_KEYS,
   SQUAD_SIZE,
   RIFT_SLOTS,
-  Rift,
   RiftMap,
   RoleIcon,
-  Tile,
+  WeekRift,
+  type WeekStarter,
 } from ".";
 
 test("the map is the minimap's plan: lanes, the river's two halves and pits, two stone courts, the lanes' towers, six inhibitors, two nexus", () => {
@@ -45,12 +42,6 @@ test("the map draws in the game's colours alone, the same for every league", () 
   expect(used.filter((name) => !name?.startsWith("opacity-") && !gameTokens.has(name ?? ""))).toEqual([]);
 });
 
-test("a tapped tile's outline, and one he can swap with, is the plate's white in every region, never the LEC's navy ink on the dark map", () => {
-  const css = cssFile(import.meta.dirname, "Tile.css");
-  expect(cssRule(css, ".tile--selected")).toContain("outline: var(--m-rule-heavy) solid var(--plate-ink);");
-  expect(cssRule(css, ".tile--fit")).toContain("outline: var(--m-rule-heavy) dashed var(--plate-ink);");
-});
-
 test("only a Flex plays a role: a mid there plays mid; elsewhere, and a coach, play none", () => {
   expect(flexPlays("flex", "mid")).toBe("mid");
   expect(flexPlays("mid", "mid")).toBeUndefined();
@@ -64,102 +55,48 @@ test("each role has its icon, named for screen readers", () => {
   }
 });
 
-test("a Points tile shows its kit, team, C, name, your dot, points (the Captain's result only), line, and stands at its slot", () => {
-  const out = html(
-    <Rift>
-      <Tile slot="mid" name="Faker" team="T1" at={RIFT_SLOTS.mid} mark="C" me points={25} line="v HLE 12 · v DK 5" selected />
-    </Rift>,
-  );
-  expect(out).toContain("rift-map");
-  expect(out).toMatch(/class="shirt shirt--kit" src="[^"]*T1\.svg"/);
-  expect(out).toContain('<span class="tile__team">T1 </span>Faker');
-  expect(out).toContain('aria-label="Captain">C');
-  expect(out).toContain('aria-label="Your player"');
-  expect(out).toContain('class="tile__points num">25</div>');
-  expect(out).toContain("v HLE 12 · v DK 5");
-  expect(out).toContain("tile--selected");
-  // 372 of 720 across and down: the same share of the square Rift at any width.
-  expect(out).toMatch(/left:51\.66\d*%;top:51\.66\d*%/);
-  // FPL's tile: no role icon, a white name plate, the points in a dark band.
-  expect(out).not.toContain("role-icon");
-  expect(out).toContain('title="Faker"');
-});
-
-test("C reads as Captain, as the ! reads Not starting; the C is the only mark, never outlined", () => {
-  const out = html(
-    <>
-      <Tile slot="mid" name="Faker" team="T1" mark="C" />
-      <Tile slot="bot" name="Gumayusi" team="T1" flag="Not starting" />
-    </>,
-  );
-  expect(out).toContain('role="img" aria-label="Captain">C</span>');
-  expect(out).not.toContain("mark-badge--v");
-  expect(out).toContain('role="img" aria-label="Not starting"');
-  expect(markNews("Faker", "C")).toBe("Faker is your Captain");
-});
-
-test("C's hover is the competition's multiplier, and the Flex's label says Any role (spec/12, Words)", () => {
-  const out = html(
-    <>
-      <Tile slot="mid" name="Faker" team="T1" mark="C" />
-      <Tile slot="flex" name="Zeus" team="T1" at={RIFT_SLOTS.flex} />
-    </>,
-  );
-  expect(hovers(out)).toEqual([
-    ["C", `Scores ×${CAPTAIN_MULTIPLIER} this week`],
-    ["Flex", "Any role"],
-  ]);
-});
-
-test("a tile that can be chosen is a key the keyboard reaches", () => {
-  const tile = html(<Tile slot="mid" name="Faker" team="T1" at={RIFT_SLOTS.mid} onSelect={() => {}} />);
-  expect(tile).toContain('role="button"');
-  expect(tile).toContain('tabindex="0"');
-  expect(html(<Tile slot="mid" name="Faker" team="T1" at={RIFT_SLOTS.mid} onSelect={() => {}} selected />)).toContain('aria-pressed="true"');
-});
-
-test("a tile on the Rift is its role strip, team code and name, then its band: a Flex says Flex, not the role he plays", () => {
-  expect(text(<Tile slot="flex" name="Siwoo" team="DK" at={RIFT_SLOTS.flex} line="v HLE · v KT" />)).toBe("FlexDK Siwoov HLE · v KT");
-  expect(text(<Tile slot="coach" name="kkOma" team="T1" at={RIFT_SLOTS.coach} />)).toBe("CoachT1 kkOma");
-  expect(text(<Tile slot="mid" name="Faker" team="T1" at={RIFT_SLOTS.mid} />)).toBe("MidT1 Faker");
-  // A bench tile stands under its order and role, so it has no strip.
-  expect(text(<Tile slot="mid" name="Bdd" team="KT" />)).toBe("KT Bdd");
-});
-
-test("a player with news carries the yellow warning triangle, named by his news", () => {
-  const out = html(<Tile slot="bot" name="Gumayusi" team="T1" at={RIFT_SLOTS.bot} flag="Not starting" />);
-  expect(out).toMatch(/class="tile__flag" role="img" aria-label="Not starting"[^>]*><svg class="tile__flag-icon"/);
-  expect(out).toContain("tile__flag-sign");
-});
-
 test("the five roles lead the lineup, and the squad is the seven and the bench", () => {
   expect(ROLE_KEYS).toEqual(["top", "jng", "mid", "bot", "sup"]);
   expect(LINEUP_ORDER).toEqual([...ROLE_KEYS, "flex", "coach"]);
   expect(SQUAD_SIZE).toBe(9);
 });
 
-test("the slots place all seven starters, inside the square Rift, on a desk and on a phone", () => {
+test("the slots place all seven starters, inside the square Rift", () => {
   expect(Object.keys(RIFT_SLOTS).sort()).toEqual([...LINEUP_ORDER].sort());
-  for (const { desk, phone } of Object.values(RIFT_SLOTS)) expect([...desk, ...phone].every((v) => v > 0 && v < PLAN)).toBe(true);
+  for (const place of Object.values(RIFT_SLOTS)) expect(place.every((v) => v > 0 && v < PLAN)).toBe(true);
   // Top level with Flex, Coach under Top, Bot beside Support under Flex (Craig, 19 Nov 2026).
-  expect(RIFT_SLOTS.top.desk[1]).toBe(RIFT_SLOTS.flex.desk[1]);
-  expect(RIFT_SLOTS.coach.desk[0]).toBe(RIFT_SLOTS.top.desk[0]);
-  expect(RIFT_SLOTS.sup.desk[0]).toBe(RIFT_SLOTS.flex.desk[0]);
-  expect(RIFT_SLOTS.bot.desk[1]).toBe(RIFT_SLOTS.sup.desk[1]);
+  expect(RIFT_SLOTS.top[1]).toBe(RIFT_SLOTS.flex[1]);
+  expect(RIFT_SLOTS.coach[0]).toBe(RIFT_SLOTS.top[0]);
+  expect(RIFT_SLOTS.sup[0]).toBe(RIFT_SLOTS.flex[0]);
+  expect(RIFT_SLOTS.bot[1]).toBe(RIFT_SLOTS.sup[1]);
 });
 
-test("the bench bar holds the Rift's tiles, each under its order and role, with no swap key; a bench tile can be chosen", () => {
-  const out = text(
-    <BenchBar>
-      <BenchTile order={1} role="mid" name="Bdd" team="KT" line="Didn't play" points="—" state="out" />
-      <BenchTile order={2} role="jng" name="Cuzz" team="KT" line="v DK · v T1" />
-    </BenchBar>,
-  );
-  expect(out).toBe("Bench1. MidKT Bdd—Didn't play2. JungleKT Cuzzv DK · v T1");
-  // The bench shows the Rift's own tiles, as FPL's bench under the pitch (Craig, 16 Nov 2026).
-  const chosen = html(<BenchTile order={1} role="mid" name="Bdd" team="KT" selected onSelect={() => {}} />);
-  expect(chosen).toContain("tile tile--bench tile--selected");
-  expect(chosen).toContain('role="button"');
+/** A Mid of a week still to play, tapped or not. */
+const FAKER: WeekStarter = { slot: "mid", team: "T1", name: "Faker", plan: { against: "v KT, GEN" } };
+const rift = (starter: WeekStarter, tapped?: "mid") => html(<WeekRift starters={[starter]} label="Week 4 lineup" tapped={tapped} onTap={noop} />);
+
+test("a starter of a week still to play has his opponents on the foot, where a played week has his points", () => {
+  expect(text(<WeekRift starters={[FAKER]} label="Week 4 lineup" onTap={noop} />)).toBe("MidT1 Fakerv KT, GEN");
+  expect(rift(FAKER)).toContain('class="week-rift__points week-rift__points--plan">v KT, GEN<');
+  expect(rift({ ...FAKER, plan: undefined, points: 14, against: "v KT, GEN" })).not.toContain("--plan");
+});
+
+test("a frame is a tapped tile or one he can swap with, which alone carries the swap mark; a lowered tile has neither", () => {
+  const faker = (state: "swap" | "lowered") => rift({ ...FAKER, plan: { against: "v KT", state } });
+  expect(rift(FAKER, "mid")).toMatch(/week-rift__tile--tapped"[^>]*><button[^>]*aria-pressed="true"/);
+  expect(rift(FAKER, "mid")).not.toContain("Can swap");
+  expect(faker("swap")).toMatch(/week-rift__tile--tapped"[^>]*><button[^>]*aria-pressed="false".*aria-label="Can swap"/);
+  expect(faker("lowered")).toContain("week-rift__tile--lowered");
+  expect(faker("lowered")).not.toMatch(/week-rift__tile--tapped|Can swap/);
+});
+
+test("a bench row is his order, role, team and name, then the page's note and what ends it; the swap mark stands at the end of one he can swap with", () => {
+  const row = (props: object) => <RiftBenchRow order={1} role="mid" team="KT" name="Bdd" note="v T1, DK" onTap={noop} {...props} />;
+  expect(plain(html(row({ end: "9" })))).toBe("1 Mid KT Bdd v T1, DK 9");
+  expect(html(row({ state: "tapped" }))).toMatch(/rift-bench-row--tapped" aria-pressed="true"/);
+  expect(html(row({ state: "swap", end: "9" }))).toMatch(/bench-row__end"><span class="swap-mark"/);
+  // One that opens its week under itself says so, never pressed.
+  expect(html(row({ state: "tapped", opens: true }))).toMatch(/rift-bench-row--open" aria-expanded="true"/);
 });
 
 test("the bench is two places, told apart", () => {

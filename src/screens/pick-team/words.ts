@@ -19,6 +19,7 @@ export const WORDS = {
   /** The save bar's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   buffs: "Buffs",
+  bench: HEADS.bench,
   form: HEADS.form,
   owned: HEADS.owned,
   season: HEADS.season,

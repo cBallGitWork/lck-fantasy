@@ -5,7 +5,7 @@
 }
 .points__board {
   display: grid;
-  grid-template-columns: minmax(0, var(--m-points-rift)) minmax(var(--m-pick-bench), 1fr);
+  grid-template-columns: minmax(0, var(--m-week-rift)) minmax(var(--m-pick-bench), 1fr);
   align-items: start;
   column-gap: var(--s-4);
 }
@@ -20,7 +20,7 @@
     row-gap: var(--s-5);
   }
   .points__rift {
-    max-width: var(--m-points-rift);
+    max-width: var(--m-week-rift);
   }
 }
 /* The phone (What binds 22): the Rift edge to edge, his week straight under it, then the bench a row a player. */

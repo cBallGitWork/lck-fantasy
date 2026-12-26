@@ -1,5 +1,5 @@
 import { against, captainHint, NONE, SectionHead } from "../../parts";
-import { WeekRift, type WeekStarter } from "../../rift";
+import { WeekRift, type SlotKey, type WeekStarter } from "../../rift";
 import { BenchCell } from "./PointsBench";
 import "./PointsRift.css";
 import type { PointsPlayer, PointsStarter } from "./types";
@@ -41,10 +41,11 @@ function RiftBench({ bench, shown, onTap }: { bench: readonly PointsPlayer[]; sh
 
 /** Rift view (What binds 18 to 30): the starters on the Rift; beside it, or under it on a phone, the bench. */
 export function RiftBoard({ starters, bench, tapped, onTap }: { starters: readonly PointsStarter[]; bench: readonly PointsPlayer[]; tapped?: string; onTap: (name: string) => void }) {
+  const nameAt = (slot: SlotKey) => (starters.find((p) => p.slot === slot) as PointsStarter).name;
   return (
     <div className="points__board">
       <div className="points__rift">
-        <WeekRift starters={starters.map(tileOf)} label={WORDS.lineup} tapped={tapped} onTap={onTap} />
+        <WeekRift starters={starters.map(tileOf)} label={WORDS.lineup} tapped={starters.find((p) => p.name === tapped)?.slot} onTap={(slot) => onTap(nameAt(slot))} />
       </div>
       <RiftBench bench={bench} shown={tapped} onTap={onTap} />
     </div>

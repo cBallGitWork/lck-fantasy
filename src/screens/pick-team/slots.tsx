@@ -1,21 +1,7 @@
-import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { BenchStrip, captainHint, DOT, Hint, HINTS, money, oneDecimal, lineupTitle, orNone, SlotRow, StarterSlot, type SlotState } from "../../parts";
 import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
-import { isCaptain, seriesLines, type ViewProps } from "./format";
-import { DOUBLE_CAPTAIN, swapIds } from "./model";
-
-/**
- * Where each slot stands after a tap (approved/pick-team/, What binds 5): the tapped one, those he can swap with,
- * and the rest lowered a step. Nothing changes with nobody tapped.
- */
-function slotState({ data, state }: ViewProps): (id: string) => SlotState | undefined {
-  const { selected } = state;
-  if (!selected) return () => undefined;
-  const swaps = swapIds(state.draft, selected, (id) => (data.players[id] as PickPlayer).role);
-  // One who can swap with nobody, as the coach, rules nobody out: he alone is framed and nothing is lowered.
-  return (id) => (id === selected ? "tapped" : swaps.has(id) ? "swap" : swaps.size > 0 ? "lowered" : undefined);
-}
+import { captainMultiplier, isCaptain, seriesLines, slotState, type ViewProps } from "./format";
 
 /** One of the nine as his slot draws him: a starter upright, a bench player on his side with his order. */
 function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: SquadSlot; benchOrder?: number; stateOf: (id: string) => SlotState | undefined }) {
@@ -40,7 +26,7 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
       team={p.team}
       name={p.name}
       captain={benchOrder === undefined && isCaptain(state, p.id)}
-      captainLine={captainHint(state.draft.buff === DOUBLE_CAPTAIN ? DOUBLE_CAPTAIN_MULTIPLIER : CAPTAIN_MULTIPLIER)}
+      captainLine={captainHint(captainMultiplier(state))}
       news={p.news}
       series={seriesLines(data.series, p.team)}
       figures={{ form: orNone(p.stats?.form ?? null, oneDecimal), price: money(p.priceM) }}

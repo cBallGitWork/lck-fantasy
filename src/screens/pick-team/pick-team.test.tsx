@@ -28,12 +28,18 @@ const slotStates = (markup: string) => ({
   lowered: markup.match(/starter-slot--lowered/g)?.length ?? 0,
 });
 
-/** How many of the Rift's and the bench's tiles wear each state after a tap. */
+/** Rift view's squad alone: the band, the Rift and its bench. */
+const riftSquad = (markup: string) => markup.slice(markup.indexOf('class="pick-team__squad"'), markup.indexOf("pick-team__series"));
+
+/** How many of the Rift's tiles and the bench's rows wear each state after a tap. */
 const tileStates = (markup: string) => ({
-  selected: markup.match(/tile--selected/g)?.length ?? 0,
-  fit: markup.match(/tile--fit/g)?.length ?? 0,
-  dim: markup.match(/tile--dim/g)?.length ?? 0,
+  tapped: riftSquad(markup).match(/aria-pressed="true"/g)?.length ?? 0,
+  swap: riftSquad(markup).match(/aria-label="Can swap"/g)?.length ?? 0,
+  lowered: riftSquad(markup).match(/(week-rift__tile|rift-bench-row)--lowered/g)?.length ?? 0,
 });
+
+/** One player's tile on the Rift. */
+const riftTile = (markup: string, name: string) => riftSquad(markup).split("<li ").slice(1).map((tile) => tile.split("</li>")[0]!).find((tile) => tile.includes(`<b>${name}</b>`))!;
 
 /** The page from the tapped player's card on: the card, the buffs and the save bar, the same in both views. */
 const besideTheSquad = (markup: string) => markup.slice(markup.indexOf('class="pick-team__side"'));
@@ -47,18 +53,17 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
     "Slots view",
     "Deadline Wed 7:45am",
     "3d 19h 35m",
+    "Week 4 lineup",
     "TopHLE Zeusv DK, NS",
     "JungleGEN Canyonv BRO, T1",
     "MidCT1 Fakerv KT, GEN",
     "BotGEN Rulerv BRO, T1",
     "SupportHLE Delightv DK, NS",
-    "FlexDK Siwoov HLE, KT",
+    "FlexNot starting WedDK Siwoov HLE, KT",
     "CoachT1 kkOmav KT, GEN",
     "Bench",
-    "1. Mid",
-    "KT Bddv T1, DK",
-    "2. Jungle",
-    "KT Cuzzv T1, DK",
+    "1 Mid KT Bdd v T1, DK",
+    "2 Jungle KT Cuzz v T1, DK",
     ...SERIES,
     ...FAKER_CARD,
     ...BUFFS,
@@ -67,17 +72,20 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
     "Reset",
   ]);
   const markup = html(view(PICK_TEAM_STATES.pick));
-  // The Rift's own drawing and tiles, each of the seven under his slot's strip, the bench's two under their order; no slot of the other view.
+  // The Rift's own drawing, laid out as Points': seven tiles, each a key, and the bench's two rows; no slot of the other view.
   expect(markup.match(/class="rift-map"/g)).toHaveLength(1);
-  expect(markup.match(/class="tile__slot/g)).toHaveLength(7);
-  expect(markup.match(/class="tile tile--bench/g)).toHaveLength(2);
+  expect(markup.match(/class="week-rift__key key-bare"/g)).toHaveLength(7);
+  expect(markup.match(/class="rift-bench-row key-bare/g)).toHaveLength(2);
   expect(markup).not.toMatch(/starter-slot|slot-row__slots|class="lineup/);
-  // Faker tapped: Bdd, the bench mid, is lit to swap with him; the Flex plays Top, so isn't; the other six starters and Cuzz dim.
-  expect(tileStates(markup)).toEqual({ selected: 1, fit: 1, dim: 7 });
-  expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);
-  // One C, on the Captain's tile; his news a warning triangle on his slot's strip.
-  expect(markup.match(/class="mark-badge /g)).toHaveLength(1);
-  expect(markup.match(/class="tile__flag" role="img" aria-label="Not starting"/g)).toHaveLength(1);
+  // Faker tapped: Bdd, the bench mid, carries the swap mark; the Flex plays Top, so doesn't; he, the other five starters and Cuzz are lowered.
+  expect(tileStates(markup)).toEqual({ tapped: 1, swap: 1, lowered: 7 });
+  expect(riftTile(markup, "Faker")).toMatch(/week-rift__tile--tapped.*aria-pressed="true"/);
+  expect(markup).toMatch(/rift-bench-row--swap(?:(?!class="rift-bench-row ).)*Bdd(?:(?!class="rift-bench-row ).)*aria-label="Can swap"/);
+  // One C, on the Captain's tile; Siwoo's news across his shirt with its day, and the role he plays beside the Flex's own.
+  expect(riftSquad(markup).match(/captain-mark/g)).toHaveLength(riftTile(markup, "Faker").match(/captain-mark/g)!.length);
+  expect(markup.match(/class="week-rift__news"/g)).toHaveLength(1);
+  expect(riftTile(markup, "Siwoo")).toContain('Not starting <span class="week-rift__news-note">Wed</span>');
+  expect(riftTile(markup, "Siwoo")).toMatch(/aria-label="Top"/);
   expect(out).not.toMatch(/[\uAC00-\uD7A3]/);
 });
 
@@ -120,41 +128,38 @@ test("the switch is the plate's filter, Rift view first; a key sets the view and
 test("Rift view: a swap, the bench's order and the Captain work as in Slots view, tile by tile", () => {
   // Canyon, then Cuzz: Cuzz stands in the jungle, Canyon second on the bench.
   const swapped = run(RIFT_NONE_TAPPED, { type: "select", id: "canyon" }, { type: "select", id: "cuzz" });
-  expectInOrder(text(view(swapped)), ["JungleKT Cuzzv T1, DK", "Bench", "1. Mid", "KT Bdd", "2. Jungle", "GEN Canyonv BRO, T1", "1 change"]);
-  expect(tileStates(html(view(swapped)))).toEqual({ selected: 0, fit: 0, dim: 0 });
-  // A bench player tapped lights the other, the starter of his role and the Flex; a tap on the other swaps their order.
+  expectInOrder(text(view(swapped)), ["JungleKT Cuzzv T1, DK", "Bench", "1 Mid KT Bdd", "2 Jungle GEN Canyon v BRO, T1", "1 change"]);
+  expect(tileStates(html(view(swapped)))).toEqual({ tapped: 0, swap: 0, lowered: 0 });
+  // A bench player tapped marks the other, the starter of his role and the Flex; a tap on the other swaps their order.
   const cuzz = run(RIFT_NONE_TAPPED, { type: "select", id: "cuzz" });
-  expect(tileStates(html(view(cuzz)))).toEqual({ selected: 1, fit: 3, dim: 5 });
-  expectInOrder(text(view(run(cuzz, { type: "select", id: "bdd" }))), ["Bench", "1. Jungle", "KT Cuzz", "2. Mid", "KT Bdd", "1 change"]);
-  // Mid-swap, as the dev state opens: Siwoo, the Flex, tapped; Zeus and both bench players lit.
-  expect(tileStates(html(view(PICK_TEAM_STATES.swap)))).toEqual({ selected: 1, fit: 3, dim: 5 });
-  expect(html(view(PICK_TEAM_STATES.swap)).match(/tile--bench tile--fit/g)).toHaveLength(2);
-  // The coach swaps with nobody: he alone is outlined.
-  expect(tileStates(html(view({ ...RIFT_NONE_TAPPED, selected: "kkoma" })))).toEqual({ selected: 1, fit: 0, dim: 0 });
+  expect(tileStates(html(view(cuzz)))).toEqual({ tapped: 1, swap: 3, lowered: 5 });
+  expectInOrder(text(view(run(cuzz, { type: "select", id: "bdd" }))), ["Bench", "1 Jungle KT Cuzz", "2 Mid KT Bdd", "1 change"]);
+  // Mid-swap, as the dev state opens: Siwoo, the Flex, tapped; Zeus and both bench players marked.
+  expect(tileStates(html(view(PICK_TEAM_STATES.swap)))).toEqual({ tapped: 1, swap: 3, lowered: 5 });
+  expect(html(view(PICK_TEAM_STATES.swap)).match(/rift-bench-row--swap/g)).toHaveLength(2);
+  // The coach swaps with nobody: he alone is framed.
+  expect(tileStates(html(view({ ...RIFT_NONE_TAPPED, selected: "kkoma" })))).toEqual({ tapped: 1, swap: 0, lowered: 0 });
   // Make Captain, on the card beside the Rift, moves the one C to Ruler's tile.
   const ruler = run({ ...RIFT_NONE_TAPPED, selected: "ruler" }, { type: "makeCaptain", id: "ruler" });
   expect(text(view({ ...RIFT_NONE_TAPPED, selected: "ruler" }))).toContain("Make Captain");
-  expect(html(view(ruler)).match(/class="mark-badge /g)).toHaveLength(1);
+  expect(riftTile(html(view(ruler)), "Ruler")).toContain("captain-mark");
+  expect(riftTile(html(view(ruler)), "Faker")).not.toContain("captain-mark");
   expect(text(view(ruler))).toContain("BotCGEN Rulerv BRO, T1");
   // Double Captain: two Cs on the Rift, each hovering ×2.
   const doubled = html(view(run(RIFT_NONE_TAPPED, { type: "playBuff", buff: "doubleCaptain" })));
-  expect(doubled.match(/class="mark-badge /g)).toHaveLength(2);
+  for (const name of ["Faker", "Ruler"]) expect(riftTile(doubled, name)).toContain("captain-mark");
   expect(hovers(doubled).filter(([word]) => word === "C")).toEqual([["C", "Scores ×2 this week"], ["C", "Scores ×2 this week"]]);
 });
 
-test("a Bot Captain's C is inside his tile's corner, so Support's tile beside him never covers it, on a desk's Rift and a phone's", () => {
-  const markup = html(view(run(RIFT_NONE_TAPPED, { type: "makeCaptain", id: "ruler" })));
-  expect(markup).toMatch(/tile__slot">(?:(?!class="tile[ "]).)*Bot(?:(?!class="tile[ "]).)*tile__mark tile__mark--inside(?:(?!class="tile[ "]).)*Ruler/);
-  // Every C the Rift view draws is inside its card.
-  expect(markup.match(/tile__mark"/g)).toBeNull();
-  const css = cssFile(import.meta.dirname, "../../rift/Tile.css");
-  // Past the corner it hangs out by a negative `right`; inside, it stands in from the card's edge, at a slot's C's size.
-  expect(cssRule(css, ".tile__mark")).toContain("right: calc(var(--s-4) * -1);");
-  expect(cssRule(css, ".tile__mark--inside")).toBe(cssRule(css, ".rift--phone .tile__mark--inside"));
-  expect(cssRule(css, ".tile__mark--inside")).toContain("right: var(--s-1);");
-  expect(cssRule(css, ".tile__mark--inside .mark-badge--tile")).toContain("width: var(--m-mark-short);");
-  // The phone's rule comes after the phone's own place for a C past the corner, so it wins there.
-  expect(css.indexOf(".rift--phone .tile__mark--inside")).toBeGreaterThan(css.indexOf(".rift--phone .tile__mark {"));
+test("a phone's Rift: his news and the Flex's role on the tile, and Not starting is never a mark without its word", () => {
+  // The same words at both widths: only the CSS places them.
+  const siwoo = riftTile(html(view(PICK_TEAM_STATES.pick)), "Siwoo");
+  expect(siwoo).toMatch(/warning-triangle.*Not starting.*Wed/);
+  const css = cssFile(import.meta.dirname, "../../rift/WeekRift.css");
+  // The Captain's C is inside his tile's corner, so Support's tile beside a Bot Captain never covers it; the swap mark on a phone is clear of it.
+  expect(cssRule(css, ".week-rift__captain")).toContain("right: var(--s-1);");
+  const [, phone = ""] = css.split("@media (max-width: 600px)");
+  expect(cssRule(phone, ".week-rift__swap")).toContain("top: calc(min(var(--m-week-tile-box-phone), calc(var(--share-week-tile-box-phone) * 100cqw)) - var(--m-swap-mark));");
 });
 
 test("Slots view, Faker tapped, no changes: the picture's content in its order (approved/pick-team/1440.png)", () => {
@@ -190,7 +195,7 @@ test("Slots view, Faker tapped, no changes: the picture's content in its order (
   // Slots view: seven starters in a row and two on the bench, every one the short slot, and no Rift, tile or lineup card; Card view is gone.
   expect(markup.match(/class="starter-slot starter-slot--short/g)).toHaveLength(9);
   expect(markup.match(/starter-slot--bench/g)).toHaveLength(2);
-  expect(markup).not.toMatch(/rift-map|class="tile|class="pcard|class="lineup|Card view/);
+  expect(markup).not.toMatch(/rift-map|week-rift|class="pcard|class="lineup|Card view/);
   // No hangul beside the page's name, and the week as the head says it, never the split's line.
   expect(out).not.toMatch(/[\uAC00-\uD7A3]/);
   expect(out).not.toContain("Split 1");
@@ -242,10 +247,17 @@ test("the phone's foot row (What binds 19): the tapped player's bar, code and na
   expect(row).toContain('href="/player/faker?from=pickTeam"');
   // The Captain's own row holds no Make Captain.
   expect(row).not.toContain("Make");
-  // One row in the foot: with nothing to save the bar's own row gives way to his; once there is a change it is the save row alone.
+  // With nothing to save the bar's own row gives way to his; once there is a change it stands under his, so his Captain
+  // keys stay in reach before a save (Craig, 26 Dec 2026).
   expect(markup).toContain('class="save-bar__row save-bar__row--yields"');
-  expect(html(view(SLOTS_SWAP))).toContain('class="save-bar__row" role="group"');
-  expect(html(view(SLOTS_SWAP))).not.toContain("save-bar__over");
+  for (const state of [SLOTS_SWAP, PICK_TEAM_STATES.swap]) {
+    const changed = html(view(state));
+    expect(changed).toContain('<div class="save-bar save-bar--stacked"><div class="save-bar__over">');
+    expect(changed).toContain('class="save-bar__row" role="group"');
+    expect(changed.slice(changed.indexOf("save-bar__over"), changed.indexOf('class="save-bar__row'))).toMatch(/Make Captain.*Make 2nd Captain/);
+  }
+  // A change with nobody tapped is the save row alone.
+  expect(html(view({ ...SLOTS_SWAP, selected: undefined }))).not.toMatch(/save-bar__over|save-bar--stacked/);
   // Nobody tapped: no row over the bar.
   expect(html(view(NONE_TAPPED))).not.toContain("save-bar__over");
   const css = cssFile(import.meta.dirname, "pick-team.css");
@@ -266,9 +278,8 @@ test("the save bar is pinned to the window's foot at every width, over the slots
   expect(cssRule(other("../../parts/frame/SaveBar.css"), ".page-frame:has(.save-bar) + .page-frame__foot")).toContain("margin-bottom: var(--m-save-bar);");
   expect(other("pick-team.css")).not.toContain("sticky");
   // In Rift view too, over the Rift's tiles, and the Rift stands clear of it on the first screen.
-  expect(zIndex(bar)).toBeGreaterThan(zIndex(cssRule(other("../../rift/Tile.css"), ".tile")));
-  expect(cssRule(other("pick-team.css"), ".pick-team__rift")).toContain("flex: 0 1 max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top) - var(--m-save-bar)));");
-  expect(other("pick-team.css")).toContain("flex-basis: max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top-narrow) - var(--m-save-bar)));");
+  expect(zIndex(bar)).toBeGreaterThan(zIndex(cssRule(other("../../rift/WeekRift.css"), ".week-rift__tile--tapped")));
+  for (const top of ["--m-pick-rift-top", "--m-pick-rift-top-narrow"]) expect(other("pick-team.css")).toContain(`clamp(var(--m-pick-rift-least), calc(100svh - var(${top}) - var(--m-save-bar)), var(--m-week-rift))`);
   for (const state of [PICK_TEAM_STATES.pick, PICK_TEAM_STATES.slots]) expect(html(view(state)).match(/class="save-bar"/g)).toHaveLength(1);
 });
 
@@ -453,8 +464,8 @@ test("letting go of the tapped player closes his card and ends the swap: no fram
 test("arriving from a card's Swap with bench, the player is tapped and those he can swap with lit, in the view the browser keeps; anyone not in the squad is ignored", async () => {
   // A first visit: Rift view. Zeus swaps only with Siwoo, the Flex.
   const rift = await htmlAt(pickTeamSwapping("zeus"));
-  expect(rift).toMatch(/class="tile tile--selected"(?:(?!class="tile[ "]).)*Zeus/);
-  expect(tileStates(rift)).toEqual({ selected: 1, fit: 1, dim: 7 });
+  expect(riftTile(rift, "Zeus")).toContain('aria-pressed="true"');
+  expect(tileStates(rift)).toEqual({ tapped: 1, swap: 1, lowered: 7 });
   expect(await htmlAt(pickTeamSwapping("nobody"))).toBe(await htmlAt(PATHS.pickTeam));
   stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   const zeus = await htmlAt(pickTeamSwapping("zeus"));

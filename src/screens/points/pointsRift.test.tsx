@@ -75,7 +75,7 @@ test("a live tile says Live by its total; one with a series to come says who, an
 test("a bench player tapped has his cell framed, and every figure of his is quiet while his points don't count", () => {
   const out = rift(POINTS_FIXTURE, "Cuzz");
   expect(out).not.toContain("week-rift__tile--tapped");
-  expect(out.match(/points__bench-cell--tapped/g)).toHaveLength(1);
+  expect(out.match(/rift-bench-row--tapped/g)).toHaveLength(1);
   expect(out).toContain("points__card--off");
   expect(out).toContain('<b class="points__sum-total num points__off">9</b>');
   // With no games his week is his head alone.

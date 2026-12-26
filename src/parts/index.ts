@@ -28,7 +28,7 @@ export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { refusalLine, savedOrRefused, type SaveOutcome } from "./util/saveOutcome";
 export { ownOf } from "./util/ownOf";
-export { keepTried, NO_SIGN_IN, SignInProvider, unfinishedSignIn, useSignIn, type SignIn } from "./util/signIn";
+export { keepTried, NO_SIGN_IN, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, useSignIn, type SignIn, type TabStorage } from "./util/signIn";
 export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";

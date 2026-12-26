@@ -68,6 +68,8 @@ export interface TransfersPageProps {
   asking?: string;
   /** Plays a buff by name, from its sheet: done, or why not. */
   onPlayBuff?: (name: string) => Promise<SaveOutcome>;
+  /** A save is kept for after Log in, so the browser leaves for the provider without asking. */
+  keptForLogIn?: boolean;
 }
 
 /** Whose card shows before any tap: the latest bought, else the player just sold, else no one. */
@@ -257,7 +259,7 @@ export function TransfersPage(props: TransfersPageProps) {
         </MainAction>
       </SaveBar>
       {/* A sale or a buy not yet confirmed asks before the page is left (spec/12). */}
-      <LeaveGuard unsaved={all.length > 0} />
+      <LeaveGuard unsaved={all.length > 0 && !props.keptForLogIn} />
       {reviewing && (
         <ConfirmSheet
           transfers={done}

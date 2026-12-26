@@ -126,7 +126,8 @@ export const NOT_DONE = { confirm: "Not confirmed.", undo: "Not undone.", play: 
 
 /** Why the server refused, by its rule (convex/squads/weekStore.ts), said after `NOT_DONE`. */
 export const REFUSED_WHY = {
-  signedOut: "Log in again first.",
+  /** Log in opens with it; once back, it goes through (spec/12). */
+  signedOut: "Log in to finish.",
   noEntry: "Pick a team first.",
   deadlinePassed: "The deadline has passed.",
   notOpen: "This week isn't open yet.",
@@ -146,3 +147,6 @@ export const triesTill = (when: string) => `Too many tries. Try again ${when}.`;
 
 /** A confirm, an Undo or a buff the server couldn't be asked for, or failed at. */
 export const FAILED = { confirm: "Couldn't confirm. Try again.", undo: "Couldn't undo. Try again.", play: "Couldn't play it. Try again." } as const;
+
+/** A confirm, an Undo or a buff kept through Log in, said once it has gone through (spec/12). */
+export const DONE = { confirm: WORDS.confirmed, undo: "Transfers undone", play: "Buff played" } as const;

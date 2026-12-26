@@ -70,7 +70,8 @@ describe("the page", () => {
     expectInOrder(out, ["Week 4", "2d 0h 0m", "Bank₩0.5m", "Free transfers1", "Cost to confirm0", "₩9.0m", WORDS.noChanges]);
     expect(out).toContain("Sam's Nine");
     expect(out).toContain("Bidi");
-    expect(out).toContain("SortPrice");
+    // Faker has points, so the list sorts by them, though Bidi has none yet (#678).
+    expect(out).toContain("SortPoints");
     expect(out).not.toMatch(/\d%|kkOma/);
   });
 
@@ -78,7 +79,7 @@ describe("the page", () => {
     const out = await page();
     expect(out).toMatch(/T1 Fakerv KT, HLE\w{3} v KT\w{3} v HLE₩/);
     expect(out).toMatch(/DK Siwoo₩/);
-    const list = out.slice(out.indexOf("SortPrice"));
+    const list = out.slice(out.indexOf("SortPoints"));
     expect(list).toMatch(/NS Kingen₩6\.5m——v BFX/);
     expect(list).toMatch(/DK ShowMaker₩20\.0m———/);
   });

@@ -1,6 +1,7 @@
 // Points' approved states that its plain route doesn't reach (docs/design/approved/points/), made from a week's own
 // data: opened in dev by `?state=` (src/app/devStates.ts) and read by the tests.
 
+import { DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS } from "../../fixtures/competition";
 import type { PointsData, PointsPlayer, PointsStarter } from "./types";
 
 type State = (data: PointsData) => Partial<PointsData>;
@@ -20,7 +21,7 @@ const sub: State = ({ starters, bench }) => {
 
 /** Double Captain's week: a second Captain beside the first, both at the buff's times (What binds 30). */
 const double: State = ({ starters }) => {
-  const by = 2;
+  const by = DOUBLE_CAPTAIN_MULTIPLIER;
   const second = starters.find(({ slot }) => slot === "jng");
   return {
     starters: starters.map((one) => {
@@ -40,6 +41,6 @@ const three: State = ({ starters }) => ({
 });
 
 /** An extra transfer's points came off the week (What binds 30). */
-const hit: State = () => ({ hit: { points: 6, transfers: 1 } });
+const hit: State = () => ({ hit: { points: HIT_POINTS, transfers: 1 } });
 
 export const STATES = { missed, sub, double, three, hit };

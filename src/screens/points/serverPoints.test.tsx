@@ -63,6 +63,8 @@ describe("the week, scored", () => {
     expect(starter(final, "flex")).toMatchObject({ name: "Bidi", plays: "mid", counts: true, points: 6, autoSub: true });
     expect(final.bench[0]).toMatchObject({ name: "Siwoo", points: undefined, counts: false, satOut: true, autoSub: true });
     expect([...final.starters, ...final.bench].filter((one) => one.autoSub)).toHaveLength(2);
+    // Swapping their places changes no points: the total is the starters' as shown, less the hit.
+    expect(final.starters.reduce((all, one) => all + (one.points ?? 0), 0) - (final.hit?.points ?? 0)).toBe(final.total);
   });
 
   test("spec/06: the bench counts under Bench Boost, and both Captains take Double Captain's multiplier", () => {

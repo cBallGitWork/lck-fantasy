@@ -99,7 +99,8 @@ function subbed({ starters, bench, subs }: Pick<ReturnType<typeof scoredWeek>, "
   for (const sub of subs) {
     const on = placed.starters.findIndex(({ slot }) => slot === sub.slot);
     const off = placed.bench.findIndex(({ pick }) => pickKey(pick) === pickKey(sub.in));
-    const [starter, comesOn] = [placed.starters[on]!, placed.bench[off]!];
+    const [starter, comesOn] = [placed.starters[on], placed.bench[off]];
+    if (starter === undefined || comesOn === undefined) throw new Error(`An auto-sub names no pick of this week's: ${pickKey(sub.in)} for ${sub.slot}.`);
     placed.starters[on] = { ...comesOn, slot: sub.slot, autoSub: true };
     placed.bench[off] = { ...starter, autoSub: true };
   }

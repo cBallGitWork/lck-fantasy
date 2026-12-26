@@ -67,6 +67,11 @@ describe("the server's Captains by tier", () => {
     ] });
     expect(captainsOf(null)).toBeNull();
   });
+
+  test("a Captain with no handle is an error, never a blank name", () => {
+    const nameless = { tier: "gold" as const, captain: { team: "GEN", handle: null, share: 61 }, buff: null };
+    expect(() => captainsOf({ gameweek: 2, rows: [nameless], mine: null } as unknown as Parameters<typeof captainsOf>[0])).toThrow("A tier's Captain from GEN has no handle");
+  });
 });
 
 describe("the page", () => {

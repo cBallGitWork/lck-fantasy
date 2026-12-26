@@ -1,5 +1,5 @@
 import { useReducer, useState, type ReactNode } from "react";
-import { cx, DeadlineHead, FoldPanel, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { cx, DeadlineHead, FoldPanel, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
 import { BOARD_VIEWS } from "../../rift";
 import { RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -22,7 +22,7 @@ type WithSeries = (player: PickPlayer, draw: (last3: PickStats["last3"]) => Reac
  * buffs; and the save bar pinned to the window's foot. On a phone the slots are short rows and the tapped player
  * has a row in the foot. Once the week's deadline has passed, `locked`, Save is off.
  */
-export function PickTeamView({ data, state, dispatch, locked = false, withSeries = (_, draw) => draw(undefined) }: ViewProps & { locked?: boolean; withSeries?: WithSeries }) {
+export function PickTeamView({ data, state, dispatch, locked = false, refused, withSeries = (_, draw) => draw(undefined) }: ViewProps & { locked?: boolean; refused?: string; withSeries?: WithSeries }) {
   const selected = state.selected ? data.players[state.selected] : undefined;
   const props = { data, state, dispatch };
   const rift = state.view === "rift";
@@ -56,18 +56,18 @@ export function PickTeamView({ data, state, dispatch, locked = false, withSeries
           <Buffs {...props} />
         </div>
       </div>
-      <SaveRow {...props} locked={locked} />
+      <SaveRow {...props} locked={locked} refused={refused} />
     </PageFrame>
   );
 }
 
 /**
  * The save bar (What binds 12 and 19): the changes not saved yet (a buff's row says it is on), Save team, then Reset
- * set apart (spec/12: nothing counts until Save). Just after a save it says Saved, as the live region does. On a
+ * set apart (spec/12: nothing counts until Save). A save the server refused says why in yellow over them. Just after a save it says Saved, as the live region does. On a
  * phone the foot is the tapped player's row, with the save row under it once there is a change to save, so his
  * Captain keys stay in reach (Craig, 26 Dec 2026).
  */
-function SaveRow({ data, state, dispatch, locked }: ViewProps & { locked: boolean }) {
+function SaveRow({ data, state, dispatch, locked, refused }: ViewProps & { locked: boolean; refused?: string }) {
   const changes = changeCount(state.saved, state.draft, state.landed);
   const selected = state.selected ? data.players[state.selected] : undefined;
   return (
@@ -76,6 +76,7 @@ function SaveRow({ data, state, dispatch, locked }: ViewProps & { locked: boolea
       label={WORDS.saveLabel}
       count={changes > 0 ? changesWord(changes) : state.justSaved ? WORDS.saved : WORDS.noChanges}
       stacked={changes > 0}
+      refused={refused}
       over={selected ? <PlayerFoot state={state} dispatch={dispatch} player={selected} /> : undefined}
       apart={
         // With nothing to clear Reset stands grey, as the picture, and does nothing.
@@ -136,16 +137,18 @@ export function PickTeamPage({
     setSeen(team);
     dispatch({ type: "server", team });
   }
-  const { toast, say } = useToast();
+  /** Why the last save was refused, said until the draft it was for changes. */
+  const [refused, setRefused] = useState<{ draft: PickTeam; why: string } | null>(null);
   const { passed, local, countdown, left } = useDeadline(data.deadline, data.nextDeadline, now);
   const announce = useAnnounce();
   /** A save on its way: Saved once it is stored, or why not, the draft kept. */
   const store = async (saving: Promise<SaveOutcome>) => {
+    setRefused(null);
     dispatch({ type: "sending" });
     const outcome = await saving;
     if ("refused" in outcome) {
       dispatch({ type: "refused" });
-      say(outcome.refused);
+      setRefused({ draft: state.draft, why: outcome.refused });
       return;
     }
     dispatch({ type: "save" });
@@ -161,8 +164,7 @@ export function PickTeamPage({
   };
   return (
     <>
-      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} withSeries={withSeries} />
-      {toast}
+      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} refused={refused?.draft === state.draft ? refused.why : undefined} withSeries={withSeries} />
       <LeaveGuard unsaved={canSave(state) && !keptForLogIn} />
     </>
   );

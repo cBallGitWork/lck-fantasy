@@ -1,4 +1,4 @@
-import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, orNone, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
+import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, orNone, OutlinedKey, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, ROLE_NAME } from "../../rift";
 import type { PickPlayer, PickStats } from "./fixtures";
@@ -67,15 +67,15 @@ function CardKeys({ state, player: p, dispatch }: CardProps) {
       {captain === p.id ? (
         <CaptainState />
       ) : (
-        <button type="button" className="pick-team__key key-outlined" onClick={() => dispatch({ type: "makeCaptain", id: p.id })}>
+        <OutlinedKey className="pick-team__key" onClick={() => dispatch({ type: "makeCaptain", id: p.id })}>
           {markKey("C", false)}
-        </button>
+        </OutlinedKey>
       )}
       {second && secondCaptain === p.id && <CaptainState word={secondCaptainKey(true)} />}
       {second && captain !== p.id && secondCaptain !== p.id && (
-        <button type="button" className="pick-team__key key-outlined" onClick={() => dispatch({ type: "makeSecondCaptain", id: p.id })}>
+        <OutlinedKey className="pick-team__key" onClick={() => dispatch({ type: "makeSecondCaptain", id: p.id })}>
           {secondCaptainKey(false)}
-        </button>
+        </OutlinedKey>
       )}
       {full}
     </>

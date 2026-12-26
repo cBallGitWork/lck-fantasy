@@ -22,7 +22,9 @@ const Series = ({ fixtures }: { fixtures: readonly Fixture[] }) => (
     {fixtures.map(({ day, opponent }) => (
       <span key={`${day} ${opponent}`} className="transfers__one-series">
         <span className="transfers__day">{day}</span>{" "}
-        <Crest team={opponent} size="crestCell" />
+        <span aria-hidden="true">
+          <Crest team={opponent} size="crestCell" />
+        </span>
         <b>{opponent}</b>
       </span>
     ))}
@@ -62,7 +64,7 @@ function PlayerRow(props: RowProps) {
         <Place {...slotWords(slot, p.role)} benchOrder={benchOrder} />
         <ShirtTile team={p.team} size="row" className="transfers__mine-shirt" />
         <span className="transfers__person">
-          <PlayerName team={p.team} name={p.name} className="transfers__name" classes={{ bar: "transfers__name-bar" }} />
+          <PlayerName team={p.team} name={p.name} className="transfers__name transfers__mine-name" classes={{ bar: "transfers__name-bar", name: "transfers__mine-nick" }} />
           {isNew(holder) && (
             <b className="transfers__chip">
               {WORDS.buying} {inFor(outName(slot))}

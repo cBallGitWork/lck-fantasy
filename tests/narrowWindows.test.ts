@@ -31,6 +31,9 @@ afterAll(async () => {
   await app?.close();
 }, START_TIMEOUT);
 
+/** The page as its new width draws it: two frames on, once React has swapped what a phone draws another way (usePhone.ts). */
+const redrawn = (page: Page) => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
 async function open(url: string, viewport: { width: number; height: number }): Promise<Page> {
   const page = await app.browser.newPage({ viewport });
   await page.goto(app.base + url, { waitUntil: "networkidle" });
@@ -179,6 +182,7 @@ test("the player card, the coach card, Compare and Transfers in one column: ever
     const page = await open(state.url, ZOOMED);
     for (const width of ONE_COLUMN) {
       await page.setViewportSize({ width, height: ZOOMED.height });
+      await redrawn(page);
       const at = `${state.page}/${state.state} at ${width}`;
       const isCard = ["player-card", "coach-card"].includes(state.page);
       // A card's tabs are pressed as a visitor does, and each tab's body is read; Compare and Transfers are read as they open.

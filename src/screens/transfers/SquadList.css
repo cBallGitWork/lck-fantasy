@@ -9,7 +9,7 @@
 .transfers__mine,
 .transfers__row.transfers__row--sold {
   display: grid;
-  grid-template-columns: clamp(var(--m-transfers-place-close), calc((100cqw - var(--m-transfers-close)) * 999), var(--m-transfers-place)) var(--m-target-phone) minmax(0, 1fr) var(--m-transfers-col-price) var(--m-transfers-squad-points) clamp(var(--m-transfers-col-series-close), calc((100cqw - var(--m-transfers-close)) * 999), var(--m-transfers-col-series));
+  grid-template-columns: clamp(var(--m-transfers-place-close), calc((100cqw - var(--m-transfers-close)) * 999), var(--m-transfers-place)) var(--m-target-phone) minmax(0, 1fr) var(--m-transfers-squad-price) var(--m-transfers-squad-points) clamp(var(--m-transfers-col-series-close), calc((100cqw - var(--m-transfers-close)) * 999), var(--m-transfers-col-series));
   align-items: center;
   column-gap: var(--s-1);
 }
@@ -72,8 +72,15 @@
   gap: var(--m-rule-heavy);
   justify-items: start;
   min-width: 0;
-  padding-left: var(--s-1);
   text-align: left;
+}
+/* His name keeps to its column, a step smaller where the column is narrow; the longest breaks before it meets the price. */
+.transfers__mine-name {
+  gap: var(--s-1);
+}
+.transfers__mine-nick {
+  font-size: clamp(var(--size-label), calc((100cqw - var(--m-transfers-close)) * 999), var(--size-body));
+  overflow-wrap: anywhere;
 }
 /* What is happening to him, `Selling` or `Buying for Canyon`, on the band's colour. */
 .transfers__chip {
@@ -99,6 +106,7 @@
   white-space: nowrap;
 }
 .transfers__one-series > :nth-child(2) {
+  display: grid;
   justify-self: center;
 }
 .transfers__day {
@@ -128,6 +136,10 @@
   display: flex;
   align-items: center;
   gap: var(--s-3);
+}
+/* Why he can't come back, clear of the frame. */
+.transfers__row--sold > .transfers__row-warned {
+  margin-left: var(--s-2);
 }
 .transfers__bench {
   display: flex;

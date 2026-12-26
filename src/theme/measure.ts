@@ -670,11 +670,12 @@ export const measure = {
   /** What stands over the list. */
   transfersOver: 195,
   /** The squad's rows: a player's place, with his role's icon over it where the squad has no room for the two side by side; his two
-   *  series, closer there too; his points; the bench's strip. */
+   *  series, closer there too; his price and points; the bench's strip. */
   transfersPlace: 104,
   transfersPlaceClose: 64,
-  transfersColSeries: 208,
-  transfersColSeriesClose: 196,
+  transfersColSeries: 204,
+  transfersColSeriesClose: 192,
+  transfersSquadPrice: 68,
   transfersSquadPoints: 44,
   transfersBench: 28,
   /** The tapped player's card: its line of figures. */

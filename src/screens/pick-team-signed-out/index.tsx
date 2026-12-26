@@ -17,25 +17,14 @@ import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
-import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
-import { EMPTY_SQUAD, guestPlayersOf } from "./pick";
+import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
+import { keptSquad } from "./keptSquad";
+import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
-
-/** The squad this browser kept, or none; a kept squad that can't be read is said, then forgotten (spec/09). */
-const keptSquad = () =>
-  withStorage((storage) => {
-    const kept = readGuestSquad(storage, COMPETITION_ID);
-    if (kept.kept === "squad") return kept.squad;
-    if (kept.kept === "unreadable") {
-      console.error(`The kept guest squad couldn't be read (${kept.reason}); starting empty.`);
-      forgetGuestSquad(storage);
-    }
-    return EMPTY_SQUAD;
-  }, EMPTY_SQUAD);
 
 /** The account has a team: its guest squad, favourite team and invite have done their work. */
 const forgetKept = () =>

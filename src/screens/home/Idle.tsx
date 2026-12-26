@@ -12,7 +12,7 @@ const iconOf = (role: SlotKey) => <RoleIcon role={role} solid unread />;
  * The object with nothing live (approved/home/, What binds 3, 9 and 18): `Week N lineup` on its band, the seven
  * starters in one row, then the bench in its order. A played buff is a tag by the title. `week` is the week's series,
  * where they are the lineup's week's, so each starter's series carry their day; `doubts` the starters who may not play.
- * With no team saved for the split the slots stand empty (spec/03).
+ * With no team saved for the split, the nine waiting on Pick your squad tagged `Not saved`, else empty slots (spec/03, spec/12).
  */
 export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; buff?: PlayedBuff; week?: readonly SeriesRow[]; doubts: readonly Doubt[] }) {
   const title = lineupTitle(data.lineupWeek);
@@ -29,6 +29,7 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
       <SectionHead band>
         {title}
         {buff && <Tag>{buff.name}</Tag>}
+        {data.unsaved && <Tag>{WORDS.notSaved}</Tag>}
       </SectionHead>
       <div className="home__slots">
         {data.lineup.map((p) => (

@@ -43,7 +43,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(cssRule(css, ".pick-team-signed-out__money")).not.toMatch(/background|box-shadow/);
   });
 
-  test("the empty squad, in the picture's order: the head, 0 of 9, the whole budget, Auto-fill alone, seven empty starters, the bench, the list on All roles, then Save team off with 9 to pick", () => {
+  test("the empty squad, in the picture's order: the head, 0 of 9, the whole budget, Auto-fill and Save team off, seven empty starters, the bench, the list on All roles", () => {
     const out = text(<FrontDoor {...props} />);
     expectInOrder(out, [
       "Stats",
@@ -57,6 +57,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       "Budget ₩100.0m",
       "Team cap 0 / 2",
       "Auto-fill",
+      "Save team",
       ...["Top", "Jungle", "Mid", "Bot", "Support", "Flex", "Any role", "Coach"],
       "Bench",
       "1Any role",
@@ -66,8 +67,6 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       "Sort",
       "Team",
       "GEN Chovy",
-      "9 to pick",
-      "Save team",
     ]);
     expect(out).not.toContain("Reset");
     expect(out).not.toContain("Pick Team");
@@ -150,10 +149,10 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(markup.match(/class="starter-slot [^"]*empty-slot/g)).toHaveLength(9);
   });
 
-  test("the part-picked picture: Reset beside Auto-fill, the team at the cap with its bar and crest, each pick's series, price and ×, 5 to pick, the picked not in the list", () => {
+  test("the part-picked picture: Reset beside Auto-fill, the team at the cap with its bar and crest, each pick's series, price and ×, the picked not in the list", () => {
     const page = <FrontDoor {...props} initialSquad={PART_SQUAD} />;
     const out = text(page);
-    expectInOrder(out, ["Picked 4 / 9", "Budget ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "Top", "HLE Zeus", "Wed v DK", "Sat v NS", "₩14.0m", "Jungle", "T1 Faker", "GEN Ruler", "T1 kkOma", "₩7.0m", "5 to pick"]);
+    expectInOrder(out, ["Picked 4 / 9", "Budget ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "Save team", "Top", "HLE Zeus", "Wed v DK", "Sat v NS", "₩14.0m", "Jungle", "T1 Faker", "GEN Ruler", "T1 kkOma", "₩7.0m"]);
     const markup = html(page);
     expect(markup).toMatch(/pick-team-signed-out__cap-team"><i class="team-bar[^>]*><\/i><span class="pick-team-signed-out__cap-crest"><img class="crest" [^>]*alt="T1 crest"/);
     expect(markup.match(/<button type="button" class="quiet-key quiet-key--slot" aria-label="Remove [^"]+"/g)).toHaveLength(4);
@@ -190,13 +189,13 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const page = { ...props, initialSquad: PART_SQUAD };
     const pick = (drawn: Parameters<typeof given>[0]) => given(drawn, PlayerList).onPick(player("Canyon"));
     const picked = html(<Stepped draw={() => FrontDoor(page)} steps={[pick]} />);
-    expectInOrder(plain(picked), ["Picked 5 / 9", "GEN Canyon", "4 to pick"]);
+    expectInOrder(plain(picked), ["Picked 5 / 9", "GEN Canyon"]);
     expect(picked).toContain('aria-label="Remove Canyon"');
     expect(plain(picked)).toContain("Canyon added");
     const remove = (drawn: Parameters<typeof given>[0]) =>
       (given(drawn, StarterSlot, (slot) => slot.name === "Canyon").action as ReactElement<{ onClick: () => void }>).props.onClick();
     const removed = html(<Stepped draw={() => FrontDoor(page)} steps={[pick, remove]} />);
-    expectInOrder(plain(removed), ["Picked 4 / 9", "5 to pick"]);
+    expect(plain(removed)).toContain("Picked 4 / 9");
     expect(removed).toContain('aria-label="Jungle, empty"');
   });
 
@@ -225,11 +224,13 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(keria).not.toMatch(/disabled|key-off|--off|--full/);
   });
 
-  test("the save bar is pinned to the window's foot: how many are left, then Save team, the page's one filled key (What binds 12)", () => {
+  test("Save team, the page's one filled key, stands over the squad beside Auto-fill, with no save bar; off without a reason, as Picked says how many are left (What binds 12)", () => {
     const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
-    expect(markup).toMatch(/<div class="save-bar"><div class="save-bar__row" role="group" aria-label="Save"><span class="save-bar__count">5 to pick<\/span><span class="save-bar__key">/);
+    expect(markup).not.toContain('class="save-bar');
     expect(markup.match(/main-action__key/g)).toHaveLength(1);
-    expect(markup.indexOf("save-bar")).toBeGreaterThan(markup.indexOf("pick-team-signed-out__rows"));
+    const keys = markup.slice(markup.indexOf('class="pick-team-signed-out__keys"'), markup.indexOf('class="pick-team-signed-out__slots"'));
+    expect(keys).toMatch(/disabled="">Save team/);
+    expect(plain(keys)).not.toContain("to pick");
   });
 
   test("on a phone the keys are 44 high side by side, the slots are rows with the bench past a strong rule, and the list follows the bench with a chip an icon over its name (What binds 16 and 17)", () => {

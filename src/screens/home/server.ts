@@ -20,6 +20,7 @@ import { shownWeek, type ShownSeries, type ShownWeek, type ToCome } from "../../
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
 import { doesOf, heldOf, needsNewTeam, splitName, type OnSale, type ServerWeek } from "../../server/week";
 import { headFigures, wholePct, type WeekFigures } from "../../server/weekFigures";
+import { guestPlayerOf, leftToPick, possible, stillListed } from "../pick-team-signed-out/pick";
 import { firstDeadlines, nextDeadlines, type Deadline } from "./deadlines";
 import type { HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeShared, HomeWeek, InSeries, PlayedBuff, WeekPick } from "./types";
 
@@ -30,6 +31,8 @@ export interface HomeReads {
   played: { week: MyWeek; games: ShownWeek; figures: WeekFigures | null } | null;
   open: { week: ServerWeek; schedule: readonly WeekSeries[] } | null;
   onSale: OnSale;
+  /** The squad this browser kept from Pick your squad, part-picked or whole. */
+  kept?: Squad;
   leagues: readonly MyLeague[];
   tableOf: (league: string) => Standings | null | undefined;
   /** Who you follow, with the latest gameweek's feed. */
@@ -115,8 +118,8 @@ function leaguesOf({ leagues, tableOf, overallSplit }: HomeReads): Pick<HomeShar
 }
 
 /** The seven starters and the bench, each with his opponents in `series`. */
-function lineupOf(squad: Squad, armband: Armband, buff: PlayedBuff | undefined, nameOf: (pick: SquadPick) => string, series: readonly (ShownSeries | ToCome)[]): Pick<HomeIdleData, "lineup" | "bench" | "lineupBuff"> {
-  const captains = new Set(captainsOf(armband).map(playerKey));
+function lineupOf(squad: Squad, armband: Armband | null, buff: PlayedBuff | undefined, nameOf: (pick: SquadPick) => string, series: readonly (ShownSeries | ToCome)[]): Pick<HomeIdleData, "lineup" | "bench" | "lineupBuff"> {
+  const captains = new Set((armband ? captainsOf(armband) : []).map(playerKey));
   const times = coachTimes(buff);
   const card = (pick: SquadPick) => ({
     name: nameOf(pick),
@@ -131,6 +134,15 @@ function lineupOf(squad: Squad, armband: Armband, buff: PlayedBuff | undefined, 
     }),
     bench: squad.bench.map((pick) => ({ role: RIFT_SLOT_OF[pick.role], ...card(pick) })),
   };
+}
+
+/** The whole squad waiting on Pick your squad for a new split's Save team, as today's list has it; none part-picked. Its
+ *  Captain is given on saving. */
+function waitingOf({ kept, onSale }: HomeReads, week: ServerWeek): Squad | null {
+  if (kept === undefined || !needsNewTeam(week)) return null;
+  const players = onSale.map(guestPlayerOf);
+  const squad = stillListed(possible(kept, players, week.rules.squad), players);
+  return leftToPick(squad, week.rules.squad) === 0 ? squad : null;
 }
 
 /** Your nine who have played in the live series, with their points in it. */
@@ -208,7 +220,12 @@ export function homeOf(reads: HomeReads): HomeData {
   const { week, schedule } = open;
   const { toCome } = shownWeek({ final: false, series: [] }, [], schedule, 0);
   const own = { ...base, series: { week: week.gameweek, rows: rowsOf(toCome) }, state: "idle" as const, lineupWeek: week.gameweek };
-  if (week.startsAnew) return { ...own, lineup: [], bench: [] };
+  if (week.startsAnew) {
+    const waiting = waitingOf(reads, week);
+    if (waiting === null) return { ...own, lineup: [], bench: [] };
+    const listed = new Map(onSale.map((pick) => [pickKey(pick), pick.name]));
+    return { ...own, unsaved: true, ...lineupOf(waiting, null, undefined, (pick) => listed.get(pickKey(pick)) ?? pick.id, toCome) };
+  }
   const names = new Map(heldOf(week, onSale).map(({ pick, name }) => [pickKey(pick), name]));
   return { ...own, ...lineupOf(week.squad, week.armband, base.deadline?.buff, (pick) => names.get(pickKey(pick)) ?? pick.id, toCome) };
 }

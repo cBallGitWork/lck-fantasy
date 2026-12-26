@@ -7,6 +7,7 @@ import {
   Crest,
   FactMark,
   FinalTag,
+  FoldPanel,
   LinkGo,
   ListRow,
   NONE,
@@ -16,6 +17,7 @@ import {
   pointsOf,
   SeriesMirror,
   SeriesResult,
+  Strip,
   Tag,
   VERSUS,
   weekName,
@@ -36,7 +38,7 @@ import { FACT_WORD, sentWord, seriesTitle, weekSoFar, WORDS } from "./words";
  */
 export function WeekBlock({ week }: { week: HomeWeek }) {
   return (
-    <Panel title={weekName(week.week)} go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__block home__week">
+    <Panel band title={weekName(week.week)} go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__block home__week">
       <div className="home__status">
         <p className="home__status-side">
           <span>{WORDS.average}</span> <b className="num">{week.average ?? NONE}</b>
@@ -70,16 +72,16 @@ function FactRow({ kind, who, children }: { kind: FactKind; who: Named; children
 
 /**
  * All managers (What binds 7), the same for everyone: the last finished week's Star and Flop, each with points and
- * effective ownership, under a band naming that week, none until Week 1 is final; then Most captained as a share and
+ * effective ownership, under a strip naming that week, none until Week 1 is final; then Most captained as a share and
  * Most bought and Most sold as counts, each under the week it is of.
  */
 export function AllManagers({ weeks, starFlop }: { weeks: ManagersWeek[]; starFlop?: HomeWeek["starFlop"] }) {
   const picks = starFlop ? [...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })), ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick }))] : [];
   return (
-    <Panel title={WORDS.allManagers} className="home__block home__managers">
+    <Panel band title={WORDS.allManagers} className="home__block home__managers">
       {starFlop && (
         <div className="home__group" role="group" aria-label={weekName(starFlop.week)}>
-          <h3 className="home__label home__band">{weekName(starFlop.week)}</h3>
+          <Strip as="h3" className="home__label">{weekName(starFlop.week)}</Strip>
           {picks.map(({ kind, pick }) => (
             <FactRow key={`${kind}-${pick.name}`} kind={kind} who={pick}>
               <span className="home__fact-two">
@@ -98,7 +100,7 @@ export function AllManagers({ weeks, starFlop }: { weeks: ManagersWeek[]; starFl
         const name = w.soFar ? weekSoFar(w.week) : weekName(w.week);
         return (
           <div key={w.week} className="home__group" role="group" aria-label={name}>
-            <h3 className="home__label home__band">{name}</h3>
+            <Strip as="h3" className="home__label">{name}</Strip>
             {w.facts.map((f) => (
               <FactRow key={f.kind} kind={f.kind} who={f}>
                 <b className="num">{f.kind === "captained" ? pct(f.value) : count(f.value)}</b>
@@ -130,12 +132,12 @@ function starterIn(starter: Starter, series: SeriesRow, doubts: readonly Doubt[]
 
 /**
  * The week's series (What binds 10), mirrored about each one's time, or its score once it has one. `starters` are
- * your lineup's, where the series are its week's: each stands by his team in the series he plays.
+ * your lineup's, where the series are its week's: each stands by his team in the series he plays. A phone starts it shut.
  */
 export function WeekSeries({ week, rows, starters = [], doubts }: { week: number; rows: readonly SeriesRow[]; starters?: readonly Starter[]; doubts: readonly Doubt[] }) {
   const title = seriesTitle(week);
   return (
-    <Panel title={title} className="home__block home__series">
+    <FoldPanel title={title} className="home__block home__series">
       <SeriesMirror
         series={rows.map((s) => ({
           id: s.id,
@@ -147,14 +149,14 @@ export function WeekSeries({ week, rows, starters = [], doubts }: { week: number
           starters: starters.filter((p) => p.team === s.home || p.team === s.away).map((p) => starterIn(p, s, doubts)),
         }))}
       />
-    </Panel>
+    </FoldPanel>
   );
 }
 
 /** Each league's rank, a plain number, and its move (What binds 8); Overall is left out, since the head shows it. */
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
-    <Panel title={WORDS.leagues} go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__block home__leagues">
+    <Panel band title={WORDS.leagues} go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__block home__leagues">
       {leagues.map((l) => (
         <ListRow key={l.id} name={l.name} figure={<span className="num">{l.rank === null ? NONE : count(l.rank)}</span>} move={l.move} />
       ))}
@@ -215,6 +217,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
 export function Following({ following, sent, onCheer }: { following: HomeFollowing } & Cheering) {
   return (
     <Panel
+      band
       title={WORDS.following}
       sub={
         <>

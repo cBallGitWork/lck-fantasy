@@ -1,5 +1,5 @@
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { captainHint, DOT, Hint, HINTS, money, oneDecimal, orNone, StarterSlot, type SlotState } from "../../parts";
+import { captainHint, DOT, Hint, HINTS, money, oneDecimal, orNone, SectionHead, StarterSlot, type SlotState } from "../../parts";
 import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { isCaptain, seriesLines, type ViewProps } from "./format";
@@ -75,9 +75,9 @@ export function Bench(props: ViewProps) {
   const stateOf = slotState(props);
   return (
     <section className="pick-team__bench" aria-labelledby="pick-team-bench">
-      <h2 className="pick-team__label" id="pick-team-bench">
+      <SectionHead band id="pick-team-bench">
         {WORDS.bench}
-      </h2>
+      </SectionHead>
       <div className="pick-team__bench-rows">
         {BENCH_SLOTS.map((slot, i) => (
           <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} stateOf={stateOf} />

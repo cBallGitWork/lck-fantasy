@@ -1,5 +1,5 @@
 import { useReducer, useState, type ReactNode } from "react";
-import { cx, DeadlineHead, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { cx, DeadlineHead, FoldPanel, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
 import { DoubleCaptainOn } from "../../rift";
 import { RiftBench, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -52,12 +52,9 @@ export function PickTeamView({ data, state, dispatch, locked = false, withSeries
             </>
           )}
           {data.series.length > 0 && (
-            <section className="pick-team__series" aria-labelledby="pick-team-series">
-              <h2 className="pick-team__label" id="pick-team-series">
-                {weekSeries(data.weekNumber)}
-              </h2>
+            <FoldPanel title={weekSeries(data.weekNumber)} className="pick-team__series">
               <SeriesMirror columns series={data.series.map(({ id, day, local, home, away }) => ({ id, day, local, home, away }))} />
-            </section>
+            </FoldPanel>
           )}
         </div>
         <div className="pick-team__side">

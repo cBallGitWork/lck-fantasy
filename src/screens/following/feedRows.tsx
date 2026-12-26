@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Time, usePhone, weekName } from "../../parts";
+import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Strip, Time, usePhone, weekName } from "../../parts";
 import { captainNote, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem } from "./feed";
 import { Who } from "./Who";
 import { more, named, sent, transfersWord, WORDS } from "./words";
@@ -14,16 +14,16 @@ export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingD
   if (series.length === 0 && deadline.length === 0) return null;
   return (
     <section className="following__week">
-      <SectionHead className="following__section" note={state ? <FinalTag final={!week.notFinal} chip /> : undefined}>
+      <SectionHead band note={state ? <FinalTag final={!week.notFinal} chip /> : undefined}>
         {weekName(week.week)}
       </SectionHead>
       {series.map((item) => (
         <SeriesRow key={item.id} item={item} multiplier={data.captainMultiplier} cheerKey={key(item)} />
       ))}
       {week.deadline && deadline.length > 0 && (
-        <p className="following__deadline">
+        <Strip className="following__strip">
           <Deadline {...week.deadline} />
-        </p>
+        </Strip>
       )}
       {deadline.map((item) => (
         <DeadlineRow key={item.id} item={item} cheerKey={key(item)} />

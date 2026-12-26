@@ -1,4 +1,4 @@
-import { BUFF_KEYS, BuffCard, MainAction, Modal, SheetKeys, type BuffState } from "../../parts";
+import { BUFF_KEYS, BuffCard, MainAction, Modal, SectionHead, SheetKeys, type BuffState } from "../../parts";
 import type { PickBuffInfo } from "./fixtures";
 import type { ViewProps } from "./format";
 import { buffAsk, WORDS } from "./words";
@@ -19,9 +19,9 @@ export function Buffs({ data, state, dispatch }: ViewProps) {
   const asked = data.buffs.find((b) => b.here === state.asking);
   return (
     <section className="pick-team__buffs" aria-labelledby="pick-team-buffs">
-      <h2 className="pick-team__label" id="pick-team-buffs">
+      <SectionHead band id="pick-team-buffs" className="pick-team__buffs-head">
         {WORDS.buffs}
-      </h2>
+      </SectionHead>
       <div className="pick-team__buff-list">
         {data.buffs.map((b) => (
           <BuffCard

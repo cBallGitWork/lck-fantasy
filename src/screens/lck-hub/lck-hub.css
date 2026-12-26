@@ -349,10 +349,7 @@
 
 /* News (What binds 7): its head level with the tabs' row; each headline a ruled row, its picture at the left. */
 .lck-hub__news-head {
-  align-items: center;
-  height: var(--m-schedule-bar);
-  margin-bottom: 0;
-  border-bottom: var(--m-rule) solid var(--rule);
+  margin-top: var(--s-5);
 }
 .lck-hub__news-head .lck-hub__note {
   margin-left: auto;
@@ -394,7 +391,7 @@
 }
 
 /* A window narrower than the top bar's one row: the frame is 32 each side, and the page is one column, the news
-   after the list under a heavy rule. */
+   after the list. */
 @media (max-width: 1240px) {
   .lck-hub__work {
     display: block;
@@ -402,8 +399,10 @@
     padding: 0 var(--s-6);
   }
   .lck-hub__news {
-    margin-top: var(--s-5);
-    border-top: var(--m-rule-bold) solid var(--ink);
+    margin-top: var(--s-6);
+  }
+  .lck-hub__news-head {
+    margin-top: 0;
   }
   .lck-hub__news::before {
     display: none;
@@ -494,7 +493,7 @@
   .lck-hub__title .lck-hub__note {
     font-size: var(--size-sub);
   }
-  /* A day is a thin bar, its day at the left and its date at the right; then its series, ruled: record, code, crest,
+  /* A day is a strip, its day at the left and its date at the right; then its series, ruled: record, code, crest,
      time, crest, code, record and the arrow. Wide enough for two four-letter codes. The columns are the whole
      list's, each row and day taking them from it, so they line up; in a window too narrow for them a column gives
      up its spare room, down to its words, before the page would scroll sideways; the arrow's keeps the arrow's width. */
@@ -533,7 +532,7 @@
     justify-content: space-between;
     height: var(--m-schedule-day-bar);
     padding: 0 var(--s-3);
-    background: var(--bar);
+    background: var(--strip);
   }
   .lck-hub__series {
     position: relative;

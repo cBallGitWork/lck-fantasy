@@ -13,6 +13,10 @@
   color: var(--band-ink);
   font-size: var(--size-band);
 }
+/* A panel's week, tag and link take a second line on the band where they don't fit. */
+.panel__title.band {
+  padding-block: var(--s-2);
+}
 /* The air over a band, wherever something stands above it. */
 * + .section-head.band,
 * + .side-section--band,
@@ -35,6 +39,10 @@
   .band:not(.band--card) {
     margin-inline: calc(-1 * var(--s-4));
     font-size: var(--size-lead);
+  }
+  /* Its links are 44 high here, air enough. */
+  .panel__title.band {
+    padding-block: 0;
   }
 }
 

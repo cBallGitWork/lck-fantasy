@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
+import { Strip } from "../frame/Strip";
 import { cx } from "../util/cx";
 import { CAPTAIN_MARK, seriesSaid, starterSaid } from "../words";
 import { CaptainMark } from "./CaptainMark";
@@ -78,25 +79,27 @@ function byDay(series: readonly MirrorSeries[]): MirrorSeries[][] {
 
 /**
  * The week's series, by day, each mirrored about its time: code, crest, time, crest, code (approved/home/, What binds
- * 10 and 20; plate.md, Rules 13). The day is named once, at the left of its first row, a thin rule between days. A
+ * 10 and 20; plate.md, Rules 13), each day under a strip that names it. A
  * series that holds one of your starters has its time lit, his role's icon beside his team on the row's outer side,
  * and beside the icon, never on it, the Captain's small C and the warning triangle. On a phone the lit time stands
  * alone. Every row opens its Series page (spec/12, Series page). `columns` is Pick Team's (approved/pick-team/, What
  * binds 8): a column a day across the page, the day over its rows; rows by day again on a narrow window. `tight` is
- * Points' (approved/points/, What binds 9): rows closer together on a desk, as nothing beside them stretches the list.
+ * Points' (approved/points/, What binds 9): rows closer together on a desk, as nothing beside them stretches the list,
+ * the day at the left of its first row and a thin rule between days until its bands are built (#973).
  */
 export function SeriesMirror({ series, columns = false, tight = false }: { series: readonly MirrorSeries[]; columns?: boolean; tight?: boolean }) {
   return (
     <div className={cx("series-mirror", columns && "series-mirror--columns", tight && "series-mirror--tight")}>
       {byDay(series).map((day) => (
         <div key={day[0]?.id} className="series-mirror__day">
+          {!tight && <Strip className="series-mirror__day-strip">{day[0]?.day}</Strip>}
           {day.map((one, i) => {
             const home = sideOf(one, "home");
             const away = sideOf(one, "away");
             const yours = home.length + away.length > 0;
             return (
               <div key={one.id} className="series-mirror__row">
-                <span className="series-mirror__day-name">{i === 0 ? one.day : ""}</span>
+                {tight && <span className="series-mirror__day-name">{i === 0 ? one.day : ""}</span>}
                 <Starters starters={home} side="home" />
                 <GoLink go={seriesGo(one.id)} className="series-mirror__go" label={seriesSaid(one.home, one.away, `${one.day} ${one.local}`)}>
                   <b className="series-mirror__code series-mirror__code--home">{one.home}</b>

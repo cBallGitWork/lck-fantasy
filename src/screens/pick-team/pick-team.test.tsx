@@ -421,7 +421,7 @@ test("the live region says Saved on a save and the new Captain on Make Captain; 
 
 test("each buff is a heading under the Buffs section's, and Play names its buff; one played in an earlier week says which", () => {
   const out = html(view(PICK_TEAM_STATES.slots));
-  expect(out).toContain('<section class="pick-team__buffs" aria-labelledby="pick-team-buffs"><h2 class="pick-team__label" id="pick-team-buffs">Buffs</h2>');
+  expect(out).toMatch(/<section class="pick-team__buffs" aria-labelledby="pick-team-buffs"><h2 id="pick-team-buffs" class="[^"]*\bband\b[^"]*">Buffs<\/h2>/);
   expect(out).toMatch(/<h3 class="buff-card__name"><span class="hint"[^>]*>Double Captain/);
   expect(out).toContain('aria-label="Play Double Captain"');
   const played = { ...PICK_TEAM_DATA, buffs: PICK_TEAM_DATA.buffs.map((b) => (b.here === "doubleCaptain" ? { ...b, playedWeek: 2 } : b)) };

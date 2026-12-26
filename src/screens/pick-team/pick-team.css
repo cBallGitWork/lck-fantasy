@@ -1,17 +1,6 @@
 /* Pick Team (docs/design/approved/pick-team/), every value a token. The phone is the theme's `measure.phone`
    (a media query can't read a token). */
 
-/* A section's name: display capitals over its rows. */
-.pick-team__label {
-  margin-bottom: var(--s-3);
-  font-family: var(--font-display);
-  font-size: var(--size-body);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-  text-transform: uppercase;
-}
-
 /* The work area, under a heavy rule the page's width (What binds 2): the starters, the bench and the week's series
    at the left; at the right, past a thin rule, the card's column, which narrows before the starters do. */
 .pick-team__work {
@@ -78,19 +67,13 @@
 
 /* The bench (What binds 7): its name, then its two thin rows side by side. */
 .pick-team__bench {
-  margin-top: var(--s-5);
-  padding-top: var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
+  margin-top: var(--s-6);
 }
 .pick-team__bench-rows {
+  margin-top: var(--s-2);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--s-3);
-}
-
-/* The week's series (What binds 8): a column a day. */
-.pick-team__series {
-  margin-top: var(--s-6);
 }
 
 /* The buffs (What binds 11): two ruled rows under the card. */
@@ -203,7 +186,7 @@
     row-gap: var(--s-5);
   }
 }
-/* The phone (What binds 14 to 19): the slots short rows, the bench under a heavy rule;
+/* The phone (What binds 14 to 19): the slots short rows, the bench on its band;
    the buffs two cells side by side; the card gives way to the tapped player's row in the foot. */
 @media (max-width: 600px) {
   .pick-team__work {
@@ -221,12 +204,7 @@
     border-bottom: var(--m-rule) solid var(--rule);
   }
   .pick-team__bench {
-    padding-top: var(--s-2);
-    border-top: var(--m-rule-heavy) solid var(--ink);
-  }
-  .pick-team__bench .pick-team__label {
-    margin: 0 var(--s-1) var(--s-2);
-    font-size: var(--size-label);
+    padding: 0 var(--s-1);
   }
   .pick-team__bench-rows {
     border-bottom: var(--m-rule) solid var(--rule);
@@ -244,7 +222,7 @@
     border: solid var(--rule);
     border-width: var(--m-rule) 0;
   }
-  .pick-team__buffs > .pick-team__label {
+  .pick-team__buffs-head {
     display: none;
   }
   .pick-team__buff-list {

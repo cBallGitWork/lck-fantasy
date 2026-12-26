@@ -100,16 +100,7 @@
   border-left: var(--m-rule) solid var(--rule);
 }
 .following__week + .following__week {
-  margin-top: var(--s-5);
-  padding-top: var(--s-5);
-  border-top: var(--m-rule) solid var(--rule);
-}
-/* A section's head: the week's state chip, or a count, level with its name. */
-.following__work .following__section {
-  align-items: center;
-}
-.following__work .following__section--close {
-  margin-bottom: var(--s-2);
+  margin-top: var(--s-6);
 }
 /* A head's count, beside its name. */
 .following__note {
@@ -139,6 +130,8 @@
   column-gap: var(--s-5);
   align-items: center;
   padding: var(--s-4) 0;
+}
+.following__item + .following__item {
   border-top: var(--m-rule) solid var(--rule);
 }
 .following__item .following__who {
@@ -236,11 +229,10 @@
 .following__sum {
   font-size: var(--size-sub);
 }
-/* The week's deadline, said once: a dated quiet line over that week's deadline rows. */
-.following__deadline {
-  padding: var(--s-3) 0;
-  border-top: var(--m-rule) solid var(--rule);
+/* A group's strip: the week's deadline, said once, over its deadline rows; the week over the cheers and jeers. */
+.following__strip {
   font-size: var(--size-sub);
+  font-weight: var(--w-bold);
   line-height: var(--lh-tight);
 }
 /* A deadline row: the transfers as a figure, the buff as its icon and name or the points taken on its chip; the
@@ -359,6 +351,8 @@
 }
 .following__request {
   padding: var(--s-3) 0 var(--s-4);
+}
+.following__request + .following__request {
   border-top: var(--m-rule) solid var(--rule);
 }
 .following__request-keys {
@@ -376,14 +370,6 @@
 /* The cheers and jeers you received this week, under Requests: plain rows (kind, line, sender). */
 .following__received {
   margin-top: var(--s-5);
-  padding-top: var(--s-5);
-  border-top: var(--m-rule) solid var(--rule);
-}
-.following__received-week {
-  margin-bottom: var(--s-2);
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-  line-height: var(--lh-tight);
 }
 .following__cheer {
   display: grid;
@@ -391,6 +377,8 @@
   gap: var(--s-2) var(--s-4);
   align-items: center;
   padding: var(--s-3) 0;
+}
+.following__cheer + .following__cheer {
   border-top: var(--m-rule) solid var(--rule);
 }
 .following__line {
@@ -561,16 +549,7 @@
     border-left: 0;
   }
   .following__feed {
-    margin-top: var(--s-4);
-    border-top: var(--m-rule-bold) solid var(--ink);
-  }
-  .following__week,
-  .following__week + .following__week {
-    margin: 0;
-    padding: var(--s-5) 0 var(--s-2);
-  }
-  .following__week + .following__week {
-    border-top: var(--m-rule-bold) solid var(--ink);
+    margin-top: var(--s-5);
   }
 }
 /* The phone (What binds 12 to 15): the way back, 44 high; the counts across the width on the backdrop; Requests one
@@ -607,15 +586,14 @@
     font-size: var(--size-body);
   }
   .following__side {
-    padding-top: 0;
+    padding-top: var(--s-3);
   }
   .following__requests-key {
     display: flex;
     align-items: center;
     gap: var(--s-3);
     width: 100%;
-    min-height: var(--m-list-row);
-    font-size: var(--size-body);
+    min-height: var(--m-band);
     text-transform: inherit;
     letter-spacing: inherit;
   }
@@ -628,10 +606,6 @@
     font-family: var(--font-sans);
     font-size: var(--size-head);
     font-weight: var(--w-heavy);
-  }
-  .following__received {
-    margin-top: 0;
-    padding-top: var(--s-4);
   }
   .following__cheer {
     grid-template-columns: var(--m-following-kind-phone) minmax(0, 1fr);

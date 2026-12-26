@@ -66,10 +66,9 @@ describe("a series live (home.html)", () => {
     expect(out).not.toContain("Double Captain");
   });
 
-  test("names a day once, on its first series, in the mirrored list", () => {
-    const days = LIVE.match(/<span class="series-mirror__day-name">(Wed|Thu|Fri|Sat|Sun)?<\/span>/g);
-    expect(days).toHaveLength(10);
-    expect(days?.filter((d) => d.includes("name\"><"))).toHaveLength(5);
+  test("names each day once, on a strip over its series, in the mirrored list", () => {
+    const days = [...LIVE.matchAll(/<div class="strip series-mirror__day-strip">([^<]*)<\/div>/g)].map((m) => m[1]);
+    expect(days).toEqual(["Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
 
   test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {

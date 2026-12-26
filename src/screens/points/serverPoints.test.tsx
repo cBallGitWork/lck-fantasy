@@ -59,8 +59,12 @@ describe("the week, scored", () => {
     expect(data()).toMatchObject({ total: 18, final: false });
     const final = data({}, { final: true });
     expect(final).toMatchObject({ total: 24, final: true });
-    expect(final.bench[0]).toMatchObject({ counts: true, points: 6 });
-    expect(starter(final, "flex")).toMatchObject({ points: undefined, counts: false, satOut: true });
+    // He stands in the slot he fills, and the starter he replaced takes his place on the bench (spec/12, Points).
+    expect(starter(final, "flex")).toMatchObject({ name: "Bidi", plays: "mid", counts: true, points: 6, autoSub: true });
+    expect(final.bench[0]).toMatchObject({ name: "Siwoo", points: undefined, counts: false, satOut: true, autoSub: true });
+    expect([...final.starters, ...final.bench].filter((one) => one.autoSub)).toHaveLength(2);
+    // Swapping their places changes no points: the total is the starters' as shown, less the hit.
+    expect(final.starters.reduce((all, one) => all + (one.points ?? 0), 0) - (final.hit?.points ?? 0)).toBe(final.total);
   });
 
   test("spec/06: the bench counts under Bench Boost, and both Captains take Double Captain's multiplier", () => {
@@ -237,7 +241,7 @@ describe("the page", () => {
   });
 
   test("a finished week says who didn't play, on his slot and in his week", () => {
-    const out = text(<PointsPage data={{ ...data({}, { final: true }), leagues: [], tierGaps: { promote: null, demote: null } }} open="Canyon" />);
+    const out = text(<PointsPage view="slots" data={{ ...data({}, { final: true }), leagues: [], tierGaps: { promote: null, demote: null } }} open="Canyon" />);
     expect(out).toContain(`Canyon${WORDS.didntPlay}—`);
     expectInOrder(out, ["24Final", `Full card ›${WORDS.didntPlay}—`, "Bench"]);
   });

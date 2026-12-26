@@ -325,6 +325,9 @@ export const DEADLINE = WORDS.deadline;
 /** The swap mark on a player the tapped one can swap with, for a screen reader. */
 export const SWAP_MARK = "Can swap";
 
+/** The same mark on Points, on a bench player who came on and the starter he replaced, for a screen reader (spec/12, Points). */
+export const AUTO_SUB_MARK = "Auto-sub";
+
 /** One of your starters beside his team in the week's series, as a screen reader says him: `T1 Faker, Mid, Captain, Not starting`. */
 export const starterSaid = (team: string, name: string, facts: readonly string[]) => [`${team} ${name}`, ...facts].join(", ");
 

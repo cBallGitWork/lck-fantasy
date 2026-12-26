@@ -92,8 +92,8 @@ test("Weeks 1 and 2 add up: each total its starters', the Captain's ×1.5 rounde
     "Killer Peyz 18",
   ]);
   // A final week: Weeks 1 and 2 have no lines, so the rows show W or L and points.
-  const out = text(<PointsPage data={w2} />).split("Full card ›")[0]!;
+  const out = text(<PointsPage view="slots" data={w2} />).split("Full card ›")[0]!;
   expect(out).toContain("T1 Faker MidCCaptain");
-  const coach = text(<PointsPage data={w2} open="kkOma" />).split("T1 kkOma CoachFull card ›")[1]!;
+  const coach = text(<PointsPage view="slots" data={w2} open="kkOma" />).split("T1 kkOma CoachFull card ›")[1]!;
   expectInOrder(coach, ["15", "v DNS › W 2–07", "GameScoredPts", "G1W2", "G2W2", "Series win+3", "v BFX › W 2–18", "G1W2", "G2L0", "G3W3", "Series win+3", "Bench"]);
 });

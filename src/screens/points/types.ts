@@ -59,6 +59,8 @@ export interface PointsPlayer {
   satOut: boolean;
   /** His points count towards the total: false for a bench player with no Bench Boost and no auto-sub (spec/12, Points). */
   counts: boolean;
+  /** An auto-sub: a bench player in the slot he came on for, or the starter he replaced on the bench (spec/12, Points). */
+  autoSub?: boolean;
   series: PointsSeries[];
 }
 

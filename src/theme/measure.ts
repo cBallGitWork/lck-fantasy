@@ -29,6 +29,9 @@ export const measure = {
   weekTileShirt: 60,
   weekTileName: 38,
   weekTilePoints: 36,
+  /** Points' own (approved/points/, What binds 19): the points over the week's opponents; the Flex's and Coach's icon on a phone. */
+  weekTileFoot: 46,
+  weekTileIconPhone: 14,
   weekTilePhone: 88,
   weekTileBoxPhone: 56,
   weekTileShirtPhone: 44,
@@ -249,9 +252,8 @@ export const measure = {
   /** A ruled list row (Home's Leagues), and its move's column. */
   listRow: 52,
   listMove: 76,
-  /** The week's series, mirrored about its time: a row, the day's column, a team code's and the time's. */
+  /** The week's series, mirrored about its time: a row, a team code's and the time's. */
   mirrorRow: 46,
-  mirrorDay: 34,
   mirrorCode: 50,
   mirrorTime: 72,
   /** The Overall line's tier crest, on Home's head and on a phone. */
@@ -345,6 +347,19 @@ export const measure = {
   pointsCardHead: 72,
   pointsCardShirt: 66,
   pointsGame: 38,
+  /** Points' Rift view (approved/points/, What binds 18 to 22): the Rift; the head of a player's week beside it and the
+   *  shirt on its tile, and on a phone; the Captain's row; a bench cell and its shirt's tile; a phone's row of the total, and the backdrop behind it. */
+  pointsRift: 620,
+  pointsRiftHead: 76,
+  pointsRiftShirt: 70,
+  pointsRiftHeadPhone: 56,
+  pointsRiftShirtPhone: 50,
+  pointsRiftCaptain: 46,
+  pointsRiftBench: 88,
+  pointsRiftTile: 64,
+  pointsRiftStatusPhone: 92,
+  pointsRiftBackdropPhone: 108,
+  liveDot: 7,
   pointsPick: 42,
   pointsPickFact: 92,
   pointsPickPoints: 40,

@@ -75,24 +75,28 @@
   font-size: var(--size-sub);
   font-weight: var(--w-bold);
 }
-/* The letter is a figure's size, as large text: smaller, the LEC's navy falls under 4.5:1 on two tints (plate.md, Accessibility). */
+/* A won game is a solid square, a lost one an outline (What binds 23). */
 .points__game-result {
   display: grid;
   place-items: center;
   width: var(--m-points-game-result);
   height: var(--m-target);
-  background: var(--series-square);
+  box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--ink);
   color: var(--ink);
-  font-size: var(--size-head);
+  font-size: var(--size-sub);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
+}
+.points__game-result--won {
+  background: var(--ink);
+  color: var(--on-ink);
 }
 .points__game-live {
   justify-self: center;
   width: max-content;
 }
 .points__game-result:empty {
-  background: none;
+  box-shadow: none;
 }
 .points__game-champion,
 .points__game-kda {

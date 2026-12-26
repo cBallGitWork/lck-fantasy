@@ -20,8 +20,7 @@
   column-gap: var(--s-1);
   min-height: var(--m-mirror-row);
 }
-.series-mirror__day-strip,
-.series-mirror__day-name {
+.series-mirror__day-strip {
   font-size: var(--size-label);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
@@ -93,57 +92,36 @@
   height: 100%;
 }
 
-/* Points' list (approved/points/): the day at the left of its first row, its rows closer together on a desk, and what
-   stands for the time a step larger. */
-.series-mirror--tight > .series-mirror__day + .series-mirror__day {
-  margin-top: 0;
-  border-top: var(--m-rule) solid var(--rule);
+/* The side that lost (approved/points/). */
+.series-mirror__code--lost {
+  color: var(--off-ink);
+  font-weight: var(--w-regular);
 }
+/* Points' list (approved/points/): its rows closer together on a desk, and what stands for the time a step larger. */
 .series-mirror--tight .series-mirror__row {
-  grid-template-columns: var(--m-mirror-day) minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-height: var(--m-mirror-row-short);
 }
-/* As tall as it needs: a score with its tag under it makes its own row taller. */
+/* As tall as it needs: a score with its mark under it makes its own row taller. */
 .series-mirror--tight .series-mirror__time {
+  gap: var(--s-1);
   height: auto;
   padding: var(--s-1) 0;
   font-size: var(--size-body);
 }
-.series-mirror--tight .series-mirror__day-name {
-  grid-column: 1;
-}
-.series-mirror--tight .series-mirror__starters--home {
-  grid-column: 2;
-}
-.series-mirror--tight .series-mirror__go {
-  grid-column: 3;
-}
-.series-mirror--tight .series-mirror__starters--away {
-  grid-column: 4;
+/* Inside the page's sides on a phone, as its rows are. */
+.series-mirror--tight .series-mirror__day-strip {
+  margin-inline: 0;
 }
 .series-mirror--tight .series-mirror__starters:empty {
   display: none;
 }
-/* In a window narrower than the top bar's one row its column is narrow: the codes' columns give way. */
-@media (max-width: 1240px) {
-  .series-mirror--tight .series-mirror__row {
-    grid-template-columns: var(--m-mirror-day) minmax(0, 1fr);
-  }
-  .series-mirror--tight .series-mirror__go {
-    grid-template-columns: minmax(0, 1fr) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) minmax(0, 1fr);
-    grid-column: 2;
-    column-gap: var(--s-1);
-  }
-  .series-mirror--tight .series-mirror__code {
-    font-size: var(--size-body);
-  }
+.series-mirror--tight .series-mirror__go {
+  grid-template-columns: minmax(0, 1fr) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) minmax(0, 1fr);
 }
 @media (max-width: 1000px) {
   .series-mirror--tight .series-mirror__row {
     min-height: var(--m-mirror-row);
-  }
-  .series-mirror--tight .series-mirror__go {
-    column-gap: var(--s-2);
   }
 }
 
@@ -229,20 +207,11 @@
   .series-mirror--columns .series-mirror__day-strip {
     margin-inline: calc(-1 * var(--s-4));
   }
-  .series-mirror--tight .series-mirror__row {
-    grid-template-columns: var(--m-mirror-day) minmax(0, 1fr);
-  }
   .series-mirror__go {
     grid-template-columns: minmax(0, 1fr) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) minmax(0, 1fr);
   }
-  .series-mirror--tight .series-mirror__go {
-    grid-column: 2;
-  }
   .series-mirror--columns .series-mirror__go {
     grid-template-columns: minmax(0, 1fr) var(--m-crest-cell) var(--m-mirror-time) var(--m-crest-cell) minmax(0, 1fr);
-  }
-  .series-mirror__day-name {
-    font-size: var(--size-small);
   }
   .series-mirror__code {
     font-size: var(--size-body);

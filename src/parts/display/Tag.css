@@ -24,3 +24,32 @@
   line-height: var(--lh-tight);
   text-transform: uppercase;
 }
+/* The live mark (plate.md, Rules 19): a dot and the word in ink on the dark chip; bare, with no chip. */
+.live-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  background: var(--chip);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.live-mark::before {
+  content: "";
+  flex: none;
+  width: var(--m-live-dot);
+  height: var(--m-live-dot);
+  border-radius: 50%;
+  background: currentColor;
+}
+.live-mark--bare {
+  padding: 0;
+  background: none;
+  color: inherit;
+}

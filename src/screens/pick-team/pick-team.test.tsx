@@ -8,7 +8,7 @@ import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../test
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
 import { changeCount, pickNews, swapIds, type PickAction, type PickState } from "./model";
 import { PickTeamView } from "./PickTeam";
-import { keepView, keptView } from "./views";
+import { keepView, keptView } from "../../rift";
 import { NONE_TAPPED, playerOf, reduce, RIFT_NONE_TAPPED, run, SLOTS_SWAP, view } from "./pick-team.setup";
 
 const roleOf = (id: string) => playerOf(id).role;
@@ -484,7 +484,7 @@ test("Pick Team opens on Rift view the first time, then on the view the browser 
   expect(await htmlAt(PATHS.pickTeam)).toBe(first);
 });
 
-test("the view chosen on Pick Team is remembered (spec/12); Points has no views", async () => {
+test("the view chosen on Pick Team is remembered (spec/12), and Points opens on it too", async () => {
   const storage = keptStorage();
   expect(keptView(storage)).toBe("rift");
   // Slots view chosen here: kept as Card view, whose place the slots took.
@@ -494,7 +494,7 @@ test("the view chosen on Pick Team is remembered (spec/12); Points has no views"
   expect(rememberedView(VIEW_KEYS.board, ["Rift view", "Card view"], storage)).toBe("Card view");
   stubStorage(storage);
   expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("Slots view");
-  expect(chosenView(await htmlAt(PATHS.points))).toBeUndefined();
+  expect(chosenView(await htmlAt(PATHS.points))).toBe("Slots view");
   // Rift view chosen here again: it opens on the Rift.
   keepView("rift", storage);
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Rift view");

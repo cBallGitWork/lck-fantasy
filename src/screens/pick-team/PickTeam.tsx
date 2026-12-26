@@ -1,6 +1,6 @@
 import { useReducer, useState, type ReactNode } from "react";
 import { cx, DeadlineHead, FoldPanel, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
-import { DoubleCaptainOn } from "../../rift";
+import { BOARD_VIEWS, DoubleCaptainOn } from "../../rift";
 import { RiftBench, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
 import type { PickPlayer, PickStats, PickTeamData } from "./fixtures";
@@ -8,7 +8,6 @@ import type { ViewProps } from "./format";
 import { canSave, changeCount, pickNews, pickReducer, DOUBLE_CAPTAIN, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PlayerCard, PlayerFoot } from "./PlayerCard";
 import { Bench, Starters } from "./slots";
-import { VIEWS } from "./views";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
 
@@ -34,7 +33,7 @@ export function PickTeamView({ data, state, dispatch, locked = false, withSeries
         week={weekName(data.weekNumber)}
         local={data.deadline.local}
         countdown={data.deadline.countdown}
-        views={<ViewToggle filled label={WORDS.view} options={VIEWS} chosen={state.view} onChoose={(view: PickView) => dispatch({ type: "view", view })} />}
+        views={<ViewToggle filled label={WORDS.view} options={BOARD_VIEWS} chosen={state.view} onChoose={(view: PickView) => dispatch({ type: "view", view })} />}
       />
       <div className="pick-team__work">
         <div className="pick-team__stage">

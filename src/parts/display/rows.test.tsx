@@ -73,10 +73,10 @@ describe("the week's series, mirrored", () => {
     expect(days.map((day) => day.split('<div class="series-mirror__row">').length - 1)).toEqual([2, 1, 1, 1]);
   });
 
-  test("Points' list names a day at the left of its first row, with no strip", () => {
-    const tight = html(<SeriesMirror series={SERIES} tight />);
-    expect([...tight.matchAll(/<span class="series-mirror__day-name">([^<]*)</g)].map((m) => m[1])).toEqual(["Wed", "", "Thu", "Sat", "Sun"]);
-    expect(tight).not.toContain("strip");
+  test("Points' list has the same day strips, and the side that lost is quiet", () => {
+    const tight = html(<SeriesMirror series={SERIES.map((s, i) => (i === 0 ? { ...s, lost: "away" as const } : s))} tight />);
+    expect(tight.match(/series-mirror__day-strip/g)).toHaveLength(4);
+    expect(tight.match(/series-mirror__code--lost">([^<]*)</g)).toEqual([`series-mirror__code--lost">${SERIES[0]!.away}<`]);
   });
 
   test("a series with one of your starters has its time lit, and no other has", () => {

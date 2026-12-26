@@ -92,10 +92,27 @@ export function namesFrom(week: MyWeek, onSale: OnSale): (key: string) => string
   };
 }
 
+/** Your nine as the week scored them: an auto-sub in the slot he fills, the starter he replaced in his place on the bench (spec/12, Points). */
+function subbed({ starters, bench, subs }: Pick<ReturnType<typeof scoredWeek>, "starters" | "bench" | "subs">) {
+  type Placed<T> = T & { autoSub?: true };
+  const placed = { starters: starters.map((one): Placed<(typeof starters)[number]> => one), bench: bench.map((one): Placed<MyPick> => one) };
+  for (const sub of subs) {
+    const on = placed.starters.findIndex(({ slot }) => slot === sub.slot);
+    const off = placed.bench.findIndex(({ pick }) => pickKey(pick) === pickKey(sub.in));
+    const [starter, comesOn] = [placed.starters[on], placed.bench[off]];
+    if (starter === undefined || comesOn === undefined) throw new Error(`An auto-sub names no pick of this week's: ${pickKey(sub.in)} for ${sub.slot}.`);
+    placed.starters[on] = { ...comesOn, slot: sub.slot, autoSub: true };
+    placed.bench[off] = { ...starter, autoSub: true };
+  }
+  return placed;
+}
+
 /** Points' week. */
 export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: PointsReads): Omit<PointsData, "overall" | "leagues" | "tierGaps"> {
-  const { total, starters, bench } = scoredWeek(week, games);
-  const playerOf = ({ pick, id, name, captain, points, before, by, counts, played }: MyPick): PointsPlayer & Pick<PointsStarter, "captain"> => ({
+  const scored = scoredWeek(week, games);
+  const { total } = scored;
+  const { starters, bench } = subbed(scored);
+  const playerOf = ({ pick, id, name, captain, points, before, by, counts, played, autoSub }: MyPick & { autoSub?: true }): PointsPlayer & Pick<PointsStarter, "captain"> => ({
     name,
     team: pick.teamId,
     role: RIFT_SLOT_OF[pick.role],
@@ -103,6 +120,7 @@ export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: Poin
     ...(captain && { mark: "C" as const }),
     points,
     counts,
+    ...(autoSub && { autoSub }),
     satOut: played.length === 0 && games.final,
     series: [
       ...played.map((one) => startedSeries(one.series, one.pick, zone)),

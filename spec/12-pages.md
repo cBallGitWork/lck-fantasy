@@ -71,6 +71,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     `Series loss −1` (Craig, 17 Nov 2026).
   - A bench player opens his breakdown too, as FPL: his points in grey when they don't count (no
     auto-sub), `Didn't play` when he has no games (Craig, 17 Nov 2026).
+  - An auto-sub stands in the slot he fills and the starter he replaced takes his place on the bench,
+    both with a swap mark, as FPL (Craig, 26 Dec 2026). Example: Siwoo, your Flex, sits out and Cuzz
+    comes on, so Cuzz stands at Flex and Siwoo on the bench.
+  - A player whose series is live has `Live` by his total (Craig, 26 Dec 2026).
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
     ([spec/08](08-leagues.md#overall-tiers)).
   - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).

@@ -6,8 +6,8 @@ import { WORDS } from "./words";
 
 /**
  * A bench player's cell: his order, shirt, role, name and points, quiet while they don't count (approved/points/, What
- * binds 20 and 28). Rift view's two stand side by side under their band; on a phone each is a row, in both views.
- * `opens`: Slots view's row on a phone, which opens his week under itself; Rift view shows it beside the Rift.
+ * binds 20 and 28). Each is a row, beside the Rift and, on a phone, in both views.
+ * `opens`: Slots view's row on a phone, which opens his week under itself; Rift view shows it at the page's side, or under the Rift.
  */
 export function BenchCell({ player, order, tapped, onTap, opens = false }: { player: PointsPlayer; order: number; tapped: boolean; onTap: (name: string) => void; opens?: boolean }) {
   return (

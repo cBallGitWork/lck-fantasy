@@ -1,22 +1,14 @@
-/* The tapped player's week on Points (approved/points/, What binds 5 and 14): the tint, its head and his sum. Its
-   series and games are PointsSeries.css's. Every value a token; the widths in the media queries are the theme's: a narrow
-   window, and the phone, where the week opens under his own row. */
-/* The tapped player's week, straight under the lineup, on the quiet tint (What binds 5). */
-.points__card {
-  background: var(--bar);
-}
-.points__card--desk {
-  margin-top: var(--s-3);
-}
-.points__card--phone {
+/* The tapped player's week on Points (approved/points/, What binds 5, 14 and 22): his head and his sum; its series and
+   games are PointsSeries.css's. On a desk it stands bare in the side column; on a phone on the tint, under the Rift or
+   under his own row. Every value a token; the widths in the media queries are the theme's. */
+.points__card--row {
   display: none;
 }
 .points__card-head {
   display: flex;
   align-items: center;
-  gap: var(--s-4);
+  gap: var(--s-3);
   min-height: var(--m-points-card-head);
-  padding-right: var(--s-5);
 }
 .points__card-who {
   min-width: 0;
@@ -27,7 +19,7 @@
   align-items: center;
   gap: var(--s-2);
   font-family: var(--font-sans);
-  font-size: var(--size-mark);
+  font-size: var(--size-head);
   font-weight: var(--w-bold);
   line-height: var(--lh-snug);
   letter-spacing: 0;
@@ -35,7 +27,6 @@
 }
 .points__card-handle {
   font-family: var(--font-display);
-  font-size: var(--size-head);
   font-weight: var(--w-heavy);
   letter-spacing: var(--track-head);
 }
@@ -47,27 +38,22 @@
   font-weight: var(--w-bold);
   line-height: var(--lh-tight);
 }
-/* His sum, written once by his total; past a rule, what Captains averaged. */
 .points__sum {
   display: flex;
-  align-items: center;
-  gap: var(--s-4);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-1);
   margin-left: auto;
   white-space: nowrap;
 }
-.points__sum-working {
-  font-weight: var(--w-semi);
-}
-.points__sum-working b {
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-}
 .points__sum-note {
+  font-size: var(--size-label);
   font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
 }
 .points__sum-total {
   font-family: var(--font-display);
-  font-size: var(--size-title);
+  font-size: var(--size-mark);
   font-weight: var(--w-black);
   line-height: var(--lh-tight);
   letter-spacing: var(--track-head);
@@ -76,58 +62,64 @@
   font-family: var(--font-sans);
   font-weight: var(--w-regular);
 }
-.points__sum-average {
+/* Under his head: the Captain's state and his working, written once; Full card at its right. */
+.points__card-line {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--s-1);
-  margin-left: var(--s-2);
-  padding-left: var(--s-5);
-  border-left: var(--m-rule) solid var(--rule);
-  font-size: var(--size-sub);
-  font-weight: var(--w-bold);
-  line-height: var(--lh-tight);
+  gap: var(--s-3);
+  min-height: var(--m-points-card-line);
+  padding: 0 var(--s-2);
+  border-top: var(--m-rule) solid var(--rule);
+  white-space: nowrap;
 }
-.points__sum-average b {
-  font-size: var(--size-mark);
+.points__card-go {
+  margin-left: auto;
+}
+.points__sum-working {
+  font-weight: var(--w-semi);
+}
+.points__sum-working b {
+  font-size: var(--size-head);
   font-weight: var(--w-heavy);
 }
-/* A series a column; a third series is a third column. */
-.points__card-series {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  border-top: var(--m-rule) solid var(--rule);
-}
-@media (max-width: 1000px) {
-  .points__card-head {
-    flex-wrap: wrap;
-    gap: var(--s-2) var(--s-4);
-    padding-bottom: var(--s-2);
-  }
-  .points__card-series {
-    display: block;
-  }
+/* A bench player's points that don't count: every figure quiet, his games' words still read (What binds 28). */
+.points__card--off :is(.points__series-points, b.points__game-points) {
+  color: var(--off-on-bar);
+  font-weight: var(--w-regular);
 }
 @media (max-width: 600px) {
-  .points__card--desk {
+  .points__card {
+    background: var(--bar);
+  }
+  .points__card--side {
     display: none;
+    --m-points-card-head: var(--m-points-card-head-phone);
+    --m-points-card-shirt: var(--m-points-card-shirt-phone);
+  }
+  .points__work--rift .points__card--side {
+    display: block;
+    order: 1;
+    margin: 0 calc(-1 * var(--s-3));
+  }
+  .points__card-head {
+    gap: var(--s-2);
+    padding-right: var(--s-4);
+  }
+  .points__card-role {
+    font-size: var(--size-sub);
   }
   /* The open row's week: the frame's sides and foot, joined to the row's own. */
-  .points__card--phone {
+  .points__card--row {
     display: block;
     border: solid var(--frame);
     border-width: 0 var(--m-rule-bold) var(--m-rule-bold);
   }
-  .points__card-captain {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s-2);
+  .points__card-line {
     min-height: var(--m-target-phone);
-    padding: var(--s-2) var(--s-3);
-    border-top: var(--m-rule) solid var(--rule);
-    white-space: nowrap;
+    padding: 0 var(--s-4);
+  }
+  .points__card--row .points__card-line {
+    padding: 0 var(--s-3);
   }
   .points__sum-working {
     font-size: var(--size-sub);
@@ -135,35 +127,19 @@
   .points__sum-working b {
     font-size: var(--size-body);
   }
-  .points__sum-average {
-    flex: 1;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: flex-end;
-    gap: var(--s-1);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    font-size: var(--size-label);
-    font-weight: var(--w-semi);
-  }
-  .points__sum-average b {
-    font-size: var(--size-body);
-  }
-  .points__card-series {
-    display: block;
-    border-top: 0;
-  }
   /* Full card: a row 44 high across the week's foot. */
   .points__card-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: var(--m-target-phone);
-    padding: 0 var(--s-3);
+    padding: 0 var(--s-4);
     border-top: var(--m-rule) solid var(--rule);
     color: var(--ink);
     font-weight: var(--w-heavy);
     text-decoration: none;
+  }
+  .points__card--row .points__card-foot {
+    padding: 0 var(--s-3);
   }
 }

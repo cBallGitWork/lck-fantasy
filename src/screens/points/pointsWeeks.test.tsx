@@ -16,7 +16,7 @@ test("the fixture's total is its starters' points: 94, the Captain's 25 among th
   expect(starters.map((p) => p.points)).toEqual([14, 14, 25, 14, 9, 8, 10]);
   expect(Object.fromEntries(starters.map((p) => [p.cardId, p.points]))).toEqual(MY_WEEK3.live);
   const faker = starters.find((p) => p.mark === "C");
-  expect(faker?.captain).toEqual({ before: 17, by: 1.5, average: 19 });
+  expect(faker?.captain).toEqual({ before: 17, by: 1.5 });
 });
 
 const week = (n: number) => {
@@ -28,7 +28,7 @@ const week = (n: number) => {
 test("‹ › are keys by the router: Week 1's ‹ is off, the latest's › is off, each other links its week", () => {
   expect([...POINTS_WEEKS.keys()]).toEqual([1, 2, 3]);
   expect(LATEST_WEEK).toBe(3);
-  const head = (n: number) => html(<PointsPage data={week(n)} />).split('class="points__status"')[0] ?? "";
+  const head = (n: number) => html(<PointsPage data={week(n)} />).split('class="points__views"')[0] ?? "";
   expect(head(3)).toContain("week-step--quiet");
   expect(head(1)).toContain('<button type="button" class="week-arrow key-off" aria-label="Previous week" disabled="">‹</button>');
   expect(head(1)).toContain('href="/points/2"');
@@ -51,7 +51,7 @@ test("an address for a week that doesn't exist says so, with Week 3 › to the l
   expect(out).toMatch(new RegExp(`<a [^>]*href="${PATHS.points}"[^>]*>Week 3 ›</a>`));
 });
 
-test("a final week says Final once, under the total (Craig, 16 Nov 2026): no Not final, no Live, no live game", () => {
+test("a final week says Final once, beside the total (Craig, 16 Nov 2026): no Not final, no Live, no live game", () => {
   for (const n of [1, 2]) {
     const data = week(n);
     expect(data.final).toBe(true);
@@ -93,7 +93,7 @@ test("Weeks 1 and 2 add up: each total its starters', the Captain's ×1.5 rounde
   ]);
   // A final week: Weeks 1 and 2 have no lines, so the rows show W or L and points.
   const out = text(<PointsPage view="slots" data={w2} />).split("Full card ›")[0]!;
-  expect(out).toContain("T1 Faker MidCCaptain");
-  const coach = text(<PointsPage view="slots" data={w2} open="kkOma" />).split("T1 kkOma CoachFull card ›")[1]!;
-  expectInOrder(coach, ["15", "v DNS › W 2–07", "GameScoredPts", "G1W2", "G2W2", "Series win+3", "v BFX › W 2–18", "G1W2", "G2L0", "G3W3", "Series win+3", "Bench"]);
+  expect(out).toContain("T1 Faker Mid30CCaptain20 × 1.5");
+  const coach = text(<PointsPage view="slots" data={w2} open="kkOma" />).split("T1 kkOma Coach15Full card ›")[1]!;
+  expectInOrder(coach, ["v DNS › W 2–07", "G1W2", "G2W2", "Series win+3", "v BFX › W 2–18", "G1W2", "G2L0", "G3W3", "Series win+3", "Leagues"]);
 });

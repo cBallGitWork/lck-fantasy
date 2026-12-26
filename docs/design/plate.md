@@ -155,7 +155,7 @@ From Home ([approved/home/](approved/home/README.md)):
 - **Tabs on the band:** Series' two tabs stand on it, the open one underlined in the band's ink.
 - **The strip:** a group inside a section, 28 to 34 high, its label in body type.
 - **A shut section, on a phone:** the week's series on Home, Pick Team and Points is its band alone,
-  with an arrow; a tap opens it.
+  with an arrow; a tap opens it. So is Your week on Points (Craig, 26 Dec 2026).
 - **A crest** stands bare, never on a square; a small one that would sink into the ground keeps its
   pale disc (Craig, 25 Dec 2026). A shirt keeps its tile of the team's colour.
 - **A section head** with its link, and **a ruled list row**.

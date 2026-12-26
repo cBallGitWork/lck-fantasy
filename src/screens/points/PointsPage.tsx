@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { lineupTitle, Backdrop, cx, FinalTag, GoLink, GoWord, Hint, HINTS, LiveMark, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, usePhone, ViewToggle, WeekStep } from "../../parts";
+import { useState } from "react";
+import { Backdrop, cx, FinalTag, GoLink, GoWord, lineupTitle, LinkGo, LiveMark, NONE, PageFrame, pointsOf, SectionHead, usePhone, ViewToggle, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { BOARD_VIEWS, EmptySquad, type BoardView } from "../../rift";
 import "./points.css";
@@ -7,33 +7,15 @@ import { PlayerWeek } from "./PointsCard";
 import { RiftBoard } from "./PointsRift";
 import { Leagues, WeekSeries, YourWeek } from "./PointsSide";
 import { Bench, Lineup } from "./PointsTeam";
-import { startersProgress } from "./progress";
 import type { PointsData } from "./types";
-import { approx, hitLine, liveGame, progressLine, shortView, WORDS } from "./words";
-
-/** Both tier gaps under Overall (What binds 1): `≈6 pts to Diamond IV`, `≈5 pts clear of Emerald II`, the number alone bold. */
-function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
-  const gaps = [tierGaps.promote && { ...tierGaps.promote, words: WORDS.ptsTo }, tierGaps.demote && { ...tierGaps.demote, words: WORDS.ptsClearOf }].filter((gap) => gap !== null);
-  if (gaps.length === 0) return null;
-  return (
-    <p className="points__gaps">
-      {gaps.map((gap) => (
-        <span key={gap.words} className="points__gap">
-          <b className="num">{approx(gap.points)}</b> {gap.words} <Hint line={HINTS.tier}>{tierName(gap.tier)}</Hint>
-        </span>
-      ))}
-    </p>
-  );
-}
+import { hitLines, liveGame, shortView, weekLines, WORDS } from "./words";
 
 /**
- * The week's total (What binds 2 and 12), bare on the region's backdrop: `Final` under it, `Not final` until the week
- * is, and until then `4 played · 1 live · 1 to play`; in a week with a points hit, what its extra transfers took.
- * Average at its left, a dash before anyone scores; Highest › at its right, that manager's team for the week, and Perfect
- * score after it, which is not a link.
+ * The head's right side (What binds 1): Average, a dash before anyone scores; Highest ›, that manager's team for the week;
+ * Perfect score, which is not a link; then the week's total, bare on the region's backdrop, with `Final` or `Not final`
+ * beside it and, in a week with a points hit, what its extra transfers took.
  */
-function Total({ data }: { data: PointsData }) {
-  const progress = progressLine(startersProgress(data.starters));
+function Figures({ data }: { data: PointsData }) {
   const highest = (
     <>
       {data.highest?.by ? <GoWord>{WORDS.highest}</GoWord> : <span>{WORDS.highest}</span>}{" "}
@@ -41,53 +23,44 @@ function Total({ data }: { data: PointsData }) {
     </>
   );
   return (
-    <div className="points__status">
-      <Backdrop className="points__backdrop" />
-      <p className="points__beside">
-        <span>{WORDS.average}</span> <b className="num">{data.average ?? NONE}</b>
-      </p>
-      <div className="points__total">
-        <b className="points__total-figure num">{pointsOf(data.total)}</b>
-        <FinalTag chip final={data.final} />
-        {data.hit && <p className="points__under num">{hitLine(data.hit.points, data.hit.transfers)}</p>}
-        {!data.final && progress && <p className="points__under">{progress}</p>}
-      </div>
-      <div className="points__bests">
+    <div className="points__figures">
+      <div className="points__facts">
+        <p className="points__fact">
+          <span>{WORDS.average}</span> <b className="num">{data.average ?? NONE}</b>
+        </p>
         {data.highest?.by ? (
-          <GoLink go={managerWeekGo(data.highest.by, data.weekNumber)} className="points__beside">
+          <GoLink go={managerWeekGo(data.highest.by, data.weekNumber)} className="points__fact">
             {highest}
           </GoLink>
         ) : (
-          <p className="points__beside">{highest}</p>
+          <p className="points__fact">{highest}</p>
         )}
-        <p className="points__beside">
+        <p className="points__fact">
           <span>{WORDS.perfect}</span> <b className="num">{data.perfect === null ? NONE : pointsOf(data.perfect)}</b>
         </p>
+      </div>
+      <div className="points__total">
+        <Backdrop className="points__backdrop" />
+        <b className="points__total-figure num">{pointsOf(data.total)}</b>
+        <div className="points__state">
+          <FinalTag chip final={data.final} />
+          {data.hit && (
+            <p className="points__hit num">
+              {hitLines(data.hit.points, data.hit.transfers).map((line) => (
+                <span key={line}>{line} </span>
+              ))}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-/** Each view's icon on its key: the Rift with its mid lane, and three slots (What binds 17). */
-const VIEW_ICON: Record<BoardView, ReactNode> = {
-  rift: <path d="M5 1.5h9.5V11L11 14.5H1.5V5zM3 13 13 3" />,
-  slots: <path d="M2.5 3v10M8 3v10M13.5 3v10" />,
-};
-
-/** `Rift view | Slots view` beside the team's name; `Rift | Slots` on a phone (What binds 17). */
+/** `Rift view | Slots view`, Pick Team's switch; `Rift | Slots` on a phone (What binds 17). */
 function Views({ view, onChoose }: { view: BoardView; onChoose: (view: BoardView) => void }) {
   const phone = usePhone();
-  const options = BOARD_VIEWS.map(({ value, label }) => ({
-    value,
-    label: (
-      <>
-        <svg className="points__view-icon" viewBox="0 0 16 16" aria-hidden="true">
-          {VIEW_ICON[value]}
-        </svg>
-        {phone ? shortView(label) : label}
-      </>
-    ),
-  }));
+  const options = BOARD_VIEWS.map(({ value, label }) => ({ value, label: phone ? shortView(label) : label }));
   return (
     <span className="points__views">
       <ViewToggle filled label={WORDS.view} options={options} chosen={view} onChoose={onChoose} />
@@ -95,12 +68,21 @@ function Views({ view, onChoose }: { view: BoardView; onChoose: (view: BoardView
   );
 }
 
+/** The live game, with Watch ›: bare on the lineup's band, a chip in a phone's head (What binds 24). */
+const LiveGame = ({ live, band = false }: { live: NonNullable<PointsData["live"]>; band?: boolean }) => (
+  <span className={cx("points__live", band && "points__live--band")}>
+    <LiveMark bare={band} />
+    <b>{liveGame(live.home, live.away, live.game)}</b>
+    <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+  </span>
+);
+
 /**
- * Points (docs/design/approved/points/), one column: the head with the week's total; the lineup, in Rift view on the
- * Rift with the tapped player's week and the bench beside it, in Slots view as a row of seven slots with his week and
- * the bench under it, the Captain's week before any tap; then Your week, the week's series and Leagues side by side.
- * On a phone Rift view's head is short and Overall stands under the bench; in Slots view the lineup is rows, every one
- * closed as the page arrives, and a player's week opens under his own row. A week with no team saved for its split scored zero: the slots stand empty (spec/03).
+ * Points (docs/design/approved/points/), Pick Team's shape: a one-row head with the week's total; at the left the lineup,
+ * on the Rift with the bench beside it or as a row of seven slots with the bench under it, then the week's series and
+ * Your week; at the right the tapped player's week, the Captain's before any tap, then Leagues with your Overall. On a
+ * phone his week is straight under the Rift, or under his own row in Slots view, where every row arrives closed. A week
+ * with no team saved for its split scored zero: the slots stand empty (spec/03).
  */
 export function PointsPage({
   data,
@@ -129,55 +111,53 @@ export function PointsPage({
   const shown = squad.find((p) => p.name === open) ?? data.starters.find((p) => p.mark === "C");
   const toggle = (name: string) => setOpen((was) => (was === name ? undefined : name));
   const team = { open, shown: shown?.name, onOpen: toggle };
-  const standing = (
-    <>
-      {data.overall && <OverallLine compact standing={data.overall} split={data.overallSplit} className="points__overall" />}
-      <TierGapsLine tierGaps={data.tierGaps} />
-    </>
-  );
+  const title = lineupTitle(data.weekNumber);
+  const onBand = !phone && data.live && <LiveGame live={data.live} band />;
   return (
     <PageFrame screen="points" active="points" account={data.team} seriesLive={data.live !== undefined}>
-      <header className={cx("points__head", rift && "points__head--rift")}>
-        <div className="points__who">
-          <div className="points__title">
-            <h1>{WORDS.title}</h1>
-            <span className="points__team">{data.team}</span>
-            <Views view={view} onChoose={chooseView} />
-          </div>
-          {!(phone && rift) && standing}
-        </div>
-        <div className="points__week">
-          <WeekStep quiet prev={data.week.prev} next={data.week.next} className="points__step">
-            <h2 className="points__week-name">{data.week.label}</h2>
-          </WeekStep>
-          <Total data={data} />
-          {data.live && (
-            <p className="points__live">
-              <LiveMark />
-              <b>{liveGame(data.live.home, data.live.away, data.live.game)}</b>
-              <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
-            </p>
-          )}
-        </div>
+      <header className="points__head">
+        <h1>{WORDS.title}</h1>
+        <WeekStep quiet prev={data.week.prev} next={data.week.next} className="points__step">
+          <h2 className="points__week-name">
+            {weekLines(data.week.label).map((line, i, lines) => (
+              <span key={line} className={i < lines.length - 1 ? "points__week-of" : undefined}>
+                {line}{" "}
+              </span>
+            ))}
+          </h2>
+        </WeekStep>
+        <Views view={view} onChoose={chooseView} />
+        <Figures data={data} />
+        {phone && data.live && <LiveGame live={data.live} />}
       </header>
-      <div className="points__work">
-        {squad.length === 0 ? (
-          <EmptySquad title={lineupTitle(data.weekNumber)} />
-        ) : rift ? (
-          <RiftBoard starters={data.starters} bench={data.bench} player={shown} onTap={setOpen} />
-        ) : (
-          <>
-            <Lineup title={lineupTitle(data.weekNumber)} starters={data.starters} {...team} />
-            {shown && <PlayerWeek player={shown} />}
-            <Bench bench={data.bench} {...team} />
-          </>
-        )}
-      </div>
-      {phone && rift && <div className="points__standing">{standing}</div>}
-      <div className="points__columns">
-        <div className="points__column">{data.yourWeek.length > 0 && <YourWeek picks={data.yourWeek} />}</div>
-        <div className="points__column">{data.series.length > 0 && <WeekSeries week={data.weekNumber} series={data.series} />}</div>
-        <div className="points__column">{data.leagues.length > 0 && <Leagues leagues={data.leagues} />}</div>
+      <div className={cx("points__work", rift && "points__work--rift")}>
+        <div className="points__stage">
+          <div className="points__lineup">
+            {squad.length === 0 ? (
+              <EmptySquad title={title} />
+            ) : rift ? (
+              <>
+                {!phone && (
+                  <SectionHead band className="points__lineup-band">
+                    {title} {onBand}
+                  </SectionHead>
+                )}
+                <RiftBoard starters={data.starters} bench={data.bench} tapped={shown?.name} onTap={setOpen} />
+              </>
+            ) : (
+              <>
+                <Lineup title={title} after={onBand} starters={data.starters} {...team} />
+                <Bench bench={data.bench} {...team} />
+              </>
+            )}
+          </div>
+          {data.series.length > 0 && <WeekSeries week={data.weekNumber} series={data.series} />}
+          {data.yourWeek.length > 0 && <YourWeek picks={data.yourWeek} />}
+        </div>
+        <div className="points__side">
+          {shown && <PlayerWeek key={shown.name} player={shown} />}
+          <Leagues overall={data.overall} overallSplit={data.overallSplit} tierGaps={data.tierGaps} leagues={data.leagues} />
+        </div>
       </div>
     </PageFrame>
   );

@@ -1,33 +1,18 @@
-/* Points' three columns under the bench (approved/points/, What binds 7 to 10 and 15): Your week, the week's series,
-   Leagues. Every value a token; the widths in the media queries are the theme's. */
-/* Under the bench: three columns, open, one rule between, the height of the tallest; each list ends where it ends,
-   as a column's block is never stretched (What binds 7). */
-.points__columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: var(--s-7);
+/* Points' sections (approved/points/, What binds 7 to 10 and 15): the week's series and Your week under the lineup,
+   Leagues under the tapped player's week. Every value a token; the widths in the media queries are the theme's. */
+/* The side column's first block starts level with the lineup's band. */
+.points__side > :first-child {
+  margin-top: 0;
 }
-.points__column {
-  min-width: 0;
-  margin: 0 0 var(--s-6);
-  padding: 0 var(--s-6);
-}
-.points__column:first-child {
-  padding-left: 0;
-}
-.points__column:last-child {
-  padding-right: 0;
-}
-.points__column + .points__column {
-  border-left: var(--m-rule) solid var(--rule);
-}
-/* Air between a block's band and its first strip. */
+/* Air between a section's band and its first strip. */
 .points__block > :first-child {
   margin-bottom: var(--s-2);
 }
-/* Your week (What binds 8): a group's mark and word on a strip over its rows, no rule inside it; air between two groups. */
-.points__picks + .points__picks {
-  margin-top: var(--s-2);
+/* Your week (What binds 8): the three groups side by side, a group's mark and word on a strip over its rows, no rule inside it. */
+.points__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--s-3);
 }
 .points__pick,
 .points__pick-strip {
@@ -38,7 +23,7 @@
   padding: 0 var(--s-2) 0 var(--s-3);
 }
 .points__pick {
-  height: var(--m-points-pick);
+  min-height: var(--m-points-pick);
 }
 .points__pick-strip {
   padding-left: var(--s-2);
@@ -71,60 +56,62 @@ b.points__pick-points {
 .points__pick .points__pick-owned {
   font-weight: var(--w-semi);
 }
-/* Leagues (What binds 10): a row 58 high, as nothing here stretches one. */
+/* Leagues (What binds 10): Overall and both tier gaps, then a row 58 high for each league. */
+.points__standing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-1) 0 var(--s-3);
+}
+.points__gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+}
+.points__gap {
+  white-space: nowrap;
+}
+.points__gap b {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
 .points__league {
   min-height: var(--m-points-league);
 }
-/* A window narrower than the top bar's one row: 32 each side, and Your week's columns closer. */
 @media (max-width: 1240px) {
-  .points__pick-player {
-    font-size: var(--size-body);
-  }
-  .points__pick-name {
-    font-size: var(--size-sub);
-  }
-  .points__column {
-    padding: 0 var(--s-5);
-  }
-}
-/* Narrower still, as 200% zoom on a desk: the three columns one. */
-@media (max-width: 1000px) {
-  .points__columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .points__column,
-  .points__column:first-child,
-  .points__column:last-child {
-    margin: 0;
-    padding: var(--s-5) 0;
-  }
-  .points__column + .points__column {
-    border-left: 0;
-  }
-  .points__column:empty {
-    display: none;
-  }
-}
-/* The phone (What binds 15): one column, each block under its band. Nothing is pinned. */
-@media (max-width: 600px) {
-  .points__columns {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+  .points__series-panel,
+  .points__work--rift .points__series-panel,
+  .points__your-week {
     margin-top: 0;
   }
-  .points__column,
-  .points__column:first-child,
-  .points__column:last-child,
-  .points__column + .points__column {
-    padding: var(--s-6) 0 0;
+  .points__series-panel {
+    order: 3;
   }
-  /* A strip here stands inside the page's sides. */
-  .points__pick-strip {
-    margin-inline: 0;
-    padding-inline: var(--s-2);
+  .points__your-week {
+    order: 4;
   }
-  .points__pick {
-    height: var(--m-target-phone);
+  .points__side > .points__leagues {
+    margin-top: 0;
+  }
+}
+/* Narrower still, as 200% zoom on a desk: Your week's groups one under another. */
+@media (max-width: 1000px) {
+  .points__groups {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-2);
+  }
+}
+/* The phone (What binds 15): one column, each section under its band. */
+@media (max-width: 600px) {
+  .points__side > .points__leagues,
+  .points__series-panel,
+  .points__work--rift .points__series-panel,
+  .points__your-week {
+    margin: var(--s-5) var(--s-1) 0;
+  }
+  .points__leagues {
+    order: 2;
   }
 }

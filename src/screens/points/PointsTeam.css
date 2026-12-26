@@ -1,11 +1,23 @@
-/* Points' work area (approved/points/, What binds 3, 4, 6 and 13): under a heavy rule, the seven slots and the bench.
-   The tapped player's week is PointsCard.css's. Every value a token; the widths in the media queries are the theme's:
-   the wrapped top bar, a narrow window, the phone. */
-/* The work area, under a heavy rule the page's width: the seven, the tapped player's week, the bench. */
+/* Points' work area (approved/points/, What binds 2 to 4 and 7), Pick Team's shape: under a heavy rule the lineup, the
+   week's series and Your week at the left; at the right, past a thin rule, the tapped player's week and Leagues. Every
+   value a token; the widths in the media queries are the theme's: the wrapped top bar, the phone. */
 .points__work {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-5);
   margin: 0 calc(-1 * var(--s-7));
-  padding: var(--s-6) var(--s-7) 0;
+  padding: var(--s-5) var(--s-7) 0;
   border-top: var(--m-rule-bold) solid var(--ink);
+}
+.points__stage {
+  flex: 1 1 var(--m-pick-stage);
+  min-width: 0;
+}
+.points__side {
+  flex: 0 999 var(--m-pick-card);
+  min-width: var(--m-pick-card-min);
+  padding-left: var(--s-5);
+  border-left: var(--m-rule) solid var(--rule);
 }
 /* The seven starters and the bench (What binds 3 and 6) stand in the shared row (SlotRow.css): a thin upright rule
    between two, none beside the tapped one's frame. */
@@ -28,17 +40,43 @@
   display: inline-grid;
   vertical-align: middle;
 }
+/* A window narrower than the top bar's one row, as Pick Team: one column, read lineup, his week beside Leagues, the
+   week's series, Your week. */
 @media (max-width: 1240px) {
   .points__work {
+    flex-direction: column;
+    align-items: stretch;
     margin: 0 calc(-1 * var(--s-6));
-    padding: var(--s-6) var(--s-6) 0;
+    padding: var(--s-5) var(--s-6) 0;
+  }
+  .points__stage {
+    display: contents;
+  }
+  .points__side {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(auto-fit, minmax(var(--m-pick-card-min), 1fr));
+    align-items: start;
+    gap: var(--s-5) var(--s-6);
+    order: 2;
+    min-width: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .points__lineup {
+    order: 1;
   }
 }
+/* The phone (What binds 15 and 22): everything in one column; in Rift view his week stands between the Rift and the bench. */
 @media (max-width: 600px) {
   .points__work {
-    margin: 0 calc(-1 * var(--s-4));
     --m-page-side-phone: var(--s-3);
+    gap: 0;
+    margin: 0 calc(-1 * var(--s-4));
     padding: 0 var(--s-3);
+  }
+  .points__side {
+    display: contents;
   }
   .points__slot + .points__slot {
     border-left: 0;

@@ -48,6 +48,8 @@ export interface CardWeek {
   series: WeekSeries[];
   /** The Captain's multiplier, when he is your Captain. */
   captain?: number;
+  /** What Captains averaged this week, on your Captain's card (Craig, 26 Dec 2026); null before anyone has scored. */
+  captainsAverage?: number | null;
   /** His effective ownership for the week, in per cent, once its deadline has fixed the teams (Craig, 9 Dec 2026). */
   eoPct?: number;
   /** The week's points, after the Captain. */

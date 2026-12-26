@@ -366,6 +366,12 @@ describe("the 2026 sim on its snapshot (#577)", () => {
     try {
       const t = convexTest(schema, modules);
       for (const step of simLoadSteps(OE_2026_ROWS, leaguepedia2026Pages())) await t.mutation(step.fn, step.args);
+      // The season holds Limitless once Transfers plays it (#754); its test managers play it here first (#753).
+      await t.run(async (ctx) => {
+        // On the season and on each week's own copy, as a load stores both.
+        const rows = [...(await ctx.db.query("seasons").collect()), ...(await ctx.db.query("gameweekSettings").collect())];
+        for (const { _id, settings } of rows) await ctx.db.patch(_id, { settings: { ...settings, buffs: [...settings.buffs, LIMITLESS] } });
+      });
       await t.mutation(internal.admin.testManagerStore.addTestManagers, { year: SIM_PLAN.year, groups: [{ competitions: [SIM_PLAN.league], managers: 10 }] });
       await asAdmin(t).mutation(sim.playToEnd, await press(t, SIM_PLAN.league));
       await t.finishAllScheduledFunctions(vi.runAllTimers, MAX_RUNS);

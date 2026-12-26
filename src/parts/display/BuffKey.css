@@ -15,9 +15,6 @@
 button.buff-key {
   cursor: pointer;
 }
-button.buff-key:hover .buff-key__state {
-  text-decoration: underline;
-}
 /* Greyed, with why: played already, or not this week. */
 .buff-key--played,
 .buff-key--unavailable {

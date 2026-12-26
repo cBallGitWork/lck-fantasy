@@ -16,7 +16,7 @@ export function BuffKey({ effect, name, state, onPlay }: { effect: BuffEffect; n
     <>
       <BuffIcon effect={effect} className="buff-key__icon" />
       <span className="buff-key__words">
-        <b>{name}</b> <span className="buff-key__state">{free ? WORDS.play : buffStands(state)}</span>
+        <b>{name}</b> <span className={free ? "buff-key__state hover-line" : "buff-key__state"}>{free ? WORDS.play : buffStands(state)}</span>
       </span>
     </>
   );

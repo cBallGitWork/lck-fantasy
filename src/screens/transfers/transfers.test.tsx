@@ -23,8 +23,13 @@ const named = (name: string) => [...TRANSFERS_PICTURE.squad, ...TRANSFERS_PICTUR
 const css = cssFile(import.meta.dirname, "transfers.css");
 /** The shared key `×`, `↺` and `+` stand on. */
 const quietKey = cssFile(import.meta.dirname, "../../parts/controls/QuietKey.css");
-/** One part of the page's markup, from a class to the next. */
-const between = (page: string, from: string, to: string) => page.slice(page.indexOf(from), page.indexOf(to, page.indexOf(from)));
+/** One part of the page's markup, from a class to the next; both must be on it, so a renamed class can't leave a check with nothing to read. */
+const between = (page: string, from: string, to: string) => {
+  const start = page.indexOf(from);
+  const end = page.indexOf(to, start);
+  if (start < 0 || end < 0) throw new Error(`The page has no ${start < 0 ? from : to}`);
+  return page.slice(start, end);
+};
 
 describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} />);
@@ -69,7 +74,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
   test("the bought player's slot carries the ink bar, the only one that does, and nothing on it is green", () => {
     expect(page.match(/starter-slot--marked/g)).toHaveLength(1);
     expect(page).toMatch(/starter-slot--marked[^>]*>(?:(?!class="starter-slot ).)*Kingen/);
-    expect(between(page, "transfers__slots", 'class="transfers__card"')).not.toMatch(/class="(rise|fall)/);
+    expect(between(page, "slot-row__slots", 'class="transfers__card"')).not.toMatch(/class="(rise|fall)/);
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, then rows by role, each with price, points, owned, both opponents and +", () => {

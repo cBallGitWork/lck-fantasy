@@ -197,7 +197,9 @@ export interface HomeIdleData extends HomeShared {
   lineupWeek: number;
   /** The buff played in the lineup's week. */
   lineupBuff?: PlayedBuff;
-  /** Empty, as the bench, until a team is saved for the split (spec/03). */
+  /** The nine are picked in this browser for a new split and wait to be saved (spec/12, Home). */
+  unsaved?: true;
+  /** Empty, as the bench, until a team is picked for the split (spec/03). */
   lineup: LineupPlayer[];
   bench: BenchPlayer[];
 }

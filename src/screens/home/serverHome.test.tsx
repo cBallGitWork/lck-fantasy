@@ -15,11 +15,13 @@ import { shownWeek } from "../../server/liveWeek";
 import { splitName } from "../../server/week";
 import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWeek";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
-import { DEADLINE, ON_SALE, WEEK } from "../../testing/serverWeek";
+import { cuzz, DEADLINE, ON_SALE, WEEK } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import type { FollowingData, SeriesItem } from "../following/feed";
 import { FOLLOWING } from "../following/fixtures";
 import { HOME_LIVE } from "./fixtures";
+import { COMPETITION_ID } from "../pick-team-signed-out/fixtures";
+import { GUEST_SQUAD_KEY } from "../pick-team-signed-out/guestSquad";
 import { homeOf, type HomeReads } from "./server";
 
 const FRIDAY = WEDNESDAY + 2 * MS_PER_DAY;
@@ -193,6 +195,27 @@ describe("the page", () => {
     const out = await page();
     expectInOrder(out, ["Sam's Nine", "Week 4 lineup", "Top", "Coach", "Bench", "Week 3"]);
     expect(out).not.toMatch(/Zeus|Bidi/);
+  });
+
+  test("nine picked for the new split and not saved fill the lineup, tagged Not saved with no Captain; part-picked, the slots stay empty", async () => {
+    Object.assign(server.reads, { playedGames: { ...GAMES, final: true }, myWeek: { ...WEEK, split: 2, startsAnew: true } });
+    const keep = (squad: typeof WEEK.squad) => stubStorage(keptStorage({ [GUEST_SQUAD_KEY]: JSON.stringify({ competitionId: COMPETITION_ID, squad }) }) as Storage);
+    const onSale = [...ON_SALE, { ...cuzz!, won: 10_500_000, name: "Cuzz" }];
+    server.reads.frontDoor = { picks: onSale, teams: [] };
+    keep(WEEK.squad);
+    expectInOrder(await page(), ["Pick your squad", "Week 4 lineup", "Not saved", "Zeus", "Bench", "Bidi", "Cuzz"]);
+    const waiting = idle({ played: null, open: { week: { ...WEEK, startsAnew: true }, schedule: [NEXT_WEEK] }, onSale, kept: WEEK.squad });
+    expect(waiting.lineup.map(({ mark }) => mark)).toEqual(Array(7).fill(undefined));
+    // One who has left the list leaves eight.
+    server.reads.frontDoor = { picks: ON_SALE, teams: [] };
+    expect(await page()).not.toMatch(/Not saved|Zeus/);
+    server.reads.frontDoor = { picks: onSale, teams: [] };
+    keep({ ...WEEK.squad, bench: [] });
+    expect(await page()).not.toMatch(/Not saved|Zeus/);
+    // Once a team is saved, the server's is shown and never the browser's.
+    keep(WEEK.squad);
+    server.reads.myWeek = { ...WEEK, split: 2 };
+    expect(await page()).not.toContain("Not saved");
   });
 
   test("with no team saved for the split, Pick your squad is the head's and the foot bar's one key; once one is saved, Pick Team and Transfers", async () => {

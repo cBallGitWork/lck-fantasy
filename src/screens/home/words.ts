@@ -16,6 +16,8 @@ export const WORDS = {
   pts: HEADS.pts,
   pickTeam: SCREEN_NAME.pickTeam,
   pickSquad: SCREEN_NAME.createTeam,
+  /** The lineup's tag while its nine wait on Pick your squad for Save team. */
+  notSaved: "Not saved",
   transfers: SCREEN_NAME.transfers,
   freeTransfers: HEADS.freeTransfers,
   unlimited: TRANSFERS.unlimited,

@@ -11,6 +11,7 @@ import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
 import { useServerCheers } from "../following/useServerCheers";
 import { useServerFollowing } from "../following/useServerFollowing";
+import { keptSquad } from "../pick-team-signed-out/keptSquad";
 import type { HomeCheering } from "./columns";
 import { homeOf } from "./server";
 import { keptStream } from "./stream";
@@ -44,6 +45,7 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
       played: mine.week && games && figures !== undefined ? { week: mine.week, games, figures } : null,
       open: open && schedule ? { week: open, schedule } : null,
       onSale: market?.picks ?? [],
+      ...(open?.startsAnew && { kept: keptSquad() }),
       leagues: leagues?.leagues ?? [],
       tableOf,
       overallSplit,

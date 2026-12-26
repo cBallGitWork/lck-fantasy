@@ -89,7 +89,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/08, spec/1
 ## Controls
 
 - **Pick Team**, **Transfers**: open those pages.
-- With no team saved for the split, one key across both their places, `Pick your squad`, opens that page (Craig, 26 Dec 2026; not drawn).
+- With no team saved for the split, one key across both their places, `Pick your squad`, opens that page (Craig, 26 Dec 2026; not drawn). Nine picked there and not saved fill the lineup, `Not saved` a tag on its band.
 - **A warning row**: opens Pick Team.
 - **Points ›**: opens Points for the week.
 - **All leagues ›**, **Following ›**: open those pages.

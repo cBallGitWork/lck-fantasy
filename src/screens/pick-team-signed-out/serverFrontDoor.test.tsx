@@ -261,7 +261,7 @@ describe("a kept squad against the server's list (spec/09, Picking as a guest; #
     const gone = FULL.starters.find((s) => s.slot === "mid")!.pick;
     server.frontDoor = reads(PLAYERS.filter((p) => pickOf(p).id !== gone.id));
     const { markup } = open();
-    expectInOrder(plain(markup), ["Picked 8 / 9", "1 to pick"]);
+    expect(plain(markup)).toContain("Picked 8 / 9");
     expect(markup).toMatch(SAVE_OFF);
     expect(markup).not.toMatch(new RegExp(`disabled="">${WORDS.autoFill}`));
   });

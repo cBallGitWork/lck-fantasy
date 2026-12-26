@@ -229,6 +229,8 @@ const HOME_BREAK_NO_DATES: HomeBreakData = { ...HOME_BREAK, next: null };
 
 /** A new split's window open and no team saved for it (spec/12, Home); no picture draws it. */
 const HOME_NEW_TEAM: HomeIdleData = { ...HOME_IDLE, deadline: { ...HOME_IDLE.deadline, needsTeam: true, freeTransfers: null, doubts: [] }, lineup: [], bench: [] };
+/** The same, with nine picked and not saved. */
+const HOME_WAITING: HomeIdleData = { ...HOME_NEW_TEAM, unsaved: true, lineup: HOME_IDLE.lineup.map((p) => ({ ...p, mark: undefined })), bench: HOME_IDLE.bench };
 
-/** Every state the pictures draw, by its dev name, and `new-team`. */
-export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, buff: HOME_BUFF, "buff-live": HOME_BUFF_LIVE, break: HOME_BREAK, "break-no-dates": HOME_BREAK_NO_DATES, "new-team": HOME_NEW_TEAM };
+/** Every state the pictures draw, by its dev name, with `new-team` and `waiting`. */
+export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, buff: HOME_BUFF, "buff-live": HOME_BUFF_LIVE, break: HOME_BREAK, "break-no-dates": HOME_BREAK_NO_DATES, "new-team": HOME_NEW_TEAM, waiting: HOME_WAITING };

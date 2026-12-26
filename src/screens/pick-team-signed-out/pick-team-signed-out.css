@@ -242,6 +242,11 @@
   display: flex;
   gap: var(--s-3);
   margin-left: auto;
+  white-space: nowrap;
+}
+/* Save team as tall as the two keys beside it. */
+.pick-team-signed-out__save {
+  align-self: stretch;
 }
 
 /* The seven starters in one row (What binds 6): five roles, a gap, then the Flex and the Coach. The row's head room

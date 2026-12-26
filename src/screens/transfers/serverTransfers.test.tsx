@@ -17,7 +17,7 @@ import { listRows, NO_FILTERS } from "./list";
 import { add, EMPTY_PLAN, remove } from "./plan";
 import { dataOf, refusedLine, sentTransfers, type Asking } from "./server";
 import { TransfersPage } from "./TransfersPage";
-import { FAILED, WORDS, transfersReady } from "./words";
+import { FAILED, WORDS } from "./words";
 
 const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, schedule: undefined as unknown, stats: undefined as unknown, hasTeam: true as boolean | undefined,
   rows: {
@@ -79,7 +79,7 @@ describe("the page", () => {
 
   test("who each player plays shows in his slot, on one line and by day, and in the list, a dash where his team has none", async () => {
     const out = await page();
-    expect(out).toMatch(/T1 Fakerv KT, HLE\w{3} v KT\w{3} v HLE₩/);
+    expect(out).toMatch(/T1 Faker\d+ ptsv KT, HLE\w{3} v KT\w{3} v HLE₩/);
     expect(out).toMatch(/DK Siwoo₩/);
     const list = out.slice(out.indexOf("SortPoints"));
     expect(list).toMatch(/NS Kingen₩6\.5m———v BFX/);
@@ -87,7 +87,7 @@ describe("the page", () => {
   });
 
   test("opens from a card's Sell with him sold, and from its Buy with his role listed", async () => {
-    expect(await page(`${PATHS.transfers}?${SELL_SEARCH}=siwoo`)).toContain("Replacing DK Siwoo");
+    expect(await page(`${PATHS.transfers}?${SELL_SEARCH}=siwoo`)).toMatch(/ReplacingClose ✕DK Siwoo/);
     const buying = await page(`${PATHS.transfers}?${BUY_SEARCH}=showmaker`);
     expect(buying).toContain("ShowMaker");
     expect(buying).not.toContain("Kingen");
@@ -170,7 +170,7 @@ describe("when Confirm is off", () => {
   test("while next week loads, until its transfers open by the page's own clock, when the save bar counts the change again", () => {
     const opensAt = DEADLINE - 6 * 24 * MS_PER_HOUR;
     expect(block(withTransfers({ opensAt }), opensAt - MS_PER_MINUTE)).toBe(WORDS.loading);
-    expect(block(withTransfers({ opensAt }), opensAt)).toBe(transfersReady(1));
+    expect(block(withTransfers({ opensAt }), opensAt)).toBe("");
   });
 
   test("between the splits it says when they open (spec/03)", () => {
@@ -184,7 +184,7 @@ test("a confirm sends each pick as the server gave him, one of the nine who has 
   expect(() => sentTransfers([{ out: "showmaker", in: "zeus" }], WEEK, MARKET.picks)).toThrow("showmaker");
 });
 
-describe("Remake (spec/06; approved/transfers/, What binds 16 to 18)", () => {
+describe("Remake (spec/06; approved/transfers/, What binds 20 to 22)", () => {
   const REMAKE = { name: "Remake", effect: "freeTransfers" as const, problems: [] as ServerWeek["buffs"][number]["problems"], playedIn: null as number | null };
   const withRemake = (remake: Partial<typeof REMAKE> = {}, week: Partial<ServerWeek> = {}): ServerWeek => ({ ...WEEK, ...week, buffs: [...WEEK.buffs, { ...REMAKE, ...remake }] });
   const stateIn = (week: ServerWeek) => read(week).buffs?.map(({ name, state }) => [name, state]);
@@ -213,7 +213,7 @@ describe("Remake (spec/06; approved/transfers/, What binds 16 to 18)", () => {
   });
 });
 
-describe("Limitless (spec/06; approved/transfers/, What binds 16 to 18)", () => {
+describe("Limitless (spec/06; approved/transfers/, What binds 20 to 22)", () => {
   const LIMITLESS = { name: "Limitless", effect: "limitless" as const, problems: [] as ServerWeek["buffs"][number]["problems"], playedIn: null };
   const REMAKE = { name: "Remake", effect: "freeTransfers" as const, problems: [], playedIn: null };
   const withLimitless = (week: Partial<ServerWeek> = {}): Partial<ServerWeek> => ({ buffs: [...WEEK.buffs, REMAKE, LIMITLESS], ...week });
@@ -263,7 +263,7 @@ describe("Limitless (spec/06; approved/transfers/, What binds 16 to 18)", () => 
     const page = async () => plain(await htmlAt(PATHS.transfers, { ...NO_SIGN_IN, signedIn: true }));
     const shown = await page();
     expectInOrder(shown, ["BankNo limit", "Free transfersUnlimited", "Cost to confirm0", "Unavailable, Limitless on", "On this week, old squad back Week 5"]);
-    const undos = (confirms: ReturnType<typeof read>["confirms"]) => html(<Confirmed confirms={confirms} hitPoints={6} onUndo={() => {}} />).match(/transfers__undo/g)?.length ?? 0;
+    const undos = (confirms: ReturnType<typeof read>["confirms"]) => html(<Confirmed confirms={confirms} hitPoints={6} open onOpen={() => {}} onUndo={() => {}} />).match(/transfers__undo/g)?.length ?? 0;
     expect(undos(read(on).confirms)).toBe(1);
     expect(undos(read(on).confirms.slice(0, 2))).toBe(0);
   });

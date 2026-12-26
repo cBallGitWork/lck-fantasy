@@ -230,7 +230,7 @@ The numbers are the ones the pages' notes cite.
     he is shown.
 22. Green and red are a rise and a fall and nothing else. Add, remove, sell and the bank are ink: an
     ink `+` or `×` on the quiet key. In a list of players to pick no row is greyed or lowered: a pick
-    Flol refuses says why in a short line at the top of the list (spec/12, Craig, 26 Nov 2026).
+    Flol refuses says why as a warning on that player's row (spec/12, Craig, 26 Dec 2026).
 23. A frame means tapped and nothing else is framed: not a counted game, not a locked choice, not an
     add key.
 24. In the LEC, white is the ground of a rise or fall chip and nothing else; small tiles, squares and
@@ -245,7 +245,8 @@ The numbers are the ones the pages' notes cite.
     quiet. Points' tile shows the total, never a series' points (spec/12, Craig, 27 Nov 2026); the profile keeps each
     series under the name, as its approved picture.
 28. The foot is Riot's notice with Help, Privacy, Terms at its right, on every page. A whole-screen
-    sheet on a phone pins its top row (name, Close). The save bar is Pick Team's. A row of your
+    sheet on a phone pins its top row (name, Close). The save bar is Pick Team's; Transfers'
+    says the next step and lists the swaps not confirmed. A row of your
     leagues is 58 high.
 
 ## States

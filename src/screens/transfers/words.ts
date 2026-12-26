@@ -18,10 +18,8 @@ export const WORDS = {
   cost: "Cost",
   /** After it over the squad on a desk: `Cost to confirm`. */
   toConfirm: "to confirm",
-  /** The seven slots' name for a screen reader: they have no title. */
   /** What a sold player's Flex or bench slot takes. */
   anyRole: "Any role",
-  yourTransfers: "Your transfers",
   /** The save bar's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   reset: "Reset",
@@ -51,7 +49,6 @@ export const WORDS = {
   ownedBy: "owned",
   buy: "Buy",
   sell: "Sell",
-  restore: "Restore",
   /** Why Review and confirm is off. */
   noChanges: "No changes",
   overBudget: "Over budget",
@@ -66,6 +63,19 @@ export const WORDS = {
   sellCoach: "One coach only. Sell your coach first",
   /** The card's key for the player just sold. */
   putBack: "Put back",
+  /** Across the tile of one going, and of one coming in. */
+  selling: "Selling",
+  buying: "Buying",
+  /** Over the swaps in the foot. */
+  notConfirmed: "Not confirmed",
+  /** Opens the list with nobody sold. */
+  allPlayers: "All players",
+  choose: "Choose",
+  close: "Close",
+  /** `Free 0`, on the list's one line of money. */
+  freeShort: "Free",
+  noneFree: "No free transfers left.",
+  undone: "Transfers undone",
   fullCard: SQUAD_WORDS.fullCard,
   points: SORT_WORDS.points,
   owned: HEADS.owned,
@@ -84,14 +94,14 @@ export const WORDS = {
   alreadyUnlimited: "already unlimited",
 } as const;
 
-/** `Double Captain on`: why a buff is greyed while another is on this week (approved/transfers/, What binds 16). */
+/** `Double Captain on`: why a buff is greyed while another is on this week (approved/transfers/, What binds 20). */
 export const buffOn = (name: string) => `${name} on`;
+
+/** `Bench 1`: a sold bench place, for a reader. */
+export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
 
 /** `Flex · Top`: the Flex's slot, with the role he plays. */
 export const flexPlays = (flex: string, role: string) => `${flex}${DOT}${role}`;
-
-/** `1 transfer`, `2 transfers`: what Review and confirm would confirm. */
-export const transfersReady = (n: number) => plural(n, "transfer");
 
 /** `−6 pts · 1 extra transfer`: a confirm's cost, with what it is for (spec/03). */
 export const costFor = (cost: string, extra: number) => `${cost}${DOT}${plural(extra, "extra transfer")}`;
@@ -122,17 +132,11 @@ export const roleEmpty = (role: string) => `You'd have no ${role}`;
 /** `Replacing`: the list's title while it fills a sold player's slot, before his team and name. */
 export const REPLACING = "Replacing";
 
-/** `Bench 1`: an empty bench place's name, for a reader. */
-export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
-
 /** `Buy a Top`: an empty slot's `+`, for a reader. */
 export const buyA = (role: string) => `Buy a ${role}`;
 
 /** `3 transfers · −6 pts`: the week's confirms, on their shut band. */
 export const confirmedCost = (n: number, cost: string) => `${plural(n, "transfer")}${DOT}${cost}`;
-
-/** `and 2 more`: the other changes waiting, after the one the save bar names. */
-export const andMore = (n: number) => `and ${n} more`;
 
 /** Why Confirm stays off between the splits: when transfers open (spec/03). */
 export const opensOn = (when: string) => `Transfers open ${when}`;
@@ -167,4 +171,25 @@ export const triesTill = (when: string) => `Too many tries. Try again ${when}.`;
 export const FAILED = { confirm: "Couldn't confirm. Try again.", undo: "Couldn't undo. Try again.", play: "Couldn't play it. Try again." } as const;
 
 /** A confirm, an Undo or a buff kept through Log in, said once it has gone through (spec/12). */
-export const DONE = { confirm: WORDS.confirmed, undo: "Transfers undone", play: "Buff played" } as const;
+export const DONE = { confirm: WORDS.confirmed, undo: WORDS.undone, play: "Buff played" } as const;
+
+/** `for Zeus`: under a player being bought, who he replaces. */
+export const inFor = (name: string) => `for ${name}`;
+
+/** What the Flex and the bench take, on the main key. */
+export const ANY_PLAYER = "player";
+
+/** `Choose a Jungle`: the next thing to do, on the main key. */
+export const chooseA = (what: string) => `Choose a ${what} ›`;
+
+/** `Choose 2 players`: the main key while more than one is to buy. */
+export const chooseSome = (n: number) => `Choose ${plural(n, "player")} ›`;
+
+/** `Review 2 transfers`: the main key once nothing is left to choose. */
+export const reviewThese = (n: number) => `Review ${plural(n, "transfer")} ›`;
+
+/** `Over budget by ₩4.5m`. */
+export const overBy = (money: string) => `Over budget by ${money}`;
+
+/** `The next buy costs −6 pts`: before the buy that takes a hit. */
+export const nextCosts = (cost: string) => `The next buy costs ${cost}`;

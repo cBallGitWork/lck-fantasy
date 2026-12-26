@@ -1,0 +1,36 @@
+/* A warning (plate.md, Colour): yellow words after the triangle on the dark plate, wherever it is said. */
+.warning {
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  background: var(--plate);
+  color: var(--warn);
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+}
+.warning > svg {
+  width: var(--s-5);
+  height: var(--s-5);
+}
+/* Known from the start, so it waits quietly: on a row before he is tried, or round a price past the bank. */
+.warning--small,
+.warning--figure {
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--size-label);
+}
+.warning--figure {
+  display: inline-flex;
+  padding: 0 var(--s-1);
+  font-size: inherit;
+}
+.warning--small > svg,
+.warning--figure > svg {
+  width: var(--size-body);
+  height: var(--size-body);
+}

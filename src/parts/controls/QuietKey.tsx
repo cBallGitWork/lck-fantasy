@@ -18,7 +18,7 @@ export const QuietMark = ({ mark }: { mark: QuietMarkName }) => (
  * The quiet key (approved/front-door/, What binds 7, 8 and 11; approved/transfers/, What binds 2, 3 and 15): an ink
  * plus, cross or `↺` on the ground's tint between two thin rules, 40 wide: `slot` beside a slot's price, `row` at the
  * end of a list's row; 44 each way on a phone. With `onClick` it is a key, said by its `label` (`Remove Zeus`), and a
- * press on it is its own, never the slot's it stands in; without, it is the mark alone, inside a part that is the key
+ * press on it is its own, never the slot's it stands in (Esc goes on, to close what the slot stands in); without, it is the mark alone, inside a part that is the key
  * itself, and a screen reader passes it.
  */
 export function QuietKey({ mark, size = "row", label, onClick, className }: { mark: QuietMarkName; size?: "slot" | "row"; label?: string; onClick?: (e: MouseEvent) => void; className?: string }) {
@@ -39,7 +39,7 @@ export function QuietKey({ mark, size = "row", label, onClick, className }: { ma
         e.stopPropagation();
         onClick(e);
       }}
-      onKeyDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()}
     >
       <QuietMark mark={mark} />
     </button>

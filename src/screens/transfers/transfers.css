@@ -36,7 +36,7 @@
 }
 
 /* Over the squad, past a rule: the money, and at the row's right the buffs, which take the next line where the two
-   don't fit (What binds 4 and 16). */
+   don't fit (What binds 5 and 20). */
 .transfers__top {
   display: flex;
   flex-wrap: wrap;
@@ -78,9 +78,10 @@
   line-height: var(--lh-mid);
   letter-spacing: var(--track-head);
 }
-/* Over the budget the bank is red, on the flat chip so it keeps its contrast (spec/12). */
-.transfers__money dd.transfers__money-over {
+/* Over the budget the bank is red, on the flat chip so it keeps its contrast (spec/12), wherever it is said. */
+.transfers__over {
   display: inline-block;
+  margin: calc(-1 * var(--s-1)) 0;
   padding: var(--s-1) var(--s-2);
   background: var(--chip);
   color: var(--down);
@@ -94,8 +95,83 @@
 }
 
 /* The starters and the bench (What binds 1) are the shared row and strip, drawn close (SlotRow.css). */
-/* The player list (What binds 8): its title, the search and Team on one line, the role filter in words, then a table:
-   its heads, and a ruled row a player. */
+/* A slot, with what is said about it over its head; it comes into the window clear of the foot. */
+.transfers__slot {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  scroll-margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone) + var(--s-4));
+}
+.transfers__slot > :nth-child(2) {
+  position: absolute;
+  bottom: calc(100% - var(--s-7));
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  translate: -50%;
+  padding: var(--s-2);
+  font-size: var(--size-sub);
+}
+
+/* Just confirmed (What binds 12): over the money, on the band's colour. */
+.transfers__done {
+  --ink: var(--band-ink);
+  --on-ink: var(--band);
+  --quiet: var(--band-ink);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+  padding: var(--s-3) var(--s-4);
+  background: var(--band);
+  color: var(--band-ink);
+}
+.transfers__done-tick {
+  flex: none;
+  width: var(--s-7);
+  height: var(--s-7);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-ring);
+}
+.transfers__done-say {
+  flex: 1;
+  min-width: 0;
+}
+.transfers__done h2 {
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-black);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+}
+.transfers__done h2 small {
+  display: inline-block;
+  margin-right: var(--s-2);
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  letter-spacing: 0;
+}
+.transfers__done ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.transfers__done-undo {
+  min-height: var(--m-target-phone);
+}
+.transfers__done-close {
+  min-width: var(--m-target-phone);
+  min-height: var(--m-target-phone);
+}
+
+/* The player list (What binds 9): its title, who is going, the search and Team on one line, the role filter in words, then a
+   table: its heads, and a ruled row a player. */
 .transfers__players {
   display: grid;
   flex: 1 1 auto;
@@ -114,37 +190,69 @@
   font-size: var(--size-lead);
   white-space: nowrap;
 }
-/* The sold player in the title is written as a player is, never in capitals. */
-.transfers__replaced {
-  min-width: 0;
-  overflow: hidden;
+/* A key on a band, in the body's face: the list's Close and the lineup's All players, where the list stands over the page. */
+.transfers__band-key {
+  display: none;
+  min-height: var(--m-target-phone);
+  margin-left: auto;
   font-family: var(--font-sans);
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
   letter-spacing: 0;
   text-transform: none;
 }
-/* On a desk nothing of the list is pinned but what the last step did (What binds 7). */
+/* On a desk nothing of the list is pinned, so its parts are the grid's own rows. */
 .transfers__pin {
   display: contents;
 }
-/* What the last step did, where it was pressed; it sticks under the page's top while the list
-   scrolls, so a buy refused far down the list still says why, after the warning triangle. */
-.transfers__note {
-  display: flex;
-  align-items: center;
+/* Who is going, the money where the list hides it, and what the next buy costs. */
+.transfers__said {
+  display: grid;
+  grid-row: 2;
   gap: var(--s-2);
-  position: sticky;
-  top: var(--s-4);
-  z-index: 1;
-  margin-bottom: var(--s-2);
-  padding: var(--s-2) var(--s-3);
-  background:
-    linear-gradient(var(--bar), var(--bar)),
-    var(--ground) fixed;
-  border-left: var(--m-rule-bold) solid var(--ink);
-  font-weight: var(--w-bold);
 }
-.transfers__note:empty {
+/* Who is going, over the list, in a row's own figures so the two can be weighed. */
+.transfers__leaving {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  background: var(--strip);
+}
+.transfers__leaving-who {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
+}
+.transfers__leaving .transfers__sub {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--s-3);
+  padding-left: 0;
+  font-size: var(--size-sub);
+  line-height: var(--lh-tight);
+}
+/* No heads stand over him, so his figures carry their words. */
+.transfers__leaving .transfers__unit {
+  position: static;
+  clip-path: none;
+}
+/* The desk says it on his slot, which is in view. */
+.transfers__leaving .transfers__row-warned {
   display: none;
+}
+.transfers__put-back {
+  padding: 0 var(--s-3);
+  font-size: var(--size-sub);
+}
+/* The money again, where the list hides it. */
+.transfers__can-spend {
+  display: none;
+  gap: var(--s-4);
+  font-weight: var(--w-semi);
 }
 /* The search field: --ink words on --ground, its edge and placeholder from base.css (plate, Colour). */
 .transfers__search {
@@ -159,10 +267,10 @@
   color: var(--ink);
   background: var(--ground) fixed;
 }
-/* The role filter: a strip on the quiet tint, a cell a role in words, the chosen one's under an ink rule. */
 .transfers__pin > .transfers__search {
   grid-column: 1;
 }
+/* The role filter: a strip on the quiet tint, a cell a role in words, the chosen one's under an ink rule. */
 .transfers__roles {
   display: flex;
   grid-row: 4;
@@ -315,18 +423,18 @@
   padding: 0;
   list-style: none;
 }
-/* A row: the player and his figures, all one key that shows his card; then `+` on the quiet key. */
+/* A row: the player and his figures, all one key that shows his card; then `+` on the quiet key; and why he can't be
+   bought, under both. */
 .transfers__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--m-quiet-key);
   align-items: center;
   column-gap: var(--s-2);
-  height: var(--m-transfers-row);
   border-bottom: var(--m-rule) solid var(--rule);
 }
 .transfers__who {
   min-width: 0;
-  height: 100%;
+  min-height: var(--m-transfers-row);
   padding: 0;
   text-align: right;
 }
@@ -367,20 +475,23 @@
   position: absolute;
   clip-path: inset(50%);
 }
+.transfers__row-warned {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: var(--s-2);
+}
 /* A tapped row is framed, as a tapped slot is: a frame means tapped and nothing else. */
 .transfers__row--shown {
   background: var(--bar);
   box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--frame);
 }
 
-/* Under the squad and the list, the page's width (What binds 5): on a desk the week's confirms alone, as the change
-   waiting is in the save bar. */
+/* Under the squad and the list, the page's width (What binds 13): the week's confirms, brought into the window clear of
+   the foot. */
 .transfers__under {
   flex: 1 1 100%;
   min-width: 0;
-}
-.transfers__yours {
-  display: none;
+  scroll-margin-bottom: calc(var(--m-save-bar) + var(--s-5));
 }
 /* The work area's own gap stands over it. */
 .transfers__confirms {
@@ -391,7 +502,7 @@
   font-size: var(--size-body);
   font-weight: var(--w-bold);
 }
-/* The player's card (What binds 6): one strip under the bench, his name and keys over his figures. */
+/* The player's card (What binds 14): one strip under the bench, his name and keys over his figures. */
 .transfers__card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -465,46 +576,7 @@
 .transfers__card-move::before {
   margin-right: var(--s-1);
 }
-/* The card's one key: the quiet key, 44 high. */
-.transfers__card-key {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  height: var(--m-target-phone);
-  padding: 0 var(--s-4) 0 var(--s-3);
-  background: var(--bar);
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
-  color: var(--ink);
-  font: inherit;
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.transfers__card-key:hover {
-  border-color: var(--ink);
-}
 
-/* Your transfers: a ruled row a sold slot, out → in with each price, its hit at the right. */
-.transfers__draft {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.transfers__draft li,
-.transfers__confirm {
-  min-height: var(--s-8);
-  border-bottom: var(--m-rule) solid var(--rule);
-}
-.transfers__draft li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-1) var(--s-3);
-  padding: var(--s-2) 0;
-}
 .transfers__move {
   display: inline-flex;
   flex-wrap: wrap;
@@ -527,12 +599,18 @@
   font-weight: var(--w-heavy);
 }
 
-/* Confirmed (What binds 5): a row a confirm: who for whom, when, the cost and what it is for, and Undo on the newest. */
+/* Confirmed (What binds 13): a row a confirm: who for whom, when, the cost and what it is for, and Undo on the newest. */
 .transfers__confirm {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto calc(var(--s-8) + var(--s-4));
   align-items: center;
   column-gap: var(--s-5);
+  min-height: var(--s-8);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.transfers__undo {
+  grid-column: 3;
+  min-height: var(--m-row);
 }
 .transfers__moves {
   display: flex;
@@ -558,22 +636,6 @@
   font-weight: var(--w-semi);
   white-space: nowrap;
 }
-.transfers__undo {
-  grid-column: 3;
-  height: var(--m-row);
-  padding: 0;
-  background: var(--bar);
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
-  color: var(--ink);
-  font: inherit;
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  cursor: pointer;
-}
-.transfers__undo:hover:enabled {
-  border-color: var(--ink);
-}
 
 /* Reset, set apart in the save bar: grey, and doing nothing, until there is a change to drop. */
 .transfers__reset {
@@ -587,6 +649,71 @@
   font-weight: var(--w-semi);
 }
 
+/* The foot (What binds 6 and 7): the week's confirms with nothing waiting, else each swap not confirmed. */
+.transfers__so-far {
+  font-weight: var(--w-heavy);
+}
+/* Two short lines, so the swaps have the room. */
+.transfers__waiting-name {
+  flex: none;
+  width: min-content;
+  font-family: var(--font-display);
+  font-size: var(--size-sub);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+.transfers__swaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.transfers__swaps .transfers__move {
+  flex-wrap: nowrap;
+  gap: var(--s-1);
+  min-height: var(--s-6);
+  white-space: nowrap;
+}
+.transfers__small-name {
+  font-size: var(--size-sub);
+}
+.transfers__choose {
+  min-height: var(--s-6);
+  padding: 0 var(--s-2);
+  background: none;
+  border: var(--m-rule-heavy) dashed currentColor;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--w-heavy);
+  cursor: pointer;
+}
+/* On a band over the row: how many and the money, a key that opens the swaps over it. */
+.transfers__sum {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--m-target-phone);
+  font-weight: var(--w-semi);
+}
+.transfers__sum-money {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+/* It opens upwards. */
+.transfers__sum > :nth-child(2) {
+  rotate: 180deg;
+}
+.transfers__tray {
+  max-height: var(--m-transfers-tray);
+  overflow-y: auto;
+  padding-top: var(--s-3);
+}
+
 /* The sheets. A label at the left, its figure at the right, ruled. */
 .transfers__figs > div {
   display: flex;
@@ -598,7 +725,7 @@
 .transfers__figs dd {
   font-weight: var(--w-heavy);
 }
-/* The confirm sheet (What binds 13): Out → In, one row a transfer, under small heads. */
+/* The confirm sheet (What binds 16): Out → In, one row a transfer, under small heads. */
 .transfers__sheet-moves {
   margin-bottom: var(--s-2);
 }
@@ -606,18 +733,13 @@
   height: calc(var(--m-row) + var(--s-2));
   border-top: var(--m-rule) solid var(--rule);
 }
-.transfers__sheet-side {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-1) var(--s-2);
-  font-weight: var(--w-heavy);
-}
 .transfers__sheet-arrow {
   width: var(--s-7);
 }
-/* The deadline at the left, then Back and Confirm. */
+/* The deadline at the left, then Back and Confirm, in view however many the swaps. */
 .transfers__sheet-keys {
+  position: sticky;
+  bottom: 0;
   display: flex;
   align-items: center;
   gap: var(--s-4);
@@ -630,7 +752,7 @@
   min-height: var(--m-target-phone);
   padding: 0 var(--s-4);
 }
-/* A buff's sheet (What binds 17): its icon and what it does, what it does to the week's cost, that it stays. */
+/* A buff's sheet (What binds 21): its icon and what it does, what it does to the week's cost, that it stays. */
 .transfers__ask-does {
   display: flex;
   align-items: center;
@@ -647,7 +769,8 @@
   font-weight: var(--w-bold);
 }
 
-/* A window narrower than the top bar's one row: 32 each side, and one column: the squad, the list, then the confirms. */
+/* A window narrower than the top bar's one row: 32 each side, and one column: the squad, then the confirms; the list stands
+   over the page (SideOver.css). */
 @media (max-width: 1240px) {
   .transfers__work {
     flex-direction: column;
@@ -659,11 +782,21 @@
   .transfers__side {
     width: auto;
     min-height: 0;
-    padding-left: 0;
+    padding: 0 var(--s-6) var(--s-6);
     border-left: 0;
   }
+  .transfers__side .transfers__players-title {
+    margin-inline: calc(-1 * var(--s-6));
+    padding-inline: var(--s-6);
+  }
+  .transfers__band-key {
+    display: block;
+  }
+  .transfers__can-spend,
+  .transfers__leaving .transfers__row-warned {
+    display: flex;
+  }
   .transfers__stage,
-  .transfers__side,
   .transfers__under {
     flex: none;
   }
@@ -675,14 +808,8 @@
     overflow-y: visible;
   }
 }
-/* Narrower still, as 200% zoom on a desk: the change waiting under the list, as the save bar has no room for it. */
+/* Narrower still, as 200% zoom on a desk: a confirm stacks its transfers. */
 @media (max-width: 1000px) {
-  .transfers__yours {
-    display: block;
-  }
-  .transfers__yours + .transfers__confirms {
-    margin-top: var(--s-6);
-  }
   .transfers__confirm {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -703,13 +830,12 @@
   .transfers__undo {
     grid-area: undo;
     min-width: calc(var(--s-8) + var(--s-2));
-    height: var(--m-target-phone);
-    padding: 0 var(--s-3);
+    min-height: var(--m-target-phone);
   }
 }
-/* The phone (What binds 19 to 21): the money a strip of three, the two buffs under it; the slots short rows, the bench;
-   the list, its search and role filter under the top of the window while it scrolls; then the change waiting and the
-   confirms. The card is not drawn: a tapped player has his row in the foot. */
+/* The phone (What binds 23 and 24): the money a strip of three, the two buffs under it; the slots short rows, the
+   bench; then the confirms. The list over the page keeps its title, who is going, the search and the role filter under
+   the window's top while it scrolls. The card is not drawn: a tapped player has his row in the foot. */
 @media (max-width: 600px) {
   .transfers__work {
     gap: var(--s-4);
@@ -752,27 +878,31 @@
     line-height: var(--lh-tight);
     font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-head));
   }
-  /* This band stands in the page's narrower sides, and runs to its edges as every other does. */
-  .transfers__players > .transfers__players-title {
-    margin-inline: calc(-1 * var(--s-3));
+  .transfers__money dd.transfers__money-hit {
+    font-size: var(--size-lead);
   }
   .transfers__side {
-    margin-top: var(--s-2);
+    padding: 0 var(--s-3) var(--s-6);
+  }
+  .transfers__side .transfers__players-title {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin-inline: calc(-1 * var(--s-3));
+    padding-inline: var(--s-4);
   }
   .transfers__players-title {
     font-size: var(--size-body);
   }
   .transfers__pin {
-    display: block;
+    display: grid;
+    gap: var(--s-2);
     position: sticky;
-    top: 0;
+    top: var(--m-band);
     z-index: 2;
     margin: 0 calc(-1 * var(--s-3));
     padding: var(--s-2) var(--s-3);
     background: var(--ground) fixed;
-  }
-  .transfers__note {
-    position: static;
   }
   /* The role filter: `All roles` in a wider first cell, then an icon with the role's name under it; each cell a
      phone can press, so the narrowest window runs the strip to its edges. */
@@ -798,7 +928,8 @@
     display: flex;
     flex-direction: column;
   }
-  .transfers__search {
+  .transfers__search,
+  .transfers__roles {
     margin-top: 0;
   }
   .transfers__players > .transfers__tools {
@@ -829,11 +960,11 @@
   .transfers__row {
     grid-template-columns: minmax(0, 1fr) var(--m-target-phone);
     column-gap: var(--s-3);
-    height: var(--m-transfers-row-phone);
   }
   /* The narrowest phone closes the gaps, so a long name and both opponents keep their line. */
   .transfers__who {
     grid-template-columns: minmax(0, 1fr) auto;
+    min-height: var(--m-transfers-row-phone);
     align-content: center;
     gap: var(--s-1) clamp(var(--s-1), calc((100vw - var(--m-phone-narrow)) * 999), var(--s-3));
     text-align: left;
@@ -873,14 +1004,71 @@
   .transfers__under {
     padding: 0 var(--s-1);
   }
-  .transfers__draft li,
   .transfers__confirm {
     min-height: calc(var(--m-target-phone) + var(--s-4));
   }
   .transfers__reset {
     padding: 0;
   }
-  /* The confirm sheet: the deadline on its own line, so Confirm stays inside the sheet. */
+  .transfers__slot > :nth-child(2) {
+    position: static;
+    width: auto;
+    translate: none;
+  }
+  .transfers__done {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--s-3);
+    margin: var(--s-3) calc(-1 * var(--s-3)) 0;
+  }
+  .transfers__done h2 {
+    font-size: var(--size-lead);
+  }
+  .transfers__done h2 small {
+    display: block;
+    margin-right: 0;
+  }
+  .transfers__done ul,
+  .transfers__swaps {
+    flex-direction: column;
+  }
+  .transfers__done-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .transfers__done-undo {
+    flex: 1 0 100%;
+  }
+  .transfers__swaps .transfers__move {
+    gap: var(--s-2);
+    min-height: var(--m-target-phone);
+  }
+  /* The confirm sheet: a swap is two lines, so nothing runs off its edge; the deadline on its own line. */
+  .transfers__sheet-moves thead {
+    display: none;
+  }
+  .transfers__sheet-moves tr {
+    display: grid;
+    grid-template-columns: var(--s-5) minmax(0, 1fr);
+    padding: var(--s-2) 0;
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .transfers__sheet-moves td {
+    height: auto;
+    padding: var(--s-1) 0;
+    border: 0;
+  }
+  .transfers__sheet-moves td:first-child {
+    grid-column: 1 / -1;
+  }
+  .transfers__sheet-arrow {
+    width: auto;
+  }
+  .transfers__sheet-moves .transfers__move-side {
+    display: flex;
+    justify-content: space-between;
+  }
   .transfers__sheet-keys {
     flex-wrap: wrap;
     justify-content: flex-end;

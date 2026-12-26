@@ -66,7 +66,8 @@ export function StarterSlot({
   figures,
   action,
   brief = false,
-  marked = false,
+  pts,
+  tag,
   benchOrder,
   state,
   onSelect,
@@ -95,8 +96,10 @@ export function StarterSlot({
   action?: ReactNode;
   /** On a desk both of his series on one line, `v DK, NS`, and no crest (Transfers). */
   brief?: boolean;
-  /** Bought and not yet confirmed (Transfers). */
-  marked?: boolean;
+  /** His season points, `31 pts` (Transfers), so he can be weighed against the list. */
+  pts?: string;
+  /** What is happening to him, across the foot of his tile (Transfers): `Buying`. */
+  tag?: ReactNode;
   /** His place on the bench, 1 coming on first: the slot is laid on its side. */
   benchOrder?: number;
   state?: SlotState;
@@ -124,7 +127,6 @@ export function StarterSlot({
         note !== undefined && "starter-slot--noted",
         action !== undefined && "starter-slot--acts",
         brief && "starter-slot--brief",
-        marked && "starter-slot--marked",
         opens && `starter-slot--${opens}`,
       )}
       {...selectable(onSelect, state === "tapped")}
@@ -152,6 +154,7 @@ export function StarterSlot({
             </Hint>
           ))}
         {news && <NewsStrip news={news} className="starter-slot__strip" />}
+        {tag !== undefined && <b className="starter-slot__going">{tag}</b>}
       </ShirtTile>
       {/* The same news for a phone, where it leaves the tile: each width hides the other, from a screen reader too. */}
       {news && <NewsStrip news={news} className="starter-slot__tag" />}
@@ -166,6 +169,7 @@ export function StarterSlot({
         </div>
       </div>
       {note !== undefined && <p className="starter-slot__note">{note}</p>}
+      {pts !== undefined && <p className="starter-slot__pts">{pts}</p>}
       {/* The desk's line and a phone's: each width hides the other, from a screen reader too. */}
       {brief && series.length > 0 && (
         <p className="starter-slot__against">

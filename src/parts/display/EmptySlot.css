@@ -85,41 +85,39 @@
   display: none;
 }
 
-/* Transfers' sold slot (approved/transfers/, What binds 3): the whole slot is dashed, the page's one dashed line, and
-   the place is a quiet tile; who left stands under what it takes, in lowered ink, his name under his code where the
-   two are too long for one line; then `↺` and `+` at the two ends of the slot's foot. */
+/* Transfers' sold slot (approved/transfers/, What binds 3): the whole slot is dashed, the page's one dashed line; the
+   place is one big `+` over `Selling`; who is going stands under it, his name under his code where the two are too long
+   for one line, and the key that puts him back is at the slot's foot. */
 .empty-slot--sold {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto auto auto 1fr auto;
-  align-items: start;
   min-height: var(--m-slot-brief);
   outline: var(--m-rule-heavy) dashed var(--quiet);
   outline-offset: calc(-1 * var(--m-rule-heavy));
-}
-/* No rule beside the dashes, on either side. */
-.empty-slot--sold,
-.empty-slot--sold + .starter-slot {
   border-left-color: transparent;
 }
-.empty-slot--sold > .starter-slot__role,
-.empty-slot--sold > .empty-slot__place,
-.empty-slot--sold > .empty-slot__takes,
-.empty-slot--sold > .empty-slot__out {
-  grid-column: 1 / -1;
-}
 .empty-slot--sold .empty-slot__place {
+  position: relative;
   margin: 0;
   outline-color: transparent;
 }
-.empty-slot--sold .empty-slot__takes {
-  margin-top: var(--s-3);
+.empty-slot--sold .empty-slot__plus {
+  display: grid;
+  align-self: stretch;
+  justify-self: stretch;
+  width: auto;
+  height: auto;
+}
+/* Clear of the strip across the place's foot, which lets a press through. */
+.empty-slot--sold .empty-slot__plus .quiet-key__mark {
+  width: var(--s-6);
+  height: var(--s-6);
+  margin-bottom: var(--s-5);
+}
+.empty-slot--sold .starter-slot__going {
+  pointer-events: none;
 }
 .empty-slot__out {
-  --ink: var(--off-ink);
   min-width: 0;
-  margin: var(--s-2) var(--s-1) 0;
-  color: var(--off-ink);
+  margin: var(--s-3) var(--s-2) 0;
 }
 .empty-slot__out > .player-name {
   flex-wrap: wrap;
@@ -130,49 +128,38 @@
 .empty-slot__out .player-name__name {
   font-size: var(--size-label);
 }
-.empty-slot--sold .empty-slot__back,
-.empty-slot--sold .empty-slot__key {
-  grid-row: 5;
-  align-self: end;
-  margin: var(--s-2) var(--s-1) var(--s-1);
-}
 .empty-slot--sold .empty-slot__back {
-  grid-column: 1;
+  min-height: var(--m-quiet-key-slot);
+  margin: auto var(--s-2) var(--s-2);
+  padding: 0 var(--s-3);
+  font-size: var(--size-sub);
+  white-space: nowrap;
 }
-.empty-slot--sold .empty-slot__key {
-  grid-column: 3;
+/* An upright slot can be narrow, so its key is the word alone. */
+.empty-slot--sold:not(.starter-slot--bench) .empty-slot__back {
+  padding: 0;
 }
-/* On the bench: its order, `+` on the quiet tile, what it takes over who left, `↺`. */
+.empty-slot--sold:not(.starter-slot--bench) .empty-slot__back .quiet-key__mark {
+  display: none;
+}
+/* On the bench: its order, `+`, who is going, his way back. */
 .empty-slot--sold.starter-slot--bench {
   grid-template-columns: auto var(--m-slot-bench-tile) minmax(0, 1fr) auto;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: 1fr;
+  grid-template-areas: "role tile out back";
   align-items: center;
   border-color: transparent;
 }
 .empty-slot--sold.starter-slot--bench .starter-slot__role {
-  grid-column: 1;
-  grid-row: 1 / -1;
+  grid-area: role;
 }
-.empty-slot--sold.starter-slot--bench .empty-slot__place {
-  grid-column: 2;
-  grid-row: 1 / -1;
-}
-.empty-slot--sold.starter-slot--bench .empty-slot__plus {
-  align-self: stretch;
-  justify-self: stretch;
-  width: auto;
-  height: auto;
-}
-.empty-slot--sold.starter-slot--bench .empty-slot__takes {
-  grid-column: 3;
-  grid-row: 1;
-  align-self: end;
-  margin-bottom: var(--s-1);
+.empty-slot--sold.starter-slot--bench .empty-slot__plus .quiet-key__mark {
+  width: var(--size-head);
+  height: var(--size-head);
+  margin-bottom: var(--s-4);
 }
 .empty-slot--sold.starter-slot--bench .empty-slot__out {
-  grid-column: 3;
-  grid-row: 2;
-  align-self: start;
+  grid-area: out;
   margin: 0;
   overflow: hidden;
 }
@@ -181,10 +168,8 @@
   min-height: 0;
 }
 .empty-slot--sold.starter-slot--bench .empty-slot__back {
-  grid-column: 4;
-  grid-row: 1 / -1;
-  align-self: center;
-  margin: 0;
+  grid-area: back;
+  margin: 0 var(--s-2) 0 0;
 }
 
 /* Shut, between the splits (approved/between-splits/, What binds 3): a thin solid edge, as a dashed one can be filled,
@@ -272,38 +257,26 @@
     margin: 0 0 0 var(--s-2);
     font-size: var(--size-sub);
   }
-  /* A sold slot (approved/transfers/, What binds 20): the icon, `+` on the quiet tile, then the slot's name where it
-     differs, what it takes and who left, one under the other, and `↺` at the row's end. */
+  /* A sold slot (approved/transfers/, What binds 3): `+` over `Selling`, the role's icon or the bench's order, who is
+     going, and his way back at the row's end. */
   .empty-slot--sold.empty-slot,
   .empty-slot--sold.starter-slot--bench {
     grid-template-columns: var(--m-slot-tile-short-phone) var(--m-slot-icon-short) minmax(0, 1fr) auto;
-    grid-template-rows: 1fr auto 1fr;
-    grid-template-areas:
-      "tile icon role back"
-      "tile icon takes back"
-      "tile icon out back";
+    grid-template-rows: 1fr;
+    grid-template-areas: "tile icon out back";
     align-items: center;
     padding: 0;
   }
   .empty-slot--sold.empty-slot .empty-slot__place {
-    grid-row: 1 / -1;
-    grid-column: 1;
     margin: 0;
   }
-  .empty-slot--sold .empty-slot__plus {
-    align-self: stretch;
-    justify-self: stretch;
-    width: auto;
-    height: auto;
-  }
-  .empty-slot--sold.empty-slot .empty-slot__takes {
-    grid-area: takes;
-    margin: 0 0 0 var(--s-2);
-    font-size: var(--size-sub);
+  .empty-slot--sold.empty-slot .empty-slot__plus .quiet-key__mark {
+    width: var(--size-head);
+    height: var(--size-head);
+    margin-bottom: var(--s-4);
   }
   .empty-slot--sold.empty-slot .empty-slot__out {
     grid-area: out;
-    align-self: start;
     margin: 0 0 0 var(--s-2);
     overflow: hidden;
   }
@@ -311,12 +284,17 @@
     flex-wrap: nowrap;
     min-height: 0;
   }
+  /* As a picked row, his code with no bar: the tile's strip has the colour's place. */
   .empty-slot--sold .empty-slot__out .team-bar {
     display: none;
   }
   .empty-slot--sold.empty-slot .empty-slot__back {
     grid-area: back;
-    align-self: center;
+    min-height: var(--m-target-phone);
     margin: 0;
+    padding: 0 var(--s-3);
+  }
+  .empty-slot--sold.empty-slot .empty-slot__back .quiet-key__mark {
+    display: inline;
   }
 }

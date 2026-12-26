@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
-import { QuietKey } from "../controls/QuietKey";
+import { OutlinedKey } from "../controls/OutlinedKey";
+import { QuietKey, QuietMark } from "../controls/QuietKey";
 import { cx } from "../util/cx";
 import { selectable } from "../util/selectable";
 import { emptySaid } from "../words";
@@ -16,6 +17,10 @@ export interface SoldFrom {
   onBack: (e: MouseEvent) => void;
   /** `Buy a Top`, for a screen reader. */
   fillLabel: string;
+  /** `Selling`, across the foot of the place. */
+  tag: string;
+  /** `Put back`, on his key. */
+  back: string;
 }
 
 /**
@@ -27,8 +32,8 @@ export interface SoldFrom {
  *
  * With no `onSelect` it is shut (approved/between-splits/, What binds 3): a thin solid edge, no `+` and nothing to tap.
  *
- * Transfers' (approved/transfers/, What binds 3 and 20) is `sold`: the whole slot is dashed, not the place; who left
- * stands under the line in lowered ink; and it holds two keys, `↺` that puts him back and `+` that fills it.
+ * Transfers' (approved/transfers/, What binds 3) is `sold`: the whole slot is dashed, not the place, which is one big
+ * `+` over what is happening (`Selling`); who is going stands under it, then the worded key that puts him back.
  */
 export function EmptySlot({
   icon,
@@ -64,7 +69,7 @@ export function EmptySlot({
         !onSelect && "empty-slot--shut",
         "empty-slot",
         bench && "starter-slot--bench",
-        role !== takes && "empty-slot--named",
+        !sold && role !== takes && "empty-slot--named",
         inPlay && "starter-slot--tapped",
         sold && "empty-slot--sold",
       )}
@@ -76,19 +81,22 @@ export function EmptySlot({
         <span className="starter-slot__role-name">{bench ? <b className="starter-slot__order">{benchOrder}</b> : role}</span>
       </div>
       <span className="empty-slot__place">
-        {icon !== undefined && <span className="empty-slot__icon">{icon}</span>}
+        {icon !== undefined && !sold && <span className="empty-slot__icon">{icon}</span>}
         {onSelect && <QuietKey mark="plus" className="empty-slot__plus" {...plus} />}
+        {sold && <b className="starter-slot__going">{sold.tag}</b>}
       </span>
-      <span className="empty-slot__takes">{takes}</span>
+      {!sold && <span className="empty-slot__takes">{takes}</span>}
       {sold && (
         <>
           <span className="empty-slot__out">
             <PlayerName team={sold.team} name={sold.name} />
           </span>
-          <QuietKey mark="back" size="slot" className="empty-slot__back" label={sold.backLabel} onClick={sold.onBack} />
+          <OutlinedKey quiet label={sold.backLabel} onClick={sold.onBack} className="empty-slot__back">
+            <QuietMark mark="back" /> {sold.back}
+          </OutlinedKey>
         </>
       )}
-      {onSelect && <QuietKey mark="plus" size="slot" className="empty-slot__key" {...plus} />}
+      {onSelect && !sold && <QuietKey mark="plus" size="slot" className="empty-slot__key" />}
     </div>
   );
 }

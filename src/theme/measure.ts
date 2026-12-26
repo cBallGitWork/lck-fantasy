@@ -263,6 +263,8 @@ export const measure = {
   /** The save bar pinned to the window's foot, its filled key, and a phone's one row there. */
   saveBar: 72,
   saveKey: 380,
+  /** The filled key where the bar lists the swaps beside it. */
+  saveKeyShort: 260,
   footRow: 54,
   /** The week's series a column a day: a row, the time's column, and the least a day's column stands across. */
   mirrorRowShort: 34,
@@ -285,7 +287,7 @@ export const measure = {
   closeIcon: 16,
   closeKeyMin: 28,
   closeKeyBench: 32,
-  closeBenchRow: 290,
+  closeBenchRow: 304,
   closeBenchTile: 48,
   /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
   slotEmpty: 334,
@@ -660,6 +662,8 @@ export const measure = {
   phoneNarrow: 344,
   transfersRow: 45,
   transfersRowPhone: 54,
+  /** The most the swaps take over the foot before they scroll. */
+  transfersTray: 360,
   /** The list's columns at their narrowest: price, points, form, owned and the week's opponents; Team beside the search;
    *  and the list's width under which a row has no shirt. */
   transfersColPrice: 67,

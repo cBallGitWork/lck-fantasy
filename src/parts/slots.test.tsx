@@ -50,19 +50,19 @@ test("the Flex's is named apart from what it takes, a bench place shows its orde
   expect(emptySaid("Bench 2", "Any role")).toBe("Bench 2, Any role, empty");
 });
 
-const siwoo = { team: "DK", name: "Siwoo", backLabel: "Restore Siwoo", onBack: noop, fillLabel: "Buy a Top" };
+const siwoo = { team: "DK", name: "Siwoo", backLabel: "Put back Siwoo", onBack: noop, fillLabel: "Buy a Top", tag: "Selling", back: "Put back" };
 
-test("a sold slot is a group, not a key: who left under what it takes, then ↺ and + as keys of their own (approved/transfers/, What binds 3)", () => {
+test("a sold slot is a group, not a key: one + over Selling, who is going, then the worded key that puts him back (approved/transfers/, What binds 3)", () => {
   const slot = html(<EmptySlot icon={<i>icon</i>} role="Flex" takes="Any role" sold={siwoo} onSelect={noop} />);
-  expect(slot).toContain('class="starter-slot starter-slot--short empty-slot empty-slot--named empty-slot--sold" role="group" aria-label="Flex, Any role, empty"');
-  expectInOrder(text(<EmptySlot icon={<i>icon</i>} role="Flex" takes="Any role" sold={siwoo} onSelect={noop} />), ["Flex", "Any role", "DK Siwoo"]);
-  expect(slot).toMatch(/<button[^>]*empty-slot__back[^>]*aria-label="Restore Siwoo"/);
-  // One + a width: on the tile on a phone, at the slot's foot on a desk.
-  expect(slot.match(/<button[^>]*aria-label="Buy a Top"/g)).toHaveLength(2);
+  expect(slot).toContain('class="starter-slot starter-slot--short empty-slot empty-slot--sold" role="group" aria-label="Flex, Any role, empty"');
+  expectInOrder(text(<EmptySlot icon={<i>icon</i>} role="Flex" takes="Any role" sold={siwoo} onSelect={noop} />), ["Flex", "Selling", "DK Siwoo", "Put back"]);
+  expect(slot).toMatch(/<button[^>]*empty-slot__back[^>]*aria-label="Put back Siwoo"/);
+  expect(slot.match(/<button[^>]*aria-label="Buy a Top"/g)).toHaveLength(1);
   const css = cssFile(import.meta.dirname, "display/EmptySlot.css");
   expect(cssRule(css, ".empty-slot--sold")).toMatch(/outline: var\(--m-rule-heavy\) dashed/);
   expect(cssRule(css, ".empty-slot--sold .empty-slot__place")).toContain("outline-color: transparent;");
   expect(cssRule(css, ".empty-slot .empty-slot__plus")).toContain("display: none;");
+  expect(cssRule(css, ".empty-slot--sold .empty-slot__plus")).toContain("display: grid;");
   expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), ".empty-slot .empty-slot__plus")).toContain("display: grid;");
 });
 

@@ -1,14 +1,13 @@
 // @vitest-environment node
-// What the last step did, at the list's top (Craig, 26 Nov 2026): it goes with the changes it was about.
+// A step refused says why where it was pressed (approved/transfers/, What binds 8), until the next thing happens.
 import { expect, test, vi } from "vitest";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import type { DeadlineAt } from "../../parts";
-import { MainAction, SaveBar } from "../../parts";
 import { html } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
-import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed } from "./Confirmed";
 import { TRANSFERS_PICTURE } from "./fixtures";
+import { Foot } from "./Foot";
 import { EMPTY_PLAN } from "./plan";
 import { PlayerList } from "./PlayerList";
 import { Starters } from "./Squad";
@@ -43,28 +42,28 @@ const confirmElsewhere: Step = () => {
   held.squad = held.squad.map((p) => (p.name === "Siwoo" ? { ...kingen, slot: p.slot } : p));
 };
 
-/** The note's words after the steps. */
-function noteAfter(...steps: Step[]): string | undefined {
+/** The warnings said out loud after the steps. */
+function saidAfter(...steps: Step[]): string[] {
   clock.now = beforeDeadline;
   held.squad = TRANSFERS_PICTURE.squad;
-  return html(<Stepped draw={draw} steps={steps} />).match(/class="transfers__note" role="status">(.*?)<\/p>/)?.[1];
+  return [...html(<Stepped draw={draw} steps={steps} />).matchAll(/role="alert">.*?<span>(.*?)<\/span>/gs)].map((said) => said[1]!);
 }
 
-test("a buy is said until something else happens", () => {
-  expect(noteAfter(sellSiwoo)).toBe("Siwoo removed");
-  expect(noteAfter(sellSiwoo, buyKingen)).toBe("Kingen added");
-});
+/** With nobody sold, a buy is refused. */
+const REFUSED = ["Sell a player first"];
 
-test.each<[string, Step[]]>([
-  ["Reset", [(page) => given(given(page, SaveBar).apart, "button").onClick!({} as never)]],
-  ["Undo", [(page) => given(page, Confirmed).onUndo("c2")]],
-  ["Confirm", [(page) => given(page, MainAction).onClick!(), (page) => given(page, ConfirmSheet).onConfirm()]],
-  ["the deadline passing", [passDeadline]],
-  ["a confirm made on another page", [confirmElsewhere]],
-])("%s clears it with the changes", (_name, steps) => {
-  expect(noteAfter(sellSiwoo, buyKingen, ...steps)).toBe("");
+test.each<[string, Step]>([
+  ["a sale", sellSiwoo],
+  ["Reset", (page) => given(given(page, Foot).reset, "button").onClick!({} as never)],
+  ["Undo", (page) => given(page, Confirmed).onUndo("c2")],
+  ["closing the list", (page) => given(page, PlayerList).onClose()],
+  ["the deadline passing", passDeadline],
+  ["a confirm made on another page", confirmElsewhere],
+])("%s clears why a buy was refused", (_name, step) => {
+  expect(saidAfter(buyKingen)).toEqual(REFUSED);
+  expect(saidAfter(buyKingen, step)).not.toContain(REFUSED[0]);
 });
 
 test("after the deadline, a refused buy still says why", () => {
-  expect(noteAfter(passDeadline, buyKingen)).toContain("Sell a player first");
+  expect(saidAfter(passDeadline, buyKingen)).toEqual(REFUSED);
 });

@@ -1,23 +1,25 @@
-import { useState, type ReactNode } from "react";
-import { cx, DeadlineHead, hitPts, LeaveGuard, LinkGo, MainAction, PageFrame, SaveBar, sum, useAnnounce, useDeadline, useToast, type DeadlineAt, type SaveOutcome } from "../../parts";
+import { useEffect, useState, type ReactNode } from "react";
+import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, LinkGo, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, useWrapped, type DeadlineAt, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
-import type { SquadSlot } from "../../rift";
+import { isBench, ROLE_NAME, type SquadSlot } from "../../rift";
 import { Buffs, type TransferBuff } from "./Buffs";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
-import { Confirmed } from "./Confirmed";
-import { reviewBlock, type Confirm } from "./confirm";
-import { bankNow, freeLeft, freeShown, freeUsed, hitOf, pendingHit } from "./costs";
+import { Confirmed, costLabel, costWords } from "./Confirmed";
+import { newestFirst, reviewBlock, type Confirm } from "./confirm";
+import { bankNow, freeLeft, freeShown, freeUsed, pendingHit } from "./costs";
 import { holdersOf, lineupIds, type SlotHolder } from "./lineup";
 import { firstFilters, roleFilterFor, type ListFilters } from "./list";
-import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, slotHolding, type ListPlayer, type Note, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
+import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, slotHolding, type ListPlayer, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
 import type { Fixture } from "./weekAgainst";
-import { PlayerList } from "./PlayerList";
-import { Bench, Starters } from "./Squad";
+import { Foot } from "./Foot";
+import { JustDone, type JustDoneFacts } from "./JustDone";
+import { Money } from "./Money";
+import { PlayerList, SEARCH_ID } from "./PlayerList";
+import { Bench, slotId, Starters } from "./Squad";
 import { TransferCard, TransferFoot, type CardKey } from "./TransferCard";
 import "./transfers.css";
-import { transfersReady, WORDS } from "./words";
-import { Money, Waiting, YourTransfers } from "./YourTransfers";
+import { ANY_PLAYER, chooseA, chooseSome, confirmedCost, nextCosts, overBy, reviewThese, WORDS } from "./words";
 
 /** Why Confirm is off, and until when, in ms: null until the page's data says otherwise. */
 export interface Shut {
@@ -57,6 +59,8 @@ export interface TransfersPageProps {
   picked?: string;
   /** Opens on the confirm sheet. */
   reviewing?: boolean;
+  /** Opens just after a confirm, with what went through. */
+  justDone?: JustDoneFacts;
   /** Confirm is off, and why: just after a deadline, while next week loads and prices move, or between the splits (spec/03). */
   shut?: Shut;
   /** Each transfer by id, and the nine after them, arranged by role: done, or why not. */
@@ -78,13 +82,24 @@ function firstShown(squad: SquadPlayer[], plan: Plan): string | null {
   return bought.at(-1)?.in.id ?? (plan.replacing ? outOf(squad, plan.replacing).id : null);
 }
 
+/** The confirms' id, so the foot can lead to them. */
+const CONFIRMED_ID = "transfers-confirmed";
+
+/** What a press leads to: brought into the window, and given focus where the key pressed has gone. */
+function bringIn(id: string) {
+  const at = document.getElementById(id);
+  const key = at?.matches("input") ? at : at?.querySelector<HTMLElement>("button, [tabindex]");
+  key?.focus({ preventScroll: true });
+  at?.scrollIntoView({ block: "nearest" });
+}
+
 /**
  * Transfers (docs/design/approved/transfers/): the head with the week, the deadline and its countdown; under a heavy
  * rule the money and the buffs over the seven starters, the bench and the player's card as one strip, and at the right
- * the player list; under both the week's confirms, shut; and the save bar pinned to the window's foot, with the change
- * waiting in it. On a phone the squad is short rows, then the list, Your transfers and Confirmed, and a tapped player
- * has the foot's one row in his card's place; a second tap on him, or his key, gives the save bar back.
- * A confirm refused says why and keeps the plan.
+ * the player list; under both the week's confirms, shut; and the foot of the window, which says the next thing to do
+ * and lists every swap not confirmed. In a narrower window the list stands over the page as a sale opens it. On a phone
+ * a tapped player has the foot's one row in his card's place; a second tap on him, or his key, gives the foot back.
+ * A step refused says why where it was pressed; a confirm refused says why and keeps the plan.
  */
 export function TransfersPage(props: TransfersPageProps) {
   const { squad, rules, fixtures } = props;
@@ -104,10 +119,21 @@ export function TransfersPage(props: TransfersPageProps) {
   const [reviewingFor, setReviewingFor] = useState(props.reviewing ? openFor : null);
   const reviewing = reviewingFor === madeFor;
   const setReviewing = (open: boolean) => setReviewingFor(open ? madeFor : null);
-  /** What the last step did, kept as the plan is: a deadline passing clears it. */
-  const [noted, setNoted] = useState<{ for: string; note: Note | null }>({ for: madeFor, note: null });
-  const note = noted.for === madeFor ? noted.note : null;
-  const setNote = (next: Note | null) => setNoted({ for: madeFor, note: next });
+  /** A step refused, said where it was pressed: on the player's row, or on the slot. */
+  const [warned, setWarned] = useState<{ for: string; id: string; slot?: SquadSlot; text: string } | null>(null);
+  const warning = warned?.for === madeFor ? warned : null;
+  /** The list over the page, in a window with no room for it beside the squad: open for the plan it was opened on. */
+  const [choosingFor, setChoosingFor] = useState<string | null>(null);
+  const setChoosing = (open: boolean) => setChoosingFor(open ? madeFor : null);
+  const wrapped = useWrapped();
+  /** What has just gone through, until the next step or the deadline. */
+  const [just, setJust] = useState<JustDoneFacts | null>(props.justDone ?? null);
+  const [confirmsOpen, setConfirmsOpen] = useState(false);
+  /** What the last press leads to, brought in once it is drawn. */
+  const [leadTo, setLeadTo] = useState<{ id: string } | null>(null);
+  useEffect(() => {
+    if (leadTo) bringIn(leadTo.id);
+  }, [leadTo]);
   const picked = props.players.find((p) => p.id === props.picked);
   /** Whose card shows, and whether a tap chose him: a tapped player's slot is framed or his row marked. Before any tap the card is the latest step's. */
   const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
@@ -122,6 +148,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const done = all.filter(isMade);
   const made = done.length;
   const hit = pendingHit(rules, made);
+  const costs = costWords(hit, rules.hitPoints);
   const bank = bankNow(squad, plan, rules.bank);
   const holders = holdersOf(squad, plan);
   const card = shown ? [...squad, ...props.players].find((p) => p.id === shown) : undefined;
@@ -133,27 +160,49 @@ export function TransfersPage(props: TransfersPageProps) {
     setShown(id);
   };
 
-  /**
-   * A step taken: the plan after it; the list moves to a newly sold player's role; his card shows, with no tap
-   * on it. What it did, or why not, is said at the list's top (Craig, 26 Nov 2026), a sale's and a
-   * restore's too, so it never still names a buy a later step undid. The line is a live region, so it is read out.
-   */
-  const take = (step: Step, who: string) => {
-    setNote(step);
-    if (step.plan === plan) return;
-    if (step.plan.replacing && step.plan.replacing !== plan.replacing) setFilters({ ...filters, role: roleFilterFor(squad, step.plan) });
+  /** A step taken: the plan after it, or why not, said where it was pressed. The list moves to the role now to fill. */
+  const take = (step: Step, who: string, slot?: SquadSlot) => {
+    setWarned(step.refused ? { for: madeFor, id: who, slot, text: step.toast } : null);
+    if (step.plan === plan) return false;
+    setJust(null);
+    announce(step.toast);
+    if (step.plan.replacing !== plan.replacing) setFilters({ ...filters, search: "", role: roleFilterFor(squad, step.plan) });
     setPlan(step.plan);
     setShown(who);
     setByTap(false);
+    return true;
   };
-  const sell = (slot: SquadSlot) => take(remove(squad, plan, slot), (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id);
-  const putBack = (slot: SquadSlot) => take(restore(squad, plan, slot, rules), outOf(squad, slot).id);
-  const buy = (p: ListPlayer) => take(add(squad, plan, p, rules), p.id);
-  /** An empty slot's `+`: the list fills it, on its sold player's role. */
+  const show = (slot: SquadSlot) => setLeadTo({ id: slotId(slot) });
+  const sell = (slot: SquadSlot) => {
+    if (!take(remove(squad, plan, slot), (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id)) return;
+    setChoosing(true);
+    show(slot);
+  };
+  const putBack = (slot: SquadSlot) => {
+    if (!take(restore(squad, plan, slot, rules), outOf(squad, slot).id, slot)) return;
+    setChoosing(false);
+    show(slot);
+  };
+  const buy = (p: ListPlayer) => {
+    const into = plan.replacing;
+    if (!take(add(squad, plan, p, rules), p.id)) return;
+    setChoosing(false);
+    if (into) show(into);
+  };
+  /** The list put away: its search and its warnings go with it. */
+  const close = () => {
+    setChoosing(false);
+    setWarned(null);
+    setFilters({ ...filters, search: "" });
+  };
+  /** An empty slot tapped, or the main key: the list fills it, on its sold player's role. */
   const fill = (slot: SquadSlot) => {
     const next = { ...plan, replacing: slot };
     setPlan(next);
-    setFilters({ ...filters, role: roleFilterFor(squad, next) });
+    setWarned(null);
+    setFilters({ ...filters, search: "", role: roleFilterFor(squad, next) });
+    setChoosing(true);
+    if (!wrapped) setLeadTo({ id: SEARCH_ID });
   };
   /** The card's one key: `× Sell` for one of the nine, `Put back` for one whose slot stands empty, `+ Buy` for anyone else. */
   const cardKey = (p: ListPlayer): { does: CardKey; onKey: () => void } => {
@@ -165,7 +214,8 @@ export function TransfersPage(props: TransfersPageProps) {
   };
   const reset = () => {
     setPlan(EMPTY_PLAN);
-    setNote(null);
+    setWarned(null);
+    setChoosing(false);
     setByTap(false);
   };
   /** A confirm, an Undo or a buff on its way, one at a time: whether it was done, and if not why, said. */
@@ -177,32 +227,59 @@ export function TransfersPage(props: TransfersPageProps) {
     return "saved" in outcome;
   };
   const confirm = async () => {
-    setNote(null);
     const sent = done.map((m) => ({ out: m.out.id, in: m.in.id }));
     const confirmed = await send(props.onConfirm?.(sent, lineupIds(squad, plan)) ?? DONE);
     setReviewing(false);
     if (!confirmed) return;
     reset();
+    setLeadTo(null);
     announce(WORDS.confirmed);
+    setFilters(firstFilters(props.players, roleFilterFor(squad, EMPTY_PLAN)));
+    setJust({ title: WORDS.confirmed, moves: done, cost: costs });
   };
   /** Undo clears the changes not confirmed yet too (spec/03). */
   const undo = (id: string) => {
     reset();
-    void send(props.onUndo?.(id) ?? DONE);
+    void send(props.onUndo?.(id) ?? DONE).then((undone) => setJust(undone ? { title: WORDS.undone, moves: [] } : null));
+  };
+  /** The week's confirms, opened and brought into the window. */
+  const showConfirmed = () => {
+    setConfirmsOpen(true);
+    setLeadTo({ id: CONFIRMED_ID });
   };
   const playBuff = async (name: string) => {
     await send(props.onPlayBuff?.(name) ?? DONE);
     setAsking(null);
   };
+  /** Not past the deadline: next week starts clean. */
+  const justNow = deadline.passed ? null : just;
   const now = props.now?.();
   const shut = props.shut && (props.shut.until === null || now === undefined || now < props.shut.until) ? props.shut.why : undefined;
-  const block = deadline.passed ? WORDS.loading : (shut ?? reviewBlock(squad, plan, rules));
+  /** Confirm is locked, whatever is planned. */
+  const locked = deadline.passed ? WORDS.loading : shut;
+  const block = locked ?? reviewBlock(squad, plan, rules);
   const withSeries = props.withSeries ?? ((_, draw) => draw(undefined));
-  const squadProps = { holders, fixtures, tapped, isNew, onShow: (holder: SlotHolder) => tap(holder.player.id), onSell: sell, onFill: fill, onBack: putBack };
+  const squadProps = { holders, fixtures, tapped, isNew, onShow: (holder: SlotHolder) => tap(holder.player.id), onSell: sell, onFill: fill, onBack: putBack, inPlay: plan.replacing, warned: warning?.slot ? { slot: warning.slot, text: warning.text } : null, outName: (slot: SquadSlot) => outOf(squad, slot).name };
+  /** The slot still to fill: the one the list is on, else the first left empty. */
+  const empty = all.filter((m) => m.in === null).map((m) => m.out.slot);
+  const next = empty.find((slot) => slot === plan.replacing) ?? empty[0];
+  const over = bank !== null && bank < 0 ? overBy(formatWon(-bank)) : undefined;
+  /** The next buy takes a hit: said before it is made. */
+  const costsNext = next !== undefined && !rules.unlimited && made >= rules.freeTransfers ? nextCosts(hitPts(rules.hitPoints)) : undefined;
+  /** Why a player can't go into the open slot, money apart, before he is tried. */
+  const refusedWhy = (p: ListPlayer) => {
+    if (next === undefined) return undefined;
+    const step = add(squad, plan, p, rules);
+    return step.refused ? step.toast : undefined;
+  };
+  const latest = newestFirst(props.confirms)[0];
   const weekHit = sum(props.confirms.map((c) => c.hit));
+  const free = freeShown(rules, freeLeft(rules, made));
+  const cost = hit > 0 ? hitPts(hit) : undefined;
+  /** What the main key asks for: the slot's role, or any player where any will do. */
+  const wanted = (slot: SquadSlot) => (slot === "flex" || isBench(slot) ? ANY_PLAYER : ROLE_NAME[outOf(squad, slot).role]);
   /** The tapped player's row in a phone's foot, in his card's place. */
   const tappedCard = tapped && card ? { player: card, ...cardKey(card) } : undefined;
-  const draft = all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter(isMade).length) }));
 
   return (
     <PageFrame wide screen="transfers" active="transfers" account={props.account}>
@@ -211,8 +288,11 @@ export function TransfersPage(props: TransfersPageProps) {
       </DeadlineHead>
       <div className="transfers__work">
         <div className="transfers__stage">
+          {justNow && (
+            <JustDone key={justNow.title} {...justNow} onUndo={justNow.moves.length > 0 && latest && !latest.keeps ? () => undo(latest.id) : undefined} onClose={() => setJust(null)} />
+          )}
           <div className="transfers__top">
-            <Money bank={bank} free={freeShown(rules, freeLeft(rules, made))} hit={hit} />
+            <Money bank={bank} free={free} hit={hit} />
             {props.buffs && (
               <Buffs
                 buffs={props.buffs}
@@ -226,44 +306,91 @@ export function TransfersPage(props: TransfersPageProps) {
               />
             )}
           </div>
-          <Starters {...squadProps} title={`${props.week} lineup`} />
+          <Starters
+            {...squadProps}
+            title={`${props.week} lineup`}
+            after={
+              <button type="button" className="transfers__band-key key-bare" onClick={() => setChoosing(true)}>
+                {WORDS.allPlayers} ›
+              </button>
+            }
+          />
           <Bench {...squadProps} />
           {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} thisWeek={fixtures[card.team]?.length ?? 0} {...cardKey(card)} />)}
         </div>
-        <div className="transfers__side">
-          <PlayerList {...props} plan={plan} filters={filters} note={note} tapped={tapped} onFilters={setFilters} onShow={(p) => tap(p.id)} onBuy={buy} />
-        </div>
-        {(draft.length > 0 || props.confirms.length > 0) && (
-          <div className="transfers__under">
-            <YourTransfers draft={draft} />
-            <Confirmed confirms={props.confirms} hitPoints={rules.hitPoints} sending={sending} onUndo={undo} />
+        <SideOver open={choosingFor === madeFor} label={WORDS.players} onClose={close} className="transfers__side">
+          <PlayerList
+            {...props}
+            plan={plan}
+            filters={filters}
+            warned={warning}
+            bank={bank}
+            free={free}
+            cost={cost ?? 0}
+            costs={costsNext}
+            over={over}
+            refusedWhy={refusedWhy}
+            tapped={tapped}
+            onClose={close}
+            onBack={putBack}
+            onFilters={setFilters}
+            onShow={(p) => tap(p.id)}
+            onBuy={buy}
+          />
+        </SideOver>
+        {props.confirms.length > 0 && (
+          <div className="transfers__under" id={CONFIRMED_ID}>
+            <Confirmed confirms={props.confirms} hitPoints={rules.hitPoints} sending={sending} open={confirmsOpen} onOpen={setConfirmsOpen} onUndo={undo} />
           </div>
         )}
       </div>
-      <SaveBar
-        aside="pickCard"
-        waiting={draft.length > 0 && <Waiting draft={draft} replacing={plan.replacing} />}
-        label={WORDS.saveLabel}
-        count={block ?? transfersReady(made)}
-        over={tappedCard && <TransferFoot {...tappedCard} />}
-        apart={
-          // With nothing to clear Reset stands grey, as Pick Team's, and does nothing.
-          <button type="button" className={cx("transfers__reset key-bare hover-line", all.length === 0 && "transfers__reset--idle")} onClick={reset}>
-            {WORDS.reset}
-          </button>
-        }
-      >
-        {/* Why it is off leads the bar, so the key's own reason stays empty. */}
-        <MainAction wide tall disabledReason={block === undefined ? undefined : ""} onClick={() => setReviewing(true)}>
-          {WORDS.review}
-        </MainAction>
-      </SaveBar>
+      {/* Just confirmed, the block over the squad says it all. */}
+      {!(justNow && all.length === 0) && (
+        <Foot
+          // A new set of swaps starts shut.
+          key={`${madeFor}${all.length === 0}`}
+          draft={all}
+          bank={bank}
+          cost={cost}
+          over={over}
+          idle={
+            all.length > 0 ? (
+              locked
+            ) : block === WORDS.noChanges && props.confirms.length > 0 ? (
+              <button type="button" className="transfers__so-far key-bare hover-line" onClick={showConfirmed}>
+                {WORDS.confirmedHead}
+                {DOT}
+                {confirmedCost(sum(props.confirms.map((c) => c.moves.length)), costLabel(weekHit))}
+              </button>
+            ) : (
+              block
+            )
+          }
+          tapped={tappedCard && <TransferFoot {...tappedCard} />}
+          onChoose={fill}
+          reset={
+            <button type="button" className={cx("transfers__reset key-bare hover-line", all.length === 0 && "transfers__reset--idle")} onClick={reset}>
+              {WORDS.reset}
+            </button>
+          }
+        >
+          {next ? (
+            <MainAction wide tall onClick={() => fill(next)}>
+              {empty.length > 1 ? chooseSome(empty.length) : chooseA(wanted(next))}
+            </MainAction>
+          ) : (
+            <MainAction wide tall disabledReason={block === undefined ? undefined : ""} onClick={() => setReviewing(true)}>
+              {made > 0 ? reviewThese(made) : WORDS.review}
+            </MainAction>
+          )}
+        </Foot>
+      )}
       {/* A sale or a buy not yet confirmed asks before the page is left (spec/12). */}
       <LeaveGuard unsaved={all.length > 0 && !props.keptForLogIn} />
       {reviewing && (
         <ConfirmSheet
           transfers={done}
-          hit={hit}
+          cost={costs}
           freeUsed={freeShown(rules, freeUsed(rules, made))}
           bankFrom={rules.bank}
           bankTo={bank}

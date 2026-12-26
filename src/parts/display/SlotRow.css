@@ -97,9 +97,17 @@
   align-self: flex-end;
   margin-bottom: var(--s-3);
 }
-/* One bought and not yet confirmed is tinted too, so his bar can't pass for a rule. */
-:is(.slot-row--close, .slot-bench--close) > div .starter-slot--marked {
-  background: var(--bar);
+/* His points stand under the name's line too, over the price. */
+.slot-bench--close > div .starter-slot--bench:has(.starter-slot__pts) .starter-slot__who {
+  align-self: start;
+  margin-top: var(--s-1);
+}
+.slot-bench--close > div .starter-slot--bench .starter-slot__pts {
+  align-self: end;
+  margin-bottom: calc(var(--s-2) + var(--size-body));
+}
+.slot-bench--close > div .starter-slot--bench:has(.starter-slot__pts) .starter-slot__figures b {
+  margin-bottom: var(--s-1);
 }
 @media (max-width: 1000px) {
   .slot-row__slots {
@@ -139,9 +147,16 @@
     grid-area: who;
     margin-right: 0;
   }
-  .slot-bench--close > div .starter-slot--bench .starter-slot__figures b {
+  .slot-bench--close > div .starter-slot--bench:nth-child(n) .starter-slot__figures b {
     align-self: center;
     margin-bottom: 0;
+  }
+  .slot-bench--close > div .starter-slot--bench:nth-child(n) .starter-slot__who {
+    align-self: center;
+    margin-top: 0;
+  }
+  .slot-bench--close > div .starter-slot--bench .starter-slot__pts {
+    margin-bottom: var(--s-1);
   }
   .slot-bench--close .slot-bench__name {
     padding: 0 var(--s-4);

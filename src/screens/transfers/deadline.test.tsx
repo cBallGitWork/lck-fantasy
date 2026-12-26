@@ -9,7 +9,7 @@ import { TransfersPage } from "./TransfersPage";
 import { WORDS } from "./words";
 
 const deadline = Date.parse(TRANSFERS_PICTURE.deadline.at);
-const planned = "DK Siwoo₩11.5m→NS Kingen₩6.5m";
+const planned = "DK Siwoo→NS Kingen";
 
 test("passed, the plan clears, the sheet closes, Confirm locks and the countdown is next week's", () => {
   const props = { ...TRANSFERS_PICTURE, reviewing: true, now: () => deadline + MS_PER_MINUTE };
@@ -22,6 +22,7 @@ test("passed, the plan clears, the sheet closes, Confirm locks and the countdown
 
 test("before it, the plan stands and the countdown runs to this week's", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} reviewing now={() => deadline - MS_PER_MINUTE} />);
-  expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.deadline.local}`, "0h 1m", planned, WORDS.sheetTitle]);
+  expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.deadline.local}`, "0h 1m", WORDS.notConfirmed, planned]);
+  expect(out).toContain(WORDS.sheetTitle);
   expect(out).not.toContain(WORDS.loading);
 });

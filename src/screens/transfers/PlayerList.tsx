@@ -1,9 +1,13 @@
-import { cx, Empty, firstClick, formatWon, Menu, NONE, oneDecimal, orNone, pct, PlayerName, pointsOrNone, QuietKey, SectionHead, ShirtTile, VERSUS, WarnMark } from "../../parts";
-import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type SortKey } from "../../rift";
+import { cx, Empty, firstClick, formatWon, Menu, NONE, oneDecimal, orNone, OutlinedKey, pct, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, VERSUS, Warning } from "../../parts";
+import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type SortKey, type SquadSlot } from "../../rift";
 import { ALL, listRows, type ListFilters, type ListSort, type RoleFilter } from "./list";
-import { outOf, type ListPlayer, type Note, type Plan, type SquadPlayer } from "./plan";
+import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
+import { Bank } from "./Money";
 import { weekAgainst, type Fixture } from "./weekAgainst";
 import { REPLACING, WORDS } from "./words";
+
+/** The search field's id, so the page can lead to it. */
+export const SEARCH_ID = "transfers-search";
 
 /** All roles, the five roles, then Coach, so coaches can be browsed without selling yours first (Craig, 18 Nov 2026). */
 const ROLE_TABS: { value: RoleFilter; label: string }[] = [{ value: ALL, label: WORDS.allRoles }, ...PERSON_ROLES.map((role) => ({ value: role, label: ROLE_NAME[role] }))];
@@ -35,6 +39,16 @@ const Against = ({ opponents }: { opponents: string }) => (
   </span>
 );
 
+/** Why he can't be bought: small on his row from the start, in full once his `+` is tried. */
+function RowWarning({ tried, known }: { tried?: string; known?: string }) {
+  if (tried !== undefined) return <Warning className="transfers__row-warned">{tried}</Warning>;
+  return known === undefined ? null : (
+    <Warning kind="small" className="transfers__row-warned">
+      {known}
+    </Warning>
+  );
+}
+
 /** The columns past the player, each head a key that sorts by it. */
 const COLUMNS: { sort: ListSort; head: string }[] = [
   { sort: "price", head: WORDS.price },
@@ -43,7 +57,7 @@ const COLUMNS: { sort: ListSort; head: string }[] = [
   { sort: "owned", head: WORDS.owned },
 ];
 
-/** A figure in its column, with the word a phone's row puts after it. */
+/** A figure in its column, with the word it has where no head says what it is. */
 const Figure = ({ value, unit, className }: { value: string; unit?: string; className?: string }) => (
   <span className={className}>
     <b>{value}</b>
@@ -51,13 +65,23 @@ const Figure = ({ value, unit, className }: { value: string; unit?: string; clas
   </span>
 );
 
+/** His figures past his price: points, form where a head names it, owned and the week's opponents. */
+const Figures = ({ player: p, fixtures, form }: { player: ListPlayer; fixtures: Record<string, Fixture[]>; form?: boolean }) => (
+  <span className="transfers__sub num">
+    <Figure value={pointsOrNone(p.stats?.points)} unit={WORDS.pts} />
+    {form && <Figure value={orNone(p.stats?.form ?? null, oneDecimal)} className="transfers__form" />}
+    <Figure value={orNone(p.stats?.ownedPct ?? null, pct)} unit={WORDS.ownedBy} />
+    <Against opponents={weekAgainst(fixtures, p.team)} />
+  </span>
+);
+
 /**
- * The player list, the right column (approved/transfers/, What binds 8 to 10 and 21): its title, `Replacing` and the
- * sold player or `Players`; what the last `+` did, where it was pressed; the search and Team; the role filter in words;
- * then a table, a ruled row a player: shirt, team bar, code and name, price, points, form, owned, both of the week's
- * opponents, and `+` on a quiet key. A column's head sorts by it. On a phone Sort is a menu beside Team, an icon stands
- * over each role, and a row is two lines. Under All roles the rows stand by role, each role's icon and name over its
- * own, kept under the heads. On a desk the rows scroll beside the squad. None greyed, your own left out, no price arrows. A row shows his card.
+ * The player list, the right column (approved/transfers/, What binds 9 to 11 and 24): its title, `Replacing` or
+ * `Players`; while someone is sold, him and his figures, so the two can be weighed, and his way back; what the next buy
+ * costs where it takes a hit; the search and Team; the role filter in words; then a table, a ruled row a player, whose
+ * heads sort it. On a phone Sort is a menu beside Team, an icon stands over each role, and a row is two lines. Under All
+ * roles the rows stand by role. None greyed, your own left out, no price arrows: one who can't be bought says why on his
+ * row. A row shows his card.
  */
 export function PlayerList({
   week,
@@ -67,7 +91,15 @@ export function PlayerList({
   teams,
   plan,
   filters,
-  note,
+  warned,
+  bank,
+  free,
+  cost,
+  refusedWhy,
+  costs,
+  over,
+  onClose,
+  onBack,
   tapped,
   onFilters,
   onShow,
@@ -81,8 +113,20 @@ export function PlayerList({
   teams: string[];
   plan: Plan;
   filters: ListFilters;
-  /** What the last step did: `Kingen added`, or why a buy or a ↺ was refused, with the warning triangle. */
-  note: Note | null;
+  /** Why a `+` was refused, on the row it was pressed on. */
+  warned: { id: string; text: string } | null;
+  bank: number | null;
+  free: string | number;
+  cost: string | number;
+  /** Why each player can't be bought into the open slot, where he can't: said on his row before he is tried. */
+  refusedWhy: (player: ListPlayer) => string | undefined;
+  /** What the next buy costs, where it takes a hit. */
+  costs?: string;
+  /** Over the budget, by how much. */
+  over?: string;
+  /** Back to the squad, where the list stands over the page. */
+  onClose: () => void;
+  onBack: (slot: SquadSlot) => void;
   /** The tapped player, whose row is marked. */
   tapped: string | null;
   onFilters: (filters: ListFilters) => void;
@@ -90,28 +134,52 @@ export function PlayerList({
   onBuy: (player: ListPlayer) => void;
 }) {
   const rows = listRows(squad, plan, players, filters);
-  const out = plan.replacing ? outOf(squad, plan.replacing) : undefined;
+  const slot = plan.replacing && inSlot(squad, plan, plan.replacing) === null ? plan.replacing : null;
+  const out = slot ? outOf(squad, slot) : undefined;
   const groups = PERSON_ROLES.map((role) => ({ role, rows: rows.filter((p) => p.role === role) })).filter((g) => g.rows.length > 0);
   return (
     <section className="transfers__players" aria-labelledby="transfers-players">
       <SectionHead band id="transfers-players" className="transfers__players-title">
-        {out ? (
-          <>
-            {REPLACING}{" "}
-            <span className="transfers__replaced">
-              <PlayerName team={out.team} name={out.name} />
-            </span>
-          </>
-        ) : (
-          WORDS.players
-        )}
+        {out ? REPLACING : WORDS.players}
+        <button type="button" className="transfers__band-key key-bare" onClick={onClose}>
+          {WORDS.close} <span aria-hidden="true">✕</span>
+        </button>
       </SectionHead>
       <div className="transfers__pin">
-        <p className="transfers__note" role="status">
-          {note?.refused && <WarnMark />}
-          {note?.toast}
-        </p>
+        <div className="transfers__said">
+          {slot && out && (
+            <div className="transfers__leaving">
+              <span className="transfers__leaving-who">
+                <PlayerName team={out.team} name={out.name} />
+                <b className="transfers__row-price num">{formatWon(out.priceWon)}</b>
+                <Figures player={out} fixtures={fixtures} />
+              </span>
+              <OutlinedKey quiet className="transfers__put-back" onClick={firstClick(() => onBack(slot))}>
+                <QuietMark mark="back" /> {WORDS.putBack}
+              </OutlinedKey>
+              {warned?.id === out.id && <Warning className="transfers__row-warned">{warned.text}</Warning>}
+            </div>
+          )}
+          <p className="transfers__can-spend">
+            <span>
+              {WORDS.bank} <Bank bank={bank} />
+            </span>
+            <span>
+              {WORDS.freeShort} <b className="num">{free}</b>
+            </span>
+            <span>
+              {WORDS.cost} <b className="num">{cost}</b>
+            </span>
+          </p>
+          {costs && (
+            <Warning>
+              {WORDS.noneFree} {costs}
+            </Warning>
+          )}
+          {over && <Warning>{over}</Warning>}
+        </div>
         <input
+          id={SEARCH_ID}
           className="transfers__search"
           type="search"
           placeholder={WORDS.search}
@@ -173,15 +241,13 @@ export function PlayerList({
                     <button type="button" className="transfers__who key-bare" aria-pressed={tapped === p.id} onClick={() => onShow(p)}>
                       <ShirtTile team={p.team} size="row" className="transfers__row-shirt" />
                       <PlayerName team={p.team} name={p.name} className="transfers__name" classes={{ bar: "transfers__name-bar" }} />
-                      <b className="transfers__row-price num">{formatWon(p.priceWon)}</b>
-                      <span className="transfers__sub num">
-                        <Figure value={pointsOrNone(p.stats?.points)} unit={WORDS.pts} />
-                        <Figure value={orNone(p.stats?.form ?? null, oneDecimal)} className="transfers__form" />
-                        <Figure value={orNone(p.stats?.ownedPct ?? null, pct)} unit={WORDS.ownedBy} />
-                        <Against opponents={weekAgainst(fixtures, p.team)} />
-                      </span>
+                      <b className="transfers__row-price num">
+                        {slot && bank !== null && p.priceWon > bank ? <Warning kind="figure">{formatWon(p.priceWon)}</Warning> : formatWon(p.priceWon)}
+                      </b>
+                      <Figures form player={p} fixtures={fixtures} />
                     </button>
                     <QuietKey mark="plus" label={keyFor(WORDS.buy, p.name)} onClick={firstClick(() => onBuy(p))} />
+                    <RowWarning tried={warned?.id === p.id ? warned.text : undefined} known={refusedWhy(p)} />
                   </li>
                 ))}
               </ul>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DOT, firstClick, FootPlayer, formatWon, LinkGo, NONE, oneDecimal, orNone, pct, PlayerName, pointsOrNone, PriceMove, QuietMark, ShirtTile, WON_PER_M } from "../../parts";
+import { DOT, firstClick, FootPlayer, formatWon, LinkGo, NONE, oneDecimal, OutlinedKey, orNone, pct, PlayerName, pointsOrNone, PriceMove, QuietMark, ShirtTile, WON_PER_M } from "../../parts";
 import { cardGo } from "../../paths";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import type { ListPlayer, SquadPlayer } from "./plan";
@@ -23,9 +23,9 @@ function Keys({ player: p, does, onKey }: CardProps) {
   return (
     <>
       <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>
-      <button type="button" className="transfers__card-key" onClick={firstClick(onKey)}>
+      <OutlinedKey quiet className="transfers__card-key" onClick={firstClick(onKey)}>
         <QuietMark mark={KEYS[does].mark} /> {KEYS[does].word}
-      </button>
+      </OutlinedKey>
     </>
   );
 }
@@ -43,7 +43,7 @@ const nextLine = (next3: readonly { opponent: string }[], thisWeek: number) =>
   [next3.slice(0, thisWeek), next3.slice(thisWeek)].map((part) => part.map((one) => one.opponent).join(", ")).filter(Boolean).join(DOT) || NONE;
 
 /**
- * The player's card, one strip under the bench as wide as the squad (approved/transfers/, What binds 6): his shirt,
+ * The player's card, one strip under the bench as wide as the squad (approved/transfers/, What binds 14): his shirt,
  * team bar, code and name, Full card › and his one key; then one of yours has what he sells for, what he cost and his
  * price now, anyone else his price, each with its last move; past a rule Points, Form, Owned and Next 3, which goes
  * where there is no room. `series` is his next 3 off the server, `thisWeek` how many of them are this week's. Not drawn on a phone.

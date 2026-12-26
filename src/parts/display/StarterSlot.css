@@ -716,17 +716,6 @@
   }
 }
 
-/* One bought and not yet confirmed (approved/transfers/): an ink bar down his slot's side, inside it. */
-.starter-slot--marked::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: 1;
-  width: var(--m-rule-bold);
-  background: var(--ink);
-  pointer-events: none;
-}
-
 /* Points' slot (approved/points/, What binds 3 and 6): his week's total in the display face under his name, with no
    band and no box, and a line under it (his opponents); a line under his name (`Didn't play`). On the bench the total
    ends the row, and a name with no line under it stands at the row's middle. */
@@ -867,5 +856,100 @@
   }
   .starter-slot .starter-slot__against + .starter-slot__series {
     display: flex;
+  }
+}
+
+/* Transfers' slot while a swap is open: `Buying` across the tile's foot (`Selling` on the empty one), and who he is for;
+   his season points. */
+.starter-slot__going {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: var(--s-1) 0;
+  background: var(--band);
+  color: var(--band-ink);
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-body);
+  text-align: center;
+}
+.starter-slot__pts {
+  margin: var(--s-1) var(--s-2) 0;
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+}
+.starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) {
+  display: flex;
+  flex-direction: column;
+}
+.starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) .starter-slot__figures {
+  margin-top: auto;
+  padding-top: var(--s-2);
+}
+/* On the desk who he is for stands on the strip, so every slot's lines stay level. */
+.starter-slot--brief .starter-slot__note {
+  display: none;
+}
+.starter-slot--bench.starter-slot--brief .starter-slot__pts {
+  grid-area: figures;
+  align-self: start;
+  margin: var(--s-2) calc(var(--m-quiet-key) + var(--s-2)) 0 0;
+  text-align: right;
+}
+.starter-slot--bench.starter-slot--brief .starter-slot__figures > b {
+  align-self: flex-end;
+  margin-bottom: var(--s-2);
+}
+.starter-slot--bench.starter-slot--brief .starter-slot__figures {
+  height: 100%;
+}
+.starter-slot--bench .starter-slot__going {
+  padding: 0;
+  font-size: var(--size-small);
+}
+.starter-slot--bench .starter-slot__going-for {
+  display: none;
+}
+@media (max-width: 600px) {
+  .starter-slot--brief.starter-slot--acts.starter-slot--short {
+    display: grid;
+  }
+  .starter-slot--brief.starter-slot--short .starter-slot__pts {
+    grid-area: role;
+    align-self: end;
+    justify-self: end;
+    margin: 0 calc(var(--m-target-phone) + var(--s-2)) var(--s-1) 0;
+    font-size: var(--size-label);
+  }
+  /* The icon says his role, so who he is for takes its line. */
+  .starter-slot--brief.starter-slot--noted .starter-slot__role-name {
+    display: none;
+  }
+  .starter-slot--brief .starter-slot__note {
+    display: block;
+    grid-area: role;
+    align-self: end;
+    margin: 0 0 var(--s-1) var(--s-2);
+    font-size: var(--size-small);
+    font-weight: var(--w-heavy);
+  }
+  .starter-slot__going-for {
+    display: none;
+  }
+  .starter-slot--short .starter-slot__going {
+    padding: 0;
+    font-size: var(--size-small);
+  }
+  .starter-slot--brief.starter-slot--acts:not(.starter-slot--bench) .starter-slot__figures {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .starter-slot--bench.starter-slot--brief .starter-slot__figures {
+    height: auto;
+  }
+  .starter-slot--bench.starter-slot--brief .starter-slot__figures > b {
+    align-self: center;
+    margin-bottom: 0;
   }
 }

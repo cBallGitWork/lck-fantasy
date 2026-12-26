@@ -205,7 +205,7 @@ const BUFF: Record<BuffName, BuffEffect> = { "Double Captain": "doubleCaptain", 
 type PickLine = [tier: TierName, captain: string, share: number, buff: BuffName | null, buffShare: number];
 
 /** Week 3's Captains and buffs by tier, Challenger down to Iron, as the overall picture's; your tier's row marked. */
-const TIER_PICKS: TierPick[] = (
+export const TIER_PICKS: TierPick[] = (
   [
     ["challenger", "Chovy", 61, "Double Captain", 9],
     ["grandmaster", "Chovy", 54, "Double Captain", 7],

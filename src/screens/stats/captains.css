@@ -1,0 +1,114 @@
+/* The Captains tab (spec/08): a row a tier, across the page. A phone's row is two lines: the Captain and his share, then the buff. */
+.stats__captains-week {
+  margin: var(--s-4) 0 var(--s-1);
+  font-size: var(--size-head);
+}
+.stats__captains-table td {
+  height: calc(var(--s-7) + var(--s-1));
+  vertical-align: middle;
+}
+.stats__cap-tier {
+  width: 20%;
+}
+.stats__cap-captain {
+  width: 20%;
+}
+.stats__cap-buff {
+  width: 25%;
+}
+.stats__captains-table .stats__tier {
+  vertical-align: middle;
+}
+.stats__captains-table .stats__tier svg {
+  width: var(--s-6);
+  height: var(--s-6);
+}
+.stats__share {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding-right: var(--s-7);
+}
+.stats__share-figure {
+  min-width: var(--s-7);
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  text-align: right;
+}
+.stats__share-bar {
+  flex: 1;
+  height: var(--s-3);
+  background: var(--rule);
+}
+.stats__share-bar i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.stats__buff {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+.stats__buff-icon {
+  width: var(--m-mark);
+  height: var(--m-mark);
+}
+@media (max-width: 600px) {
+  .stats__captains-table.stats__captains-table {
+    display: block;
+    min-width: 0;
+  }
+  .stats__captains-table thead {
+    display: none;
+  }
+  .stats__captains-table tbody {
+    display: block;
+  }
+  .stats__captains-table.stats__captains-table tbody tr {
+    display: grid;
+    grid-template: "tier captain share" 1fr "tier buff buff" 1fr / calc(var(--s-7) + var(--s-6) + var(--s-2)) minmax(0, 1fr) auto;
+    column-gap: var(--s-2);
+    align-items: center;
+    padding: var(--s-2);
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .stats__captains-table.stats__captains-table td {
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .stats__captains-table.stats__captains-table .stats__cap-mine {
+    background: var(--mine);
+    box-shadow: inset var(--s-1) 0 0 var(--ink);
+  }
+  .stats__captains-table .stats__cap-tier {
+    grid-area: tier;
+  }
+  .stats__captains-table .stats__cap-captain {
+    grid-area: captain;
+  }
+  .stats__captains-table .stats__cap-share {
+    grid-area: share;
+  }
+  .stats__captains-table .stats__cap-buff {
+    grid-area: buff;
+  }
+  .stats__tier {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: var(--size-small);
+  }
+  .stats__share {
+    padding: 0;
+  }
+  .stats__share-bar {
+    display: none;
+  }
+}

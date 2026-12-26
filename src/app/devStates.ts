@@ -136,6 +136,7 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "stats", go: { to: PATHS.stats } },
     { state: "pergame", go: { to: PATHS.stats }, param: true },
     { state: "coaches", go: { to: PATHS.stats }, param: true },
+    { state: "captains", go: { to: PATHS.stats }, param: true },
   ]),
   ...page("live", [
     { state: "live", go: { to: PATHS.live } },

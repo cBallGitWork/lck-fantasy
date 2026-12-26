@@ -1,4 +1,4 @@
-import { Cake, type Column, DOT, GoLink, money, NONE, signed, Table, TeamCode, Time, weekName } from "../../parts";
+import { Cake, type Column, DOT, GoLink, money, NONE, signed, Table, TeamCode, Time, weekOfSeason } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { Transfer, TransferWeek } from "./fixtures";
@@ -21,7 +21,7 @@ export function ProfileTransfers({ weeks }: { weeks: TransferWeek[] }) {
             ? {
                 head: (
                   <>
-                    <b>{weekName(week.week)}</b>
+                    <b>{weekOfSeason(week.week)}</b>
                     {week.at && (
                       <>
                         {DOT}

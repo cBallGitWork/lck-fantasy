@@ -76,6 +76,9 @@ Craig, 18 Nov 2026.
 ## Gameweeks
 
 - By default a gameweek is one LCK week.
+- Each split starts at Week 1 again (Craig, 26 Dec 2026). A page that can show weeks of more than one
+  split names the split too, `Split 2 Week 1`; one about the split being played says `Week 1`.
+  Example: a manager's History runs `Split 1 Week 11`, then `Split 2 Week 1`.
 - Its deadline is 15 minutes before its first series.
 - Dates go by the competition's own clock, not UTC: a game at 00:30 KST on 1 January belongs to
   the new year's season (Craig, 9 Dec 2026).

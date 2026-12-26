@@ -9,7 +9,7 @@ import type { Standings, StandingsLeague, StandingsRow } from "../../convex/leag
 import { overallTier, type Tier } from "../../convex/leagues/tiers";
 import { REGION_SEASON, SEASON_DATA, TIER_CUTOFFS } from "../../shared/region";
 import type { SplitStanding } from "../parts/display/TierMark";
-import { LEAGUE_NAME } from "../parts/words";
+import { LEAGUE_NAME, type SeasonSplits } from "../parts/words";
 
 /** A league's season table: none where the server has none, undefined while it loads. */
 type SeasonTable = Standings | null | undefined;
@@ -36,9 +36,6 @@ export function useSeasonTables(leagues: readonly Listed[] = NO_LEAGUES): (leagu
   const reads = useQueries(queries);
   return (league) => tableRead(reads[league], league);
 }
-
-/** What a season says of its splits: their names, and each gameweek's. */
-type SeasonSplits = { splits: readonly { number: number; name: string }[]; gameweeks: readonly { number: number; split: number }[] };
 
 /** The split whose rank stands beside Overall's: the one `week`, the last with points, is in. None in the season's
  *  first, where the two ranks are the same (spec/08, Overall tiers). */

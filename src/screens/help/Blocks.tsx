@@ -1,5 +1,5 @@
 import { BUFFS } from "../../fixtures/week3";
-import { CaptainMark, cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierCrest, tierInk, tierName, Time, weekName } from "../../parts";
+import { CaptainMark, cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierCrest, tierInk, tierName, Time, weekOfSeason } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tiersUp, type CoachRow, type HelpData } from "./facts";
@@ -197,7 +197,7 @@ function DeadlinesTable({ data }: { data: HelpData }) {
       <tbody>
         {data.deadlines.map(({ week, deadline }) => (
           <tr key={week}>
-            <td>{weekName(week)}</td>
+            <td>{weekOfSeason(week)}</td>
             <td className="help__when">
               <Time {...deadlineIn(deadline, data.zone)} />
             </td>

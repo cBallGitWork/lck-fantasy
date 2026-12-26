@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Backdrop, cx, FinalTag, GoLink, GoWord, lineupTitle, LinkGo, LiveMark, NONE, PageFrame, pointsOf, SectionHead, usePhone, ViewToggle, WeekStep } from "../../parts";
+import { Backdrop, cx, FinalTag, GoLink, GoWord, lineupTitle, LinkGo, LiveMark, NONE, PageFrame, pointsOf, SectionHead, usePhone, ViewToggle, weekLines, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { BOARD_VIEWS, EmptySquad, type BoardView } from "../../rift";
 import "./points.css";
@@ -8,7 +8,7 @@ import { RiftBoard } from "./PointsRift";
 import { Leagues, WeekSeries, YourWeek } from "./PointsSide";
 import { Bench, Lineup } from "./PointsTeam";
 import type { PointsData } from "./types";
-import { hitLines, liveGame, shortView, weekLines, WORDS } from "./words";
+import { hitLines, liveGame, shortView, WORDS } from "./words";
 
 /**
  * The head's right side (What binds 1): Average, a dash before anyone scores; Highest ›, that manager's team for the week;

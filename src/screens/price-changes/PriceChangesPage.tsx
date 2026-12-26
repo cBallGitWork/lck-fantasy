@@ -1,4 +1,4 @@
-import { Backdrop, type Column, cx, Empty, GoLink, LinkGo, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, SectionHead, ShirtTile, Table, Time, weekName, WeekStep } from "../../parts";
+import { Backdrop, type Column, cx, Empty, GoLink, LinkGo, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, SectionHead, ShirtTile, Table, Time, weekLines, weekOfSeason, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { PriceMove, PriceWeek } from "./types";
@@ -92,7 +92,12 @@ export function PriceChangesPage({
           <Backdrop className="price-changes__backdrop" />
           <WeekStep prev={prev} next={next} className="price-changes__step" quiet>
             <span className="price-changes__week">
-              {weekName(week.week)} <small>{WORDS.prices}</small>
+              {weekLines(weekOfSeason(week.week)).map((line, i, lines) => (
+                <span key={line} className={i < lines.length - 1 ? "price-changes__split" : undefined}>
+                  {line}{" "}
+                </span>
+              ))}
+              <small>{WORDS.prices}</small>
             </span>
           </WeekStep>
         </div>

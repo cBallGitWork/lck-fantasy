@@ -7,12 +7,13 @@ import { MANAGER } from "../../fixtures/week3";
 import { NONE, sum } from "../../parts";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
-import { SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN, STATS_DUE, statsRows } from "./fixtures";
-import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, statsFromSearch, statsSearch, type StatsView } from "./stats";
+import { CaptainsTab } from "./CaptainsTab";
+import { CAPTAINS_WEEK3, SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN, STATS_DUE, statsRows } from "./fixtures";
+import { CAPTAINS, listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, statsFromSearch, statsSearch, type StatsView } from "./stats";
 import { Find, StatsList, StatsPage, toggled } from "./StatsPage";
 
 const page = (view: Partial<StatsView>, rows = SEASON_PLAYERS) => (
-  <StatsPage account={MANAGER.team} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} due={STATS_DUE} onChange={() => {}} />
+  <StatsPage account={MANAGER.team} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} due={STATS_DUE} captains={CAPTAINS_WEEK3} onChange={() => {}} />
 );
 
 /** The first page of names, in order, at the preview's moment (stats.html's frame; the points are every page's). */
@@ -460,5 +461,26 @@ describe("the controls work on the list", () => {
     expect(pageLabel(45, 3)).toBe("41–45 of 45");
     expect(pageLabel(0, 1)).toBe("");
     expect(pageRows(listRows(SEASON_PLAYERS, START_VIEW), 2)[0]?.rank).toBe(21);
+  });
+});
+
+describe("the Captains tab (1440-captains.png; spec/08)", () => {
+  const markup = html(page({ tab: CAPTAINS }));
+
+  test("a row a tier, Challenger to Iron: its Captain, his share as a bar in the tier's colour, then its buff and share, a dash where none was played", () => {
+    expectInOrder(plain(markup), ["Week 3", "Tier", "Most captained", "Top buff", "Challenger", "GEN Chovy", "61%", "Double Captain", "9%", "Iron", "T1 Faker", "58%", "—"]);
+    expect(markup).toContain('class="stats__share-bar tier-ink--challenger"><i style="width:61%">');
+    expect(markup.match(/stats__share-bar/g)).toHaveLength(10);
+  });
+
+  test("your tier's row is marked", () => {
+    expect(markup).toMatch(/class="table__row--selected stats__cap-mine"><td[^>]*><span class="tier-tag stats__tier"><svg class="tier-crest tier-ink--emerald/);
+  });
+
+  test("a tier nobody held keeps its row, with a dash for Captain and buff and no bar (Craig, 28 Nov 2026)", () => {
+    const picks = CAPTAINS_WEEK3.picks.map((p) => (p.tier === "challenger" ? { ...p, captain: null, buff: null } : p));
+    const empty = html(<CaptainsTab captains={{ ...CAPTAINS_WEEK3, picks }} />);
+    expectInOrder(plain(empty), ["Top buff", "Challenger", "—", "—", "Grandmaster", "GEN Chovy", "54%"]);
+    expect(empty.match(/stats__share-bar/g)).toHaveLength(9);
   });
 });

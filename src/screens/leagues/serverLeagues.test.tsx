@@ -9,13 +9,12 @@ import { LEAGUE_NAME_MAX, SCORING_WEEKS } from "./fixtures";
 import { CreateSheet } from "./Sheets";
 import { chaseText, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown>, captains: undefined as unknown, tierPicks: undefined as unknown, mutation: vi.fn(async (): Promise<unknown> => null) }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown>, captains: undefined as unknown, mutation: vi.fn(async (): Promise<unknown> => null) }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
     if (args === "skip") return undefined;
     if (args.entries !== undefined) return server.captains;
-    if (args.gameweek !== undefined) return server.tierPicks;
     return args.league === undefined ? server.mine : server.tables[args.league];
   },
   useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, server.tables[args.league]])),
@@ -63,7 +62,6 @@ const PUB: Standings = {
 beforeEach(() => {
   signedIn.value = true;
   server.captains = undefined;
-  server.tierPicks = undefined;
   server.mine = {
     leagues: [
       { id: "overall", kind: "overall", size: 3 },
@@ -96,13 +94,11 @@ describe("the Leagues page on the server", () => {
     expect(out).not.toContain(WORDS.captain);
   });
 
-  test("spec/08: after the deadline each row has its Captain, both under Double Captain, and Overall its Captains and buffs by tier", async () => {
+  test("spec/08: after the deadline each row has its Captain, both under Double Captain", async () => {
     const [faker, chovy] = [{ team: "T1", name: "Faker" }, { team: "GEN", name: "Chovy" }];
     server.captains = [{ entry: "entry-1", captains: [chovy, faker] }, { entry: "entry-2", captains: [faker] }];
-    server.tierPicks = { rows: [{ tier: "iron", managers: 1, captain: { ...faker, handle: "Faker", role: "mid", share: 100 }, buff: null }], mine: "iron" };
     const out = plain(await htmlAt("/leagues"));
-    expectInOrder(out, [WORDS.captain, "Week 3", "Unkillable FC", "GEN", "Chovy", "T1", "Faker", "Baron Steal FC", "T1", "Faker", WORDS.captainsAndBuffs, "Iron", "Faker", "100%"]);
-    expect(plain(await htmlAt("/leagues/pub"))).not.toContain(WORDS.captainsAndBuffs);
+    expectInOrder(out, [WORDS.captain, "Week 3", "Unkillable FC", "GEN", "Chovy", "T1", "Faker", "Baron Steal FC", "T1", "Faker"]);
   });
 
   test("spec/08: a private league's table, with its code and your chase tag", async () => {

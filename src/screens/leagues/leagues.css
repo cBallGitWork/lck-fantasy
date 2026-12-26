@@ -98,44 +98,6 @@
   cursor: default;
 }
 
-/* Captains and buffs by tier, under Overall's table: a Captain's share as a bar in the tier's colour, a buff's with none.
-   Its columns keep their widths: narrower than them, it scrolls in the Table part's own box; a phone takes two lines a row. */
-.leagues__tiers {
-  margin-top: var(--s-6);
-}
-.leagues__tiers-table {
-  min-width: calc(var(--m-col-tier) + var(--m-col-captain) * 3 + var(--m-col-figure));
-}
-.leagues__share {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-3);
-}
-.leagues__share-figure {
-  min-width: var(--s-6);
-  text-align: right;
-}
-.leagues__share-bar {
-  display: inline-block;
-  width: calc(var(--s-7) * 2 + var(--s-5));
-  height: var(--s-2);
-  background: var(--rule);
-}
-.leagues__share-bar i {
-  display: block;
-  height: 100%;
-  background: currentColor;
-}
-.leagues__buff {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-.leagues__buff-icon {
-  width: var(--m-mark);
-  height: var(--m-mark);
-}
-
 /* One column (What binds 15): your leagues, Create and Join, then the open league under a heavy rule. */
 @media (max-width: 1240px) {
   .leagues__scene .leagues__backdrop {

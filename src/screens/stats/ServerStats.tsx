@@ -4,8 +4,8 @@ import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
 import { REGION_SEASON } from "../../../shared/region";
 import { Loading, PageFrame, useSignIn } from "../../parts";
-import { spansOf, statsRowsOf } from "./server";
-import type { StatsView } from "./stats";
+import { captainsOf, spansOf, statsRowsOf } from "./server";
+import { CAPTAINS, type StatsView } from "./stats";
 import { StatsPage } from "./StatsPage";
 import { useStatsView } from "./useStatsView";
 
@@ -35,5 +35,6 @@ function Listed({ account, season, squad }: { account: string | null; season: Se
   const spans = spansOf(season);
   const rowsOn = (view: StatsView) => statsRowsOf(season, view, squad);
   const { view, onChange } = useStatsView(spans, rowsOn);
-  return <StatsPage account={account} view={view} rows={rowsOn(view)} spans={spans} onChange={onChange} />;
+  const picks = useQuery(api.leagues.tierPicksStore.tierPicksOf, view.tab === CAPTAINS ? REGION_SEASON : "skip");
+  return <StatsPage account={account} view={view} rows={rowsOn(view)} spans={spans} captains={picks === undefined ? undefined : captainsOf(picks)} onChange={onChange} />;
 }

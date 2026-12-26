@@ -4,13 +4,18 @@
 // here so the pages and filters have something to work on. A week's points are every page's
 // (weekPointsOf); its games, series and lines are each week's share of the season, for Span.
 
+import type { TierName } from "../../../convex/leagues/tiers";
+import type { BuffEffect } from "../../../convex/squads/buffs";
 import { countdownText, sum, weekName } from "../../parts";
 import { fromSide, seriesOf } from "../../fixtures/series";
+import { MY_OVERALL } from "../../fixtures/myLeagues";
+import { teamOf } from "../../fixtures/rosters";
 import { gamesOf, standingOf } from "../../fixtures/standings";
 import { FAKER_SEASON, KKOMA_SEASON, type T1MemberSeason } from "../../fixtures/t1Season";
-import { countdown, formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, PICK_TEAM_AT, playerId, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK5_DEADLINE, type TeamCode } from "../../fixtures/week3";
+import { type BuffName, countdown, formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, PICK_TEAM_AT, playerId, POINTS_WEEK, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK5_DEADLINE, type TeamCode } from "../../fixtures/week3";
 import { weekPointsOf } from "../../fixtures/players";
 import type { RoleKey } from "../../rift";
+import type { Captains, TierPick } from "./CaptainsTab";
 import { COACH_LINES, PLAYER_LINES, PLAYERS, SEASON, type StatsRow, type StatsView } from "./stats";
 import type { StatsDeadline } from "./StatsPage";
 import { WORDS } from "./words";
@@ -262,3 +267,31 @@ export function statsRows({ tab, span }: Pick<StatsView, "tab" | "span">): reado
   if (!data) throw new Error(`Stats has no data for the span "${span}".`);
   return tab === PLAYERS ? data.players : data.coaches;
 }
+
+/** The buffs as the Captains tab names them, with their icons. */
+const BUFF: Record<BuffName, BuffEffect> = { "Double Captain": "doubleCaptain", Remake: "freeTransfers" };
+
+type PickLine = [tier: TierName, captain: string, share: number, buff: BuffName | null, buffShare: number];
+
+/** Week 3's Captains and buffs by tier, Challenger down to Iron, your tier's row marked. */
+const TIER_PICKS: TierPick[] = (
+  [
+    ["challenger", "Chovy", 61, "Double Captain", 9],
+    ["grandmaster", "Chovy", 54, "Double Captain", 7],
+    ["master", "Faker", 47, "Double Captain", 6],
+    ["diamond", "Faker", 44, "Double Captain", 5],
+    ["emerald", "Faker", 41, "Remake", 4],
+    ["platinum", "Faker", 39, "Double Captain", 4],
+    ["gold", "Faker", 43, "Double Captain", 3],
+    ["silver", "Faker", 48, "Remake", 3],
+    ["bronze", "Faker", 52, "Double Captain", 2],
+    ["iron", "Faker", 58, null, 0],
+  ] satisfies PickLine[]
+).map(([tier, captain, captainShare, buff, buffShare]) => ({
+  tier,
+  captain: { player: { team: teamOf(captain), name: captain }, share: captainShare },
+  buff: buff && { name: buff, effect: BUFF[buff], share: buffShare },
+  mine: MY_OVERALL.tier.tier === tier,
+}));
+
+export const CAPTAINS_WEEK3: Captains = { week: POINTS_WEEK.week, picks: TIER_PICKS };

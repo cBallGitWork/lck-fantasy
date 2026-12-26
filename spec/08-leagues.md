@@ -175,14 +175,17 @@ As FPL's (Craig, 13 Nov 2026):
   It shows only once that gameweek's deadline has passed, as FPL hides picks until then (Craig,
   14 Nov 2026). The Week column shows from then too, not as a column of dashes before it (Craig,
   27 Nov 2026).
-- Overall's tab has a panel of Captains and buffs by tier (Craig, 27 Nov 2026): a row for each of
+- Captains and buffs by tier (Craig, 27 Nov 2026) is the Captains tab on
+  [Stats](12-pages.md), not a panel under Overall's table (Craig, 26 Dec 2026: "needs a new
+  home"): a row for each of
   the ten tiers, Iron to Challenger, not each division, with the tier's most picked Captain and his
   share and its most played buff and its share. Example: `Challenger · GEN Chovy 61% · Double
   Captain 9%`. Both shares are of every manager in the tier (Craig, 27 Nov 2026), in whole per cent
   (Craig, 9 Dec 2026). A tier where nobody played a buff shows a dash. A manager counts in the tier
-  they held at that gameweek's deadline. It follows the gameweek in the Week column and shows only
-  once that deadline has passed, as the Captain column. Craig, 28 Nov 2026:
-  - Gameweek 1 has no panel, as everyone is Unranked at its deadline. It shows from gameweek 2.
+  they held at that gameweek's deadline. It shows the last gameweek counted, once
+  that deadline has passed, as the Captain column. Craig, 28 Nov 2026:
+  - Gameweek 1 has none, as everyone is Unranked at its deadline: the tab says `No captains yet`
+    until gameweek 2's deadline.
   - Under Double Captain both Captains count once each for that manager. Example: Gold has 100
     managers, 10 play Double Captain on Chovy and Faker and 30 others captain Chovy: Chovy 40%,
     Faker 10%.

@@ -1,0 +1,21 @@
+import { useRef, type ReactNode } from "react";
+import { cx } from "../util/cx";
+import { useDialog } from "../util/useDialog";
+import { useWrapped } from "../util/usePhone";
+import "./SideOver.css";
+
+/**
+ * A page's right column (approved/transfers/, What binds 24): beside the page where there is room; in a window of 1240
+ * or under it is not drawn until `open`, and then stands over the whole page as a pop-up does, focus kept inside it
+ * and Esc closing it. `label` is its name for a screen reader.
+ */
+export function SideOver({ open, label, onClose, className, children }: { open: boolean; label: string; onClose: () => void; className?: string; children: ReactNode }) {
+  const over = useWrapped() && open;
+  const box = useRef<HTMLDivElement>(null);
+  useDialog(box, box, onClose, over);
+  return (
+    <div ref={box} className={cx("side-over", over && "side-over--open", className)} {...(over && { role: "dialog", "aria-modal": true, "aria-label": label })}>
+      {children}
+    </div>
+  );
+}

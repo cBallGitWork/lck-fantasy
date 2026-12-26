@@ -90,6 +90,6 @@
   stroke: currentColor;
   stroke-width: var(--stroke-arrow);
 }
-.fold__key[aria-expanded="true"] .fold__arrow {
+[aria-expanded="true"] > .fold__arrow {
   transform: rotate(180deg);
 }

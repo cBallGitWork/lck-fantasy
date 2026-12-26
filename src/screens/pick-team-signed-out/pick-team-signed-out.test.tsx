@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { ReactElement } from "react";
+import type { MouseEvent, ReactElement } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { budgetProblems } from "../../../convex/squads/budget";
 import { squadProblems } from "../../../convex/squads/squad";
@@ -303,7 +303,7 @@ describe("Auto-fill (spec/09)", () => {
 
     test("pressing it leaves the page as it was, and says nothing", () => {
       const page = { ...props, rules: broke, initialSquad: PART_SQUAD };
-      const press = (drawn: Parameters<typeof given>[0]) => given(drawn, OutlinedKey, (key) => key.children === WORDS.autoFill).onClick!();
+      const press = (drawn: Parameters<typeof given>[0]) => given(drawn, OutlinedKey, (key) => key.children === WORDS.autoFill).onClick!({} as MouseEvent);
       const before = html(<Stepped draw={() => FrontDoor(page)} steps={[]} />);
       expect(before).toContain(formatWon(0));
       expect(html(<Stepped draw={() => FrontDoor(page)} steps={[press]} />)).toBe(before);

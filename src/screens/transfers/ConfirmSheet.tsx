@@ -1,25 +1,19 @@
-import { Deadline, formatWon, MainAction, Modal, PlayerName } from "../../parts";
-import { costLabel } from "./Confirmed";
+import { Deadline, formatWon, MainAction, Modal } from "../../parts";
+import { SideName } from "./Confirmed";
 import type { ListPlayer, Move } from "./plan";
 import { WORDS } from "./words";
 
-/** A side of a move: his team's bar, code and name, then his price. */
-function Side({ p }: { p: ListPlayer }) {
-  return (
-    <span className="transfers__sheet-side">
-      <PlayerName team={p.team} name={p.name} /> <span className="num">{formatWon(p.priceWon)}</span>
-    </span>
-  );
-}
+/** A player with his price. */
+const priced = (p: ListPlayer) => ({ team: p.team, name: p.name, price: formatWon(p.priceWon) });
 
 /**
- * The confirm sheet (approved/transfers/, What binds 13; drawn before the reskin in 1440-confirm.png): in a heavy
+ * The confirm sheet (approved/transfers/, What binds 16): in a heavy
  * frame, one row a transfer, out → in with each price; then Free transfers used, Cost and Bank; the deadline, Back
  * and Confirm.
  */
 export function ConfirmSheet({
   transfers,
-  hit,
+  cost,
   freeUsed,
   bankFrom,
   bankTo,
@@ -29,7 +23,8 @@ export function ConfirmSheet({
   onConfirm,
 }: {
   transfers: (Move & { in: ListPlayer })[];
-  hit: number;
+  /** `−6 pts · 1 extra transfer`, or `No cost`. */
+  cost: string;
   /** The count, or `Unlimited`. */
   freeUsed: number | string;
   /** Both null with no budget. */
@@ -55,11 +50,11 @@ export function ConfirmSheet({
           {transfers.map((t) => (
             <tr key={t.out.slot}>
               <td>
-                <Side p={t.out} />
+                <SideName side={priced(t.out)} />
               </td>
               <td className="transfers__sheet-arrow">→</td>
               <td>
-                <Side p={t.in} />
+                <SideName side={priced(t.in)} />
               </td>
             </tr>
           ))}
@@ -72,7 +67,7 @@ export function ConfirmSheet({
         </div>
         <div>
           <dt>{WORDS.cost}</dt>
-          <dd className="num">{costLabel(hit)}</dd>
+          <dd className="num">{cost}</dd>
         </div>
         <div>
           <dt>{WORDS.bank}</dt>

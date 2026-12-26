@@ -25,13 +25,16 @@ test("choosing a link closes it, so Settings chosen on Settings doesn't leave it
 });
 
 test("Esc closes it and gives focus back to its key; another key does neither", () => {
+  const kept = vi.fn();
   const press =
     (key: string): Step =>
     (menu) =>
-      given(menu, "span").onKeyDown?.({ key } as KeyboardEvent<HTMLSpanElement>);
+      given(menu, "span").onKeyDown?.({ key, stopPropagation: kept } as unknown as KeyboardEvent<HTMLSpanElement>);
   focusKey.mockClear();
   expect(openAfter(press("ArrowDown"))).toBe(true);
   expect(focusKey).not.toHaveBeenCalled();
   expect(openAfter(press("Escape"))).toBe(false);
   expect(focusKey).toHaveBeenCalledTimes(1);
+  // The menu alone: a sheet or a list it stands in stays open.
+  expect(kept).toHaveBeenCalledTimes(1);
 });

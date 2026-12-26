@@ -30,7 +30,12 @@ export function Menu({ label, items, className, startOpen = false, fromLeft = fa
     return onPressOutside(document, root.current, () => setOpen(false));
   }, [open]);
   return (
-    <span ref={root} className="menu" onKeyDown={(e) => open && e.key === "Escape" && close()}>
+    <span ref={root} className="menu" onKeyDown={(e) => {
+        if (!open || e.key !== "Escape") return;
+        // The menu alone, not the pop-up it may stand in.
+        e.stopPropagation();
+        close();
+      }}>
       <button
         ref={key}
         type="button"

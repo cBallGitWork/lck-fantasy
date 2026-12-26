@@ -272,6 +272,8 @@ export const measure = {
   /** The save bar pinned to the window's foot, its filled key, and a phone's one row there. */
   saveBar: 72,
   saveKey: 380,
+  /** The filled key where the bar lists the swaps beside it. */
+  saveKeyShort: 260,
   footRow: 54,
   /** The week's series a column a day: a row, the time's column, and the least a day's column stands across. */
   mirrorRowShort: 34,
@@ -662,6 +664,8 @@ export const measure = {
   phoneNarrow: 344,
   transfersRow: 65,
   transfersRowPhone: 54,
+  /** The most the swaps take over the foot before they scroll. */
+  transfersTray: 360,
   /** The tapped player's card as one strip under the squad, its shirt's tile and the shirt in it. */
   transfersStrip: 72,
   transfersStripTile: 64,

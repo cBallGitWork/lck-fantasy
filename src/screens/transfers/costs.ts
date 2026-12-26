@@ -19,9 +19,6 @@ export function pendingHit(rules: TransferRules, made: number): number {
   return rules.unlimited ? 0 : Math.max(0, made - rules.freeTransfers) * rules.hitPoints;
 }
 
-/** The points the `i`th transfer made now costs: none in an unlimited week or while free ones are left, then the hit. */
-export const hitOf = (rules: TransferRules, i: number) => (rules.unlimited || i < rules.freeTransfers ? 0 : rules.hitPoints);
-
 /** The bank after some moves: every sale in, every buy out; none with the budget off. */
 export const bankAfter = (made: readonly { out: ListPlayer; in: ListPlayer | null }[], bank: number | null) =>
   bank === null ? null : made.reduce((sum, m) => sum + m.out.priceWon - (m.in?.priceWon ?? 0), bank);

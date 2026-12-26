@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { HIT_POINTS, WEEK4_FREE_TRANSFERS } from "../../fixtures/week3";
 import { formatWon } from "../../parts";
 import { removed } from "../../testing/plans";
-import { bankNow, freeLeft, freeShown, freeUsed, hitOf, pendingHit } from "./costs";
+import { bankNow, freeLeft, freeShown, freeUsed, pendingHit } from "./costs";
 import { CONFIRMS, PICTURE_PLAN, RULES, SQUAD } from "./fixtures";
 
 describe("the head's figures", () => {
@@ -32,21 +32,15 @@ describe("the head's figures", () => {
   test("in an unlimited week 3 transfers show Unlimited and cost 0, the free ones kept (spec/03, Knockouts; TR-408)", () => {
     const rules = { ...RULES, freeTransfers: 1, unlimited: true };
     expect([freeShown(rules, freeLeft(rules, 3)), freeShown(rules, freeUsed(rules, 3)), pendingHit(rules, 3)]).toEqual(["Unlimited", "Unlimited", 0]);
-    expect([0, 1, 2].map((i) => hitOf(rules, i))).toEqual([0, 0, 0]);
     expect(freeLeft(rules, 3)).toBe(1);
   });
 
   test("in a regular week the count and the −6 are unchanged", () => {
     const rules = { ...RULES, freeTransfers: 1 };
-    expect([freeShown(rules, freeLeft(rules, 2)), pendingHit(rules, 2), hitOf(rules, 1)]).toEqual([0, HIT_POINTS, HIT_POINTS]);
+    expect([freeShown(rules, freeLeft(rules, 2)), pendingHit(rules, 2)]).toEqual([0, HIT_POINTS]);
   });
 
   test("a sale with no buy yet puts his price in the bank", () => {
     expect(formatWon(bankNow(SQUAD, removed("flex"), RULES.bank)!)).toBe("₩12.0m");
-  });
-
-  test("each transfer made now is free while free ones are left, then costs the hit", () => {
-    const rules = { ...RULES, freeTransfers: 1 };
-    expect([hitOf(rules, 0), hitOf(rules, 1)]).toEqual([0, HIT_POINTS]);
   });
 });

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { firstClick, FootPlayer, formatWon, LinkGo, NONE, orNone, pct, PlayerName, pointsOrNone, PriceMove, QuietMark, ShirtTile, WON_PER_M } from "../../parts";
+import { firstClick, FootPlayer, formatWon, LinkGo, NONE, OutlinedKey, orNone, pct, PlayerName, pointsOrNone, PriceMove, QuietMark, ShirtTile, WON_PER_M } from "../../parts";
 import { cardGo } from "../../paths";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import type { ListPlayer } from "./plan";
@@ -22,9 +22,9 @@ function Keys({ player: p, does, onKey }: CardProps) {
   return (
     <>
       <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>
-      <button type="button" className="transfers__card-key" onClick={firstClick(onKey)}>
+      <OutlinedKey quiet className="transfers__card-key" onClick={firstClick(onKey)}>
         <QuietMark mark={KEYS[does].mark} /> {KEYS[does].word}
-      </button>
+      </OutlinedKey>
     </>
   );
 }
@@ -38,7 +38,7 @@ const Figure = ({ label, children }: { label: string; children: ReactNode }) => 
 );
 
 /**
- * The player's card, one strip under the bench as wide as the squad (approved/transfers/, What binds 6): his shirt,
+ * The player's card, one strip under the bench as wide as the squad (approved/transfers/, What binds 14): his shirt,
  * team bar, code and name, his price and the amount of its last move; Points, Owned and Next 3; Full card › and his
  * one key. `series` is his next 3 off the server. Not drawn on a phone.
  */

@@ -59,12 +59,9 @@ export interface TransferRules {
 export interface Step {
   plan: Plan;
   toast: string;
-  /** A buy or a ↺ refused: the toast says why, and carries the error's warning triangle (plate.md, States). */
+  /** A buy or a `Put back` refused: `toast` says why, and the page says it where it was pressed. */
   refused?: true;
 }
-
-/** What the last step did, as the list's top says it. */
-export type Note = Pick<Step, "toast" | "refused">;
 
 const soldSlots = (plan: Plan) => SQUAD_SLOTS.filter((slot) => slot in plan.sold);
 const isEmpty = (plan: Pick<Plan, "sold">, slot: SquadSlot) => slot in plan.sold && !plan.sold[slot];

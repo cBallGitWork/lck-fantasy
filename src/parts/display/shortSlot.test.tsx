@@ -224,6 +224,22 @@ describe("the phone's foot row and the save bar", () => {
   });
 });
 
+describe("the save bar with changes waiting (approved/transfers/, What binds 6)", () => {
+  const css = cssFile(import.meta.dirname, "../frame/SaveBar.css");
+  const lists = (props: { waiting?: string; tray?: string; over?: string }) => html(<SaveBar label="Your changes" apart={<i>reset</i>} {...props}><i>key</i></SaveBar>);
+
+  test("they stand in the row between a narrower key and the one set apart, on the band's colour", () => {
+    expect(lists({ waiting: "swaps" })).toMatch(/^<div class="save-bar save-bar--lists">.*save-bar__key"><i>key<\/i><\/span><div class="save-bar__waiting">swaps<\/div><span class="save-bar__apart">/);
+    expect(cssRule(css, ".save-bar--lists .save-bar__key")).toContain("flex-basis: var(--m-save-key-short);");
+    expect(lists({})).not.toContain("save-bar--lists");
+  });
+
+  test("a tray is a band over the row, and a phone's row in the bar's place hides both", () => {
+    expect(lists({ tray: "swaps" })).toMatch(/<div class="save-bar__tray">swaps<\/div><div class="save-bar__row"/);
+    expect(lists({ tray: "swaps", over: "row" })).toMatch(/save-bar__tray save-bar__row--yields">swaps<\/div><div class="save-bar__row save-bar__row--yields"/);
+  });
+});
+
 describe("the week's series a column a day", () => {
   const WEEK = [
     { id: "w4-wed-1", day: "Wed", local: "8:00am", home: "HLE", away: "DK" },
@@ -254,7 +270,7 @@ describe("what Transfers adds to the slot and the card (approved/transfers/, Wha
     const priced = html(<StarterSlot {...faker} figures={{ price: "₩18.5m" }} short action={<i>key</i>} />);
     expect(priced).toMatch(/class="starter-slot__figures[^"]*">(?:(?!<\/div>).)*₩18\.5m(?:(?!<\/div>).)*<i>key<\/i>/);
     expect(priced).toContain("starter-slot--acts");
-    expect(html(<StarterSlot {...faker} short />)).not.toMatch(/starter-slot--acts|starter-slot--marked/);
+    expect(html(<StarterSlot {...faker} short />)).not.toMatch(/starter-slot--acts/);
   });
 
   test("a slot with a key is as tall as a sold one on a desk, so a sale moves nothing under it", () => {
@@ -262,10 +278,10 @@ describe("what Transfers adds to the slot and the card (approved/transfers/, Wha
     expect(cssRule(css("EmptySlot"), ".empty-slot")).toContain("min-height: var(--m-slot-empty);");
   });
 
-  test("a marked slot carries an ink bar down its side, never a frame or a colour", () => {
-    expect(html(<StarterSlot {...faker} short marked />)).toContain("starter-slot--marked");
-    const bar = cssRule(css("StarterSlot"), ".starter-slot--marked::before");
-    expect(bar).toMatch(/width: var\(--m-rule-bold\);\s*background: var\(--ink\);/);
+  test("a tag stands across his tile's foot, with who he is for, and his season's points by his name", () => {
+    const slot = <StarterSlot {...faker} short brief pts="55 pts" tag={<>Buying<i> for Canyon</i></>} />;
+    expectInOrder(text(slot), ["Buying for Canyon", "55 pts"]);
+    expect(html(<StarterSlot {...faker} short brief />)).not.toMatch(/starter-slot__(going|pts)/);
   });
 
   test("a brief slot says both series on one line on a desk, with no crest; a phone keeps them by day, each width hiding the other's", () => {
@@ -274,8 +290,8 @@ describe("what Transfers adds to the slot and the card (approved/transfers/, Wha
     expect(html(slot)).not.toContain('alt="T1 crest"');
     expect(html(<StarterSlot {...faker} short brief series={[]} />)).not.toContain("starter-slot__against");
     const sheet = css("StarterSlot");
-    const phone = sheet.slice(sheet.lastIndexOf("@media (max-width: 600px)"));
     const byDay = ".starter-slot .starter-slot__against + .starter-slot__series";
+    const phone = sheet.slice(sheet.indexOf("@media (max-width: 600px)", sheet.indexOf("/* Transfers'")));
     expect([cssRule(sheet, byDay), cssRule(phone, ".starter-slot .starter-slot__against")]).toEqual([expect.stringContaining("display: none;"), expect.stringContaining("display: none;")]);
     expect(cssRule(phone, byDay)).toContain("display: flex;");
   });

@@ -8,8 +8,10 @@ import { BreakPage } from "../../rift";
 import { LIMITLESS, LIMITLESS_PLAN, PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_NOW, TRANSFERS_PICTURE } from "./fixtures";
 import type { TransferBuff } from "./Buffs";
 import { confirmTransfers, type Confirm } from "./confirm";
+import { costWords } from "./Confirmed";
+import { lineupIds } from "./lineup";
 import { opening, type Asked } from "./opening";
-import type { SquadPlayer, TransferRules } from "./plan";
+import { moves, outOf, type SquadPlayer, type TransferRules } from "./plan";
 import { ServerTransfers } from "./ServerTransfers";
 import { TransfersPage, type Shut, type TransfersPageProps } from "./TransfersPage";
 import { buffOn, squadBack, WORDS } from "./words";
@@ -38,6 +40,21 @@ const LOADING: Shut = { why: WORDS.loading, until: null };
 /** The picture's week (approved/transfers/1440.png): two confirms made and no free transfer left. */
 const PICTURE_WEEK: Week = { squad: TRANSFERS_PICTURE.squad, rules: TRANSFERS_PICTURE.rules, confirms: TRANSFERS_PICTURE.confirms };
 
+/** That week with its one swap, Siwoo for Kingen, just confirmed. */
+const KINGEN = PICTURE_PLAN.sold.flex!;
+const DONE = confirmTransfers(
+  PICTURE_WEEK.squad,
+  TRANSFERS_PICTURE.players,
+  PICTURE_WEEK.rules,
+  [{ out: outOf(PICTURE_WEEK.squad, "flex").id, in: KINGEN.id }],
+  lineupIds(PICTURE_WEEK.squad, PICTURE_PLAN),
+);
+const DONE_WEEK: Week = {
+  squad: DONE.squad,
+  rules: DONE.rules,
+  confirms: [{ id: "just-now", at: "2027-01-19T21:20:00Z", local: "Tue 9:20pm", moves: DONE.moves, hit: DONE.hit }, ...PICTURE_WEEK.confirms],
+};
+
 type MadeUpBuff = Omit<TransferBuff, "state">;
 /** Both buffs, as Limitless's pictures have them. */
 const BOTH: readonly MadeUpBuff[] = [REMAKE, LIMITLESS];
@@ -59,6 +76,7 @@ const DEV: Record<string, DevOpening> = {
   sold: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN } },
   bought: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN } },
   confirm: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN, reviewing: true } },
+  confirmed: { week: DONE_WEEK, page: { justDone: { title: WORDS.confirmed, moves: moves(PICTURE_WEEK.squad, PICTURE_PLAN), cost: costWords(DONE.hit, PICTURE_WEEK.rules.hitPoints) } } },
   "ask-remake": { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN, asking: REMAKE.name } },
   remake: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN }, played: REMAKE.name },
   "ask-limitless": { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN, asking: LIMITLESS.name }, buffs: BOTH },

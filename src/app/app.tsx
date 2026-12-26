@@ -1,10 +1,11 @@
 import { ConvexAuthProvider, useAuthActions, type TokenStorage } from "@convex-dev/auth/react";
 import { RouterProvider } from "@tanstack/react-router";
-import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
+import { useConvexAuth, useQuery, type ConvexReactClient } from "convex/react";
 import { StrictMode, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { REGION_SEASON } from "../../shared/region";
 import { browserStorage, keepTried, signedInBack, SignInProvider, tabStorage, unfinishedSignIn } from "../parts";
+import { KeepingClient } from "./keepingClient";
 import { router } from "./router";
 
 /** Said once when the app starts without Convex. */
@@ -16,7 +17,7 @@ export function convexClient(convexUrl: string | undefined): ConvexReactClient |
     console.warn(NO_CONVEX_WARNING);
     return null;
   }
-  return new ConvexReactClient(convexUrl);
+  return new KeepingClient(convexUrl);
 }
 
 /** Where a sign-in comes back to: the page it left from. */

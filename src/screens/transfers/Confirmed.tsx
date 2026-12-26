@@ -35,7 +35,7 @@ export function MoveLine({ out, into }: { out: Side; into: Side | null }) {
  * Confirmed, under the squad and the list, the page's full width (approved/transfers/, What binds 5): on a desk shut on
  * its band, which says the week's count and cost and opens on a tap; on a phone always open. Each confirm this week,
  * newest first, one row: who went out for whom, when, and the cost with what it is for; only the newest has Undo
- * (spec/03). On a phone a confirm stacks its transfers, with when and the cost on a line under them.
+ * (spec/03), and not one made before Limitless while it is on (What binds 18). On a phone a confirm stacks its transfers, with when and the cost on a line under them.
  */
 export function Confirmed({
   confirms,
@@ -65,7 +65,7 @@ export function Confirmed({
         <span className="transfers__when">{c.local}</span>
         <span className="transfers__paid">{c.hit > 0 ? costFor(hitPts(c.hit), c.hit / hitPoints) : WORDS.free}</span>
       </span>
-      {i === 0 && (
+      {i === 0 && !c.keeps && (
         <button type="button" className="transfers__undo key-off" disabled={sending} onClick={() => onUndo(c.id)}>
           {WORDS.undo}
         </button>

@@ -2,6 +2,7 @@
 // (src/fixtures/prices.json), so a test's squads of Chovy, Zeus and BuLLDoG stay priced however the
 // formula prices the real 2027 (#23). Its name's two dots keep it out of the deployment.
 import { LCK_2027, type SeasonFile } from "./season";
+import { SIM_PLAN } from "./simSeason";
 import madeUp from "../../src/fixtures/prices.json";
 
 /** data/lck/season-2027.json with the made-up first prices and no price line. */
@@ -14,8 +15,8 @@ export const BENCH_BOOST = { name: "Bench Boost", effect: "benchBoost", perSplit
 /** `data` with Bench Boost among its buffs, for a test of the kept effect. */
 export const withBenchBoost = (data: SeasonFile): SeasonFile => ({ ...data, settings: { ...data.settings, buffs: [BENCH_BOOST, ...data.settings.buffs] } });
 
-/** The week's own squad with no budget or team cap: on the server, and in a season's buffs once Transfers plays it (#754). */
-export const LIMITLESS = { name: "Limitless", effect: "limitless", perSplit: 1 } as const;
+/** The week's own squad with no budget or team cap: in the sim's season alone until it has played it clean (spec/06). */
+export const LIMITLESS = SIM_PLAN.buffs.find((buff) => buff.effect === "limitless")!;
 
 /** `data` with Limitless among its buffs, after its own. */
 export const withLimitless = (data: SeasonFile): SeasonFile => ({ ...data, settings: { ...data.settings, buffs: [...data.settings.buffs, LIMITLESS] } });

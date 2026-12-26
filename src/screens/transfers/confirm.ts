@@ -29,6 +29,8 @@ export interface Confirm {
   local: string;
   moves: { out: Moved; in: Moved }[];
   hit: number;
+  /** Made before Limitless was played, in the squad that comes back: it has no Undo while Limitless is on (spec/06). */
+  keeps?: true;
 }
 
 /** The week's confirms newest first by when each was made, whatever order they came in (approved/transfers/, What binds 5). */

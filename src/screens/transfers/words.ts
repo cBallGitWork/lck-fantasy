@@ -10,6 +10,8 @@ export const WORDS = {
   /** The three figures over the squad, for a screen reader: they have no title. */
   money: "Your money",
   bank: "Bank",
+  /** The bank with no budget: under Limitless, or a stage without one. */
+  noLimit: "No limit",
   freeTransfers: HEADS.freeTransfers,
   /** Free transfers in a week with no limit and no hits. */
   unlimited: "Unlimited",
@@ -68,9 +70,11 @@ export const WORDS = {
   owned: HEADS.owned,
   next3: "Next 3",
   buffs: "Buffs",
-  /** Under a buff's sheet (spec/06, Remake): once played it stays. */
+  /** Under a buff's sheet (spec/06): once played it stays. */
   noUndo: "You can't undo this",
-  /** Why Remake is greyed in a week whose transfers are unlimited already (spec/06). */
+  /** On Limitless's sheet, over the week the squad saved before it is back (spec/06). */
+  oldSquadBack: "Old squad back",
+  /** Why Remake or Limitless is greyed in a week whose transfers are unlimited already (spec/06). */
   alreadyUnlimited: "already unlimited",
 } as const;
 
@@ -88,6 +92,12 @@ export const costFor = (cost: string, extra: number) => `${cost}${DOT}${plural(e
 
 /** `Week 4 cost`: over what a buff does to the week's hits, on its sheet. */
 export const weekCost = (week: string) => `${week} cost`;
+
+/** `−6 pts stays`: the hit Limitless leaves as it is, on its sheet. */
+export const stays = (cost: string) => `${cost} stays`;
+
+/** `old squad back Week 5`: after `On this week,` while Limitless is on. */
+export const squadBack = (week: string) => `old squad back ${week}`;
 
 /** `−6 pts → 0`: a figure before and after. */
 export const fromTo = (from: string | number, to: string | number) => `${from} → ${to}`;
@@ -139,6 +149,8 @@ export const REFUSED_WHY = {
   overBudget: "You're over budget.",
   nothingToUndo: "Your transfers have changed.",
   notLatestConfirm: "Your transfers have changed.",
+  /** Limitless is on: the player he bought is in the squad that comes back. */
+  beforeLimitless: "Transfers made before Limitless stay.",
   buff: "You can't play that buff this week.",
 } as const;
 

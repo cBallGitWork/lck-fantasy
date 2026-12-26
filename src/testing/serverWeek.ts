@@ -22,6 +22,7 @@ export const WEEK: ServerWeek = {
   split: 1,
   deadline: DEADLINE,
   nextDeadline: DEADLINE + 7 * MS_PER_DAY,
+  carriesInto: 5,
   startsAnew: false,
   squad: {
     starters: [

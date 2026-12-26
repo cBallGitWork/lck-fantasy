@@ -234,7 +234,8 @@ describe("test managers inside Convex's limits on the real 2026 season", () => {
     }
     const { pages, saved, alerts } = await t.run(async (ctx) => ({
       pages: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.name === "admin/testManagerDeadline:playTestManagers"),
-      saved: (await ctx.db.query("picks").collect()).filter((row) => row.gameweek > 2 && row.slot === "coach"),
+      // A Limitless week is saved in a squad of its own, the ordinary one left as it was (spec/06).
+      saved: [...(await ctx.db.query("picks").collect()), ...(await ctx.db.query("limitlessPicks").collect())].filter((row) => row.gameweek > 2 && row.slot === "coach"),
       alerts: await ctx.db.query("alerts").collect(),
     }));
     expect(pages.length).toBeGreaterThanOrEqual(toMake.length);

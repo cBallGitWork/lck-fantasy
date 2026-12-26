@@ -2,6 +2,8 @@
 // them. Every name and number is an example.
 
 import { bestGames } from "../../convex/scoring/series";
+import type { SeasonFile } from "../../convex/world/season";
+import simPlan from "../../data/lck/2026/sim-plan.json";
 import { REGION, SEASON_DATA as season } from "../../shared/region";
 
 export const TEAMS = {
@@ -45,6 +47,17 @@ export const HIT_POINTS = season.settings.transfers.hitPoints;
 export const BUFFS = ["Double Captain", "Remake"] as const;
 export type BuffName = (typeof BUFFS)[number];
 
+type SeasonBuff = SeasonFile["settings"]["buffs"][number];
+
+/** Limitless, which only the sim's season holds until it has been played there clean (spec/06). */
+export const LIMITLESS = (simPlan.buffs as SeasonBuff[]).find((buff) => buff.effect === "limitless")!;
+
+/** Every buff a week can hold: the season's data's, and Limitless until a real season has it. */
+export function knownBuffs(): SeasonBuff[] {
+  const held = season.settings.buffs as SeasonBuff[];
+  return held.some((buff) => buff.effect === LIMITLESS.effect) ? held : [...held, LIMITLESS];
+}
+
 /** A buff's multiplier, from the season's data: Double Captain's ×2. */
 function buffMultiplier(name: BuffName): number {
   const multiplier = season.settings.buffs.find((buff) => buff.name === name)?.multiplier;
@@ -55,10 +68,11 @@ function buffMultiplier(name: BuffName): number {
 /** Each Captain's multiplier under Double Captain (spec/06), which the C's hover says while it is on. */
 export const DOUBLE_CAPTAIN_MULTIPLIER = buffMultiplier("Double Captain");
 
-/** Each buff's one line (spec/06): its card's on Pick Team, or Remake's on Transfers (approved/transfers/). */
-export const BUFF_DOES: Record<BuffName, string> = {
+/** Each buff's one line (spec/06): its card's on Pick Team, or its sheet's on Transfers (approved/transfers/). */
+export const BUFF_DOES: Record<BuffName | "Limitless", string> = {
   "Double Captain": `A second Captain; both score ×${DOUBLE_CAPTAIN_MULTIPLIER}`,
   Remake: "Free, unlimited transfers this week",
+  Limitless: "No budget or team cap for one week",
 };
 
 /** The Captain's points: ×1.5, rounded down, a minus towards zero (spec/05, The Captain). */

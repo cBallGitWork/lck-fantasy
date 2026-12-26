@@ -96,6 +96,9 @@ describe("the shapes", () => {
     expect(home({ open: { week: boosted, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "doubleCaptain", name: "Double Captain" } });
     const remade: typeof WEEK = { ...boosted, buff: "Remake", buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems: [], playedIn: null }] };
     expect(home({ open: { week: remade, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "freeTransfers", name: "Remake" } });
+    // The real season doesn't hold Limitless yet; the sim's does, and Home still tags it (#754).
+    const limitless: typeof WEEK = { ...boosted, buff: "Limitless", buffs: [...WEEK.buffs, { name: "Limitless", effect: "limitless", problems: [], playedIn: null }] };
+    expect(home({ open: { week: limitless, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "limitless", name: "Limitless", does: "No budget or team cap for one week" } });
     expect(home({ open: null }).deadline).toBeNull();
   });
 

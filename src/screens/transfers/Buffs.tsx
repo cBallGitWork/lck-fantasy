@@ -1,6 +1,6 @@
-import type { BuffEffect } from "../../../convex/squads/buffs";
+import { isLimitless, type BuffEffect } from "../../../convex/squads/buffs";
 import { askBuff, BUFF_KEYS, BuffIcon, BuffKey, MainAction, Modal, SheetKeys, type BuffState } from "../../parts";
-import { fromTo, weekCost, WORDS } from "./words";
+import { fromTo, stays, weekCost, WORDS } from "./words";
 
 /** A buff played from Transfers (spec/06): its name, its icon's effect, its one line, and where it stands this week. */
 export interface TransferBuff {
@@ -8,12 +8,15 @@ export interface TransferBuff {
   effect: BuffEffect;
   does: string;
   state: BuffState;
+  /** The week the squad saved before it is back, `Week 5`: Limitless's, but in a split's last week. */
+  back?: string;
 }
 
 /**
  * The buffs Transfers plays (approved/transfers/, What binds 16 and 17), always in sight at the top: one key each, at the
  * right of the money, two side by side under it on a phone. Play asks first: the sheet says what the buff does, what
- * happens to a hit already confirmed this week, and that it can't be undone. None has Cancel.
+ * happens to a hit already confirmed this week (Remake drops it, Limitless leaves it), when the old squad is back, and
+ * that it can't be undone. None has Cancel.
  */
 export function Buffs({
   buffs,
@@ -28,7 +31,7 @@ export function Buffs({
   buffs: readonly TransferBuff[];
   /** `Week 4`. */
   week: string;
-  /** The week's confirmed hits, as the page writes them (`−6 pts`), which the buff drops; none when there are none. */
+  /** The week's confirmed hits, as the page writes them (`−6 pts`), which Remake drops and Limitless leaves; none when there are none. */
   weekHit?: string;
   /** The buff whose sheet is open. */
   asking: string | null;
@@ -54,12 +57,20 @@ export function Buffs({
             <BuffIcon effect={asked.effect} className="transfers__ask-icon" />
             {asked.does}
           </p>
-          {weekHit !== undefined && (
+          {(weekHit !== undefined || asked.back !== undefined) && (
             <dl className="transfers__figs">
-              <div>
-                <dt>{weekCost(week)}</dt>
-                <dd className="num">{fromTo(weekHit, 0)}</dd>
-              </div>
+              {weekHit !== undefined && (
+                <div>
+                  <dt>{weekCost(week)}</dt>
+                  <dd className="num">{isLimitless(asked) ? stays(weekHit) : fromTo(weekHit, 0)}</dd>
+                </div>
+              )}
+              {asked.back !== undefined && (
+                <div>
+                  <dt>{WORDS.oldSquadBack}</dt>
+                  <dd>{asked.back}</dd>
+                </div>
+              )}
             </dl>
           )}
           <p className="transfers__ask-warn">{WORDS.noUndo}</p>

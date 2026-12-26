@@ -8,7 +8,7 @@ import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../tes
 import { given, Stepped, type Step } from "../../testing/steps";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { Buffs } from "./Buffs";
-import { PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
+import { LIMITLESS, PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
 import { confirmTransfers } from "./confirm";
 import { NO_FILTERS } from "./list";
@@ -435,6 +435,26 @@ describe("the buffs (spec/06; What binds 16 and 17)", () => {
     const off = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={[{ ...REMAKE, state: { kind: "unavailable", why: WORDS.alreadyUnlimited } }]} />);
     expect(off).toContain(WORDS.alreadyUnlimited);
     expect(between(off, "Buffs", "Top")).not.toContain("Play");
+  });
+
+  test("Limitless's sheet: the −6 confirmed before it stays, and the old squad is back next week; with no hit, only the second", () => {
+    const both = [REMAKE, LIMITLESS].map((buff) => ({ ...buff, state: { kind: "available" as const } }));
+    const asked = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={both} asking={LIMITLESS.name} />);
+    expectInOrder(asked, ["Play Limitless?", "No budget or team cap for one week", "Week 4 cost−6 pts stays", "Old squad backWeek 5", "You can't undo this", "Back", "Play"]);
+    const free = text(<TransfersPage {...TRANSFERS_PICTURE} confirms={[]} buffs={both} asking={LIMITLESS.name} />);
+    expect(free).not.toContain("Week 4 cost");
+    expect(free).toContain("Old squad backWeek 5");
+  });
+
+  test("Limitless on, in the made-up week: over the budget and the cap, Review and confirm is live, the confirms before it have no Undo, and the sheet's Bank is No limit", async () => {
+    const on = await htmlAt(`${PATHS.transfers}?state=limitless`);
+    expect(on).toMatch(/Bank<\/dt><dd class="num">No limit/);
+    expect(on).toContain("4 transfers");
+    expect(on).toContain("Confirmed");
+    expect(on).not.toContain("transfers__undo");
+    expect(await htmlAt(`${PATHS.transfers}?state=limitless-confirm`)).toMatch(/Bank<\/dt><dd class="num">No limit.*Confirm/s);
+    // Remake stands alone until it goes live (What binds 16).
+    expect(await htmlAt(PATHS.transfers)).not.toContain("Limitless");
   });
 
   test("a page given no buffs draws none", () => {

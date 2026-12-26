@@ -11,6 +11,7 @@ import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { bdd, cuzz, DEADLINE, faker, ON_SALE, SCHEDULE, siwoo, STATS, WEEK } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
+import { Confirmed } from "./Confirmed";
 import { reviewBlock } from "./confirm";
 import { listRows, NO_FILTERS } from "./list";
 import { add, EMPTY_PLAN, remove } from "./plan";
@@ -141,7 +142,7 @@ describe("the server's week as the page's", () => {
     expect(off.rules.bank).toBeNull();
     expect(reviewBlock(off.squad, swapSiwoo("showmaker"), off.rules)).toBeUndefined();
     expect(reviewBlock(data.squad, swapSiwoo("showmaker"), data.rules)).toBe(WORDS.overBudget);
-    expect(text(<TransfersPage {...off} />)).toContain("Bank—");
+    expect(text(<TransfersPage {...off} />)).toContain("BankNo limit");
   });
 
   test("each confirm shows the hit its own transfers took, the free ones going to the first made", () => {
@@ -209,6 +210,66 @@ describe("Remake (spec/06; approved/transfers/, What binds 16 to 18)", () => {
     const on = await page();
     expectInOrder(on, [`${WORDS.freeTransfers}${WORDS.unlimited}`, `${WORDS.cost} ${WORDS.toConfirm}0`, "Remake", "On this week", "Top", WORDS.free]);
     expect(on.slice(on.indexOf("On this week"), on.indexOf("Top", on.indexOf("On this week")))).not.toMatch(/Play|Cancel/);
+  });
+});
+
+describe("Limitless (spec/06; approved/transfers/, What binds 16 to 18)", () => {
+  const LIMITLESS = { name: "Limitless", effect: "limitless" as const, problems: [] as ServerWeek["buffs"][number]["problems"], playedIn: null };
+  const REMAKE = { name: "Remake", effect: "freeTransfers" as const, problems: [], playedIn: null };
+  const withLimitless = (week: Partial<ServerWeek> = {}): Partial<ServerWeek> => ({ buffs: [...WEEK.buffs, REMAKE, LIMITLESS], ...week });
+  /** Limitless on: no budget or cap, a free confirm and a −6 made before it, and one of three made in it. */
+  const on = withLimitless({
+    buff: "Limitless",
+    rules: { squad: { ...WEEK.rules.squad, teamCap: null }, raise: null },
+    ...withTransfers({
+      unlimited: true,
+      hits: 1,
+      hit: 6,
+      confirms: [
+        { confirm: 1, ...made("2027-01-18T18:02:00Z", [siwoo, kingen]) },
+        { confirm: 2, ...made("2027-01-19T21:10:00Z", [faker, showMaker]) },
+        { confirm: 3, ...made("2027-01-19T21:20:00Z", [bdd, faker], [cuzz, bdd], [showMaker, cuzz]), limitless: true },
+      ],
+    }),
+  });
+
+  test("beside Remake it says its line and the week the old squad is back; none in a split's last week, whose teams are wiped after it", () => {
+    expect(read(withLimitless()).buffs).toEqual([
+      { name: "Remake", effect: "freeTransfers", does: "Free, unlimited transfers this week", state: { kind: "available" } },
+      { name: "Limitless", effect: "limitless", does: "No budget or team cap for one week", state: { kind: "available" }, back: "Week 5" },
+    ]);
+    expect(read(withLimitless({ carriesInto: null })).buffs![1]).not.toHaveProperty("back");
+    expect(read({ ...on, carriesInto: null }).buffs![1]!.state).toEqual({ kind: "on" });
+  });
+
+  test("on, it says when the old squad is back, and Remake is greyed with why", () => {
+    expect(read(on).buffs!.map(({ state }) => state)).toEqual([{ kind: "unavailable", why: "Limitless on" }, { kind: "on", then: "old squad back Week 5" }]);
+  });
+
+  test("the hit confirmed before it stays on its own confirm, and those made in it are free", () => {
+    expect(read(on).confirms.map(({ hit, keeps }) => [hit, keeps])).toEqual([[0, true], [6, true], [0, undefined]]);
+  });
+
+  test("a fourth player from one team over the budget can be confirmed; without it the bank stops him", () => {
+    const over = read(on);
+    const plan = add(over.squad, remove(over.squad, EMPTY_PLAN, "flex").plan, over.players.find((p) => p.id === "showmaker")!, over.rules).plan;
+    expect(over.rules).toMatchObject({ unlimited: true, bank: null, teamCap: Infinity });
+    expect(reviewBlock(over.squad, plan, over.rules)).toBeUndefined();
+    expect(reviewBlock(data.squad, swapSiwoo("showmaker"), data.rules)).toBe(WORDS.overBudget);
+  });
+
+  test("the page reads No limit, Unlimited and 0, with an Undo only for the confirm made in it", async () => {
+    server.week = { ...WEEK, ...on };
+    const page = async () => plain(await htmlAt(PATHS.transfers, { ...NO_SIGN_IN, signedIn: true }));
+    const shown = await page();
+    expectInOrder(shown, ["BankNo limit", "Free transfersUnlimited", "Cost to confirm0", "Unavailable, Limitless on", "On this week, old squad back Week 5"]);
+    const undos = (confirms: ReturnType<typeof read>["confirms"]) => html(<Confirmed confirms={confirms} hitPoints={6} onUndo={() => {}} />).match(/transfers__undo/g)?.length ?? 0;
+    expect(undos(read(on).confirms)).toBe(1);
+    expect(undos(read(on).confirms.slice(0, 2))).toBe(0);
+  });
+
+  test("an Undo of one made before it, from a page opened earlier, says why not", () => {
+    expect(refusedLine({ rule: "beforeLimitless" }, "undo", ZONE)).toBe("Not undone. Transfers made before Limitless stay.");
   });
 });
 

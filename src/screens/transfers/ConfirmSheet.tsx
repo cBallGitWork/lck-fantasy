@@ -1,4 +1,4 @@
-import { Deadline, formatWon, MainAction, Modal, NONE, PlayerName } from "../../parts";
+import { Deadline, formatWon, MainAction, Modal, PlayerName } from "../../parts";
 import { costLabel } from "./Confirmed";
 import type { ListPlayer, Move } from "./plan";
 import { WORDS } from "./words";
@@ -32,7 +32,7 @@ export function ConfirmSheet({
   hit: number;
   /** The count, or `Unlimited`. */
   freeUsed: number | string;
-  /** Both null with the budget off. */
+  /** Both null with no budget. */
   bankFrom: number | null;
   bankTo: number | null;
   deadline: { local: string };
@@ -77,7 +77,7 @@ export function ConfirmSheet({
         <div>
           <dt>{WORDS.bank}</dt>
           <dd className="num">
-            {bankFrom === null || bankTo === null ? NONE : `${formatWon(bankFrom)} → ${formatWon(bankTo)}`}
+            {bankFrom === null || bankTo === null ? WORDS.noLimit : `${formatWon(bankFrom)} → ${formatWon(bankTo)}`}
           </dd>
         </div>
       </dl>

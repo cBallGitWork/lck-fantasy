@@ -53,6 +53,7 @@ describe("the week's squad", () => {
     expect(allPicks(week.squad).filter((pick) => pick.teamId === "T1")).toHaveLength(6);
     expect(week).toMatchObject({ bank: m(6), buff: "Limitless", unlimited: true, hits: 0, rules: { raise: null, squad: { teamCap: null } } });
     expect((await w.myWeek())!.transfers.confirms).toMatchObject([{ confirm: 1, limitless: true }]);
+    expect((await w.myWeek())!.carriesInto).toBe(3);
   });
 
   test("roles hold: a mid in the top slot is refused, and so is a squad with no top", async () => {

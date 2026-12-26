@@ -11,9 +11,9 @@ import { internalAction, internalQuery, type QueryCtx } from "../_generated/serv
 import { now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
 import { storedSeriesGames, type StoredPickSeries } from "../stats/storedSeries";
-import { captainTakes, type PlayedBuff } from "../squads/buffs";
+import { captainTakes, isLimitless, type PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
-import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
+import { playedBuff, savedWeek, storedWeek, transfersAt } from "../squads/storedWeek";
 import { settledGameweekOf, settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
 import { pricedPickOf, requireSeasonById } from "../world/season";
 import { isFinalSeries } from "../world/series";
@@ -70,6 +70,8 @@ export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">
 export interface ScoringEntry {
   entry: Doc<"entries">;
   week: ManagerWeek;
+  /** The squad he owns, for ownership and his team's value: the week's own, but the saved one under Limitless (spec/06). */
+  owned: Squad;
   regularTransfers: number;
 }
 
@@ -91,7 +93,8 @@ export async function entryWeek(
   const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };
   const { hits, regular } = await transfersAt(ctx, gameweeks, entry, gameweek, zone);
   const week = { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
-  return { entry, week, regularTransfers: regular };
+  const owned = isLimitless(held) ? (await savedWeek(ctx, entry._id, gameweeks, gameweek))!.squad : stored.squad;
+  return { entry, week, owned, regularTransfers: regular };
 }
 
 /** Managers read in one query. Each one's week reads his picks, his buff and his transfers, a few

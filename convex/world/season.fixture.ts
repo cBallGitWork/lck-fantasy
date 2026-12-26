@@ -14,5 +14,11 @@ export const BENCH_BOOST = { name: "Bench Boost", effect: "benchBoost", perSplit
 /** `data` with Bench Boost among its buffs, for a test of the kept effect. */
 export const withBenchBoost = (data: SeasonFile): SeasonFile => ({ ...data, settings: { ...data.settings, buffs: [BENCH_BOOST, ...data.settings.buffs] } });
 
+/** The week's own squad with no budget or team cap: on the server, and in a season's buffs once Transfers plays it (#754). */
+export const LIMITLESS = { name: "Limitless", effect: "limitless", perSplit: 1 } as const;
+
+/** `data` with Limitless among its buffs, after its own. */
+export const withLimitless = (data: SeasonFile): SeasonFile => ({ ...data, settings: { ...data.settings, buffs: [...data.settings.buffs, LIMITLESS] } });
+
 /** The LCK's 2027 season as a call names it. */
 export const LCK = { competition: LCK_2027.competition.name, year: LCK_2027.year };

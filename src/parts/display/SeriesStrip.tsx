@@ -2,7 +2,7 @@ import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { cx } from "../util/cx";
 import { bestOfWords, pointsOf } from "../text/figures";
-import { CARD_WORDS, VERSUS } from "../words";
+import { CARD_WORDS, VERSUS, weekNo } from "../words";
 import { Crest } from "./Crest";
 import { LiveTag } from "./Tag";
 import "./SeriesStrip.css";
@@ -41,7 +41,7 @@ function WhenAndWho({ s }: { s: StripSeries }) {
   return (
     <>
       <span className="series-strip__day">
-        W{s.week} · {s.day}
+        W{weekNo(s.week)} · {s.day}
       </span>
       <span className="series-strip__versus">
         {VERSUS} <Crest team={s.opponent} size="crestCell" /> <b className="hover-line">{s.opponent}</b>

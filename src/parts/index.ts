@@ -164,6 +164,11 @@ export {
   VERSUS,
   weekLine,
   weekName,
+  weekBeside,
+  weekLines,
+  weekNo,
+  weekOfSeason,
+  type SeasonSplits,
   lineupTitle, weekSeries,
   YOUR_TIME,
 } from "./words";

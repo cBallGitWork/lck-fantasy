@@ -20,7 +20,7 @@ import {
   Strip,
   Tag,
   VERSUS,
-  weekName,
+  weekBeside,
   type CheerKind,
   type MirrorStarter,
   type SeriesRow,
@@ -36,9 +36,9 @@ import { FACT_WORD, sentWord, seriesTitle, weekSoFar, WORDS } from "./words";
  * its tags under it (the buff on, then `Final` or `Not final`), Average at its left and Highest at its right, a dash
  * before anyone scores.
  */
-export function WeekBlock({ week }: { week: HomeWeek }) {
+export function WeekBlock({ week, now }: { week: HomeWeek; now: number }) {
   return (
-    <Panel band title={weekName(week.week)} go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__block home__week">
+    <Panel band title={weekBeside(week.week, now)} go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__block home__week">
       <div className="home__status">
         <p className="home__status-side">
           <span>{WORDS.average}</span> <b className="num">{week.average ?? NONE}</b>
@@ -72,16 +72,16 @@ function FactRow({ kind, who, children }: { kind: FactKind; who: Named; children
 
 /**
  * All managers (What binds 7), the same for everyone: the last finished week's Star and Flop, each with points and
- * effective ownership, under a strip naming that week, none until Week 1 is final; then Most captained as a share and
+ * effective ownership, under a strip naming that week (its split too where `now`, the week Home is about, is in another), none until Week 1 is final; then Most captained as a share and
  * Most bought and Most sold as counts, each under the week it is of.
  */
-export function AllManagers({ weeks, starFlop }: { weeks: ManagersWeek[]; starFlop?: HomeWeek["starFlop"] }) {
+export function AllManagers({ weeks, starFlop, now }: { weeks: ManagersWeek[]; starFlop?: HomeWeek["starFlop"]; now: number }) {
   const picks = starFlop ? [...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })), ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick }))] : [];
   return (
     <Panel band title={WORDS.allManagers} className="home__block home__managers">
       {starFlop && (
-        <div className="home__group" role="group" aria-label={weekName(starFlop.week)}>
-          <Strip as="h3" className="home__label">{weekName(starFlop.week)}</Strip>
+        <div className="home__group" role="group" aria-label={weekBeside(starFlop.week, now)}>
+          <Strip as="h3" className="home__label">{weekBeside(starFlop.week, now)}</Strip>
           {picks.map(({ kind, pick }) => (
             <FactRow key={`${kind}-${pick.name}`} kind={kind} who={pick}>
               <span className="home__fact-two">
@@ -97,7 +97,7 @@ export function AllManagers({ weeks, starFlop }: { weeks: ManagersWeek[]; starFl
         </div>
       )}
       {weeks.map((w) => {
-        const name = w.soFar ? weekSoFar(w.week) : weekName(w.week);
+        const name = w.soFar ? weekSoFar(w.week) : weekBeside(w.week, now);
         return (
           <div key={w.week} className="home__group" role="group" aria-label={name}>
             <Strip as="h3" className="home__label">{name}</Strip>
@@ -214,14 +214,14 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
 }
 
 /** Following (What binds 11): the title, its week, Following ›; a row for each followed manager's series. No cheer or jeer received is shown here. */
-export function Following({ following, sent, onCheer }: { following: HomeFollowing } & Cheering) {
+export function Following({ following, now, sent, onCheer }: { following: HomeFollowing; now: number } & Cheering) {
   return (
     <Panel
       band
       title={WORDS.following}
       sub={
         <>
-          {weekName(following.week)}
+          {weekBeside(following.week, now)}
           {!following.final && (
             <>
               {" "}

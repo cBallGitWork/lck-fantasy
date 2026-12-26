@@ -1,10 +1,10 @@
-import { type Column, DOT, NONE, ordinal, pointsOrNone, RankMove, SectionHead, signed, Table, TierTag, weekName } from "../../parts";
+import { type Column, DOT, NONE, ordinal, pointsOrNone, RankMove, SectionHead, signed, Table, TierTag, weekOfSeason } from "../../parts";
 import type { HistoryRow, PastSeason } from "./fixtures";
 import { countOrNone, moneyOrNone } from "./format";
 import { WORDS } from "./words";
 
 const COLUMNS: Column<HistoryRow>[] = [
-  { key: "week", head: WORDS.week, cell: (r) => weekName(r.week) },
+  { key: "week", head: WORDS.week, cell: (r) => weekOfSeason(r.week) },
   { key: "pts", head: WORDS.pts, figure: true, cell: (r) => pointsOrNone(r.points) },
   { key: "total", head: WORDS.total, figure: true, cell: (r) => countOrNone(r.total) },
   { key: "weekRank", head: WORDS.weekRank, figure: true, cell: (r) => countOrNone(r.weekRank) },
@@ -38,13 +38,17 @@ export function ProfileHistory({
 }) {
   return (
     <section>
-      <Table
-        columns={COLUMNS}
-        rows={rows}
-        rowKey={(r) => String(r.week)}
-        open={{ name: (r) => weekName(r.week), onOpen: (r) => onOpenWeek(r.week) }}
-        label={WORDS.history}
-      />
+      {/* On a narrow window its columns are as wide as their words, and it scrolls sideways in its own box, the week staying put. */}
+      <div className="table__words-narrow table__fit">
+        <Table
+          columns={COLUMNS}
+          rows={rows}
+          rowKey={(r) => String(r.week)}
+          open={{ name: (r) => weekOfSeason(r.week), onOpen: (r) => onOpenWeek(r.week) }}
+          label={WORDS.history}
+          stickyFirst
+        />
+      </div>
       <p className="profile__left">
         {WORDS.buffsLeft} <b>{buffsLeft.length > 0 ? buffsLeft.join(DOT) : NONE}</b>
       </p>

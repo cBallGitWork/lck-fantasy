@@ -1,6 +1,6 @@
 // Compare's words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, faceOff, HEADS } from "../../parts";
+import { DOT, faceOff, HEADS, weekNo } from "../../parts";
 import { rankedAmong, ROLE_PLURAL, SQUAD_WORDS, type PersonRole } from "../../rift";
 
 /** A role named as a group of players: the search's heads and the season rank (`2nd of 10 mids`). */
@@ -29,7 +29,7 @@ export const WORDS = {
 export const moreRoles = (role: PersonRole) => `All ${ROLE_PLURAL[role].toLowerCase()}${DOT}Other roles ›`;
 
 /** `W4 · Wed`: a series' week and day, over its cell in Last 3 and Next 3. */
-export const seriesWhen = (week: number, day: string) => `W${week}${DOT}${day}`;
+export const seriesWhen = (week: number, day: string) => `W${weekNo(week)}${DOT}${day}`;
 
 /** `Find a player`, `Find a coach`: the search's hint and its name for a reader. */
 export const findA = (role: PersonRole) => (role === "coach" ? "Find a coach" : "Find a player");

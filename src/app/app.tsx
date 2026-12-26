@@ -4,7 +4,7 @@ import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { StrictMode, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { REGION_SEASON } from "../../shared/region";
-import { browserStorage, keepTried, SignInProvider, tabStorage, unfinishedSignIn } from "../parts";
+import { browserStorage, keepTried, signedInBack, SignInProvider, tabStorage, unfinishedSignIn } from "../parts";
 import { router } from "./router";
 
 /** Said once when the app starts without Convex. */
@@ -33,12 +33,13 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   const admin = useQuery(api.admin.access.amAdmin, isAuthenticated ? {} : "skip") ?? false;
   const actions = useAuthActions();
   const [unfinished, setUnfinished] = useState(() => (typeof window === "undefined" ? null : unfinishedSignIn(tabStorage(), window.location.search)));
+  const [backFromSignIn] = useState(() => typeof window !== "undefined" && signedInBack(window.location.search));
   const signIn = async (provider: string) => {
     keepTried(tabStorage(), provider);
     await actions.signIn(provider, { redirectTo: here() });
   };
   const signedOut = !isLoading && !isAuthenticated;
-  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, admin, unfinished, forgetUnfinished: () => setUnfinished(null), signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
+  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, admin, unfinished, forgetUnfinished: () => setUnfinished(null), backFromSignIn, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
 }
 
 /** Where Convex Auth keeps the sign-in: this browser's storage, or, where that is blocked, this page until it closes, so the app still opens. */

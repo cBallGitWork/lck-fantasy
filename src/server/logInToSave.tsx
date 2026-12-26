@@ -29,17 +29,25 @@ export interface KeptSave<Kind extends string> {
 
 const keyOf = (page: SavingPage) => `flol.keptSave.${page}`;
 
+/** The pages that have looked for their kept save since this page load: only the first look may send it. */
+const lookedThisLoad = new Set<SavingPage>();
+
 /** Keeps `kept` in this tab, for the page to send once it is signed in again. */
 export const keepSave = <Kind extends string>(storage: TabStorage | undefined, page: SavingPage, kept: KeptSave<Kind>) => storage?.setItem(keyOf(page), JSON.stringify(kept));
 
 /** Drops the page's kept save, as Log in is closed. */
 export const dropSave = (storage: TabStorage | undefined, page: SavingPage) => storage?.removeItem(keyOf(page));
 
-/** Sends `page`'s kept save, if it has one, and drops it: the line saying how it went, or null with none kept. */
-export async function finishKeptSave<Kind extends string>(storage: TabStorage | undefined, page: SavingPage, saves: Saves<Kind>): Promise<string | null> {
+/**
+ * Drops `page`'s kept save and, `backFromLogIn` (the first look since the tab came back signed in from Log in),
+ * sends it: the line saying how it went, or null with none sent. Anywhere else, as a page left in-app with Log in
+ * still open is opened again, it is dropped unsent, so an old save never lands over a team changed since.
+ */
+export async function finishKeptSave<Kind extends string>(storage: TabStorage | undefined, page: SavingPage, saves: Saves<Kind>, backFromLogIn: boolean): Promise<string | null> {
   const raw = storage?.getItem(keyOf(page)) ?? null;
   if (raw === null) return null;
   dropSave(storage, page);
+  if (!backFromLogIn) return null;
   let kept: KeptSave<Kind>;
   try {
     kept = JSON.parse(raw) as KeptSave<Kind>;
@@ -81,8 +89,11 @@ export function useLogInToSave<Kind extends string>(page: SavingPage, saves: Sav
   useEffect(() => {
     if (!signIn.signedIn || looked.current) return;
     looked.current = true;
-    void finishKeptSave(tabStorage(), page, saves).then((line) => line && say(line));
-  }, [signIn.signedIn, page, saves, say]);
+    // Every Log in leaves for the provider, so the page that sends a kept save is a fresh load, back signed in.
+    const backFromLogIn = Boolean(signIn.backFromSignIn) && !lookedThisLoad.has(page);
+    lookedThisLoad.add(page);
+    void finishKeptSave(tabStorage(), page, saves, backFromLogIn).then((line) => line && say(line));
+  }, [signIn.signedIn, signIn.backFromSignIn, page, saves, say]);
 
   const save = (kind: Kind, args: unknown) => sendOrKeep(tabStorage(), page, saves, { kind, args }, () => setKept(true));
   const close = () => {

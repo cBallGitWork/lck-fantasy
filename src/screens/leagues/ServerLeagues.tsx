@@ -16,7 +16,7 @@ import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
-import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, tierPicksRows, viewOf, withCaptains } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { FIRST_PAGE, type OverallGroup, type ScoringWeeks, type TableTab } from "./types";
 import { useSheet } from "./useSheet";
@@ -27,7 +27,7 @@ const standingsQuery = api.leagues.standings.leagueStandings;
 /**
  * The Leagues page on the server (spec/08): your leagues from `myLeagues`, each with your rank and its
  * move from its season table; the open league's table on its tab from `leagueStandings`, 50 rows a page
- * as the season's data says, with that page's Captains and Overall's Captains and buffs by tier; and Create, Join, Rename, Remove, Delete and Leave as the server's calls.
+ * as the season's data says, with that page's Captains; and Create, Join, Rename, Remove, Delete and Leave as the server's calls.
  * Anyone may read a league's table by its address; signed out, or with no team, it shows with no list.
  * A bare `/leagues` or a league's link with no team to act for goes to the front door, as Home does.
  */
@@ -57,7 +57,6 @@ export function ServerLeagues() {
   // In one order, so a table that only re-sorts asks for the same Captains and keeps them on screen.
   const shownEntries = shown.runs.flat().map((row) => row.managerId as Id<"entries">).sort();
   const captains = useQuery(api.leagues.standings.weekCaptains, week === null ? "skip" : { ...REGION_SEASON, gameweek: week, entries: shownEntries });
-  const tierPicks = useQuery(api.leagues.tierPicksStore.tierPicksOf, week === null || open?.league.kind !== "overall" ? "skip" : { ...REGION_SEASON, gameweek: week });
 
   // A league that was in your list and now reads as none was deleted, even as you view it (`useNote`).
   const [listed, setListed] = useState<ReadonlySet<string>>(() => new Set());
@@ -146,7 +145,7 @@ export function ServerLeagues() {
     if (leagueId === undefined || open === undefined || deleted) return <Loading label={WORDS.tableLoading} />;
     if (open === null) return <Empty centre title={WORDS.noSuchLeague} />;
     const setPage = (next: number) => setPages({ ...pages, [leagueId]: next });
-    const league = viewOf(leagueId, open, tab, week === null ? undefined : withCaptains(shown, captains), starts, tierPicksRows(tierPicks));
+    const league = viewOf(leagueId, open, tab, week === null ? undefined : withCaptains(shown, captains), starts);
     const table: TableProps = {
       competition: SERVER_TABS,
       tab,

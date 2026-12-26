@@ -21,21 +21,12 @@ export const measure = {
   /** A window narrower than the top bar's one row: the pages drop to a row of their own under it, and on a phone to
    *  four and More (plate.md, The phone). Written out in each media query, as `phone` is. */
   barWrap: 1240,
-  /** A week on the Rift (WeekRift.tsx; approved/points/, approved/landing/): a tile, its role's strip, its shirt's
-   *  box and the shirt, its name's two lines and its points; then on a phone's Rift. */
-  weekTile: 108,
-  weekTileRole: 26,
-  weekTileBox: 58,
-  weekTileShirt: 60,
-  weekTileName: 38,
-  weekTilePoints: 36,
-  /** Points' own (approved/points/, What binds 19): the points over the week's opponents; the Flex's and Coach's icon on a phone. */
-  weekTileFoot: 46,
+  /** A phone's tile on the Rift (WeekRift.tsx; approved/points/, approved/landing/): the Flex's and Coach's icon, the
+   *  shirt, the name and the foot. The rest of a tile is a share of the Rift (core.ts). */
   weekTileIconPhone: 14,
-  weekTilePhone: 88,
-  weekTileBoxPhone: 56,
   weekTileShirtPhone: 44,
-  weekTilePointsPhone: 22,
+  weekTileNamePhone: 24,
+  weekTilePointsPhone: 26,
   /** The Rift at its widest on Points and Pick Team (approved/points/, approved/pick-team/); a bench row beside it and its shirt's tile. */
   weekRift: 620,
   riftBenchRow: 88,
@@ -123,10 +114,9 @@ export const measure = {
   colFigure: 72,
   colPrice: 80,
   colRole: 112,
-  /** A league table's rank, Overall's Tier (the crest and `Grandmaster`), Captain, and points (the week's, the split's, Total) columns. */
+  /** A league table's rank, Overall's Tier (the crest and `Grandmaster`), and points (the week's, the split's, Total) columns. */
   colRank: 64,
   colTier: 152,
-  colCaptain: 152,
   colScore: 120,
   /** A manager's flag (plate.md, A flag): leading a league table's Team · Manager cell, and before the name on the profile. */
   flagRow: 20,

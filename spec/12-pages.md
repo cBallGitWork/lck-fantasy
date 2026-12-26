@@ -82,7 +82,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - **Leagues** ([spec/08](08-leagues.md)).
 - **Stats**: every stat Flol holds, the scoring lines first ("Whatever stats we have with scoring
   a priority", Craig, 13 Nov 2026).
-  - A Players | Coaches switch. Each line shows its count (14 kills, not +5); the points from
+  - A Players | Coaches | Captains switch (Captains: Craig, 26 Dec 2026). Captains is each tier's
+    most picked Captain and most played buff ([spec/08](08-leagues.md)), with no filters. Each line shows its count (14 kills, not +5); the points from
     each line are on the player card. Season totals, with a Totals | Per game toggle that divides
     every line by games; the season by default, one gameweek as an option. Filters: role, team,
     max price and a name search (Craig, 16 Nov 2026).

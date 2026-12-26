@@ -1,8 +1,6 @@
 // The server's reads (convex/leagues/page.ts's myLeagues, standings.ts's leagueStandings) as the page's
 // shapes (types.ts). Pure, so each is tested without a deployment.
-import type { FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
-import type { api } from "../../../convex/_generated/api";
 import type { MyLeague, PageRefusal } from "../../../convex/leagues/page";
 import type { EntryCaptains, Standings as StandingsRead, TableGroup } from "../../../convex/leagues/standings";
 import { firstPage, groupedSplits, type FirstPageCut } from "../../../convex/leagues/tables";
@@ -12,7 +10,7 @@ import { leagueJoinGo, addressOf } from "../../paths";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { REGION, SEASON_DATA } from "../../../shared/region";
 import { joinLine } from "./forms";
-import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OverallGroup, ScoringWeek, SplitRow, StandingRow, Standings, TableTab, TierPick } from "./types";
+import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OverallGroup, ScoringWeek, SplitRow, StandingRow, Standings, TableTab } from "./types";
 import { atCap, leagueWritesTill, WORDS } from "./words";
 
 /** Overall's tables on its grouped tab, in the switch's order. */
@@ -60,9 +58,6 @@ export function summaryOf(league: MyLeague, seasonTable: StandingsRead | null | 
           : { kind: "group" };
   return { id: league.id, name: leagueName(league), kind: league.kind === "private" ? "private" : "general", mark, rank, move: mine?.move ?? null, size: league.size };
 }
-
-/** The panel's read (convex/leagues/tierPicksStore.ts). */
-type TierPicksRead = FunctionReturnType<typeof api.leagues.tierPicksStore.tierPicksOf>;
 
 /** What pressing a row of the list does to the page: a league's tab opened, its group switched to everyone, and the page gone to its address. */
 export interface OpensTable {
@@ -123,15 +118,6 @@ export function withCaptains(table: Standings, read: readonly EntryCaptains[] | 
   return { ...table, runs: table.runs.map((run) => run.map((row) => ({ ...row, captains: captains.get(row.managerId) ?? [] }))) };
 }
 
-/** Overall's Captains and buffs by tier as the panel draws them; none before the server has a count (spec/08). A Captain is always a player, so has a handle. */
-export const tierPicksRows = (read: TierPicksRead | undefined): TierPick[] =>
-  (read?.rows ?? []).map(({ tier, captain, buff }) => ({
-    tier,
-    captain: captain && { player: { team: captain.team, name: captain.handle! }, share: captain.share },
-    buff,
-    mine: tier === read?.mine,
-  }));
-
 /** The page holding your row: Find me (spec/08). Page 1 where you have none. */
 export function pageWithMe(rows: readonly StandingRow[], pageSize: number): number {
   const index = rows.findIndex((row) => row.mine);
@@ -167,7 +153,7 @@ export const scoringWeekOf = ({ gameweek, deadline }: { gameweek: number; deadli
  * week, your role, and its code where you're a member. A private league still to start says the week
  * it starts and that week's day, where `starts` knows it.
  */
-export function viewOf(id: string, read: StandingsRead, tab: TableTab, table: Standings | undefined, starts: readonly ScoringWeek[], tierPicks: TierPick[] = []): LeagueView {
+export function viewOf(id: string, read: StandingsRead, tab: TableTab, table: Standings | undefined, starts: readonly ScoringWeek[]): LeagueView {
   const base = {
     id,
     name: leagueName(read.league),
@@ -177,7 +163,7 @@ export function viewOf(id: string, read: StandingsRead, tab: TableTab, table: St
     tables: table ? { [tab]: table } : {},
   };
   const { league } = read;
-  if (league.kind === "overall") return { ...base, kind: "overall", openGroup: league.group === undefined ? "" : WORDS.groups[league.group], tierPicks };
+  if (league.kind === "overall") return { ...base, kind: "overall", openGroup: league.group === undefined ? "" : WORDS.groups[league.group] };
   if (league.kind !== "private") return { ...base, kind: "general" };
   const startsOn = read.week === null ? starts.find((week) => week.week === league.startGameweek) : undefined;
   return { ...base, kind: "private", code: league.code ?? "", scoringFrom: league.startGameweek, role: league.role, startsOn };

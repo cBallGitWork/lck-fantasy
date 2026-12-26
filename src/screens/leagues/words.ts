@@ -58,11 +58,6 @@ export const WORDS = {
   tier: "Tier",
   captain: "Captain",
   total: HEADS.total,
-  /** Overall's panel of Captains and buffs by tier (spec/08). */
-  captainsAndBuffs: "Captains and buffs",
-  topCaptain: "Most captained",
-  share: "Share",
-  topBuff: "Top buff",
   name: "Name",
   scoringStarts: "Counts from",
   createKey: "Create",

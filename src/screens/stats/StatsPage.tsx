@@ -32,6 +32,7 @@ import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import type { MeasureKey } from "../../theme/tokens";
 import {
   ALL,
+  CAPTAINS,
   COACHES,
   FIGURES,
   linesFor,
@@ -53,6 +54,7 @@ import {
   type StatsView,
   type Tab,
 } from "./stats";
+import { CaptainsTab, type Captains } from "./CaptainsTab";
 import { findA, FORM_BEFORE, noneFound, OWNED_AFTER, pageName, rowKey, TAB_NAMES, WORDS } from "./words";
 import "./stats.css";
 import "./filters.css";
@@ -80,6 +82,8 @@ interface StatsPageProps {
   spans: readonly { value: string; label: string }[];
   /** The head's deadline; without one the head is the page's name alone. */
   due?: StatsDeadline;
+  /** The Captains tab's week and rows; null before the first count, undefined while it loads. */
+  captains?: Captains | null;
   /** A control changed: the new values. */
   onChange: (change: Partial<StatsView>) => void;
 }
@@ -89,7 +93,7 @@ interface StatsPageProps {
  * the deadline on the region's backdrop; the tabs with Price changes at the row's end; the filters; the list; its pages.
  * On a phone the list is rows, each opening in place to the figures it leaves out.
  */
-export function StatsPage({ account, view, rows, spans, due, onChange }: StatsPageProps) {
+export function StatsPage({ account, view, rows, spans, due, captains, onChange }: StatsPageProps) {
   const listed = listRows(rows, view);
   const pages = pageCount(listed.length);
   const page = Math.min(view.page, pages);
@@ -109,8 +113,10 @@ export function StatsPage({ account, view, rows, spans, due, onChange }: StatsPa
           </span>
         </div>
         <TabPanel id={tabsId}>
-          <Controls view={view} rows={rows} spans={spans} onChange={onChange} />
-          {listed.length === 0 ? (
+          {view.tab !== CAPTAINS && <Controls view={view} rows={rows} spans={spans} onChange={onChange} />}
+          {view.tab === CAPTAINS ? (
+            <CaptainsTab captains={captains} />
+          ) : listed.length === 0 ? (
             <Empty title={noneFound(who(view.tab))} />
           ) : (
             <>

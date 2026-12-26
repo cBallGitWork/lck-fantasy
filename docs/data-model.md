@@ -106,7 +106,7 @@ Notes:
 | `seasonFinishes` | an entry's final place in a season that has ended | season, entry, manager, final Overall rank, tier and division; kept as the season's last gameweek turns final |
 | `weekFigures` | a gameweek's figures over every manager | season, gameweek, how many score in it, the Average, the average Captain, the Highest and whose (none before anyone has scored), and each pick's points, managers counting and weight with multipliers; counted at the deadline, then with each storing of points |
 | `weekStats` | a gameweek's counts for Stats | season, gameweek, how many managers, and each pick's owners, games, series, points and each line's count, its final series alone; stored with `weekFigures` |
-| `tierPicks` | Overall's Captains and buffs by tier for a gameweek | season, gameweek, the ten rows |
+| `tierPicks` | Overall's Captains and buffs by tier for a gameweek, read by Stats' Captains tab | season, gameweek, the ten rows |
 | `priceMoves` | a gameweek's price move, run once after its deadline | season, gameweek, when, how many prices moved |
 | `accountWrites` | one write an account made, inside its limit's window | account, kind (saves, transfers, leagues, new teams), when; older rows are deleted as it goes |
 | `wrongCodes` | a league code an account tried that joined nothing, inside the season's window | account, when; older rows are deleted as it goes |

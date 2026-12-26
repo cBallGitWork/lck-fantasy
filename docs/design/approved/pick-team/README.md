@@ -75,7 +75,7 @@ The phone (390):
 Rift view:
 
 21. **Laid out as Points':** the lineup's band (`Week 4 lineup`), the seven on the Rift at their places, and beside it the bench on its own band. The Rift takes the room between the band and the save bar, 620 at most and 480 at least, so the bar never covers it at 1440 by 900. The head, the card, the buffs, the series and the save bar are the page's own.
-22. **A tile** is Points' tile, with the week's opponents (`v KT, GEN`) where the points stand. The Flex's strip carries the icon of the role he plays at its right end. The C is inside the shirt's corner. `Not starting` and its day are a dark strip over the shirt's foot, with the yellow triangle, at full strength when the tile is lowered.
+22. **A tile** is Points' tile, with the week's opponents (`v KT, GEN`) where the points stand; at 1440 by 900 his name is 18 and his opponents 17. Beside the Flex's icon stands that of the role he plays. The C is inside the shirt's corner. `Not starting` and its day are a dark strip over the shirt's foot, with the yellow triangle, at full strength when the tile is lowered. A lowered tile dims its shirt alone: its name, role and opponents stay as they are (Craig, 26 Dec 2026).
 23. **The bench** is Points' row: order, shirt, role, name, then the week's opponents. A tap frames, marks and lowers tiles and bench rows as rule 5 does; the swap mark is on a tile's top right corner and at a bench row's right end.
 24. **On a phone** the Rift is edge to edge under the head, with no lineup band; only the Flex and the Coach are named, by icon; the bench is straight under it, a row a player. The tapped player's row is at the window's foot, with the save row under it once there is a change.
 

@@ -13,6 +13,7 @@ Calls from before it that still hold:
 - 24 Dec 2026, "All pages are right": one design in two palettes, at 1440 and at 390.
 - 25 Dec 2026: Perfect score beside Average and Highest ("All three are right"). Rift view back as the first view, after "this could be our USP, a quality rift view"; on its tile, "I like the team name ahead of player, remove that little strip on rift tile".
 - 26 Dec 2026: Rift view's other states, "Approve and build it"; one lineup and bench on every page, "the home one looks great", "lets make that consistent" ([plate.md](../../plate.md), Parts, The lineup).
+- 26 Dec 2026: the Rift's words bigger ("rift view text really hard to read", then "Yes, build it"): 18, 19 and 22.
 
 | File | Shows |
 |---|---|
@@ -78,10 +79,10 @@ Rules 3, 4, 6, 13 and 14 are Slots view; 18 to 22 are Rift view; 23 to 30 a week
 16. **In the LEC** the quiet figures inside the player's week keep the full navy and lean on weight alone: a paler navy on that tint falls under 4.5:1.
 17. **The view switch**, `Rift view | Slots view`, stands beside the week; on a phone it is `Rift | Slots`. It is Pick Team's switch.
 18. **The Rift** is Pick Team's own drawing (`../pick-team/map.js`), the same in both regions and never restyled or stretched, 620 square at 1440 with no stage behind it, under the lineup's band. The seven starters stand at Pick Team's places. No bench on it.
-19. **A Rift tile at 1440**, top to bottom: the role's icon and name on the dark plate (`Flex` alone); the shirt on his team's colour, the Captain's C on its corner; the team's code over his name, with no colour bar; the week's total on the pale foot, his week's opponents under it. The tapped tile is lifted and framed; nobody is lowered.
+19. **A Rift tile at 1440**, a quarter of the Rift wide, top to bottom: the shirt on his team's colour, his role's icon on a dark plate on its left corner with no word, the Captain's C on its right; the team's code over his name, with no colour bar; the week's total on the pale foot, his week's opponents under it. His name is 20 and his opponents 15; every size on the tile is a share of the Rift, so they grow and shrink with it (Craig, 26 Dec 2026). The tapped tile is lifted and framed; nobody is lowered.
 20. **Beside the Rift at 1440:** Bench on its band, a row a player.
 21. **Between 601 and 1240 wide** the page is one column: the lineup, the player's week beside Leagues, the week's series, Your week; the head's figures and total take a line of their own. At 1000 and under the bench stands under the Rift.
-22. **On a phone the Rift runs edge to edge.** A tile is the shirt on a faint dark panel, the code and name, and the total; Flex and Coach add their icon. No opponents and no role names. Straight under the Rift: the tapped player's week, a row a series, shut, a tap opening its games; Full card; then Bench.
+22. **On a phone the Rift runs edge to edge.** A tile is the shirt on a faint dark panel, the code and name, and the total; Flex and Coach add their icon. His name is 14 and his total 18; a name too long for one line stands under the code, and the shirt gives up the room. No opponents and no role names. Straight under the Rift: the tapped player's week, a row a series, shut, a tap opening its games; Full card; then Bench.
 23. **A won game is a solid square, a lost one an outline**, in both views, in ink.
 24. **A week in play:** `Not final` by the total, and the live game on the lineup's band: the live mark, `T1 v DK, game 2`, Watch ›. On a phone it is the head's last line, the mark a chip.
 25. **A live tile** has a dot and `Live` after his total: in line at 1440, at the foot's right end on a phone. One with a series to come reads `8, v GEN`; on a phone his total alone.

@@ -2,7 +2,7 @@
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { pickKey } from "../../../convex/squads/squad";
 import { WON_PER_M } from "../../../shared/money";
-import { sum, weekName } from "../../parts";
+import { sum, weekOfSeason } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
 import { pageId } from "../../server/week";
 import { linesFor, PLAYERS, SEASON, type StatsRow, type StatsView } from "./stats";
@@ -12,7 +12,7 @@ import { WORDS } from "./words";
 const spanOf = (gameweek: number) => `week-${gameweek}`;
 
 /** Span's choices: the season, then each week with a game counted. */
-export const spansOf = ({ weeks }: SeasonStats) => [{ value: SEASON, label: WORDS.season }, ...weeks.map(({ gameweek }) => ({ value: spanOf(gameweek), label: weekName(gameweek) }))];
+export const spansOf = ({ weeks }: SeasonStats) => [{ value: SEASON, label: WORDS.season }, ...weeks.map(({ gameweek }) => ({ value: spanOf(gameweek), label: weekOfSeason(gameweek) }))];
 
 /** The list a view's tab and span hold, the dearest first where a sort ties; `mine` is your squad, by `pickKey`. */
 export function statsRowsOf(season: SeasonStats, { tab, span }: Pick<StatsView, "tab" | "span">, mine: ReadonlySet<string>): StatsRow[] {

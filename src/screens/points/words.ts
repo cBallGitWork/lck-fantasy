@@ -63,5 +63,3 @@ export const kdaLine = (kda: readonly [number, number, number]) => kda.join("/")
 /** `−6 pts` over `1 extra transfer`: beside the total in a week with a points hit (Craig, 24 Dec 2026). */
 export const hitLines = (points: number, transfers: number) => [hitPts(points), `${transfers} extra transfer${transfers === 1 ? "" : "s"}`] as const;
 
-/** `Split 1` over `Week 3`: the week's name in the head's one row. */
-export const weekLines = (label: string) => label.split(/ (?=Week \d)/);

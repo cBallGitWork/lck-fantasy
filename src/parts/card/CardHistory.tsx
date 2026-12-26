@@ -7,7 +7,7 @@ import { LiveTag } from "../display/Tag";
 import { SectionHead } from "../frame/SectionHead";
 import { orNone, perGame, pointsOf, seriesResult } from "../text/figures";
 import { money } from "../text/money";
-import { CARD_WORDS, HEADS, VERSUS, weekName } from "../words";
+import { CARD_WORDS, HEADS, VERSUS, weekOfSeason } from "../words";
 import type { CardPastSeason, CardSeasons, CardSeries } from "./types";
 
 /** A week's strip, then each of its series. */
@@ -66,7 +66,7 @@ export function CardHistory({ history, kda = false }: { history: CardSeasons; kd
             headClass: "full-card__col-series",
             cell: (line) =>
               "strip" in line ? (
-                <span className="full-card__label">{weekName(line.week)}</span>
+                <span className="full-card__label">{weekOfSeason(line.week)}</span>
               ) : (
                 <GoLink go={seriesGo(line.series.id)} className="full-card__series">
                   <span className="full-card__day">{line.series.day}</span>

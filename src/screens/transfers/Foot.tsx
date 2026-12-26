@@ -1,12 +1,12 @@
 import { useId, useState, type ReactNode } from "react";
-import { DOT, FoldArrow, SaveBar, usePhone, Warning } from "../../parts";
+import { DOT, FoldArrow, SaveBar, usePhone, useWrapped, Warning } from "../../parts";
 import type { SquadSlot } from "../../rift";
 import { MoveLine } from "./Confirmed";
 import { Bank } from "./Money";
 import type { Move } from "./plan";
 import { WORDS } from "./words";
 
-/** The most swaps the desk's foot has room to list on its one line; past them they open over it, as on a phone. */
+/** The most swaps the desk's foot has room to list on its one line; past them, or on a narrower window, they open over it. */
 const FIT = 3;
 
 /**
@@ -41,9 +41,10 @@ export function Foot({
   children: ReactNode;
 }) {
   const phone = usePhone();
+  const wrapped = useWrapped();
   const [open, setOpen] = useState(false);
   const swapsId = useId();
-  const shuts = phone || draft.length > FIT;
+  const shuts = wrapped || draft.length > FIT;
   const swaps = (
     <ul className="transfers__swaps">
       {draft.map((m) => (

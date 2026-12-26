@@ -85,6 +85,10 @@
   border-top: var(--m-rule-heavy) solid var(--ink);
   padding: 0 max(var(--s-7), calc((100% - var(--m-page)) / 2 + var(--s-7)));
 }
+/* Why the last save was refused: the warning's plate across the window, its words where the bar's start. */
+.save-bar__refused {
+  padding-inline: max(var(--s-7), calc((100% - var(--m-page)) / 2 + var(--s-7)));
+}
 .save-bar__tray + .save-bar__row {
   border-top: 0;
 }
@@ -92,13 +96,16 @@
 .page-frame:has(.save-bar) + .page-frame__foot {
   margin-bottom: var(--m-save-bar);
 }
-.page-frame:has(.save-bar__tray) + .page-frame__foot {
+.page-frame:has(.save-bar__tray, .save-bar__refused) + .page-frame__foot {
   margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone));
 }
 @media (max-width: 1240px) {
   .save-bar__row,
   .save-bar__tray {
     padding: 0 var(--s-6);
+  }
+  .save-bar__refused {
+    padding-inline: var(--s-6);
   }
   .save-bar__aside {
     display: none;
@@ -113,6 +120,9 @@
   .save-bar__row,
   .save-bar__tray {
     padding: 0 var(--s-3);
+  }
+  .save-bar__refused {
+    padding-inline: var(--s-3);
   }
   .save-bar__row--yields {
     display: none;
@@ -147,10 +157,13 @@
   .page-frame:has(.save-bar) + .page-frame__foot {
     margin-bottom: var(--m-foot-row);
   }
-  .page-frame:has(.save-bar__tray) + .page-frame__foot {
+  .page-frame:has(.save-bar__tray, .save-bar__refused) + .page-frame__foot {
     margin-bottom: calc(var(--m-foot-row) + var(--m-target-phone));
   }
   .page-frame:has(.save-bar--stacked) + .page-frame__foot {
     margin-bottom: calc(2 * var(--m-foot-row));
+  }
+  .page-frame:has(.save-bar--stacked .save-bar__refused) + .page-frame__foot {
+    margin-bottom: calc(2 * var(--m-foot-row) + var(--m-target-phone));
   }
 }

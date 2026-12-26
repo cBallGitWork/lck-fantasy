@@ -3,9 +3,9 @@
 // next gameweek's and Save goes off for the locked week, without a reload (SQ-840).
 import { expect, test } from "vitest";
 import { MS_PER_MINUTE } from "../../../shared/time";
-import { html, text } from "../../testing/render";
+import { html, noop, text } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
-import { PickTeamPage } from "./PickTeam";
+import { PickTeamPage, PickTeamView } from "./PickTeam";
 import { reduce } from "./pick-team.setup";
 import { WORDS } from "./words";
 
@@ -29,4 +29,12 @@ test("before it, Save is on and the countdown runs to this week's", () => {
   expect(html(page(deadline - MS_PER_MINUTE))).toContain('<span class="unseen">0h 1m</span><span aria-hidden="true">0<small>h</small></span><span aria-hidden="true">1<small>m</small></span>');
   expect(out).not.toContain(WORDS.locked);
   expect(html(page(deadline - MS_PER_MINUTE)).match(saveKey)?.[0]).not.toContain('disabled=""');
+});
+
+test("a refused save says why in the save bar, as a warning, and Save stays on", () => {
+  const why = "Not saved. The deadline has passed.";
+  const view = (refused?: string) => html(<PickTeamView data={PICK_TEAM_DATA} state={changed} dispatch={noop} refused={refused} />);
+  expect(view(why)).toMatch(new RegExp(`<p class="warning save-bar__refused" role="alert">.*${why}`));
+  expect(view(why).match(saveKey)?.[0]).not.toContain('disabled=""');
+  expect(view()).not.toContain("save-bar__refused");
 });

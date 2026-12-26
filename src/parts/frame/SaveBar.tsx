@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { measureVar, type MeasureKey } from "../../theme/tokens";
+import { Warning } from "../display/Warning";
 import { cx } from "../util/cx";
 import "./SaveBar.css";
 
@@ -11,7 +12,8 @@ import "./SaveBar.css";
  * `over`, a row of the page's (the tapped player's), stands there in the bar's place, or over it with `stacked`.
  *
  * Transfers' (approved/transfers/, What binds 6) lists what is not confirmed: `waiting` beside a narrower key, or as
- * `tray`, a band over the row, where the row has no room for it.
+ * `tray`, a band over the row, where the row has no room for it. `refused` is why the last save didn't go through, in
+ * yellow over the row.
  */
 export function SaveBar({
   label,
@@ -20,6 +22,7 @@ export function SaveBar({
   aside,
   waiting,
   tray,
+  refused,
   over,
   stacked = false,
   children,
@@ -36,6 +39,8 @@ export function SaveBar({
   waiting?: ReactNode;
   /** The same on a band over the row. */
   tray?: ReactNode;
+  /** Why the server refused the last save, until something changes (Pick Team). */
+  refused?: string;
   /** A phone's row in the bar's place; not drawn on the desk. */
   over?: ReactNode;
   /** On a phone the bar's own row stays, under `over`: there is something to save. */
@@ -48,6 +53,7 @@ export function SaveBar({
     <div className={cx("save-bar", over !== undefined && stacked && "save-bar--stacked", (waiting !== undefined || tray !== undefined) && "save-bar--lists")}>
       {over !== undefined && <div className="save-bar__over">{over}</div>}
       {tray !== undefined && <div className={cx("save-bar__tray", yields)}>{tray}</div>}
+      {refused !== undefined && <Warning className="save-bar__refused">{refused}</Warning>}
       <div className={cx("save-bar__row", yields)} role="group" aria-label={label}>
         <span className="save-bar__count">{count}</span>
         {children !== undefined && <span className="save-bar__key">{children}</span>}

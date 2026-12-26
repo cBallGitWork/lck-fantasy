@@ -3,12 +3,11 @@ import { SWAP_SEARCH } from "../../paths";
 import { NeedsTeam, useDevState } from "../../parts";
 import { BREAK, BREAK_NO_DATES } from "../../fixtures/break";
 import { previewNow } from "../../fixtures/weeks";
-import { BreakPage, type BreakPageData } from "../../rift";
+import { BreakPage, keepView, keptView, type BreakPageData } from "../../rift";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
 import { slotOf } from "./model";
 import { PickTeamPage } from "./PickTeam";
 import { ServerPickTeam } from "./ServerPickTeam";
-import { keepView, keptView } from "./views";
 
 /**
  * Pick Team (docs/design/approved/pick-team/): the manager's own team from the server, for anyone with one, and

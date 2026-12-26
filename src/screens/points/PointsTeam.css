@@ -32,8 +32,14 @@
 .points__slot--tapped {
   z-index: 1;
 }
-/* The bench (What binds 6): one thin row, its name, then a column for each player the season's bench holds. */
+/* An auto-sub's mark, after his slot's name. */
+.points__sub {
+  display: inline-grid;
+  vertical-align: middle;
+}
+/* The bench (What binds 6): one thin row on the strip, its name, then a column for each player the season's bench holds. */
 .points__bench {
+  background: var(--strip);
   display: grid;
   grid-template-columns: auto;
   grid-auto-columns: minmax(0, 1fr);
@@ -41,14 +47,15 @@
   align-items: stretch;
   margin-top: var(--s-4);
 }
-/* Its name is the row's first cell, ruled as the players' are; an upright rule between two players. */
+/* Its name is the row's first cell; an upright rule between two players. */
 .points__bench > .points__label {
-  display: flex;
   align-items: center;
   min-width: var(--m-points-pick-fact);
-  padding-right: var(--s-7);
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
+  margin: 0;
+  padding: 0 var(--s-7) 0 var(--s-4);
+}
+.points__bench > .points__slot > * {
+  border-width: 0;
 }
 .points__bench > .points__slot + .points__slot {
   border-left: var(--m-rule) solid var(--rule);
@@ -64,13 +71,10 @@
     grid-auto-flow: row;
   }
   .points__bench > .points__label {
-    margin-bottom: var(--s-2);
-    padding: 0;
-    border: 0;
+    padding: var(--s-3) var(--s-4) var(--s-1);
   }
-  /* One rule between two rows, not each row's own. */
   .points__bench > .points__slot + .points__slot {
-    margin-top: calc(-1 * var(--m-rule));
+    border-top: var(--m-rule) solid var(--rule);
     border-left: 0;
   }
 }
@@ -99,16 +103,11 @@
   .points__slots > .points__slot--apart {
     margin-top: var(--s-1);
   }
-  /* The bench: its own block, past a strong rule and its name. */
-  .points__bench {
-    display: block;
-    margin-top: var(--s-3);
-    padding-top: var(--s-2);
-    border-top: var(--m-rule-heavy) solid var(--ink);
-    border-bottom: var(--m-rule) solid var(--rule);
+  /* The bench: its own block, its band edge to edge. */
+  .points__phone-bench {
+    margin: var(--s-6) calc(-1 * var(--s-3)) 0;
   }
-  .points__bench > .points__label {
-    margin: 0 var(--s-1) var(--s-2);
-    font-size: var(--size-label);
+  .points__phone-bench > .points__bench-band {
+    margin-inline: 0;
   }
 }

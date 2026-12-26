@@ -9,24 +9,15 @@
 }
 /* The seven starters in one row (What binds 3): five roles, a small gap, then the Flex and the Coach; a thin
    upright rule between two, none beside the tapped one's frame. */
-.points__slots {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
-}
 .points__slot {
   position: relative;
   min-width: 0;
 }
-.points__slots > .points__slot + .points__slot {
+.points__slot + .points__slot {
   border-left: var(--m-rule) solid var(--rule);
 }
-/* Past the gap, with no rule at its left. */
-.points__slots > .points__slot + .points__slot--apart {
-  grid-column: 7;
-  border-left: 0;
-}
-.points__slots > .points__slot + .points__slot--tapped,
-.points__slots > .points__slot--tapped + .points__slot {
+.points__slot + .points__slot--tapped,
+.points__slot--tapped + .points__slot {
   border-left-color: transparent;
 }
 .points__slot--tapped {

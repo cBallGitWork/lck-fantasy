@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Backdrop, cx, FinalTag, GoLink, GoWord, Hint, HINTS, LiveMark, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, usePhone, ViewToggle, WeekStep } from "../../parts";
+import { lineupTitle, Backdrop, cx, FinalTag, GoLink, GoWord, Hint, HINTS, LiveMark, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, usePhone, ViewToggle, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { BOARD_VIEWS, EmptySquad, type BoardView } from "../../rift";
 import "./points.css";
@@ -167,7 +167,7 @@ export function PointsPage({
           <RiftBoard starters={data.starters} bench={data.bench} player={shown} onTap={setOpen} />
         ) : (
           <>
-            <Lineup starters={data.starters} {...team} />
+            <Lineup title={lineupTitle(data.weekNumber)} starters={data.starters} {...team} />
             {shown && <PlayerWeek player={shown} />}
             <Bench bench={data.bench} {...team} />
           </>

@@ -21,9 +21,6 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.role-strip--small .role-strip__cell {
-  font-size: var(--size-label);
-}
 .role-strip__cell--on {
   border-bottom-color: var(--ink);
   font-weight: var(--w-heavy);

@@ -237,9 +237,8 @@ The numbers are the ones the pages' notes cite.
 24. In the LEC, white is the ground of a rise or fall chip and nothing else; small tiles, squares and
     keys sit on the quiet tint.
 25. A series result is plain words in ink (`W 2–1`), with no chip.
-26. One list to pick players from, on Transfers and the front door (Transfers' is a table since 26 Dec 2026; the front door's
-    is still to follow): in the right column at 1440, on
-    the role of the slot in play; filter in words; the team's code at the name's size; both of the
+26. One list to pick players from, on Transfers and the front door: a table at the right at desktop width, on the
+    role of the slot in play, its heads sorting it; the roles in words; the team's code at the name's size; both of the
     week's series; remove under the shirt, never on its corner.
 27. One played week, on Points and a manager's profile: points in display type under the name, the
     head figure bare with Average and Highest beside it, and on Points Perfect score, uncounted figures

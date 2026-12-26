@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CARD_WORDS, Crest, cx, firstClick, formatWon, HEADS, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, Warning } from "../../parts";
 import { BENCH_SLOTS, keyFor, LINEUP_ORDER, ROLE_NAME, type SquadSlot } from "../../rift";
 import { slotId, slotWords, type SquadProps } from "./squadSlot";
-import type { Fixture } from "./weekAgainst";
+import type { Fixture } from "./plan";
 import { benchPlays, buyA, inFor, WORDS } from "./words";
 import "./SquadList.css";
 

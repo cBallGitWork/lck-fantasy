@@ -35,18 +35,10 @@ export const WORDS = {
   free: "No cost",
   undo: "Undo",
   players: LIST_WORDS.players,
-  allRoles: LIST_WORDS.allRoles,
-  search: "Search a player",
-  player: HEADS.player,
   price: HEADS.price,
   form: HEADS.form,
-  sort: "Sort",
-  team: "Team",
-  all: LIST_WORDS.all,
-  noPlayers: LIST_WORDS.noPlayers,
   /** After a list row's figures: `45 pts`, `18% owned`. */
   pts: "pts",
-  ownedBy: "owned",
   buy: "Buy",
   sell: "Sell",
   /** Why Review and confirm is off. */

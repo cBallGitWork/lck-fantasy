@@ -82,8 +82,8 @@ describe("the page", () => {
     expect(out).toMatch(/T1 Faker₩[\d.]+m\d+ pts\w{3} KT\w{3} HLE/);
     expect(out).toMatch(/DK Siwoo₩[\d.]+m(\d+|—) pts(?!\w{3} [A-Z])/);
     const list = out.slice(out.indexOf("SortPoints"));
-    expect(list).toMatch(/NS Kingen₩6\.5m———v BFX/);
-    expect(list).toMatch(/DK ShowMaker₩20\.0m————/);
+    expect(list).toMatch(/NS Kingen ₩6\.5m — — — v BFX/);
+    expect(list).toMatch(/DK ShowMaker ₩20\.0m — — — —/);
   });
 
   test("opens from a card's Sell with him sold, and from its Buy with his role listed", async () => {

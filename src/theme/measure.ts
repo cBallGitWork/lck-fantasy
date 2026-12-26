@@ -285,16 +285,11 @@ export const measure = {
   /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
   slotEmpty: 334,
   slotEmptyIcon: 60,
-  /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
-   *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
-   *  deadline; a row of the list; a role's chip, a picker and the search, and a chip on a
-   *  phone; a picker's caret; a crest in Your team. */
-  doorList: 380,
-  doorListMin: 320,
-  doorRest: 986,
+  /** The front door (approved/front-door/): the head's deadline; a crest in Your team; the least its seven slots take side by
+   *  side, and the least the list beside them does, with the rule's room. */
+  doorSeven: 791,
+  doorList: 512,
   doorDue: 355,
-  doorRow: 54,
-  doorField: 44,
   doorCrest: 30,
   /** Points (approved/points/): Overall's crest in Leagues; the head, and the total's row in a narrower window; the head
    *  of a player's week and the shirt on its tile, and both on a phone; the line under it; the least a day of the week's series takes with its scores in. */
@@ -646,21 +641,21 @@ export const measure = {
   pricesTilePhone: 48,
   pricesShirtPhone: 42,
   /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
-   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list, and on a phone. */
+   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list, the front door's too, and on a phone. */
   phoneNarrow: 344,
-  transfersRow: 45,
-  transfersRowPhone: 54,
+  playerRow: 45,
+  playerRowPhone: 54,
   /** The most the swaps take over the foot before they scroll. */
   transfersTray: 360,
   /** The list's columns at their narrowest: price, points, form, owned and the week's opponents; Team beside the search;
    *  and the list's width under which a row has no shirt. */
-  transfersColPrice: 67,
-  transfersColPoints: 48,
-  transfersColForm: 42,
-  transfersColOwned: 48,
-  transfersColWeek: 76,
-  transfersTeam: 160,
-  transfersList: 560,
+  listColPrice: 67,
+  listColPoints: 48,
+  listColForm: 42,
+  listColOwned: 48,
+  listColWeek: 76,
+  listTeam: 160,
+  listShirts: 560,
   /** The squad at its widest, the list taking the rest; and the width under which its figures close up. */
   transfersStage: 960,
   transfersClose: 640,

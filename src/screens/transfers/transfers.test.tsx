@@ -25,6 +25,7 @@ const named = (name: string) => [...TRANSFERS_PICTURE.squad, ...TRANSFERS_PICTUR
 const css = cssFile(import.meta.dirname, "transfers.css");
 /** The shared key `×`, `↺` and `+` stand on. */
 const roleStrip = cssFile(import.meta.dirname, "../../rift/RoleStrip.css");
+const table = cssFile(import.meta.dirname, "../../rift/PlayerTable.css");
 const pickerKey = cssFile(import.meta.dirname, "../../parts/controls/PickerKey.css");
 const quietKey = cssFile(import.meta.dirname, "../../parts/controls/QuietKey.css");
 /** One part of the page's markup, from a class to the next; both must be on it, so a renamed class can't leave a check with nothing to read. */
@@ -82,14 +83,14 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, form, owned, both opponents and +", () => {
-    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerPricePointsFormOwnedWeek 4", "Top", "KT PerfecT₩7.0m27 pts9.03% ownedv T1, DK", "Jungle", "Mid", "GEN Chovy"]);
+    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerPricePointsFormOwnedWeek 4", "Top", "KT PerfecT ₩7.0m 27 pts 9.0 3% owned v T1, DK", "Jungle", "Mid", "GEN Chovy"]);
     expect(page).toContain('placeholder="Search a player"');
   });
 
   test("your own players are left out of the list, and nothing there carries a price arrow", () => {
     expect(page).not.toContain('aria-label="Buy Kingen"');
     expect(page).not.toContain('aria-label="Buy Zeus"');
-    expect(between(page, "transfers__players", "transfers__under")).not.toMatch(/class="(rise|fall)"/);
+    expect(between(page, '"player-table"', "transfers__under")).not.toMatch(/class="(rise|fall)"/);
   });
 
   test("no card is open before a tap; the player just bought, tapped, has his price and its last move with nothing paid yet, his form, owned and next 3, the week after's past a dot", () => {
@@ -127,7 +128,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
     expect(page.match(/transfers__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a Top"');
     expect(page).toContain('aria-label="Put back Siwoo"');
-    expectInOrder(out, ["Replacing", "DK Siwoo₩11.5m27 pts12% owned", "Put back", "All roles"]);
+    expectInOrder(out, ["Replacing", "DK Siwoo₩11.5m27 pts  12% owned", "Put back", "All roles"]);
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Top</);
     expect(page).not.toContain('aria-label="Buy Chovy"');
   });
@@ -189,7 +190,7 @@ describe("a tap shows a player's card (What binds 14; Controls)", () => {
 
   test("a list row tapped is framed and his card opens under it, with + Buy", () => {
     const page = after(tapRow);
-    expect(page).toMatch(/transfers__row transfers__row--shown"><button[^>]*aria-expanded="true"[^>]*>(?:(?!<\/button>).)*PerfecT(?:(?!<\/li>).)*class="transfers__card"/);
+    expect(page).toMatch(/player-table__row player-table__row--shown"><button[^>]*aria-expanded="true"[^>]*>(?:(?!<\/button>).)*PerfecT(?:(?!<\/li>).)*class="transfers__card"/);
     expect(card(page)).toMatch(/aria-label="KT PerfecT".*<\/svg> Buy</s);
   });
 
@@ -436,8 +437,8 @@ describe("the list", () => {
     html(<PlayerList {...TRANSFERS_PICTURE} plan={EMPTY_PLAN} filters={{ ...NO_FILTERS, role }} warned={null} bank={0} free={0} cost={0} refusedWhy={() => undefined} tapped={null} cardOf={() => null} onClose={() => {}} onBack={() => {}} onFilters={() => {}} onShow={() => {}} onBuy={() => {}} />);
 
   test("under All roles each role heads its own rows; with one role chosen there is no head", () => {
-    expect(list(NO_FILTERS.role).match(/transfers__group-role/g)).toHaveLength(6);
-    expect(list("mid")).not.toContain("transfers__group-role");
+    expect(list(NO_FILTERS.role).match(/player-table__role"/g)).toHaveLength(6);
+    expect(list("mid")).not.toContain('player-table__role"');
   });
 
   test("a head over each column sorts by it, and the one sorted by is pressed", () => {
@@ -447,25 +448,25 @@ describe("the list", () => {
   });
 
   test("over the page on a phone, its title, the search and the role filter stay under the window's top while the rows scroll; beside the squad nothing is pinned", () => {
-    const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
-    expect(cssRule(phone, ".transfers__side .transfers__players-title")).toMatch(/position: sticky;\s*top: 0;/);
-    expect(cssRule(phone, ".transfers__pin")).toMatch(/position: sticky;\s*top: var\(--m-band\);/);
-    expect(cssRule(css, ".transfers__pin")).not.toContain("sticky");
-    expect(list("mid")).toMatch(/transfers__pin">.*transfers__search.*role-strip.*<\/div><div class="transfers__tools"/s);
+    const phone = table.slice(table.indexOf("@media (max-width: 600px)"));
+    expect(cssRule(phone, ".player-table > .player-table__title:first-child")).toMatch(/position: sticky;\s*top: 0;/);
+    expect(cssRule(phone, ".player-table__pin")).toMatch(/position: sticky;\s*top: var\(--m-band\);/);
+    expect(cssRule(table, ".player-table__pin")).not.toContain("sticky");
+    expect(list("mid")).toMatch(/player-table__pin">.*player-table__search.*role-strip.*<\/div><div class="player-table__tools"/s);
   });
 
   test("on a desk the rows scroll beside the squad, so Confirmed under both stays in reach; from one column down they run with the page", () => {
-    const rows = ".transfers__players > .transfers__rows";
-    expect(cssRule(css, rows)).toMatch(/position: relative;[\s\S]*height: 0;\s*min-height: 100%;\s*overflow-y: auto;/);
-    expect(css.slice(css.indexOf("@media (max-width: 1240px)"))).toContain(`${rows} {\n    height: auto;\n    overflow-y: visible;`);
-    expect(list("mid")).toMatch(/transfers__tools".*class="transfers__rows">.*transfers__list/s);
+    const rows = ".player-table > .player-table__rows";
+    expect(cssRule(table, rows)).toMatch(/position: relative;[\s\S]*height: 0;\s*min-height: 100%;\s*overflow-y: auto;/);
+    expect(table.slice(table.indexOf("@media (max-width: 1240px)"))).toContain(`${rows} {\n    height: auto;\n    overflow-y: visible;`);
+    expect(list("mid")).toMatch(/player-table__tools".*class="player-table__rows">.*player-table__list/s);
   });
 
   test("on a desk no key is drawn under 24, so none needs a grown hit area: × and + are a row wide, a role's cell and a row's own key 44 high or more", () => {
     expect(cssRule(quietKey, ".quiet-key")).toMatch(/width: var\(--m-quiet-key\);\s*height: var\(--m-quiet-key\);/);
     expect(cssRule(roleStrip, ".role-strip__cell")).toContain("height: var(--m-target-phone);");
-    expect(css).toMatch(/\n\.transfers__who \{[^}]*min-height: var\(--m-transfers-row\);/);
-    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).not.toMatch(/transfers__[a-z-]+ hit-target/);
+    expect(table).toMatch(/\n\.player-table__who \{[^}]*min-height: var\(--m-player-row\);/);
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).not.toMatch(/(transfers|player-table)__[a-z-]+ hit-target/);
   });
 
   test("a phone's keys are 44 each way: × and + on a slot, + on a row, a role's cell, Sort and Team", () => {
@@ -479,12 +480,12 @@ describe("the words read on the ground (plate, Colour)", () => {
   const rule = (file: string, selector: string) => cssRule(cssFile(import.meta.dirname, file), selector);
 
   test("a row's name is a bare key in --ink, never a key's default dark", () => {
-    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/<button type="button" class="transfers__who key-bare"/);
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/<button type="button" class="player-table__who key-bare"/);
     expect(rule("../../theme/base.css", ".key-bare")).toContain("color: var(--ink);");
   });
 
   test("Search a player is --ink on --ground, its placeholder --quiet", () => {
-    const search = cssRule(css, ".transfers__search");
+    const search = cssRule(table, ".player-table__search");
     expect(search).toContain("color: var(--ink);");
     expect(search).toContain("background: var(--ground) fixed;");
     expect(rule("../../theme/base.css", `input[type="search"]::placeholder`)).toContain("color: var(--quiet);");

@@ -27,7 +27,7 @@ import type { TransferBuff } from "./Buffs";
 import type { CardFacts } from "./card";
 import type { Confirm, Moved } from "./confirm";
 import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
-import type { Fixture } from "./weekAgainst";
+import type { Fixture } from "./plan";
 import type { TransfersPageProps } from "./TransfersPage";
 
 

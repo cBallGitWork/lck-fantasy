@@ -13,23 +13,11 @@ export const WORDS = {
   reset: "Reset",
   autoFill: "Auto-fill",
   save: SQUAD_WORDS.save,
-  /** The row of seven, for a screen reader. */
   /** Over the empty seven on a phone, between the splits. */
   squad: "Squad",
   /** What an empty Flex or bench place takes; an empty Flex is named Flex, as Pick Team names the slot. */
   anyRole: "Any role",
   players: LIST_WORDS.players,
-  allRoles: LIST_WORDS.allRoles,
-  search: "Search a player",
-  all: LIST_WORDS.all,
-  noPlayers: LIST_WORDS.noPlayers,
-  role: HEADS.role,
-  /** The list's two pickers, each its name over its choice. */
-  sort: "Sort",
-  team: "Team",
-  /** A row's figures: `50 pts`, `29% owned`. */
-  pts: "pts",
-  owned: "owned",
   /** The bar at the window's foot, for a screen reader. */
   saveLabel: "Save",
   pick: "Pick",

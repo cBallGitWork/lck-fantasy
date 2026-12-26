@@ -28,8 +28,8 @@ import {
   type SignIn,
   type SlotSeries,
 } from "../../parts";
-import { benchName, BENCH_SLOTS, firstSort, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
-import { PlayerList, type ListFilters } from "./PlayerList";
+import { benchName, BENCH_SLOTS, firstSort, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, type ListFilters, type SquadSlot } from "../../rift";
+import { PlayerList } from "./PlayerList";
 import {
   add,
   autoFilled,
@@ -304,7 +304,7 @@ export function FrontDoor(props: FrontDoorProps) {
   };
 
   return (
-    <PageFrame screen="pick-team-signed-out" account={newTeam?.account ?? null} {...(!newTeam && { onLogIn: () => setStep("logIn") })}>
+    <PageFrame wide screen="pick-team-signed-out" account={newTeam?.account ?? null} {...(!newTeam && { onLogIn: () => setStep("logIn") })}>
       <Head week={`${props.competition} ${props.week}`} deadline={props.deadline} />
       <div className="pick-team-signed-out__work">
         <div className="pick-team-signed-out__stage">
@@ -345,10 +345,12 @@ export function FrontDoor(props: FrontDoorProps) {
             </span>
           </div>
           {!phone && blocked}
-          <SlotRow title={`${props.week} lineup`} className="pick-team-signed-out__lineup">{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
+          <SlotRow folds title={`${props.week} lineup`} className="pick-team-signed-out__lineup">{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
           <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
         </div>
-        <PlayerList players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} onFilters={setFilters} onPick={pick} />
+        <div className="pick-team-signed-out__side">
+          <PlayerList week={props.week} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} onFilters={setFilters} onPick={pick} />
+        </div>
       </div>
       {phone && (
         <SaveBar label={WORDS.saveLabel} count={blocked || block}>

@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { removed } from "../../testing/plans";
-import { PICTURE_PLAN, PLAYERS, SQUAD, TRANSFERS_PICTURE } from "./fixtures";
-import { listRows, NO_FILTERS, roleFilterFor, type ListFilters } from "./list";
+import { PICTURE_PLAN, PLAYERS, SQUAD } from "./fixtures";
+import { listRows, NO_FILTERS, roleFilterFor } from "./list";
+import type { ListFilters } from "../../rift";
 import { EMPTY_PLAN, type Plan } from "./plan";
-import { weekAgainst } from "./weekAgainst";
 
 const names = (plan: Plan, filters: Partial<ListFilters> = {}) => listRows(SQUAD, plan, PLAYERS, { ...NO_FILTERS, ...filters }).map((p) => p.name);
 
@@ -26,7 +26,7 @@ describe("the list", () => {
     expect(roleFilterFor(SQUAD, removed("flex"))).toBe("top");
     expect(roleFilterFor(SQUAD, removed("bench1"))).toBe("mid");
     expect(roleFilterFor(SQUAD, removed("coach"))).toBe("coach");
-    expect(roleFilterFor(SQUAD, EMPTY_PLAN)).toBe("all");
+    expect(roleFilterFor(SQUAD, EMPTY_PLAN)).toBeNull();
   });
 
   test("a role chip, the search, the team filter and the sort each narrow or reorder it", () => {
@@ -35,10 +35,5 @@ describe("the list", () => {
     expect(names(PICTURE_PLAN, { team: "BRO" })).toEqual(["Clozer", "Pollu"]);
     expect(names(PICTURE_PLAN, { sort: "price" }).slice(0, 2)).toEqual(["Chovy", "Oner"]);
     expect(names(PICTURE_PLAN, { sort: "form" }).slice(0, 2)).toEqual(["Chovy", "Keria"]);
-  });
-
-  test("Next is both of the week's opponents in the order played, no day (Craig, 26 Nov 2026)", () => {
-    expect(weekAgainst(TRANSFERS_PICTURE.fixtures, "HLE")).toBe("DK, NS");
-    expect(weekAgainst(TRANSFERS_PICTURE.fixtures, "XXX")).toBe("");
   });
 });

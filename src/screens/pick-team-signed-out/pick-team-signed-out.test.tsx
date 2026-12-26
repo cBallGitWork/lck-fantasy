@@ -11,10 +11,10 @@ import { given, Stepped } from "../../testing/steps";
 import { NAME_MAX, PART_SQUAD, PLAYERS, RULES, WEEK } from "./fixtures";
 import { MADE_UP } from "./index";
 import { FrontDoor, YourTeam, type FrontDoorProps } from "./FrontDoor";
-import { listed, PlayerList } from "./PlayerList";
+import { factsOf, PlayerList } from "./PlayerList";
 import { add, autoFilled, bankOf, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, removeAt, saveBlock, unpicked, type GuestPlayer } from "./pick";
+import { listed } from "../../rift";
 import { EmptySlot, formatWon, NO_SIGN_IN, OutlinedKey, StarterSlot } from "../../parts";
-import { themeVars } from "../../theme/tokens";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer, SIGN_IN_NOT_OPEN, WORDS } from "./words";
 
@@ -156,7 +156,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(markup).toMatch(/pick-team-signed-out__cap-team"><i class="team-bar[^>]*><\/i><span class="pick-team-signed-out__cap-crest"><img class="crest" [^>]*alt="T1 crest"/);
     expect(markup.match(/<button type="button" class="quiet-key quiet-key--slot" aria-label="Remove [^"]+"/g)).toHaveLength(4);
     expect(markup).toContain('aria-label="Remove Zeus"');
-    expect(listed(unpicked(PART_SQUAD, PLAYERS), { role: null, search: "", team: null, sort: "points" }).map((p) => p.name)).not.toContain("Faker");
+    expect(listed(unpicked(PART_SQUAD, PLAYERS), { role: null, search: "", team: null, sort: "points" }, factsOf).map((p) => p.name)).not.toContain("Faker");
   });
 
   test("a tapped empty slot is in play: framed, and the list shows its role, until the list is put on another (What binds 9)", () => {
@@ -202,27 +202,38 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const page = { ...props, initialSquad: PART_SQUAD };
     const pick = (name: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, PlayerList).onPick(player(name));
     const refused = html(<Stepped draw={() => FrontDoor(page)} steps={[pick("Keria")]} />);
-    expect(refused).toMatch(/aria-label="Pick Keria".*?<\/button><p class="warning pick-team-signed-out__refused" role="alert">/);
+    expect(refused).toMatch(/aria-label="Pick Keria".*?<\/button><p class="warning player-table__warned" role="alert">/);
     expect(plain(refused).match(/Max 2 from T1/g)).toHaveLength(1);
     expect(plain(html(<Stepped draw={() => FrontDoor(page)} steps={[pick("Keria"), pick("Canyon")]} />))).not.toContain("Max 2 from T1");
   });
 
-  test("the list (What binds 10 and 11): Players and the search, the role chips, Sort and Team on one line, then two-line rows that lead with a role icon on All roles only", () => {
+  test("the list is Transfers' table (What binds 10 and 11): Players, the search and Team, the roles, heads that sort, then a row a player under his role", () => {
     const all = html(<FrontDoor {...props} />);
-    const side = all.slice(all.indexOf('<aside class="pick-team-signed-out__side"'), all.indexOf("</aside>"));
-    expectInOrder(side, ["pick-team-signed-out__list-head", ">Players<", 'placeholder="Search a player"', "role-strip role-strip--small", "pick-team-signed-out__tools", "pick-team-signed-out__rows"]);
-    expectInOrder(plain(side), ["Sort", "Points", "Team", "All", "GEN Chovy ₩17.5m 61 pts 41% owned v BRO, T1"]);
-    expect(side).not.toContain("<th");
-    expect(side.match(/pick-team-signed-out__row pick-team-signed-out__row--icon/g)?.length).toBe(PLAYERS.length);
+    const side = all.slice(all.indexOf('<div class="pick-team-signed-out__side"'), all.indexOf("</section>", all.indexOf("pick-team-signed-out__side")));
+    expectInOrder(side, [">Players<", 'placeholder="Search a player"', "role-strip", "player-table__tools", "player-table__heads", "player-table__rows"]);
+    expectInOrder(plain(side), ["Player", "Price", "Points", "Form", "Owned", "Week 4", "Top", "Mid", "GEN Chovy ₩17.5m 61 pts", "41% owned v BRO, T1"]);
+    expect(side.match(/class="player-table__row"/g)).toHaveLength(PLAYERS.length);
+    expect(side.match(/class="player-table__role"/g)).toHaveLength(6);
     expect(side).toContain('<button type="button" class="quiet-key quiet-key--row" aria-label="Pick Chovy"');
-    const jungle = html(<FrontDoor {...props} initialInPlay="jng" />);
-    expect(jungle).not.toContain("pick-team-signed-out__row--icon");
-    // A row is 54 high, and beside the squad the rows scroll in the column's own height, so the two columns end level.
-    expect(cssRule(css, ".pick-team-signed-out__row")).toContain("min-height: var(--m-door-row);");
-    expect(themeVars().find(([name]) => name === "--m-door-row")?.[1]).toBe("54px");
-    const rows = cssRule(css, ".pick-team-signed-out__rows");
-    expect(rows).toContain("flex: 1 1 0;");
-    expect(rows).toContain("overflow-y: auto;");
+    expect(html(<FrontDoor {...props} initialInPlay="jng" />)).not.toContain('player-table__role"');
+  });
+
+  test("a head sorts the list by its column, form among them", () => {
+    const toForm = (drawn: Parameters<typeof given>[0]) => {
+      const list = given(drawn, PlayerList);
+      list.onFilters({ ...list.filters, sort: "form", role: "mid" });
+    };
+    const markup = html(<Stepped draw={() => FrontDoor(props)} steps={[toForm]} />);
+    expect(markup).toContain('class="player-table__head key-bare player-table__head--on" aria-pressed="true">Form<');
+    const byForm = PLAYERS.filter((p) => p.role === "mid").sort((a, b) => b.form! - a.form!);
+    expect([...markup.matchAll(/aria-label="Pick ([^"]+)"/g)].slice(0, 2).map(([, name]) => name)).toEqual(byForm.slice(0, 2).map((p) => p.name));
+  });
+
+  test("the list has nearly half the page, and its rows scroll beside the squad so the two columns end level", () => {
+    expect(cssRule(css, ".pick-team-signed-out__side")).toMatch(/width: max\(\s*min\(46%,/);
+    expect(html(<FrontDoor {...props} />)).toContain("slot-row slot-row--folds");
+    const table = cssFile(import.meta.dirname, "../../rift/PlayerTable.css");
+    expect(cssRule(table, ".player-table > .player-table__rows")).toMatch(/height: 0;\s*min-height: 100%;\s*overflow-y: auto;/);
   });
 
   test("no row is greyed, a full team's players included (What binds 11)", () => {

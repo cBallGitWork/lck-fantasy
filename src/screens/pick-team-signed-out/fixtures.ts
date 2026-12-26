@@ -2,15 +2,16 @@
 // deadline, built on the shared made-up week. Its rules are data/lck's season settings.
 
 import type { Squad } from "../../../convex/squads/squad";
+import { formOf } from "../../fixtures/players";
 import { opponent, seriesOf } from "../../fixtures/series";
 import { COMPETITION, EVERYONE, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
 import { mToWon, weekName, type SlotSeries } from "../../parts";
 import { SEASON_DATA as season } from "../../../shared/region";
 import { pickOf, type FrontDoorRules, type GuestPlayer } from "./pick";
 
-/** Every player and coach the list offers, at Stats' prices, points and owned %. */
+/** Every player and coach the list offers, at Stats' prices, points, form and owned %. */
 export const PLAYERS: GuestPlayer[] = EVERYONE
-  .map((p) => ({ name: p.name, team: p.team, role: p.role, priceWon: mToWon(p.priceM), points: p.points, ownedPct: p.ownedPct }))
+  .map((p) => ({ name: p.name, team: p.team, role: p.role, priceWon: mToWon(p.priceM), points: p.points, form: formOf(p.points), ownedPct: p.ownedPct }))
   .sort((a, b) => b.points - a.points);
 
 /** The season's squad shape, budget and Auto-fill gap, as data/lck holds them. */

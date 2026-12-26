@@ -150,26 +150,6 @@
   min-height: var(--m-target-phone);
 }
 
-/* The player list (What binds 9): its title, who is going, the search and Team on one line, the role filter in words, then a
-   table: its heads, and a ruled row a player. */
-.transfers__players {
-  display: grid;
-  flex: 1 1 auto;
-  grid-template-columns: minmax(0, 1fr) var(--m-transfers-team);
-  grid-template-rows: repeat(5, auto) minmax(0, 1fr);
-  column-gap: var(--s-2);
-  min-width: 0;
-  min-height: 0;
-}
-.transfers__players > *,
-.transfers__pin > * {
-  grid-column: 1 / -1;
-}
-.transfers__players-title {
-  flex-wrap: nowrap;
-  font-size: var(--size-lead);
-  white-space: nowrap;
-}
 /* A key on a band, in the body's face: the list's Close and the lineup's All players, where the list stands over the page. */
 .transfers__band-key {
   display: none;
@@ -180,16 +160,6 @@
   font-weight: var(--w-heavy);
   letter-spacing: 0;
   text-transform: none;
-}
-/* On a desk nothing of the list is pinned, so its parts are the grid's own rows. */
-.transfers__pin {
-  display: contents;
-}
-/* Who is going, the money where the list hides it, and what the next buy costs. */
-.transfers__said {
-  display: grid;
-  grid-row: 2;
-  gap: var(--s-2);
 }
 /* Who is going, over the list, in a row's own figures so the two can be weighed. */
 .transfers__leaving {
@@ -206,19 +176,8 @@
   gap: var(--s-1) var(--s-2);
   min-width: 0;
 }
-.transfers__leaving .transfers__sub {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  gap: var(--s-3);
-  padding-left: 0;
-  font-size: var(--size-sub);
-  line-height: var(--lh-tight);
-}
-/* No heads stand over him, so his figures carry their words. */
-.transfers__leaving .transfers__unit {
-  position: static;
-  clip-path: none;
+.transfers__leaving-who > b {
+  font-weight: var(--w-heavy);
 }
 /* The desk says it on his slot, which is in view. */
 .transfers__leaving .transfers__row-warned {
@@ -234,109 +193,6 @@
   gap: var(--s-4);
   font-weight: var(--w-semi);
 }
-/* The search field: --ink words on --ground, its edge and placeholder from base.css (plate, Colour). */
-.transfers__search {
-  display: block;
-  grid-row: 3;
-  width: 100%;
-  height: var(--m-target-phone);
-  margin-top: var(--s-2);
-  padding: 0 var(--s-3);
-  font: inherit;
-  font-size: var(--size-sub);
-  color: var(--ink);
-  background: var(--ground) fixed;
-}
-.transfers__pin > .transfers__search {
-  grid-column: 1;
-}
-.transfers__roles {
-  grid-row: 4;
-}
-/* Team, and on a phone Sort beside it: each its name small over what is chosen, on the quiet key, a caret at its end. */
-.transfers__players > .transfers__tools {
-  display: grid;
-  grid-row: 3;
-  grid-column: 2;
-  margin-top: var(--s-2);
-}
-.transfers__tools > :first-child {
-  display: none;
-}
-/* The table's heads and its rows share their columns; the shirt goes where the list is too narrow for it and a long name. */
-.transfers__heads,
-.transfers__who {
-  display: grid;
-  grid-template-columns:
-    clamp(0rem, calc((100% - var(--m-transfers-list) + var(--s-7)) * 999), var(--m-target-phone)) minmax(0, 4fr) minmax(var(--m-transfers-col-price), 1fr) minmax(var(--m-transfers-col-points), 0.8fr)
-    minmax(var(--m-transfers-col-form), 0.8fr) minmax(var(--m-transfers-col-owned), 0.8fr) minmax(var(--m-transfers-col-week), 1.1fr);
-  align-items: center;
-  column-gap: var(--s-1);
-}
-/* The heads stand on the strip, each a key that sorts; the sort's is under an ink rule. */
-.transfers__heads {
-  grid-row: 5;
-  height: var(--s-6);
-  margin-top: var(--s-2);
-  padding-right: calc(var(--m-quiet-key) + var(--s-2));
-  background: var(--strip);
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.transfers__head-player {
-  grid-column: 1 / 3;
-  padding-left: var(--s-2);
-}
-.transfers__head {
-  height: 100%;
-  padding: var(--m-rule-bold) 0 0;
-  border-bottom: var(--m-rule-bold) solid transparent;
-  font-size: var(--size-label);
-  font-weight: var(--w-bold);
-  text-align: right;
-}
-.transfers__head--on {
-  border-bottom-color: var(--ink);
-  font-weight: var(--w-black);
-}
-.transfers__head-week,
-.transfers__against {
-  padding-left: var(--s-2);
-}
-/* The rows scroll in the height the column has left, so the band under both stays in reach; what only a reader hears
-   scrolls with them, or it would stretch the page. */
-.transfers__players > .transfers__rows {
-  position: relative;
-  grid-row: 6;
-  height: 0;
-  min-height: 100%;
-  overflow-y: auto;
-}
-/* Under All roles the rows stand by role: the role's icon and name over its own, on the strip's tint, and kept under the
-   heads while its rows pass. */
-.transfers__group-role {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  height: var(--s-6);
-  padding: 0 var(--s-2);
-  background:
-    linear-gradient(var(--bar), var(--bar)),
-    var(--ground) fixed;
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-}
-.transfers__group-role > svg {
-  width: var(--m-target);
-  height: var(--m-target);
-}
 .transfers__list {
   margin: 0;
   padding: 0;
@@ -351,12 +207,6 @@
   column-gap: var(--s-2);
   border-bottom: var(--m-rule) solid var(--rule);
 }
-.transfers__who {
-  min-width: 0;
-  min-height: var(--m-transfers-row);
-  padding: 0;
-  text-align: right;
-}
 /* A name too long for its column goes under his team's code, past the bar, never cut. */
 .transfers__name {
   position: relative;
@@ -368,26 +218,6 @@
 .transfers__name-bar {
   position: absolute;
   left: 0;
-}
-.transfers__row-shirt {
-  width: 100%;
-  height: var(--m-target-phone);
-  overflow: hidden;
-}
-.transfers__row-price,
-.transfers__sub b {
-  font-weight: var(--w-heavy);
-}
-.transfers__sub {
-  display: contents;
-  white-space: nowrap;
-}
-.transfers__sub > .transfers__against {
-  font-size: var(--size-label);
-  text-align: left;
-}
-.transfers__against b {
-  font-weight: var(--w-bold);
 }
 /* A figure's column says what it is, so its word is for a reader alone; a phone's row shows it. */
 .transfers__unit {
@@ -712,10 +542,6 @@
   .transfers__work:has(.transfers__confirms) > .transfers__side {
     min-height: 0;
   }
-  .transfers__players > .transfers__rows {
-    height: auto;
-    overflow-y: visible;
-  }
 }
 /* Narrower still, as 200% zoom on a desk: a confirm stacks its transfers. */
 @media (max-width: 1000px) {
@@ -792,91 +618,6 @@
   }
   .transfers__side {
     padding: 0 var(--s-3) var(--s-6);
-  }
-  .transfers__side .transfers__players-title {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    margin-inline: calc(-1 * var(--s-3));
-    padding-inline: var(--s-4);
-  }
-  .transfers__players-title {
-    font-size: var(--size-body);
-  }
-  .transfers__pin {
-    display: grid;
-    gap: var(--s-2);
-    position: sticky;
-    top: var(--m-band);
-    z-index: 2;
-    margin: 0 calc(-1 * var(--s-3));
-    padding: var(--s-2) var(--s-3);
-    background: var(--ground) fixed;
-  }
-  .transfers__players {
-    display: flex;
-    flex-direction: column;
-  }
-  .transfers__search,
-  .transfers__roles {
-    margin-top: 0;
-  }
-  .transfers__players > .transfers__tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-2);
-    margin-top: 0;
-  }
-  .transfers__tools > :first-child {
-    display: flex;
-  }
-  .transfers__heads,
-  .transfers__row-shirt,
-  .transfers__sub > .transfers__form {
-    display: none;
-  }
-  .transfers__group-role {
-    position: static;
-    height: auto;
-    margin-top: var(--s-4);
-    padding: 0;
-    background: none;
-  }
-  .transfers__list {
-    margin-top: var(--s-3);
-    border-top: var(--m-rule) solid var(--rule);
-  }
-  /* A row is two lines: the player and his price over his points, owned and the week's opponents. */
-  .transfers__row {
-    grid-template-columns: minmax(0, 1fr) var(--m-target-phone);
-    column-gap: var(--s-3);
-  }
-  /* The narrowest phone closes the gaps, so a long name and both opponents keep their line. */
-  .transfers__who {
-    grid-template-columns: minmax(0, 1fr) auto;
-    min-height: var(--m-transfers-row-phone);
-    align-content: center;
-    gap: var(--s-1) clamp(var(--s-1), calc((100vw - var(--m-phone-narrow)) * 999), var(--s-3));
-    text-align: left;
-  }
-  .transfers__unit {
-    position: static;
-    clip-path: none;
-  }
-  .transfers__sub > .transfers__against {
-    padding-left: 0;
-    font-size: inherit;
-  }
-  .transfers__against b {
-    font-weight: var(--w-heavy);
-  }
-  .transfers__sub {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: calc(var(--s-8) - var(--s-1)) calc(var(--s-8) + var(--s-5) + var(--s-1)) minmax(0, 1fr);
-    font-size: var(--size-sub);
-    font-weight: var(--w-semi);
-    line-height: var(--lh-tight);
-    padding-left: clamp(0rem, calc((100vw - var(--m-phone-narrow)) * 999), var(--s-3));
   }
   .transfers__card {
     display: none;

@@ -361,7 +361,8 @@ Grilled 14 Nov 2026.
   (Craig, 26 Dec 2026). Example: Faker, paid ₩18.2m, now ₩18.8m, sells for ₩18.5m.
 - Transfers' list at desktop width is a table nearly half the page wide: price, points, form, owned
   and the week's opponents. A column's name sorts by it; Form is there and not on a phone. Transfers
-  fills a big screen, and the top bar is as wide on every page (Craig, 26 Dec 2026).
+  fills a big screen, and the top bar is as wide on every page (Craig, 26 Dec 2026). Pick your squad
+  has the same list and fills a big screen too (Craig, 26 Dec 2026).
 - On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026).
 - A sold player's place is a dashed empty one with his role and `+`, as the front door's, his name, and
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).

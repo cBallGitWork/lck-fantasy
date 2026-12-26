@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { Backdrop, Crest, cx, FinalTag, gameNo, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, usePhone, VERSUS } from "../../parts";
+import { Backdrop, BackKey, Crest, cx, FinalTag, gameNo, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, usePhone, VERSUS } from "../../parts";
 import { PATHS } from "../../paths";
 import type { SlotKey } from "../../rift";
 import "./series.css";
@@ -38,9 +38,7 @@ function Head({ home, away, when, loser, figure, state }: { home: Side; away: Si
       <header className="series__head">
         <h1 className="unseen">{`${home.code} ${VERSUS} ${away.code}`}</h1>
         <div className="series__crumb">
-          <GoLink go={{ to: PATHS.hub }} className="link-go">
-            {WORDS.backToHub}
-          </GoLink>
+          <BackKey behind={{ to: PATHS.hub }} />
         </div>
         <p className="series__caps">
           <span className="series__label">{whatLine(when.format, when.competition, when.week)}</span> <b className="num">{`${when.date} ${when.local}`}</b>

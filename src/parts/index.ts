@@ -40,6 +40,8 @@ export { Yours } from "./display/Yours";
 export { RegionBadge } from "./display/RegionBadge";
 export { BirthdayBanner } from "./display/BirthdayBanner";
 export { Cake } from "./display/Cake";
+export { BackKey } from "./controls/BackKey";
+export { leaveTrail, stepsToOpener } from "./util/trail";
 export { Menu, type MenuItem } from "./controls/Menu";
 export { Modal } from "./controls/Modal";
 export { wrapFocus } from "./util/useDialog";

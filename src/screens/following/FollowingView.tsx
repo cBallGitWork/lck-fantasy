@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, SectionHead, Strip, usePhone, weekName } from "../../parts";
-import { PATHS } from "../../paths";
+import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, OutlinedKey, PageFrame, SectionHead, Strip, usePhone, weekName } from "../../parts";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
 import { Week } from "./feedRows";
 import type { ListKind } from "./Lists";
@@ -26,9 +25,6 @@ interface FollowingActions {
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
   return (
     <PageFrame screen="following" account={act.account}>
-      <GoLink go={{ to: PATHS.home }} className="following__back link-go">
-        {WORDS.back}
-      </GoLink>
       <header className="following__head">
         <h1 className="following__title">{WORDS.following}</h1>
         <div className="following__scene">

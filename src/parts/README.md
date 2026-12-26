@@ -46,6 +46,7 @@ Keys, links, tabs, sheets and fields.
 - `SheetKeys.tsx`: a sheet's foot: `Back`, a text link, then its main action (a league's Leave, Following's Block).
 - `MainAction.tsx`: the screen's one filled key; disabled with its reason; `wide` and `tall` fill its box. `className` and `keyClassName`, the page's own classes on the action and its key (Settings' save bar).
 - `OutlinedKey.tsx`: any other key; disabled with its reason. `tall` is 48 high, 44 on a phone. `quiet` is a quiet key on a tinted bar with a thin rule over and under it (the player card's act row and Close). `low` is a key in a head, 34 high on the desk (Compare's Change); `autoFocus` takes focus as it is drawn. `className`, where a page's row sets its size.
+- `BackKey.tsx`: `‹ Back` at the top left, to the page that opened this one; `PageFrame` draws it on every page the top bar doesn't hold, Series in its own head.
 - `QuietKey.tsx`: the quiet key: an ink plus, cross or `↺` on the ground's tint between two thin rules, 40 wide, 44 each way on a phone: `slot` beside a slot's price (`×`), `row` at a list row's end (`+`). Without `onClick` it is the mark alone, inside a part that is the key.
 - `LeaveGuard.tsx`: `Leave without saving?` when a page with changes not saved is left; the browser's own question on a reload or a closed tab.
 
@@ -131,7 +132,8 @@ Helpers with no look of their own.
 - `weeks.ts`: a week in the address (`/points/2`, `/price-changes/3`), and the rows that open a week in a table (`weekStarts`).
 - `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team's two; Transfers has one view and keeps none).
 - `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).
-- `backToOpener.ts`: `useBackToOpener`, a card's or Compare's Close back to whichever page opened it; opened from a link, to the page named as `behind` (Compare's first player's card), else Stats.
+- `trail.ts`: which page stood at each step of the visit, so Back passes over steps on the page itself.
+- `backToOpener.ts`: `useBackToOpener`, `‹ Back`'s and a card's or Compare's Close back to whichever page opened it; opened from a link, to the page named as `behind` (Compare's first player's card), else Stats.
 - `ownOf.ts`: a record's value under a key an address gave, never a word every object holds (`constructor`): a series, a league, a dev state.
 - `firstClick.ts`: a key's click that acts once: a double click's second click is dropped, for keys that change under the pointer (Transfers' Sell and Buy, a buff's Play) and for a sheet's dim.
 - `online.ts`: `useOnline`, whether the browser has its connection: the offline line and the save keys read it.

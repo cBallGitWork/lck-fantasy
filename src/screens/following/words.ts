@@ -6,8 +6,6 @@ import { SCREEN_NAME } from "../../paths";
 export const WORDS = {
   /** The page's title, and its list of the managers you follow. */
   following: SCREEN_NAME.following,
-  /** The phone's way back, over the title: `‹ Home`. */
-  back: `‹ ${SCREEN_NAME.home}`,
   followNoOne: "You follow no one",
   requests: "Requests",
   noRequests: "No requests",

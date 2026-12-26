@@ -1,0 +1,9 @@
+/* `‹ Back`: a link's look on a button (LinkGo.css). */
+.back-key {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: var(--w-bold);
+  cursor: pointer;
+}

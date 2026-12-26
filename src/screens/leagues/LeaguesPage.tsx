@@ -1,5 +1,7 @@
+import { useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Backdrop, count, PageFrame } from "../../parts";
+import { PATHS } from "../../paths";
 import "./leagues.css";
 import { WORDS } from "./words";
 
@@ -15,8 +17,10 @@ export interface OpenLeague {
  * league's table, and your leagues in the side column behind a thin rule. On a narrow window your leagues come first.
  */
 export function LeaguesPage({ account, list, open, children }: { account: string | null; list: ReactNode; open?: OpenLeague; children: ReactNode }) {
+  // One league by its address, as a manager's page opens it; the menu's own Leagues has no way back to give.
+  const { leagueId } = useParams({ strict: false });
   return (
-    <PageFrame screen="leagues" active="leagues" account={account}>
+    <PageFrame screen="leagues" behind={leagueId === undefined ? undefined : { to: PATHS.leagues }} active="leagues" account={account}>
       <header className="leagues__head">
         <h1 className="leagues__title">{WORDS.title}</h1>
         {open && (

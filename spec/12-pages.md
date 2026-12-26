@@ -263,6 +263,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   last week, leagues and Following, with `Split 1 is over`, when transfers open and the next split's
   deadlines, once the dates are known. No lineup, Pick Team or Transfers buttons. The picture is
   `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
+- Once transfers reopen, a manager with no team saved for the split has one key by the deadline,
+  `Pick your squad`, in place of Pick Team and Transfers, until a team is saved (Craig, 26 Dec 2026).
 - Any signed-out action, such as Follow or opening Points or Leagues, opens one small window with
   two ways on: Log in, for a returning manager, and Pick a team, for someone new. After Log in they
   land where they clicked (Craig, 9 Dec 2026). Live opens it too (Craig, 23 Dec

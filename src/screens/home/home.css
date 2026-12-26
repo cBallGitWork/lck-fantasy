@@ -187,6 +187,9 @@
   height: var(--m-home-keys);
   margin-top: var(--s-5);
 }
+.home__keys--one {
+  grid-template-columns: 1fr;
+}
 .home__keys {
   font-size: var(--size-head);
 }

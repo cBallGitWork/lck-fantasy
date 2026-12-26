@@ -195,6 +195,14 @@ describe("the page", () => {
     expect(out).not.toMatch(/Zeus|Bidi/);
   });
 
+  test("with no team saved for the split, Pick your squad is the head's and the foot bar's one key; once one is saved, Pick Team and Transfers", async () => {
+    const keysIn = async () => [...(await markup()).matchAll(/<button[^>]*>(Pick your squad|Pick Team|Transfers)<\/button>/g)].map(([, word]) => word);
+    Object.assign(server.reads, { playedGames: { ...GAMES, final: true }, myWeek: { ...WEEK, split: 2, startsAnew: true } });
+    expect(await keysIn()).toEqual(["Pick your squad", "Pick your squad"]);
+    server.reads.myWeek = { ...WEEK, split: 2 };
+    expect(await keysIn()).toEqual(["Pick Team", "Transfers", "Pick Team", "Transfers"]);
+  });
+
   test("between the splits: when transfers open, the next split's first deadlines, the season's points and the last week", async () => {
     const opensAt = DEADLINE + 16 * MS_PER_DAY;
     server.reads.betweenSplits = { simNow: opensAt - 9 * MS_PER_DAY, split: 1, name: "Split 1", gameweek: 3, next: { split: 2, name: "Split 2", opensAt, deadline: opensAt + 14 * MS_PER_DAY }, teams: [] };

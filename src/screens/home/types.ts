@@ -36,6 +36,8 @@ export interface HomeDeadline {
   /** The manager's time: `Wed 7:45am`. */
   local: string;
   countdown: Countdown;
+  /** No team is saved for the split and one can be picked: the one key is Pick your squad (spec/12, Home). */
+  needsTeam?: true;
   /** Null in an unlimited week. */
   freeTransfers: number | null;
   /** The buff played for this week, before its deadline. */

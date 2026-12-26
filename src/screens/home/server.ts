@@ -18,7 +18,7 @@ import type { ShownBreak } from "../../server/betweenSplits";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { shownWeek, type ShownSeries, type ShownWeek, type ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
-import { doesOf, heldOf, splitName, type OnSale, type ServerWeek } from "../../server/week";
+import { doesOf, heldOf, needsNewTeam, splitName, type OnSale, type ServerWeek } from "../../server/week";
 import { headFigures, wholePct, type WeekFigures } from "../../server/weekFigures";
 import { firstDeadlines, nextDeadlines, type Deadline } from "./deadlines";
 import type { HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeShared, HomeWeek, InSeries, PlayedBuff, WeekPick } from "./types";
@@ -72,6 +72,7 @@ function deadlineOf({ facts, open, now, zone }: HomeReads): HomeDeadline | null 
     local: momentIn(week.deadline, zone),
     countdown: countdownOf(Math.max(0, Math.ceil((week.deadline - now) / MS_PER_MINUTE))),
     freeTransfers: week.transfers.unlimited ? null : week.transfers.freeLeft,
+    ...(needsNewTeam(week) && { needsTeam: true as const }),
     ...(buff && { buff }),
     doubts: [],
     next: nextDeadlines(calendar, current).map(({ split, week: number, at }) => ({ week: number, ...(split !== current.split && { split }), local: momentIn(at, zone, { date: true }) })),

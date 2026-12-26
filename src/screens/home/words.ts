@@ -15,6 +15,7 @@ export const WORDS = {
   yourPlayers: "Your players",
   pts: HEADS.pts,
   pickTeam: SCREEN_NAME.pickTeam,
+  pickSquad: SCREEN_NAME.createTeam,
   transfers: SCREEN_NAME.transfers,
   freeTransfers: HEADS.freeTransfers,
   unlimited: TRANSFERS.unlimited,

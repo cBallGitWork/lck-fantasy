@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import simulated from "../../data/lck/2026/season-2026.json";
 import live from "../../data/lck/season-2027.json";
-import { weekLine, weekName, weekNo, weekOfSeason } from "./words";
+import { weekBeside, weekLine, weekName, weekNo, weekOfSeason } from "./words";
 
 /** The simulated season's last week of Split 1, and Split 2's first. */
 const LAST = 11;
@@ -22,6 +22,12 @@ test("where weeks of both splits can stand together the split is named, so no tw
   expect(weekOfSeason(FIRST, simulated)).toBe("Split 2 Week 1");
   const names = simulated.gameweeks.map(({ number }) => weekOfSeason(number, simulated));
   expect(new Set(names).size).toBe(simulated.gameweeks.length);
+});
+
+test("a page about Split 2's first week names Split 1's last with its split, and its own week without", () => {
+  expect(weekBeside(LAST, FIRST, simulated)).toBe("Split 1 Week 11");
+  expect(weekBeside(FIRST, FIRST, simulated)).toBe("Week 1");
+  expect(weekBeside(LAST, LAST - 1, simulated)).toBe("Week 11");
 });
 
 test("a season with one split so far says the week alone, and a week it doesn't list keeps its number", () => {

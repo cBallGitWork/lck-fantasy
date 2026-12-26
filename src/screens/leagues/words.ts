@@ -101,9 +101,9 @@ export const joinPausedTill = (when: string) => `Too many wrong codes. Try again
 /** `Too many league changes. Try again Wed 3:40pm.`: the account's league-write limit is reached (spec/09). */
 export const leagueWritesTill = (when: string) => `Too many league changes. Try again ${when}.`;
 
-/** `LCK 2027 · Split 1 · from Week 3`: under every league's name, its season, the split on a split's tab, and the week a private league counts from (spec/08). */
+/** `LCK 2027 · Split 1 · from Week 3`: under every league's name, its season, the split on a split's tab, and the week a private league counts from (spec/08), its split unsaid where the tab has just named it. */
 export const seasonLine = ({ season, seasonTab }: Pick<CompetitionTabs, "season" | "seasonTab">, tab: TableTab, from?: number) =>
-  [season, ...(tab === seasonTab ? [] : [tab]), ...(from === undefined ? [] : [`from ${weekOfSeason(from)}`])].join(DOT);
+  [season, ...(tab === seasonTab ? [] : [tab]), ...(from === undefined ? [] : [`from ${weekOfSeason(from).replace(`${tab} `, "")}`])].join(DOT);
 
 /** `Week 15 starts 11 Aug`: when a table with none yet starts. */
 export const weekStartsOn = (week: number, starts: string) => `${weekOfSeason(week)} starts ${starts}`;

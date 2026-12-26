@@ -90,6 +90,12 @@ export const eoOf = (pct: string) => `EO ${pct}`;
 /** A week with its competition: `LCK Week 3`. */
 export const weekLine = (competition: string, week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => `${competition} ${weekName(week, season)}`;
 
+/** A week's name on a page about week `now`: the split is named only where it is another one, so the last week of Split 1 reads `Split 1 Week 11` beside Split 2's `Week 1`. */
+export function weekBeside(week: number, now: number, season: SeasonSplits = SEASON_DATA): string {
+  const splitOf = (one: number) => season.gameweeks.find(({ number }) => number === one)?.split;
+  return splitOf(week) === splitOf(now) ? weekName(week, season) : weekOfSeason(week, season);
+}
+
 /** `Split 1` over `Week 3`: a week's name on two lines, or its one. */
 export const weekLines = (label: string) => label.split(/ (?=Week \d)/);
 

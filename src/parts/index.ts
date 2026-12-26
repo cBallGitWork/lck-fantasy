@@ -159,6 +159,7 @@ export {
   VERSUS,
   weekLine,
   weekName,
+  weekBeside,
   weekLines,
   weekNo,
   weekOfSeason,

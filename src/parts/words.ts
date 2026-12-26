@@ -224,8 +224,8 @@ export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 /** A buff's state under its name (plate.md, A buff); one played earlier says its week. Never a count. */
 export const BUFF_STATE = { available: "Available", on: "On this week", unavailable: "Unavailable" } as const;
 
-/** `Unavailable, already unlimited`: a greyed buff with why (approved/transfers/, What binds 16). */
-export const unavailableFor = (why: string) => `${BUFF_STATE.unavailable}, ${why}`;
+/** `Unavailable, already unlimited`, `On this week, old squad back Week 5`: a buff's state with why or what follows (approved/transfers/, What binds 16 and 17). */
+export const stateAnd = (state: keyof typeof BUFF_STATE, more: string) => `${BUFF_STATE[state]}, ${more}`;
 
 /** The sheet that asks before a buff plays: its title, `Play Double Captain?`. */
 export const askBuff = (buff: string) => `${playBuff(buff)}?`;

@@ -41,6 +41,8 @@ button.buff-key {
   margin-top: var(--s-1);
   font-size: var(--size-sub);
   font-weight: var(--w-semi);
+  /* Two or three short lines, never a week's number alone on the last. */
+  text-wrap: balance;
 }
 @media (max-width: 600px) {
   .buff-key {

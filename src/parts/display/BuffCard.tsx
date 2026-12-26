@@ -1,15 +1,20 @@
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { firstClick } from "../util/firstClick";
-import { BUFF_STATE, cancelBuff, playBuff, playedWeek, unavailableFor, WORDS } from "../words";
+import { BUFF_STATE, cancelBuff, playBuff, playedWeek, stateAnd, WORDS } from "../words";
 import "./BuffCard.css";
 import { BuffIcon } from "./BuffIcon";
 import { Hint } from "./Hint";
 
 /** Where a buff stands this week (plate.md, A buff): played in an earlier week, on this week, off while another is on, or free to play. */
-export type BuffState = { kind: "available" } | { kind: "on" } | { kind: "unavailable"; /** Why, after the word: `already unlimited`. */ why?: string } | { kind: "played"; week: number };
+export type BuffState = { kind: "available" } | { kind: "on"; /** What more to say of it: `old squad back Week 5`. */ then?: string } | { kind: "unavailable"; /** Why, after the word: `already unlimited`. */ why?: string } | { kind: "played"; week: number };
 
-/** Where a buff stands, in words: `Available`, `Played Week 3`, `Unavailable, already unlimited`. */
-export const buffStands = (s: BuffState) => (s.kind === "played" ? playedWeek(s.week) : s.kind === "unavailable" && s.why ? unavailableFor(s.why) : BUFF_STATE[s.kind]);
+/** Where a buff stands, in words: `Available`, `Played Week 3`, `Unavailable, already unlimited`, `On this week, old squad back Week 5`. */
+export function buffStands(state: BuffState): string {
+  if (state.kind === "played") return playedWeek(state.week);
+  const more = state.kind === "on" ? state.then : state.kind === "unavailable" ? state.why : undefined;
+  return more === undefined ? BUFF_STATE[state.kind] : stateAnd(state.kind, more);
+}
+
 /**
  * A buff's row, as FPL's chip (approved/pick-team/, What binds 11 and 17; plate.md, Parts): its icon in a small box,
  * its name (a heading) with what it does as its hover, its state under it, and a key on the quiet tint: Play when

@@ -6,6 +6,7 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   BUFF_DOES,
+  LIMITLESS as SIM_LIMITLESS,
   HIT_POINTS,
   SIGNED_IN,
   PICK_TEAM_SQUAD,
@@ -21,6 +22,7 @@ import {
 } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
 import { mToWon, sum, timeIn, weekName } from "../../parts";
+import type { TransferBuff } from "./Buffs";
 import type { CardFacts } from "./card";
 import type { Confirm, Moved } from "./confirm";
 import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
@@ -114,6 +116,17 @@ const FREES: BuffEffect = "freeTransfers";
 const remake = SEASON_DATA.settings.buffs.find((buff) => buff.effect === FREES);
 if (!remake) throw new Error("The season's data has no buff that frees the week's transfers.");
 export const REMAKE = { name: remake.name, effect: FREES, does: BUFF_DOES.Remake };
+
+/** Limitless, for its pictures' states: the made-up season doesn't hold it, so Remake stands alone on the page (What binds 16). */
+export const LIMITLESS = { name: SIM_LIMITLESS.name, effect: SIM_LIMITLESS.effect, does: BUFF_DOES.Limitless, back: weekName(5) } satisfies Omit<TransferBuff, "state">;
+
+/** Limitless's four (approved/transfers/1440-limitless.png): over the budget, and more from T1 than the cap. */
+export const LIMITLESS_PLAN: Plan = {
+  sold: Object.fromEntries(
+    [["Siwoo", "Kingen"], ["Cuzz", "Oner"], ["Bdd", "Chovy"], ["Delight", "Keria"]].map(([out, into]) => [SQUAD.find((p) => p.name === out)!.slot, PLAYERS.find((p) => p.name === into)!]),
+  ),
+  replacing: null,
+};
 
 /** Week 5's first series for each team, made up, so every card has its next 3. */
 const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [

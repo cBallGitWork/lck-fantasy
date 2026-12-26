@@ -84,6 +84,9 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "confirm", go: { to: PATHS.transfers }, param: true },
     { state: "ask-remake", go: { to: PATHS.transfers }, param: true },
     { state: "remake", go: { to: PATHS.transfers }, param: true },
+    { state: "ask-limitless", go: { to: PATHS.transfers }, param: true },
+    { state: "limitless", go: { to: PATHS.transfers }, param: true },
+    { state: "limitless-confirm", go: { to: PATHS.transfers }, param: true },
   ]),
   ...page("between-splits", [
     { state: "break", go: { to: PATHS.pickTeam }, param: true },

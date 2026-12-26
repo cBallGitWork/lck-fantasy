@@ -1,4 +1,4 @@
-import { cx, formatWon, hitPts, NONE, Panel, sum } from "../../parts";
+import { cx, formatWon, hitPts, Panel, sum } from "../../parts";
 import type { SquadSlot } from "../../rift";
 import { MoveLine } from "./Confirmed";
 import type { ListPlayer, Move } from "./plan";
@@ -12,12 +12,12 @@ const side = (p: ListPlayer) => ({ team: p.team, name: p.name, price: formatWon(
  * big figures, all ink; `Cost` alone on a phone. It is what the changes waiting will cost, never what the week has
  * already. Over the budget the bank is red on the flat chip (spec/12).
  */
-export function Money({ bank, free, hit }: { /** Null with the budget off. */ bank: number | null; /** The count, or `Unlimited`. */ free: number | string; hit: number }) {
+export function Money({ bank, free, hit }: { /** Null with no budget. */ bank: number | null; /** The count, or `Unlimited`. */ free: number | string; hit: number }) {
   return (
     <dl className="transfers__money" aria-label={WORDS.money}>
       <div>
         <dt>{WORDS.bank}</dt>
-        <dd className={cx("num", bank !== null && bank < 0 && "transfers__money-over")}>{bank === null ? NONE : formatWon(bank)}</dd>
+        <dd className={cx("num", bank !== null && bank < 0 && "transfers__money-over")}>{bank === null ? WORDS.noLimit : formatWon(bank)}</dd>
       </div>
       <div>
         <dt>{WORDS.freeTransfers}</dt>

@@ -9,6 +9,7 @@ import { allPicks, pickKey, playerKey, type Pick as SquadPick, type Squad } from
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import { STREAMS } from "../../fixtures/streams";
+import { knownBuffs } from "../../fixtures/week3";
 import { countdownOf, faceOff, momentIn, type SplitStanding } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { seriesRow } from "../../server/games";
@@ -46,7 +47,7 @@ export interface HomeReads {
 /** A buff by what it does, under its name in the season's data; none for one played before the season's
  *  data dropped it, as Coach Diff was: Home still opens, without it. */
 function buffOf(effect: PlayedBuff["effect"]): PlayedBuff | undefined {
-  const buff = SEASON_DATA.settings.buffs.find((one) => one.effect === effect);
+  const buff = knownBuffs().find((one) => one.effect === effect);
   if (buff === undefined) {
     console.error(`The season has no ${effect} buff.`);
     return undefined;

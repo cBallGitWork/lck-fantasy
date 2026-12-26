@@ -26,6 +26,8 @@ interface SimPlan {
   live: { pollSeconds: number; replaySeconds: number };
   /** Each series is final as soon as a press has played it (spec/15, The clock), as the clock stops at midnight. */
   settled: { finalAfterHours: number };
+  /** Buffs the sim plays over the season's: Limitless, which goes live once it has been played here clean (spec/06). */
+  buffs: SeasonFile["settings"]["buffs"];
   /** Each stage with its source: the file's `split`, and whether its `playoffs` column is 1. */
   stages: (Infer<typeof stage> & { source: { split: string; playoffs: boolean } })[];
 }
@@ -58,7 +60,7 @@ export function simRows(plan: SimPlan, rows: readonly OeRow[]): OeRow[] {
   return rows.filter((row) => row.league === plan.league && stageOf(plan, row) !== undefined);
 }
 
-/** The sim's season file: 2027's competition and settings with the plan's live settings, its stages,
+/** The sim's season file: 2027's competition and settings with the plan's live settings and its buffs added, its stages,
  *  a gameweek for each week a game of a stage starts in, in `zone`'s calendar, and each split's first
  *  prices from its first gameweek and its line: Split 1's on `lastYear` alone, each later split's on
  *  the split before it and `lastYear` (Craig, 30 Nov 2026). */
@@ -82,7 +84,7 @@ export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear:
       state: "toCome" as const,
       stage: s.name,
     }));
-  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live }, settled: { ...base.settings.settled, ...plan.settled } };
+  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live }, settled: { ...base.settings.settled, ...plan.settled }, buffs: [...base.settings.buffs, ...plan.buffs] };
   const ids = simIds(plan.league);
   const gamesOf = (splitNumber: number) => games.filter((g) => stageOf(plan, g.teams[0].raw)?.split === splitNumber);
   const priced = plan.splits.map(({ number }, i) => ({

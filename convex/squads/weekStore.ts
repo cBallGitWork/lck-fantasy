@@ -350,6 +350,7 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
   const played = await playedBuff(ctx, entry._id, gameweek.number, season.settings.buffs);
   const rules = rulesUnder(gameweek, played);
   const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id), window);
+  const after = gameweeks.find((one) => one.number === gameweek.number + 1);
   const playedEarlier = (buff: string) => {
     const play = buffs.plays.find((one) => one.buffId === buff && one.splitId === buffs.gameweek.splitId && one.gameweekId !== buffs.gameweek.id);
     return play === undefined ? null : Number(play.gameweekId);
@@ -362,7 +363,9 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
     split: gameweek.split,
     deadline: gameweek.deadline,
     /** The deadline after, for a page left open past this one; null in the last gameweek. */
-    nextDeadline: gameweeks.find((one) => one.number === gameweek.number + 1)?.deadline ?? null,
+    nextDeadline: after?.deadline ?? null,
+    /** The gameweek after, which a squad carries over into; null in its split's last, as the next split wipes every team (spec/03). */
+    carriesInto: after?.split === gameweek.split ? after.number : null,
     /** No team saved for this split yet, in its first week or any after it: `squad` is the split before's,
      *  wiped, and scores nothing (spec/03). */
     startsAnew: team === null,

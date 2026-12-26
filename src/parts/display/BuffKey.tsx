@@ -8,7 +8,7 @@ import "./BuffKey.css";
 /**
  * A buff as one key (approved/transfers/, What binds 16): on the band's colour, its icon, its name and `Play`. Any
  * other week it is no key: the same box in grey, with where it stands (`Played Week 3`), or on the band's colour while
- * it is on. It has no Cancel, as a buff played here can't be undone (spec/06).
+ * it is on (Limitless with when the old squad is back). It has no Cancel, as a buff played here can't be undone (spec/06).
  */
 export function BuffKey({ effect, name, state, onPlay }: { effect: BuffEffect; name: string; state: BuffState; onPlay: () => void }) {
   const free = state.kind === "available";

@@ -8,6 +8,7 @@
   ],
   "deadlineMinutesBefore": 15,
   "live": { "pollSeconds": 5, "replaySeconds": 60 },
+  "buffs": [{ "name": "Limitless", "effect": "limitless", "perSplit": 1 }],
   "settled": { "finalAfterHours": 0 },
   "stages": [
     {

@@ -1,17 +1,18 @@
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { browserZone, NeedsTeam, timeIn, useDevState, type BuffState } from "../../parts";
+import { browserZone, NeedsTeam, timeIn, useDevState } from "../../parts";
 import { BUY_SEARCH, SELL_SEARCH } from "../../paths";
 import { BREAK } from "../../fixtures/break";
 import { previewNow } from "../../fixtures/weeks";
 import { BreakPage } from "../../rift";
-import { PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_NOW, TRANSFERS_PICTURE } from "./fixtures";
+import { LIMITLESS, LIMITLESS_PLAN, PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_NOW, TRANSFERS_PICTURE } from "./fixtures";
+import type { TransferBuff } from "./Buffs";
 import { confirmTransfers, type Confirm } from "./confirm";
 import { opening, type Asked } from "./opening";
 import type { SquadPlayer, TransferRules } from "./plan";
 import { ServerTransfers } from "./ServerTransfers";
 import { TransfersPage, type Shut, type TransfersPageProps } from "./TransfersPage";
-import { WORDS } from "./words";
+import { buffOn, squadBack, WORDS } from "./words";
 
 /**
  * Transfers (docs/design/approved/transfers/): the manager's own squad from the server, for anyone with one, and
@@ -37,12 +38,18 @@ const LOADING: Shut = { why: WORDS.loading, until: null };
 /** The picture's week (approved/transfers/1440.png): two confirms made and no free transfer left. */
 const PICTURE_WEEK: Week = { squad: TRANSFERS_PICTURE.squad, rules: TRANSFERS_PICTURE.rules, confirms: TRANSFERS_PICTURE.confirms };
 
+type MadeUpBuff = Omit<TransferBuff, "state">;
+/** Both buffs, as Limitless's pictures have them. */
+const BOTH: readonly MadeUpBuff[] = [REMAKE, LIMITLESS];
+
 /** A dev state: the week it starts from, and what the page opens with. */
 interface DevOpening {
   week?: Week;
   page?: Partial<TransfersPageProps>;
-  /** Remake already played. */
-  remade?: true;
+  /** The buffs the page has: Remake alone, but in Limitless's pictures. */
+  buffs?: readonly MadeUpBuff[];
+  /** The buff already played, by name. */
+  played?: string;
   /** Between the splits (approved/between-splits/). */
   between?: true;
 }
@@ -53,7 +60,10 @@ const DEV: Record<string, DevOpening> = {
   bought: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN } },
   confirm: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN, reviewing: true } },
   "ask-remake": { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN, asking: REMAKE.name } },
-  remake: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN }, remade: true },
+  remake: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN }, played: REMAKE.name },
+  "ask-limitless": { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN, asking: LIMITLESS.name }, buffs: BOTH },
+  limitless: { week: PICTURE_WEEK, page: { initialPlan: LIMITLESS_PLAN }, buffs: BOTH, played: LIMITLESS.name },
+  "limitless-confirm": { week: PICTURE_WEEK, page: { initialPlan: LIMITLESS_PLAN, reviewing: true }, buffs: BOTH, played: LIMITLESS.name },
   loading: { page: { shut: LOADING } },
   "break-transfers": { between: true },
 };
@@ -61,18 +71,23 @@ const DEV: Record<string, DevOpening> = {
 /** A week once Remake is played (spec/06): every transfer free, those confirmed before it too, their hits dropped. */
 const remade = (week: Week): Week => ({ ...week, rules: { ...week.rules, unlimited: true }, confirms: week.confirms.map((c) => ({ ...c, hit: 0 })) });
 
+/** A week once Limitless is played (spec/06): no budget, team cap or limit on transfers, and the confirms before it stay as they were. */
+const limitless = (week: Week): Week => ({ ...week, rules: { ...week.rules, unlimited: true, bank: null, teamCap: Infinity }, confirms: week.confirms.map((c) => ({ ...c, keeps: true })) });
+
+const playedOn = (name: string, week: Week) => (name === LIMITLESS.name ? limitless(week) : remade(week));
+
 /**
  * Without Convex: the made-up week. A confirm changes the squad and heads Confirmed · Week 4 until a reload; its
- * clock is the preview's, running on; Undo puts back the week before it. Remake's Play makes the week's transfers
- * free until a reload. `?state=` opens a picture's state in dev (`DEV`).
+ * clock is the preview's, running on; Undo puts back the week before it. A buff's Play changes the
+ * week's rules until a reload. `?state=` opens a picture's state in dev (`DEV`).
  */
 function MadeUpTransfers({ asked }: { asked: Asked }) {
   const dev = useDevState(DEV);
   const [week, setWeek] = useState<Week>(() => {
     const start = dev?.week ?? { squad: TRANSFERS_NOW.squad, rules: TRANSFERS_NOW.rules, confirms: TRANSFERS_NOW.confirms };
-    return dev?.remade ? remade(start) : start;
+    return dev?.played ? playedOn(dev.played, start) : start;
   });
-  const [remakeOn, setRemakeOn] = useState(dev?.remade === true);
+  const [played, setPlayed] = useState(dev?.played);
   /** The week before each confirm made here, by its id. */
   const [before, setBefore] = useState<Record<string, Week>>({});
 
@@ -86,16 +101,21 @@ function MadeUpTransfers({ asked }: { asked: Asked }) {
   };
   const onUndo: TransfersPageProps["onUndo"] = async (id) => {
     const prior = before[id];
-    if (prior) setWeek(remakeOn ? remade(prior) : prior);
+    // Remake frees the confirms before it too; one undone under Limitless goes back to a week it was already on in.
+    if (prior) setWeek(played === REMAKE.name ? remade(prior) : prior);
     return { saved: true };
   };
-  const onPlayBuff: TransfersPageProps["onPlayBuff"] = async () => {
-    setWeek(remade(week));
-    setRemakeOn(true);
+  const onPlayBuff: TransfersPageProps["onPlayBuff"] = async (name) => {
+    setWeek(playedOn(name, week));
+    setPlayed(name);
     return { saved: true };
   };
-  /** Remake this week: on once played, greyed in a week already unlimited (spec/06), else free to play. */
-  const remake: BuffState = remakeOn ? { kind: "on" } : week.rules.unlimited ? { kind: "unavailable", why: WORDS.alreadyUnlimited } : { kind: "available" };
+  /** A buff this week: on once played, greyed while the other is or in a week already unlimited (spec/06), else free to play. */
+  const stateOf = ({ name, back }: MadeUpBuff): TransferBuff["state"] => {
+    if (played === name) return { kind: "on", ...(back !== undefined && { then: squadBack(back) }) };
+    if (played !== undefined) return { kind: "unavailable", why: buffOn(played) };
+    return week.rules.unlimited ? { kind: "unavailable", why: WORDS.alreadyUnlimited } : { kind: "available" };
+  };
 
   if (dev?.between) return <BreakPage page="transfers" data={BREAK} />;
   return (
@@ -105,7 +125,7 @@ function MadeUpTransfers({ asked }: { asked: Asked }) {
       {...opening(asked, week.squad)}
       now={previewNow}
       {...dev?.page}
-      buffs={[{ ...REMAKE, state: remake }]}
+      buffs={(dev?.buffs ?? [REMAKE]).map((buff) => ({ ...buff, state: stateOf(buff) }))}
       onConfirm={onConfirm}
       onUndo={onUndo}
       onPlayBuff={onPlayBuff}

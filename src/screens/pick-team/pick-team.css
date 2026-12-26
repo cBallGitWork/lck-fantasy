@@ -22,22 +22,19 @@
   border-left: var(--m-rule) solid var(--rule);
 }
 
-/* Rift view (spec/12; Craig, 24 Dec 2026): the Rift, square and clear of the save bar on the first screen, down to
-   the least it reads at in a short window, with the bench in a column beside it. The Rift is the squad's drawing,
-   the same in every look. */
-.pick-team__squad {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s-4);
+/* Rift view (What binds 21 to 24), laid out as Points': the lineup's band, the Rift clear of the save bar on the first
+   screen, down to the least its tiles' words fit in a short window, and the bench in a column beside it. */
+.pick-team__lineup-band {
+  margin-bottom: var(--s-4);
 }
-.pick-team__rift {
-  flex: 0 1 max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top) - var(--m-save-bar)));
-  min-width: 0;
-  max-width: var(--m-rift);
+.pick-team__board {
+  display: grid;
+  grid-template-columns: minmax(0, clamp(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top) - var(--m-save-bar)), var(--m-week-rift))) minmax(var(--m-pick-bench), 1fr);
+  align-items: start;
+  column-gap: var(--s-4);
 }
-.pick-team__rift-bench {
-  flex: none;
-  width: var(--m-pick-bench);
+.pick-team__bench-rows {
+  background: var(--bar);
 }
 
 /* The buffs (What binds 11): two ruled rows under the card. */
@@ -83,8 +80,8 @@
   .pick-team__lineup {
     order: 1;
   }
-  .pick-team__rift {
-    flex-basis: max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top-narrow) - var(--m-save-bar)));
+  .pick-team__board {
+    grid-template-columns: minmax(0, clamp(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top-narrow) - var(--m-save-bar)), var(--m-week-rift))) minmax(var(--m-pick-bench), 1fr);
   }
   /* The card and the buffs side by side. */
   .pick-team__side {
@@ -109,16 +106,12 @@
 /* Narrower still, as 200% zoom on a desk: the Rift and its bench. */
 @media (max-width: 1000px) {
   /* The Rift the column's width, the bench under it. */
-  .pick-team__squad {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--s-2);
+  .pick-team__board {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-5);
   }
   .pick-team__rift {
-    flex: none;
-  }
-  .pick-team__rift-bench {
-    width: auto;
+    max-width: var(--m-week-rift);
   }
 }
 /* The phone (What binds 14 to 19): the shared rows;
@@ -158,9 +151,27 @@
   .pick-team__series {
     margin: 0 var(--s-1);
   }
+  /* The Rift edge to edge under the head, as Points', with no band; the bench straight under it. */
+  .pick-team__work:has(.pick-team__rift) {
+    padding-top: 0;
+  }
+  .pick-team__lineup-band {
+    display: none;
+  }
+  .pick-team__board {
+    row-gap: 0;
+    margin: 0 calc(-1 * var(--s-3));
+  }
+  .pick-team__rift {
+    max-width: none;
+  }
+  .pick-team__rift-bench > .pick-team__bench-band {
+    margin-inline: 0;
+  }
+  /* Two keys and his full card on one row, the 2nd Captain's while Double Captain is on. */
   .pick-team__key {
-    padding: 0 var(--s-2);
-    font-size: var(--size-label);
+    padding: 0 var(--s-1);
+    font-size: var(--size-small);
   }
   .pick-team__reset {
     padding: 0;

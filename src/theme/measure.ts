@@ -36,6 +36,10 @@ export const measure = {
   weekTileBoxPhone: 56,
   weekTileShirtPhone: 44,
   weekTilePointsPhone: 22,
+  /** The Rift at its widest on Points and Pick Team (approved/points/, approved/pick-team/); a bench row beside it and its shirt's tile. */
+  weekRift: 620,
+  riftBenchRow: 88,
+  riftBenchRowTile: 64,
   /** The landing page (approved/landing/): the Rift; the pitch's name, its sentence at its widest and its column at its
    *  widest; the filled key, and on a phone; a crest; the least width the steps stand four in a row at, and two, the longest name whole; a step's picture, and on a phone; a shirt in the squad's nine and
    *  its slot's strip; a slot's column among the starters, a rank's in the league, a step's first and last line; when picking opens and the foot strip, each one's countdown, and on a phone; the backdrop. */
@@ -102,41 +106,12 @@ export const measure = {
   modalSheet: 544,
   /** The live dot. */
   dot: 8,
-  /** The C on a Rift tile. */
+  /** The Captain's C on a shirt's big tile (CaptainMark.tsx), then beside a name (MarkBadge.tsx). */
+  markTile: 40,
   mark: 20,
-  /** The C in the head of the player's card under the Rift (approved/points/). */
-  markDock: 24,
   roleIcon: 28,
   /** The role icon beside a name in a list (Live). */
   roleIconSmall: 20,
-  shirtW: 56,
-  shirtH: 50,
-  /** The shirt in a player's panel. */
-  shirtSmallW: 40,
-  shirtSmallH: 36,
-  /** The Rift is square, as big as the first screen allows, at the main column's left (Craig, 19 Nov 2026),
-   *  940 a side at most, as the approved picture (docs/design/approved/pick-team/). Tiles stand at shares
-   *  of it, and its tiles size with it (`share`). */
-  rift: 940,
-  /** The room above the Rift on the first screen: the top bar and the title line; the Rift fits under it. */
-  riftTop: 168,
-  /** A Rift narrower than this is a phone's: its tiles take the phone's sizes and places. */
-  riftPhone: 480,
-  /** A bench tile, off the Rift: the Rift's own tile at the picture's 1440 Rift. */
-  tileW: 96,
-  tileCardH: 84,
-  shirtTile: 64,
-  /** A tile on a phone's Rift, and its card and kit (approved/pick-team/390.png). */
-  tileWPhone: 78,
-  tileCardHPhone: 60,
-  shirtTilePhone: 44,
-  /** The Captain's C past a Rift tile's top right corner: 40 across on a desk, 28 on a phone. */
-  markTile: 40,
-  markTilePhone: 28,
-  /** A player's news: the yellow warning triangle on his tile's role strip. */
-  newsFlag: 16,
-  /** The round of a tile's card, FPL's one rounded shape (Craig, 16 Nov 2026). */
-  tileRadius: 6,
   /** A tag's line. */
   tagLine: 16,
   /** Stats' sticking column: rank, role and name. */
@@ -334,8 +309,7 @@ export const measure = {
   doorCaretH: 7,
   doorCrest: 30,
   /** Points (approved/points/): Overall's crest in Leagues; the head, and the total's row in a narrower window; the head
-   *  of a player's week and the shirt on its tile, and both on a phone; the line under it; the Rift; a bench cell and its
-   *  shirt's tile; the least a day of the week's series takes with its scores in. */
+   *  of a player's week and the shirt on its tile, and both on a phone; the line under it; the least a day of the week's series takes with its scores in. */
   overallCrestCompact: 56,
   pointsHead: 96,
   pointsTotal: 80,
@@ -344,9 +318,6 @@ export const measure = {
   pointsCardHeadPhone: 56,
   pointsCardShirtPhone: 50,
   pointsCardLine: 46,
-  pointsRift: 620,
-  pointsRiftBench: 88,
-  pointsRiftTile: 64,
   mirrorColumnResults: 152,
   liveDot: 7,
   /** Points' own rows: Your week's and its two figures; a league's; a game's number, result square and points. */
@@ -385,12 +356,12 @@ export const measure = {
   playerCardFoot: 56,
   playerCardTilePhone: 72,
   playerCardShirtPhone: 66,
-  /** Pick Team's Rift view: the room above the Rift on the first screen (the top bar, the head, the rule and a gap clear
-   *  of the save bar), and where the top bar and the head each take a second row; the least it shrinks to in a short
-   *  window, where a phone's tiles still stand at full size; the bench's column beside it, two tiles side by side. */
-  pickRiftTop: 204,
-  pickRiftTopNarrow: 292,
-  pickRiftLeast: 356,
+  /** Pick Team's Rift view: the room above the Rift on the first screen (the top bar, the head, the lineup's band and
+   *  the gaps), and where the top bar and the head each take a second row; the least it shrinks to in a short window,
+   *  where a tile's words still fit; the bench's column beside it at its least. */
+  pickRiftTop: 268,
+  pickRiftTopNarrow: 356,
+  pickRiftLeast: 480,
   pickBench: 256,
   /** Help (approved/help/): the head on a phone and its backdrop; the tabs' line, which a section's head is as tall
    *  as; the Help menu and a line of it; Flol in 60 seconds' name and lit columns, a row, the slots' icons and their

@@ -80,9 +80,6 @@ export const teamPlays = (team: string, role: RoleKey) => `${team} · ${ROLE_NAM
 /** `Bench 1`: a bench place's name, where it is empty. */
 export const benchName = (order: number) => `${HEADS.bench} ${order}`;
 
-/** A bench place, over its tile or on its card's strip, as FPL's `1. DEF`: `1. Mid`, or `1.` for an empty one. */
-export const benchPlace = (order: number, role?: PersonRole) => (role ? `${order}. ${ROLE_NAME[role]}` : `${order}.`);
-
 export const MARK_NAME: Record<Mark, string> = { C: "Captain" };
 
 /** What the live region says when a mark moves: `Faker is your Captain`. */

@@ -9,7 +9,7 @@ import "./SaveBar.css";
  * `Save team`, `Reset`). `aside` where the page keeps a column at its right, that column's measure: the group ends
  * where the main column does, on a window wide enough for the two side by side; `waiting` stands at that column's
  * right end, what the key would confirm (approved/transfers/, What binds 4), and is not drawn in a narrow window. On a phone the foot is one row:
- * `over`, a row of the page's (the tapped player's), stands there in the bar's place.
+ * `over`, a row of the page's (the tapped player's), stands there in the bar's place, or over it with `stacked`.
  */
 export function SaveBar({
   label,
@@ -18,6 +18,7 @@ export function SaveBar({
   aside,
   waiting,
   over,
+  stacked = false,
   children,
 }: {
   /** The group's name for a screen reader. */
@@ -31,13 +32,15 @@ export function SaveBar({
   waiting?: ReactNode;
   /** A phone's row in the bar's place; not drawn on the desk. */
   over?: ReactNode;
+  /** On a phone the bar's own row stays, under `over`: there is something to save. */
+  stacked?: boolean;
   /** The page's one filled key. */
   children: ReactNode;
 }) {
   return (
-    <div className="save-bar">
+    <div className={cx("save-bar", over !== undefined && stacked && "save-bar--stacked")}>
       {over !== undefined && <div className="save-bar__over">{over}</div>}
-      <div className={cx("save-bar__row", over !== undefined && "save-bar__row--yields")} role="group" aria-label={label}>
+      <div className={cx("save-bar__row", over !== undefined && !stacked && "save-bar__row--yields")} role="group" aria-label={label}>
         <span className="save-bar__count">{count}</span>
         <span className="save-bar__key">{children}</span>
         {apart !== undefined && <span className="save-bar__apart">{apart}</span>}

@@ -17,7 +17,7 @@ export { regionTeams, TeamBar, teamBanner, teamColour } from "./display/TeamBar"
 export { Hangul } from "./display/Hangul";
 export { HangulBanner } from "./display/HangulBanner";
 export { TeamCode } from "./display/TeamCode";
-export { Kit, kitUrl } from "./display/Kit";
+export { Kit } from "./display/Kit";
 export { Columns } from "./frame/Columns";
 export { LoadingPage, NeedsTeam, SeasonOver } from "./frame/NeedsTeam";
 export { useBackToOpener } from "./util/backToOpener";

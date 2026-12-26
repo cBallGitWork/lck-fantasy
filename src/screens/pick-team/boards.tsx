@@ -1,70 +1,59 @@
-import { BENCH_SLOTS, BenchBar, BenchTile, LINEUP_ORDER, RIFT_SLOTS, Rift, Tile } from "../../rift";
+import { captainHint, lineupTitle, SectionHead } from "../../parts";
+import { BENCH_SLOTS, RiftBenchRow, LINEUP_ORDER, WeekRift, type SquadSlot, type WeekStarter } from "../../rift";
 import type { PickPlayer } from "./fixtures";
-import { fixtureLine, isCaptain, type ViewProps } from "./format";
-import { swapIds } from "./model";
+import { captainMultiplier, fixtureLine, isCaptain, slotState, type ViewProps } from "./format";
+import { WORDS } from "./words";
 
-/**
- * Who the tapped player can swap with, lit; the rest dim (FPL's one-tap swap). Nothing changes when he can swap
- * with nobody, as the coach.
- */
-function swapState({ data, state }: ViewProps): (id: string) => "fit" | "dim" | undefined {
-  const lit = state.selected ? swapIds(state.draft, state.selected, (id) => (data.players[id] as PickPlayer).role) : new Set<string>();
-  return (id) => (lit.size === 0 || id === state.selected ? undefined : lit.has(id) ? "fit" : "dim");
-}
-
-/** Rift view (spec/12; Craig, 24 Dec 2026): the seven starters on the Rift, each lane holding one. */
-export function RiftBoard(props: ViewProps) {
+/** The bench on its band, a row a player: his order, shirt, role, name and the week's opponents (What binds 23). */
+function RiftBench(props: ViewProps) {
   const { data, state, dispatch } = props;
-  const swap = swapState(props);
+  const stateOf = slotState(props);
   return (
-    <div className="pick-team__rift">
-      <Rift fillNarrow>
-        {LINEUP_ORDER.map((slot) => {
+    <section className="pick-team__rift-bench" aria-labelledby="pick-team-bench">
+      <SectionHead band id="pick-team-bench" className="pick-team__bench-band">
+        {WORDS.bench}
+      </SectionHead>
+      <div className="pick-team__bench-rows">
+        {BENCH_SLOTS.map((slot, i) => {
           const p = data.players[state.draft.slots[slot]] as PickPlayer;
-          return (
-            <Tile
-              key={slot}
-              slot={slot}
-              name={p.name}
-              team={p.team}
-              at={RIFT_SLOTS[slot]}
-              mark={isCaptain(state, p.id) ? "C" : undefined}
-              markInside
-              line={fixtureLine(data.series, p.team)}
-              flag={p.news?.flag}
-              selected={p.id === state.selected}
-              state={swap(p.id)}
-              onSelect={() => dispatch({ type: "select", id: p.id })}
-            />
-          );
+          return <RiftBenchRow key={slot} order={i + 1} role={p.role} team={p.team} name={p.name} note={fixtureLine(data.series, p.team)} state={stateOf(p.id)} onTap={() => dispatch({ type: "select", id: p.id })} />;
         })}
-      </Rift>
-    </div>
+      </div>
+    </section>
   );
 }
 
-/** Rift view's bench: the Rift's own tiles on its green, lit when the tapped player can swap with one; tap one then the other to swap their order. */
-export function RiftBench(props: ViewProps) {
+/**
+ * Rift view (spec/12; approved/pick-team/, What binds 21 to 24), laid out as Points': the lineup's band, the seven
+ * starters on the Rift, and beside it, or under it in a narrow window, the bench.
+ */
+export function RiftBoard(props: ViewProps) {
   const { data, state, dispatch } = props;
-  const swap = swapState(props);
+  const stateOf = slotState(props);
+  const at = (slot: SquadSlot) => data.players[state.draft.slots[slot]] as PickPlayer;
+  const title = lineupTitle(data.weekNumber);
+  const starters = LINEUP_ORDER.map((slot): WeekStarter => {
+    const p = at(slot);
+    return {
+      slot,
+      team: p.team,
+      name: p.name,
+      captain: isCaptain(state, p.id),
+      captainLine: captainHint(captainMultiplier(state)),
+      plan: { against: fixtureLine(data.series, p.team), news: p.news, plays: slot === "flex" ? p.role : undefined, state: stateOf(p.id) },
+    };
+  });
   return (
-    <BenchBar className="pick-team__rift-bench">
-      {BENCH_SLOTS.map((slot, i) => {
-        const p = data.players[state.draft.slots[slot]] as PickPlayer;
-        return (
-          <BenchTile
-            key={slot}
-            order={i + 1}
-            role={p.role}
-            name={p.name}
-            team={p.team}
-            line={fixtureLine(data.series, p.team)}
-            state={swap(p.id)}
-            selected={p.id === state.selected}
-            onSelect={() => dispatch({ type: "select", id: p.id })}
-          />
-        );
-      })}
-    </BenchBar>
+    <div className="pick-team__squad">
+      <SectionHead band className="pick-team__lineup-band">
+        {title}
+      </SectionHead>
+      <div className="pick-team__board">
+        <div className="pick-team__rift">
+          <WeekRift starters={starters} label={title} tapped={LINEUP_ORDER.find((slot) => state.draft.slots[slot] === state.selected)} onTap={(slot) => dispatch({ type: "select", id: at(slot).id })} />
+        </div>
+        <RiftBench {...props} />
+      </div>
+    </div>
   );
 }

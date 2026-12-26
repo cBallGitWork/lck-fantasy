@@ -322,7 +322,10 @@ Grilled 14 Nov 2026.
 
 - Pick Team has Rift view and Slots view, with a switch between them (Craig, 24 Dec 2026). The first
   visit opens on Rift view; after that each manager's last choice is remembered (Craig, 16 Nov 2026,
-  the view `/grill`), kept in the browser, so per device.
+  the view `/grill`), kept in the browser, so per device. Its Rift view is laid out as Points', each
+  starter with the week's opponents where the points will be (Craig, 26 Dec 2026).
+- On a phone the tapped player's row stays at the foot over Save once there is a change, so he can be
+  made Captain before saving (Craig, 26 Dec 2026).
 - Transfers has one view, the squad as slots with the player list beside it: no Rift and no switch
   (Craig, 24 Dec 2026).
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager

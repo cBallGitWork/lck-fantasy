@@ -69,10 +69,9 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "visitor-break-no-dates", go: home, param: true, picture: "1440-over-no-dates.png" },
   ]),
   ...page("pick-team", [
-    // Rift view, as a first visit opens, has no picture in the new look: its layout is the one drawn before the reskin.
-    { state: "pick", go: { to: PATHS.pickTeam }, picture: "1440-swap.png" },
+    { state: "pick", go: { to: PATHS.pickTeam }, picture: "1440-rift.png" },
     { state: "slots", go: { to: PATHS.pickTeam }, param: true, picture: "1440.png" },
-    { state: "swap", go: { to: PATHS.pickTeam }, param: true },
+    { state: "swap", go: { to: PATHS.pickTeam }, param: true, picture: "1440-rift-swap.png" },
   ]),
   ...page("front-door", [
     { state: "front", go: { to: PATHS.createTeam }, picture: "1440-first.png" },

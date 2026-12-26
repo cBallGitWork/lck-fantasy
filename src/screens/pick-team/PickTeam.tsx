@@ -1,11 +1,11 @@
 import { useReducer, useState, type ReactNode } from "react";
 import { cx, DeadlineHead, FoldPanel, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
-import { BOARD_VIEWS, DoubleCaptainOn } from "../../rift";
-import { RiftBench, RiftBoard } from "./boards";
+import { BOARD_VIEWS } from "../../rift";
+import { RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
 import type { PickPlayer, PickStats, PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
-import { canSave, changeCount, pickNews, pickReducer, DOUBLE_CAPTAIN, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { canSave, changeCount, pickNews, pickReducer, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PlayerCard, PlayerFoot } from "./PlayerCard";
 import { Bench, Starters } from "./slots";
 import { changes as changesWord, WORDS } from "./words";
@@ -17,10 +17,10 @@ type WithSeries = (player: PickPlayer, draw: (last3: PickStats["last3"]) => Reac
 /**
  * Pick Team, drawn from its state (docs/design/approved/pick-team/): the page's name with the week, the two views,
  * the deadline and its countdown on the region's backdrop; under a heavy rule the squad, in Rift view the seven
- * starters on the Rift with the bench beside it, in Slots view the seven in one row with the bench as two thin
+ * starters on the Rift with the bench beside it, laid out as Points, in Slots view the seven in one row with the bench as two thin
  * rows; under either the week's series a column a day; at the right the tapped player's short card and the two
  * buffs; and the save bar pinned to the window's foot. On a phone the slots are short rows and the tapped player
- * has one row in the foot. Once the week's deadline has passed, `locked`, Save is off.
+ * has a row in the foot. Once the week's deadline has passed, `locked`, Save is off.
  */
 export function PickTeamView({ data, state, dispatch, locked = false, withSeries = (_, draw) => draw(undefined) }: ViewProps & { locked?: boolean; withSeries?: WithSeries }) {
   const selected = state.selected ? data.players[state.selected] : undefined;
@@ -38,12 +38,7 @@ export function PickTeamView({ data, state, dispatch, locked = false, withSeries
       <div className="pick-team__work">
         <div className="pick-team__stage">
           {rift ? (
-            <div className="pick-team__squad">
-              <DoubleCaptainOn on={state.draft.buff === DOUBLE_CAPTAIN}>
-                <RiftBoard {...props} />
-                <RiftBench {...props} />
-              </DoubleCaptainOn>
-            </div>
+            <RiftBoard {...props} />
           ) : (
             <div className="pick-team__lineup">
               <Starters {...props} />
@@ -69,7 +64,8 @@ export function PickTeamView({ data, state, dispatch, locked = false, withSeries
 /**
  * The save bar (What binds 12 and 19): the changes not saved yet (a buff's row says it is on), Save team, then Reset
  * set apart (spec/12: nothing counts until Save). Just after a save it says Saved, as the live region does. On a
- * phone the foot is one row: the tapped player's, and the save row once there is a change to save.
+ * phone the foot is the tapped player's row, with the save row under it once there is a change to save, so his
+ * Captain keys stay in reach (Craig, 26 Dec 2026).
  */
 function SaveRow({ data, state, dispatch, locked }: ViewProps & { locked: boolean }) {
   const changes = changeCount(state.saved, state.draft, state.landed);
@@ -79,7 +75,8 @@ function SaveRow({ data, state, dispatch, locked }: ViewProps & { locked: boolea
       aside="pickCard"
       label={WORDS.saveLabel}
       count={changes > 0 ? changesWord(changes) : state.justSaved ? WORDS.saved : WORDS.noChanges}
-      over={selected && changes === 0 ? <PlayerFoot state={state} dispatch={dispatch} player={selected} /> : undefined}
+      stacked={changes > 0}
+      over={selected ? <PlayerFoot state={state} dispatch={dispatch} player={selected} /> : undefined}
       apart={
         // With nothing to clear Reset stands grey, as the picture, and does nothing.
         <button type="button" className={cx("pick-team__reset key-bare hover-line", changes === 0 && "pick-team__reset--idle")} onClick={() => dispatch({ type: "reset" })}>

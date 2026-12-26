@@ -24,7 +24,8 @@
   line-height: var(--lh-tight);
 }
 .week-rift__role,
-.week-rift__name {
+.week-rift__name,
+.week-rift__news {
   display: flex;
   background: var(--plate);
   color: var(--ink);
@@ -86,8 +87,8 @@
   font-weight: var(--w-black);
   letter-spacing: var(--track-head);
 }
-/* Points' (approved/points/, What binds 18 to 25): a tile is a key; the tapped one is framed over its neighbours; the foot
-   is the total alone, with who he still plays or Live beside it, over his week's opponents. */
+/* Points' (approved/points/, What binds 18 to 25), and Pick Team's: a tile is a key; the tapped one is framed over its
+   neighbours; Points' foot is the total alone, with who he still plays or Live beside it, over his week's opponents. */
 .week-rift__key {
   display: flex;
   flex-direction: column;
@@ -125,6 +126,80 @@
 .week-rift__next {
   font-size: var(--size-label);
   font-weight: var(--w-heavy);
+}
+/* Pick Team's (approved/pick-team/, What binds 21 to 24), before the week is played: his opponents alone on the foot, his
+   news across the shirt's; a tap frames those he can swap with, their mark on the corner, and lowers the rest a step, as a slot's. */
+.week-rift__points--plan {
+  height: var(--m-week-tile-role);
+  align-items: center;
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.week-rift__news {
+  position: absolute;
+  inset: auto 0 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  padding: var(--m-rule-heavy) 0;
+  color: var(--warn);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-align: left;
+}
+.week-rift__news-note {
+  display: block;
+}
+.week-rift__plays {
+  margin-left: auto;
+}
+/* The low tiles end inside the map, and Bot stands clear of Support. */
+.week-rift__tile--coach,
+.week-rift__tile--bot,
+.week-rift__tile--sup {
+  margin-top: calc(-1 * var(--s-2));
+}
+.week-rift__tile--bot {
+  margin-left: calc(-1 * var(--s-2));
+}
+.week-rift__tile--plan .week-rift__role {
+  gap: var(--s-1);
+  padding: 0 var(--s-1);
+}
+/* The foot's fill goes towards its own ink, so its words keep their colour. */
+.week-rift__tile--lowered .week-rift__points {
+  position: relative;
+}
+.week-rift__tile--lowered .week-rift__points::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--frame-ink);
+  opacity: calc(1 - var(--opacity-lowered));
+  pointer-events: none;
+}
+.week-rift__swap {
+  position: absolute;
+  z-index: 1;
+  top: calc(-1 * var(--s-2));
+  right: calc(-1 * var(--s-2));
+}
+.week-rift__tile--lowered :is(.week-rift__role, .week-rift__name) {
+  --ink: var(--plate-quiet);
+}
+.week-rift__tile--lowered .shirt-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wash);
+  opacity: calc(1 - var(--opacity-lowered));
+  pointer-events: none;
+}
+.week-rift__tile--lowered .week-rift__news {
+  z-index: 1;
 }
 /* A phone: the shirt on a faint panel, so the Rift shows; the name in the middle, on a second line where it runs long. */
 @media (max-width: 600px) {
@@ -186,5 +261,36 @@
     justify-content: space-between;
     width: 100%;
     padding: 0 var(--s-1) 0 var(--s-2);
+  }
+  .week-rift__points--plan {
+    height: var(--m-week-tile-points-phone);
+    font-size: var(--size-small);
+  }
+  .week-rift__tile--plan {
+    margin: 0;
+  }
+  .week-rift__named {
+    display: flex;
+  }
+  .week-rift__news {
+    padding: var(--m-rule-heavy) var(--s-1);
+    justify-content: flex-start;
+  }
+  .week-rift__news svg {
+    position: absolute;
+    right: var(--s-1);
+    bottom: var(--m-rule-heavy);
+  }
+  /* Clear of the C above it and of his news at the left. */
+  .week-rift__swap {
+    top: calc(min(var(--m-week-tile-box-phone), calc(var(--share-week-tile-box-phone) * 100cqw)) - var(--m-swap-mark));
+    right: 0;
+  }
+  /* The shirt alone: his news stays at full strength (approved/pick-team/, What binds 22). */
+  .week-rift__tile--lowered :is(.shirt-tile__shirt, .week-rift__captain) {
+    opacity: var(--opacity-lowered);
+  }
+  .week-rift__tile--lowered .shirt-tile::after {
+    content: none;
   }
 }

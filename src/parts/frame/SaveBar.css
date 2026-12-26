@@ -74,7 +74,7 @@
     display: none;
   }
 }
-/* The phone: one row, the filled key taking what the count and the key set apart leave; the page's row in its place. */
+/* The phone: one row, the filled key taking what the count and the key set apart leave; the page's row in its place, or over it. */
 @media (max-width: 600px) {
   .save-bar__row {
     gap: var(--s-3);
@@ -110,5 +110,8 @@
   }
   .page-frame:has(.save-bar) + .page-frame__foot {
     margin-bottom: var(--m-foot-row);
+  }
+  .page-frame:has(.save-bar--stacked) + .page-frame__foot {
+    margin-bottom: calc(2 * var(--m-foot-row));
   }
 }

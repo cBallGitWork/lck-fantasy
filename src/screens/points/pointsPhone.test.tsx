@@ -38,6 +38,6 @@ test("Slots view: Overall is in Leagues, under the bench, and a bench player's w
   const shut = html(<PointsPage view="slots" data={FINAL} />);
   expectInOrder(plain(shut), ["Average", "Perfect score", "TopHLE Zeus", "Bench", "1 Mid KT Bdd", "2 Jungle KT Cuzz", "Overall"]);
   const bench = html(<PointsPage view="slots" data={FINAL} open="Bdd" />).split('class="slot-bench"')[1]!;
-  expect(bench).toMatch(/points__bench-cell--open" aria-expanded="true"/);
+  expect(bench).toMatch(/rift-bench-row--open" aria-expanded="true"/);
   expectInOrder(plain(`<i>${bench}`), ["KT Bdd", "Full card", "KT Cuzz"]);
 });

@@ -10,6 +10,8 @@ Your gameweek: what each of your players scored. Reached from **Points** in the 
 
 **Changed by Craig, 25 Dec 2026**, after his "this could be our USP, a quality rift view": Rift view is back as the page's first view, Slots view is the second, and each section's head stands on a band and each group on a strip ([plate.md](../../plate.md), Parts). On the tile: "I like the team name ahead of player, remove that little strip on rift tile". Rules 17 to 23 are new.
 
+**Approved:** Craig, 26 Dec 2026, "Approve and build it": Rift view's other states, eight pictures at 1440 and at 390, in the LCK. Rules 24 to 30 are new. The LEC's are the same in its palette.
+
 History: first drawn 14 to 17 Nov 2026; redrawn and approved 27 Nov 2026 ("Yes, save both": Points, and the player card it shares with Transfers), after the card round of that day.
 
 | File | Shows |
@@ -20,6 +22,19 @@ History: first drawn 14 to 17 Nov 2026; redrawn and approved 27 Nov 2026 ("Yes, 
 | `390-lec.png`, `page.html?r=lec` at 390 | The same in the LEC |
 | `1440-slots.png`, `1440-slots-lec.png`, `page.html?v=slots` | Slots view at 1440, both regions |
 | `390-slots.png`, `390-slots-lec.png` | Slots view on a phone: the Captain's row open, his week under it |
+
+Rift view's other states, each `1440-rift-<state>.png` and `390-rift-<state>.png`, drawn by `page.html?s=<state>`:
+
+| State | Shows |
+|---|---|
+| `live` | A week in play: T1 v DK in game 2, GEN v HLE still to come |
+| `bench` | A bench player tapped, his points not counting |
+| `bench-none` | A bench player with no games tapped |
+| `coach` | The coach tapped |
+| `sub` | An auto-sub: Siwoo played no game, bench 1 neither, so bench 2 plays Flex |
+| `double` | Double Captain |
+| `hit` | A week with a points hit |
+| `three` | A player with three series |
 
 ## Drawn before the reskin
 
@@ -42,7 +57,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 ## What binds
 
-Rules 3 to 6 and 13 to 14 are Slots view; 17 to 23 are Rift view and the bands. The rest are both.
+Rules 3 to 6 and 13 to 14 are Slots view; 17 to 23 are Rift view and the bands; 24 to 30 its other states. The rest are both.
 
 1. **Head, left:** `Points` and the team's name beside it. Under them Overall on one line: the tier's crest, `Overall`, the tier, the rank as a plain number, its move on a chip. From the season's second split, your rank in the split being played stands on a second line under it ([picture](../leagues/split-rank.png); Craig, 24 Dec 2026). Under that both tier gaps, `≈6 pts to Diamond IV` and `≈5 pts clear of Emerald II`, the number alone in bold.
 2. **Head, right:** the week's name between ‹ and › as two outlined 44px keys, off at Week 1 and at the latest week. Under it the week's total, bare (`109`), on the region's backdrop; `Final` on a filled chip under the figure, `Not final` until the week is; Average at its left, Highest › and then Perfect score at its right, the three words and the three figures each on one line (Perfect score: Craig, 25 Dec 2026). Perfect score is the most a team could have scored that week ([spec/12](../../../../spec/12-pages.md), Perfect score); it is not a link.
@@ -72,6 +87,13 @@ Rules 3 to 6 and 13 to 14 are Slots view; 17 to 23 are Rift view and the bands. 
 21. **On a phone, Rift view's head is short** so the Rift starts high: the total with Average at its left, Highest and Perfect score stacked at its right. Overall and both gaps move under the bench.
 22. **On a phone the Rift runs edge to edge.** A tile is the shirt on a faint dark panel, the code and name, and the total; Flex and Coach add their icon. No opponents and no role names. Straight under the Rift: the tapped player's week, a row a series, shut, a tap opening its games; Full card; then Bench.
 23. **A won game is a solid square, a lost one an outline**, in both views, in ink.
+24. **A week in play:** `Not final` under the total, then `3 live · 4 to play`, then the live mark, `T1 v DK, game 2` and Watch ›. A starter with a series to come is to play, not played. The mark is a dark chip with a dot (plate.md). The head grows for these lines; Overall and its gaps stay at the top.
+25. **A live tile** has a dot and `Live` after his total: in line at 1440, at the foot's right end on a phone. One with a series to come reads `8, v GEN`; on a phone his total alone.
+26. **A live series** has the live mark before its score (`1–0`); its live game has a dot and `Live` where `W` or `L` goes, and its clock after the champion. In the week's series a live one has the mark under its score, one to come its time in place of a result.
+27. **Any player but the Captain** has no Captain row: Full card › sits in his head, before his total. A coach's games have no champion and no `K D A`, and each series ends with `Series win +3` or `Series loss −1`.
+28. **A bench player tapped** has his row framed. While his points don't count, every figure of his is in quiet ink. With no games his week is his head alone, `Didn't play` and a dash.
+29. **An auto-sub** stands in the slot he fills, as on FPL, and the starter he replaced takes his place on the bench. Both have the swap mark: beside the slot's name at 1440, on the shirt on a phone.
+30. **Under Double Captain** both Captains wear the C and the working reads `22 × 2`. **A points hit** is one line under `Final`: `−6 pts · 1 extra transfer`. **A third series** is a third block, and Bench moves down for it.
 
 Changed by the reskin:
 
@@ -103,12 +125,9 @@ None. The spec has Rift view and Slots view on Points (Craig, 25 Dec 2026).
 
 ## Not drawn
 
-- A week in play: `Not final`, the `4 played · 1 live · 1 to play` line, the live game with Watch ›, a slot's `7, v GEN`, a series' `Live` and score so far or its time. Their facts are the 27 Nov 2026 picture's.
-- The coach tapped and a bench player tapped (drawn before the reskin, above); a week with three series.
-- A phone with every row closed, as the page arrives.
 - Week 1 (‹ off); a week before anyone has scored (Average as a dash); a week with no Flop row.
-- A buff on: Double Captain, an auto-sub.
-- Rift view in any of the states above. They are drawn before it is built.
+- Slots view in the states rules 24 to 30 draw: the same facts, laid out as rules 3 to 6 and 13 to 14.
+- A phone's Slots view with every row closed, as the page arrives.
 
 ## Placeholders
 

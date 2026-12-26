@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DOT, firstClick, FootPlayer, formatWon, LinkGo, NONE, oneDecimal, OutlinedKey, orNone, pct, PlayerName, pointsOrNone, PriceMove, QuietMark, ShirtTile, WON_PER_M } from "../../parts";
+import { DOT, firstClick, FootPlayer, formatWon, LinkGo, NONE, oneDecimal, OutlinedKey, orNone, pct, PriceMove, QuietMark, WON_PER_M } from "../../parts";
 import { cardGo } from "../../paths";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import type { ListPlayer, SquadPlayer } from "./plan";
@@ -18,7 +18,7 @@ interface CardProps {
   onKey: () => void;
 }
 
-/** His one key and the link to his full card: what the strip ends with, and all a phone's foot row holds. */
+/** His one key and the link to his full card: what the card ends with, and all a phone's foot row holds. */
 function Keys({ player: p, does, onKey }: CardProps) {
   return (
     <>
@@ -30,7 +30,7 @@ function Keys({ player: p, does, onKey }: CardProps) {
   );
 }
 
-/** One figure on the strip, its name over it. */
+/** One figure on the card, its name over it. */
 const Figure = ({ label, className, children }: { label: string; className?: string; children: ReactNode }) => (
   <div className={className}>
     <dt>{label}</dt>
@@ -43,10 +43,11 @@ const nextLine = (next3: readonly { opponent: string }[], thisWeek: number) =>
   [next3.slice(0, thisWeek), next3.slice(thisWeek)].map((part) => part.map((one) => one.opponent).join(", ")).filter(Boolean).join(DOT) || NONE;
 
 /**
- * The player's card, one strip under the bench as wide as the squad (approved/transfers/, What binds 14): his shirt,
- * team bar, code and name, Full card › and his one key; then one of yours has what he sells for, what he cost and his
- * price now, anyone else his price, each with its last move; past a rule Points, Form, Owned and Next 3, which goes
- * where there is no room. `series` is his next 3 off the server, `thisWeek` how many of them are this week's. Not drawn on a phone.
+ * The player's card, open under his row in the squad or the list, which has his name, price, points and week
+ * (approved/transfers/, What binds 14): one of yours has what he sells for, what he cost and his price now, anyone else his
+ * price, each with its last move; then what his row leaves out, Form and Owned in the squad, and his next 3, which goes
+ * where there is no room; then Full card › and his one key. `series` is his next 3 off the server, `thisWeek` how many of
+ * them are this week's. Not drawn on a phone.
  */
 export function TransferCard({ facts, series, thisWeek, ...props }: CardProps & { facts?: CardFacts; series?: CardSeriesFacts; thisWeek: number }) {
   const { team, name, priceWon, stats, bought } = props.player;
@@ -54,13 +55,6 @@ export function TransferCard({ facts, series, thisWeek, ...props }: CardProps & 
   const next3 = (series ?? facts)?.next3 ?? [];
   return (
     <section className="transfers__card" aria-label={`${team} ${name}`}>
-      <ShirtTile team={team} size="strip" className="transfers__card-shirt" />
-      <div className="transfers__card-who">
-        <PlayerName team={team} name={name} />
-      </div>
-      <div className="transfers__card-keys">
-        <Keys {...props} />
-      </div>
       <dl className="transfers__card-figures">
         {bought && (
           <>
@@ -74,11 +68,17 @@ export function TransferCard({ facts, series, thisWeek, ...props }: CardProps & 
           {formatWon(bought?.nowWon ?? priceWon)}
           {move !== undefined && <PriceMove money={move / WON_PER_M} asMoney className="transfers__card-move" />}
         </Figure>
-        <Figure label={WORDS.points}>{pointsOrNone(stats?.points)}</Figure>
-        <Figure label={WORDS.form}>{orNone(stats?.form ?? null, oneDecimal)}</Figure>
-        <Figure label={WORDS.owned}>{orNone(stats?.ownedPct ?? null, pct)}</Figure>
+        {props.does === "sell" && (
+          <>
+            <Figure label={WORDS.form}>{orNone(stats?.form ?? null, oneDecimal)}</Figure>
+            <Figure label={WORDS.owned}>{orNone(stats?.ownedPct ?? null, pct)}</Figure>
+          </>
+        )}
         <Figure label={WORDS.next3}>{nextLine(next3, thisWeek)}</Figure>
       </dl>
+      <div className="transfers__card-keys">
+        <Keys {...props} />
+      </div>
     </section>
   );
 }

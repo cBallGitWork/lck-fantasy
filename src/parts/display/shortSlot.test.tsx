@@ -278,21 +278,9 @@ describe("what Transfers adds to the slot and the card (approved/transfers/, Wha
     expect(cssRule(css("EmptySlot"), ".empty-slot")).toContain("min-height: var(--m-slot-empty);");
   });
 
-  test("a tag stands across his tile's foot, with who he is for, and his season's points by his name", () => {
-    const slot = <StarterSlot {...faker} short brief pts="55 pts" tag={<>Buying<i> for Canyon</i></>} />;
-    expectInOrder(text(slot), ["Buying for Canyon", "55 pts"]);
+  test("a tag stands across his tile's foot, and his season's points by his name", () => {
+    const slot = <StarterSlot {...faker} short brief pts="55 pts" tag="Buying" />;
+    expectInOrder(text(slot), ["Buying", "55 pts"]);
     expect(html(<StarterSlot {...faker} short brief />)).not.toMatch(/starter-slot__(going|pts)/);
-  });
-
-  test("a brief slot says both series on one line on a desk, with no crest; a phone keeps them by day, each width hiding the other's", () => {
-    const slot = <StarterSlot {...faker} short brief series={[{ day: "Wed", opponent: "KT" }, { day: "Sat", opponent: "GEN" }]} />;
-    expect(html(slot)).toContain('<p class="starter-slot__against">v <b>KT, GEN</b></p>');
-    expect(html(slot)).not.toContain('alt="T1 crest"');
-    expect(html(<StarterSlot {...faker} short brief series={[]} />)).not.toContain("starter-slot__against");
-    const sheet = css("StarterSlot");
-    const byDay = ".starter-slot .starter-slot__against + .starter-slot__series";
-    const phone = sheet.slice(sheet.indexOf("@media (max-width: 600px)", sheet.indexOf("/* Transfers'")));
-    expect([cssRule(sheet, byDay), cssRule(phone, ".starter-slot .starter-slot__against")]).toEqual([expect.stringContaining("display: none;"), expect.stringContaining("display: none;")]);
-    expect(cssRule(phone, byDay)).toContain("display: flex;");
   });
 });

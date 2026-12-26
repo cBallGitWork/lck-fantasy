@@ -1,7 +1,7 @@
 /* Transfers (docs/design/approved/transfers/), every value a token. The phone is the theme's `measure.phone`, the
    narrow window its `measure.narrow` and the top bar's wrap its `measure.barWrap` (a media query can't read a token). */
 
-/* The work area, under a heavy rule the page's width: the money, the starters and the bench at the left; at the
+/* The work area, under a heavy rule the page's width: the money and the squad at the left; at the
    right, past a thin rule, the player list (What binds 8); under both, across the page, the week's confirms. The list has nearly half the page, and past the squad's widest all the rest. */
 .transfers__work {
   display: flex;
@@ -13,8 +13,6 @@
   border-top: var(--m-rule-bold) solid var(--ink);
 }
 .transfers__stage {
-  --m-slot-tile-short: clamp(var(--m-transfers-tile), min(calc(100vh - var(--m-transfers-rest)), calc(var(--share-transfers-tile) * 100vw)), var(--m-transfers-tile-tall));
-  --m-slot-shirt-short: min(calc(var(--m-slot-tile-short) - var(--s-1)), 96%);
   flex: 1 1 0;
   min-width: 0;
   container-type: inline-size;
@@ -94,21 +92,12 @@
   margin-top: var(--s-2);
 }
 
-/* The starters and the bench (What binds 1) are the shared row and strip, drawn close (SlotRow.css). */
-/* A slot, with what is said about it over its head; it comes into the window clear of the foot. */
-.transfers__slot {
-  position: relative;
-  display: grid;
-  min-width: 0;
+/* One of the nine, a row on a desk and a slot on a phone, comes into the window clear of the foot. */
+.transfers__slot,
+.transfers__squad .transfers__row {
   scroll-margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone) + var(--s-4));
 }
-.transfers__slot > :nth-child(2) {
-  position: absolute;
-  bottom: calc(100% - var(--s-7));
-  left: 50%;
-  z-index: 3;
-  width: max-content;
-  translate: -50%;
+.transfers__slot-warned {
   padding: var(--s-2);
   font-size: var(--size-sub);
 }
@@ -502,44 +491,34 @@
   font-size: var(--size-body);
   font-weight: var(--w-bold);
 }
-/* The player's card (What binds 14): one strip under the bench, his name and keys over his figures. */
+/* The player's card (What binds 14), open under his row: one line of figures, then his keys. */
 .transfers__card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "shirt who keys"
-    "shirt figures figures";
-  column-gap: var(--s-4);
-  min-height: var(--m-transfers-strip);
-  margin-top: var(--s-3);
-  padding-right: var(--s-3);
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--s-4);
+  container-type: inline-size;
+  min-width: 0;
+  padding: 0 var(--s-3);
   background: var(--strip);
-}
-.transfers__card-shirt {
-  grid-area: shirt;
-  min-height: var(--m-transfers-strip);
-}
-.transfers__card-who {
-  grid-area: who;
-  align-self: center;
 }
 .transfers__card-keys {
   display: flex;
-  grid-area: keys;
+  flex: none;
   align-items: center;
-  gap: var(--s-5);
+  gap: var(--s-4);
 }
 /* One line: what has no room on it, Next 3 first, goes. */
 .transfers__card-figures {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
-  grid-area: figures;
   align-items: flex-end;
   gap: var(--s-7) clamp(var(--s-2), calc((100cqw - var(--m-transfers-close)) / 8), var(--s-5));
   height: var(--m-transfers-figures);
   overflow: hidden;
+  min-width: 0;
   padding: var(--s-1) 0;
-  border-top: var(--m-rule) solid var(--rule);
   white-space: nowrap;
 }
 .transfers__card-figures dt {
@@ -1009,11 +988,6 @@
   }
   .transfers__reset {
     padding: 0;
-  }
-  .transfers__slot > :nth-child(2) {
-    position: static;
-    width: auto;
-    translate: none;
   }
   .transfers__done {
     flex-wrap: wrap;

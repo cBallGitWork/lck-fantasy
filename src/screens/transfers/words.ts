@@ -100,6 +100,9 @@ export const buffOn = (name: string) => `${name} on`;
 /** `Bench 1`: a sold bench place, for a reader. */
 export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
 
+/** `1 · Mid`: a bench player's order and his role. */
+export const benchPlays = (order: number, role: string) => `${order}${DOT}${role}`;
+
 /** `Flex · Top`: the Flex's slot, with the role he plays. */
 export const flexPlays = (flex: string, role: string) => `${flex}${DOT}${role}`;
 

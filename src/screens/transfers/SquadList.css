@@ -1,0 +1,144 @@
+/* The squad as a list on a desk (approved/transfers/, What binds 1 to 4). Its heads stand on the band, over the same
+   columns as its rows: the place, the shirt, the name, then price, points and the week. The place is its icon over its
+   words where the column beside the list is narrow. */
+.transfers__squad-title {
+  position: relative;
+  margin-top: 0;
+}
+.transfers__squad-heads,
+.transfers__mine,
+.transfers__row.transfers__row--sold {
+  display: grid;
+  grid-template-columns: clamp(var(--m-transfers-place-close), calc((100cqw - var(--m-transfers-close)) * 999), var(--m-transfers-place)) var(--m-target-phone) minmax(0, 1fr) var(--m-transfers-col-price) var(--m-transfers-squad-points) clamp(var(--m-transfers-col-series-close), calc((100cqw - var(--m-transfers-close)) * 999), var(--m-transfers-col-series));
+  align-items: center;
+  column-gap: var(--s-1);
+}
+.transfers__squad-heads {
+  position: absolute;
+  inset: auto 0 var(--s-2);
+  padding-right: calc(var(--m-quiet-key) + var(--s-2));
+  font-family: var(--font-sans);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  letter-spacing: 0;
+  text-align: right;
+  text-transform: none;
+  pointer-events: none;
+}
+.transfers__squad-heads > :first-child {
+  grid-column: 4;
+}
+.transfers__squad-heads > :last-child {
+  padding-left: var(--s-2);
+  text-align: left;
+}
+.transfers__mine {
+  min-width: 0;
+  min-height: var(--m-target-phone);
+  padding: 0;
+  text-align: right;
+}
+.transfers__mine > b {
+  font-weight: var(--w-heavy);
+}
+.transfers__place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-1);
+  padding-left: var(--s-2);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-align: left;
+  text-transform: uppercase;
+}
+/* With no room beside the icon every role goes under it, the short ones too. */
+.transfers__place > span {
+  flex: 1 0 var(--s-7);
+}
+.transfers__place > svg {
+  flex: none;
+  width: var(--m-target);
+  height: var(--m-target);
+}
+.transfers__mine-shirt {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.transfers__person {
+  display: grid;
+  gap: var(--m-rule-heavy);
+  justify-items: start;
+  min-width: 0;
+  padding-left: var(--s-1);
+  text-align: left;
+}
+/* What is happening to him, `Selling` or `Buying for Canyon`, on the band's colour. */
+.transfers__chip {
+  padding: 0 var(--s-1);
+  background: var(--band);
+  color: var(--band-ink);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+}
+.transfers__series {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-left: var(--s-2);
+}
+.transfers__one-series {
+  display: grid;
+  grid-template-columns: 2.4em var(--m-crest-cell) auto;
+  align-items: center;
+  justify-content: start;
+  column-gap: var(--s-1);
+  font-size: var(--size-label);
+  white-space: nowrap;
+}
+.transfers__one-series > :nth-child(2) {
+  justify-self: center;
+}
+.transfers__day {
+  color: var(--quiet);
+  font-weight: var(--w-semi);
+  text-align: left;
+}
+/* Sold: the whole row dashed, the page's one dashed line; `+` in the shirt's place, `Selling` after his name. */
+.transfers__row.transfers__row--sold {
+  grid-template-columns: clamp(var(--m-transfers-place-close), calc((100cqw - var(--m-transfers-close)) * 999), var(--m-transfers-place)) var(--m-target-phone) minmax(0, 1fr) auto;
+  min-height: var(--m-target-phone);
+  padding-right: var(--s-2);
+  border-bottom-color: transparent;
+  outline: var(--m-rule-heavy) dashed var(--quiet);
+  outline-offset: calc(-1 * var(--m-rule-heavy));
+}
+/* The one the list is filling is framed, in the dashes' place. */
+.transfers__row.transfers__row--sold.transfers__row--shown {
+  outline-color: transparent;
+}
+.transfers__row > .transfers__fill {
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+}
+.transfers__row--sold > .transfers__person {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.transfers__bench {
+  display: flex;
+  align-items: center;
+  min-height: var(--m-transfers-bench);
+  padding: 0 var(--s-4);
+  background: var(--strip);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+}

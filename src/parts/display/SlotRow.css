@@ -36,6 +36,71 @@
   min-width: 0;
   border-left: var(--m-rule) solid var(--rule);
 }
+/* `close`, beside a list half the page wide (Transfers): the slots are narrower than Home's, so the role's icon, the price
+   and the key step down with the slot, and the key runs to its edge. */
+.slot-row--close {
+  --m-slot-brief: 0rem;
+  --m-quiet-key: clamp(var(--m-close-key-min), calc(var(--share-close-key) * 100cqw), var(--s-7));
+  --share-slot-price: var(--share-close-price);
+}
+:is(.slot-row--close, .slot-bench--close) > div .starter-slot__role {
+  gap: var(--s-1);
+  padding: 0 var(--s-1);
+}
+:is(.slot-row--close, .slot-bench--close) > div .starter-slot__icon {
+  max-width: clamp(var(--m-close-icon), calc(var(--share-close-icon) * 100cqw), var(--m-target));
+  max-height: clamp(var(--m-close-icon), calc(var(--share-close-icon) * 100cqw), var(--m-target));
+}
+:is(.slot-row--close, .slot-bench--close) > div .starter-slot__figures {
+  margin-right: 0;
+  margin-left: clamp(var(--s-1), calc((100cqw - var(--s-7) * 2) * 999), var(--s-2));
+}
+/* A long name breaks at its own capital or space, never into the slot beside it. */
+.slot-row--close > div .starter-slot__name {
+  white-space: normal;
+}
+.slot-row--close > div .empty-slot {
+  container-type: inline-size;
+}
+.slot-bench--close {
+  --m-slot-bench-row: var(--m-close-bench-row);
+  --m-slot-bench-tile: var(--m-close-bench-tile);
+  --m-quiet-key: var(--m-close-key-bench);
+  --share-slot-price: var(--share-close-bench-price);
+}
+.slot-bench--close .slot-bench__name {
+  padding: 0 var(--s-2);
+}
+.slot-bench--close > div .starter-slot--bench {
+  column-gap: var(--s-1);
+  padding-right: 0;
+}
+.slot-bench--close > div .starter-slot--bench .starter-slot__order {
+  margin-right: 0;
+}
+.slot-bench--close > div .starter-slot--bench .starter-slot__team {
+  padding-left: 0;
+}
+.slot-bench--close > div .starter-slot--bench .starter-slot__names {
+  gap: var(--s-1);
+}
+/* A bench name has the line to itself, as far as the key; the price stands under it, so the longest is never cut. */
+.slot-bench--close > div .starter-slot--bench .starter-slot__who {
+  grid-row: 1;
+  grid-column: 3 / -1;
+  margin-right: calc(var(--m-quiet-key) + var(--s-1));
+}
+.slot-bench--close > div .starter-slot--bench .starter-slot__figures {
+  align-self: stretch;
+}
+.slot-bench--close > div .starter-slot--bench .starter-slot__figures b {
+  align-self: flex-end;
+  margin-bottom: var(--s-3);
+}
+/* One bought and not yet confirmed is tinted too, so his bar can't pass for a rule. */
+:is(.slot-row--close, .slot-bench--close) > div .starter-slot--marked {
+  background: var(--bar);
+}
 @media (max-width: 1000px) {
   .slot-row__slots {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -66,5 +131,19 @@
   }
   .slot-bench__rows > .starter-slot--bench:nth-child(n) {
     border-top: var(--m-rule) solid var(--rule);
+  }
+  :is(.slot-row--close, .slot-bench--close) > div .starter-slot__figures {
+    margin-left: 0;
+  }
+  .slot-bench--close > div .starter-slot--bench .starter-slot__who {
+    grid-area: who;
+    margin-right: 0;
+  }
+  .slot-bench--close > div .starter-slot--bench .starter-slot__figures b {
+    align-self: center;
+    margin-bottom: 0;
+  }
+  .slot-bench--close .slot-bench__name {
+    padding: 0 var(--s-4);
   }
 }

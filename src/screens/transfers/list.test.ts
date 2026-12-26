@@ -34,6 +34,7 @@ describe("the list", () => {
     expect(names(PICTURE_PLAN, { search: "cl" })).toEqual(["Clozer", "Clear"]);
     expect(names(PICTURE_PLAN, { team: "BRO" })).toEqual(["Clozer", "Pollu"]);
     expect(names(PICTURE_PLAN, { sort: "price" }).slice(0, 2)).toEqual(["Chovy", "Oner"]);
+    expect(names(PICTURE_PLAN, { sort: "form" }).slice(0, 2)).toEqual(["Chovy", "Keria"]);
   });
 
   test("Next is both of the week's opponents in the order played, no day (Craig, 26 Nov 2026)", () => {

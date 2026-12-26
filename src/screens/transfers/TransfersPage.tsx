@@ -205,7 +205,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const draft = all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter(isMade).length) }));
 
   return (
-    <PageFrame screen="transfers" active="transfers" account={props.account}>
+    <PageFrame wide screen="transfers" active="transfers" account={props.account}>
       <DeadlineHead title={WORDS.title} week={props.week} local={deadline.local} countdown={deadline.countdown} wide>
         <LinkGo go={{ to: PATHS.priceChanges }}>{WORDS.priceChanges}</LinkGo>
       </DeadlineHead>
@@ -228,7 +228,7 @@ export function TransfersPage(props: TransfersPageProps) {
           </div>
           <Starters {...squadProps} title={`${props.week} lineup`} />
           <Bench {...squadProps} />
-          {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} {...cardKey(card)} />)}
+          {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} thisWeek={fixtures[card.team]?.length ?? 0} {...cardKey(card)} />)}
         </div>
         <div className="transfers__side">
           <PlayerList {...props} plan={plan} filters={filters} note={note} tapped={tapped} onFilters={setFilters} onShow={(p) => tap(p.id)} onBuy={buy} />

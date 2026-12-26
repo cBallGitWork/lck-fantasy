@@ -41,6 +41,7 @@ export function PageFrame({
   flush,
   side,
   wideSide,
+  wide,
   stickMain,
   stackNarrow,
   seriesLive,
@@ -66,6 +67,8 @@ export function PageFrame({
   side?: ReactNode;
   /** Transfers' frame: a 424 side column, and the main column kept on screen while the side scrolls (approved/transfers/). */
   wideSide?: boolean;
+  /** The page fills a window up to the top bar's widest, its head, save bar and foot with it (Transfers). */
+  wide?: boolean;
   /** The main column kept on screen while the side scrolls (Points, approved/points/; Transfers, with `wideSide`). */
   stickMain?: boolean;
   /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team, Transfers). */
@@ -85,7 +88,7 @@ export function PageFrame({
       <TopBar active={active} account={shownAccount} accountOn={accountOn} admin={admin} seriesLive={seriesLive} onLogIn={onLogIn} />
       <OfflineLine />
       <div
-        className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow", flush && "page-frame--flush")}
+        className={cx("page-frame", side !== undefined && "page-frame--two columns", wide && "page-frame--wide", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow", flush && "page-frame--flush")}
         data-screen={screen}
       >
         <main id={MAIN_ID} className="page-frame__main" tabIndex={-1}>

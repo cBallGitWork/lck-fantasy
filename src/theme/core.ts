@@ -49,9 +49,9 @@ const opacity = { mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4, lowered: 0.7
  *  size: a name sized to fill its line is sized from it (approved/profile/). A phone's head total, and Points' over its Rift, as a share of the
  *  window's width. The front door (approved/front-door/): a phone's deadline, its countdown, the countdown with days
  *  in it, and that one beside the page's name on a narrow desk, as shares of the window's width; a list row's code, his name with his price, and its
- *  second line, of the list's. A slot with a key of its own: its words and its price, of the slot's. The landing page (approved/landing/): its name and a crest,
+ *  second line, of the list's. A slot with a key of its own: its words and its price, of the slot's; a close row's price, on the bench too, its key and its role's icon; Transfers' shirt tile, of the window's width. The landing page (approved/landing/): its name and a crest,
  *  of their column's, and a step's name, of its step's. A tile on the Rift, on a phone's and its shirt's box there, of the Rift's side. */
-const share = { displayLetter: 0.72, phoneTotal: 0.21, riftTotal: 62 / 390, doorDue: 0.055, doorCount: 0.135, doorCountLong: 0.075, doorCountBeside: 0.037, doorCode: 0.0508, doorNick: 0.0452, doorFacts: 0.0394, slotWords: 0.1065, slotPrice: 0.1275, landingTitle: 74 / 688, landingCrest: 58 / 688, landingStepName: 16 / 318, weekTile: 116 / 620, weekTilePhone: 88 / 390, weekTileBoxPhone: 56 / 390 } as const;
+const share = { displayLetter: 0.72, phoneTotal: 0.21, riftTotal: 62 / 390, doorDue: 0.055, doorCount: 0.135, doorCountLong: 0.075, doorCountBeside: 0.037, doorCode: 0.0508, doorNick: 0.0452, doorFacts: 0.0394, slotWords: 0.1065, slotPrice: 0.1275, closePrice: 0.14, closeBenchPrice: 0.045, closeKey: 0.32, closeIcon: 0.18, transfersTile: 0.08, landingTitle: 74 / 688, landingCrest: 58 / 688, landingStepName: 16 / 318, weekTile: 116 / 620, weekTilePhone: 88 / 390, weekTileBoxPhone: 56 / 390 } as const;
 
 /** SVG strokes, in the drawing's own units: a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line and a shut section's arrow (approved/home/), and a tier crest's Unranked
  *  ring and the fine rim on its 48 blades (approved/tier-crests/). */

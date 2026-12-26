@@ -22,11 +22,11 @@ type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>[
 
 type Heads = ReadonlyMap<string, CardHead>;
 
-/** A pick as the list shows him, with his season points and owned. */
+/** A pick as the list shows him, with his season points, form and owned. */
 function playerOf(pick: Pick, name: string, priceWon: number, heads: Heads): ListPlayer {
   const id = pageId(pick);
   const head = heads.get(id);
-  return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, ownedPct: head.ownedPct } : null };
+  return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, form: head.form, ownedPct: head.ownedPct } : null };
 }
 
 /** His strip's figures off his full card's head: his price's last move. */
@@ -89,8 +89,8 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
     ...weekFacts(week, zone),
     week: weekName(week.gameweek),
     squad: SQUAD_SLOTS.map((slot) => {
-      const { pick, name, sellsFor } = held.get(pickKey(places[slot]))!;
-      return { ...playerOf(pick, name, sellsFor, heads), slot, ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };
+      const { pick, name, sellsFor, paid, price } = held.get(pickKey(places[slot]))!;
+      return { ...playerOf(pick, name, sellsFor, heads), slot, ...(paid !== null && { bought: { paidWon: paid, nowWon: price } }), ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };
     }),
     players: market.picks.map((pick) => playerOf(pick, pick.name, pick.won, heads)),
     rules: {

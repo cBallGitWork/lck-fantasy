@@ -730,6 +730,50 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
   .bench:not(.side2) { margin: 28px 0 0; padding: 0 16px; border-top: 0; }
   .bench:not(.side2) > .hd { height: 48px; margin: 0 -16px; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 18px; }
 }
+/* The week's other states (?s=): what is under the total, a live game, a coach's games, the bench tapped, an auto-sub */
+.under { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 10px; padding: 0 228px 0 96px; font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+.under .lg-l { display: flex; align-items: center; gap: 10px; }
+.under .lg-l b { font-weight: 800; }
+.lv { display: inline-block; padding: 4px 6px 3px; background: var(--chip); color: var(--ink); font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; font-weight: 800; font-size: 12px; line-height: 1; letter-spacing: 0; }
+.lv i, .rt-lv i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.rt-pts b .rt-lv { margin-left: 6px; font-size: 12px; }
+.rs .lv { margin-right: 8px; vertical-align: 1px; }
+.wl.lvsq { background: none; }
+.g .wl.lvsq { justify-items: start; }
+.g .wl .lv { padding: 5px 0 4px; background: none; font-size: 11px; letter-spacing: -.02em; }
+.g .wl .lv i { width: 5px; height: 5px; margin-right: 2px; }
+.scene.long > .who { justify-content: flex-start; gap: 22px; }
+.fx.on { height: 50px; }
+.ch small { margin-left: 8px; font-weight: 600; font-size: 13px; }
+.g.co, .gl.co { grid-template-columns: 26px 28px minmax(0, 1fr) 40px; }
+.g.co .ln { grid-column: 3; grid-row: 1; }
+.gl.co .gg { grid-column: 1 / 3; } .gl.co .ln { grid-column: 3; } .gl.co .r { grid-column: 4; }
+.g.co .gp { grid-column: 4; grid-row: 1; }
+.g.co.end .ln { font-weight: 800; }
+.pc.plain .pc-h .full { margin-left: auto; }
+.pc.plain .pc-h .sum { margin-left: 24px; min-width: 64px; justify-content: flex-end; }
+.pc.off .big, .pc.off .sp, .pc.off .gp { color: var(--off-ink); font-weight: 500; }
+.dnp { font-weight: 700; font-size: 15px; }
+.rt-pts b small { font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 0; }
+.subm { display: grid; place-items: center; width: 20px; height: 20px; background: var(--ink); color: var(--on-ink); }
+.rt-role .subm { margin-left: auto; }
+.rt-fld .subm { display: none; }
+.brole .subm { margin-left: 2px; }
+.bench .b.is-tap { box-shadow: inset 0 0 0 3px var(--frame); }
+.fx .t .lv { display: block; width: max-content; margin: 3px auto 0; font-size: 11px; padding: 3px 5px 2px; }
+.fx .t.tm { font-size: 14px; }
+@media (max-width: 700px) {
+  .under { order: 3; padding: 0; margin-top: 14px; gap: 8px; font-size: 14px; }
+  .rt-pts b small:not(.rt-lv) { display: none; }
+  .rt-fld .subm { display: grid; position: absolute; right: 2px; top: 2px; }
+  .rt-pts b .rt-lv { position: absolute; right: 4px; bottom: 5px; margin: 0; font-size: 11px; line-height: 1; }
+  .rt-lv i { width: 6px; height: 6px; margin-right: 3px; }
+  .rt:has(.rt-lv) .rt-pts { align-items: flex-start; padding-left: 8px; }
+  .bench .brole { position: relative; }
+  .bench .brole .subm { position: absolute; left: 100%; bottom: -14px; z-index: 1; margin-left: 10px; }
+  .pc.plain .pc-h .full { display: none; }
+  .pc.plain .pc-h .sum { margin-left: auto; }
+}
 </style>
 </head>
 <body>
@@ -771,7 +815,7 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
   //   yours: three Stars, the Flop, three Killers, each [name, team, points, owned], by points. Owned is the
   //   season's one figure for him (fixes-2.md, and Stats' for the Killers).
   const P = {
-    lck: { week: "LCK Cup Week 3", perfect: 142, prev: "Week 2", next: "Week 4", raw: 22, captains: 36,
+    lck: { week: "LCK Cup Week 3", perfect: 142, prev: "Week 2", after: "Week 4", next: {}, raw: 22, captains: 36,
       gaps: [["≈6", "pts to Diamond IV"], ["≈5", "pts clear of Emerald II"]],
       pts: { Zeus: 14, Canyon: 12, Faker: 33, Ruler: 17, Delight: 8, Siwoo: 9, kkOma: 16, Bdd: null, Cuzz: 9 },
       series: [
@@ -780,7 +824,7 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
       ],
       results: [["Wed", "T1", "HLE", "2–1"], ["Wed", "GEN", "KT", "2–0"], ["Thu", "DK", "NS", "2–0"], ["Thu", "BRO", "DNS", "1–2"], ["Fri", "KT", "BFX", "2–1"], ["Fri", "NS", "KRX", "0–2"], ["Sat", "T1", "DK", "2–0"], ["Sat", "GEN", "HLE", "2–1"], ["Sun", "KRX", "BRO", "2–0"], ["Sun", "BFX", "DNS", "1–2"]],
       yours: { Stars: [["Faker", "T1", 33, "46%"], ["Ruler", "GEN", 17, "38%"], ["kkOma", "T1", 16, "18%"]], Flop: [["Delight", "HLE", 8, "19%"]], Killers: [["Chovy", "GEN", 15, "41%"], ["Peyz", "T1", 13, "33%"], ["Keria", "T1", 12, "47%"]] } },
-    lec: { week: "LEC Winter Week 3", perfect: 135, prev: "Week 2", next: "Week 4", raw: 23, captains: 31,
+    lec: { week: "LEC Winter Week 3", perfect: 135, prev: "Week 2", after: "Week 4", next: {}, raw: 23, captains: 31,
       gaps: [["≈4", "pts to Diamond IV"], ["≈7", "pts clear of Emerald II"]],
       pts: { BrokenBlade: 10, Razork: 8, Caps: 34, Caliste: 21, Mikyx: 8, Larssen: 7, GrabbZ: 8, Vladi: null, Elyoya: 8 },
       series: [
@@ -790,9 +834,61 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
       results: [["Fri", "FNC", "VIT", "2–0"], ["Fri", "SK", "GX", "1–2"], ["Sat", "MKOI", "NAVI", "2–0"], ["Sat", "G2", "KC", "2–0"], ["Sat", "TH", "SHFT", "2–1"], ["Sun", "KC", "MKOI", "2–1"], ["Sun", "G2", "SK", "2–0"], ["Sun", "FNC", "NAVI", "0–2"]],
       yours: { Stars: [["Caps", "G2", 34, "46%"], ["Caliste", "KC", 21, "14%"], ["BrokenBlade", "MKOI", 10, "27%"]], Flop: [["Larssen", "NAVI", 7, "9%"]], Killers: [["Hans Sama", "G2", 16, "31%"], ["Canna", "KC", 13, "16%"], ["Carzzy", "MKOI", 12, "19%"]] } },
   }[H.region];
-  const L = D.lastWeek;
+  const L = Object.assign({}, D.lastWeek);
   const slotOf = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
-  const tapped = D.lineup.find((p) => p.captain);
+  // The week's other states (?s=), the LCK's alone: live, bench, bench-none, coach, sub, double, hit, three.
+  // In every game's points: 1 per 3 kills, 1 per 5 assists and 1 a line that scored, as in the week above.
+  const state = lck ? new URLSearchParams(location.search).get("s") || "" : "";
+  const final = state !== "live";
+  const by = state === "double" ? 2 : 1.5;
+  let seconds = [], hit = "", progress = "", liveGame = "", who = null, subs = [];
+  const CUZZ = [
+    { day: "Wed", opp: "GEN", res: "L 0–2", pts: 4, games: [["Vi", 0, "3/3/7", "First blood", 3, 1], ["Sejuani", 0, "1/4/6", "", 1, 1]] },
+    { day: "Fri", opp: "BFX", res: "W 2–1", pts: 5, games: [["Vi", 1, "4/2/8", "First blood", 3, 1], ["Maokai", 0, "2/3/5", "", 1, 0], ["Xin Zhao", 1, "3/1/9", "", 2, 1]] },
+  ];
+  // A coach's game has no champion and no K D A; each of his series ends with its own row.
+  const KKOMA = [
+    { day: "Wed", opp: "HLE", res: "W 2–1", pts: 8, end: ["Series win", "+3"], games: [["", 1, "", "First tower · Most drakes · Quick win", 3, 1], ["", 0, "", "Most drakes", 1, 0], ["", 1, "", "First tower · Most barons", 2, 1]] },
+    { day: "Sat", opp: "DK", res: "W 2–0", pts: 8, end: ["Series win", "+3"], games: [["", 1, "", "First tower · Most drakes", 2, 1], ["", 1, "", "First tower · Most barons · Quick win", 3, 1]] },
+  ];
+  if (state === "live") {
+    // Saturday: T1 v DK in game 2, GEN v HLE next. A game under way is null for won, with its clock.
+    Object.assign(P, { perfect: 110, raw: 17, captains: 21,
+      pts: { Zeus: 8, Canyon: 7, Faker: 25, Ruler: 9, Delight: 5, Siwoo: 6, kkOma: 10, Bdd: null, Cuzz: 9 },
+      next: { Zeus: "GEN", Canyon: "HLE", Ruler: "HLE", Delight: "GEN" },
+      yours: { Stars: [["Faker", "T1", 25, "46%"], ["kkOma", "T1", 10, "18%"], ["Ruler", "GEN", 9, "38%"]], Flop: [["Delight", "HLE", 5, "19%"]], Killers: [["Chovy", "GEN", 8, "41%"], ["Peyz", "T1", 7, "33%"], ["Keria", "T1", 6, "47%"]] } });
+    P.series[1] = { day: "Sat", opp: "DK", live: 1, res: "1–0", pts: 5, games: [["Orianna", 1, "5/1/9", "Gold lead at 15 · First blood", 4, 1], ["Sylas", null, "3/0/2", "", 1, 1, "14:20"]] };
+    P.results = P.results.slice(0, 6).concat([["Sat", "T1", "DK", "1–0", "live"], ["Sat", "GEN", "HLE", "10:30am", "next"], ["Sun", "KRX", "BRO", "8:00am", "next"], ["Sun", "BFX", "DNS", "10:30am", "next"]]);
+    Object.assign(L, { total: 70, average: 48, highest: 97, state: "Not final" });
+    P.liveNow = ["Faker", "Siwoo", "kkOma"]; progress = "3 live · 4 to play"; liveGame = "T1 v DK, game 2";
+  }
+  if (state === "bench") who = "Cuzz";
+  if (state === "bench-none") who = "Bdd";
+  if (state === "coach") who = "kkOma";
+  if (state === "sub") {
+    // Siwoo, the Flex, played no game. Bench 1 played none either, so bench 2 comes on (spec/01, Auto-subs).
+    const flex = D.lineup.find((p) => p.slot === "flex");
+    D.lineup[D.lineup.indexOf(flex)] = { slot: "flex", name: "Cuzz", team: "KT", role: "Jungle" };
+    D.bench[1] = { order: 2, role: "Top", name: "Siwoo", team: "DK" };
+    P.pts.Siwoo = null; subs = ["Cuzz", "Siwoo"]; who = "Cuzz";
+  }
+  if (state === "double") {
+    P.pts.Faker = 44; P.pts.Zeus = 28; seconds = ["Zeus"]; L.total = 134;
+    P.yours.Stars = [["Faker", "T1", 44, "46%"], ["Zeus", "HLE", 28, "31%"], ["kkOma", "T1", 16, "18%"]];
+  }
+  if (state === "hit") { L.total = 103; hit = "−6 pts · 1 extra transfer"; }
+  if (state === "three") {
+    P.series.splice(1, 0, { day: "Fri", opp: "NS", res: "W 2–0", pts: 8, games: [["Galio", 1, "4/0/14", "First blood · Deathless", 5, 1], ["Azir", 1, "5/2/11", "", 3, 1]] });
+    P.raw = 30; P.captains = 41; P.pts.Faker = 45; P.pts.kkOma = 22; L.total = 127; L.average = 88; L.highest = 149; P.perfect = 156;
+    P.results.splice(5, 1, ["Fri", "T1", "NS", "2–0"]);
+    P.yours.Stars = [["Faker", "T1", 45, "46%"], ["kkOma", "T1", 22, "18%"], ["Ruler", "GEN", 17, "38%"]];
+    P.yours.Killers = [["Peyz", "T1", 18, "33%"], ["Keria", "T1", 17, "47%"], ["Chovy", "GEN", 15, "41%"]];
+  }
+  const tapped = [...D.lineup, ...D.bench].find((p) => (who ? p.name === who : p.captain));
+  const seriesOf = { Cuzz: CUZZ, kkOma: KKOMA, Bdd: [] }[tapped.name] || P.series;
+  const counts = !D.bench.includes(tapped), isCoach = tapped.slot === "coach";
+  const swap = `<span class="subm" role="img" aria-label="Auto-sub"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"/></svg></span>`;
+  const liveChip = `<span class="lv"><i></i>Live</span>`;
 
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -858,38 +954,39 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
 
   // The head. The week sits between a pair of quiet outlined keys; Week 3 is the latest week with points, so the
   // key after it is off. The total is bare, Final under it, Average and Highest either side; Highest is one cell.
-  const scene = `<section class="scene">
+  const scene = `<section class="scene${progress || hit ? " long" : ""}">
     <div class="who">
       <div class="ttl"><h1>Points</h1><span class="tn">${D.account}</span>${views}</div>
       <div class="overall">${window.tierCrest(D.tier.key, 76)}<span class="lab">Overall</span><span class="t1">${D.tier.name}</span><span class="t2 n">${plain(D.tier.rank)}</span>${mv(D.tier.up, D.tier.move)}</div>
       <div class="gaps">${P.gaps.map((g) => `<span><b class="n">${g[0]}</b> ${g[1]}</span>`).join("")}</div>
     </div>
     <div class="tot">
-      <div class="wkn"><a class="step" href="#" aria-label="${P.prev}">${chev("l", 16)}</a><h2>${P.week}</h2><span class="step off" role="link" aria-disabled="true" aria-label="${P.next}">${chev("r", 16)}</span></div>
+      <div class="wkn"><a class="step" href="#" aria-label="${P.prev}">${chev("l", 16)}</a><h2>${P.week}</h2><span class="step off" role="link" aria-disabled="true" aria-label="${P.after}">${chev("r", 16)}</span></div>
       <div class="status">${backdrop}
         <div class="side"><span>Average</span><b class="n">${L.average}</b></div>
         <div class="total"><b class="n">${L.total}</b><span class="final">${L.state}</span></div>
         <a class="side" href="#"><span class="lnk go">Highest</span><b class="n">${L.highest}</b></a>
         <div class="side perfect"><span>Perfect score</span><b class="n">${P.perfect}</b></div>
-      </div>
+      </div>${progress || hit ? `<div class="under n"><p>${hit || progress}</p>${liveGame ? `<p class="lg-l">${liveChip}<b>${liveGame}</b><a class="lnk go" href="#">Watch</a></p>` : ""}</div>` : ""}
     </div>
   </section>`;
 
   // The tapped player's week. A series is a column; a game is a row. Drawn twice: under the lineup at 1440, under
   // his own row on a phone (the stylesheet shows one). On a phone a series' head row is the tap to its Series page.
-  const game = (g, i) => `<div class="g${g[5] ? "" : " drop"}"><span class="gn">G${i + 1}</span><span class="wl ${g[1] ? "w" : "l"}" aria-label="${g[1] ? "Won" : "Lost"}">${g[1] ? "W" : "L"}</span><span class="ch">${g[0]}</span><span class="kda n">${g[2]}</span><span class="ln">${g[3]}</span><b class="gp n"${g[5] ? "" : ' aria-label="' + g[4] + ', not counted"'}>${g[4]}</b></div>`;
-  const labels = `<div class="gl"><span class="lab gg">Game</span><span class="lab">K D A</span><span class="lab ln">Scored</span><span class="lab r">Pts</span></div>`;
+  const won = (w) => (w === null ? `<span class="wl lvsq">${liveChip}</span>` : `<span class="wl ${w ? "w" : "l"}" aria-label="${w ? "Won" : "Lost"}">${w ? "W" : "L"}</span>`);
+  const game = (g, i) => isCoach ? `<div class="g co${g[5] ? "" : " drop"}"><span class="gn">G${i + 1}</span>${won(g[1])}<span class="ln">${g[3]}</span><b class="gp n">${g[4]}</b></div>` : `<div class="g${g[5] ? "" : " drop"}"><span class="gn">G${i + 1}</span>${won(g[1])}<span class="ch">${g[0]}${g[6] ? `<small class="n">${g[6]}</small>` : ""}</span><span class="kda n">${g[2]}</span><span class="ln">${g[3]}</span><b class="gp n"${g[5] ? "" : ' aria-label="' + g[4] + ', not counted"'}>${g[4]}</b></div>`;
+  const labels = isCoach ? `<div class="gl co"><span class="lab gg">Game</span><span class="lab ln">Scored</span><span class="lab r">Pts</span></div>` : `<div class="gl"><span class="lab gg">Game</span><span class="lab">K D A</span><span class="lab ln">Scored</span><span class="lab r">Pts</span></div>`;
   const oneSeries = (x, fold) => `<div class="ser">
-    <a class="sh" href="#"><span class="lab">${x.day}</span>${crest(x.opp)}<span class="lnk go">v ${x.opp}</span><span class="rs n">${x.res}</span><b class="sp n">${x.pts}</b>${to(fold === true ? "d" : "r")}</a>
-    ${labels}${x.games.map(game).join("")}</div>`;
+    <a class="sh" href="#"><span class="lab">${x.day}</span>${crest(x.opp)}<span class="lnk go">v ${x.opp}</span><span class="rs n">${x.live ? liveChip : ""}${x.res}</span><b class="sp n">${x.pts}</b>${to(fold === true ? "d" : "r")}</a>
+    ${labels}${x.games.map(game).join("")}${x.end ? `<div class="g co end"><span class="ln">${x.end[0]}</span><b class="gp n">${x.end[1]}</b></div>` : ""}</div>`;
   const t = tapped.team;
   const breakdown = (cls) => `<section class="bd ${cls}" aria-label="${t} ${tapped.name}">
     <div class="bh">${tok(t)}
       <div class="nm"><h2><i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${tapped.name}</span></h2><div class="tm2">${crest(t)}${H.ROLE_NAME[tapped.slot]}</div></div>
       <span class="state"><span class="cee" aria-hidden="true">C</span>Captain</span><a class="lnk go full" href="#">Full card</a>
-      <div class="sum"><span class="x"><b class="n">${P.raw}</b> × 1.5</span><b class="big n">${P.pts[tapped.name]}</b><span class="avg"><span>Captains averaged</span><b class="n">${P.captains}</b></span></div>
+      <div class="sum"><span class="x"><b class="n">${P.raw}</b> × ${by}</span><b class="big n">${P.pts[tapped.name]}</b><span class="avg"><span>Captains averaged</span><b class="n">${P.captains}</b></span></div>
     </div>
-    <div class="sers">${P.series.map(oneSeries).join("")}</div>
+    <div class="sers">${seriesOf.map(oneSeries).join("")}</div>
     <a class="bf" href="#"><span>Full card</span>${chev("r", 14)}</a>
   </section>`;
 
@@ -905,7 +1002,7 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
   const bar = `<div class="bar">${lanes.map(slot).join("")}<span class="gapcol"></span>${apart.map(slot).join("")}</div>`;
   // The bench: Home's thin row. His points are quiet because they don't count; with no games it is Didn't play
   // under his name, and a dash where the figure goes.
-  const sub = (p) => { const v = P.pts[p.name]; return `<button class="b${v === null ? "" : " one"}" type="button"><span class="ord">${p.order}</span><span class="brole">${role(slotOf[p.role], 22)}<span class="lab">${p.role}</span></span>${tok(p.team)}<span class="bw">${pl(p.team, p.name)}${v === null ? '<span class="bl">Didn\'t play</span>' : ""}</span><span class="bp"><b class="n"${v === null ? ' aria-label="No points"' : ""}>${v === null ? "–" : v}</b></span></button>`; };
+  const sub = (p) => { const v = P.pts[p.name]; return `<button class="b${v === null ? "" : " one"}${p === tapped ? " is-tap" : ""}" type="button"><span class="ord">${p.order}</span><span class="brole">${role(slotOf[p.role], 22)}<span class="lab">${p.role}</span>${subs.includes(p.name) ? swap : ""}</span>${tok(p.team)}<span class="bw">${pl(p.team, p.name)}${v === null ? '<span class="bl">Didn\'t play</span>' : ""}</span><span class="bp"><b class="n"${v === null ? ' aria-label="No points"' : ""}>${v === null ? "–" : v}</b></span></button>`; };
   const bench = `<div class="bench"><span class="hd">Bench</span>${D.bench.map(sub).join("")}</div>`;
 
 
@@ -922,19 +1019,21 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
   const PH = { top: [48, 56], flex: [342, 56], jng: [90, 180], mid: [195, 180], coach: [48, 334], bot: [248, 334], sup: [342, 334] };
   const ph = (v) => (v / 390 * 100).toFixed(2) + "%";
   const rtile = (p) => `<button class="rt${p === tapped ? " is-pick" : ""}${p.slot === "flex" || p.slot === "coach" ? " apart" : ""}" type="button" style="${field(p.team)};--x:${pct(SPOT[p.slot][0])};--y:${pct(SPOT[p.slot][1])};--px:${ph(PH[p.slot][0])};--py:${ph(PH[p.slot][1])}"${p === tapped ? ' aria-expanded="true"' : ""}>
-      <span class="rt-role">${role(p.slot, 20, plateInk)}<span>${H.ROLE_NAME[p.slot]}</span></span>
-      <span class="rt-fld"><img src="${H.shirt(p.team)}" alt=""><span class="rt-tc"><b>${p.team}</b><span class="rt-ic">${role(p.slot, 18, plateInk)}</span></span>${p.captain ? cee : ""}</span>
+      <span class="rt-role">${role(p.slot, 20, plateInk)}<span>${H.ROLE_NAME[p.slot]}</span>${subs.includes(p.name) ? swap : ""}</span>
+      <span class="rt-fld"><img src="${H.shirt(p.team)}" alt=""><span class="rt-tc"><b>${p.team}</b><span class="rt-ic">${role(p.slot, 18, plateInk)}</span></span>${p.captain || seconds.includes(p.name) ? cee : ""}${subs.includes(p.name) ? swap : ""}</span>
       <span class="rt-name"><i></i><span class="code">${p.team}</span><span class="pname">${p.name}</span></span>
-      <span class="rt-pts"><b class="n">${P.pts[p.name]}</b><span class="vs">v ${vs(p.team)}</span></span>
+      <span class="rt-pts"><b class="n">${P.pts[p.name]}${P.next[p.name] ? `<small>, v ${P.next[p.name]}</small>` : ""}${(P.liveNow || []).includes(p.name) ? '<small class="rt-lv"><i></i>Live</small>' : ""}</b><span class="vs">v ${vs(p.team)}</span></span>
     </button>`;
   const riftMap = `<div class="rift">${window.RIFT_MAP(paint).replace('viewBox="0 0 720 720"', `viewBox="${EDGE} ${EDGE} ${SPAN} ${SPAN}"`)}${D.lineup.map(rtile).join("")}</div>`;
-  const card = `<section class="pc" aria-label="${t} ${tapped.name}">
+  const mine = tapped.captain, pts = P.pts[tapped.name];
+  const card = `<section class="pc${mine ? "" : " plain"}${counts ? "" : " off"}" aria-label="${t} ${tapped.name}">
     <div class="pc-h">${tok(t)}
-      <div class="nm"><h2><i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${tapped.name}</span></h2><div class="tm2">${crest(t)}${H.ROLE_NAME[tapped.slot]}</div></div>
-      <div class="sum"><span class="x"><b class="n">${P.raw}</b> × 1.5</span><b class="big n">${P.pts[tapped.name]}</b><span class="avg"><span>Captains averaged</span><b class="n">${P.captains}</b></span></div>
+      <div class="nm"><h2><i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${tapped.name}</span></h2><div class="tm2">${crest(t)}${tapped.role || H.ROLE_NAME[tapped.slot]}</div></div>
+      ${mine ? "" : `<a class="lnk go full" href="#">Full card</a>`}
+      <div class="sum">${mine ? `<span class="x"><b class="n">${P.raw}</b> × ${by}</span>` : ""}${pts === null ? `<span class="dnp">Didn't play</span>` : ""}<b class="big n">${pts === null ? "–" : pts}</b>${mine ? `<span class="avg"><span>Captains averaged</span><b class="n">${P.captains}</b></span>` : ""}</div>
     </div>
-    <div class="pc-s"><span class="state"><span class="cee" aria-hidden="true">C</span>Captain</span><span class="avg2">Captains averaged<b class="n">${P.captains}</b></span><a class="lnk go full" href="#">Full card</a></div>
-    <div class="sers">${P.series.map((x) => oneSeries(x, true)).join("")}</div>
+    ${mine ? `<div class="pc-s"><span class="state"><span class="cee" aria-hidden="true">C</span>Captain</span><span class="avg2">Captains averaged<b class="n">${P.captains}</b></span><a class="lnk go full" href="#">Full card</a></div>` : ""}
+    <div class="sers">${seriesOf.map((x) => oneSeries(x, true)).join("")}</div>
     <a class="bf" href="#"><span>Full card</span>${chev("r", 14)}</a>
   </section>`;
 
@@ -949,7 +1048,7 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
   // The week's series with each one's result, by day, mirrored about the result as Home's are about the time.
   const days = [];
   P.results.forEach((s) => { let d = days.find((x) => x[0] === s[0]); if (!d) days.push(d = [s[0], []]); d[1].push(s); });
-  const fx = (s) => { const hw = +s[3][0] > +s[3][2]; return `<div class="fx"><span class="c1 h${hw ? "" : " lose"}">${s[1]}</span>${crest(s[1])}<span class="t n">${s[3]}</span>${crest(s[2])}<span class="c1${hw ? " lose" : ""}">${s[2]}</span></div>`; };
+  const fx = (s) => { if (s[4]) return `<div class="fx${s[4] === "live" ? " on" : ""}"><span class="c1 h">${s[1]}</span>${crest(s[1])}<span class="t n${s[4] === "next" ? " tm" : ""}">${s[3]}${s[4] === "live" ? liveChip : ""}</span>${crest(s[2])}<span class="c1">${s[2]}</span></div>`; const hw = +s[3][0] > +s[3][2]; return `<div class="fx"><span class="c1 h${hw ? "" : " lose"}">${s[1]}</span>${crest(s[1])}<span class="t n">${s[3]}</span>${crest(s[2])}<span class="c1${hw ? " lose" : ""}">${s[2]}</span></div>`; };
   const series = `<section class="fold"><div class="head"><h2>${L.week} series</h2><span class="fold-ic">${chev("d", 16)}</span></div>
     ${days.map((d) => `<div class="dayg"><div class="dstrip lab">${d[0]}</div>${d[1].map(fx).join("")}</div>`).join("")}</section>`;
 

@@ -17,7 +17,7 @@ import { Bench, Starters } from "./Squad";
 import { TransferCard, TransferFoot, type CardKey } from "./TransferCard";
 import "./transfers.css";
 import { transfersReady, WORDS } from "./words";
-import { Money, YourTransfers } from "./YourTransfers";
+import { Money, Waiting, YourTransfers } from "./YourTransfers";
 
 /** Why Confirm is off, and until when, in ms: null until the page's data says otherwise. */
 export interface Shut {
@@ -80,10 +80,10 @@ function firstShown(squad: SquadPlayer[], plan: Plan): string | null {
 
 /**
  * Transfers (docs/design/approved/transfers/): the head with the week, the deadline and its countdown; under a heavy
- * rule the money over the seven starters and the bench, and at the right the player list; under both a band with the
- * player's card, the change waiting, the week's confirms and the buffs; and the save bar pinned to the window's foot.
- * On a phone the squad is short rows, then the list, and a tapped player has the foot's one row in his card's place;
- * a second tap on him, or his key, gives the save bar back.
+ * rule the money and the buffs over the seven starters, the bench and the player's card as one strip, and at the right
+ * the player list; under both the week's confirms, shut; and the save bar pinned to the window's foot, with the change
+ * waiting in it. On a phone the squad is short rows, then the list, Your transfers and Confirmed, and a tapped player
+ * has the foot's one row in his card's place; a second tap on him, or his key, gives the save bar back.
  * A confirm refused says why and keeps the plan.
  */
 export function TransfersPage(props: TransfersPageProps) {
@@ -203,7 +203,6 @@ export function TransfersPage(props: TransfersPageProps) {
   /** The tapped player's row in a phone's foot, in his card's place. */
   const tappedCard = tapped && card ? { player: card, ...cardKey(card) } : undefined;
   const draft = all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter(isMade).length) }));
-  const under = card !== undefined || draft.length > 0 || props.confirms.length > 0 || props.buffs !== undefined;
 
   return (
     <PageFrame screen="transfers" active="transfers" account={props.account}>
@@ -212,37 +211,38 @@ export function TransfersPage(props: TransfersPageProps) {
       </DeadlineHead>
       <div className="transfers__work">
         <div className="transfers__stage">
-          <Money bank={bank} free={freeShown(rules, freeLeft(rules, made))} hit={hit} />
+          <div className="transfers__top">
+            <Money bank={bank} free={freeShown(rules, freeLeft(rules, made))} hit={hit} />
+            {props.buffs && (
+              <Buffs
+                buffs={props.buffs}
+                week={props.week}
+                weekHit={weekHit > 0 ? hitPts(weekHit) : undefined}
+                asking={asking}
+                sending={sending}
+                onAsk={setAsking}
+                onBack={() => setAsking(null)}
+                onPlay={(name) => void playBuff(name)}
+              />
+            )}
+          </div>
           <Starters {...squadProps} />
           <Bench {...squadProps} />
+          {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} {...cardKey(card)} />)}
         </div>
         <div className="transfers__side">
           <PlayerList {...props} plan={plan} filters={filters} note={note} tapped={tapped} onFilters={setFilters} onShow={(p) => tap(p.id)} onBuy={buy} />
         </div>
-        {under && (
-          <div className={cx("transfers__under", card === undefined && "transfers__under--bare")}>
-            {card && withSeries(card, (series) => <TransferCard player={card} facts={props.cards[card.id]} series={series} {...cardKey(card)} />)}
-            <div className="transfers__stack">
-              <YourTransfers draft={draft} />
-              <Confirmed week={props.week} confirms={props.confirms} hitPoints={rules.hitPoints} sending={sending} onUndo={undo} />
-              {props.buffs && (
-                <Buffs
-                  buffs={props.buffs}
-                  week={props.week}
-                  weekHit={weekHit > 0 ? hitPts(weekHit) : undefined}
-                  asking={asking}
-                  sending={sending}
-                  onAsk={setAsking}
-                  onBack={() => setAsking(null)}
-                  onPlay={(name) => void playBuff(name)}
-                />
-              )}
-            </div>
+        {(draft.length > 0 || props.confirms.length > 0) && (
+          <div className="transfers__under">
+            <YourTransfers draft={draft} />
+            <Confirmed confirms={props.confirms} hitPoints={rules.hitPoints} sending={sending} onUndo={undo} />
           </div>
         )}
       </div>
       <SaveBar
         aside="pickCard"
+        waiting={draft.length > 0 && <Waiting draft={draft} replacing={plan.replacing} />}
         label={WORDS.saveLabel}
         count={block ?? transfersReady(made)}
         over={tappedCard && <TransferFoot {...tappedCard} />}

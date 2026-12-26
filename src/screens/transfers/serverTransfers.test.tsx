@@ -68,7 +68,7 @@ describe("the page", () => {
 
   test("shows the manager's squad, week and bank on the server's clock, and no made-up figure", async () => {
     const out = await page();
-    expectInOrder(out, ["Week 4", "2d 0h 0m", "Bank₩0.5m", "Free transfers1", "Cost0", "₩9.0m", WORDS.noChanges]);
+    expectInOrder(out, ["Week 4", "2d 0h 0m", "Bank₩0.5m", "Free transfers1", "Cost to confirm0", "₩9.0m", WORDS.noChanges]);
     expect(out).toContain("Sam's Nine");
     expect(out).toContain("Bidi");
     // Faker has points, so the list sorts by them, though Bidi has none yet (#678).
@@ -76,9 +76,9 @@ describe("the page", () => {
     expect(out).not.toMatch(/\d%|kkOma/);
   });
 
-  test("who each player plays shows in his slot, a line a series, and in the list, a dash where his team has none", async () => {
+  test("who each player plays shows in his slot, on one line and by day, and in the list, a dash where his team has none", async () => {
     const out = await page();
-    expect(out).toMatch(/T1 Faker\w{3} v KT\w{3} v HLE₩/);
+    expect(out).toMatch(/T1 Fakerv KT, HLE\w{3} v KT\w{3} v HLE₩/);
     expect(out).toMatch(/DK Siwoo₩/);
     const list = out.slice(out.indexOf("SortPoints"));
     expect(list).toMatch(/NS Kingen₩6\.5m——v BFX/);
@@ -94,7 +94,7 @@ describe("the page", () => {
 
   test("the player bought or sold has his card filled, his series read as he is tapped", async () => {
     const out = await page(`${PATHS.transfers}?${SELL_SEARCH}=faker`);
-    expectInOrder(out, ["Among 2 mids", "Season points21", "1st", "Owned40%", "1st", "Kills per game2.0", "Gold lead at 151", "of 5", "Last 3 series", "KT12", "GEN9", "DK6", "Next 3 series", "HLEWed"]);
+    expectInOrder(out, ["Points21", "Owned40%", "Next 3HLE", "Full card ›", "Put back"]);
   });
 
   test("with no team it goes to pick one, while it loads it shows none, and at the season's end it says so", async () => {
@@ -117,10 +117,10 @@ describe("the server's week as the page's", () => {
     expect(data.squad.find((p) => p.id === "cuzz")).toMatchObject({ name: "Cuzz", slot: "bench2" });
   });
 
-  test("each one's card holds his season as his full card does (#837): his ranks, his price's move and his scoring lines; none of them before he plays", () => {
+  test("each one's strip holds his price's last move as his full card does (#837), none before it moves", () => {
     expect(data.cards).toEqual({
-      faker: { among: 2, pointsRank: 1, ownedRank: 1, priceMoveWon: 500_000, season: { games: 5, kills: 10, deaths: 2, assists: 10, goldLead: 1, soloKills: 0, firstBlood: 0 } },
-      bdd: { among: 2, pointsRank: null, ownedRank: null },
+      faker: { priceMoveWon: 500_000 },
+      bdd: {},
     });
     expect(dataOf(WEEK, MARKET, { schedule: SCHEDULE, stats: null }, ZONE).cards).toEqual({});
   });
@@ -204,11 +204,11 @@ describe("Remake (spec/06; approved/transfers/, What binds 16 to 18)", () => {
   test("the page offers Play; once on, transfers are Unlimited at no cost, and there is no Play or Cancel", async () => {
     const page = async () => plain(await htmlAt(PATHS.transfers, { ...NO_SIGN_IN, signedIn: true }));
     server.week = withRemake();
-    expectInOrder(await page(), [WORDS.buffs, "Remake", "Available", "Play"]);
+    expectInOrder(await page(), [WORDS.buffs, "Remake Play"]);
     server.week = withRemake({ problems: [{ rule: "alreadyUnlimited" }] }, { buff: "Remake", ...withTransfers({ unlimited: true, confirms: [{ confirm: 1, ...made("2027-01-19T09:00:00Z", [siwoo, kingen], [faker, showMaker]) }] }) });
     const on = await page();
-    expectInOrder(on, [`${WORDS.freeTransfers}${WORDS.unlimited}`, `${WORDS.cost}0`, WORDS.free, "Remake", "On this week"]);
-    expect(on.slice(on.indexOf("On this week"))).not.toMatch(/Play|Cancel/);
+    expectInOrder(on, [`${WORDS.freeTransfers}${WORDS.unlimited}`, `${WORDS.cost} ${WORDS.toConfirm}0`, "Remake", "On this week", "Top", WORDS.free]);
+    expect(on.slice(on.indexOf("On this week"), on.indexOf("Top", on.indexOf("On this week")))).not.toMatch(/Play|Cancel/);
   });
 });
 

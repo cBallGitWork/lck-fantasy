@@ -10,8 +10,6 @@ import {
   SIGNED_IN,
   PICK_TEAM_SQUAD,
   playerId,
-  rankAmong,
-  roleCount,
   statsOf,
   STATS_PLAYERS,
   TEAM_CAP,
@@ -23,8 +21,6 @@ import {
 } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
 import { mToWon, sum, timeIn, weekName } from "../../parts";
-import { last3PlayedBy } from "../../fixtures/players";
-import { SEASON_PLAYERS } from "../stats/fixtures";
 import type { CardFacts } from "./card";
 import type { Confirm, Moved } from "./confirm";
 import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
@@ -128,42 +124,14 @@ const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
   { teams: ["DNS", "BFX"], day: "Fri" },
 ];
 
-/** His last three series and his points in each, every page's: T1 v DK so far. */
-const last3Of = (name: string, team: string): CardFacts["last3"] =>
-  last3PlayedBy(name).map(({ series, points }) => ({ points, opponent: opponent(series, team) }));
-
 /** His next 3: the week's series, then Week 5's first. */
 function next3Of(team: string): CardFacts["next3"] {
   const week5 = WEEK5_FIRST.filter((s) => s.teams.includes(team as TeamCode)).map((s) => ({ opponent: s.teams.find((t) => t !== team) ?? team, day: s.day }));
   return [...(FIXTURES[team] ?? []), ...week5].slice(0, 3);
 }
 
-/** A person's card figures: Stats' season lines for a player, his ranks among his role, his series. */
-function cardOf(p: ListPlayer): CardFacts {
-  const row = p.role === "coach" ? undefined : SEASON_PLAYERS.find((s) => s.name === p.name);
-  const line = (key: string) => {
-    const value = row?.lines[key];
-    if (value === undefined) throw new Error(`No ${key} line for ${p.name}`);
-    return value;
-  };
-  return {
-    among: roleCount(p.name),
-    priceMoveWon: statsOf(p.name).move * SEASON_DATA.settings.prices.step || undefined,
-    pointsRank: rankAmong(p.name, (o) => o.points),
-    ownedRank: rankAmong(p.name, (o) => o.ownedPct),
-    season: row && {
-      games: row.games,
-      kills: line("kills"),
-      deaths: line("deaths"),
-      assists: line("assists"),
-      goldLead: line("gd15"),
-      soloKills: line("soloKills"),
-      firstBlood: line("firstBlood"),
-    },
-    last3: last3Of(p.name, p.team),
-    next3: next3Of(p.team),
-  };
-}
+/** A person's strip figures: his price's last move and his next 3. */
+const cardOf = (p: ListPlayer): CardFacts => ({ priceMoveWon: statsOf(p.name).move * SEASON_DATA.settings.prices.step || undefined, next3: next3Of(p.team) });
 
 /** Everything the picture shows, as the page's props. */
 export const TRANSFERS_PICTURE: TransfersPageProps = {

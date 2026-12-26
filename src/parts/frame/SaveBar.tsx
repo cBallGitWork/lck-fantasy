@@ -7,7 +7,8 @@ import "./SaveBar.css";
  * The save bar (approved/pick-team/, What binds 12; plate.md, Rules 28): pinned to the foot of the window, the count
  * of changes, the page's one filled key, then, set apart past a rule, the key that drops them (`No changes`,
  * `Save team`, `Reset`). `aside` where the page keeps a column at its right, that column's measure: the group ends
- * where the main column does, on a window wide enough for the two side by side. On a phone the foot is one row:
+ * where the main column does, on a window wide enough for the two side by side; `waiting` stands at that column's
+ * right end, what the key would confirm (approved/transfers/, What binds 4), and is not drawn in a narrow window. On a phone the foot is one row:
  * `over`, a row of the page's (the tapped player's), stands there in the bar's place.
  */
 export function SaveBar({
@@ -15,6 +16,7 @@ export function SaveBar({
   count,
   apart,
   aside,
+  waiting,
   over,
   children,
 }: {
@@ -25,6 +27,8 @@ export function SaveBar({
   apart?: ReactNode;
   /** The measure of the page's column at the right, beside which the group ends. */
   aside?: MeasureKey;
+  /** What waits to be confirmed, at the bar's right end; the page says it another way in a window narrower than 1000. */
+  waiting?: ReactNode;
   /** A phone's row in the bar's place; not drawn on the desk. */
   over?: ReactNode;
   /** The page's one filled key. */
@@ -37,7 +41,7 @@ export function SaveBar({
         <span className="save-bar__count">{count}</span>
         <span className="save-bar__key">{children}</span>
         {apart !== undefined && <span className="save-bar__apart">{apart}</span>}
-        {aside && <span className="save-bar__aside" style={{ width: measureVar(aside) }} />}
+        {aside && <span className="save-bar__aside" style={{ width: measureVar(aside) }}>{waiting}</span>}
       </div>
     </div>
   );

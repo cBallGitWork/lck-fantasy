@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EmptySlot, firstClick, formatWon, QuietKey, StarterSlot } from "../../parts";
+import { EmptySlot, firstClick, formatWon, QuietKey, SectionHead, StarterSlot } from "../../parts";
 import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, RoleIcon, type PersonRole, type SquadSlot } from "../../rift";
 import type { SlotHolder } from "./lineup";
 import type { Fixture } from "./weekAgainst";
@@ -43,7 +43,7 @@ function SoldSlot({ slot, benchOrder, holders, onFill, onBack }: SquadProps & { 
 }
 
 /**
- * One of the nine (approved/transfers/, What binds 2 and 3): the shared slot with his price and `×` under his series,
+ * One of the nine (approved/transfers/, What binds 2 and 3): the shared slot with both series on one line, then his price and `×`,
  * no C and no news; a sold player's slot is the dashed one. A tap shows his card.
  */
 function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
@@ -54,6 +54,7 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
   return (
     <StarterSlot
       short
+      brief
       {...slotWords(slot, p.role)}
       team={p.team}
       name={p.name}
@@ -85,13 +86,13 @@ export function Starters(props: SquadProps) {
   );
 }
 
-/** The bench under them past a rule (What binds 1): two thin rows side by side, each his order, role, shirt, team and name, both series, price and `×`. */
+/** The bench under them, its head on a band (What binds 1): two thin rows side by side, each his order, role, shirt, team and name, both series, price and `×`. */
 export function Bench(props: SquadProps) {
   return (
     <section className="transfers__bench" aria-labelledby="transfers-bench">
-      <h2 className="transfers__label" id="transfers-bench">
+      <SectionHead band id="transfers-bench" className="transfers__bench-title">
         {WORDS.bench}
-      </h2>
+      </SectionHead>
       <div className="transfers__bench-rows">
         {BENCH_SLOTS.map((slot, i) => (
           <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} />

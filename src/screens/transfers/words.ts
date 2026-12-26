@@ -1,8 +1,8 @@
 // Transfers' words, named once. Every word a player reads on this screen lives here.
 
-import { BACK, DOT, HEADS, plural, SCORING_LINE } from "../../parts";
+import { BACK, DOT, HEADS, plural } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import { LIST_WORDS, rankedAmong, SQUAD_WORDS, type PersonRole } from "../../rift";
+import { LIST_WORDS, SORT_WORDS, SQUAD_WORDS } from "../../rift";
 
 export const WORDS = {
   title: SCREEN_NAME.transfers,
@@ -14,6 +14,8 @@ export const WORDS = {
   /** Free transfers in a week with no limit and no hits. */
   unlimited: "Unlimited",
   cost: "Cost",
+  /** After it over the squad on a desk: `Cost to confirm`. */
+  toConfirm: "to confirm",
   /** The seven slots' name for a screen reader: they have no title. */
   starters: "Starters",
   bench: HEADS.bench,
@@ -52,6 +54,8 @@ export const WORDS = {
   overBudget: "Over budget",
   /** Just after a deadline, while next week loads and prices move. */
   loading: "Next week loading",
+  /** The week's confirms, their band. */
+  confirmedHead: "Confirmed",
   /** Once a confirm goes through. */
   confirmed: "Transfers confirmed",
   /** No empty slot he fits. */
@@ -60,16 +64,9 @@ export const WORDS = {
   /** The card's key for the player just sold. */
   putBack: "Put back",
   fullCard: SQUAD_WORDS.fullCard,
-  seasonPoints: "Season points",
+  points: SORT_WORDS.points,
   owned: HEADS.owned,
-  goldLead: SCORING_LINE.goldLead,
-  soloKills: SCORING_LINE.soloKills,
-  killsPerGame: "Kills per game",
-  deathsPerGame: "Deaths per game",
-  assistsPerGame: "Assists per game",
-  firstBlood: SCORING_LINE.firstBlood,
-  last3: "Last 3 series",
-  next3: "Next 3 series",
+  next3: "Next 3",
   buffs: "Buffs",
   /** Under a buff's sheet (spec/06, Remake): once played it stays. */
   noUndo: "You can't undo this",
@@ -79,9 +76,6 @@ export const WORDS = {
 
 /** `Double Captain on`: why a buff is greyed while another is on this week (approved/transfers/, What binds 16). */
 export const buffOn = (name: string) => `${name} on`;
-
-/** `Among 10 tops`: said once over the card's ranks. */
-export const among = (n: number, role: PersonRole) => `Among ${rankedAmong(n, role)}`;
 
 /** `Flex · Top`: the Flex's slot, with the role he plays. */
 export const flexPlays = (flex: string, role: string) => `${flex}${DOT}${role}`;
@@ -118,8 +112,11 @@ export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
 /** `Buy a Top`: an empty slot's `+`, for a reader. */
 export const buyA = (role: string) => `Buy a ${role}`;
 
-/** `Confirmed · Week 4`. */
-export const confirmedIn = (week: string) => `Confirmed${DOT}${week}`;
+/** `3 transfers · −6 pts`: the week's confirms, on their shut band. */
+export const confirmedCost = (n: number, cost: string) => `${plural(n, "transfer")}${DOT}${cost}`;
+
+/** `and 2 more`: the other changes waiting, after the one the save bar names. */
+export const andMore = (n: number) => `and ${n} more`;
 
 /** Why Confirm stays off between the splits: when transfers open (spec/03). */
 export const opensOn = (when: string) => `Transfers open ${when}`;
@@ -153,7 +150,3 @@ export const FAILED = { confirm: "Couldn't confirm. Try again.", undo: "Couldn't
 
 /** A confirm, an Undo or a buff kept through Log in, said once it has gone through (spec/12). */
 export const DONE = { confirm: WORDS.confirmed, undo: "Transfers undone", play: "Buff played" } as const;
-
-/** `of 10`: the games played, after those with a gold lead at 15. */
-export const ofGames = (games: number) => `of ${games}`;
-

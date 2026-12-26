@@ -15,11 +15,11 @@ export const takesPaleKeyline = (tile: string, keyline: string = color.keyline) 
 /**
  * A team's shirt on a solid tile of the team's colour, at full strength (plate.md, The look), a line round the shirt
  * cut to its own shape. `slot` is a starter's tile, as wide as its slot; `row` the small tile of a bench row and the
- * warning bar, `big` a step bigger for a row that leads its list (Live's players in the series); `card` the square one that leads the short player card; `head` the one that leads a player's week on Points, `face` a side's in Compare, `stats` a player's in Series' stats, as tall as his row, `cell` as big as its cell (the landing page's nine), `week` a starter's in a week on the Rift, on a phone with no colour behind it (WeekRift.tsx). What it is given lies over it: the Captain's C, a player's news. Unseen by a screen reader, as the
+ * warning bar, `big` a step bigger for a row that leads its list (Live's players in the series); `card` the square one that leads the short player card; `head` the one that leads a player's week on Points, `strip` Transfers' card, `face` a side's in Compare, `stats` a player's in Series' stats, as tall as his row, `cell` as big as its cell (the landing page's nine), `week` a starter's in a week on the Rift, on a phone with no colour behind it (WeekRift.tsx). What it is given lies over it: the Captain's C, a player's news. Unseen by a screen reader, as the
  * player's name beside it names him. `played` is a played week's (approved/profile/): a starter's tile is lower, and
  * from a narrow window down every tile is the phone row's, as its slots are rows there.
  */
-export function ShirtTile({ team, size, big = false, played, className, children }: { team: string; size: "slot" | "row" | "card" | "head" | "face" | "stats" | "cell" | "week"; big?: boolean; played?: boolean; className?: string; children?: ReactNode }) {
+export function ShirtTile({ team, size, big = false, played, className, children }: { team: string; size: "slot" | "row" | "card" | "head" | "strip" | "face" | "stats" | "cell" | "week"; big?: boolean; played?: boolean; className?: string; children?: ReactNode }) {
   const colour = teamColour(team);
   const shirt = kitUrl(team);
   return (

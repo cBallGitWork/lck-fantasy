@@ -93,6 +93,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto auto auto 1fr auto;
   align-items: start;
+  min-height: var(--m-slot-brief);
   outline: var(--m-rule-heavy) dashed var(--quiet);
   outline-offset: calc(-1 * var(--m-rule-heavy));
 }
@@ -111,12 +112,13 @@
   margin: 0;
   outline-color: transparent;
 }
+.empty-slot--sold .empty-slot__takes {
+  margin-top: var(--s-3);
+}
 .empty-slot__out {
   --ink: var(--off-ink);
   min-width: 0;
   margin: var(--s-2) var(--s-1) 0;
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
   color: var(--off-ink);
 }
 .empty-slot__out > .player-name {
@@ -173,7 +175,6 @@
   align-self: start;
   margin: 0;
   overflow: hidden;
-  border: 0;
 }
 .empty-slot--sold.starter-slot--bench .empty-slot__out > .player-name {
   flex-wrap: nowrap;
@@ -305,7 +306,6 @@
     align-self: start;
     margin: 0 0 0 var(--s-2);
     overflow: hidden;
-    border: 0;
   }
   .empty-slot--sold .empty-slot__out > .player-name {
     flex-wrap: nowrap;

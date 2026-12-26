@@ -67,6 +67,14 @@
 .shirt-tile--head .shirt-tile__shirt {
   width: var(--m-points-card-shirt);
 }
+/* The card's strip on Transfers (approved/transfers/, What binds 6): as tall as the strip. */
+.shirt-tile--strip {
+  align-self: stretch;
+  width: var(--m-transfers-strip-tile);
+}
+.shirt-tile--strip .shirt-tile__shirt {
+  width: var(--m-transfers-strip-shirt);
+}
 /* As big as its cell (approved/landing/, What binds 5). */
 .shirt-tile--cell {
   flex: 1;

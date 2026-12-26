@@ -268,27 +268,15 @@ describe("what Transfers adds to the slot and the card (approved/transfers/, Wha
     expect(bar).toMatch(/width: var\(--m-rule-bold\);\s*background: var\(--ink\);/);
   });
 
-  const card = (
-    <ShortCard
-      team="NS"
-      name="Kingen"
-      role="Top"
-      price="₩6.5m"
-      rows={[{ label: "Owned", figure: "3%", rank: "5th" }]}
-      pairs={[[{ label: "Kills per game", figure: "2.3" }, { label: "Solo kills", figure: "6" }]]}
-      next={{ label: "Next 3 series", series: [{ opponent: "DNS", day: "Thu" }] }}
-    >
-      {null}
-    </ShortCard>
-  );
-
-  test("the card's pairs are two plain figures a row with no rank, and its next series say the other side and the day", () => {
-    expectInOrder(text(card), ["Owned3%5th", "Kills per game2.3Solo kills6", "Next 3 series", "DNSThu"]);
-    expect(html(card)).toContain('<div class="short-card__pair">');
-    expect(html(card)).toContain('alt="DNS crest"');
-  });
-
-  test("with no last series given the card draws none", () => {
-    expect(html(card)).not.toContain('class="short-card__last"');
+  test("a brief slot says both series on one line on a desk, with no crest; a phone keeps them by day, each width hiding the other's", () => {
+    const slot = <StarterSlot {...faker} short brief series={[{ day: "Wed", opponent: "KT" }, { day: "Sat", opponent: "GEN" }]} />;
+    expect(html(slot)).toContain('<p class="starter-slot__against">v <b>KT, GEN</b></p>');
+    expect(html(slot)).not.toContain('alt="T1 crest"');
+    expect(html(<StarterSlot {...faker} short brief series={[]} />)).not.toContain("starter-slot__against");
+    const sheet = css("StarterSlot");
+    const phone = sheet.slice(sheet.lastIndexOf("@media (max-width: 600px)"));
+    const byDay = ".starter-slot .starter-slot__against + .starter-slot__series";
+    expect([cssRule(sheet, byDay), cssRule(phone, ".starter-slot .starter-slot__against")]).toEqual([expect.stringContaining("display: none;"), expect.stringContaining("display: none;")]);
+    expect(cssRule(phone, byDay)).toContain("display: flex;");
   });
 });

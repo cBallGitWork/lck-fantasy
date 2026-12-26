@@ -10,7 +10,7 @@ const UNLIMITED = { ...TRANSFERS_PICTURE, rules: { ...TRANSFERS_PICTURE.rules, u
 describe("an unlimited week (spec/03, Knockouts; TR-408)", () => {
   test("the money reads Unlimited and Cost 0, and the draft's transfer carries no −6", () => {
     const out = text(<TransfersPage {...UNLIMITED} />);
-    expectInOrder(out, ["Bank₩5.5m", "Free transfersUnlimited", "Cost0", "Your transfers", "DK Siwoo₩11.5m→NS Kingen₩6.5mConfirmed"]);
+    expectInOrder(out, ["Bank₩5.5m", "Free transfersUnlimited", "Cost to confirm0", "Your transfers", "DK Siwoo₩11.5m→NS Kingen₩6.5mConfirmed"]);
   });
 
   test("the confirm sheet reads Unlimited and no cost", () => {
@@ -18,6 +18,6 @@ describe("an unlimited week (spec/03, Knockouts; TR-408)", () => {
   });
 
   test("a regular week still shows the count and the −6", () => {
-    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} />), ["Free transfers0", "Cost−6 pts", "DK Siwoo₩11.5m→NS Kingen₩6.5m−6 ptsConfirmed"]);
+    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} />), ["Free transfers0", "Cost to confirm−6 pts", "DK Siwoo₩11.5m→NS Kingen₩6.5m−6 ptsConfirmed"]);
   });
 });

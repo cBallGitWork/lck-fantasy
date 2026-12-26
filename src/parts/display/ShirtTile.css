@@ -85,10 +85,10 @@
 }
 /* A starter's in a week on the Rift (WeekRift.tsx). */
 .shirt-tile--week {
-  height: var(--m-week-tile-box);
+  height: calc(var(--share-week-tile-box) * 100cqw);
 }
 .shirt-tile--week .shirt-tile__shirt {
-  width: var(--m-week-tile-shirt);
+  width: calc(var(--share-week-tile-shirt) * 100cqw);
 }
 /* A player's in Series' stats (approved/series/, What binds 11): as tall as his row. */
 .shirt-tile--stats {
@@ -143,7 +143,7 @@
 @media (max-width: 600px) {
   .shirt-tile--week {
     align-items: end;
-    height: min(var(--m-week-tile-box-phone), calc(var(--share-week-tile-box-phone) * 100cqw));
+    height: calc(var(--share-week-tile-box-phone) * 100cqw);
     background: none !important;
   }
   .shirt-tile--week .shirt-tile__shirt {

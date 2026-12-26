@@ -74,16 +74,19 @@ function TileBody({ starter, phone, tapped }: { starter: WeekStarter; phone: boo
         </span>
       ) : (
         <span className="week-rift__role">
-          <RoleIcon role={slot} solid unread className="week-rift__icon" />
           {tapped && slot === "flex" ? (
-            <Hint onKey line={HINTS.flex}>
-              {ROLE_NAME[slot]}
+            <Hint onKey line={HINTS.flex} className="week-rift__role-hint">
+              <RoleIcon role={slot} solid unread className="week-rift__icon" />
+              <span className="unseen">{ROLE_NAME[slot]}</span>
             </Hint>
           ) : (
-            ROLE_NAME[slot]
+            <>
+              <RoleIcon role={slot} solid unread className="week-rift__icon" />
+              <span className="unseen">{ROLE_NAME[slot]}</span>
+            </>
           )}
-          {plays && <RoleIcon role={plays} solid className="week-rift__icon week-rift__plays" />}
-          {autoSub && <AutoSubMark className="week-rift__sub" />}
+          {plays && <RoleIcon role={plays} solid className="week-rift__icon" />}
+          {autoSub && <AutoSubMark />}
         </span>
       )}
       <ShirtTile team={team} size="week">
@@ -143,7 +146,7 @@ const tileClass = (slot: SlotKey, chosen: boolean, plan?: PlannedStarter) =>
 
 /**
  * A week on the Rift (docs/design/approved/landing/, What binds 4): the map cut to its playfield, each starter's
- * role, shirt, team and name, and points. A phone's tile is the shirt on a faint panel, only Flex and Coach named.
+ * shirt with his role's icon on its corner, team and name, and points. A phone's tile is the shirt on a faint panel, only Flex and Coach named.
  * With `onTap` each tile is a key: `tapped`, by its slot, is framed. On Points (approved/points/, What binds 18 to 22)
  * nobody is lowered; on Pick Team, each starter with his `plan` (approved/pick-team/, What binds 21 to 24), those the
  * tapped player can swap with are framed with the swap mark and the rest lowered a step.

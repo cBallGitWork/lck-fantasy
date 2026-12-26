@@ -2,7 +2,7 @@
 // each before the gameweek's deadline. Each checks the pure rules (spec/01, 03, 04, 06), then writes
 // the gameweek's picks and what was spent. Real and test managers alike call these and nothing else.
 // The pages call `myWeek`, `confirmTransfers`, `undoTransfers` and `saveTeam` (#814), and Transfers
-// `playBuff` for Remake (#752). Each reads or saves
+// `playBuff` for Remake (#752) and Limitless (#753). Each reads or saves
 // for the signed-in account, read from the sign-in and never from an argument (SQ-809); a test manager,
 // who never signs in, runs the same save for his own account from server code
 // (convex/admin/testManagerDeadline.ts).
@@ -17,11 +17,11 @@ import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { settledGameweeksOf } from "../world/gameweekSettings";
 import { findSeason, marketAt, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
 import { bankAfterTransfers, priceOf, priciestStarter, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
-import { buffProblems, freesTransfers, type BuffProblem } from "./buffs";
+import { buffProblems, freesTransfers, isLimitless, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
 import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
-import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, weekRules, writeWeek } from "./storedWeek";
+import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, rulesUnder, startLimitless, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, writeWeek } from "./storedWeek";
 import { transfersOpen, type TransferGameweek } from "./transfers";
 
 /** Why a save was refused, for the screen to say; never a silent no. */
@@ -54,6 +54,8 @@ export type WeekRefusal =
   | { rule: "overBudget"; bank: number }
   | { rule: "nothingToUndo" }
   | { rule: "notLatestConfirm"; latest: number }
+  /** Limitless is on and the confirm was made before it: its picks are in the squad that comes back (spec/06). */
+  | { rule: "beforeLimitless" }
   /** The lineup holds other picks than the squad. */
   | { rule: "notYourSquad" }
   | { rule: "lineup"; problems: (SquadProblem | ArmbandProblem)[] }
@@ -62,7 +64,7 @@ export type WeekRefusal =
   | { rule: "noSuchBuff"; buff: string }
   | { rule: "buff"; problems: BuffProblem[] }
   | { rule: "noBuffPlayed" }
-  /** Remake is on, and it can't be cancelled (spec/06, Remake). */
+  /** Remake or Limitless is on, and neither can be cancelled (spec/06). */
   | { rule: "buffStays"; buff: string };
 
 export const refuseWeek = refuse<WeekRefusal>;
@@ -126,7 +128,8 @@ async function openedWeek(ctx: MutationCtx, { account, at, season, competition }
     refuseLocked(window, at);
   }
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, window, prices, roster, stored };
+  const played = await playedBuff(ctx, entry._id, gameweek.number, season.settings.buffs);
+  return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, window, prices, roster, stored, limitless: isLimitless(played), rules: rulesUnder(gameweek, played) };
 }
 
 /** Refused while the gameweek's transfers are shut: between the splits, or while it loads (spec/03). */
@@ -152,7 +155,8 @@ export function refuseOverBudget(bank: number | null, raise: number | null) {
 /** Confirm transfers together (spec/03): each pick out sells at his selling price (spec/02, Selling)
  *  and each pick in costs his current one, the bank kept at zero or more (with a stage's raise), the
  *  squad arranged by role and the armband passed. Each is a transfer, a pick bought back from an
- *  earlier confirm included, bought at his price now (Craig, 8 Dec 2026). Returns the confirm's
+ *  earlier confirm included, bought at his price now (Craig, 8 Dec 2026). Under Limitless neither the
+ *  budget nor the team cap is checked and the bank stays as it was, back with the saved squad (spec/06). Returns the confirm's
  *  number, the bank and the gameweek's free transfers and hit so far. */
 export const confirmTransfers = mutation({
   args: { ...weekArgs, transfers: v.array(v.object({ out: pickArg, in: pickArg })) },
@@ -161,14 +165,13 @@ export const confirmTransfers = mutation({
 
 /** `confirmTransfers` for `saver`. */
 export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: WeekArgs & { transfers: Transfer[] }) {
-  const { at, zone, entry, gameweeks, gameweek, window, prices, roster, stored } = await openWeek(ctx, saver, args);
+  const { at, zone, entry, gameweeks, gameweek, window, prices, roster, stored, limitless, rules } = await openWeek(ctx, saver, args);
   if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
   refuseLocked(window, at);
   refuseOnMarket(args.transfers.flatMap((t) => [t.out, t.in]), prices, roster);
-  const rules = weekRules(gameweek);
   const problems = transferProblems(stored.squad, args.transfers, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "transfers", problems });
-  const bank = entry.bank === null ? null : bankAfterTransfers(entry.bank, args.transfers, prices, stored.buyPrices);
+  const bank = entry.bank === null || limitless ? entry.bank : bankAfterTransfers(entry.bank, args.transfers, prices, stored.buyPrices);
   refuseOverBudget(bank, rules.raise);
 
   const earlier = await transfersIn(ctx, entry._id, gameweek.number);
@@ -185,6 +188,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: 
       inPrice: requirePrice(pickIn, prices),
       outBuyPrice: stored.buyPrices.get(pickKey(out))!,
       weekBefore: { squad: stored.squad, armband: stored.armband },
+      ...(limitless && { limitless }),
     });
     buyPrices.set(pickKey(pickIn), requirePrice(pickIn, prices));
   }
@@ -206,18 +210,20 @@ function armbandBefore(before: Armband, now: Armband, squad: Squad, prices: Pric
 
 /** Undo a whole confirm, the latest only (spec/03): the squad goes back exactly as it was before it,
  *  the Captain included, its old players at their old prices; the bank gets back what it spent, and
- *  the free transfers and hits it used are no longer counted. A buff stays on, Remake too. A confirm
+ *  the free transfers and hits it used are no longer counted. A buff stays on, Remake and
+ *  Limitless too; under Limitless only its own confirms can be undone, and no money moves (spec/06). A confirm
  *  saved before its rows kept
  *  the week before it (#686) is undone by arranging the squad and passing the armband again. */
 export const undoTransfers = mutation({
   args: { ...weekArgs, confirm: v.number() },
   handler: async (ctx, args) => {
-    const { zone, entry, gameweeks, gameweek, prices, roster, stored } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
+    const { zone, entry, gameweeks, gameweek, prices, roster, stored, limitless } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
     const rows = await transfersIn(ctx, entry._id, gameweek.number);
     if (rows.length === 0) throw refuseWeek({ rule: "nothingToUndo" });
     const latest = Math.max(...rows.map((row) => row.confirm));
     if (args.confirm !== latest) throw refuseWeek({ rule: "notLatestConfirm", latest });
     const undone = rows.filter((row) => row.confirm === latest).reverse();
+    if (limitless && undone[0]!.limitless !== true) throw refuseWeek({ rule: "beforeLimitless" });
     const back = undone.map((row) => ({ out: pickOfPrice(row.in), in: pickOfPrice(row.out) }));
     const buyPrices = new Map(stored.buyPrices);
     for (const row of undone) buyPrices.set(pricedPickKey(row.out), row.outBuyPrice);
@@ -226,7 +232,7 @@ export const undoTransfers = mutation({
     const armband = before ? armbandBefore(before.armband, stored.armband, squad, prices) : passArmband(stored, squad);
     await writeWeek(ctx, entry._id, gameweek.number, { squad, armband, buyPrices });
     for (const row of undone) await ctx.db.delete(row._id);
-    const bank = entry.bank === null ? null : entry.bank + undone.reduce((total, row) => total + row.inPrice - row.outPrice, 0);
+    const bank = entry.bank === null || limitless ? entry.bank : entry.bank + undone.reduce((total, row) => total + row.inPrice - row.outPrice, 0);
     if (bank !== null) await ctx.db.patch(entry._id, { bank });
     const { free, hits, hit } = await transfersAt(ctx, gameweeks, entry, gameweek.number, zone);
     return { bank, free, hits, hit };
@@ -235,7 +241,7 @@ export const undoTransfers = mutation({
 
 /** Pick Team's Save (spec/12, Pick Team and Transfers): the lineup, the Captain and the week's buff
  *  (`null` for none) saved together, or none of them when any is refused. A second Captain is sent
- *  exactly when the buff is Double Captain. Remake is Transfers' and stays, so a page opened before it was
+ *  exactly when the buff is Double Captain. Remake and Limitless are Transfers' and stay, so a page opened before one was
  *  played, which sends no buff, still saves. */
 export const saveTeam = mutation({
   args: { ...weekArgs, squad: squadArg, captain: v.string(), secondCaptain: v.optional(v.string()), buff: v.union(v.string(), v.null()) },
@@ -262,14 +268,14 @@ export const saveLineup = internalMutation({
 
 /** `saveLineup` for `saver`. */
 export async function saveLineupFor(ctx: MutationCtx, saver: Saver, args: WeekArgs & { squad: Squad; captain: string; secondCaptain?: string }) {
-  const { season, entry, gameweek, stored } = await openWeek(ctx, saver, args);
+  const { season, entry, gameweek, stored, rules } = await openWeek(ctx, saver, args);
   // The same picks, each with the team and role his roster lists now: a Save only places them.
   const held = new Map(allPicks(stored.squad).map((p) => [pickKey(p), p]));
   const sent = allPicks(args.squad);
   const same = sent.length === held.size && new Set(sent.map(pickKey)).size === held.size && offRoster(sent, held).length === 0;
   if (!same) throw refuseWeek({ rule: "notYourSquad" });
   const armband: Armband = args.secondCaptain === undefined ? { captain: args.captain } : { captain: args.captain, secondCaptain: args.secondCaptain };
-  const problems = [...squadProblems(args.squad, { ...weekRules(gameweek).squad, teamCap: null }), ...armbandProblems(args.squad, armband)];
+  const problems = [...squadProblems(args.squad, { ...rules.squad, teamCap: null }), ...armbandProblems(args.squad, armband)];
   if (problems.length > 0) throw refuseWeek({ rule: "lineup", problems });
   const doubleCaptain = (await playedBuff(ctx, entry._id, gameweek.number, season.settings.buffs))?.effect === "doubleCaptain";
   if (doubleCaptain !== (args.secondCaptain !== undefined)) throw refuseWeek({ rule: "secondCaptain", doubleCaptain });
@@ -279,7 +285,8 @@ export async function saveLineupFor(ctx: MutationCtx, saver: Saver, args: WeekAr
 /** Play a buff for the gameweek, or cancel the one played with `null` (spec/06): one a gameweek, its
  *  number a split, in every stage. Double Captain puts the second C on the priciest starter who isn't
  *  Captain, the first in slot order on a tie; cancelling it takes the second C off (spec/04). Remake frees
- *  the week's transfers, those confirmed already too, and can't be cancelled. */
+ *  the week's transfers, those confirmed already too. Limitless starts the week's own squad from the one he has,
+ *  the saved one left as it stands with the transfers confirmed before it. Neither can be cancelled. */
 export const playBuff = mutation({
   args: { ...weekArgs, buff: v.union(v.string(), v.null()) },
   handler: async (ctx, args) => playBuffFor(ctx, await requireAccount(ctx, args, "saves"), args),
@@ -304,6 +311,7 @@ export async function playBuffFor(ctx: MutationCtx, saver: Saver, args: WeekArgs
   const problems = buffProblems(rules.buffs.find((buff) => buff.id === held.name)!, rules.plays, rules.gameweek);
   if (problems.length > 0) throw refuseWeek({ rule: "buff", problems });
   await ctx.db.insert("buffPlays", { entry: entry._id, gameweek: gameweek.number, buff: held.name });
+  if (isLimitless(held)) await startLimitless(ctx, entry._id, gameweek.number, stored);
   if (held.effect !== "doubleCaptain") return { secondCaptain: null };
   const { captain } = stored.armband;
   const secondCaptain = priciestStarter(stored.squad, prices, captain)!.id;
@@ -339,7 +347,8 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
   const window = transferWeek(gameweeks, gameweek, await teamFrom(ctx, entry._id, gameweeks, gameweek.number), competition.timeZone);
   const { free, hits, hit, unlimited } = await transfersAt(ctx, gameweeks, entry, gameweek.number, competition.timeZone);
   const made = await transfersIn(ctx, entry._id, gameweek.number);
-  const rules = weekRules(gameweek);
+  const played = await playedBuff(ctx, entry._id, gameweek.number, season.settings.buffs);
+  const rules = rulesUnder(gameweek, played);
   const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id), window);
   const playedEarlier = (buff: string) => {
     const play = buffs.plays.find((one) => one.buffId === buff && one.splitId === buffs.gameweek.splitId && one.gameweekId !== buffs.gameweek.id);
@@ -361,31 +370,34 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
     armband: shown.armband,
     /** The buff played this gameweek, by name; and each buff with why it can't be played now, if it can't, and the
      *  earlier gameweek of this split it was played in, if it was. */
-    buff: buffs.plays.find((play) => play.gameweekId === buffs.gameweek.id)?.buffId ?? null,
+    buff: played?.name ?? null,
     buffs: buffs.buffs.map((buff) => ({ name: buff.name, effect: buff.effect, problems: buffProblems(buff, buffs.plays, buffs.gameweek), playedIn: playedEarlier(buff.id) })),
     bank: entry.bank,
     /** What each of the nine sells for now (spec/02, Selling); a wiped team's are its prices now. */
     sells: allPicks(squad).map((pick) => ({ ...pick, won: team === null ? requirePrice(pick, prices) : requireSellingPrice(pick, prices, team.buyPrices) })),
-    /** `raise` is how far below zero this stage lets the bank go (spec/10). */
+    /** `raise` is how far below zero this stage lets the bank go (spec/10): null with no budget, as under Limitless,
+     *  which has no team cap either. */
     rules: { squad: rules.squad, raise: rules.raise },
     transfers: {
       /** When this gameweek's transfers open; null once they have. */
       opensAt: transfersOpen(window, at) ? null : window.opensAt,
       /** The gameweek is its split's first, so shut transfers are the break's, not an hour's loading. */
       opensSplit: window.opensSplit,
-      /** Free and unlimited: a split's or the manager's own first week, or Remake on. */
+      /** Free and unlimited: a split's or the manager's own first week, or Remake or Limitless on. */
       unlimited,
       /** Free transfers still to use. */
       freeLeft: unlimited ? free : Math.max(0, free - made.length),
       hitPoints: gameweek.runsUnder.settings.transfers.hitPoints,
       hits,
       hit,
-      /** Each confirm in order, with its transfers; only the last can be undone. */
+      /** Each confirm in order, with its transfers; only the last can be undone, and with Limitless on only one
+       *  made in it: `limitless`. */
       confirms: [...new Set(made.map((row) => row.confirm))].map((confirm) => {
         const rows = made.filter((row) => row.confirm === confirm);
         return {
           confirm,
           at: rows[0]!._creationTime,
+          limitless: rows[0]!.limitless === true,
           transfers: rows.map((row) => ({ out: pickOfPrice(row.out), in: pickOfPrice(row.in), outPrice: row.outPrice, inPrice: row.inPrice })),
         };
       }),

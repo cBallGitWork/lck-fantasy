@@ -91,7 +91,8 @@ Notes:
 | `managers` | a signed-in person | account, name, country, when the Terms were agreed |
 | `entries` | a manager's team in one season | manager, season, team name, hangul banner, favourite team, first gameweek, bank |
 | `picks` | an entry's squad for one gameweek | entry, gameweek, player (a team for the coach slot), slot (role, flex, coach, bench order), Captain (no vice-captain), buy price |
-| `transfers` | one player out, one in | entry, gameweek, which confirm, out, in, prices, the out player's buy price, the squad and armband just before the confirm (its Undo puts them back); free or a hit (−6) is worked out from the gameweek's rows, never stored |
+| `limitlessPicks` | an entry's squad for its Limitless week alone, beside its `picks`, which are back at the next deadline | as `picks` |
+| `transfers` | one player out, one in | entry, gameweek, which confirm, out, in, prices, the out player's buy price, the squad and armband just before the confirm (its Undo puts them back), made in a Limitless squad or not; free or a hit (−6) is worked out from the gameweek's rows, never stored |
 | `buffPlays` | a buff used | entry, gameweek, buff |
 | `prices` | a player's price over time | player, season, from gameweek, price in won, academy or not, set by a price move or an admin |
 | `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline, and once final its overall rank and its move, its rank in the week alone, and whether its score was among the week's highest or lowest; the auto-subs made come later |

@@ -51,6 +51,7 @@ const listed = (id: string) => data.players.find((p) => p.id === id)!;
 const swapSiwoo = (id: string) => add(data.squad, remove(data.squad, EMPTY_PLAN, "flex").plan, listed(id), data.rules).plan;
 const made = (at: string, ...pairs: [typeof siwoo, typeof siwoo][]) => ({
   at: Date.parse(at),
+  limitless: false,
   transfers: pairs.map(([out, pickIn]) => ({ out: out!, in: pickIn!, outPrice: 1, inPrice: 1 })),
 });
 

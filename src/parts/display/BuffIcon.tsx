@@ -28,6 +28,8 @@ const ICON: Record<BuffEffect, ReactNode> = {
       <path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2" />
     </>
   ),
+  // And Limitless's.
+  limitless: <path d="M12 12c-1.8-2.6-3.4-4-5.3-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.3-4s3.4-4 5.3-4a4 4 0 0 1 0 8c-1.9 0-3.5-1.4-5.3-4z" />,
 };
 
 /** A buff's gold icon, one way everywhere (plate.md, A buff): its buff card on Pick Team, Home's Deadline panel. The page sizes it with `className`. */

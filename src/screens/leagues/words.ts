@@ -1,6 +1,6 @@
 // Leagues' words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, HEADS, ordinal, weekName } from "../../parts";
+import { DOT, HEADS, ordinal, weekOfSeason } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import type { ChaseTag, CompetitionTabs, TableTab } from "./types";
 
@@ -85,7 +85,7 @@ export const WORDS = {
 export const ofSize = (size: string) => `of ${size}`;
 
 /** `Counts from Week 3`: a private league's first week. */
-export const scoringFrom = (week: number) => `${WORDS.scoringStarts} ${weekName(week)}`;
+export const scoringFrom = (week: number) => `${WORDS.scoringStarts} ${weekOfSeason(week)}`;
 
 /** `That code is for an LEC league`: a code from another region's league says whose it is (spec/08). */
 export const otherRegionCode = (competition: string) => `That code is for an ${competition} league`;
@@ -96,18 +96,18 @@ export const joinPausedTill = (when: string) => `Too many wrong codes. Try again
 /** `Too many league changes. Try again Wed 3:40pm.`: the account's league-write limit is reached (spec/09). */
 export const leagueWritesTill = (when: string) => `Too many league changes. Try again ${when}.`;
 
-/** `LCK 2027 · Split 1 · from Week 3`: under every league's name, its season, the split on a split's tab, and the week a private league counts from (spec/08). */
+/** `LCK 2027 · Split 1 · from Week 3`: under every league's name, its season, the split on a split's tab, and the week a private league counts from (spec/08), its split unsaid where the tab has just named it. */
 export const seasonLine = ({ season, seasonTab }: Pick<CompetitionTabs, "season" | "seasonTab">, tab: TableTab, from?: number) =>
-  [season, ...(tab === seasonTab ? [] : [tab]), ...(from === undefined ? [] : [`from ${weekName(from)}`])].join(DOT);
+  [season, ...(tab === seasonTab ? [] : [tab]), ...(from === undefined ? [] : [`from ${weekOfSeason(from).replace(`${tab} `, "")}`])].join(DOT);
 
 /** `Week 15 starts 11 Aug`: when a table with none yet starts. */
-export const weekStartsOn = (week: number, starts: string) => `${weekName(week)} starts ${starts}`;
+export const weekStartsOn = (week: number, starts: string) => `${weekOfSeason(week)} starts ${starts}`;
 
 /** `12 managers · scoring from Week 1`: the Delete sheet's line. */
-export const deleteLine = (managers: string, week: number) => `${managers}${DOT}scoring from ${weekName(week)}`;
+export const deleteLine = (managers: string, week: number) => `${managers}${DOT}scoring from ${weekOfSeason(week)}`;
 
 /** `Week 3 · 13 Jan`: a week scoring can start from, and its first day. */
-export const weekChoice = (week: number, starts: string) => weekName(week) + DOT + starts;
+export const weekChoice = (week: number, starts: string) => weekOfSeason(week) + DOT + starts;
 
 /** `11 / 30`: the name's length of the most it takes. */
 export const nameCount = (length: number, max: number) => `${length} / ${max}`;

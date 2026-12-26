@@ -52,6 +52,11 @@
 .price-changes__week small {
   font-size: var(--size-head);
 }
+/* The split on a line of its own over the week, in a season with more than one. */
+.price-changes__split {
+  display: block;
+  font-size: var(--size-body);
+}
 
 /* Rises and Falls (What binds 3), half the width each, an upright rule between; neither stretches to level the other. */
 .price-changes__lists {

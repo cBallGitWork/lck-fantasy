@@ -39,13 +39,13 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
       {between && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} strip />}
       <div className={cx("home__columns", between && "home__columns--break")}>
         <div className="home__column">
-          {data.week && <WeekBlock week={data.week} />}
-          {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} />}
+          {data.week && <WeekBlock week={data.week} now={series.week} />}
+          {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} now={series.week} />}
         </div>
         {between ? <div className="home__column">{leagues}</div> : <div className="home__column">{series.rows.length > 0 && <WeekSeries week={series.week} rows={series.rows} doubts={doubts} {...(data.state === "idle" && lineupSeries && { starters: data.lineup })} />}</div>}
         <div className={cx("home__column", !between && "home__column--under")}>
           {!between && leagues}
-          {data.following && <Following following={data.following} sent={actions.sent} onCheer={actions.onCheer} />}
+          {data.following && <Following following={data.following} now={series.week} sent={actions.sent} onCheer={actions.onCheer} />}
         </div>
       </div>
       {deadline && (

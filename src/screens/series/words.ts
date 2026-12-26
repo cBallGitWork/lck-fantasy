@@ -73,7 +73,7 @@ export const countOf = (count: number) => `×${count}`;
 /** `Best of 3`: the series' format, over the score. */
 export const bestOfGames = (games: number) => `Best of ${games}`;
 
-/** Over the score: the format where the league listed it, the competition, the week: `Best of 3 · LCK Cup · Week 3`. */
+/** Over the score: the format where the league listed it, its split or competition, the week: `Best of 3 · LCK Cup · Week 3`. */
 export const whatLine = (format: string | undefined, competition: string, week: number) => [format, competition, weekName(week)].filter(Boolean).join(DOT);
 
 /** The score as a reader hears it: `T1 2, DK 0`. */

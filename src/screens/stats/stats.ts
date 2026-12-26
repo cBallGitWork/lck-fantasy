@@ -9,7 +9,7 @@ import { FIGURES, LINE_HEADS, rowsOf, TABS, WORDS } from "./words";
 export { FIGURES, TABS };
 export type Tab = (typeof TABS)[number];
 export type Figures = (typeof FIGURES)[number];
-export const [PLAYERS, COACHES] = TABS;
+export const [PLAYERS, COACHES, CAPTAINS] = TABS;
 export const [TOTALS, PER_GAME] = FIGURES;
 
 /** A line's column: its key in a row's `lines`, and its head. */

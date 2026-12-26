@@ -69,6 +69,7 @@ const KEY: Record<string, string> = {
   "stats/stats": "Players",
   "stats/pergame": 'aria-pressed="true">Per game',
   "stats/coaches": "Most barons",
+  "stats/captains": "Most captained",
   "live/live": "1/0/2",
   "live/idle": "Next · Sunday",
   "live/down": "Live points down",

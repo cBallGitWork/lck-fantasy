@@ -105,8 +105,6 @@ export const CARD_FROM_PICK_TEAM: PlayerCardData = {
   },
   priceM: AT_PICK_TEAM.priceM,
   priceMove: FAKER_SEASON.riseM,
-  form: AT_PICK_TEAM.form,
-  formPlace: rankAmong(NAME, (p) => p.points),
   ownedPct: IN_STATS.ownedPct,
   ownedPlace: rankAmong(NAME, (p) => p.ownedPct),
   transfers: { in: 1204, out: 310 },

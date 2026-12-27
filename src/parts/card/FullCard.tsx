@@ -7,7 +7,7 @@ import { NewsStrip } from "../display/NewsStrip";
 import { SeriesStrip } from "../display/SeriesStrip";
 import { CardFigureRow, CardHeadline } from "../display/ShortCard";
 import { Backdrop } from "../frame/Backdrop";
-import { count, oneDecimal, ordinal, orNone, pct, pointsOrNone } from "../text/figures";
+import { count, ordinal, orNone, pct, pointsOrNone } from "../text/figures";
 import { money } from "../text/money";
 import { CARD_WORDS, HEADS } from "../words";
 import "./FullCard.css";
@@ -20,7 +20,7 @@ const rankOf = (place: Place) => (place === null ? undefined : ordinal(place));
 /**
  * The full card, a player's or a coach's (approved/player-card/ and approved/coach-card/): the short card's headline
  * with the season's points on the region's backdrop; the act row; then the series strip, the tabs and the open tab's
- * tables at the left, and at the right the rail, Form, Owned, the week's transfers and the Season's lines. On a phone
+ * tables at the left, and at the right the rail, Owned, the week's transfers and the Season's lines. On a phone
  * one column, the rail's rows and the Season above the tab row, the act row pinned to the foot. `keys` are what the
  * page that opened it lets you do, before Compare; `body` is a tab's own content.
  */
@@ -97,7 +97,6 @@ export function FullCard<T extends string>({
         </div>
         <aside className="full-card__rail">
           <dl className="full-card__rows">
-            <CardFigureRow tall label={HEADS.form} figure={orNone(card.form, oneDecimal)} rank={rankOf(card.formPlace)} />
             <CardFigureRow tall label={HEADS.owned} figure={orNone(card.ownedPct, pct)} rank={rankOf(card.ownedPlace)} />
             {card.transfers && (
               <div className="full-card__io">

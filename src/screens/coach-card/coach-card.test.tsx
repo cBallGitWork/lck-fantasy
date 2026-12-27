@@ -95,7 +95,7 @@ describe("a tab without data", () => {
 const HEAD = ["T1", "kkOma", "Coach", "Kim Jeong-gyun", "₩7.0m", "₩0.5m", "Season", "1st", "Among 10 coaches", "34"];
 const STRIP = ["Last 3 series", "W2 · Fri", "BFX", "8", "pts", "W3 · Wed", "HLE", "8", "pts", "W3 · Sat", "DK", "2", "pts", "Live", "Next 3 series", "W4 · Wed", "KT", "Best of 3", "W4 · Sat", "GEN", "W5 · Thu", "BRO"];
 const RAIL = [
-  "Form", "11.3", "1st", "Owned", "24%", "1st", "Transfers this week", "In", "310", "Out", "95",
+  "Owned", "24%", "1st", "Transfers this week", "In", "310", "Out", "95",
   "Season", "13 games", "Total", "Per game", "Pts",
   "First tower", "11", "0.8", "+9",
   "Most drakes", "10", "0.8", "+8",
@@ -108,7 +108,7 @@ const RAIL = [
 /** The open tab's own words, between the tabs and the rail. */
 const tabOf = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => {
   const out = text(card(data, from, tab));
-  return out.slice(out.indexOf("Roster") + "Roster".length, out.indexOf("Form11.3"));
+  return out.slice(out.indexOf("Roster") + "Roster".length, out.indexOf("Owned24%"));
 };
 
 describe("History, from Pick Team (1440.png)", () => {
@@ -138,6 +138,10 @@ describe("History, from Pick Team (1440.png)", () => {
       "LCK 2025", "104", "3.1", "322",
       ...RAIL,
     ]);
+  });
+
+  test("shows no form (Craig, 27 Dec 2026)", () => {
+    expect(text(screen)).not.toMatch(/\bForm\b/);
   });
 
   test("has no K D A: a coach has none (What binds 5)", () => {

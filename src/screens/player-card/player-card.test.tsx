@@ -23,8 +23,8 @@ const PICK_TEAM_KEYS = ["Captain", "Swap with bench", "Sell", "Compare ›"];
 const STRIP = ["Last 3 series", "W2 · Fri", "v", "BFX", "11", "pts", "W3 · Wed", "v", "HLE", "12", "pts", "W3 · Sat", "v", "DK", "5", "pts", "Live", ...STRIP_NEXT];
 /** The card as Pick Team opens it, with its keys (spec/12, The player card: Buttons); a test's own props win. */
 const FromPickTeam = (props: Parameters<typeof PlayerCardPage>[0]) => <PlayerCardPage openedFrom="pickTeam" {...props} />;
-/** The rail, after the open tab: Form and Owned with their rank, the week's transfers, then the Season's lines. */
-const RAIL = ["Form", "18.3", "2nd", "Owned", "46%", "1st", "Transfers this week", "In", "1,204", "Out", "310"];
+/** The rail, after the open tab: Owned with its rank, the week's transfers, then the Season's lines; no Form (Craig, 27 Dec 2026). */
+const RAIL = ["Owned", "46%", "1st", "Transfers this week", "In", "1,204", "Out", "310"];
 const SEASON = [
   "Season", "13 games", "Total", "Per game", "Pts",
   "Kills", "64", "4.9", "+19",
@@ -128,6 +128,10 @@ describe("a sheet at 1440, the whole screen on a phone (What binds 1 and 12)", (
       expectInOrder(out, [...HEAD, ...STRIP, ...TABS, ...RAIL, ...SEASON]);
     }
     expect(markup).toMatch(/<aside class="full-card__rail"><dl class="full-card__rows">/);
+  });
+
+  test("shows no form, on any tab (Craig, 27 Dec 2026)", () => {
+    for (const tab of TABS) expect(text(<FromPickTeam initialTab={tab as (typeof TABS)[number] & Parameters<typeof PlayerCardPage>[0]["initialTab"]} />)).not.toMatch(/\bForm\b/);
   });
 });
 
@@ -356,11 +360,11 @@ describe("the act row, opened from Pick Team (What binds 4)", () => {
 });
 
 describe("a player with no games yet (#891)", () => {
-  const fresh = { ...CARD_FROM_PICK_TEAM, season: { ...CARD_FROM_PICK_TEAM.season, points: null, place: null }, form: null, formPlace: null, ownedPct: null, ownedPlace: null };
+  const fresh = { ...CARD_FROM_PICK_TEAM, season: { ...CARD_FROM_PICK_TEAM.season, points: null, place: null }, ownedPct: null, ownedPlace: null };
   const out = text(<FromPickTeam card={fresh} />);
 
-  test("shows a dash for his season, form and owned, not 0, and no place", () => {
-    expectInOrder(out, ["Season", "—", "Last 3 series", "Form", "—", "Owned", "—", "Transfers this week"]);
+  test("shows a dash for his season and owned, not 0, and no place", () => {
+    expectInOrder(out, ["Season", "—", "Last 3 series", "Owned", "—", "Transfers this week"]);
     expect(out).not.toContain("Among ");
   });
 });
@@ -371,11 +375,11 @@ describe("This week before any of his games (Week 4, a later moment)", () => {
   const out = text(screen);
 
   test("lists the week's series with opponent and time, points as —", () => {
-    expectInOrder(out, [...TABS, "Wed · v KT", "10:30am", "—", "Sat · v GEN", "8:00am", "—", "Week 4", "—", "Form"]);
+    expectInOrder(out, [...TABS, "Wed · v KT", "10:30am", "—", "Sat · v GEN", "8:00am", "—", "Week 4", "—", "Owned"]);
   });
 
   test("shows no games, no score and no Captain line yet", () => {
-    const tab = out.slice(out.indexOf("Champions"), out.indexOf("Form"));
+    const tab = out.slice(out.indexOf("Champions"), out.indexOf("Owned"));
     expect(tab).toBe("ChampionsWed · v KT 10:30am—Sat · v GEN 8:00am—Week 4—");
   });
 
@@ -413,7 +417,7 @@ describe("the Season's lines (What binds 11)", () => {
 describe("a tab whose data hasn't come", () => {
   test("says so between the tabs and the rail, never a blank panel", () => {
     const out = text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, thisWeek: undefined }} initialTab="This week" />);
-    expect(out).toContain("ChampionsNo series yetForm18.3");
+    expect(out).toContain("ChampionsNo series yetOwned46%");
   });
 });
 

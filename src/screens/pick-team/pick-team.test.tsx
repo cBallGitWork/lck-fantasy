@@ -415,7 +415,7 @@ test("Make Captain moves the one C, never to the coach; the old Captain is left 
   expect(html(view(s))).toMatch(/starter-slot__role-name">Bot<(?:(?!class="starter-slot ).)*captain-mark--short/);
   expect(text(view({ ...s, selected: "ruler" }))).toContain("CCaptainFull card ›");
   // Every other starter's card has the key in the state's place.
-  expect(html(view(s))).toContain('<button type="button" class="pick-team__key key-outlined">Make Captain</button>');
+  expect(html(view(s))).toContain('<button type="button" class="outlined-key key-outlined pick-team__key">Make Captain</button>');
   expect(run(PICK_TEAM_STATES.slots, { type: "makeCaptain", id: "kkoma" }).draft.captain).toBe("faker");
 });
 

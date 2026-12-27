@@ -16,6 +16,9 @@ export const WORDS = {
   unfollow: "Unfollow",
   remove: "Remove",
   block: "Block",
+  /** The Followers list's part for the managers you've blocked. */
+  blocked: "Blocked",
+  unblock: "Unblock",
   /** Block's confirm, under its title. */
   blockLine: "They can't follow you again.",
   /** A series row's tag for spec/14's big Captain: a Captain's big score in that series. */

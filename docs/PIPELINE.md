@@ -1,6 +1,6 @@
 # The build pipeline
 
-**Contents:** [The workflows](#the-workflows) · [Secrets and the variable](#secrets-and-the-variable) · [The main ruleset](#the-main-ruleset) · [Labels](#labels) · [Setup, in order](#setup-in-order) · [Loading a real season onto a site](#loading-a-real-season-onto-a-site)
+**Contents:** [The workflows](#the-workflows) · [Secrets and the variable](#secrets-and-the-variable) · [The main ruleset](#the-main-ruleset) · [Labels](#labels) · [Setup, in order](#setup-in-order) · [Releasing to the live site](#releasing-to-the-live-site) · [Loading a real season onto a site](#loading-a-real-season-onto-a-site)
 
 Issues get built, reviewed and merged on GitHub without a chat session. It is ported from draft-platform and cut down for a repo with no app yet. Nothing runs until the setup steps at the end are done: every workflow says what is missing and stops green.
 
@@ -16,10 +16,11 @@ Issues get built, reviewed and merged on GitHub without a chat session. It is po
 | `lead.yml` | Four times a day (01:37, 07:37, 13:37, 19:37 UTC), when a build ends and when an issue gets a build label: gives a red or flagged builder pull request one fix round, resumes an unfinished build once, starts the next ready issues (2 at a time), closes a stuck pull request, and rewrites the `Today` issue. At 01:37 UTC it sweeps 10 issues for open rules. It starts nothing, with a notice, while `main` has no ruleset. |
 | `drift-pass.yml` | Mondays: opens the `Weekly drift pass` issue over the week's merges and starts its build. |
 | `branch-sweep.yml` | Sundays: deletes the branches of merged pull requests. |
+| `release.yml` | Releases `main` to the live site, by hand and by Craig's account only ([below](#releasing-to-the-live-site)). |
 
 Start a build by hand: `gh workflow run claude-build.yml --ref <branch> -f issue=<n>`. Test a pipeline change the same way from its branch before it merges, and `gh workflow run lead.yml --ref <branch> -f dry_run=true` for the lead.
 
-Not ported: `look-gate.yml` (no screens yet), `release-check.yml` (no site yet), `CODEOWNERS` (no path waits for Craig yet), the nightly CI run, and `verify`'s smoke job. `verify.yml` has a comment where it goes.
+Not ported: `look-gate.yml` (no screens yet), `release-check.yml` (`release.yml` checks before it releases), `CODEOWNERS` (no path waits for Craig yet), the nightly CI run, and `verify`'s smoke job. `verify.yml` has a comment where it goes.
 
 ## Secrets and the variable
 
@@ -99,6 +100,22 @@ Never print a secret: paste it at `gh secret set`'s prompt, or pipe it in.
 10. *Done 14 Nov 2026.* Switch on: `gh variable set PIPELINE_ON --body true -R cBallGitWork/lck-fantasy`.
 
 Cost to know: the repo is public, so Actions minutes are free. The lead's clock is 4 short passes a day, about 120 minutes a month, plus one pass for each build that ends and each build label; a build is up to 75 minutes, 2 at a time. `PIPELINE_ON` is the off switch, not a budget.
+
+## Releasing to the live site
+
+`release.yml` puts `main` as it stands on https://flol-live.vercel.app. It refuses unless main's `verify` and `build` passed and staging is up on the same commit, and on a match day of a region the site opens (the league's schedule page and its schedule file). Then it saves a backup, puts the server live, puts the pages live and checks the site serves them.
+
+- Checks only, touching nothing: `gh workflow run release.yml -R cBallGitWork/lck-fantasy -f check_only=true`
+- Release: `gh workflow run release.yml -R cBallGitWork/lck-fantasy`
+
+The backup is made in Convex, under `beaming-bass-3`'s Settings, Snapshots. The free plan keeps two at a time, each for 7 days. It holds testers' details, so it is never saved to this public repository. It leaves out the deployment's settings.
+
+Its keys are secrets of the GitHub environment `live`, which only `main` can use:
+
+| Secret | What it is |
+|---|---|
+| `CONVEX_DEPLOY_KEY` | `beaming-bass-3`'s production deploy key |
+| `VERCEL_TOKEN` | A Vercel token for the project `flol-live` alone |
 
 ## Loading a real season onto a site
 

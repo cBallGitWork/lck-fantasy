@@ -1,18 +1,8 @@
 // One way to show a moment: in the manager's zone with its day, as the Time part draws it.
+import { isZone } from "../../../shared/zone";
 
 /** Where there is no zone to show a time in, times show in UTC, as Flol serves more than one region (spec/12, Craig, 9 Dec 2026). */
 export const FALLBACK_ZONE = "UTC";
-
-/** Whether this browser knows the zone: a picked zone can stop existing, and a browser can report none. */
-const isZone = (zone: string | undefined): zone is string => {
-  if (!zone) return false;
-  try {
-    new Intl.DateTimeFormat("en-GB", { timeZone: zone });
-    return true;
-  } catch {
-    return false;
-  }
-};
 
 /** The zone a time shows in: the one given, or UTC where it is empty or no longer exists. */
 export const shownZone = (zone: string | undefined) => (isZone(zone) ? zone : FALLBACK_ZONE);

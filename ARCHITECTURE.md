@@ -55,6 +55,12 @@ account its id), and sign-in's
 `AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET`. `vercel.json` sends every address to the app, so a
 refresh or a shared link opens its page.
 
+The live site, the testers', is the Vercel project `flol-live` (https://flol-live.vercel.app) on the deployment
+`beaming-bass-3`, with the same Convex settings. A merge never changes it: `release.yml` releases `main` by hand, with
+`FLOL_REGIONS` set in that file ([docs/PIPELINE.md](docs/PIPELINE.md#releasing-to-the-live-site)).
+
+The sim is the Vercel project `flol-sim`.
+
 Spark, the bug hunt (`/spark`), calls its own database, never staging: `oceanic-gerbil-527`, the `dev/spark` deployment
 in the `flol-staging` project (Craig, 22 Dec 2026). Its settings are `FLOL_SPARK`, which alone lets run accounts be made,
 and `FLOL_SIM`, which stops every outside call; it pauses itself past 20,000 calls a day. Before a hunt, from the checkout:

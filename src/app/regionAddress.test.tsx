@@ -93,6 +93,39 @@ test("the head figure's backdrop is the region's own: the LCK's two brush stroke
   expect(lec.match(/<rect /g)?.length).toBeGreaterThan(20);
 });
 
+/** What Help said of knockout transfers before they became ordinary (#749). */
+const KNOCKOUTS_UNLIMITED = /(knockout|playoffs)[^.]{0,60}unlimited/i;
+
+/** Every page of Help at a region's address, the guide's one by one and then Rules, as one text. */
+async function wholeHelp(site: Awaited<ReturnType<typeof siteAt>>, base: string) {
+  const { GUIDE } = await import("../screens/help/guide/words");
+  const pages = await Promise.all([...GUIDE.map((page) => `${base}/help#${page.id}`), `${base}/help#${site.RULES_HASH}`].map((path) => site.htmlAt(path)));
+  for (const out of pages) expect(out).toContain('data-screen="help"');
+  return site.plain(pages.join("\n"));
+}
+
+test("the LEC's Help tells its own week, splits, money and leagues; neither region's says knockout transfers are unlimited (spec/16, Weeks and Leagues in the LEC; spec/10, Knockouts)", async () => {
+  const lec = await wholeHelp(await siteAt("/lec/help", "lck,lec"), "/lec");
+  for (const lck of ["₩", "Korea time", "Split 1", "Split 2", "MSI", "Legend", "Rise", "Faker", "Chovy", "T1", "Wednesday"]) {
+    expect(lec.match(new RegExp(`.{0,40}\\b${lck}\\b(?! of Legends).{0,20}`))?.[0], lck).toBeUndefined();
+  }
+  expect(lec).toContain("Bought at €18.0m, Caps sells for €18.2m at €18.4m, or €17.6m at €17.6m.");
+  expect(lec).toContain("Say a huge number of people bought Caps, G2 Esports's star Mid");
+  expect(lec).toContain("Say you captain Caliste");
+  expect(lec).toContain("In the playoffs you get more.");
+  expect(lec).toContain("Play Remake on Transfers. Once you confirm it, it can't be cancelled.");
+  expect(lec).not.toContain("Play them on Pick Team");
+  expect(lec).not.toMatch(KNOCKOUTS_UNLIMITED);
+});
+
+test("the LCK's Help names its knockouts and Legend and Rise from its season, and says its knockout transfers are ordinary (spec/10, Knockouts)", async () => {
+  const lck = await wholeHelp(await siteAt("/lck/help", "lck", "2026"), "/lck");
+  expect(lck).toContain("In Road to MSI and the playoffs you get more.");
+  expect(lck).toContain("Road to MSI and the playoffsThe same as any other week");
+  expect(lck).toContain("Overall is cut in two. The top half from the first split go into Legend");
+  expect(lck).not.toMatch(KNOCKOUTS_UNLIMITED);
+});
+
 test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (spec/16, The LEC)", async () => {
   const site = await siteAt("/lec", "lck,lec");
   for (const [go, folder] of Object.values(ROUTES)) {
@@ -106,6 +139,24 @@ test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (s
   expect(await site.htmlAt("/lec/help")).toContain("real LEC players, from Europe&#x27;s League of Legends league");
   const { joinedCheer } = await import("../screens/pick-team-signed-out/words");
   expect(joinedCheer("Baron Steal EU ")).toBe("Baron Steal EU is in. FIGHTING!");
+});
+
+test("in the LEC a team's full name is the LEC's: Series, the sign-up sheet and Settings name Fnatic, never a code or an LCK team", async () => {
+  const site = await siteAt("/lec/settings", "lck,lec");
+  const [{ teamName }, { teamOption }, { TEAM_OPTIONS }] = await Promise.all([
+    import("../fixtures/competition"),
+    import("../screens/pick-team-signed-out/SignUp"),
+    import("../screens/settings/form"),
+  ]);
+  expect(teamName("FNC")).toBe("Fnatic");
+  expect(teamName("MKOI")).toBe("Movistar KOI");
+  expect(teamName("GEN")).toBe("GEN");
+  expect(teamOption("teams:1", "G2").label).toBe("G2 Esports");
+  expect(TEAM_OPTIONS).toHaveLength(10);
+  expect(TEAM_OPTIONS).toContainEqual({ value: "VIT", label: "Team Vitality" });
+  const settings = await site.htmlAt("/lec/settings");
+  expect(settings).toContain('alt="FNC crest" style="width:var(--m-settings-crest);height:var(--m-settings-crest)"/></span><span>Fnatic</span>');
+  expect(settings).not.toContain("Gen.G");
 });
 
 test("an invite's link names no region: it opens the site's first, and its code serves every region (spec/10; #759)", async () => {

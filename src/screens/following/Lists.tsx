@@ -10,6 +10,7 @@ export interface ListActions {
   onUnfollow: (managerId: string) => void;
   onRemove: (managerId: string) => void;
   onBlock: (managerId: string) => void;
+  onUnblock: (managerId: string) => void;
 }
 
 /** One manager's row in an opened list: their team's name, then the list's keys. */
@@ -24,9 +25,10 @@ function Person({ manager, children }: { manager: Manager; children: React.React
 
 /**
  * An opened list (approved/following/, Not drawn; its facts are following.html's): Unfollow on a manager you follow;
- * Remove and Block on a follower, Block last and apart. Following says how many you may follow.
+ * Remove and Block on a follower, Block last and apart. Following says how many you may follow. Under the followers,
+ * once you've blocked anyone, who you've blocked, each with Unblock (spec/14: a block can be undone).
  */
-export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onClose }: { kind: ListKind; data: FollowingData; onClose: () => void } & ListActions) {
+export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onUnblock, onClose }: { kind: ListKind; data: FollowingData; onClose: () => void } & ListActions) {
   if (kind === "following") {
     return (
       <Modal kind="sheet" title={WORDS.following} onClose={onClose}>
@@ -61,6 +63,18 @@ export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onClose }
           </span>
         </Person>
       ))}
+      {data.blocked.length > 0 && (
+        <section aria-label={WORDS.blocked}>
+          <h3 className="following__list-part">{WORDS.blocked}</h3>
+          {data.blocked.map((m) => (
+            <Person key={m.id} manager={m}>
+              <OutlinedKey small className="following__list-key" label={named(WORDS.unblock, m.team)} onClick={() => onUnblock(m.id)}>
+                {WORDS.unblock}
+              </OutlinedKey>
+            </Person>
+          ))}
+        </section>
+      )}
     </Modal>
   );
 }

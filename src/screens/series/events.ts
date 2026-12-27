@@ -6,7 +6,7 @@ import type { MarkKind } from "./LineMark";
 import type { CoachLine, Person, PlayedSeries, TeamSheet } from "./types";
 import { EVENT } from "./words";
 
-/** An event: the scoring line it lists, its word and mark; `final` waits for the series to be final while live (spec/11). */
+/** An event: the scoring line it lists, its word and mark; `final` waits for the series to be final (spec/11). */
 export interface EventKind {
   line: LineWord;
   word: string;
@@ -73,12 +73,12 @@ const playersWith = (team: TeamSheet, line: LineWord): EventName[] =>
 /** The games the coach's team earned the line in. */
 const gamesWith = (coach: CoachLine, line: LineWord): number[] => coach.games.flatMap((game, i) => (game.lines.includes(line) ? [i + 1] : []));
 
-/** The series' events somebody earned, the players' and the coaches'; while live, solo kills and steals wait for the final. */
-export function eventsOf(series: PlayedSeries, live: boolean): { players: PlayerEvent[]; coaches: CoachEvent[] } {
+/** The series' events somebody earned, the players' and the coaches'; until `final`, live or over, solo kills and steals wait for it. */
+export function eventsOf(series: PlayedSeries, final: boolean): { players: PlayerEvent[]; coaches: CoachEvent[] } {
   const { home, away } = series;
   const earned = <One>(kinds: readonly EventKind[], side: (team: TeamSheet, line: LineWord) => One[]) =>
     kinds
-      .filter((kind) => !(live && kind.final))
+      .filter((kind) => final || !kind.final)
       .map((kind) => ({ kind, home: side(home, kind.line), away: side(away, kind.line) }))
       .filter((row) => row.home.length > 0 || row.away.length > 0);
   return { players: earned(PLAYER_EVENTS, playersWith), coaches: earned(COACH_EVENTS, (team, line) => gamesWith(team.coach, line)) };

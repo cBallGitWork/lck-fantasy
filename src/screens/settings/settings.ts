@@ -1,7 +1,6 @@
 // Settings' rules (spec/12, Settings; spec/09, Signing up): what has changed, on which tab, and how
 // times show in the manager's zone.
 
-import type { TeamCode } from "../../fixtures/week3";
 import { isBlankName, nameLength } from "../../../shared/names";
 import { rememberedView, rememberView, VIEW_KEYS } from "../../parts";
 
@@ -24,7 +23,8 @@ export const BROWSER = "browser";
 export interface SettingsValues {
   teamName: string;
   banner: string;
-  favouriteTeam: TeamCode;
+  /** One of the region's teams, by its code. */
+  favouriteTeam: string;
   country: string;
   /** `BROWSER`, or a zone the manager picked. */
   timeZone: string;

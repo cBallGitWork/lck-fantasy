@@ -1,8 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { FollowRefusal } from "../../../convex/following/page";
+import type { ManagerRegion } from "../../../convex/profile/regions";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, Loading, NoSuchPage, PageFrame, savedOrRefused, useFocusOnceLoaded, useSignIn, useToast } from "../../parts";
 import { PATHS } from "../../paths";
@@ -11,8 +12,12 @@ import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
 import type { FollowState } from "./fixtures";
 import { ProfilePage } from "./ProfilePage";
+import { openedElsewhere, otherOveralls } from "./regions";
 import { dataOf, refusedLine } from "./server";
 import { WORDS } from "./words";
+
+/** Made once, so the tables aren't asked again each render (#575). */
+const NO_REGIONS: readonly ManagerRegion[] = [];
 
 /**
  * A manager's profile on the server (spec/12, Manager profile): anyone's, signed in or not, by the entry its address
@@ -32,7 +37,12 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
   const games = useShownWeek(week);
   const figures = useWeekFigures(week);
   const cheers = useQuery(api.profile.page.weekCheers, inWeek);
-  const tableOf = useSeasonTables(profile?.leagues);
+  const played = useQuery(api.profile.regions.managerRegions, { year: REGION_SEASON.year, manager: managerId });
+  // An address naming nobody plays in no region.
+  const regions = played === null ? NO_REGIONS : played;
+  // The manager's leagues here, and each other region's Overall for its half.
+  const leagues = useMemo(() => [...(profile?.leagues ?? []), ...otherOveralls(regions)], [profile?.leagues, regions]);
+  const tableOf = useSeasonTables(leagues);
 
   const entry = profile?.entry;
   const state = useQuery(api.following.page.followState, signedIn && entry ? { entry } : "skip");
@@ -41,8 +51,11 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
   // One press at a time: the key changes only once the server has answered.
   const sending = useRef(false);
 
-  if (profile === null) return <NoSuchPage screen="profile" account={teamName} title={WORDS.noSuchManager} go={{ to: PATHS.leagues }} word={WORDS.leagues} />;
-  if (profile === undefined || (signedIn && state === undefined)) return <LoadingProfile account={teamName} />;
+  // No team here: one who plays another region opens there (spec/16, Profile and following).
+  const elsewhere = profile === null && regions ? openedElsewhere(regions) : undefined;
+  if (elsewhere) return <LoadingProfile account={teamName} movingTo={elsewhere} />;
+  if (profile === null && regions !== undefined) return <NoSuchPage screen="profile" account={teamName} title={WORDS.noSuchManager} go={{ to: PATHS.leagues }} word={WORDS.leagues} />;
+  if (!profile || (signedIn && state === undefined)) return <LoadingProfile account={teamName} />;
 
   const onFollow = async (next: FollowState) => {
     // Signed in with no team yet: following starts from one, as the Following page does.
@@ -53,7 +66,7 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
     sending.current = false;
     if ("refused" in answer) say(answer.refused);
   };
-  const data = dataOf({ profile, follow: state ?? "follow", shown, week, games, figures, cheers, tableOf, zone: browserZone() });
+  const data = dataOf({ profile, follow: state ?? "follow", shown, week, games, figures, cheers, tableOf, regions, zone: browserZone() });
   return (
     <>
       <ProfilePage data={data} account={teamName} weekNo={shown} onWeek={setWeekNo} onFollow={(next) => void onFollow(next)} signedOut={!signedIn} />
@@ -62,8 +75,12 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
   );
 }
 
-function LoadingProfile({ account }: { account: string | null }) {
+/** The page loading; `movingTo`, another region's page, is loaded in its place, as a region's look is set as its page loads. */
+function LoadingProfile({ account, movingTo }: { account: string | null; movingTo?: string }) {
   useFocusOnceLoaded();
+  useEffect(() => {
+    if (movingTo) window.location.replace(movingTo);
+  }, [movingTo]);
   return (
     <PageFrame screen="profile" account={account}>
       <Loading />

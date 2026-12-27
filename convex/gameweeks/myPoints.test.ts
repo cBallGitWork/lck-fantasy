@@ -62,6 +62,27 @@ describe("a gameweek's played series (#515)", () => {
     expect(await played(t)).toMatchObject({ final: true, series: [{ final: true }] });
   });
 
+  test("solo kills and steals wait for the series to be final, in the lines and the points (spec/11, Live; #758)", async () => {
+    const { t, season, series } = await world();
+    await patchGameweek(t, season, 1, { state: "live" });
+    await t.run(async (ctx) => {
+      const morgan = (await ctx.db.query("players").collect()).find((one) => one.handle === "Morgan")!;
+      const first = (await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series)).collect()).find((game) => game.gameNumber === 1)!;
+      const stats = (await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", first._id)).collect()).find((row) => row.player === morgan._id)!;
+      await ctx.db.patch(stats._id, { soloKills: 2, steals: 1 });
+      await ctx.db.patch(series, { endedAt: Date.now() - 2 * MS_PER_HOUR });
+    });
+    const gameOne = async () => pickOf(await played(t), "player:Morgan").games[0]!;
+    // Not final: game 1 scores its 5 with no solo kill or steal (the first test).
+    expect(await gameOne()).toMatchObject({ points: 5 });
+    expect((await gameOne()).lines).not.toEqual(expect.arrayContaining(["soloKill"]));
+    expect((await gameOne()).lines).not.toEqual(expect.arrayContaining(["steal"]));
+    await t.run((ctx) => ctx.db.patch(series, { endedAt: Date.now() - 4 * MS_PER_HOUR }));
+    // Final: +1 a solo kill and +1 a steal (spec/05), each line in once a time.
+    expect(await gameOne()).toMatchObject({ points: 5 + 2 + 1 });
+    expect((await gameOne()).lines.filter((line) => line === "soloKill" || line === "steal")).toEqual(["soloKill", "soloKill", "steal"]);
+  });
+
   test("a week still to come, one the season hasn't and a season not stored have none", async () => {
     const { t, season } = await world();
     await patchGameweek(t, season, 2, { deadline: Date.now() + MS_PER_DAY });

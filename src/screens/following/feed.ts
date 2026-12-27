@@ -107,6 +107,8 @@ export interface FollowingData {
   cheers: ReceivedCheer[];
   following: Manager[];
   followers: Manager[];
+  /** The managers you've blocked, each with Unblock (spec/14: a block can be undone). */
+  blocked: Manager[];
   /** How many a manager may follow, data per competition (spec/14). */
   followCap: number;
   /** The Captain's multiplier, data per competition. */
@@ -170,8 +172,18 @@ export function unfollow(data: FollowingData, id: string): FollowingData {
   return { ...data, following: without(data.following, id), feed };
 }
 
-/** Remove and Block both take a follower off the list; the block itself is the backend's (#89). */
+/** Remove takes a follower off the list. */
 export const removeFollower = (data: FollowingData, id: string): FollowingData => ({ ...data, followers: without(data.followers, id) });
+
+/** Block takes a follower off the list and onto the blocked. */
+export function block(data: FollowingData, id: string): FollowingData {
+  const follower = data.followers.find((m) => m.id === id);
+  if (!follower) return data;
+  return { ...removeFollower(data, id), blocked: [...data.blocked, follower] };
+}
+
+/** Unblock takes a manager off the blocked; they can ask to follow again. */
+export const unblock = (data: FollowingData, id: string): FollowingData => ({ ...data, blocked: without(data.blocked, id) });
 
 /** One cheer or jeer per manager a gameweek: a second is refused, never sent silently. */
 export function sendCheer(data: FollowingData, id: string, kind: CheerKind): FollowingData {

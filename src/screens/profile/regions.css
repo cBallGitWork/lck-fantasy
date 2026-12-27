@@ -1,0 +1,40 @@
+/* A two-region manager's halves (head.tsx, RegionHalves; approved/regions/profile-top.html): side by side, each under a
+   rule, the region shown on the heavy ink rule and the other quiet. Every value is a token. */
+.profile__regions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.profile__region {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-3) 0 var(--s-2);
+  border-top: var(--m-rule-heavy) solid var(--rule);
+  color: var(--quiet);
+  text-decoration: none;
+}
+.profile__region--on {
+  border-top-color: var(--ink);
+  color: var(--ink);
+}
+.profile__region-name {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+}
+.profile__region-team {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  overflow-wrap: anywhere;
+}
+/* The phone, the theme's `measure.phone` (profile.css). */
+@media (max-width: 600px) {
+  .profile__regions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

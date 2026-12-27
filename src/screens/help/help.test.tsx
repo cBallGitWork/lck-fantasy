@@ -9,7 +9,7 @@ import { helpGo, PATHS, pathTo, PRICES_RULE, RULES_HASH } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, htmlAt, plain } from "../../testing/render";
-import { coachRows, playerRows, tierRows, tiersUp, type HelpData } from "./facts";
+import { coachRows, playerRows, STAR, tierRows, tiersUp, type HelpData } from "./facts";
 import { GUIDE } from "./guide/words";
 import { HelpPage, viewOf } from "./HelpPage";
 import { HELP_DATA } from "./index";
@@ -152,20 +152,21 @@ describe("Rules: every rule in groups that open and close", () => {
     const out = await htmlAt(pathTo(helpGo(PRICES_RULE)));
     expect(out).toContain('data-screen="help"');
     expect(openRule(out)).toEqual([PRICES_RULE]);
-    expectInOrder(plain(out), ["Player prices", "Prices change once a week, at the deadline.", "Say a huge number of people bought Faker", "Price changes ›"]);
+    expectInOrder(plain(out), ["Player prices", "Prices change once a week, at the deadline.", `Say a huge number of people bought ${STAR.name}`, "Price changes ›"]);
     expect(out).toContain('his price went up <span class="rise help__rise">₩0.3m</span>, from');
     expect(out).toContain(`href="${PATHS.priceChanges}"`);
   });
 
   test("Player prices: ₩0.1m to ₩0.3m a week, transfers named before form, in the rule and its example (spec/02-prices-and-budget.md:85-86; UI-401)", () => {
     const out = plain(page(PRICES_RULE));
-    expectInOrder(out, ["The more who do, the bigger the change: ₩0.1m to ₩0.3m", "his form does", "by ₩0.1m to ₩0.3m", "Say a huge number of people bought Faker", "he scored 22", "went up ₩0.3m, from ₩15.0m to ₩15.3m"]);
+    expectInOrder(out, ["The more who do, the bigger the change: ₩0.1m to ₩0.3m", "his form does", "by ₩0.1m to ₩0.3m", `Say a huge number of people bought ${STAR.name}`, "he scored 22", "went up ₩0.3m, from ₩20.0m to ₩20.3m"]);
     expect(out).not.toContain("₩0.5m");
   });
 
-  test("Transfer rules: 3 free in a split's second week, and every knockout stage, Road to MSI as well as the playoffs, like any other week (spec/03, Free transfers and Knockouts; UI-402)", () => {
+  test("Transfer rules: 3 free in a split's second week, and the knockouts like any other week (spec/03, Free transfers and Knockouts; UI-402)", () => {
     const out = plain(page("transfers"));
-    expectInOrder(out, ["Transfer rules", "Its second week", "3 free transfers", "Road to MSI and playoffs", "The same as any other week"]);
+    expectInOrder(out, ["Transfer rules", "Its second week", "3 free transfers", "The playoffs", "The same as any other week"]);
+    expect(out).not.toContain("nlimited, never cost");
   });
 
   test("a buy-back is free only before the confirm; after it, Undo is the free way back (spec/03, Undoing a transfer; TR-080, TR-081)", () => {
@@ -174,10 +175,10 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(out).not.toContain("before the deadline costs nothing");
   });
 
-  test("Split 2 is a new pick from an empty squad, and a week with no team scores zero (spec/03, Between the splits)", () => {
+  test("the next split is a new pick from an empty squad, and a week with no team scores zero (spec/03, Between the splits)", () => {
     const out = plain(page("between-splits"));
-    expectInOrder(out, ["In Split 2 you pick your team again", "Your Split 1 team is wiped", "empty squad", "If you don't save a new team", "you score zero that week", "free and unlimited"]);
-    expect(out).not.toContain("keep your Split 1 team");
+    expectInOrder(out, ["locked until 2 weeks before the next split's first deadline", "In the next split you pick your team again", "Your old team is wiped", "empty squad", "If you don't save a new team", "you score zero that week", "free and unlimited"]);
+    expect(out).not.toContain("keep your");
   });
 
   test("the listed position is for squad places; kills and deaths go by the one played (spec/01, Roles; spec/05, The player table)", () => {

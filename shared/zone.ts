@@ -28,6 +28,17 @@ function wallClock(instant: number, zone: string): number {
   return Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"), part("second"));
 }
 
+/** Whether this runtime knows the zone: a picked zone can stop existing, and a browser can report none. */
+export const isZone = (zone: string | undefined): zone is string => {
+  if (!zone) return false;
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /** `instant`'s date in `zone`, as that date's UTC midnight. */
 export const zoneDate = (instant: number, zone: string) => {
   const wall = wallClock(instant, zone);

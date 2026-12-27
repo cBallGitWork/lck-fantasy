@@ -107,6 +107,10 @@ describe("Following on the server", () => {
     server.weeks = { latest: gameweek([]) };
     expect(plain(await htmlAt("/following", { ...NO_SIGN_IN, signedIn: true, teamName: "Sam's Nine" }))).toContain("You follow no one");
   });
+
+  test("who you've blocked is the server's, by their team, for the Followers list's Unblock", () => {
+    expect(dataOf({ ...LISTS, blocked: [ELLA] }, [], null, "UTC").blocked).toEqual([{ id: "ella", team: "Ella's Elders" }]);
+  });
 });
 
 describe("cheers and jeers on the server (spec/14)", () => {

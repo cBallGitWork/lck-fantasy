@@ -4,6 +4,7 @@
 
 import { MANAGER, WEEK4_DEADLINE } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
+import { regionTeams } from "../../parts";
 import { BROWSER, type Account, type DeleteRow, type SettingsValues } from "./settings";
 import { followCounts, leagueList, passesTo, ranksIn, weeksPoints, WORDS } from "./words";
 
@@ -11,7 +12,7 @@ import { followCounts, leagueList, passesTo, ranksIn, weeksPoints, WORDS } from 
 export const SAVED: SettingsValues = {
   teamName: MANAGER.team,
   banner: "",
-  favouriteTeam: "T1",
+  favouriteTeam: regionTeams[0]!,
   country: MANAGER.country,
   timeZone: BROWSER,
   theme: "Device",

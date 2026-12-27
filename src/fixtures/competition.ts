@@ -4,7 +4,9 @@
 import { bestGames } from "../../convex/scoring/series";
 import type { SeasonFile } from "../../convex/world/season";
 import simPlan from "../../data/lck/2026/sim-plan.json";
-import { REGION, SEASON_DATA as season } from "../../shared/region";
+import lck from "../../data/lck/teams.json";
+import lec from "../../data/lec/teams.json";
+import { REGION, REGION_KEY, SEASON_DATA as season } from "../../shared/region";
 
 export const TEAMS = {
   T1: "T1",
@@ -21,11 +23,14 @@ export const TEAMS = {
 
 export type TeamCode = keyof typeof TEAMS;
 
-/** A team's full name where it has one, else its code. */
-export const teamName = (code: string): string => (code in TEAMS ? TEAMS[code as TeamCode] : code);
+/** The region's teams' full names by code, as data/<region>/teams.json holds them. */
+const TEAM_NAMES: ReadonlyMap<string, string> = new Map({ lck, lec }[REGION_KEY].teams.map((team) => [team.code, team.name]));
 
-/** The split the pictures show, Split 1 the beta (spec/10). */
-export const COMPETITION = "Split 1";
+/** A team's full name in the region where it has one (`Fnatic` in the LEC), else its code. */
+export const teamName = (code: string): string => TEAM_NAMES.get(code) ?? code;
+
+/** The split the pictures show, the season's first as its data names it: the LCK's Split 1, the LEC's Winter (spec/10, spec/16). */
+export const COMPETITION = season.splits[0]?.name ?? "Split 1";
 
 /** The season the splits belong to, as Overall's head names it: the region's and the year's. */
 export const SEASON = REGION.season;

@@ -113,7 +113,7 @@ The spec was changed to match this picture on 24 Dec 2026 on price colours and a
 - **Captain**: a state on the Captain, not a key. **Make Captain**, on any other starter, moves the C.
 - **Full card ›**: opens the whole player card ([../player-card/](../player-card/README.md)).
 - **Play** on a buff: asks for a confirm, then the buff is on for the week and the key reads **Cancel**.
-- **Save team**: saves the swaps, the Captain and the buff; nothing takes effect before it (spec/12). **Reset**: clears what isn't saved. Both are off with no changes.
+- **Save team**: saves the swaps, the Captain and the buff; nothing takes effect before it (spec/12). A save the server refuses says why in yellow over the bar until the team changes, as Transfers' warnings (Craig, 26 Dec 2026: "update other parts of site so its using shared looks"). **Reset**: clears what isn't saved. Both are off with no changes.
 - **Swap** (phone, the foot row): drawn; the picture does not show what it does past the tap-to-swap above.
 - **Help, Privacy, Terms**: in the foot.
 

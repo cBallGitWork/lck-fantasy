@@ -28,7 +28,7 @@ export interface PlayedGame {
   won: boolean;
   points: number;
   counted: boolean;
-  /** A solo kill or a steal is in once for each. */
+  /** A solo kill or a steal is in once for each, once the series is final. */
   lines: (PlayerLine | CoachLine)[];
   lengthSeconds: number;
   /** The role a player played in it, his champion, his kills, deaths and assists, and his biggest multikill; a coach has none. */
@@ -56,7 +56,11 @@ export interface PlayedWeekSeries {
   picks: PlayedPick[];
 }
 
-function playedPick(key: string, one: StoredPickSeries, rules: ScoringRules): Omit<PlayedPick, "team"> {
+/** A pick's games as they score before the series is final: a player's solo kills and steals wait for it (spec/11, Live). */
+const heldUntilFinal = (one: StoredPickSeries): StoredPickSeries => ("wonSeries" in one ? one : { games: one.games.map((game) => ({ ...game, soloKills: 0, steals: 0 })) });
+
+function playedPick(key: string, stored: StoredPickSeries, final: boolean, rules: ScoringRules): Omit<PlayedPick, "team"> {
+  const one = final ? stored : heldUntilFinal(stored);
   const { games: gamePoints, points } = pickSeriesPoints(one, rules);
   const best = bestGames(gamePoints, rules.series);
   const base = (game: StoredPickSeries["games"][number], index: number) => ({ id: game.oeId, game: game.gameNumber, won: game.won, points: gamePoints[index]!, counted: best.has(index), lengthSeconds: game.lengthSeconds });
@@ -107,14 +111,15 @@ export const playedGames = query({
     const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
     const series = played.map(({ id, row: stored, startedAt, picks }): PlayedWeekSeries => {
       const teams = stored.teams.map((team) => codes.get(team)!) as [string, string];
+      const seriesFinal = final || isFinalSeries(stored, season.settings.settled, at);
       return {
         id,
         startedAt,
         endedAt: stored.endedAt,
         teams,
         score: stored.score as [number, number],
-        final: final || isFinalSeries(stored, season.settings.settled, at),
-        picks: [...picks].map(([key, one]) => ({ ...playedPick(key, one, rules), team: one.games[0]?.team ?? forfeited(key, teams) })),
+        final: seriesFinal,
+        picks: [...picks].map(([key, one]) => ({ ...playedPick(key, one, seriesFinal, rules), team: one.games[0]?.team ?? forfeited(key, teams) })),
       };
     });
     return { final, series: series.sort((a, b) => a.startedAt - b.startedAt) };

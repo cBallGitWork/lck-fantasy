@@ -8,6 +8,7 @@ import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
 import type { TopUps } from "../../../convex/admin/topUps";
 import type { CheerLine } from "../../../convex/following/lines";
+import type { StoredStream } from "../../../convex/world/streams";
 import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
 import { REGION } from "../../../shared/region";
 import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
@@ -35,6 +36,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       report: { query: api.admin.seasonReport.seasonReport, args: reportArgs(year) },
       lines: { query: api.following.lineStore.adminLines, args: {} },
       topUps: { query: api.admin.topUps.topUps, args: { competition: REGION.name } },
+      streams: { query: api.world.streams.streamList, args: { competition: REGION.name } },
     }),
     [year],
   );
@@ -51,6 +53,9 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   const addLine = useMutation(api.following.lineStore.addCheerLine);
   const approve = useMutation(api.following.lineStore.approveCheerLine);
   const topUp = useMutation(api.admin.topUps.topUp);
+  const addStream = useMutation(api.world.streams.addStream);
+  const editStream = useMutation(api.world.streams.editStream);
+  const removeStream = useMutation(api.world.streams.removeStream);
   const sim = reads.sim as Read<SimState>;
   const refused = refusalOf(sim);
   useEffect(() => {
@@ -65,6 +70,10 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       lines={reads.lines as Read<CheerLine[]>}
       topUps={reads.topUps as Read<TopUps>}
       onTopUp={(gameweek) => topUp({ competition: REGION.name, gameweek })}
+      streams={reads.streams as Read<StoredStream[]>}
+      onAddStream={(stream) => addStream({ competition: REGION.name, stream })}
+      onEditStream={(id, stream) => editStream({ id: id as Id<"streams">, stream })}
+      onRemoveStream={(id) => removeStream({ id: id as Id<"streams"> })}
       onDrafts={() => drafts({})}
       onAdd={(line) => addLine(line)}
       onApprove={(id) => approve({ id })}

@@ -2,9 +2,10 @@
 import type { AdminRefusal } from "../../../convex/admin/access";
 import { HEADS, plural, weekOfSeason } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
+import type { StreamPlatform, StreamRefusal } from "../../../convex/world/streams";
 
 /** The section's tabs, by id. */
-export const TABS = ["Sim", "Alerts", "Report", "Lines", "TopUps"] as const;
+export const TABS = ["Sim", "Alerts", "Report", "Lines", "TopUps", "Streams"] as const;
 export type AdminTab = (typeof TABS)[number];
 
 /** The word each tab shows. */
@@ -14,6 +15,7 @@ export const TAB_NAMES: Record<AdminTab, string> = {
   Report: "Report",
   Lines: "Cheer lines",
   TopUps: "Top-ups",
+  Streams: "Streams",
 };
 
 export const WORDS = {
@@ -122,4 +124,31 @@ export const WORDS = {
   /** `Week 3 topped up.` */
   toppedUpWeek: (gameweek: number) => `${weekOfSeason(gameweek)} topped up.`,
   toppedUp: "Topped up",
+  noStreams: "No streams yet: Live and Home have nothing to play.",
+  streamName: "Name",
+  language: "Language",
+  languageCode: "Code",
+  platform: "Platform",
+  channel: "Channel",
+  /** What each platform's channel is: the embed plays a Twitch login, or a YouTube channel's id. */
+  channelShape: { Twitch: "login, as lck", YouTube: "channel id, UC…" } satisfies Record<StreamPlatform, string>,
+  official: "Official",
+  coStreamer: "Co-streamer",
+  addStream: "Add stream",
+  saveStream: "Save stream",
+  edit: "Edit",
+  remove: "Remove",
+  streamAdded: "Stream added.",
+  streamSaved: "Stream saved.",
+  streamRemoved: "Stream removed.",
+  streamRefused: (refusal: StreamRefusal): string => {
+    switch (refusal.rule) {
+      case "noName":
+        return "Give the stream a name.";
+      case "noLanguage":
+        return "Give the stream its language and its code, as 한국어 and ko.";
+      case "badChannel":
+        return refusal.platform === "Twitch" ? "A Twitch channel is its login alone, as lck, not its address." : "A YouTube channel is its id, UC and 22 more, from its About page; not its @handle.";
+    }
+  },
 } as const;

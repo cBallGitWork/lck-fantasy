@@ -35,7 +35,8 @@ export function movedDeadlines(
 ): { number: number; deadline: number }[] {
   const deadlines = [...gameweeks].sort((a, b) => a.number - b.number).map(({ number, deadline }) => ({ number, deadline }));
   const beforeMs = minutesBefore * MS_PER_MINUTE;
-  const weekAt = (startsAt: number) => deadlines.findLastIndex(({ deadline }) => deadline <= startsAt);
+  /** The index of the week whose window holds `startsAt`; -1 before the first deadline. */
+  const weekAt = (startsAt: number) => deadlines.filter(({ deadline }) => deadline <= startsAt).length - 1;
   const changed = new Map<number, number>();
   for (const { matchId, from, to } of moves) {
     const others = starts.filter((one) => one.matchId !== matchId);

@@ -50,6 +50,7 @@
       "loadingMinutes": 60
     },
     "carryMultiplier": 1.5,
+    "deadlineMinutesBefore": 15,
     "buffs": [
       {
         "name": "Double Captain",

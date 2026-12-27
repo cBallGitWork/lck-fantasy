@@ -1,4 +1,4 @@
-// spec/10-season-and-gameweeks.md:91-93: if the LCK moves a gameweek's first series, the deadline moves
+// spec/10-season-and-gameweeks.md:94-96: if the LCK moves a gameweek's first series, the deadline moves
 // with it, still 15 minutes before, unless it has already passed. Saves made before it stand.
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";

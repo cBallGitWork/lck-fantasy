@@ -6,7 +6,7 @@ import type { SeasonFile } from "../../convex/world/season";
 import simPlan from "../../data/lck/2026/sim-plan.json";
 import lck from "../../data/lck/teams.json";
 import lec from "../../data/lec/teams.json";
-import { REGION, REGION_KEY, SEASON_DATA as season } from "../../shared/region";
+import { REGION, REGION_KEY, SEASON_DATA as season, type RegionKey } from "../../shared/region";
 
 export const TEAMS = {
   T1: "T1",
@@ -23,11 +23,21 @@ export const TEAMS = {
 
 export type TeamCode = keyof typeof TEAMS;
 
-/** The region's teams' full names by code, as data/<region>/teams.json holds them. */
-const TEAM_NAMES: ReadonlyMap<string, string> = new Map({ lck, lec }[REGION_KEY].teams.map((team) => [team.code, team.name]));
+/** Each region's teams as data/<region>/teams.json holds them. */
+const TEAMS_FILES: Record<RegionKey, { academyLeague?: string; teams: { code: string; name: string; leaguepedia: { team: string; academy?: string } }[] }> = { lck, lec };
+
+/** The region's teams' full names by code. */
+const TEAM_NAMES: ReadonlyMap<string, string> = new Map(TEAMS_FILES[REGION_KEY].teams.map((team) => [team.code, team.name]));
 
 /** A team's full name in the region where it has one (`Fnatic` in the LEC), else its code. */
 export const teamName = (code: string): string => TEAM_NAMES.get(code) ?? code;
+
+/** A team's academy, `T1 Esports Academy` in the `LCK CL`; none in a region whose file names none, as the LEC's. */
+export function academyOf(code: string, region: RegionKey = REGION_KEY): { name: string; league: string } | undefined {
+  const { teams, academyLeague } = TEAMS_FILES[region];
+  const name = teams.find((team) => team.code === code)?.leaguepedia.academy;
+  return name === undefined || academyLeague === undefined ? undefined : { name, league: academyLeague };
+}
 
 /** The split the pictures show, the season's first as its data names it: the LCK's Split 1, the LEC's Winter (spec/10, spec/16). */
 export const COMPETITION = season.splits[0]?.name ?? "Split 1";

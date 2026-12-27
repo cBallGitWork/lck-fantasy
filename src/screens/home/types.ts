@@ -134,7 +134,7 @@ export interface HomeShared {
   series: { week: number; rows: SeriesRow[] };
   /** Null until the server keeps who follows whom (#764). */
   following: HomeFollowing | null;
-  /** Empty until the server counts them. */
+  /** Empty with nothing counted, and between the splits. */
   managers: ManagersWeek[];
   /** Null before the team's first deadline. */
   week: HomeWeek | null;

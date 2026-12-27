@@ -312,12 +312,13 @@ export async function pricesAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: n
   return pricesFor(await priceRowsOf(ctx, season), gameweek);
 }
 
-/** A season's prices and roster for `gameweek`, each pick's from its latest row up to it. */
-export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster }> {
+/** A season's prices and roster for `gameweek`, each pick's from its latest row up to it, and its academy players by `pickKey` (spec/02). */
+export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster; academy: ReadonlySet<string> }> {
   const latest = [...latestRows(await priceRowsOf(ctx, season), gameweek)];
   return {
     prices: new Map(latest.map(([key, row]) => [key, row.won])),
     roster: new Map(latest.map(([key, row]) => [key, pickOfPrice(row)])),
+    academy: new Set(latest.flatMap(([key, row]) => (row.academy === true ? [key] : []))),
   };
 }
 

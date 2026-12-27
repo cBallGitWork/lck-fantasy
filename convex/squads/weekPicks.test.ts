@@ -1,0 +1,96 @@
+// All managers' counts kept as the week goes (spec/12, Home; #1019): each save's Captains and transfers added to its
+// gameweek's rows, a squad nobody changed carried over, and Home's facts read from them.
+import { describe, expect, test, vi } from "vitest";
+import { api } from "../_generated/api";
+
+vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
+import { clearEntry } from "../admin/wipe";
+import { clozer, scout, SQUAD } from "../signIn/store.setup";
+import { LCK, withLimitless } from "../world/season.fixture";
+import { weekPicksOf } from "./weekPicks";
+import { season, world as weekWorld } from "./weekStore.setup";
+
+const world = () => weekWorld(withLimitless(season([1, 1, 1, 2])));
+type World = Awaited<ReturnType<typeof world>>;
+
+/** A gameweek's counts as Home reads them, only those not 0, by key. */
+const counts = ({ t, seasonId }: World, gameweek: number) =>
+  t.run(async (ctx) => {
+    const rows = await weekPicksOf(ctx, { season: seasonId, gameweek, splitStart: gameweek > 3 ? 4 : 1 });
+    const shown = rows.map(({ key, ...row }) => [key, Object.fromEntries(Object.entries(row).filter(([, n]) => n !== 0))] as const);
+    return Object.fromEntries(shown.filter(([, row]) => Object.keys(row).length > 0));
+  });
+const facts = ({ me }: World) => me.query(api.gameweeks.homeFacts.homeFacts, LCK);
+
+describe("the counts", () => {
+  test("a new team counts its Captain; a confirm its transfers, and its Undo takes them off again", async () => {
+    const w = await world();
+    expect(await counts(w, 1)).toEqual({ "player:Faker": { saved: 1 } });
+    await w.confirm(1, [clozer, scout]);
+    expect(await counts(w, 1)).toEqual({ "player:Faker": { saved: 1 }, "player:Scout": { bought: 1 }, "player:Clozer": { sold: 1 } });
+    await w.undo(1, 1);
+    expect(await counts(w, 1)).toEqual({ "player:Faker": { saved: 1 } });
+  });
+
+  test("a new Captain moves the count, and an unchanged squad's Captain carries into the next week, its transfers not", async () => {
+    const w = await world();
+    await w.confirm(1, [clozer, scout]);
+    await w.lineup(1, (await w.read(1))!.squad, "Ruler");
+    await w.pass(1);
+    expect(await counts(w, 1)).toEqual({ "player:Ruler": { saved: 1 }, "player:Scout": { bought: 1 }, "player:Clozer": { sold: 1 } });
+    expect(await counts(w, 2)).toEqual({ "player:Ruler": { saved: 1 } });
+    expect(await counts(w, 3)).toEqual({ "player:Ruler": { saved: 1 } });
+    // A new split wipes every team (spec/03): nothing carries into it.
+    expect(await counts(w, 4)).toEqual({});
+  });
+
+  test("Double Captain's second counts in its week alone", async () => {
+    const w = await world();
+    await w.pass(1);
+    await w.buff(2, "Double Captain");
+    expect(await counts(w, 2)).toEqual({ "player:Faker": { saved: 1 }, "player:Ruler": { second: 1 } });
+    await w.buff(2, null);
+    expect(await counts(w, 2)).toEqual({ "player:Faker": { saved: 1 } });
+    await w.buff(2, "Double Captain");
+    await w.pass(2);
+    expect(await counts(w, 3)).toEqual({ "player:Faker": { saved: 1 } });
+  });
+
+  test("under Limitless the week's own Captain counts in place of the saved one's, which carries on after it (spec/06)", async () => {
+    const w = await world();
+    await w.pass(1);
+    await w.buff(2, "Limitless");
+    await w.lineup(2, SQUAD, "Ruler");
+    const two = await counts(w, 2);
+    expect(two["player:Faker"]).toEqual({ saved: 1, limitless: -1 });
+    expect(two["player:Ruler"]).toEqual({ limitless: 1 });
+    await w.pass(2);
+    expect(await counts(w, 3)).toEqual({ "player:Faker": { saved: 1 } });
+  });
+
+  test("a team that goes takes its part of the open week's counts with it", async () => {
+    const w = await world();
+    await w.confirm(1, [clozer, scout]);
+    await w.t.run((ctx) => clearEntry(ctx, w.entry));
+    expect(await counts(w, 1)).toEqual({});
+  });
+});
+
+describe("Home's facts", () => {
+  test("the most captained as a count of managers, and the most bought and sold, for the last deadline's week and the open one", async () => {
+    const w = await world();
+    expect((await facts(w))!.managers).toEqual([{ gameweek: 1, managers: 1, captained: { key: "player:Faker", name: "Faker", team: "T1", count: 1 }, bought: null, sold: null }]);
+    await w.pass(1);
+    await w.confirm(2, [clozer, scout]);
+    await w.buff(2, "Double Captain");
+    const [one, two] = (await facts(w))!.managers;
+    expect(one).toMatchObject({ gameweek: 1, managers: 1, bought: null });
+    // Faker and Ruler each Captain to one manager: the dearer is named (Overall's Captains by tier break a tie so).
+    expect(two).toEqual({
+      gameweek: 2, managers: 1,
+      captained: { key: "player:Faker", name: "Faker", team: "T1", count: 1 },
+      bought: { key: "player:Scout", name: "Scout", team: "NS", count: 1 },
+      sold: { key: "player:Clozer", name: "Clozer", team: "BRO", count: 1 },
+    });
+  });
+});

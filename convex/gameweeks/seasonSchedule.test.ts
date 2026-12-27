@@ -108,3 +108,14 @@ test("each team's roster at the week's prices, still there once the season's las
   });
   expect(await bro()).toContainEqual(before.find((pick) => pick.id === "Morgan"));
 });
+
+test("an academy player is marked, for Teams' academy column (spec/12, Teams)", async () => {
+  const { t } = await world();
+  await t.run(async (ctx) => {
+    const season = (await ctx.db.query("seasons").first())!;
+    await ctx.db.insert("prices", { season: season._id, fromGameweek: 1, team: "BRO", role: "top", handle: "Academic", won: 5_000_000, academy: true });
+  });
+  const bro = (await t.query(api.gameweeks.seasonSchedule.teamRosters, LCK)).find((one) => one.team === "BRO")!.picks;
+  expect(bro).toContainEqual({ id: "Academic", teamId: "BRO", role: "top", won: 5_000_000, name: "Academic", academy: true });
+  expect(bro.find((pick) => pick.id === "Morgan")).not.toHaveProperty("academy");
+});

@@ -107,14 +107,17 @@ export const seasonSchedule = query({
 });
 
 /** Anyone in the game on his team, at his price and under the name screens show. */
-export type RosterPick = Pick & { won: number; name: string };
+/** `academy` marks an academy player (spec/02). */
+export type RosterPick = Pick & { won: number; name: string; academy?: true };
 
 /** Everyone in the game at the open gameweek's prices, or the last's once every deadline has passed, and which it is. */
 export async function pricedRoster(ctx: QueryCtx, names: { competition: string; year: number }, season: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number): Promise<{ gameweek: number; picks: RosterPick[] }> {
   const gameweek = openGameweek(gameweeks, at) ?? gameweeks.at(-1);
   if (gameweek === undefined) return { gameweek: 0, picks: [] };
-  const { prices, roster } = await marketAt(ctx, season, gameweek.number);
-  const picks = await Promise.all([...roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, prices), name: await pickName(ctx, names, pick) })));
+  const { prices, roster, academy } = await marketAt(ctx, season, gameweek.number);
+  const picks = await Promise.all(
+    [...roster].map(async ([key, pick]): Promise<RosterPick> => ({ ...pick, won: requirePrice(pick, prices), name: await pickName(ctx, names, pick), ...(academy.has(key) && { academy: true as const }) })),
+  );
   return { gameweek: gameweek.number, picks };
 }
 

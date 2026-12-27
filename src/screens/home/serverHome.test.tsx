@@ -24,7 +24,7 @@ import { HOME_LIVE } from "./fixtures";
 import { STREAMS as STORED_STREAMS } from "../../fixtures/streams";
 import { COMPETITION_ID } from "../pick-team-signed-out/fixtures";
 import { GUEST_SQUAD_KEY } from "../pick-team-signed-out/guestSquad";
-import { homeOf, type HomeReads } from "./server";
+import { homeOf, lineupOf, type HomeReads } from "./server";
 
 const FRIDAY = WEDNESDAY + 2 * MS_PER_DAY;
 const LISTED: WeekSeries = { id: "m1", teams: ["GEN", "DK"], startsAt: FRIDAY, wins: [1, 0], bestOf: 3, over: false, games: [{ id: "x1", number: 1 }, { id: "x2", number: 2 }] };
@@ -34,7 +34,7 @@ const reading: LiveGame = {
   reading: { startedAt: FRIDAY, lengthSeconds: 860, finished: false, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
 };
 const FACTS: HomeFacts = {
-  teamName: "Sam's Nine", simNow: DEADLINE - 90 * MS_PER_MINUTE,
+  teamName: "Sam's Nine", simNow: DEADLINE - 90 * MS_PER_MINUTE, managers: [],
   deadlines: [{ split: 1, gameweek: 4, at: DEADLINE }, { split: 1, gameweek: 5, at: DEADLINE + 7 * MS_PER_DAY }, { split: 2, gameweek: 6, at: DEADLINE + 30 * MS_PER_DAY }],
   starFlop: { gameweek: 2, stars: [{ key: "player:Kiin", name: "Kiin", team: "GEN", points: 15, effectiveOwnership: 0.081 }], flops: [{ key: "player:Faker", name: "Faker", team: "T1", points: 2, effectiveOwnership: 0.62 }] },
 };
@@ -146,6 +146,13 @@ describe("the shapes", () => {
     expect(home({ played: played([reading], [LISTED]) })).toMatchObject({
       state: "live", live: { home: "GEN", away: "DK", score: [1, 0], game: 2, bestOf: 3 }, inSeries: [{ name: "Canyon", team: "GEN", points: 3 }], week: { points: 21 },
     });
+  });
+
+  test("the lineup Schedule marks is Home's: none while a series is live, between the splits, or with no week at all", () => {
+    const reads = { played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE };
+    expect(lineupOf(reads)).toMatchObject({ lineupWeek: 3, lineup: idle().lineup });
+    expect(lineupOf({ ...reads, played: played([], [], true) })).toMatchObject({ lineupWeek: 4 });
+    for (const none of [{ played: played([reading], [LISTED]) }, { between: { gameweek: 3, over: "Split 1", next: null, teams: [] } }, { played: null, open: null }]) expect(lineupOf({ ...reads, ...none })).toBeNull();
   });
 });
 

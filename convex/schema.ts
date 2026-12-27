@@ -17,6 +17,7 @@ import { wrongCodes } from "./leagues/wrongCodes";
 import { accountWrites, invites, managers } from "./signIn/managerTables";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
+import { weekPicks } from "./squads/weekPicksTable";
 import { streams } from "./world/streamTables";
 import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
 
@@ -246,6 +247,7 @@ export default defineSchema({
   /** A buff an entry played in a gameweek (docs/data-model.md, `buffPlays`): its name, one of its
    *  season's `settings.buffs`. */
   buffPlays: defineTable({ entry: v.id("entries"), gameweek: v.number(), buff: v.string() }).index("by_entry", ["entry", "gameweek"]),
+  weekPicks, // convex/squads/weekPicksTable.ts
 
   // Leagues (convex/leagues/leagueTables.ts).
   leagues,

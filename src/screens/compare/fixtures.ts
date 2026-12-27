@@ -7,7 +7,7 @@ import { last3PlayedBy, rankAmong, roleCount } from "../../fixtures/players";
 import { opponent, weekOfSeries } from "../../fixtures/series";
 import { gamesOf } from "../../fixtures/standings";
 import { FAKER_SEASON, KKOMA_SEASON, T1_NEXT3, type T1MemberSeason } from "../../fixtures/t1Season";
-import { formOf, pickedAt, playerId, statsOf, STATS_PLAYERS, type TeamCode } from "../../fixtures/week3";
+import { pickedAt, playerId, statsOf, STATS_PLAYERS, type TeamCode } from "../../fixtures/week3";
 import type { PersonRole } from "../../rift";
 import { canFace } from "./rules";
 
@@ -45,8 +45,6 @@ export interface ComparePlayer {
   games: number;
   /** Season points, his rank and how many he is ranked among (`2nd of 10 mids`); no points or rank before his first game. */
   season: { points: number | null; rank: number | null; among: number };
-  /** None before his first series. */
-  form: number | null;
   priceM: number;
   /** His price's last move in m, up or down, if it has moved. */
   moveM?: number;
@@ -59,7 +57,7 @@ export interface ComparePlayer {
 
 const NEXT_T1: NextSeries[] = T1_NEXT3.map(({ week, day, opponent }) => ({ week, day, opponent }));
 
-/** A T1 member's side, from his card's season figures, his Pick Team price and form, and Stats. */
+/** A T1 member's side, from his card's season figures, his Pick Team price, and Stats. */
 function t1Member(season: T1MemberSeason, role: PersonRole): ComparePlayer {
   const { name } = season;
   const pick = pickedAt(name);
@@ -70,7 +68,6 @@ function t1Member(season: T1MemberSeason, role: PersonRole): ComparePlayer {
     role,
     games: season.games,
     season: { points: statsOf(name).points, rank: season.place, among: season.of },
-    form: pick.form,
     priceM: pick.priceM,
     moveM: season.riseM,
     ownedPct: statsOf(name).ownedPct,
@@ -84,7 +81,7 @@ function t1Member(season: T1MemberSeason, role: PersonRole): ComparePlayer {
 const last3Of = (name: string, team: TeamCode): PastSeries[] =>
   last3PlayedBy(name).map(({ series, points }) => ({ week: weekOfSeries(series.id), day: series.day, opponent: opponent(series, team), points }));
 
-/** Chovy's or Ryu's side: price, form, owned and season from Stats, games and series from every page's. */
+/** Chovy's or Ryu's side: price, owned and season from Stats, games and series from every page's. */
 function fromStats(name: string, next3: NextSeries[], lines: ScoringLine[]): ComparePlayer {
   const stats = statsOf(name);
   return {
@@ -94,7 +91,6 @@ function fromStats(name: string, next3: NextSeries[], lines: ScoringLine[]): Com
     role: stats.role,
     games: gamesOf(stats.team),
     season: { points: stats.points, rank: rankAmong(name, (p) => p.points), among: roleCount(name) },
-    form: formOf(stats.points),
     priceM: stats.priceM,
     ...(stats.move === 0 ? {} : { moveM: Math.sign(stats.move) * MOVE_M }),
     ownedPct: stats.ownedPct,

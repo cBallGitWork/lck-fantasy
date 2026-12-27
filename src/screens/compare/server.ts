@@ -17,7 +17,6 @@ export function comparePlayerOf(reads: CardReads): ComparePlayer {
     role: head.role,
     games: head.season.games,
     season: { points: head.season.points, rank: head.season.place, among: head.season.field },
-    form: head.form,
     priceM: head.priceM,
     ...(head.moveM !== 0 && { moveM: head.moveM }),
     ownedPct: head.ownedPct,

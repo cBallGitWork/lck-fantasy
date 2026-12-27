@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Crest, cx, oneDecimal, orNone, pct, perGame, pointsOf, signed, teamColour, VERSUS } from "../../parts";
+import { Crest, cx, orNone, pct, perGame, pointsOf, signed, teamColour, VERSUS } from "../../parts";
 import { Figure } from "./Figure";
 import type { ComparePlayer, NextSeries } from "./fixtures";
 import { seriesWhen, WORDS } from "./words";
@@ -59,16 +59,14 @@ function SeriesRow({ label, children }: { label: string; children: [ReactNode, R
 
 /**
  * The board (docs/design/approved/compare/, What binds 4 to 8) of two players, or two coaches, about a centre spine:
- * Form, Owned, Last 3 and Next 3, a band of the two teams' colours, then each scoring line's total, per game and points,
- * mirrored so the points sit by the line's name. Only Form and line points are marked; there is no overall verdict.
+ * Owned, Last 3 and Next 3, a band of the two teams' colours, then each scoring line's total, per game and points,
+ * mirrored so the points sit by the line's name. Only line points are marked; there is no overall verdict.
  */
 export function HeadToHead({ left, right }: { left: ComparePlayer; right: ComparePlayer }) {
-  const form = [left.form, right.form] as const;
   const colours = [teamColour(left.team), teamColour(right.team)] as const;
   return (
     <div className="compare__board">
       <div role="table" aria-label={WORDS.now}>
-        <Row label={WORDS.form} left={<Figure of="left" pair={form} write={oneDecimal} />} right={<Figure of="right" pair={form} write={oneDecimal} />} />
         <Row label={WORDS.owned} left={orNone(left.ownedPct, pct)} right={orNone(right.ownedPct, pct)} />
         <SeriesRow label={WORDS.last3}>
           <Trio series={left.last3} colour={colours[0]} />

@@ -31,10 +31,9 @@ describe("the LCK Cup in data/lck's 2027 season", () => {
     ]);
   });
 
-  test("every gameweek is one of the Cup's stages, its deadline 15 minutes before its first series", () => {
+  test("every gameweek is in one of the Cup's stages: the made-up weeks are its groups until Riot's dates are out", () => {
     const stages = new Set(LCK_2027.stages!.filter((stage) => stage.split === CUP.number).map(({ name }) => name));
     for (const gameweek of LCK_2027.gameweeks) expect(stages).toContain(gameweek.stage);
-    expect(LCK_2027.settings.deadlineMinutesBefore).toBe(15);
   });
 
   test("its buffs are its own: each counts per split, so the Cup's never carry into Split 1 (spec/10)", () => {

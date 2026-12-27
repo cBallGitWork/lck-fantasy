@@ -16,6 +16,7 @@ import { ConvexError } from "convex/values";
 import type { AdminRefusal } from "../../../convex/admin/access";
 import { useState } from "react";
 import { Opened, signInError } from "./index";
+import type { Jobs } from "./jobs";
 
 /** A day in January 2027, at `hour` in KST (UTC+9), the league's zone the sim runs on. */
 const kst = (day: number, hour: number) => Date.UTC(2027, 0, day, hour - 9);
@@ -46,8 +47,16 @@ const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, r
     onStart={() => Promise.reject(new Error("unstarted"))}
     onWipe={() => Promise.reject(new Error("unwiped"))}
     onClose={() => Promise.reject(new Error("unclosed"))}
+    jobs={NO_JOBS}
   />
 );
+
+/** The Corrections and Stats file tabs' reads still to come; their own tests press them. */
+const unasked = () => Promise.reject(new Error("unasked"));
+const NO_JOBS: Jobs = {
+  forfeits: undefined, moves: undefined, oeFile: undefined,
+  onForfeit: unasked, onMove: unasked, onFindTeams: unasked, onResetTeam: unasked, onFindLeagues: unasked, onRenameLeague: unasked, onSetFile: unasked,
+};
 
 /** The Sim tab's keys that can be pressed, in order. */
 const keys = (out: string) => [...out.matchAll(/<button type="button" class="admin__press key-off">([^<]+)</g)].map((match) => match[1]);
@@ -237,7 +246,7 @@ describe("the admin section, opened through useQueries (#575)", () => {
     const out = text(opened(client));
     for (const tab of TABS) expect(out).toContain(TAB_NAMES[tab]);
     expect(out).toContain(WORDS.simDate);
-    expect(counted.reads).toBe(6);
+    expect(counted.reads).toBe(9);
   });
 
   test("an account that isn't an admin renders once, not in a loop", () => {
@@ -251,7 +260,7 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "world/streams:streamList": [],
     });
     expect(() => html(opened(client))).not.toThrow();
-    expect(counted.reads).toBe(6);
+    expect(counted.reads).toBe(9);
   });
 });
 

@@ -12,6 +12,7 @@ import type { StoredStream } from "../../../convex/world/streams";
 import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
 import { REGION } from "../../../shared/region";
 import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
+import { useJobs } from "./jobs";
 import { WORDS } from "./words";
 
 /** Why an admin read was refused, if it was refused for who is signed in. */
@@ -56,6 +57,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   const addStream = useMutation(api.world.streams.addStream);
   const editStream = useMutation(api.world.streams.editStream);
   const removeStream = useMutation(api.world.streams.removeStream);
+  const jobs = useJobs();
   const sim = reads.sim as Read<SimState>;
   const refused = refusalOf(sim);
   useEffect(() => {
@@ -83,6 +85,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       onWipe={() => wipe({})}
       onClose={(alert) => closeAlert({ alert: alert as Id<"alerts"> })}
       zone={browserZone()}
+      jobs={jobs}
     />
   );
 }

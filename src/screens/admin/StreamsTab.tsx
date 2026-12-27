@@ -47,6 +47,14 @@ export function StreamsTab({ streams, onAddStream, onEditStream, onRemoveStream 
     setForm(stream);
     setResult(undefined);
   };
+  // Removing the stream being edited ends the edit, so Save can't aim at a stream that is gone.
+  const remove = (id: string) => {
+    if (id === editing) {
+      setEditing(undefined);
+      setForm(BLANK);
+    }
+    press(() => onRemoveStream(id), WORDS.streamRemoved, false);
+  };
   return (
     <section className="admin__sim">
       <div className="admin__presses">
@@ -91,7 +99,7 @@ export function StreamsTab({ streams, onAddStream, onEditStream, onRemoveStream 
             {
               key: "remove",
               cell: (stream) => (
-                <button type="button" className="admin__press" aria-label={`${WORDS.remove} ${stream.name} ${stream.language} ${stream.platform}`} onClick={() => press(() => onRemoveStream(stream.id), WORDS.streamRemoved, false)}>
+                <button type="button" className="admin__press" aria-label={`${WORDS.remove} ${stream.name} ${stream.language} ${stream.platform}`} onClick={() => remove(stream.id)}>
                   {WORDS.remove}
                 </button>
               ),

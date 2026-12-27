@@ -11,6 +11,9 @@ import type { TopUps } from "../../../convex/admin/topUps";
 import type { StoredStream } from "../../../convex/world/streams";
 import { StreamsTab, type StreamCalls } from "./StreamsTab";
 import { TopUpsTab, type OnTopUp } from "./TopUpsTab";
+import { CorrectionsTab } from "./CorrectionsTab";
+import { StatsFileTab } from "./StatsFileTab";
+import type { Jobs } from "./jobs";
 import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
 
@@ -338,7 +341,7 @@ function Lines({ lines, onDrafts, onAdd, onApprove }: { lines: Read<CheerLine[]>
 }
 
 /** The admin section (Craig, 19 Nov 2026): a plain page with no picture, its Sim tab, its Alerts,
- *  the season's Report, the cheer lines, the top-ups and the streams. */
+ *  the season's Report, the cheer lines, the top-ups, the streams, the corrections and the stats file. */
 export function AdminPage({
   sim,
   alerts,
@@ -360,6 +363,7 @@ export function AdminPage({
   zone,
   tab: firstTab = TABS[0],
   onSeason,
+  jobs,
 }: {
   sim: Read<SimState>;
   alerts: Read<Alert[]>;
@@ -375,6 +379,8 @@ export function AdminPage({
   /** The admin's own time zone, which every moment is shown in. */
   zone: string;
   tab?: AdminTab;
+  /** The Corrections and Stats file tabs' reads and calls. */
+  jobs: Jobs;
 } & Run &
   LineCalls &
   StreamCalls) {
@@ -390,6 +396,8 @@ export function AdminPage({
         {tab === "Lines" && <Lines lines={lines} onDrafts={onDrafts} onAdd={onAdd} onApprove={onApprove} />}
         {tab === "TopUps" && <TopUpsTab topUps={topUps} onTopUp={onTopUp} zone={zone} />}
         {tab === "Streams" && <StreamsTab streams={streams} onAddStream={onAddStream} onEditStream={onEditStream} onRemoveStream={onRemoveStream} />}
+        {tab === "Corrections" && <CorrectionsTab jobs={jobs} zone={zone} />}
+        {tab === "StatsFile" && <StatsFileTab oeFile={jobs.oeFile} onSetFile={jobs.onSetFile} />}
       </TabPanel>
     </AdminFrame>
   );

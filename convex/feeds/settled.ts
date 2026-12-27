@@ -3,12 +3,16 @@
 // stored, and the admin alerts a fetch raises. The fetching itself is convex/outbound/settledStats.ts's.
 import { v, type Infer } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
-import { internalMutation, internalQuery } from "../_generated/server";
+import { internalMutation, internalQuery, mutation, query } from "../_generated/server";
+import { requireAdmin } from "../admin/access";
 import { alertHome, raiseAlert, raiseAlertOnce, type AlertHome } from "../admin/alerts";
 import { now } from "../admin/clock";
+import { playedSeason } from "../admin/seasonReport";
 import { literals } from "../helpers";
 import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
+import { refuse } from "../refusal";
 import { requireSeason, seasonArgs } from "../world/season";
+import { driveFileId } from "../../shared/driveFile";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { nextMidnight, zoneDate } from "../../shared/zone";
 import { gameByOeId, gameFacts, keptGames, type GameFacts } from "./load";
@@ -17,13 +21,36 @@ import { gameByOeId, gameFacts, keptGames, type GameFacts } from "./load";
  *  seconds early still fetches. */
 const CRON_SLACK_MS = 10 * MS_PER_MINUTE;
 
-/** An admin sets the season's Oracle's Elixir file by its Google Drive id, once the file appears. */
-export const setOeFile = internalMutation({
-  args: { ...seasonArgs, driveId: v.string() },
-  handler: async (ctx, { competition, year, driveId }) => {
+/** The Stats file tab's read: the season being played, null before the competition has one, and its Oracle's Elixir file's
+ *  Google Drive id, null while none is set. */
+export interface OeFile {
+  season: { label: string; year: number } | null;
+  driveId: string | null;
+}
+
+export const oeFile = query({
+  args: { competition: v.string() },
+  handler: async (ctx, { competition }): Promise<OeFile> => {
+    await requireAdmin(ctx);
+    const season = await playedSeason(ctx, competition);
+    if (season === undefined) return { season: null, driveId: null };
+    return { season: { label: `${competition} ${season.year}`, year: season.year }, driveId: season.oeFileId ?? null };
+  },
+});
+
+/** Why a stats file was refused: what was sent is neither a Drive file's link nor its id. */
+export type OeFileRefusal = { rule: "notDriveFile" };
+
+/** An admin sets the season's Oracle's Elixir file by its Google Drive link or id, once the file appears. */
+export const setOeFile = mutation({
+  args: { ...seasonArgs, file: v.string() },
+  handler: async (ctx, { competition, year, file }): Promise<null> => {
+    await requireAdmin(ctx);
     const { season } = await requireSeason(ctx, competition, year);
-    if (driveId.trim() === "") throw new Error("A Drive id is needed.");
-    await ctx.db.patch(season._id, { oeFileId: driveId.trim() });
+    const oeFileId = driveFileId(file);
+    if (oeFileId === null) throw refuse<OeFileRefusal>({ rule: "notDriveFile" });
+    await ctx.db.patch(season._id, { oeFileId });
+    return null;
   },
 });
 

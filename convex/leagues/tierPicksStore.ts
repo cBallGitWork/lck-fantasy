@@ -117,18 +117,20 @@ export const storeTierPicks = internalMutation({
 
 /** A gameweek's ten rows, Challenger to Iron, and the tier the reader held at its deadline, null for one who
  *  held none or isn't signed in. Null before gameweek 2 and before the deadline, as the Captain column
- *  (spec/08), and until the deadline's count has run. */
+ *  (spec/08), and until the deadline's count has run. With no gameweek named, the last one counted. */
 export const tierPicksOf = query({
-  args: { ...seasonArgs, gameweek: v.number() },
-  handler: async (ctx, { competition, year, gameweek }): Promise<{ rows: Doc<"tierPicks">["rows"]; mine: TierName | null } | null> => {
+  args: { ...seasonArgs, gameweek: v.optional(v.number()) },
+  handler: async (ctx, { competition, year, gameweek: named }): Promise<{ gameweek: number; rows: Doc<"tierPicks">["rows"]; mine: TierName | null } | null> => {
     const season = (await findSeason(ctx, competition, year))?.season._id;
     if (season === undefined) return null;
-    const count = await countOf(ctx, season, gameweek);
-    if (count === null || !deadlinePassed((await gameweekOf(ctx, season, gameweek)).deadline, await now(ctx))) return null;
+    const count = named === undefined ? await lastCountOf(ctx, season) : await countOf(ctx, season, named);
+    if (count === null) return null;
+    const { gameweek } = count;
+    if (!deadlinePassed((await gameweekOf(ctx, season, gameweek)).deadline, await now(ctx))) return null;
     const account = await signedInAccount(ctx);
     const reader = account === null ? null : await entryOf(ctx, account, season);
     const mine = reader === null ? null : await tierOf(ctx, season, gameweek, reader._id);
-    return { rows: count.rows, mine: mine === null || mine.tier === "unranked" ? null : mine.tier };
+    return { gameweek, rows: count.rows, mine: mine === null || mine.tier === "unranked" ? null : mine.tier };
   },
 });
 
@@ -143,6 +145,14 @@ const countOf = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
     .query("tierPicks")
     .withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek))
     .unique();
+
+/** The season's newest count; a gameweek is counted only once its deadline has passed. */
+const lastCountOf = (ctx: QueryCtx, season: Id<"seasons">) =>
+  ctx.db
+    .query("tierPicks")
+    .withIndex("by_gameweek", (q) => q.eq("season", season))
+    .order("desc")
+    .first();
 
 /** The entry's Captains for the gameweek: one, or two under Double Captain, from the squad standing
  *  then, carried over if unchanged. Null with no team saved for the split (spec/03), who counts in no row. */

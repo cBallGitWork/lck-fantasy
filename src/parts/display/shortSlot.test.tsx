@@ -18,17 +18,17 @@ const SERIES = [
 const faker = { icon, role: "Mid", team: "T1", name: "Faker", series: SERIES, figures: { form: "11.0", price: "₩18.5m" } };
 
 describe("the short starter slot", () => {
-  test("reads role, team and name, each series, then Form and price on one line, with his team's crest by its code", () => {
+  test("reads role, team and name, each series, then Form and price on one line, his team's bar beside its code over his name, with no crest of his own", () => {
     const out = html(<StarterSlot {...faker} short captain />);
     expect(text(<StarterSlot {...faker} short captain />)).toBe("MidCT1 FakerWed v KTSat v GENForm 11.0 ₩18.5m");
     expect(out).toContain('<div class="starter-slot starter-slot--short">');
     expect(out).toContain('<span class="captain-mark captain-mark--short starter-slot__mark" role="img" aria-label="Captain">C</span>');
-    expect(out).toMatch(/starter-slot__who">.*?alt="T1 crest".*?starter-slot__names/);
+    expect(out).not.toContain('alt="T1 crest"');
     expect(out).toContain('<div class="starter-slot__figures"><span>Form <b>11.0</b></span> <b>₩18.5m</b></div>');
     // Without `short` and `figures` the slot is Home's, untouched.
     const plain = html(<StarterSlot icon={icon} role="Mid" team="T1" name="Faker" series={SERIES} />);
     expect(plain).toContain('<div class="starter-slot">');
-    expect(plain).not.toMatch(/starter-slot__figures|starter-slot__who">.*?alt="T1 crest".*?starter-slot__names/);
+    expect(plain).not.toMatch(/starter-slot__figures|alt="T1 crest"/);
   });
 
   test("is shorter than Home's: the tile 120 high, the role's line 40, a series' line 28, Form and price's 32", () => {
@@ -47,12 +47,12 @@ describe("the short starter slot", () => {
     expect(taps).toBe(1);
   });
 
-  test("a frame means tapped or can swap: the tapped slot rises in it, one he can swap with carries the swap mark too, and the rest are lowered with no frame", () => {
+  test("a frame means tapped or can swap: the tapped slot has it and stays in line with the rest, one he can swap with carries the swap mark too, and the rest are lowered with no frame", () => {
     const sheet = css("StarterSlot");
     const framed = cssRule(sheet, ".starter-slot--tapped,\n.starter-slot--swap");
     expect(framed).toContain("0 0 0 var(--m-rule-bold) var(--frame)");
     expect(framed).toContain("var(--keyline)");
-    expect(cssRule(sheet, ".starter-slot--tapped")).toContain("transform: translateY(calc(-1 * var(--m-slot-rise)));");
+    expect(sheet).not.toContain("translateY(calc(-1 * var(--m-slot-rise)))");
     expect(html(<StarterSlot {...faker} short state="swap" />)).toContain('<span class="swap-mark starter-slot__swap" role="img" aria-label="Can swap">');
     for (const state of ["tapped", "lowered", undefined] as const) expect(html(<StarterSlot {...faker} short state={state} />)).not.toContain("swap-mark");
     // Lowered: the tile fades towards the wash at the theme's strength, the words quieter; his news stays over the fade.
@@ -71,19 +71,19 @@ describe("the short starter slot", () => {
     const out = html(row);
     expect(out).toContain('class="starter-slot starter-slot--short starter-slot--bench"');
     expect(out).toContain('<b class="starter-slot__order">1</b>');
-    expect(out).not.toMatch(/starter-slot__who">.*?alt="T1 crest".*?starter-slot__names/);
+    expect(out).not.toContain('alt="T1 crest"');
     const bench = cssRule(css("StarterSlot"), ".starter-slot--bench");
     expect(bench).toContain("height: var(--m-slot-bench);");
     expect(bench).toContain('"role tile who figures"');
     expect(px("--m-slot-bench")).toBe("64px");
   });
 
-  test("on a phone it is a short row: the role's icon, the tile, three lines, and Form over price at the right; the frame is drawn inside the row", () => {
+  test("on a phone it is a short row: the shirt first, the role's icon, three lines, and Form over price at the right; the frame is drawn inside the row", () => {
     const [, phone = ""] = css("StarterSlot").split("/* The phone's short player rows");
     const row = cssRule(phone, ".starter-slot--short");
-    expect(row).toContain('"icon tile role role"');
-    expect(row).toContain('"icon tile who figures"');
-    expect(row).toContain('"icon tile series figures"');
+    expect(row).toContain('"tile icon role role"');
+    expect(row).toContain('"tile icon who figures"');
+    expect(row).toContain('"tile icon series figures"');
     expect(row).toContain("min-height: var(--m-slot-row-short);");
     expect(px("--m-slot-row-short")).toBe("57px");
     expect(cssRule(phone, ".starter-slot--tapped")).toContain("transform: none;");
@@ -224,6 +224,22 @@ describe("the phone's foot row and the save bar", () => {
   });
 });
 
+describe("the save bar with changes waiting (approved/transfers/, What binds 6)", () => {
+  const css = cssFile(import.meta.dirname, "../frame/SaveBar.css");
+  const lists = (props: { waiting?: string; tray?: string; over?: string }) => html(<SaveBar label="Your changes" apart={<i>reset</i>} {...props}><i>key</i></SaveBar>);
+
+  test("they stand in the row between a narrower key and the one set apart, on the band's colour", () => {
+    expect(lists({ waiting: "swaps" })).toMatch(/^<div class="save-bar save-bar--lists">.*save-bar__key"><i>key<\/i><\/span><div class="save-bar__waiting">swaps<\/div><span class="save-bar__apart">/);
+    expect(cssRule(css, ".save-bar--lists .save-bar__key")).toContain("flex-basis: var(--m-save-key-short);");
+    expect(lists({})).not.toContain("save-bar--lists");
+  });
+
+  test("a tray is a band over the row, and a phone's row in the bar's place hides both", () => {
+    expect(lists({ tray: "swaps" })).toMatch(/<div class="save-bar__tray">swaps<\/div><div class="save-bar__row"/);
+    expect(lists({ tray: "swaps", over: "row" })).toMatch(/save-bar__tray save-bar__row--yields">swaps<\/div><div class="save-bar__row save-bar__row--yields"/);
+  });
+});
+
 describe("the week's series a column a day", () => {
   const WEEK = [
     { id: "w4-wed-1", day: "Wed", local: "8:00am", home: "HLE", away: "DK" },
@@ -254,7 +270,7 @@ describe("what Transfers adds to the slot and the card (approved/transfers/, Wha
     const priced = html(<StarterSlot {...faker} figures={{ price: "₩18.5m" }} short action={<i>key</i>} />);
     expect(priced).toMatch(/class="starter-slot__figures[^"]*">(?:(?!<\/div>).)*₩18\.5m(?:(?!<\/div>).)*<i>key<\/i>/);
     expect(priced).toContain("starter-slot--acts");
-    expect(html(<StarterSlot {...faker} short />)).not.toMatch(/starter-slot--acts|starter-slot--marked/);
+    expect(html(<StarterSlot {...faker} short />)).not.toMatch(/starter-slot--acts/);
   });
 
   test("a slot with a key is as tall as a sold one on a desk, so a sale moves nothing under it", () => {
@@ -262,33 +278,9 @@ describe("what Transfers adds to the slot and the card (approved/transfers/, Wha
     expect(cssRule(css("EmptySlot"), ".empty-slot")).toContain("min-height: var(--m-slot-empty);");
   });
 
-  test("a marked slot carries an ink bar down its side, never a frame or a colour", () => {
-    expect(html(<StarterSlot {...faker} short marked />)).toContain("starter-slot--marked");
-    const bar = cssRule(css("StarterSlot"), ".starter-slot--marked::before");
-    expect(bar).toMatch(/width: var\(--m-rule-bold\);\s*background: var\(--ink\);/);
-  });
-
-  const card = (
-    <ShortCard
-      team="NS"
-      name="Kingen"
-      role="Top"
-      price="₩6.5m"
-      rows={[{ label: "Owned", figure: "3%", rank: "5th" }]}
-      pairs={[[{ label: "Kills per game", figure: "2.3" }, { label: "Solo kills", figure: "6" }]]}
-      next={{ label: "Next 3 series", series: [{ opponent: "DNS", day: "Thu" }] }}
-    >
-      {null}
-    </ShortCard>
-  );
-
-  test("the card's pairs are two plain figures a row with no rank, and its next series say the other side and the day", () => {
-    expectInOrder(text(card), ["Owned3%5th", "Kills per game2.3Solo kills6", "Next 3 series", "DNSThu"]);
-    expect(html(card)).toContain('<div class="short-card__pair">');
-    expect(html(card)).toContain('alt="DNS crest"');
-  });
-
-  test("with no last series given the card draws none", () => {
-    expect(html(card)).not.toContain('class="short-card__last"');
+  test("a tag stands across his tile's foot, and his season's points by his name", () => {
+    const slot = <StarterSlot {...faker} short brief pts="55 pts" tag="Buying" />;
+    expectInOrder(text(slot), ["Buying", "55 pts"]);
+    expect(html(<StarterSlot {...faker} short brief />)).not.toMatch(/starter-slot__(going|pts)/);
   });
 });

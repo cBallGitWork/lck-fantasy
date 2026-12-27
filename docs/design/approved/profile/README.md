@@ -6,6 +6,8 @@ Any manager's public page, with three tabs: Points, History, Transfers. Reached 
 
 **Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Cheers and jeers and Leagues, and on a phone on Bench too; at 1440 the bench is one tinted row. The head and the rows name the team only, never the person (spec/08). A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
 
+**Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The pictures are from before it.
+
 **Earlier:** approved 14 Nov 2026 (three tabs, private leagues shown, a History row opens that week), redrawn to plate.md on 15 Nov; on 16 Nov the series were turned to read from the player's side and the tier crest lost its division.
 
 **Contents:** [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)

@@ -10,7 +10,7 @@ import type { SplitStanding, Standing } from "./TierMark";
 /**
  * Overall as one line (approved/home/, What binds 1; plate.md, Parts): the tier's crest kept large, `Overall`, the
  * tier, the rank as a plain number (`48,211`), and its move on the flat chip. Unranked is the grey ring and its word
- * alone, with no rank. `compact` is the line under a page's own name, its crest a step smaller (approved/points/, What binds 1).
+ * alone, with no rank. `compact` stands in a narrow column: the crest beside two lines (approved/points/, What binds 10).
  * From the season's second split, `split` is the manager's rank in the split being played, on a second line beside the crest.
  */
 export function OverallLine({ standing, split, compact = false, className }: { standing: Standing; split?: SplitStanding; compact?: boolean; className?: string }) {

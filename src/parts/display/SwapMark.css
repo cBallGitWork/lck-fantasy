@@ -23,3 +23,12 @@
   width: var(--size-head);
   height: var(--size-head);
 }
+/* An auto-sub's: as small as the role's icon it stands beside. */
+.swap-mark--sub {
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+.swap-mark--sub > .swap-icon {
+  width: var(--size-label);
+  height: var(--size-label);
+}

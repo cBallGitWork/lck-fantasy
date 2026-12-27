@@ -26,7 +26,7 @@ History: approved 15 Nov 2026 as Patch update ("just shows the new prices, thats
 4. **Heads:** Player, Was, Now, Owned. The move between Was and Now has none.
 5. **A row, 60 high:** the shirt on a tile of the team's colour; the team's bar, code and name; the role's icon and word under them; the old price in quiet ink; the move on a chip (`▲ 0.2`); the new price in bold; owned.
 6. **Your own player's row** has the left bar and the lifted ground (plate rule 13). No dot. Coaches are listed by the same rules as players.
-7. **On a phone (390), the head** is the name, then the date with `How prices move ›` at the right on a 44px target, then the week at full width on the backdrop with its keys at the edges.
+7. **On a phone (390), the head** is the name, then the date with `How prices move ›` at the right on a 44px target, then the week at full width on the backdrop with its keys at the edges. At every width, in a season with more than one split, the split stands small over the week: `Split 2` over `Week 1` (spec/10).
 8. **On a phone Falls follows Rises** in one column, with no table heads. A row is 64 high in two lines: the player and the new price; the role, `46% owned`, the old price and the move.
 9. **In the LEC** every part is the same size and in the same place.
 

@@ -4,6 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, LoadingPage, NoSuchPage, weekName } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
+import { keepView, keptView } from "../../rift";
 import { useSeasonTables, useSplitStanding } from "../../server/leagues";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
@@ -36,5 +37,5 @@ export function ServerPoints() {
   if (!games || figures === undefined || market === undefined) return <LoadingPage page="points" />;
   const data = { ...dataOf({ mine, week, weeks: mine.weeks, games, figures, nameOf: namesFrom(week, market?.picks ?? []), zone: browserZone() }), ...leaguesOf(leagues ?? [], tableOf), overallSplit };
   // Keyed by week, so stepping to another week closes the open player's week.
-  return <PointsPage key={week.gameweek} data={data} />;
+  return <PointsPage key={week.gameweek} data={data} view={keptView()} onView={keepView} />;
 }

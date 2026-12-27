@@ -2,7 +2,7 @@
 // format (`2–1`, `Bo3`, `G2`) stays in text/figures.ts.
 
 import type { Tier, TierName } from "../../convex/leagues/tiers";
-import { KOREAN, REGION } from "../../shared/region";
+import { KOREAN, REGION, SEASON_DATA } from "../../shared/region";
 import { PRODUCT } from "../paths";
 
 export const WORDS = {
@@ -59,17 +59,45 @@ export const faceOff = (a: string, b: string) => `${a} ${VERSUS} ${b}`;
 /** A card's birthday band (spec/13, Birthday week): `Faker's birthday week`. */
 export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 
-/** A week's name: `Week 3`. */
-export const weekName = (week: number) => `Week ${week}`;
+/** What a season says of its splits: their names, and each gameweek's. */
+export type SeasonSplits = { splits: readonly { number: number; name: string }[]; gameweeks: readonly { number: number; split: number }[] };
+
+/** A gameweek's number as a player reads it: each split starts at Week 1 again (spec/10), where the season counts on. One the season doesn't list keeps its own. */
+export function weekNo(week: number, { gameweeks }: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA): number {
+  const split = gameweeks.find(({ number }) => number === week)?.split;
+  return split === undefined ? week : gameweeks.filter((one) => one.split === split && one.number <= week).length;
+}
+
+/** A week's name, from its number in the season: `Week 3`. */
+export const weekName = (week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => `Week ${weekNo(week, season)}`;
+
+/** A week's name where weeks of more than one split can stand together: `Split 2 Week 1`, or `Week 1` in a season with one split. */
+export function weekOfSeason(week: number, season: SeasonSplits = SEASON_DATA): string {
+  const split = season.gameweeks.find(({ number }) => number === week)?.split;
+  const name = season.splits.length > 1 ? season.splits.find(({ number }) => number === split)?.name : undefined;
+  return name === undefined ? weekName(week, season) : weekLine(name, week, season);
+}
 
 /** A week's series' title, on Home: `Week 3 series`. */
 export const weekSeries = (week: number) => `${weekName(week)} series`;
+
+/** `Week 4 lineup`: the lineup's title. */
+export const lineupTitle = (week: number) => `${weekName(week)} lineup`;
 
 /** `EO 40%`: a player's effective ownership for the week, on Series and his card (Craig, 9 Dec 2026). */
 export const eoOf = (pct: string) => `EO ${pct}`;
 
 /** A week with its competition: `LCK Week 3`. */
-export const weekLine = (competition: string, week: number) => `${competition} ${weekName(week)}`;
+export const weekLine = (competition: string, week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => `${competition} ${weekName(week, season)}`;
+
+/** A week's name on a page about week `now`: the split is named only where it is another one, so the last week of Split 1 reads `Split 1 Week 11` beside Split 2's `Week 1`. */
+export function weekBeside(week: number, now: number, season: SeasonSplits = SEASON_DATA): string {
+  const splitOf = (one: number) => season.gameweeks.find(({ number }) => number === one)?.split;
+  return splitOf(week) === splitOf(now) ? weekName(week, season) : weekOfSeason(week, season);
+}
+
+/** `Split 1` over `Week 3`: a week's name on two lines, or its one. */
+export const weekLines = (label: string) => label.split(/ (?=Week \d)/);
 
 /** The column heads, panel titles and labels more than one screen shows. */
 export const HEADS = {
@@ -224,8 +252,8 @@ export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 /** A buff's state under its name (plate.md, A buff); one played earlier says its week. Never a count. */
 export const BUFF_STATE = { available: "Available", on: "On this week", unavailable: "Unavailable" } as const;
 
-/** `Unavailable, already unlimited`: a greyed buff with why (approved/transfers/, What binds 16). */
-export const unavailableFor = (why: string) => `${BUFF_STATE.unavailable}, ${why}`;
+/** `Unavailable, already unlimited`, `On this week, old squad back Week 5`: a buff's state with why or what follows (approved/transfers/, What binds 16 and 17). */
+export const stateAnd = (state: keyof typeof BUFF_STATE, more: string) => `${BUFF_STATE[state]}, ${more}`;
 
 /** The sheet that asks before a buff plays: its title, `Play Double Captain?`. */
 export const askBuff = (buff: string) => `${playBuff(buff)}?`;
@@ -321,6 +349,9 @@ export const DEADLINE = WORDS.deadline;
 
 /** The swap mark on a player the tapped one can swap with, for a screen reader. */
 export const SWAP_MARK = "Can swap";
+
+/** The same mark on Points, on a bench player who came on and the starter he replaced, for a screen reader (spec/12, Points). */
+export const AUTO_SUB_MARK = "Auto-sub";
 
 /** One of your starters beside his team in the week's series, as a screen reader says him: `T1 Faker, Mid, Captain, Not starting`. */
 export const starterSaid = (team: string, name: string, facts: readonly string[]) => [`${team} ${name}`, ...facts].join(", ");

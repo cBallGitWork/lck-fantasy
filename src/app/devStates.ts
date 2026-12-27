@@ -45,6 +45,7 @@ const page = (name: string, states: StateAt[]): DevState[] =>
   });
 
 const home: Go = { to: PATHS.home };
+const finalWeek: Go = { to: PATHS.pointsWeek, params: { week: "2" } };
 const faker: Go = { to: PATHS.playerCard, params: { playerId: "faker" } };
 const kkoma: Go = { to: PATHS.coachCard, params: { coachId: "kkoma" } };
 /** A card's pictures opened from Pick Team, with its keys. */
@@ -68,10 +69,9 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "visitor-break-no-dates", go: home, param: true, picture: "1440-over-no-dates.png" },
   ]),
   ...page("pick-team", [
-    // Rift view, as a first visit opens, has no picture in the new look: its layout is the one drawn before the reskin.
-    { state: "pick", go: { to: PATHS.pickTeam }, picture: "1440-swap.png" },
+    { state: "pick", go: { to: PATHS.pickTeam }, picture: "1440-rift.png" },
     { state: "slots", go: { to: PATHS.pickTeam }, param: true, picture: "1440.png" },
-    { state: "swap", go: { to: PATHS.pickTeam }, param: true },
+    { state: "swap", go: { to: PATHS.pickTeam }, param: true, picture: "1440-rift-swap.png" },
   ]),
   ...page("front-door", [
     { state: "front", go: { to: PATHS.createTeam }, picture: "1440-first.png" },
@@ -79,11 +79,15 @@ export const DEV_STATES: readonly DevState[] = [
   ]),
   ...page("transfers", [
     { state: "transfers", go: { to: PATHS.transfers } },
-    { state: "sold", go: { to: PATHS.transfers }, param: true, picture: "1440.png" },
+    { state: "sold", go: { to: PATHS.transfers }, param: true, picture: "1440-sold.png" },
     { state: "bought", go: { to: PATHS.transfers }, param: true, picture: "1440.png" },
-    { state: "confirm", go: { to: PATHS.transfers }, param: true },
+    { state: "confirm", go: { to: PATHS.transfers }, param: true, picture: "1440-confirm.png" },
+    { state: "confirmed", go: { to: PATHS.transfers }, param: true, picture: "1440-confirmed.png" },
     { state: "ask-remake", go: { to: PATHS.transfers }, param: true },
     { state: "remake", go: { to: PATHS.transfers }, param: true },
+    { state: "ask-limitless", go: { to: PATHS.transfers }, param: true },
+    { state: "limitless", go: { to: PATHS.transfers }, param: true },
+    { state: "limitless-confirm", go: { to: PATHS.transfers }, param: true },
   ]),
   ...page("between-splits", [
     { state: "break", go: { to: PATHS.pickTeam }, param: true },
@@ -98,7 +102,15 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "front-door", go: { to: PATHS.createTeam }, query: `${DEV_STATE_PARAM}=break`, picture: "front-door-1440.png" },
     { state: "front-door-no-dates", go: { to: PATHS.createTeam }, query: `${DEV_STATE_PARAM}=break-no-dates`, picture: "front-door-1440-no-dates.png" },
   ]),
-  ...page("points", [{ state: "points", go: { to: PATHS.points } }]),
+  // Each on Week 2, a final one, as their pictures are; a week in play is the latest.
+  ...page("points", [
+    { state: "points", go: finalWeek },
+    { state: "rift-live", go: { to: PATHS.points } },
+    { state: "sub", go: finalWeek, param: true, picture: "1440-rift-sub.png" },
+    { state: "double", go: finalWeek, param: true, picture: "1440-rift-double.png" },
+    { state: "three", go: finalWeek, param: true, picture: "1440-rift-three.png" },
+    { state: "hit", go: finalWeek, param: true, picture: "1440-rift-hit.png" },
+  ]),
   ...page("leagues", [
     { state: "league", go: leagueGo("pub-league") },
     { state: "overall", go: leagueGo("overall") },
@@ -125,6 +137,7 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "stats", go: { to: PATHS.stats } },
     { state: "pergame", go: { to: PATHS.stats }, param: true },
     { state: "coaches", go: { to: PATHS.stats }, param: true },
+    { state: "captains", go: { to: PATHS.stats }, param: true },
   ]),
   ...page("live", [
     { state: "live", go: { to: PATHS.live } },

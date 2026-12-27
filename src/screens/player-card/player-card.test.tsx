@@ -75,7 +75,7 @@ describe("History, opened from Pick Team", () => {
   test("shows each week's price and total once, on its band", () => {
     expect(out.match(/₩17\.5m/g)).toHaveLength(1);
     expect(out.match(/₩18\.0m/g)).toHaveLength(1);
-    const bands = [...html(<FromPickTeam />).matchAll(/<tr class="full-card__band">(.*?)<\/tr>/g)].map((m) => plain(m[1] ?? ""));
+    const bands = [...html(<FromPickTeam />).matchAll(/<tr class="full-card__week">(.*?)<\/tr>/g)].map((m) => plain(m[1] ?? ""));
     expect(bands).toEqual(["Week 1₩17.5m18", "Week 2₩18.0m20", "Week 3₩18.5m12"]);
   });
 
@@ -192,6 +192,8 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
       "G2", "Sylas", "· 14:20", "1/0/2", "1",
       // His effective ownership for the week beside the total (spec/12, Series page; Craig, 9 Dec 2026).
       "Week 3", "EO 46%", "Captain 17 ×1.5 =", "25",
+      // Craig, 26 Dec 2026: it moved here from Points.
+      "Captains averaged", "19",
       ...RAIL,
       ...SEASON,
     ]);

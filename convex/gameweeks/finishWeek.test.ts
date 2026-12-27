@@ -12,7 +12,7 @@ import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 import { unplayed } from "./finishWeek";
 import { patchGameweek } from "./gameweek.setup";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
-import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
+import { BRO_SQUAD, KRX_OE_ID, loadSecondSeries, settleAll, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 
 const DEADLINE = OE_GAME_1.startedAt - MS_PER_HOUR;
 /** The week's Wednesday series is BRION v DRX as played; its Sunday one, the same games four days later. */
@@ -22,14 +22,6 @@ const LATER_THAT_DAY = 4 * MS_PER_HOUR;
 
 /** BRION's five with T1's Doran at top, who has no game: bench 1, Rich, comes on for him once the week is final. */
 const WITH_DORAN = BRO_SQUAD.map((row): Row => (row[0] === "top" ? ["top", "T1", "top", "Doran"] : row));
-
-/** The second series' rows, `later` than the first, as the file would send them. */
-const secondSeries = (later: number) => OE_FIXTURE_ROWS.map((row) => ({
-  ...row,
-  gameid: `${row.gameid}-second`,
-  teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!,
-  date: new Date(Date.parse(`${row.date}Z`) + later).toISOString().slice(0, 19).replace("T", " "),
-}));
 
 // The test database's clock never runs back, so each test starts before the gameweek's deadline.
 beforeEach(() => vi.useFakeTimers({ now: DEADLINE - MS_PER_DAY, toFake: ["setTimeout", "Date"] }));
@@ -55,10 +47,7 @@ async function week() {
     return (await t.query(api.leagues.standings.leagueStandings, { ...LCK, year, league }))!;
   };
   const alerts = async () => (await t.run((ctx) => ctx.db.query("alerts").collect())).map(({ kind, message }) => ({ kind, message }));
-  const loadSecond = async (later: number) => {
-    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: secondSeries(later), league: OE_FIXTURE_LEAGUE });
-    await settleAll(t);
-  };
+  const loadSecond = (later: number) => loadSecondSeries(t, later);
   return { ...w, ace, bea, wednesdayEnds, sundayEnds: wednesdayEnds + TO_SUNDAY, row, points, overall, alerts, loadSecond, loadSunday: () => loadSecond(TO_SUNDAY) };
 }
 

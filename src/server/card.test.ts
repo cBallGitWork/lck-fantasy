@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { coachCardOf } from "../screens/coach-card/server";
-import { playerCardOf } from "../screens/player-card/server";
+import { captainWeekOf, playerCardOf } from "../screens/player-card/server";
+import { FIGURES, GAMES, MY_WEEK } from "../testing/playedWeek";
 import { headOf, pickAt, placeIn } from "./card";
-import { BDD, FAKER, M, reads, SCHEDULE, STATS, stored, T1_COACH, WEEK, ZEUS } from "./card.fixture";
+import { BDD, CHOVY, FAKER, M, reads, SCHEDULE, STATS, stored, T1_COACH, WEEK, ZEUS } from "./card.fixture";
+import { shownWeek } from "./liveWeek";
 import type { ServerWeek } from "./week";
 
 describe("a card's address names one person (spec/12)", () => {
@@ -64,6 +66,20 @@ describe("the player card off the server (#891)", () => {
       total: 6,
       series: [{ id: "s3", day: "Wed", opponent: "DK", score: [1, 0], state: "live", games: [{ champion: "Azir", kda: "4/1/6", points: 6, counts: true, outcome: "W" }] }],
     });
+  });
+
+  test("your Captain's week ends on his points with the multiplier in, and what Captains averaged (Craig, 26 Dec 2026)", () => {
+    const captain = { by: 1.5, points: 9, average: 14 };
+    expect(playerCardOf(reads({}), captain).thisWeek).toMatchObject({ total: 9, captain: 1.5, captainsAverage: 14 });
+  });
+
+  test("the Captain's line is your own Captain's alone, off your team in that week, and never before his first game", () => {
+    const games = shownWeek(GAMES, [], [], MY_WEEK.rules.bestGames);
+    expect(captainWeekOf(MY_WEEK, games, FIGURES, FAKER)).toEqual({ by: 1.5, points: 13, average: 14 });
+    expect(captainWeekOf(MY_WEEK, games, null, FAKER)).toMatchObject({ average: null });
+    expect(captainWeekOf(MY_WEEK, games, FIGURES, ZEUS)).toBeUndefined();
+    expect(captainWeekOf(MY_WEEK, games, FIGURES, CHOVY)).toBeUndefined();
+    expect(captainWeekOf(MY_WEEK, { ...games, series: [] }, FIGURES, FAKER)).toBeUndefined();
   });
 
   test("Champions: each he has played and his games on it, no results or averages the server doesn't keep", () => {

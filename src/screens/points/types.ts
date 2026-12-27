@@ -59,6 +59,8 @@ export interface PointsPlayer {
   satOut: boolean;
   /** His points count towards the total: false for a bench player with no Bench Boost and no auto-sub (spec/12, Points). */
   counts: boolean;
+  /** An auto-sub: a bench player in the slot he came on for, or the starter he replaced on the bench (spec/12, Points). */
+  autoSub?: boolean;
   series: PointsSeries[];
 }
 
@@ -66,8 +68,8 @@ export interface PointsStarter extends PointsPlayer {
   slot: SlotKey;
   /** The role a Flex plays. */
   plays?: RoleKey;
-  /** The Captain's week: his points before the multiplier, the multiplier, and the average Captain's points, null before anyone has scored. His own points are already the result. */
-  captain?: { before: number; by: number; average: number | null };
+  /** The Captain's week: his points before the multiplier, and the multiplier. His own points are already the result. */
+  captain?: { before: number; by: number };
 }
 
 /** A line of Your week: one of the Stars, the Flop or one of the Killers; each group listed by points. */
@@ -112,7 +114,7 @@ export interface PointsData {
   bench: PointsPlayer[];
   /** No Flop row until a starter has played (Craig, 9 Dec 2026). */
   yourWeek: WeekPick[];
-  /** Your place on Overall, in the head; none before you are in its table. */
+  /** Your place on Overall, in Leagues; none before you are in its table. */
   overall?: Standing;
   /** Your rank in the split being played, from the season's second split (spec/08). */
   overallSplit?: SplitStanding;

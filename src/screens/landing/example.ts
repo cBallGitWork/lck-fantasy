@@ -85,7 +85,7 @@ export function exampleOf(region: RegionKey = REGION_KEY) {
   });
   const own = sum(played.map(({ points }) => points));
   const total = captained(own);
-  const week: WeekStarter[] = starters.map(({ points, ...starter }) => (points === "captain" ? { ...starter, points: total, captain: true } : { ...starter, points }));
+  const week: (WeekStarter & { points: number })[] = starters.map(({ points, ...starter }) => (points === "captain" ? { ...starter, points: total, captain: true } : { ...starter, points }));
   const captain = week.find((starter) => starter.captain);
   if (!captain) throw new Error(`The landing page's ${region} example has no Captain.`);
   return { week, bench, league, tier: TIER, captain: { ...captain, series: played, own, by: CAPTAIN_MULTIPLIER } };

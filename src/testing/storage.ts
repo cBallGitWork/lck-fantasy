@@ -39,5 +39,5 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** The view a page's View toggle has chosen, from its HTML. */
-export const chosenView = (html: string) => /view-toggle__key--on" aria-pressed="true">([^<]+)</.exec(html)?.[1];
+/** The view a page's View toggle has chosen, from its HTML; its key may start with an icon. */
+export const chosenView = (html: string) => /view-toggle__key--on" aria-pressed="true">(?:<svg.*?<\/svg>)?([^<]+)</.exec(html)?.[1];

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { keepTried, unfinishedSignIn } from "./signIn";
+import { keepTried, signedInBack, unfinishedSignIn } from "./signIn";
 
 /** A tab's storage, held in memory. */
 function tab() {
@@ -20,6 +20,12 @@ describe("a sign-in the tab came back from (spec/09, Signing in again)", () => {
     keepTried(storage, "discord");
     expect(unfinishedSignIn(storage, "?code=123")).toBeNull();
     expect(unfinishedSignIn(storage, "")).toBeNull();
+  });
+
+  test("back signed in is the address with a code, so a save kept for the log-in may go through", () => {
+    expect(signedInBack("?code=123")).toBe(true);
+    expect(signedInBack("?view=list")).toBe(false);
+    expect(signedInBack("")).toBe(false);
   });
 
   test("with no sign-in tried, or storage blocked, nothing is said", () => {

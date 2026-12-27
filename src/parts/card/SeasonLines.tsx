@@ -1,4 +1,5 @@
 import { Table } from "../display/Table";
+import { SectionHead } from "../frame/SectionHead";
 import { gamesCount, orNone, perGame, signed } from "../text/figures";
 import { HEADS } from "../words";
 import type { CardFacts, SeasonLine } from "./types";
@@ -8,9 +9,9 @@ export function SeasonLines({ season }: { season: CardFacts["season"] }) {
   const scored = season.lines.some((l) => l.points !== null);
   return (
     <section className="full-card__lines">
-      <h2 className="full-card__title">
-        {HEADS.season} <span className="full-card__note">{gamesCount(season.games)}</span>
-      </h2>
+      <SectionHead band="card" className="full-card__title" noteClass="full-card__note" note={gamesCount(season.games)}>
+        {HEADS.season}{" "}
+      </SectionHead>
       <Table
         own="full-card__table full-card__line-table"
         label={HEADS.season}

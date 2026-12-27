@@ -1,13 +1,11 @@
 import { ViewToggle } from "../../parts";
 import { LeaguePanel, TableBody, WhichTable, type TableProps } from "./LeagueTable";
-import { TierPicks } from "./TierPicks";
 import type { LeagueView, OverallGroup } from "./types";
 import { seasonLine, WORDS } from "./words";
 
 /**
  * Overall: its name in the header with the season, and the split on a split's tab; the tabs, with its groups at the right on the
- * grouped tab; the table, then the pager with Find me; under it, once the week's deadline has passed, the Captains and buffs by
- * tier. Only the season's table has a Tier column: one tier for the season, none for a split (spec/08). Where there is no
+ * grouped tab; the table, then the pager with Find me. Only the season's table has a Tier column: one tier for the season, none for a split (spec/08). Where there is no
  * table yet, before the season's or a split's first points, there are no groups either.
  */
 export function OverallTable({
@@ -30,7 +28,6 @@ export function OverallTable({
       >
         <TableBody league={league} tiered={table.tab === competition.seasonTab} {...table} />
       </LeaguePanel>
-      {league.deadlinePassed && league.tierPicks.length > 0 && <TierPicks week={league.week} picks={league.tierPicks} />}
     </>
   );
 }

@@ -10,7 +10,7 @@
   color: var(--off-ink);
   font-weight: var(--w-regular);
 }
-/* A small-capitals label: Season beside the head figure, a week on its band. */
+/* A small-capitals label: Season beside the head figure, a week on its strip. */
 .full-card__label {
   display: block;
   font-size: var(--size-label);
@@ -112,27 +112,12 @@
   border-top: var(--m-rule) solid var(--rule);
 }
 
-/* A section's title in display capitals, what stands beside it at the right in the page's own type. */
-.full-card__title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-3);
+/* A section's head on the card's smaller band, what stands beside its name at the right. */
+.full-card .full-card__title.band {
   margin: var(--s-4) 0 var(--s-2);
-  font-family: var(--font-display);
-  font-size: var(--size-body);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-  text-transform: uppercase;
-  white-space: nowrap;
 }
-.full-card__note {
-  font-family: var(--font-sans);
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-  letter-spacing: 0;
-  text-transform: none;
+.full-card__title .full-card__note {
+  margin-left: auto;
 }
 
 /* The card's tables (What binds 8, 9 and 11): ruled rows on the ground, heads in small capitals, Pts leading. History
@@ -194,13 +179,16 @@
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
-/* A week's band: its number, his price that week, his total; the series under it carry no rule of their own at first. */
-.full-card__band td {
+/* A week's strip: its number, his price that week, his total, all in ink (plate.md, the strip); the series under it carry no rule of their own at first. */
+.full-card__week {
+  --off-ink: var(--ink);
+}
+.full-card__week td {
   height: var(--s-6);
   border-top: 0;
-  background: var(--bar);
+  background: var(--strip);
 }
-.full-card__band + tr td {
+.full-card__week + tr td {
   border-top: 0;
 }
 /* A series in a row, opening its page: the day, then `v`, the other side's crest and code. */
@@ -267,12 +255,12 @@
   font-size: var(--size-head);
   font-weight: var(--w-heavy);
 }
-.full-card__lines > .full-card__title {
-  margin: var(--s-5) 0 var(--s-3);
+.full-card__lines > .full-card__title.band {
+  margin-top: var(--s-5);
 }
 
 /* A window narrower than the top bar's one row: one column, read as a phone's (What binds 13): the rail's rows, the
-   series, the Season's lines under a heavy rule, the tab row, then the open tab's tables. */
+   series, the Season's lines, the tab row, then the open tab's tables. */
 @media (max-width: 1240px) {
   .full-card__body {
     display: flex;
@@ -290,10 +278,6 @@
   }
   .full-card__lines {
     order: 3;
-    border-top: var(--m-rule-bold) solid var(--ink);
-  }
-  .full-card__lines > .full-card__title {
-    margin: var(--s-4) 0 var(--s-2);
   }
   .full-card__tabs {
     order: 4;
@@ -456,13 +440,14 @@
   .full-card__table .full-card__wraps {
     white-space: normal;
   }
-  .full-card__title {
-    flex-wrap: wrap;
+  /* Edge to edge past the card's sides, as a page's band. */
+  .full-card .full-card__title.band {
+    margin: var(--s-5) calc(-1 * var(--s-4)) var(--s-2);
   }
-  .full-card__table .full-card__band td.full-card__pts {
+  .full-card__table .full-card__week td.full-card__pts {
     font-size: var(--size-lead);
   }
-  .full-card__table .full-card__band td {
+  .full-card__table .full-card__week td {
     height: var(--s-6);
   }
   .full-card__series-row td {

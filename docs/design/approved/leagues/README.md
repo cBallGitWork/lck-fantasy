@@ -24,7 +24,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 | File | `?v=` | Shows |
 |---|---|---|
-| `1440-overall.png` | `overall` | Overall in Split 2, Legend, after the deadline: top 7, a gap, your neighbourhood, pager with Find me, then Captains and buffs by tier |
+| `1440-overall.png` | `overall` | Overall in Split 2, Legend, after the deadline: top 7, a gap, your neighbourhood, pager with Find me. Captains and buffs by tier under it has moved to [Stats](../stats/) (Craig, 26 Dec 2026) |
 | `1440-overall-before.png` | `before` | The same before the next deadline: no Captain or Week column, no tier panel |
 | `1440-admin.png` | `admin` | The maker's Admin menu |
 | `1440-create.png` | `create` | Create a league |
@@ -110,7 +110,7 @@ Changed by the reskin:
 
 ## Not drawn
 
-- Every state in [Drawn before the reskin](#drawn-before-the-reskin): Overall and its panel of Captains and buffs by tier, Legend, Rise and All, the pager and Find me, the gap and your neighbourhood, a table before the deadline, Admin's menu, Create, Join, Leave, Delete, Remove, Rename, the 25-league cap, no private league, scoring not started, loading, an error, Unranked.
+- Every state in [Drawn before the reskin](#drawn-before-the-reskin): Overall, Legend, Rise and All, the pager and Find me, the gap and your neighbourhood, a table before the deadline, Admin's menu, Create, Join, Leave, Delete, Remove, Rename, the 25-league cap, no private league, scoring not started, loading, an error, Unranked.
 - A split's table, and a league you're a member of, in this look.
 - Any of those on a phone.
 - The Rift: this picture has none.

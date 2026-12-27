@@ -29,7 +29,7 @@ export interface HelpData {
   coach: CoachTable;
   series: SeriesRules;
   tiers: readonly TierCutoff[];
-  /** The split's weeks and their deadlines, as instants. */
+  /** The season's weeks and their deadlines, as instants. */
   deadlines: readonly { week: number; deadline: string }[];
   /** The manager's time zone, as the browser gives it. */
   zone: string;

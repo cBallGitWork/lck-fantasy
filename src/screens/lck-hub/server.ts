@@ -4,7 +4,7 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { REGION, REGION_SEASON } from "../../../shared/region";
-import { momentIn, weekName } from "../../parts";
+import { momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame } from "../../server/liveWeek";
 import { pageId, splitName } from "../../server/week";
@@ -60,7 +60,7 @@ function weekOf(gameweek: number, all: readonly Row[], zone: string, on: (row: R
   const days = all.map((row) => shown(row, zone).date);
   const lengths = new Set(all.flatMap(({ bestOf }) => bestOf ?? []));
   return {
-    label: weekName(gameweek),
+    label: weekOfSeason(gameweek),
     dates: datesOf(days[0]!, days.at(-1)!),
     series: all.filter(on).map((row) => shown(row, zone)),
     ...(lengths.size === 1 && { bestOf: [...lengths][0] }),

@@ -57,6 +57,18 @@ export const settleAll = (t: TestConvex<typeof schema>) =>
     for (const { _id } of await ctx.db.query("series").collect()) await ctx.db.patch(_id, { settledStatsIn: true, waiting: [] });
   });
 
+/** BRION v KRX again, the same games `later` than the first series, loaded as the file would send them and settled. */
+export async function loadSecondSeries(t: TestConvex<typeof schema>, later: number): Promise<void> {
+  const rows = OE_FIXTURE_ROWS.map((row) => ({
+    ...row,
+    gameid: `${row.gameid}-second`,
+    teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!,
+    date: new Date(Date.parse(`${row.date}Z`) + later).toISOString().slice(0, 19).replace("T", " "),
+  }));
+  await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+  await settleAll(t);
+}
+
 /** BRION v DRX loaded and final, as gameweek 1 of the LCK's 2027 season, DRX's row as KRX's, and both squads priced.
  *  Bench Boost can be played beside the season's own buffs, for the tests of its kept effect. */
 export async function world() {

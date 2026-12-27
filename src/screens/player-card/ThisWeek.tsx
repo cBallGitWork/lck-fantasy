@@ -1,6 +1,6 @@
 import { eoOf, gameNo, NONE, pct, pointsOf, seriesResult, seriesTitle, sum, Table, Time, weekName } from "../../parts";
 import type { CardWeek, PlayedSeries, WeekSeries } from "./card";
-import { captainSum } from "./words";
+import { captainSum, WORDS } from "./words";
 
 /** A series' points: the games that count. */
 const seriesPoints = (s: PlayedSeries) => sum(s.games.filter((g) => g.counts).map((g) => g.points));
@@ -9,7 +9,7 @@ const isPlayed = (s: WeekSeries): s is PlayedSeries => s.state !== "upcoming";
 
 /**
  * This week: each series with its score and points in its head (the strip carries its Live tag), each game with champion, K/D/A and points,
- * then the week's total, his effective ownership for the week beside it (Craig, 9 Dec 2026). A series not yet started shows its time and — for points, and the total is — until his first game (spec/12).
+ * then the week's total, his effective ownership for the week beside it (Craig, 9 Dec 2026), and on your Captain's what Captains averaged. A series not yet started shows its time and — for points, and the total is — until his first game (spec/12).
  */
 export function ThisWeek({ week }: { week: CardWeek }) {
   const played = week.series.filter(isPlayed);
@@ -68,6 +68,11 @@ export function ThisWeek({ week }: { week: CardWeek }) {
           { key: "total", figure: true, className: "player-card__points", cell: (w) => (started ? pointsOf(w.total) : NONE) },
         ]}
       />
+      {week.captain !== undefined && typeof week.captainsAverage === "number" && (
+        <p className="player-card__averaged">
+          <span>{WORDS.captainsAveraged}</span> <b className="num">{pointsOf(week.captainsAverage)}</b>
+        </p>
+      )}
     </div>
   );
 }

@@ -1,0 +1,44 @@
+/* Points' Rift view (approved/points/, What binds 18 to 30): the Rift under the lineup's band, the bench in a column beside
+   it. Every value a token; the widths in the media queries are the theme's: a narrow window, the phone. */
+.points__lineup-band {
+  margin-bottom: var(--s-4);
+}
+.points__board {
+  display: grid;
+  grid-template-columns: minmax(0, var(--m-week-rift)) minmax(var(--m-pick-bench), 1fr);
+  align-items: start;
+  column-gap: var(--s-4);
+}
+/* The Rift's lowest tiles reach past its foot: the next band keeps its air. */
+.points__work--rift .points__series-panel {
+  margin-top: var(--s-7);
+}
+/* A narrow window: the Rift the column's width, the bench under it. */
+@media (max-width: 1000px) {
+  .points__board {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-5);
+  }
+  .points__rift {
+    max-width: var(--m-week-rift);
+  }
+}
+/* The phone (What binds 22): the Rift edge to edge, his week straight under it, then the bench a row a player. */
+@media (max-width: 600px) {
+  .points__work--rift .points__lineup,
+  .points__board {
+    display: contents;
+  }
+  .points__rift {
+    order: 1;
+    max-width: none;
+    margin: 0 calc(-1 * var(--s-3));
+  }
+  .points__rift-bench {
+    order: 2;
+    margin: var(--s-5) calc(-1 * var(--s-3)) 0;
+  }
+  .points__rift-bench > .points__bench-band {
+    margin-inline: 0;
+  }
+}

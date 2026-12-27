@@ -22,13 +22,25 @@ export interface SignIn {
   unfinished?: string | null;
   /** Drops `unfinished` once it has been read, so it isn't said again on the next page. */
   forgetUnfinished?: () => void;
+  /** This page load came back from a provider signed in, so a save kept for the log-in may go through; left out where it didn't. */
+  backFromSignIn?: boolean;
   /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. */
   signIn: (provider: string) => Promise<void>;
   /** Rejects when it fails, for the screen to say. */
   signOut: () => Promise<void>;
 }
 
-type TabStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+export type TabStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** This tab's storage, which a sign-in's trip to the provider and back keeps; undefined where the browser blocks it. */
+export function tabStorage(): Storage | undefined {
+  try {
+    return typeof sessionStorage === "undefined" ? undefined : sessionStorage;
+  } catch (error) {
+    console.error("This browser blocks the tab's storage:", error);
+    return undefined;
+  }
+}
 
 /** The tab's storage key for the provider a sign-in left for. */
 const TRIED_KEY = "flol.signInTried";
@@ -36,12 +48,15 @@ const TRIED_KEY = "flol.signInTried";
 /** Kept as the browser leaves for `provider`, for `unfinishedSignIn` when it is back. */
 export const keepTried = (storage: TabStorage | undefined, provider: string) => storage?.setItem(TRIED_KEY, provider);
 
+/** The address a provider sends the tab back to once signed in: Convex Auth's code is in it until Convex Auth reads it. */
+export const signedInBack = (search: string) => new URLSearchParams(search).has("code");
+
 /** The provider the tab came back from with no sign-in, read once as the app opens: a sign-in that worked comes back with
  *  its code in the address (Convex Auth), one turned away or given up without. */
 export function unfinishedSignIn(storage: TabStorage | undefined, search: string): string | null {
   const tried = storage?.getItem(TRIED_KEY) ?? null;
   storage?.removeItem(TRIED_KEY);
-  return new URLSearchParams(search).has("code") ? null : tried;
+  return signedInBack(search) ? null : tried;
 }
 
 const nothing = async () => {};

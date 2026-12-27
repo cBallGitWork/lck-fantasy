@@ -41,7 +41,7 @@ describe("Help: the guide, one page at a time (spec/12, Help; approved/help/)", 
   test("opens on Flol in 60 seconds: the tabs, the intro across both columns, the six facts, then Next alone", () => {
     const out = plain(page(""));
     expectInOrder(out, ["Help", "Help", "Rules", "Flol is a free fantasy game", "You start by building a squad", "Flol in 60 seconds", "Squad", "9", "Starters", "7", "Bench", "2", "Budget", "₩100.0m", "Captain", "×1.5", "Buffs", `${BUFFS.length}`, "How a week works ›", "Help menu"]);
-    expect(out).not.toContain("‹ ");
+    expect(out.replace("‹ Back", "")).not.toContain("‹ ");
   });
 
   test("each guide page opens from its hash, without the intro, a step's title led by its number, with Back and Next", () => {

@@ -71,14 +71,14 @@ export const keyFor = (key: string, name: string) => `${key} ${name}`;
 /** The two ways a squad is drawn: the Rift view first. */
 export const VIEWS = ["Rift view", "Card view"] as const;
 
+/** The second view's key beside `Rift view` on Pick Team and Points: the starters as a row of slots. */
+export const SLOTS_VIEW = "Slots view";
+
 /** A Flex's team on his lineup card, the role he plays after it: `DK · Top`. */
 export const teamPlays = (team: string, role: RoleKey) => `${team} · ${ROLE_NAME[role]}`;
 
 /** `Bench 1`: a bench place's name, where it is empty. */
 export const benchName = (order: number) => `${HEADS.bench} ${order}`;
-
-/** A bench place, over its tile or on its card's strip, as FPL's `1. DEF`: `1. Mid`, or `1.` for an empty one. */
-export const benchPlace = (order: number, role?: PersonRole) => (role ? `${order}. ${ROLE_NAME[role]}` : `${order}.`);
 
 export const MARK_NAME: Record<Mark, string> = { C: "Captain" };
 

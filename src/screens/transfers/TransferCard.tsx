@@ -1,9 +1,9 @@
-import { firstClick, FootPlayer, formatWon, ArrowLink, orNone, ordinal, pct, perGame, pointsOf, pointsOrNone, QuietMark, ShortCard } from "../../parts";
+import type { ReactNode } from "react";
+import { DOT, firstClick, FootPlayer, formatWon, ArrowLink, NONE, oneDecimal, OutlinedKey, orNone, pct, PriceMove, QuietMark, WON_PER_M } from "../../parts";
 import { cardGo } from "../../paths";
-import { ROLE_NAME } from "../../rift";
 import type { CardFacts, CardSeriesFacts } from "./card";
-import type { ListPlayer } from "./plan";
-import { among, ofGames, WORDS } from "./words";
+import type { ListPlayer, SquadPlayer } from "./plan";
+import { WORDS } from "./words";
 
 /** The card's one key: `× Sell` one of yours, `+ Buy` one from the list, `Put back` the player just sold. */
 export type CardKey = "sell" | "buy" | "putBack";
@@ -12,82 +12,92 @@ export type CardKey = "sell" | "buy" | "putBack";
 const KEYS = { sell: { mark: "cross", word: WORDS.sell }, buy: { mark: "plus", word: WORDS.buy }, putBack: { mark: "back", word: WORDS.putBack } } as const;
 
 interface CardProps {
-  player: ListPlayer;
+  /** One of yours comes with what he cost. */
+  player: ListPlayer & Pick<Partial<SquadPlayer>, "bought">;
   does: CardKey;
   onKey: () => void;
 }
 
-/** His one key, then the link to his full card: what the card ends with, and all a phone's foot row holds. */
+/** His one key and the link to his full card: what the card ends with, and all a phone's foot row holds. */
 function Keys({ player: p, does, onKey }: CardProps) {
   return (
     <>
-      <button type="button" className="transfers__card-key" onClick={firstClick(onKey)}>
-        <QuietMark mark={KEYS[does].mark} /> {KEYS[does].word}
-      </button>
       <ArrowLink go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</ArrowLink>
+      <OutlinedKey quiet className="transfers__card-key" onClick={firstClick(onKey)}>
+        <QuietMark mark={KEYS[does].mark} /> {KEYS[does].word}
+      </OutlinedKey>
     </>
   );
 }
 
+/** One figure on the card, its name over it. */
+const Figure = ({ label, className, children }: { label: string; className?: string; children: ReactNode }) => (
+  <div className={className}>
+    <dt>{label}</dt>
+    <dd className="num">{children}</dd>
+  </div>
+);
+
+/** His next 3, the week's own then the week after's past a dot: `KT, GEN · DK`. */
+const nextLine = (next3: readonly { opponent: string }[], thisWeek: number) =>
+  [next3.slice(0, thisWeek), next3.slice(thisWeek)].map((part) => part.map((one) => one.opponent).join(", ")).filter(Boolean).join(DOT) || NONE;
+
 /**
- * The player's card under the squad (approved/transfers/, What binds 6), in the short card's parts: his shirt, team
- * bar, code and name, crest and role, his price and the amount of its last move; Season points and Owned, each with
- * its rank among his role; the six scoring figures two to a row, no rank and no Form; his last 3 series with his
- * points and his next 3 with their days; then his one key and Full card ›. `series` is his last 3 and
- * next 3 off the server. Not drawn on a phone.
+ * The player's card, open under his row in the squad or the list, which has his name, price, points and week
+ * (approved/transfers/, What binds 14): one of yours has what he sells for, what he cost and his price now, anyone else his
+ * price, each with its last move; then what his row leaves out, Form and Owned in the squad, and his next 3, which goes
+ * where there is no room; then Full card › and his one key. `series` is his next 3 off the server, `thisWeek` how many of
+ * them are this week's. Not drawn on a phone.
  */
-export function TransferCard({ facts, series, ...props }: CardProps & { facts?: CardFacts; series?: CardSeriesFacts }) {
-  const p = props.player;
-  const s = facts?.season;
+export function TransferCard({ facts, series, thisWeek, ...props }: CardProps & { facts?: CardFacts; series?: CardSeriesFacts; thisWeek: number }) {
+  const { team, name, priceWon, stats, bought } = props.player;
   const move = facts?.priceMoveWon;
-  const { last3, next3 } = series ?? facts ?? {};
-  const rank = (place: number | null) => (place === null ? undefined : ordinal(place));
+  const next3 = (series ?? facts)?.next3 ?? [];
   return (
-    <div className="transfers__card">
-      <ShortCard
-        team={p.team}
-        name={p.name}
-        role={ROLE_NAME[p.role]}
-        price={formatWon(p.priceWon)}
-        move={move ? { up: move > 0, amount: formatWon(Math.abs(move)) } : undefined}
-        among={facts && among(facts.among, p.role)}
-        rows={
-          facts
-            ? [
-                { label: WORDS.seasonPoints, figure: pointsOrNone(p.stats?.points), rank: rank(facts.pointsRank) },
-                { label: WORDS.owned, figure: orNone(p.stats?.ownedPct ?? null, pct), rank: rank(facts.ownedRank) },
-              ]
-            : []
-        }
-        pairs={
-          s && [
-            [
-              { label: WORDS.killsPerGame, figure: perGame(s.kills, s.games) },
-              { label: WORDS.goldLead, figure: String(s.goldLead), after: ofGames(s.games) },
-            ],
-            [
-              { label: WORDS.deathsPerGame, figure: perGame(s.deaths, s.games) },
-              { label: WORDS.soloKills, figure: String(s.soloKills) },
-            ],
-            [
-              { label: WORDS.assistsPerGame, figure: perGame(s.assists, s.games) },
-              { label: WORDS.firstBlood, figure: String(s.firstBlood) },
-            ],
-          ]
-        }
-        last={last3 && last3.length > 0 ? { label: WORDS.last3, series: last3.map((one) => ({ opponent: one.opponent, points: pointsOf(one.points) })) } : undefined}
-        next={next3 && next3.length > 0 ? { label: WORDS.next3, series: next3 } : undefined}
-      >
+    <section className="transfers__card" aria-label={`${team} ${name}`}>
+      <dl className="transfers__card-figures">
+        {bought && (
+          <>
+            <Figure label={WORDS.sellsFor} className="transfers__card-sells">
+              {formatWon(priceWon)}
+            </Figure>
+            <Figure label={WORDS.paid}>{formatWon(bought.paidWon)}</Figure>
+          </>
+        )}
+        <Figure label={bought ? WORDS.priceNow : WORDS.price} className="transfers__card-price">
+          {formatWon(bought?.nowWon ?? priceWon)}
+          {move !== undefined && <PriceMove money={move / WON_PER_M} asMoney className="transfers__card-move" />}
+        </Figure>
+        {props.does === "sell" && (
+          <>
+            <Figure label={WORDS.form}>{orNone(stats?.form ?? null, oneDecimal)}</Figure>
+            <Figure label={WORDS.owned}>{orNone(stats?.ownedPct ?? null, pct)}</Figure>
+          </>
+        )}
+        <Figure label={WORDS.next3}>{nextLine(next3, thisWeek)}</Figure>
+      </dl>
+      <div className="transfers__card-keys">
         <Keys {...props} />
-      </ShortCard>
-    </div>
+      </div>
+    </section>
   );
 }
 
-/** The phone's one row for a tapped player, in the foot of the window in the card's place: his key and his full card. */
+/** The phone's one row for a tapped player, in the foot of the window in the card's place: one of yours with what he sells for over what he cost, then his full card and his key. */
 export function TransferFoot(props: CardProps) {
+  const { team, name, priceWon, bought } = props.player;
   return (
-    <FootPlayer team={props.player.team} name={props.player.name}>
+    <FootPlayer team={team} name={name}>
+      {bought && (
+        <span className="transfers__foot-money num">
+          <b>
+            {WORDS.sells} {formatWon(priceWon)}
+          </b>
+          <span>
+            {WORDS.paid} {formatWon(bought.paidWon)}
+          </span>
+        </span>
+      )}
       <Keys {...props} />
     </FootPlayer>
   );

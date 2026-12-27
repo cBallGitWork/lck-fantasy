@@ -4,12 +4,16 @@
 import { autoFill, NoLegalFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
 import { allPicks, pickKey, picksPerTeam, squadProblems, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
+import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
+import type { FrontDoorPick } from "../../../convex/signIn/frontDoor";
 import { formatWon, teamFull } from "../../parts";
+import { headsById } from "../../server/card";
+import { pageId } from "../../server/week";
 import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
 import { WORDS, toPick } from "./words";
 
 /** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. Points
- *  and Owned % are null until the server keeps them (spec/09, Craig 10 Dec 2026). */
+ *  are null before his first game, Owned % before the first deadline (spec/09; Craig, 24 Dec 2026). */
 export interface GuestPlayer {
   name: string;
   /** How the server keys a player, where he was renamed since (Craig, 8 Dec 2026, #685); his name otherwise. */
@@ -34,8 +38,8 @@ export const EMPTY_SQUAD: Squad = { starters: [], bench: [] };
 export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : (p.id ?? p.name), teamId: p.team, role: STARTER_SLOT_OF[p.role] });
 
 /** A pick the server lists (convex/signIn/frontDoor.ts) as the list shows it: under the name the
- *  server gives, a renamed player's new one, a coach his team's code; no points or Owned % yet. */
-export const guestPlayerOf = (pick: Pick & { won: number; name: string }): GuestPlayer => ({
+ *  server gives, a renamed player's new one, a coach his team's code; no points or Owned % (`guestPlayersOf` adds them). */
+export const guestPlayerOf = (pick: FrontDoorPick): GuestPlayer => ({
   name: pick.name,
   id: pick.id,
   team: pick.teamId,
@@ -44,6 +48,16 @@ export const guestPlayerOf = (pick: Pick & { won: number; name: string }): Guest
   points: null,
   ownedPct: null,
 });
+
+/** Every pick the server lists, each with his season points and Owned % off Stats' season (`seasonStats`), as
+ *  Transfers shows them (#678): none before his first game or the first deadline, nor for a season not stored. */
+export function guestPlayersOf(picks: readonly FrontDoorPick[], stats: SeasonStats | null): GuestPlayer[] {
+  const heads = headsById(stats);
+  return picks.map((pick) => {
+    const head = heads.get(pageId(pick));
+    return { ...guestPlayerOf(pick), points: head?.season.points ?? null, ownedPct: head?.ownedPct ?? null };
+  });
+}
 
 /** Every listed pick's price, keyed as the rules key them. */
 export const pricesOf = (players: readonly GuestPlayer[]): Prices => new Map(players.map((p) => [pickKey(pickOf(p)), p.priceWon]));

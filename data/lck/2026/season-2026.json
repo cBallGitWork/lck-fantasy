@@ -61,6 +61,11 @@
         "name": "Remake",
         "effect": "freeTransfers",
         "perSplit": 1
+      },
+      {
+        "name": "Limitless",
+        "effect": "limitless",
+        "perSplit": 1
       }
     ],
     "teamNameMaxLength": 20,

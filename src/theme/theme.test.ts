@@ -166,7 +166,6 @@ const PAIRS = [
   ["captainInk", "captain"],
   ["warnInk", "warn"],
   ["plateInk", "screen"],
-  ["onTilePlate", "tilePlate"],
   ["bandInk", "band"],
 ] as const;
 
@@ -217,14 +216,14 @@ describe.each(Object.keys(leagues))("in the %s's colours, on the quiet tint", (n
     // The LEC's quiet navy falls short there, so quiet words on a strip are drawn in ink.
     expect(code(join(SRC, "parts/frame/Band.css"))).toMatch(/\.strip \{\s*--quiet: var\(--ink\);/);
   });
-  test("the quiet square is never white, and a game's W or L reads on it as large text, at 3:1 or more (plate.md, Accessibility)", () => {
-    const letter = code(join(SRC, "screens/points/PointsSeries.css")).match(/\.points__game-result \{([^}]*)\}/)![1]!;
-    expect(letter).toContain("font-size: var(--size-head);");
-    expect(letter).toContain("font-weight: var(--w-heavy);");
-    for (const ground of stops(theirs.ground)) {
-      const tint = laidOver(theirs.bar, ground);
-      expect(contrast(theirs.ink, laidOver(theirs.seriesSquare, tint))).toBeGreaterThanOrEqual(3);
-    }
+  test("a won game's letter on its solid square and a lost one's in its outline read at 4.5:1 or more (approved/points/, What binds 23)", () => {
+    const css = code(join(SRC, "screens/points/PointsSeries.css"));
+    expect(css.match(/\.points__game-result \{([^}]*)\}/)![1]).toMatch(/box-shadow: inset [^;]*var\(--ink\);\s*color: var\(--ink\);/);
+    expect(css.match(/\.points__game-result--won \{([^}]*)\}/)![1]).toMatch(/background: var\(--ink\);\s*color: var\(--on-ink\);/);
+    expect(contrast(theirs.onInk, theirs.ink)).toBeGreaterThanOrEqual(4.5);
+    for (const ground of stops(theirs.ground)) expect(contrast(theirs.ink, laidOver(theirs.bar, ground))).toBeGreaterThanOrEqual(4.5);
+  });
+  test("the quiet square is never white", () => {
     expect(theirs.seriesSquare.toUpperCase()).not.toBe("#FFFFFF");
   });
 });
@@ -311,16 +310,6 @@ function colourIn(css: string, selector: string, property: string): string {
 
 test("a search field's edge reads at 3:1 or more on its ground (WCAG 1.4.11)", () => {
   for (const ground of stops(color.ground)) expect(contrast(colourIn(BASE, 'input[type="search"]', "border"), ground)).toBeGreaterThanOrEqual(3);
-});
-
-test("a dimmed tile is darkened, never faded, so the map can't show through it", () => {
-  const tile = code(join(SRC, "rift", "Tile.css"));
-  expect(tile).toContain(".tile--dim {\n  filter: saturate(var(--opacity-dim-colour)) brightness(var(--opacity-dim));\n}");
-  expect(tile).not.toMatch(/\.tile--dim[^{]*\{[^}]*opacity:/);
-});
-
-test("a tile's card is solid, never see-through", () => {
-  expect(color.tileCard).toMatch(/^#[0-9A-F]{6}$/i);
 });
 
 test("the plate's colour jobs are all tokens, and the page's ground leads them", () => {

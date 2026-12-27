@@ -9,7 +9,16 @@ export const WORDS = {
   /** The head's label over the next deadline's day and time. */
   deadline: "Deadline",
   /** The tabs' name, for a reader. */
-  tabsLabel: "Players or coaches",
+  tabsLabel: "Players, coaches or captains",
+  /** The Captains tab (spec/08): each tier's most picked Captain and most played buff. */
+  captainsAndBuffs: "Captains and buffs",
+  tier: "Tier",
+  topCaptain: "Most captained",
+  topBuff: "Top buff",
+  /** Both shares, for a reader. */
+  share: "Share",
+  /** Before the first count, at Week 2's deadline. */
+  noCaptains: "No captains yet",
   all: "All",
   role: HEADS.role,
   team: "Team",
@@ -42,12 +51,13 @@ export const WORDS = {
 } as const;
 
 /** The tabs, by the id the page's address keeps (`STATS_SEARCH`). */
-export const TABS = ["Players", "Coaches"] as const;
+export const TABS = ["Players", "Coaches", "Captains"] as const;
 
 /** The word each tab shows. */
 export const TAB_NAMES: Record<(typeof TABS)[number], string> = {
   Players: "Players",
   Coaches: "Coaches",
+  Captains: "Captains",
 };
 
 /** The toggle's two ways to show a count. */

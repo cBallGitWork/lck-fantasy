@@ -14,6 +14,7 @@ import { sum } from "../../shared/sum";
 import { deadlinePassed, openGameweek } from "../gameweeks/gameweek";
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
+import { isLimitless } from "../squads/buffs";
 import { saveSplitTeamFor } from "../squads/splitBreakStore";
 import { buffPlaysOf, buffRules, storedWeek, teamFrom, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
 import { onRoster } from "../squads/squad";
@@ -172,7 +173,15 @@ async function makeWeek(
   const saving = { gameweek: gameweek.number };
   // Each save stands on its own, as a manager's do: a refused one leaves the earlier ones saved, and the alert says which.
   const saved: string[] = [];
+  const play = async () => {
+    if (decisions.buffId === null) return;
+    await playBuffFor(ctx, saver, { ...saving, buff: decisions.buffId });
+    saved.push("buff");
+  };
+  // Limitless comes before its transfers, which only it allows.
+  const buffFirst = isLimitless(buffs.buffs.find((buff) => buff.id === decisions.buffId));
   try {
+    if (buffFirst) await play();
     if (stored === null) {
       await saveSplitTeamFor(ctx, saver, { ...saving, squad: decisions.squad });
       saved.push("team");
@@ -180,10 +189,7 @@ async function makeWeek(
       await confirmTransfersFor(ctx, saver, { ...saving, transfers: decisions.transfers });
       saved.push("transfers");
     }
-    if (decisions.buffId !== null) {
-      await playBuffFor(ctx, saver, { ...saving, buff: decisions.buffId });
-      saved.push("buff");
-    }
+    if (!buffFirst) await play();
     await saveLineupFor(ctx, saver, { ...saving, squad: decisions.squad, ...decisions.armband });
     return null;
   } catch (error) {

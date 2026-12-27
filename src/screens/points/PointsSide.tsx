@@ -1,57 +1,105 @@
-import { cx, type FactKind, FactMark, Hint, HINTS, ArrowLink, ListRow, Panel, pct, PlayerName, pointsOf, SeriesMirror, SeriesResult, type SeriesRow, weekSeries } from "../../parts";
+import { type FactKind, FactMark, FoldPanel, Hint, HINTS, ArrowLink, ListRow, LiveMark, OverallLine, Panel, pct, PlayerName, pointsOf, score, SeriesMirror, SeriesResult, type SeriesRow, Strip, tierName, weekSeries } from "../../parts";
 import { PATHS } from "../../paths";
 import "./PointsSide.css";
 import type { PointsData, WeekPick } from "./types";
-import { PICK_WORDS, WORDS } from "./words";
+import { approx, PICK_WORDS, WORDS } from "./words";
 
 /** Your week's line and the shared mark it carries. */
 const WEEK_FACT: Record<WeekPick["label"], FactKind> = { Star: "star", Flop: "flop", Killer: "killer" };
 
+/** Your week's groups in the order they come: the Stars, the Flop, the Killers. */
+function groupsOf(picks: readonly WeekPick[]): WeekPick[][] {
+  const groups: WeekPick[][] = [];
+  for (const pick of picks) {
+    const last = groups.at(-1);
+    if (last?.[0]?.label === pick.label) last.push(pick);
+    else groups.push([pick]);
+  }
+  return groups;
+}
+
 /**
- * Your week, the left column (approved/points/, What binds 8): Stars, the Flop and Killers, each group's word and
- * mark on its first row only, a rule between groups and none inside one; then the player as `T1 Faker`, his points
- * and his effective ownership under `Pts` and `Owned`; no dot.
+ * Your week (approved/points/, What binds 8): Stars, the Flop and Killers side by side, each group's mark and word on a
+ * strip over its rows with `Pts` and `Owned`; then the player as `T1 Faker`, his points and his effective ownership;
+ * no dot. On a phone it arrives shut (What binds 15).
  */
 export function YourWeek({ picks }: { picks: WeekPick[] }) {
   return (
-    <Panel title={WORDS.yourWeek} className="points__block">
-      <div className="points__pick points__pick--heads points__small" aria-hidden="true">
-        <span className="points__pick-points">{WORDS.pts}</span>
-        <span className="points__pick-owned">{WORDS.owned}</span>
+    <FoldPanel title={WORDS.yourWeek} className="points__block points__your-week">
+      <div className="points__groups">
+        {groupsOf(picks).map((group) => {
+          const { label } = group[0]!;
+          return (
+            <div key={label} className="points__picks">
+              <Strip className="points__pick-strip">
+                <span className="points__pick-fact">
+                  <FactMark quiet kind={WEEK_FACT[label]} />
+                  {label === "Killer" ? <Hint line={HINTS.killer}>{PICK_WORDS[label]}</Hint> : PICK_WORDS[label]}
+                </span>
+                <span className="points__pick-points points__small" aria-hidden="true">
+                  {WORDS.pts}
+                </span>
+                <span className="points__pick-owned points__small" aria-hidden="true">
+                  {WORDS.owned}
+                </span>
+              </Strip>
+              {group.map((pick) => (
+                <div key={pick.name} className="points__pick">
+                  <PlayerName team={pick.team} name={pick.name} className="points__pick-player" classes={{ name: "points__pick-name" }} />
+                  <b className="points__pick-points num">{pointsOf(pick.points)}</b>
+                  <span className="points__pick-owned num">{pct(pick.ownedPct)}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
       </div>
-      {picks.map((pick, i) => {
-        const first = picks[i - 1]?.label !== pick.label;
-        return (
-          <div key={`${pick.label}-${pick.name}`} className={cx("points__pick", first && "points__pick--first")}>
-            {first && (
-              <span className="points__pick-fact">
-                <FactMark quiet kind={WEEK_FACT[pick.label]} />
-                {pick.label === "Killer" ? <Hint line={HINTS.killer}>{PICK_WORDS[pick.label]}</Hint> : PICK_WORDS[pick.label]}
-              </span>
-            )}
-            <PlayerName team={pick.team} name={pick.name} className="points__pick-player" classes={{ name: "points__pick-name" }} />
-            <b className="points__pick-points num">{pointsOf(pick.points)}</b>
-            <span className="points__pick-owned num">{pct(pick.ownedPct)}</span>
-          </div>
-        );
-      })}
-    </Panel>
+    </FoldPanel>
   );
 }
 
-/** The week's series, the middle column (What binds 9), titled with its week: by day, each mirrored about its result, live state or time. */
+/** What stands between a series' two sides: its score, the live mark under it while it is played (What binds 26). */
+function resultOf(s: SeriesRow) {
+  if (s.state === "next" || !s.score) return {};
+  if (s.state === "live") return { result: <>{score(s.score)} <LiveMark /></> };
+  const [home, away] = s.score;
+  return { result: <SeriesResult s={s} />, lost: home < away ? ("home" as const) : ("away" as const) };
+}
+
+/** The week's series, under the lineup (What binds 9), titled with its week: a column a day, each series mirrored about its result, live state or time. On a phone it arrives shut (What binds 15). */
 export function WeekSeries({ week, series }: { week: number; series: readonly SeriesRow[] }) {
   return (
-    <Panel title={weekSeries(week)} className="points__block">
-      <SeriesMirror tight series={series.map((s) => ({ id: s.id, day: s.day, local: s.local, home: s.home, away: s.away, ...(s.state !== "next" && s.score && { result: <SeriesResult s={s} /> }) }))} />
-    </Panel>
+    <FoldPanel title={weekSeries(week)} className="points__block points__series-panel">
+      <SeriesMirror columns results series={series.map((s) => ({ id: s.id, day: s.day, local: s.local, home: s.home, away: s.away, ...resultOf(s) }))} />
+    </FoldPanel>
   );
 }
 
-/** Leagues, the right column (What binds 10): each league with your rank as a plain number and its move on a chip; All leagues › in its head. Overall is in the page's head. */
-export function Leagues({ leagues }: Pick<PointsData, "leagues">) {
+/** Both tier gaps under Overall (What binds 10): `≈6 pts to Diamond IV`, `≈5 pts clear of Emerald II`, the number alone bold. */
+function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
+  const gaps = [tierGaps.promote && { ...tierGaps.promote, words: WORDS.ptsTo }, tierGaps.demote && { ...tierGaps.demote, words: WORDS.ptsClearOf }].filter((gap) => gap !== null);
+  if (gaps.length === 0) return null;
   return (
-    <Panel title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="points__block">
+    <p className="points__gaps">
+      {gaps.map((gap) => (
+        <span key={gap.words} className="points__gap">
+          <b className="num">{approx(gap.points)}</b> {gap.words} <Hint line={HINTS.tier}>{tierName(gap.tier)}</Hint>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Leagues, under the tapped player's week (What binds 10): Overall and both tier gaps, then each league with your rank as a plain number and its move on a chip; All leagues › in its head. */
+export function Leagues({ overall, overallSplit, tierGaps, leagues }: Pick<PointsData, "overall" | "overallSplit" | "tierGaps" | "leagues">) {
+  return (
+    <Panel band title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="points__block points__leagues">
+      {overall && (
+        <div className="points__standing">
+          <OverallLine compact standing={overall} split={overallSplit} />
+          <TierGapsLine tierGaps={tierGaps} />
+        </div>
+      )}
       {leagues.map((l) => (
         <ListRow className="points__league" key={l.name} name={l.name} figure={<span className="num">{l.rank}</span>} move={l.move} />
       ))}

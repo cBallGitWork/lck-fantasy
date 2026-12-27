@@ -1,0 +1,13 @@
+/* The bench's rows on their ground, and in Slots view on a phone each with the week that opens under it (PointsTeam.tsx). */
+.points__bench-cells {
+  display: grid;
+  background: var(--bar);
+}
+.points__bench-one + .points__bench-one {
+  border-top: var(--m-rule) solid var(--rule);
+}
+/* Points that don't count. */
+.points__off {
+  color: var(--off-on-bar);
+  font-weight: var(--w-regular);
+}

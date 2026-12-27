@@ -29,6 +29,8 @@ export const WORDS = {
   games: HEADS.games,
   record: "W–L",
   average: "Avg pts",
+  /** Under your Captain's week. */
+  captainsAveraged: "Captains averaged",
 } as const;
 
 /** What a tab shows with nothing in it yet, so the panel is never blank. */

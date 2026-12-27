@@ -4,9 +4,9 @@ import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
-import { freesTransfers } from "../../../convex/squads/buffs";
+import { freesTransfers, isLimitless } from "../../../convex/squads/buffs";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import { momentIn, mToWon, refusalLine, timeIn, weekName, type BuffState } from "../../parts";
+import { momentIn, mToWon, refusalLine, sum, timeIn, weekName, type BuffState } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
 import { headsById, type CardHead } from "../../server/card";
 import { teamSeries } from "../../server/liveWeek";
@@ -16,44 +16,37 @@ import type { CardFacts } from "./card";
 import type { Confirm } from "./confirm";
 import type { ListPlayer } from "./plan";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
-import { buffOn, FAILED, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
+import { buffOn, FAILED, NOT_DONE, opensOn, REFUSED_WHY, squadBack, triesTill, WORDS } from "./words";
 
 type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>["transfers"];
 
 type Heads = ReadonlyMap<string, CardHead>;
 
-/** A pick as the list shows him, with his season points and owned. */
+/** A pick as the list shows him, with his season points, form and owned. */
 function playerOf(pick: Pick, name: string, priceWon: number, heads: Heads): ListPlayer {
   const id = pageId(pick);
   const head = heads.get(id);
-  return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, ownedPct: head.ownedPct } : null };
+  return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, form: head.form, ownedPct: head.ownedPct } : null };
 }
 
-/** His card's figures off his full card's head: his ranks, his price's last move and, for a player who has played, his scoring lines. */
-function factsOf({ role, moveM, ownedPlace, season: { field, place, games, lines } }: CardHead): CardFacts {
-  const count = (line: string) => lines[line] ?? 0;
-  return {
-    among: field,
-    pointsRank: place,
-    ownedRank: ownedPlace,
-    ...(moveM !== 0 && { priceMoveWon: mToWon(moveM) }),
-    ...(role !== "coach" && games > 0 && { season: { games, kills: count("kills"), deaths: count("deaths"), assists: count("assists"), goldLead: count("gd15"), soloKills: count("soloKills"), firstBlood: count("firstBlood") } }),
-  };
-}
+/** His strip's figures off his full card's head: his price's last move. */
+const factsOf = ({ moveM }: CardHead): CardFacts => (moveM === 0 ? {} : { priceMoveWon: mToWon(moveM) });
 
 /**
  * The week's confirms as Confirmed lists them, each with the hit its own transfers took: the free ones go to
- * the first made. `names` is each pick's name on screen.
+ * the first made, and none to one made under Limitless, which leaves those before it as they were (spec/06). `names` is
+ * each pick's name on screen.
  */
-function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string>, zone: string): Confirm[] {
+function confirmsOf({ transfers, buff, buffs }: ServerWeek, names: ReadonlyMap<string, string>, zone: string): Confirm[] {
   const { confirms, hits, hitPoints } = transfers;
   const who = (pick: Pick) => ({ name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId });
-  let free = confirms.reduce((made, one) => made + one.transfers.length, 0) - hits;
-  return confirms.map(({ confirm, at, transfers: made }) => {
-    const paid = Math.max(0, made.length - free);
-    free = Math.max(0, free - made.length);
+  const limitlessOn = isLimitless(buffs.find((one) => one.name === buff));
+  let free = sum(confirms.map((one) => (one.limitless ? 0 : one.transfers.length))) - hits;
+  return confirms.map(({ confirm, at, limitless, transfers: made }) => {
+    const paid = limitless ? 0 : Math.max(0, made.length - free);
+    if (!limitless) free = Math.max(0, free - made.length);
     const when = new Date(at).toISOString();
-    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: who(m.out), in: who(m.in) })), hit: paid * hitPoints };
+    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: who(m.out), in: who(m.in) })), hit: paid * hitPoints, ...(limitlessOn && !limitless && { keeps: true as const }) };
   });
 }
 
@@ -64,8 +57,8 @@ function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string
 }
 
 /** Where a buff stands this week, and why it is greyed where the picture says (approved/transfers/, What binds 16). */
-function stateOf({ name, problems, playedIn }: ServerWeek["buffs"][number], played: string | null): BuffState {
-  if (played === name) return { kind: "on" };
+function stateOf({ name, problems, playedIn }: ServerWeek["buffs"][number], played: string | null, back: string | undefined): BuffState {
+  if (played === name) return { kind: "on", ...(back !== undefined && { then: squadBack(back) }) };
   if (playedIn !== null) return { kind: "played", week: playedIn };
   if (played !== null) return { kind: "unavailable", why: buffOn(played) };
   if (problems.length === 0) return { kind: "available" };
@@ -73,8 +66,11 @@ function stateOf({ name, problems, playedIn }: ServerWeek["buffs"][number], play
 }
 
 /** The buffs played from Transfers, those that free its transfers (spec/06, The buffs); none in a season with none. */
-function buffsOf({ buff, buffs }: ServerWeek): TransferBuff[] | undefined {
-  const here = buffs.filter(freesTransfers).map((one) => ({ name: one.name, effect: one.effect, does: doesOf(one.name), state: stateOf(one, buff) }));
+function buffsOf({ buff, buffs, carriesInto }: ServerWeek): TransferBuff[] | undefined {
+  const here = buffs.filter(freesTransfers).map((one) => {
+    const back = isLimitless(one) && carriesInto !== null ? weekName(carriesInto) : undefined;
+    return { name: one.name, effect: one.effect, does: doesOf(one.name), state: stateOf(one, buff, back), ...(back !== undefined && { back }) };
+  });
   return here.length > 0 ? here : undefined;
 }
 
@@ -93,8 +89,8 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
     ...weekFacts(week, zone),
     week: weekName(week.gameweek),
     squad: SQUAD_SLOTS.map((slot) => {
-      const { pick, name, sellsFor } = held.get(pickKey(places[slot]))!;
-      return { ...playerOf(pick, name, sellsFor, heads), slot, ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };
+      const { pick, name, sellsFor, paid, price } = held.get(pickKey(places[slot]))!;
+      return { ...playerOf(pick, name, sellsFor, heads), slot, ...(paid !== null && { bought: { paidWon: paid, nowWon: price } }), ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };
     }),
     players: market.picks.map((pick) => playerOf(pick, pick.name, pick.won, heads)),
     rules: {

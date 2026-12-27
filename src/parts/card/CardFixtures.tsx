@@ -4,7 +4,7 @@ import { Table } from "../display/Table";
 import { bestOfWords } from "../text/figures";
 import { beyondStrip, type StripNext } from "../display/SeriesStrip";
 import { weekStarts } from "../util/weeks";
-import { CARD_WORDS, DOT, faceOff, HEADS, YOUR_TIME } from "../words";
+import { CARD_WORDS, DOT, faceOff, HEADS, weekNo, YOUR_TIME } from "../words";
 import type { CardFixture } from "./types";
 
 /** Fixtures: his team's next series, each opening its page, each week's number once, its length written out where it is known, and your time. They start after the strip's `next`, or are the strip's own when there are no more. */
@@ -21,7 +21,7 @@ export function CardFixtures({ team, fixtures, next }: { team: string; fixtures:
         rowKey={(r) => r.id}
         rowClass={() => "full-card__series-row"}
         columns={[
-          { key: "week", head: HEADS.week, headClass: "full-card__col-games", cell: (r) => starts.has(r.id) && <span className="full-card__quiet">{r.week}</span> },
+          { key: "week", head: HEADS.week, headClass: "full-card__col-games", cell: (r) => starts.has(r.id) && <span className="full-card__quiet">{weekNo(r.week)}</span> },
           {
             key: "series",
             head: HEADS.series,

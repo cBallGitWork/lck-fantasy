@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { cx } from "../util/cx";
 import "./OutlinedKey.css";
 
@@ -27,7 +27,7 @@ export function OutlinedKey({
   className,
 }: {
   children: ReactNode;
-  onClick?: () => void;
+  onClick?: (e: MouseEvent) => void;
   /** The key's name for a screen reader where its words repeat down a list (`Accept Ella Wong`). */
   label?: string;
   /** Set when the action can't be taken, as the reason; empty where the page says it already. */

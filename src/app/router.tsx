@@ -10,11 +10,11 @@ import {
   type ParsedLocation,
   type RouterHistory,
 } from "@tanstack/react-router";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { DEV_STATES_PATH, opensLanding } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { ErrorPage, RootErrorPage } from "./ErrorPage";
-import { AppFrame, useSignIn } from "../parts";
+import { AppFrame, leaveTrail, useSignIn } from "../parts";
 import { REGION_BASE } from "../../shared/region";
 import { BARE_COMPARE, canonicalPath, insideRegion, membersOnly, outOfRegion, pageTitle, partsOf, PATHS, PRODUCT, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
@@ -57,6 +57,9 @@ function Root() {
   const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
   // The address of the page drawn, not of one still loading, so focus moves once the new page is there.
   const path = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname });
+  // Which page stood at each step of the visit, for `‹ Back` and a card's ✕.
+  const step = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).state.__TSR_index });
+  useEffect(() => leaveTrail(step, path), [step, path]);
   const settled = useRouterState({ select: (s) => s.status === "idle" });
   // The deepest route took less than the address (`/pick-team` of `/pick-team/extra`, the root of `/nope`): NotFoundScreen shows.
   // While a page loads the two are of different pages, so nothing is said until it has.

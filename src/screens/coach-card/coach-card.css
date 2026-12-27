@@ -1,15 +1,10 @@
 /* The coach card's own tabs, drawn to docs/design/approved/coach-card/: This week and Roster. The card itself is the
    shared full card's (src/parts/card/). Every value is a token. */
-.coach-card__band {
-  display: flex;
-  align-items: center;
+.coach-card__strip {
   justify-content: space-between;
-  height: var(--m-row);
   margin-top: var(--s-4);
-  padding: 0 var(--s-2);
-  background: var(--bar);
 }
-.coach-card__band > b {
+.coach-card__strip > b {
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }

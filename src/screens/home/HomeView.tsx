@@ -21,7 +21,7 @@ interface HomeActions extends Cheering, DeadlineKeys {
  */
 export function HomeView({ data, actions }: { data: HomeData; actions: HomeActions }) {
   const { deadline, series } = data;
-  const keys = { onPickTeam: actions.onPickTeam, onTransfers: actions.onTransfers };
+  const keys = { onPickSquad: actions.onPickSquad, onPickTeam: actions.onPickTeam, onTransfers: actions.onTransfers };
   const doubts = deadline?.doubts ?? [];
   // The series are the lineup's own week's: each starter's series carry their day, and he stands in the list.
   const lineupSeries = data.state === "idle" && series.week === data.lineupWeek;
@@ -39,18 +39,18 @@ export function HomeView({ data, actions }: { data: HomeData; actions: HomeActio
       {between && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} strip />}
       <div className={cx("home__columns", between && "home__columns--break")}>
         <div className="home__column">
-          {data.week && <WeekBlock week={data.week} />}
-          {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} />}
+          {data.week && <WeekBlock week={data.week} now={series.week} />}
+          {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} now={series.week} />}
         </div>
         {between ? <div className="home__column">{leagues}</div> : <div className="home__column">{series.rows.length > 0 && <WeekSeries week={series.week} rows={series.rows} doubts={doubts} {...(data.state === "idle" && lineupSeries && { starters: data.lineup })} />}</div>}
-        <div className="home__column">
+        <div className={cx("home__column", !between && "home__column--under")}>
           {!between && leagues}
-          {data.following && <Following following={data.following} sent={actions.sent} onCheer={actions.onCheer} />}
+          {data.following && <Following following={data.following} now={series.week} sent={actions.sent} onCheer={actions.onCheer} />}
         </div>
       </div>
       {deadline && (
         <FootBar label={WORDS.yourTeam}>
-          <TeamKeys {...keys} />
+          <TeamKeys needsTeam={deadline.needsTeam} {...keys} />
         </FootBar>
       )}
     </PageFrame>

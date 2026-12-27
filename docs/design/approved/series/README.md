@@ -83,7 +83,7 @@ None. The spec was changed to match this picture on 25 Dec 2026 (spec/12, Series
 
 ## Controls
 
-- **‹ Schedule**: back to Schedule.
+- **‹ Back**, where the picture has `‹ Schedule`: to the page that opened it (Craig, 26 Dec 2026).
 - **Player stats, Events**: the two tabs.
 - **VOD ↗**: that game's VOD on lolesports.
 - **A player or coach**: opens his card (the [player card](../player-card/), the [coach card](../coach-card/)).

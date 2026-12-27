@@ -108,6 +108,11 @@
   .deadline-head__due .deadline-head__backdrop {
     right: calc(-1 * var(--s-6));
   }
+  /* Transfers' two sides stand one over the other, with room over and under them. */
+  .deadline-head--wide {
+    margin-top: 0;
+    padding-bottom: var(--s-3);
+  }
   /* The views take a row of their own under the name, where the head has no room for them beside the deadline. */
   .deadline-head--views {
     min-height: 0;

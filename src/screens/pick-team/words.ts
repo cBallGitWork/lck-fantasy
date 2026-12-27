@@ -7,11 +7,8 @@ import { SQUAD_WORDS } from "../../rift";
 export const WORDS = {
   title: SCREEN_NAME.pickTeam,
   /** The seven slots' name for a screen reader: they have no title. */
-  starters: "Starters",
-  bench: HEADS.bench,
-  /** The two views' name for a screen reader, and the second view's key beside `Rift view`: the starters as a row of slots. */
+  /** The two views' name for a screen reader. */
   view: HEADS.view,
-  slotsView: "Slots view",
   noChanges: "No changes",
   /** In No changes' place just after a save, the word the live region says. */
   saved: SAVED_NEWS,
@@ -22,6 +19,7 @@ export const WORDS = {
   /** The save bar's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   buffs: "Buffs",
+  bench: HEADS.bench,
   form: HEADS.form,
   owned: HEADS.owned,
   season: HEADS.season,
@@ -49,7 +47,8 @@ export const { among } = CARD_WORDS;
 
 /** Why the server refused a save, by its rule (convex/squads/weekStore.ts). The page keeps the changes. */
 export const SAVE_REFUSED = {
-  signedOut: "Not saved. Log in again, then save.",
+  /** Log in opens with it; once back, the save goes through (spec/12). */
+  signedOut: "Not saved yet. Log in to finish.",
   noEntry: "Not saved. Pick a team first.",
   deadlinePassed: "Not saved. The deadline has passed.",
   notOpen: "Not saved. This week isn't open yet.",

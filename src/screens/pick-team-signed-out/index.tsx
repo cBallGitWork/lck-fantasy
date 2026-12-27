@@ -17,25 +17,14 @@ import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoorPage, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoorPage";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
-import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
-import { EMPTY_SQUAD, guestPlayerOf } from "./pick";
+import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
+import { keptSquad } from "./keptSquad";
+import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
-
-/** The squad this browser kept, or none; a kept squad that can't be read is said, then forgotten (spec/09). */
-const keptSquad = () =>
-  withStorage((storage) => {
-    const kept = readGuestSquad(storage, COMPETITION_ID);
-    if (kept.kept === "squad") return kept.squad;
-    if (kept.kept === "unreadable") {
-      console.error(`The kept guest squad couldn't be read (${kept.reason}); starting empty.`);
-      forgetGuestSquad(storage);
-    }
-    return EMPTY_SQUAD;
-  }, EMPTY_SQUAD);
 
 /** The account has a team: its guest squad, favourite team and invite have done their work. */
 const forgetKept = () =>
@@ -85,8 +74,8 @@ function Shut({ loading }: { loading: boolean }) {
 
 /**
  * The front door on the server (spec/09; Craig, 10 Dec 2026): its players, prices, teams and deadline
- * read from `frontDoor`, the week's series from `weekSchedule`, and Save team calls `saveNewTeam`. Points and Owned % show `–` and the list
- * sorts by price until the server keeps them (#678). A signed-in account that already has a team goes
+ * read from `frontDoor`, the week's series from `weekSchedule`, each one's season points and Owned % from `seasonStats` (#678), and Save team
+ * calls `saveNewTeam`. A signed-in account that already has a team goes
  * to Pick Team, its guest squad dropped (spec/09, Signing in again). A league link opened on the way
  * sends the manager on to Join a league with its code in instead (spec/08, Private leagues). A closed
  * test's invite link (`/invite/$code`) opens it too, its code kept for Save team to send (spec/10). Between the splits
@@ -124,7 +113,8 @@ function ServerFrontDoor() {
     onward();
   }, [leaving, onward]);
 
-  const players = useMemo(() => read?.picks.map(guestPlayerOf) ?? [], [read]);
+  const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
+  const players = useMemo(() => (read ? guestPlayersOf(read.picks, stats ?? null) : []), [read, stats]);
   // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown).
   const now = useClock(read?.simNow ?? null);
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
@@ -136,7 +126,8 @@ function ServerFrontDoor() {
     return <FrontDoorBreak {...{ over, next }} favouriteTeams={teams.map(({ id, code }) => teamOption(id, code))} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
   }
   if (read === null) return <Shut loading={false} />;
-  if (schedule === undefined) return <Shut loading />;
+  // The list's first sort is set from its points, so it waits for them.
+  if (schedule === undefined || stats === undefined) return <Shut loading />;
 
   const onSave = async ({ squad, answers }: SavedTeam): Promise<SaveOutcome> => {
     setSaving(true);

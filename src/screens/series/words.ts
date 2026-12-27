@@ -2,7 +2,6 @@
 
 import { COUNTED_PER_SERIES } from "../../fixtures/competition";
 import { DOT, HEADS, SCORING_LINE, weekName } from "../../parts";
-import { SCREEN_NAME } from "../../paths";
 import { REGION } from "../../../shared/region";
 
 /** The page's two tabs, by id, Player stats first (spec/12, Series page). */
@@ -10,8 +9,6 @@ export const TABS = ["Player stats", "Events"] as const;
 export type SeriesTab = (typeof TABS)[number];
 
 export const WORDS = {
-  /** The way back to the region's hub, top left of the head, named as the top bar names it: `‹ Schedule` (UI-189). */
-  backToHub: `‹ ${SCREEN_NAME.hub}`,
   watch: "Watch",
   vod: "VOD",
   /** The page's two tabs (`TABS`). */
@@ -73,7 +70,7 @@ export const countOf = (count: number) => `×${count}`;
 /** `Best of 3`: the series' format, over the score. */
 export const bestOfGames = (games: number) => `Best of ${games}`;
 
-/** Over the score: the format where the league listed it, the competition, the week: `Best of 3 · LCK Cup · Week 3`. */
+/** Over the score: the format where the league listed it, its split or competition, the week: `Best of 3 · LCK Cup · Week 3`. */
 export const whatLine = (format: string | undefined, competition: string, week: number) => [format, competition, weekName(week)].filter(Boolean).join(DOT);
 
 /** The score as a reader hears it: `T1 2, DK 0`. */

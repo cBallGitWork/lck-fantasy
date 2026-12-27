@@ -15,6 +15,9 @@ export const WORDS = {
   yourPlayers: "Your players",
   pts: HEADS.pts,
   pickTeam: SCREEN_NAME.pickTeam,
+  pickSquad: SCREEN_NAME.createTeam,
+  /** The lineup's tag while its nine wait on Pick your squad for Save team. */
+  notSaved: "Not saved",
   transfers: SCREEN_NAME.transfers,
   freeTransfers: HEADS.freeTransfers,
   unlimited: TRANSFERS.unlimited,
@@ -57,8 +60,6 @@ export const deadlineTitle = (week: number) => `${weekName(week)} deadline`;
 /** `Split 2 deadlines`: over the next split's first deadlines, between the splits. */
 export const splitDeadlines = (split: string) => `${split} deadlines`;
 
-/** `Week 4 lineup`: the lineup's title. */
-export const lineupTitle = (week: number) => `${weekName(week)} lineup`;
 
 /** `Week 3 series`: the series panel's title. */
 export const seriesTitle = weekSeries;

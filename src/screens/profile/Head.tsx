@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BuffIcon, FinalTag, Flag, GoLink, GoWord, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, weekName, WeekStep } from "../../parts";
+import { Backdrop, BuffIcon, FinalTag, Flag, GoLink, GoWord, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, weekOfSeason, WeekStep } from "../../parts";
 import { managerWeekGo } from "../../paths";
 import { buffEffect } from "./buffs";
 import type { FollowState, PointsWeek, ProfileManager } from "./fixtures";
@@ -47,7 +47,7 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
     <>
       <WeekStep quiet className="profile__week" prev={hasPrev ? () => onWeek(week.week - 1) : undefined} next={hasNext ? () => onWeek(week.week + 1) : undefined}>
         <div className="profile__week-mid">
-          <h2 className="profile__week-name">{weekName(week.week)}</h2>
+          <h2 className="profile__week-name">{weekOfSeason(week.week)}</h2>
           {week.buff && (
             <span className="profile__buff">
               {effect && (

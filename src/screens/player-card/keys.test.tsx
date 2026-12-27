@@ -13,15 +13,15 @@ describe("the Pick Team keys go on", () => {
     expect(goes.swap).toBe("/pick-team?swap=faker");
     // Pick Team opens on Rift view on a first visit (spec/12).
     const markup = await htmlAt(goes.swap);
-    expect(markup).toMatch(/class="tile tile--selected[^"]*"(?:(?!class="tile ).)*title="Faker"/);
-    expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);
+    expect(markup).toMatch(/week-rift__tile--tapped(?:(?!<li ).)*<b>Faker</);
+    expect(markup.match(/rift-bench-row--swap/g)).toHaveLength(1);
   });
 
   test("Sell to Transfers with him already sold", async () => {
     expect(goes.transferOut).toBe("/transfers?sell=faker");
-    // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on mids.
+    // His slot is the dashed empty slot, `Put back` under it (spec/12, A sold player's slot), the list on mids.
     const markup = await htmlAt(goes.transferOut);
-    expect(markup).toContain('aria-label="Restore Faker"');
+    expect(markup).toContain('aria-label="Put back Faker"');
     expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Mid</);
     expect(markup).not.toContain('aria-label="Sell Faker"');
   });

@@ -234,7 +234,7 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
   });
 
   test("a split's table has no Tier column (spec/08: one tier for the season)", () => {
-    expect(out.split("Captains and buffs")[0]).not.toContain("Tier");
+    expect(out).not.toContain("Tier");
   });
 
   test("the season's table has a Tier column before the team: the small crest in its tier's colour and the short name (spec/08)", () => {
@@ -250,28 +250,11 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
     expect(markup).toMatch(/class="hint"[^>]*><span class="tier-tag leagues__tier">.*?Emerald I<\/span><\/span><span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
   });
 
-  test("once the deadline has passed: Captains and buffs by tier, Challenger to Iron, a Captain's share as a bar in the tier's colour, no bar for a buff, a dash where none was played", () => {
-    const markup = html(overall());
-    expectInOrder(plain(markup), ["Captains and buffs", "Week 3", "Tier", "Most captained", "Share", "Top buff", "Share", "Challenger", "GEN Chovy", "61%", "Double Captain", "9%", "Iron", "T1 Faker", "58%", "—"]);
-    expect(markup).toContain('class="leagues__share-bar tier-ink--challenger"><i style="width:61%">');
-    expect(markup.match(/leagues__share-bar/g)).toHaveLength(10);
-    expect(markup).toMatch(/class="table__row--selected leagues__p-mine"><td[^>]*><span class="tier-tag leagues__tier"><svg class="tier-crest tier-ink--emerald/);
-  });
-
-  test("a tier nobody held keeps its row, with a dash for Captain and buff and no bar (Craig, 28 Nov 2026)", () => {
-    const empty = { ...league, tierPicks: league.tierPicks.map((p) => (p.tier === "challenger" ? { ...p, captain: null, buff: null } : p)) };
-    const markup = html(overall({}, empty));
-    expectInOrder(plain(markup), ["Top buff", "Share", "Challenger", "—", "—", "Grandmaster", "GEN Chovy", "54%"]);
-    expect(markup).not.toContain("tier-ink--challenger\"><i");
-    expect(markup.match(/leagues__share-bar/g)).toHaveLength(9);
-  });
-
-  test("before the deadline: no Week or Captain column, not a column of dashes, and no tier panel (spec/08)", () => {
+  test("before the deadline: no Week or Captain column, not a column of dashes (spec/08)", () => {
     const before = overallOf(BEFORE_DEADLINE.views.overall);
     const markup = plain(html(overall({}, before)));
     expectInOrder(markup, ["Rank", "Team", "Total", "Unkillable FC"]);
     expect(markup).not.toMatch(/Captain|Week \d/);
-    expect(markup).not.toContain("Captains and buffs");
   });
 
   test("a table on its way: its heads and bars where the figures go, no rows yet", () => {

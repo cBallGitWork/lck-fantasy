@@ -18,7 +18,7 @@ describe("a confirm applied (#215)", () => {
   const after = confirmTransfers(SQUAD, PLAYERS, RULES, transfers, lineupIds(SQUAD, PICTURE_PLAN));
 
   test("Kingen stands in Siwoo's place at his list price; the rest keep their slots and the C", () => {
-    expect(after.squad.find((p) => p.slot === "flex")).toMatchObject({ name: "Kingen", priceWon: named("Kingen").priceWon });
+    expect(after.squad.find((p) => p.slot === "flex")).toMatchObject({ name: "Kingen", priceWon: named("Kingen").priceWon, bought: { paidWon: named("Kingen").priceWon, nowWon: named("Kingen").priceWon } });
     expect(after.squad.map((p) => p.name)).not.toContain("Siwoo");
     expect(after.squad.find((p) => p.name === "Faker")!.mark).toBe("C");
   });

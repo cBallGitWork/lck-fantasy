@@ -58,7 +58,7 @@ Grilled 14 Nov 2026.
   second −6.
 - Undo works on a whole confirm, never one transfer of it, since one sale can pay for another
   buy (Craig, 14 Nov 2026). On Transfers, under the squad, each confirm this gameweek is one line with
-  one Undo, until the deadline ([spec/12](12-pages.md#pick-team-and-transfers)). Example: Siwoo → Kingen, Doran → Zeus · Undo.
+  one Undo, until the deadline ([spec/12](12-pages.md#pick-team-and-transfers)). The latest has it over the squad too, straight after the confirm (Craig, 26 Dec 2026). Example: Siwoo → Kingen, Doran → Zeus · Undo.
 - Only the latest confirm can be undone; after it, the one before, newest first. A later confirm
   may spend money an earlier one freed.
 - Undo puts the old players back at their old prices and gives back exactly what the confirm
@@ -104,8 +104,8 @@ Craig, 13 Nov 2026:
   deadline they still do, for the next week (Craig, 25 Dec 2026).
 - A manager with no Split 2 team at its first deadline scores zero that week. They can still pick
   one for week 2, unlimited and free, and miss that too and it is another zero, and so on (Craig,
-  24 Dec 2026). Example: Split 2 starts in week 12; picking first for week 13 scores zero in week
-  12 and full points from week 13.
+  24 Dec 2026). Example: picking first for Split 2's Week 2 scores zero in its Week 1 and full
+  points from Week 2.
 
 ### The cap dropping inside a split
 

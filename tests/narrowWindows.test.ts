@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The app in a real browser at a phone's widths and at 200% zoom on a 1440 desk (720 wide), which only a
 // browser can lay out: Pick Team's two views, Rift view and Slots view, whose phone picture is
-// approved/pick-team/390.png (the Rift's layout is the one drawn before the reskin), and every approved
+// approved/pick-team/390.png (Rift view's is 390-rift.png), and every approved
 // state's top bar inside 320 (plate.md, The phone and Accessibility). The player card, the coach card and
 // Transfers from a phone up to the narrow step, where their side column sits under the main and Transfers' list
 // under its squad.
@@ -31,6 +31,9 @@ afterAll(async () => {
   await app?.close();
 }, START_TIMEOUT);
 
+/** The page as its new width draws it: two frames on, once React has swapped what a phone draws another way (usePhone.ts). */
+const redrawn = (page: Page) => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
 async function open(url: string, viewport: { width: number; height: number }): Promise<Page> {
   const page = await app.browser.newPage({ viewport });
   await page.goto(app.base + url, { waitUntil: "networkidle" });
@@ -41,35 +44,41 @@ async function open(url: string, viewport: { width: number; height: number }): P
 /** How wide the page is: wider than the window means a sideways scroll. */
 const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
 
-/** The Rift's faults in Rift view: a tile over another, a tile off the map, or a C past its tile's card, where the tile beside it would cover it. */
+/** The Rift's faults in Rift view: a tile over another, a tile off the map, or a C past its shirt, where the tile beside it would cover it. */
 const riftFaults = (page: Page) =>
   page.evaluate(() => {
     const found: string[] = [];
     const box = (e: Element) => e.getBoundingClientRect();
     const name = (e: Element) => e.textContent?.slice(0, 16);
-    const rift = document.querySelector(".pick-team__rift .rift");
-    const tiles = [...document.querySelectorAll(".pick-team__rift .tile, .pick-team__rift-bench .tile")];
+    const rift = document.querySelector(".pick-team__rift .week-rift");
+    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench .rift-bench-row")];
     for (const [i, a] of tiles.entries()) {
       for (const b of tiles.slice(i + 1)) {
         const [p, q] = [box(a), box(b)];
         if (p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) found.push(`${name(a)} over ${name(b)}`);
       }
     }
-    for (const tile of rift ? document.querySelectorAll(".pick-team__rift .tile") : []) {
+    for (const tile of rift ? document.querySelectorAll(".pick-team__rift .week-rift__tile") : []) {
       const [t, r] = [box(tile), box(rift as Element)];
       if (t.left < r.left - 1 || t.right > r.right + 1 || t.top < r.top - 1 || t.bottom > r.bottom + 1) found.push(`${name(tile)} off the Rift`);
     }
-    for (const mark of document.querySelectorAll(".pick-team__rift .tile__mark .mark-badge")) {
-      const card = mark.closest(".tile__card");
+    for (const mark of document.querySelectorAll(".pick-team__rift .week-rift__captain")) {
+      const card = mark.closest(".shirt-tile");
       const [m, c] = [box(mark), card && box(card)];
-      if (!c || m.left < c.left || m.right > c.right || m.top < c.top || m.bottom > c.bottom) found.push(`C past its tile: ${name(mark.closest(".tile") ?? mark)}`);
+      if (!c || m.left < c.left || m.right > c.right || m.top < c.top || m.bottom > c.bottom) found.push(`C past its tile: ${name(mark.closest(".week-rift__tile") ?? mark)}`);
     }
     return found;
   });
 
+/** Every starter given the longest name in either league, which on a phone takes a second line. */
+const longestNames = (page: Page) =>
+  page.evaluate(() => {
+    for (const name of document.querySelectorAll(".pick-team__rift .week-rift__name b")) name.textContent = "BrokenBlade";
+  });
+
 /** Bot made Captain, as a manager does it: his tile tapped, then Make Captain, on his card or, on a phone, his row in the foot. */
 async function makeBotCaptain(page: Page) {
-  await page.locator(".pick-team__rift .tile").filter({ hasText: "Ruler" }).click();
+  await page.locator(".pick-team__rift .week-rift__tile").filter({ hasText: "Ruler" }).click();
   await page.getByRole("button", { name: "Make Captain" }).filter({ visible: true }).click();
 }
 
@@ -80,10 +89,10 @@ test("Pick Team's Rift view and Slots view at 320 and 390: no sideways scroll, e
       const page = await open(state.url, { width, height: 844 });
       const rift = state.state !== SLOTS_VIEW;
       // Each state opens the view it names.
-      expect(await page.locator(rift ? ".pick-team__rift .rift-map" : ".pick-team__slots").count(), `${state.state} at ${width}`).toBe(1);
-      expect(await page.locator(rift ? ".pick-team__slots" : ".pick-team__rift").count(), `${state.state} at ${width}`).toBe(0);
-      // A Rift this narrow takes the phone's tile sizes and places once it has measured itself.
-      if (rift) await page.locator(".pick-team__rift .rift--phone").waitFor();
+      expect(await page.locator(rift ? ".pick-team__rift .rift-map" : ".pick-team__work .slot-row__slots").count(), `${state.state} at ${width}`).toBe(1);
+      expect(await page.locator(rift ? ".pick-team__work .slot-row__slots" : ".pick-team__rift").count(), `${state.state} at ${width}`).toBe(0);
+      // The phone's tiles, once the page has measured the window.
+      if (rift) await page.locator(".pick-team__rift .week-rift__named").first().waitFor();
       expect(await pageWidth(page), `${state.state} at ${width}`).toBe(width);
       const small = await page.evaluate((min) => {
         const targets = [...document.querySelectorAll<HTMLElement>("button, a[href], [role=button]")].filter((e) => e.checkVisibility() && !e.closest(".page-frame__skip"));
@@ -94,13 +103,14 @@ test("Pick Team's Rift view and Slots view at 320 and 390: no sideways scroll, e
       }, measure.targetPhone);
       expect(small, `${state.state} at ${width}`).toEqual([]);
       if (rift) expect(await riftFaults(page), `${state.state} at ${width}`).toEqual([]);
-      // Bot and Support stand side by side: with the C on Bot, Support's tile must not cover it. From `pick`, which has
-      // no change waiting, so a phone's foot row still holds Make Captain.
+      // Bot and Support stand side by side: with the C on Bot, Support's tile must not cover it.
       if (state.state === "pick") {
         await makeBotCaptain(page);
-        expect(await page.locator(".pick-team__rift .tile__mark").count(), `${state.state} at ${width}`).toBe(1);
+        expect(await page.locator(".pick-team__rift .week-rift__captain").count(), `${state.state} at ${width}`).toBe(1);
         expect(await riftFaults(page), `${state.state} at ${width}, Bot Captain`).toEqual([]);
         expect(await pageWidth(page), `${state.state} at ${width}, Bot Captain`).toBe(width);
+        await longestNames(page);
+        expect(await riftFaults(page), `${state.state} at ${width}, long names`).toEqual([]);
       }
       await page.close();
     }
@@ -115,8 +125,8 @@ test("Pick Team's Rift view and Slots view at 200% zoom: one column, nothing ove
     // and the week's series each stand clear of the others, and so does each of the nine tiles or slots.
     const rift = state.state !== SLOTS_VIEW;
     const groups = rift
-      ? [[".deadline-head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .tile"]]
-      : [[".deadline-head", ".pick-team__slots", ".pick-team__bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
+      ? [[".deadline-head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work :is(.week-rift__tile, .rift-bench-row)"]]
+      : [[".deadline-head", ".pick-team__work .slot-row__slots", ".pick-team__work .slot-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
     for (const selectors of groups) {
       const boxes = await page.evaluate((list) => {
         const found = list.length === 1 ? [...document.querySelectorAll(list[0] ?? "")] : list.map((s) => document.querySelector(s));
@@ -172,6 +182,7 @@ test("the player card, the coach card, Compare and Transfers in one column: ever
     const page = await open(state.url, ZOOMED);
     for (const width of ONE_COLUMN) {
       await page.setViewportSize({ width, height: ZOOMED.height });
+      await redrawn(page);
       const at = `${state.page}/${state.state} at ${width}`;
       const isCard = ["player-card", "coach-card"].includes(state.page);
       // A card's tabs are pressed as a visitor does, and each tab's body is read; Compare and Transfers are read as they open.

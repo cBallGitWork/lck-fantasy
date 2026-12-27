@@ -69,7 +69,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/13, spec/1
 - **Accept, Decline** on a request.
 - **Requests 2 ›** on a phone: opens the requests.
 - **+ 2 more ›** on a deadline row: shows the rest of the swaps.
-- **‹ Home** on a phone: back to Home.
+- **‹ Back**, on a desk too: to the page that opened it (Craig, 26 Dec 2026).
 - A manager's name opens their profile.
 - **Help, Privacy, Terms** in the foot.
 

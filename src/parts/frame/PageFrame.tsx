@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { PATHS, SCREEN_NAME } from "../../paths";
+import { PATHS, SCREEN_NAME, type Go } from "../../paths";
+import { BackKey } from "../controls/BackKey";
 import { GoLink } from "../controls/GoLink";
 import "./Columns.css";
 import { cx } from "../util/cx";
@@ -22,6 +23,18 @@ function OfflineLine() {
   );
 }
 
+/** The pages the top bar doesn't hold, by their folder, each with the page `‹ Back` goes to where nothing in Flol opened it. Series
+ *  draws its own in its head, and a card has its ✕. */
+const BEHIND: Partial<Record<string, Go>> = {
+  profile: { to: PATHS.home },
+  following: { to: PATHS.home },
+  settings: { to: PATHS.home },
+  help: { to: PATHS.home },
+  legal: { to: PATHS.home },
+  admin: { to: PATHS.home },
+  "price-changes": { to: PATHS.stats },
+};
+
 /** The foot's links, on every page: Help beside Privacy and Terms (spec/12, Help). */
 const FOOT_LINKS = ["help", "privacy", "terms"] as const;
 
@@ -33,6 +46,7 @@ const FOOT_LINKS = ["help", "privacy", "terms"] as const;
  */
 export function PageFrame({
   screen,
+  behind = BEHIND[screen],
   active,
   account,
   accountOn,
@@ -41,6 +55,7 @@ export function PageFrame({
   flush,
   side,
   wideSide,
+  wide,
   stickMain,
   stackNarrow,
   seriesLive,
@@ -51,6 +66,8 @@ export function PageFrame({
   onLogIn?: () => void;
   /** The screen's folder name (`src/screens/<screen>`), marked on the page for tests. */
   screen: string;
+  /** `‹ Back` over the page, and where it goes with nothing to go back to; the page's folder settles it but for one league. */
+  behind?: Go;
   active?: TopBarItem;
   /** The account menu's team name; null for a visitor, as it is for anyone known signed out. On a
    *  deployment every page shows the server's name for the signed-in manager instead (`useSignIn`). */
@@ -66,6 +83,8 @@ export function PageFrame({
   side?: ReactNode;
   /** Transfers' frame: a 424 side column, and the main column kept on screen while the side scrolls (approved/transfers/). */
   wideSide?: boolean;
+  /** The page fills a window up to the top bar's widest, its head, save bar and foot with it (Transfers). */
+  wide?: boolean;
   /** The main column kept on screen while the side scrolls (Points, approved/points/; Transfers, with `wideSide`). */
   stickMain?: boolean;
   /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team, Transfers). */
@@ -85,10 +104,11 @@ export function PageFrame({
       <TopBar active={active} account={shownAccount} accountOn={accountOn} admin={admin} seriesLive={seriesLive} onLogIn={onLogIn} />
       <OfflineLine />
       <div
-        className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow", flush && "page-frame--flush")}
+        className={cx("page-frame", side !== undefined && "page-frame--two columns", wide && "page-frame--wide", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow", flush && "page-frame--flush")}
         data-screen={screen}
       >
         <main id={MAIN_ID} className="page-frame__main" tabIndex={-1}>
+          {behind && active !== "rules" && <BackKey behind={behind} className="page-frame__back" />}
           {children}
         </main>
         {side !== undefined && <aside className="page-frame__side">{side}</aside>}

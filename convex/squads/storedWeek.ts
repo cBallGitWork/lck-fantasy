@@ -4,10 +4,11 @@
 // (priceMoveStore.ts) and by Overall's Captains by tier (convex/leagues/tierPicksStore.ts).
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import type { WithoutSystemFields } from "convex/server";
 import { gameweekIn } from "../gameweeks/gameweek";
 import type { SettledGameweek } from "../world/gameweekSettings";
 import { pickOfPrice, pricedPickKey, pricedPickOf } from "../world/season";
-import { freesTransfers, type Buff, type BuffGameweek, type BuffPlay } from "./buffs";
+import { freesTransfers, isLimitless, type Buff, type BuffGameweek, type BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, startingPlayers, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
@@ -22,13 +23,25 @@ export interface StoredWeek {
   buyPrices: ReadonlyMap<string, number>;
 }
 
-/** An entry's week as it stands for `gameweek`: its picks from the latest gameweek of the split up to it,
- *  so a squad nobody changed carries over each deadline as it stood, but never into the next split, which
- *  wipes every team (spec/03, Between the splits). Null with no team in the split yet. `gameweeks` is the
- *  season's. */
+/** An entry's week as it stands for `gameweek`: its Limitless squad in the week that is played (spec/06),
+ *  the saved one in every other. Null with no team in the split yet. `gameweeks` is the season's. */
 export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<StoredWeek | null> {
+  const limitless = await limitlessPicks(ctx, entry, gameweek);
+  return limitless.length > 0 ? weekFrom(entry, gameweek, limitless) : savedWeek(ctx, entry, gameweeks, gameweek);
+}
+
+/** An entry's saved week for `gameweek`, Limitless or not: its picks from the latest gameweek of the split up to
+ *  it, so a squad nobody changed carries over each deadline as it stood, but never into the next split, which
+ *  wipes every team (spec/03, Between the splits). It is the squad the market and the tie-break read. */
+export async function savedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<StoredWeek | null> {
   return weekFrom(entry, gameweek, await latestPicks(ctx, entry, gameweek, splitStart(gameweeks, gameweek)));
 }
+
+const limitlessPicks = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number) =>
+  ctx.db.query("limitlessPicks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
+
+/** A stored pick, the saved squad's or a Limitless week's. */
+type PickRow = WithoutSystemFields<Doc<"picks">>;
 
 /** The last team an entry saved, an earlier split's too: what a page shows until he picks the split's own. */
 export async function lastTeam(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
@@ -59,7 +72,7 @@ export async function teamFrom(ctx: QueryCtx, entry: Id<"entries">, gameweeks: r
 /** `picks` as the week they make for `gameweek`, starters in slot order. The Captain is the first captain
  *  row stored. The second Captain is the next, only in the gameweek the picks were saved for: Double
  *  Captain is that week's alone (spec/04), so it never carries over. */
-function weekFrom(entry: Id<"entries">, gameweek: number, picks: Doc<"picks">[] | null): StoredWeek | null {
+function weekFrom(entry: Id<"entries">, gameweek: number, picks: readonly PickRow[] | null): StoredWeek | null {
   if (picks === null) return null;
   const squad: Squad = {
     starters: STARTER_SLOTS.flatMap((slot) => picks.filter((row) => row.slot === slot).map((row) => ({ slot, pick: pickOfPrice(row) }))),
@@ -144,21 +157,32 @@ export function buffRules(
   };
 }
 
-/** The week stored as the entry's picks for `gameweek`, in place of any already there: the Captain's
- *  row first and the second Captain's next, as `storedWeek` reads them. */
-export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, { squad, armband, buyPrices }: StoredWeek) {
-  const old = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
+/** The week stored as the entry's for `gameweek`, in place of any already there: over its Limitless squad
+ *  once that has started, so the saved one is never touched, else over its picks. */
+export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, week: StoredWeek) {
+  const limitless = await limitlessPicks(ctx, entry, gameweek);
+  const old = limitless.length > 0 ? limitless : await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
   for (const row of old) await ctx.db.delete(row._id);
+  for (const row of rowsOf(entry, gameweek, week)) await ctx.db.insert(limitless.length > 0 ? "limitlessPicks" : "picks", row);
+}
+
+/** An entry's Limitless squad for `gameweek` started from the one it has, `writeWeek` writing there from now on (spec/06). */
+export async function startLimitless(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, week: StoredWeek) {
+  for (const row of rowsOf(entry, gameweek, week)) await ctx.db.insert("limitlessPicks", row);
+}
+
+/** A week's rows: the Captain's first and the second Captain's next, as `weekFrom` reads them. */
+function rowsOf(entry: Id<"entries">, gameweek: number, { squad, armband, buyPrices }: StoredWeek): PickRow[] {
   const rows = [
     ...squad.starters.map(({ slot, pick }) => ({ slot, pick, benchOrder: undefined })),
     ...squad.bench.map((pick, i) => ({ slot: "bench" as const, pick, benchOrder: i + 1 })),
   ];
   const rank = (id: string, slot: string) => (slot === "coach" || slot === "bench" ? 2 : id === armband.captain ? 0 : id === armband.secondCaptain ? 1 : 2);
   rows.sort((a, b) => rank(a.pick.id, a.slot) - rank(b.pick.id, b.slot));
-  for (const { slot, pick, benchOrder } of rows) {
+  return rows.map(({ slot, pick, benchOrder }) => {
     const buyPrice = buyPrices.get(pickKey(pick));
     if (buyPrice === undefined) throw new Error(`No buy price for ${pickKey(pick)}.`);
-    await ctx.db.insert("picks", {
+    return {
       entry,
       gameweek,
       slot,
@@ -166,8 +190,8 @@ export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek
       ...pricedPickOf(pick),
       captain: rank(pick.id, slot) < 2,
       buyPrice,
-    });
-  }
+    };
+  });
 }
 
 /** What a gameweek's stage sets over the settings it runs under (spec/10, Stages and their settings): the squad's
@@ -194,6 +218,13 @@ export function weekRules(gameweek: SettledGameweek): WeekRules {
   };
 }
 
+/** A gameweek's rules for an entry with `buff` on: Limitless takes off the budget, the team cap and the limit on
+ *  transfers, and leaves the rest (spec/06). */
+export function rulesUnder(gameweek: SettledGameweek, buff: Pick<Buff, "effect"> | null): WeekRules {
+  const rules = weekRules(gameweek);
+  return isLimitless(buff) ? { squad: { ...rules.squad, teamCap: null }, raise: null, unlimited: true } : rules;
+}
+
 /** A gameweek's transfers (spec/03): open once the deadline before is `loadingMinutes` past, its
  *  price move run in them, or `reopenDays` calendar days before a later split's first deadline, at
  *  the same clock time in the competition's `zone` even across a clock change (Craig, 9 Dec 2026), so
@@ -201,7 +232,7 @@ export function weekRules(gameweek: SettledGameweek): WeekRules {
  *  unlimited stage, and until the first deadline of the entry's team in the split, saved first for
  *  `team` (`teamFrom`; null for none yet): a late joiner's (spec/09), or one who missed the split's
  *  first week (spec/03).
- *  Remake is the entry's, so `transfersAt` adds it. Top-ups aren't stored yet, so none is topped up. */
+ *  Remake and Limitless are the entry's, so `transfersAt` adds it. Top-ups aren't stored yet, so none is topped up. */
 export function transferWeek(
   gameweeks: readonly Doc<"gameweeks">[],
   gameweek: SettledGameweek,
@@ -234,6 +265,9 @@ const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
 export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number) =>
   ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
 
+/** Transfers that moved money and count: all but those made in a Limitless squad, gone with it (spec/06). */
+const kept = (rows: readonly Doc<"transfers">[]) => rows.filter((row) => row.limitless !== true);
+
 /** An entry's bank as it stood at `gameweek`'s deadline (spec/08, Tables; Craig, 23 Dec 2026), null
  *  with the budget off. Only a confirm, its Undo and a later split's start change a bank, so it is the
  *  bank now less what the later confirms made. Once the entry has a team for a later split its bank
@@ -247,19 +281,20 @@ export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, game
   if (!savedLater) {
     if (entry.bank === null) return null;
     const later = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gt("gameweek", gameweek)).collect();
-    return entry.bank - sum(later.map((row) => row.outPrice - row.inPrice));
+    return entry.bank - sum(kept(later).map((row) => row.outPrice - row.inPrice));
   }
   const first = (await teamFrom(ctx, entry._id, gameweeks, gameweek))!;
   const { budget } = gameweekIn(gameweeks, season._id, first).runsUnder.settings;
   if (budget === null) return null;
   const picks = (await latestPicks(ctx, entry._id, gameweek, first))!;
   const made = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", first).lte("gameweek", gameweek)).collect();
-  return budget - sum(picks.map((pick) => pick.buyPrice)) + sum(made.map((row) => row.outPrice - row.outBuyPrice));
+  return budget - sum(picks.map((pick) => pick.buyPrice)) + sum(kept(made).map((row) => row.outPrice - row.outBuyPrice));
 }
 
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
  *  the points they cost, from every gameweek's confirms since its first: each settled under its own
- *  settings, its unused free ones banked (spec/03, spec/10). Its season, the season's gameweeks and
+ *  settings, its unused free ones banked (spec/03, spec/10). A Limitless week settles the confirms made
+ *  before it, whose hits stay, and banks as any week (spec/06). Its season, the season's gameweeks and
  *  its competition's zone come already read: a read over every entry reads them once, not once an entry. */
 export async function transfersAt(
   ctx: QueryCtx,
@@ -278,12 +313,13 @@ export async function transfersAt(
     const { transfers: settings, buffs } = row.runsUnder.settings;
     const play = plays.find((one) => one.gameweek === row.number);
     if (!teams.has(row.split)) teams.set(row.split, await teamFrom(ctx, entry._id, gameweeks, lastOf(gameweeks, row.split, gameweek)));
-    const week = { ...transferWeek(gameweeks, row, teams.get(row.split)!, zone), remade: play !== undefined && freesTransfers(heldBuff(play, buffs)) };
+    const buff = play && heldBuff(play, buffs);
+    const week = { ...transferWeek(gameweeks, row, teams.get(row.split)!, zone), remade: freesTransfers(buff) && !isLimitless(buff) };
     const free = freeTransfersFor(carried ?? settings.freePerGameweek, week, settings);
-    const made = rows.filter((one) => one.gameweek === row.number).map(confirmedOf);
+    const made = kept(rows.filter((one) => one.gameweek === row.number)).map(confirmedOf);
     const settled = settleTransfers(free, made, week, settings);
     if (row.number === gameweek) {
-      const unlimited = week.unlimited || week.remade;
+      const unlimited = week.unlimited || freesTransfers(buff);
       return { free, hits: settings.hitPoints === 0 ? 0 : settled.hit / settings.hitPoints, hit: settled.hit, unlimited, regular: unlimited ? 0 : made.length };
     }
     carried = settled.nextFree;
@@ -300,10 +336,10 @@ export interface WeekTransfers {
   free: number;
   hits: number;
   hit: number;
-  /** Free and unlimited this week: its window's (`transferWeek`), or Remake's. */
+  /** Free and unlimited this week: its window's (`transferWeek`), Remake's or Limitless's. */
   unlimited: boolean;
   /** The tie chain's first step (spec/08, Tables): every transfer made in a week with a limit, none in
-   *  an unlimited one (a split's first, an unlimited stage's, the entry's own first, a Remake's), as FPL leaves out
-   *  a Wildcard's. */
+   *  an unlimited one (a split's first, an unlimited stage's, the entry's own first, a Remake's or a
+   *  Limitless's), as FPL leaves out a Wildcard's. */
   regular: number;
 }

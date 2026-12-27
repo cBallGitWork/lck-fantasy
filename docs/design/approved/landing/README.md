@@ -21,7 +21,7 @@ The first page a signed-out visitor sees: what Flol is, how it works, and one ke
 
 - **FPL's signed-out page**: a pitch and one key, then what you do in pictures: pick a squad, join leagues, beat friends.
 - **Sorare and Sleeper**: a short headline, one line, one key, and the game itself beside them.
-- **Points** ([../points/](../points/README.md)): the Rift and its tiles. The Rift's drawing is untouched.
+- **Points** ([../points/](../points/README.md)): the Rift and its tiles. The Rift's drawing is untouched. The pictures are of the built page since the tiles' words grew (Craig, 26 Dec 2026); `page.html` still draws the smaller ones.
 
 ## What binds
 

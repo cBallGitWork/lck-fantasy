@@ -24,11 +24,6 @@ export const game = {
     /** An SVG mask's two values, never seen as colours: what it keeps and what it cuts (the head's brush stroke). */
     maskKeep: "#FFFFFF",
     maskCut: "#000000",
-    /** A Rift tile's card behind his kit: solid, never see-through, so the map's marks stop at it; its
-     *  white name plate and the dark words on it (docs/design/approved/pick-team/, the Rift's tiles). */
-    tileCard: "#8A918D",
-    tilePlate: "#FFFFFF",
-    onTilePlate: "#010A13",
     /** The faint panel behind a shirt on a phone's Rift in a played week, so the map shows through, and the word on it (approved/landing/390.png). */
     tileShade: "rgba(12, 10, 28, 0.5)",
     tileShadeInk: "#FFFFFF",

@@ -34,7 +34,8 @@ from memory.
 ## Frame
 
 - Drawn at 1440 and at 390, in both regions: four pictures a page.
-- The page is 1440 at its widest. The top bar is 72 high with 48 each side; on a phone the sides are 16.
+- The page is 1440 at its widest; Transfers, whose list wants the room, fills a window up to 1920. The top bar is 72
+  high with 48 each side, and up to 1920 wide on every page so it never moves between them (Craig, 26 Dec 2026); on a phone the sides are 16.
 - The head: the page's name, or your team's name, at the left; the head figure on its backdrop at the
   right. On a phone the head figure keeps the width and the backdrop.
 - Under the head, sections: on a page of several, each section's head on a band (Parts), then ruled
@@ -141,6 +142,12 @@ From Home ([approved/home/](approved/home/README.md)):
 - **The starter slot:** role icon and role; the shirt on a tile of its team's colour, with a pale
   edge; the team's bar, code and the name; a line for each series with its day. The Captain's C is
   round and gold.
+- **The lineup** (Craig, 26 Dec 2026), the same on every page: `Week 4 lineup` on a band; the seven in
+  one row of equal columns, a rule between two, no gap before Flex and Coach; the team's bar beside its
+  code over the name, with no crest of his own; then, straight under, the bench's one strip, its name and
+  its two players. Transfers alone is a list on a desk, a row a player in its player list's columns
+  (Craig, 26 Dec 2026, "Yes, build the list"). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip. Beside a
+  card the slots are smaller, and each page keeps its own facts under the name.
 - **The bench row.**
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
   column, edge to edge on a phone, with 28 to 44 of air above it; its count, week or link stands on it.
@@ -150,7 +157,7 @@ From Home ([approved/home/](approved/home/README.md)):
 - **Tabs on the band:** Series' two tabs stand on it, the open one underlined in the band's ink.
 - **The strip:** a group inside a section, 28 to 34 high, its label in body type.
 - **A shut section, on a phone:** the week's series on Home, Pick Team and Points is its band alone,
-  with an arrow; a tap opens it.
+  with an arrow; a tap opens it. So is Your week on Points (Craig, 26 Dec 2026).
 - **A crest** stands bare, never on a square; a small one that would sink into the ground keeps its
   pale disc (Craig, 25 Dec 2026). A shirt keeps its tile of the team's colour.
 - **A section head** with its link, and **a ruled list row**.
@@ -224,13 +231,14 @@ The numbers are the ones the pages' notes cite.
     he is shown.
 22. Green and red are a rise and a fall and nothing else. Add, remove, sell and the bank are ink: an
     ink `+` or `×` on the quiet key. In a list of players to pick no row is greyed or lowered: a pick
-    Flol refuses says why in a short line at the top of the list (spec/12, Craig, 26 Nov 2026).
+    Flol refuses says why as a warning on that player's row (spec/12, Craig, 26 Dec 2026).
 23. A frame means tapped and nothing else is framed: not a counted game, not a locked choice, not an
     add key.
 24. In the LEC, white is the ground of a rise or fall chip and nothing else; small tiles, squares and
     keys sit on the quiet tint.
 25. A series result is plain words in ink (`W 2–1`), with no chip.
-26. One list to pick players from, on Transfers and the front door: in the right column at 1440, on
+26. One list to pick players from, on Transfers and the front door (Transfers' is a table since 26 Dec 2026; the front door's
+    is still to follow): in the right column at 1440, on
     the role of the slot in play; filter in words; the team's code at the name's size; both of the
     week's series; remove under the shirt, never on its corner.
 27. One played week, on Points and a manager's profile: points in display type under the name, the
@@ -238,7 +246,8 @@ The numbers are the ones the pages' notes cite.
     quiet. Points' tile shows the total, never a series' points (spec/12, Craig, 27 Nov 2026); the profile keeps each
     series under the name, as its approved picture.
 28. The foot is Riot's notice with Help, Privacy, Terms at its right, on every page. A whole-screen
-    sheet on a phone pins its top row (name, Close). The save bar is Pick Team's. A row of your
+    sheet on a phone pins its top row (name, Close). The save bar is Pick Team's; Transfers'
+    says the next step and lists the swaps not confirmed. A row of your
     leagues is 58 high.
 
 ## States
@@ -296,7 +305,7 @@ Everywhere:
 5. A name or label set vertically or rotated (Craig, 23 Dec 2026).
 6. A map of the Rift redrawn, restyled or stretched, or a square stage behind it. Pick Team and Points
    have a Rift view, first of their two (Craig, 24 and 25 Dec 2026), from the one drawing
-   (`approved/pick-team/map.js`); Transfers has none.
+   (`approved/pick-team/map.js`) and laid out the same (Craig, 26 Dec 2026); Transfers has none.
 7. An invented prop: every part is one of the parts above or comes from the page's approved picture.
 8. A row of stat tiles, or a card round every section.
 9. Pills, rounded corners, tinted badges, glow or soft shadows; a gradient anywhere but the LEC's

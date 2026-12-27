@@ -1,4 +1,4 @@
-import { Crest, cx, DOT, gameNo, GoLink, NONE, pointsOf, seriesResult, signed, Time, VERSUS, weekName } from "../../parts";
+import { Crest, cx, DOT, gameNo, GoLink, NONE, pointsOf, seriesResult, signed, Strip, Time, VERSUS, weekName } from "../../parts";
 import { seriesGo } from "../../paths";
 import type { CoachWeek, PlayedSeries, WeekGame, WeekSeries } from "./types";
 import { seriesIfs, WORDS } from "./words";
@@ -6,17 +6,17 @@ import { seriesIfs, WORDS } from "./words";
 const isPlayed = (s: WeekSeries): s is PlayedSeries => s.state !== "upcoming";
 
 /**
- * This week (approved/coach-card/, What binds 4): the week's band with its total, then each series: its head, opening
+ * This week (approved/coach-card/, What binds 4): the week's strip with its total, then each series: its head, opening
  * its page, a row a game with the lines it scored, and the series' own row. The strip carries the Live tag. A series
  * not yet started shows its time and — for points, and the week is — until his team's first series starts (spec/12).
  */
 export function CoachThisWeek({ week }: { week: CoachWeek }) {
   return (
     <div className="coach-card__week">
-      <p className="coach-card__band">
+      <Strip className="coach-card__strip">
         <span className="full-card__label">{weekName(week.week)}</span>
         <b className="num">{week.series.some(isPlayed) ? pointsOf(week.total) : NONE}</b>
-      </p>
+      </Strip>
       {week.series.map((s) => (
         <section key={s.id} className="coach-card__series">
           <SeriesHead s={s} />

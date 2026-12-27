@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { WON_PER_M } from "../../shared/money";
 import { seeded } from "../../shared/seeded";
 import { bankAfterTransfers, budgetProblems, type Prices } from "../squads/budget";
-import { buffLineup, buffProblems, freesTransfers, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
+import { buffLineup, buffProblems, freesTransfers, isLimitless, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
 import { armbandProblems } from "../squads/carry";
 import {
   byPick, CARRY_MULTIPLIER, coach, faker, player, REGULAR_SETTINGS, TRANSFER_SETTINGS, validSquad,
@@ -30,6 +30,7 @@ const BUFFS: Buff[] = [
   { id: "bb", name: "Bench Boost", effect: "benchBoost", perSplit: 1, stageIds: STAGES },
   { id: "dc", name: "Double Captain", effect: "doubleCaptain", multiplier: 2, perSplit: 1, stageIds: STAGES },
   { id: "rm", name: "Remake", effect: "freeTransfers", perSplit: 1, stageIds: STAGES },
+  { id: "ll", name: "Limitless", effect: "limitless", perSplit: 1, stageIds: STAGES },
 ];
 const HABITS: TestManagerHabits = { bankChance: 0.3, hitChance: 0.15, buffChance: 0.25, unlimitedTransfers: 3, shortlist: 3 };
 
@@ -85,20 +86,23 @@ function playSeason(): Played[] {
       const week = { gameweek, squadSettings: settings, budget, autoFillGap: 2 * WON_PER_M, pool: POOL, prices, form, buffs: BUFFS };
       const decisions = testManagerWeek(manager, { squad, bank, buyPrices, free, buffPlays }, week, HABITS, random);
 
-      expect(squadProblems(decisions.squad, settings)).toEqual([]);
+      const buff = BUFFS.find((b) => b.id === decisions.buffId) ?? null;
+      const limitless = isLimitless(buff);
+      const allowed = limitless ? { ...settings, teamCap: null } : settings;
+
+      expect(squadProblems(decisions.squad, allowed)).toEqual([]);
       expect(decisions.bank).toBeGreaterThanOrEqual(0);
       if (squad === null) {
         expect(budgetProblems(decisions.squad, prices, budget)).toEqual([]);
         expect(decisions.transfers).toEqual([]);
       } else {
-        expect(transferProblems(squad, decisions.transfers, settings)).toEqual([]);
+        expect(transferProblems(squad, decisions.transfers, allowed)).toEqual([]);
         expect(arrangeByRole(squad, decisions.transfers)).toEqual(decisions.squad);
-        expect(decisions.bank).toBe(bankAfterTransfers(bank, decisions.transfers, prices, buyPrices));
+        expect(decisions.bank).toBe(limitless ? bank : bankAfterTransfers(bank, decisions.transfers, prices, buyPrices));
       }
       const bought = squad === null ? allPicks(decisions.squad) : decisions.transfers.map((t) => t.in);
-      for (const pick of bought) buyPrices.set(pickKey(pick), prices.get(pickKey(pick))!);
+      if (!limitless) for (const pick of bought) buyPrices.set(pickKey(pick), prices.get(pickKey(pick))!);
       expect(armbandProblems(decisions.squad, decisions.armband)).toEqual([]);
-      const buff = BUFFS.find((b) => b.id === decisions.buffId) ?? null;
       if (buff) {
         expect(buffProblems(buff, buffPlays, gameweek)).toEqual([]);
         buffPlays.push({ buffId: buff.id, gameweekId: gameweek.id, splitId: gameweek.splitId });
@@ -111,7 +115,8 @@ function playSeason(): Played[] {
       expect(confirmed.filter((t) => sold.has(pickKey(t.in)))).toEqual([]);
       const { hit, nextFree } = settleTransfers(free, confirmed, { ...gameweek, remade: freesTransfers(buff) }, TRANSFER_SETTINGS);
       played.push({ manager, gameweek: n, decisions, hit, form });
-      squad = decisions.squad;
+      // The squad he had is back after a Limitless week.
+      if (!limitless) squad = decisions.squad;
       bank = decisions.bank;
       carried = nextFree;
     }
@@ -140,6 +145,13 @@ describe("test managers play a made-up season", () => {
     const remakes = season.filter((week) => week.decisions.buffId === "rm");
     expect(remakes.length).toBeGreaterThan(0);
     for (const { decisions, hit } of remakes) expect([decisions.transfers.length, hit]).toEqual([HABITS.unlimitedTransfers, 0]);
+  });
+
+  test("one who plays Limitless makes an unlimited week's transfers for nothing, some over the team cap", () => {
+    const weeks = season.filter((week) => week.decisions.buffId === "ll");
+    expect(weeks.length).toBeGreaterThan(0);
+    for (const { decisions, hit } of weeks) expect([decisions.transfers.length, hit]).toEqual([HABITS.unlimitedTransfers, 0]);
+    expect(weeks.some(({ decisions }) => squadProblems(decisions.squad, REGULAR_SETTINGS).some((problem) => problem.rule === "overTeamCap"))).toBe(true);
   });
 
   test("a loyal fan always holds his own team", () => {

@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import {
+  BenchStrip,
   Backdrop,
   Crest,
   cx,
@@ -15,10 +16,12 @@ import {
   PageFrame,
   QuietKey,
   SaveBar,
+  SlotRow,
   StarterSlot,
   TeamBar,
   Time,
   Toast,
+  usePhone,
   type SaveOutcome,
   type SignIn,
   type SlotSeries,
@@ -184,6 +187,7 @@ const Of = ({ of }: { of: number | string }) => <span className="pick-team-signe
  */
 export function FrontDoorPage(props: FrontDoorProps) {
   const { players, rules, signIn = NO_SIGN_IN, newTeam, onJoined } = props;
+  const phone = usePhone();
   const [picked, setPicked] = useState(() => possible(props.initialSquad, players, rules.squad));
   const squad = stillListed(picked, players);
   const [tapped, setTapped] = useState<SquadSlot | null>(props.initialInPlay ?? null);
@@ -249,6 +253,15 @@ export function FrontDoorPage(props: FrontDoorProps) {
   const bank = bankOf(squad, players, rules.budget);
   const block = saveBlock(squad, players, rules);
   const cap = mostFromATeam(squad);
+  const busy = joined || (newTeam !== undefined && saving);
+  // Off, it says why only where the page doesn't already: a phone's bar has the reason, and Picked how many are left.
+  const said = busy || phone || left > 0;
+  /** Save team, the page's one filled key: beside Reset and Auto-fill, or in a phone's save bar (What binds 12). */
+  const saveKey = (
+    <MainAction wide={phone} tall={phone} keyClassName={phone ? undefined : "pick-team-signed-out__save"} disabledReason={busy || block !== undefined ? (said ? "" : block) : undefined} onClick={press}>
+      {WORDS.save}
+    </MainAction>
+  );
   // The slot in play: the empty one last tapped, while the list still shows its role.
   const inPlay = tapped !== null && !held[tapped] && filters.role === filterFor(tapped) ? tapped : null;
   /** One of the nine: picked, his slot with his price and the `×` that takes him out; empty, the dashed slot that puts it in play. */
@@ -322,25 +335,19 @@ export function FrontDoorPage(props: FrontDoorProps) {
               <OutlinedKey tall onClick={() => change(autoFilled(squad, players, rules, props.random))} disabledReason={left === 0 ? "" : undefined}>
                 {WORDS.autoFill}
               </OutlinedKey>
+              {!phone && saveKey}
             </span>
           </div>
-          <section className="pick-team-signed-out__slots" aria-label={WORDS.starters}>
-            {LINEUP_ORDER.map((slot) => slotOf(slot))}
-          </section>
-          <section className="pick-team-signed-out__bench" aria-labelledby="pick-team-signed-out-bench">
-            <h2 className="pick-team-signed-out__label" id="pick-team-signed-out-bench">
-              {WORDS.bench}
-            </h2>
-            <div className="pick-team-signed-out__bench-rows">{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</div>
-          </section>
+          <SlotRow title={`${props.week} lineup`} className="pick-team-signed-out__lineup">{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
+          <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
         </div>
         <PlayerList players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} onFilters={setFilters} onPick={pick} />
       </div>
-      <SaveBar label={WORDS.saveLabel} count={block ?? ""}>
-        <MainAction wide tall disabledReason={block === undefined && !joined && !(newTeam && saving) ? undefined : ""} onClick={press}>
-          {WORDS.save}
-        </MainAction>
-      </SaveBar>
+      {phone && (
+        <SaveBar label={WORDS.saveLabel} count={block ?? ""}>
+          {saveKey}
+        </SaveBar>
+      )}
       {step === "logIn" && <LogInSheet onContinue={signInWith} onClose={() => setStep(0)} />}
       {step === 1 && <SignUpStepOne onContinue={signInWith} onClose={() => setStep(0)} />}
       {step === 2 && (

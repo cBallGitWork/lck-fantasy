@@ -34,7 +34,7 @@ async function finishBefore(t: T, season: Id<"seasons">, gameweek: number, order
 const keep = (t: T, season: Id<"seasons">, gameweek: number) => t.action((ctx) => keepTierPicks(ctx, { season, gameweek }));
 
 /** A gameweek's panel as the page reads it, signed in as `reader`'s account. */
-const panel = async (t: T, gameweek: number, reader?: Id<"entries">) => {
+const panel = async (t: T, gameweek: number | undefined, reader?: Id<"entries">) => {
   const args = { ...LCK, gameweek };
   return reader === undefined ? t.query(api.leagues.tierPicksStore.tierPicksOf, args) : (await as(t, reader)).query(api.leagues.tierPicksStore.tierPicksOf, args);
 };
@@ -113,6 +113,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await patchGameweek(t, lck, 1, { deadline: Date.now() - MS_PER_HOUR });
     await keep(t, lck, 1);
     expect(await panel(t, 1)).toBeNull();
+    expect(await panel(t, undefined)).toBeNull();
   });
 
   test("a deadline yet to pass can't be counted, and a second count changes nothing", async () => {
@@ -139,6 +140,10 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(week2?.rows.find((r) => r.tier === "gold")?.captain?.handle).toBe("Chovy");
     const week3 = await panel(t, 3, ace);
     expect(week3?.mine).toBe("iron");
+    // With no week named, as Stats asks: the last one counted.
+    expect(week2?.gameweek).toBe(2);
+    expect(await panel(t, undefined, ace)).toEqual(week3);
+    expect(week3?.gameweek).toBe(3);
     expect(week3?.rows.find((r) => r.tier === "gold")?.captain?.handle).toBe("Faker");
   });
 

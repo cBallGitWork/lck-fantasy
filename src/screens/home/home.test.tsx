@@ -66,10 +66,9 @@ describe("a series live (home.html)", () => {
     expect(out).not.toContain("Double Captain");
   });
 
-  test("names a day once, on its first series, in the mirrored list", () => {
-    const days = LIVE.match(/<span class="series-mirror__day-name">(Wed|Thu|Fri|Sat|Sun)?<\/span>/g);
-    expect(days).toHaveLength(10);
-    expect(days?.filter((d) => d.includes("name\"><"))).toHaveLength(5);
+  test("names each day once, on a strip over its series, in the mirrored list", () => {
+    const days = [...LIVE.matchAll(/<div class="strip series-mirror__day-strip">([^<]*)<\/div>/g)].map((m) => m[1]);
+    expect(days).toEqual(["Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
 
   test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {
@@ -239,7 +238,7 @@ describe("the head's deadlines (What binds 1 and 6)", () => {
 
 describe("the week's block (spec/12, Points and Home; Craig, 8 and 9 Dec 2026)", () => {
   test("before anyone has scored, the Average is a dash, not 0", () => {
-    expectInOrder(text(<WeekBlock week={{ ...HOME_IDLE.week, average: null }} />), ["Average", NONE, "Highest"]);
+    expectInOrder(text(<WeekBlock week={{ ...HOME_IDLE.week, average: null }} now={3} />), ["Average", NONE, "Highest"]);
   });
 
   test("before Week 1 is final, no star or flop row", () => {

@@ -5,11 +5,21 @@
   margin: 0 auto;
   padding: var(--s-5) var(--s-7) var(--s-7);
 }
+/* `‹ Back` close under the top bar. Its foot is the room a page's head takes back to reach the frame's top. */
+.page-frame__back {
+  display: flex;
+  margin: calc(var(--s-4) * -1) 0 var(--s-5);
+}
 /* A window narrower than the top bar's one row: 32 each side. */
 @media (max-width: 1240px) {
   .page-frame {
     padding: var(--s-5) var(--s-6) var(--s-7);
   }
+}
+/* A page that fills the window as far as the top bar does (Transfers), its save bar and its foot with it. */
+.page-frame--wide,
+.page-frame--wide + .page-frame__foot {
+  --m-page: var(--m-page-wide);
 }
 /* Transfers' frame: the 424 side column for its player list, and the main column stuck while the list scrolls. */
 .page-frame--wide-side {
@@ -35,6 +45,9 @@
 @media (max-width: 600px) {
   .page-frame {
     padding: var(--s-4) var(--s-4) var(--s-7);
+  }
+  .page-frame__back {
+    margin: calc(var(--s-4) * -1) 0 var(--s-4);
   }
   .page-frame--wide-side {
     grid-template-columns: minmax(0, 1fr);

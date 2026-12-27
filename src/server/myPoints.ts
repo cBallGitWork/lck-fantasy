@@ -35,13 +35,13 @@ export interface MyPick {
 export const scoringLineup = ({ squad, armband, buff, rules }: Pick<ManagerWeek, "squad" | "armband" | "buff"> & { rules: Pick<MyWeek["rules"], "captainMultiplier"> }, { final, series }: ShownWeek): BuffLineup =>
   buffLineup(buff, squad, armband, final ? new Set(series.flatMap((one) => one.picks.map(({ key }) => key))) : pickKeysOf(squad), rules.captainMultiplier);
 
-/** The nine and their total, less what paid transfers cost. */
-export function scoredWeek(week: MyWeek, games: ShownWeek): { total: number; starters: (MyPick & { slot: StarterSlot })[]; bench: MyPick[] } {
+/** The nine and their total, less what paid transfers cost, and the auto-subs a final week made: who came on in which slot. */
+export function scoredWeek(week: MyWeek, games: ShownWeek): { total: number; starters: (MyPick & { slot: StarterSlot })[]; bench: MyPick[]; subs: BuffLineup["subs"] } {
   const { squad, armband, hits, rules, names } = week;
   const played = new Map<string, MyPick["played"]>();
   for (const series of games.series) for (const pick of series.picks) addTo(played, pick.key, { series, pick });
   const weekPoints = new Map([...played].map(([key, all]) => [key, sum(all.map((one) => one.pick.points))]));
-  const { lineup, multipliers } = scoringLineup(week, games);
+  const { lineup, subs, multipliers } = scoringLineup(week, games);
   const scored = new Map(lineupPoints(lineup, weekPoints, multipliers).map((one) => [pickKey(one.pick), one.points]));
   const nameOf = new Map(names.map(({ key, name }) => [key, name]));
   const captains = new Set(captainsOf(armband).map(playerKey));
@@ -58,5 +58,6 @@ export function scoredWeek(week: MyWeek, games: ShownWeek): { total: number; sta
     total: sum([...scored.values()]) - hits * rules.hitPoints,
     starters: squad.starters.map(({ slot, pick }) => ({ ...mine(pick), slot })),
     bench: squad.bench.map(mine),
+    subs,
   };
 }

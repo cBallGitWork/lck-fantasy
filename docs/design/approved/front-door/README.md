@@ -6,6 +6,8 @@ The signed-out pick-a-team page. Reached from `Pick your squad` on the [landing 
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": the front door redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 17 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use one made-up season: Week 4 of the LCK Cup 2027, deadline Wed 7:45am, and Week 4 of the LEC Winter 2027, deadline Fri 4:45pm, each 9h 45m away, with the week's series, prices and figures of `../shared.js` and Stats. Not roster data.
 
+**Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The pictures are from before it.
+
 History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewers and Craig's five calls of 16 Nov; on 30 Nov 2026 he had the favourite team asked first, which this picture draws.
 
 ## Files
@@ -47,7 +49,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 9. **The slot in play** is framed and lifted, the frame inside its own width, and the list shows its role. Nothing else on the page is framed.
 10. **The player list**: `Players` and the search; the role chips in words (All roles, the five roles, Coach), a filled strip with the chosen one underlined; Sort and Team sharing a line; then ruled rows 54 high.
 11. **A row**: the team's bar and code, the name, the price; under them points, owned and both of the week's opponents (`v BRO, T1`); `+` on a quiet key. The role icon leads a row on All roles only. No row is greyed, a full team's players included.
-12. **The save bar** is pinned to the foot of the window: how many are left (`5 to pick`), then Save team, the page's one filled key, off until all nine are picked.
+12. **Save team**, the page's one filled key, stands beside Auto-fill at the end of the money row, off until all nine are picked; over the budget or the cap, the reason stands before it. The pictures have it in a bar at the foot of the window, which Craig couldn't find on a big one (26 Dec 2026: "way out of view"); only a phone keeps that bar, with how many are left (`5 to pick`).
 13. **The first visit**: `Your team` first in the left column, one filled strip of the region's ten crests with their codes, none chosen. `0 / 9`, the whole budget, `0 / 2`; every slot dashed; Auto-fill alone; the list on All roles, ten rows.
 14. **The foot**: Riot's notice at the left; Help, Privacy, Terms at the right.
 15. **Phone, the top**: `Flol`, the switcher and `Log in ›` on one row; Stats and Schedule as a row of two keys 44 high; the head with the deadline and countdown across the width on the backdrop.
@@ -68,9 +70,8 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-None: on both of these the spec stands, and the build follows it, not the picture.
+None: on this one the spec stands, and the build follows it, not the picture.
 
-- **spec/09, Picking as a guest**: until the server keeps a player's season points and Owned %, both show `–` and the list sorts by price. The picture shows both as figures, sorted by Points.
 - **spec/16, Flags**: an LEC player's flag shows by his name in the player list (the Transfers list, the Stats table and the pop-up are named). The LEC picture's list has no flag.
 
 ## Controls
@@ -83,7 +84,7 @@ None: on both of these the spec stands, and the build follows it, not the pictur
 - **A row's +**: picks that player; a refused pick says why in a short message, as Transfers (`Team full: 2 from T1`).
 - **Reset**: shown from the first pick, beside Auto-fill; empties the squad.
 - **Auto-fill**: fills the empty slots with a valid squad under budget (spec/09); off once all 9 are picked.
-- **Save bar**: how many are left (the reason Save is off), then **Save team**, which opens the approved sign-up sheet ([settings](../settings/)).
+- **Save team**: opens the approved sign-up sheet ([settings](../settings/)).
 - **Help, Privacy, Terms**: the foot's links.
 
 ## Not drawn

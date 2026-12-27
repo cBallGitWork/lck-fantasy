@@ -21,18 +21,16 @@ export const measure = {
   /** A window narrower than the top bar's one row: the pages drop to a row of their own under it, and on a phone to
    *  four and More (plate.md, The phone). Written out in each media query, as `phone` is. */
   barWrap: 1240,
-  /** A week on the Rift (WeekRift.tsx; approved/points/, approved/landing/): a tile, its role's strip, its shirt's
-   *  box and the shirt, its name's two lines and its points; then on a phone's Rift. */
-  weekTile: 108,
-  weekTileRole: 26,
-  weekTileBox: 58,
-  weekTileShirt: 60,
-  weekTileName: 38,
-  weekTilePoints: 36,
-  weekTilePhone: 88,
-  weekTileBoxPhone: 56,
+  /** A phone's tile on the Rift (WeekRift.tsx; approved/points/, approved/landing/): the Flex's and Coach's icon, the
+   *  shirt, the name and the foot. The rest of a tile is a share of the Rift (core.ts). */
+  weekTileIconPhone: 14,
   weekTileShirtPhone: 44,
-  weekTilePointsPhone: 22,
+  weekTileNamePhone: 24,
+  weekTilePointsPhone: 26,
+  /** The Rift at its widest on Points and Pick Team (approved/points/, approved/pick-team/); a bench row beside it and its shirt's tile. */
+  weekRift: 620,
+  riftBenchRow: 88,
+  riftBenchRowTile: 64,
   /** The landing page (approved/landing/): the Rift; the pitch's name, its sentence at its widest and its column at its
    *  widest; the filled key, and on a phone; a crest; the least width the steps stand four in a row at, and two, the longest name whole; a step's picture, and on a phone; a shirt in the squad's nine and
    *  its slot's strip; a slot's column among the starters, a rank's in the league, a step's first and last line; when picking opens and the foot strip, each one's countdown, and on a phone; the backdrop. */
@@ -62,8 +60,9 @@ export const measure = {
   landingBackdropH: 232,
   landingBackdropPhone: 132,
   landingFootBackdropPhone: 100,
-  /** The page at its widest, the top bar and the foot with it (plate.md, Frame). */
+  /** The page at its widest, the foot with it; and the widest page's, Transfers', which is the top bar's on every page (plate.md, Frame). */
   page: 1440,
+  pageWide: 1920,
   /** The top bar is 72 high (plate.md, Frame). */
   topBar: 72,
   /** Flol's logo in the top bar, and on a phone (approved/logo/, What binds 2). */
@@ -99,41 +98,12 @@ export const measure = {
   modalSheet: 544,
   /** The live dot. */
   dot: 8,
-  /** The C on a Rift tile. */
+  /** The Captain's C on a shirt's big tile (CaptainMark.tsx), then beside a name (MarkBadge.tsx). */
+  markTile: 40,
   mark: 20,
-  /** The C in the head of the player's card under the Rift (approved/points/). */
-  markDock: 24,
   roleIcon: 28,
   /** The role icon beside a name in a list (Live). */
   roleIconSmall: 20,
-  shirtW: 56,
-  shirtH: 50,
-  /** The shirt in a player's panel. */
-  shirtSmallW: 40,
-  shirtSmallH: 36,
-  /** The Rift is square, as big as the first screen allows, at the main column's left (Craig, 19 Nov 2026),
-   *  940 a side at most, as the approved picture (docs/design/approved/pick-team/). Tiles stand at shares
-   *  of it, and its tiles size with it (`share`). */
-  rift: 940,
-  /** The room above the Rift on the first screen: the top bar and the title line; the Rift fits under it. */
-  riftTop: 168,
-  /** A Rift narrower than this is a phone's: its tiles take the phone's sizes and places. */
-  riftPhone: 480,
-  /** A bench tile, off the Rift: the Rift's own tile at the picture's 1440 Rift. */
-  tileW: 96,
-  tileCardH: 84,
-  shirtTile: 64,
-  /** A tile on a phone's Rift, and its card and kit (approved/pick-team/390.png). */
-  tileWPhone: 78,
-  tileCardHPhone: 60,
-  shirtTilePhone: 44,
-  /** The Captain's C past a Rift tile's top right corner: 40 across on a desk, 28 on a phone. */
-  markTile: 40,
-  markTilePhone: 28,
-  /** A player's news: the yellow warning triangle on his tile's role strip. */
-  newsFlag: 16,
-  /** The round of a tile's card, FPL's one rounded shape (Craig, 16 Nov 2026). */
-  tileRadius: 6,
   /** A tag's line. */
   tagLine: 16,
   /** Stats' sticking column: rank, role and name. */
@@ -144,10 +114,9 @@ export const measure = {
   colFigure: 72,
   colPrice: 80,
   colRole: 112,
-  /** A league table's rank, Overall's Tier (the crest and `Grandmaster`), Captain, and points (the week's, the split's, Total) columns. */
+  /** A league table's rank, Overall's Tier (the crest and `Grandmaster`), and points (the week's, the split's, Total) columns. */
   colRank: 64,
   colTier: 152,
-  colCaptain: 152,
   colScore: 120,
   /** A manager's flag (plate.md, A flag): leading a league table's Team · Manager cell, and before the name on the profile. */
   flagRow: 20,
@@ -249,9 +218,8 @@ export const measure = {
   /** A ruled list row (Home's Leagues), and its move's column. */
   listRow: 52,
   listMove: 76,
-  /** The week's series, mirrored about its time: a row, the day's column, a team code's and the time's. */
+  /** The week's series, mirrored about its time: a row, a team code's and the time's. */
   mirrorRow: 46,
-  mirrorDay: 34,
   mirrorCode: 50,
   mirrorTime: 72,
   /** The Overall line's tier crest, on Home's head and on a phone. */
@@ -265,12 +233,15 @@ export const measure = {
   slotShirtShort: 112,
   slotSeriesShort: 28,
   slotFigures: 32,
-  slotRise: 14,
   slotRowShort: 57,
   slotIconShort: 32,
   slotTileShortPhone: 58,
   slotShirtShortPhone: 54,
   slotBench: 64,
+  /** The narrowest a bench player's row stands beside another on the bench's strip. */
+  slotBenchRow: 380,
+  /** A page's sides on a phone, which the lineup's bands run past; a page with narrower ones sets its own. */
+  pageSidePhone: 16,
   slotBenchTile: 56,
   /** The Captain's C on a short slot's tile, and beside the word where Captain is a state. */
   markShort: 30,
@@ -292,18 +263,18 @@ export const measure = {
   /** The save bar pinned to the window's foot, its filled key, and a phone's one row there. */
   saveBar: 72,
   saveKey: 380,
+  /** The filled key where the bar lists the swaps beside it. */
+  saveKeyShort: 260,
   footRow: 54,
   /** The week's series a column a day: a row, the time's column, and the least a day's column stands across. */
   mirrorRowShort: 34,
   mirrorTimeShort: 56,
   mirrorColumn: 180,
   /** Pick Team (approved/pick-team/): the card's column at the right with the rule's room, and the least it narrows
-   *  to; the least the seven slots stand across in one row, and the slot the row is counted from, a shade under a
-   *  seventh so a rounded width never wraps it; the head's deadline, and its backdrop on a phone. */
+   *  to; the least its seven slots stand across in one row; the head's deadline, and its backdrop on a phone. */
   pickCard: 380,
   pickCardMin: 320,
   pickStage: 912,
-  pickSlot: 126,
   pickDue: 355,
   pickBackdrop: 452,
   pickBackdropPhone: 150,
@@ -317,7 +288,7 @@ export const measure = {
   /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
    *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
    *  deadline; a row of the list; a role's chip, a picker and the search, and a chip on a
-   *  phone; a picker's caret; a crest in Your team; the least a bench row takes beside another. */
+   *  phone; a picker's caret; a crest in Your team. */
   doorList: 380,
   doorListMin: 320,
   doorRest: 986,
@@ -328,33 +299,25 @@ export const measure = {
   doorCaretW: 10,
   doorCaretH: 7,
   doorCrest: 30,
-  doorBench: 460,
-  /** Points (approved/points/): the Overall line's crest under the page's name; the head's right side, and in a narrower window, the total's row on its backdrop and the backdrop behind it,
-   *  both on a phone; the head of a player's week and the shirt on its tile; a game's row, the heads over the games
-   *  and a series' head; Your week's row, its word's column and its two figures', and the three where it has less room; a league's row; a game's number, result square, champion
-   *  and K D A columns, and its points'. */
-  overallCrestCompact: 76,
-  pointsWeek: 648,
-  pointsWeekNarrow: 440,
-  pointsStatus: 116,
-  pointsBackdrop: 136,
-  pointsStatusPhone: 112,
-  pointsBackdropPhone: 122,
-  pointsCardHead: 72,
-  pointsCardShirt: 66,
-  pointsGame: 38,
+  /** Points (approved/points/): Overall's crest in Leagues; the head, and the total's row in a narrower window; the head
+   *  of a player's week and the shirt on its tile, and both on a phone; the line under it; the least a day of the week's series takes with its scores in. */
+  overallCrestCompact: 56,
+  pointsHead: 96,
+  pointsTotal: 80,
+  pointsCardHead: 76,
+  pointsCardShirt: 70,
+  pointsCardHeadPhone: 56,
+  pointsCardShirtPhone: 50,
+  pointsCardLine: 46,
+  mirrorColumnResults: 152,
+  liveDot: 7,
+  /** Points' own rows: Your week's and its two figures; a league's; a game's number, result square and points. */
   pointsPick: 42,
-  pointsPickFact: 92,
   pointsPickPoints: 40,
   pointsPickOwned: 54,
-  pointsPickFactSmall: 80,
-  pointsPickPointsSmall: 30,
-  pointsPickOwnedSmall: 44,
   pointsLeague: 58,
   pointsGameNo: 26,
   pointsGameResult: 28,
-  pointsGameChampion: 92,
-  pointsGameKda: 64,
   pointsGamePoints: 30,
   /** The player card (approved/player-card/): the sheet it opens as at 1440, and the rail beside its tabs; the crest by
    *  his role (spec/13); the head figure's box and the backdrop behind it, and both on a phone; a week's series in
@@ -384,12 +347,12 @@ export const measure = {
   playerCardFoot: 56,
   playerCardTilePhone: 72,
   playerCardShirtPhone: 66,
-  /** Pick Team's Rift view: the room above the Rift on the first screen (the top bar, the head, the rule and a gap clear
-   *  of the save bar), and where the top bar and the head each take a second row; the least it shrinks to in a short
-   *  window, where a phone's tiles still stand at full size; the bench's column beside it, two tiles side by side. */
-  pickRiftTop: 204,
-  pickRiftTopNarrow: 292,
-  pickRiftLeast: 356,
+  /** Pick Team's Rift view: the room above the Rift on the first screen (the top bar, the head, the lineup's band and
+   *  the gaps), and where the top bar and the head each take a second row; the least it shrinks to in a short window,
+   *  where a tile's words still fit; the bench's column beside it at its least. */
+  pickRiftTop: 268,
+  pickRiftTopNarrow: 356,
+  pickRiftLeast: 480,
   pickBench: 256,
   /** Help (approved/help/): the head on a phone and its backdrop; the tabs' line, which a section's head is as tall
    *  as; the Help menu and a line of it; Flol in 60 seconds' name and lit columns, a row, the slots' icons and their
@@ -686,7 +649,38 @@ export const measure = {
   pricesTilePhone: 48,
   pricesShirtPhone: 42,
   /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
-   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list. */
+   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list, and on a phone. */
   phoneNarrow: 344,
-  transfersRow: 54,
+  transfersRow: 45,
+  transfersRowPhone: 54,
+  /** The most the swaps take over the foot before they scroll. */
+  transfersTray: 360,
+  /** The list's columns at their narrowest: price, points, form, owned and the week's opponents; Team beside the search;
+   *  and the list's width under which a row has no shirt. */
+  transfersColPrice: 67,
+  transfersColPoints: 48,
+  transfersColForm: 42,
+  transfersColOwned: 48,
+  transfersColWeek: 76,
+  transfersTeam: 160,
+  transfersList: 560,
+  /** The squad at its widest, the list taking the rest; and the width under which its figures close up. */
+  transfersStage: 960,
+  transfersClose: 640,
+  /** What stands over the list. */
+  transfersOver: 195,
+  /** The squad's rows: a player's place, with his role's icon over it where the squad has no room for the two side by side; his two
+   *  series, closer there too; his price and points; the bench's strip. */
+  transfersPlace: 104,
+  transfersPlaceClose: 64,
+  transfersColSeries: 204,
+  transfersColSeriesClose: 192,
+  transfersSquadPrice: 68,
+  transfersSquadPoints: 44,
+  transfersBench: 28,
+  /** The tapped player's card: its line of figures. */
+  transfersFigures: 47,
+  /** A buff as one key beside the money, and the most its words take before they run to a second line. */
+  buffKey: 52,
+  buffKeyWords: 150,
 } as const;

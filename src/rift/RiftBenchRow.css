@@ -1,0 +1,137 @@
+/* A bench player's row (RiftBenchRow.tsx), beside the Rift and on a phone. Every value a token. */
+.rift-bench-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--s-5) auto minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-areas:
+    "order tile . end"
+    "order tile role end"
+    "order tile name end"
+    "order tile note end";
+  align-items: center;
+  column-gap: var(--s-2);
+  width: 100%;
+  min-height: var(--m-rift-bench-row);
+  padding: var(--s-2) var(--s-3);
+  text-align: left;
+  white-space: nowrap;
+}
+.rift-bench-row + .rift-bench-row {
+  border-top: var(--m-rule) solid var(--rule);
+}
+/* Drawn over the shirt, which is as tall as a phone's row. */
+.rift-bench-row--tapped::after,
+.rift-bench-row--swap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 var(--m-rule-heavy) var(--keyline),
+    inset 0 0 0 calc(var(--m-rule-heavy) + var(--m-rule-bold)) var(--frame),
+    inset 0 0 0 calc(2 * var(--m-rule-heavy) + var(--m-rule-bold)) var(--keyline);
+}
+/* Lowered a step, as a slot (approved/pick-team/, What binds 5): the words quieter, the shirt towards the wash. */
+.rift-bench-row--lowered {
+  --ink: var(--off-on-bar);
+  color: var(--off-on-bar);
+}
+.rift-bench-row--lowered .shirt-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wash);
+  opacity: calc(1 - var(--opacity-lowered));
+}
+.bench-row__order {
+  grid-area: order;
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  text-align: center;
+}
+.bench-row__tile {
+  grid-area: tile;
+  width: var(--m-rift-bench-row-tile);
+  height: var(--m-rift-bench-row-tile);
+}
+.bench-row__role {
+  display: flex;
+  grid-area: role;
+  align-items: center;
+  gap: var(--s-1);
+  margin-bottom: var(--s-1);
+}
+.bench-row__icon {
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+.bench-row__role-name {
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+.bench-row__name {
+  grid-area: name;
+}
+.bench-row__note {
+  grid-area: note;
+  align-self: start;
+  margin: var(--s-1) 0 0 var(--s-3);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+}
+.bench-row__end {
+  grid-area: end;
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+/* A row a player on a phone. */
+@media (max-width: 600px) {
+  .rift-bench-row {
+    grid-template-columns: var(--s-4) var(--m-role-icon-small) auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "order role tile . end"
+      "order role tile name end"
+      "order role tile note end"
+      "order role tile . end";
+    min-height: var(--m-row-tile-phone);
+    padding: 0 var(--s-4);
+  }
+  .bench-row__tile {
+    width: var(--m-row-tile-phone);
+    height: var(--m-row-tile-phone);
+  }
+  .bench-row__note {
+    margin-top: 0;
+  }
+  .bench-row__role {
+    position: relative;
+    margin: 0;
+  }
+  .bench-row__role-name {
+    position: absolute;
+    width: var(--m-rule);
+    height: var(--m-rule);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* On his shirt's corner, as on the Rift. */
+  .bench-row__mark {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(-1 * var(--s-4));
+    left: calc(100% + var(--s-3));
+  }
+  /* Opened: its frame is left open at the foot for the week under it. */
+  .rift-bench-row--open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow:
+      inset var(--m-rule-bold) 0 0 var(--frame),
+      inset calc(-1 * var(--m-rule-bold)) 0 0 var(--frame),
+      inset 0 var(--m-rule-bold) 0 var(--frame);
+  }
+}

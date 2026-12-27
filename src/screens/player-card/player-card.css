@@ -56,6 +56,13 @@
 .player-card__total-row .player-card__points {
   font-size: var(--size-head);
 }
+/* Under your Captain's total: what Captains averaged, its figure under his. */
+.player-card__averaged {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--s-2);
+  font-weight: var(--w-semi);
+}
 /* The narrow window and the phone, as the card's other tables there (src/parts/card/FullCard.css). */
 @media (max-width: 1000px) {
   .player-card__games {

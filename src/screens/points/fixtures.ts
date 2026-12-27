@@ -121,12 +121,11 @@ function yourWeekOf(played: readonly PointsStarter[], others: readonly Other[]):
   ];
 }
 
-/** What a week adds to its series and squad: its head's figures, the average Captain and the players you don't own. */
+/** What a week adds to its series and squad: its head's figures and the players you don't own. */
 interface WeekFacts {
   week: number;
   series: readonly Series[];
   squad: PointsPick[];
-  averageCaptain: number;
   /** Each game's champion, K/D/A and lines, where the week has them. */
   games?: Record<string, GameDetail[][]>;
 }
@@ -137,19 +136,16 @@ const WEEKS: WeekFacts[] = [
     week: 1,
     series: WEEK1_SERIES,
     squad: squadIn(WEEK1_PLAYED),
-    averageCaptain: 20,
   },
   {
     week: 2,
     series: WEEK2_SERIES,
     squad: squadIn(WEEK2_PLAYED),
-    averageCaptain: 23,
   },
   {
     week: POINTS_WEEK.week,
     series: WEEK3_SERIES_AT_POINTS,
     squad: POINTS_SQUAD,
-    averageCaptain: 19,
     games: WEEK3_GAMES,
   },
 ];
@@ -169,7 +165,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     if (pick.mark !== "C") return [{ ...player, slot: pick.slot, plays }];
     // The Captain's points ×1.5, a minus towards zero (spec/05-scoring.md); his own are already the result.
     if (player.points === undefined) return [{ ...player, slot: pick.slot, plays }];
-    const captain = { before: player.points, by: CAPTAIN_MULTIPLIER, average: facts.averageCaptain };
+    const captain = { before: player.points, by: CAPTAIN_MULTIPLIER };
     return [{ ...player, slot: pick.slot, plays, points: captained(player.points), captain }];
   });
   const live = list.find((s) => s.state === "live");

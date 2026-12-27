@@ -6,12 +6,12 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   BUFF_DOES,
+  formOf,
+  LIMITLESS as SIM_LIMITLESS,
   HIT_POINTS,
   SIGNED_IN,
   PICK_TEAM_SQUAD,
   playerId,
-  rankAmong,
-  roleCount,
   statsOf,
   STATS_PLAYERS,
   TEAM_CAP,
@@ -23,8 +23,7 @@ import {
 } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
 import { mToWon, sum, timeIn, weekName } from "../../parts";
-import { last3PlayedBy } from "../../fixtures/players";
-import { SEASON_PLAYERS } from "../stats/fixtures";
+import type { TransferBuff } from "./Buffs";
 import type { CardFacts } from "./card";
 import type { Confirm, Moved } from "./confirm";
 import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
@@ -42,22 +41,27 @@ const FIXTURES: Record<string, Fixture[]> = Object.fromEntries(
   ]),
 );
 
+/** How far each of the nine has risen past what he sells for, in ₩0.1m, made up: he cost as much under it (spec/02, Selling). */
+const RISES = [0, 1, 3, 0, 2, 3, 1, 0, 0];
+const boughtAt = (sellsM: number, i: number) => ({ paidWon: mToWon(sellsM - RISES[i]! / 10), nowWon: mToWon(sellsM + RISES[i]! / 10) });
+
 /** Baron Steal FC before this week's unconfirmed changes (pick.html's squad and prices); owned %, season and Week 3 as Stats and Points give them. */
-export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p) => ({
+export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p, i) => ({
   slot: p.slot,
   id: playerId(p.name),
   name: p.name,
   team: p.team,
   role: p.role,
   priceWon: mToWon(p.priceM),
-  stats: { points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
+  stats: { points: statsOf(p.name).points, form: formOf(statsOf(p.name).points), ownedPct: statsOf(p.name).ownedPct },
+  bought: boughtAt(p.priceM, i),
   mark: p.mark,
 }));
 
 /** A player in Stats' list: his form follows from his season points, his Week 3 is every page's. */
 function listed(name: string): ListPlayer {
   const { role, team, priceM, points, ownedPct } = statsOf(name);
-  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct } };
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, form: formOf(points), ownedPct } };
 }
 
 /** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */
@@ -119,6 +123,17 @@ const remake = SEASON_DATA.settings.buffs.find((buff) => buff.effect === FREES);
 if (!remake) throw new Error("The season's data has no buff that frees the week's transfers.");
 export const REMAKE = { name: remake.name, effect: FREES, does: BUFF_DOES.Remake };
 
+/** Limitless, for its pictures' states: the made-up season doesn't hold it, so Remake stands alone on the page (What binds 16). */
+export const LIMITLESS = { name: SIM_LIMITLESS.name, effect: SIM_LIMITLESS.effect, does: BUFF_DOES.Limitless, back: weekName(5) } satisfies Omit<TransferBuff, "state">;
+
+/** Limitless's four (approved/transfers/1440-limitless.png): over the budget, and more from T1 than the cap. */
+export const LIMITLESS_PLAN: Plan = {
+  sold: Object.fromEntries(
+    [["Siwoo", "Kingen"], ["Cuzz", "Oner"], ["Bdd", "Chovy"], ["Delight", "Keria"]].map(([out, into]) => [SQUAD.find((p) => p.name === out)!.slot, PLAYERS.find((p) => p.name === into)!]),
+  ),
+  replacing: null,
+};
+
 /** Week 5's first series for each team, made up, so every card has its next 3. */
 const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
   { teams: ["T1", "DK"], day: "Wed" },
@@ -128,42 +143,14 @@ const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
   { teams: ["DNS", "BFX"], day: "Fri" },
 ];
 
-/** His last three series and his points in each, every page's: T1 v DK so far. */
-const last3Of = (name: string, team: string): CardFacts["last3"] =>
-  last3PlayedBy(name).map(({ series, points }) => ({ points, opponent: opponent(series, team) }));
-
 /** His next 3: the week's series, then Week 5's first. */
 function next3Of(team: string): CardFacts["next3"] {
   const week5 = WEEK5_FIRST.filter((s) => s.teams.includes(team as TeamCode)).map((s) => ({ opponent: s.teams.find((t) => t !== team) ?? team, day: s.day }));
   return [...(FIXTURES[team] ?? []), ...week5].slice(0, 3);
 }
 
-/** A person's card figures: Stats' season lines for a player, his ranks among his role, his series. */
-function cardOf(p: ListPlayer): CardFacts {
-  const row = p.role === "coach" ? undefined : SEASON_PLAYERS.find((s) => s.name === p.name);
-  const line = (key: string) => {
-    const value = row?.lines[key];
-    if (value === undefined) throw new Error(`No ${key} line for ${p.name}`);
-    return value;
-  };
-  return {
-    among: roleCount(p.name),
-    priceMoveWon: statsOf(p.name).move * SEASON_DATA.settings.prices.step || undefined,
-    pointsRank: rankAmong(p.name, (o) => o.points),
-    ownedRank: rankAmong(p.name, (o) => o.ownedPct),
-    season: row && {
-      games: row.games,
-      kills: line("kills"),
-      deaths: line("deaths"),
-      assists: line("assists"),
-      goldLead: line("gd15"),
-      soloKills: line("soloKills"),
-      firstBlood: line("firstBlood"),
-    },
-    last3: last3Of(p.name, p.team),
-    next3: next3Of(p.team),
-  };
-}
+/** A person's strip figures: his price's last move and his next 3. */
+const cardOf = (p: ListPlayer): CardFacts => ({ priceMoveWon: statsOf(p.name).move * SEASON_DATA.settings.prices.step || undefined, next3: next3Of(p.team) });
 
 /** Everything the picture shows, as the page's props. */
 export const TRANSFERS_PICTURE: TransfersPageProps = {

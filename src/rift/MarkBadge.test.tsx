@@ -1,28 +1,16 @@
 // @vitest-environment node
-// The C's hover: "Scores ×1.5 this week (×2 under Double Captain)" (spec/12, Words). Case SQ-053.
+// The C's hover: "Scores ×1.5 this week" (spec/12, Words). Case SQ-053; Double Captain's ×2 is on Pick Team's own Cs (double-captain.test.tsx).
 import { expect, test } from "vitest";
-import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../fixtures/week3";
+import { CAPTAIN_MULTIPLIER } from "../fixtures/week3";
 import { hovers, html } from "../testing/render";
-import { DoubleCaptainOn, Tile } from ".";
+import { MarkBadge, markNews } from ".";
 
-const hoverOf = (multiplier: number) => ["C", `Scores ×${multiplier} this week`];
-
-test("under Double Captain each C's hover says Double Captain's ×2", () => {
-  expect(DOUBLE_CAPTAIN_MULTIPLIER).toBe(2);
-  const out = html(
-    <DoubleCaptainOn on>
-      <Tile slot="mid" name="Faker" team="T1" mark="C" />
-      <Tile slot="bot" name="Ruler" team="GEN" mark="C" />
-    </DoubleCaptainOn>,
-  );
-  expect(hovers(out)).toEqual([hoverOf(DOUBLE_CAPTAIN_MULTIPLIER), hoverOf(DOUBLE_CAPTAIN_MULTIPLIER)]);
-});
-
-test("without it the C's hover keeps the Captain's ×1.5", () => {
-  const out = html(
-    <DoubleCaptainOn on={false}>
-      <Tile slot="mid" name="Faker" team="T1" mark="C" />
-    </DoubleCaptainOn>,
-  );
-  expect(hovers(out)).toEqual([hoverOf(CAPTAIN_MULTIPLIER)]);
+test("the C beside a name reads Captain and hovers the competition's multiplier; as a fact's mark it is unread, with no hover", () => {
+  const badge = html(<MarkBadge mark="C" />);
+  expect(badge).toContain('role="img" aria-label="Captain">C</span>');
+  expect(hovers(badge)).toEqual([["C", `Scores ×${CAPTAIN_MULTIPLIER} this week`]]);
+  const fact = html(<MarkBadge mark="C" fact />);
+  expect(fact).toContain('aria-hidden="true"');
+  expect(hovers(fact)).toEqual([]);
+  expect(markNews("Faker", "C")).toBe("Faker is your Captain");
 });

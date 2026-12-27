@@ -73,6 +73,8 @@ Craig, 21 Dec 2026; roles kept, 22 Dec 2026.
   Limitless is on: he is in the squad that comes back (Craig, 23 Dec 2026). Example: Zeus bought at
   −6, then Limitless: the −6 counts this week, and Zeus is back next week.
 - Once confirmed it can't be cancelled or undone, as FPL's Free Hit.
+- It can't be played in a week whose transfers are already unlimited, such as a split's opening
+  window, as FPL's Free Hit (Craig, 25 Dec 2026).
 - It is invisible to the market, so the prices don't crash when the squads switch back: its
   transfers and its squad count for no price move, no ownership and no tie-break.
 - It can be played in every stage, knockouts and the final included.

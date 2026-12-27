@@ -1,0 +1,19 @@
+/* A page's right column that stands over the page where the window has no room for it beside the rest (approved/transfers/, What binds 24). */
+@media (max-width: 1240px) {
+  /* Over any display the page gives its column. */
+  .side-over:not(.side-over--open) {
+    display: none;
+  }
+  .side-over--open {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    overflow-y: auto;
+    background: var(--ground) fixed;
+  }
+  /* The page behind keeps still. */
+  body:has(.side-over--open) {
+    overflow: hidden;
+  }
+}

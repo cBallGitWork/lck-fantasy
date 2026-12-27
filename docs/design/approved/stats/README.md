@@ -16,6 +16,9 @@ Every stat Flol holds, players and coaches, in one sortable list (spec/12, Stats
 | `1440-lec.png` | The same in the LEC |
 | `390.png` | The LCK on a phone, the fourth row opened |
 | `390-lec.png` | The same in the LEC |
+| `1440-captains.png` | The LCK at 1440: Captains, shot from the built page |
+| `1440-captains-lec.png` | The same in the LEC |
+| `390-captains.png` | The LCK on a phone |
 | `page.html` | The source. `?r=lec` draws the LEC. It loads `../shared.js` |
 
 ## Drawn before the reskin
@@ -37,7 +40,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 At 1440:
 
 1. **Head**: `Stats` at the left. At the right, on the region's backdrop, `Deadline` over the day and time, then the countdown as the page's head figure. A rule under the head.
-2. **Tabs**: `PLAYERS | COACHES`, in display capitals, the open one underlined. **Price changes ›** sits at the end of the same row.
+2. **Tabs**: `PLAYERS | COACHES | CAPTAINS`, in display capitals, the open one underlined. **Price changes ›** sits at the end of the same row.
 3. **Filters**, one row: role (players only) as a filled strip, `All` then each role's icon and name; Team, Max price and Span as quiet keys, label then value; `Totals | Per game` as a filled strip; and a search box, `Find a player`. No filled key on the page.
 4. **Players, the columns in order**: rank, role icon, player, price and its last move, Form, Owned, Pts, then after an upright rule Games and the lines: K, D, A, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals. Rank, role and the move have no head.
 5. **A player**: his team's bar, its crest at about 24px, the team's code, then his name in the display face, code and name at one size. A crest that sinks into the ground sits on a pale disc.
@@ -54,11 +57,19 @@ On a phone (390):
 
 14. **Top**: Flol, the region switch and the account in one row; one row of four pages and **More** ([plate.md](../../plate.md), The phone) under it; Stats is under More.
 15. **Head**: `Stats`, then a band the width of the screen on the backdrop: `Deadline` and the day and time at the left, the countdown at the right.
-16. **Tabs** as at 1440, with **Price changes ›** at the row's end.
+16. **Tabs** as at 1440, the row's width; **Price changes ›** stands beside the page's name, as three tabs fill the row (`390-captains.png`; `390.png` was drawn with two).
 17. **Filters**, three rows: the role strip, six cells, each role's name under its icon; four keys across, Team, Max price, Span and Sort; then `Totals | Per game` beside the search box.
 18. **Each player is a row**: rank, role icon, then two lines: his team's bar, code and name; under them price, the move chip, `Form 8.7` and `33% owned`. At the row's end the sorted figure, large, in the sorted column's bar, then an arrow. No crest in a phone row.
 19. **A row opens in place**, its arrow turned down: Games, `K / D / A` written `75/15/66`, then the six lines, as label and figure pairs two across. The picture has the fourth row open.
 20. **Nothing is pinned** and there is no foot bar. The count and the pages sit under the list, the pages the width of the screen.
+
+The Captains tab, moved here from under Overall's table on Leagues (Craig, 26 Dec 2026: "needs a new home", then "Yes, open and build"):
+
+21. **The week**, then a row a tier, Challenger to Iron, all ten on one laptop screen. No filters.
+22. **A row**: the tier's crest and name, its most picked Captain, his share as a display figure and a bar in the tier's colour, then its most played buff with its share beside the name. A dash where nobody played a buff, and for both in a tier nobody held.
+23. **Your tier's row** has the bar at its left edge and the lifted ground.
+24. **On a phone** a row is two lines, the Captain and his share over the buff and its own, with no bar.
+25. **Before the first count**: `No captains yet`.
 
 Changed by the reskin:
 
@@ -84,7 +95,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/12). The d
 - **Role, Team, Max price, Span**: filter the list.
 - **Totals | Per game**: switches the figures.
 - **Find a player**: filters by name.
-- **Players | Coaches**: switches the list.
+- **Players | Coaches | Captains**: switches the list.
 - **A name**: opens the player or coach card.
 - **A row on a phone**: opens in place to show its other figures; again to close.
 - **A page's cell, ‹ and ›**: change the page.

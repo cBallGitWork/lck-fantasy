@@ -21,6 +21,11 @@ export const LiveTag = ({ chip }: { chip?: boolean }) => (
   </Tag>
 );
 
+/** The live mark (plate.md, Rules 19): a dot and `Live` on the dark chip, or `bare` where it follows a figure or stands in a game's row. */
+export const LiveMark = ({ bare, className }: { bare?: boolean; className?: string }) => (
+  <span className={cx("live-mark", bare && "live-mark--bare", className)}>{TAG_WORD.live}</span>
+);
+
 /** `Not final`, dashed, or filled as a `chip`. */
 export const NotFinalTag = ({ chip }: { chip?: boolean }) => (
   <Tag kind="notFinal" chip={chip}>

@@ -1,6 +1,6 @@
 // The admin section's words: read by the admin alone, never a player.
 import type { AdminRefusal } from "../../../convex/admin/access";
-import { HEADS, plural, weekName } from "../../parts";
+import { HEADS, plural, weekOfSeason } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
 
 /** The section's tabs, by id. */
@@ -53,7 +53,7 @@ export const WORDS = {
   replaying: (games: number) => `${plural(games, "game")} replaying`,
   /** `Thu 15 Jan: 2 series played, Week 1 deadline passed`. */
   played: (day: string, series: number, deadlines: number[]) => {
-    const passed = deadlines.length === 0 ? "" : `, ${deadlines.map(weekName).join(", ")} deadline${deadlines.length === 1 ? "" : "s"} passed`;
+    const passed = deadlines.length === 0 ? "" : `, ${deadlines.map((week) => weekOfSeason(week)).join(", ")} deadline${deadlines.length === 1 ? "" : "s"} passed`;
     return `${day}: ${series} series played${passed}`;
   },
   noAlerts: "No alerts",
@@ -93,7 +93,7 @@ export const WORDS = {
   dearestCheapest: "dearest, cheapest",
   weeks: "Moves",
   /** `Week 2: 3 up, 1 down`. */
-  week: (gameweek: number, rises: number, falls: number) => `${weekName(gameweek)}: ${rises} up, ${falls} down`,
+  week: (gameweek: number, rises: number, falls: number) => `${weekOfSeason(gameweek)}: ${rises} up, ${falls} down`,
   risers: "Biggest risers",
   fallers: "Biggest fallers",
   none: "None",

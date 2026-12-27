@@ -31,13 +31,14 @@ const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
  * it is a row: the tile, the icon, then the role, the code and name, and his series on one line, his news a tag at the
  * end of the role's line.
  *
- * Pick Team's slot is the same, `short` (approved/pick-team/, What binds 3 to 7 and 15 to 16): a lower tile, the
- * team's crest by its code, and `figures`, Form and price, on a line under his series. With `onSelect` it is a key;
- * after a tap its `state` frames it and lifts it, frames it with the swap mark, or lowers it a step. With `benchOrder`
+ * Pick Team's slot is the same, `short` (approved/pick-team/, What binds 3 to 7 and 15 to 16): a lower tile
+ * and `figures`, Form and price, on a line under his series. With `onSelect` it is a key;
+ * after a tap its `state` frames it, frames it with the swap mark, or lowers it a step. With `benchOrder`
  * it is laid on its side, a thin row with his order first. On a phone a short slot is a short row: the role's icon,
  * the tile, three lines, and Form over price at the right. The front door's (approved/front-door/, What binds 7 and
  * 17) has his price alone and an `action`, its `×` on a quiet key, beside it; so has Transfers' (approved/transfers/,
- * What binds 2 and 20), with `marked` on one bought and not yet confirmed: an ink bar down his slot's side.
+ * What binds 2 and 20), with `marked` on one bought and not yet confirmed: an ink bar down his slot's side. Transfers'
+ * is `brief` too: a phone's row with his season points, and who he is bought for in his role's place; a desk has its own list.
  *
  * Points' slot is the short one with `total` (approved/points/, What binds 3, 6 and 13): his week's total in the
  * display face under his name, in place of his series, and at the row's right end on the bench and on a phone; `under`
@@ -58,7 +59,9 @@ export function StarterSlot({
   short = false,
   figures,
   action,
-  marked = false,
+  brief = false,
+  pts,
+  tag,
   benchOrder,
   state,
   onSelect,
@@ -79,14 +82,18 @@ export function StarterSlot({
   news?: PlayerNews;
   /** His series in the week; none where the slot shows his `total`. */
   series?: readonly SlotSeries[];
-  /** Pick Team's slot: a lower tile, the team's crest by its code; a short row on a phone. */
+  /** Pick Team's slot: a lower tile; a short row on a phone. */
   short?: boolean;
   /** Form and price, as the page writes them, on a line under his series: `11.0`, `₩18.5m`; his price alone where the page has no Form. */
   figures?: { form?: string; price: string };
   /** A key of his own beside his price (the front door's `×`, which takes him out); on a phone at the row's right end. */
   action?: ReactNode;
-  /** Bought and not yet confirmed (Transfers). */
-  marked?: boolean;
+  /** Transfers' row, which only a phone draws. */
+  brief?: boolean;
+  /** His season points, `31 pts` (Transfers), so he can be weighed against the list. */
+  pts?: string;
+  /** What is happening to him, across the foot of his tile (Transfers): `Buying`. */
+  tag?: ReactNode;
   /** His place on the bench, 1 coming on first: the slot is laid on its side. */
   benchOrder?: number;
   state?: SlotState;
@@ -113,7 +120,7 @@ export function StarterSlot({
         total !== undefined && "starter-slot--totalled",
         note !== undefined && "starter-slot--noted",
         action !== undefined && "starter-slot--acts",
-        marked && "starter-slot--marked",
+        brief && "starter-slot--brief",
         opens && `starter-slot--${opens}`,
       )}
       {...selectable(onSelect, state === "tapped")}
@@ -128,7 +135,7 @@ export function StarterSlot({
               <span className="starter-slot__dot">{DOT}</span>
             </>
           )}
-          {role}
+          {benchOrder === undefined ? role : <span className="starter-slot__role-word">{role}</span>}
         </span>
       </div>
       <ShirtTile team={team} size="slot" className="starter-slot__tile">
@@ -141,12 +148,12 @@ export function StarterSlot({
             </Hint>
           ))}
         {news && <NewsStrip news={news} className="starter-slot__strip" />}
+        {tag !== undefined && <b className="starter-slot__going">{tag}</b>}
       </ShirtTile>
       {/* The same news for a phone, where it leaves the tile: each width hides the other, from a screen reader too. */}
       {news && <NewsStrip news={news} className="starter-slot__tag" />}
       <div className="starter-slot__who">
         <TeamBar team={team} wide />
-        {short && benchOrder === undefined && <Crest team={team} size="crestCell" />}
         <div className="starter-slot__names">
           <span className="starter-slot__team">{team}</span>{" "}
           <span className="starter-slot__name">
@@ -156,6 +163,7 @@ export function StarterSlot({
         </div>
       </div>
       {note !== undefined && <p className="starter-slot__note">{note}</p>}
+      {pts !== undefined && <p className="starter-slot__pts">{pts}</p>}
       {total === undefined && (
         <ul className="starter-slot__series">
           {series.map(({ day, opponent }) => (

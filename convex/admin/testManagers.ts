@@ -4,7 +4,7 @@
 import { autoFill } from "../signIn/autoFill";
 import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
 import { bankAfterTransfers, priceOf, requireSellingPrice, squadCost, type Prices, type Transfer } from "../squads/budget";
-import { buffProblems, freesTransfers, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
+import { buffProblems, freesTransfers, isLimitless, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
 import type { Armband } from "../squads/carry";
 import { allPicks, pickKey, pickKeysOf, startingPlayers, type Pick, type Squad, type SquadSettings } from "../squads/squad";
 import { oneOf } from "../../shared/seeded";
@@ -85,8 +85,10 @@ export function testManagerWeek(
 ): TestManagerDecisions {
   const best = bestFirst(manager, week, random);
   const shortlisted = shortlister(manager, best, habits, random);
-  // The buff first: under Remake he makes an unlimited week's transfers.
+  // The buff first: under Remake or Limitless he makes an unlimited week's transfers.
   const buff = playableBuff(entry, week, habits, random);
+
+  const limitless = isLimitless(buff);
 
   let squad: Squad;
   let transfers: Transfer[] = [];
@@ -95,9 +97,10 @@ export function testManagerWeek(
     squad = firstSquad(week, shortlisted);
     bank = week.budget === null ? entry.bank : week.budget - squadCost(squad, week.prices);
   } else {
-    transfers = weekTransfers(entry.squad, entry.bank, entry.buyPrices, transferCount(entry, week.gameweek.unlimited || freesTransfers(buff), habits, random), week, best, shortlisted);
+    const rules = limitless ? { ...week, budget: null, squadSettings: { ...week.squadSettings, teamCap: null } } : week;
+    transfers = weekTransfers(entry.squad, entry.bank, entry.buyPrices, transferCount(entry, week.gameweek.unlimited || freesTransfers(buff), habits, random), rules, best, shortlisted);
     squad = arrangeByRole(entry.squad, transfers);
-    bank = bankAfterTransfers(entry.bank, transfers, week.prices, entry.buyPrices);
+    bank = limitless ? entry.bank : bankAfterTransfers(entry.bank, transfers, week.prices, entry.buyPrices);
   }
 
   // The armband goes on a starting player, never the coach (spec/04).

@@ -58,7 +58,7 @@ export function tallyOf({ weeks, games, rules }: Pick<Awaited<ReturnType<typeof 
     highest: highestOf(scored.map(({ entry, points: total }) => ({ entry, points: total }))),
     held: [...held].map(([key, one]) => ({ key, ...one })),
     points: [...points.weekPoints].map(([key, one]) => ({ key, points: one })),
-    stats: countStats([...weeks.values()].map(({ week }) => week.squad), games, points.weekPoints, rules),
+    stats: countStats([...weeks.values()].map(({ owned }) => owned), games, points.weekPoints, rules),
     series,
   };
 }

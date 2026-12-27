@@ -1,5 +1,5 @@
 import { useReducer, useState } from "react";
-import { LeaveGuard, SAVED_NEWS, useAnnounce, useDeadline, useToast, type SaveOutcome } from "../../parts";
+import { LeaveGuard, SAVED_NEWS, useAnnounce, useDeadline, type SaveOutcome } from "../../parts";
 import type { PickTeamData } from "./fixtures";
 import { canSave, pickNews, pickReducer, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PickTeamView, type WithSeries } from "./PickTeamView";
@@ -16,6 +16,7 @@ export function PickTeamPage({
   team,
   now,
   onSave,
+  keptForLogIn = false,
   onView,
   withSeries,
 }: {
@@ -26,6 +27,8 @@ export function PickTeamPage({
   /** The clock, in ms. */
   now?: () => number;
   onSave?: (team: PickTeam) => Promise<SaveOutcome>;
+  /** A save is kept for after Log in, so the browser leaves for the provider without asking. */
+  keptForLogIn?: boolean;
   /** The chosen view, for the browser to remember (spec/12). */
   onView?: (view: PickView) => void;
   withSeries?: WithSeries;
@@ -45,16 +48,18 @@ export function PickTeamPage({
     setSeen(team);
     dispatch({ type: "server", team });
   }
-  const { toast, say } = useToast();
+  /** Why the last save was refused, said until the draft it was for changes. */
+  const [refused, setRefused] = useState<{ draft: PickTeam; why: string } | null>(null);
   const { passed, local, countdown, left } = useDeadline(data.deadline, data.nextDeadline, now);
   const announce = useAnnounce();
   /** A save on its way: Saved once it is stored, or why not, the draft kept. */
   const store = async (saving: Promise<SaveOutcome>) => {
+    setRefused(null);
     dispatch({ type: "sending" });
     const outcome = await saving;
     if ("refused" in outcome) {
       dispatch({ type: "refused" });
-      say(outcome.refused);
+      setRefused({ draft: state.draft, why: outcome.refused });
       return;
     }
     dispatch({ type: "save" });
@@ -70,9 +75,8 @@ export function PickTeamPage({
   };
   return (
     <>
-      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} withSeries={withSeries} />
-      {toast}
-      <LeaveGuard unsaved={canSave(state)} />
+      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} refused={refused?.draft === state.draft ? refused.why : undefined} withSeries={withSeries} />
+      <LeaveGuard unsaved={canSave(state) && !keptForLogIn} />
     </>
   );
 }

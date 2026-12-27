@@ -1,79 +1,116 @@
-import { Cake, CaptainState, Crest, cx, GoLink, ArrowLink, pointsOf, pointsOrNone, ShirtTile, TeamBar } from "../../parts";
-import { cardGo } from "../../paths";
+import { Cake, CaptainState, Crest, cx, GoLink, ArrowLink, pointsOf, pointsOrNone, ShirtTile, TeamBar, usePhone } from "../../parts";
+import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import "./PointsCard.css";
-import { Arrow, Series } from "./PointsSeries";
+import { Arrow, Series, SeriesBlock } from "./PointsSeries";
 import type { PointsPlayer, PointsStarter } from "./types";
 import { captainTimes, WORDS } from "./words";
 
+/** A starter or a bench player whose week shows. */
+export type ShownPlayer = PointsPlayer & Partial<Pick<PointsStarter, "plays" | "captain">>;
+
+/** Who he is, at the head of his week: his shirt, team and name, the crest and role under it. */
+function CardWho({ player }: { player: ShownPlayer }) {
+  return (
+    <>
+      <ShirtTile team={player.team} size="head" />
+      <div className="points__card-who">
+        <h2 className="points__card-name">
+          <TeamBar team={player.team} wide />
+          <span className="points__card-team">{player.team}</span> <span className="points__card-handle">{player.name}</span>
+          <Cake name={player.name} />
+        </h2>
+        <p className="points__card-role">
+          <Crest team={player.team} size="crestCell" /> {ROLE_NAME[player.plays ?? player.role]}
+        </p>
+      </div>
+    </>
+  );
+}
+
+/** The Captain's working, by his state: `22 × 1.5`. */
+const Working = ({ captain }: { captain: ShownPlayer["captain"] }) =>
+  captain && (
+    <span className="points__sum-working num">
+      <b>{pointsOf(captain.before)}</b> {captainTimes(captain.by)}
+    </span>
+  );
+
+/** His total, after `Didn't play` where he had no game. */
+const CardTotal = ({ player }: { player: ShownPlayer }) => (
+  <>
+    {player.satOut && <span className="points__sum-note">{WORDS.didntPlay}</span>}
+    <b className={cx("points__sum-total num", !player.counts && "points__off")}>{pointsOrNone(player.points)}</b>
+  </>
+);
+
+/** Full card as the row across a week's foot, on a phone. */
+const CardFoot = ({ go }: { go: Go }) => (
+  <GoLink go={go} className="points__card-foot">
+    {WORDS.fullCard}
+    <Arrow />
+  </GoLink>
+);
+
+/** The Captain's state and his working, on one line. */
+const CaptainLine = ({ player }: { player: ShownPlayer }) => (
+  <>
+    <CaptainState />
+    <Working captain={player.captain} />
+  </>
+);
+
 /**
- * The tapped player's week (approved/points/, What binds 5 and 14), on the quiet tint straight under the lineup: his
- * shirt, team and name, the crest and role under it; for the Captain the C and `Captain`; Full card ›; at the right
- * his total, the Captain's with `22 × 1.5` before it and, past a rule, what Captains averaged. Then a series a
- * column. A bench player's points that don't count are quiet; one with no games says Didn't play. `phone` is the one
- * under his own row: the Captain's line, each series, then Full card as a row across the foot.
+ * The tapped player's week at the page's side, in both views (approved/points/, What binds 5, 27 and 28): who he is and his
+ * total; a line with the Captain's state and working and Full card; then a series a block. A bench player's points
+ * that don't count are quiet; one with no games says Didn't play. On a phone it is Rift view's, straight under the
+ * Rift, with Full card a row across its foot (What binds 22).
  */
-export function PlayerWeek({ player, phone = false }: { player: PointsPlayer & Partial<Pick<PointsStarter, "plays" | "captain">>; phone?: boolean }) {
+export function PlayerWeek({ player }: { player: ShownPlayer }) {
+  const phone = usePhone();
   const coach = player.role === "coach";
-  const c = player.captain;
   const captain = player.mark === "C";
   const full = cardGo(player.cardId, coach, "points");
-  const working = c && (
-    <span className="points__sum-working num">
-      <b>{pointsOf(c.before)}</b> {captainTimes(c.by)}
-    </span>
-  );
-  const average = c && c.average !== null && (
-    <span className="points__sum-average">
-      <span>{WORDS.captainsAveraged}</span> <b className="num">{pointsOf(c.average)}</b>
-    </span>
-  );
   return (
-    <section className={cx("points__card", phone ? "points__card--phone" : "points__card--desk")} aria-label={`${player.team} ${player.name}`}>
-      {phone ? (
-        captain && (
-          <p className="points__card-captain">
-            <CaptainState />
-            {working}
-            {average}
-          </p>
-        )
-      ) : (
-        <header className="points__card-head">
-          <ShirtTile team={player.team} size="head" />
-          <div className="points__card-who">
-            <h2 className="points__card-name">
-              <TeamBar team={player.team} wide />
-              <span className="points__card-team">{player.team}</span> <span className="points__card-handle">{player.name}</span>
-              <Cake name={player.name} />
-            </h2>
-            <p className="points__card-role">
-              <Crest team={player.team} size="crestCell" /> {ROLE_NAME[player.plays ?? player.role]}
-            </p>
-          </div>
-          {captain && <CaptainState />}
-          <ArrowLink go={full}>{WORDS.fullCard}</ArrowLink>
-          <div className="points__sum">
-            {working}
-            {player.satOut && <span className="points__sum-note">{WORDS.didntPlay}</span>}
-            <b className={cx("points__sum-total num", !player.counts && "points__off")}>{pointsOrNone(player.points)}</b>
-            {average}
-          </div>
-        </header>
-      )}
-      {player.series.length > 0 && (
-        <div className="points__card-series">
-          {player.series.map((s) => (
-            <Series key={s.id} s={s} coach={coach} counts={player.counts} />
-          ))}
+    <section className={cx("points__card points__card--side", !player.counts && "points__card--off")} aria-label={`${player.team} ${player.name}`}>
+      <header className="points__card-head">
+        <CardWho player={player} />
+        <div className="points__sum">
+          <CardTotal player={player} />
+        </div>
+      </header>
+      {(captain || !phone) && (
+        <div className="points__card-line">
+          {captain && <CaptainLine player={player} />}
+          {!phone && (
+            <span className="points__card-go">
+              <ArrowLink go={full}>{WORDS.fullCard}</ArrowLink>
+            </span>
+          )}
         </div>
       )}
-      {phone && (
-        <GoLink go={full} className="points__card-foot">
-          {WORDS.fullCard}
-          <Arrow />
-        </GoLink>
+      {player.series.map((s) => (
+        <SeriesBlock key={s.id} s={s} coach={coach} />
+      ))}
+      {phone && <CardFoot go={full} />}
+    </section>
+  );
+}
+
+/** His week under his own row, on a phone in Slots view (What binds 14): the Captain's line, each series, Full card. */
+export function RowWeek({ player }: { player: ShownPlayer }) {
+  const coach = player.role === "coach";
+  return (
+    <section className="points__card points__card--row" aria-label={`${player.team} ${player.name}`}>
+      {player.mark === "C" && (
+        <p className="points__card-line">
+          <CaptainLine player={player} />
+        </p>
       )}
+      {player.series.map((s) => (
+        <Series key={s.id} s={s} coach={coach} counts={player.counts} />
+      ))}
+      <CardFoot go={cardGo(player.cardId, coach, "points")} />
     </section>
   );
 }

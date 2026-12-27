@@ -94,7 +94,7 @@ describe("the page", () => {
 
   test("a player card's Swap opens with him tapped", async () => {
     const out = await at(pickTeamSwapping("faker"));
-    expect(out).toMatch(/class="tile tile--selected"(?:(?!class="tile[ "]).)*Faker/);
+    expect(out).toMatch(/week-rift__tile--tapped(?:(?!<li ).)*<b>Faker</);
     // His card's figures are his full card's (#837).
     expectInOrder(plain(out), ["Among 2 mids", "Form9.0", "1st", "Owned40%", "1st", "Season21", "1st", "Last 3 series", "KT12", "GEN9", "DK6"]);
   });

@@ -41,7 +41,7 @@ export const GUIDE: readonly Item[] = [
       { p: `A Flol week is one ${REGION.name} week. Week 1, Week 2 and so on.` },
       {
         facts: [
-          ["Series", "Each team plays one or two. A series is two teams playing best of 3 games, or best of 5 in the playoffs. Home shows each one in your own time."],
+          ["Series", "Most teams play one or two. A series is two teams playing best of 3 games, or best of 5 in the playoffs. Home shows each one in your own time."],
           ["Deadline", `${DEADLINE_RULE} Save your changes by then. Home shows it in your own time.`],
           ["Points", "Go up live during the games, and are final about 3 hours after each series"],
         ],
@@ -155,7 +155,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
   {
     group: "The week",
     terms: [
-      ["Week", `One ${REGION.name} week. Each team plays one or two series in it, and your players score for what they do in them.`],
+      ["Week", `One ${REGION.name} week. Most teams play one or two series in it, and your players score for what they do in them.`],
       ["Deadline", `${DEADLINE_RULE} Make your changes before it.`],
       ["Series", `Two ${REGION.name} teams playing best of 3 or best of 5 games.`],
       ["Split", `One of the ${REGION.name} season's ${SPLIT_COUNT} parts. Buffs reset each split.`],

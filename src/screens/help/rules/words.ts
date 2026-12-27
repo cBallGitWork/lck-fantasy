@@ -122,7 +122,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
             list: [
               `Once a split ends, transfers are locked until ${REOPEN} before the next split's first deadline. Then they're free and unlimited.`,
               "In the next split you pick your team again. Your old team is wiped, and you start with an empty squad, the full budget and new prices.",
-              "If you don't save a new team by the split's first deadline, you score zero that week. You can still pick one for the next week, free and unlimited.",
+              "If you don't save a new team by that split's first deadline, you score zero that week. You can still pick one for the next week, free and unlimited.",
             ],
           },
         ],

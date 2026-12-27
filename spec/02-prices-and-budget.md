@@ -129,9 +129,11 @@ are set the same way for its Winter test.
 - A player who hasn't played yet can't take the low-ownership move down (Craig, 8 Dec 2026).
   Example: a rookie owned by 1% before his first series stays at his price. Example: DRX have a
   bye, so DuDu's form doesn't move him that week.
-- Form reaches back into the earlier split or season when he has played under 2 gameweeks this
-  split; a rookie's form uses only the gameweeks he has played. Example: after week 1 Peyz's
-  form is week 1 and his last gameweek of last split (Craig, 19 Nov 2026).
+- Form reaches back into an earlier split of the same season when he has played under 2 gameweeks
+  this split, never into last season; a rookie's form uses only the gameweeks he has played.
+  Example: after week 1 Peyz's form is week 1 and his last gameweek of last split (Craig, 19 Nov
+  2026; not last season, 27 Dec 2026). Form is the rule's own word: no page names it (Craig,
+  27 Dec 2026).
 - "Managers" in the 5% and 2% thresholds means every manager with a saved squad in that
   competition at the deadline, as FPL counts every team (Craig, 19 Nov 2026).
 - A new manager's first squad is not transfers in: only changes to a squad saved at the last

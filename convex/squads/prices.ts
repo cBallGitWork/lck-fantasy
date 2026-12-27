@@ -249,7 +249,7 @@ export interface PriceWeek {
   /** His team strength, from first prices. */
   teamShare: number;
   /** His points in each of his series so far, one list per gameweek, oldest first, reaching back
-   *  into earlier splits and seasons: form reads the last few weeks he played. */
+   *  into the season's earlier splits, never last season: form reads the last few weeks he played. */
   weekSeriesPoints: number[][];
   /** Whether he played a series this gameweek: form moves only a pick who did. */
   playedThisWeek: boolean;

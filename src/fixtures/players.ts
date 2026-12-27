@@ -1,5 +1,5 @@
 // The Stats picture's players and coaches (stats.html), and the made-up rest of the LCK: every
-// page's price, owned %, season points, form and points by week and by series for them, at the
+// page's price, owned %, season points and points by week and by series for them, at the
 // preview's moment (weeks.ts, NOW): Weeks 1 and 2 final, Week 3 so far. Baron Steal FC's nine are
 // worked from their games (played.ts); everyone else's season is typed once here and spread over
 // his team's series, Week 3's pinned where a page draws it. Every name and number is an example.
@@ -118,12 +118,6 @@ export const OFF_PAGE_PLAYERS: StatsPlayer[] = ([
   { role: "coach", name: "Edgar", team: "BRO", move: -1, ownedPct: 1, points: 4 },
   { role: "coach", name: "Mowgli", team: "BFX", move: 0, ownedPct: 1, points: 3 },
 ] satisfies Typed[]).map(priced);
-
-/** Weeks 1 to 3 have been played at the preview's moment, Week 3 in part. */
-const WEEKS_PLAYED = 3;
-
-/** Form, made up as a third of his season points: the same figure on every page. */
-export const formOf = (points: number) => Math.round((points / WEEKS_PLAYED) * 10) / 10;
 
 /** Everyone in the Stats list, players and coaches. */
 export const EVERYONE: readonly StatsPlayer[] = [...STATS_PLAYERS, ...OFF_PAGE_PLAYERS];

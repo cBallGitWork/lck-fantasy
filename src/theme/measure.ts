@@ -226,7 +226,7 @@ export const measure = {
   overallCrest: 106,
   overallCrestPhone: 50,
   /** The new look's parts from Pick Team (approved/pick-team/; plate.md, Parts). The short starter slot: its role's
-   *  line, its tile and the shirt across it, a series' line, the Form and price line, how far a tapped slot rises;
+   *  line, its tile and the shirt across it, a series' line, the price's line, how far a tapped slot rises;
    *  as a row on a phone, with its icon's column, its tile and its shirt; laid on its side on the bench, with its tile. */
   slotRoleShort: 40,
   slotTileShort: 120,
@@ -285,16 +285,11 @@ export const measure = {
   /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
   slotEmpty: 334,
   slotEmptyIcon: 60,
-  /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
-   *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
-   *  deadline; a row of the list; a role's chip, a picker and the search, and a chip on a
-   *  phone; a picker's caret; a crest in Your team. */
-  doorList: 380,
-  doorListMin: 320,
-  doorRest: 986,
+  /** The front door (approved/front-door/): the head's deadline; a crest in Your team; the least its seven slots take side by
+   *  side, and the least the list beside them does, with the rule's room. */
+  doorSeven: 791,
+  doorList: 512,
   doorDue: 355,
-  doorRow: 54,
-  doorField: 44,
   doorCrest: 30,
   /** Points (approved/points/): Overall's crest in Leagues; the head, and the total's row in a narrower window; the head
    *  of a player's week and the shirt on its tile, and both on a phone; the line under it; the least a day of the week's series takes with its scores in. */
@@ -465,7 +460,7 @@ export const measure = {
   settingsLock: 18,
   /** Stats (approved/stats/): the deadline at the head's right; the tabs' row, and on a phone; the list's head and
    *  a row; a crest in a row; each column, the three widths a line's count takes among them; then the phone: the
-   *  deadline's band, a role's cell in the strip, a row and its price, move and Form, the least a filter's key is
+   *  deadline's band, a role's cell in the strip, a row and its price and move, the least a filter's key is
    *  across (four fit the picture's 390), and an opened row's pair. */
   statsDue: 355,
   statsBar: 68,
@@ -478,7 +473,6 @@ export const measure = {
   statsColName: 252,
   statsColPrice: 78,
   statsColMove: 66,
-  statsColForm: 58,
   statsColOwned: 70,
   statsColPts: 84,
   statsColGames: 66,
@@ -490,7 +484,6 @@ export const measure = {
   statsPhoneRow: 62,
   statsPhonePrice: 53,
   statsPhoneMove: 44,
-  statsPhoneForm: 62,
   statsPhoneKey: 82,
   statsPhonePair: 30,
   /** Leagues (approved/leagues/): the side column; the head's league name and figure on the backdrop, and the head on a
@@ -646,21 +639,20 @@ export const measure = {
   pricesTilePhone: 48,
   pricesShirtPhone: 42,
   /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
-   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list, and on a phone. */
+   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list, the front door's too, and on a phone. */
   phoneNarrow: 344,
-  transfersRow: 45,
-  transfersRowPhone: 54,
+  playerRow: 45,
+  playerRowPhone: 54,
   /** The most the swaps take over the foot before they scroll. */
   transfersTray: 360,
-  /** The list's columns at their narrowest: price, points, form, owned and the week's opponents; Team beside the search;
+  /** The list's columns at their narrowest: price, points, owned and the week's opponents; Team beside the search;
    *  and the list's width under which a row has no shirt. */
-  transfersColPrice: 67,
-  transfersColPoints: 48,
-  transfersColForm: 42,
-  transfersColOwned: 48,
-  transfersColWeek: 76,
-  transfersTeam: 160,
-  transfersList: 560,
+  listColPrice: 67,
+  listColPoints: 48,
+  listColOwned: 48,
+  listColWeek: 76,
+  listTeam: 160,
+  listShirts: 560,
   /** The squad at its widest, the list taking the rest; and the width under which its figures close up. */
   transfersStage: 960,
   transfersClose: 640,

@@ -52,7 +52,13 @@ export const LIST_WORDS = {
   /** The role filter, for a screen reader. */
   role: HEADS.role,
   allRoles: "All roles",
-  search: "Find a player",
+  search: "Search a player",
+  /** The two pickers, each its name over its choice. */
+  sort: "Sort",
+  team: "Team",
+  /** After a row's figures: `45 pts`, `18% owned`. */
+  pts: "pts",
+  ownedBy: "owned",
   all: "All",
   noPlayers: "No players found",
 } as const;

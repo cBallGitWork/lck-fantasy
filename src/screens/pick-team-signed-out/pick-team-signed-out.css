@@ -91,8 +91,8 @@
 }
 
 /* The work area, under a heavy rule the page's width (What binds 1): the money, the starters and the bench at the
-   left; at the right, past a thin rule, the list's column from the top of the body. The two end level: the list's
-   rows scroll in what the left column leaves them. A narrow window takes the list's width first. */
+   left; at the right, past a thin rule, the list's column from the top of the body: nearly half the page, less where that would
+   squeeze the seven slots, and past the squad's widest all the rest. In a window with no room for both the lineup folds. The two end level: the list's rows scroll in what the left column leaves them. */
 .pick-team-signed-out__work {
   display: flex;
   align-items: stretch;
@@ -107,8 +107,12 @@
 }
 .pick-team-signed-out__side {
   display: flex;
-  flex: 0 0 clamp(var(--m-door-list-min), calc(100vw - var(--m-door-rest)), var(--m-door-list));
+  flex: none;
   flex-direction: column;
+  width: max(
+    min(46%, calc(100% - var(--s-5) - var(--m-door-seven) + clamp(0rem, calc((var(--m-door-list) + var(--s-5) + var(--m-door-seven) - 100%) * 999), 100%))),
+    calc(100% - var(--s-5) - var(--m-transfers-stage))
+  );
   min-width: 0;
   padding-left: var(--s-5);
   border-left: var(--m-rule) solid var(--rule);
@@ -249,116 +253,9 @@
   margin-top: var(--s-4);
 }
 
-/* The list (What binds 10): its name and the search on one line. */
-.pick-team-signed-out__list-head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-}
-.pick-team-signed-out__list-head .pick-team-signed-out__label {
-  margin: 0;
-}
-.pick-team-signed-out__search {
-  flex: 1;
-  min-width: 0;
-  height: var(--m-door-field);
-  padding: 0 var(--s-3);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--size-sub);
-}
-/* Sort and Team share a line. */
-.pick-team-signed-out__tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-2);
-  margin-top: var(--s-2);
-}
-/* The rows (What binds 11): ruled, 54 high, scrolling in the column's own height beside the squad. Their words
-   step down with the list's width, so a name and both opponents show in the narrowest. */
-.pick-team-signed-out__rows {
-  container-type: inline-size;
-  flex: 1 1 0;
-  min-height: 0;
-  margin-top: var(--s-3);
-  overflow-y: auto;
-  border-top: var(--m-rule) solid var(--rule);
-  list-style: none;
-}
-.pick-team-signed-out__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--s-3);
-  min-height: var(--m-door-row);
-  border-bottom: var(--m-rule) solid var(--rule);
-}
-/* On All roles a row leads with its role's icon. */
-.pick-team-signed-out__row--icon {
-  grid-template-columns: var(--m-role-icon-small) minmax(0, 1fr) auto;
-}
-/* Why his `+` was refused: the row's width, under him. */
-.pick-team-signed-out__refused {
-  grid-column: 1 / -1;
-  margin-bottom: var(--s-2);
-}
 /* Why the full squad can't be saved, under the money. */
 .pick-team-signed-out__blocked {
   margin-top: var(--s-3);
-}
-.pick-team-signed-out__row-icon {
-  width: var(--m-role-icon-small);
-  height: var(--m-role-icon-small);
-}
-/* His two lines open his card: the bar, code and name, then his price; under them points, owned and the opponents. */
-.pick-team-signed-out__who {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "player price"
-    "facts facts";
-  align-content: center;
-  align-items: center;
-  gap: 0 var(--s-3);
-  min-width: 0;
-  height: var(--m-door-row);
-  color: var(--ink);
-  line-height: var(--lh-tight);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.pick-team-signed-out__player {
-  grid-area: player;
-  min-width: 0;
-  overflow: hidden;
-}
-.pick-team-signed-out__code {
-  font-size: min(var(--size-lead), calc(var(--share-door-code) * 100cqw));
-}
-.pick-team-signed-out__nick {
-  overflow: hidden;
-  font-size: min(var(--size-body), calc(var(--share-door-nick) * 100cqw));
-  text-overflow: ellipsis;
-}
-.pick-team-signed-out__price {
-  grid-area: price;
-  font-size: min(var(--size-body), calc(var(--share-door-nick) * 100cqw));
-  font-weight: var(--w-heavy);
-}
-.pick-team-signed-out__facts {
-  display: grid;
-  grid-area: facts;
-  grid-template-columns: minmax(min-content, calc(var(--s-8) - var(--s-1))) minmax(min-content, calc(var(--s-8) + var(--s-5) + var(--s-1))) minmax(max-content, 1fr);
-  column-gap: var(--s-1);
-  padding-left: calc(var(--m-team-bar-wide) + var(--s-2));
-  overflow: hidden;
-  font-size: max(var(--size-small), min(var(--size-sub), calc(var(--share-door-facts) * 100cqw)));
-  font-weight: var(--w-semi);
-  line-height: var(--lh-snug);
-}
-.pick-team-signed-out__facts b {
-  font-weight: var(--w-heavy);
 }
 
 /* A window narrower than the top bar's one row: 32 each side, and one column, the list under the bench at its own
@@ -381,14 +278,11 @@
     flex: none;
   }
   .pick-team-signed-out__side {
+    width: auto;
     margin-top: var(--s-4);
     padding: var(--s-4) 0 0;
     border-top: var(--m-rule-heavy) solid var(--ink);
     border-left: 0;
-  }
-  .pick-team-signed-out__rows {
-    flex: none;
-    overflow-y: visible;
   }
 }
 /* Narrower still, as 200% zoom on a desk: the head's two sides one over the other; the slots four a row, the bench's
@@ -544,19 +438,6 @@
   .pick-team-signed-out__side {
     margin-top: var(--s-5);
     padding-top: var(--s-3);
-  }
-  .pick-team-signed-out__list-head {
-    display: block;
-  }
-  .pick-team-signed-out__list-head .pick-team-signed-out__label {
-    margin: 0 var(--s-1) var(--s-3);
-  }
-  .pick-team-signed-out__search {
-    width: 100%;
-  }
-  .pick-team-signed-out__row,
-  .pick-team-signed-out__row--icon {
-    column-gap: var(--s-2);
   }
 }
 

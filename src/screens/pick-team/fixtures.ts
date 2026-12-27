@@ -1,6 +1,6 @@
 // Pick Team's own made-up data, built on the shared Week 3 file (src/fixtures/week3.ts), at the
 // preview's moment (src/fixtures/weeks.ts, NOW): Week 4's team, picked while Week 3 is played. Prices,
-// form, owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
+// owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
 import { last3PlayedBy, rankAmong } from "../../fixtures/players";
 import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick } from "../../fixtures/week3";
@@ -27,11 +27,9 @@ export interface PickPlayer {
 
 /** A player's figures this season, as his card shows them. */
 export interface PickStats {
-  /** The group his form, owned and season rank among, said once over the ranks: `10 mids`. */
+  /** The group his owned and season rank among, said once over the ranks: `10 mids`. */
   among: string;
-  /** None before his first game, and owned none before the first deadline. */
-  form: number | null;
-  formRank: number | null;
+  /** Owned is none before the first deadline, season none before his first game. */
   ownedPct: number | null;
   ownedRank: number | null;
   season: number | null;
@@ -78,7 +76,7 @@ export interface PickTeamData {
 /** His points in his last three series, oldest first (spec/12, the player card's front): every page's, T1 v DK so far. */
 const last3Of = (name: string, team: string) => last3PlayedBy(name).map(({ series, points }) => ({ opponent: opponent(series, team), points }));
 
-/** Each player's card words, by name; his ranks are among his role in Stats (form is season points over the weeks, so it ranks as they do). */
+/** Each player's card words, by name; his ranks are among his role in Stats. */
 const CARDS: Record<string, Pick<PickStats, "among"> & Pick<PickPlayer, "priceMove" | "news">> = {
   Zeus: { among: "10 tops" },
   Canyon: { among: "10 junglers" },
@@ -105,8 +103,6 @@ const player = (p: PickTeamPick): PickPlayer => {
     priceM: p.priceM,
     stats: {
       among,
-      form: p.form,
-      formRank: byPoints,
       ownedPct,
       ownedRank: rankAmong(p.name, (o) => o.ownedPct),
       season: points,

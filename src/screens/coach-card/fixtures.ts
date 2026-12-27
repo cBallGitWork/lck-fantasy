@@ -120,8 +120,6 @@ export const FROM_POINTS: CoachCardData = {
   ...HEAD,
   priceM: AT_PICK_TEAM.priceM,
   priceMove: KKOMA_SEASON.riseM,
-  form: AT_PICK_TEAM.form,
-  formPlace: rankAmong(HEAD.name, (p) => p.points),
   ownedPct: statsOf(HEAD.name).ownedPct,
   ownedPlace: rankAmong(HEAD.name, (p) => p.ownedPct),
   transfers: { in: 310, out: 95 },

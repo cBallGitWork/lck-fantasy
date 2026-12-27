@@ -28,7 +28,7 @@ describe("the server's season as the list", () => {
   test("the season adds up its weeks, and a week is its own", () => {
     const rows = (span: string) => statsRowsOf(READ, { tab: PLAYERS, span }, new Set(["player:Bdd"]));
     const bdd = (span: string) => rows(span).find((row) => row.id === "bdd")!;
-    expect(bdd(SEASON)).toMatchObject({ role: "mid", priceM: 14, moveM: 0.2, form: 9.5, ownedPct: 46, points: 19, games: 5, mine: true });
+    expect(bdd(SEASON)).toMatchObject({ role: "mid", priceM: 14, moveM: 0.2, ownedPct: 46, points: 19, games: 5, mine: true });
     expect(bdd(SEASON).lines).toMatchObject({ kills: 11, quadra: 1, steals: 0 });
     expect(bdd("week-2")).toMatchObject({ points: 11, games: 3, priceM: 14 });
     // The dearest first, one with no games listed all the same.

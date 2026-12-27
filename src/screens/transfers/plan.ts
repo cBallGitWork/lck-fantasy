@@ -7,14 +7,18 @@ import { teamFull } from "../../parts";
 import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
 import { added, removed, restored, roleEmpty, WORDS } from "./words";
 
-/** A player's figures: the last week's points, form, season total and owned. */
+/** A player's figures: his season total and owned. */
 interface PlayerFigures {
   /** Season points; none before his first game. */
   points: number | null;
-  /** His average over the last 2 gameweeks; none before his first game. */
-  form: number | null;
   /** None before the first deadline. */
   ownedPct: number | null;
+}
+
+/** One of a team's series this week: who against, and the day. */
+export interface Fixture {
+  opponent: string;
+  day: string;
 }
 
 /** A player or coach as Transfers shows him: price in won, and his figures, none where the season has none on him. */

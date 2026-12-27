@@ -1,4 +1,4 @@
-import { BenchStrip, captainHint, DOT, Hint, HINTS, money, oneDecimal, lineupTitle, orNone, SlotRow, StarterSlot, type SlotState } from "../../parts";
+import { BenchStrip, captainHint, DOT, Hint, HINTS, money, lineupTitle, SlotRow, StarterSlot, type SlotState } from "../../parts";
 import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { captainMultiplier, isCaptain, seriesLines, slotState, type ViewProps } from "./format";
@@ -29,7 +29,7 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
       captainLine={captainHint(captainMultiplier(state))}
       news={p.news}
       series={seriesLines(data.series, p.team)}
-      figures={{ form: orNone(p.stats?.form ?? null, oneDecimal), price: money(p.priceM) }}
+      figures={{ price: money(p.priceM) }}
       benchOrder={benchOrder}
       state={stateOf(p.id)}
       onSelect={() => dispatch({ type: "select", id: p.id })}

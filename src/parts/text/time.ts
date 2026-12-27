@@ -10,6 +10,9 @@ export const shownZone = (zone: string | undefined) => (isZone(zone) ? zone : FA
 /** The zone the browser reports, or UTC where it reports none or one it doesn't know. */
 export const browserZone = () => shownZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
+/** Every zone this browser knows, A to Z, as Settings offers them (spec/12, Settings). */
+export const knownZones = () => Intl.supportedValuesOf("timeZone");
+
 /**
  * A moment in a zone, the one format every screen prints: `Wed 7:45am`; with the date, `Wed 30 Dec 7:45am`;
  * with the date and no time, `Wed 30 Dec`; with `dayName` off, `30 Dec 7:45am`, as a date in a line reads (spec/12, Craig, 23 Dec 2026); the time alone, beside its day, `7:45am`; its day in full, `Wednesday`. A zone this browser doesn't know shows UTC. Times are am/pm, lower case, no space, no leading zero (Craig, 19 Nov 2026).

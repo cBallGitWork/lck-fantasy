@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { TEAMS, type TeamCode } from "../../fixtures/week3";
+import { teamName } from "../../fixtures/week3";
+import { regionTeams } from "../../parts";
 import { capName, nameLength } from "../../../shared/names";
 import { counter } from "./settings";
 import { countOf, WORDS } from "./words";
@@ -65,4 +66,5 @@ export function Value({ mark, children }: { mark: ReactNode; children: ReactNode
   );
 }
 
-export const TEAM_OPTIONS = (Object.keys(TEAMS) as TeamCode[]).map((code) => ({ value: code, label: TEAMS[code] }));
+/** The favourite team's choices: the region's teams, each by its full name. */
+export const TEAM_OPTIONS = regionTeams.map((code) => ({ value: code, label: teamName(code) }));

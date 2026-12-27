@@ -7,11 +7,12 @@ import { internal } from "../_generated/api";
 import type { Doc, Id, TableNames } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { clearFollowing } from "../following/page";
-import { gameweeksOf } from "../gameweeks/gameweek";
+import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
+import { forgetWeekPicks } from "../squads/storedWeek";
 import { deleteLeague } from "../leagues/privateLeagues";
 import { membershipsOf } from "../leagues/rows";
 import { requireSeason, seasonArgs } from "../world/season";
-import { isSim, markPlaying, simClock } from "./clock";
+import { isSim, markPlaying, now, simClock } from "./clock";
 
 /** Entries cleared per batch: each has a season's picks, transfers and points. */
 const ENTRIES_A_BATCH = 10;
@@ -56,6 +57,7 @@ const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   () => clearLeagues(ctx, season),
   async () => clearRows(ctx, await ctx.db.query("cheers").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("weekPicks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("seriesPoints").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("deadlineTiers").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
@@ -118,8 +120,11 @@ async function clearLeagues(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
   return leagues.length;
 }
 
-/** An entry gone with everything it made. */
+/** An entry gone with everything it made, and its part of the open gameweek's All managers counts; a week whose deadline has passed keeps them. */
 export async function clearEntry(ctx: MutationCtx, entry: Id<"entries">) {
+  const held = await ctx.db.get(entry);
+  const open = held && openGameweek(await gameweeksOf(ctx, held.season), await now(ctx));
+  if (open) await forgetWeekPicks(ctx, entry, open.number);
   const memberships = await membershipsOf(ctx, entry);
   for (const membership of memberships) {
     const league = await ctx.db.get(membership.league);

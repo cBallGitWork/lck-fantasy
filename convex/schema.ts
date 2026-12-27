@@ -110,6 +110,8 @@ export default defineSchema({
     pointsIn: v.optional(v.boolean()),
     /** The final series its stored points count, each at the `version` they counted (convex/gameweeks/finishWeek.ts). */
     counted: v.optional(v.array(countedSeries)),
+    /** An admin topped every manager's free transfers up to the cap for it (spec/03, Top-ups); unset is no. */
+    toppedUp: v.optional(v.boolean()),
   }).index("by_season", ["season", "number"]),
   gameweekSettings,
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */

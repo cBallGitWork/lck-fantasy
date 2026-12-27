@@ -232,7 +232,8 @@ export function rulesUnder(gameweek: SettledGameweek, buff: Pick<Buff, "effect">
  *  unlimited stage, and until the first deadline of the entry's team in the split, saved first for
  *  `team` (`teamFrom`; null for none yet): a late joiner's (spec/09), or one who missed the split's
  *  first week (spec/03).
- *  Remake and Limitless are the entry's, so `transfersAt` adds it. Top-ups aren't stored yet, so none is topped up. */
+ *  Remake and Limitless are the entry's, so `transfersAt` adds it; a top-up is the gameweek's,
+ *  an admin's (convex/admin/topUps.ts). */
 export function transferWeek(
   gameweeks: readonly Doc<"gameweeks">[],
   gameweek: SettledGameweek,
@@ -249,7 +250,7 @@ export function transferWeek(
     unlimited: opensSplit || weekRules(gameweek).unlimited || team === null || gameweek.number === team,
     opensSplit,
     remade: false,
-    toppedUp: false,
+    toppedUp: gameweek.toppedUp === true,
   };
 }
 

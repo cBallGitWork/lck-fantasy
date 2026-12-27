@@ -60,6 +60,9 @@ export function regionAt(path: string, { regions }: Site): { region: RegionKey; 
   return regions.includes(named) ? { region: named } : { region: regions[0], closed: named };
 }
 
+/** Whether an address is bare flol.gg on a site that opens more than one region: there a visitor picks one (spec/16). */
+export const choosesAt = (path: string, { regions }: Site) => regions.length > 1 && path.split("/").every((part) => part === "");
+
 // Written into the pages by vite.config.ts; on the server neither is there.
 declare const __FLOL_REGIONS__: string | undefined;
 declare const __FLOL_YEAR__: string | undefined;
@@ -109,8 +112,14 @@ export const SITE_REGIONS = site.regions.map((key) => {
   return { key, name, address: home, season: { competition: name, year: data.year }, tierCutoffs: data.settings.tierCutoffs as readonly TierCutoff[] };
 });
 
-/** What every page's address starts with: the region's own (`/lec`). Nothing where there is no address. */
-export const REGION_BASE = address === undefined ? "" : REGION.address;
+/** A region's season as this site plays it, as data/<region>/ holds it: the chooser names each region's weeks from it. */
+export const siteSeasonOf = (key: RegionKey) => seasonOf(key, site.year).data;
+
+/** The page is bare flol.gg's chooser (spec/16): it is in no region, and its links load each region's own pages. */
+export const AT_CHOOSER = address !== undefined && choosesAt(address, site);
+
+/** What every page's address starts with: the region's own (`/lec`). Nothing where there is no address, nor on the chooser. */
+export const REGION_BASE = address === undefined || AT_CHOOSER ? "" : REGION.address;
 
 /** The region the address names that this site doesn't open (`LCK`); none on every other page. */
 export const CLOSED_REGION = closed?.toUpperCase();

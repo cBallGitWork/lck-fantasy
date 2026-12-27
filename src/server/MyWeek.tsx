@@ -37,7 +37,7 @@ const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
  * sale for it, with the week's series and everyone's figures. It shows what the server holds now, a save made on another page included.
  * Between the splits it is the break's page, and once transfers reopen the manager goes to Pick your squad until a team is saved for the new split (spec/03). Loading until all are read, and the season's end once every deadline has passed.
  */
-export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfers"; hangul?: string; children: (read: MyWeekRead) => ReactNode }) {
+export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; children: (read: MyWeekRead) => ReactNode }) {
   const between = useBetweenSplits(browserZone());
   const week = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
   const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
@@ -48,7 +48,7 @@ export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfe
   if (between === undefined) return <LoadingPage page={page} />;
   if (between !== null) return <BreakWeek page={page} between={between} />;
   if (week === undefined || market === undefined) return <LoadingPage page={page} />;
-  if (week === null) return <SeasonOver page={page} hangul={hangul} />;
+  if (week === null) return <SeasonOver page={page} />;
   if (needsNewTeam(week)) return <Navigate to={PATHS.createTeam} replace />;
   if (schedule === undefined || stats === undefined) return <LoadingPage page={page} />;
   return children({ week, market: market ?? NOTHING_ON_SALE, schedule, stats, now, zone: browserZone() });

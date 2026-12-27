@@ -16,10 +16,9 @@ export interface Standing {
   last5: string;
 }
 
-/** A group's name, in English and hangul, and its rows in table order. */
+/** A group's name and its rows in table order. */
 export interface StandingsGroup {
   name: string;
-  hangul: string;
   rows: readonly Standing[];
 }
 
@@ -46,12 +45,12 @@ function standingFrom(team: TeamCode): Standing {
 /** Table order: series won, then the sets' difference, then sets won. */
 const byTable = (a: Standing, b: Standing) => b.won - a.won || b.setsWon - b.setsLost - (a.setsWon - a.setsLost) || b.setsWon - a.setsWon;
 
-const group = (name: string, hangul: string, teams: TeamCode[]): StandingsGroup => ({ name, hangul, rows: teams.map(standingFrom).sort(byTable) });
+const group = (name: string, teams: TeamCode[]): StandingsGroup => ({ name, rows: teams.map(standingFrom).sort(byTable) });
 
 /** The two groups at the preview's moment, in table order. */
 export const WEEK3_STANDINGS: readonly StandingsGroup[] = [
-  group("Baron group", "바론 그룹", ["T1", "DK", "KRX", "NS", "BRO"]),
-  group("Elder group", "장로 그룹", ["GEN", "HLE", "DNS", "KT", "BFX"]),
+  group("Baron group", ["T1", "DK", "KRX", "NS", "BRO"]),
+  group("Elder group", ["GEN", "HLE", "DNS", "KT", "BFX"]),
 ];
 
 /** A team's standing; a team in no group is a broken fixture. */

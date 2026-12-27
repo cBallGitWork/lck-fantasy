@@ -87,7 +87,7 @@ export function withLine(series: Omit<PlayedSeries, "line" | "score">, average: 
 
 /** A team's roster before a series: its five in role order, then its coach, from the shared rosters. */
 export function roster(code: TeamCode, record: string): Roster {
-  const people = ROSTERS[code].map(([name]) => person(name));
+  const people = ROSTERS[code].map((name) => person(name));
   const at = (i: number) => {
     const p = people[i];
     if (!p) throw new Error(`${code}'s roster has no place ${i}`);

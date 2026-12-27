@@ -196,8 +196,6 @@ export function homeOf(reads: HomeReads): HomeData {
   const latest = open && !open.week.startsAnew ? open.week.squad : played?.week.squad;
   const base = {
     team: facts.teamName,
-    hangul: facts.banner ?? undefined,
-    favouriteTeam: facts.favouriteTeam,
     ...leaguesOf(reads),
     deadline: deadlineOf(reads),
     following: followingOf(reads.following),

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { Go } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { LinkGo } from "../controls/LinkGo";
-import { Hangul } from "../display/Hangul";
 import { Backdrop } from "./Backdrop";
 import "./PageHead.css";
 import { WeekStep } from "../controls/WeekArrow";
@@ -28,7 +27,6 @@ export interface WeekNav {
  */
 export function PageHead({
   title,
-  hangul,
   link,
   line,
   week,
@@ -39,8 +37,6 @@ export function PageHead({
   children,
 }: {
   title: string;
-  /** The page's name in hangul, quiet beside the title; or a node of its own, as Home's team banner. */
-  hangul?: ReactNode;
   /** A link on the title's line (`Price changes ›`). */
   link?: { label: string; go: Go };
   /** What else stands on the title's line, after it (Pick Team's week, deadline and views, in PageHead.css's classes for them). */
@@ -61,10 +57,7 @@ export function PageHead({
       <div className="page-head__top">
         <div className="page-head__name">
           <div className="page-head__title-line">
-            <h1 className="page-head__title">
-              {title}
-              {typeof hangul === "string" ? <Hangul className="page-head__hangul">{hangul}</Hangul> : hangul}
-            </h1>
+            <h1 className="page-head__title">{title}</h1>
             {link && <LinkGo go={link.go}>{link.label}</LinkGo>}
             {line}
           </div>

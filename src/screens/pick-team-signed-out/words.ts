@@ -19,11 +19,9 @@ export const WORDS = {
   /** What an empty Flex or bench place takes; an empty Flex is named Flex, as Pick Team names the slot. */
   anyRole: "Any role",
   players: LIST_WORDS.players,
-  allRoles: LIST_WORDS.allRoles,
   search: "Search a player",
   all: LIST_WORDS.all,
   noPlayers: LIST_WORDS.noPlayers,
-  role: HEADS.role,
   /** The list's two pickers, each its name over its choice. */
   sort: "Sort",
   team: "Team",

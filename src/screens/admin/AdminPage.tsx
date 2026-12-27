@@ -7,6 +7,8 @@ import type { Played, SimState } from "../../../convex/admin/sim";
 import { TRIGGERS, type CheerLine, type NewLine } from "../../../convex/following/lines";
 import { CHEER_KINDS, CHEER_WORD, DOT, Empty, ErrorState, Field, formatWon, Loading, Modal, momentIn, NONE, OutlinedKey, PageFrame, PageHead, Select, SheetKeys, Table, TabPanel, Tabs } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
+import type { TopUps } from "../../../convex/admin/topUps";
+import { TopUpsTab, type OnTopUp } from "./TopUpsTab";
 import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
 
@@ -334,15 +336,17 @@ function Lines({ lines, onDrafts, onAdd, onApprove }: { lines: Read<CheerLine[]>
 }
 
 /** The admin section (Craig, 19 Nov 2026): a plain page with no picture, its Sim tab, its Alerts,
- *  the season's Report and the cheer lines. */
+ *  the season's Report, the cheer lines and the top-ups. */
 export function AdminPage({
   sim,
   alerts,
   report,
   lines,
+  topUps,
   onDrafts,
   onAdd,
   onApprove,
+  onTopUp,
   onPress,
   onStart,
   onWipe,
@@ -355,6 +359,8 @@ export function AdminPage({
   alerts: Read<Alert[]>;
   report: Read<SeasonReport>;
   lines: Read<CheerLine[]>;
+  topUps: Read<TopUps>;
+  onTopUp: OnTopUp;
   /** The Report's season picked, by year. */
   onSeason?: (year: number) => void;
   onPress: OnPress;
@@ -374,6 +380,7 @@ export function AdminPage({
         {tab === "Alerts" && <Alerts alerts={alerts} onClose={onClose} zone={zone} />}
         {tab === "Report" && <Report report={report} onSeason={onSeason} />}
         {tab === "Lines" && <Lines lines={lines} onDrafts={onDrafts} onAdd={onAdd} onApprove={onApprove} />}
+        {tab === "TopUps" && <TopUpsTab topUps={topUps} onTopUp={onTopUp} zone={zone} />}
       </TabPanel>
     </AdminFrame>
   );

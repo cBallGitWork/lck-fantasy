@@ -1,0 +1,119 @@
+# The live site's release (docs/PIPELINE.md, Releasing to the live site), run by hand and by Craig's account only:
+#   gh workflow run release.yml                        the checks, a backup, then the release
+#   gh workflow run release.yml -f check_only=true     the checks alone, touching nothing
+# It releases main as it stands. It refuses unless main's `verify` and `build` passed and staging deployed that same
+# commit, and on a match day of a region the site opens (scripts/release-check.mjs).
+# Its two keys are the `live` environment's secrets, which only a run on main can read: CONVEX_DEPLOY_KEY and
+# VERCEL_TOKEN. The repository is public, so a backup stays in Convex and is never saved as an artifact here.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Run the checks and stop
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  checks: read
+  statuses: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false  # a release half done is worse than one that waits
+
+env:
+  FLOL_REGIONS: lec  # the regions the live site opens (ARCHITECTURE.md, Deploys)
+  LIVE_DEPLOYMENT: beaming-bass-3
+  LIVE_SITE: https://flol-live.vercel.app
+  STAGING_STATUS: Vercel – flol-staging  # the name Vercel gives staging's deploy on a commit
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Craig, from main?
+        env:
+          ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::A release runs from main, not $GITHUB_REF."; exit 1; }
+          [ "$ACTOR" = "$GITHUB_REPOSITORY_OWNER" ] || { echo "::error::Only $GITHUB_REPOSITORY_OWNER releases, not $ACTOR."; exit 1; }
+      - name: Is this commit green, and on staging?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit="repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA"
+          for check in verify build; do
+            result=$(gh api "$commit/check-runs?check_name=$check&filter=latest" --jq '[.check_runs[].conclusion // "still running"] | unique | join(", ")')
+            [ "$result" = success ] || { echo "::error::main's $check: ${result:-not run}. Release once it passes."; exit 1; }
+          done
+          staging=$(gh api "$commit/status" --jq '.statuses[] | select(.context == env.STAGING_STATUS) | .state')
+          [ "$staging" = success ] || { echo "::error::Staging's deploy of this commit: ${staging:-not started}. Release once it is up."; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: No match today?
+        run: node scripts/release-check.mjs
+
+  release:
+    needs: check
+    if: ${{ !inputs.check_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: live
+    env:
+      VERCEL_VERSION: 69.10.0
+      VERCEL_ORG_ID: team_IlQac4L1wkAiFU9zrDqGtPfj
+      VERCEL_PROJECT_ID: prj_nhceoDFjtmMwDYWn4nRYVGJaF97T  # flol-live
+    steps:
+      - name: Are both keys here, and is the database's the live one's?
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          [ -n "$VERCEL_TOKEN" ] || { echo "::error::The live environment has no VERCEL_TOKEN (docs/PIPELINE.md)."; exit 1; }
+          case "$CONVEX_DEPLOY_KEY" in
+            "prod:$LIVE_DEPLOYMENT|"*) ;;
+            *) echo "::error::The live environment's CONVEX_DEPLOY_KEY is missing or isn't $LIVE_DEPLOYMENT's (docs/PIPELINE.md)."; exit 1 ;;
+          esac
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Install Vercel's command line
+        run: npm install --global "vercel@$VERCEL_VERSION"
+      - name: Read the live project's settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          vercel pull --yes --environment=production
+          rm -f .vercel/.env.production.local  # the build's settings are this file's `env` and the live environment's keys
+      - name: Back up the live database
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: npx convex export
+      # the project's own build command is `npx convex deploy --cmd 'npm run build'`: the server goes live here
+      - name: Build the pages and put the server live
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel build --prod --yes
+      - name: Put the pages live
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --prebuilt --prod --yes
+      - name: Is the live site serving this release?
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            if curl -sSf "$LIVE_SITE/lec" | cmp -s - .vercel/output/static/index.html; then
+              echo "$LIVE_SITE serves $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$LIVE_SITE isn't serving the pages just built."; exit 1

@@ -29,8 +29,8 @@ const TEAM_NAMES: ReadonlyMap<string, string> = new Map({ lck, lec }[REGION_KEY]
 /** A team's full name in the region where it has one (`Fnatic` in the LEC), else its code. */
 export const teamName = (code: string): string => TEAM_NAMES.get(code) ?? code;
 
-/** The split the pictures show, Split 1 the beta (spec/10). */
-export const COMPETITION = "Split 1";
+/** The split the pictures show, the season's first as its data names it: the LCK's Split 1, the LEC's Winter (spec/10, spec/16). */
+export const COMPETITION = season.splits[0]?.name ?? "Split 1";
 
 /** The season the splits belong to, as Overall's head names it: the region's and the year's. */
 export const SEASON = REGION.season;

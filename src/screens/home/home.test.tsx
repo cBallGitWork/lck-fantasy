@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { STREAMS } from "../../fixtures/streams";
-import { expectInOrder, hovers, html, press, text, trucksIn } from "../../testing/render";
+import { DAY_AND_THREE_HOURS, expectDaysIn, expectInOrder, hovers, html, press, text, trucksIn } from "../../testing/render";
 import { NONE } from "../../parts";
 import { FOLLOWING } from "../following/fixtures";
 import { pickerOn } from "../following/useCheerPicker";
@@ -159,6 +159,10 @@ describe("nothing live (1440.png)", () => {
     expect(markup).toContain('<div class="foot-bar" role="group" aria-label="Your team">');
     expect(markup.match(/class="main-action__key"/g)).toHaveLength(2);
     expect(html(<Home data={{ ...HOME_IDLE, deadline: null }} />)).not.toContain("foot-bar");
+  });
+
+  test("a deadline 27 hours away reads with its days (#548)", () => {
+    expectDaysIn(html(<Home data={{ ...HOME_IDLE, deadline: { ...HOME_IDLE.deadline, countdown: DAY_AND_THREE_HOURS } }} />));
   });
 
   test("marks your Most captained with the bar and lifted ground, said to a screen reader", () => {

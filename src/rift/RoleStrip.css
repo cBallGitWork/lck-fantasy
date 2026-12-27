@@ -1,0 +1,56 @@
+/* The role filter: a strip on the quiet tint, a cell a role in words, the chosen one's over an ink rule. */
+.role-strip {
+  display: flex;
+  margin-top: var(--s-2);
+  background: var(--bar);
+}
+.role-strip__cell {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  height: var(--m-target-phone);
+  padding: var(--m-rule-bold) 0 0;
+  background: none;
+  border: 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.role-strip--small .role-strip__cell {
+  font-size: var(--size-label);
+}
+.role-strip__cell--on {
+  border-bottom-color: var(--ink);
+  font-weight: var(--w-heavy);
+}
+.role-strip__cell > svg {
+  display: none;
+}
+/* A phone: `All roles` in a wider first cell, then an icon with the role's name under it. Each cell is one a phone can
+   press, so on the narrowest the strip runs wider than its column. */
+@media (max-width: 600px) {
+  .role-strip {
+    display: grid;
+    grid-template-columns: minmax(var(--m-target-phone), 1.35fr) repeat(6, minmax(var(--m-target-phone), 1fr));
+    margin-right: min(0rem, calc((100% - 7 * var(--m-target-phone)) / 2));
+    margin-left: min(0rem, calc((100% - 7 * var(--m-target-phone)) / 2));
+  }
+  .role-strip .role-strip__cell {
+    flex-direction: column;
+    gap: var(--s-1);
+    height: calc(var(--m-target-phone) + var(--s-3));
+    font-size: var(--size-small);
+    text-align: center;
+    white-space: normal;
+  }
+  .role-strip__cell > svg {
+    display: block;
+    width: var(--m-target);
+    height: var(--m-target);
+  }
+}

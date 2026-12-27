@@ -31,6 +31,7 @@ import type * as admin_testManagerRoll from "../admin/testManagerRoll.js";
 import type * as admin_testManagerStore from "../admin/testManagerStore.js";
 import type * as admin_testManagerTables from "../admin/testManagerTables.js";
 import type * as admin_testManagers from "../admin/testManagers.js";
+import type * as admin_topUps from "../admin/topUps.js";
 import type * as admin_wipe from "../admin/wipe.js";
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
@@ -173,6 +174,7 @@ declare const fullApi: ApiFromModules<{
   "admin/testManagerStore": typeof admin_testManagerStore;
   "admin/testManagerTables": typeof admin_testManagerTables;
   "admin/testManagers": typeof admin_testManagers;
+  "admin/topUps": typeof admin_topUps;
   "admin/wipe": typeof admin_wipe;
   auth: typeof auth;
   crons: typeof crons;

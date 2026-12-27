@@ -1,10 +1,8 @@
-import { cx, formatWon, hitPts } from "../../parts";
+import { BankFigure, cx, hitPts } from "../../parts";
 import { WORDS } from "./words";
 
-/** The bank as the page shows it: red on the flat chip over the budget (spec/12), `No limit` with no budget. */
-export const Bank = ({ bank }: { /** Null with no budget. */ bank: number | null }) => (
-  <b className={cx("num", bank !== null && bank < 0 && "transfers__over")}>{bank === null ? WORDS.noLimit : formatWon(bank)}</b>
-);
+/** The bank as the page shows it: `No limit` with no budget. */
+export const Bank = ({ bank }: { /** Null with no budget. */ bank: number | null }) => (bank === null ? <b className="num">{WORDS.noLimit}</b> : <BankFigure won={bank} />);
 
 /**
  * The money, over the squad (approved/transfers/, What binds 5): Bank, Free transfers and Cost to confirm as three

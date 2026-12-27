@@ -72,7 +72,7 @@ export const WORDS = {
     priceKept: "Price kept for played week",
     noNationality: "Player has no flag",
     testManagerRefused: "Test manager save refused",
-    removedRejoined: "Removed manager got back in",
+    removedRejoined: "Removed manager rejoined",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",

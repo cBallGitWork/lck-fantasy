@@ -1,7 +1,7 @@
 import { useReducer, useState } from "react";
 import { LeaveGuard, SAVED_NEWS, useAnnounce, useDeadline, type SaveOutcome } from "../../parts";
 import type { PickTeamData } from "./fixtures";
-import { canSave, pickNews, pickReducer, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { canSave, pickNews, pickReducer, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./rules";
 import { PickTeamView, type WithSeries } from "./PickTeamView";
 
 /**

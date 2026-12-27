@@ -4,7 +4,7 @@
 
 import { SAMPLE_MANAGER, WEEK4_DEADLINE } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
-import { BROWSER, type Account, type DeleteRow, type SettingsValues } from "./settings";
+import { BROWSER, type Account, type DeleteRow, type SettingsValues } from "./rules";
 import { followCounts, leagueList, passesTo, ranksIn, weeksPoints, WORDS } from "./words";
 
 /** What Baron Steal FC has saved. */

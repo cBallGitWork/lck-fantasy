@@ -6,7 +6,7 @@ import { browserZone } from "../../parts";
 import { CardSeries } from "../../server/CardSeries";
 import { useLogInToSave, type Saves } from "../../server/logInToSave";
 import { MyWeek } from "../../server/MyWeek";
-import { slotOf, type PickView } from "./model";
+import { slotOf, type PickView } from "./rules";
 import { PickTeamPage } from "./PickTeamPage";
 import { dataOf, refusedLine, sentTeam, teamOf } from "./server";
 import { SAVE_FAILED, WORDS } from "./words";

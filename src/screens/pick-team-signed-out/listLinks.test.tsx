@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { html, noop } from "../../testing/render";
-import type { GuestPlayer } from "./pick";
+import type { GuestPlayer } from "./rules";
 import { PlayerList, type ListFilters } from "./PlayerList";
 
 const ALL: ListFilters = { role: null, search: "", team: null, sort: "price" };

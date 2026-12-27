@@ -12,7 +12,7 @@ import { headsById, type CardHead } from "../../server/card";
 import { known } from "../../server/liveWeek";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { PickPlayer, PickSeries, PickStats, PickTeamData } from "./fixtures";
-import type { PickTeam } from "./model";
+import type { PickTeam } from "./rules";
 import { SAVE_FAILED, SAVE_REFUSED, savesTill } from "./words";
 
 /** What Save sends beside the season and the week. */

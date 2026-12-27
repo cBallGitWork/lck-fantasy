@@ -19,7 +19,7 @@ import { FrontDoorPage, Head, type FrontDoorProps, type SavedTeam } from "./Fron
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
 import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
 import { keptSquad } from "./keptSquad";
-import { guestPlayersOf } from "./pick";
+import { guestPlayersOf } from "./rules";
 import { newTeamOrRefused, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";

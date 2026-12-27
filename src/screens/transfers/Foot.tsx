@@ -3,7 +3,7 @@ import { DOT, FoldArrow, SaveBar, usePhone, useWrapped, Warning } from "../../pa
 import type { SquadSlot } from "../../rift";
 import { MoveLine } from "./Confirmed";
 import { Bank } from "./Money";
-import type { Move } from "./plan";
+import type { Move } from "./rules";
 import { WORDS } from "./words";
 
 /** The most swaps the desk's foot has room to list on its one line; past them, or on a narrower window, they open over it. */

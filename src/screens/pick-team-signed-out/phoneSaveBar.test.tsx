@@ -4,7 +4,7 @@ import { html } from "../../testing/render";
 import { PART_SQUAD } from "./fixtures";
 import { FrontDoorPage } from "./FrontDoorPage";
 import { MADE_UP } from "./index";
-import { EMPTY_SQUAD } from "./pick";
+import { EMPTY_SQUAD } from "./rules";
 
 vi.mock("../../parts/util/usePhone", () => ({ usePhone: () => true }));
 

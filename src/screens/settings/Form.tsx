@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { capName, nameLength } from "../../../shared/names";
-import { counter } from "./settings";
+import { counter } from "./rules";
 import { countOf, WORDS } from "./words";
 
 // Settings' form pieces (docs/design/approved/settings/, What binds 4 to 8).

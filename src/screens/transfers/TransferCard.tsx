@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { DOT, firstClick, FootPlayer, formatWon, ArrowLink, NONE, oneDecimal, OutlinedKey, orNone, pct, PriceMove, QuietMark, WON_PER_M } from "../../parts";
 import { cardGo } from "../../paths";
-import type { CardFacts, CardSeriesFacts } from "./card";
-import type { ListPlayer, SquadPlayer } from "./plan";
+import type { CardFacts, CardSeriesFacts } from "./types";
+import type { ListPlayer, SquadPlayer } from "./rules";
 import { WORDS } from "./words";
 
 /** The card's one key: `× Sell` one of yours, `+ Buy` one from the list, `Put back` the player just sold. */

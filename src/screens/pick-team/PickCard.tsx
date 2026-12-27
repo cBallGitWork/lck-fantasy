@@ -2,8 +2,8 @@ import { CaptainState, flexAs, FootPlayer, ArrowLink, money, NONE, oneDecimal, o
 import { cardGo } from "../../paths";
 import { isBench, markKey, ROLE_NAME } from "../../rift";
 import type { PickPlayer, PickStats } from "./fixtures";
-import type { ViewProps } from "./format";
-import { DOUBLE_CAPTAIN, slotOf } from "./model";
+import type { ViewProps } from "./types";
+import { DOUBLE_CAPTAIN, slotOf } from "./rules";
 import { among, secondCaptainKey, WORDS } from "./words";
 
 type CardProps = Omit<ViewProps, "data"> & { player: PickPlayer };

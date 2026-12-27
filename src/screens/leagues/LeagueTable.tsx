@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, weekName } from "../../parts";
 import { CopyKey } from "./CopyKey";
-import { nameReason } from "./forms";
+import { nameReason } from "./rules";
 import "./LeagueHead.css";
 import { CalendarMark } from "./LeagueMark";
 import { Pager } from "./Pager";

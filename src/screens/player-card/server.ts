@@ -10,7 +10,7 @@ import type { ShownWeek } from "../../server/liveWeek";
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
 import type { CardReads } from "../../server/useCard";
 import type { WeekFigures } from "../../server/weekFigures";
-import type { CardGame, CardWeek, ChampionRow, PlayerCardData } from "./card";
+import type { CardGame, CardWeek, ChampionRow, PlayerCardData } from "./types";
 
 /** Your Captain's line: his multiplier, his points with it, and what Captains averaged. */
 export interface CaptainWeek {

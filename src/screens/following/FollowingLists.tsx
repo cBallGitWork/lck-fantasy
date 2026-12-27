@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { PageFrame } from "../../parts";
 import { BlockSheet } from "./BlockSheet";
-import type { FollowingData } from "./feed";
+import type { FollowingData } from "./rules";
 import { FollowingView } from "./FollowingView";
 import { ListSheet, type ListActions, type ListKind } from "./Lists";
 

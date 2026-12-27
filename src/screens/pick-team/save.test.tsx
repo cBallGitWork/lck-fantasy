@@ -3,7 +3,7 @@
 import { expect, test } from "vitest";
 import { text } from "../../testing/render";
 import { PICK_TEAM_STATES } from "./fixtures";
-import { canSave, changeCount, pickNews, type PickState } from "./model";
+import { canSave, changeCount, pickNews, type PickState } from "./rules";
 import { playerOf, run, view } from "./pick-team.setup";
 
 /** What leads the save bar, before its key. */

@@ -3,7 +3,7 @@ import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, PlayerName, pointsOrNone
 import { cardGo } from "../../paths";
 import { highestFirst, keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type PersonRole, type SortKey } from "../../rift";
 import { pageId } from "../../server/week";
-import { pickOf, type GuestPlayer } from "./pick";
+import { pickOf, type GuestPlayer } from "./rules";
 import { WORDS } from "./words";
 
 /** The list's filters: a role (null for all), a search, a team (null for all), a sort. */

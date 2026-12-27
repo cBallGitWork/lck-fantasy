@@ -13,14 +13,14 @@ import { knownBuffs } from "../../fixtures/week3";
 import { countdownOf, faceOff, momentIn, type SplitStanding } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { seriesRow } from "../../server/games";
-import type { FollowingData, SeriesItem } from "../following/feed";
+import type { FollowingData, SeriesItem } from "../following/rules";
 import type { ShownBreak } from "../../server/betweenSplits";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { shownWeek, type ShownSeries, type ShownWeek, type ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
 import { doesOf, heldOf, needsNewTeam, splitName, type OnSale, type ServerWeek } from "../../server/week";
 import { headFigures, wholePct, type WeekFigures } from "../../server/weekFigures";
-import { guestPlayerOf, leftToPick, possible, stillListed } from "../pick-team-signed-out/pick";
+import { guestPlayerOf, leftToPick, possible, stillListed } from "../pick-team-signed-out/rules";
 import { firstDeadlines, nextDeadlines, type Deadline } from "./deadlines";
 import type { HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeShared, HomeWeek, InSeries, PlayedBuff, WeekPick } from "./types";
 

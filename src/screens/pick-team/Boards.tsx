@@ -1,7 +1,8 @@
 import { captainHint, lineupTitle, SectionHead } from "../../parts";
 import { BENCH_SLOTS, RiftBenchRow, LINEUP_ORDER, WeekRift, type SquadSlot, type WeekStarter } from "../../rift";
 import type { PickPlayer } from "./fixtures";
-import { captainMultiplier, fixtureLine, isCaptain, slotState, type ViewProps } from "./format";
+import { captainMultiplier, fixtureLine, isCaptain, slotState } from "./slotState";
+import type { ViewProps } from "./types";
 import { WORDS } from "./words";
 
 /** The bench on its band, a row a player: his order, shirt, role, name and the week's opponents (What binds 23). */

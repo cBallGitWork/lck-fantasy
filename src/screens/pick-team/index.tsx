@@ -5,7 +5,7 @@ import { BREAK, BREAK_NO_DATES } from "../../fixtures/break";
 import { previewNow } from "../../fixtures/weeks";
 import { BreakPage, keepView, keptView, type BreakPageData } from "../../rift";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
-import { slotOf } from "./model";
+import { slotOf } from "./rules";
 import { PickTeamPage } from "./PickTeamPage";
 import { ServerPickTeam } from "./ServerPickTeam";
 

@@ -4,7 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
 import { CheerPicker } from "./CheerPicker";
-import { receiverLine, type FollowingData } from "./feed";
+import { receiverLine, type FollowingData } from "./rules";
 import { OPENS_ON, type Picking } from "./useCheerPicker";
 
 /** The cheer picker on the server: `open` it on a manager; its lines, those that fit their last final week, are read then. */

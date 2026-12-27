@@ -8,7 +8,7 @@ import { expectInOrder, html, noop, text } from "../../testing/render";
 import { SignInProvider, NO_SIGN_IN } from "../../parts";
 import { PLAYERS, PART_SQUAD, RULES } from "./fixtures";
 import { bdd, faker, STATS } from "../../testing/serverWeek";
-import { autoFilled, EMPTY_SQUAD, guestPlayerOf, guestPlayersOf, pickOf, possible } from "./pick";
+import { autoFilled, EMPTY_SQUAD, guestPlayerOf, guestPlayersOf, pickOf, possible } from "./rules";
 import { FrontDoorPage, type FrontDoorProps } from "./FrontDoorPage";
 import { MADE_UP } from "./index";
 import { listed } from "./PlayerList";

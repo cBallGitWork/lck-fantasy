@@ -1,5 +1,5 @@
 import { Empty, Modal, OutlinedKey } from "../../parts";
-import type { FollowingData, Manager } from "./feed";
+import type { FollowingData, Manager } from "./rules";
 import { Who } from "./Who";
 import { named, ofCap, WORDS } from "./words";
 

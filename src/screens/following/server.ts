@@ -12,7 +12,7 @@ import type { TeamCode } from "../../fixtures/week3";
 import type { ShownWeek } from "../../server/liveWeek";
 import { scoringLineup } from "../../server/myPoints";
 import { idOfKey } from "../../server/week";
-import type { FeedItem, FeedWeek, FollowingData, Manager, SeriesPlayer } from "./feed";
+import type { FeedItem, FeedWeek, FollowingData, Manager, SeriesPlayer } from "./rules";
 
 export type MyFollowing = NonNullable<FunctionReturnType<typeof api.following.page.myFollowing>>;
 

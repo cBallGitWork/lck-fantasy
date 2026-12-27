@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { CheerKind } from "../../parts";
 import { CheerPicker } from "./CheerPicker";
-import { receiverLine, sendCheer, type FollowingData } from "./feed";
+import { receiverLine, sendCheer, type FollowingData } from "./rules";
 
 /** The picker's state: whose cheer or jeer, which kind, which line. */
 export interface Picking {

@@ -1,6 +1,6 @@
 import { useDevState, useSignIn } from "../../parts";
 import { DRAFT, OTHER_TEAM_NAME } from "./fixtures";
-import type { Deleting, SettingsTab, SettingsValues } from "./settings";
+import type { Deleting, SettingsTab, SettingsValues } from "./rules";
 import { SettingsPage } from "./SettingsPage";
 
 /**

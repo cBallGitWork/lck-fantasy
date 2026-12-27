@@ -1,5 +1,5 @@
 import { SIGNED_IN } from "../../fixtures/week3";
-import { accept, decline, removeFollower, unfollow, type FollowingData } from "./feed";
+import { accept, decline, removeFollower, unfollow, type FollowingData } from "./rules";
 import { FollowingLists } from "./FollowingLists";
 import type { ListKind } from "./Lists";
 import { useCheerPicker, type Picking } from "./useCheerPicker";

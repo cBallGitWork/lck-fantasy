@@ -2,7 +2,7 @@ import { SIGNED_IN } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
 import { CAPTAINS_WEEK3, SPANS, STATS_DUE, statsRows } from "./fixtures";
 import { ServerStats } from "./ServerStats";
-import { CAPTAINS, COACHES, nextView, PER_GAME, START_VIEW } from "./stats";
+import { CAPTAINS, COACHES, nextView, PER_GAME, START_VIEW } from "./rules";
 import { StatsPage } from "./StatsPage";
 import { useStatsView } from "./useStatsView";
 

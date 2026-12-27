@@ -9,7 +9,7 @@ import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { datesOf, hubOf, rowsOf, standingsOf } from "./server";
-import { startHub } from "./hubState";
+import { startHub } from "./rules";
 import { WORDS } from "./words";
 
 const LONDON = "Europe/London";

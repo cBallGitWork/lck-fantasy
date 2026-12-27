@@ -28,7 +28,7 @@ import { PROFILE } from "./profile/fixtures";
 import { SERIES_VIEWS } from "./series/fixtures";
 import { SeriesFinal } from "./series/SeriesPage";
 import { SEASON_PLAYERS, SPANS } from "./stats/fixtures";
-import { START_VIEW } from "./stats/stats";
+import { START_VIEW } from "./stats/rules";
 import { StatsPage } from "./stats/StatsPage";
 import { TRANSFERS_PICTURE } from "./transfers/fixtures";
 import { TransfersPage } from "./transfers/TransfersPage";

@@ -12,9 +12,9 @@ import { headsById, type CardHead } from "../../server/card";
 import { teamSeries } from "../../server/liveWeek";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { TransferBuff } from "./Buffs";
-import type { CardFacts } from "./card";
+import type { CardFacts } from "./types";
 import type { Confirm } from "./confirm";
-import type { ListPlayer } from "./plan";
+import type { ListPlayer } from "./rules";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
 import { buffOn, FAILED, NOT_DONE, opensOn, REFUSED_WHY, squadBack, triesTill, WORDS } from "./words";
 

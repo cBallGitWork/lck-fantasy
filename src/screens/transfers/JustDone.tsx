@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { OutlinedKey, QuietMark } from "../../parts";
 import { MoveLine } from "./Confirmed";
-import type { Move } from "./plan";
+import type { Move } from "./rules";
 import { WORDS } from "./words";
 
 /** What has just gone through: `Transfers confirmed`, its swaps and what they cost. */

@@ -44,7 +44,7 @@ import {
   unpicked,
   type FrontDoorRules,
   type GuestPlayer,
-} from "./pick";
+} from "./rules";
 import { continueSignIn, discordUnfinished, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
 import { joinedCheer, WORDS } from "./words";
 import "./pick-team-signed-out.css";

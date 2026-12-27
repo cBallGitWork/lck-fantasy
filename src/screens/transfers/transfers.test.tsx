@@ -12,7 +12,7 @@ import { LIMITLESS, PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_PICTURE } from ".
 import { lineupIds } from "./lineup";
 import { confirmTransfers } from "./confirm";
 import { NO_FILTERS } from "./list";
-import { EMPTY_PLAN, moves, type Plan, type SquadPlayer } from "./plan";
+import { EMPTY_PLAN, moves, type Plan, type SquadPlayer } from "./rules";
 import { PlayerList } from "./PlayerList";
 import { Squad } from "./Squad";
 import { Foot } from "./Foot";

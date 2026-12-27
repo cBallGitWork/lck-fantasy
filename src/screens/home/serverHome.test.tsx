@@ -17,7 +17,7 @@ import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWe
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { cuzz, DEADLINE, ON_SALE, WEEK } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
-import type { FollowingData, SeriesItem } from "../following/feed";
+import type { FollowingData, SeriesItem } from "../following/rules";
 import { FOLLOWING } from "../following/fixtures";
 import { HOME_LIVE } from "./fixtures";
 import { COMPETITION_ID } from "../pick-team-signed-out/fixtures";

@@ -28,7 +28,7 @@ import {
   type SettingsTab,
   type SettingsValues,
   type ThemeChoice,
-} from "./settings";
+} from "./rules";
 import "./saveBar.css";
 import "./settings.css";
 import { browserZoneLabel, changeCount, changeNames, deleteTeam, fromProvider, hoursBefore, sentTo, TAB_NAMES, THEME_NAMES, WORDS } from "./words";

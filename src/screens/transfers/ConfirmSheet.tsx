@@ -1,6 +1,6 @@
 import { Deadline, formatWon, MainAction, Modal } from "../../parts";
 import { SideName } from "./Confirmed";
-import type { ListPlayer, Move } from "./plan";
+import type { ListPlayer, Move } from "./rules";
 import { WORDS } from "./words";
 
 /** A player with his price. */

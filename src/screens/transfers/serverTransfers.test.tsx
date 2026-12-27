@@ -14,7 +14,7 @@ import { keptStorage, stubStorage } from "../../testing/storage";
 import { Confirmed } from "./Confirmed";
 import { reviewBlock } from "./confirm";
 import { listRows, NO_FILTERS } from "./list";
-import { add, EMPTY_PLAN, remove } from "./plan";
+import { add, EMPTY_PLAN, remove } from "./rules";
 import { dataOf, refusedLine, sentTransfers, type Asking } from "./server";
 import { TransfersPage } from "./TransfersPage";
 import { FAILED, WORDS } from "./words";

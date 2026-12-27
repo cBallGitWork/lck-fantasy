@@ -1,15 +1,9 @@
-import type { Dispatch } from "react";
+// How a slot is drawn from the draft: its series, its C, and where it stands after a tap.
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { against, NONE, type SlotSeries, type SlotState } from "../../parts";
-import type { PickPlayer, PickSeries, PickTeamData } from "./fixtures";
-import { DOUBLE_CAPTAIN, swapIds, type PickAction, type PickState } from "./model";
-
-/** What each of the page's pieces is drawn from. */
-export interface ViewProps {
-  data: PickTeamData;
-  state: PickState;
-  dispatch: Dispatch<PickAction>;
-}
+import type { PickPlayer, PickSeries } from "./fixtures";
+import { DOUBLE_CAPTAIN, swapIds, type PickState } from "./rules";
+import type { ViewProps } from "./types";
 
 /** A team's series in the week, each its day and the other side: `Wed` `DK`; none where the page has none. */
 export const seriesLines = (series: readonly PickSeries[], team: string): SlotSeries[] =>

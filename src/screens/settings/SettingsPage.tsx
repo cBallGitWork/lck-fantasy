@@ -3,7 +3,7 @@ import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce } f
 import { DeleteSheet } from "./DeleteSheet";
 import { REGION } from "../../../shared/region";
 import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
-import { canSave, changedFields, keepTheme, keptTheme, type Account, type DeleteRow, type Deleting, type SettingsTab, type SettingsValues } from "./settings";
+import { canSave, changedFields, keepTheme, keptTheme, type Account, type DeleteRow, type Deleting, type SettingsTab, type SettingsValues } from "./rules";
 import { SettingsView } from "./SettingsView";
 import { WORDS } from "./words";
 

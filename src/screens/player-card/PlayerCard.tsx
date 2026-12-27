@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CaptainState, CardFixtures, CardHistory, Empty, FullCard, OutlinedKey, SwapIcon } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
-import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
+import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./types";
 import { Champions } from "./Champions";
 import { ThisWeek } from "./ThisWeek";
 import { EMPTY_TAB, TAB_NAMES, TABS, WORDS } from "./words";

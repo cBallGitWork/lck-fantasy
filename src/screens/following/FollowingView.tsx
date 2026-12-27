@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, OutlinedKey, PageFrame, SectionHead, Strip, usePhone, weekName } from "../../parts";
-import type { FollowingData, Manager, ReceivedCheer } from "./feed";
+import type { FollowingData, Manager, ReceivedCheer } from "./rules";
 import { Week } from "./FeedRows";
 import type { ListKind } from "./Lists";
 import { Who } from "./Who";

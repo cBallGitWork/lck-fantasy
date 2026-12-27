@@ -4,7 +4,7 @@ import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
 import { Modal, PageFrame, PlayerName, useAnnounce, useBackToOpener } from "../../parts";
 import { compareGo, pickTeamSwapping, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
 import { markNews, type Mark } from "../../rift";
-import type { CardMark, CardTab, PlayerCardData } from "./card";
+import type { CardMark, CardTab, PlayerCardData } from "./types";
 import { CARD_FROM_PICK_TEAM, MARK_AT_PICK_TEAM } from "./fixtures";
 import { PlayerCard } from "./PlayerCard";
 

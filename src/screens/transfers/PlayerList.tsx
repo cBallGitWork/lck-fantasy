@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cx, Empty, firstClick, formatWon, Menu, NONE, oneDecimal, orNone, OutlinedKey, pct, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, VERSUS, Warning } from "../../parts";
 import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type SortKey, type SquadSlot } from "../../rift";
 import { ALL, listRows, type ListFilters, type ListSort, type RoleFilter } from "./list";
-import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
+import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./rules";
 import { Bank } from "./Money";
 import { weekAgainst, type Fixture } from "./weekAgainst";
 import { REPLACING, WORDS } from "./words";

@@ -16,7 +16,7 @@ import { type BuffName, countdown, formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, PICK_TE
 import { weekPointsOf } from "../../fixtures/players";
 import type { RoleKey } from "../../rift";
 import type { Captains, TierPick } from "./CaptainsTab";
-import { COACH_LINES, PLAYER_LINES, PLAYERS, SEASON, type StatsRow, type StatsView } from "./stats";
+import { COACH_LINES, PLAYER_LINES, PLAYERS, SEASON, type StatsRow, type StatsView } from "./rules";
 import type { StatsDeadline } from "./StatsPage";
 import { WORDS } from "./words";
 

@@ -4,7 +4,7 @@
 import { expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
-import { changeCount, type PickState } from "./model";
+import { changeCount, type PickState } from "./rules";
 import { NONE_TAPPED, run, SLOTS_SWAP, view } from "./pick-team.setup";
 
 /** Each of the nine slots' state after a tap, in the page's order: the seven starters, then the bench. */

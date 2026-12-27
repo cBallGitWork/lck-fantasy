@@ -1,6 +1,6 @@
 import { GoLink } from "../../parts";
 import { profileGo } from "../../paths";
-import type { Manager } from "./feed";
+import type { Manager } from "./rules";
 
 /** A manager is their team's name alone, never their own (spec/08, Leagues); it opens their profile. */
 export function Who({ manager }: { manager: Manager }) {

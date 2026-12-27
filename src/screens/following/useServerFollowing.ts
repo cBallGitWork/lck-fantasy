@@ -3,7 +3,7 @@ import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone } from "../../parts";
 import { useShownWeek } from "../../server/useShownWeek";
-import type { FollowingData } from "./feed";
+import type { FollowingData } from "./rules";
 import { dataOf, type FollowedGames } from "./server";
 
 const weeksQuery = api.following.weeks.followedWeeks;

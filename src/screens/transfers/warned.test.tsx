@@ -8,7 +8,7 @@ import { given, Stepped, type Step } from "../../testing/steps";
 import { Confirmed } from "./Confirmed";
 import { TRANSFERS_PICTURE } from "./fixtures";
 import { Foot } from "./Foot";
-import { EMPTY_PLAN } from "./plan";
+import { EMPTY_PLAN } from "./rules";
 import { PlayerList } from "./PlayerList";
 import { Squad } from "./Squad";
 import { TransfersPage } from "./TransfersPage";

@@ -6,7 +6,7 @@ import { expectInOrder, noop, text } from "../../testing/render";
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DELETE_ROWS, OTHER_TEAM_NAME, SAVED } from "./fixtures";
 import { SettingsPage } from "./SettingsPage";
-import type { Deleting } from "./settings";
+import type { Deleting } from "./rules";
 
 const sheet = (deleting: Deleting, otherTeamName?: string) =>
   text(

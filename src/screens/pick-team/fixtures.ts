@@ -7,7 +7,7 @@ import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLIN
 import { opponent } from "../../fixtures/series";
 import type { Countdown, DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
-import type { PickBuff, PickState, PickTeam } from "./model";
+import type { PickBuff, PickState, PickTeam } from "./rules";
 
 /** A squad member with what his card shows (spec/12, The player card). */
 export interface PickPlayer {

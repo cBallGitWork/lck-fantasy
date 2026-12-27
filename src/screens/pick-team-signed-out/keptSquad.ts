@@ -1,7 +1,7 @@
 import type { Squad } from "../../../convex/squads/squad";
 import { COMPETITION_ID } from "./fixtures";
 import { forgetGuestSquad, readGuestSquad, withStorage } from "./guestSquad";
-import { EMPTY_SQUAD } from "./pick";
+import { EMPTY_SQUAD } from "./rules";
 
 /** The squad this browser kept, or none; a kept squad that can't be read is said, then forgotten (spec/09). */
 export const keptSquad = (): Squad =>

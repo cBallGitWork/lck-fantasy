@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
-import { accept, captainNote, decline, movesSummary, receiverLine, removeFollower, sendCheer, unfollow, weekRows, type DeadlineItem } from "./feed";
+import { accept, captainNote, decline, movesSummary, receiverLine, removeFollower, sendCheer, unfollow, weekRows, type DeadlineItem } from "./rules";
 import { MANAGERS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";

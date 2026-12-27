@@ -1,7 +1,8 @@
 import { BenchStrip, captainHint, DOT, Hint, HINTS, money, oneDecimal, lineupTitle, orNone, SlotRow, StarterSlot, type SlotState } from "../../parts";
 import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
-import { captainMultiplier, isCaptain, seriesLines, slotState, type ViewProps } from "./format";
+import { captainMultiplier, isCaptain, seriesLines, slotState } from "./slotState";
+import type { ViewProps } from "./types";
 
 /** One of the nine as his slot draws him: a starter upright, a bench player on his side with his order. */
 function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: SquadSlot; benchOrder?: number; stateOf: (id: string) => SlotState | undefined }) {

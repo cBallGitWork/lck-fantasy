@@ -9,7 +9,7 @@ import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
 import { CaptainsTab } from "./CaptainsTab";
 import { CAPTAINS_WEEK3, SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN, STATS_DUE, statsRows } from "./fixtures";
-import { CAPTAINS, listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, statsFromSearch, statsSearch, type StatsView } from "./stats";
+import { CAPTAINS, listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, statsFromSearch, statsSearch, type StatsView } from "./rules";
 import { Find, StatsList, StatsPage, toggled } from "./StatsPage";
 
 const page = (view: Partial<StatsView>, rows = SEASON_PLAYERS) => (

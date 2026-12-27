@@ -2,7 +2,7 @@ import { useId } from "react";
 import { Backdrop, countdownFiguresIn, cx, Empty, PageFrame, score, TabPanel, Tabs, useDeadline, ViewToggle } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { Fixtures } from "./FixturesTab";
-import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
+import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./rules";
 import { News } from "./News";
 import { Results } from "./ResultsTab";
 import { Standings } from "./StandingsTab";

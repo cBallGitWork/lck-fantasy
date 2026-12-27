@@ -3,14 +3,14 @@ import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, ArrowLink, MainAc
 import { PATHS } from "../../paths";
 import { isBench, ROLE_NAME, type SquadSlot } from "../../rift";
 import { Buffs, type TransferBuff } from "./Buffs";
-import type { CardFacts, CardSeriesFacts } from "./card";
+import type { CardFacts, CardSeriesFacts } from "./types";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed, costLabel, costWords } from "./Confirmed";
 import { newestFirst, reviewBlock, type Confirm } from "./confirm";
 import { bankNow, freeLeft, freeShown, freeUsed, pendingHit } from "./costs";
 import { holdersOf, lineupIds, type SlotHolder } from "./lineup";
 import { firstFilters, roleFilterFor, type ListFilters } from "./list";
-import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, slotHolding, type ListPlayer, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
+import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, slotHolding, type ListPlayer, type Plan, type SquadPlayer, type Step, type TransferRules } from "./rules";
 import type { Fixture } from "./weekAgainst";
 import { Foot } from "./Foot";
 import { JustDone, type JustDoneFacts } from "./JustDone";

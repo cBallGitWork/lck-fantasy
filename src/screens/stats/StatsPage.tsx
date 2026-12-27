@@ -53,7 +53,7 @@ import {
   type StatsRow,
   type StatsView,
   type Tab,
-} from "./stats";
+} from "./rules";
 import { CaptainsTab, type Captains } from "./CaptainsTab";
 import { findA, FORM_BEFORE, noneFound, OWNED_AFTER, pageName, rowKey, TAB_NAMES, WORDS } from "./words";
 import "./stats.css";

@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { count, cx, DOT, GoLink, Hint, HINTS, NONE, OutlinedKey, plural, RankMove, tierName } from "../../parts";
 import { leagueGo } from "../../paths";
-import { capReason } from "./forms";
+import { capReason } from "./rules";
 import "./LeagueList.css";
 import { LeagueMark } from "./LeagueMark";
 import type { LeagueSummary, PrivateCount, SplitRow } from "./types";

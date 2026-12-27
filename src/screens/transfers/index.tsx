@@ -11,7 +11,7 @@ import { confirmTransfers, type Confirm } from "./confirm";
 import { costWords } from "./Confirmed";
 import { lineupIds } from "./lineup";
 import { opening, type Asked } from "./opening";
-import { moves, outOf, type SquadPlayer, type TransferRules } from "./plan";
+import { moves, outOf, type SquadPlayer, type TransferRules } from "./rules";
 import { ServerTransfers } from "./ServerTransfers";
 import { TransfersPage, type Shut, type TransfersPageProps } from "./TransfersPage";
 import { buffOn, squadBack, WORDS } from "./words";

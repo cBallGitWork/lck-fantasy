@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { removed } from "../../testing/plans";
 import { PICTURE_PLAN, PLAYERS, SQUAD, TRANSFERS_PICTURE } from "./fixtures";
 import { listRows, NO_FILTERS, roleFilterFor, type ListFilters } from "./list";
-import { EMPTY_PLAN, type Plan } from "./plan";
+import { EMPTY_PLAN, type Plan } from "./rules";
 import { weekAgainst } from "./weekAgainst";
 
 const names = (plan: Plan, filters: Partial<ListFilters> = {}) => listRows(SQUAD, plan, PLAYERS, { ...NO_FILTERS, ...filters }).map((p) => p.name);

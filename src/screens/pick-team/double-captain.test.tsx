@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { expectInOrder, hovers, html, text } from "../../testing/render";
 import { SAVED_TEAM } from "./fixtures";
-import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, type PickAction, type PickState } from "./model";
+import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, type PickAction, type PickState } from "./rules";
 import { NONE_TAPPED, playerOf, reduce, run, view } from "./pick-team.setup";
 
 const count = (s: PickState) => changeCount(s.saved, s.draft, s.landed);

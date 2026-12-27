@@ -9,7 +9,7 @@ import { HEADS, momentIn, type SplitStanding } from "../../parts";
 import { leagueJoinGo, addressOf } from "../../paths";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { REGION, SEASON_DATA } from "../../../shared/region";
-import { joinLine } from "./forms";
+import { joinLine } from "./rules";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OverallGroup, ScoringWeek, SplitRow, StandingRow, Standings, TableTab } from "./types";
 import { atCap, leagueWritesTill, WORDS } from "./words";
 

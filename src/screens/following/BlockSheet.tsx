@@ -1,5 +1,5 @@
 import { MainAction, Modal, SheetKeys } from "../../parts";
-import type { Manager } from "./feed";
+import type { Manager } from "./rules";
 import { blockTitle, WORDS } from "./words";
 
 /** Block asks first (spec/14): `Block Kiin Bean?`, what it does, then Back or Block. Remove asks nothing. */

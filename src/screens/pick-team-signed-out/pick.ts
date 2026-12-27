@@ -22,6 +22,7 @@ export interface GuestPlayer {
   role: PersonRole;
   priceWon: number;
   points: number | null;
+  form: number | null;
   ownedPct: number | null;
 }
 
@@ -38,7 +39,7 @@ export const EMPTY_SQUAD: Squad = { starters: [], bench: [] };
 export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : (p.id ?? p.name), teamId: p.team, role: STARTER_SLOT_OF[p.role] });
 
 /** A pick the server lists (convex/signIn/frontDoor.ts) as the list shows it: under the name the
- *  server gives, a renamed player's new one, a coach his team's code; no points or Owned % (`guestPlayersOf` adds them). */
+ *  server gives, a renamed player's new one, a coach his team's code; no points, form or Owned % (`guestPlayersOf` adds them). */
 export const guestPlayerOf = (pick: FrontDoorPick): GuestPlayer => ({
   name: pick.name,
   id: pick.id,
@@ -46,16 +47,17 @@ export const guestPlayerOf = (pick: FrontDoorPick): GuestPlayer => ({
   role: RIFT_SLOT_OF[pick.role],
   priceWon: pick.won,
   points: null,
+  form: null,
   ownedPct: null,
 });
 
-/** Every pick the server lists, each with his season points and Owned % off Stats' season (`seasonStats`), as
+/** Every pick the server lists, each with his season points, form and Owned % off Stats' season (`seasonStats`), as
  *  Transfers shows them (#678): none before his first game or the first deadline, nor for a season not stored. */
 export function guestPlayersOf(picks: readonly FrontDoorPick[], stats: SeasonStats | null): GuestPlayer[] {
   const heads = headsById(stats);
   return picks.map((pick) => {
     const head = heads.get(pageId(pick));
-    return { ...guestPlayerOf(pick), points: head?.season.points ?? null, ownedPct: head?.ownedPct ?? null };
+    return { ...guestPlayerOf(pick), points: head?.season.points ?? null, form: head?.form ?? null, ownedPct: head?.ownedPct ?? null };
   });
 }
 

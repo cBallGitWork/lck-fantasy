@@ -1,0 +1,199 @@
+import type { ReactNode } from "react";
+import { cx, Empty, firstClick, formatWon, HEADS, NONE, oneDecimal, orNone, pct, PickerKey, PlayerName, pointsOrNone, QuietKey, SectionHead, ShirtTile, VERSUS, Warning } from "../parts";
+import type { ListFacts, ListFilters, ListSort } from "./playerList";
+import { RoleIcon } from "./RoleIcon";
+import { RoleStrip } from "./RoleStrip";
+import { PERSON_ROLES } from "./roles";
+import { keyFor, LIST_WORDS, ROLE_NAME, SORT_CHOICES, SORT_WORDS } from "./words";
+import "./PlayerTable.css";
+
+/** Each team's series this week, in the order played. */
+export type ListSeries = Record<string, readonly { opponent: string }[]>;
+
+/** The columns past the player, each head a key that sorts by it. */
+const COLUMNS: { sort: ListSort; head: string }[] = [
+  { sort: "price", head: SORT_WORDS.price },
+  { sort: "points", head: SORT_WORDS.points },
+  { sort: "form", head: HEADS.form },
+  { sort: "owned", head: SORT_WORDS.owned },
+];
+
+/** A figure in its column, with the word it has where no head says what it is. */
+const Figure = ({ value, unit, className }: { value: string; unit?: string; className?: string }) => (
+  <span className={className}>
+    <b>{value}</b>
+    {unit && value !== NONE && <span className="player-table__unit"> {unit}</span>}
+  </span>
+);
+
+/** `v KT, GEN`: his team's opponents this week, or `—`. */
+function Against({ series }: { series: ListSeries[string] }) {
+  const opponents = series.map((one) => one.opponent).join(", ");
+  return (
+    <span className="player-table__against">
+      {opponents && `${VERSUS} `}
+      <b>{opponents || NONE}</b>
+    </span>
+  );
+}
+
+/** His figures past his price: points, form where a head names it, owned and the week's opponents. `alone`: no heads stand over them, so each carries its word. */
+export const PlayerFigures = ({ facts, series, alone = false }: { facts: ListFacts; series: ListSeries; alone?: boolean }) => (
+  <span className={cx("player-table__figures num", alone && "player-table__figures--alone")}>
+    <Figure value={pointsOrNone(facts.points)} unit={LIST_WORDS.pts} />{" "}
+    {!alone && <Figure value={orNone(facts.form, oneDecimal)} className="player-table__form" />}{" "}
+    <Figure value={orNone(facts.ownedPct, pct)} unit={LIST_WORDS.ownedBy} />{" "}
+    <Against series={series[facts.team] ?? []} />
+  </span>
+);
+
+/** Why he can't be picked: small on his row from the start, in full once his `+` is tried. */
+export interface RowWarnings {
+  tried?: string;
+  known?: string;
+}
+
+/**
+ * The list a squad is picked from, Transfers' and the front door's (approved/transfers/, What binds 9 to 11 and 24;
+ * approved/front-door/, 10 and 11): its title on the band; the search and Team; the role filter in words; then a table, a
+ * ruled row a player, whose heads sort it. On a phone Sort is a menu beside Team, an icon stands over each role, and a row
+ * is two lines. Under All roles the rows stand by role. No row is greyed: one who can't be picked says why on it.
+ */
+export function PlayerTable<P>({
+  id,
+  title,
+  titleClass,
+  said,
+  week,
+  rows,
+  factsOf,
+  series,
+  teams,
+  filters,
+  onFilters,
+  searchId,
+  addWord,
+  onAdd,
+  opener,
+  warnings,
+  dear,
+  shown = null,
+  under,
+}: {
+  /** The title's id. */
+  id: string;
+  title: ReactNode;
+  titleClass?: string;
+  /** Under the title, over the search: what the page has to say before a pick. */
+  said?: ReactNode;
+  /** `Week 4`: the head of the week's opponents. */
+  week: string;
+  /** The players the filters show (`listed`). */
+  rows: readonly P[];
+  factsOf: (player: P) => ListFacts;
+  series: ListSeries;
+  /** The teams the Team filter offers. */
+  teams: readonly string[];
+  filters: ListFilters;
+  onFilters: (filters: ListFilters) => void;
+  /** The search field's id, so a page can lead to it. */
+  searchId?: string;
+  /** `Buy`, `Pick`: the row's `+`, for a reader. */
+  addWord: string;
+  onAdd: (player: P) => void;
+  /** The key or link his row is, round what stands in it. */
+  opener: (player: P, className: string, inside: ReactNode) => ReactNode;
+  warnings: (player: P) => RowWarnings;
+  /** Whether he costs more than is left, so his price is a warning. */
+  dear?: (player: P) => boolean;
+  /** The tapped player, by his key: his row is framed and `under` is open below it. */
+  shown?: string | null;
+  under?: (player: P) => ReactNode;
+}) {
+  const groups = PERSON_ROLES.map((role) => ({ role, rows: rows.filter((player) => factsOf(player).role === role) })).filter((group) => group.rows.length > 0);
+  const row = (player: P) => {
+    const facts = factsOf(player);
+    const { key, name, team, priceWon } = facts;
+    const { tried, known } = warnings(player);
+    return (
+      <li key={key} className={cx("player-table__row", shown === key && "player-table__row--shown")}>
+        {opener(
+          player,
+          "player-table__who",
+          <>
+            <ShirtTile team={team} size="row" className="player-table__shirt" />
+            <PlayerName team={team} name={name} className="player-table__name" classes={{ bar: "player-table__bar" }} />{" "}
+            <b className="player-table__price num">{dear?.(player) ? <Warning kind="figure">{formatWon(priceWon)}</Warning> : formatWon(priceWon)}</b>{" "}
+            <PlayerFigures facts={facts} series={series} />
+          </>,
+        )}
+        <QuietKey mark="plus" label={keyFor(addWord, name)} onClick={firstClick(() => onAdd(player))} />
+        {tried !== undefined ? (
+          <Warning className="player-table__warned">{tried}</Warning>
+        ) : (
+          known !== undefined && (
+            <Warning kind="small" className="player-table__warned">
+              {known}
+            </Warning>
+          )
+        )}
+        {shown === key && under?.(player)}
+      </li>
+    );
+  };
+  return (
+    <section className="player-table" aria-labelledby={id}>
+      <SectionHead band id={id} className={cx("player-table__title", titleClass)}>
+        {title}
+      </SectionHead>
+      <div className="player-table__pin">
+        {said && <div className="player-table__said">{said}</div>}
+        <input
+          id={searchId}
+          className="player-table__search"
+          type="search"
+          placeholder={LIST_WORDS.search}
+          aria-label={LIST_WORDS.search}
+          value={filters.search}
+          onChange={(e) => onFilters({ ...filters, search: e.target.value })}
+        />
+        <RoleStrip className="player-table__roles" chosen={filters.role} onChoose={(role) => onFilters({ ...filters, role })} />
+      </div>
+      <div className="player-table__tools">
+        <PickerKey fromLeft name={LIST_WORDS.sort} chosen={COLUMNS.find((column) => column.sort === filters.sort)!.head} choices={SORT_CHOICES} onChoose={(sort) => onFilters({ ...filters, sort })} />
+        <PickerKey
+          name={LIST_WORDS.team}
+          chosen={filters.team ?? LIST_WORDS.all}
+          choices={[null, ...teams].map((team) => ({ value: team, label: team ?? LIST_WORDS.all }))}
+          onChoose={(team) => onFilters({ ...filters, team })}
+        />
+      </div>
+      <div className="player-table__heads">
+        <span className="player-table__head-player">{HEADS.player}</span>
+        {COLUMNS.map(({ sort, head }) => (
+          <button key={sort} type="button" className={cx("player-table__head key-bare", filters.sort === sort && "player-table__head--on")} aria-pressed={filters.sort === sort} onClick={() => onFilters({ ...filters, sort })}>
+            {head}
+          </button>
+        ))}
+        <span className="player-table__head-week">{week}</span>
+      </div>
+      <div className="player-table__rows">
+        {groups.length === 0 ? (
+          <Empty title={LIST_WORDS.noPlayers} />
+        ) : (
+          groups.map((group) => (
+            <div key={group.role}>
+              {filters.role === null && (
+                <h3 className="player-table__role">
+                  <RoleIcon role={group.role} solid unread />
+                  {ROLE_NAME[group.role]}
+                </h3>
+              )}
+              <ul className="player-table__list">{group.rows.map(row)}</ul>
+            </div>
+          ))
+        )}
+      </div>
+    </section>
+  );
+}

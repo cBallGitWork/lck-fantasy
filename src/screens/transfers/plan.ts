@@ -17,6 +17,12 @@ interface PlayerFigures {
   ownedPct: number | null;
 }
 
+/** One of a team's series this week: who against, and the day. */
+export interface Fixture {
+  opponent: string;
+  day: string;
+}
+
 /** A player or coach as Transfers shows him: price in won, and his figures, none where the season has none on him. */
 export interface ListPlayer {
   id: string;

@@ -204,7 +204,7 @@ describe("the head's deadline on the server", () => {
 describe("the week's series on the server (What binds 7 and 11)", () => {
   test("a team's opponents show in the list, in the order played, and in a picked slot with their days", () => {
     keepGuestSquad(browser, COMPETITION_ID, EMPTY_SQUAD);
-    expect(plain(open().markup)).toMatch(/T1 Faker[^+]*?owned v KT, HLE/);
+    expect(plain(open().markup)).toMatch(/T1 Faker[^+]*? v KT, HLE/);
     const keria = PLAYERS.find((p) => p.name === "Keria")!;
     keepGuestSquad(browser, COMPETITION_ID, { starters: [{ slot: "support", pick: pickOf(keria) }], bench: [] });
     expectInOrder(plain(open().markup), ["T1 Keria", "Wed v KT", "Sat v HLE"]);
@@ -220,7 +220,7 @@ describe("each one's season on the server (#678)", () => {
   test("the list shows Stats' points and Owned %, a dash where none, and sorts by Points", () => {
     keepGuestSquad(browser, COMPETITION_ID, EMPTY_SQUAD);
     server.stats = STATS;
-    expectInOrder(plain(open().markup), ["Points", "T1 Faker ₩", "21 pts 40% owned", "— pts — owned"]);
+    expectInOrder(plain(open().markup), ["Points", "T1 Faker ₩", "21 pts", "40% owned", "— — —"]);
   });
 
   test("the page waits for them, so the list's first sort is set from its points", () => {

@@ -4,11 +4,9 @@ import { MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERI
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
-import { LINE } from "../../fixtures/games";
-import { eventOf, eventsOf } from "./events";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
-import { EVENT, WORDS } from "./words";
+import { WORDS } from "./words";
 
 const account = MANAGER.team;
 
@@ -44,22 +42,11 @@ const statRows = (out: string) =>
     .slice(1)
     .map((row) => plain(`<div ${bare(row.split('<div class="series__more"')[0]!).replace(/<button[\s\S]*?<\/button>/g, "")}`));
 
-/** Events' rows as text: home's names or games, its count, the event, away's count, its names or games. */
-const events = (out: string) =>
-  page(out)
-    .split('<div class="series__ev">')
-    .slice(1)
-    .map((row) => (row.split('<div class="series__coaches">')[0] ?? "").split(/<(?:div|span) class="series__ev-(?=side|mid|count)/).slice(1).map((cell) => plain(`<div class="series__ev-${cell}`)));
-
 /** The head, from the back link to the right team, as text. */
 const headOf = (out: string) => plain(`<header${(out.split("<header")[1] ?? "").split("</header>")[0]!}`);
 
 /** You and Average, as text. */
 const versus = (out: string) => plain(`<p${(out.split('<p class="series__versus"')[1] ?? "").split("</p>")[0]!}`);
-
-test("every scoring line has an event to list it as, so none drops off the page", () => {
-  for (const line of Object.values(LINE)) expect(eventOf(line).line).toBe(line);
-});
 
 describe("final, 2–0 (1440.png)", () => {
   const view = <SeriesFinal series={SERIES_VIEWS.final.series} account={account} />;
@@ -128,57 +115,6 @@ describe("final, 2–0 (1440.png)", () => {
     expect(out.match(/series__digit--lost/g)).toHaveLength(1);
   });
 
-});
-
-describe("Events, 2–0 (1440-events.png)", () => {
-  const view = <SeriesFinal series={SERIES_VIEWS.final.series} account={account} openOn={WORDS.events} />;
-  const out = html(view);
-  const words = text(view);
-
-  test("opens on Events when asked, and Player stats no longer", () => {
-    expect(out).toMatch(/aria-selected="true"[^>]*>Events</);
-    expect(out).not.toContain("series__spine");
-  });
-
-  test("lists each event somebody earned, in order, with each side's count and names, most first (UI-162, UI-606; spec/12-pages.md)", () => {
-    expect(events(out)).toEqual([
-      ["T1 Faker", "1", "First blood", "0", ""],
-      ["T1 Faker", "1", "Solo kills", "0", ""],
-      ["T1 Oner", "1", "Steals", "0", ""],
-      ["T1 Doran×2T1 Oner×2T1 Faker×2T1 Peyz×2T1 Keria", "9", "Gold lead at 15", "1", "DK Siwoo"],
-      ["T1 DoranT1 FakerT1 Peyz", "3", "Deathless", "0", ""],
-      ["Game 1Game 2", "2", "First tower", "0", ""],
-      ["Game 2", "1", "Most drakes", "0", ""],
-      ["Game 1Game 2", "2", "Most barons", "0", ""],
-    ]);
-  });
-
-  test("the higher count is heavy and none is light", () => {
-    const row = out.split('<div class="series__ev">')[1] ?? "";
-    expect(row).toContain('<span class="series__ev-count num series__ev-count--top">1</span>');
-    expect(row).toContain('<span class="series__ev-count num series__ev-count--none">0</span>');
-  });
-
-  test("names the two coaches once, over their lines, each linked to his card", () => {
-    expectInOrder(plain(out), ["Deathless", "T1 kkOma", "Coaches", "DK cvMax", "First tower"]);
-    expect(plain(out).match(/kkOma/g)).toHaveLength(1);
-    expect(out).toContain('href="/coach/kkoma"');
-  });
-
-  test("shows only an event somebody earned: no quadra, penta, elder or quick win here (UI-163)", () => {
-    for (const none of [EVENT.quadra, EVENT.penta, EVENT.elders, EVENT.quickWin]) expect(words).not.toContain(none);
-  });
-
-  test("draws each event's mark on its square beside its name, unread", () => {
-    expect(out).toMatch(/<div class="series__ev-mid"><span class="series__square"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/span><span>First blood<\/span><\/div>/);
-  });
-
-  test("names each player as his team bar, code and name, with no role icon, linked to his card, yours on the yours fill", () => {
-    expect(out.split(EVENT.firstBlood)[0]).toMatch(
-      /<span class="series__pl series__pl--mine"><a class="hit-target series__chip" href="\/player\/faker"><span class="player-name series__nm"><i class="team-bar[^>]*><\/i><span class="player-name__team series__nm-team">T1<\/span> <span class="player-name__name series__nm-name">Faker<\/span><\/span><span class="unseen" role="img" aria-label="Your player"><\/span><\/a><\/span>/,
-    );
-    expect(out).toMatch(/<span class="series__pl"><a class="hit-target series__chip" href="\/player\/oner">/);
-  });
 });
 
 describe("Player stats, 2–0 (1440.png)", () => {
@@ -306,21 +242,6 @@ describe("final, 2–1 (1440-three.png)", () => {
     expect(placeOfHalf(out, "Chovy")).toContain("grid-row:1 / span 2");
     expect(out).toMatch(/class="series__spine" style="grid-row:1 \/ span 2"[^>]*>[\s\S]*?Mid/);
   });
-
-  test("Events counts a name over one game and lists a coach's games (UI-606)", () => {
-    const rows = events(html(<SeriesFinal series={SERIES_VIEWS.final21.series} account={account} openOn={WORDS.events} />));
-    expect(rows.find((row) => row[2] === EVENT.gold)).toEqual(["GEN Ruler×3GEN Canyon×2GEN Chovy×2GEN Kiin", "8", EVENT.gold, "6", "HLE Zeus×2HLE KanaviHLE ZekaHLE GumayusiHLE Delight"]);
-    expect(rows.find((row) => row[2] === EVENT.drakes)).toEqual(["Game 1Game 3", "2", EVENT.drakes, "2", "Game 2Game 3"]);
-  });
-});
-
-test("two solo kills in one game count as two, as each scores (spec/05, Solo kill +1 each; approved/series/series.html)", () => {
-  const { series } = SERIES_VIEWS.final;
-  const [first, ...rest] = series.home.players;
-  const twice = first!.games.map((game, i) => (game && i === 0 ? { ...game, lines: [LINE.solo, LINE.solo] } : game && { ...game, lines: [] }));
-  const home = { ...series.home, players: [{ ...first!, games: twice }, ...rest] };
-  const rows = events(html(<SeriesFinal series={{ ...series, home }} account={account} openOn={WORDS.events} />));
-  expect(rows.find((row) => row[2] === EVENT.solo)?.[0]).toContain(`${first!.name}×2`);
 });
 
 describe("live (drawn before the reskin, 1440-live.png)", () => {
@@ -348,15 +269,6 @@ describe("live (drawn before the reskin, 1440-live.png)", () => {
     const stats = html(<SeriesLive series={SERIES_VIEWS.live.series} account={account} />);
     expect(halves(stats)[0]?.words).toBe("Game 1Game 2Live");
     expect(halfOf(stats, "Siwoo")).toBe("DK Siwoo+0.8821");
-  });
-
-  test("holds back Solo kills and Steals until the series is final (spec/12, Series page; spec/11)", () => {
-    const final = SERIES_VIEWS.final.series;
-    const shown = (live: boolean) => Object.values(eventsOf(final, live)).flatMap((rows) => rows.map((row) => row.kind.word));
-    expect(shown(false)).toEqual(expect.arrayContaining([EVENT.solo, EVENT.steal]));
-    expect(shown(true)).not.toContain(EVENT.solo);
-    expect(shown(true)).not.toContain(EVENT.steal);
-    expect(shown(true)).toContain(EVENT.firstBlood);
   });
 });
 

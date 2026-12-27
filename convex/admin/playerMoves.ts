@@ -5,15 +5,16 @@
 // handle, whichever team's games he plays in. The season file loaded again leaves him where the admin
 // put him (convex/world/season.ts).
 import { v } from "convex/values";
-import { mutation, type MutationCtx } from "../_generated/server";
+import { mutation, query, type MutationCtx } from "../_generated/server";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { moveRun } from "../squads/priceMoveStore";
 import { playerKey } from "../squads/squad";
-import { academyOf, latestRows, priceRowsOf, requireSeason, seasonArgs } from "../world/season";
+import { academyOf, latestRows, pickName, pickOfPrice, priceRowsOf, requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { requireAdmin } from "./access";
 import { now } from "./clock";
+import { playedSeason } from "./seasonReport";
 
 /** Why a move was refused, for the admin page to say. */
 export type PlayerMoveRefusal =
@@ -27,6 +28,48 @@ export type PlayerMoveRefusal =
   | { rule: "pricesMoving"; gameweek: number };
 
 const refuseMove = refuse<PlayerMoveRefusal>;
+
+/** A player an admin can move: his handle, which the move names him by, his name as screens show it, and his team's code. */
+export interface MovablePlayer {
+  handle: string;
+  name: string;
+  team: string;
+}
+
+/** The Corrections tab's player moves: the season being played, null before the competition has one. */
+export interface PlayerMoves {
+  season: { label: string; year: number } | null;
+  /** The gameweek a move would start from; null once every deadline has passed. */
+  gameweek: number | null;
+  /** The codes of the teams with a player or a coach on sale in it. */
+  teams: string[];
+  /** Every player on sale in it, by team then name. */
+  players: MovablePlayer[];
+}
+
+/** The players on sale in the gameweek being picked for, and the teams they can move to. */
+export const playerMoves = query({
+  args: { competition: v.string() },
+  handler: async (ctx, { competition }): Promise<PlayerMoves> => {
+    await requireAdmin(ctx);
+    const season = await playedSeason(ctx, competition);
+    if (season === undefined) return { season: null, gameweek: null, teams: [], players: [] };
+    const { year } = season;
+    const label = `${competition} ${year}`;
+    const open = openGameweek(await gameweeksOf(ctx, season._id), await now(ctx));
+    if (open === undefined) return { season: { label, year }, gameweek: null, teams: [], players: [] };
+    const onSale = [...latestRows(await priceRowsOf(ctx, season._id), open.number).values()];
+    const players = await Promise.all(
+      onSale.flatMap((row) => (row.handle === undefined ? [] : [pickName(ctx, { competition, year }, pickOfPrice(row)).then((name) => ({ handle: row.handle!, name, team: row.team }))])),
+    );
+    return {
+      season: { label, year },
+      gameweek: open.number,
+      teams: [...new Set(onSale.map((row) => row.team))].sort(),
+      players: players.sort((a, b) => a.team.localeCompare(b.team) || a.name.localeCompare(b.name)),
+    };
+  },
+});
 
 /** An admin moves a player to another team of the competition, from the gameweek being picked for;
  *  returns that gameweek's number. */

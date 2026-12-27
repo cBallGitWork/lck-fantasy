@@ -89,6 +89,34 @@ describe("a player moving team mid-split (TR-602)", () => {
   });
 });
 
+describe("the players an admin can move (#1015; AC-897)", () => {
+  const COMPETITION = { competition: "LCK" };
+
+  test("every player on sale by team and name, never a coach, with the teams and the week he would move from", async () => {
+    const { t, move, pass } = await moving();
+    const admin = asAdmin(t);
+    const before = await admin.query(api.admin.playerMoves.playerMoves, COMPETITION);
+    expect(before).toMatchObject({ season: { label: "LCK 2027", year: 2027 }, gameweek: 1 });
+    expect(before.players).toContainEqual({ handle: "Zeus", name: "Zeus", team: "HLE" });
+    expect(before.players.map((one) => one.team)).toEqual([...before.players.map((one) => one.team)].sort());
+    // KT's coach alone is in the squad's prices as KT; a team with only a coach on sale can still be moved to.
+    expect(before.teams).toEqual([...new Set(before.teams)].sort());
+    expect(before.teams).toContain("KT");
+    expect(before.players.map((one) => one.handle)).not.toContain("KT");
+    await move("Zeus", "T1");
+    expect((await admin.query(api.admin.playerMoves.playerMoves, COMPETITION)).players).toContainEqual({ handle: "Zeus", name: "Zeus", team: "T1" });
+    await pass(1);
+    expect((await admin.query(api.admin.playerMoves.playerMoves, COMPETITION)).gameweek).toBe(2);
+  });
+
+  test("a renamed player shows his new name, and only an admin reads the list", async () => {
+    const { t } = await moving();
+    await t.run((ctx) => ctx.db.insert("players", { handle: "Zeus", oeId: "oe-zeus", name: "Zeus the Second" }));
+    expect((await asAdmin(t).query(api.admin.playerMoves.playerMoves, COMPETITION)).players).toContainEqual({ handle: "Zeus", name: "Zeus the Second", team: "HLE" });
+    expect(await refusal(signedInAs(t, "manager").query(api.admin.playerMoves.playerMoves, COMPETITION))).toMatchObject({ rule: "notAdmin" });
+  });
+});
+
 // spec/02, First prices; Craig, 23 Dec 2026: the admin's move stands.
 describe("the season file loaded again after a player moved team", () => {
   /** Zeus's price in the file, listed with Hanwha Life. */

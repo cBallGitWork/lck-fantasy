@@ -11,6 +11,7 @@ import type { CheerLine } from "../../../convex/following/lines";
 import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
 import { REGION } from "../../../shared/region";
 import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
+import { useJobs } from "./jobs";
 import { WORDS } from "./words";
 
 /** Why an admin read was refused, if it was refused for who is signed in. */
@@ -51,6 +52,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   const addLine = useMutation(api.following.lineStore.addCheerLine);
   const approve = useMutation(api.following.lineStore.approveCheerLine);
   const topUp = useMutation(api.admin.topUps.topUp);
+  const jobs = useJobs();
   const sim = reads.sim as Read<SimState>;
   const refused = refusalOf(sim);
   useEffect(() => {
@@ -74,6 +76,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       onWipe={() => wipe({})}
       onClose={(alert) => closeAlert({ alert: alert as Id<"alerts"> })}
       zone={browserZone()}
+      jobs={jobs}
     />
   );
 }

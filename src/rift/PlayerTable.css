@@ -63,7 +63,7 @@
   display: grid;
   grid-template-columns:
     clamp(0rem, calc((100% - var(--m-list-shirts) + var(--s-7)) * 999), var(--m-target-phone)) minmax(0, 4fr) minmax(var(--m-list-col-price), 1fr) minmax(var(--m-list-col-points), 0.8fr)
-    minmax(var(--m-list-col-form), 0.8fr) minmax(var(--m-list-col-owned), 0.8fr) minmax(var(--m-list-col-week), 1.1fr);
+    minmax(var(--m-list-col-owned), 0.8fr) minmax(var(--m-list-col-week), 1.1fr);
   align-items: center;
   column-gap: var(--s-1);
 }
@@ -264,8 +264,7 @@
     display: flex;
   }
   .player-table__heads,
-  .player-table__shirt,
-  .player-table__figures > .player-table__form {
+  .player-table__shirt {
     display: none;
   }
   .player-table__role {

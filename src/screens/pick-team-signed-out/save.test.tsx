@@ -73,7 +73,7 @@ describe("back from Discord with no sign-in", () => {
 
 describe("the list from the server (spec/09, Picking as a guest)", () => {
   test("a server pick is the list's player, a coach by his team's code, with no points or Owned % yet", () => {
-    expect(SERVER_PLAYERS[1]).toEqual({ name: "Faker", id: "Faker", team: "T1", role: "mid", priceWon: 18_500_000, points: null, form: null, ownedPct: null });
+    expect(SERVER_PLAYERS[1]).toEqual({ name: "Faker", id: "Faker", team: "T1", role: "mid", priceWon: 18_500_000, points: null, ownedPct: null });
     expect(SERVER_PLAYERS[2]).toMatchObject({ name: "KT", team: "KT", role: "coach" });
   });
 
@@ -86,7 +86,7 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
 
   test("before anyone's first game, Points and Owned % show –, and the list sorts by price", () => {
     const out = text(<FrontDoor {...props} players={SERVER_PLAYERS} />);
-    expectInOrder(out, ["Sort", "Price", "Mid", "T1 Faker ₩18.5m — — —", "GEN Chovy ₩17.0m — — —", "Coach", "KT KT ₩5.5m — — —"]);
+    expectInOrder(out, ["Sort", "Price", "Mid", "T1 Faker ₩18.5m — —", "GEN Chovy ₩17.0m — —", "Coach", "KT KT ₩5.5m — —"]);
   });
 
   // #678: each one's season points and Owned % as Stats' season holds them, as Transfers shows them.
@@ -98,10 +98,10 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
     ];
     const players = guestPlayersOf(picks, STATS);
     // Faker: 12 + 9 over the two weeks, held by 40%; Bidi none yet; Chovy not in the season's stats.
-    expect(players.map(({ name, points, form, ownedPct }) => [name, points, form, ownedPct])).toEqual([["Faker", 21, 9, 40], ["Bidi", null, null, null], ["Chovy", null, null, null]]);
+    expect(players.map(({ name, points, ownedPct }) => [name, points, ownedPct])).toEqual([["Faker", 21, 40], ["Bidi", null, null], ["Chovy", null, null]]);
     expect(guestPlayersOf(picks, null).map(({ points, ownedPct }) => [points, ownedPct])).toEqual([[null, null], [null, null], [null, null]]);
     const out = text(<FrontDoor {...props} players={[...players].reverse()} />);
-    expectInOrder(out, ["Sort", "Points", "T1 Faker ₩18.5m 21 pts 9.0 40% owned", "GEN Chovy ₩17.0m — — —"]);
+    expectInOrder(out, ["Sort", "Points", "T1 Faker ₩18.5m 21 pts 40% owned", "GEN Chovy ₩17.0m — —"]);
   });
 
   test("a player with no points yet sorts last by Points", () => {

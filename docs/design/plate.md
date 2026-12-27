@@ -168,7 +168,7 @@ From Home ([approved/home/](approved/home/README.md)):
 
 From Pick Team ([approved/pick-team/](approved/pick-team/README.md)):
 
-- **The starter slot with Form and price;** its tapped, can-swap and lowered states; the swap mark.
+- **The starter slot with its price;** its tapped, can-swap and lowered states; the swap mark.
 - **The player card:** headline, price and move, the stat rows with rank, the last three series, the
   Captain state, Full card.
 - **A buff row** with its Play key.
@@ -227,7 +227,7 @@ The numbers are the ones the pages' notes cite.
 20. On a phone the head figure keeps the width and the backdrop, as Home's phone head; it is never
     shrunk to a stub.
 21. One made-up season on every page: Week 3 is final and Week 4's deadline is next, on the dates and
-    series of Schedule's Week 4; a player's price, Form, owned and season total are the same wherever
+    series of Schedule's Week 4; a player's price, owned and season total are the same wherever
     he is shown.
 22. Green and red are a rise and a fall and nothing else. Add, remove, sell and the bank are ink: an
     ink `+` or `×` on the quiet key. In a list of players to pick no row is greyed or lowered: a pick

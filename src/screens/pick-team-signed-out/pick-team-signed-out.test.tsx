@@ -211,22 +211,23 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const all = html(<FrontDoor {...props} />);
     const side = all.slice(all.indexOf('<div class="pick-team-signed-out__side"'), all.indexOf("</section>", all.indexOf("pick-team-signed-out__side")));
     expectInOrder(side, [">Players<", 'placeholder="Search a player"', "role-strip", "player-table__tools", "player-table__heads", "player-table__rows"]);
-    expectInOrder(plain(side), ["Player", "Price", "Points", "Form", "Owned", "Week 4", "Top", "Mid", "GEN Chovy ₩17.5m 61 pts", "41% owned v BRO, T1"]);
+    expectInOrder(plain(side), ["Player", "Price", "Points", "Owned", "Week 4", "Top", "Mid", "GEN Chovy ₩17.5m 61 pts", "41% owned v BRO, T1"]);
     expect(side.match(/class="player-table__row"/g)).toHaveLength(PLAYERS.length);
     expect(side.match(/class="player-table__role"/g)).toHaveLength(6);
     expect(side).toContain('<button type="button" class="quiet-key quiet-key--row" aria-label="Pick Chovy"');
     expect(html(<FrontDoor {...props} initialInPlay="jng" />)).not.toContain('player-table__role"');
   });
 
-  test("a head sorts the list by its column, form among them", () => {
-    const toForm = (drawn: Parameters<typeof given>[0]) => {
+  test("a head sorts the list by its column; no head is Form (Craig, 27 Dec 2026)", () => {
+    const toOwned = (drawn: Parameters<typeof given>[0]) => {
       const list = given(drawn, PlayerList);
-      list.onFilters({ ...list.filters, sort: "form", role: "mid" });
+      list.onFilters({ ...list.filters, sort: "owned", role: "mid" });
     };
-    const markup = html(<Stepped draw={() => FrontDoor(props)} steps={[toForm]} />);
-    expect(markup).toContain('class="player-table__head key-bare player-table__head--on" aria-pressed="true">Form<');
-    const byForm = PLAYERS.filter((p) => p.role === "mid").sort((a, b) => b.form! - a.form!);
-    expect([...markup.matchAll(/aria-label="Pick ([^"]+)"/g)].slice(0, 2).map(([, name]) => name)).toEqual(byForm.slice(0, 2).map((p) => p.name));
+    const markup = html(<Stepped draw={() => FrontDoor(props)} steps={[toOwned]} />);
+    expect(markup).toContain('class="player-table__head key-bare player-table__head--on" aria-pressed="true">Owned<');
+    expect(markup).not.toMatch(/>Form</);
+    const byOwned = PLAYERS.filter((p) => p.role === "mid").sort((a, b) => b.ownedPct! - a.ownedPct!);
+    expect([...markup.matchAll(/aria-label="Pick ([^"]+)"/g)].slice(0, 2).map(([, name]) => name)).toEqual(byOwned.slice(0, 2).map((p) => p.name));
   });
 
   test("the list has nearly half the page, and its rows scroll beside the squad so the two columns end level", () => {

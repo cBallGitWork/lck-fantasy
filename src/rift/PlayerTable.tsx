@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, Empty, firstClick, formatWon, HEADS, NONE, oneDecimal, orNone, pct, PickerKey, PlayerName, pointsOrNone, QuietKey, SectionHead, ShirtTile, VERSUS, Warning } from "../parts";
+import { cx, Empty, firstClick, formatWon, HEADS, NONE, orNone, pct, PickerKey, PlayerName, pointsOrNone, QuietKey, SectionHead, ShirtTile, VERSUS, Warning } from "../parts";
 import type { ListFacts, ListFilters, ListSort } from "./playerList";
 import { RoleIcon } from "./RoleIcon";
 import { RoleStrip } from "./RoleStrip";
@@ -14,7 +14,6 @@ export type ListSeries = Record<string, readonly { opponent: string }[]>;
 const COLUMNS: { sort: ListSort; head: string }[] = [
   { sort: "price", head: SORT_WORDS.price },
   { sort: "points", head: SORT_WORDS.points },
-  { sort: "form", head: HEADS.form },
   { sort: "owned", head: SORT_WORDS.owned },
 ];
 
@@ -37,11 +36,10 @@ function Against({ series }: { series: ListSeries[string] }) {
   );
 }
 
-/** His figures past his price: points, form where a head names it, owned and the week's opponents. `alone`: no heads stand over them, so each carries its word. */
+/** His figures past his price: points, owned and the week's opponents. `alone`: no heads stand over them, so each carries its word. */
 export const PlayerFigures = ({ facts, series, alone = false }: { facts: ListFacts; series: ListSeries; alone?: boolean }) => (
   <span className={cx("player-table__figures num", alone && "player-table__figures--alone")}>
     <Figure value={pointsOrNone(facts.points)} unit={LIST_WORDS.pts} />{" "}
-    {!alone && <Figure value={orNone(facts.form, oneDecimal)} className="player-table__form" />}{" "}
     <Figure value={orNone(facts.ownedPct, pct)} unit={LIST_WORDS.ownedBy} />{" "}
     <Against series={series[facts.team] ?? []} />
   </span>

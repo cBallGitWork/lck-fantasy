@@ -6,7 +6,6 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   BUFF_DOES,
-  formOf,
   LIMITLESS as SIM_LIMITLESS,
   HIT_POINTS,
   SIGNED_IN,
@@ -53,15 +52,15 @@ export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p, i) => ({
   team: p.team,
   role: p.role,
   priceWon: mToWon(p.priceM),
-  stats: { points: statsOf(p.name).points, form: formOf(statsOf(p.name).points), ownedPct: statsOf(p.name).ownedPct },
+  stats: { points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
   bought: boughtAt(p.priceM, i),
   mark: p.mark,
 }));
 
-/** A player in Stats' list: his form follows from his season points, his Week 3 is every page's. */
+/** A player in Stats' list: his Week 3 is every page's. */
 function listed(name: string): ListPlayer {
   const { role, team, priceM, points, ownedPct } = statsOf(name);
-  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, form: formOf(points), ownedPct } };
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct } };
 }
 
 /** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */

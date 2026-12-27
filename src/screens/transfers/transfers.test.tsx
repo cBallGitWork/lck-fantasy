@@ -82,8 +82,8 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
     expect(between(page, 'class="transfers__squad"', "transfers__side")).not.toMatch(/class="(rise|fall)/);
   });
 
-  test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, form, owned, both opponents and +", () => {
-    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerPricePointsFormOwnedWeek 4", "Top", "KT PerfecT ₩7.0m 27 pts 9.0 3% owned v T1, DK", "Jungle", "Mid", "GEN Chovy"]);
+  test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, owned, both opponents and +; no form (Craig, 27 Dec 2026)", () => {
+    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerPricePointsOwnedWeek 4", "Top", "KT PerfecT ₩7.0m 27 pts 3% owned v T1, DK", "Jungle", "Mid", "GEN Chovy"]);
     expect(page).toContain('placeholder="Search a player"');
   });
 
@@ -93,11 +93,11 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
     expect(between(page, '"player-table"', "transfers__under")).not.toMatch(/class="(rise|fall)"/);
   });
 
-  test("no card is open before a tap; the player just bought, tapped, has his price and its last move with nothing paid yet, his form, owned and next 3, the week after's past a dot", () => {
+  test("no card is open before a tap; the player just bought, tapped, has his price and its last move with nothing paid yet, his owned and next 3, the week after's past a dot", () => {
     expect(page).not.toContain('class="transfers__card"');
     const tapped = html(<Stepped draw={() => TransfersPage(TRANSFERS_PICTURE)} steps={[(drawn) => given(drawn, Squad).onShow({ slot: "flex", empty: false, player: named("Kingen") })]} />);
     const card = between(tapped, 'class="transfers__card"', "transfers__bench");
-    expect(card.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")).toMatch(/Price₩6\.5m.*₩0\.1m.*Form8\.0Owned3%Next 3DNS, HLE · KRX.*Full card ›.*Sell/);
+    expect(card.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")).toMatch(/Price₩6\.5m.*₩0\.1m.*Owned3%Next 3DNS, HLE · KRX.*Full card ›.*Sell/);
     expect(out).not.toMatch(/› ›|Among|Season points|Last 3|Gold lead/);
   });
 
@@ -128,7 +128,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
     expect(page.match(/transfers__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a Top"');
     expect(page).toContain('aria-label="Put back Siwoo"');
-    expectInOrder(out, ["Replacing", "DK Siwoo₩11.5m27 pts  12% owned", "Put back", "All roles"]);
+    expectInOrder(out, ["Replacing", "DK Siwoo₩11.5m27 pts 12% owned", "Put back", "All roles"]);
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Top</);
     expect(page).not.toContain('aria-label="Buy Chovy"');
   });
@@ -210,7 +210,8 @@ describe("a tap shows a player's card (What binds 14; Controls)", () => {
   test("one of yours tapped is framed and his card opens under his row, with × Sell", () => {
     const page = after(tapSlot);
     expect(page).toMatch(/id="transfers-mid" class="transfers__row transfers__row--shown">(?:(?!<\/li>).)*Faker(?:(?!<\/li>).)*class="transfers__card"/);
-    expect(card(page)).toMatch(/aria-label="T1 Faker".*Sells for.*Paid.*Price now.*Form.*Owned.*<\/svg> Sell</s);
+    expect(card(page)).toMatch(/aria-label="T1 Faker".*Sells for.*Paid.*Price now.*Owned.*<\/svg> Sell</s);
+    expect(card(page)).not.toContain("Form");
   });
 
   test("tapped again his card shuts: no row is framed but the one being filled", () => {
@@ -444,7 +445,7 @@ describe("the list", () => {
   test("a head over each column sorts by it, and the one sorted by is pressed", () => {
     const page = html(<TransfersPage {...TRANSFERS_PICTURE} />);
     const heads = [...page.matchAll(/aria-pressed="(true|false)">(Price|Points|Form|Owned)</g)].map(([, on, head]) => [head, on]);
-    expect(heads).toEqual([["Price", "false"], ["Points", "true"], ["Form", "false"], ["Owned", "false"]]);
+    expect(heads).toEqual([["Price", "false"], ["Points", "true"], ["Owned", "false"]]);
   });
 
   test("over the page on a phone, its title, the search and the role filter stay under the window's top while the rows scroll; beside the squad nothing is pinned", () => {

@@ -15,23 +15,23 @@ const SERIES = [
   { day: "Wed", opponent: "KT" },
   { day: "Sat", opponent: "GEN" },
 ];
-const faker = { icon, role: "Mid", team: "T1", name: "Faker", series: SERIES, figures: { form: "11.0", price: "₩18.5m" } };
+const faker = { icon, role: "Mid", team: "T1", name: "Faker", series: SERIES, figures: { price: "₩18.5m" } };
 
 describe("the short starter slot", () => {
-  test("reads role, team and name, each series, then Form and price on one line, his team's bar beside its code over his name, with no crest of his own", () => {
+  test("reads role, team and name, each series, then his price, his team's bar beside its code over his name, with no crest of his own; no form (Craig, 27 Dec 2026)", () => {
     const out = html(<StarterSlot {...faker} short captain />);
-    expect(text(<StarterSlot {...faker} short captain />)).toBe("MidCT1 FakerWed v KTSat v GENForm 11.0 ₩18.5m");
+    expect(text(<StarterSlot {...faker} short captain />)).toBe("MidCT1 FakerWed v KTSat v GEN₩18.5m");
     expect(out).toContain('<div class="starter-slot starter-slot--short">');
     expect(out).toContain('<span class="captain-mark captain-mark--short starter-slot__mark" role="img" aria-label="Captain">C</span>');
     expect(out).not.toContain('alt="T1 crest"');
-    expect(out).toContain('<div class="starter-slot__figures"><span>Form <b>11.0</b></span> <b>₩18.5m</b></div>');
+    expect(out).toContain('<div class="starter-slot__figures"><b>₩18.5m</b></div>');
     // Without `short` and `figures` the slot is Home's, untouched.
     const plain = html(<StarterSlot icon={icon} role="Mid" team="T1" name="Faker" series={SERIES} />);
     expect(plain).toContain('<div class="starter-slot">');
     expect(plain).not.toMatch(/starter-slot__figures|alt="T1 crest"/);
   });
 
-  test("is shorter than Home's: the tile 120 high, the role's line 40, a series' line 28, Form and price's 32", () => {
+  test("is shorter than Home's: the tile 120 high, the role's line 40, a series' line 28, the price's 32", () => {
     expect([px("--m-slot-tile-short"), px("--m-slot-role-short"), px("--m-slot-series-short"), px("--m-slot-figures")]).toEqual(["120px", "40px", "28px", "32px"]);
     expect(cssRule(css("StarterSlot"), ".starter-slot--short .starter-slot__tile")).toContain("height: var(--m-slot-tile-short);");
     expect(cssRule(css("StarterSlot"), ".starter-slot__figures")).toContain("white-space: nowrap;");
@@ -65,9 +65,9 @@ describe("the short starter slot", () => {
     expect(cssRule(sheet, ".starter-slot--lowered .starter-slot__strip")).toContain("z-index: 1;");
   });
 
-  test("on the bench it is laid on its side: his order first, the role, his team's bar with no crest, and Form over price", () => {
+  test("on the bench it is laid on its side: his order first, the role, his team's bar with no crest, and his price", () => {
     const row = <StarterSlot {...faker} short benchOrder={1} />;
-    expect(text(row)).toBe("1 · MidT1 FakerWed v KTSat v GENForm 11.0 ₩18.5m");
+    expect(text(row)).toBe("1 · MidT1 FakerWed v KTSat v GEN₩18.5m");
     const out = html(row);
     expect(out).toContain('class="starter-slot starter-slot--short starter-slot--bench"');
     expect(out).toContain('<b class="starter-slot__order">1</b>');
@@ -78,7 +78,7 @@ describe("the short starter slot", () => {
     expect(px("--m-slot-bench")).toBe("64px");
   });
 
-  test("on a phone it is a short row: the shirt first, the role's icon, three lines, and Form over price at the right; the frame is drawn inside the row", () => {
+  test("on a phone it is a short row: the shirt first, the role's icon, three lines, and his price at the right; the frame is drawn inside the row", () => {
     const [, phone = ""] = css("StarterSlot").split("/* The phone's short player rows");
     const row = cssRule(phone, ".starter-slot--short");
     expect(row).toContain('"tile icon role role"');

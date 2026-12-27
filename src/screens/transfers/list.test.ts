@@ -34,6 +34,5 @@ describe("the list", () => {
     expect(names(PICTURE_PLAN, { search: "cl" })).toEqual(["Clozer", "Clear"]);
     expect(names(PICTURE_PLAN, { team: "BRO" })).toEqual(["Clozer", "Pollu"]);
     expect(names(PICTURE_PLAN, { sort: "price" }).slice(0, 2)).toEqual(["Chovy", "Oner"]);
-    expect(names(PICTURE_PLAN, { sort: "form" }).slice(0, 2)).toEqual(["Chovy", "Keria"]);
   });
 });

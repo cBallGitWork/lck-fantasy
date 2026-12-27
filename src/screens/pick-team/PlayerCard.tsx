@@ -1,4 +1,4 @@
-import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, orNone, OutlinedKey, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
+import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, ordinal, orNone, OutlinedKey, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, ROLE_NAME } from "../../rift";
 import type { PickPlayer, PickStats } from "./fixtures";
@@ -10,7 +10,7 @@ type CardProps = Omit<ViewProps, "data"> & { player: PickPlayer };
 
 /**
  * The tapped player's short card (approved/pick-team/, What binds 9): his shirt, his team and name, role and price
- * with its last move; his news; form, owned and season each with its rank, the group said once over the ranks; his
+ * with its last move; his news; owned and season each with its rank, the group said once over the ranks; his
  * last 3 series; then Captain as a state or its key, and his full card. His series are on his slot. `last3` is
  * his last 3 off the server.
  */
@@ -29,7 +29,6 @@ export function PlayerCard({ state, player: p, dispatch, last3: series }: CardPr
         news={p.news}
         among={stats ? among(stats.among) : undefined}
         rows={[
-          { label: WORDS.form, figure: orNone(stats?.form ?? null, oneDecimal), rank: rank(stats?.formRank) },
           { label: WORDS.owned, figure: orNone(stats?.ownedPct ?? null, pct), rank: rank(stats?.ownedRank) },
           { label: WORDS.season, figure: pointsOrNone(stats?.season), rank: rank(stats?.seasonRank) },
         ]}

@@ -231,7 +231,7 @@
 .starter-slot--key {
   cursor: pointer;
 }
-/* Form and price on one line under his series. */
+/* His price under his series. */
 .starter-slot__figures {
   display: flex;
   flex-wrap: wrap;
@@ -364,7 +364,7 @@
 
 /* On the bench (What binds 7): the same slot laid on its side, a thin ruled row: his order as a big figure, the
    role's icon and role, the shirt on its tile, the bar, code and name over his series on one line with no crests,
-   Form over price at the right. */
+   his price at the right. */
 .starter-slot--bench {
   display: grid;
   grid-template-columns: auto var(--m-slot-bench-tile) minmax(0, 1fr) auto;
@@ -499,7 +499,7 @@
 
 
 /* The phone's short player rows (What binds 15 and 16): the role's icon, the shirt's tile with the C, then three
-   lines (role; code and name; his series on one line) and Form over price at the right. A bench row is the same,
+   lines (role; code and name; his series on one line) and his price at the right. A bench row is the same,
    its role's line the order then the role. The frame is drawn inside the row, so it takes nothing from its
    neighbours, and the swap mark stands at the row's right end. */
 @media (max-width: 600px) {

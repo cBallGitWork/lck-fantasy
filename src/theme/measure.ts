@@ -226,7 +226,7 @@ export const measure = {
   overallCrest: 106,
   overallCrestPhone: 50,
   /** The new look's parts from Pick Team (approved/pick-team/; plate.md, Parts). The short starter slot: its role's
-   *  line, its tile and the shirt across it, a series' line, the Form and price line, how far a tapped slot rises;
+   *  line, its tile and the shirt across it, a series' line, the price's line, how far a tapped slot rises;
    *  as a row on a phone, with its icon's column, its tile and its shirt; laid on its side on the bench, with its tile. */
   slotRoleShort: 40,
   slotTileShort: 120,
@@ -460,7 +460,7 @@ export const measure = {
   settingsLock: 18,
   /** Stats (approved/stats/): the deadline at the head's right; the tabs' row, and on a phone; the list's head and
    *  a row; a crest in a row; each column, the three widths a line's count takes among them; then the phone: the
-   *  deadline's band, a role's cell in the strip, a row and its price, move and Form, the least a filter's key is
+   *  deadline's band, a role's cell in the strip, a row and its price and move, the least a filter's key is
    *  across (four fit the picture's 390), and an opened row's pair. */
   statsDue: 355,
   statsBar: 68,
@@ -645,11 +645,10 @@ export const measure = {
   playerRowPhone: 54,
   /** The most the swaps take over the foot before they scroll. */
   transfersTray: 360,
-  /** The list's columns at their narrowest: price, points, form, owned and the week's opponents; Team beside the search;
+  /** The list's columns at their narrowest: price, points, owned and the week's opponents; Team beside the search;
    *  and the list's width under which a row has no shirt. */
   listColPrice: 67,
   listColPoints: 48,
-  listColForm: 42,
   listColOwned: 48,
   listColWeek: 76,
   listTeam: 160,

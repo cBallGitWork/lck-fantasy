@@ -22,7 +22,9 @@ export const leagues = defineTable(
   .index("by_kind", ["season", "kind"])
   .index("by_country", ["season", "country"])
   .index("by_team", ["season", "team"])
-  .index("by_code", ["code"]);
+  .index("by_code", ["code"])
+  // An admin's search for a private league (convex/admin/teamNames.ts); the other kinds have no name, so none is found.
+  .searchIndex("search_name", { searchField: "name", filterFields: ["season"] });
 
 export const leagueEntries = defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]).index("by_entry", ["entry"]);
 

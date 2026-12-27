@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { expectInOrder, html, text } from "../../testing/render";
+import { DAY_AND_THREE_HOURS, expectDaysIn, expectInOrder, html, text } from "../../testing/render";
 import { DEFAULT_STREAM, STREAMS, type Stream } from "../../fixtures/streams";
 import { IDLE_STREAMS, LIVE_DOWN, LIVE_IDLE, LIVE_NOW } from "./fixtures";
 import { LiveDown, LiveIdle, liveNews, LiveNow } from "./Live";
@@ -155,6 +155,7 @@ describe("nothing live", () => {
   test("a series days away counts them, and with none to come and none played the stream's place and the scorebug are empty", () => {
     const away = { ...LIVE_IDLE.next!, countdown: { days: 3, hours: 2, minutes: 5 } };
     expect(text(<LiveIdle {...LIVE_IDLE} next={away} picker={idlePicker} />)).toContain("3d2h5m");
+    expectDaysIn(html(<LiveIdle {...LIVE_IDLE} next={{ ...away, countdown: DAY_AND_THREE_HOURS }} picker={idlePicker} />));
     const none = text(<LiveIdle {...LIVE_IDLE} next={undefined} last={undefined} picker={idlePicker} />);
     expect(none).not.toContain("Next");
     expect(none).not.toContain("Last series");

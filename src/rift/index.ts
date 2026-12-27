@@ -6,6 +6,7 @@ export { EmptySquad } from "./EmptySquad";
 export { RiftMap } from "./RiftMap";
 export { WeekRift, type PlannedStarter, type WeekStarter } from "./WeekRift";
 export { RoleIcon } from "./RoleIcon";
+export { RoleStrip } from "./RoleStrip";
 export {
   BENCH_SLOTS,
   flexPlays,
@@ -36,10 +37,9 @@ export {
   ROLE_NAME,
   ROLE_PLURAL,
   SLOTS_VIEW,
+  SORT_CHOICES,
   SORT_WORDS,
-  sortLabel,
   SQUAD_WORDS,
-  teamLabel,
   VIEWS,
   type SortKey,
 } from "./words";

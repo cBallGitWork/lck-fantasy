@@ -10,7 +10,7 @@ import { blocks, follows } from "./following/followTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
 import { overallGroups } from "./leagues/groupsTable";
-import { leagueEntries, leagueRemovals, leagues } from "./leagues/leagueTables";
+import { leagueEntries, leagueRemovals, leagueRows, leagues, leagueTableBuilds } from "./leagues/leagueTables";
 import { literals } from "./helpers";
 import { wrongCodes } from "./leagues/wrongCodes";
 import { accountWrites, invites, managers } from "./signIn/managerTables";
@@ -249,6 +249,8 @@ export default defineSchema({
   leagues,
   leagueEntries,
   leagueRemovals,
+  leagueTableBuilds,
+  leagueRows,
   wrongCodes, // convex/leagues/wrongCodes.ts
   /** A gameweek's figures over every manager whose team scores in it, for the pages to read in one row
    *  (convex/gameweeks/weekFigures.ts): counted at its deadline, and again each time its points are stored.

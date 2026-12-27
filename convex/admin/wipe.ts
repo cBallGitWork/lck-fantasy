@@ -49,6 +49,9 @@ type Step = () => Promise<number>;
 const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   // First, so no league table counts a week whose points are going.
   () => unmarkPoints(ctx, season),
+  // Before the entries, so no kept table names one that's gone.
+  async () => clearRows(ctx, await ctx.db.query("leagueRows").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("leagueTableBuilds").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   () => clearEntries(ctx, season),
   () => clearLeagues(ctx, season),
   async () => clearRows(ctx, await ctx.db.query("cheers").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),

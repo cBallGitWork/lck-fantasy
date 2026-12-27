@@ -9,7 +9,7 @@ import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
-import { unplayed } from "./finishWeek";
+import { unplayed } from "./listedSeries";
 import { patchGameweek } from "./gameweek.setup";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, loadSecondSeries, settleAll, T1_SQUAD, world, type Row } from "./pointsStore.fixture";

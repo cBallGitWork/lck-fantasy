@@ -4,7 +4,7 @@ import { HEADS, plural, weekOfSeason } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
 
 /** The section's tabs, by id. */
-export const TABS = ["Sim", "Alerts", "Report", "Lines"] as const;
+export const TABS = ["Sim", "Alerts", "Report", "Lines", "TopUps"] as const;
 export type AdminTab = (typeof TABS)[number];
 
 /** The word each tab shows. */
@@ -13,6 +13,7 @@ export const TAB_NAMES: Record<AdminTab, string> = {
   Alerts: "Alerts",
   Report: "Report",
   Lines: "Cheer lines",
+  TopUps: "Top-ups",
 };
 
 export const WORDS = {
@@ -111,4 +112,14 @@ export const WORDS = {
   weight: "Weight",
   addLine: "Add line",
   added: "Added, waiting for approval.",
+  /** `Next: Week 3, deadline Wed 20 Jan 7:45am`. */
+  nextWeek: (gameweek: number, deadline: string) => `Next: ${weekOfSeason(gameweek)}, deadline ${deadline}`,
+  noDeadlineLeft: "Every deadline has passed.",
+  /** `Top up Week 3`. */
+  topUp: (gameweek: number) => `Top up ${weekOfSeason(gameweek)}`,
+  topUpTitle: (gameweek: number) => `Top up ${weekOfSeason(gameweek)}?`,
+  topUpLine: (gameweek: number) => `Every manager's free transfers go up to the cap for ${weekOfSeason(gameweek)}. It can't be undone.`,
+  /** `Week 3 topped up.` */
+  toppedUpWeek: (gameweek: number) => `${weekOfSeason(gameweek)} topped up.`,
+  toppedUp: "Topped up",
 } as const;

@@ -34,9 +34,6 @@ export const DEADLINE_AT = WEEK4_DEADLINE.at;
 /** The zone the picture's browser reports. */
 export const BROWSER_ZONE = "Europe/London";
 
-/** The zones a manager may pick, until the backend gives the full list. */
-export const ZONES = ["Europe/London", "Europe/Paris", "America/New_York", "America/Los_Angeles", "Asia/Seoul", "Australia/Sydney"];
-
 /** The countries a manager may pick, until the backend gives the full list. */
 export { COUNTRIES } from "../../../shared/countries";
 

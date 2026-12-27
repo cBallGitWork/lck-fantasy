@@ -122,6 +122,8 @@ describe("Settings, each tab as its picture draws it", () => {
     expect(out).not.toContain("KST");
     expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
     expect(out).toMatch(/aria-pressed="true">Device</);
+    // Every zone the browser knows follows the browser's, a select finding one as its name is typed (spec/12).
+    expectInOrder(out, ["Browser · Europe/London", '<option value="Europe/Berlin">', '<option value="Europe/Madrid">', '<option value="Europe/Warsaw">']);
   });
 
   test("Theme offers Device and Dark; Light waits for its palette (Craig, 1 Dec 2026, on #585; SM-060)", () => {

@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce, type SaveOutcome } from "../../parts";
+import { browserZone, knownZones, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce, type SaveOutcome } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { REGION } from "../../../shared/region";
-import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
+import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
 import {
   canSave,
   changedFields,
@@ -50,7 +50,7 @@ export function Settings({
   deadlineAt = DEADLINE_AT,
   reminderHours = REMINDER_HOURS,
   browserZone: zoneAtStart,
-  zones = ZONES,
+  zones = knownZones(),
   countries = COUNTRIES,
   deleteRows = DELETE_ROWS,
   firstTab = "Team",

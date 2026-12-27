@@ -1,7 +1,7 @@
 // A two-region manager's profile top (spec/16, Profile and following; approved/regions/profile-top.html): a half for each
 // region they play, from the server's list of their teams. Pure, so it is tested without a deployment.
 import type { ManagerRegion } from "../../../convex/profile/regions";
-import type { Standings } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import { REGION_KEY, SITE_REGIONS } from "../../../shared/region";
 import type { Standing } from "../../parts";
 import { PATHS } from "../../paths";
@@ -42,7 +42,7 @@ function played(regions: readonly ManagerRegion[], site: readonly SiteRegion[]) 
 export function halvesOf(
   regions: readonly ManagerRegion[],
   here: Standing,
-  tableOf: (league: string) => Standings | null | undefined,
+  tableOf: (league: string) => TablePage | null | undefined,
   { site = SITE_REGIONS, shown = REGION_KEY }: Where = {},
 ): RegionHalf[] | undefined {
   const teams = played(regions, site);
@@ -52,13 +52,13 @@ export function halvesOf(
     if (region.key === shown) return { ...half, overall: here };
     const table = team.overall === null ? null : tableOf(team.overall);
     const row = rowOf(table, team.entry);
-    return { ...half, overall: { tier: tierOf(row, table?.rows.length ?? 0, region.tierCutoffs), rank: row?.rank ?? null, move: row?.move ?? null }, href: profileIn(region, team.entry) };
+    return { ...half, overall: { tier: tierOf(row, table?.size ?? 0, region.tierCutoffs), rank: row?.rank ?? null, move: row?.move ?? null }, href: profileIn(region, team.entry) };
   });
 }
 
-/** Each other region's Overall, as the tables read them. */
+/** Each other region's Overall, as the tables read them, with the manager's row there. */
 export const otherOveralls = (regions: readonly ManagerRegion[] | undefined, { site = SITE_REGIONS, shown = REGION_KEY }: Where = {}) =>
-  played(regions ?? [], site).flatMap(({ region, team }) => (region.key === shown || team.overall === null ? [] : [{ id: team.overall, season: region.season }]));
+  played(regions ?? [], site).flatMap(({ region, team }) => (region.key === shown || team.overall === null ? [] : [{ id: team.overall, season: region.season, entry: team.entry }]));
 
 /** Where a manager with no team in the region shown opens: their team in another this site opens (spec/16: from the LCK,
  *  an LEC-only manager opens on their LEC team). None where they play none. */

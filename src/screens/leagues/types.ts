@@ -79,7 +79,7 @@ export interface StandingRow {
   tier?: Tier;
 }
 
-/** One table: runs of consecutive rows, a gap (`⋯`) between runs (`firstPage`), and how many pages it holds. */
+/** One table: runs of consecutive rows, a gap (`⋯`) between runs (`firstPageRanks`), and how many pages it holds. */
 export interface Standings {
   runs: StandingRow[][];
   pages: number;

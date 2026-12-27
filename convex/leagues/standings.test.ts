@@ -6,7 +6,8 @@ import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { signedInAs } from "../test.setup";
 import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import { keepGroups } from "./overallGroups";
-import type { Standings, TableGroup } from "./standings";
+import type { Standings } from "./standings";
+import type { TableGroup } from "./tabs";
 import { LEC_2027, as, entryOf, make, newEntry, passDeadlines, store, world, type T } from "./store.setup";
 
 const standings = api.leagues.standings.leagueStandings;

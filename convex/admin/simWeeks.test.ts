@@ -61,7 +61,11 @@ test("two weeks of Next day score every manager once a week, and Overall's total
     expect(new Set(week.map((row) => row.entry)).size).toBe(MANAGERS);
     expect(week.some((row) => row.points > 0)).toBe(true);
   }
-  const table = await t.query(api.leagues.standings.leagueStandings, { competition: SIM_PLAN.league, year: SIM_PLAN.year, league: overall });
-  expect(table!.rows).toHaveLength(MANAGERS);
-  for (const { entry, total } of table!.rows) expect(total).toBe(sum(points.filter((row) => row.entry === entry).map((row) => row.points)));
+  // The table kept as each week's points were stored, read a page at a time.
+  const pageOf = async (page: number) => (await t.query(api.leagues.tablePage.leagueTablePage, { competition: SIM_PLAN.league, year: SIM_PLAN.year, league: overall, page }))!;
+  const first = await pageOf(1);
+  expect(first.size).toBe(MANAGERS);
+  const ranked = [first, await pageOf(2), await pageOf(3)].flatMap((page) => page.runs.flat());
+  expect(ranked.map((row) => row.rank)).toEqual(Array.from({ length: MANAGERS }, (_, i) => i + 1));
+  for (const { entry, total } of ranked) expect(total).toBe(sum(points.filter((row) => row.entry === entry).map((row) => row.points)));
 }, 600_000);

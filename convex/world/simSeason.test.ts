@@ -8,10 +8,10 @@ import { modules } from "../test.setup";
 import { OE_2025_GAMES } from "../../tests/support/oe2025";
 import { OE_2026_GAMES, OE_2026_ROWS } from "../../tests/support/oe2026";
 import { oeGames, type OeRow } from "../feeds/oraclesElixir";
-import { LCK_2026_SIM, SIM_PLAN, simIds, simRows, simSeasonFile, stageOf } from "./simSeason";
+import { LCK_2026_SIM, SIM_PLAN, SIM_SCHEDULE, simIds, simRows, simSeasonFile, stageOf } from "./simSeason";
 import { splitPrices } from "./simPrices";
 import lckTeams from "../../data/lck/teams.json";
-import { MS_PER_MINUTE } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
 
 const SIM_ROWS = simRows(SIM_PLAN, OE_2026_ROWS);
 const SIM_GAMES = oeGames(SIM_ROWS, SIM_PLAN.league);
@@ -20,7 +20,7 @@ const weeksOf = (stage: string) => LCK_2026_SIM.gameweeks.filter((gw) => gw.stag
 
 describe("simSeasonFile", () => {
   test("data/lck/2026/season-2026.json is what the plan and the rows make", async () => {
-    await expect(`${JSON.stringify(simSeasonFile(SIM_PLAN, OE_2026_GAMES, OE_2025_GAMES), null, 2)}\n`).toMatchFileSnapshot("../../data/lck/2026/season-2026.json");
+    await expect(`${JSON.stringify(simSeasonFile(SIM_PLAN, OE_2026_GAMES, OE_2025_GAMES, SIM_SCHEDULE), null, 2)}\n`).toMatchFileSnapshot("../../data/lck/2026/season-2026.json");
   });
 
   test("2026 laid out as 2027: Split 1 with Road to MSI, Split 2 with Legend and Rise and the playoffs, one LCK week a gameweek", () => {
@@ -38,12 +38,19 @@ describe("simSeasonFile", () => {
     expect(new Date(Math.min(...SIM_GAMES.map((g) => g.startedAt))).toISOString().slice(0, 10)).toBe("2026-04-01");
   });
 
-  test("each deadline falls 15 minutes before its week's first game", () => {
+  test("each deadline falls 15 minutes before its week's first scheduled series, not its first game's actual start (spec/15, The clock; SC-148)", () => {
     for (const gw of LCK_2026_SIM.gameweeks) {
       const deadline = Date.parse(gw.deadline);
-      const firstAfter = Math.min(...SIM_GAMES.map((g) => g.startedAt).filter((at) => at > deadline));
-      expect(firstAfter - deadline, `gameweek ${gw.number}`).toBe(DEADLINE_BEFORE_MS);
+      const firstScheduled = Math.min(...SIM_SCHEDULE.filter((at) => at > deadline));
+      expect(firstScheduled - deadline, `gameweek ${gw.number}`).toBe(DEADLINE_BEFORE_MS);
+      expect(SIM_GAMES.some((g) => g.startedAt <= deadline && g.startedAt > deadline - MS_PER_DAY), `a game before gameweek ${gw.number}'s deadline`).toBe(false);
     }
+    // Week 1's first game started at 17:11:43 KST; its series was scheduled for 17:00.
+    expect(LCK_2026_SIM.gameweeks[0]!.deadline).toBe("2026-04-01T07:45:00.000Z");
+  });
+
+  test("a week with games but no scheduled series is refused", () => {
+    expect(() => simSeasonFile(SIM_PLAN, SIM_GAMES, OE_2025_GAMES, [])).toThrow(/has no scheduled series/);
   });
 
   test("knockouts loosen: 3 per team, ₩110m; every other stage 2 per team, ₩100m; none has unlimited transfers", () => {

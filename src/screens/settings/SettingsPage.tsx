@@ -13,6 +13,7 @@ import {
   Tabs,
   timeIn,
   ViewToggle,
+  Warning,
 } from "../../parts";
 import { teamName } from "../../fixtures/week3";
 import { CappedInput, Pick, Row, TEAM_OPTIONS, Value } from "./form";
@@ -50,13 +51,17 @@ interface SettingsProps {
   onChange: (patch: Partial<SettingsValues>) => void;
   onReset: () => void;
   onSave: () => void;
+  /** Why the server refused the last save, until the draft changes. */
+  refused?: string;
   account: Account;
-  /** The first deadline has passed: favourite team and country no longer change. */
+  /** The first deadline has passed: the favourite team no longer changes. */
   locked: boolean;
+  /** The country no longer changes: the earliest first deadline of the manager's teams has passed. */
+  countryLocked: boolean;
   /** The season's cap on the team name (spec/12). */
   nameMax: number;
-  /** The next deadline, as an instant. */
-  deadlineAt: string;
+  /** The next deadline, as an instant; null once every one has passed. */
+  deadlineAt: string | null;
   /** How many hours before a deadline the reminder email goes. */
   reminderHours: number;
   browserZone: string;
@@ -77,7 +82,7 @@ interface SettingsProps {
  * opens from the team's name in the top bar, which carries the rule and shows the saved name.
  */
 export function SettingsPage(props: SettingsProps) {
-  const { tab, onTab, saved, draft, changed, onReset, onSave } = props;
+  const { tab, onTab, saved, draft, changed, onReset, onSave, refused } = props;
   const dirty = dirtyTabs(changed);
   // A tab holding an unsaved change carries a dot after its word (What binds 3).
   const tabLabel = (t: SettingsTab) => (
@@ -105,6 +110,7 @@ export function SettingsPage(props: SettingsProps) {
       </div>
       {changed.length > 0 && (
         <div className="settings__save">
+          {refused !== undefined && <Warning className="settings__save-refused">{refused}</Warning>}
           <div className="settings__save-in">
             <div className="settings__save-group">
               <span className="settings__save-line">
@@ -131,7 +137,7 @@ export function SettingsPage(props: SettingsProps) {
  * Team: name, favourite team, country. Once `locked`, the last two are each their one value, the crest or the flag and
  * the name, with the lock line under the label; before then each is picked from a list.
  */
-function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps) {
+function TeamTab({ draft, onChange, locked, countryLocked, nameMax, countries }: SettingsProps) {
   return (
     <section>
       <Row label={WORDS.teamName}>
@@ -146,8 +152,8 @@ function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps)
           </Pick>
         )}
       </Row>
-      <Row label={WORDS.country} locked={locked}>
-        {locked ? (
+      <Row label={WORDS.country} locked={countryLocked}>
+        {countryLocked ? (
           <Value mark={<Flag country={draft.country} className="settings__flag" />}>{draft.country}</Value>
         ) : (
           <Pick>
@@ -162,16 +168,17 @@ function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps)
 /** Display: time zone, with the next deadline in it; theme. */
 function DisplayTab({ draft, onChange, browserZone, zones, deadlineAt }: SettingsProps) {
   const zoneOptions = [{ value: BROWSER, label: browserZoneLabel(browserZone) }, ...plainOptions(zones)];
-  const deadline = timeIn(deadlineAt, zoneOf(draft.timeZone, browserZone));
   return (
     <section>
       <Row label={WORDS.timeZone}>
         <Pick>
           <Select label={WORDS.timeZone} value={draft.timeZone} options={zoneOptions} onChange={(timeZone) => onChange({ timeZone })} />
         </Pick>
-        <p className="settings__sub">
-          <Deadline {...deadline} />
-        </p>
+        {deadlineAt !== null && (
+          <p className="settings__sub">
+            <Deadline {...timeIn(deadlineAt, zoneOf(draft.timeZone, browserZone))} />
+          </p>
+        )}
       </Row>
       <Row label={WORDS.theme}>
         <ViewToggle<ThemeChoice> label={WORDS.theme} options={THEME_OPTIONS} chosen={draft.theme} onChoose={(theme) => onChange({ theme })} />

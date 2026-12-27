@@ -1,0 +1,42 @@
+import { useMutation, useQuery } from "convex/react";
+import { api } from "../../../convex/_generated/api";
+import type { SettingsRefusal } from "../../../convex/settings/page";
+import { REGION_SEASON } from "../../../shared/region";
+import { browserZone, LoadingPage, savedOrRefused, useSignIn } from "../../parts";
+import { ZONES } from "./fixtures";
+import { Settings } from "./SettingsForm";
+import { accountOf, refusedLine, savedOf, sentOf, zonesWith } from "./server";
+import { keptTheme, zoneOf } from "./settings";
+import { SAVE_FAILED } from "./words";
+
+/**
+ * Settings on the server (spec/12, Settings): what the manager has saved, read from the server, and Save as
+ * `saveSettings`, which says Saved only once the server has; refused, the save bar says why, a write limit with when to
+ * try again in the manager's zone (#650).
+ */
+export function ServerSettings() {
+  const { signedIn, signOut } = useSignIn();
+  const mine = useQuery(api.settings.page.mySettings, signedIn ? REGION_SEASON : "skip");
+  const saveSettings = useMutation(api.settings.page.saveSettings);
+  if (!mine) return <LoadingPage page="settings" />;
+  const zone = browserZone();
+  const saved = savedOf(mine, keptTheme());
+  const otherTeam = mine.otherTeams[0];
+  return (
+    <Settings
+      saved={saved}
+      account={accountOf(mine)}
+      locked={mine.favouriteTeamLocked}
+      countryLocked={mine.countryLocked}
+      nameMax={mine.nameMax}
+      deadlineAt={mine.deadline === null ? null : new Date(mine.deadline).toISOString()}
+      browserZone={zone}
+      zones={zonesWith(ZONES, saved.timeZone)}
+      onSave={(values) =>
+        savedOrRefused<SettingsRefusal>(() => saveSettings({ ...REGION_SEASON, ...sentOf(values) }), (refusal) => refusedLine(refusal, zoneOf(saved.timeZone, zone)), SAVE_FAILED)
+      }
+      onSignOut={signOut}
+      {...(otherTeam !== undefined && { otherTeam })}
+    />
+  );
+}

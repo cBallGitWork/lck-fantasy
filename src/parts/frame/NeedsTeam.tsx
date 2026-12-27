@@ -20,6 +20,7 @@ const TEAM_PAGES = {
   points: { screen: "points", active: "points" },
   live: { screen: "live", active: "live" },
   following: { screen: "following" },
+  settings: { screen: "settings" },
 } as const satisfies Partial<Record<ScreenKey, { screen: string; active?: TopBarItem }>>;
 
 type TeamPage = keyof typeof TEAM_PAGES;

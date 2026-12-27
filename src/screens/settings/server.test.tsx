@@ -1,0 +1,148 @@
+// @vitest-environment node
+// Settings on a deployment (spec/12, Settings): the manager's own settings read from the server, what Save sends, and
+// Saved said only once the server has saved; a refusal says why, a write limit with when to try again (#650).
+import { getFunctionName, type FunctionReference } from "convex/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { MS_PER_HOUR } from "../../../shared/time";
+import { NO_SIGN_IN, VIEW_KEYS } from "../../parts";
+import { PATHS } from "../../paths";
+import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
+import { keptStorage, stubStorage } from "../../testing/storage";
+import { BROWSER_ZONE, DEADLINE_AT, DRAFT, SAVED, ZONES } from "./fixtures";
+import { Settings } from "./index";
+import { accountOf, refusedLine, savedOf, sentOf, zonesWith, type MySettings } from "./server";
+import { BROWSER } from "./settings";
+import { SAVE_FAILED } from "./words";
+
+const server = vi.hoisted(() => ({ mine: undefined as unknown }));
+vi.mock("convex/react", async (actual) => ({
+  ...(await actual<typeof import("convex/react")>()),
+  useQuery: (query: FunctionReference<"query">, args: unknown) => {
+    if (args === "skip") return undefined;
+    return getFunctionName(query).endsWith(":hasTeam") ? true : server.mine;
+  },
+  useMutation: () => async () => null,
+}));
+
+/** What the page hands its save bar: Save as pressed. */
+const page = vi.hoisted(() => ({ onSave: (): void => {} }));
+vi.mock("./SettingsPage", async (actual) => {
+  const real = await actual<typeof import("./SettingsPage")>();
+  return {
+    ...real,
+    SettingsPage: (props: Parameters<typeof real.SettingsPage>[0]) => {
+      page.onSave = props.onSave;
+      return <real.SettingsPage {...props} />;
+    },
+  };
+});
+
+const MINE: MySettings = {
+  teamName: "Sam's Nine",
+  favouriteTeam: "GEN",
+  country: "South Korea",
+  timeZone: "Asia/Seoul",
+  deadlineReminder: true,
+  weeklyRecap: false,
+  favouriteTeamLocked: false,
+  countryLocked: true,
+  nameMax: 20,
+  deadline: Date.parse(DEADLINE_AT),
+  email: "sam@example.com",
+  provider: "discord",
+  otherTeams: ["Sam's EU Nine"],
+};
+
+let storage: ReturnType<typeof keptStorage>;
+beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
+afterAll(() => vi.unstubAllEnvs());
+beforeEach(() => {
+  storage = keptStorage();
+  stubStorage(storage as Storage);
+  server.mine = MINE;
+});
+
+describe("the page on a deployment", () => {
+  test("shows what the manager saved, the country locked alone, and the sign-in's email", async () => {
+    const out = plain(await htmlAt(PATHS.settings, { ...NO_SIGN_IN, signedIn: true }));
+    expectInOrder(out, ["Settings", "Team name", "Favourite team", "Country", "Locked since your first week", "South Korea"]);
+    expect(await htmlAt(PATHS.settings, { ...NO_SIGN_IN, signedIn: true })).toContain(`value="Sam&#x27;s Nine"`);
+  });
+
+  test("loads, with no made-up team, until the server answers", async () => {
+    server.mine = undefined;
+    const out = plain(await htmlAt(PATHS.settings, { ...NO_SIGN_IN, signedIn: true }));
+    expect(out).not.toContain("Baron Steal");
+    expect(out).not.toContain("Team name");
+  });
+});
+
+describe("the server's settings as the page's, and back", () => {
+  test("the browser's zone is none on the server; the theme stays in this browser and no banner is sent", () => {
+    const saved = savedOf(MINE, "Dark");
+    expect(saved).toMatchObject({ teamName: "Sam's Nine", favouriteTeam: "GEN", timeZone: "Asia/Seoul", theme: "Dark", deadlineReminder: true });
+    expect(sentOf(saved)).toEqual({ teamName: "Sam's Nine", favouriteTeam: "GEN", country: "South Korea", timeZone: "Asia/Seoul", deadlineReminder: true, weeklyRecap: false });
+    expect(savedOf({ ...MINE, timeZone: null }, "Device").timeZone).toBe(BROWSER);
+    expect(sentOf({ ...saved, timeZone: BROWSER }).timeZone).toBeNull();
+  });
+
+  test("a saved zone the list lacks is offered, so the picker shows it", () => {
+    expect(zonesWith(ZONES, "Asia/Tokyo")).toEqual([...ZONES, "Asia/Tokyo"]);
+    expect(zonesWith(ZONES, "Asia/Seoul")).toEqual(ZONES);
+    expect(zonesWith(ZONES, BROWSER)).toEqual(ZONES);
+  });
+
+  test("the Account tab names the provider; an account with no sign-in is said, not drawn", () => {
+    expect(accountOf(MINE)).toEqual({ email: "sam@example.com", provider: "Discord" });
+    expect(() => accountOf({ ...MINE, email: null })).toThrow("no email");
+  });
+});
+
+describe("Save", () => {
+  test("the write limit says when to try again, in the manager's zone (#650)", () => {
+    const retryAt = Date.parse(DEADLINE_AT);
+    expect(refusedLine({ rule: "tooManyWrites", kind: "saves", retryAt }, "Europe/London")).toBe("Not saved. Too many saves. Try again Wed 7:45am.");
+    expect(refusedLine({ rule: "tooManyWrites", kind: "saves", retryAt: retryAt + MS_PER_HOUR }, "Asia/Seoul")).toBe("Not saved. Too many saves. Try again Wed 5:45pm.");
+  });
+
+  test("each refusal says why; one the page has no words for is logged and said as a failure", () => {
+    expect(refusedLine({ rule: "favouriteTeamFixed" }, BROWSER_ZONE)).toBe("Not saved. Your favourite team is locked.");
+    expect(refusedLine({ rule: "nameTooLong", max: 20 }, BROWSER_ZONE)).toBe("Not saved. Names are 20 characters at most.");
+    const logged = vi.spyOn(console, "error").mockImplementation(noop);
+    expect(refusedLine({ rule: "unknownCountry", country: "Korea" }, BROWSER_ZONE)).toBe(SAVE_FAILED);
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
+  });
+
+  test("a refused save keeps nothing, not even the theme; a saved one keeps the theme in this browser", async () => {
+    const draft = { ...DRAFT, theme: "Dark" as const };
+    const sent: unknown[] = [];
+    html(<Settings saved={SAVED} draft={draft} browserZone={BROWSER_ZONE} onSave={async (values) => (sent.push(values), { refused: "Not saved. Your country is locked." })} />);
+    page.onSave();
+    await vi.waitFor(() => expect(sent).toEqual([draft]));
+    expect(storage.getItem(VIEW_KEYS.theme)).toBeNull();
+
+    html(<Settings saved={SAVED} draft={draft} browserZone={BROWSER_ZONE} onSave={async () => ({ saved: true })} />);
+    page.onSave();
+    await vi.waitFor(() => expect(storage.getItem(VIEW_KEYS.theme)).not.toBeNull());
+  });
+
+  test("a second press while a save is on its way sends nothing", async () => {
+    let sends = 0;
+    html(<Settings saved={SAVED} draft={DRAFT} browserZone={BROWSER_ZONE} onSave={() => (sends++, new Promise(noop))} />);
+    page.onSave();
+    page.onSave();
+    await vi.waitFor(() => expect(sends).toBe(1));
+  });
+});
+
+test("a refusal shows over the save bar, as Pick Team's (spec/12)", async () => {
+  const { SettingsPage } = await vi.importActual<typeof import("./SettingsPage")>("./SettingsPage");
+  const props = {
+    tab: "Team" as const, onTab: noop, saved: SAVED, draft: DRAFT, changed: ["teamName" as const], onChange: noop, onReset: noop, onSave: noop,
+    account: { email: "a@b.c", provider: "Google" as const }, locked: false, countryLocked: false, nameMax: 20, deadlineAt: DEADLINE_AT, reminderHours: 24,
+    browserZone: BROWSER_ZONE, zones: ZONES, countries: [], onSignOut: noop, onDownload: noop, onDelete: noop, region: "LCK",
+  };
+  expectInOrder(plain(html(<SettingsPage {...props} refused="Not saved. Too many saves. Try again Wed 7:45am." />)), ["Not saved. Too many saves. Try again Wed 7:45am.", "1 change: team name", "Save"]);
+  expect(plain(html(<SettingsPage {...props} />))).not.toContain("Not saved");
+});

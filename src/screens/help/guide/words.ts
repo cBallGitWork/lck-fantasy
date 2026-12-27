@@ -1,18 +1,17 @@
 // Help's guide, every word of it: the intro, the pages the Help menu steps through, and the
 // glossary (spec/12, Help).
-import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP, TEAMS } from "../../../fixtures/week3";
+import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { plural } from "../../../parts";
-import { REGION, SEASON_DATA } from "../../../../shared/region";
+import { REGION, SEASON_DATA, SPLIT_COUNT } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
-import { BANK_CAP, BENCH, BUDGET, FREE_PER_WEEK, STARTERS } from "../facts";
-import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "../words";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_PICK, FREE_PER_WEEK, OVERALL_SPLITS, STARTERS } from "../facts";
+import { BUFF_PLAY, CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "../words";
 
 export const INTRO = {
   big: `Flol is a free fantasy game where you pick real ${REGION.name} players, from ${SEASON_DATA.competition.region}'s League of Legends league, and score points from how they play in their actual games.`,
   rest: "You start by building a squad, choosing your starters, picking a Captain each week, and then managing your team across the whole season. You play against everyone else on Flol, and you can make leagues to take on your friends.",
 };
 
-const TEAM_COUNT = Object.keys(TEAMS).length;
 /** The made-up week a hit is shown on. */
 const HIT_EXAMPLE_WEEK = 48;
 
@@ -42,8 +41,7 @@ export const GUIDE: readonly Item[] = [
       { p: `A Flol week is one ${REGION.name} week. Week 1, Week 2 and so on.` },
       {
         facts: [
-          ["Days", "Usually Wednesday to Sunday"],
-          ["Series", `Each of the ${TEAM_COUNT} teams plays two, at about 5:00pm and 7:30pm Korea time. A series is two teams playing best of 3 games, or best of 5 in the playoffs.`],
+          ["Series", "Each team plays one or two. A series is two teams playing best of 3 games, or best of 5 in the playoffs. Home shows each one in your own time."],
           ["Deadline", `${DEADLINE_RULE} Save your changes by then. Home shows it in your own time.`],
           ["Points", "Go up live during the games, and are final about 3 hours after each series"],
         ],
@@ -87,7 +85,7 @@ export const GUIDE: readonly Item[] = [
     blocks: [
       { p: `Your Captain is your biggest call each week, because his points count ${CAPTAIN_TIMES}. Tap a starter on Pick Team, press Make Captain, then save.` },
       { p: "Pick someone who is very likely to play and who usually scores well. There's no vice-captain, so if your Captain plays no games that week, nobody gets the extra points." },
-      { ex: `Say you captain Chovy and he scores ${CAPTAIN_EXAMPLE}. He gives you ${captained(CAPTAIN_EXAMPLE)}: ${CAPTAIN_EXAMPLE} × ${CAPTAIN_MULTIPLIER} is ${CAPTAIN_EXAMPLE * CAPTAIN_MULTIPLIER}, and anything after the point is dropped.` },
+      { ex: `Say you captain ${CAPTAIN_PICK.name} and he scores ${CAPTAIN_EXAMPLE}. He gives you ${captained(CAPTAIN_EXAMPLE)}: ${CAPTAIN_EXAMPLE} × ${CAPTAIN_MULTIPLIER} is ${CAPTAIN_EXAMPLE * CAPTAIN_MULTIPLIER}, and anything after the point is dropped.` },
     ],
   },
   {
@@ -119,7 +117,7 @@ export const GUIDE: readonly Item[] = [
     blocks: [
       { p: "Buffs are for big weeks. You get each one once a split, and can play only one in any week." },
       { table: "buffs" },
-      { p: "Play them on Pick Team; you can cancel one until the deadline." },
+      { list: BUFFS.map((buff) => BUFF_PLAY[buff]) },
     ],
   },
   {
@@ -157,10 +155,10 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
   {
     group: "The week",
     terms: [
-      ["Week", `One ${REGION.name} week, usually Wednesday to Sunday. Most teams play two series in it, and your players score for what they do in them.`],
+      ["Week", `One ${REGION.name} week. Each team plays one or two series in it, and your players score for what they do in them.`],
       ["Deadline", `${DEADLINE_RULE} Make your changes before it.`],
       ["Series", `Two ${REGION.name} teams playing best of 3 or best of 5 games.`],
-      ["Split", `Half of the ${REGION.name} season. Buffs reset each split.`],
+      ["Split", `One of the ${REGION.name} season's ${SPLIT_COUNT} parts. Buffs reset each split.`],
       ["Playoffs", `The knockout end of a split, with a bigger budget and up to ${KNOCKOUT_TEAM_CAP} players from one team.`],
     ],
   },
@@ -199,7 +197,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
     terms: [
       ["Price change", "When a player's price goes up or down, once a week at the deadline."],
       ["Overall", "The league with everyone in it."],
-      ["Legend and Rise", "The top and bottom halves of Overall in Split 2."],
+      ...(OVERALL_SPLITS ? [["Legend and Rise", "The top and bottom halves of Overall in the second split."] as const] : []),
       ["Tier", "Your place in Overall, shown as a League of Legends tier from Iron to Challenger."],
     ],
   },

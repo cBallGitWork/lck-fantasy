@@ -32,7 +32,7 @@ export interface Transfer {
 }
 
 /** The smallest amount a sale's half rise counts in: ₩0.1m, as money is shown to one decimal. */
-const SALE_UNIT = WON_PER_M / 10;
+export const SALE_UNIT = WON_PER_M / 10;
 
 /** What a pick sells for, as in FPL (spec/02, Selling; Craig, 8 Dec 2026): his buying price plus
  *  half of any rise since, rounded down to ₩0.1m, so each ₩0.2m step up gives ₩0.1m; a fall is taken

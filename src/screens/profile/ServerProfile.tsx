@@ -7,7 +7,7 @@ import type { ManagerRegion } from "../../../convex/profile/regions";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, Loading, NoSuchPage, PageFrame, savedOrRefused, useFocusOnceLoaded, useSignIn, useToast } from "../../parts";
 import { PATHS } from "../../paths";
-import { useSeasonTables } from "../../server/leagues";
+import { useLeagueRanks } from "../../server/leagues";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
 import type { FollowState } from "./fixtures";
@@ -41,8 +41,8 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
   // An address naming nobody plays in no region.
   const regions = played === null ? NO_REGIONS : played;
   // The manager's leagues here, and each other region's Overall for its half.
-  const leagues = useMemo(() => [...(profile?.leagues ?? []), ...otherOveralls(regions)], [profile?.leagues, regions]);
-  const tableOf = useSeasonTables(leagues);
+  const leagues = useMemo(() => [...(profile?.leagues ?? []).map((league) => ({ ...league, entry: profile!.entry })), ...otherOveralls(regions)], [profile, regions]);
+  const tableOf = useLeagueRanks(leagues);
 
   const entry = profile?.entry;
   const state = useQuery(api.following.page.followState, signedIn && entry ? { entry } : "skip");

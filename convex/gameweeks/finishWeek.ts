@@ -15,17 +15,18 @@ import { errorText } from "../helpers";
 import { keepMoves } from "../following/weekMoves";
 import { keepGroups } from "../leagues/overallGroups";
 import { keepFinishes } from "../leagues/seasonFinishes";
+import { keepTables } from "../leagues/tableStore";
 import { keepTierPicks } from "../leagues/tierPicksStore";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
 import { moveRun } from "../squads/priceMoveStore";
 import { requireSeasonById } from "../world/season";
-import { isFinalSeries, pairKey } from "../world/series";
+import { isFinalSeries } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
-import { sum } from "../../shared/sum";
 import { zoneDate } from "../../shared/zone";
 import { pressArg } from "./entryGameweeks";
+import { listedInWeek, unplayed } from "./listedSeries";
 import { deadlinePassed, endOf, gameweekIn, gameweekOf, gameweeksOf } from "./gameweek";
 import { everyPage, weekSeries } from "./pointsStore";
 import { addTallies, figuresOf, keepFigures, weekTally, type TallyPage } from "./weekFigures";
@@ -129,12 +130,7 @@ export const playWeekLater = internalMutation({
 async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "replays" | null> {
   const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
   if (step === null || step === "replays") return step;
-  // A count that fails never holds up the week's points: the admin is told, and the week's next step counts again.
-  try {
-    await keepTierPicks(ctx, week);
-  } catch (e) {
-    await ctx.runMutation(internal.gameweeks.finishWeek.tierPicksFailed, { ...week, error: errorText(e) });
-  }
+  await keepBeside(ctx, week, "tierPicks", () => keepTierPicks(ctx, week));
   if (step === "figures") {
     const pages = await everyPage((paginationOpts): Promise<TallyPage> => ctx.runQuery(internal.gameweeks.weekFigures.tallyPage, { ...week, paginationOpts }));
     await ctx.runMutation(internal.gameweeks.weekFigures.storeFigures, { ...week, tally: addTallies(pages) });
@@ -146,14 +142,13 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "repla
   if (endsSeason) await keepFinishes(ctx, week.season);
   if (storing.last) {
     await keepGroups(ctx, week);
-    // Only a profile's History and the cheer lines read these, so one that fails never holds up the week: the admin is told.
-    try {
-      await keepMoves(ctx, week);
-    } catch (e) {
-      await ctx.runMutation(internal.gameweeks.finishWeek.movesFailed, { ...week, error: errorText(e) });
-    }
+    // Only a profile's History and the cheer lines read these.
+    await keepBeside(ctx, week, "moves", () => keepMoves(ctx, week));
   }
-  return ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...storing, tally: addTallies(pages) });
+  const done = await ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...storing, tally: addTallies(pages) });
+  // Once the week's points are in, as the tables count only weeks whose points are all stored.
+  await keepBeside(ctx, week, "tables", () => keepTables(ctx, week.season, week.gameweek));
+  return done;
 }
 
 /** Sets a gameweek live, and says what its points are to count; null with nothing new. It waits for its
@@ -218,24 +213,30 @@ export const weekFailed = internalMutation({
   },
 });
 
-/** Overall's Captains and buffs by tier that couldn't be counted, said to the admin once a gameweek. */
-export const tierPicksFailed = internalMutation({
-  args: { ...weekArgs, error: v.string() },
-  handler: async (ctx, { season, gameweek, error }): Promise<null> => {
-    const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
-    const message = `${home.name} ${year} gameweek ${gameweek}'s Captains and buffs by tier weren't counted, so Leagues shows none; its points aren't held up, and its next step tries again: ${error}`;
-    await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), "tierPicks"], season }, home, "ever");
-    return null;
-  },
-});
+/** What a gameweek's step keeps beside its points, each of which, failing, never holds up the week: what the admin is
+ *  told it leaves. */
+const KEPT_BESIDE = {
+  tierPicks: "Captains and buffs by tier weren't counted, so Leagues shows none; its points aren't held up, and its next step tries again",
+  moves: "ranks and top and bottom scores weren't kept, so managers' History shows none and no cheer or jeer about them fits; its points aren't held up",
+  tables: "league tables weren't kept, so every page shows the ranks from before it; its points aren't held up, and its next storing tries again",
+} as const;
+const keptBeside = v.union(...Object.keys(KEPT_BESIDE).map((kept) => v.literal(kept as keyof typeof KEPT_BESIDE)));
 
-/** Each manager's ranks, move and band that couldn't be kept, said to the admin once a gameweek. */
-export const movesFailed = internalMutation({
-  args: { ...weekArgs, error: v.string() },
-  handler: async (ctx, { season, gameweek, error }): Promise<null> => {
+/** `keep` run beside a gameweek's points; one that throws is said to the admin, once a gameweek. */
+async function keepBeside(ctx: ActionCtx, week: Week, kept: keyof typeof KEPT_BESIDE, keep: () => Promise<void>): Promise<void> {
+  try {
+    await keep();
+  } catch (e) {
+    await ctx.runMutation(internal.gameweeks.finishWeek.keepingFailed, { ...week, kept, error: errorText(e) });
+  }
+}
+
+export const keepingFailed = internalMutation({
+  args: { ...weekArgs, kept: keptBeside, error: v.string() },
+  handler: async (ctx, { season, gameweek, kept, error }): Promise<null> => {
     const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
-    const message = `${home.name} ${year} gameweek ${gameweek}'s ranks and top and bottom scores weren't kept, so managers' History shows none and no cheer or jeer about them fits; its points aren't held up: ${error}`;
-    await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), "moves"], season }, home, "ever");
+    const message = `${home.name} ${year} gameweek ${gameweek}'s ${KEPT_BESIDE[kept]}: ${error}`;
+    await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), kept], season }, home, "ever");
     return null;
   },
 });
@@ -263,40 +264,6 @@ async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   const allKnown = isSim() || listed.length > 0 || at >= row.deadline + WEEK_MS;
   const counted: Counted = series.filter((one) => one.isFinal).map(({ _id, version = 0 }) => ({ series: _id, version }));
   return { season, competition, row, next, at, counted, last: allKnown && counted.length > 0 && waiting.length === 0, waiting };
-}
-
-/** A series the league page lists: its teams' codes, one not known yet null, whether it is over there, and
- *  how many of its games have been won by then. */
-interface ListedInWeek {
-  teams: (string | null)[];
-  startedAt: number;
-  over: boolean;
-  gamesWon: number;
-}
-
-/** The series the league page lists in a gameweek, by their scheduled starts. */
-async function listedInWeek(ctx: QueryCtx, { season, deadline }: Doc<"gameweeks">, next: Doc<"gameweeks"> | null): Promise<ListedInWeek[]> {
-  const rows = await ctx.db
-    .query("scheduledSeries")
-    .withIndex("by_season", (q) => q.eq("season", season).gte("startsAt", deadline).lt("startsAt", endOf(next)))
-    .collect();
-  return rows.map(({ teams, startsAt, state, wins = [] }) => ({ teams: teams ?? [null, null], startedAt: startsAt, over: state === "stopped", gamesWon: sum(wins) }));
-}
-
-/** The listed series still to be played or stored: each stored series is one listed for its pair, those
- *  left over standing for the ones listed with a team not known. One the page still has going on, or with
- *  more games won there than are stored, isn't all in: the stats file was read part-way through it. */
-export function unplayed(listed: readonly ListedInWeek[], stored: readonly { teams: readonly (string | null)[]; score: readonly number[] }[]): ListedInWeek[] {
-  const pairOf = ([one, other]: readonly (string | null)[]) => (one && other ? pairKey([one, other]) : null);
-  const left = stored.map(({ teams, score }) => ({ pair: pairOf(teams), games: sum(score) }));
-  const named = listed.filter(({ teams }) => pairOf(teams) !== null);
-  const unnamed = listed.filter(({ teams }) => pairOf(teams) === null);
-  return [...named, ...unnamed].filter(({ teams, over, gamesWon }) => {
-    const pair = pairOf(teams);
-    const i = pair === null ? left.length - 1 : left.findIndex((one) => one.pair === pair);
-    const [played] = i < 0 ? [] : left.splice(i, 1);
-    return played === undefined || !over || played.games < gamesWon;
-  });
 }
 
 /** Whether two storings count the same series at the same versions, in any order. */

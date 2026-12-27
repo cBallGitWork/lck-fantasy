@@ -6,7 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, Empty, Loading, ownOf, Toast, useAddressTab, useSignIn } from "../../parts";
 import { leagueGo, PATHS, TAB_SEARCH } from "../../paths";
-import { leagueName, useSeasonTables, useSplitStanding } from "../../server/leagues";
+import { leagueName, useLeagueRanks, useSplitStanding } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { useNote } from "./arrival";
 import { copyCode, copyLink } from "./CopyKey";
@@ -16,17 +16,17 @@ import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
-import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { FIRST_PAGE, type OverallGroup, type ScoringWeeks, type TableTab } from "./types";
 import { useSheet } from "./useSheet";
 import { WORDS } from "./words";
 
-const standingsQuery = api.leagues.standings.leagueStandings;
+const standingsQuery = api.leagues.tablePage.leagueTablePage;
 
 /**
  * The Leagues page on the server (spec/08): your leagues from `myLeagues`, each with your rank and its
- * move from its season table; the open league's table on its tab from `leagueStandings`, 50 rows a page
+ * move from its season table; the open league's table on its tab from `leagueTablePage`, a page at a time, 50 rows a page
  * as the season's data says, with that page's Captains; and Create, Join, Rename, Remove, Delete and Leave as the server's calls.
  * Anyone may read a league's table by its address; signed out, or with no team, it shows with no list.
  * A bare `/leagues` or a league's link with no team to act for goes to the front door, as Home does.
@@ -46,13 +46,13 @@ export function ServerLeagues() {
   const [pages, setPages] = useState<Record<string, number>>({});
   const [groups, setGroups] = useState<Record<string, OverallGroup>>({});
   const chosenGroup = leagueId === undefined ? undefined : ownOf(groups, leagueId);
-  const seasonTable = useSeasonTables(read?.leagues);
+  const seasonTable = useLeagueRanks(read?.leagues);
   const splitStanding = useSplitStanding(read?.leagues, seasonTable);
-  const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup) });
+  const asked = (leagueId === undefined ? undefined : ownOf(pages, leagueId)) ?? FIRST_PAGE;
+  const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup), page: asked });
   const tiered = open?.league.kind === "overall" && tab === SERVER_TABS.seasonTab;
-  const rows = open ? rowsOf(open, tiered) : [];
-  const page = Math.min((leagueId === undefined ? undefined : ownOf(pages, leagueId)) ?? FIRST_PAGE, pageOf(rows, FIRST_PAGE, PAGE_CUT).pages);
-  const shown = pageOf(rows, page, PAGE_CUT, tab);
+  const page = Math.min(asked, pagesOf(open?.size ?? 0, PAGE_CUT));
+  const shown = pageOf(open ? rowsOf(open, tiered) : [], open?.size ?? 0, PAGE_CUT, tab);
   const week = open?.week ?? null;
   // In one order, so a table that only re-sorts asks for the same Captains and keeps them on screen.
   const shownEntries = shown.runs.flat().map((row) => row.managerId as Id<"entries">).sort();
@@ -156,7 +156,7 @@ export function ServerLeagues() {
       onRetry: () => {},
       page,
       onPage: setPage,
-      onFindMe: () => setPage(pageWithMe(rows, PAGE_CUT.pageSize)),
+      onFindMe: () => setPage(pageWithMe(open, PAGE_CUT.pageSize)),
     };
     if (league.kind === "overall") {
       const onGroup = (next: OverallGroup) => {

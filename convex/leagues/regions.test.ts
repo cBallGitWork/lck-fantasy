@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { LEC_2027, as, entryOf, kinds, make, onPage, passDeadlines, passFirstDeadline, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
+import { LEC_2027, as, entryOf, keepAllTables, kinds, make, onPage, passDeadlines, passFirstDeadline, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
 import { overallSplits } from "./tables";
 import { storeTeam } from "../world/teams.fixture";
 
@@ -52,6 +52,7 @@ describe("one account, two regions (spec/16)", () => {
   test("a change of country moves both regions' country leagues, and locks at either entry's first deadline", async () => {
     const { t, craigLck, craigLec } = await twoRegions();
     await (await as(t, craigLec)).mutation(store.changeCountry, { entry: craigLec, country: "Germany" });
+    await keepAllTables(t);
     for (const entry of [craigLck, craigLec]) {
       expect((await (await as(t, entry)).query(store.leaguesOf, { entry })).filter((l) => l.kind === "country")).toMatchObject([{ country: "Germany", size: 1 }]);
     }
@@ -61,6 +62,7 @@ describe("one account, two regions (spec/16)", () => {
 
   test("an LCK and an LEC entry land in two separate Overall, country and team leagues", async () => {
     const { t, lck, lec, craigLck, craigLec } = await twoRegions();
+    await keepAllTables(t);
     const shape = async (entry: Id<"entries">) => (await (await as(t, entry)).query(store.leaguesOf, { entry })).map((l) => [l.kind, l.season, l.size]);
     expect(await shape(craigLck)).toEqual([["overall", lck, 1], ["country", lck, 1], ["team", lck, 1]]);
     expect(await shape(craigLec)).toEqual([["overall", lec, 1], ["country", lec, 1], ["team", lec, 1]]);

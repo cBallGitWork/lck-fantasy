@@ -1,6 +1,8 @@
 // A league's stored rows, read and joined: its members, a manager's membership and the leagues they're in.
+import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { SEASON_TAB } from "./tabs";
 
 /** A membership's league; a membership whose league is gone is a broken row, said so. */
 export async function leagueOf(ctx: QueryCtx, row: Doc<"leagueEntries">): Promise<Doc<"leagues">> {
@@ -22,15 +24,42 @@ export async function join(ctx: MutationCtx, league: Id<"leagues">, entry: Id<"e
   if ((await membership(ctx, league, entry)) === null) await ctx.db.insert("leagueEntries", { league, entry });
 }
 
+/** A league's table on a tab as convex/leagues/tableStore.ts last kept it, or null before it has. */
+export const builtTable = (ctx: QueryCtx, league: Id<"leagues">, tab: string) =>
+  ctx.db
+    .query("leagueTableBuilds")
+    .withIndex("by_tab", (q) => q.eq("league", league).eq("tab", tab))
+    .unique();
+
+/** Every table kept for a league gone with it, as its maker deletes it, and their rows booked to go a batch at a time,
+ *  as a league of thousands has too many for one run. */
+export async function dropTables(ctx: MutationCtx, league: Id<"leagues">): Promise<void> {
+  await ctx.scheduler.runAfter(0, internal.leagues.tableStore.dropLeagueRows, { league });
+  for (const row of await ctx.db.query("leagueTableBuilds").withIndex("by_tab", (q) => q.eq("league", league)).collect()) await ctx.db.delete(row._id);
+}
+
+/** A private league's tables kept again (convex/leagues/tableStore.ts) once a manager has joined, left or been removed,
+ *  so its table shows the change at once. */
+export const keepTablesSoon = (ctx: MutationCtx, league: Id<"leagues">) => ctx.scheduler.runAfter(0, internal.leagues.tableStore.keepLeagueTables, { league });
+
 const KIND_ORDER: Doc<"leagues">["kind"][] = ["overall", "country", "team", "private"];
 
 /** A page's order of leagues: Overall, country and team first, then the private ones. */
 export const byKind = (a: Pick<Doc<"leagues">, "kind">, b: Pick<Doc<"leagues">, "kind">) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind);
 
 /** An entry's leagues, Overall, country and team first, then its private ones, each with its member
- *  count; whose entry it is is the caller's to check. */
+ *  count as its season table last kept it (convex/leagues/tableStore.ts), so a league of 10,000 isn't read whole. A
+ *  private league kept no table of yet counts its members; any other shows no count before it has ranks, so reads 0.
+ *  Whose entry it is is the caller's to check. */
 export async function leaguesWithSizes(ctx: QueryCtx, entry: Id<"entries">) {
   const rows = await membershipsOf(ctx, entry);
-  const leagues = await Promise.all(rows.map(async (row) => ({ ...(await leagueOf(ctx, row)), size: (await membersOf(ctx, row.league)).length })));
+  const leagues = await Promise.all(
+    rows.map(async (row) => {
+      const league = await leagueOf(ctx, row);
+      const kept = await builtTable(ctx, league._id, SEASON_TAB);
+      const size = kept?.members ?? (league.kind === "private" ? (await membersOf(ctx, league._id)).length : 0);
+      return { ...league, size };
+    }),
+  );
   return leagues.sort(byKind);
 }

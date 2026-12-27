@@ -6,7 +6,8 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import type { HomeFacts } from "../../../convex/gameweeks/homeFacts";
 import type { LiveGame, WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { MyLeague } from "../../../convex/leagues/page";
-import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import type { StandingsRow } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { NO_SIGN_IN } from "../../parts";
@@ -40,7 +41,7 @@ const FACTS: HomeFacts = {
 const league = (id: string, more: object) => ({ id: id as Id<"leagues">, size: 3, ...more }) as MyLeague;
 const LEAGUES = [league("o", { kind: "overall" }), league("t", { kind: "team", team: "T1" }), league("p", { kind: "private", name: "Pub League", code: "X", startGameweek: 1, maker: false })];
 const row = (rank: number, mine = false): StandingsRow => ({ entry: `e${rank}` as Id<"entries">, rank, total: 0, mine, move: mine ? 1 : null, teamName: `Team ${rank}`, manager: null, country: "GB", week: 40, hasTier: true, chase: null });
-const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1), row(2, true), row(3)] };
+const TABLE: TablePage = { league: { kind: "overall" }, week: 3, rows: [row(2, true)], size: 3, runs: [] };
 
 const played = (live: LiveGame[] = [], schedule: WeekSeries[] = [], final = false): NonNullable<HomeReads["played"]> => ({ week: MY_WEEK, games: shownWeek({ ...GAMES, final }, live, schedule, 2), figures: FIGURES });
 const NOBODY: FollowingData = { ...FOLLOWING, feed: [], following: [] };

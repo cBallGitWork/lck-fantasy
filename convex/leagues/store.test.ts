@@ -2,7 +2,7 @@ import { LCK_2027 } from "../world/season";
 import { refusal } from "../refusal.setup";
 import { describe, expect, test } from "vitest";
 import { setWriteLimit } from "../signIn/writeLimits.setup";
-import { as, entryOf, kinds, make, newEntry, onPage, passDeadlines, passFirstDeadline, patchSettings, setLeagueCaps, store, world } from "./store.setup";
+import { as, entryOf, keepAllTables, kinds, make, newEntry, onPage, passDeadlines, passFirstDeadline, patchSettings, setLeagueCaps, store, world } from "./store.setup";
 
 describe("leagues every manager joins", () => {
   test("a new manager is in Overall, their country's league and their team's, each made once", async () => {
@@ -10,6 +10,7 @@ describe("leagues every manager joins", () => {
     const craig = await entryOf(t, "Faker Fan", "United Kingdom", t1);
     const sam = await entryOf(t, "Sam's Squad", "United Kingdom", t1);
     expect(await kinds(t, craig)).toEqual(["overall", "country", "team"]);
+    await keepAllTables(t);
     expect((await (await as(t, sam)).query(store.leaguesOf, { entry: sam })).map((l) => l.size)).toEqual([2, 2, 2]);
   });
 
@@ -17,6 +18,7 @@ describe("leagues every manager joins", () => {
     const { t, t1, gen } = await world();
     const craig = await entryOf(t, "Faker Fan", "United Kingdom", t1);
     await (await as(t, craig)).mutation(store.changeFavouriteTeam, { entry: craig, team: gen });
+    await keepAllTables(t);
     const team = (await (await as(t, craig)).query(store.leaguesOf, { entry: craig })).find((l) => l.kind === "team");
     expect(team).toMatchObject({ kind: "team", team: gen, size: 1 });
 
@@ -30,6 +32,7 @@ describe("leagues every manager joins", () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "United Kingdom", t1);
     await (await as(t, craig)).mutation(store.changeCountry, { entry: craig, country: " South Korea " });
+    await keepAllTables(t);
     const country = (await (await as(t, craig)).query(store.leaguesOf, { entry: craig })).filter((l) => l.kind === "country");
     expect(country).toMatchObject([{ country: "South Korea", size: 1 }]);
     expect(await refusal((await as(t, craig)).mutation(store.changeCountry, { entry: craig, country: " " }))).toEqual({ rule: "noCountry" });
@@ -207,6 +210,7 @@ describe("private leagues", () => {
 
     await (await onPage(t, craig)).delete(league);
     expect(await kinds(t, craig)).toEqual(["overall", "country", "team"]);
+    await keepAllTables(t);
     expect(await t.run((ctx) => ctx.db.get(league))).toBeNull();
   });
 

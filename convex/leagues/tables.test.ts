@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { entryWeek } from "./leagues.fixture";
-import { chaseTag, firstPage, groupedSplits, leagueTable, legendAndRise, legendRiseTable, overallSplits, ownGroup, rankMovement, type LeagueMember } from "./tables";
+import { chaseTag, firstPageRanks, groupedSplits, leagueTable, legendAndRise, legendRiseTable, overallSplits, ownGroup, rankMovement, type FirstPageCut, type LeagueMember } from "./tables";
 
 // Fixture calendar: Split 1 is gameweeks 1–4 (Road to MSI is gameweek 4), Split 2 is 5–6.
 const SEASON = { first: 1, last: 6 };
@@ -184,7 +184,10 @@ describe("overallSplits", () => {
   });
 });
 
-describe("firstPage", () => {
+describe("firstPageRanks", () => {
+  /** `table` cut to its first page's runs, the manager's row the one `isMine` finds. */
+  const firstPage = <R>(table: readonly R[], isMine: (row: R) => boolean, cut: FirstPageCut) =>
+    firstPageRanks(table.length, table.findIndex(isMine) + 1, cut).map(({ first, last }) => table.slice(first - 1, last));
   /** Ranks 1 to `size`. */
   const ranks = (size: number) => Array.from({ length: size }, (_, i) => i + 1);
   const cut = { pageSize: 50, top: 5, around: 2 };

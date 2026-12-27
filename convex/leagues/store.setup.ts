@@ -30,6 +30,11 @@ export async function world({ transactionLimits = false }: Pick<Parameters<typeo
   return { t, t1, gen, lck };
 }
 
+/** Every league's tables kept now, as the job that finishes gameweeks keeps them, so each league's size reads its members. */
+export async function keepAllTables(t: T): Promise<void> {
+  for (const league of await t.run((ctx) => ctx.db.query("leagues").collect())) await t.action(internal.leagues.tableStore.keepLeagueTables, { league: league._id });
+}
+
 /** Every season's deadlines an hour apart, gameweeks up to `last` in the past and the rest to come:
  *  `last` is the current gameweek. */
 export async function passDeadlines(t: T, last: number): Promise<void> {

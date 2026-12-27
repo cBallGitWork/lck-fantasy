@@ -5,7 +5,7 @@ import { setWriteLimit } from "../signIn/writeLimits.setup";
 import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
-import { as, entryOf, passDeadlines, setLeagueCaps, store, world } from "./store.setup";
+import { as, entryOf, keepAllTables, passDeadlines, setLeagueCaps, store, world } from "./store.setup";
 
 const page = api.leagues.page;
 
@@ -23,7 +23,8 @@ async function pub() {
 
 describe("the Leagues page's list (spec/08, The Leagues page)", () => {
   test("your leagues, Overall, country and team first, then private ones, each with its size; the cap and the week", async () => {
-    const { asSam, league, code } = await pub();
+    const { t, asSam, league, code } = await pub();
+    await keepAllTables(t);
     expect(await asSam.query(page.myLeagues, LCK)).toEqual({
       leagues: [
         { id: expect.any(String), size: 2, kind: "overall" },

@@ -1,6 +1,6 @@
 import { SIGNED_IN } from "../../fixtures/week3";
 import { NeedsTeam, useDevState } from "../../parts";
-import { accept, decline, removeFollower, unfollow, type FollowingData } from "./feed";
+import { accept, block, decline, removeFollower, unblock, unfollow, type FollowingData } from "./feed";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 // Before the page's own styles, as it loads the Rift's (tests/stylesOrder.test.ts).
 import { ServerFollowing } from "./ServerFollowing";
@@ -44,7 +44,8 @@ export function FollowingPage({
         closeOn(id);
       }}
       onRemove={(id) => setData((d) => removeFollower(d, id))}
-      onBlock={(id) => setData((d) => removeFollower(d, id))}
+      onBlock={(id) => setData((d) => block(d, id))}
+      onUnblock={(id) => setData((d) => unblock(d, id))}
       initialList={initialList}
       initialBlocking={initialBlocking}
     />

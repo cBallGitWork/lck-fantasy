@@ -14,8 +14,8 @@ import { LEAGUE_NAME, type SeasonSplits } from "../parts/words";
 /** A league's season table: none where the server has none, undefined while it loads. */
 type SeasonTable = Standings | null | undefined;
 
-/** A league as a list names it: yours, or another manager's on their page. */
-type Listed = Pick<MyLeague, "id">;
+/** A league as a list names it: yours, or another manager's on their page; `season` where it is another region's. */
+type Listed = Pick<MyLeague, "id"> & { season?: typeof REGION_SEASON };
 
 const NO_LEAGUES: readonly MyLeague[] = [];
 
@@ -30,7 +30,7 @@ function tableRead(read: unknown, league: string): SeasonTable {
 export function useSeasonTables(leagues: readonly Listed[] = NO_LEAGUES): (league: string) => SeasonTable {
   // `useQueries` resubscribes whenever its object is a new one, so it is made once per list (#575).
   const queries = useMemo(
-    () => Object.fromEntries(leagues.map(({ id }) => [id, { query: api.leagues.standings.leagueStandings, args: { ...REGION_SEASON, league: id } }])),
+    () => Object.fromEntries(leagues.map(({ id, season = REGION_SEASON }) => [id, { query: api.leagues.standings.leagueStandings, args: { ...season, league: id } }])),
     [leagues],
   );
   const reads = useQueries(queries);
@@ -75,10 +75,10 @@ export function leagueName(league: MyLeague | StandingsLeague | ProfileLeague): 
   }
 }
 
-/** Overall's tier for a row of its whole season table of `managers`; Unranked with no row, or until that
- *  manager's first gameweek is final (spec/08, Overall tiers). */
-export const tierOf = (row: Pick<StandingsRow, "rank" | "hasTier"> | undefined, managers: number): Tier =>
-  overallTier(row?.hasTier ? row.rank : null, managers, TIER_CUTOFFS);
+/** Overall's tier for a row of its whole season table of `managers`, on the region's `cutoffs`; Unranked with no row, or
+ *  until that manager's first gameweek is final (spec/08, Overall tiers). */
+export const tierOf = (row: Pick<StandingsRow, "rank" | "hasTier"> | undefined, managers: number, cutoffs = TIER_CUTOFFS): Tier =>
+  overallTier(row?.hasTier ? row.rank : null, managers, cutoffs);
 
 /** Your row on a league's season table, or none before you hold a rank there. */
 export const myRow = (table: SeasonTable) => table?.rows.find((row) => row.mine);

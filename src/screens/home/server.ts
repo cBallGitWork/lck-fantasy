@@ -3,12 +3,13 @@
 import type { HomeFacts, NamedPick } from "../../../convex/gameweeks/homeFacts";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { MyLeague } from "../../../convex/leagues/page";
-import type { Standings } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import { captainsOf, type Armband } from "../../../convex/squads/carry";
 import { allPicks, pickKey, playerKey, type Pick as SquadPick, type Squad } from "../../../convex/squads/squad";
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_MINUTE } from "../../../shared/time";
-import { STREAMS } from "../../fixtures/streams";
+import type { StoredStream } from "../../../convex/world/streams";
+import { withLive } from "../../fixtures/streams";
 import { knownBuffs } from "../../fixtures/week3";
 import { countdownOf, faceOff, momentIn, type SplitStanding } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
@@ -34,13 +35,15 @@ export interface HomeReads {
   /** The squad this browser kept from Pick your squad, part-picked or whole. */
   kept?: Squad;
   leagues: readonly MyLeague[];
-  tableOf: (league: string) => Standings | null | undefined;
+  tableOf: (league: string) => TablePage | null | undefined;
   /** Who you follow, with the latest gameweek's feed. */
   following: FollowingData;
   /** The break between two splits, and nothing of a week being picked for; none outside one. */
   between?: ShownBreak | null;
   /** Your rank in the split being played, where it stands beside Overall's. */
   overallSplit?: SplitStanding;
+  /** The region's streams as an admin keeps them. */
+  streams: readonly StoredStream[];
   /** The manager's remembered stream. */
   pickedStream: string;
   now: number;
@@ -108,7 +111,7 @@ function leaguesOf({ leagues, tableOf, overallSplit }: HomeReads): Pick<HomeShar
   const table = overall && tableOf(overall.id);
   const row = myRow(table);
   return {
-    overall: { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null },
+    overall: { tier: tierOf(row, table?.size ?? 0), rank: row?.rank ?? null, move: row?.move ?? null },
     ...(overallSplit && { overallSplit }),
     leagues: leagues.filter((one) => one !== overall).map((league) => {
       const mine = myRow(tableOf(league.id));
@@ -193,8 +196,6 @@ export function homeOf(reads: HomeReads): HomeData {
   const latest = open && !open.week.startsAnew ? open.week.squad : played?.week.squad;
   const base = {
     team: facts.teamName,
-    hangul: facts.banner ?? undefined,
-    favouriteTeam: facts.favouriteTeam,
     ...leaguesOf(reads),
     deadline: deadlineOf(reads),
     following: followingOf(reads.following),
@@ -211,7 +212,7 @@ export function homeOf(reads: HomeReads): HomeData {
     const live = games.series.find((one) => one.live !== undefined);
     if (live?.live) {
       const [home, away] = live.teams;
-      return { ...shared, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: STREAMS, pickedStream: reads.pickedStream, inSeries: inSeriesOf(played, live) };
+      return { ...shared, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: inSeriesOf(played, live) };
     }
     const names = new Map(week.names.map(({ key, name }) => [key, name]));
     return { ...shared, state: "idle", lineupWeek: week.gameweek, ...lineupOf(week.squad, week.armband, week.buff ? buffOf(week.buff.effect) : undefined, (pick) => names.get(pickKey(pick)) ?? pick.id, all) };

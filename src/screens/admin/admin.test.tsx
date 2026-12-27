@@ -7,6 +7,8 @@ import type { AlertCounts } from "../../../convex/admin/alerts";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { CheerLine } from "../../../convex/following/lines";
 import type { SimState } from "../../../convex/admin/sim";
+import type { TopUps } from "../../../convex/admin/topUps";
+import { STREAMS } from "../../fixtures/streams";
 import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import { ConvexProvider, type ConvexReactClient } from "convex/react";
 import { getFunctionName } from "convex/server";
@@ -14,6 +16,7 @@ import { ConvexError } from "convex/values";
 import type { AdminRefusal } from "../../../convex/admin/access";
 import { useState } from "react";
 import { Opened, signInError } from "./index";
+import type { Jobs } from "./jobs";
 
 /** A day in January 2027, at `hour` in KST (UTC+9), the league's zone the sim runs on. */
 const kst = (day: number, hour: number) => Date.UTC(2027, 0, day, hour - 9);
@@ -23,12 +26,18 @@ const ZONE = "Europe/London";
 
 const NO_ALERTS = Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as AlertCounts;
 
-const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, report: Read<SeasonReport> = undefined, lines: Read<CheerLine[]> = []) => (
+const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, report: Read<SeasonReport> = undefined, lines: Read<CheerLine[]> = [], topUps: Read<TopUps> = undefined) => (
   <AdminPage
     sim={sim}
     alerts={alerts}
     report={report}
     lines={lines}
+    topUps={topUps}
+    onTopUp={() => Promise.reject(new Error("untopped"))}
+    streams={STREAMS}
+    onAddStream={() => Promise.reject(new Error("unadded"))}
+    onEditStream={() => Promise.reject(new Error("unedited"))}
+    onRemoveStream={() => Promise.reject(new Error("unremoved"))}
     onDrafts={() => Promise.reject(new Error("unloaded"))}
     onAdd={() => Promise.reject(new Error("unadded"))}
     onApprove={() => Promise.reject(new Error("unapproved"))}
@@ -38,8 +47,16 @@ const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, r
     onStart={() => Promise.reject(new Error("unstarted"))}
     onWipe={() => Promise.reject(new Error("unwiped"))}
     onClose={() => Promise.reject(new Error("unclosed"))}
+    jobs={NO_JOBS}
   />
 );
+
+/** The Corrections and Stats file tabs' reads still to come; their own tests press them. */
+const unasked = () => Promise.reject(new Error("unasked"));
+const NO_JOBS: Jobs = {
+  forfeits: undefined, moves: undefined, oeFile: undefined,
+  onForfeit: unasked, onMove: unasked, onFindTeams: unasked, onResetTeam: unasked, onFindLeagues: unasked, onRenameLeague: unasked, onSetFile: unasked,
+};
 
 /** The Sim tab's keys that can be pressed, in order. */
 const keys = (out: string) => [...out.matchAll(/<button type="button" class="admin__press key-off">([^<]+)</g)].map((match) => match[1]);
@@ -223,11 +240,13 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "admin/alerts:alertList": [],
       "admin/seasonReport:seasonReport": undefined,
       "following/lineStore:adminLines": [],
+      "admin/topUps:topUps": undefined,
+      "world/streams:streamList": [],
     });
     const out = text(opened(client));
     for (const tab of TABS) expect(out).toContain(TAB_NAMES[tab]);
     expect(out).toContain(WORDS.simDate);
-    expect(counted.reads).toBe(4);
+    expect(counted.reads).toBe(9);
   });
 
   test("an account that isn't an admin renders once, not in a loop", () => {
@@ -237,9 +256,11 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "admin/alerts:alertList": wrong,
       "admin/seasonReport:seasonReport": wrong,
       "following/lineStore:adminLines": wrong,
+      "admin/topUps:topUps": wrong,
+      "world/streams:streamList": [],
     });
     expect(() => html(opened(client))).not.toThrow();
-    expect(counted.reads).toBe(4);
+    expect(counted.reads).toBe(9);
   });
 });
 

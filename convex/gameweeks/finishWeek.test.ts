@@ -6,10 +6,10 @@ import { SIM_SETTING } from "../admin/clock";
 import { DRX, gameOnePlayer, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { keepFinishes, pastSeasonsOf } from "../leagues/seasonFinishes";
 import { signedInAs } from "../test.setup";
-import { LCK } from "../world/season.fixture";
+import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
-import { unplayed } from "./finishWeek";
+import { unplayed } from "./listedSeries";
 import { patchGameweek } from "./gameweek.setup";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, loadSecondSeries, settleAll, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
@@ -44,7 +44,7 @@ async function week() {
     (await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 1)).unique()))?.points ?? null;
   const overall = async (year = LCK.year) => {
     const league = await t.run(async (ctx) => (await ctx.db.query("leagues").collect()).find((one) => one.kind === "overall")!._id);
-    return (await t.query(api.leagues.standings.leagueStandings, { ...LCK, year, league }))!;
+    return (await t.query(api.leagues.tablePage.leagueTablePage, { ...LCK, year, league, page: 1 }))!;
   };
   const alerts = async () => (await t.run((ctx) => ctx.db.query("alerts").collect())).map(({ kind, message }) => ({ kind, message }));
   const loadSecond = (later: number) => loadSecondSeries(t, later);
@@ -288,8 +288,7 @@ describe("the live site's timer finishes a week (#758)", () => {
   test("Split 1's last gameweek turning final keeps Overall's Legend and Rise (spec/08, Legend and Rise)", async () => {
     const { t, season, ace, bea, sundayEnds, row, loadSunday, runAt, over } = await live();
     await t.run(async (ctx) => {
-      const { splits } = (await ctx.db.get(season))!;
-      await ctx.db.patch(season, { splits: [...splits, { number: 2, name: "Split 2" }] });
+      await ctx.db.patch(season, { splits: TWO_SPLITS });
       for (const later of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).gt("number", 1)).collect()) await ctx.db.patch(later._id, { split: 2 });
     });
     const groups = async () => (await t.run((ctx) => ctx.db.query("overallGroups").collect())).map(({ entry, group }) => [entry, group]);

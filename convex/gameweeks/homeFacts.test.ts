@@ -28,10 +28,11 @@ async function managed(final: number) {
 }
 
 describe("Home's own facts", () => {
-  test("the team, its favourite team's code and every deadline still to come", async () => {
+  test("the team's name, no banner, and every deadline still to come", async () => {
     const { account, at, read } = await managed(0);
     const facts = (await read())!;
-    expect(facts).toMatchObject({ teamName: account, banner: null, favouriteTeam: "T1", simNow: null, starFlop: null });
+    expect(facts).toMatchObject({ teamName: account, simNow: null, starFlop: null });
+    expect(facts).not.toHaveProperty("banner");
     expect(facts.deadlines[0]).toEqual({ split: 1, gameweek: 2, at: at + MS_PER_DAY });
     expect(facts.deadlines.map((one) => one.gameweek)).not.toContain(1);
   });

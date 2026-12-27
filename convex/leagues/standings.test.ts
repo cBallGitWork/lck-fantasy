@@ -4,9 +4,10 @@ import type { Id } from "../_generated/dataModel";
 import { gameweekOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { signedInAs } from "../test.setup";
-import { LCK } from "../world/season.fixture";
+import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import { keepGroups } from "./overallGroups";
-import type { Standings, TableGroup } from "./standings";
+import type { Standings } from "./standings";
+import type { TableGroup } from "./tabs";
 import { LEC_2027, as, entryOf, make, newEntry, passDeadlines, store, world, type T } from "./store.setup";
 
 const standings = api.leagues.standings.leagueStandings;
@@ -213,8 +214,7 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
     async function split2() {
       const { t, t1, lck } = await world();
       await t.run(async (ctx) => {
-        const { splits } = (await ctx.db.get(lck))!;
-        await ctx.db.patch(lck, { splits: [...splits, { number: 2, name: "Split 2" }] });
+        await ctx.db.patch(lck, { splits: TWO_SPLITS });
         for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number >= 3) await ctx.db.patch(gameweek._id, { split: 2 });
       });
       const ace = await entryOf(t, "Ace", "United Kingdom", t1);

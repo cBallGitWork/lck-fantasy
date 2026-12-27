@@ -4,11 +4,11 @@
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { MS_PER_HOUR } from "../../../shared/time";
-import { NO_SIGN_IN, VIEW_KEYS } from "../../parts";
+import { knownZones, NO_SIGN_IN, VIEW_KEYS } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
-import { BROWSER_ZONE, DEADLINE_AT, DRAFT, SAVED, ZONES } from "./fixtures";
+import { BROWSER_ZONE, DEADLINE_AT, DRAFT, SAVED } from "./fixtures";
 import { Settings } from "./index";
 import { accountOf, refusedLine, savedOf, sentOf, zonesWith, type MySettings } from "./server";
 import { BROWSER } from "./settings";
@@ -86,10 +86,15 @@ describe("the server's settings as the page's, and back", () => {
     expect(sentOf({ ...saved, timeZone: BROWSER }).timeZone).toBeNull();
   });
 
+  test("every zone the browser knows is offered, Berlin, Madrid and Warsaw too (spec/12, Settings)", () => {
+    expect(knownZones()).toEqual(expect.arrayContaining(["Europe/Berlin", "Europe/Madrid", "Europe/Warsaw", "Asia/Seoul", "America/New_York"]));
+  });
+
   test("a saved zone the list lacks is offered, so the picker shows it", () => {
-    expect(zonesWith(ZONES, "Asia/Tokyo")).toEqual([...ZONES, "Asia/Tokyo"]);
-    expect(zonesWith(ZONES, "Asia/Seoul")).toEqual(ZONES);
-    expect(zonesWith(ZONES, BROWSER)).toEqual(ZONES);
+    const zones = knownZones();
+    expect(zonesWith(zones, "Mars/Olympus")).toEqual([...zones, "Mars/Olympus"]);
+    expect(zonesWith(zones, "Asia/Seoul")).toEqual(zones);
+    expect(zonesWith(zones, BROWSER)).toEqual(zones);
   });
 
   test("the Account tab names the provider; an account with no sign-in is said, not drawn", () => {
@@ -141,7 +146,7 @@ test("a refusal shows over the save bar, as Pick Team's (spec/12)", async () => 
   const props = {
     tab: "Team" as const, onTab: noop, saved: SAVED, draft: DRAFT, changed: ["teamName" as const], onChange: noop, onReset: noop, onSave: noop,
     account: { email: "a@b.c", provider: "Google" as const }, locked: false, countryLocked: false, nameMax: 20, deadlineAt: DEADLINE_AT, reminderHours: 24,
-    browserZone: BROWSER_ZONE, zones: ZONES, countries: [], onSignOut: noop, onDownload: noop, onDelete: noop, region: "LCK",
+    browserZone: BROWSER_ZONE, zones: knownZones(), countries: [], onSignOut: noop, onDownload: noop, onDelete: noop, region: "LCK",
   };
   expectInOrder(plain(html(<SettingsPage {...props} refused="Not saved. Too many saves. Try again Wed 7:45am." />)), ["Not saved. Too many saves. Try again Wed 7:45am.", "1 change: team name", "Save"]);
   expect(plain(html(<SettingsPage {...props} />))).not.toContain("Not saved");

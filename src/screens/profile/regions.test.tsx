@@ -2,7 +2,8 @@
 // A two-region manager's profile top (spec/16, Profile and following; approved/regions/profile-top.html).
 import { describe, expect, test } from "vitest";
 import type { Id } from "../../../convex/_generated/dataModel";
-import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import type { StandingsRow } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import type { ManagerRegion } from "../../../convex/profile/regions";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { MANAGER } from "../../fixtures/week3";
@@ -24,7 +25,7 @@ const LCK_TEAM = team("LCK", "k1", "Chovy Was Right There", "GEN");
 const LEC_TEAM = team("LEC", "e1", "Caps Lock On", "G2");
 
 const row = (entry: string, rank: number): StandingsRow => ({ entry: entry as Id<"entries">, rank, total: 100, mine: false, move: -3, teamName: entry, manager: null, country: "GB", week: 0, hasTier: true, chase: null });
-const LEC_TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row("x", 1), row("e1", 2), ...Array.from({ length: 98 }, (_, i) => row(`y${i}`, i + 3))] };
+const LEC_TABLE: TablePage = { league: { kind: "overall" }, week: 3, rows: [row("e1", 2)], size: 100, runs: [] };
 const tableOf = (league: string) => (league === "LEC-overall" ? LEC_TABLE : undefined);
 
 describe("the halves", () => {
@@ -42,7 +43,7 @@ describe("the halves", () => {
   });
 
   test("the other region's Overall is read on its own season; the region shown's is already the profile's", () => {
-    expect(otherOveralls([LCK_TEAM, LEC_TEAM], IN_LCK)).toEqual([{ id: "LEC-overall", season: { competition: "LEC", year: 2027 } }]);
+    expect(otherOveralls([LCK_TEAM, LEC_TEAM], IN_LCK)).toEqual([{ id: "LEC-overall", season: { competition: "LEC", year: 2027 }, entry: "e1" }]);
     expect(otherOveralls(undefined, IN_LCK)).toEqual([]);
   });
 

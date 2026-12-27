@@ -3,7 +3,8 @@
 // a stored season on the admin section's Report tab: the season being played, or one its picker names
 // (spec/15; Craig, 10 Dec 2026).
 import { v } from "convex/values";
-import { query } from "../_generated/server";
+import type { Doc } from "../_generated/dataModel";
+import { query, type QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { competitionByName, priceRowsOf } from "../world/season";
 import { SIM_PLAN } from "../world/simSeason";
@@ -40,20 +41,26 @@ export function seasonBeingPlayed<S extends { year: number }>(name: string, stor
   return (sim ? stored.find((s) => isSimSeason(name, s.year)) : undefined) ?? stored[0];
 }
 
+/** A competition's stored seasons, newest first; none before it is loaded. */
+async function storedSeasons(ctx: QueryCtx, name: string): Promise<Doc<"seasons">[]> {
+  const competition = await competitionByName(ctx, name);
+  if (competition === null) return [];
+  return ctx.db
+    .query("seasons")
+    .withIndex("by_competition", (q) => q.eq("competition", competition._id))
+    .order("desc")
+    .collect();
+}
+
+/** A competition's season being played on this deployment (`seasonBeingPlayed`); undefined before one is loaded. */
+export const playedSeason = async (ctx: QueryCtx, name: string): Promise<Doc<"seasons"> | undefined> => seasonBeingPlayed(name, await storedSeasons(ctx, name), isSim());
+
 /** The report on one of the competition's seasons: `year`'s, else the season being played. A year it hasn't stored is an error. */
 export const seasonReport = query({
   args: { competition: v.string(), year: v.optional(v.number()) },
   handler: async (ctx, { competition: name, year }): Promise<SeasonReport> => {
     await requireAdmin(ctx);
-    const competition = await competitionByName(ctx, name);
-    const stored =
-      competition === null
-        ? []
-        : await ctx.db
-            .query("seasons")
-            .withIndex("by_competition", (q) => q.eq("competition", competition._id))
-            .order("desc")
-            .collect();
+    const stored = await storedSeasons(ctx, name);
     const seasons = stored.map((s) => ({ year: s.year, sim: isSimSeason(name, s.year) }));
     const season = year === undefined ? seasonBeingPlayed(name, stored, isSim()) : stored.find((s) => s.year === year);
     if (year !== undefined && season === undefined) throw new Error(`No ${name} ${year} season is stored.`);

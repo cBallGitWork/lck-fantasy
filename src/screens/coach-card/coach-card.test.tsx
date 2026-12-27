@@ -67,7 +67,7 @@ describe("the route", () => {
   });
 
   test("every team's coach opens a card", async () => {
-    const coaches = Object.values(ROSTERS).map((roster) => roster[ROLE_KEYS.length]?.[0] ?? "");
+    const coaches = Object.values(ROSTERS).map((roster) => roster[ROLE_KEYS.length] ?? "");
     for (const name of coaches) expect(plain(await htmlAt(`/coach/${playerId(name)}`)), name).not.toContain(WORDS.noSuchCoach);
   });
 });
@@ -121,7 +121,7 @@ describe("History, from Pick Team (1440.png)", () => {
       "Compare ›",
       ...STRIP,
       ...TABS,
-      "Split 1 2027",
+      "LCK Cup 2027",
       "Series", "Result", "Games", "Pts",
       "Week 1", "₩6.5m", "9",
       "Wed", "GEN", "L 1–2", "3", "2",

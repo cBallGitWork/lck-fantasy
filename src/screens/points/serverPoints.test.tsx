@@ -200,7 +200,7 @@ describe("the page", () => {
 
   test("shows the manager's own team, week and points, and no made-up figure", async () => {
     const out = await page();
-    expectInOrder(out, ["Points", "Sam's Nine", "Split 1 Week 3", "Average", "—", "Highest", "—", WORDS.perfect, "—", "18", "Not final", "−6 pts 1 extra transfer", "Bidi", "9 × 1.5", "Overall"]);
+    expectInOrder(out, ["Points", "Sam's Nine", "LCK Cup Week 3", "Average", "—", "Highest", "—", WORDS.perfect, "—", "18", "Not final", "−6 pts 1 extra transfer", "Bidi", "9 × 1.5", "Overall"]);
     for (const absent of [WORDS.didntPlay, WORDS.yourWeek, "kkOma", "Baron Steal", "샘"]) expect(out).not.toContain(absent);
   });
 

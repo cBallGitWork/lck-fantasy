@@ -79,12 +79,14 @@ describe("the season's series", () => {
     const { t, season } = await world();
     const row = { season, startsAt: START + 2 * MS_PER_HOUR, games: [], started: [] };
     await t.run(async (ctx) => {
+      await ctx.db.patch(season, { stages: undefined });
+      for (const gameweek of await ctx.db.query("gameweeks").collect()) await ctx.db.patch(gameweek._id, { stage: undefined });
       await ctx.db.insert("scheduledSeries", { ...row, matchId: "m1", teams: ["T1", "BRO"], wins: [2, 0], bestOf: 3, state: "stopped" });
       await ctx.db.insert("scheduledSeries", { ...row, matchId: "m2", teams: ["T1", null], state: "toCome" });
     });
     const read = (await t.query(schedule, LCK))!;
     expect(read.listed).toEqual([{ id: "m1", gameweek: 1, startsAt: row.startsAt, teams: ["T1", "BRO"], wins: [2, 0], bestOf: 3, over: true }]);
-    expect(read.stages[0]).toMatchObject({ name: "Split 1" });
+    expect(read.stages.map(({ name }) => name)).toEqual(["LCK Cup"]);
     expect(read.simNow).toBeNull();
   });
 

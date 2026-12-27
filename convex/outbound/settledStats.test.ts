@@ -1,6 +1,7 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
+import { asAdmin } from "../admin/access.setup";
 import { SIM_SETTING } from "../admin/clock";
 import { LEAGUEPEDIA_PAGES } from "../feeds/fixtures/leaguepedia.fixture";
 import { OE_FIXTURE_GAMES, OE_FIXTURE_ROWS, OE_FIXTURE_TEXT } from "../feeds/fixtures/oe.fixture";
@@ -13,7 +14,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 /** Thu 14 Jan 2027, 12:00 KST: after Week 1's deadline, with Week 4 still to come, so LCK 2027 is in play. */
 const T0 = Date.UTC(2027, 0, 14, 3);
-const DRIVE_ID = "1AbCdEf";
+const DRIVE_ID = "1hnpbrUpBMS1TZI7IovfpKeZfWJH1Aptm";
 const FETCH_EVERY = LCK_2027.settings.settled.fetchEveryHours * MS_PER_HOUR;
 const GAME_IDS = OE_FIXTURE_GAMES.map((g) => g.gameId);
 const [GAME_1, , GAME_3] = GAME_IDS;
@@ -74,7 +75,7 @@ afterEach(() => {
 async function season({ driveId = DRIVE_ID }: { driveId?: string | null } = {}) {
   const t = convexTest({ schema, modules, transactionLimits: true });
   await t.mutation(internal.world.season.loadSeason, {});
-  if (driveId !== null) await t.mutation(internal.feeds.settled.setOeFile, { ...LCK, driveId });
+  if (driveId !== null) await asAdmin(t).mutation(api.feeds.settled.setOeFile, { ...LCK, file: driveId });
   return t;
 }
 

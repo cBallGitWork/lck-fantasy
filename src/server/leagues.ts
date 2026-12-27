@@ -1,32 +1,39 @@
-// Your leagues as the server reads them (convex/leagues/page.ts's myLeagues), each with its season table
-// (standings.ts's leagueStandings): the names, your row and Overall's tier, which Leagues and Points share.
+// Your leagues as the server reads them (convex/leagues/page.ts's myLeagues), each with your row on its season table
+// (tablePage.ts's leagueTablePage, or on Points still standings.ts's whole leagueStandings): the names, your row and
+// Overall's tier, which Leagues, Home, profiles and Points share.
 import { useQueries } from "convex/react";
 import { useMemo } from "react";
 import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
 import type { MyLeague } from "../../convex/leagues/page";
 import type { ProfileLeague } from "../../convex/profile/page";
 import type { Standings, StandingsLeague, StandingsRow } from "../../convex/leagues/standings";
+import type { TablePage } from "../../convex/leagues/tablePage";
 import { overallTier, type Tier } from "../../convex/leagues/tiers";
 import { REGION_SEASON, SEASON_DATA, TIER_CUTOFFS } from "../../shared/region";
-import type { SplitStanding } from "../parts/display/TierMark";
+import type { SplitStanding } from "../parts/display/TierTag";
 import { LEAGUE_NAME, type SeasonSplits } from "../parts/words";
 
 /** A league's season table: none where the server has none, undefined while it loads. */
 type SeasonTable = Standings | null | undefined;
 
-/** A league as a list names it: yours, or another manager's on their page; `season` where it is another region's. */
-type Listed = Pick<MyLeague, "id"> & { season?: typeof REGION_SEASON };
+/** A league's season table as a rank reads it: your row alone, and the size it is ranked out of. */
+type RankTable = TablePage | null | undefined;
+
+/** A league as a list names it: yours, or another manager's on their page, `entry` the manager whose row is read with
+ *  yours; `season` where it is another region's. */
+type Listed = Pick<MyLeague, "id"> & { season?: typeof REGION_SEASON; entry?: string };
 
 const NO_LEAGUES: readonly MyLeague[] = [];
 
 /** A read that failed is logged and reads as still to come, so a page shows no rank rather than a wrong one. */
-function tableRead(read: unknown, league: string): SeasonTable {
-  if (!(read instanceof Error)) return read as SeasonTable;
+function tableRead<Table>(read: unknown, league: string): Table | undefined {
+  if (!(read instanceof Error)) return read as Table;
   console.error(`League ${league}'s table didn't load:`, read);
   return undefined;
 }
 
-/** Each league's season table, by its id. */
+/** Each league's season table read whole, by its id: Points' alone, until it reads ranks as the other pages do (#762). */
 export function useSeasonTables(leagues: readonly Listed[] = NO_LEAGUES): (league: string) => SeasonTable {
   // `useQueries` resubscribes whenever its object is a new one, so it is made once per list (#575).
   const queries = useMemo(
@@ -34,7 +41,22 @@ export function useSeasonTables(leagues: readonly Listed[] = NO_LEAGUES): (leagu
     [leagues],
   );
   const reads = useQueries(queries);
-  return (league) => tableRead(reads[league], league);
+  return (league) => tableRead<SeasonTable>(reads[league], league);
+}
+
+/** Each league's season table as your rank reads it, by its id: your row, and `entry`'s where the list names one, with
+ *  its size, never the table's rows. */
+export function useLeagueRanks(leagues: readonly Listed[] = NO_LEAGUES): (league: string) => RankTable {
+  // Made once per list, as `useSeasonTables`'s.
+  const queries = useMemo(
+    () =>
+      Object.fromEntries(
+        leagues.map(({ id, season = REGION_SEASON, entry }) => [id, { query: api.leagues.tablePage.leagueTablePage, args: { ...season, league: id, ...(entry && { entry: entry as Id<"entries"> }) } }]),
+      ),
+    [leagues],
+  );
+  const reads = useQueries(queries);
+  return (league) => tableRead<RankTable>(reads[league], league);
 }
 
 /** The split whose rank stands beside Overall's: the one `week`, the last with points, is in. None in the season's
@@ -52,12 +74,12 @@ export function useSplitStanding(leagues: readonly MyLeague[] = NO_LEAGUES, tabl
   const split = splitBeside(overall === undefined ? undefined : tableOf(overall)?.week);
   const number = split?.number;
   const queries = useMemo(
-    () => (overall === undefined || number === undefined ? {} : { [overall]: { query: api.leagues.standings.leagueStandings, args: { ...REGION_SEASON, league: overall, split: number, group: "all" as const } } }),
+    () => (overall === undefined || number === undefined ? {} : { [overall]: { query: api.leagues.tablePage.leagueTablePage, args: { ...REGION_SEASON, league: overall, split: number, group: "all" as const } } }),
     [overall, number],
   );
   const reads = useQueries(queries);
   if (overall === undefined || split === undefined) return undefined;
-  const mine = myRow(tableRead(reads[overall], overall));
+  const mine = myRow(tableRead<RankTable>(reads[overall], overall));
   return mine && { name: split.name, rank: mine.rank, move: mine.move };
 }
 

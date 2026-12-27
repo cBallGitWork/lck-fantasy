@@ -56,20 +56,20 @@ export function LoadingPage({ page }: { page: TeamPage }) {
 }
 
 /** A squad page once every deadline of the season has passed: nothing is left to pick or buy for. */
-export function SeasonOver({ page, hangul }: { page: TeamPage; hangul?: string }) {
+export function SeasonOver({ page }: { page: TeamPage }) {
   return (
-    <BarePage page={page} hangul={hangul}>
+    <BarePage page={page}>
       <Empty {...SEASON_OVER} />
     </BarePage>
   );
 }
 
 /** A manager's page with only its title, over what stands in for the rest. */
-function BarePage({ page, hangul, children }: NeedsTeamProps & { hangul?: string }) {
+function BarePage({ page, children }: NeedsTeamProps) {
   useFocusOnceLoaded();
   return (
     <PageFrame {...TEAM_PAGES[page]} account={null}>
-      <PageHead title={SCREEN_NAME[page]} hangul={hangul} />
+      <PageHead title={SCREEN_NAME[page]} />
       {children}
     </PageFrame>
   );

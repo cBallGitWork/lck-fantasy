@@ -107,7 +107,7 @@ export type ChaseTag = { kind: "chasing"; points: number; rank: number } | { kin
 
 /** spec/08, The Leagues page: the points to the nearest rank above ("16 pts to 1st"), the lead
  *  over 2nd when alone in 1st ("+16 clear"), and none when level with the row it is measured to. */
-export function chaseTag(table: readonly TableRow[], entryId: string): ChaseTag | null {
+export function chaseTag(table: readonly Pick<TableRow, "entryId" | "rank" | "total">[], entryId: string): ChaseTag | null {
   const index = table.findIndex((row) => row.entryId === entryId);
   const own = table[index];
   if (own === undefined) throw new Error(`${entryId} is not in this table.`);
@@ -130,19 +130,21 @@ export interface FirstPageCut {
   around: number;
 }
 
-/** A table's first page as runs of rows, a gap between runs (spec/08, The Leagues page; Craig,
+/** A table's first page as runs of ranks, first to last, a gap between runs (spec/08, The Leagues page; Craig,
  *  28 Nov 2026): where the table runs past one page and the manager's row is not among its top rows,
  *  the top rows, then the rows round theirs; one run where the two meet. Otherwise the page as it is.
- *  Example: 86 managers, yours 14th, top 5 and 2 either side: 1st to 5th, then 12th to 16th. */
-export function firstPage<R>(table: readonly R[], isMine: (row: R) => boolean, cut: FirstPageCut): R[][] {
-  const page = [table.slice(0, cut.pageSize)];
-  if (table.length <= cut.pageSize) return page;
-  const mine = table.findIndex(isMine);
-  if (mine < cut.top) return page;
+ *  Example: 86 managers, yours 14th, top 5 and 2 either side: 1st to 5th, then 12th to 16th.
+ *  `size` is the table's rows and `mine` the manager's rank, 0 with none. */
+export function firstPageRanks(size: number, mine: number, cut: FirstPageCut): { first: number; last: number }[] {
+  const page = [{ first: 1, last: Math.min(size, cut.pageSize) }];
+  if (size <= cut.pageSize || mine <= cut.top) return page;
   const from = mine - cut.around;
-  const to = mine + cut.around + 1;
-  return from <= cut.top ? [table.slice(0, to)] : [table.slice(0, cut.top), table.slice(from, to)];
+  const to = Math.min(size, mine + cut.around);
+  return from <= cut.top + 1 ? [{ first: 1, last: to }] : [{ first: 1, last: cut.top }, { first: from, last: to }];
 }
+
+/** The ranks on page `page` past the first, `pageSize` rows each. */
+export const pageRanks = (page: number, cut: Pick<FirstPageCut, "pageSize">) => ({ first: (page - 1) * cut.pageSize + 1, last: page * cut.pageSize });
 
 /** Whether a season's Overall splits into Legend and Rise: the LCK's does, the LEC's stays whole
  *  (spec/16, Leagues in the LEC). Data per season; a season stored before it was data splits. */
@@ -154,11 +156,11 @@ export function overallSplits(settings: { overallSplits?: boolean }): boolean {
 export type OverallGroup = "legend" | "rise";
 
 /** Where a season's Overall splits: the split whose table makes the groups, its first, and the split they
- *  play in, its second (spec/08: "Split the global league from split 1 into legend and rise"). Null where
- *  Overall stays whole, or the season has one split. */
-export function groupedSplits(season: { splits: readonly { number: number }[]; settings: { overallSplits?: boolean } }): { from: number; grouped: number } | null {
+ *  play in, its second (spec/08: "Split the global league from split 1 into legend and rise"), a closed
+ *  test's split, the LCK Cup's, left out. Null where Overall stays whole, or the season has one such split. */
+export function groupedSplits(season: { splits: readonly { number: number; closedTest?: boolean }[]; settings: { overallSplits?: boolean } }): { from: number; grouped: number } | null {
   if (!overallSplits(season.settings)) return null;
-  const [first, second] = season.splits.map((split) => split.number).sort((a, b) => a - b);
+  const [first, second] = season.splits.filter((split) => split.closedTest !== true).map((split) => split.number).sort((a, b) => a - b);
   return first !== undefined && second !== undefined ? { from: first, grouped: second } : null;
 }
 

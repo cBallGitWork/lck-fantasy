@@ -1,11 +1,13 @@
 // A week's deadline follows its first series (spec/10, Gameweeks; Craig, 8 Dec 2026): when the league
 // moves a series, each week whose first series that changes gets its deadline again, the season's
 // `deadlineMinutesBefore` before the week's first start, unless the deadline has already passed. Saves
-// made before the new deadline stand: nothing here touches a squad.
+// made before the new deadline stand: nothing here touches a squad. A series first read already moved
+// earlier counts too (`earlierFirsts`), and a season loaded again keeps a move by its `movedFrom`.
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { deadlinePassed, gameweeksOf } from "./gameweek";
 import { MS_PER_MINUTE } from "../../shared/time";
+import { zoneDate } from "../../shared/zone";
 
 /** A series the schedule page moved: its id and its start before and after. */
 export interface MovedSeries {
@@ -65,12 +67,54 @@ export async function followMovedSeries(ctx: MutationCtx, season: Doc<"seasons">
   if (moves.length === 0 || minutesBefore === undefined) return;
   const gameweeks = await gameweeksOf(ctx, season._id);
   const starts = await seriesStarts(ctx, season._id);
-  for (const { number, deadline } of movedDeadlines(gameweeks, starts, moves, minutesBefore, at)) {
-    await ctx.db.patch(gameweeks.find((one) => one.number === number)!._id, { deadline });
+  await storeMoved(ctx, gameweeks, movedDeadlines(gameweeks, starts, moves, minutesBefore, at));
+}
+
+/** Each gameweek a newly listed series opens earlier than its deadline allows for, with its new deadline.
+ *  The series has no earlier start to say which week was its own, so only one on the very day the week
+ *  opens, by the competition's own clock, is taken as that week's: on a day before, it may be the last of
+ *  the week before. One later than the week's first start moves nothing, as the first may not be listed yet. */
+export function earlierFirsts(
+  gameweeks: readonly Pick<Doc<"gameweeks">, "number" | "deadline">[],
+  starts: readonly SeriesStart[],
+  minutesBefore: number,
+  timeZone: string,
+  at: number,
+): { number: number; deadline: number }[] {
+  const beforeMs = minutesBefore * MS_PER_MINUTE;
+  return gameweeks.flatMap(({ number, deadline }) => {
+    const opens = zoneDate(deadline + beforeMs, timeZone);
+    const first = Math.min(...starts.filter(({ startsAt }) => zoneDate(startsAt, timeZone) === opens).map(({ startsAt }) => startsAt));
+    // Never before now, so a deadline already passed stays too.
+    const earlier = Math.max(first - beforeMs, at);
+    return earlier < deadline ? [{ number, deadline: earlier }] : [];
+  });
+}
+
+/** The newly listed series' earlier deadlines stored on `gameweeks`. A season with no
+ *  `deadlineMinutesBefore` keeps its deadlines. */
+export async function followFirstReads(
+  ctx: MutationCtx,
+  gameweeks: readonly Doc<"gameweeks">[],
+  starts: readonly SeriesStart[],
+  minutesBefore: number | undefined,
+  timeZone: string,
+  at: number,
+) {
+  if (minutesBefore === undefined) return;
+  await storeMoved(ctx, gameweeks, earlierFirsts(gameweeks, starts, minutesBefore, timeZone, at));
+}
+
+/** Each moved deadline stored, with the season file's own the first time it moves off it. */
+async function storeMoved(ctx: MutationCtx, gameweeks: readonly Doc<"gameweeks">[], moved: readonly { number: number; deadline: number }[]) {
+  for (const { number, deadline } of moved) {
+    const week = gameweeks.find((one) => one.number === number)!;
+    await ctx.db.patch(week._id, { deadline, movedFrom: week.movedFrom ?? week.deadline });
   }
 }
 
-async function seriesStarts(ctx: MutationCtx, season: Id<"seasons">): Promise<SeriesStart[]> {
+/** Every start the league page has listed for the season. */
+export async function seriesStarts(ctx: MutationCtx, season: Id<"seasons">): Promise<SeriesStart[]> {
   const rows = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season)).collect();
   return rows.map(({ matchId, startsAt }) => ({ matchId, startsAt }));
 }

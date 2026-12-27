@@ -63,13 +63,16 @@ export function competitionsOf(n: number, groups: readonly TestManagerGroup[]): 
   throw new Error(`Test manager ${n} is past the run's ${first}.`);
 }
 
-/** Test manager `n`: the styles in turn, so each is a quarter; a name and a country at random, from
- *  `region`'s fans: his group's first competition's, so one who plays both regions is one person. */
+/** Test manager `n`'s style: the styles in turn, so each is a quarter. */
+export const styleOf = (n: number): TestManagerStyle => TEST_MANAGER_STYLES[n % TEST_MANAGER_STYLES.length]!;
+
+/** Test manager `n`: his style; a name and a country at random, from `region`'s fans: his group's
+ *  first competition's, so one who plays both regions is one person. */
 export function rollTestManager(n: number, { names, countries }: TestManagerRegion, random: () => number): TestManagerRoll {
   const people = oneOf(names.people, random);
   return {
     account: testManagerAccount(n),
-    style: TEST_MANAGER_STYLES[n % TEST_MANAGER_STYLES.length]!,
+    style: styleOf(n),
     name: `${oneOf(people.given, random)} ${oneOf(people.initials, random)}.`,
     teamName: `${oneOf(names.teamFirst, random)} ${oneOf(names.teamLast, random)}`,
     country: weighted(Object.keys(countries), countries, 0, random),

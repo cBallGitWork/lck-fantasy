@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Backdrop, countdownFiguresIn, cx, Empty, PageFrame, score, TabPanel, Tabs, useDeadline, ViewToggle } from "../../parts";
+import { Backdrop, CountdownFigures, Empty, PageFrame, score, TabPanel, Tabs, useDeadline, ViewToggle } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { Fixtures } from "./FixturesTab";
 import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
@@ -36,13 +36,9 @@ function TabView({ data, state, act }: { data: LckHubData; state: HubState; act:
   );
 }
 
-/** A countdown under a day is two figures; with its days it is three, and steps down a size on a phone to stay on its line. */
-const HOURS_AND_MINUTES = 2;
-
 /** The head's figure (What binds 1 and 13): `Deadline`, its day and time, and the countdown, on the region's backdrop. */
 function Countdown({ deadline, next, now }: { deadline: NonNullable<LckHubData["deadline"]>; next: LckHubData["nextDeadline"]; now?: () => number }) {
   const { local, countdown } = useDeadline(deadline, next, now);
-  const figures = countdownFiguresIn(countdown);
   return (
     <div className="lck-hub__scene">
       <Backdrop />
@@ -50,17 +46,7 @@ function Countdown({ deadline, next, now }: { deadline: NonNullable<LckHubData["
         <span className="lck-hub__due">
           <span className="lck-hub__due-label">{WORDS.deadline}</span> <span className="lck-hub__due-time">{local}</span>
         </span>{" "}
-        {countdown && (
-          <b className={cx("lck-hub__count num", figures.length > HOURS_AND_MINUTES && "lck-hub__count--days")}>
-            <span className="unseen">{countdown}</span>
-            {figures.map(({ n, unit }) => (
-              <span key={unit} aria-hidden="true">
-                {n}
-                <small>{unit}</small>
-              </span>
-            ))}
-          </b>
-        )}
+        <CountdownFigures as="b" words={countdown} className="lck-hub__count" />
       </div>
     </div>
   );

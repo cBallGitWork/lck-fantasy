@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { STREAMS } from "../../fixtures/streams";
-import { expectInOrder, hovers, html, press, text, trucksIn } from "../../testing/render";
+import { DAY_AND_THREE_HOURS, expectDaysIn, expectInOrder, hovers, html, press, text, trucksIn } from "../../testing/render";
 import { NONE } from "../../parts";
 import { FOLLOWING } from "../following/fixtures";
 import { pickerOn } from "../following/useCheerPicker";
@@ -40,16 +40,17 @@ test("no line says what Flol is, and no hangul stands on the page (Craig, 23 Dec
 describe("a series live (home.html)", () => {
   const out = page(HOME_LIVE);
 
-  test("a stream's language is read in its own tongue (plate.md, Accessibility; UI-353)", () => {
-    expect(LIVE).toContain('LCK · <span lang="ko">한국어</span>');
+  test("a stream's language is said in English, as Live says it (Craig, 23 Dec 2026: no hangul)", () => {
+    expect(LIVE).toContain("LCK · Korean");
+    expect(LIVE).not.toContain("한국어");
   });
 
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,
       ...deadline("3d19h35m"),
-      ...["Live", "T1 1–0 DK", "Game 2 · Bo3", "Live ›", "LCK · English · Twitch", "Muted"],
-      ...["Streams", "More ▾", "LCK · English", "Twitch", "LCK · English", "YouTube", "LCK · 한국어", "YouTube", "Caedrel · English", "Twitch", "LCK · Tiếng Việt", "YouTube"],
+      ...["Live", "T1 1–0 DK", "Game 2 · Bo3", "Live ›", "Muted"],
+      ...["Streams", "More ▾", "LCK · English", "Twitch", "LCK · English", "YouTube", "LCK · Korean", "YouTube", "Caedrel · English", "Twitch", "LCK · Vietnamese", "YouTube"],
       ...["Your players", "Pts", "T1 Faker", "C", "5", "DK Siwoo", "3", "T1 kkOma", "2"],
       ...["Week 3", "Points ›", "Average", "74", "94", "Not final", "Highest", "110"],
       ...["All managers", "Week 2", "Star", "T1 Doran", "16 pts", "18% owned", "Flop", "T1 Oner", "14 pts", "22% owned"],
@@ -75,17 +76,19 @@ describe("a series live (home.html)", () => {
     expect(LIVE).toContain('<section class="panel panel--flush home__object" aria-label="Live"><div class="panel__title">');
   });
 
-  test("marks the remembered pick, greys out a stream not live, and shows the pick on the screen", () => {
-    expect(LIVE).toMatch(/aria-pressed="true"[^>]*>LCK · <span lang="en">English<\/span><small[^>]*>Twitch/);
-    expect(LIVE).toMatch(/home__pick--off" aria-pressed="false" disabled="">LCK · <span lang="vi">Tiếng Việt/);
-    expect(page({ ...HOME_LIVE, pickedStream: "caedrel" })).toContain("Caedrel · English · Twitch");
+  test("marks the remembered pick, greys out none while the series is live, and plays the pick muted (Craig, 27 Dec 2026)", () => {
+    expect(LIVE).toMatch(/aria-pressed="true"[^>]*>LCK · English<small[^>]*>Twitch/);
+    expect(LIVE).not.toContain("home__pick--off");
+    expect(LIVE).toMatch(/<iframe class="home__embed" src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*&amp;muted=true"/);
+    expect(html(<Home data={{ ...HOME_LIVE, pickedStream: "caedrel" }} />)).toMatch(/<iframe class="home__embed" src="[^"]*channel=caedrel[^"]*muted=true" title="Caedrel · English, twitch.tv\/caedrel"/);
   });
 
-  test("plays the official English stream when the remembered pick isn't live, without saving it as the pick", () => {
-    const remembered = { ...HOME_LIVE, pickedStream: "kameto" };
+  test("plays the official English stream when the remembered pick is gone from the list, without saving it as the pick", () => {
+    const remembered = { ...HOME_LIVE, pickedStream: "retired" };
     const saved: string[] = [];
-    expect(html(<Home data={remembered} onPickStream={(id) => saved.push(id)} />)).toMatch(/aria-pressed="true"[^>]*>LCK · <span lang="en">English<\/span><small[^>]*>Twitch/);
-    expect(page(remembered)).toContain("LCK · English · Twitch");
+    const out = html(<Home data={remembered} onPickStream={(id) => saved.push(id)} />);
+    expect(out).toMatch(/aria-pressed="true"[^>]*>LCK · English<small[^>]*>Twitch/);
+    expect(out).toContain("channel=lck&amp;");
     expect(saved).toEqual([]);
   });
 
@@ -159,6 +162,10 @@ describe("nothing live (1440.png)", () => {
     expect(markup).toContain('<div class="foot-bar" role="group" aria-label="Your team">');
     expect(markup.match(/class="main-action__key"/g)).toHaveLength(2);
     expect(html(<Home data={{ ...HOME_IDLE, deadline: null }} />)).not.toContain("foot-bar");
+  });
+
+  test("a deadline 27 hours away reads with its days (#548)", () => {
+    expectDaysIn(html(<Home data={{ ...HOME_IDLE, deadline: { ...HOME_IDLE.deadline, countdown: DAY_AND_THREE_HOURS } }} />));
   });
 
   test("marks your Most captained with the bar and lifted ground, said to a screen reader", () => {

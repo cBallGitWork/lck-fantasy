@@ -55,5 +55,11 @@ export async function legendOf(ctx: QueryCtx, season: Id<"seasons">): Promise<Se
   return new Set(rows.map((row) => row.entry));
 }
 
+/** An entry's own group, read alone: Legend where kept so, else Rise. */
+export async function groupOfEntry(ctx: QueryCtx, entry: Id<"entries">): Promise<OverallGroup> {
+  const kept = await ctx.db.query("overallGroups").withIndex("by_entry", (q) => q.eq("entry", entry)).unique();
+  return kept?.group === "legend" ? "legend" : "rise";
+}
+
 /** An entry's group: Legend where kept so, else Rise. */
 export const groupOf = (legend: ReadonlySet<string>, entry: string): OverallGroup => (legend.has(entry) ? "legend" : "rise");

@@ -219,6 +219,12 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     checked.
   - It opens on the official English stream, then remembers each manager's last pick. Streams
     not live show greyed out.
+  - Flol asks neither Twitch nor YouTube whether a stream is on, and needs no account or key with
+    them. While a series of the region is live, every stream in its list counts as live; with no
+    series live, none is. A co-streamer who is off shows Twitch's or YouTube's own offline screen
+    once picked (Craig, 27 Dec 2026).
+  - The LEC's list is its official broadcast in each language, with Caedrel and Jankos as
+    co-streamers. The LEC's site never offers the LCK's streams (Craig, 27 Dec 2026).
   - A greyed stream can't be picked; only a live one can (Craig, 17 Nov 2026).
   - If the remembered pick isn't live when a series starts, the official English stream plays,
     and the pick is kept for next time (Craig, 17 Nov 2026).

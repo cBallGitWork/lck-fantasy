@@ -53,7 +53,7 @@ describe("History, opened from Pick Team", () => {
       ...PICK_TEAM_KEYS,
       ...STRIP,
       ...TABS,
-      "Split 1 2027",
+      "LCK Cup 2027",
       "Series", "Result", "Games", "K D A", "Pts",
       "Week 1", "₩17.5m", "18",
       "Wed", "v", "GEN", "L 1–2", "3", "7/9/10", "9",
@@ -244,7 +244,7 @@ describe("the series strip (What binds 6)", () => {
 describe("History lists every series this season, the strip's among them (What binds 8)", () => {
   test("oldest first, a week's series in the order played; Fixtures starts after the strip's 3 to come", () => {
     const history = text(<FromPickTeam />);
-    const table = history.slice(history.indexOf("Split 1 2027"), history.indexOf("Past seasons"));
+    const table = history.slice(history.indexOf("LCK Cup 2027"), history.indexOf("Past seasons"));
     expectInOrder(table, ["Week 1", "GEN", "NS", "Week 2", "DNS", "BFX", "W 2–1", "Week 3", "HLE", "W 2–1"]);
     const fixtures = text(<FromPickTeam initialTab="Fixtures" />);
     expect(fixtures).not.toContain("T1 v KT");

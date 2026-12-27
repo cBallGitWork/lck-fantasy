@@ -6,7 +6,8 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import type { HomeFacts } from "../../../convex/gameweeks/homeFacts";
 import type { LiveGame, WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { MyLeague } from "../../../convex/leagues/page";
-import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import type { StandingsRow } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { NO_SIGN_IN } from "../../parts";
@@ -20,6 +21,7 @@ import { keptStorage, stubStorage } from "../../testing/storage";
 import type { FollowingData, SeriesItem } from "../following/feed";
 import { FOLLOWING } from "../following/fixtures";
 import { HOME_LIVE } from "./fixtures";
+import { STREAMS as STORED_STREAMS } from "../../fixtures/streams";
 import { COMPETITION_ID } from "../pick-team-signed-out/fixtures";
 import { GUEST_SQUAD_KEY } from "../pick-team-signed-out/guestSquad";
 import { homeOf, type HomeReads } from "./server";
@@ -32,19 +34,19 @@ const reading: LiveGame = {
   reading: { startedAt: FRIDAY, lengthSeconds: 860, finished: false, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
 };
 const FACTS: HomeFacts = {
-  teamName: "Sam's Nine", banner: null, favouriteTeam: "T1", simNow: DEADLINE - 90 * MS_PER_MINUTE,
+  teamName: "Sam's Nine", simNow: DEADLINE - 90 * MS_PER_MINUTE,
   deadlines: [{ split: 1, gameweek: 4, at: DEADLINE }, { split: 1, gameweek: 5, at: DEADLINE + 7 * MS_PER_DAY }, { split: 2, gameweek: 6, at: DEADLINE + 30 * MS_PER_DAY }],
   starFlop: { gameweek: 2, stars: [{ key: "player:Kiin", name: "Kiin", team: "GEN", points: 15, effectiveOwnership: 0.081 }], flops: [{ key: "player:Faker", name: "Faker", team: "T1", points: 2, effectiveOwnership: 0.62 }] },
 };
 const league = (id: string, more: object) => ({ id: id as Id<"leagues">, size: 3, ...more }) as MyLeague;
 const LEAGUES = [league("o", { kind: "overall" }), league("t", { kind: "team", team: "T1" }), league("p", { kind: "private", name: "Pub League", code: "X", startGameweek: 1, maker: false })];
 const row = (rank: number, mine = false): StandingsRow => ({ entry: `e${rank}` as Id<"entries">, rank, total: 0, mine, move: mine ? 1 : null, teamName: `Team ${rank}`, manager: null, country: "GB", week: 40, hasTier: true, chase: null });
-const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1), row(2, true), row(3)] };
+const TABLE: TablePage = { league: { kind: "overall" }, week: 3, rows: [row(2, true)], size: 3, runs: [] };
 
 const played = (live: LiveGame[] = [], schedule: WeekSeries[] = [], final = false): NonNullable<HomeReads["played"]> => ({ week: MY_WEEK, games: shownWeek({ ...GAMES, final }, live, schedule, 2), figures: FIGURES });
 const NOBODY: FollowingData = { ...FOLLOWING, feed: [], following: [] };
 const home = (more: Partial<HomeReads> = {}) =>
-  homeOf({ facts: FACTS, played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, leagues: LEAGUES, tableOf: (id) => (id === "p" ? null : TABLE), following: NOBODY, pickedStream: "x", now: DEADLINE - 90 * MS_PER_MINUTE, zone: "Europe/London", ...more });
+  homeOf({ facts: FACTS, played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, leagues: LEAGUES, tableOf: (id) => (id === "p" ? null : TABLE), following: NOBODY, streams: STORED_STREAMS, pickedStream: "x", now: DEADLINE - 90 * MS_PER_MINUTE, zone: "Europe/London", ...more });
 const idle = (more: Partial<HomeReads> = {}) => {
   const data = home(more);
   if (data.state !== "idle") throw new Error("A series is live.");
@@ -169,7 +171,7 @@ describe("the page", () => {
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
     Object.assign(server, {
-      reads: { betweenSplits: null, homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null },
+      reads: { betweenSplits: null, homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null, streamList: STORED_STREAMS },
       live: [],
       schedule: { 4: [NEXT_WEEK] },
     });
@@ -247,6 +249,7 @@ describe("the page", () => {
     server.live = [reading];
     server.schedule = { 3: [LISTED], 4: [NEXT_WEEK] };
     expectInOrder(await page(), ["GEN", "1–0", "DK", "Game 2 · Bo3", "Streams", "Your players", "Canyon", "3", "Week 3 series"]);
+    expect(await markup()).toMatch(/src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*muted=true"/);
   });
 
   test("before his first deadline: the lineup he picked and no points panel", async () => {
@@ -279,7 +282,7 @@ describe("the page", () => {
   });
 
   test("it loads until every read is in", async () => {
-    for (const read of ["homeFacts", "myWeekPoints", "myWeek", "frontDoor", "myLeagues", "weekFigures", "playedGames", "myFollowing", "followedWeeks", "myCheers"]) {
+    for (const read of ["homeFacts", "myWeekPoints", "myWeek", "frontDoor", "myLeagues", "weekFigures", "playedGames", "myFollowing", "followedWeeks", "myCheers", "streamList"]) {
       const held = server.reads[read];
       server.reads[read] = undefined;
       expect(await markup(), read).toContain("state-loading__bar");

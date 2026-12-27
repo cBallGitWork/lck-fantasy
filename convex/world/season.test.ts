@@ -31,11 +31,11 @@ const priceOf = (prices: { handle?: string; team: string; role: string; won: num
   prices.find((p) => p.handle === handle)?.won;
 
 describe("a season loaded from data/lck", () => {
-  test("the LCK is a competition in KST, paid in won, with a 2027 season and Split 1", async () => {
+  test("the LCK is a competition in KST, paid in won, with a 2027 season of the LCK Cup and Split 1", async () => {
     const got = (await (await loaded()).read())!;
     expect(got.competition).toEqual({ name: "LCK", region: "Korea", timeZone: "Asia/Seoul", currency: "₩" });
     expect(got.year).toBe(2027);
-    expect(got.splits).toEqual([{ number: 1, name: "Split 1" }]);
+    expect(got.splits).toEqual([{ number: 1, name: "LCK Cup", closedTest: true }, { number: 2, name: "Split 1" }]);
     expect(got.madeUp).toBe(true);
   });
 
@@ -89,13 +89,13 @@ describe("a season loaded from data/lck", () => {
     expect(new Set(marked.map((row) => row.won))).toEqual(new Set([LCK_2027.settings.prices.academy]));
   });
 
-  test("each gameweek has its number, split, UTC deadline and state", async () => {
+  test("each gameweek has its number, split, UTC deadline, state and stage", async () => {
     const got = (await (await loaded()).read())!;
     expect(got.gameweeks).toEqual([
-      { number: 1, split: 1, deadline: Date.UTC(2026, 11, 30, 7, 45), state: "final" },
-      { number: 2, split: 1, deadline: Date.UTC(2027, 0, 6, 7, 45), state: "final" },
-      { number: 3, split: 1, deadline: Date.UTC(2027, 0, 13, 7, 45), state: "final" },
-      { number: 4, split: 1, deadline: Date.UTC(2027, 0, 20, 7, 45), state: "toCome" },
+      { number: 1, split: 1, deadline: Date.UTC(2026, 11, 30, 7, 45), state: "final", stage: "Groups" },
+      { number: 2, split: 1, deadline: Date.UTC(2027, 0, 6, 7, 45), state: "final", stage: "Groups" },
+      { number: 3, split: 1, deadline: Date.UTC(2027, 0, 13, 7, 45), state: "final", stage: "Groups" },
+      { number: 4, split: 1, deadline: Date.UTC(2027, 0, 20, 7, 45), state: "toCome", stage: "Groups" },
     ]);
   });
 
@@ -253,5 +253,11 @@ describe("a broken season file is refused", () => {
     const data = structuredClone(LCK_2027);
     data.prices[0]!.picks.push({ team: "T1", role: "mid", handle: "Faker", won: 1 });
     await expect(loaded(data)).rejects.toThrow("twice in gameweek 1");
+  });
+
+  test("a gold mark other than final stats' 15 minutes (spec/11, Live)", async () => {
+    const data = structuredClone(LCK_2027);
+    data.settings.scoring.player.goldLeadAt.atMinutes = 14;
+    await expect(loaded(data)).rejects.toThrow("read at 14 minutes, but final stats read it at 15");
   });
 });

@@ -246,13 +246,11 @@ test("no manager's own name is drawn on the profile, in any tab, a label or a ho
   expect(pages[1]).toContain(TOP_PROFILE.manager.team);
 });
 
-test("the team's name is drawn once, whatever hangul the manager has set (spec/13; Craig, 17 Nov 2026)", () => {
-  for (const hangul of ["", MANAGER.hangul]) {
-    const markup = html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, hangul } }));
-    expect(markup).not.toContain("hangul-banner");
-    // Drawn once, in the head; the phone's foot bar is named for it too, for a screen reader.
-    expect(markup.split(`>${PROFILE.manager.team}<`)).toHaveLength(2);
-  }
+test("the team's name is drawn once, with no banner (spec/13; Craig, 17 Nov 2026)", () => {
+  const markup = html(page("Points", PROFILE));
+  expect(markup).not.toContain("banner");
+  // Drawn once, in the head; the phone's foot bar is named for it too, for a screen reader.
+  expect(markup.split(`>${PROFILE.manager.team}<`)).toHaveLength(2);
 });
 
 describe("her tier", () => {

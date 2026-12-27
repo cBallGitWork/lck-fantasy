@@ -171,7 +171,9 @@ export const seasonSettings = v.object({
   }),
 });
 
-export const split = v.object({ number: v.number(), name: v.string() });
+/** A split; `closedTest` marks one played as a closed test, such as the LCK Cup, whose teams are wiped
+ *  before launch, so it never makes Legend and Rise (spec/10, The road to launch). */
+export const split = v.object({ number: v.number(), name: v.string(), closedTest: v.optional(v.boolean()) });
 
 /** A split's price line from its first prices (convex/squads/prices.ts's PriceLine) and each team's
  *  strength by code: weekly form is priced on both (spec/02, Price moves). */

@@ -152,7 +152,7 @@ describe("players, totals (1440.png)", () => {
   });
 
   test("each rostered name is spelt as the roster spells it: ucal, not Ucal", () => {
-    const rostered = new Map(Object.values(ROSTERS).flatMap((team) => team.map(([name]) => [name.toLowerCase(), name])));
+    const rostered = new Map(Object.values(ROSTERS).flatMap((team) => team.map((name) => [name.toLowerCase(), name])));
     for (const { name } of [...SEASON_PLAYERS, ...SEASON_COACHES]) {
       const spelling = rostered.get(name.toLowerCase());
       if (spelling) expect(name).toBe(spelling);

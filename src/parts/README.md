@@ -77,13 +77,11 @@ What shows a fact: tags, tables, lists, crests, states.
 - `Cake.tsx`: a cake after a name in his birthday's gameweek, on every screen (spec/13, Birthday week); nothing otherwise.
 - `BirthdayBanner.tsx`: the band across a card's top in its player's or coach's birthday week.
 - `TeamBar.tsx`: a small bar of the team's colour (`colour` in `data/<region>/teams.json`) before its code, wherever a list names a team, with an edge that holds a pale one off the LEC's ground.
-- `Hangul.tsx`: a name's hangul beside it, read out as Korean; nothing in the LEC (spec/16).
-- `HangulBanner.tsx`: a team name in hangul as a banner in the favourite team's colours: Home's head and the profile's top (spec/13); nothing in the LEC.
 - `TeamCode.tsx`: a team's bar, then its code, wherever a row names a team; `wide` is Transfers' 6px bar.
 - `Kit.tsx`: a team's kit beside its code at a measure, from `data/<region>/shirts/<code>.svg`: either side of a fixture's time.
 - `PlayerPhoto.tsx`: a player's media-day portrait credited `Photo: LCK` (`PHOTO_CREDIT`), or his team's crest without one (spec/13).
 - `TierCrest.tsx`: Overall's tier crest, crest.js's winged drawing in its tier's colour, Unranked a grey ring, no text on it (spec/08; `approved/tier-crests/`); 24 wide, 48 on Home's head, or 64 (`large`) between the splits.
-- `TierMark.tsx`: a manager's tier, its crest and name, one way on Home, Points, the profile and the Overall table (spec/08).
+- `TierTag.tsx`: a table's tier, its small crest and short name (spec/08), and the `Standing` and `SplitStanding` types.
 - `Move.tsx`: `PriceMove` (▲ 0.5, a page's class beside it; `asMoney` writes ▲ ₩0.5m) and `RankMove` (▲ 6,904, or a mid grey `—` when it held), the one rank move on every screen; no CSS of its own, base.css draws them.
 - `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a keyline round the shirt, pale where the tile is near black (`takesPaleKeyline`); `slot` a starter's, `row` the small one, `big` a row's a step bigger, `card` the short player card's square one, `played` a played week's, `face` a side of Compare's head; what it is given lies over it.
 - `CaptainMark.tsx`: the Captain's round gold C, said `Captain`: `tile` on a shirt tile, `short` on a short slot's, `fact` before a fact's word, `series` in the week's series, `state` beside the word; `unread` where words beside it say it. `CaptainState`: Captain as a state, the C then the word (`2nd Captain` with `word`), never a key.

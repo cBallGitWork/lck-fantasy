@@ -15,6 +15,16 @@ const PLAYERS_PER_GAME = 10;
 const OE_COMPLETE = "complete";
 /** The file's multikill columns, biggest first, with the size each counts. */
 const MULTIKILL_COLUMNS: [string, number][] = [["pentakills", 5], ["quadrakills", 4], ["triplekills", 3], ["doublekills", 2]];
+/** The minute the file reads each lane's gold lead at, for final points. */
+const OE_GOLD_MINUTES = 15;
+const OE_GOLD_COLUMN = `golddiffat${OE_GOLD_MINUTES}`;
+
+/** A season's gold mark, refused unless it is the file's: live points read gold at the mark, final
+ *  points at the file's minute, so with any other a gold lead could score live and not final (spec/11, Live). */
+export function requireOeGoldMark(atMinutes: number): void {
+  if (atMinutes === OE_GOLD_MINUTES) return;
+  throw new Error(`The gold lead is read at ${atMinutes} minutes, but final stats read it at ${OE_GOLD_MINUTES}, so live and final points would differ: set goldLeadAt.atMinutes to ${OE_GOLD_MINUTES}.`);
+}
 
 export interface OePlayerGame {
   participantId: number;
@@ -173,7 +183,7 @@ function toPlayer(row: OeRow): OePlayerGame {
     kills: num(row, "kills"),
     deaths: num(row, "deaths"),
     assists: num(row, "assists"),
-    goldLeadAt: row.golddiffat15 ? num(row, "golddiffat15") : null,
+    goldLeadAt: row[OE_GOLD_COLUMN] ? num(row, OE_GOLD_COLUMN) : null,
     firstBlood: flag(row, "firstbloodkill"),
     biggestMultikill: MULTIKILL_COLUMNS.find(([column]) => num(row, column) > 0)?.[1] ?? 0,
     raw: row,

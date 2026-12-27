@@ -3,7 +3,7 @@
 // the week read is the receiver's last final gameweek, and every number is the competition's data
 // (`LineSettings`).
 import { count } from "../../shared/figures";
-import { formatWon } from "../../shared/money";
+import { formatMoney } from "../../shared/money";
 import { sum } from "../../shared/sum";
 import { isOneOf, PLACEHOLDER_PATTERN, PLACEHOLDERS, type Placeholder, type CheerKind, type CheerLine, type Trigger } from "./lines";
 
@@ -54,6 +54,8 @@ export interface LeagueStanding {
 
 export interface Receiver {
   team: string;
+  /** The sign the receiver's region writes money with, as its competition holds it: `€` in the LEC. */
+  currency: string;
   /** Null before the receiver's first gameweek is final: only any-week lines show then. */
   week: ReceiverWeek | null;
   leagues: LeagueStanding;
@@ -142,7 +144,7 @@ function placeholderValue(
       return week ? String(week.benchPoints) : undefined;
     case "price": {
       const player = week && flop(week, settings);
-      return player ? formatWon(player.price).toUpperCase() : undefined;
+      return player ? formatMoney(player.price, receiver.currency).toUpperCase() : undefined;
     }
     case "points":
       return week ? String(week.points) : undefined;

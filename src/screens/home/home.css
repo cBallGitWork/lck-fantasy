@@ -272,8 +272,16 @@
   --quiet: var(--plate-quiet);
   color: var(--plate-ink);
 }
+.home__embed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
 .home__muted {
   position: absolute;
+  pointer-events: none;
   left: var(--s-4);
   bottom: var(--s-3);
   font-size: var(--size-small);
@@ -292,6 +300,10 @@
 .home__picker-head h2 {
   font-size: var(--size-body);
   font-weight: var(--w-bold);
+}
+/* Quiet in colour, but 14px as the picture draws it, not .quiet's 12px. */
+.home__picker-more {
+  font-size: var(--size-sub);
 }
 .home__band-title {
   font-size: var(--size-head);

@@ -1,9 +1,11 @@
-// The server's reads (convex/leagues/page.ts's myLeagues, standings.ts's leagueStandings) as the page's
+// The server's reads (convex/leagues/page.ts's myLeagues, tablePage.ts's leagueTablePage) as the page's
 // shapes (types.ts). Pure, so each is tested without a deployment.
 import { ConvexError } from "convex/values";
 import type { MyLeague, PageRefusal } from "../../../convex/leagues/page";
-import type { EntryCaptains, Standings as StandingsRead, TableGroup } from "../../../convex/leagues/standings";
-import { firstPage, groupedSplits, type FirstPageCut } from "../../../convex/leagues/tables";
+import type { EntryCaptains, StandingsRow } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
+import type { TableGroup } from "../../../convex/leagues/tabs";
+import { groupedSplits, type FirstPageCut } from "../../../convex/leagues/tables";
 import type { WriteRefusal } from "../../../convex/signIn/writeLimits";
 import { HEADS, momentIn, type SplitStanding } from "../../parts";
 import { leagueJoinGo, addressOf } from "../../paths";
@@ -45,12 +47,12 @@ export function splitOf(tab: TableTab): number | undefined {
 
 /** A league's line in the list: its mark, and your rank and move from its season table (none until it
  *  has one, or while it loads). */
-export function summaryOf(league: MyLeague, seasonTable: StandingsRead | null | undefined): LeagueSummary {
+export function summaryOf(league: MyLeague, seasonTable: TablePage | null | undefined): LeagueSummary {
   const mine = myRow(seasonTable);
   const rank = mine?.rank ?? null;
   const mark: LeagueMark =
     league.kind === "overall"
-      ? { kind: "tier", tier: tierOf(mine, seasonTable?.rows.length ?? 0) }
+      ? { kind: "tier", tier: tierOf(mine, seasonTable?.size ?? 0) }
       : league.kind === "country"
         ? { kind: "flag", country: league.country }
         : league.kind === "team"
@@ -86,29 +88,35 @@ export function splitRowOf(leagues: readonly MyLeague[], standing: SplitStanding
   };
 }
 
-/** A table's rows as the page draws them; on Overall's season table each with its tier. Their Captains come apart (`withCaptains`). */
-export function rowsOf(read: StandingsRead, tiered: boolean): StandingRow[] {
-  return read.rows.map((row) => ({
-    rank: row.rank,
-    move: row.move,
-    team: row.teamName,
-    country: row.country,
-    managerId: row.entry,
-    week: row.week,
-    total: row.total,
-    ...(row.split === undefined ? {} : { split: row.split }),
-    mine: row.mine,
-    chase: row.chase,
-    tier: tiered ? tierOf(row, read.rows.length) : undefined,
-  }));
+/** The page of a table the server read, its runs as the page draws them; on Overall's season table each row with its
+ *  tier. Their Captains come apart (`withCaptains`). */
+export function rowsOf(read: TablePage, tiered: boolean): StandingRow[][] {
+  return read.runs.map((run) => run.map((row) => drawnRow(row, tiered ? read.size : null)));
 }
 
-/** One page of a table: page 1 as `firstPage` cuts it, the rest `pageSize` rows each. Legend's and Rise's
+/** A row as the page draws it, with its tier out of `size` where it has one. */
+const drawnRow = (row: StandingsRow, size: number | null): StandingRow => ({
+  rank: row.rank,
+  move: row.move,
+  team: row.teamName,
+  country: row.country,
+  managerId: row.entry,
+  week: row.week,
+  total: row.total,
+  ...(row.split === undefined ? {} : { split: row.split }),
+  mine: row.mine,
+  chase: row.chase,
+  tier: size === null ? undefined : tierOf(row, size),
+});
+
+/** How many pages a table of `size` rows runs to, one at least. */
+export const pagesOf = (size: number, cut: Pick<FirstPageCut, "pageSize">) => Math.max(1, Math.ceil(size / cut.pageSize));
+
+/** The page the server read of a table of `size` rows, cut as page 1 is (`firstPageRanks`). Legend's and Rise's
  *  rows carry the split's points, so their table has its column, headed `tab` (spec/08). */
-export function pageOf(rows: readonly StandingRow[], page: number, cut: FirstPageCut, tab?: TableTab): Standings {
-  const pages = Math.max(1, Math.ceil(rows.length / cut.pageSize));
-  const runs = page === 1 ? firstPage(rows, (row) => row.mine, cut) : [rows.slice((page - 1) * cut.pageSize, page * cut.pageSize)];
-  return tab !== undefined && rows.some((row) => row.split !== undefined) ? { runs, pages, splitColumn: tab } : { runs, pages };
+export function pageOf(runs: StandingRow[][], size: number, cut: FirstPageCut, tab?: TableTab): Standings {
+  const pages = pagesOf(size, cut);
+  return tab !== undefined && runs.some((run) => run.some((row) => row.split !== undefined)) ? { runs, pages, splitColumn: tab } : { runs, pages };
 }
 
 /** A page of a table with each row's Captains, once they're read; as it is before, or where the server gives none. */
@@ -119,9 +127,9 @@ export function withCaptains(table: Standings, read: readonly EntryCaptains[] | 
 }
 
 /** The page holding your row: Find me (spec/08). Page 1 where you have none. */
-export function pageWithMe(rows: readonly StandingRow[], pageSize: number): number {
-  const index = rows.findIndex((row) => row.mine);
-  return index < 0 ? 1 : Math.floor(index / pageSize) + 1;
+export function pageWithMe(read: TablePage | null | undefined, pageSize: number): number {
+  const rank = myRow(read)?.rank;
+  return rank === undefined ? 1 : Math.floor((rank - 1) / pageSize) + 1;
 }
 
 /** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
@@ -153,7 +161,7 @@ export const scoringWeekOf = ({ gameweek, deadline }: { gameweek: number; deadli
  * week, your role, and its code where you're a member. A private league still to start says the week
  * it starts and that week's day, where `starts` knows it.
  */
-export function viewOf(id: string, read: StandingsRead, tab: TableTab, table: Standings | undefined, starts: readonly ScoringWeek[]): LeagueView {
+export function viewOf(id: string, read: TablePage, tab: TableTab, table: Standings | undefined, starts: readonly ScoringWeek[]): LeagueView {
   const base = {
     id,
     name: leagueName(read.league),

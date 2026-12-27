@@ -8,7 +8,7 @@ import { gameweeksOf } from "../gameweeks/gameweek";
 import { requireSeasonById } from "../world/season";
 import { countActing, refuseLeague, type Acting } from "./acting";
 import { joinCode, joinProblems, mayAct, normalCode, startGameweekChoices, type LeagueSettings, type PrivateLeagueAction } from "./membership";
-import { join, leagueOf, membersOf, membership, membershipsOf } from "./rows";
+import { dropTables, join, keepTablesSoon, leagueOf, membersOf, membership, membershipsOf } from "./rows";
 import { joinPausedUntil, wrongCode, type WrongCode } from "./wrongCodes";
 import { cleanName, nameLength } from "../../shared/names";
 
@@ -35,6 +35,7 @@ export async function createPrivateLeagueFor(ctx: MutationCtx, acting: Acting, {
   while ((await leagueByCode(ctx, code)) !== null);
   const league = await ctx.db.insert("leagues", { season, kind: "private", name: stored, code, maker: entry, startGameweek });
   await join(ctx, league, entry);
+  await keepTablesSoon(ctx, league);
   return { league, code };
 }
 
@@ -69,6 +70,7 @@ export async function joinPrivateLeagueFor(ctx: MutationCtx, acting: Acting, cod
     const size = privateLeagueSize === null ? 0 : (await membersOf(ctx, league._id)).length;
     await checkJoin(ctx, entry, size, season.settings);
     await join(ctx, league._id, entry);
+    await keepTablesSoon(ctx, league._id);
   }
   return { joined: league._id };
 }
@@ -95,6 +97,7 @@ export async function deletePrivateLeagueFor(ctx: MutationCtx, acting: Acting, l
 /** A league gone, and every membership and removal with it; who may delete it is the caller's to check. */
 export async function deleteLeague(ctx: MutationCtx, league: Id<"leagues">) {
   for (const row of await membersOf(ctx, league)) await ctx.db.delete(row._id);
+  await dropTables(ctx, league);
   const removals = await ctx.db.query("leagueRemovals").withIndex("by_league", (q) => q.eq("league", league)).collect();
   for (const row of removals) await ctx.db.delete(row._id);
   await ctx.db.delete(league);
@@ -116,6 +119,7 @@ async function leave(ctx: MutationCtx, league: Id<"leagues">, entry: Id<"entries
   const row = await membership(ctx, league, entry);
   if (row === null) throw refuseLeague({ rule: "notMember" });
   await ctx.db.delete(row._id);
+  await keepTablesSoon(ctx, league);
 }
 
 /** Refused when the entry is at its season's private league cap, or the league is full. */

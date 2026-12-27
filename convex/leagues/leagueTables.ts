@@ -22,9 +22,46 @@ export const leagues = defineTable(
   .index("by_kind", ["season", "kind"])
   .index("by_country", ["season", "country"])
   .index("by_team", ["season", "team"])
-  .index("by_code", ["code"]);
+  .index("by_code", ["code"])
+  // An admin's search for a private league (convex/admin/teamNames.ts); the other kinds have no name, so none is found.
+  .searchIndex("search_name", { searchField: "name", filterFields: ["season"] });
 
 export const leagueEntries = defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]).index("by_entry", ["entry"]);
 
 /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
 export const leagueRemovals = defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]);
+
+/** A league's table on one tab as last worked out (#762; convex/leagues/tableStore.ts): `season`, a split's (`split-2`), or on
+ *  Overall's grouped split Legend's or Rise's. `build` names its rows, all written before the table swaps to them; `upTo`
+ *  is the latest gameweek it counts, null before it counts one; `size` the managers ranked on it and `members` the league's. */
+export const leagueTableBuilds = defineTable({
+  season: v.id("seasons"),
+  league: v.id("leagues"),
+  tab: v.string(),
+  build: v.string(),
+  /** When the points it ranks were read: an older build never replaces a newer one. */
+  builtAt: v.number(),
+  upTo: v.union(v.number(), v.null()),
+  size: v.number(),
+  members: v.number(),
+})
+  .index("by_tab", ["league", "tab"])
+  .index("by_season", ["season"]);
+
+/** One manager's row in a table's build: the rank, the places moved since the table a gameweek earlier (null for one not on
+ *  it), the last counted gameweek's points, the total, and on Legend's and Rise's the split's points beside the season's. */
+export const leagueRows = defineTable({
+  season: v.id("seasons"),
+  league: v.id("leagues"),
+  tab: v.string(),
+  build: v.string(),
+  entry: v.id("entries"),
+  rank: v.number(),
+  move: v.union(v.number(), v.null()),
+  week: v.number(),
+  total: v.number(),
+  split: v.optional(v.number()),
+})
+  .index("by_rank", ["league", "tab", "build", "rank"])
+  .index("by_entry", ["league", "tab", "build", "entry"])
+  .index("by_season", ["season"]);

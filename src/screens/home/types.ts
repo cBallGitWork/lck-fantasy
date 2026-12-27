@@ -124,10 +124,6 @@ export interface HomeLeague {
 
 export interface HomeShared {
   team: string;
-  /** None where the manager has written none. */
-  hangul?: string;
-  /** The favourite team's code, whose colours the hangul banner wears (spec/13). */
-  favouriteTeam: string;
   /** Overall as a LoL tier (spec/08): the tier, its rank and move. */
   overall: Standing;
   /** Your rank in the split being played, from the season's second split (spec/08). */

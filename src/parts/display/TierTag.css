@@ -1,0 +1,6 @@
+/* A table's tier: the small crest and the short name. */
+.tier-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}

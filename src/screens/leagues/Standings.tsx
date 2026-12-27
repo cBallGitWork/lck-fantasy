@@ -38,7 +38,7 @@ export interface Removing {
  * squares), the move on its chip, the tier on Overall's season table, the manager's flag and his team's name, never his
  * own (spec/08; your row lifted, with a bar of ink at its left and its chase tag), then once the deadline has passed the Captain and the week's points;
  * the split's on a group's table; the total; and `›` to the manager's team, or `Remove` while the maker removes a manager.
- * Runs of rows have a `⋯` between them: the top rows, then the rows round yours (`firstPage`). On a narrow window a row
+ * Runs of rows have a `⋯` between them: the top rows, then the rows round yours (`firstPageRanks`). On a narrow window a row
  * is two lines, Overall's tier at the second's end; a table with a split or a Remove column keeps its one line.
  */
 export function Standings({

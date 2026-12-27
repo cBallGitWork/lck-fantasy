@@ -30,7 +30,9 @@ test("a page about Split 2's first week names Split 1's last with its split, and
   expect(weekBeside(LAST, LAST - 1, simulated)).toBe("Week 11");
 });
 
-test("a season with one split so far says the week alone, and a week it doesn't list keeps its number", () => {
+test("a season whose weeks are one split's so far says the week alone, and a week it doesn't list keeps its number", () => {
+  expect(live.splits.length).toBeGreaterThan(1);
+  expect(new Set(live.gameweeks.map(({ split }) => split)).size).toBe(1);
   expect(weekOfSeason(3, live)).toBe("Week 3");
   expect(weekName(99, live)).toBe("Week 99");
 });

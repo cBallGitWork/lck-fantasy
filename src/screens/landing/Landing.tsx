@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { REGION, REGION_KEY, SEASON_DATA } from "../../../shared/region";
-import { Backdrop, BREAK_WORDS, CaptainMark, countdownFiguresIn, Crest, cx, formatWon, gameNo, LinkGo, MainLink, PageFrame, PlayerName, pointsOf, regionTeams, result, SectionHead, ShirtTile, splitOver, TierCrest, tierName, Time, VERSUS } from "../../parts";
+import { Backdrop, BREAK_WORDS, CaptainMark, CountdownFigures, Crest, cx, formatWon, gameNo, LinkGo, MainLink, PageFrame, PlayerName, pointsOf, regionTeams, result, SectionHead, ShirtTile, splitOver, TierCrest, tierName, Time, VERSUS } from "../../parts";
 import { PATHS, rulesGo } from "../../paths";
 import { ROLE_NAME, RoleIcon, WeekRift, type NextSplit } from "../../rift";
 import { exampleOf } from "./example";
@@ -31,21 +31,6 @@ function When({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** `9h 45m`, its figures large. */
-function Countdown({ words }: { words: string }) {
-  return (
-    <p className="landing__count num">
-      <span className="unseen">{words}</span>
-      {countdownFiguresIn(words).map(({ n, unit }) => (
-        <span key={unit} aria-hidden="true">
-          {n}
-          <small>{unit}</small>
-        </span>
-      ))}
-    </p>
-  );
-}
-
 /** What Flol is and the one key, or, between the splits, when picking opens (What binds 2; Between the splits 1). */
 function Pitch({ between }: Pick<LandingProps, "between">) {
   return (
@@ -61,7 +46,7 @@ function Pitch({ between }: Pick<LandingProps, "between">) {
               <When label={BREAK_WORDS.pickingOpens}>
                 <Time local={between.next.opens} sans />
               </When>
-              <Countdown words={between.next.countdown} />
+              <CountdownFigures words={between.next.countdown} className="landing__count" />
             </>
           )}
         </div>
@@ -245,7 +230,7 @@ function FootStrip({ deadline, between }: Pick<LandingProps, "deadline" | "betwe
           <When label={WORDS.nextDeadline}>
             <Time local={deadline.local} sans />
           </When>
-          {deadline.countdown && <Countdown words={deadline.countdown} />}
+          <CountdownFigures words={deadline.countdown} className="landing__count" />
         </>
       )}
       <MainLink go={FRONT_DOOR} className="landing__key landing__key--foot">

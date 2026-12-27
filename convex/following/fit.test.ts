@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import draftLines from "../../data/cheer-lines.json";
 import { bandCuts, fillLine, linesThatFit, scoreBand, type Receiver, type ReceiverWeek } from "./fit";
 import { LINE_SETTINGS } from "./following.fixture";
+import { LCK_2027, LEC_2027 } from "../world/season";
 import { addLine, approveLine, type CheerLine, type NewLine } from "./lines";
 
 /** The draft set, every line waiting. */
@@ -29,9 +30,10 @@ const quiet: ReceiverWeek = {
   benchPoints: 3,
 };
 
-function receiver(week: Partial<ReceiverWeek> | null, leagues: Partial<Receiver["leagues"]> = {}): Receiver {
+function receiver(week: Partial<ReceiverWeek> | null, leagues: Partial<Receiver["leagues"]> = {}, currency = "₩"): Receiver {
   return {
     team: "Minji FC",
+    currency,
     week: week === null ? null : { ...quiet, ...week },
     leagues: { topOf: [], bottomOf: [], ...leagues },
   };
@@ -103,14 +105,29 @@ describe("a line fills in the receiver's own numbers (spec/14, Lines)", () => {
     expect(fillLine(line("p20"), flopWeek, LINE_SETTINGS)).toBe("₩12.0M SPENT. WE DEMAND TO SEE THE SPREADSHEET.");
   });
 
+  test("in the LEC, the price is in its own money (spec/16, The LEC; #1018)", () => {
+    const flopWeek = receiver({ starters: [{ name: "Caps", price: 12 * WON_PER_M, points: 1 }] }, {}, LEC_2027.competition.currency);
+    expect(fillLine(line("p20"), flopWeek, LINE_SETTINGS)).toBe("€12.0M SPENT. WE DEMAND TO SEE THE SPREADSHEET.");
+    expect(fillLine(line("p21"), flopWeek, LINE_SETTINGS)).toBe("€12.0M ON ONE PICK. WHO APPROVED THIS BUDGET?");
+  });
+
+  test("the lines are every region's, so none names a league (#1018)", () => {
+    const leagues = [LCK_2027, LEC_2027].map((season) => season.competition.name);
+    for (const { text } of draft) for (const league of leagues) expect(text).not.toMatch(new RegExp(`\\b${league}\\b`, "i"));
+  });
+
+  test("no line holds hangul (Craig, 23 Dec 2026)", () => {
+    for (const { id, text } of draft) expect(text, id).not.toMatch(/\p{Script=Hangul}/u);
+  });
+
   test("hits, rank moves, leagues, the Captain and the team", () => {
     expect(fillLine(line("p05"), receiver({ hits: 12 }), LINE_SETTINGS)).toBe("THIS TRUCK WAS FUNDED BY YOUR -12.");
-    expect(fillLine(line("p08"), receiver({ rankMove: -12_345 }), LINE_SETTINGS)).toBe("RED ARROW, 12,345. 책임져라 (TAKE RESPONSIBILITY).");
+    expect(fillLine(line("p08"), receiver({ rankMove: -12_345 }), LINE_SETTINGS)).toBe("RED ARROW, 12,345. TAKE RESPONSIBILITY.");
     expect(fillLine(line("p11"), receiver({}, { bottomOf: ["Office"] }), LINE_SETTINGS)).toBe("LAST IN Office. PAST GLORY IS ALL WE HAVE LEFT.");
     expect(fillLine(line("c01"), receiver({ captain: { name: "Faker", points: 30, bestSeries: 21 } }), LINE_SETTINGS)).toBe(
-      "30 FROM Faker. 수고했어요 (WELL PLAYED)!",
+      "30 FROM Faker. WELL PLAYED.",
     );
-    expect(fillLine(line("c11"), receiver({ points: 88 }), LINE_SETTINGS)).toBe("88 POINTS! 커피차 (COFFEE TRUCK) FOR Minji FC!");
+    expect(fillLine(line("c11"), receiver({ points: 88 }), LINE_SETTINGS)).toBe("88 POINTS. A COFFEE TRUCK FOR Minji FC.");
   });
 
   test("a line whose numbers the week lacks doesn't fill", () => {

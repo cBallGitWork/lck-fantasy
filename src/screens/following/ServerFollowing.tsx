@@ -17,6 +17,7 @@ export function ServerFollowing() {
   const drop = useMutation(api.following.page.dropFollower);
   const unfollow = useMutation(api.following.page.stopFollowing);
   const block = useMutation(api.following.page.blockManager);
+  const unblock = useMutation(api.following.page.unblockManager);
 
   if (!data) return <LoadingPage page="following" />;
   // A call refused, as when a request was withdrawn as you pressed Accept, reaches the page's error report; the lists are live, so they already show it.
@@ -32,6 +33,7 @@ export function ServerFollowing() {
       onUnfollow={asked(unfollow)}
       onRemove={asked(drop)}
       onBlock={asked(block)}
+      onUnblock={asked(unblock)}
     />
   );
 }

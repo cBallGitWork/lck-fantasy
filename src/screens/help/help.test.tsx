@@ -165,7 +165,7 @@ describe("Rules: every rule in groups that open and close", () => {
 
   test("Transfer rules: 3 free in a split's second week, and the knockouts like any other week (spec/03, Free transfers and Knockouts; UI-402)", () => {
     const out = plain(page("transfers"));
-    expectInOrder(out, ["Transfer rules", "Its second week", "3 free transfers", "The playoffs", "The same as any other week"]);
+    expectInOrder(out, ["Transfer rules", "Its second week", "3 free transfers", "Play-In and the playoffs", "The same as any other week"]);
     expect(out).not.toContain("nlimited, never cost");
   });
 

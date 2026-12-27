@@ -25,8 +25,11 @@ import type * as admin_simLoad from "../admin/simLoad.js";
 import type * as admin_spark from "../admin/spark.js";
 import type * as admin_teamNames from "../admin/teamNames.js";
 import type * as admin_testManagerDeadline from "../admin/testManagerDeadline.js";
+import type * as admin_testManagerLeagueStore from "../admin/testManagerLeagueStore.js";
+import type * as admin_testManagerLeagues from "../admin/testManagerLeagues.js";
 import type * as admin_testManagerRoll from "../admin/testManagerRoll.js";
 import type * as admin_testManagerStore from "../admin/testManagerStore.js";
+import type * as admin_testManagerTables from "../admin/testManagerTables.js";
 import type * as admin_testManagers from "../admin/testManagers.js";
 import type * as admin_topUps from "../admin/topUps.js";
 import type * as admin_wipe from "../admin/wipe.js";
@@ -139,6 +142,8 @@ import type * as world_seasonSettings from "../world/seasonSettings.js";
 import type * as world_series from "../world/series.js";
 import type * as world_simPrices from "../world/simPrices.js";
 import type * as world_simSeason from "../world/simSeason.js";
+import type * as world_streamTables from "../world/streamTables.js";
+import type * as world_streams from "../world/streams.js";
 import type * as world_teams from "../world/teams.js";
 
 import type {
@@ -165,8 +170,11 @@ declare const fullApi: ApiFromModules<{
   "admin/spark": typeof admin_spark;
   "admin/teamNames": typeof admin_teamNames;
   "admin/testManagerDeadline": typeof admin_testManagerDeadline;
+  "admin/testManagerLeagueStore": typeof admin_testManagerLeagueStore;
+  "admin/testManagerLeagues": typeof admin_testManagerLeagues;
   "admin/testManagerRoll": typeof admin_testManagerRoll;
   "admin/testManagerStore": typeof admin_testManagerStore;
+  "admin/testManagerTables": typeof admin_testManagerTables;
   "admin/testManagers": typeof admin_testManagers;
   "admin/topUps": typeof admin_topUps;
   "admin/wipe": typeof admin_wipe;
@@ -279,6 +287,8 @@ declare const fullApi: ApiFromModules<{
   "world/series": typeof world_series;
   "world/simPrices": typeof world_simPrices;
   "world/simSeason": typeof world_simSeason;
+  "world/streamTables": typeof world_streamTables;
+  "world/streams": typeof world_streams;
   "world/teams": typeof world_teams;
 }>;
 

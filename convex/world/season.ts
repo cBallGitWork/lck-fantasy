@@ -6,6 +6,7 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 import { internal } from "../_generated/api";
 import { now } from "../admin/clock";
 import { deadlinePassed, findGameweek, gameweeksOf } from "../gameweeks/gameweek";
+import { followFirstReads, seriesStarts } from "../gameweeks/movedDeadline";
 import { requireOeGoldMark } from "../feeds/oraclesElixir";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
 import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
@@ -142,11 +143,14 @@ async function upsertSeason(ctx: MutationCtx, competition: Id<"competitions">, d
 /** Each gameweek stored with the file's settings and deadline, but one whose deadline has passed keeps
  *  those it ran under and its deadline: a setting changes only before a gameweek's deadline, and a
  *  deadline moves with its week's first series only until it passes (spec/10, Stages and their
- *  settings; Gameweeks, Craig, 8 Dec 2026). */
+ *  settings; Gameweeks, Craig, 8 Dec 2026). One the league has moved keeps its deadline while the file
+ *  still has the one it was moved from; a deadline changed in the file since is a correction, and is
+ *  stored. A new gameweek opens earlier where the league page already lists an earlier first series. */
 async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: SeasonFile, before: RanUnder | null) {
   const stages = data.stages ?? [];
   const fresh: RanUnder = { settings: data.settings, stages: data.stages };
   let at: number | undefined;
+  const added = new Set<number>();
   for (const { number, split, deadline, state, stage } of data.gameweeks) {
     if (stage !== undefined && !stages.some((s) => s.name === stage && s.split === split)) {
       throw new Error(`Gameweek ${number}'s stage ${stage} isn't one of split ${split}'s stages.`);
@@ -156,20 +160,26 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
     if (existing === null) {
       await ctx.db.insert("gameweeks", fields);
       await keepSettings(ctx, season, number, fresh);
+      added.add(number);
       continue;
     }
     // Read only on a reload: a sim's season is first loaded before its clock starts.
     at ??= await now(ctx);
     const closed = deadlinePassed(existing.deadline, at);
+    const moved = existing.movedFrom === fields.deadline;
     const kept = closed ? ((await keptSettings(ctx, existing)) ?? before ?? fresh) : fresh;
     await ctx.db.patch(existing._id, {
       ...fields,
       state: laterState(existing.state, state),
-      ...(closed ? { deadline: existing.deadline } : {}),
+      ...(closed || moved ? { deadline: existing.deadline } : { movedFrom: undefined }),
       ranUnder: undefined,
     });
     await keepSettings(ctx, season, number, kept);
   }
+  const listed = added.size === 0 ? [] : await seriesStarts(ctx, season);
+  if (listed.length === 0) return;
+  const weeks = (await gameweeksOf(ctx, season)).filter(({ number }) => added.has(number));
+  await followFirstReads(ctx, weeks, listed, data.settings.deadlineMinutesBefore, data.competition.timeZone, at ?? (await now(ctx)));
 }
 
 type GameweekState = Doc<"gameweeks">["state"];

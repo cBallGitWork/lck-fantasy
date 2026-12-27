@@ -476,10 +476,10 @@
     margin-left: auto;
   }
   /* With days in it the countdown steps down, so it stays on its line. */
-  .lck-hub__count--days {
+  .lck-hub__count--long {
     font-size: var(--size-mark);
   }
-  .lck-hub__count--days small {
+  .lck-hub__count--long small {
     font-size: var(--size-lead);
   }
   .lck-hub__work {

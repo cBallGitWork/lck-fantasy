@@ -4,7 +4,8 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect } from "vitest";
 import { makeRouter } from "../app/router";
-import { NO_SIGN_IN, SignInProvider, type SignIn } from "../parts";
+import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
+import { countdownOf, countdownText, NO_SIGN_IN, SignInProvider, type SignIn } from "../parts";
 
 /** The app's router on the last of these addresses, the ones before it behind it in the history. */
 export const routerAt = (...entries: string[]) => makeRouter(createMemoryHistory({ initialEntries: entries, initialIndex: entries.length - 1 }));
@@ -35,6 +36,15 @@ export const plain = (markup: string) =>
     .replace(/&#x27;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, "&");
+
+/** 27 hours to go: a countdown past a day, `1d 3h 0m`. */
+export const DAY_AND_THREE_HOURS = countdownOf((27 * MS_PER_HOUR) / MS_PER_MINUTE);
+
+/** Fails unless `markup` draws `DAY_AND_THREE_HOURS` as the CountdownFigures part does: read out whole, its days first. */
+export function expectDaysIn(markup: string) {
+  expect(markup).toContain(`<span class="unseen">${countdownText(DAY_AND_THREE_HOURS)}</span>`);
+  expect(markup).toMatch(/<span aria-hidden="true">1<small>d<\/small><\/span><span aria-hidden="true">3<small>h<\/small><\/span><span aria-hidden="true">0<small>m<\/small><\/span>/);
+}
 
 /** A page's markup above its footer. */
 export const aboveFooter = (out: string) => out.split("<footer")[0] ?? "";

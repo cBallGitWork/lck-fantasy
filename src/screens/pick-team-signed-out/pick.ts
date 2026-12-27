@@ -59,6 +59,9 @@ export function guestPlayersOf(picks: readonly FrontDoorPick[], stats: SeasonSta
   });
 }
 
+/** A listed player's own key, among everyone the list holds. */
+export const listKey = ({ role, team, name }: GuestPlayer) => `${role}:${team}:${name}`;
+
 /** Every listed pick's price, keyed as the rules key them. */
 export const pricesOf = (players: readonly GuestPlayer[]): Prices => new Map(players.map((p) => [pickKey(pickOf(p)), p.priceWon]));
 

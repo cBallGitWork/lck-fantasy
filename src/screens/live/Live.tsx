@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { DOT, PageFrame, pointsOf, score as scoreText, useAnnounceChange } from "../../parts";
 import { BugFinal, BugNow, LiveHead } from "./Head";
 import { PointsPanel } from "./Panel";
-import { NextScreen, Screen, StreamPicker } from "./Stage";
+import { NextScreen, playingOf, Screen, StreamPicker } from "./Stage";
 import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, Panel, Picker, WeekTotal } from "./types";
 import { WORDS } from "./words";
 // After the parts' and the Rift's CSS, so the page's own sizes for a shirt tile and a role's icon win; live.css last, for the phone's sizes.
@@ -39,12 +39,12 @@ function LiveFrame({ account, stage, bug, screen, picker, panel, down, seriesLiv
 /** A series live: the stream, the scorebug with the live game, your live points; a screen reader hears the score and your week as they move. */
 export function LiveNow({ account, bug, panel, picker }: LiveNowProps) {
   useAnnounceChange(liveNews(bug, panel.week));
-  return <LiveFrame account={account} stage={bug.stage} bug={<BugNow bug={bug} />} screen={<Screen bug={bug} />} picker={picker} panel={panel} />;
+  return <LiveFrame account={account} stage={bug.stage} bug={<BugNow bug={bug} />} screen={<Screen bug={bug} stream={playingOf(picker)} />} picker={picker} panel={panel} />;
 }
 
 /** The live feed down: the same page; the panel says so, and every point stays at the last reading (spec/11, Live). */
 export function LiveDown({ account, bug, panel, picker }: LiveDownProps) {
-  return <LiveFrame account={account} stage={bug.stage} bug={<BugNow bug={bug} />} screen={<Screen bug={bug} />} picker={picker} panel={panel} down />;
+  return <LiveFrame account={account} stage={bug.stage} bug={<BugNow bug={bug} />} screen={<Screen bug={bug} stream={playingOf(picker)} />} picker={picker} panel={panel} down />;
 }
 
 /** Nothing live: the next series and a countdown in the stream's place, the last series on the scorebug. */

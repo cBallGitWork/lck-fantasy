@@ -37,7 +37,7 @@ describe("a series over", () => {
     const view = read(PLACE);
     expect(view.state).toBe("final");
     expect(played(view)).toMatchObject({
-      when: { competition: "Split 1", week: 3, day: "Wed", date: "13 Jan", local: "8:00am", format: undefined },
+      when: { competition: "LCK Cup", week: 3, day: "Wed", date: "13 Jan", local: "8:00am", format: undefined },
       score: [1, 2],
       games: [{ winner: "T1", length: "30:00" }, { winner: "HLE" }, { winner: "T1" }],
       home: { code: "HLE", name: "Hanwha Life", record: "3–1" }, away: { code: "T1", record: "4–0" },

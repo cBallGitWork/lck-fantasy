@@ -1,6 +1,6 @@
-import { Fragment } from "react";
-import { countdownFigures, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
-import type { Stream } from "../../fixtures/streams";
+import { CountdownFigures, countdownText, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
+import { channelOf, type Stream } from "../../fixtures/streams";
+import { StreamEmbed } from "../home/StreamEmbed";
 import type { LiveBug, NextSeries, Picker } from "./types";
 import { bestOfLong, gameOf, languageOf, streamOf, WORDS } from "./words";
 
@@ -11,7 +11,7 @@ const CHIP_ROWS = 6;
 const nameOf = (s: Stream) => `${s.name}${DOT}${languageOf(s.lang)}`;
 
 /** A stream in More's list: its name, platform and channel. */
-const listed = (s: Stream) => `${nameOf(s)}${DOT}${s.platform}${DOT}${s.channel}`;
+const listed = (s: Stream) => `${nameOf(s)}${DOT}${s.platform}${DOT}${channelOf(s)}`;
 
 /** The two teams of a series on the video's dark, a crest each side of `v`; one that would sink there sits on the pale disc (What binds 15). */
 function Versus({ home, away }: { home: string; away: string }) {
@@ -26,8 +26,17 @@ function Versus({ home, away }: { home: string; away: string }) {
   );
 }
 
-/** The stream (What binds 4), 16:9: until the embed is built, a dark block with the series' two teams and the game stands for the video. */
-export function Screen({ bug }: { bug: LiveBug }) {
+/** The picked stream, while it is live. */
+export const playingOf = ({ streams, picked }: Picker): Stream | undefined => streams.find((s) => s.id === picked && s.live);
+
+/** The stream (What binds 4), 16:9, with sound: the picked one plays; with no stream kept, a dark block with the series' two teams and the game stands for the video. */
+export function Screen({ bug, stream }: { bug: LiveBug; stream?: Stream }) {
+  if (stream)
+    return (
+      <div className="live__screen">
+        <StreamEmbed stream={stream} muted={false} className="live__embed" />
+      </div>
+    );
   return (
     <div className="live__screen" role="img" aria-label={streamOf(bug.home, bug.away, bug.game)}>
       <Versus home={bug.home} away={bug.away} />
@@ -47,14 +56,7 @@ export function NextScreen({ next }: { next?: NextSeries }) {
           <span className="live__label">
             <Time local={next.local} sans />
           </span>
-          <div className="live__count num">
-            {countdownFigures(next.countdown).map(({ n, unit }) => (
-              <Fragment key={unit}>
-                {n}
-                <small>{unit}</small>
-              </Fragment>
-            ))}
-          </div>
+          <CountdownFigures words={countdownText(next.countdown)} className="live__count" />
         </>
       )}
     </div>

@@ -15,7 +15,7 @@
   {"id": "p14", "kind": "jeer", "text": "THE BENCH OUTSCORED THE STARTERS. 해명하라 (EXPLAIN).", "trigger": "bench_outscored_starters", "weight": 2},
   {"id": "p15", "kind": "jeer", "text": "NO TRANSFER AGAIN. IS ANYONE AT HEADQUARTERS?", "trigger": "no_transfer", "weight": 2},
   {"id": "p16", "kind": "jeer", "text": "SET AND FORGET IS NOT A PHILOSOPHY. IT'S A NAP.", "trigger": "no_transfer", "weight": 2},
-  {"id": "p17", "kind": "jeer", "text": "PLAYING THE LONG GAME? THIS ISN'T A 50-MINUTE LCK MATCH.", "trigger": "no_transfer", "weight": 2},
+  {"id": "p17", "kind": "jeer", "text": "PLAYING THE LONG GAME? THIS ISN'T A 50-MINUTE MATCH.", "trigger": "no_transfer", "weight": 2},
   {"id": "p18", "kind": "jeer", "text": "BUFF PLAYED. BUFF BOTTLED. 해명하라 (EXPLAIN).", "trigger": "buff_wasted", "weight": 2},
   {"id": "p19", "kind": "jeer", "text": "BUFF SAVED SINCE WEEK 1. SPENT ON THIS? 각성하라 (WAKE UP).", "trigger": "buff_wasted", "weight": 2},
   {"id": "p20", "kind": "jeer", "text": "{price} SPENT. WE DEMAND TO SEE THE SPREADSHEET.", "trigger": "price_flop", "weight": 2},

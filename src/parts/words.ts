@@ -71,10 +71,12 @@ export function weekNo(week: number, { gameweeks }: Pick<SeasonSplits, "gameweek
 /** A week's name, from its number in the season: `Week 3`. */
 export const weekName = (week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => `Week ${weekNo(week, season)}`;
 
-/** A week's name where weeks of more than one split can stand together: `Split 2 Week 1`, or `Week 1` in a season with one split. */
+/** A week's name where weeks of more than one split can stand together: `Split 2 Week 1`, or `Week 1` in a season
+ *  whose weeks are one split's so far, such as the LCK's 2027 while only the Cup has weeks. */
 export function weekOfSeason(week: number, season: SeasonSplits = SEASON_DATA): string {
   const split = season.gameweeks.find(({ number }) => number === week)?.split;
-  const name = season.splits.length > 1 ? season.splits.find(({ number }) => number === split)?.name : undefined;
+  const withWeeks = new Set(season.gameweeks.map((gameweek) => gameweek.split));
+  const name = withWeeks.size > 1 ? season.splits.find(({ number }) => number === split)?.name : undefined;
   return name === undefined ? weekName(week, season) : weekLine(name, week, season);
 }
 

@@ -3,6 +3,7 @@ import {
   Backdrop,
   Cake,
   type Column,
+  CountdownFigures,
   Crest,
   cx,
   type DeadlineAt,
@@ -136,16 +137,9 @@ export function StatsPage({ account, view, rows, spans, due, captains, onChange 
 /** The row open after a press on `id`'s: that one, or none when it was the open one. */
 export const toggled = (open: string | null, id: string) => (open === id ? null : id);
 
-/** A countdown's figures with their units, from its words: `9h 45m` is 9 `h`, 45 `m`. */
-const figuresOf = (countdown: string) => countdown.split(" ").map((part) => ({ n: part.slice(0, -1), unit: part.slice(-1) }));
-
-/** A countdown under a day has two figures; one with days steps down on a phone, so it stays on the band. */
-const HOURS_AND_MINUTES = 2;
-
 /** The head's right side (What binds 1 and 15): on the region's backdrop, `Deadline` over its day and time, then the countdown, the page's head figure. */
 function Due({ due }: { due: StatsDeadline }) {
   const { local, countdown } = useDeadline(due.deadline, due.next, due.now);
-  const figures = figuresOf(countdown);
   return (
     <div className="stats__scene">
       <Backdrop className="stats__backdrop" />
@@ -155,17 +149,7 @@ function Due({ due }: { due: StatsDeadline }) {
           <Time local={local} sans />
         </b>
       </p>
-      {countdown && (
-        <p className={cx("stats__count num", figures.length > HOURS_AND_MINUTES && "stats__count--long")}>
-          <span className="unseen">{countdown}</span>
-          {figures.map(({ n, unit }) => (
-            <span key={unit} aria-hidden="true">
-              {n}
-              <small>{unit}</small>
-            </span>
-          ))}
-        </p>
-      )}
+      <CountdownFigures words={countdown} className="stats__count" />
     </div>
   );
 }

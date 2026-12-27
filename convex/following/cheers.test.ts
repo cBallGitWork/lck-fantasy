@@ -16,6 +16,7 @@ const lines: CheerLine[] = rows.reduce<CheerLine[]>((all, row) => approveLine(ad
 
 const minji: Receiver = {
   team: "Minji FC",
+  currency: "₩",
   week: {
     points: 58,
     band: "middle",

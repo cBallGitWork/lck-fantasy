@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
-import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, PlayerName, pointsOrNone, QuietKey, VERSUS, type SlotSeries } from "../../parts";
+import { cx, Empty, formatWon, GoLink, NONE, pct, PickerKey, PlayerName, pointsOrNone, QuietKey, VERSUS, Warning, type SlotSeries } from "../../parts";
 import { cardGo } from "../../paths";
-import { highestFirst, keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type PersonRole, type SortKey } from "../../rift";
+import { highestFirst, keyFor, RoleIcon, RoleStrip, SORT_CHOICES, SORT_WORDS, type PersonRole, type SortKey } from "../../rift";
 import { pageId } from "../../server/week";
-import { pickOf, type GuestPlayer } from "./pick";
+import { listKey, pickOf, type GuestPlayer } from "./pick";
 import { WORDS } from "./words";
 
 /** The list's filters: a role (null for all), a search, a team (null for all), a sort. */
@@ -13,9 +12,6 @@ export interface ListFilters {
   team: string | null;
   sort: SortKey;
 }
-
-/** All roles, the five roles, then Coach, as Transfers' (spec/12). */
-const ROLE_CHIPS: { value: PersonRole | null; label: string }[] = [{ value: null, label: WORDS.allRoles }, ...PERSON_ROLES.map((role) => ({ value: role, label: ROLE_NAME[role] }))];
 
 const SORTS: Record<SortKey, (p: GuestPlayer) => number | null> = { points: (p) => p.points, price: (p) => p.priceWon, owned: (p) => p.ownedPct };
 
@@ -27,30 +23,19 @@ export function listed(players: readonly GuestPlayer[], f: ListFilters): GuestPl
     .sort(highestFirst(SORTS[f.sort]));
 }
 
-/** A picker's key: its name over its choice, a caret at its right (`Sort` over `Points`). */
-function picker(name: string, chosen: string): ReactNode {
-  return (
-    <>
-      <span className="pick-team-signed-out__tool-name">{name}</span>
-      <b>{chosen}</b>
-      <svg className="pick-team-signed-out__caret" viewBox="0 0 10 7" aria-hidden="true">
-        <path d="M0 0h10L5 7z" />
-      </svg>
-    </>
-  );
-}
-
 /**
  * The list to pick from (approved/front-door/, What binds 10, 11 and 17): `Players` and the search; the role chips in
  * words, a filled strip with the chosen one underlined, on a phone each an icon with its name under it; Sort and Team
  * sharing a line; then a ruled row a player: his team's bar and code, his name, his price; under them his points, owned
- * and the week's opponents; `+` on a quiet key. A row leads with its role's icon on All roles only. No row is greyed.
+ * and the week's opponents; `+` on a quiet key. A row leads with its role's icon on All roles only. No row is greyed: a refused `+` says why
+ * under him.
  */
 export function PlayerList({
   players,
   series,
   teams,
   filters,
+  refused,
   onFilters,
   onPick,
 }: {
@@ -58,6 +43,8 @@ export function PlayerList({
   series: Record<string, readonly SlotSeries[]>;
   teams: string[];
   filters: ListFilters;
+  /** Why a `+` was refused, on the row it was pressed on. */
+  refused: { key: string; text: string } | null;
   onFilters: (filters: ListFilters) => void;
   onPick: (player: GuestPlayer) => void;
 }) {
@@ -78,31 +65,14 @@ export function PlayerList({
           onChange={(e) => onFilters({ ...filters, search: e.target.value })}
         />
       </div>
-      <div className="pick-team-signed-out__roles" role="group" aria-label={WORDS.role}>
-        {ROLE_CHIPS.map((chip) => (
-          <button
-            key={chip.label}
-            type="button"
-            className={cx("pick-team-signed-out__chip", filters.role === chip.value && "pick-team-signed-out__chip--on")}
-            aria-pressed={filters.role === chip.value}
-            onClick={() => onFilters({ ...filters, role: chip.value })}
-          >
-            {chip.value !== null && <RoleIcon role={chip.value} solid unread className="pick-team-signed-out__chip-icon" />}
-            <span>{chip.label}</span>
-          </button>
-        ))}
-      </div>
+      <RoleStrip small chosen={filters.role} onChoose={(role) => onFilters({ ...filters, role })} />
       <div className="pick-team-signed-out__tools">
-        <Menu
-          fromLeft
-          className="pick-team-signed-out__tool"
-          label={picker(WORDS.sort, SORT_WORDS[filters.sort])}
-          items={(Object.keys(SORT_WORDS) as SortKey[]).map((sort) => ({ label: SORT_WORDS[sort], onChoose: () => onFilters({ ...filters, sort }) }))}
-        />
-        <Menu
-          className="pick-team-signed-out__tool"
-          label={picker(WORDS.team, filters.team ?? WORDS.all)}
-          items={[null, ...teams].map((team) => ({ label: team ?? WORDS.all, onChoose: () => onFilters({ ...filters, team }) }))}
+        <PickerKey fromLeft name={WORDS.sort} chosen={SORT_WORDS[filters.sort]} choices={SORT_CHOICES} onChoose={(sort) => onFilters({ ...filters, sort })} />
+        <PickerKey
+          name={WORDS.team}
+          chosen={filters.team ?? WORDS.all}
+          choices={[null, ...teams].map((team) => ({ value: team, label: team ?? WORDS.all }))}
+          onChoose={(team) => onFilters({ ...filters, team })}
         />
       </div>
       {rows.length === 0 ? (
@@ -112,7 +82,7 @@ export function PlayerList({
           {rows.map((p) => {
             const opponents = (series[p.team] ?? []).map((s) => s.opponent);
             return (
-              <li key={`${p.role}:${p.team}:${p.name}`} className={cx("pick-team-signed-out__row", allRoles && "pick-team-signed-out__row--icon")}>
+              <li key={listKey(p)} className={cx("pick-team-signed-out__row", allRoles && "pick-team-signed-out__row--icon")}>
                 {allRoles && <RoleIcon role={p.role} solid className="pick-team-signed-out__row-icon" />}
                 <GoLink go={cardGo(pageId(pickOf(p)), p.role === "coach")} className="pick-team-signed-out__who">
                   <PlayerName team={p.team} name={p.name} className="pick-team-signed-out__player" classes={{ team: "pick-team-signed-out__code", name: "pick-team-signed-out__nick" }} />{" "}
@@ -132,6 +102,7 @@ export function PlayerList({
                   </span>
                 </GoLink>
                 <QuietKey mark="plus" label={keyFor(WORDS.pick, p.name)} onClick={() => onPick(p)} />
+                {refused?.key === listKey(p) && <Warning className="pick-team-signed-out__refused">{refused.text}</Warning>}
               </li>
             );
           })}

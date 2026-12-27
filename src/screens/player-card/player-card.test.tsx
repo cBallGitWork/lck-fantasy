@@ -122,16 +122,13 @@ describe("a sheet at 1440, the whole screen on a phone (What binds 1 and 12)", (
     );
   });
 
-  test("the season stats stand in the rail beside every tab, after the tab's tables, so a phone can lift them above the tab row", () => {
+  test("the season stats stand in the rail beside every tab, after the tab's tables, so a phone can lift them above the tab row; no tab shows form (Craig, 27 Dec 2026)", () => {
     for (const tab of TABS) {
       const out = text(<FromPickTeam initialTab={tab as (typeof TABS)[number] & Parameters<typeof PlayerCardPage>[0]["initialTab"]} />);
       expectInOrder(out, [...HEAD, ...STRIP, ...TABS, ...RAIL, ...SEASON]);
+      expect(out).not.toMatch(/\bForm\b/);
     }
     expect(markup).toMatch(/<aside class="full-card__rail"><dl class="full-card__rows">/);
-  });
-
-  test("shows no form, on any tab (Craig, 27 Dec 2026)", () => {
-    for (const tab of TABS) expect(text(<FromPickTeam initialTab={tab as (typeof TABS)[number] & Parameters<typeof PlayerCardPage>[0]["initialTab"]} />)).not.toMatch(/\bForm\b/);
   });
 });
 

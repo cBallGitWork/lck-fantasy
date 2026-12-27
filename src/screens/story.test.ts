@@ -101,10 +101,10 @@ describe("one card a player", () => {
 
   test("Pick Team, Compare and the cards rank him the same among his role", () => {
     const faker = PICK_TEAM_DATA.players.faker?.stats;
-    expect([faker?.formRank, faker?.ownedRank, faker?.seasonRank]).toEqual([CARD_FROM_PICK_TEAM.formPlace, CARD_FROM_PICK_TEAM.ownedPlace, CARD_FROM_PICK_TEAM.season.place]);
+    expect([faker?.ownedRank, faker?.seasonRank]).toEqual([CARD_FROM_PICK_TEAM.ownedPlace, CARD_FROM_PICK_TEAM.season.place]);
     expect(FAKER.season.rank).toBe(faker?.seasonRank);
     const kkoma = PICK_TEAM_DATA.players.kkoma?.stats;
-    expect([kkoma?.formRank, kkoma?.ownedRank, kkoma?.seasonRank]).toEqual([FROM_PICK_TEAM.formPlace, FROM_PICK_TEAM.ownedPlace, FROM_PICK_TEAM.season.place]);
+    expect([kkoma?.ownedRank, kkoma?.seasonRank]).toEqual([FROM_PICK_TEAM.ownedPlace, FROM_PICK_TEAM.season.place]);
     expect(KKOMA.season.rank).toBe(kkoma?.seasonRank);
   });
 

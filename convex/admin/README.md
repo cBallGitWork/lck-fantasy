@@ -22,3 +22,6 @@ Admin tools: the server's one clock, the sim's Start, Next day, End of week, Pla
 - `testManagerRoll.ts`: who each test manager is, the same every run: his style, a made-up manager and team name, his country, his favourite team in each region, and which competitions a run gives him (#400).
 - `testManagerStore.ts`: `addTestManagers` signs up a run's test managers, from data/testManagers.json's `sim` or `january` plan, through Save team's own store, a batch at a time (#400). `testManagerStore.setup.ts` is its test world.
 - `testManagerDeadline.ts`: each test manager making his week at each deadline through a manager's own saves, by his style; a save the rules refuse raises an admin alert (#645).
+- `testManagerLeagues.ts`: the private leagues test managers make, 3 to 200 each, and spec/15's set cases in each big one: a late joiner, a removed member and a tied pair (#388).
+- `testManagerLeagueStore.ts`: those leagues made through the Leagues page's own saves once the last test manager signs up, and each gameweek's late joins and removals (#388).
+- `testManagerTables.ts`: the test managers' tables.

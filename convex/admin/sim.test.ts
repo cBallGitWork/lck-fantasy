@@ -367,6 +367,8 @@ describe("the 2026 sim on its snapshot (#577)", () => {
       const t = convexTest(schema, modules);
       for (const step of simLoadSteps(OE_2026_ROWS, leaguepedia2026Pages())) await t.mutation(step.fn, step.args);
       await t.mutation(internal.admin.testManagerStore.addTestManagers, { year: SIM_PLAN.year, groups: [{ competitions: [SIM_PLAN.league], managers: 10 }] });
+      // The keys wait for the test managers' private leagues.
+      await t.finishAllScheduledFunctions(vi.runAllTimers, MAX_RUNS);
       await asAdmin(t).mutation(sim.playToEnd, await press(t, SIM_PLAN.league));
       await t.finishAllScheduledFunctions(vi.runAllTimers, MAX_RUNS);
 

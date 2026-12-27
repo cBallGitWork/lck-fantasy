@@ -58,6 +58,7 @@ const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   async () => clearRows(ctx, await ctx.db.query("deadlineTiers").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("tierPicks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("testManagerLeagues").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
 ];
 
 /** What the sim's load and presses stored: a sim site holds no games but the sim's. */
@@ -92,6 +93,10 @@ async function clearEntries(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
     const elsewhere = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).first();
     if (elsewhere !== null) continue;
     await clearFollowing(ctx, manager._id);
+    // His league writes and wrong codes, counted against his account.
+    const { account } = manager;
+    await clearRows(ctx, await ctx.db.query("accountWrites").withIndex("by_account", (q) => q.eq("account", account)).collect());
+    await clearRows(ctx, await ctx.db.query("wrongCodes").withIndex("by_account", (q) => q.eq("account", account)).collect());
     await ctx.db.delete(manager._id);
   }
   return entries.length;

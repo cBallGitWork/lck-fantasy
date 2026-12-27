@@ -4,7 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { Forfeits } from "../../../convex/admin/forfeits";
 import type { PlayerMoves } from "../../../convex/admin/playerMoves";
-import type { FoundLeague, FoundTeam } from "../../../convex/admin/teamNames";
+import type { FoundLeague, FoundTeam, NamesFound } from "../../../convex/admin/teamNames";
 import type { OeFile } from "../../../convex/feeds/settled";
 import { REGION } from "../../../shared/region";
 import type { Read } from "./AdminPage";
@@ -21,10 +21,10 @@ export interface Jobs {
   onForfeit: (forfeit: Forfeit) => Promise<unknown>;
   /** Gives the gameweek he moves from. */
   onMove: (move: PlayerMove) => Promise<{ gameweek: number }>;
-  onFindTeams: (name: string) => Promise<FoundTeam[]>;
+  onFindTeams: (name: string) => Promise<NamesFound<FoundTeam>>;
   /** Gives the stand-in name. */
   onResetTeam: (entry: Id<"entries">) => Promise<string>;
-  onFindLeagues: (name: string) => Promise<FoundLeague[]>;
+  onFindLeagues: (name: string) => Promise<NamesFound<FoundLeague>>;
   /** Gives the name as it is stored. */
   onRenameLeague: (league: Id<"leagues">, name: string) => Promise<string>;
   onSetFile: (year: number, file: string) => Promise<unknown>;

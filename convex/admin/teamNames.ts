@@ -19,6 +19,12 @@ export type NameRefusal = { rule: "teamGone" } | { rule: "leagueGone" } | { rule
 /** The most teams or leagues one search finds: more than that, and the admin types more of the name. */
 const NAMES_FOUND = 20;
 
+/** What a search found, the closest first, and whether more were left out. */
+export interface NamesFound<R> {
+  found: R[];
+  more: boolean;
+}
+
 /** A team found by its name, with what tells it from another of the same name. */
 export interface FoundTeam {
   entry: Id<"entries">;
@@ -42,42 +48,43 @@ export interface FoundLeague {
 /** The season being played's teams with a word of their name starting with one of `name`'s, the closest first. */
 export const findTeams = query({
   args: { competition: v.string(), name: v.string() },
-  handler: async (ctx, { competition, name }): Promise<FoundTeam[]> => {
+  handler: async (ctx, { competition, name }): Promise<NamesFound<FoundTeam>> => {
     await requireAdmin(ctx);
     const season = await playedSeason(ctx, competition);
-    if (season === undefined) return [];
+    if (season === undefined) return { found: [], more: false };
     const entries = await ctx.db
       .query("entries")
       .withSearchIndex("search_teamName", (q) => q.search("teamName", name).eq("season", season._id))
-      .take(NAMES_FOUND);
+      .take(NAMES_FOUND + 1);
     const codes = await teamCodesOf(ctx, competition);
-    return Promise.all(
-      entries.map(async (entry) => {
+    const found = await Promise.all(
+      entries.slice(0, NAMES_FOUND).map(async (entry) => {
         const manager = await ctx.db.get(entry.manager);
         if (manager === null) throw new Error(`Entry ${entry._id}'s manager is gone.`);
         return { entry: entry._id, teamName: entry.teamName, country: manager.country, favouriteTeam: codes.get(entry.favouriteTeam), joinedAt: entry._creationTime };
       }),
     );
+    return { found, more: entries.length > NAMES_FOUND };
   },
 });
 
 /** The season being played's private leagues, found as `findTeams` finds a team. */
 export const findLeagues = query({
   args: { competition: v.string(), name: v.string() },
-  handler: async (ctx, { competition, name }): Promise<FoundLeague[]> => {
+  handler: async (ctx, { competition, name }): Promise<NamesFound<FoundLeague>> => {
     await requireAdmin(ctx);
     const season = await playedSeason(ctx, competition);
-    if (season === undefined) return [];
+    if (season === undefined) return { found: [], more: false };
     const leagues = await ctx.db
       .query("leagues")
       .withSearchIndex("search_name", (q) => q.search("name", name).eq("season", season._id))
-      .take(NAMES_FOUND);
+      .take(NAMES_FOUND + 1);
     const found = await Promise.all(
-      leagues.map(async (league) =>
+      leagues.slice(0, NAMES_FOUND).map(async (league) =>
         league.kind === "private" ? [{ league: league._id, name: league.name, code: league.code, maker: (await ctx.db.get(league.maker))?.teamName }] : [],
       ),
     );
-    return found.flat();
+    return { found: found.flat(), more: leagues.length > NAMES_FOUND };
   },
 });
 

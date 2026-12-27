@@ -136,6 +136,7 @@ export const JOBS = {
   series: "Series",
   pickSeries: "Pick a series",
   noSeries: "No series to forfeit",
+  moreSeries: "Later series show once earlier weeks are final.",
   winner: "Winner",
   pickWinner: "Pick the winner",
   score: "Score",
@@ -166,6 +167,7 @@ export const JOBS = {
   name: "Name",
   find: "Find",
   noneFound: "None found. Try the start of a word in the name.",
+  moreFound: "There are more. Type more of the name.",
   /** `joined Sat 3 Jan 7:45am` */
   joined: (when: string) => `joined ${when}`,
   /** `made by Faker Fan` */

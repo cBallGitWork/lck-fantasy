@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { ForfeitableSeries } from "../../../convex/admin/forfeits";
 import type { MovablePlayer } from "../../../convex/admin/playerMoves";
+import type { NamesFound } from "../../../convex/admin/teamNames";
 import { DOT, Empty, ErrorState, faceOff, Field, Loading, plainOptions, seriesSaid, Select, Table, type Column } from "../../parts";
 import { REGION } from "../../../shared/region";
 import { AskSheet, Outcome, useAsk } from "./ask";
@@ -90,6 +91,7 @@ export function ForfeitJob({ forfeits, onForfeit, zone }: Pick<Jobs, "forfeits" 
           </button>
         </div>
       )}
+      {forfeits.more && <p className="quiet">{JOBS.moreSeries}</p>}
       <Outcome result={result} />
       {asked && <AskSheet asked={asked} onClose={() => ask(undefined)} onYes={() => run(asked.run)} />}
     </JobSection>
@@ -203,7 +205,7 @@ export function LeagueNameJob({ onFindLeagues, onRenameLeague, found: first }: P
   return (
     <JobSection title={JOBS.leagueName}>
       <Search label={JOBS.leagueName} name={name} onName={setName} onFind={find} running={running} />
-      {found !== undefined && found.length > 0 && <Field label={JOBS.newName} value={newName} onChange={(e) => setNewName(e.target.value)} />}
+      {found !== undefined && found.found.length > 0 && <Field label={JOBS.newName} value={newName} onChange={(e) => setNewName(e.target.value)} />}
       <Found
         found={found}
         rowKey={(league) => league.league}
@@ -272,7 +274,7 @@ export function Found<R>({
   off = false,
   onAct,
 }: {
-  found: R[] | undefined;
+  found: NamesFound<R> | undefined;
   rowKey: (row: R) => string;
   columns: Column<R>[];
   act: string;
@@ -281,7 +283,7 @@ export function Found<R>({
   onAct: (row: R) => void;
 }) {
   if (found === undefined) return null;
-  if (found.length === 0) return <p className="quiet">{JOBS.noneFound}</p>;
+  if (found.found.length === 0) return <p className="quiet">{JOBS.noneFound}</p>;
   const key: Column<R> = {
     key: "act",
     cell: (row) => (
@@ -290,5 +292,10 @@ export function Found<R>({
       </button>
     ),
   };
-  return <Table own="admin__alerts" rows={found} rowKey={rowKey} columns={[...columns, key]} />;
+  return (
+    <>
+      <Table own="admin__alerts" rows={found.found} rowKey={rowKey} columns={[...columns, key]} />
+      {found.more && <p className="quiet">{JOBS.moreFound}</p>}
+    </>
+  );
 }

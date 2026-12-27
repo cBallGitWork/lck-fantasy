@@ -35,6 +35,8 @@ export interface ForfeitableSeries {
 export interface Forfeits {
   season: string | null;
   series: ForfeitableSeries[];
+  /** Whether the schedule holds more after the last one read. */
+  more: boolean;
 }
 
 /** The season's scheduled series that can be forfeited: from its first week not final on, both teams known, with no result stored. */
@@ -43,16 +45,17 @@ export const forfeits = query({
   handler: async (ctx, { competition }): Promise<Forfeits> => {
     await requireAdmin(ctx);
     const season = await playedSeason(ctx, competition);
-    if (season === undefined) return { season: null, series: [] };
+    if (season === undefined) return { season: null, series: [], more: false };
     const label = `${competition} ${season.year}`;
     const firstOpen = (await gameweeksOf(ctx, season._id)).find((gameweek) => gameweek.state !== "final");
-    if (firstOpen === undefined) return { season: label, series: [] };
-    const listed = await ctx.db
+    if (firstOpen === undefined) return { season: label, series: [], more: false };
+    const read = await ctx.db
       .query("scheduledSeries")
       .withIndex("by_season", (q) => q.eq("season", season._id).gte("startsAt", firstOpen.deadline))
-      .take(SERIES_LISTED);
+      .take(SERIES_LISTED + 1);
+    const listed = read.slice(0, SERIES_LISTED);
     const last = listed.at(-1);
-    if (last === undefined) return { season: label, series: [] };
+    if (last === undefined) return { season: label, series: [], more: false };
     const stored = await storedPairs(ctx, competition, firstOpen.deadline, last.startsAt + SAME_MATCH_DAY_MS);
     const series = listed.flatMap(({ matchId, teams = [], startsAt, bestOf }): ForfeitableSeries[] => {
       const [one, other] = teams;
@@ -61,7 +64,7 @@ export const forfeits = query({
       if (stored.some((held) => held.pair === pair && sameMatchDay(held.startedAt, startsAt))) return [];
       return [{ matchId, teams: [one, other], startsAt, bestOf }];
     });
-    return { season: label, series };
+    return { season: label, series, more: read.length > listed.length };
   },
 });
 

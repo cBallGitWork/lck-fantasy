@@ -63,6 +63,7 @@ describe("a forfeit, from the page to the stored series", () => {
       { matchId: "m1", teams: ["T1", "GEN"], startsAt: START, bestOf: 5 },
       { matchId: "m2", teams: ["T1", "GEN"], startsAt: START + 24 * MS_PER_HOUR },
     ],
+    more: false,
   };
   const job = (forfeits: Read<Forfeits>, onForfeit: Jobs["onForfeit"] = unasked) => () => ForfeitJob({ forfeits, onForfeit, zone: ZONE });
 
@@ -98,8 +99,8 @@ describe("a forfeit, from the page to the stored series", () => {
   });
 
   test("nothing to forfeit, no season and a failed read each say so", () => {
-    expect(drawn(job({ season: "LCK 2027", series: [] }), [])).toContain(JOBS.noSeries);
-    expect(drawn(job({ season: null, series: [] }), [])).toContain(WORDS.noSeason);
+    expect(drawn(job({ season: "LCK 2027", series: [], more: false }), [])).toContain(JOBS.noSeries);
+    expect(drawn(job({ season: null, series: [], more: false }), [])).toContain(WORDS.noSeason);
     expect(drawn(job(new Error("Server down")), [])).toContain("Server down");
   });
 });
@@ -140,7 +141,7 @@ describe("an offensive name, from the page to the stored one", () => {
     const { on, made } = calls<[Id<"entries">], string>((entry) => admin.mutation(api.admin.teamNames.resetTeamName, { entry }));
     const job = () => TeamNameJob({ found, onFindTeams: unasked, onResetTeam: on, zone: ZONE });
     expectInOrder(drawn(job, []), ["South Korea · T1 · joined", "France · GEN · joined"]);
-    const reset: Step = (page) => given(page, Found<FoundTeam>).onAct(found[1]!);
+    const reset: Step = (page) => given(page, Found<FoundTeam>).onAct(found.found[1]!);
     expectInOrder(drawn(job, [reset]), ["Reset Something vile?", JOBS.resetLine]);
     expect(made).toHaveLength(0);
     drawn(job, [reset, yes]);
@@ -160,7 +161,7 @@ describe("an offensive name, from the page to the stored one", () => {
     // With no new name typed, the row's key is off.
     expect(html(<Stepped draw={job} steps={[]} />)).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Rename Something vile"/);
     const typed: Step = (page) => given(page, Field, (field) => field.label === JOBS.newName).onChange!({ target: { value: "Pub League" } } as never);
-    const rename: Step = (page) => given(page, Found<FoundLeague>).onAct(found[0]!);
+    const rename: Step = (page) => given(page, Found<FoundLeague>).onAct(found.found[0]!);
     expectInOrder(drawn(job, [typed, rename]), ["Rename Something vile?", "Every member sees Pub League from now on."]);
     drawn(job, [typed, rename, yes]);
     await Promise.all(made);
@@ -171,18 +172,28 @@ describe("an offensive name, from the page to the stored one", () => {
     const sent: string[] = [];
     const onFindTeams = (name: string) => {
       sent.push(name);
-      return Promise.resolve([]);
+      return Promise.resolve({ found: [], more: false });
     };
     drawn(() => TeamNameJob({ onFindTeams, onResetTeam: unasked, zone: ZONE }), [(page) => given(page, Search).onName("vile"), (page) => given(page, Search).onFind()]);
     expect(sent).toEqual(["vile"]);
-    expect(drawn(() => TeamNameJob({ found: [], onFindTeams, onResetTeam: unasked, zone: ZONE }), [])).toContain(JOBS.noneFound);
+    expect(drawn(() => TeamNameJob({ found: { found: [], more: false }, onFindTeams, onResetTeam: unasked, zone: ZONE }), [])).toContain(JOBS.noneFound);
     expect(drawn(() => TeamNameJob({ onFindTeams, onResetTeam: unasked, zone: ZONE }), [])).not.toContain(JOBS.noneFound);
+  });
+
+  test("a list cut short says so, and a whole one doesn't", () => {
+    const team: FoundTeam = { entry: "e" as Id<"entries">, teamName: "Vile", country: "France", joinedAt: START };
+    const names = (more: boolean) => drawn(() => TeamNameJob({ found: { found: [team], more }, onFindTeams: unasked, onResetTeam: unasked, zone: ZONE }), []);
+    expect(names(true)).toContain(JOBS.moreFound);
+    expect(names(false)).not.toContain(JOBS.moreFound);
+    const series = (more: boolean) => drawn(() => ForfeitJob({ forfeits: { season: "LCK 2027", series: [], more }, onForfeit: unasked, zone: ZONE }), []);
+    expect(series(true)).toContain(JOBS.moreSeries);
+    expect(series(false)).not.toContain(JOBS.moreSeries);
   });
 
   test("the tab names the region its jobs act on, over all four", () => {
     const jobs = { forfeits: undefined, moves: undefined, oeFile: undefined, onForfeit: unasked, onMove: unasked, onFindTeams: unasked, onResetTeam: unasked, onFindLeagues: unasked, onRenameLeague: unasked, onSetFile: unasked };
     expectInOrder(text(<CorrectionsTab jobs={jobs} zone={ZONE} />), [REGION.name, JOBS.forfeit, JOBS.move, JOBS.teamName, JOBS.leagueName]);
-    expect(text(<CorrectionsTab jobs={{ ...jobs, forfeits: { season: "LEC 2027", series: [] } }} zone={ZONE} />)).toContain("LEC 2027");
+    expect(text(<CorrectionsTab jobs={{ ...jobs, forfeits: { season: "LEC 2027", series: [], more: false } }} zone={ZONE} />)).toContain("LEC 2027");
   });
 });
 

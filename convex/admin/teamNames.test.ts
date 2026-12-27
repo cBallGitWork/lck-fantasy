@@ -89,22 +89,25 @@ describe("finding a name to change (#1015; AC-898, AC-899)", () => {
     const admin = asAdmin(t);
     const found = await admin.query(api.admin.teamNames.findTeams, { ...LCK, name: "faker" });
     const joinedAt: unknown = expect.any(Number);
-    expect(found).toEqual([
+    expect(found.more).toBe(false);
+    expect(found.found).toEqual([
       { entry: one, teamName: "Faker's Chair", country: "South Korea", favouriteTeam: "T1", joinedAt },
       { entry: two, teamName: "Faker's Chair", country: "France", favouriteTeam: "GEN", joinedAt },
     ]);
     await admin.mutation(api.admin.teamNames.resetTeamName, { entry: two });
-    expect((await admin.query(api.admin.teamNames.findTeams, { ...LCK, name: "Faker" })).map((team) => team.entry)).toEqual([one]);
+    expect((await admin.query(api.admin.teamNames.findTeams, { ...LCK, name: "Faker" })).found.map((team) => team.entry)).toEqual([one]);
   });
 
-  test("a search finds 20 teams at most, and none of another region's", async () => {
+  test("a search finds 20 teams at most and says there are more, and none of another region's", async () => {
     const { t, t1 } = await world();
-    for (let i = 0; i < 25; i++) await newEntry(t, `Vile ${i}`, "France", t1);
+    for (let i = 0; i < 20; i++) await newEntry(t, `Vile ${i}`, "France", t1);
     const lec = await t.mutation(internal.world.season.loadSeason, { data: { ...LEC_2027, prices: [] } });
     await newEntry(t, "Rude in the LEC", "France", t1, lec);
     const find = (name: string) => asAdmin(t).query(api.admin.teamNames.findTeams, { ...LCK, name });
-    expect(await find("vile")).toHaveLength(20);
-    expect(await find("rude")).toEqual([]);
+    expect(await find("vile")).toMatchObject({ found: { length: 20 }, more: false });
+    await newEntry(t, "Vile 20", "France", t1);
+    expect(await find("vile")).toMatchObject({ found: { length: 20 }, more: true });
+    expect(await find("rude")).toEqual({ found: [], more: false });
   });
 
   test("a private league is found with its code and its maker's team", async () => {
@@ -112,7 +115,7 @@ describe("finding a name to change (#1015; AC-898, AC-899)", () => {
     const maker = await entryOf(t, "Faker Fan", "United Kingdom", t1);
     const { league, code } = await make(t, maker, "Something vile");
     await make(t, maker, "Pub League");
-    expect(await asAdmin(t).query(api.admin.teamNames.findLeagues, { ...LCK, name: "vile" })).toEqual([{ league, name: "Something vile", code, maker: "Faker Fan" }]);
+    expect(await asAdmin(t).query(api.admin.teamNames.findLeagues, { ...LCK, name: "vile" })).toEqual({ found: [{ league, name: "Something vile", code, maker: "Faker Fan" }], more: false });
   });
 
   test("only an admin searches; a team gone since the search is refused in its own rule", async () => {

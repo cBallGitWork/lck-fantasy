@@ -111,7 +111,7 @@ describe("the forfeits an admin can enter (#1015; AC-895, AC-896)", () => {
   test("a series is listed by its teams, start and length until it has a result; one played, or with a team not known, isn't", async () => {
     const { t } = await listedWorld();
     const admin = asAdmin(t);
-    expect(await admin.query(api.admin.forfeits.forfeits, LCK)).toEqual({ season: "LCK 2027", series: [{ matchId: "DNS-BFX-6", teams: ["DNS", "BFX"], startsAt: DNS_2_0.at, bestOf: 3 }] });
+    expect(await admin.query(api.admin.forfeits.forfeits, LCK)).toEqual({ season: "LCK 2027", series: [{ matchId: "DNS-BFX-6", teams: ["DNS", "BFX"], startsAt: DNS_2_0.at, bestOf: 3 }], more: false });
     await admin.mutation(api.admin.forfeits.enterForfeit, DNS_2_0);
     expect((await admin.query(api.admin.forfeits.forfeits, LCK)).series).toEqual([]);
   });
@@ -132,7 +132,8 @@ describe("the forfeits an admin can enter (#1015; AC-895, AC-896)", () => {
   test("a long schedule is cut to 30, the earliest first, and only an admin reads it", async () => {
     const { t, season } = await listedWorld();
     for (let i = 0; i < 40; i++) await list(t, season, ["T1", "GEN"], 40 + i, 3);
-    const { series } = await asAdmin(t).query(api.admin.forfeits.forfeits, LCK);
+    const { series, more } = await asAdmin(t).query(api.admin.forfeits.forfeits, LCK);
+    expect(more).toBe(true);
     // 30 read, the played one and the one with a team not known among them.
     expect(series).toHaveLength(28);
     expect(series[0]!.matchId).toBe("DNS-BFX-6");

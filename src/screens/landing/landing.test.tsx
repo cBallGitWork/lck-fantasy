@@ -6,10 +6,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vi
 import { MS_PER_DAY } from "../../../shared/time";
 import { SEASON_DATA } from "../../../shared/region";
 import { LandingScreen } from "../../app/router";
-import { browserZone, momentIn, NO_SIGN_IN, sum, type SignIn } from "../../parts";
+import { browserZone, countdownText, momentIn, NO_SIGN_IN, sum, type SignIn } from "../../parts";
 import { PATHS } from "../../paths";
-import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { DAY_AND_THREE_HOURS, expectDaysIn, expectInOrder, html, htmlAt, plain } from "../../testing/render";
 import { exampleOf } from "./example";
+import { Landing } from "./Landing";
 import { WORDS } from "./words";
 
 const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown }));
@@ -79,6 +80,10 @@ test("it says what Flol is, then the four steps in order, with the key to the fr
 
 test("a dropped game is said, not only struck out", async () => {
   expect((await page("visitor")).shown).toContain("G2 2 dropped");
+});
+
+test("a deadline 27 hours away reads with its days (#548)", () => {
+  expectDaysIn(html(<Landing deadline={{ local: "Wed 7:45am", countdown: countdownText(DAY_AND_THREE_HOURS) }} between={null} onLogIn={() => {}} />));
 });
 
 test("between the splits it says when picking opens and the next split's first deadline, with no key", async () => {

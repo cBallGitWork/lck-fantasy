@@ -25,6 +25,7 @@ export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
 export { firstClick } from "./util/firstClick";
 export { onPressOutside, type PressTarget } from "./util/pressOutside";
+export { CountdownFigures } from "./display/CountdownFigures";
 export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { refusalLine, savedOrRefused, type SaveOutcome } from "./util/saveOutcome";

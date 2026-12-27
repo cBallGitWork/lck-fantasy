@@ -20,6 +20,7 @@ import { keptStorage, stubStorage } from "../../testing/storage";
 import type { FollowingData, SeriesItem } from "../following/feed";
 import { FOLLOWING } from "../following/fixtures";
 import { HOME_LIVE } from "./fixtures";
+import { STREAMS as STORED_STREAMS } from "../../fixtures/streams";
 import { COMPETITION_ID } from "../pick-team-signed-out/fixtures";
 import { GUEST_SQUAD_KEY } from "../pick-team-signed-out/guestSquad";
 import { homeOf, type HomeReads } from "./server";
@@ -44,7 +45,7 @@ const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1), 
 const played = (live: LiveGame[] = [], schedule: WeekSeries[] = [], final = false): NonNullable<HomeReads["played"]> => ({ week: MY_WEEK, games: shownWeek({ ...GAMES, final }, live, schedule, 2), figures: FIGURES });
 const NOBODY: FollowingData = { ...FOLLOWING, feed: [], following: [] };
 const home = (more: Partial<HomeReads> = {}) =>
-  homeOf({ facts: FACTS, played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, leagues: LEAGUES, tableOf: (id) => (id === "p" ? null : TABLE), following: NOBODY, pickedStream: "x", now: DEADLINE - 90 * MS_PER_MINUTE, zone: "Europe/London", ...more });
+  homeOf({ facts: FACTS, played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, leagues: LEAGUES, tableOf: (id) => (id === "p" ? null : TABLE), following: NOBODY, streams: STORED_STREAMS, pickedStream: "x", now: DEADLINE - 90 * MS_PER_MINUTE, zone: "Europe/London", ...more });
 const idle = (more: Partial<HomeReads> = {}) => {
   const data = home(more);
   if (data.state !== "idle") throw new Error("A series is live.");
@@ -169,7 +170,7 @@ describe("the page", () => {
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
     Object.assign(server, {
-      reads: { betweenSplits: null, homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null },
+      reads: { betweenSplits: null, homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null, streamList: STORED_STREAMS },
       live: [],
       schedule: { 4: [NEXT_WEEK] },
     });
@@ -247,6 +248,7 @@ describe("the page", () => {
     server.live = [reading];
     server.schedule = { 3: [LISTED], 4: [NEXT_WEEK] };
     expectInOrder(await page(), ["GEN", "1–0", "DK", "Game 2 · Bo3", "Streams", "Your players", "Canyon", "3", "Week 3 series"]);
+    expect(await markup()).toMatch(/src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*muted=true"/);
   });
 
   test("before his first deadline: the lineup he picked and no points panel", async () => {
@@ -279,7 +281,7 @@ describe("the page", () => {
   });
 
   test("it loads until every read is in", async () => {
-    for (const read of ["homeFacts", "myWeekPoints", "myWeek", "frontDoor", "myLeagues", "weekFigures", "playedGames", "myFollowing", "followedWeeks", "myCheers"]) {
+    for (const read of ["homeFacts", "myWeekPoints", "myWeek", "frontDoor", "myLeagues", "weekFigures", "playedGames", "myFollowing", "followedWeeks", "myCheers", "streamList"]) {
       const held = server.reads[read];
       server.reads[read] = undefined;
       expect(await markup(), read).toContain("state-loading__bar");

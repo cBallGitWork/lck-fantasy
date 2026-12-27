@@ -8,7 +8,8 @@ import { captainsOf, type Armband } from "../../../convex/squads/carry";
 import { allPicks, pickKey, playerKey, type Pick as SquadPick, type Squad } from "../../../convex/squads/squad";
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_MINUTE } from "../../../shared/time";
-import { STREAMS } from "../../fixtures/streams";
+import type { StoredStream } from "../../../convex/world/streams";
+import { withLive } from "../../fixtures/streams";
 import { knownBuffs } from "../../fixtures/week3";
 import { countdownOf, faceOff, momentIn, type SplitStanding } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
@@ -41,6 +42,8 @@ export interface HomeReads {
   between?: ShownBreak | null;
   /** Your rank in the split being played, where it stands beside Overall's. */
   overallSplit?: SplitStanding;
+  /** The region's streams as an admin keeps them. */
+  streams: readonly StoredStream[];
   /** The manager's remembered stream. */
   pickedStream: string;
   now: number;
@@ -211,7 +214,7 @@ export function homeOf(reads: HomeReads): HomeData {
     const live = games.series.find((one) => one.live !== undefined);
     if (live?.live) {
       const [home, away] = live.teams;
-      return { ...shared, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: STREAMS, pickedStream: reads.pickedStream, inSeries: inSeriesOf(played, live) };
+      return { ...shared, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: inSeriesOf(played, live) };
     }
     const names = new Map(week.names.map(({ key, name }) => [key, name]));
     return { ...shared, state: "idle", lineupWeek: week.gameweek, ...lineupOf(week.squad, week.armband, week.buff ? buffOf(week.buff.effect) : undefined, (pick) => names.get(pickKey(pick)) ?? pick.id, all) };

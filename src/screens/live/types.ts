@@ -10,6 +10,9 @@ export interface Picker {
   onPick: (id: string) => void;
 }
 
+/** The picker over a list of streams, once the list is read. */
+export type PickerOf = (streams: Stream[]) => Picker;
+
 interface Pick {
   id: string;
   name: string;

@@ -139,6 +139,8 @@ import type * as world_seasonSettings from "../world/seasonSettings.js";
 import type * as world_series from "../world/series.js";
 import type * as world_simPrices from "../world/simPrices.js";
 import type * as world_simSeason from "../world/simSeason.js";
+import type * as world_streamTables from "../world/streamTables.js";
+import type * as world_streams from "../world/streams.js";
 import type * as world_teams from "../world/teams.js";
 
 import type {
@@ -279,6 +281,8 @@ declare const fullApi: ApiFromModules<{
   "world/series": typeof world_series;
   "world/simPrices": typeof world_simPrices;
   "world/simSeason": typeof world_simSeason;
+  "world/streamTables": typeof world_streamTables;
+  "world/streams": typeof world_streams;
   "world/teams": typeof world_teams;
 }>;
 

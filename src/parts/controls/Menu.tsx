@@ -27,7 +27,14 @@ export function Menu({ label, items, className, startOpen = false, fromLeft = fa
   };
   useEffect(() => {
     if (!open || !root.current) return;
-    return onPressOutside(document, root.current, () => setOpen(false));
+    const shut = () => setOpen(false);
+    const stop = onPressOutside(document, root.current, shut);
+    // A press on an embedded stream lands in its frame, never this page: the page losing focus shuts it too.
+    window.addEventListener("blur", shut);
+    return () => {
+      stop();
+      window.removeEventListener("blur", shut);
+    };
   }, [open]);
   return (
     <span ref={root} className="menu" onKeyDown={(e) => {

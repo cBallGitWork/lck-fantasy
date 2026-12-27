@@ -8,6 +8,7 @@ import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { CheerLine } from "../../../convex/following/lines";
 import type { SimState } from "../../../convex/admin/sim";
 import type { TopUps } from "../../../convex/admin/topUps";
+import { STREAMS } from "../../fixtures/streams";
 import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import { ConvexProvider, type ConvexReactClient } from "convex/react";
 import { getFunctionName } from "convex/server";
@@ -33,6 +34,10 @@ const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, r
     lines={lines}
     topUps={topUps}
     onTopUp={() => Promise.reject(new Error("untopped"))}
+    streams={STREAMS}
+    onAddStream={() => Promise.reject(new Error("unadded"))}
+    onEditStream={() => Promise.reject(new Error("unedited"))}
+    onRemoveStream={() => Promise.reject(new Error("unremoved"))}
     onDrafts={() => Promise.reject(new Error("unloaded"))}
     onAdd={() => Promise.reject(new Error("unadded"))}
     onApprove={() => Promise.reject(new Error("unapproved"))}
@@ -236,11 +241,12 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "admin/seasonReport:seasonReport": undefined,
       "following/lineStore:adminLines": [],
       "admin/topUps:topUps": undefined,
+      "world/streams:streamList": [],
     });
     const out = text(opened(client));
     for (const tab of TABS) expect(out).toContain(TAB_NAMES[tab]);
     expect(out).toContain(WORDS.simDate);
-    expect(counted.reads).toBe(8);
+    expect(counted.reads).toBe(9);
   });
 
   test("an account that isn't an admin renders once, not in a loop", () => {
@@ -251,9 +257,10 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "admin/seasonReport:seasonReport": wrong,
       "following/lineStore:adminLines": wrong,
       "admin/topUps:topUps": wrong,
+      "world/streams:streamList": [],
     });
     expect(() => html(opened(client))).not.toThrow();
-    expect(counted.reads).toBe(8);
+    expect(counted.reads).toBe(9);
   });
 });
 

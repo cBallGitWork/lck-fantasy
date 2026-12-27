@@ -8,9 +8,11 @@ import { languageOf } from "./words";
 
 const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: () => {} };
 const idlePicker = { ...picker, streams: IDLE_STREAMS };
+/** No stream kept yet: nothing to play. */
+const noStreams = { ...picker, streams: [], picked: "" };
 
-// The picker (What binds 5): name, language in English, platform; a stream not live says Off.
-const CHIPS = ["LCK · EnglishTwitch", "LCK · EnglishYouTube", "LCK · KoreanYouTube", "Caedrel · EnglishTwitch", "LCK · VietnameseYouTubeOff", "Kameto · FrenchTwitchOff"];
+// The picker (What binds 5): name, language in English, platform; while a series is live every stream is (Craig, 27 Dec 2026).
+const CHIPS = ["LCK · EnglishTwitch", "LCK · EnglishYouTube", "LCK · KoreanYouTube", "Caedrel · EnglishTwitch", "LCK · VietnameseYouTube", "Kameto · FrenchTwitch"];
 // Rest of your week (What binds 7): the head with Points ›, then a row each with his week's series.
 const REST = [
   "Rest of your week", "Points ›",
@@ -29,7 +31,6 @@ describe("a series live", () => {
   test("holds the picture's content in its order: the head, the stream, the picker, your players, the rest of your week", () => {
     expectInOrder(out, [
       ...HEAD,
-      "T1", "v", "DK", "Game 2",
       ...CHIPS,
       "C", "T1 Faker", "G1 4 · G2 1", "Live", "1/0/2", "25", "17 × 1.5",
       "DK Siwoo", "G1 2 · G2 1", "Live", "2/1/1", "8",
@@ -57,13 +58,22 @@ describe("a series live", () => {
     expect(languageOf("not a code")).toBe("not a code");
   });
 
-  test("the video is a dark block named for a screen reader, and on it a crest that would sink sits on a disc: DK, and G2, bare in the head (What binds 15)", () => {
-    expect(page).toContain('class="live__screen" role="img" aria-label="Stream: T1 v DK, Game 2"');
+  test("the picked stream plays with sound in Twitch's or YouTube's own player, named for a screen reader (spec/12, Live)", () => {
+    expect(page).toMatch(/<iframe class="live__embed" src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*&amp;muted=false" title="LCK · English, twitch.tv\/lck"/);
+    const korean = html(<LiveNow {...LIVE_NOW} picker={{ ...picker, picked: "lck-ko-youtube" }} />);
+    expect(korean).toMatch(/src="https:\/\/www\.youtube\.com\/embed\/live_stream\?channel=UC0{21}2&amp;autoplay=1&amp;mute=0"/);
+    expect(page.match(/<iframe/g)).toHaveLength(1);
+  });
+
+  test("with no stream kept, the video is a dark block named for a screen reader, and on it a crest that would sink sits on a disc: DK, and G2, bare in the head (What binds 15)", () => {
+    const bare = html(<LiveNow {...LIVE_NOW} picker={noStreams} />);
+    expect(bare).not.toContain("<iframe");
+    expect(bare).toContain('class="live__screen" role="img" aria-label="Stream: T1 v DK, Game 2"');
     const discOn = (team: string) => new RegExp(`crest-disc[^>]*><img class="crest crest--on-disc"[^>]*alt="${team} crest"`);
-    const [head, video] = page.split('class="live__screen"') as [string, string];
+    const [head, video] = bare.split('class="live__screen"') as [string, string];
     expect(video).toMatch(discOn("DK"));
     expect(video).not.toMatch(discOn("T1"));
-    const [lecHead, lecVideo] = html(<LiveNow {...LIVE_NOW} bug={{ ...LIVE_NOW.bug, home: "G2", away: "KC" }} picker={picker} />).split('class="live__screen"') as [string, string];
+    const [lecHead, lecVideo] = html(<LiveNow {...LIVE_NOW} bug={{ ...LIVE_NOW.bug, home: "G2", away: "KC" }} picker={noStreams} />).split('class="live__screen"') as [string, string];
     expect(head).toMatch(discOn("DK"));
     expect(lecHead).toContain('alt="G2 crest"');
     expect(lecHead).not.toMatch(discOn("G2"));
@@ -75,16 +85,19 @@ describe("a series live", () => {
     expect(liveNews(LIVE_NOW.bug, LIVE_NOW.panel.week)).toBe("T1 1–0 DK · Your week 94");
   });
 
-  test("marks the stream you're watching and dashes those not live", () => {
+  test("marks the stream you're watching, plays it, and dashes none while the series is live (Craig, 27 Dec 2026)", () => {
     expect(page.match(/live__chip--on/g)).toHaveLength(1);
-    expect(page.match(/live__chip--off/g)).toHaveLength(2);
+    expect(page).not.toContain("live__chip--off");
     const other = html(<LiveNow {...LIVE_NOW} picker={{ ...picker, picked: "caedrel" }} />);
     expect(other).toMatch(/live__chip--on"[^>]*>Caedrel/);
+    expect(other).toContain("channel=caedrel");
   });
 
   test("a stream that is off can't be pressed; a live one can (spec/12-pages.md:181, SC-171)", () => {
-    expect(page).toMatch(/live__chip--off" aria-pressed="false" disabled="">Kameto/);
-    expect(page.match(/disabled=""/g)).toHaveLength(STREAMS.filter((s) => !s.live).length);
+    expect(page).not.toContain('disabled=""');
+    const idle = html(<LiveIdle {...LIVE_IDLE} picker={idlePicker} />);
+    expect(idle).toMatch(/live__chip--off" aria-pressed="false" disabled="">Kameto/);
+    expect(idle.match(/disabled=""/g)).toHaveLength(STREAMS.length);
   });
 
   test("with six streams the desk has no More; the phone's More holds every stream but the one playing", () => {
@@ -94,7 +107,7 @@ describe("a series live", () => {
   });
 
   test("a seventh stream goes behind the desk's More, and one picked from it keeps a chip for the phone", () => {
-    const seventh: Stream = { id: "seventh", name: "Ibai", language: "Español", lang: "es", platform: "Twitch", channel: "twitch.tv/ibai", live: true };
+    const seventh: Stream = { id: "seventh", name: "Ibai", language: "Español", lang: "es", platform: "Twitch", channel: "ibai", official: false, live: true };
     const seven = html(<LiveNow {...LIVE_NOW} picker={{ ...picker, streams: [...STREAMS, seventh] }} />);
     expect(seven.match(/live__more--desk/g)).toHaveLength(1);
     expect(seven).not.toContain("Ibai");

@@ -211,13 +211,14 @@ export function homeOf(reads: HomeReads): HomeData {
     const { week, games } = played;
     const all = [...games.series, ...games.toCome];
     const shared: HomeShared = { ...base, series: { week: week.gameweek, rows: rowsOf(all) } };
+    const buff = week.buff ? buffOf(week.buff.effect) : undefined;
     const live = games.series.find((one) => one.live !== undefined);
     if (live?.live) {
       const [home, away] = live.teams;
-      return { ...shared, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: inSeriesOf(played, live) };
+      return { ...shared, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: inSeriesOf(played, live), ...(buff && { liveBuff: buff }) };
     }
     const names = new Map(week.names.map(({ key, name }) => [key, name]));
-    return { ...shared, state: "idle", lineupWeek: week.gameweek, ...lineupOf(week.squad, week.armband, week.buff ? buffOf(week.buff.effect) : undefined, (pick) => names.get(pickKey(pick)) ?? pick.id, all) };
+    return { ...shared, state: "idle", lineupWeek: week.gameweek, ...lineupOf(week.squad, week.armband, buff, (pick) => names.get(pickKey(pick)) ?? pick.id, all) };
   }
   if (open === null) throw new Error("A team with no week played and none open has no Home.");
   const { week, schedule } = open;

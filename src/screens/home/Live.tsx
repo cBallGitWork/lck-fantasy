@@ -3,6 +3,7 @@ import { bestOf, cx, DOT, LinkGo, LiveTag, Menu, Panel, pointsOf, score, TeamCod
 import { PATHS } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { streamLabel, type Stream } from "../../fixtures/streams";
+import { captainBy } from "./lineup";
 import { streamToPlay } from "./stream";
 import { StreamEmbed } from "./StreamEmbed";
 import { StreamLabel } from "./StreamLabel";
@@ -89,7 +90,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
                     <td>
                       <span className="home__yours-who">
                         <Who who={{ name: p.name, team: p.team }} />
-                        {p.mark && <MarkBadge mark={p.mark} />}
+                        {p.mark && <MarkBadge mark={p.mark} by={captainBy(data.liveBuff)} />}
                       </span>
                     </td>
                     <td className="home__fig num">

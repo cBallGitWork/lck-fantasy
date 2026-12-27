@@ -2,7 +2,6 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { alerts } from "./admin/alertTables";
-import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { gamePages, games, rawRow } from "./feeds/gameTables";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { cheerLines, cheers } from "./following/cheerTables";
@@ -11,9 +10,10 @@ import { blocks, follows } from "./following/followTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
 import { overallGroups } from "./leagues/groupsTable";
+import { leagueEntries, leagueRemovals, leagues } from "./leagues/leagueTables";
 import { literals } from "./helpers";
 import { wrongCodes } from "./leagues/wrongCodes";
-import { writeKind } from "./signIn/writeLimits";
+import { accountWrites, invites, managers } from "./signIn/managerTables";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
@@ -169,32 +169,10 @@ export default defineSchema({
   liveFrames,
   scheduledSeries,
 
-  // The game (convex/signIn makes a manager, its entry and its picks on sign-up).
-  managers: defineTable({
-    /** The signed-in account: Google or Discord, through Convex Auth (spec/09). */
-    account: v.string(),
-    /** The account's, set once, in every region (spec/16, One account, two regions). */
-    country: v.string(),
-    /** When the manager ticked the Terms and Privacy, and which version (spec/09). */
-    agreed: v.object({ at: v.number(), version: v.string() }),
-    /** A test manager's made-up name; unset for a real manager, whose own name is never kept (Craig, 24 Dec 2026). */
-    name: v.optional(v.string()),
-    /** A test manager's style (spec/10, The road to launch); unset for a real manager. Nothing a
-     *  manager reads says test manager (#400). */
-    testStyle: v.optional(literals(TEST_MANAGER_STYLES)),
-  }).index("by_account", ["account"]),
-  /** Each account's writes in its limits' last window (convex/signIn/writeLimits.ts, #617). */
-  accountWrites: defineTable({ account: v.string(), kind: writeKind, at: v.number() }).index("by_account", ["account", "kind", "at"]),
-  /** A personal invite to the closed tests, one person each (spec/10, The road to launch). */
-  invites: defineTable({
-    code: v.string(),
-    /** Who Craig made it for, as he wrote it. */
-    for: v.string(),
-    /** The account that signed up with it, and when; unset while unused. */
-    used: v.optional(v.object({ account: v.string(), at: v.number() })),
-  })
-    .index("by_code", ["code"])
-    .index("by_account", ["used.account"]),
+  // The game (convex/signIn makes a manager, its entry and its picks on sign-up; managerTables.ts holds the first three).
+  managers,
+  accountWrites,
+  invites,
   entries: defineTable({
     manager: v.id("managers"),
     season: v.id("seasons"),
@@ -263,31 +241,10 @@ export default defineSchema({
    *  season's `settings.buffs`. */
   buffPlays: defineTable({ entry: v.id("entries"), gameweek: v.number(), buff: v.string() }).index("by_entry", ["entry", "gameweek"]),
 
-  // Leagues (convex/leagues): each belongs to one season, so to one region. Overall, country and team
-  // leagues exist once each per season (spec/08; spec/16).
-  leagues: defineTable(
-    v.union(
-      v.object({ season: v.id("seasons"), kind: v.literal("overall") }),
-      v.object({ season: v.id("seasons"), kind: v.literal("country"), country: v.string() }),
-      v.object({ season: v.id("seasons"), kind: v.literal("team"), team: v.id("teams") }),
-      v.object({
-        season: v.id("seasons"),
-        kind: v.literal("private"),
-        name: v.string(),
-        code: v.string(),
-        maker: v.id("entries"),
-        /** The gameweek its scoring starts from, picked by its maker. */
-        startGameweek: v.number(),
-      }),
-    ),
-  )
-    .index("by_kind", ["season", "kind"])
-    .index("by_country", ["season", "country"])
-    .index("by_team", ["season", "team"])
-    .index("by_code", ["code"]),
-  leagueEntries: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]).index("by_entry", ["entry"]),
-  /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
-  leagueRemovals: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]),
+  // Leagues (convex/leagues/leagueTables.ts).
+  leagues,
+  leagueEntries,
+  leagueRemovals,
   wrongCodes, // convex/leagues/wrongCodes.ts
   /** A gameweek's figures over every manager whose team scores in it, for the pages to read in one row
    *  (convex/gameweeks/weekFigures.ts): counted at its deadline, and again each time its points are stored.

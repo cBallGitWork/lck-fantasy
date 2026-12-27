@@ -40,16 +40,21 @@ export const changeFavouriteTeam = internalMutation({
   args: { entry: v.id("entries"), team: v.id("teams") },
   handler: async (ctx, { entry, team }) => {
     const { entry: row, competition } = await ownEntryWriting(ctx, entry, "saves");
-    if (!canChangeFavouriteTeam(await firstDeadlineOf(ctx, row), await now(ctx))) throw refuseLeague({ rule: "favouriteTeamFixed" });
-    if (!(await teamCodesOf(ctx, competition.name)).has(team)) throw refuseLeague({ rule: "unknownTeam", teamId: team });
-    // Every entry joins its team's league at sign-up, so one that isn't in it is a broken row, said so.
-    const old = await membership(ctx, await autoLeague(ctx, row.season, { kind: "team", teamId: row.favouriteTeam }), entry);
-    if (old === null) throw new Error(`Entry ${entry} isn't in its favourite team's league.`);
-    await ctx.db.delete(old._id);
-    await ctx.db.patch(entry, { favouriteTeam: team });
-    await join(ctx, await autoLeague(ctx, row.season, { kind: "team", teamId: team }), entry);
+    await moveFavouriteTeam(ctx, row, competition.name, team);
   },
 });
+
+/** `changeFavouriteTeam` inside another mutation, which counts its write: Settings' Save (convex/settings/page.ts). */
+export async function moveFavouriteTeam(ctx: MutationCtx, row: Doc<"entries">, competition: string, team: Id<"teams">) {
+  if (!canChangeFavouriteTeam(await firstDeadlineOf(ctx, row), await now(ctx))) throw refuseLeague({ rule: "favouriteTeamFixed" });
+  if (!(await teamCodesOf(ctx, competition)).has(team)) throw refuseLeague({ rule: "unknownTeam", teamId: team });
+  // Every entry joins its team's league at sign-up, so one that isn't in it is a broken row, said so.
+  const old = await membership(ctx, await autoLeague(ctx, row.season, { kind: "team", teamId: row.favouriteTeam }), row._id);
+  if (old === null) throw new Error(`Entry ${row._id} isn't in its favourite team's league.`);
+  await ctx.db.delete(old._id);
+  await ctx.db.patch(row._id, { favouriteTeam: team });
+  await join(ctx, await autoLeague(ctx, row.season, { kind: "team", teamId: team }), row._id);
+}
 
 /** The country, and with it the country league in every region the manager plays, until the deadline
  *  of their first gameweek, as the favourite team (spec/08; spec/09). The country is the account's
@@ -58,22 +63,35 @@ export const changeCountry = internalMutation({
   args: { entry: v.id("entries"), country: v.string() },
   handler: async (ctx, { entry, country }) => {
     const { manager } = await ownEntryWriting(ctx, entry, "saves");
-    const trimmed = country.trim();
-    if (trimmed === "") throw refuseLeague({ rule: "noCountry" });
-    if (!isCountry(trimmed)) throw refuseLeague({ rule: "unknownCountry", country: trimmed });
-    const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
-    const deadlines = await Promise.all(entries.map((row) => firstDeadlineOf(ctx, row)));
-    if (!canChangeFavouriteTeam(Math.min(...deadlines), await now(ctx))) throw refuseLeague({ rule: "countryFixed" });
-    for (const row of entries) {
-      // Every entry joins its country's league at sign-up, so one that isn't in it is a broken row, said so.
-      const old = await membership(ctx, await autoLeague(ctx, row.season, { kind: "country", country: manager.country }), row._id);
-      if (old === null) throw new Error(`Entry ${row._id} isn't in its country's league.`);
-      await ctx.db.delete(old._id);
-      await join(ctx, await autoLeague(ctx, row.season, { kind: "country", country: trimmed }), row._id);
-    }
-    await ctx.db.patch(manager._id, { country: trimmed });
+    await moveCountry(ctx, manager, country);
   },
 });
+
+/** `changeCountry` inside another mutation, which counts its write: Settings' Save (convex/settings/page.ts). */
+export async function moveCountry(ctx: MutationCtx, manager: Doc<"managers">, country: string) {
+  const trimmed = country.trim();
+  if (trimmed === "") throw refuseLeague({ rule: "noCountry" });
+  if (!isCountry(trimmed)) throw refuseLeague({ rule: "unknownCountry", country: trimmed });
+  const entries = await entriesOf(ctx, manager);
+  if (!canChangeFavouriteTeam(await firstDeadlineOfAll(ctx, entries), await now(ctx))) throw refuseLeague({ rule: "countryFixed" });
+  for (const row of entries) {
+    // Every entry joins its country's league at sign-up, so one that isn't in it is a broken row, said so.
+    const old = await membership(ctx, await autoLeague(ctx, row.season, { kind: "country", country: manager.country }), row._id);
+    if (old === null) throw new Error(`Entry ${row._id} isn't in its country's league.`);
+    await ctx.db.delete(old._id);
+    await join(ctx, await autoLeague(ctx, row.season, { kind: "country", country: trimmed }), row._id);
+  }
+  await ctx.db.patch(manager._id, { country: trimmed });
+}
+
+/** Every entry the manager has, in every region. */
+export const entriesOf = (ctx: QueryCtx, manager: Doc<"managers">) =>
+  ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
+
+/** The country's lock: the earliest first deadline of any of the manager's entries, as the country is the account's (spec/16). */
+export async function firstDeadlineOfAll(ctx: QueryCtx, entries: readonly Doc<"entries">[]): Promise<number> {
+  return Math.min(...(await Promise.all(entries.map((row) => firstDeadlineOf(ctx, row)))));
+}
 
 /** Every league an entry is in, Overall, country and team first, then its private leagues, each
  *  with its member count. */
@@ -110,7 +128,7 @@ async function ownEntryWriting(ctx: MutationCtx, entry: Id<"entries">, kind: Wri
 }
 
 /** The deadline of an entry's first gameweek, in ms since the epoch. */
-async function firstDeadlineOf(ctx: QueryCtx, entry: Doc<"entries">): Promise<number> {
+export async function firstDeadlineOf(ctx: QueryCtx, entry: Doc<"entries">): Promise<number> {
   return (await gameweekOf(ctx, entry.season, entry.firstGameweek)).deadline;
 }
 

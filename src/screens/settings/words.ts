@@ -103,6 +103,25 @@ export const erased = (teams: readonly string[]) =>
 /** `Baron Steal EU and your account stay.`: what deleting one region's team keeps (spec/12, Settings). */
 export const stays = (otherTeam: string) => `${otherTeam} and your account stay.`;
 
+/** Why the server refused a Save, by its rule, over the save bar; what is unsaved stays. */
+export const SAVE_REFUSED = {
+  signedOut: "Not saved. Log in again, then save.",
+  noTeam: "Not saved. Pick a team first.",
+  noName: "Not saved. Your team needs a name.",
+  unknownZone: "Not saved. Pick another time zone.",
+  favouriteTeamFixed: "Not saved. Your favourite team is locked.",
+  countryFixed: "Not saved. Your country is locked.",
+} as const;
+
+/** `Not saved. Names are 20 characters at most.`: the season's cap (spec/12). */
+export const nameTooLong = (max: number) => `Not saved. Names are ${max} characters at most.`;
+
+/** `Not saved. Too many saves. Try again Thu 9:00am.`: the account's limit on saves (#617). */
+export const savesTill = (when: string) => `Not saved. Too many saves. Try again ${when}.`;
+
+/** A Save the server couldn't be asked for, or failed at. */
+export const SAVE_FAILED = "Couldn't save. Try again.";
+
 /** `Delete LCK team`: the key deleting this region's team alone, for a manager with a team in another region too (spec/12). */
 export const deleteTeam = (region: string) => `Delete ${region} team`;
 

@@ -5,7 +5,7 @@ import { Hint } from "./Hint";
 import { RankMove } from "./Move";
 import "./OverallLine.css";
 import { TierCrest } from "./TierCrest";
-import type { SplitStanding, Standing } from "./TierMark";
+import type { SplitStanding, Standing } from "./TierTag";
 
 /**
  * Overall as one line (approved/home/, What binds 1; plate.md, Parts): the tier's crest kept large, `Overall`, the

@@ -21,8 +21,6 @@ export interface ProfileManager {
   team: string;
   /** The manager's country: the flag by their team's name (spec/16, Flags). */
   country: string;
-  /** The team name in hangul (spec/13); empty for none. The profile no longer draws it (approved/profile/, Changed by the reskin). */
-  hangul?: string;
   /** The favourite team's code (spec/13). */
   favouriteTeam?: TeamCode;
   follow: FollowState;
@@ -188,7 +186,6 @@ export const PROFILE: ProfileData = {
     id: MANAGERS.minji.id,
     team: MANAGERS.minji.team,
     country: MANAGERS.minji.country,
-    hangul: "쵸비는 바로 거기 있었다",
     favouriteTeam: "GEN",
     follow: "following",
     overall: { ...OVERALL, tier: overallTierOf(OVERALL.rank) },
@@ -260,7 +257,6 @@ export const TOP_PROFILE: ProfileData = {
     id: TOP_MANAGER.id,
     team: TOP_MANAGER.team,
     country: TOP_MANAGER.country,
-    hangul: "뱅뱅 봇",
     favouriteTeam: "HLE",
     follow: "follow",
     overall: { ...TOP_OVERALL, tier: overallTierOf(TOP_OVERALL.rank) },

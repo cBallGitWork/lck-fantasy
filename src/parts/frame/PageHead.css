@@ -32,12 +32,6 @@
   font-size: var(--size-title);
   line-height: var(--lh-snug);
 }
-.page-head__hangul {
-  color: var(--quiet);
-  font-size: var(--size-body);
-  font-weight: var(--w-regular);
-  margin-left: var(--s-2);
-}
 /* A squad page's title line, after its title: the week, then the deadline after a rule, then the views
    at the right. The week is named inside its line, so its size wins over `.quiet`'s whichever file loads first. */
 .page-head__title-line .page-head__line-week {

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, test } from "vitest";
 import { html } from "../testing/render";
-import { captainHint, Columns, Hint, HINTS, SectionHead, SeriesStrip, TierCrest, tierHangul, TierMark, tierName, TierTag, WeekArrow } from ".";
+import { captainHint, Columns, Hint, HINTS, SectionHead, SeriesStrip, TierCrest, tierName, TierTag, WeekArrow } from ".";
 
 test("a week arrow is a key: it links, steps, or sits off as a disabled key", () => {
   expect(html(<WeekArrow label="Previous week" go={{ to: "/points" }}>‹</WeekArrow>)).toMatch(/<a[^>]*class="week-arrow"[^>]*aria-label="Previous week"[^>]*>‹<\/a>/);
@@ -86,23 +86,14 @@ describe("the tier crest (approved/tier-crests/)", () => {
   });
 });
 
-test("a tier's short name and hangul: divisions I to IV, none for Master to Challenger, Unranked with no hangul (spec/08)", () => {
+test("a tier's short name: divisions I to IV, none for Master to Challenger, and Unranked (spec/08)", () => {
   expect(tierName({ tier: "emerald", division: 1 })).toBe("Emerald I");
-  expect(tierHangul({ tier: "emerald", division: 1 })).toBe("에메랄드 1");
   expect(tierName({ tier: "iron", division: 4 })).toBe("Iron IV");
   expect(tierName({ tier: "grandmaster", division: null })).toBe("Grandmaster");
-  expect(tierHangul({ tier: "challenger", division: null })).toBe("챌린저");
   expect(tierName({ tier: "unranked" })).toBe("Unranked");
-  expect(tierHangul({ tier: "unranked" })).toBeNull();
 });
 
-test("the tier mark: the 48 crest, tier and hangul, the rank and move beneath; Unranked the ring, with no rank", () => {
-  const ranked = html(<TierMark standing={{ tier: { tier: "diamond", division: 4 }, rank: 31_349, move: -12 }} />);
-  expect(ranked).toContain('<svg class="tier-crest tier-ink--diamond" style="width:var(--m-tier-crest-home)"');
-  expect(ranked).toMatch(/Diamond IV.*다이아몬드 4.*31,349.*aria-label="down 12"/);
-  const unranked = html(<TierMark standing={{ tier: { tier: "unranked" }, rank: null, move: null }} />);
-  expect(unranked).toContain('<svg class="tier-crest tier-crest--unranked"');
-  expect(unranked).not.toContain("tier-mark__rank");
+test("the tier tag: the 24 crest and the short name", () => {
   expect(html(<TierTag tier={{ tier: "master", division: null }} />)).toMatch(/^<span class="tier-tag"><svg class="tier-crest tier-ink--master" style="width:var\(--m-tier-crest\)".*<\/svg><span>Master<\/span><\/span>$/);
 });
 

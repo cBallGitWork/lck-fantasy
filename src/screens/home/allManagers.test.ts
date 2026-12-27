@@ -12,7 +12,7 @@ const counted = (key: string, count: number) => ({ key, name: key.split(":")[1]!
 /** Week 3, being played: 400 managers, 152 of them captaining Chovy. Week 4, being picked for so far. */
 const WEEK3: WeekManagers = { gameweek: 3, managers: 400, captained: counted("player:Chovy", 152), bought: counted("player:Oner", 9), sold: null };
 const WEEK4: WeekManagers = { gameweek: 4, managers: 402, captained: counted("player:Ruler", 101), bought: counted("player:Kiin", 36_750), sold: counted("player:Zeka", 28_930) };
-const FACTS: HomeFacts = { teamName: "Sam's Nine", banner: null, favouriteTeam: "T1", simNow: null, deadlines: [], starFlop: null, managers: [WEEK3, WEEK4] };
+const FACTS: HomeFacts = { teamName: "Sam's Nine", simNow: null, deadlines: [], starFlop: null, managers: [WEEK3, WEEK4] };
 
 const home = (more: Partial<HomeReads> = {}, final = false) =>
   homeOf({

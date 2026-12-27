@@ -254,8 +254,6 @@ export function homeOf(reads: HomeReads): HomeData {
   const mine = new Set(latest ? allPicks(latest).map(pickKey) : []);
   const base = {
     team: facts.teamName,
-    hangul: facts.banner ?? undefined,
-    favouriteTeam: facts.favouriteTeam,
     ...leaguesOf(reads),
     deadline: deadlineOf(reads),
     following: followingOf(reads.following),

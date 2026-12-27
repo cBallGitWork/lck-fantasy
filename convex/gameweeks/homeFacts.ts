@@ -1,11 +1,10 @@
-// What Home alone reads (spec/12, Home; #817): the manager's team, its banner and favourite team, the deadlines
+// What Home alone reads (spec/12, Home; #817): the manager's team name, the deadlines
 // to come, and the last final gameweek's star and flop. The rest of the page is Points' and Pick Team's own reads.
 import { query, type QueryCtx } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 import { isSim, now } from "../admin/clock";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
-import { teamCodesOf } from "../world/teams";
 import { top } from "../leagues/tierPicks";
 import { requirePrice } from "../squads/budget";
 import { splitStart } from "../squads/storedWeek";
@@ -26,9 +25,6 @@ export interface NamedPick {
 
 export interface HomeFacts {
   teamName: string;
-  banner: string | null;
-  /** The favourite team's code. */
-  favouriteTeam: string;
   /** The sim's clock, null on the real site, for the page to count down by. */
   simNow: number | null;
   /** Every deadline still to come, soonest first. */
@@ -67,14 +63,10 @@ export const homeFacts = query({
     if (found === null || entry === null) return null;
     const at = await now(ctx);
     const gameweeks = await gameweeksOf(ctx, found.season._id);
-    const favouriteTeam = (await teamCodesOf(ctx, args.competition)).get(entry.favouriteTeam);
-    if (favouriteTeam === undefined) throw new Error(`Entry ${entry._id}'s favourite team isn't one of ${args.competition}'s.`);
     const lastFinal = gameweeks.filter((one) => one.state === "final").at(-1);
     const shown = [gameweeks.filter((one) => deadlinePassed(one.deadline, at)).at(-1), openGameweek(gameweeks, at)].flatMap((one) => one ?? []);
     return {
       teamName: entry.teamName,
-      banner: entry.banner ?? null,
-      favouriteTeam,
       simNow: isSim() ? at : null,
       deadlines: gameweeks.filter((one) => !deadlinePassed(one.deadline, at)).map(({ split, number, deadline }) => ({ split, gameweek: number, at: deadline })),
       starFlop: lastFinal ? await starFlopOf(ctx, args, lastFinal) : null,

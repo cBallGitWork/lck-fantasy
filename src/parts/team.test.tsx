@@ -6,9 +6,8 @@ import lec from "../../data/lec/teams.json";
 import { TEAMS } from "../fixtures/week3";
 import { cssFile } from "../testing/css";
 import { html, text } from "../testing/render";
-import { contrast } from "../theme/contrast";
 import { themeVars } from "../theme/tokens";
-import { Crest, HangulBanner, Kit, TeamBar, teamBanner, TeamCode } from ".";
+import { Crest, Kit, TeamBar, TeamCode } from ".";
 
 test("every LCK team has its crest; a team without one shows its code in a dashed box", () => {
   for (const team of Object.keys(TEAMS)) {
@@ -86,20 +85,4 @@ describe("the LEC's teams wear their own art (spec/16, The LEC)", () => {
     const codes = [...lck.teams, ...lec.teams].map(({ code }) => code);
     expect(new Set(codes).size).toBe(codes.length);
   });
-});
-
-test("a hangul banner wears its team's kit: the body as ground, the kit colour that reads best as words, the other as its rule (spec/13-korean-touches.md:62-68)", () => {
-  expect(html(<HangulBanner hangul="바론 스틸 FC" team="T1" />)).toBe(
-    '<span class="hangul-banner" lang="ko" style="background:#E2012D;color:#FFFFFF;border-bottom-color:#111111">바론 스틸 FC</span>',
-  );
-  // Every team's words read on its ground as large text must (WCAG 2.2, 3:1).
-  for (const team of Object.keys(TEAMS)) {
-    const banner = teamBanner(team);
-    expect(banner, team).toBeDefined();
-    expect(contrast(banner!.words, banner!.ground), team).toBeGreaterThanOrEqual(3);
-  }
-  // A team the data doesn't hold keeps the banner's own gold on the stage, from its CSS.
-  expect(html(<HangulBanner hangul="바론 스틸 FC" team="XYZ" />)).toBe('<span class="hangul-banner" lang="ko">바론 스틸 FC</span>');
-  const css = cssFile(import.meta.dirname, "display/HangulBanner.css");
-  expect(css).toMatch(/\.hangul-banner \{[^}]*background: var\(--screen\);[^}]*color: var\(--plate-ink\);/);
 });

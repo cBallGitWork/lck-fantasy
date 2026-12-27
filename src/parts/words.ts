@@ -282,27 +282,21 @@ export const CHEER_KEY = `${CHEER_LABEL} ›`;
 /** The head over the cheers and jeers received, on Following and on a profile. */
 export const CHEERS_RECEIVED = "Cheers and jeers";
 
-/** A sponsor cheer's credit, before its league: `Sponsor cheer for topping Pub League` (spec/14). */
-export const SPONSOR_CHEER = "Sponsor cheer for";
-
-/** `topping Pub League`: the league a sponsor's cheer went to the top of. */
-export const topping = (league: string) => `topping ${league}`;
-
 /** The cheer that ends a line, its region's own (spec/09, spec/16): the one `!` the voice allows. */
 export const FIGHTING = KOREAN ? "화이팅!" : "FIGHTING!";
 
-/** Each Overall tier's name and hangul, as the LoL client says them (spec/08, Overall tiers). */
-export const TIER_WORDS: Record<TierName, { name: string; hangul: string }> = {
-  iron: { name: "Iron", hangul: "아이언" },
-  bronze: { name: "Bronze", hangul: "브론즈" },
-  silver: { name: "Silver", hangul: "실버" },
-  gold: { name: "Gold", hangul: "골드" },
-  platinum: { name: "Platinum", hangul: "플래티넘" },
-  emerald: { name: "Emerald", hangul: "에메랄드" },
-  diamond: { name: "Diamond", hangul: "다이아몬드" },
-  master: { name: "Master", hangul: "마스터" },
-  grandmaster: { name: "Grandmaster", hangul: "그랜드마스터" },
-  challenger: { name: "Challenger", hangul: "챌린저" },
+/** Each Overall tier's name, as the LoL client says it (spec/08, Overall tiers). */
+const TIER_WORDS: Record<TierName, string> = {
+  iron: "Iron",
+  bronze: "Bronze",
+  silver: "Silver",
+  gold: "Gold",
+  platinum: "Platinum",
+  emerald: "Emerald",
+  diamond: "Diamond",
+  master: "Master",
+  grandmaster: "Grandmaster",
+  challenger: "Challenger",
 };
 
 /** Everyone's tier until gameweek 1 is final (spec/08). */
@@ -314,15 +308,8 @@ export const DIVISION_NUMERAL = ["I", "II", "III", "IV"] as const;
 /** A tier's short name: `Emerald I`, `Master`, `Unranked`. */
 export function tierName(tier: Tier): string {
   if (tier.tier === "unranked") return UNRANKED;
-  const { name } = TIER_WORDS[tier.tier];
+  const name = TIER_WORDS[tier.tier];
   return tier.division === null ? name : `${name} ${DIVISION_NUMERAL[tier.division - 1]}`;
-}
-
-/** A tier's hangul, its division a figure as the Korean client has it: `에메랄드 1`; none for Unranked. */
-export function tierHangul(tier: Tier): string | null {
-  if (tier.tier === "unranked") return null;
-  const { hangul } = TIER_WORDS[tier.tier];
-  return tier.division === null ? hangul : `${hangul} ${tier.division}`;
 }
 
 /** A squad page once the season's last deadline has passed: nothing is left to pick. */

@@ -5,7 +5,6 @@ import { MarkBadge } from "../../rift";
 import { streamLabel, type Stream } from "../../fixtures/streams";
 import { streamToPlay } from "./stream";
 import { StreamEmbed } from "./StreamEmbed";
-import { StreamLabel } from "./StreamLabel";
 import type { HomeLiveData } from "./types";
 import { Who } from "./who";
 import { gameOf, WORDS } from "./words";
@@ -70,7 +69,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
                 disabled={!s.live}
                 onClick={() => pick(s.id)}
               >
-                <StreamLabel stream={s} />
+                {streamLabel(s)}
                 <small className="quiet">{s.platform}</small>
               </button>
             ))}

@@ -64,8 +64,6 @@ export interface ChampionRow {
 }
 
 export interface PlayerCardData extends CardFacts {
-  /** None on the server, which holds no hangul. */
-  hangul?: string;
   role: RoleKey;
   team: TeamCode;
   /** His media-day portrait for the split; his team's crest until it is saved. */

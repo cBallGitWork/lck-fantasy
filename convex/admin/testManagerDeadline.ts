@@ -27,6 +27,7 @@ import type { NewAlert } from "./alertKinds";
 import { raiseAlerts } from "./alerts";
 import { now } from "./clock";
 import { testManagerNumber } from "./testManagerRoll";
+import { twinSeeds } from "./testManagerLeagueStore";
 import { testManagersIn } from "./testManagerStore";
 import { testManagerWeek, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
@@ -47,8 +48,9 @@ const formArg = v.array(v.object({ key: v.string(), points: v.number() }));
  * The season's test managers make their week for the gameweek open now, a page at a time from
  * `cursor`, each page its own run, once a gameweek however many presses fall before its deadline.
  * Nothing when no gameweek is open, its transfers haven't opened yet (between the splits) or it has
- * been made already: a later press, or on a real site the deadline job (priceMoveStore.ts), makes it once they open. The last page, or a run with nothing to
- * make, books what is left of the press (`then`).
+ * been made already: a later press, or on a real site the deadline job (priceMoveStore.ts), makes it once they open. A twin
+ * makes his source's choices (testManagerLeagues.ts). The last page books the private leagues' set cases due
+ * (testManagerLeagueStore.ts), then what is left of the press (`then`); a run with nothing to make books what is left.
  */
 export const playTestManagers = internalMutation({
   args: { season: v.id("seasons"), cursor: v.optional(v.string()), gameweek: v.optional(v.number()), form: v.optional(formArg), then: v.optional(pressArg) },
@@ -72,20 +74,22 @@ export const playTestManagers = internalMutation({
       .withIndex("by_season", (q) => q.eq("season", season._id))
       .paginate({ cursor: args.cursor ?? null, numItems: PAGE });
     const week = await weekOf(ctx, { at, season, competition, zone, gameweeks, gameweek }, form);
+    const twins = await twinSeeds(ctx, season._id);
     let made = 0;
     const refusals: NewAlert[] = [];
     for (const entry of page.page) {
       const manager = (await ctx.db.get(entry.manager))!;
       // A test manager picked his first gameweek's squad as he signed up.
       if (manager.testStyle === undefined || entry.firstGameweek >= gameweek.number) continue;
-      const refused = await makeWeek(ctx, { entry, manager, favourite: codes.get(entry.favouriteTeam), week });
+      const seed = twins.get(manager.account) ?? testManagerNumber(manager.account);
+      const refused = await makeWeek(ctx, { entry, manager, seed, favourite: codes.get(entry.favouriteTeam), week });
       if (refused === null) made++;
       else refusals.push({ kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account], season: season._id });
     }
     await raiseAlerts(ctx, refusals, competition);
     if (!page.isDone) {
       await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id, cursor: page.continueCursor, gameweek: gameweek.number, form, then });
-    } else if (then !== undefined) await bookNext(ctx, season._id, then);
+    } else await ctx.scheduler.runAfter(0, internal.admin.testManagerLeagueStore.playTestManagerLeagues, { season: season._id, gameweek: gameweek.number, then });
     return { made, gameweek: gameweek.number };
   },
 });
@@ -152,7 +156,7 @@ type Week = Awaited<ReturnType<typeof weekOf>>;
 /** One test manager's week, saved: null when every save went through, else why one was refused. */
 async function makeWeek(
   ctx: MutationCtx,
-  { entry, manager, favourite, week }: { entry: Doc<"entries">; manager: Doc<"managers">; favourite: string | undefined; week: Week },
+  { entry, manager, seed, favourite, week }: { entry: Doc<"entries">; manager: Doc<"managers">; seed: number; favourite: string | undefined; week: Week },
 ): Promise<string | null> {
   const { at, season, competition, zone, gameweeks, gameweek } = week;
   const stored = await storedWeek(ctx, entry._id, gameweeks, gameweek.number);
@@ -166,7 +170,7 @@ async function makeWeek(
     { squad: stored && onRoster(stored.squad, week.roster), bank: entry.bank ?? 0, buyPrices: stored?.buyPrices ?? new Map(), free, buffPlays: buffs.plays },
     { ...week, budget: entry.bank === null ? null : week.budget, gameweek: buffs.gameweek, buffs: buffs.buffs },
     HABITS,
-    seeded((testManagerNumber(manager.account) + 1) * WEEK_SEED + gameweek.number),
+    seeded((seed + 1) * WEEK_SEED + gameweek.number),
   );
 
   const saver = { account: manager.account, at, season, competition };

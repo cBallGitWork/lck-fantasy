@@ -50,8 +50,10 @@ describe("test managers sign up as managers do (#400)", () => {
           starters: picks.filter((p) => p.slot !== "bench").map((p) => ({ slot: p.slot as Squad["starters"][number]["slot"], pick: pickOfPrice(p) })),
           bench: picks.filter((p) => p.slot === "bench").sort((a, b) => a.benchOrder! - b.benchOrder!).map(pickOfPrice),
         };
-        const leagues = await ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
-        return { squad, leagues: leagues.length, captains: picks.filter((p) => p.captain).length };
+        const memberships = await ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
+        const leagues = await Promise.all(memberships.map(async (row) => (await ctx.db.get(row.league))!));
+        // Private leagues are testManagerLeagueStore.test.ts's.
+        return { squad, leagues: leagues.filter((league) => league.kind !== "private").length, captains: picks.filter((p) => p.captain).length };
       }));
       return { managers, entries, squads };
     });

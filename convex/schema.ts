@@ -2,6 +2,7 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { alerts } from "./admin/alertTables";
+import { testManagerLeagues, testManagerWeeks } from "./admin/testManagerTables";
 import { gamePages, games, rawRow } from "./feeds/gameTables";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { cheerLines, cheers } from "./following/cheerTables";
@@ -282,11 +283,12 @@ export default defineSchema({
   cheers, // convex/following/cheerTables.ts
   cheerLines, // convex/following/cheerTables.ts
 
-  // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
-  // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).
+  // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10),
+  // and its test managers' weeks and private leagues.
   // `playing` is when a press's jobs last moved on, in real time, and unset once they are done.
   simClock: defineTable({ now: v.number(), playing: v.optional(v.number()) }),
-  testManagerWeeks: defineTable({ season: v.id("seasons"), gameweek: v.number() }).index("by_gameweek", ["season", "gameweek"]),
+  testManagerWeeks, // convex/admin/testManagerTables.ts
+  testManagerLeagues, // convex/admin/testManagerTables.ts
 
   alerts, // convex/admin/alertTables.ts
   streams, // convex/world/streamTables.ts

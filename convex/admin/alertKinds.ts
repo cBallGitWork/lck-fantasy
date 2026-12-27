@@ -10,7 +10,8 @@ import type { Id } from "../_generated/dataModel";
  *  move couldn't run (spec/02, Price moves); a gameweek can't store its points or turn final (spec/10,
  *  Gameweeks; #758); a reloaded season file dropped a price for a week already
  *  played, so it was kept (spec/02, First prices); an LEC player has no nationality in data (spec/16, Flags); a test manager's week was refused by a save's rules
- *  (#400). */
+ *  (#400); a test manager a private league's maker removed rejoined it with its code, or a test managers' league's late join or removal never ran by the season's
+ *  end (spec/08, Private leagues; spec/15, Leagues). */
 export const ALERT_KINDS = [
   "feedDown",
   "noLaneOpponent",
@@ -26,6 +27,8 @@ export const ALERT_KINDS = [
   "priceKept",
   "noNationality",
   "testManagerRefused",
+  "removedRejoined",
+  "leagueCaseMissed",
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 

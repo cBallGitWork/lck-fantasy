@@ -1,5 +1,6 @@
 import "@fontsource-variable/cinzel";
 import type { RegionKey } from "../../../shared/region";
+import { BADGE_BOX, SHIELD_RIM, starPoints } from "../../parts";
 import { color } from "../../theme/tokens";
 
 // Flol's badge for a region with its lettering, as the chooser draws it at 176px: fixed artwork, never redrawn
@@ -8,15 +9,6 @@ import { color } from "../../theme/tokens";
 /** The lettering's faces: the badges' Roman capitals, and the text face for the LEC's bands. */
 const ROMAN = '"Cinzel Variable", Cinzel, Georgia, serif';
 const SANS = "var(--font-sans)";
-
-/** A five-pointed star's corners about a centre: its points at `outer`, its waist at `inner`. */
-function starPoints(x: number, y: number, outer: number, inner: number): string {
-  return Array.from({ length: 10 }, (_, corner) => {
-    const reach = corner % 2 ? inner : outer;
-    const turn = ((corner * 36 - 90) * Math.PI) / 180;
-    return `${(x + reach * Math.cos(turn)).toFixed(2)},${(y + reach * Math.sin(turn)).toFixed(2)}`;
-  }).join(" ");
-}
 
 /** The magpie cut into the star as a bust, its white shoulder patch and its eye. */
 const BUST = "M46.4 58.2 C46.8 52.5 48.6 47.5 49.6 42.5 C49.8 35.4 53.6 31 58.6 29.8 C62.8 29.4 66.2 31.4 68.4 34.6 C72.6 34.6 77.6 36.2 81.5 38.7 L70 42.4 L70.6 45 C70 49.6 71.2 54 73.8 58.6 L72 62.6 L60 54.8 L48 62.6Z";
@@ -50,7 +42,7 @@ function Lec() {
   const band = { fontFamily: SANS, fontWeight: 700, fontSize: 8, letterSpacing: 2.6, fill: pale, textAnchor: "middle" } as const;
   return (
     <>
-      <polygon points="24,6 96,6 112,22 110,80 60,117 10,80 8,22" fill={pale} />
+      <polygon points={SHIELD_RIM} fill={pale} />
       <polygon points="27,12 93,12 105,25 103.5,77 60,109 16.5,77 15,25" fill={color.badgeShield} />
       <polyline points="21,68 20,28 29,24 91,24 100,28 99,68" fill="none" stroke={pale} strokeWidth="1.5" />
       <text {...band} x="61.3" y="21.3">
@@ -80,7 +72,7 @@ function Lec() {
 /** A region's badge with its lettering. The region's name stands beside it, so it says nothing itself. */
 export function BigBadge({ region }: { region: RegionKey }) {
   return (
-    <svg className="chooser__badge" viewBox="0 0 120 120" aria-hidden="true">
+    <svg className="chooser__badge" viewBox={`0 0 ${BADGE_BOX} ${BADGE_BOX}`} aria-hidden="true">
       {region === "lec" ? <Lec /> : <Lck />}
     </svg>
   );

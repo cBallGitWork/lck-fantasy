@@ -23,5 +23,5 @@ export const WORDS = {
   /** A half while its week is read. */
   loading: "Loading the week",
   /** A half with no week to come: every deadline has passed, or the season isn't stored yet. */
-  noWeek: "No series this week",
+  noWeek: "No series coming up",
 } as const;

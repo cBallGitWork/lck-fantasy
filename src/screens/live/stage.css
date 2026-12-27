@@ -13,6 +13,11 @@
   --quiet: var(--plate-quiet);
   color: var(--plate-ink);
 }
+.live__embed {
+  align-self: stretch;
+  flex: 1;
+  border: none;
+}
 .live__screen .live__label {
   font-size: var(--size-body);
 }

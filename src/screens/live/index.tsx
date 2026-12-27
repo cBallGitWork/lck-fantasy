@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { NeedsTeam, useDevState } from "../../parts";
-import { STREAMS } from "../../fixtures/streams";
+import { STREAMS, type Stream } from "../../fixtures/streams";
 import { keepStream, keptStream, streamToPlay } from "../home/stream";
 import { IDLE_STREAMS, LIVE_DOWN, LIVE_IDLE, LIVE_NOW } from "./fixtures";
 import { LiveDown, LiveIdle, LiveNow } from "./Live";
 import { ServerLive } from "./ServerLive";
+import type { PickerOf } from "./types";
 
 export { LiveDown, LiveIdle, LiveNow } from "./Live";
 
@@ -22,16 +23,16 @@ export function LiveScreen() {
 }
 
 function LiveWeek() {
-  const [picked, setPicked] = useState(() => streamToPlay(STREAMS, keptStream(STREAMS)));
+  const [picked, setPicked] = useState<string>();
   const onPick = (id: string) => {
     setPicked(id);
     keepStream(id);
   };
-  const picker = { streams: STREAMS, picked, onPick };
+  const pickerOf: PickerOf = (streams: Stream[]) => ({ streams, picked: streamToPlay(streams, picked ?? keptStream(streams)), onPick });
   const dev = useDevState({
-    idle: <LiveIdle {...LIVE_IDLE} picker={{ ...picker, streams: IDLE_STREAMS }} />,
-    down: <LiveDown {...LIVE_DOWN} picker={picker} />,
+    idle: <LiveIdle {...LIVE_IDLE} picker={pickerOf(IDLE_STREAMS)} />,
+    down: <LiveDown {...LIVE_DOWN} picker={pickerOf(STREAMS)} />,
   });
-  if (dev === undefined && import.meta.env.VITE_CONVEX_URL) return <ServerLive picker={picker} />;
-  return dev ?? <LiveNow {...LIVE_NOW} picker={picker} />;
+  if (dev === undefined && import.meta.env.VITE_CONVEX_URL) return <ServerLive pickerOf={pickerOf} />;
+  return dev ?? <LiveNow {...LIVE_NOW} picker={pickerOf(STREAMS)} />;
 }

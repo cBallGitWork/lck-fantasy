@@ -8,25 +8,27 @@ import type { MyPoints, MyWeek } from "../../server/myPoints";
 import { useClock, useTicks } from "../../server/useClock";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures, type WeekFigures } from "../../server/weekFigures";
-import { IDLE_STREAMS } from "./fixtures";
+import { withLive } from "../../fixtures/streams";
+import { useStreamList } from "../../server/streams";
 import { LiveDown, LiveIdle, LiveNow } from "./Live";
 import { lastBug, liveBug, nextSeries, onStage, panelOf } from "./server";
-import type { Picker } from "./types";
+import type { Picker, PickerOf } from "./types";
 import { WORDS } from "./words";
 
 /** Live on the server (spec/12, Live): the manager's own latest week beside the series being played, moving with
- *  each reading. The streams are the made-up list until an admin keeps them. */
-export function ServerLive({ picker }: { picker: Picker }) {
+ *  each reading. The streams are those an admin keeps, every one live while the series is (Craig, 27 Dec 2026). */
+export function ServerLive({ pickerOf }: { pickerOf: PickerOf }) {
   const mine = useQuery(api.gameweeks.myPoints.myWeekPoints, REGION_SEASON);
   const games = useShownWeek(mine?.week);
   const figures = useWeekFigures(mine?.week);
+  const streams = useStreamList();
   if (!mine) return <LoadingPage page="live" />;
   if (!mine.week) return <NoSuchPage screen="live" active="live" account={mine.teamName} title={WORDS.noPoints} go={{ to: PATHS.pickTeam }} word={SCREEN_NAME.pickTeam} />;
-  if (!games || figures === undefined) return <LoadingPage page="live" />;
+  if (!games || figures === undefined || !streams) return <LoadingPage page="live" />;
   const stage = onStage(games);
-  if (!stage?.live) return <Waiting mine={mine} week={mine.week} games={games} figures={figures} picker={picker} />;
+  if (!stage?.live) return <Waiting mine={mine} week={mine.week} games={games} figures={figures} picker={pickerOf(withLive(streams, false))} />;
   const Page = stage.live.down ? LiveDown : LiveNow;
-  return <Page account={mine.teamName} bug={liveBug(stage, stage.live.game, mine.week)} panel={panelOf(mine.week, games, figures, browserZone())} picker={picker} />;
+  return <Page account={mine.teamName} bug={liveBug(stage, stage.live.game, mine.week)} panel={panelOf(mine.week, games, figures, browserZone())} picker={pickerOf(withLive(streams, true))} />;
 }
 
 /** Nothing live: the countdown to the next series, which may be the next gameweek's. */
@@ -44,7 +46,7 @@ function Waiting({ mine, week, games, figures, picker }: { mine: MyPoints; week:
       next={next && nextSeries(next, inWeek && week, zone, now())}
       last={last && lastBug(last, week, zone)}
       panel={panelOf(week, games, figures, zone)}
-      picker={{ ...picker, streams: IDLE_STREAMS }}
+      picker={picker}
     />
   );
 }

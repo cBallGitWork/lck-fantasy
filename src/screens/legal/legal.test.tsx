@@ -12,6 +12,11 @@ describe("Privacy and Terms, docs/legal/'s text as a plain page", () => {
     expectInOrder(out, ["Privacy", "<b>Who we are.</b> Flol is a free fantasy game", "<li>Convex: our database and sign-in.</li>", "Last updated: [date]."]);
   });
 
+  test("both name the two leagues, the LCK and the LEC (#1018)", () => {
+    expect(html(<LegalScreen page="privacy" />)).toContain("Flol is a free fantasy game for the LCK and the LEC,");
+    expect(html(<LegalScreen page="terms" />)).toContain("Flol is a free fantasy game for the LCK and the LEC.");
+  });
+
   test("Terms links its Privacy page", () => {
     const out = html(<LegalScreen page="terms" />);
     expectInOrder(out, ["Terms", "<b>The game.</b>", 'href="/privacy"', ">Privacy</a> page says"]);

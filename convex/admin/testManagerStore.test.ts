@@ -98,30 +98,42 @@ describe("test managers sign up as managers do (#400)", () => {
       for (const team of lecTeams.teams) await ctx.db.insert("teams", { name: team.name, oeId: team.oeId });
     });
     await t.mutation(internal.world.season.loadSeason, { data: LEC_SEASON });
-    await t.mutation(internal.admin.testManagerStore.addTestManagers, {
-      year: YEAR,
-      groups: [
-        { competitions: [LCK, LEC_SEASON.competition.name], managers: 4 },
-        { competitions: [LEC_SEASON.competition.name], managers: 4 },
-      ],
-    });
-    const managers = await t.run(async (ctx) =>
-      Promise.all((await ctx.db.query("managers").collect()).map(async (manager) => {
-        const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
-        const favourites = await Promise.all(entries.map(async (entry) => (await ctx.db.get(entry.favouriteTeam))!.oeId));
-        return { account: manager.account, country: manager.country, favourites };
-      })),
-    );
+    const LEC = LEC_SEASON.competition.name;
+    // January's groups, as data/testManagers.json lists them: the LEC first (#1018).
+    const groups = [{ competitions: [LEC, LCK], managers: 4 }, { competitions: [LEC], managers: 4 }];
+    const managers = async () =>
+      t.run(async (ctx) =>
+        Promise.all((await ctx.db.query("managers").collect()).map(async (manager) => {
+          const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
+          const favourites = await Promise.all(entries.map(async (entry) => (await ctx.db.get(entry.favouriteTeam))!.oeId));
+          return { account: manager.account, name: manager.name, country: manager.country, teamNames: entries.map((entry) => entry.teamName), favourites };
+        })),
+      );
     const lck = new Set(lckTeams.teams.map((team) => team.oeId));
     const lec = new Set(lecTeams.teams.map((team) => team.oeId));
-    const european = Object.keys(testManagerData.regions.LEC.countries);
-    const both = managers.filter((m) => m.favourites.length === 2);
-    const lecOnly = managers.filter((m) => m.favourites.length === 1);
-    expect([both.length, lecOnly.length]).toEqual([4, 4]);
-    for (const { favourites } of both) expect([lck.has(favourites[0]!), lec.has(favourites[1]!)]).toEqual([true, true]);
-    for (const { country, favourites } of lecOnly) {
-      expect(european).toContain(country);
+    const { countries, names } = testManagerData.regions.LEC;
+    const given = names.people.flatMap((people) => people.given);
+
+    // Loaded for the LEC alone, as January's test is: every one is one of its European fans.
+    await t.mutation(internal.admin.testManagerStore.addTestManagers, { year: YEAR, groups, only: LEC });
+    const lecAlone = await managers();
+    expect(lecAlone).toHaveLength(8);
+    for (const { name, country, teamNames, favourites } of lecAlone) {
+      expect(Object.keys(countries)).toContain(country);
+      expect(given).toContain(name!.split(" ")[0]);
+      expect(names.teamFirst.some((first) => teamNames[0]!.startsWith(`${first} `))).toBe(true);
       expect(lec.has(favourites[0]!)).toBe(true);
+    }
+
+    // The LCK loaded after: one who plays both keeps his name and country, with an LCK favourite there.
+    await t.mutation(internal.admin.testManagerStore.addTestManagers, { year: YEAR, groups, only: LCK });
+    const after = await managers();
+    const both = after.filter((m) => m.favourites.length === 2);
+    expect(both).toHaveLength(4);
+    for (const one of both) {
+      const before = lecAlone.find((m) => m.account === one.account)!;
+      expect([one.name, one.country, ...one.teamNames]).toEqual([before.name, before.country, before.teamNames[0], before.teamNames[0]]);
+      expect([one.favourites.some((team) => lec.has(team)), one.favourites.some((team) => lck.has(team))]).toEqual([true, true]);
     }
   }, 60_000);
 

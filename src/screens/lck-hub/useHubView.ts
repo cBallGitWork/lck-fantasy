@@ -14,7 +14,7 @@ export function useHubView(data: LckHubData, tab?: HubTab): { state: HubState; o
       void navigate({
         to: PATHS.hub,
         // From the address as it is now, so two quick presses of › move two weeks.
-        search: (now: Record<string, unknown>) => hubSearch(nextHub(data, hubFromSearch(data, now, tab), action)),
+        search: (now: Record<string, unknown>) => hubSearch(data, nextHub(data, hubFromSearch(data, now, tab), action)),
         replace: true,
       }),
   };

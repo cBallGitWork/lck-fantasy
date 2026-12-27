@@ -59,10 +59,10 @@ export const LCK_HUB: LckHubData = {
     {
       name: "Groups",
       fixtures: [
-        { label: "Week 3", dates: WEEK3_DATES, bestOf: BEST_OF, series: WEEK3_SERIES_AT_POINTS.filter((s) => !isOver(s)) },
-        { label: LINEUP_WEEK, dates: "20–24 Jan", bestOf: BEST_OF, series: WEEK4_SERIES },
+        { week: 3, label: "Week 3", dates: WEEK3_DATES, bestOf: BEST_OF, series: WEEK3_SERIES_AT_POINTS.filter((s) => !isOver(s)) },
+        { week: 4, label: LINEUP_WEEK, dates: "20–24 Jan", bestOf: BEST_OF, series: WEEK4_SERIES },
       ],
-      results: [{ label: "Week 3", dates: WEEK3_DATES, bestOf: BEST_OF, series: WEEK3_SERIES_AT_POINTS.filter(isOver) }],
+      results: [{ week: 3, label: "Week 3", dates: WEEK3_DATES, bestOf: BEST_OF, series: WEEK3_SERIES_AT_POINTS.filter(isOver) }],
       thisWeek: 0,
       openResults: 0,
       groups: WEEK3_STANDINGS.map((g) => ({ ...g, rows: g.rows.map(row) })),

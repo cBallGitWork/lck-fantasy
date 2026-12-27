@@ -188,7 +188,9 @@ export default defineSchema({
     bank: v.union(v.number(), v.null()),
   })
     .index("by_manager", ["manager", "season"])
-    .index("by_season", ["season"]),
+    .index("by_season", ["season"])
+    // An admin's search for a team (convex/admin/teamNames.ts).
+    .searchIndex("search_teamName", { searchField: "teamName", filterFields: ["season"] }),
   /** An entry's squad for one gameweek (docs/data-model.md, `picks`). */
   picks: defineTable(pickRow).index("by_entry", ["entry", "gameweek"]),
   /** An entry's squad for its Limitless week alone, as `picks` holds the saved one, which stays there untouched and

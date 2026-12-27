@@ -5,7 +5,10 @@ import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 /** Two game 1s of a pair starting closer than this are on one match day, even one past midnight. In
  *  2025 and 2026 the LCK's and LEC's match days ran under 8 hours from first start to last, and a
  *  pair's series started 69 hours apart at the closest. */
-const SAME_MATCH_DAY_MS = 12 * MS_PER_HOUR;
+export const SAME_MATCH_DAY_MS = 12 * MS_PER_HOUR;
+
+/** Whether two starts of one pair's series are the same series': on one match day. */
+export const sameMatchDay = (one: number, other: number): boolean => Math.abs(one - other) < SAME_MATCH_DAY_MS;
 
 export interface SeriesGame {
   gameId: string;
@@ -46,7 +49,7 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series
     const key = pairKey(game.teamIds);
     const current = open.get(key);
     const last = current?.at(-1);
-    const remadeGameOne = last?.gameNumber === 1 && game.startedAt - last.startedAt < SAME_MATCH_DAY_MS;
+    const remadeGameOne = last?.gameNumber === 1 && sameMatchDay(game.startedAt, last.startedAt);
     if (game.gameNumber === 1 && !remadeGameOne) {
       const fresh = [game];
       open.set(key, fresh);

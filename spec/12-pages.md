@@ -349,6 +349,7 @@ Grilled 14 Nov 2026.
   it was the top of the list, 26 Nov 2026). Over the budget is allowed while choosing; the budget turns red, the
   page says by how much and the confirm is off, as FPL. So a full team is the only refusal a buy shows for money
   or cap (Craig, 16 and 18 Nov 2026).
+  Pick your squad says a refused pick and a squad over the budget the same way (Craig, 26 Dec 2026).
 - Transfers always shows every swap not confirmed yet, who goes and who comes, and its one filled key says the
   next thing to do: choose a player, or review the transfers. With no free transfers left it says what the next
   buy costs before it is made. A confirm says so on the page, with each swap, the cost and Undo (Craig, 26 Dec 2026).

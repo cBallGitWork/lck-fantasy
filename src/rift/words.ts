@@ -49,6 +49,8 @@ export const SQUAD_WORDS = {
 /** The words both player lists show, Transfers' and the front door's, with each page's third view. */
 export const LIST_WORDS = {
   players: "Players",
+  /** The role filter, for a screen reader. */
+  role: HEADS.role,
   allRoles: "All roles",
   search: "Find a player",
   all: "All",
@@ -59,11 +61,8 @@ export const LIST_WORDS = {
 export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const;
 export type SortKey = keyof typeof SORT_WORDS;
 
-/** `Sort: Points ▾`. */
-export const sortLabel = (sort: string) => `Sort: ${sort} ▾`;
-
-/** `Team: All ▾`. */
-export const teamLabel = (team: string) => `Team: ${team} ▾`;
+/** The Sort picker's choices. */
+export const SORT_CHOICES = (Object.keys(SORT_WORDS) as SortKey[]).map((value) => ({ value, label: SORT_WORDS[value] }));
 
 /** `Buy Chovy`, `Pick Chovy`, `Remove Zeus`: a key's name for a reader. */
 export const keyFor = (key: string, name: string) => `${key} ${name}`;

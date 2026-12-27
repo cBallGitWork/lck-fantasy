@@ -33,6 +33,7 @@ function seeded(seed: number): () => number {
 
 describe("a new visitor lands on the front door (spec/09, Picking as a guest)", () => {
   const css = cssFile(import.meta.dirname, "pick-team-signed-out.css");
+  const roleStrip = cssFile(import.meta.dirname, "../../rift/RoleStrip.css");
 
   test("the money row's Picked, Budget and Team cap are big figures with a thin rule between, no boxed tiles (What binds 4)", () => {
     expect(html(<FrontDoor {...props} />).match(/class="pick-team-signed-out__figure[ "]/g)).toHaveLength(3);
@@ -166,13 +167,13 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const jungle = html(<Stepped draw={() => FrontDoor(page)} steps={[tap("Jungle")]} />);
     expect(inPlay(jungle)).toHaveLength(1);
     expect(jungle).toContain('starter-slot--tapped" role="button" tabindex="0" aria-pressed="true" aria-label="Jungle, empty"');
-    expect(jungle).toMatch(/pick-team-signed-out__chip pick-team-signed-out__chip--on" aria-pressed="true">.*?<span>Jungle</);
+    expect(jungle).toMatch(/role-strip__cell role-strip__cell--on" aria-pressed="true"><svg.*?<\/svg>Jungle</);
     expect(plain(jungle)).toContain("GEN Canyon");
     expect(plain(jungle)).not.toContain("GEN Chovy");
     // The Flex and a bench place take any role, so the list goes to All roles.
     const flex = html(<Stepped draw={() => FrontDoor(page)} steps={[tap("Jungle"), tap("Flex")]} />);
     expect(flex).toContain('aria-pressed="true" aria-label="Flex, Any role, empty"');
-    expect(flex).toMatch(/pick-team-signed-out__chip--on" aria-pressed="true"><span>All roles</);
+    expect(flex).toMatch(/role-strip__cell--on" aria-pressed="true">All roles</);
     // The list put on another role leaves no slot in play.
     const toMid = (drawn: Parameters<typeof given>[0]) => {
       const list = given(drawn, PlayerList);
@@ -197,10 +198,19 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(removed).toContain('aria-label="Jungle, empty"');
   });
 
+  test("a refused pick says why in yellow on the row it was pressed on, in no passing message, until the squad changes", () => {
+    const page = { ...props, initialSquad: PART_SQUAD };
+    const pick = (name: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, PlayerList).onPick(player(name));
+    const refused = html(<Stepped draw={() => FrontDoor(page)} steps={[pick("Keria")]} />);
+    expect(refused).toMatch(/aria-label="Pick Keria".*?<\/button><p class="warning pick-team-signed-out__refused" role="alert">/);
+    expect(plain(refused).match(/Max 2 from T1/g)).toHaveLength(1);
+    expect(plain(html(<Stepped draw={() => FrontDoor(page)} steps={[pick("Keria"), pick("Canyon")]} />))).not.toContain("Max 2 from T1");
+  });
+
   test("the list (What binds 10 and 11): Players and the search, the role chips, Sort and Team on one line, then two-line rows that lead with a role icon on All roles only", () => {
     const all = html(<FrontDoor {...props} />);
     const side = all.slice(all.indexOf('<aside class="pick-team-signed-out__side"'), all.indexOf("</aside>"));
-    expectInOrder(side, ["pick-team-signed-out__list-head", ">Players<", 'placeholder="Search a player"', "pick-team-signed-out__roles", "pick-team-signed-out__tools", "pick-team-signed-out__rows"]);
+    expectInOrder(side, ["pick-team-signed-out__list-head", ">Players<", 'placeholder="Search a player"', "role-strip role-strip--small", "pick-team-signed-out__tools", "pick-team-signed-out__rows"]);
     expectInOrder(plain(side), ["Sort", "Points", "Team", "All", "GEN Chovy ₩17.5m 61 pts 41% owned v BRO, T1"]);
     expect(side).not.toContain("<th");
     expect(side.match(/pick-team-signed-out__row pick-team-signed-out__row--icon/g)?.length).toBe(PLAYERS.length);
@@ -208,7 +218,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const jungle = html(<FrontDoor {...props} initialInPlay="jng" />);
     expect(jungle).not.toContain("pick-team-signed-out__row--icon");
     // A row is 54 high, and beside the squad the rows scroll in the column's own height, so the two columns end level.
-    expect(cssRule(css, ".pick-team-signed-out__row")).toContain("height: var(--m-door-row);");
+    expect(cssRule(css, ".pick-team-signed-out__row")).toContain("min-height: var(--m-door-row);");
     expect(themeVars().find(([name]) => name === "--m-door-row")?.[1]).toBe("54px");
     const rows = cssRule(css, ".pick-team-signed-out__rows");
     expect(rows).toContain("flex: 1 1 0;");
@@ -234,12 +244,13 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
   test("on a phone the keys are 44 high side by side, and the list follows the bench with a chip an icon over its name (What binds 16 and 17)", () => {
     const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
     expect(cssRule(phone, ".pick-team-signed-out__keys")).toContain("grid-auto-columns: minmax(0, 1fr);");
-    expect(cssRule(phone, ".pick-team-signed-out__chip")).toContain("flex-direction: column;");
-    expect(cssRule(phone, ".pick-team-signed-out__chip-icon")).toContain("display: block;");
-    expect(cssRule(css, ".pick-team-signed-out__chip-icon")).toContain("display: none;");
+    const stripPhone = roleStrip.slice(roleStrip.indexOf("@media (max-width: 600px)"));
+    expect(cssRule(stripPhone, ".role-strip .role-strip__cell")).toContain("flex-direction: column;");
+    expect(cssRule(stripPhone, ".role-strip__cell > svg")).toContain("display: block;");
+    expect(cssRule(roleStrip, ".role-strip__cell > svg")).toContain("display: none;");
     const markup = html(<FrontDoor {...props} />);
     expect(markup.indexOf("pick-team-signed-out__side")).toBeGreaterThan(markup.indexOf("slot-bench__rows"));
-    expect(markup.match(/pick-team-signed-out__chip-icon/g)).toHaveLength(6);
+    expect(markup.match(/role-strip__cell[^>]*><svg/g)).toHaveLength(6);
   });
 
   test("the front door is at /create-team, with the visitor's top bar", async () => {

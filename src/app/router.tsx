@@ -50,7 +50,7 @@ export const SignedOutPage = lazyRouteComponent(() => import("../screens/pick-te
 export const LandingScreen = lazyRouteComponent(() => import("../screens/landing"), "LandingScreen");
 
 /** Bare flol.gg on a site of two regions: a visitor picks one, a manager goes on to theirs (spec/16). */
-const ChooserScreen = lazyRouteComponent(() => import("../screens/chooser"), "ChooserScreen");
+export const ChooserScreen = lazyRouteComponent(() => import("../screens/chooser"), "ChooserScreen");
 
 /** Compare's rule, fetched with Compare's script. */
 const toStatsWithNoPlayer = async (playerId: string | undefined) => (await import("../screens/compare")).toStatsWithNoPlayer(playerId);

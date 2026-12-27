@@ -41,6 +41,13 @@ const TEAMS: Record<RegionKey, readonly string[]> = { lck: lckTeams.teams.map((t
 /** A half in its own league's colours, so the choice shows what each region looks like (approved/regions/, chooser.html). */
 const leagueColours = (name: string) => Object.fromEntries(themeVars(tokensOf(leagueOf(name)))) as CSSProperties;
 
+/** A team's crest in a series' row, between its code and the `v`. */
+const SeriesCrest = ({ team }: { team: string }) => (
+  <span className="chooser__mark">
+    <Crest team={team} size="chooserSeriesCrest" />
+  </span>
+);
+
 function Week({ week, hub }: { week: WeekRead; hub: string }) {
   return (
     <section className="chooser__week">
@@ -57,11 +64,11 @@ function Week({ week, hub }: { week: WeekRead; hub: string }) {
                 <td className="chooser__when num">{when}</td>
                 <td className="chooser__home">
                   <b>{home}</b>
-                  <Crest team={home} size="chooserSeriesCrest" />
+                  <SeriesCrest team={home} />
                 </td>
                 <td className="chooser__v">{VERSUS}</td>
                 <td>
-                  <Crest team={away} size="chooserSeriesCrest" />
+                  <SeriesCrest team={away} />
                   <b>{away}</b>
                 </td>
                 <td className="chooser__bo">{games === undefined ? "" : bestOf(games)}</td>

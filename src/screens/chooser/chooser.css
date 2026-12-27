@@ -123,9 +123,8 @@
 .chooser__series tr:first-child td {
   border-top: 0;
 }
-.chooser__series .crest,
-.chooser__series .crest-disc {
-  display: inline-block;
+.chooser__mark {
+  display: inline-flex;
   margin: 0 var(--s-2);
   vertical-align: middle;
 }

@@ -31,9 +31,10 @@ export const builtTable = (ctx: QueryCtx, league: Id<"leagues">, tab: string) =>
     .withIndex("by_tab", (q) => q.eq("league", league).eq("tab", tab))
     .unique();
 
-/** Every table kept for a league, and their rows, gone with it, as its maker deletes it. */
+/** Every table kept for a league gone with it, as its maker deletes it, and their rows booked to go a batch at a time,
+ *  as a league of thousands has too many for one run. */
 export async function dropTables(ctx: MutationCtx, league: Id<"leagues">): Promise<void> {
-  for (const row of await ctx.db.query("leagueRows").withIndex("by_rank", (q) => q.eq("league", league)).collect()) await ctx.db.delete(row._id);
+  await ctx.scheduler.runAfter(0, internal.leagues.tableStore.dropLeagueRows, { league });
   for (const row of await ctx.db.query("leagueTableBuilds").withIndex("by_tab", (q) => q.eq("league", league)).collect()) await ctx.db.delete(row._id);
 }
 

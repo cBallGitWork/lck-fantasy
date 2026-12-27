@@ -5,6 +5,8 @@ import { gameweekOf } from "../gameweeks/gameweek";
 import { pendingJobs, signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { as, entryOf, keepAllTables, world, type T } from "./store.setup";
+import { ROWS_PER_WRITE } from "./tableStore";
+import { SEASON_TAB } from "./tabs";
 
 const tablePage = api.leagues.tablePage.leagueTablePage;
 const page = api.leagues.page;
@@ -70,9 +72,24 @@ describe("a league's table kept and read a page at a time (#762; spec/08, The Le
   test("a deleted league takes its kept tables with it", async () => {
     const { t, asCraig, league } = await pub();
     await asCraig.mutation(page.deleteLeague, { ...LCK, league });
-    expect(await t.run(async (ctx) => [(await ctx.db.query("leagueRows").collect()).filter((row) => row.league === league).length, (await ctx.db.query("leagueTableBuilds").collect()).filter((row) => row.league === league).length])).toEqual([0, 0]);
+    await t.finishAllScheduledFunctions(() => {});
+    expect(await keptOf(t, league)).toEqual([0, 0]);
+  });
+
+  test("a keeping that died part-way leaves rows the next keeping drops", async () => {
+    const { t, craig, asCraig, league } = await pub();
+    const { season } = (await t.run((ctx) => ctx.db.get(craig)))!;
+    const build = "0000000000000001-dead";
+    await t.run((ctx) => ctx.db.insert("leagueRows", { season, league, tab: SEASON_TAB, build, entry: craig, rank: 1, move: null, week: 0, total: 0 }));
+    await t.action(internal.leagues.tableStore.keepLeagueTables, { league });
+    expect(await t.run(async (ctx) => (await ctx.db.query("leagueRows").collect()).filter((row) => row.build === build).length)).toBe(0);
+    expect((await asCraig.query(tablePage, { ...LCK, league, page: 1 }))!.size).toBe(3);
   });
 });
+
+/** A league's kept rows and tables, counted. */
+const keptOf = (t: T, league: Id<"leagues">) =>
+  t.run(async (ctx) => [(await ctx.db.query("leagueRows").collect()).filter((row) => row.league === league).length, (await ctx.db.query("leagueTableBuilds").collect()).filter((row) => row.league === league).length]);
 
 /** `count` managers in a season, each with gameweek 1 stored, the first scoring most; each in Overall, and the first
  *  `inLeague` also in South Korea's league and a private league. Written straight to the store, a batch a run. */
@@ -138,5 +155,14 @@ describe("a table of thousands loads, Convex's limits on (#762)", () => {
     }
     // The table read whole, as Points still reads it, fails past about 1,365 members.
     await expect(asOne.query(api.leagues.standings.leagueStandings, { ...LCK, league: leagues.pub })).rejects.toThrow();
+  });
+
+  test("a private league of 2,000 is deleted, its kept rows a batch at a time", { timeout: 600_000 }, async () => {
+    const { t, leagues } = await crowd(2_000, 2_000);
+    await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.pub });
+    expect((await keptOf(t, leagues.pub))[0]).toBeGreaterThan(ROWS_PER_WRITE);
+    await signedInAs(t, "account-0").mutation(page.deleteLeague, { ...LCK, league: leagues.pub });
+    await t.finishAllScheduledFunctions(() => {});
+    expect(await keptOf(t, leagues.pub)).toEqual([0, 0]);
   });
 });

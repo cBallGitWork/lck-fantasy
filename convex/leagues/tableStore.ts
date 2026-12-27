@@ -102,10 +102,15 @@ async function leagueMembersPage(ctx: QueryCtx, league: Id<"leagues">, paginatio
 const tableArgs = { league: v.id("leagues"), tab: v.string(), build: v.string() };
 const tableRow = v.object({ entry: v.id("entries"), rank: v.number(), move: v.union(v.number(), v.null()), week: v.number(), total: v.number(), split: v.optional(v.number()) });
 
-/** A batch of a build's rows written; none is read until its table swaps to it. */
+/** When a build's points were read, padded so builds sort as their times do. */
+const buildTime = (builtAt: number) => String(builtAt).padStart(16, "0");
+
+/** A batch of a build's rows written; none is read until its table swaps to it. Nothing where the league is gone, so
+ *  no row outlives it. */
 export const storeRows = internalMutation({
   args: { ...tableArgs, season: v.id("seasons"), rows: v.array(tableRow) },
   handler: async (ctx, { rows, ...build }): Promise<null> => {
+    if ((await ctx.db.get(build.league)) === null) return null;
     for (const row of rows) await ctx.db.insert("leagueRows", { ...build, ...row });
     return null;
   },
@@ -138,15 +143,42 @@ export const dropRows = internalMutation({
   },
 });
 
-/** A table's rows written as a new build, the table swapped to it, and the build it replaced dropped. */
+/** A batch of a table's stray rows deleted: those of builds read before `before` that no table swapped to, left by a
+ *  keeping that died part-way. A keeping of them still running is older than the table now, so it never swaps in.
+ *  True while more are left. */
+export const dropStrays = internalMutation({
+  args: { league: v.id("leagues"), tab: v.string(), before: v.number() },
+  handler: async (ctx, { league, tab, before }): Promise<boolean> => {
+    const rows = await ctx.db
+      .query("leagueRows")
+      .withIndex("by_rank", (q) => q.eq("league", league).eq("tab", tab).lt("build", buildTime(before)))
+      .take(ROWS_PER_WRITE);
+    for (const row of rows) await ctx.db.delete(row._id);
+    return rows.length === ROWS_PER_WRITE;
+  },
+});
+
+/** A batch of a deleted league's rows deleted, the next batch booked while more are left (convex/leagues/rows.ts). */
+export const dropLeagueRows = internalMutation({
+  args: { league: v.id("leagues") },
+  handler: async (ctx, { league }): Promise<null> => {
+    const rows = await ctx.db.query("leagueRows").withIndex("by_rank", (q) => q.eq("league", league)).take(ROWS_PER_WRITE);
+    for (const row of rows) await ctx.db.delete(row._id);
+    if (rows.length === ROWS_PER_WRITE) await ctx.scheduler.runAfter(0, internal.leagues.tableStore.dropLeagueRows, { league });
+    return null;
+  },
+});
+
+/** A table's rows written as a new build, the table swapped to it, and the build it replaced and any strays dropped. */
 async function keepTable(ctx: ActionCtx, season: Id<"seasons">, league: Id<"leagues">, tab: string, builtAt: number, members: number, { upTo, rows }: { upTo: number | null; rows: TabRow[] }) {
-  const build = `${builtAt}-${Math.random().toString(36).slice(2, 10)}`;
+  const build = `${buildTime(builtAt)}-${Math.random().toString(36).slice(2, 10)}`;
   const stored = rows.map(({ entryId, ...row }) => ({ ...row, entry: entryId as Id<"entries"> }));
   for (let from = 0; from < stored.length; from += ROWS_PER_WRITE) {
     await ctx.runMutation(internal.leagues.tableStore.storeRows, { season, league, tab, build, rows: stored.slice(from, from + ROWS_PER_WRITE) });
   }
   const gone = await ctx.runMutation(internal.leagues.tableStore.swapTable, { season, league, tab, build, builtAt, upTo, size: rows.length, members });
   if (gone !== null) while (await ctx.runMutation(internal.leagues.tableStore.dropRows, { league, tab, build: gone }));
+  while (await ctx.runMutation(internal.leagues.tableStore.dropStrays, { league, tab, before: builtAt }));
 }
 
 /** What one keeping of tables reads first: when it started, before any points were read, so a keeping that read older

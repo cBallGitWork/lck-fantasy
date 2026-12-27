@@ -36,7 +36,6 @@ export const WORDS = {
   undo: "Undo",
   players: LIST_WORDS.players,
   price: HEADS.price,
-  form: HEADS.form,
   /** After a list row's figures: `45 pts`, `18% owned`. */
   pts: "pts",
   buy: "Buy",

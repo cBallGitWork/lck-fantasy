@@ -34,14 +34,14 @@ Their facts hold; their look and layout are this picture's when the state is bui
 2. **Header**: the two players face each other across the head figure. At each outer edge the player's shirt on a full tile of his team's colour; then the team's bar, crest and code, the role's icon and name, his name, and his price with its move. Change sits under the second player's price, as an outlined key.
 3. **Head figure**: each player's Season either side of a "v", on the region's backdrop, `Season` over it, his rank under his own figure ("2nd of 10 mids"). Nothing else under the rank.
 4. **The spine**: the board is seven equal columns and the spine is the fourth. A row's label sits on the spine with a figure either side; the "v" and the spine share the sheet's centre line.
-5. **Top rows**: Form, then Owned, a row each, 44 high. Then Last 3 (week and day, points, v crest and code) and Next 3 (week and day, v crest and code), three cells a side, oldest first on both sides. The next series is heavy in full ink on both sides; the two after it are quiet. A series where the two meet has no mark.
+5. **Top rows**: Owned, a row 44 high; the picture's Form row is gone, the rows closing up (Craig, 27 Dec 2026). Then Last 3 (week and day, points, v crest and code) and Next 3 (week and day, v crest and code), three cells a side, oldest first on both sides. The next series is heavy in full ink on both sides; the two after it are quiet. A series where the two meet has no mark.
 6. **Lines**: each scoring line with total, per game and points on both sides, 44 high, its name alone on the spine. The two sides mirror each other, so each side's points sit next to the line's name. Points are the larger figure; Total and Per game are smaller and quiet. The nine lines, in order: Kills, Assists, Deaths, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals.
-7. **Marks**: every figure is one weight. The lower of Season, Form and each line's points is in quiet ink; a level pair has no mark. Price and Owned are never marked, and there is no overall verdict.
+7. **Marks**: every figure is one weight. The lower of Season and each line's points is in quiet ink; a level pair has no mark. Price and Owned are never marked, and there is no overall verdict.
 8. **Team colours**: each team's colour shows as its tile, its bar and one band over the scoring lines, half each. It is never the colour of words.
 9. **No filled key**: nothing on the sheet is the act colour, and nothing is pinned at the foot.
 10. **Phone, the top row**: pinned, 52 high. The two names on two lines, each with its team's bar and code, a "v" after the first; then Change and Close, both 44 high.
 11. **Phone, the head**: a tile at each edge with the crest, role, price and move beside it; the names are not repeated. Under them the head figure across the width on its backdrop, the ranks beneath.
-12. **Phone, the board**: Form and Owned as at 1440. Last 3 and Next 3 each get their label as a bar, then six cells in a row with a gap at the centre; the cells show the code without its crest. Each player's colour bar sits over his Last 3, and there is no band over the lines. The lines keep all seven columns, `Per game` on two lines in its head.
+12. **Phone, the board**: Owned as at 1440. Last 3 and Next 3 each get their label as a bar, then six cells in a row with a gap at the centre; the cells show the code without its crest. Each player's colour bar sits over his Last 3, and there is no band over the lines. The lines keep all seven columns, `Per game` on two lines in its head.
 13. **The LEC's quiet ink**: on the LEC's ground the lower figure is ink thinned, a step further on the second player's side where the ground is paler.
 
 Changed by the reskin:
@@ -71,7 +71,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/12: no Pri
 - The second player not picked yet, and the search, in this look.
 - Two coaches, with the coach lines and series won and lost, in this look.
 - Two players of different roles.
-- A level Season or Form.
+- A level Season.
 - A Season in three figures, or a name too long for its place.
 - A player with fewer than three series played or to come.
 

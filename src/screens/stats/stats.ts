@@ -38,7 +38,6 @@ export interface StatsRow {
   priceM: number;
   /** The last move in m: above 0 a rise, below a fall, 0 none. */
   moveM: number;
-  form: number;
   /** Null before any team has been held at a deadline. */
   ownedPct: number | null;
   points: number;
@@ -52,7 +51,7 @@ export interface StatsRow {
 }
 
 /** The columns that sort, besides the lines. */
-const FIXED_SORTS = ["priceM", "form", "ownedPct", "points", "games"] as const;
+const FIXED_SORTS = ["priceM", "ownedPct", "points", "games"] as const;
 export type SortKey = (typeof FIXED_SORTS)[number] | string;
 
 /** Coaches' Series column, sorted by series won. */
@@ -64,7 +63,6 @@ const sortKeys = (tab: Tab): readonly SortKey[] => [...FIXED_SORTS, ...(tab === 
 /** The phone's Sort key: every column a tab can sort by, each by its head. */
 export const sortChoices = (tab: Tab): readonly { value: SortKey; label: string }[] => [
   { value: "priceM", label: WORDS.price },
-  { value: "form", label: WORDS.form },
   { value: "ownedPct", label: WORDS.owned },
   { value: "points", label: WORDS.pts },
   { value: "games", label: WORDS.games },
@@ -158,14 +156,13 @@ export function statsFromSearch(search: Record<string, unknown>, spans: readonly
 /** The rows a page holds. */
 const PAGE_SIZE = 20;
 
-/** Points and the lines divide by games under Per game; price, form, owned and games never do. */
+/** Points and the lines divide by games under Per game; price, owned and games never do. */
 function sortValue(row: StatsRow, key: SortKey, figures: Figures): number {
   const divide = (n: number) => (figures === PER_GAME ? perGameValue(n, row.games) : n);
   switch (key) {
     case "ownedPct":
       return row.ownedPct ?? 0;
     case "priceM":
-    case "form":
     case "games":
       return row[key];
     case "points":

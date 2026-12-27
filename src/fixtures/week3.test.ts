@@ -55,7 +55,7 @@ test("one clock: every deadline counts down from the preview's moment", () => {
   expect(() => countdown(WEEK4_DEADLINE.at, PICK_TEAM_AT)).toThrow();
 });
 
-test("the squad's prices, form and season are Stats'; a squad member's season is his games", () => {
+test("the squad's prices and season are Stats'; a squad member's season is his games", () => {
   for (const p of PICK_TEAM_SQUAD) expect(p.priceM, p.name).toBe(statsOf(p.name).priceM);
   expect(PICK_TEAM_SQUAD.find((p) => p.name === "Siwoo")?.priceM).toBe(11.5);
   for (const p of POINTS_SQUAD) expect(statsOf(p.name).points, p.name).toBe(sum([1, 2, 3].map((w) => weekPointsOf(p.name, w))));

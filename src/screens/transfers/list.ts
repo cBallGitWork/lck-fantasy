@@ -11,7 +11,6 @@ export const factsOf = ({ id, name, team, role, priceWon, stats }: ListPlayer): 
   role,
   priceWon,
   points: stats?.points ?? null,
-  form: stats?.form ?? null,
   ownedPct: stats?.ownedPct ?? null,
 });
 

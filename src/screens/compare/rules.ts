@@ -3,7 +3,7 @@
 import { ROLE_KEYS, type PersonRole } from "../../rift";
 import type { SearchRow } from "./fixtures";
 
-/** Which side holds the higher number; none when they are level or either has none yet. Higher is better for Season, Form and line points. */
+/** Which side holds the higher number; none when they are level or either has none yet. Higher is better for Season and line points. */
 export type Side = "left" | "right" | null;
 
 export function better(left: number | null, right: number | null): Side {

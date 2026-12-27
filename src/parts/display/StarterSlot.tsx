@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "../util/cx";
 import { selectable } from "../util/selectable";
-import { DOT, HEADS, VERSUS } from "../words";
+import { DOT, VERSUS } from "../words";
 import { Cake } from "./Cake";
 import { CaptainMark } from "./CaptainMark";
 import { Crest } from "./Crest";
@@ -85,7 +85,7 @@ export function StarterSlot({
   /** Pick Team's slot: a lower tile; a short row on a phone. */
   short?: boolean;
   /** Form and price, as the page writes them, on a line under his series: `11.0`, `₩18.5m`; his price alone where the page has no Form. */
-  figures?: { form?: string; price: string };
+  figures?: { price: string };
   /** A key of his own beside his price (the front door's `×`, which takes him out); on a phone at the row's right end. */
   action?: ReactNode;
   /** Transfers' row, which only a phone draws. */
@@ -187,13 +187,6 @@ export function StarterSlot({
       )}
       {figures && (
         <div className="starter-slot__figures">
-          {figures.form !== undefined && (
-            <>
-              <span>
-                {HEADS.form} <b>{figures.form}</b>
-              </span>{" "}
-            </>
-          )}
           <b>{figures.price}</b>
           {action}
         </div>

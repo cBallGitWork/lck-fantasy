@@ -11,7 +11,7 @@ import type { Mark, PersonRole, SquadSlot } from "../rift";
 import { STARTER_SLOT_OF } from "../rift/roles"; // Not the index: its MarkBadge reads the fixtures.
 import { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
 import { CAPTAIN_MULTIPLIER, captained, playerId, seriesPoints, type TeamCode } from "./competition";
-import { EVERYONE, formOf, statsOf, weekPointsOf } from "./players";
+import { EVERYONE, statsOf, weekPointsOf } from "./players";
 
 /** Week 3 at the preview's moment, as every page heads it: Average and Highest beside the total. */
 export const POINTS_WEEK = { week: 3, average: 74, highest: 110 } as const;
@@ -105,24 +105,20 @@ export function playedIn(name: string, seriesId: string, final = false): Played[
   return played;
 }
 
-/** A squad member at the Pick Team picture's moment, with Week 4's price in m and form, from Stats. */
+/** A squad member at the Pick Team picture's moment, with Week 4's price in m, from Stats. */
 export interface PickTeamPick {
   slot: SquadSlot;
   name: string;
   team: TeamCode;
   role: PersonRole;
   priceM: number;
-  form: number;
   mark?: Mark;
   news?: string;
 }
 
-const priced = (pick: Omit<PickTeamPick, "priceM" | "form">): PickTeamPick => {
-  const stats = statsOf(pick.name);
-  return { ...pick, priceM: stats.priceM, form: formOf(stats.points) };
-};
+const priced = (pick: Omit<PickTeamPick, "priceM">): PickTeamPick => ({ ...pick, priceM: statsOf(pick.name).priceM });
 
-/** Baron Steal FC at the Pick Team picture's moment (pick.html): prices and form are Stats'. */
+/** Baron Steal FC at the Pick Team picture's moment (pick.html): prices are Stats'. */
 export const PICK_TEAM_SQUAD: PickTeamPick[] = ([
   { slot: "top", name: "Zeus", team: "HLE", role: "top" },
   { slot: "jng", name: "Canyon", team: "GEN", role: "jng" },
@@ -133,7 +129,7 @@ export const PICK_TEAM_SQUAD: PickTeamPick[] = ([
   { slot: "coach", name: "kkOma", team: "T1", role: "coach" },
   { slot: "bench1", name: "Bdd", team: "KT", role: "mid" },
   { slot: "bench2", name: "Cuzz", team: "KT", role: "jng" },
-] satisfies Omit<PickTeamPick, "priceM" | "form">[]).map(priced);
+] satisfies Omit<PickTeamPick, "priceM">[]).map(priced);
 
 /** A Pick Team squad member by name; a missing one is a broken fixture. */
 export function pickedAt(name: string): PickTeamPick {

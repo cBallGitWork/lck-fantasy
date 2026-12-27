@@ -55,8 +55,6 @@ const statsOf = (head: CardHead | undefined): PickStats | null =>
     ? null
     : {
         among: rankedAmong(head.season.field, head.role),
-        form: head.form,
-        formRank: head.formPlace,
         ownedPct: head.ownedPct,
         ownedRank: head.ownedPlace,
         season: head.season.points,

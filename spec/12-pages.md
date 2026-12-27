@@ -92,8 +92,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     each line are on the player card. Season totals, with a Totals | Per game toggle that divides
     every line by games; the season by default, one gameweek as an option. Filters: role, team,
     max price and a name search (Craig, 16 Nov 2026).
-  - Each row also shows price and its last move, form, owned and points, as FPL's list does. Any
-    column sorts. Your own players carry a bar at the row's left edge, on a lifted row, with no
+  - Each row also shows price and its last move, owned and points, as FPL's list does, with no form
+    (Craig, 27 Dec 2026: "i say we remove form its crap"). Any column sorts. Your own players carry a bar at the row's left edge, on a lifted row, with no
     dot (the picture, 24 Dec 2026, over 16 Nov's dot). Academy players are listed, after everyone
     with games (Craig, 16 Nov 2026).
   - A column sorts highest first only, as FPL. Max price lists each price the players hold,
@@ -361,15 +361,15 @@ Grilled 14 Nov 2026.
   buy costs before it is made. A confirm says so on the page, with each swap, the cost and Undo (Craig, 26 Dec 2026).
 - On a phone, selling a player on Transfers opens the list over the page, on his role (Craig, 26 Dec 2026).
 - On Transfers at desktop width the tapped player's card opens under his row, in the squad or the list,
-  not over the page: his price and its last move, his form, owned and next 3 series, Full card › for the
-  rest, and the one key to sell or buy him. No card is open before a tap (Craig, 26 Dec 2026).
+  not over the page: his price and its last move, owned and next 3 series, Full card › for the rest, and
+  the one key to sell or buy him. No card is open before a tap (Craig, 26 Dec 2026; no form, 27 Dec 2026).
 - One of yours, tapped on Transfers, says what he sells for, what you paid and his price now, as FPL
   ([spec/02](02-prices-and-budget.md#selling)); on a phone the row at the foot says the first two
   (Craig, 26 Dec 2026). Example: Faker, paid ₩18.2m, now ₩18.8m, sells for ₩18.5m.
-- Transfers' list at desktop width is a table nearly half the page wide: price, points, form, owned
-  and the week's opponents. A column's name sorts by it; Form is there and not on a phone. Transfers
-  fills a big screen, and the top bar is as wide on every page (Craig, 26 Dec 2026). Pick your squad
-  has the same list and fills a big screen too (Craig, 26 Dec 2026).
+- Transfers' list at desktop width is a table nearly half the page wide: price, points, owned
+  and the week's opponents. A column's name sorts by it. Transfers fills a big screen, and the top
+  bar is as wide on every page (Craig, 26 Dec 2026; no form, 27 Dec 2026). Pick your squad has the
+  same list and fills a big screen too (Craig, 26 Dec 2026).
 - On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026).
 - A sold player's place is a dashed empty one with his role and `+`, as the front door's, his name, and
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
@@ -405,10 +405,9 @@ F1 Fantasy, Sleeper and gol.gg).
   (Craig, 8 Dec 2026).
 - A card address with no such player shows that no player has it, never another card (Craig,
   8 Dec 2026).
-- **Header**, as FPL's: team, role, price and season total. Beside every tab: form (average of the
-  last 2 gameweeks, Craig, 19 Nov 2026), owned by % and, once the game is live, the gameweek's
-  transfers in and out (the picture, 24 Dec 2026). The stats show their rank. Example: form 7.3,
-  2nd of 10 mids.
+- **Header**, as FPL's: team, role, price and season total. Beside every tab: owned by % and, once
+  the game is live, the gameweek's transfers in and out (the picture, 24 Dec 2026), with no form
+  (Craig, 27 Dec 2026). The stats show their rank.
 - **News**: a short line and a flag an admin writes by hand, as FPL's staff do. Example: Benched
   for the Wednesday series.
 - **Front**, before any tab: his points in the last 3 series and the next 3 series, by series,
@@ -433,15 +432,15 @@ F1 Fantasy, Sleeper and gol.gg).
 - This week before any of his games lists the week's series with opponent and time, points as
   —, filling in game by game (Craig, 17 Nov 2026).
 - History's week totals are his own points, never your Captain's ×1.5, as FPL (Craig, 17 Nov 2026).
-- **Compare**, in the beta: two players side by side, with header stats, form, scoring lines and
-  next series.
+- **Compare**, in the beta: two players side by side, with header stats, scoring lines and
+  next series, and no form (Craig, 27 Dec 2026).
   - A sheet over the card. The second player comes from a search, his role listed first. Any role
     with any role; a coach only with a coach (Craig, 16 Nov 2026).
   - The better number in each row stands in full ink, the lower in quiet ink (the picture, 24 Dec
     2026); there is no overall verdict. The next 3 series show, as on the player card.
-  - Rows: Season with its rank, Form, Owned, the last 3 and next 3 series, then each scoring
+  - Rows: Season with its rank, Owned, the last 3 and next 3 series, then each scoring
     line's total, per game and points. Price and its last move sit in each player's head, not in
-    a row (the picture, 24 Dec 2026). Only Season, Form and line points are marked. No buttons but
+    a row (the picture, 24 Dec 2026). Only Season and line points are marked. No buttons but
     Change, an outlined key on the second player (the picture, over 16 Nov's link), and no mark on
     a series where the two meet (Craig, 16 Nov 2026). No transfers row: "get rid of the fluff
     lines".

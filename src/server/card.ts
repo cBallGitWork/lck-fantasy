@@ -62,8 +62,6 @@ export interface CardHead {
   role: PersonRole;
   priceM: number;
   moveM: number;
-  form: number | null;
-  formPlace: number | null;
   ownedPct: number | null;
   ownedPlace: number | null;
   season: { points: number | null; place: number | null; field: number } & Omit<PickSeason, "points">;
@@ -74,7 +72,6 @@ export function headsOf(stats: SeasonStats): (pick: StatsPick) => CardHead {
   const seasons = seasonsOf(stats);
   const played = (one: StatsPick) => (seasons.get(pickKey(one))?.games ?? 0) > 0;
   const points = (one: StatsPick) => (played(one) ? seasons.get(pickKey(one))!.points : null);
-  const form = (one: StatsPick) => (played(one) ? one.form : null);
   return (pick) => {
     const season = seasons.get(pickKey(pick)) ?? NO_SEASON;
     const field = stats.picks.filter((one) => one.role === pick.role);
@@ -84,8 +81,6 @@ export function headsOf(stats: SeasonStats): (pick: StatsPick) => CardHead {
       role: RIFT_SLOT_OF[pick.role],
       priceM: inM(pick.won),
       moveM: inM(pick.move),
-      form: form(pick),
-      formPlace: placeAmong(field, pick, form),
       ownedPct: ownedPctOf(pick),
       ownedPlace: placeAmong(field, pick, ownedPctOf),
       season: { ...season, points: points(pick), place: placeAmong(field, pick, points), field: field.length },

@@ -116,7 +116,6 @@ export const HEADS = {
   series: "Series",
   price: "Price",
   next: "Next",
-  form: "Form",
   bench: "Bench",
   week: "Week",
   games: "Games",

@@ -12,7 +12,6 @@ import {
   LinkGo,
   money,
   NONE,
-  oneDecimal,
   PageFrame,
   pct,
   perGame,
@@ -56,7 +55,7 @@ import {
   type Tab,
 } from "./stats";
 import { CaptainsTab, type Captains } from "./CaptainsTab";
-import { findA, FORM_BEFORE, noneFound, OWNED_AFTER, pageName, rowKey, TAB_NAMES, WORDS } from "./words";
+import { findA, noneFound, OWNED_AFTER, pageName, rowKey, TAB_NAMES, WORDS } from "./words";
 import "./stats.css";
 import "./filters.css";
 import "./list.css";
@@ -302,7 +301,7 @@ function Count({ n, games, figures }: { n: number; games: number; figures: Figur
 }
 
 /**
- * The list (What binds 4 to 13 and 18 to 19): rank, role icon, the player, price and its move, Form, Owned, Pts, then
+ * The list (What binds 4 to 13 and 18 to 19): rank, role icon, the player, price and its move, Owned, Pts, then
  * after a rule Games and the lines; a coach has no role icon and Series before his lines. On a phone each is a row, the
  * sorted figure large at its end, and `open` is the one row opened to the figures it leaves out.
  */
@@ -360,7 +359,7 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
    * A figure on the phone's line under the name (What binds 18), with the words a phone's row puts beside it. Sorted by,
    * it keeps its place on that line and stands again, large, in the bar.
    */
-  const sub = (key: SortKey, head: string, own: string, width: MeasureKey, figure: (row: Ranked) => string, words: { before?: string; after?: string } = {}) =>
+  const sub = (key: SortKey, head: string, own: string, width: MeasureKey, figure: (row: Ranked) => string, words: { after?: string } = {}) =>
     sortable(
       key,
       head,
@@ -395,7 +394,6 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
     },
     sub("priceM", WORDS.price, "stats__price", "statsColPrice", (r) => money(r.priceM)),
     { key: "move", head: unseenHead(WORDS.lastMove), cell: (r) => <PriceMove money={r.moveM} className="stats__move" />, className: "stats__move-cell", width: "statsColMove" },
-    sub("form", WORDS.form, "stats__form", "statsColForm", (r) => oneDecimal(r.form), { before: FORM_BEFORE }),
     sub("ownedPct", WORDS.owned, "stats__owned", "statsColOwned", (r) => (r.ownedPct === null ? NONE : pct(r.ownedPct)), { after: OWNED_AFTER }),
     sortable("points", WORDS.pts, (r) => countOf(r.points, r.games, view.figures), { className: "stats__pts", width: "statsColPts" }),
     sortable("games", WORDS.games, (r) => r.games, { className: "stats__line", group: true, width: "statsColGames" }),
@@ -404,13 +402,12 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
   ];
 }
 
-/** A figure a phone's row words (`Form 8.7`, `33% owned`): on a desk its column's head says it, so the words are the
- *  phone's alone. The figure is its own box, so the word can drop on the narrowest phone and leave it standing. */
-function Worded({ before, after, children }: { before?: string; after?: string; children: ReactNode }) {
+/** A figure a phone's row words (`33% owned`): on a desk its column's head says it, so the words are the phone's
+ *  alone. The figure is its own box, so the word can drop on the narrowest phone and leave it standing. */
+function Worded({ after, children }: { after?: string; children: ReactNode }) {
   return (
     <>
-      {before && <span className="stats__phone">{before}</span>}
-      {before || after ? <span className="stats__worded">{children}</span> : children}
+      {after ? <span className="stats__worded">{children}</span> : children}
       {after && <span className="stats__phone">{after}</span>}
     </>
   );

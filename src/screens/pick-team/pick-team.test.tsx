@@ -19,7 +19,7 @@ const BUFFS = ["Buffs", "Double Captain", "Available", "Play"];
 /** The week's series, a column a day: each day, then its series mirrored about their times. */
 const SERIES = ["Week 4 series", "Wed", "HLE8:00amDK", "T110:30amKT", "Thu", "GEN8:00amBRO", "NS10:30amDNS", "Fri", "KRX8:00amBFX", "DK10:30amKT", "Sat", "T18:00amGEN", "HLE10:30amNS", "Sun", "BRO8:00amBFX", "KRX10:30amDNS"];
 
-const FAKER_CARD = ["T1 Faker", "Mid", "₩18.5m", "₩0.5m", "Among 10 mids", "Form18.32nd", "Owned46%1st", "Season552nd", "Last 3 series", "BFX11", "HLE12", "DK5", "CCaptain", "Full card ›"];
+const FAKER_CARD = ["T1 Faker", "Mid", "₩18.5m", "₩0.5m", "Among 10 mids", "Owned46%1st", "Season552nd", "Last 3 series", "BFX11", "HLE12", "DK5", "CCaptain", "Full card ›"];
 
 /** How many slots wear each state after a tap. */
 const slotStates = (markup: string) => ({
@@ -171,18 +171,18 @@ test("Slots view, Faker tapped, no changes: the picture's content in its order (
     "Slots view",
     "Deadline Wed 7:45am",
     "3d 19h 35m",
-    "TopHLE ZeusWed v DKSat v NSForm 14.7 ₩14.0m",
-    "JungleGEN CanyonThu v BROSat v T1Form 14.3 ₩15.5m",
-    "MidCT1 FakerWed v KTSat v GENForm 18.3 ₩18.5m",
-    "BotGEN RulerThu v BROSat v T1Form 15.0 ₩16.0m",
-    "SupportHLE DelightWed v DKSat v NSForm 9.0 ₩10.0m",
+    "TopHLE ZeusWed v DKSat v NS₩14.0m",
+    "JungleGEN CanyonThu v BROSat v T1₩15.5m",
+    "MidCT1 FakerWed v KTSat v GEN₩18.5m",
+    "BotGEN RulerThu v BROSat v T1₩16.0m",
+    "SupportHLE DelightWed v DKSat v NS₩10.0m",
     "Flex · Top",
     "Not starting Wed",
-    "DK SiwooWed v HLEFri v KTForm 9.0 ₩11.5m",
-    "CoachT1 kkOmaWed v KTSat v GENForm 11.3 ₩7.0m",
+    "DK SiwooWed v HLEFri v KT₩11.5m",
+    "CoachT1 kkOmaWed v KTSat v GEN₩7.0m",
     "Bench",
-    "1 · MidKT BddWed v T1Fri v DKForm 7.3 ₩5.0m",
-    "2 · JungleKT CuzzWed v T1Fri v DKForm 9.7 ₩4.0m",
+    "1 · MidKT BddWed v T1Fri v DK₩5.0m",
+    "2 · JungleKT CuzzWed v T1Fri v DK₩4.0m",
     ...SERIES,
     ...FAKER_CARD,
     ...BUFFS,
@@ -295,7 +295,6 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, 
     "₩11.5m",
     "Not starting Wed",
     "Among 10 tops",
-    "Form9.04th",
     "Owned12%4th",
     "Season274th",
     "Last 3 series",

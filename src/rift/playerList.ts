@@ -3,8 +3,8 @@ import type { PersonRole } from "./roles";
 import { highestFirst } from "./sort";
 import type { SortKey } from "./words";
 
-/** What the list sorts by: the shared sorts, and form, which its columns add. */
-export type ListSort = SortKey | "form";
+/** What the list sorts by: its columns' heads. */
+export type ListSort = SortKey;
 
 /** The list's filters: a role and a team (null for all), a search, a sort. */
 export interface ListFilters {
@@ -22,14 +22,12 @@ export interface ListFacts {
   role: PersonRole;
   priceWon: number;
   points: number | null;
-  form: number | null;
   ownedPct: number | null;
 }
 
 const SORT_VALUE: Record<ListSort, (p: ListFacts) => number | null> = {
   points: (p) => p.points,
   price: (p) => p.priceWon,
-  form: (p) => p.form,
   owned: (p) => p.ownedPct,
 };
 

@@ -22,11 +22,11 @@ type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>[
 
 type Heads = ReadonlyMap<string, CardHead>;
 
-/** A pick as the list shows him, with his season points, form and owned. */
+/** A pick as the list shows him, with his season points and owned. */
 function playerOf(pick: Pick, name: string, priceWon: number, heads: Heads): ListPlayer {
   const id = pageId(pick);
   const head = heads.get(id);
-  return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, form: head.form, ownedPct: head.ownedPct } : null };
+  return { id, name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceWon, stats: head ? { points: head.season.points, ownedPct: head.ownedPct } : null };
 }
 
 /** His strip's figures off his full card's head: his price's last move. */

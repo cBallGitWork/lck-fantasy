@@ -8,7 +8,7 @@ import { ShirtTile } from "./ShirtTile";
 import "./ShortCard.css";
 import { TeamBar } from "./TeamBar";
 
-/** One of the card's ruled rows: a figure and its rank, `Form` `11.0` `2nd`. */
+/** One of the card's ruled rows: a figure and its rank, `Owned` `46%` `1st`. */
 export interface ShortCardRow {
   label: string;
   figure: string;

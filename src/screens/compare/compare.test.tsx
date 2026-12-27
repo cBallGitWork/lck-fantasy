@@ -36,7 +36,7 @@ describe("Faker v Chovy", () => {
   });
 
   test("faces each other across their Seasons, each with team, role, name, price and move, Change under Chovy's price", () => {
-    expectInOrder(out, ["T1", "Mid", "Faker", "₩18.5m", "₩0.5m", "Season", "55", "2nd of 10 mids", "v", "61", "1st of 10 mids", "GEN", "Mid", "Chovy", "₩17.5m", "₩0.5m", "Change", "Form"]);
+    expectInOrder(out, ["T1", "Mid", "Faker", "₩18.5m", "₩0.5m", "Season", "55", "2nd of 10 mids", "v", "61", "1st of 10 mids", "GEN", "Mid", "Chovy", "₩17.5m", "₩0.5m", "Change", "Owned"]);
   });
 
   test("a shirt on his team's tile stands for each player: no portrait, and no hangul in the page's words", () => {
@@ -54,9 +54,9 @@ describe("Faker v Chovy", () => {
     expect(head(undefined)).not.toMatch(/compare__move/);
   });
 
-  test("holds the board's first rows in the picture's order, with no Price row", () => {
+  test("holds the board's first rows in the picture's order, with no Price row and no Form (Craig, 27 Dec 2026)", () => {
+    expect(out).not.toMatch(/\bForm\b/);
     expectInOrder(out, [
-      "18.3", "Form", "20.3",
       "46%", "Owned", "41%",
       "W2 · Fri", "11", "BFX", "W3 · Wed", "12", "HLE", "W3 · Sat", "5", "DK", "Last 3",
       "W2 · Sat", "9", "KRX", "W3 · Wed", "14", "KT", "W3 · Sat", "8", "HLE",
@@ -93,14 +93,14 @@ describe("Faker v Chovy", () => {
     ]);
   });
 
-  test("quiets only the lower Season, Form and line points; level lines and Price and Owned never", () => {
-    expect(quieted(markup)).toEqual(["55", "18.3", "+19", "+12", "−4", "+9", "+5", "0"]);
-    expect(saidHigher(markup)).toEqual(["61", "20.3", "+24", "+16", "−2", "+11", "+8", "+2"]);
+  test("quiets only the lower Season and line points; level lines and Price and Owned never", () => {
+    expect(quieted(markup)).toEqual(["55", "+19", "+12", "−4", "+9", "+5", "0"]);
+    expect(saidHigher(markup)).toEqual(["61", "+24", "+16", "−2", "+11", "+8", "+2"]);
     expect(markup).toContain('class="rise compare__move"');
   });
 
-  test("a level Season and Form have no mark", () => {
-    const level: ComparePlayer = { ...CHOVY, season: FAKER.season, form: FAKER.form, lines: FAKER.lines };
+  test("a level Season has no mark", () => {
+    const level: ComparePlayer = { ...CHOVY, season: FAKER.season, lines: FAKER.lines };
     const both = html(<><CompareHead left={FAKER} right={level} /><HeadToHead left={FAKER} right={level} /></>);
     expect(quieted(both)).toEqual([]);
     expect(saidHigher(both)).toEqual([]);
@@ -149,7 +149,7 @@ describe("kkOma v Ryu", () => {
 
   test("faces each other as coaches, then the board's first rows", () => {
     expectInOrder(out, ["T1", "Coach", "kkOma", "₩7.0m", "₩0.5m", "Season", "34", "1st of 10 coaches", "v", "26", "2nd of 10 coaches", "GEN", "Coach", "Ryu", "₩7.0m", "Change"]);
-    expectInOrder(out, ["Change", "11.3", "Form", "8.7", "24%", "Owned", "21%", "Last 3", "Next 3"]);
+    expectInOrder(out, ["Change", "24%", "Owned", "21%", "Last 3", "Next 3"]);
   });
 
   test("holds the coach lines, with no per-game figure on the series rows", () => {

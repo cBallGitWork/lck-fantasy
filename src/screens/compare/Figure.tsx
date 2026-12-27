@@ -3,7 +3,7 @@ import { better } from "./rules";
 import { WORDS } from "./words";
 
 /**
- * One side's figure of a marked pair (Season, Form, a line's points): every figure is one weight, the lower in quiet ink,
+ * One side's figure of a marked pair (Season, a line's points): every figure is one weight, the lower in quiet ink,
  * and the higher said to a screen reader; a level pair has no mark. `head`: the head's, on its backdrop.
  */
 export function Figure({ of, pair, write, head }: { of: "left" | "right"; pair: readonly [number | null, number | null]; write: (n: number) => string; head?: boolean }) {

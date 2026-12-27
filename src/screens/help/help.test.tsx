@@ -148,6 +148,10 @@ describe("Rules: every rule in groups that open and close", () => {
     }
   });
 
+  test("no guide page or rule names form (Craig, 27 Dec 2026)", () => {
+    for (const id of ["", ...GUIDE.map((item) => item.id), ...RULES.flatMap((g) => g.items.map((item) => item.id))]) expect(plain(page(id))).not.toMatch(/\bform\b/i);
+  });
+
   test("/help#prices lands on Player prices, open, explained in words with one example and a link to Price changes", async () => {
     const out = await htmlAt(pathTo(helpGo(PRICES_RULE)));
     expect(out).toContain('data-screen="help"');
@@ -157,9 +161,9 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(out).toContain(`href="${PATHS.priceChanges}"`);
   });
 
-  test("Player prices: ₩0.1m to ₩0.3m a week, transfers named before form, in the rule and its example (spec/02-prices-and-budget.md:85-86; UI-401)", () => {
+  test("Player prices: ₩0.1m to ₩0.3m a week, transfers named before recent points, in the rule and its example (spec/02-prices-and-budget.md:85-86; UI-401)", () => {
     const out = plain(page(PRICES_RULE));
-    expectInOrder(out, ["The more who do, the bigger the change: ₩0.1m to ₩0.3m", "his form does", "by ₩0.1m to ₩0.3m", `Say a huge number of people bought ${STAR.name}`, "he scored 22", "went up ₩0.3m, from ₩20.0m to ₩20.3m"]);
+    expectInOrder(out, ["The more who do, the bigger the change: ₩0.1m to ₩0.3m", "his recent points do", "by ₩0.1m to ₩0.3m", `Say a huge number of people bought ${STAR.name}`, "he scored 22", "went up ₩0.3m, from ₩20.0m to ₩20.3m"]);
     expect(out).not.toContain("₩0.5m");
   });
 

@@ -13,8 +13,8 @@ test.each([
   ["/live", ["Rest of your week"]],
   ["/schedule", ["News"]],
   ["/help", ["Flol in 60 seconds", "Help menu"]],
-  ["/player/faker?from=pickTeam", ["Split 1 2027", "Past seasons", "Season"]],
-  ["/coach/kkoma?from=pickTeam", ["Split 1 2027", "Past seasons", "Season"]],
+  ["/player/faker?from=pickTeam", ["LCK Cup 2027", "Past seasons", "Season"]],
+  ["/coach/kkoma?from=pickTeam", ["LCK Cup 2027", "Past seasons", "Season"]],
 ])("%s heads its sections with bands", async (path, bands) => {
   expect(bandsOf(await htmlAt(path))).toEqual(bands);
 });

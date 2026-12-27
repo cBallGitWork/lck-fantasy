@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { STREAMS } from "../../fixtures/streams";
+import { defaultStream, STREAMS, withLive, type Stream } from "../../fixtures/streams";
 import { HOME_IDLE, WEEK3_FIELD } from "./fixtures";
 import { starAndFlop, type WeekPlayer } from "./starFlop";
 import { VIEW_KEYS } from "../../parts";
@@ -76,12 +76,18 @@ describe("the stream that plays as a series starts (spec/12, Live)", () => {
   });
 
   test("the official English stream, when the remembered pick isn't live", () => {
-    expect(STREAMS.find((s) => s.id === "kameto")?.live).toBe(false);
-    expect(streamToPlay(STREAMS, "kameto")).toBe("lck-en-twitch");
+    expect(streamToPlay(withLive(STREAMS, false), "kameto")).toBe("lck-en-twitch");
   });
 
   test("the official English stream, when the remembered pick is gone from the list", () => {
     expect(streamToPlay(STREAMS, "retired")).toBe("lck-en-twitch");
+  });
+
+  test("the official English stream is the first official one in English, wherever it stands; a list with none opens on its first", () => {
+    const [english, , korean, caedrel] = STREAMS as [Stream, Stream, Stream, Stream];
+    expect(defaultStream([caedrel, korean, english])).toBe("lck-en-twitch");
+    expect(defaultStream([korean, caedrel])).toBe("lck-ko-youtube");
+    expect(defaultStream([])).toBe("");
   });
 
   test("a pick survives a reload, on Home and Live alike (spec/12-pages.md:179, UI-086, UI-129)", () => {

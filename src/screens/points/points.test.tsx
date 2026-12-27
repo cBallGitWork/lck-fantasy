@@ -16,7 +16,7 @@ const PICTURE = <PointsPage view="slots" data={POINTS_FIXTURE} />;
 
 test("the page holds its one-row head, the seven slots with the live game on their band, the bench, the week's series and Your week, then the Captain's week and Leagues, in the picture's order", () => {
   expectInOrder(text(PICTURE), [
-    "Points‹Split 1 Week 3 ›",
+    "Points‹LCK Cup Week 3 ›",
     "Rift viewSlots view",
     "Average 74",
     "Highest › 110",

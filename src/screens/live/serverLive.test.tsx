@@ -12,6 +12,7 @@ import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { nextSeries, panelOf } from "./server";
 import { WORDS } from "./words";
+import { STREAMS } from "../../fixtures/streams";
 
 const FRIDAY = WEDNESDAY + 2 * MS_PER_DAY;
 const LISTED: WeekSeries = { id: "m1", teams: ["GEN", "DK"], startsAt: FRIDAY, wins: [1, 0], bestOf: 3, over: false, games: [{ id: "x1", number: 1 }, { id: "x2", number: 2 }] };
@@ -66,12 +67,12 @@ describe("the panel", () => {
 test("the next series: its day in full, its time and what is left; one in a later gameweek has no week", () => {
   const next = { id: "m1", startsAt: FRIDAY, teams: ["GEN", "DK"] as [string, string], bestOf: 3 };
   expect(nextSeries(next, MY_WEEK, "Europe/London", FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
-    home: "GEN", away: "DK", day: "Friday", stage: "Split 1 Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
+    home: "GEN", away: "DK", day: "Friday", stage: "LCK Cup Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
   });
   expect(nextSeries(next, undefined, "Europe/London", FRIDAY + MS_PER_DAY)).toMatchObject({ stage: undefined, countdown: { days: 0, hours: 0, minutes: 0 } });
 });
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, live: [] as unknown[], figures: null as unknown, schedule: {} as Record<number, unknown> }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, live: [] as unknown[], figures: null as unknown, schedule: {} as Record<number, unknown>, streams: [] as unknown[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
@@ -82,6 +83,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":playedGames")) return GAMES;
     if (name.endsWith(":weekFigures")) return server.figures;
     if (name.endsWith(":liveGames")) return finished ? [] : server.live;
+    if (name.endsWith(":streamList")) return server.streams;
     if (name.endsWith(":weekSchedule")) return server.schedule[gameweek!] ?? [];
     return server.mine;
   },
@@ -92,7 +94,7 @@ describe("the page", () => {
   afterAll(() => vi.unstubAllEnvs());
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
-    Object.assign(server, { mine: { ...MINE, simNow: FRIDAY - 90 * MS_PER_MINUTE }, live: [], figures: FIGURES, schedule: {} });
+    Object.assign(server, { mine: { ...MINE, simNow: FRIDAY - 90 * MS_PER_MINUTE }, live: [], figures: FIGURES, schedule: {}, streams: STREAMS });
   });
   const page = async () => plain(await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true }));
 
@@ -100,11 +102,30 @@ describe("the page", () => {
     server.live = [read("x2", 3, false)];
     server.schedule = { 3: [LISTED] };
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "Split 1 Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "Wed v HLE 2–1", "13", "9 × 1.5"]);
+    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "Wed v HLE 2–1", "13", "9 × 1.5"]);
     expect(out).not.toContain(WORDS.downTitle);
     expect(out).not.toContain("kkOma");
     server.figures = null;
     expectInOrder(await page(), ["Average", "—", "Highest", "—", "Canyon"]);
+  });
+
+  test("spec/12, Live: the official English stream plays with sound, every stream live while the series is; with no stream kept, the dark block stands in", async () => {
+    server.live = [read("x2", 3, false)];
+    server.schedule = { 3: [LISTED] };
+    const out = await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true });
+    expect(out).toMatch(/<iframe class="live__embed" src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*muted=false"/);
+    expect(out).not.toContain("live__chip--off");
+    server.streams = [];
+    const none = await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true });
+    expect(none).not.toContain("<iframe");
+    expect(none).toContain('class="live__screen" role="img"');
+  });
+
+  test("nothing live: every stream is off and none plays", async () => {
+    server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
+    const out = await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true });
+    expect(out).not.toContain("<iframe");
+    expect(out.match(/live__chip--off/g)).toHaveLength(STREAMS.length);
   });
 
   test("the feed down says so and keeps the last reading", async () => {
@@ -115,7 +136,7 @@ describe("the page", () => {
 
   test("nothing live: the next series and its countdown on the sim's clock, and the last one played", async () => {
     server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
-    expectInOrder(await page(), ["KT", "2–0", "DNS", "Not final", WORDS.lastSeries, "Next", "Friday", "Split 1 Week 3", "GEN", "DK", "1h30m"]);
+    expectInOrder(await page(), ["KT", "2–0", "DNS", "Not final", WORDS.lastSeries, "Next", "Friday", "LCK Cup Week 3", "GEN", "DK", "1h30m"]);
   });
 
   test("the week's series all played: the next gameweek's first", async () => {

@@ -40,9 +40,9 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
     expect(await t.query(invites.invites, {})).toHaveLength(1);
   });
 
-  test("the LEC's Winter split, January's test, is by invite only; the LCK's 2027 file is still open", () => {
+  test("January's two tests, the LEC's Winter split and the LCK Cup, are by invite only (#741)", () => {
     expect(LEC_2027.settings.signUpOpen).toBe(false);
-    expect(LCK_2027.settings.signUpOpen).toBe(true);
+    expect(LCK_2027.settings.signUpOpen).toBe(false);
   });
 
   test("with no invite, or a code that isn't one, sign-up is closed and nothing is stored", async () => {

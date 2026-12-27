@@ -4,6 +4,7 @@ import { PATHS } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { streamLabel, type Stream } from "../../fixtures/streams";
 import { streamToPlay } from "./stream";
+import { StreamEmbed } from "./StreamEmbed";
 import { StreamLabel } from "./StreamLabel";
 import type { HomeLiveData } from "./types";
 import { Who } from "./who";
@@ -49,7 +50,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
     >
       <div className="home__stream">
         <div className="home__screen home__mid">
-          {playing && streamName(playing)}
+          {playing && <StreamEmbed stream={playing} muted className="home__embed" />}
           <span className="home__muted">{WORDS.muted}</span>
         </div>
         <div className="home__picker">

@@ -2,7 +2,8 @@ import { useQuery } from "convex/react";
 import type { ReactNode } from "react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { STREAMS } from "../../fixtures/streams";
+import { withLive } from "../../fixtures/streams";
+import { useStreamList } from "../../server/streams";
 import { browserZone, LoadingPage } from "../../parts";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { useSeasonTables, useSplitStanding } from "../../server/leagues";
@@ -18,7 +19,7 @@ import { keptStream } from "./stream";
 import type { HomeData } from "./types";
 
 /** Home on the server (spec/12, Home; #817): the manager's own team, week, leagues and next deadline, moving with each
- *  reading of a live series. The streams are the made-up list until an admin keeps them. */
+ *  reading of a live series. The streams are those an admin keeps, every one live while the series is. */
 export function ServerHome({ children }: { children: (data: HomeData, cheering: HomeCheering) => ReactNode }) {
   const facts = useQuery(api.gameweeks.homeFacts.homeFacts, REGION_SEASON);
   const mine = useQuery(api.gameweeks.myPoints.myWeekPoints, REGION_SEASON);
@@ -33,10 +34,11 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
   const between = useBetweenSplits(browserZone());
   const following = useServerFollowing({ before: false });
   const picker = useServerCheers();
+  const streams = useStreamList();
   const now = useClock(facts?.simNow ?? null);
   useTicks(open?.deadline, now);
 
-  if (!facts || !mine || open === undefined || market === undefined || leagues === undefined || between === undefined || !following) return <LoadingPage page="home" />;
+  if (!facts || !mine || open === undefined || market === undefined || leagues === undefined || between === undefined || !following || !streams) return <LoadingPage page="home" />;
   if (open !== null && schedule === undefined) return <LoadingPage page="home" />;
   if (mine.week !== null && (!games || figures === undefined)) return <LoadingPage page="home" />;
   return children(
@@ -51,7 +53,8 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
       overallSplit,
       between,
       following,
-      pickedStream: keptStream(STREAMS),
+      streams,
+      pickedStream: keptStream(withLive(streams, true)),
       now: now(),
       zone: browserZone(),
     }),

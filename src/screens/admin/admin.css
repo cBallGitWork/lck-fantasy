@@ -10,6 +10,22 @@
   align-items: flex-end;
   gap: var(--s-3);
 }
+/* A job's fields share the row, and drop under each other where it is too narrow for them. */
+.admin__presses--job {
+  flex-wrap: wrap;
+}
+.admin__presses--job > :not(.admin__press) {
+  flex: 1 1 auto;
+  width: auto;
+}
+/* More tabs than a phone is wide take a second row. */
+.admin > [role="tablist"] {
+  flex-wrap: wrap;
+}
+/* A Drive id is one long word: it breaks, so the page never scrolls sideways. */
+.admin__id {
+  overflow-wrap: anywhere;
+}
 .admin__shut,
 .admin__panel,
 .admin__sim,
@@ -20,6 +36,7 @@
 }
 .admin__shut p,
 .admin__sim p,
+.admin__sim h3,
 .admin__report :is(p, h2, h3) {
   margin: 0;
 }

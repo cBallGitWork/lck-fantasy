@@ -17,6 +17,7 @@ import { wrongCodes } from "./leagues/wrongCodes";
 import { accountWrites, invites, managers } from "./signIn/managerTables";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
+import { streams } from "./world/streamTables";
 import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
@@ -102,6 +103,8 @@ export default defineSchema({
     split: v.number(),
     /** In ms since the epoch, UTC. */
     deadline: v.number(),
+    /** The season file's deadline, once the league's own dates have moved `deadline` off it; a reload with that same one keeps the move. */
+    movedFrom: v.optional(v.number()),
     state: gameweekState,
     /** Its stage's name, one of its season's `stages`; unset in a season with none. */
     stage: v.optional(v.string()),
@@ -187,7 +190,9 @@ export default defineSchema({
     bank: v.union(v.number(), v.null()),
   })
     .index("by_manager", ["manager", "season"])
-    .index("by_season", ["season"]),
+    .index("by_season", ["season"])
+    // An admin's search for a team (convex/admin/teamNames.ts).
+    .searchIndex("search_teamName", { searchField: "teamName", filterFields: ["season"] }),
   /** An entry's squad for one gameweek (docs/data-model.md, `picks`). */
   picks: defineTable(pickRow).index("by_entry", ["entry", "gameweek"]),
   /** An entry's squad for its Limitless week alone, as `picks` holds the saved one, which stays there untouched and
@@ -286,4 +291,5 @@ export default defineSchema({
   testManagerLeagues, // convex/admin/testManagerTables.ts
 
   alerts, // convex/admin/alertTables.ts
+  streams, // convex/world/streamTables.ts
 });

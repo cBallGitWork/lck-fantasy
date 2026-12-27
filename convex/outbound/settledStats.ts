@@ -52,7 +52,7 @@ async function fetchSeason(ctx: ActionCtx, s: DueSeason) {
   const alert: Alert = (kind, message, names = [s.label]) =>
     ctx.runMutation(internal.feeds.settled.alertFetch, { home: s.home, season: s.season, kind, message, names });
   if (s.oeFileId === null) {
-    return alert("fetchFailed", `${s.label}: no Oracle's Elixir file is set, so nothing was loaded. Set its Drive id with feeds/settled:setOeFile.`);
+    return alert("fetchFailed", `${s.label}: no Oracle's Elixir file is set, so nothing was loaded. Set it on Admin's Stats file tab.`);
   }
   let byGame: Map<string, OeRow[]>;
   try {

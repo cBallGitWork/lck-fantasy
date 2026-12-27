@@ -269,13 +269,13 @@ describe("the page", () => {
     const followed = { gameweek: 3, latest: 3, deadline: WEDNESDAY - MS_PER_DAY, managers: [{ ...minji, squad: WEEK.squad, armband: { captain: "Faker" }, buff: null, buffName: null, hits: 0, transfers: [] }], names: [], rules: { captainMultiplier: 1.5, hitPoints: 6, bestGames: 2 } };
     Object.assign(server.reads, { myFollowing: { followCap: 50, following: [minji], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: followed, myCheers: cheers });
     const row = ["Following", "Week 3", "Not final", "Minji's Mains", "HLE", "T1", "24"];
-    expectInOrder(await page(), [...row, "Cheer / Jeer"]);
+    expectInOrder(await page(), [...row, "Cheer or jeer"]);
     server.reads.myCheers = { ...cheers, sent: [{ entry: minji.entry, kind: "jeer" }] };
     expectInOrder(await page(), [...row, "Jeer sent"]);
     server.reads.myCheers = { ...cheers, open: false };
     const shut = await page();
     expectInOrder(shut, row);
-    expect(shut).not.toContain("Cheer / Jeer");
+    expect(shut).not.toContain("Cheer or jeer");
   });
 
   test("it loads until every read is in", async () => {

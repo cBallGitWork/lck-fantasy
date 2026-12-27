@@ -12,7 +12,7 @@ import { MY_OVERALL } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { gamesOf, standingOf } from "../../fixtures/standings";
 import { FAKER_SEASON, KKOMA_SEASON, type T1MemberSeason } from "../../fixtures/t1Season";
-import { type BuffName, countdown, formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, PICK_TEAM_AT, playerId, POINTS_WEEK, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK5_DEADLINE, type TeamCode } from "../../fixtures/week3";
+import { type BuffName, countdown, MY_PLAYERS, OFF_PAGE_PLAYERS, PICK_TEAM_AT, playerId, POINTS_WEEK, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK5_DEADLINE, type TeamCode } from "../../fixtures/week3";
 import { weekPointsOf } from "../../fixtures/players";
 import type { RoleKey } from "../../rift";
 import type { Captains, TierPick } from "./CaptainsTab";
@@ -159,7 +159,6 @@ function row(
     role,
     priceM,
     moveM: move * MOVE_M,
-    form: formOf(points),
     ownedPct,
     points,
     games: gamesOf(team),

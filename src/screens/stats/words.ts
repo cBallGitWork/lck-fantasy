@@ -34,7 +34,6 @@ export const WORDS = {
   player: HEADS.player,
   coach: "Coach",
   price: HEADS.price,
-  form: HEADS.form,
   owned: HEADS.owned,
   pts: HEADS.pts,
   games: HEADS.games,
@@ -87,8 +86,7 @@ export const noneFound = (who: "player" | "coach") => (who === "player" ? "No pl
 /** `Find a player`, `Find a coach`: the search's hint and its name for a reader. */
 export const findA = (who: "player" | "coach") => `Find a ${who}`;
 
-/** `Form 8.7`, `33% owned`: the words a phone's row puts beside the two figures a desk's columns head. */
-export const FORM_BEFORE = `${HEADS.form} `;
+/** `33% owned`: the words a phone's row puts beside the figure a desk's column heads. */
 export const OWNED_AFTER = " owned";
 
 /** `Show Faker's figures`, `Hide Faker's figures`: a phone row's key, for a reader. */

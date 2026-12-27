@@ -478,7 +478,6 @@ export const measure = {
   statsColName: 252,
   statsColPrice: 78,
   statsColMove: 66,
-  statsColForm: 58,
   statsColOwned: 70,
   statsColPts: 84,
   statsColGames: 66,
@@ -490,7 +489,6 @@ export const measure = {
   statsPhoneRow: 62,
   statsPhonePrice: 53,
   statsPhoneMove: 44,
-  statsPhoneForm: 62,
   statsPhoneKey: 82,
   statsPhonePair: 30,
   /** Leagues (approved/leagues/): the side column; the head's league name and figure on the backdrop, and the head on a

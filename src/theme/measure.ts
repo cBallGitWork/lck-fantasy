@@ -142,8 +142,8 @@ export const measure = {
   crestPortrait: 88,
   cardRow: 32,
   crest: 96,
-  /** A crest beside a team code: in a player's panel. */
-  crestSmall: 20,
+  /** A crest in a team-only row, beside its code or roster name: Standings and Teams (spec/13, about 40px; Craig, 26 Dec 2026). */
+  crestTeamRow: 40,
   /** The crest in a player card's portrait slot, until photos exist. */
   crestSheet: 56,
   /** A crest in Following's feed, and the winner's in a cell of Series' games' row (approved/series/, What binds 3). */

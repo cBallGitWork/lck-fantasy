@@ -9,7 +9,7 @@ function RosterTable({ team, roster }: { team: string; roster: Roster }) {
   return (
     <section>
       <SectionHead className="lck-hub__title lck-hub__team" note={roster.league}>
-        <Crest team={team} size="crestSmall" />
+        <Crest team={team} size="crestTeamRow" />
         {roster.name}
       </SectionHead>
       <Table

@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { MANAGER, WEEK4_SERIES as WEEK4 } from "../../fixtures/week3";
 import { expectInOrder, html, text } from "../../testing/render";
+import { measure } from "../../theme/measure";
 import { LCK_HUB } from "./fixtures";
 import { startHub } from "./hubState";
 import { LckHub } from "./LckHub";
@@ -247,6 +248,11 @@ test("a team on its own wears its crest, never its shirt: Fixtures, Results, Sta
     expect(markup, tab).toContain('alt="T1 crest"');
     expect(markup, tab).not.toContain("/shirts/");
   }
+});
+
+test("Standings' and Teams' crests are about 40px, a team-only row's (spec/13-korean-touches.md:24-26; Craig, 26 Dec 2026)", () => {
+  expect(measure.crestTeamRow).toBe(40);
+  for (const tab of ["Standings", "Teams"] as const) expect(html(page(tab)), tab).toMatch(/alt="T1 crest" style="width:var\(--m-crest-team-row\);height:var\(--m-crest-team-row\)"/);
 });
 
 test("when the news source can't be reached, the headlines hide, with no error (Craig, 9 Dec 2026)", () => {

@@ -13,7 +13,7 @@ const columns = (group: StandingsGroup): Column<StandingsRow>[] => [
     head: HEADS.team,
     cell: (r) => (
       <span className="lck-hub__team">
-        <Crest team={r.team} size="crestSmall" />
+        <Crest team={r.team} size="crestTeamRow" />
         <b className="lck-hub__code num">
           <TeamCode team={r.team} />
         </b>

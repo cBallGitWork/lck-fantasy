@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { ROLE_NAME, RoleIcon, type PersonRole, type SquadSlot } from "../../rift";
 import type { SlotHolder } from "./lineup";
-import type { Fixture } from "./weekAgainst";
+import type { Fixture } from "./plan";
 import { flexPlays } from "./words";
 
 /** What the squad's slots share: who holds each, the week's series, who is tapped and bought, and the keys. */

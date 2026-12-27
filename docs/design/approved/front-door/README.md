@@ -8,6 +8,8 @@ The signed-out pick-a-team page. Reached from `Pick your squad` on the [landing 
 
 **Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The pictures are from before it.
 
+**Changed by Craig, 26 Dec 2026**, "Yes, build it", to the same bigger player list as Transfers: the list is Transfers' table, one part on both pages, and the page fills a big screen. Rules 1, 10, 11, 16 and 17 are changed with it; `1440-list.png`, `1280-list.png` and `390-list.png` are the built page.
+
 History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewers and Craig's five calls of 16 Nov; on 30 Nov 2026 he had the favourite team asked first, which this picture draws.
 
 ## Files
@@ -19,6 +21,7 @@ History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewer
 | `390.png`, `390-lec.png` | The same state on a phone |
 | `1440-first.png`, `1440-first-lec.png`, `page.html?s=first` | The first visit: Your team asked, `0 / 9`, the whole budget, every slot empty, the list on All roles, `9 to pick` |
 | `390-first.png`, `390-first-lec.png` | The first visit on a phone |
+| `1440-list.png`, `1280-list.png`, `390-list.png` | The built page with Transfers' list: part-way at 1440 with the Jungle in play, eight picked on a laptop with the lineup folded, and the list on a phone |
 
 ## Drawn before the reskin
 
@@ -38,7 +41,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 ## What binds
 
-1. **Two columns at 1440**: the money, the seven starters and the bench at the left; the player list in a 380 column at the right, from the top of the body. Both columns end level. This picture has no Rift.
+1. **Two columns at 1440**: the money, the seven starters and the bench at the left; the player list at the right, from the top of the body: nearly half the page, less where that would squeeze the seven slots (504 at 1440), and all that is past the squad's 960 on a big screen. In a laptop's narrower window, with no room for both, the lineup folds to four and three. Both columns end level. This picture has no Rift.
 2. **The guest's top bar** (Craig, 16 Nov 2026): `Flol`, Stats, Schedule; at the right the LCK / LEC switcher and `Log in ›`. No page is marked.
 3. **The head**: `Pick your squad` and the competition's week; at the right, on the region's backdrop, the deadline's day and time and the countdown.
 4. **The money**, a row of big figures: Picked (`4 / 9`), Bank, and Team cap (Craig, 16 Nov 2026): the most from one team against the cap, with that team's bar, crest and code; `0 / 2` with no team before the first pick. The coach counts (spec/01).
@@ -47,14 +50,14 @@ Their facts hold; their look and layout are this picture's when the state is bui
 7. **A picked slot**: the role icon and role; the shirt on a tile of his team's colour; the team's bar, crest and code; his name; both of the week's series, a line each with its day; his price, and `×` on a quiet key beside it.
 8. **An empty slot is dashed**: the place the shirt goes, with the role icon large in it (`+` on the bench), then one line of what it takes (the role; `Any role` for the Flex and the bench) and `+` on a quiet key. A slot is one height, picked or empty.
 9. **The slot in play** is framed and lifted, the frame inside its own width, and the list shows its role. Nothing else on the page is framed.
-10. **The player list**: `Players` and the search; the role chips in words (All roles, the five roles, Coach), a filled strip with the chosen one underlined; Sort and Team sharing a line; then ruled rows 54 high.
-11. **A row**: the team's bar and code, the name, the price; under them points, owned and both of the week's opponents (`v BRO, T1`); `+` on a quiet key. The role icon leads a row on All roles only. No row is greyed, a full team's players included.
+10. **The player list** is Transfers' ([../transfers/](../transfers/), 9 to 11): `Players` on a band; the search and Team; the roles in words (All roles, the five roles, Coach), the chosen one underlined; then a table whose heads, Price, Points, Form and Owned, each sort it.
+11. **A row**: his shirt where the list is wide enough, the team's bar and code, the name, then a column each for price, points, form, owned and both of the week's opponents (`v BRO, T1`); `+` on a quiet key. On All roles the rows stand by role, its icon and name over them. No row is greyed, a full team's players included.
 12. **Save team**, the page's one filled key, stands beside Auto-fill at the end of the money row, off until all nine are picked; over the budget or the cap, the reason stands before it. The pictures have it in a bar at the foot of the window, which Craig couldn't find on a big one (26 Dec 2026: "way out of view"); only a phone keeps that bar, with how many are left (`5 to pick`).
 13. **The first visit**: `Your team` first in the left column, one filled strip of the region's ten crests with their codes, none chosen. `0 / 9`, the whole budget, `0 / 2`; every slot dashed; Auto-fill alone; the list on All roles, ten rows.
 14. **The foot**: Riot's notice at the left; Help, Privacy, Terms at the right.
 15. **Phone, the top**: `Flol`, the switcher and `Log in ›` on one row; Stats and Schedule as a row of two keys 44 high; the head with the deadline and countdown across the width on the backdrop.
 16. **Phone, the order**: Your team as two rows of five (first visit); the money as one strip of three; Reset and Auto-fill side by side, 44 high (Auto-fill across the width alone); the starters; the bench past a strong rule; then the list, straight after the bench; the foot's links over the notice.
-17. **Phone, the rows**: a starter is a row 57 high: role icon, shirt tile, role, team code and name, both series on one line, price, `×` on a 44 key. An empty row is its role icon, `+` on a dashed tile and its line. The role chips are an icon with its name under it. A list row keeps its two lines, its `+` on a 44 key. No crests in rows.
+17. **Phone, the rows**: a starter is a row 57 high: role icon, shirt tile, role, team code and name, both series on one line, price, `×` on a 44 key. An empty row is its role icon, `+` on a dashed tile and its line. The role chips are an icon with its name under it. A list row is two lines, its `+` on a 44 key, with Sort and Team side by side over them; the title, the search and the roles stay under the window's top while the rows scroll. No crests in rows.
 18. **Phone, pinned**: the save bar only, one row 54 high: the count and Save team.
 19. **In the LEC** Save team's words, while off, are quiet by their weight, not a paler ink.
 
@@ -64,7 +67,7 @@ Changed by the reskin:
 - The top bar's `LCK` link reads Schedule, the switcher sits at the right, and `presented by [Sponsor]` and the foot's sponsor line are gone. Hangul is gone.
 - Picked, Bank and Team cap are big figures, not boxes; the deadline moved to the head's right.
 - A slot shows both series with their days, not the next opponent; the price is under them, not over the shirt, and `×` is beside it. Every slot's role is in its head, the Flex's and Coach's too.
-- The list has no column heads; a row is two lines and names both opponents; Coach joined the role chips.
+- A row names both opponents; Coach joined the role chips.
 - The bottom bar is pinned to the window, not set under the squad.
 - The favourite team asked first is drawn (Craig, 30 Nov 2026). The phone is drawn for the first time.
 
@@ -80,7 +83,7 @@ None: on this one the spec stands, and the build follows it, not the picture.
 - **A crest in Your team**: chooses the favourite team (spec/09).
 - **An empty slot**: puts it in play and filters the list to its role.
 - **A picked slot's ×**: removes him.
-- **Search, the role chips, Sort, Team**: filter and order the list.
+- **Search, the role chips, Team, a column's head (Sort on a phone)**: filter and order the list.
 - **A row's +**: picks that player; a refused pick says why in yellow on his row, as Transfers (`Max 2 from T1`; Craig, 26 Dec 2026: "update other parts of site so its using shared looks").
 - **Reset**: shown from the first pick, beside Auto-fill; empties the squad.
 - **Auto-fill**: fills the empty slots with a valid squad under budget (spec/09); off once all 9 are picked.

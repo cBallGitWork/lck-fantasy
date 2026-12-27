@@ -1,0 +1,315 @@
+/* The list a squad is picked from (approved/transfers/, What binds 9 to 11 and 24; approved/front-door/, 10 and 11): its
+   title, what the page says first, the search and Team on one line, the role filter in words, then a table: its heads, and a ruled row a player. */
+.player-table {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) var(--m-list-team);
+  grid-template-rows: repeat(5, auto) minmax(0, 1fr);
+  column-gap: var(--s-2);
+  min-width: 0;
+  min-height: 0;
+}
+.player-table > *,
+.player-table__pin > * {
+  grid-column: 1 / -1;
+}
+.player-table__title {
+  flex-wrap: nowrap;
+  margin-top: 0;
+  font-size: var(--size-lead);
+  white-space: nowrap;
+}
+/* On a desk nothing of the list is pinned, so its parts are the grid's own rows. */
+.player-table__pin {
+  display: contents;
+}
+.player-table__said {
+  display: grid;
+  grid-row: 2;
+  gap: var(--s-2);
+}
+/* The search field: --ink words on --ground, its edge and placeholder from base.css (plate, Colour). */
+.player-table__search {
+  display: block;
+  grid-row: 3;
+  width: 100%;
+  height: var(--m-target-phone);
+  margin-top: var(--s-2);
+  padding: 0 var(--s-3);
+  font: inherit;
+  font-size: var(--size-sub);
+  color: var(--ink);
+  background: var(--ground) fixed;
+}
+.player-table__pin > .player-table__search {
+  grid-column: 1;
+}
+.player-table__roles {
+  grid-row: 4;
+}
+/* Team, and on a phone Sort beside it: each its name small over what is chosen, on the quiet key, a caret at its end. */
+.player-table > .player-table__tools {
+  display: grid;
+  grid-row: 3;
+  grid-column: 2;
+  margin-top: var(--s-2);
+}
+.player-table__tools > :first-child {
+  display: none;
+}
+/* The table's heads and its rows share their columns; the shirt goes where the list is too narrow for it and a long name. */
+.player-table__heads,
+.player-table__who {
+  display: grid;
+  grid-template-columns:
+    clamp(0rem, calc((100% - var(--m-list-shirts) + var(--s-7)) * 999), var(--m-target-phone)) minmax(0, 4fr) minmax(var(--m-list-col-price), 1fr) minmax(var(--m-list-col-points), 0.8fr)
+    minmax(var(--m-list-col-form), 0.8fr) minmax(var(--m-list-col-owned), 0.8fr) minmax(var(--m-list-col-week), 1.1fr);
+  align-items: center;
+  column-gap: var(--s-1);
+}
+/* The heads stand on the strip, each a key that sorts; the sort's is under an ink rule. */
+.player-table__heads {
+  grid-row: 5;
+  height: var(--s-6);
+  margin-top: var(--s-2);
+  padding-right: calc(var(--m-quiet-key) + var(--s-2));
+  background: var(--strip);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.player-table__head-player {
+  grid-column: 1 / 3;
+  padding-left: var(--s-2);
+}
+.player-table__head {
+  height: 100%;
+  padding: var(--m-rule-bold) 0 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  font-size: var(--size-label);
+  font-weight: var(--w-bold);
+  text-align: right;
+}
+.player-table__head--on {
+  border-bottom-color: var(--ink);
+  font-weight: var(--w-black);
+}
+.player-table__head-week,
+.player-table__against {
+  padding-left: var(--s-2);
+}
+/* The rows scroll in the height the column has left; what only a reader hears scrolls with them, or it would stretch the page. */
+.player-table > .player-table__rows {
+  position: relative;
+  grid-row: 6;
+  height: 0;
+  min-height: 100%;
+  overflow-y: auto;
+}
+/* Under All roles the rows stand by role: the role's icon and name over its own, on the strip's tint, and kept under the
+   heads while its rows pass. */
+.player-table__role {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--s-6);
+  padding: 0 var(--s-2);
+  background:
+    linear-gradient(var(--bar), var(--bar)),
+    var(--ground) fixed;
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+.player-table__role > svg {
+  width: var(--m-target);
+  height: var(--m-target);
+}
+.player-table__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A row: the player and his figures, all one key or link to his card; then `+` on the quiet key; and why he can't be
+   picked, under both. */
+.player-table__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-quiet-key);
+  align-items: center;
+  column-gap: var(--s-2);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+/* A tapped row is framed, as a tapped slot is: a frame means tapped and nothing else. */
+.player-table__row--shown {
+  background: var(--bar);
+  box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--frame);
+}
+.player-table__who {
+  min-width: 0;
+  min-height: var(--m-player-row);
+  padding: 0;
+  color: var(--ink);
+  text-align: right;
+  text-decoration: none;
+}
+/* A name too long for its column goes under his team's code, past the bar, never cut. */
+.player-table__name {
+  position: relative;
+  flex-wrap: wrap;
+  row-gap: 0;
+  min-width: 0;
+  padding-left: calc(var(--s-3) + var(--m-rule-heavy));
+}
+.player-table__bar {
+  position: absolute;
+  left: 0;
+}
+.player-table__shirt {
+  width: 100%;
+  height: var(--m-target-phone);
+  overflow: hidden;
+}
+.player-table__price,
+.player-table__figures b {
+  font-weight: var(--w-heavy);
+}
+.player-table__figures {
+  display: contents;
+  white-space: nowrap;
+}
+.player-table__figures > .player-table__against {
+  font-size: var(--size-label);
+  text-align: left;
+}
+.player-table__against b {
+  font-weight: var(--w-bold);
+}
+/* A figure's column says what it is, so its word is for a reader alone; a phone's row shows it. */
+.player-table__unit {
+  position: absolute;
+  clip-path: inset(50%);
+}
+/* One player's figures with no heads over them, on a line of their own. */
+.player-table__figures.player-table__figures--alone {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--s-3);
+  font-size: var(--size-sub);
+  line-height: var(--lh-tight);
+}
+.player-table__figures--alone .player-table__unit {
+  position: static;
+  clip-path: none;
+}
+.player-table__warned {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: var(--s-2);
+}
+
+/* One column: the list at its own height under the squad. */
+@media (max-width: 1240px) {
+  .player-table > .player-table__rows {
+    height: auto;
+    overflow-y: visible;
+  }
+}
+/* The phone: the title, then what is said, the search and the role filter, kept under the window's top while the list
+   scrolls, edge to edge past the page's own sides; Sort and Team side by side; a row two lines. */
+@media (max-width: 600px) {
+  .player-table {
+    display: flex;
+    flex-direction: column;
+  }
+  .player-table > .player-table__title:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin-inline: calc(-1 * var(--m-page-side-phone));
+    padding-inline: var(--s-4);
+  }
+  .player-table__pin {
+    display: grid;
+    gap: var(--s-2);
+    position: sticky;
+    top: var(--m-band);
+    z-index: 2;
+    margin: 0 calc(-1 * var(--m-page-side-phone));
+    padding: var(--s-2) var(--m-page-side-phone);
+    background: var(--ground) fixed;
+  }
+  .player-table__search,
+  .player-table__roles {
+    margin-top: 0;
+  }
+  /* With nothing said over them the search and the roles are the pin's first two rows. */
+  .player-table__search:first-child {
+    grid-row: 1;
+  }
+  .player-table__search:first-child + .player-table__roles {
+    grid-row: 2;
+  }
+  .player-table > .player-table__tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+    margin-top: 0;
+  }
+  .player-table__tools > :first-child {
+    display: flex;
+  }
+  .player-table__heads,
+  .player-table__shirt,
+  .player-table__figures > .player-table__form {
+    display: none;
+  }
+  .player-table__role {
+    position: static;
+    height: auto;
+    margin-top: var(--s-4);
+    padding: 0;
+    background: none;
+  }
+  .player-table__list {
+    margin-top: var(--s-3);
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  /* A row is two lines: the player and his price over his points, owned and the week's opponents. */
+  .player-table__row {
+    grid-template-columns: minmax(0, 1fr) var(--m-target-phone);
+    column-gap: var(--s-3);
+  }
+  /* The narrowest phone closes the gaps, so a long name and both opponents keep their line. */
+  .player-table__who {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: var(--m-player-row-phone);
+    align-content: center;
+    gap: var(--s-1) clamp(var(--s-1), calc((100vw - var(--m-phone-narrow)) * 999), var(--s-3));
+    text-align: left;
+  }
+  .player-table__unit {
+    position: static;
+    clip-path: none;
+  }
+  .player-table__figures > .player-table__against {
+    padding-left: 0;
+    font-size: inherit;
+  }
+  .player-table__against b {
+    font-weight: var(--w-heavy);
+  }
+  .player-table__figures {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: calc(var(--s-8) - var(--s-1)) calc(var(--s-8) + var(--s-5) + var(--s-1)) minmax(0, 1fr);
+    font-size: var(--size-sub);
+    font-weight: var(--w-semi);
+    line-height: var(--lh-tight);
+    padding-left: clamp(0rem, calc((100vw - var(--m-phone-narrow)) * 999), var(--s-3));
+  }
+}

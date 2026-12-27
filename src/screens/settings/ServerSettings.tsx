@@ -2,8 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { SettingsRefusal } from "../../../convex/settings/page";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, LoadingPage, savedOrRefused, useSignIn } from "../../parts";
-import { ZONES } from "./fixtures";
+import { browserZone, knownZones, LoadingPage, savedOrRefused, useSignIn } from "../../parts";
 import { Settings } from "./SettingsForm";
 import { accountOf, refusedLine, savedOf, sentOf, zonesWith } from "./server";
 import { keptTheme, zoneOf } from "./settings";
@@ -31,7 +30,7 @@ export function ServerSettings() {
       nameMax={mine.nameMax}
       deadlineAt={mine.deadline === null ? null : new Date(mine.deadline).toISOString()}
       browserZone={zone}
-      zones={zonesWith(ZONES, saved.timeZone)}
+      zones={zonesWith(knownZones(), saved.timeZone)}
       onSave={(values) =>
         savedOrRefused<SettingsRefusal>(() => saveSettings({ ...REGION_SEASON, ...sentOf(values) }), (refusal) => refusedLine(refusal, zoneOf(saved.timeZone, zone)), SAVE_FAILED)
       }

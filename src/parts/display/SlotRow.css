@@ -7,6 +7,10 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
+/* `folds`, beside a list (the front door): seven to a row where they fit, else four and three. */
+.slot-row--folds > .slot-row__slots {
+  grid-template-columns: repeat(auto-fit, minmax(clamp(14.2%, calc((var(--m-door-seven) - 100%) * 999), 25%), 1fr));
+}
 /* The strip: its name, then the players side by side, or one over the other where a name would be cut. */
 .slot-bench {
   display: grid;

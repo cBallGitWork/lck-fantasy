@@ -13,7 +13,7 @@ export { cardKeysGo, PlayerCardPage } from "./PlayerCardPage";
 
 /** Every made-up player's id a page links to, from the rosters and the Stats list: `faker`. Coaches open the coach card. */
 const PLAYER_IDS: ReadonlySet<string> = new Set([
-  ...Object.values(ROSTERS).flatMap((roster) => roster.map(([name]) => playerId(name))),
+  ...Object.values(ROSTERS).flatMap((roster) => roster.map((name) => playerId(name))),
   ...EVERYONE.filter((p) => p.role !== "coach").map((p) => playerId(p.name)),
 ]);
 

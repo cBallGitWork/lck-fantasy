@@ -537,7 +537,7 @@
   .compare__v {
     font-size: var(--size-lead);
   }
-  /* Form and Owned stand against the spine. */
+  /* Owned stands against the spine. */
   .compare__row--one .compare__one--left {
     grid-column: 1 / 4;
     justify-content: flex-end;

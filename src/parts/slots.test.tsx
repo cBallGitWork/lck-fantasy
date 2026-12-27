@@ -82,16 +82,15 @@ test("each quiet mark is its own drawing", () => {
   expect(new Set(marks).size).toBe(3);
 });
 
-test("a short slot's figures can be the price alone, with a key after it; with Form it is drawn as before", () => {
+test("a short slot's figures are the price alone, with a key after it where it has one; never Form (Craig, 27 Dec 2026)", () => {
   const slot = { icon: <i>icon</i>, role: "Top", team: "HLE", name: "Zeus", series: [], short: true } as const;
   const priced = html(<StarterSlot {...slot} figures={{ price: "₩14.0m" }} action={<QuietKey mark="cross" size="slot" label="Remove Zeus" onClick={noop} />} />);
   expect(priced).toContain("starter-slot--acts");
   expect(priced).toMatch(/₩14\.0m.*<button type="button" class="quiet-key quiet-key--slot" aria-label="Remove Zeus"/);
   expect(priced).not.toContain("Form");
-  const formed = html(<StarterSlot {...slot} figures={{ form: "6.2", price: "₩14.0m" }} />);
-  expect(formed).toContain("Form");
-  expect(formed).not.toContain("starter-slot--acts");
-  expect(formed).not.toContain("quiet-key");
+  const bare = html(<StarterSlot {...slot} figures={{ price: "₩14.0m" }} />);
+  expect(bare).not.toContain("starter-slot--acts");
+  expect(bare).not.toContain("quiet-key");
 });
 
 test("a tall outlined key is 48 high, and 44 on a phone", () => {

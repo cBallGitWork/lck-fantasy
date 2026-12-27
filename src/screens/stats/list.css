@@ -90,7 +90,6 @@
 .stats__move::before {
   margin-right: var(--s-1);
 }
-.stats__table .stats__form,
 .stats__table .stats__owned,
 .stats__table .stats__line {
   font-weight: var(--w-semi);
@@ -119,7 +118,7 @@
     linear-gradient(var(--bar), var(--bar)),
     var(--mine);
 }
-/* The phone's alone: a row's words beside Form and Owned, the sorted figure said again in its bar, its key, and the
+/* The phone's alone: a row's words beside Owned, the sorted figure said again in its bar, its key, and the
    figures it opens to. */
 .stats__phone,
 .stats__big,

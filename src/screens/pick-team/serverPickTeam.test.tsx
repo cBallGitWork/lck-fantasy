@@ -89,25 +89,25 @@ describe("the page", () => {
 
   test("it opens on the view the browser keeps: the slots where Card view was last chosen", async () => {
     stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
-    expectInOrder(await page(), ["Pick Team", "Week 4", "2d 0h 0m", "Zeus", "v T1", "Form — ₩", "Faker", "Form 9.0 ₩", "Bidi", "Cuzz", "Double Captain", "Played Week 2", "No changes", "Save team"]);
+    expectInOrder(await page(), ["Pick Team", "Week 4", "2d 0h 0m", "Zeus", "v T1", "₩", "Faker", "₩", "Bidi", "Cuzz", "Double Captain", "Played Week 2", "No changes", "Save team"]);
   });
 
   test("a player card's Swap opens with him tapped", async () => {
     const out = await at(pickTeamSwapping("faker"));
     expect(out).toMatch(/week-rift__tile--tapped(?:(?!<li ).)*<b>Faker</);
     // His card's figures are his full card's (#837).
-    expectInOrder(plain(out), ["Among 2 mids", "Form9.0", "1st", "Owned40%", "1st", "Season21", "1st", "Last 3 series", "KT12", "GEN9", "DK6"]);
+    expectInOrder(plain(out), ["Among 2 mids", "Owned40%", "1st", "Season21", "1st", "Last 3 series", "KT12", "GEN9", "DK6"]);
   });
 
   test("a player with no game yet has dashes and no rank, and one the season has no figures on the same", async () => {
     server.rows = undefined;
-    for (const id of ["bdd", "cuzz"]) expect(plain(await at(pickTeamSwapping(id)))).toContain("Form—Owned—Season—Last 3 series—");
+    for (const id of ["bdd", "cuzz"]) expect(plain(await at(pickTeamSwapping(id)))).toContain("Owned—Season—Last 3 series—");
   });
 });
 
 describe("the server's week as the page's", () => {
   test("a player's price is today's, his name the server's; one no longer on sale keeps his handle and what he sells for", () => {
-    expect(data.players.bdd).toMatchObject({ name: "Bidi", priceM: 10.5, role: "mid", team: "KT", stats: { form: null, formRank: null, season: null, ownedPct: null } });
+    expect(data.players.bdd).toMatchObject({ name: "Bidi", priceM: 10.5, role: "mid", team: "KT", stats: { season: null, ownedPct: null } });
     expect(data.players.faker).toMatchObject({ priceMove: 0.5 });
     expect(data.players.cuzz).toMatchObject({ name: "Cuzz", priceM: 9, stats: null });
   });

@@ -44,7 +44,6 @@ export interface StandingsRow {
 
 export interface StandingsGroup {
   name: string;
-  hangul?: string;
   rows: StandingsRow[];
 }
 
@@ -66,7 +65,6 @@ export interface RosterMember {
   /** The player card's or coach card's id. */
   id: string;
   name: string;
-  hangul?: string;
   role: PersonRole;
   /** Absent until his price is set. */
   priceWon?: number;
@@ -110,7 +108,6 @@ export interface HubStarter {
 
 export interface LckHubData {
   title: string;
-  hangul: string;
   /** The next deadline and the one after, which the countdown turns to; null once there is none. */
   deadline: (DeadlineAt & { countdown: string }) | null;
   nextDeadline: DeadlineAt | null;

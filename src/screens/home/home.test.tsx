@@ -40,8 +40,9 @@ test("no line says what Flol is, and no hangul stands on the page (Craig, 23 Dec
 describe("a series live (home.html)", () => {
   const out = page(HOME_LIVE);
 
-  test("a stream's language is read in its own tongue (plate.md, Accessibility; UI-353)", () => {
-    expect(LIVE).toContain('LCK · <span lang="ko">한국어</span>');
+  test("a stream's language is said in English, as Live says it (Craig, 23 Dec 2026: no hangul)", () => {
+    expect(LIVE).toContain("LCK · Korean");
+    expect(LIVE).not.toContain("한국어");
   });
 
   test("holds the picture's content in its order", () => {
@@ -49,7 +50,7 @@ describe("a series live (home.html)", () => {
       ...HEAD,
       ...deadline("3d19h35m"),
       ...["Live", "T1 1–0 DK", "Game 2 · Bo3", "Live ›", "Muted"],
-      ...["Streams", "More ▾", "LCK · English", "Twitch", "LCK · English", "YouTube", "LCK · 한국어", "YouTube", "Caedrel · English", "Twitch", "LCK · Tiếng Việt", "YouTube"],
+      ...["Streams", "More ▾", "LCK · English", "Twitch", "LCK · English", "YouTube", "LCK · Korean", "YouTube", "Caedrel · English", "Twitch", "LCK · Vietnamese", "YouTube"],
       ...["Your players", "Pts", "T1 Faker", "C", "5", "DK Siwoo", "3", "T1 kkOma", "2"],
       ...["Week 3", "Points ›", "Average", "74", "94", "Not final", "Highest", "110"],
       ...["All managers", "Week 2", "Star", "T1 Doran", "16 pts", "18% owned", "Flop", "T1 Oner", "14 pts", "22% owned"],
@@ -76,7 +77,7 @@ describe("a series live (home.html)", () => {
   });
 
   test("marks the remembered pick, greys out none while the series is live, and plays the pick muted (Craig, 27 Dec 2026)", () => {
-    expect(LIVE).toMatch(/aria-pressed="true"[^>]*>LCK · <span lang="en">English<\/span><small[^>]*>Twitch/);
+    expect(LIVE).toMatch(/aria-pressed="true"[^>]*>LCK · English<small[^>]*>Twitch/);
     expect(LIVE).not.toContain("home__pick--off");
     expect(LIVE).toMatch(/<iframe class="home__embed" src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*&amp;muted=true"/);
     expect(html(<Home data={{ ...HOME_LIVE, pickedStream: "caedrel" }} />)).toMatch(/<iframe class="home__embed" src="[^"]*channel=caedrel[^"]*muted=true" title="Caedrel · English, twitch.tv\/caedrel"/);
@@ -86,7 +87,7 @@ describe("a series live (home.html)", () => {
     const remembered = { ...HOME_LIVE, pickedStream: "retired" };
     const saved: string[] = [];
     const out = html(<Home data={remembered} onPickStream={(id) => saved.push(id)} />);
-    expect(out).toMatch(/aria-pressed="true"[^>]*>LCK · <span lang="en">English<\/span><small[^>]*>Twitch/);
+    expect(out).toMatch(/aria-pressed="true"[^>]*>LCK · English<small[^>]*>Twitch/);
     expect(out).toContain("channel=lck&amp;");
     expect(saved).toEqual([]);
   });

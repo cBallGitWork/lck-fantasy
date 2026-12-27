@@ -27,9 +27,6 @@ export interface CardFacts {
   priceM: number;
   /** The last move, in m. */
   priceMove: number;
-  /** None before his first series. */
-  form: number | null;
-  formPlace: Place;
   /** None before the first deadline. */
   ownedPct: number | null;
   ownedPlace: Place;

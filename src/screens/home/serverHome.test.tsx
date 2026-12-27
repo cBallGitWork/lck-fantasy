@@ -34,7 +34,7 @@ const reading: LiveGame = {
   reading: { startedAt: FRIDAY, lengthSeconds: 860, finished: false, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
 };
 const FACTS: HomeFacts = {
-  teamName: "Sam's Nine", banner: null, favouriteTeam: "T1", simNow: DEADLINE - 90 * MS_PER_MINUTE,
+  teamName: "Sam's Nine", simNow: DEADLINE - 90 * MS_PER_MINUTE,
   deadlines: [{ split: 1, gameweek: 4, at: DEADLINE }, { split: 1, gameweek: 5, at: DEADLINE + 7 * MS_PER_DAY }, { split: 2, gameweek: 6, at: DEADLINE + 30 * MS_PER_DAY }],
   starFlop: { gameweek: 2, stars: [{ key: "player:Kiin", name: "Kiin", team: "GEN", points: 15, effectiveOwnership: 0.081 }], flops: [{ key: "player:Faker", name: "Faker", team: "T1", points: 2, effectiveOwnership: 0.62 }] },
 };

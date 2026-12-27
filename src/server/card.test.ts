@@ -18,15 +18,16 @@ describe("a card's address names one person (spec/12)", () => {
 });
 
 describe("the head's figures, ranked among his role", () => {
-  test("season points, form and owned each place him among the mids", () => {
+  test("season points and owned each place him among the mids; no form (Craig, 27 Dec 2026)", () => {
     const head = headOf(STATS, FAKER);
-    expect(head).toMatchObject({ priceM: 18.5, moveM: 0.5, form: 9, formPlace: 2, ownedPct: 40, ownedPlace: 2 });
+    expect(head).toMatchObject({ priceM: 18.5, moveM: 0.5, ownedPct: 40, ownedPlace: 2 });
+    expect(head).not.toHaveProperty("form");
     expect(head.season).toMatchObject({ points: 21, place: 1, field: 3, games: 5, lines: { kills: 8, deaths: 2 } });
   });
 
   test("a player with no games yet shows none, not 0, and no place", () => {
     const head = headOf(STATS, BDD);
-    expect(head).toMatchObject({ form: null, formPlace: null, ownedPct: null, ownedPlace: null });
+    expect(head).toMatchObject({ ownedPct: null, ownedPlace: null });
     expect(head.season).toMatchObject({ points: null, place: null, games: 0 });
   });
 });

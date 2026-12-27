@@ -11,7 +11,8 @@ import { bdd, faker, STATS } from "../../testing/serverWeek";
 import { autoFilled, EMPTY_SQUAD, guestPlayerOf, guestPlayersOf, pickOf, possible } from "./pick";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { MADE_UP } from "./index";
-import { listed } from "./PlayerList";
+import { listed } from "../../rift";
+import { factsOf } from "./PlayerList";
 import { newTeamRefusedLine, refusedLine, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
 import { CHECK_SQUAD, DISCORD_UNFINISHED, NEW_TEAM_REFUSED } from "./words";
@@ -85,7 +86,7 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
 
   test("before anyone's first game, Points and Owned % show –, and the list sorts by price", () => {
     const out = text(<FrontDoor {...props} players={SERVER_PLAYERS} />);
-    expectInOrder(out, ["Sort", "Price", "T1 Faker ₩18.5m — pts — owned", "GEN Chovy ₩17.0m — pts — owned", "KT KT ₩5.5m — pts — owned"]);
+    expectInOrder(out, ["Sort", "Price", "Mid", "T1 Faker ₩18.5m — —", "GEN Chovy ₩17.0m — —", "Coach", "KT KT ₩5.5m — —"]);
   });
 
   // #678: each one's season points and Owned % as Stats' season holds them, as Transfers shows them.
@@ -100,12 +101,12 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
     expect(players.map(({ name, points, ownedPct }) => [name, points, ownedPct])).toEqual([["Faker", 21, 40], ["Bidi", null, null], ["Chovy", null, null]]);
     expect(guestPlayersOf(picks, null).map(({ points, ownedPct }) => [points, ownedPct])).toEqual([[null, null], [null, null], [null, null]]);
     const out = text(<FrontDoor {...props} players={[...players].reverse()} />);
-    expectInOrder(out, ["Sort", "Points", "T1 Faker ₩18.5m 21 pts 40% owned", "GEN Chovy ₩17.0m — pts — owned", "KT Bidi ₩9.0m — pts — owned"]);
+    expectInOrder(out, ["Sort", "Points", "T1 Faker ₩18.5m 21 pts 40% owned", "GEN Chovy ₩17.0m — —"]);
   });
 
   test("a player with no points yet sorts last by Points", () => {
     const scored = { ...SERVER_PLAYERS[0]!, name: "Zeus", points: 12 };
-    expect(listed([...SERVER_PLAYERS, scored], { role: null, search: "", team: null, sort: "points" })[0]?.name).toBe("Zeus");
+    expect(listed([...SERVER_PLAYERS, scored], { role: null, search: "", team: null, sort: "points" }, factsOf)[0]?.name).toBe("Zeus");
   });
 
   test("step 2 offers the server's teams by full name, Save team sending the team's id", () => {

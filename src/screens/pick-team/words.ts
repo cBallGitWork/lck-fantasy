@@ -20,7 +20,6 @@ export const WORDS = {
   saveLabel: "Your changes",
   buffs: "Buffs",
   bench: HEADS.bench,
-  form: HEADS.form,
   owned: HEADS.owned,
   season: HEADS.season,
   last3: CARD_WORDS.last3,

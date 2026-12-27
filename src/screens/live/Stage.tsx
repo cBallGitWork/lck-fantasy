@@ -1,17 +1,14 @@
 import { CountdownFigures, countdownText, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
-import { channelOf, type Stream } from "../../fixtures/streams";
+import { channelOf, streamLabel, type Stream } from "../../fixtures/streams";
 import { StreamEmbed } from "../home/StreamEmbed";
 import type { LiveBug, NextSeries, Picker } from "./types";
-import { bestOfLong, gameOf, languageOf, streamOf, WORDS } from "./words";
+import { bestOfLong, gameOf, streamOf, WORDS } from "./words";
 
 /** The chips the picture draws before `More ▾`. */
 const CHIP_ROWS = 6;
 
-/** A stream as its chip names it, its language in English: `LCK · Korean`. */
-const nameOf = (s: Stream) => `${s.name}${DOT}${languageOf(s.lang)}`;
-
 /** A stream in More's list: its name, platform and channel. */
-const listed = (s: Stream) => `${nameOf(s)}${DOT}${s.platform}${DOT}${channelOf(s)}`;
+const listed = (s: Stream) => `${streamLabel(s)}${DOT}${s.platform}${DOT}${channelOf(s)}`;
 
 /** The two teams of a series on the video's dark, a crest each side of `v`; one that would sink there sits on the pale disc (What binds 15). */
 function Versus({ home, away }: { home: string; away: string }) {
@@ -92,7 +89,7 @@ export function StreamPicker({ streams, picked, onPick }: Picker) {
           disabled={!s.live}
           onClick={() => onPick(s.id)}
         >
-          {nameOf(s)}
+          {streamLabel(s)}
           <small>{s.platform}</small>
           {!s.live && <span className="live__off">{WORDS.off}</span>}
         </button>

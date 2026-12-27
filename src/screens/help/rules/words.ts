@@ -135,14 +135,14 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
             list: [
               "Every player and coach has a price. Prices change once a week, at the deadline.",
               `If lots of people playing Flol buy a player, his price goes up; if lots sell, it goes down. The more who do, the bigger the change: ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
-              `If buying and selling don't move him, his form does: scoring well lately pushes his price up, and scoring badly pulls it down, by ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
+              `If buying and selling don't move him, his recent points do: scoring well lately pushes his price up, and scoring badly pulls it down, by ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
               "A player hardly anyone picks slowly gets cheaper. No price drops below a set minimum.",
               `Sell a player or coach and you get what you paid plus half of any rise, rounded down to ${formatWon(SALE_UNIT)}. A fall comes off in full. Bought at ${formatWon(STAR.won)}, ${STAR.name} sells for ${sells(STAR.won + SALE_MOVE)}, or ${sells(STAR.won - SALE_MOVE)}.`,
             ],
           },
           {
             ex: [
-              `Say a huge number of people bought ${STAR.name}, ${STAR.team}'s star ${STAR.role}, in Week 2, and he scored 22, more than any other ${STAR.role}. Buying counts before form, and a price changes once a week at most: at the Week 3 deadline his price went up `,
+              `Say a huge number of people bought ${STAR.name}, ${STAR.team}'s star ${STAR.role}, in Week 2, and he scored 22, more than any other ${STAR.role}. Buying counts before recent points, and a price changes once a week at most: at the Week 3 deadline his price went up `,
               { rise: formatWon(PRICE_STEPS.biggest) },
               `, from ${formatWon(STAR.won)} to ${formatWon(STAR.won + PRICE_STEPS.biggest)}.`,
             ],

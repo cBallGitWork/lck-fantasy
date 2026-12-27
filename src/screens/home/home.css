@@ -301,6 +301,10 @@
   font-size: var(--size-body);
   font-weight: var(--w-bold);
 }
+/* Quiet in colour, but 14px as the picture draws it, not .quiet's 12px. */
+.home__picker-more {
+  font-size: var(--size-sub);
+}
 .home__band-title {
   font-size: var(--size-head);
   font-weight: var(--w-heavy);

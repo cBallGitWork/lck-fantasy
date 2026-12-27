@@ -218,7 +218,7 @@ function madeUpPlayed(s: Series): SeriesView {
   const winners = winnersOf(s);
   const sheet = (team: TeamCode): TeamSheet => {
     const people = ROSTERS[team];
-    const coach = people[ROLE_KEYS.length]?.[0];
+    const coach = people[ROLE_KEYS.length];
     if (!coach) throw new Error(`${team}'s roster has no coach`);
     return {
       ...side(team, recordOf(team)),

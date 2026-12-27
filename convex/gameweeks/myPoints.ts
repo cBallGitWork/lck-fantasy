@@ -162,12 +162,12 @@ export async function entryPoints(ctx: QueryCtx, { season, competition }: { seas
  *  in it with no team saved for its split (spec/03). Null with no team this season. `simNow` is the sim's clock, null on the real site, for a page to count down by. */
 export const myWeekPoints = query({
   args: { ...seasonArgs, gameweek: v.optional(v.number()) },
-  handler: async (ctx, { competition: name, year, gameweek }): Promise<{ teamName: string; banner: string | null; simNow: number | null; weeks: { first: number; latest: number } | null; week: MyWeek | null } | null> => {
+  handler: async (ctx, { competition: name, year, gameweek }): Promise<{ teamName: string; simNow: number | null; weeks: { first: number; latest: number } | null; week: MyWeek | null } | null> => {
     const account = await requireSignedIn(ctx);
     const found = await findSeason(ctx, name, year);
     const entry = found && (await entryOf(ctx, account, found.season._id));
     if (found === null || entry === null) return null;
-    return { teamName: entry.teamName, banner: entry.banner ?? null, simNow: isSim() ? await now(ctx) : null, ...(await entryPoints(ctx, found, entry, gameweek)) };
+    return { teamName: entry.teamName, simNow: isSim() ? await now(ctx) : null, ...(await entryPoints(ctx, found, entry, gameweek)) };
   },
 });
 

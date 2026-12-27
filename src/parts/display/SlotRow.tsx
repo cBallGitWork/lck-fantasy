@@ -4,10 +4,10 @@ import { cx } from "../util/cx";
 import { HEADS } from "../words";
 import "./SlotRow.css";
 
-/** The week's lineup, the same on every page (approved/home/, What binds 3): its name on a band, then the seven in one row of equal columns; rows on a phone. `after` stands by its name (a tag). */
-export function SlotRow({ title, after, className, children }: { title: string; after?: ReactNode; className?: string; children: ReactNode }) {
+/** The week's lineup, the same on every page (approved/home/, What binds 3): its name on a band, then the seven in one row of equal columns; rows on a phone. `after` stands by its name (a tag); `folds`, beside a list: four and three where seven would be too narrow to read. */
+export function SlotRow({ title, after, folds, className, children }: { title: string; after?: ReactNode; folds?: boolean; className?: string; children: ReactNode }) {
   return (
-    <section className={cx("slot-row", className)} aria-label={title}>
+    <section className={cx("slot-row", folds && "slot-row--folds", className)} aria-label={title}>
       <SectionHead band>
         {title}
         {after}

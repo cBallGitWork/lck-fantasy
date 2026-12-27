@@ -105,7 +105,7 @@ export const GUIDE: readonly Item[] = [
     title: "Make transfers to improve your squad",
     blocks: [
       { p: "Transfers let you change your squad during the season, on Transfers. Use them to:" },
-      { list: ["Replace a player who has lost his place to a stand-in.", "Bring in players in good form, or whose teams have an easy week.", "Move money between positions."] },
+      { list: ["Replace a player who has lost his place to a stand-in.", "Bring in players who are scoring well, or whose teams have an easy week.", "Move money between positions."] },
       { p: `You get ${plural(FREE_PER_WEEK, "free transfer")} a week. Each extra one takes ${HIT_POINTS} points off that week's score, often called a hit. If you don't use your free transfer, it carries over, and you can save up to ${BANK_CAP}.` },
       { ex: `Say you have ${plural(FREE_PER_WEEK, "free transfer")} and make ${FREE_PER_WEEK + 1}. The extra one costs ${HIT_POINTS}, so a week of ${HIT_EXAMPLE_WEEK} points counts as ${HIT_EXAMPLE_WEEK - HIT_POINTS}.` },
     ],

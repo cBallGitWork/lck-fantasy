@@ -15,7 +15,7 @@ const HEAD = { team: "T1", name: "kkOma", legalName: "Kim Jeong-gyun" } as const
 
 /** T1's player in roster place `i`, from the shared roster, with his price, points and owned % from Stats. */
 function t1Player(role: RoleKey, i: number): RosterRow {
-  const name = ROSTERS.T1[i]?.[0];
+  const name = ROSTERS.T1[i];
   const priceM = T1_PRICES_M[i];
   if (name === undefined || priceM === undefined) throw new Error(`T1 has no rostered player ${i}`);
   const { points, ownedPct } = statsOf(name);
@@ -120,8 +120,6 @@ export const FROM_POINTS: CoachCardData = {
   ...HEAD,
   priceM: AT_PICK_TEAM.priceM,
   priceMove: KKOMA_SEASON.riseM,
-  form: AT_PICK_TEAM.form,
-  formPlace: rankAmong(HEAD.name, (p) => p.points),
   ownedPct: statsOf(HEAD.name).ownedPct,
   ownedPlace: rankAmong(HEAD.name, (p) => p.ownedPct),
   transfers: { in: 310, out: 95 },

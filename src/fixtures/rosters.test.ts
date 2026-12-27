@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
-import { hangulOf, ROSTERS, T1_PRICES_M } from "./rosters";
+import { ROSTERS, T1_PRICES_M, teamOf } from "./rosters";
 import { fromSide, seriesById, seriesOf } from "./series";
 import { OFF_PAGE_PLAYERS, STATS_PLAYERS } from "./players";
 import { TEAMS, WEEK3_SERIES_FINAL } from "./week3";
 
-test("every LCK team has six on its roster, and a rostered name gives its hangul", () => {
+test("every LCK team has six on its roster, and a rostered name gives its team", () => {
   for (const team of Object.keys(TEAMS) as (keyof typeof TEAMS)[]) expect(ROSTERS[team], team).toHaveLength(6);
-  expect(hangulOf("Faker")).toBe("이상혁");
-  expect(() => hangulOf("Nobody")).toThrow("Nobody is on no LCK roster");
+  expect(teamOf("Faker")).toBe("T1");
+  expect(() => teamOf("Nobody")).toThrow("Nobody is on no LCK roster");
   expect(T1_PRICES_M).toHaveLength(ROSTERS.T1.length);
 });
 
@@ -22,5 +22,5 @@ test("a series is found by id and read from either team's side", () => {
 test("each made-up player is listed once, on his own roster's team", () => {
   const listed = [...STATS_PLAYERS, ...OFF_PAGE_PLAYERS];
   expect(new Set(listed.map((p) => p.name)).size).toBe(listed.length);
-  for (const p of listed) expect(ROSTERS[p.team].map(([name]) => name.toLowerCase()), p.name).toContain(p.name.toLowerCase());
+  for (const p of listed) expect(ROSTERS[p.team].map((name) => name.toLowerCase()), p.name).toContain(p.name.toLowerCase());
 });

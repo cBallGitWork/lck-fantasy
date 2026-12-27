@@ -5,7 +5,6 @@
 
 import { CAPTAIN_MULTIPLIER, COMPETITION_TITLE, countedGames, seriesPoints, gameAt, kdaText, LIVE_SERIES_ID, livePointsOf, pickedAt, playerId, POINTS_SQUAD, rankAmong, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf, type TeamCode } from "../../fixtures/week3";
 import { photoOf } from "../../fixtures/photos";
-import { hangulOf } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { FAKER_SEASON, last3, playedBy, T1_FIXTURES, T1_NEXT3 } from "../../fixtures/t1Season";
 import type { CardFixture, StripNext, StripPast } from "../../parts";
@@ -92,7 +91,7 @@ export const WEEK4_BEFORE_GAMES: CardWeek = {
   total: 0,
 };
 
-const FAKER = { name: NAME, hangul: hangulOf(NAME), legalName: "Lee Sang-hyeok", role: "mid", team: TEAM, photo: photoOf(NAME) } as const;
+const FAKER = { name: NAME, legalName: "Lee Sang-hyeok", role: "mid", team: TEAM, photo: photoOf(NAME) } as const;
 
 /** Opened from Pick Team: the History, Fixtures and Champions pictures, at the preview's moment. */
 export const CARD_FROM_PICK_TEAM: PlayerCardData = {
@@ -106,8 +105,6 @@ export const CARD_FROM_PICK_TEAM: PlayerCardData = {
   },
   priceM: AT_PICK_TEAM.priceM,
   priceMove: FAKER_SEASON.riseM,
-  form: AT_PICK_TEAM.form,
-  formPlace: rankAmong(NAME, (p) => p.points),
   ownedPct: IN_STATS.ownedPct,
   ownedPlace: rankAmong(NAME, (p) => p.ownedPct),
   transfers: { in: 1204, out: 310 },

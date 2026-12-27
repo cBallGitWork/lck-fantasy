@@ -12,15 +12,14 @@ export const WORDS = {
   /** An address naming nobody: `/compare/nobody`, with Stats › under it. */
   noSuchPlayer: "No such player",
   season: HEADS.season,
-  form: HEADS.form,
   owned: HEADS.owned,
   last3: SQUAD_WORDS.last3,
   next3: SQUAD_WORDS.next3,
   total: HEADS.total,
   perGame: HEADS.perGame,
   pts: HEADS.pts,
-  /** The first rows' name, for a reader: form, owned and the series. */
-  now: "Form and series",
+  /** The first rows' name, for a reader: owned and the series. */
+  now: "Owned and series",
   /** After the higher figure of a pair, for a reader: `61, the higher`. */
   higher: ", the higher",
 } as const;

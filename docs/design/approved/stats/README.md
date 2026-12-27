@@ -42,7 +42,7 @@ At 1440:
 1. **Head**: `Stats` at the left. At the right, on the region's backdrop, `Deadline` over the day and time, then the countdown as the page's head figure. A rule under the head.
 2. **Tabs**: `PLAYERS | COACHES | CAPTAINS`, in display capitals, the open one underlined. **Price changes ›** sits at the end of the same row.
 3. **Filters**, one row: role (players only) as a filled strip, `All` then each role's icon and name; Team, Max price and Span as quiet keys, label then value; `Totals | Per game` as a filled strip; and a search box, `Find a player`. No filled key on the page.
-4. **Players, the columns in order**: rank, role icon, player, price and its last move, Form, Owned, Pts, then after an upright rule Games and the lines: K, D, A, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals. Rank, role and the move have no head.
+4. **Players, the columns in order**: rank, role icon, player, price and its last move, Owned, Pts (the picture's Form column is gone, the columns closing up: Craig, 27 Dec 2026), then after an upright rule Games and the lines: K, D, A, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals. Rank, role and the move have no head.
 5. **A player**: his team's bar, its crest at about 24px, the team's code, then his name in the display face, code and name at one size. A crest that sinks into the ground sits on a pale disc.
 6. **Rank** is a plain number.
 7. **A price move**: a small chip after the price, an arrow and the figure alone (`▲ 0.2`). A rise is green, a fall is red, in both regions. No chip when the price did not move.
@@ -59,7 +59,7 @@ On a phone (390):
 15. **Head**: `Stats`, then a band the width of the screen on the backdrop: `Deadline` and the day and time at the left, the countdown at the right.
 16. **Tabs** as at 1440, the row's width; **Price changes ›** stands beside the page's name, as three tabs fill the row (`390-captains.png`; `390.png` was drawn with two).
 17. **Filters**, three rows: the role strip, six cells, each role's name under its icon; four keys across, Team, Max price, Span and Sort; then `Totals | Per game` beside the search box.
-18. **Each player is a row**: rank, role icon, then two lines: his team's bar, code and name; under them price, the move chip, `Form 8.7` and `33% owned`. At the row's end the sorted figure, large, in the sorted column's bar, then an arrow. No crest in a phone row.
+18. **Each player is a row**: rank, role icon, then two lines: his team's bar, code and name; under them price, the move chip and `33% owned` (no `Form 8.7`: Craig, 27 Dec 2026). At the row's end the sorted figure, large, in the sorted column's bar, then an arrow. No crest in a phone row.
 19. **A row opens in place**, its arrow turned down: Games, `K / D / A` written `75/15/66`, then the six lines, as label and figure pairs two across. The picture has the fourth row open.
 20. **Nothing is pinned** and there is no foot bar. The count and the pages sit under the list, the pages the width of the screen.
 

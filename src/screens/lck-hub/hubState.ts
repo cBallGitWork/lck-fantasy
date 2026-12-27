@@ -33,7 +33,8 @@ export function startHub(data: LckHubData, tab: HubTab = "Fixtures"): HubState {
 }
 
 /** The hub's view as its address's search (`HUB_SEARCH`), kept as the manager moves, so Back from a card it opened comes back to it.
- *  Fixtures and Results keep the week's own number, not its place in the list, so a link to Week 4 stays Week 4 as the weeks turn. */
+ *  Fixtures and Results keep the week's own number, not its place in the list, so a link to Week 4 stays Week 4 as the weeks turn.
+ *  A place past the list's end, which the page's own steps never reach, writes an empty week, unlogged: `hubFromSearch` opens that tab's default week for it. */
 export function hubSearch(data: LckHubData, state: HubState): Record<string, string | number> {
   const weekNumber = (tab: WeekTab, at: number) => weeksOf(data, state, tab)[at]?.week ?? "";
   const shown = { ...state, fixturesWeek: weekNumber("Fixtures", state.fixturesWeek), resultsWeek: weekNumber("Results", state.resultsWeek) };

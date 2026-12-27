@@ -107,7 +107,7 @@ describe("the manager's own week (#515)", () => {
     await fourTransfers(t, ace, 2);
     await clockAt(t, OE_GAME_1.startedAt + MS_PER_DAY);
     const read = (await mine(t))!;
-    expect(read).toMatchObject({ teamName: "Ace", banner: null, weeks: { first: 1, latest: 2 }, week: { gameweek: 2, split: 1, armband: { captain: "Clozer" }, buff: null } });
+    expect(read).toMatchObject({ teamName: "Ace", weeks: { first: 1, latest: 2 }, week: { gameweek: 2, split: 1, armband: { captain: "Clozer" }, buff: null } });
     expect(read.week!.hits).toBeGreaterThan(0);
     const before = (await mine(t, 1))!.week!;
     expect(before).toMatchObject({ gameweek: 1, hits: 0 });

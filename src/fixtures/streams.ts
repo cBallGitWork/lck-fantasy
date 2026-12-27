@@ -5,6 +5,7 @@
 import type { StoredStream } from "../../convex/world/streams";
 import { REGION_KEY } from "../../shared/region";
 import { DOT } from "../parts";
+import { languageOf } from "../screens/live/words";
 
 /** One stream in the picker, live while a series of its region is. Twitch and YouTube only in the beta. */
 export type Stream = StoredStream & { live: boolean };
@@ -41,8 +42,8 @@ export const defaultStream = (streams: readonly StoredStream[]): string => (stre
 
 export const DEFAULT_STREAM = defaultStream(STREAMS);
 
-/** A stream as a picker names it: `LCK · English`. */
-export const streamLabel = (s: Stream) => `${s.name}${DOT}${s.language}`;
+/** A stream as a picker names it, its language in English from its code: `LCK · Korean`. */
+export const streamLabel = (s: StoredStream) => `${s.name}${DOT}${languageOf(s.lang)}`;
 
 /** Where a stream's channel lives, as More's list names it: `twitch.tv/lck`. */
 export const channelOf = ({ platform, channel }: StoredStream) => (platform === "Twitch" ? `twitch.tv/${channel}` : `youtube.com/channel/${channel}`);

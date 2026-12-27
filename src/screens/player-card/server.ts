@@ -75,8 +75,6 @@ export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCar
     },
     priceM: head.priceM,
     priceMove: head.moveM,
-    form: head.form,
-    formPlace: head.formPlace,
     ownedPct: head.ownedPct,
     ownedPlace: head.ownedPlace,
     past: played.slice(-STRIP),

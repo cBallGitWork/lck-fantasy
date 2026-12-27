@@ -15,9 +15,7 @@ export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
 export { Warning } from "./display/Warning";
 export { BankFigure } from "./display/BankFigure";
-export { regionTeams, TeamBar, teamBanner, teamColour } from "./display/TeamBar";
-export { Hangul } from "./display/Hangul";
-export { HangulBanner } from "./display/HangulBanner";
+export { regionTeams, TeamBar, teamColour } from "./display/TeamBar";
 export { TeamCode } from "./display/TeamCode";
 export { Kit } from "./display/Kit";
 export { Columns } from "./frame/Columns";
@@ -78,7 +76,7 @@ export {
   type Score,
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
-export { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
+export { browserZone, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
@@ -116,7 +114,7 @@ export { Table, type Column } from "./display/Table";
 export { SheetKeys } from "./controls/SheetKeys";
 export { TabPanel, Tabs } from "./controls/Tabs";
 export { FinalTag, LiveMark, LiveTag, NotFinalTag, Tag } from "./display/Tag";
-export { TierMark, TierTag, type SplitStanding, type Standing } from "./display/TierMark";
+export { TierTag, type SplitStanding, type Standing } from "./display/TierTag";
 export { TierCrest, tierInk } from "./display/TierCrest";
 export { Toast, useToast } from "./controls/Toast";
 export { Time } from "./display/Time";
@@ -158,13 +156,10 @@ export {
   SCORING_LINE,
   SEASON_OVER,
   splitOver,
-  SPONSOR_CHEER,
   TAG_WORD,
   teamFull,
-  tierHangul,
   FIGHTING,
   tierName,
-  topping,
   VERSUS,
   weekLine,
   weekName,

@@ -93,7 +93,6 @@ describe("players, totals (1440.png)", () => {
       "Player",
       "Price",
       "Last move",
-      "Form",
       "Owned",
       "Pts",
       "Games",
@@ -110,14 +109,14 @@ describe("players, totals (1440.png)", () => {
     expect(out).toMatch(/aria-sort="descending"[^>]*><button[^>]*>Pts</);
   });
 
-  test("Faker's row: rank, role icon, team's bar, crest, code and name, price and rise, form, owned, Pts, games and lines", () => {
+  test("Faker's row: rank, role icon, team's bar, crest, code and name, price and rise, owned, Pts, games and lines; no form (Craig, 27 Dec 2026)", () => {
+    expect(rowOf(out, "Faker")).not.toMatch(/\bForm\b|stats__form/);
     expect(cells(out, "Faker")).toEqual([
       "2",
       "",
       "T1Faker›",
       "₩18.5m",
       "0.5",
-      "Form 18.3",
       "46% owned",
       "55",
       "13",
@@ -152,7 +151,7 @@ describe("players, totals (1440.png)", () => {
   });
 
   test("each rostered name is spelt as the roster spells it: ucal, not Ucal", () => {
-    const rostered = new Map(Object.values(ROSTERS).flatMap((team) => team.map(([name]) => [name.toLowerCase(), name])));
+    const rostered = new Map(Object.values(ROSTERS).flatMap((team) => team.map((name) => [name.toLowerCase(), name])));
     for (const { name } of [...SEASON_PLAYERS, ...SEASON_COACHES]) {
       const spelling = rostered.get(name.toLowerCase());
       if (spelling) expect(name).toBe(spelling);
@@ -216,10 +215,9 @@ describe("the new look (approved/stats/, What binds)", () => {
   });
 
   test("sorted by a figure on the phone's line under the name, the line stays whole and the figure stands again in the bar", () => {
-    const byForm = rowOf(list({ sort: "form" }, null), "Faker");
-    expect(byForm).toContain('<td class="table__figure num stats__form stats__sub stats__sorted"><span class="stats__phone">Form </span><span class="stats__worded">18.3</span><span class="stats__big num" aria-hidden="true">18.3</span></td>');
-    expect(byForm.match(/stats__big/g)).toHaveLength(1);
-    expect(rowOf(list({ sort: "ownedPct" }, null), "Faker")).toContain('<span class="stats__worded">46%</span><span class="stats__phone"> owned</span><span class="stats__big num" aria-hidden="true">46%</span>');
+    const byOwned = rowOf(list({ sort: "ownedPct" }, null), "Faker");
+    expect(byOwned.match(/stats__big/g)).toHaveLength(1);
+    expect(byOwned).toContain('<span class="stats__worded">46%</span><span class="stats__phone"> owned</span><span class="stats__big num" aria-hidden="true">46%</span>');
     expect(rowOf(list({ sort: "priceM" }, null), "Faker")).toContain('stats__price stats__sub stats__sorted">₩18.5m<span class="stats__big num" aria-hidden="true">₩18.5m</span>');
     // Pts and the lines are not on that line: the cell itself is the bar's figure.
     expect(out).not.toContain("stats__big");
@@ -241,7 +239,6 @@ describe("the new look (approved/stats/, What binds)", () => {
     const sort = /<span class="stats__label">Sort<\/span><select[^>]*>(.*?)<\/select>/.exec(html(page({ sort: "kills" })))?.[1] ?? "";
     expect([...sort.matchAll(/<option value="([^"]+)"( selected="")?>([^<]+)</g)].map(([, value, on, label]) => `${value}:${label}${on ? "*" : ""}`)).toEqual([
       "priceM:Price",
-      "form:Form",
       "ownedPct:Owned",
       "points:Pts",
       "games:Games",
@@ -315,7 +312,6 @@ describe("players, per game (1440-pergame.png)", () => {
       "T1Faker›",
       "₩18.5m",
       "0.5",
-      "Form 18.3",
       "46% owned",
       "4.2",
       "13",
@@ -334,7 +330,7 @@ describe("players, per game (1440-pergame.png)", () => {
 
   test("an academy player with no games shows — in Pts and every line, not 0.0 (spec/12, Stats)", () => {
     const academy = html(page({ figures: "Per game", search: "Smash" }));
-    const [, , , , , , , pts, games, ...lines] = cells(academy, "Smash");
+    const [, , , , , , pts, games, ...lines] = cells(academy, "Smash");
     expect(games).toBe("0");
     expect([pts, ...lines]).toEqual(Array(10).fill(NONE));
   });
@@ -362,7 +358,6 @@ describe("coaches (1440-coaches.png)", () => {
       "Coach",
       "Price",
       "Last move",
-      "Form",
       "Owned",
       "Pts",
       "Games",
@@ -376,7 +371,7 @@ describe("coaches (1440-coaches.png)", () => {
     expect(names(out)).toEqual(["kkOma", "Ryu", "Homme", "Ssong", "cvMax", "Score", "Joker", "DanDy", "Edgar", "Mowgli"]);
     expect(out).not.toContain(">Jungle<");
     expect(out).toContain('placeholder="Find a coach"');
-    expect(cells(out, "kkOma")).toEqual(["1", "T1kkOma›", "₩7.0m", "", "Form 11.3", "24% owned", "34", "13", "4–1", "11", "10", "6", "1", "0"]);
+    expect(cells(out, "kkOma")).toEqual(["1", "T1kkOma›", "₩7.0m", "", "24% owned", "34", "13", "4–1", "11", "10", "6", "1", "0"]);
     expect(rowOf(out, "kkOma")).not.toContain("role-icon");
     expect(out).toContain('href="/coach/kkoma"');
   });
@@ -453,7 +448,9 @@ describe("the controls work on the list", () => {
     expect(nextView({ ...START_VIEW, page: 3 }, { team: "GEN" }).page).toBe(1);
     expect(nextView({ ...START_VIEW, page: 1 }, { page: 2 }).page).toBe(2);
     expect(nextView({ ...START_VIEW, sort: "kills" }, { tab: "Coaches" }).sort).toBe("points");
-    expect(nextView({ ...START_VIEW, sort: "form" }, { tab: "Coaches" }).sort).toBe("form");
+    expect(nextView({ ...START_VIEW, sort: "ownedPct" }, { tab: "Coaches" }).sort).toBe("ownedPct");
+    // Form is gone (Craig, 27 Dec 2026): an old address sorted by it opens on points.
+    expect(nextView(START_VIEW, { sort: "form" }).sort).toBe("points");
   });
 
   test("the count beneath, and each row's rank across pages", () => {

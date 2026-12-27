@@ -34,7 +34,7 @@ export const KNOCKOUT_STAGES: readonly string[] = [
   ...new Set(stages.filter((stage) => stage.teamCap !== null && stage.teamCap > settings.squad.teamCap).map((stage) => stage.name)),
 ];
 
-/** The smallest and the biggest price move, up or down, from transfers or form (spec/02, Price moves). */
+/** The smallest and the biggest price move, up or down, from transfers or recent points (spec/02, Price moves). */
 
 /** A player from the season's first prices, as an example names him: `Chovy`, `Gen.G`, `Mid`, and his price. */
 export interface ExamplePlayer {

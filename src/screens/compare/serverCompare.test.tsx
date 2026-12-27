@@ -42,12 +42,12 @@ describe("the page off the server", () => {
   test("two players the address names, each on his card's figures; a figure nobody keeps yet is a dash", async () => {
     const out = await sheetAt("/compare/faker?with=zeus");
     expectInOrder(out, ["T1", "Mid", "Faker", "₩18.5m", "Season", "21", "1st of 3 mids", "v", "5", "1st of 1 tops", "T1", "Top", "Zeus", "₩10.0m", "Change"]);
-    expectInOrder(out, ["9.0", "Form", "0.0", "40%", "Owned", "20%", "Last 3", "Next 3", "8", "1.6", NONE, "Kills", NONE, "0.0", "0"]);
+    expectInOrder(out, ["40%", "Owned", "20%", "Last 3", "Next 3", "8", "1.6", NONE, "Kills", NONE, "0.0", "0"]);
   });
 
   test("a player with no game yet reads dashes, not 0, with no place", async () => {
     const out = await sheetAt("/compare/bdd?with=faker");
-    expectInOrder(out, ["Bdd", "Season", NONE, "v", "21", "1st of 3 mids", NONE, "Form", "9.0", NONE, "Owned", "40%"]);
+    expectInOrder(out, ["Bdd", "Season", NONE, "v", "21", "1st of 3 mids", NONE, "Owned", "40%"]);
   });
 
   test("two coaches, by their teams' codes, the series lines scored", async () => {

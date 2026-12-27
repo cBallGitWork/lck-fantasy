@@ -130,13 +130,13 @@ function Games({ series }: { series: PlayedSeries }) {
 }
 
 /** The two tabs on the band, centred over the spine (What binds 5), and the chosen one's board. `openRow` is the Player stats row that arrives opened. */
-function Boards({ series, live, openOn, openRow }: { series: PlayedSeries; live: boolean; openOn: SeriesTab; openRow?: SlotKey }) {
+function Boards({ series, live, final, openOn, openRow }: { series: PlayedSeries; live: boolean; final: boolean; openOn: SeriesTab; openRow?: SlotKey }) {
   const id = useId();
   const [tab, setTab] = useState<SeriesTab>(openOn);
   return (
     <>
       <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} band />
-      <TabPanel id={id}>{tab === TABS[1] ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} open={openRow} />}</TabPanel>
+      <TabPanel id={id}>{tab === TABS[1] ? <EventsBoard series={series} final={final} /> : <StatsBoard series={series} live={live} open={openRow} />}</TabPanel>
     </>
   );
 }
@@ -176,7 +176,7 @@ function Played({ series, live, final = false, account, openOn = TABS[0], openRo
         }
       />
       <Games series={series} />
-      {series.games.length > 0 && <Boards series={series} live={live} openOn={openOn} openRow={openRow} />}
+      {series.games.length > 0 && <Boards series={series} live={live} final={final} openOn={openOn} openRow={openRow} />}
     </PageFrame>
   );
 }

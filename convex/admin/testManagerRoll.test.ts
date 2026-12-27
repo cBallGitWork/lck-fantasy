@@ -19,7 +19,8 @@ describe("a run's test managers (Craig, 19 Nov 2026 on #400)", () => {
     const january = PLANS.january!;
     expect(testManagerCount(january)).toBe(1000);
     const played = Array.from({ length: 1000 }, (_, n) => competitionsOf(n, january).join("+"));
-    expect(played.filter((c) => c === "LCK+LEC")).toHaveLength(400);
+    // The LEC first: one who plays both is one of its European fans, as January's test is the LEC alone (#1018).
+    expect(played.filter((c) => c === "LEC+LCK")).toHaveLength(400);
     expect(played.filter((c) => c === "LCK")).toHaveLength(300);
     expect(played.filter((c) => c === "LEC")).toHaveLength(300);
     expect(() => competitionsOf(1000, january)).toThrow();

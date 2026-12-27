@@ -66,12 +66,43 @@ export function rosterPrices(
   };
 }
 
-/** `season` with `priced` as its first split's first prices, from its first gameweek, and its line;
- *  every other gameweek's prices and split's line kept. */
-export function withFirstPrices(season: SeasonFile, priced: Pick<ReturnType<typeof rosterPrices>, "picks" | "line" | "teamShares">): SeasonFile {
-  const split = season.splits[0]!.number;
-  const fromGameweek = season.gameweeks.find((gw) => gw.split === split)?.number;
-  if (fromGameweek === undefined) throw new Error(`Split ${split} has no gameweek to price from.`);
+/** `split`'s first gameweek in `season`, refused in words when the file doesn't hold the split or it has no gameweek yet. */
+function firstGameweek(season: SeasonFile, split: number): SeasonFile["gameweeks"][number] {
+  if (!season.splits.some((s) => s.number === split)) {
+    throw new Error(`The ${season.year} season has no split ${split}: it holds ${season.splits.map((s) => s.number).join(" and ")}.`);
+  }
+  const gameweek = season.gameweeks.find((gw) => gw.split === split);
+  if (gameweek === undefined) throw new Error(`Split ${split} has no gameweek to price from.`);
+  return gameweek;
+}
+
+/**
+ * The games `split`'s first prices run on, last season first, from `gamesByYear` (each year's games).
+ * A season's first split is priced on the two years before it; a later split, as the sim's are, on
+ * the season's split before it as last season, then last year (spec/02, Price moves: each split set
+ * like the first; spec/15, The sim). A year `gamesByYear` doesn't hold is refused in words.
+ */
+export function splitPast(season: SeasonFile, split: number, gamesByYear: Readonly<Record<number, readonly OeGame[] | undefined>>): (readonly OeGame[])[] {
+  const from = firstGameweek(season, split);
+  const i = season.splits.findIndex((s) => s.number === split);
+  const years = i === 0 ? [season.year - 1, season.year - 2] : [season.year, season.year - 1];
+  const missing = years.filter((year) => gamesByYear[year] === undefined);
+  if (missing.length > 0) throw new Error(`No games for ${missing.join(" and ")}: add the year's Oracle's Elixir file to data/ and its tests/support loader.`);
+  const [last, before] = years.map((year) => gamesByYear[year]!) as [readonly OeGame[], readonly OeGame[]];
+  if (i === 0) return [last, before];
+  const start = Date.parse(firstGameweek(season, season.splits[i - 1]!.number).deadline);
+  const end = Date.parse(from.deadline);
+  return [last.filter((g) => g.startedAt >= start && g.startedAt < end), before];
+}
+
+/** `season` with `priced` as `split`'s first prices (its first split by default), from its first
+ *  gameweek, and its line; every other gameweek's prices and split's line kept. */
+export function withFirstPrices(
+  season: SeasonFile,
+  priced: Pick<ReturnType<typeof rosterPrices>, "picks" | "line" | "teamShares">,
+  split: number = season.splits[0]!.number,
+): SeasonFile {
+  const fromGameweek = firstGameweek(season, split).number;
   const byGameweek = (a: { fromGameweek: number }, b: { fromGameweek: number }) => a.fromGameweek - b.fromGameweek;
   return {
     ...season,

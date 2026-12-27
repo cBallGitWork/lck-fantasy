@@ -114,9 +114,10 @@ describe("the list", () => {
 
 describe("a table", () => {
   test("spec/08: tabs are the season and each split in the season's data", () => {
-    expect(SERVER_TABS.tabs).toEqual([HEADS.season, "Split 1"]);
+    expect(SERVER_TABS.tabs).toEqual([HEADS.season, "LCK Cup", "Split 1"]);
     expect(splitOf(HEADS.season)).toBeUndefined();
-    expect(splitOf("Split 1")).toBe(1);
+    expect(splitOf("LCK Cup")).toBe(1);
+    expect(splitOf("Split 1")).toBe(2);
     expect(() => splitOf("Split 9")).toThrow();
   });
 

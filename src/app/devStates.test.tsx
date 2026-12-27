@@ -78,7 +78,7 @@ const KEY: Record<string, string> = {
   "series/events": "Coaches",
   "series/f21": "Gen.G",
   "series/live": "Not final",
-  "series/next": "Best of 3 · Split 1 · Week 4",
+  "series/next": "Best of 3 · LCK Cup · Week 4",
   "compare/compare": "Chovy",
   "compare/pick": 'placeholder="Find a player"',
   "compare/coaches": "Ryu",

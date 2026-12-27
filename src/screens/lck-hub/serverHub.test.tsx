@@ -122,7 +122,7 @@ describe("the page", () => {
 
   test("a visitor sees the season's own weeks, counting down by the sim's clock, and none of the made-up ones", async () => {
     const out = await page();
-    expectInOrder(out, ["Split 1", "Wed 8:45am", "5d 23h 45m", "Rounds 1-2", "Road to MSI", "Week 1", "1–5 Apr · Best of 3", "0–1", "BRO", "9:00am", "T1", "1–0"]);
+    expectInOrder(out, ["LCK Cup", "Wed 8:45am", "5d 23h 45m", "Rounds 1-2", "Road to MSI", "Week 1", "1–5 Apr · Best of 3", "0–1", "BRO", "9:00am", "T1", "1–0"]);
     expect(out).not.toContain("Baron group");
     expect(out).not.toContain("Sheep Esports");
   });

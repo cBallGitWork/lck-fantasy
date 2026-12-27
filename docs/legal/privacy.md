@@ -6,7 +6,7 @@ Words in [brackets] are placeholders.
 
 ---
 
-**Who we are.** Flol is a free fantasy game for the LCK, run by [owner's name], [country]. Write
+**Who we are.** Flol is a free fantasy game for the LCK and the LEC, run by [owner's name], [country]. Write
 to [privacy email] about anything here.
 
 **What we keep.**

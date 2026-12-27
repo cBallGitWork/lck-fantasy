@@ -30,6 +30,14 @@ test("a page error is an open admin alert naming its page", async () => {
   expect((await stored(t))[0]!.closedAt).toBeUndefined();
 });
 
+test("a page error is dated in UTC, not a league's zone (#1018)", async () => {
+  const t = convexTest(schema, modules);
+  // 23:30 UTC on 15 Jan is already the 16th in Seoul: its day ends at midnight UTC.
+  vi.setSystemTime(Date.UTC(2027, 0, 15, 23, 30));
+  await t.mutation(report, { page: "/lec/points", error: "TypeError: x is undefined" });
+  expect((await stored(t))[0]!.matchDayEnd).toBe(Date.UTC(2027, 0, 16));
+});
+
 test("a long error and page are cut short", async () => {
   const t = convexTest(schema, modules);
   await t.mutation(report, { page: "/p".repeat(MAX_PAGE_LENGTH), error: "e".repeat(MAX_ERROR_LENGTH * 2) });

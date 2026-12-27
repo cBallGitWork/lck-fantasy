@@ -8,8 +8,8 @@ import { raiseAlert, type AlertHome } from "./alerts";
 import { now } from "./clock";
 
 /** Where a page error belongs: no competition, so a region of its own, emailing at most once a day,
- *  its day read in the LCK's home zone. */
-export const PAGE_ERROR_HOME: AlertHome = { region: "site", timeZone: "Asia/Seoul" };
+ *  its day read in UTC, no league's zone, as a site may hold the LEC alone (#1018). */
+export const PAGE_ERROR_HOME: AlertHome = { region: "site", timeZone: "UTC" };
 /** Page errors stored in any hour; past it they are dropped until the hour moves on. A broken page
  *  every manager opens says so in its first few, so more is noise and writes. */
 export const PAGE_ERRORS_PER_HOUR = 20;

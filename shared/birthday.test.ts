@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import rosters from "../data/lck/rosters-2027.json";
-import { BIRTHDAYS, birthdayInWeek, birthdaysInWeek, birthdayWeekAt, hasBirthday } from "./birthday";
+import { BIRTHDAYS, birthdayInWeek, birthdaysOf, birthdaysInWeek, birthdayWeekAt, hasBirthday } from "./birthday";
 import { REGION, SEASON_DATA } from "./region";
 
 const SEOUL = "Asia/Seoul";
@@ -30,6 +30,26 @@ test("birthdays come with the player data: the competition's file, by handle, an
   expect(BIRTHDAYS.Faker).toBe("1996-05-07");
   expect(BIRTHDAYS.Ssong).toBeUndefined();
   expect(birthdaysInWeek({ Faker: "1996-05-07", Kiin: "1999-05-28" }, Date.parse("2027-05-05T07:45:00Z"), Date.parse("2027-05-12T07:45:00Z"), SEOUL)).toEqual(new Set(["Faker"]));
+});
+
+test("a birthday is the player's own region's: the LEC has no file, so no LEC player has one, nor takes an LCK player's (#1018)", () => {
+  expect(birthdaysOf("lck")).toBe(BIRTHDAYS);
+  expect(birthdaysOf("lec")).toEqual({});
+});
+
+test("on a site holding the LEC alone, nobody has a cake, Faker's name or not (#1018)", async () => {
+  vi.resetModules();
+  vi.stubGlobal("location", { pathname: "/lec/stats" });
+  vi.stubGlobal("__FLOL_REGIONS__", "lec");
+  try {
+    const lec = await import("./birthday");
+    expect(lec.BIRTHDAYS).toEqual({});
+    const deadlines = (await import("./region")).SEASON_DATA.gameweeks.map((week) => Date.parse(week.deadline));
+    for (const deadline of deadlines) expect(lec.hasBirthday("Faker", deadline)).toBe(false);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  }
 });
 
 test("every first-team player in the 2027 rosters has a birthday, under the name the rosters give him", () => {

@@ -39,7 +39,7 @@ export async function receiverOf(ctx: QueryCtx, found: FoundSeason, sender: Doc<
   const last = gameweeks.filter((one) => one.state === "final").at(-1);
   const week = last === undefined ? null : await weekOf(ctx, found, gameweeks, entry, last);
   const leagues = week === null ? { topOf: [], bottomOf: [] } : await sharedPlaces(ctx, sender, entry, last!.number);
-  return { team: entry.teamName, week, leagues };
+  return { team: entry.teamName, currency: found.competition.currency, week, leagues };
 }
 
 async function weekOf(ctx: QueryCtx, { season, competition }: FoundSeason, gameweeks: readonly SettledGameweek[], entry: Doc<"entries">, { number: gameweek, runsUnder }: SettledGameweek): Promise<ReceiverWeek | null> {

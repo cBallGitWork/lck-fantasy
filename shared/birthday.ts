@@ -1,14 +1,21 @@
 // Birthday week (spec/13): in the gameweek of a player's birthday, a cake by his name everywhere and
 // a banner on his card. Looks only, no points. Birthdays come with the player data.
 
-import birthdays from "../data/lck/birthdays.json";
+import lckBirthdays from "../data/lck/birthdays.json";
 import { currentGameweek } from "../convex/leagues/membership";
-import { REGION, SEASON_DATA } from "./region";
+import { REGION, REGION_KEY, SEASON_DATA, type RegionKey } from "./region";
 import { MS_PER_WEEK } from "./time";
 import { zoneDate } from "./zone";
 
-/** Each rostered player's and coach's birthday, `YYYY-MM-DD`, by handle; one with none has no cake. */
-export const BIRTHDAYS: Readonly<Record<string, string>> = birthdays.birthdays;
+/** Each region's birthdays file, data/<region>/birthdays.json. The LEC has none yet: no source is linked (#1018). */
+const BIRTHDAY_FILES: Partial<Record<RegionKey, { birthdays: Record<string, string> }>> = { lck: lckBirthdays };
+
+/** A region's rostered players' and coaches' birthdays, `YYYY-MM-DD`, by handle, from its own file, so a handle in
+ *  another region never takes them; a region with no file has none. */
+export const birthdaysOf = (region: RegionKey): Readonly<Record<string, string>> => BIRTHDAY_FILES[region]?.birthdays ?? {};
+
+/** The region's birthdays, by handle; one with none has no cake. */
+export const BIRTHDAYS = birthdaysOf(REGION_KEY);
 
 /**
  * Whether `birthdate`'s day falls in the gameweek from its deadline (`from`) to the next (`to`), each

@@ -24,6 +24,9 @@ export interface RegionHalf {
 /** A profile's address in a region: `/lec/manager/<entry>`. A region's look is set as its page loads, so it is a page's address, never the router's. */
 export const profileIn = (region: Pick<SiteRegion, "address">, entry: string) => `${region.address}${PATHS.profile.replace("$managerId", entry)}`;
 
+/** The regions this site opens and the one shown: the page's own, but for a test. */
+type Where = { site?: readonly SiteRegion[]; shown?: string };
+
 /** The manager's teams in the regions this site opens, in the site's order. */
 function played(regions: readonly ManagerRegion[], site: readonly SiteRegion[]) {
   return site.flatMap((region) => {
@@ -40,7 +43,7 @@ export function halvesOf(
   regions: readonly ManagerRegion[],
   here: Standing,
   tableOf: (league: string) => Standings | null | undefined,
-  { site = SITE_REGIONS, shown = REGION_KEY }: { site?: readonly SiteRegion[]; shown?: string } = {},
+  { site = SITE_REGIONS, shown = REGION_KEY }: Where = {},
 ): RegionHalf[] | undefined {
   const teams = played(regions, site);
   if (teams.length < 2) return undefined;
@@ -54,12 +57,12 @@ export function halvesOf(
 }
 
 /** Each other region's Overall, as the tables read them. */
-export const otherOveralls = (regions: readonly ManagerRegion[] | undefined, { site = SITE_REGIONS, shown = REGION_KEY } = {}) =>
+export const otherOveralls = (regions: readonly ManagerRegion[] | undefined, { site = SITE_REGIONS, shown = REGION_KEY }: Where = {}) =>
   played(regions ?? [], site).flatMap(({ region, team }) => (region.key === shown || team.overall === null ? [] : [{ id: team.overall, season: region.season }]));
 
 /** Where a manager with no team in the region shown opens: their team in another this site opens (spec/16: from the LCK,
  *  an LEC-only manager opens on their LEC team). None where they play none. */
-export function openedElsewhere(regions: readonly ManagerRegion[], { site = SITE_REGIONS, shown = REGION_KEY } = {}): string | undefined {
+export function openedElsewhere(regions: readonly ManagerRegion[], { site = SITE_REGIONS, shown = REGION_KEY }: Where = {}): string | undefined {
   const other = played(regions, site).find(({ region }) => region.key !== shown);
   return other && profileIn(other.region, other.team.entry);
 }

@@ -7,6 +7,7 @@ import type { AlertCounts } from "../../../convex/admin/alerts";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { CheerLine } from "../../../convex/following/lines";
 import type { SimState } from "../../../convex/admin/sim";
+import type { TopUps } from "../../../convex/admin/topUps";
 import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import { ConvexProvider, type ConvexReactClient } from "convex/react";
 import { getFunctionName } from "convex/server";
@@ -23,12 +24,14 @@ const ZONE = "Europe/London";
 
 const NO_ALERTS = Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as AlertCounts;
 
-const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, report: Read<SeasonReport> = undefined, lines: Read<CheerLine[]> = []) => (
+const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, report: Read<SeasonReport> = undefined, lines: Read<CheerLine[]> = [], topUps: Read<TopUps> = undefined) => (
   <AdminPage
     sim={sim}
     alerts={alerts}
     report={report}
     lines={lines}
+    topUps={topUps}
+    onTopUp={() => Promise.reject(new Error("untopped"))}
     onDrafts={() => Promise.reject(new Error("unloaded"))}
     onAdd={() => Promise.reject(new Error("unadded"))}
     onApprove={() => Promise.reject(new Error("unapproved"))}
@@ -223,11 +226,12 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "admin/alerts:alertList": [],
       "admin/seasonReport:seasonReport": undefined,
       "following/lineStore:adminLines": [],
+      "admin/topUps:topUps": undefined,
     });
     const out = text(opened(client));
     for (const tab of TABS) expect(out).toContain(TAB_NAMES[tab]);
     expect(out).toContain(WORDS.simDate);
-    expect(counted.reads).toBe(4);
+    expect(counted.reads).toBe(5);
   });
 
   test("an account that isn't an admin renders once, not in a loop", () => {
@@ -237,9 +241,10 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "admin/alerts:alertList": wrong,
       "admin/seasonReport:seasonReport": wrong,
       "following/lineStore:adminLines": wrong,
+      "admin/topUps:topUps": wrong,
     });
     expect(() => html(opened(client))).not.toThrow();
-    expect(counted.reads).toBe(4);
+    expect(counted.reads).toBe(5);
   });
 });
 

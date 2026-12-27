@@ -26,7 +26,10 @@ export function landingRegion(kept: RegionKey | null, withTeam: readonly RegionK
   return kept ?? regions.find((key) => withTeam.includes(key)) ?? regions[0];
 }
 
-/** Sends a signed-in manager on to their region, loading its page. A read that fails is thrown, for the page's error. */
+/**
+ * Sends a signed-in manager on to their region, loading its page. A read that fails is thrown, for the page's error. A read
+ * still undefined is a Convex query not yet answered: Convex retries it while the connection is down, as on every page.
+ */
 function ToLastRegion() {
   const kept = keptRegion();
   // Whether each region holds the manager's team, read only where this browser kept none.
@@ -53,6 +56,7 @@ function useServerWeek({ key, season }: SiteRegion): WeekRead {
   return {
     week: weekOn(read.split, weekName(read.gameweek, siteSeasonOf(key))),
     deadline: { local: momentIn(read.deadline, zone), countdown: due.countdown },
+    // A series missing a team is a knockout slot not yet filled: it shows once both teams are known.
     series: [...schedule]
       .sort((a, b) => a.startsAt - b.startsAt)
       .flatMap(({ id, teams: [home, away], startsAt, bestOf }) => (home && away ? [{ id, when: momentIn(startsAt, zone), teams: [home, away] as const, bestOf }] : [])),

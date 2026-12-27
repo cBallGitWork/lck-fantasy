@@ -1,10 +1,12 @@
 import type { CSSProperties } from "react";
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BuffIcon, FinalTag, Flag, GoLink, GoWord, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, weekOfSeason, WeekStep } from "../../parts";
+import { Backdrop, BuffIcon, Crest, FinalTag, Flag, GoLink, GoWord, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, weekOfSeason, WeekStep } from "../../parts";
 import { managerWeekGo } from "../../paths";
 import { buffEffect } from "./buffs";
 import type { FollowState, PointsWeek, ProfileManager } from "./fixtures";
-import { FOLLOW_LABEL, WORDS } from "./words";
+import type { RegionHalf } from "./regions";
+import "./regions.css";
+import { FOLLOW_LABEL, ROW_ARROW, WORDS } from "./words";
 
 /**
  * The team's name, as large as fits its line and never cut (What binds 2): the head's size, or the size at which its
@@ -27,6 +29,42 @@ export function FollowKey({ follow, onFollow }: { follow: FollowState; onFollow:
     </MainAction>
   ) : (
     <OutlinedKey onClick={onFollow}>{FOLLOW_LABEL[follow]}</OutlinedKey>
+  );
+}
+
+/**
+ * A two-region manager's halves, in place of the one Overall line (spec/16; approved/regions/profile-top.html): each
+ * region's name, its favourite team's crest and team, and its Overall. They are the top's tabs: the region shown is
+ * underlined, the other quiet with `›`, and opens the manager's page in that region, its look and address.
+ */
+function RegionHalves({ halves }: { halves: readonly RegionHalf[] }) {
+  return (
+    <nav className="profile__regions" aria-label={WORDS.regions}>
+      {halves.map((half) => {
+        const body = (
+          <>
+            <span className="profile__region-name">
+              {half.name}
+              {half.href && <span aria-hidden="true"> {ROW_ARROW}</span>}
+            </span>
+            <span className="profile__region-team">
+              <Crest team={half.favouriteTeam} />
+              {half.team}
+            </span>
+            <OverallLine standing={half.overall} compact />
+          </>
+        );
+        return half.href ? (
+          <a key={half.key} href={half.href} className="profile__region">
+            {body}
+          </a>
+        ) : (
+          <div key={half.key} className="profile__region profile__region--on" aria-current="page">
+            {body}
+          </div>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -113,7 +151,7 @@ export function ProfileHead({
             </span>
           </h1>
         </div>
-        <OverallLine standing={manager.overall} className="profile__overall" />
+        {manager.regions ? <RegionHalves halves={manager.regions} /> : <OverallLine standing={manager.overall} className="profile__overall" />}
       </div>
       <div className="profile__figures">
         {week && <WeekFigures week={week} {...steps} />}

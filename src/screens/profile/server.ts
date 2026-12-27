@@ -2,6 +2,7 @@
 // own code, as Points scores yours. Pure, so it is tested without a deployment.
 import type { FollowRefusal } from "../../../convex/following/page";
 import type { ManagerProfile, ProfileSwap, ProfileTransfers } from "../../../convex/profile/page";
+import type { ManagerRegion } from "../../../convex/profile/regions";
 import { WON_PER_M } from "../../../shared/money";
 import type { TeamCode } from "../../fixtures/week3";
 import { momentIn, refusalLine, seriesResult, type CheerKind } from "../../parts";
@@ -13,6 +14,7 @@ import { pageId } from "../../server/week";
 import { headFigures, type WeekFigures } from "../../server/weekFigures";
 import type { Standings } from "../../../convex/leagues/standings";
 import type { FollowState, HistoryRow, PickSeries, PointsWeek, ProfileData, ProfilePick, Transfer, TransferWeek } from "./fixtures";
+import { halvesOf } from "./regions";
 import { followCapped, transfersCost, WORDS } from "./words";
 
 /** What the page is drawn from; the shown week's reads are undefined while they load. */
@@ -25,6 +27,8 @@ export interface ProfileReads {
   figures: WeekFigures | null | undefined;
   cheers: readonly { kind: CheerKind; text: string; from: string }[] | undefined;
   tableOf: (league: string) => Standings | null | undefined;
+  /** Each region the manager plays, for the top's halves; undefined while it loads. */
+  regions?: readonly ManagerRegion[];
   zone: string;
 }
 
@@ -34,12 +38,14 @@ export const refusedLine = (refusal: FollowRefusal) => (refusal.rule === "follow
 const inM = (won: number | null) => (won === null ? undefined : won / WON_PER_M);
 
 export function dataOf(reads: ProfileReads): Omit<ProfileData, "currentWeek"> {
-  const { profile, follow, tableOf, zone } = reads;
+  const { profile, follow, tableOf, regions, zone } = reads;
   const overall = profile.leagues.find(({ kind }) => kind === "overall");
   const table = overall && tableOf(overall.id);
   const row = rowOf(table, profile.entry);
+  const standing = { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null };
+  const halves = regions && halvesOf(regions, standing, tableOf);
   return {
-    manager: { id: profile.entry, team: profile.team, country: profile.country, follow, overall: { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null } },
+    manager: { id: profile.entry, team: profile.team, country: profile.country, follow, overall: standing, ...(halves && { regions: halves }) },
     weeks: profile.weeks.map((week) => weekOf(week, reads)),
     history: historyOf(profile, row),
     buffsLeft: profile.buffsLeft,

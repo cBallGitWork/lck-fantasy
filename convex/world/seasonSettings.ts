@@ -65,6 +65,10 @@ export const seasonSettings = v.object({
     loadingMinutes: v.optional(v.number()),
   }),
   carryMultiplier: v.number(),
+  /** How many minutes before its week's first series a gameweek's deadline falls; a moved first series
+   *  takes its week's deadline with it (spec/10, Gameweeks). Missing, as on a season stored before it, a
+   *  moved series leaves its deadline put; loading data/<region> sets it. */
+  deadlineMinutesBefore: v.optional(v.number()),
   /** Each buff, its multiplier where its effect has one, and how many a manager gets per split (spec/06). */
   buffs: v.array(v.object({ name: v.string(), effect: literals(BUFF_EFFECTS), multiplier: v.optional(v.number()), perSplit: v.number() })),
   teamNameMaxLength: v.number(),

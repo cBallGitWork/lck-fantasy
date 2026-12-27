@@ -19,10 +19,10 @@ import { teamCodesOf } from "../world/teams";
 /** Why a Save was refused, for the page to say: nobody signed in or no team in the season, a team name sign-up
  *  wouldn't take, a zone that doesn't exist, a favourite team or country past its lock, or the write limit. */
 export type SettingsRefusal =
-  | { rule: "signedOut" | "noTeam" | "noName" }
+  | { rule: "signedOut" | "noTeam" | "noName" | "favouriteTeamFixed" | "countryFixed" | "noCountry" }
   | { rule: "nameTooLong"; max: number }
   | { rule: "unknownZone"; zone: string }
-  | Extract<LeagueRefusal, { rule: "favouriteTeamFixed" | "countryFixed" | "noCountry" | "unknownTeam" | "unknownCountry" }>
+  | Extract<LeagueRefusal, { rule: "unknownTeam" | "unknownCountry" }>
   | WriteRefusal;
 
 const refuseSettings = refuse<SettingsRefusal>;

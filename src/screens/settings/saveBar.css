@@ -64,7 +64,7 @@ footer.settings__foot {
 .settings__save-refused {
   padding-inline: max(var(--s-7), calc((100% - var(--m-page)) / 2 + var(--s-7)));
 }
-.page-frame:has(.settings__save-refused) + footer.settings__foot {
+footer.settings__foot--refused {
   margin-bottom: calc(var(--m-settings-save-bar) + var(--m-target-phone));
 }
 
@@ -120,5 +120,8 @@ footer.settings__foot {
   }
   footer.settings__foot {
     margin-bottom: var(--m-settings-save-bar-phone);
+  }
+  footer.settings__foot--refused {
+    margin-bottom: calc(var(--m-settings-save-bar-phone) + var(--m-target-phone));
   }
 }

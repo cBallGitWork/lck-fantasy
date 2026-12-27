@@ -93,7 +93,7 @@ export function SettingsPage(props: SettingsProps) {
   );
   const tabsId = useId();
   return (
-    <PageFrame screen="settings" account={saved.teamName} accountOn flush footMore={WORDS.privacyEmail} {...(changed.length > 0 ? { footClassName: "settings__foot" } : {})}>
+    <PageFrame screen="settings" account={saved.teamName} accountOn flush footMore={WORDS.privacyEmail} {...(changed.length > 0 ? { footClassName: refused === undefined ? "settings__foot" : "settings__foot settings__foot--refused" } : {})}>
       <header className="settings__head">
         <h1 className="settings__title">{WORDS.title}</h1>
       </header>

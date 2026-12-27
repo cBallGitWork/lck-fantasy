@@ -4,6 +4,7 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { REGION, REGION_SEASON } from "../../../shared/region";
+import { academyOf } from "../../fixtures/competition";
 import { momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame } from "../../server/liveWeek";
@@ -101,17 +102,22 @@ function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row
   };
 }
 
-/** A team's roster, in role order and the dearest first in a role, its coach last. The game has no academy players yet. */
-const rosterOf = ({ team, picks }: Rosters[number]): TeamRosters => ({
-  team,
-  lck: {
-    name: team,
-    league: REGION.name,
-    members: picks
-      .map((pick) => ({ id: pageId(pick), name: pick.name, role: RIFT_SLOT_OF[pick.role], priceWon: pick.won }))
-      .sort((a, b) => PERSON_ROLES.indexOf(a.role) - PERSON_ROLES.indexOf(b.role) || b.priceWon - a.priceWon),
-  },
-});
+/** Some of a team's picks in role order, the dearest first in a role, the coach last. */
+const membersOf = (picks: Rosters[number]["picks"]) =>
+  picks
+    .map((pick) => ({ id: pageId(pick), name: pick.name, role: RIFT_SLOT_OF[pick.role], priceWon: pick.won }))
+    .sort((a, b) => PERSON_ROLES.indexOf(a.role) - PERSON_ROLES.indexOf(b.role) || b.priceWon - a.priceWon);
+
+/** A team's roster, and its academy's beside it where the team has academy players and the region's teams file names its academy (spec/12, Teams). */
+function rosterOf({ team, picks }: Rosters[number]): TeamRosters {
+  const academy = academyOf(team);
+  const academyPicks = academy === undefined ? [] : picks.filter((pick) => pick.academy === true);
+  return {
+    team,
+    lck: { name: team, league: REGION.name, members: membersOf(picks.filter((pick) => !academyPicks.includes(pick))) },
+    ...(academy && academyPicks.length > 0 && { academy: { ...academy, members: membersOf(academyPicks) } }),
+  };
+}
 
 /** The page's data at `now`, its times in `zone`. No news source is read yet, so the headlines hide (#116). */
 export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string): LckHubData {

@@ -101,10 +101,12 @@ export function regionOf({ competition: { name, timeZone, currency }, year }: Re
 
 export const REGION = regionOf(season);
 
-/** Every region this site opens, in its order, each with its name and address: the top bar's switcher. */
+/** Every region this site opens, in its order, each with its name and address (the top bar's switcher), its season as
+ *  the server's calls name it and its Overall's tier cut-offs (a two-region profile's halves). */
 export const SITE_REGIONS = site.regions.map((key) => {
-  const { name, address: home } = regionOf(seasonOf(key, site.year).data);
-  return { key, name, address: home };
+  const { data } = seasonOf(key, site.year);
+  const { name, address: home } = regionOf(data);
+  return { key, name, address: home, season: { competition: name, year: data.year }, tierCutoffs: data.settings.tierCutoffs as readonly TierCutoff[] };
 });
 
 /** What every page's address starts with: the region's own (`/lec`). Nothing where there is no address. */

@@ -20,6 +20,8 @@ export const FOLLOW_LABEL: Record<Exclude<FollowState, "self">, string> = { foll
 export const WORDS = {
   /** The tab list's name, for a reader. */
   profile: "Profile",
+  /** A two-region manager's halves, for a reader (spec/16). */
+  regions: "Regions",
   leagues: "Leagues",
   /** The week's cheers and jeers, under the bench; and its one line in a week with none (spec/14). */
   cheers: CHEERS_RECEIVED,

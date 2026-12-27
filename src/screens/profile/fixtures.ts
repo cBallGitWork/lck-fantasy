@@ -10,6 +10,7 @@ import { overallTierOf } from "../../fixtures/myLeagues";
 import { result, type CheerKind, type Standing } from "../../parts";
 import type { Tier } from "../../../convex/leagues/tiers";
 import { isBench, type Mark, type RoleKey, type SlotKey, type SquadSlot } from "../../rift";
+import type { RegionHalf } from "./regions";
 
 /** Whether you follow the manager; `self` is your own profile, which has no key. */
 export type FollowState = "following" | "follow" | "requested" | "self";
@@ -27,6 +28,8 @@ export interface ProfileManager {
   follow: FollowState;
   /** Overall as a LoL tier, by the team name (spec/08): the tier, its rank and move. */
   overall: Standing;
+  /** A half for each region a manager plays in two (spec/16); none for one region. */
+  regions?: RegionHalf[];
 }
 
 interface ProfilePlayer {

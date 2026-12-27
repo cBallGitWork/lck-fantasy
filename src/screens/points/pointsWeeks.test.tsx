@@ -56,7 +56,7 @@ test("a final week says Final once, beside the total (Craig, 16 Nov 2026): no No
     const data = week(n);
     expect(data.final).toBe(true);
     const out = text(<PointsPage data={data} />);
-    expect(out).toContain(`Split 1 Week ${n}`);
+    expect(out).toContain(`LCK Cup Week ${n}`);
     expect(out.match(/Final/g)).toHaveLength(1);
     // On the filled chip, in capitals by its type (What binds 2).
     expect(html(<PointsPage data={data} />)).toContain('<span class="tag tag--chip">Final</span>');

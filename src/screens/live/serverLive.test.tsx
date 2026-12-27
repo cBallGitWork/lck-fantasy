@@ -67,7 +67,7 @@ describe("the panel", () => {
 test("the next series: its day in full, its time and what is left; one in a later gameweek has no week", () => {
   const next = { id: "m1", startsAt: FRIDAY, teams: ["GEN", "DK"] as [string, string], bestOf: 3 };
   expect(nextSeries(next, MY_WEEK, "Europe/London", FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
-    home: "GEN", away: "DK", day: "Friday", stage: "Split 1 Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
+    home: "GEN", away: "DK", day: "Friday", stage: "LCK Cup Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
   });
   expect(nextSeries(next, undefined, "Europe/London", FRIDAY + MS_PER_DAY)).toMatchObject({ stage: undefined, countdown: { days: 0, hours: 0, minutes: 0 } });
 });
@@ -102,7 +102,7 @@ describe("the page", () => {
     server.live = [read("x2", 3, false)];
     server.schedule = { 3: [LISTED] };
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "Split 1 Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "Wed v HLE 2–1", "13", "9 × 1.5"]);
+    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "Wed v HLE 2–1", "13", "9 × 1.5"]);
     expect(out).not.toContain(WORDS.downTitle);
     expect(out).not.toContain("kkOma");
     server.figures = null;
@@ -136,7 +136,7 @@ describe("the page", () => {
 
   test("nothing live: the next series and its countdown on the sim's clock, and the last one played", async () => {
     server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
-    expectInOrder(await page(), ["KT", "2–0", "DNS", "Not final", WORDS.lastSeries, "Next", "Friday", "Split 1 Week 3", "GEN", "DK", "1h30m"]);
+    expectInOrder(await page(), ["KT", "2–0", "DNS", "Not final", WORDS.lastSeries, "Next", "Friday", "LCK Cup Week 3", "GEN", "DK", "1h30m"]);
   });
 
   test("the week's series all played: the next gameweek's first", async () => {

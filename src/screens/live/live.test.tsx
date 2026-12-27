@@ -22,7 +22,7 @@ const REST = [
   "HLE Delight", "Wed v T1 1–2 · Sat v GEN 1–2", "9",
 ];
 // The head (What binds 2 and 3): the name and week, the scorebug, then your week with Average and Highest either side.
-const HEAD = ["Live", "Split 1 Week 3", "T1", "1–0", "DK", "Live", "Game 2 · Best of 3", "Average", "74", "Your week", "94", "Not final", "Highest ›", "110"];
+const HEAD = ["Live", "LCK Cup Week 3", "T1", "1–0", "DK", "Live", "Game 2 · Best of 3", "Average", "74", "Your week", "94", "Not final", "Highest ›", "110"];
 
 describe("a series live", () => {
   const out = text(<LiveNow {...LIVE_NOW} picker={picker} />);
@@ -171,9 +171,9 @@ describe("nothing live", () => {
 
   test("the scorebug shows the last series as final, the stream's place the next series and its countdown, and the week is final", () => {
     expectInOrder(out, [
-      "Live", "Split 1 Week 3", "T1", "2–0", "DK", "Final", "Last series · Saturday · Best of 3",
+      "Live", "LCK Cup Week 3", "T1", "2–0", "DK", "Final", "Last series · Saturday · Best of 3",
       "Average", "79", "Your week", "109", "Final", "Highest ›", "128",
-      "Next · Sunday · Split 1 Week 3 · Best of 3", "KRXvBRO", "8:00am", "1h20m",
+      "Next · Sunday · LCK Cup Week 3 · Best of 3", "KRXvBRO", "8:00am", "1h20m",
       "T1 Faker", "G1 4 · G2 6", "33", "22 × 1.5",
       "DK Siwoo", "G1 2 · G2 2", "9",
       "T1 kkOma", "G1 2 · G2 3 · won +3", "16",

@@ -154,11 +154,11 @@ export function overallSplits(settings: { overallSplits?: boolean }): boolean {
 export type OverallGroup = "legend" | "rise";
 
 /** Where a season's Overall splits: the split whose table makes the groups, its first, and the split they
- *  play in, its second (spec/08: "Split the global league from split 1 into legend and rise"). Null where
- *  Overall stays whole, or the season has one split. */
-export function groupedSplits(season: { splits: readonly { number: number }[]; settings: { overallSplits?: boolean } }): { from: number; grouped: number } | null {
+ *  play in, its second (spec/08: "Split the global league from split 1 into legend and rise"), a closed
+ *  test's split, the LCK Cup's, left out. Null where Overall stays whole, or the season has one such split. */
+export function groupedSplits(season: { splits: readonly { number: number; closedTest?: boolean }[]; settings: { overallSplits?: boolean } }): { from: number; grouped: number } | null {
   if (!overallSplits(season.settings)) return null;
-  const [first, second] = season.splits.map((split) => split.number).sort((a, b) => a - b);
+  const [first, second] = season.splits.filter((split) => split.closedTest !== true).map((split) => split.number).sort((a, b) => a - b);
   return first !== undefined && second !== undefined ? { from: first, grouped: second } : null;
 }
 

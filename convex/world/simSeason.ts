@@ -26,6 +26,8 @@ interface SimPlan {
   live: { pollSeconds: number; replaySeconds: number };
   /** Each series is final as soon as a press has played it (spec/15, The clock), as the clock stops at midnight. */
   settled: { finalAfterHours: number };
+  /** Whether anyone may sign up, over the season's: the sim's stays open while 2027's Cup is a closed test. */
+  signUpOpen: boolean;
   /** Buffs the sim plays over the season's: Limitless, which goes live once it has been played here clean (spec/06). */
   buffs: SeasonFile["settings"]["buffs"];
   /** Each stage with its source: the file's `split`, and whether its `playoffs` column is 1. */
@@ -84,7 +86,7 @@ export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear:
       state: "toCome" as const,
       stage: s.name,
     }));
-  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live }, settled: { ...base.settings.settled, ...plan.settled }, buffs: [...base.settings.buffs, ...plan.buffs] };
+  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live }, settled: { ...base.settings.settled, ...plan.settled }, signUpOpen: plan.signUpOpen, buffs: [...base.settings.buffs, ...plan.buffs] };
   const ids = simIds(plan.league);
   const gamesOf = (splitNumber: number) => games.filter((g) => stageOf(plan, g.teams[0].raw)?.split === splitNumber);
   const priced = plan.splits.map(({ number }, i) => ({

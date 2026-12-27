@@ -51,7 +51,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       "LCK",
       "Log in ›",
       "Pick your squad",
-      "Split 1 Week 4",
+      "LCK Cup Week 4",
       "Deadline Wed 7:45am",
       "Your team",
       "Picked 0 / 9",
@@ -130,7 +130,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const markup = html(<FrontDoor {...props} />);
     const head = markup.slice(markup.indexOf('<header class="pick-team-signed-out__head"'), markup.indexOf("</header>"));
     expect(head).toContain('class="backdrop pick-team-signed-out__backdrop"');
-    expectInOrder(plain(head), ["Pick your squad", "Split 1 Week 4", "Deadline", "Wed 7:45am", WEEK.deadline.countdown]);
+    expectInOrder(plain(head), ["Pick your squad", "LCK Cup Week 4", "Deadline", "Wed 7:45am", WEEK.deadline.countdown]);
     expect(WEEK.deadline.countdown).toMatch(/^(\d+d )?\d+h \d+m$/);
     expect(markup.match(/[가-힣]/)).toBeNull();
     // With no countdown to show, as once the season's last deadline has passed, the day and time stand alone.

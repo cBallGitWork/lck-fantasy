@@ -1,10 +1,10 @@
 {
-  "note": "The LCK's 2027 season: its settings, Split 1's gameweeks and every pick's price in won. The gameweeks are made up until the 2027 fixtures are out (spec/10), the settings are spec/01-10's. The first prices and their line are the formula's on data/lck/rosters-2027.json, on 2026 and 2025, written by `npm run prices:first` (spec/02, First prices): Craig edits any price here and prices each rookie it names, before the competition opens. convex/world/season.ts loads it; a rerun updates in place.",
+  "note": "The LCK's 2027 season: its settings, the LCK Cup's stages and gameweeks and every pick's price in won. The Cup is split 1, January's closed test: its own split with its own buffs, its play-in and playoffs knockout stages, its groups, Super Week included, on the normal rules (spec/10, The road to launch; Knockouts). The spring's Split 1 is split 2. The gameweeks are made up until the Cup's dates are out (spec/10), the settings are spec/01-10's. `signUpOpen` is false for January's closed test (spec/10); set it true for the spring launch. The first prices and their line are the formula's on data/lck/rosters-2027.json, on 2026 and 2025, written by `npm run prices:first` (spec/02, First prices): Craig edits any price here and prices each rookie it names, before the competition opens. convex/world/season.ts loads it; a rerun updates in place.",
   "madeUp": true,
   "competition": { "name": "LCK", "region": "Korea", "timeZone": "Asia/Seoul", "currency": "₩" },
   "year": 2027,
-  "splitCount": 2,
-  "splits": [{ "number": 1, "name": "Split 1" }],
+  "splitCount": 3,
+  "splits": [{ "number": 1, "name": "LCK Cup", "closedTest": true }, { "number": 2, "name": "Split 1" }],
   "settings": {
     "squad": {
       "starterSlots": { "top": 1, "jungle": 1, "mid": 1, "bot": 1, "support": 1, "flex": 1, "coach": 1 },
@@ -28,7 +28,7 @@
     "followCap": 50,
     "bigCaptainPoints": 20,
     "cheerLines": { "blankPoints": 2, "flopPoints": 2, "bandShare": 0.1 },
-    "signUpOpen": true,
+    "signUpOpen": false,
     "overallSplits": true,
     "leagueTablePage": { "pageSize": 50, "top": 5, "around": 2 },
     "yourWeek": { "picks": 3 },
@@ -115,11 +115,16 @@
       "lowOwnership": 0.02
     }
   },
+  "stages": [
+    { "name": "Groups", "split": 1, "teamCap": 2, "budget": 100000000, "unlimitedTransfers": false },
+    { "name": "Play-In", "split": 1, "teamCap": 3, "budget": 110000000, "unlimitedTransfers": false },
+    { "name": "Playoffs", "split": 1, "teamCap": 3, "budget": 110000000, "unlimitedTransfers": false }
+  ],
   "gameweeks": [
-    { "number": 1, "split": 1, "deadline": "2026-12-30T07:45:00Z", "state": "final" },
-    { "number": 2, "split": 1, "deadline": "2027-01-06T07:45:00Z", "state": "final" },
-    { "number": 3, "split": 1, "deadline": "2027-01-13T07:45:00Z", "state": "final" },
-    { "number": 4, "split": 1, "deadline": "2027-01-20T07:45:00Z", "state": "toCome" }
+    { "number": 1, "split": 1, "deadline": "2026-12-30T07:45:00Z", "state": "final", "stage": "Groups" },
+    { "number": 2, "split": 1, "deadline": "2027-01-06T07:45:00Z", "state": "final", "stage": "Groups" },
+    { "number": 3, "split": 1, "deadline": "2027-01-13T07:45:00Z", "state": "final", "stage": "Groups" },
+    { "number": 4, "split": 1, "deadline": "2027-01-20T07:45:00Z", "state": "toCome", "stage": "Groups" }
   ],
   "prices": [
     {

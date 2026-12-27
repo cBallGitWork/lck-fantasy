@@ -17,7 +17,7 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     const { t, t1 } = await world(data);
     const read = await t.query(frontDoor, LCK);
     expect(read).toMatchObject({
-      split: "Split 1",
+      split: "LCK Cup",
       gameweek: 2,
       deadline: Date.parse(data.gameweeks[1]!.deadline),
       rules: { budget: 100_000_000, squad: { teamCap: 2 } },

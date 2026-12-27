@@ -121,7 +121,7 @@ describe("History, from Pick Team (1440.png)", () => {
       "Compare ›",
       ...STRIP,
       ...TABS,
-      "Split 1 2027",
+      "LCK Cup 2027",
       "Series", "Result", "Games", "Pts",
       "Week 1", "₩6.5m", "9",
       "Wed", "GEN", "L 1–2", "3", "2",

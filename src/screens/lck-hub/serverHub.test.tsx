@@ -99,6 +99,22 @@ describe("the reads as the page's shapes", () => {
     expect(hub().teams[1]!.academy).toBeUndefined();
   });
 
+  test("your starters mark their week's series as Home's lineup holds them: a Flex by the role he plays, the Captain's C (approved/lck-hub/, What binds 8)", () => {
+    const lineup = [
+      { slot: "top" as const, name: "Doran", team: "T1", mark: "C" as const, opponents: [] },
+      { slot: "flex" as const, plays: "mid" as const, name: "Bdd", team: "KT", opponents: [] },
+    ];
+    expect(hubOf(READ, ROSTERS, READ.simNow!, LONDON, { lineupWeek: 2, lineup }).yours).toEqual({
+      stage: 0,
+      week: "Week 2",
+      starters: [{ team: "T1", name: "Doran", role: "top", captain: true }, { team: "KT", name: "Bdd", role: "mid" }],
+    });
+    // A new split's team not yet picked, or a week no stage holds: nothing to mark.
+    expect(hubOf(READ, ROSTERS, READ.simNow!, LONDON, { lineupWeek: 2, lineup: [] }).yours).toBeUndefined();
+    expect(hubOf(READ, ROSTERS, READ.simNow!, LONDON, { lineupWeek: 9, lineup }).yours).toBeUndefined();
+    expect(hub().yours).toBeUndefined();
+  });
+
   test("the LEC, which names no academy, has no academy column", () => {
     expect(academyOf("T1", "lck")).toEqual({ name: "T1 Esports Academy", league: "LCK CL" });
     expect(academyOf("G2", "lec")).toBeUndefined();
@@ -113,7 +129,11 @@ vi.mock("convex/react", async (actual) => ({
     const name = getFunctionName(query);
     if (name.endsWith(":seasonSchedule")) return server.schedule;
     if (name.endsWith(":teamRosters")) return server.rosters;
-    return server.team;
+    if (name.endsWith(":myWeekPoints")) return server.team;
+    if (name.endsWith(":frontDoor")) return { picks: [] };
+    // No week open to pick for, and no break between splits.
+    if (name.endsWith(":myWeek") || name.endsWith(":betweenSplits")) return null;
+    throw new Error(`The test serves no ${name}.`);
   },
 }));
 vi.mock("../../parts", async (actual) => ({
@@ -136,7 +156,7 @@ describe("the page", () => {
   });
 
   test("a manager's team name is on it", async () => {
-    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" } });
+    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans", week: null } });
     expect(await page()).toContain("TSM Fans");
   });
 

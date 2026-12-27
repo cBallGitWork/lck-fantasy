@@ -11,7 +11,7 @@ import { gameweeksOf } from "../gameweeks/gameweek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
 import { world as signUpWorld } from "../signIn/store.setup";
 import { pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
-import { LCK, MADE_UP_2027 } from "../world/season.fixture";
+import { LCK, MADE_UP_2027, TWO_SPLITS } from "../world/season.fixture";
 import type { Pick, Squad } from "./squad";
 import { storedWeek, transfersAt } from "./storedWeek";
 
@@ -36,7 +36,7 @@ const LOADED = 2 * MS_PER_HOUR;
 export function season(splits = [1, 1, 1]): SeasonFile {
   return {
     ...MADE_UP_2027,
-    splits: [{ number: 1, name: "Split 1" }, { number: 2, name: "Split 2" }],
+    splits: TWO_SPLITS,
     gameweeks: splits.map((split, i) => ({ number: i + 1, split, deadline: at(Date.now() + MS_PER_DAY + i * 7 * MS_PER_DAY), state: "toCome" as const })),
   };
 }

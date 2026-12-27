@@ -6,7 +6,7 @@ import { SIM_SETTING } from "../admin/clock";
 import { DRX, gameOnePlayer, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { keepFinishes, pastSeasonsOf } from "../leagues/seasonFinishes";
 import { signedInAs } from "../test.setup";
-import { LCK } from "../world/season.fixture";
+import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 import { unplayed } from "./finishWeek";
@@ -288,8 +288,7 @@ describe("the live site's timer finishes a week (#758)", () => {
   test("Split 1's last gameweek turning final keeps Overall's Legend and Rise (spec/08, Legend and Rise)", async () => {
     const { t, season, ace, bea, sundayEnds, row, loadSunday, runAt, over } = await live();
     await t.run(async (ctx) => {
-      const { splits } = (await ctx.db.get(season))!;
-      await ctx.db.patch(season, { splits: [...splits, { number: 2, name: "Split 2" }] });
+      await ctx.db.patch(season, { splits: TWO_SPLITS });
       for (const later of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).gt("number", 1)).collect()) await ctx.db.patch(later._id, { split: 2 });
     });
     const groups = async () => (await t.run((ctx) => ctx.db.query("overallGroups").collect())).map(({ entry, group }) => [entry, group]);

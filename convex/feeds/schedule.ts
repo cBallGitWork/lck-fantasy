@@ -10,6 +10,7 @@ import { internal } from "../_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { now } from "../admin/clock";
+import { followMovedSeries, type MovedSeries } from "../gameweeks/movedDeadline";
 import { requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { liveRow, startWatching } from "./live";
@@ -47,7 +48,8 @@ export const schedulesToRead = internalQuery({
 
 /** The league page's series, as schedulePage.ts reads them, stored for the season. A series new to it
  *  is stored only while it is still to be read, and booked to start and to stop; one the page now says
- *  is over stops; one moved is booked again (`readFrom`), or read on until its new start's hours are up. */
+ *  is over stops; one moved is booked again (`readFrom`), or read on until its new start's hours are up,
+ *  and takes its week's deadline with it where it moves the week's first series (movedDeadline.ts). */
 export const storeSchedule = internalMutation({
   args: {
     ...seasonArgs,
@@ -69,6 +71,7 @@ export const storeSchedule = internalMutation({
     };
     const stopAfterMs = stopAfterHours * MS_PER_HOUR;
     const lastReadsMs = LAST_READ_POLLS * pollSeconds * MS_PER_SECOND;
+    const moves: MovedSeries[] = [];
     for (const { matchId, startsAt, over, games, teams: listed, wins, bestOf } of args.series) {
       const row = await seriesRow(ctx, matchId);
       if (row === null) {
@@ -89,13 +92,18 @@ export const storeSchedule = internalMutation({
         if (row.state === "reading") await stop(ctx, row);
         await ctx.db.patch(row._id, { teams: await ourTeams(listed), wins, bestOf, games, startsAt, state: "toCome", started: [] });
         await book(ctx, matchId, from, startsAt + stopAfterMs);
+        moves.push({ matchId, from: row.startsAt, to: startsAt });
         continue;
       }
       if (row.state === "stopped") continue;
       await ctx.db.patch(row._id, { teams: await ourTeams(listed), wins, bestOf, games, startsAt });
-      if (moved) await bookStop(ctx, matchId, startsAt + stopAfterMs);
+      if (moved) {
+        await bookStop(ctx, matchId, startsAt + stopAfterMs);
+        moves.push({ matchId, from: row.startsAt, to: startsAt });
+      }
       if (row.state === "reading") await watchGames(ctx, { ...row, games });
     }
+    await followMovedSeries(ctx, season, moves, at);
   },
 });
 

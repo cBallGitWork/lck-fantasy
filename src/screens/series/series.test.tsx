@@ -3,22 +3,19 @@ import { describe, expect, test } from "vitest";
 import { MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
-import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
+import { aboveFooter, expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
 import { WORDS } from "./words";
 
 const account = MANAGER.team;
 
-/** The page above its footer. */
-const page = (out: string) => out.split("<footer")[0] ?? "";
-
 /** Markup without each name's effective ownership and a narrow window's line of games, which have tests of their own. */
 const bare = (markup: string) => markup.replace(/<span class="series__eo[\s\S]*?%<\/span>/g, "").replace(/<span class="series__sum[^>]*>(?:<(span|s) class="series__mini[\s\S]*?<\/span>[^<]*<\/\1>)*<\/span>/g, "");
 
 /** Each side of each board row: its opening tag, its text (the player, then a cell a game) and its markup. */
 const halves = (out: string) =>
-  page(out)
+  aboveFooter(out)
     .split('<div class="series__half')
     .slice(1)
     .map((piece) => {
@@ -37,7 +34,7 @@ const placeOfHalf = (out: string, name: string) => half(out, name)?.tag ?? "";
 
 /** Player stats' rows as text, each read left team, its total, the role, the right team, its total. */
 const statRows = (out: string) =>
-  page(out)
+  aboveFooter(out)
     .split(/<div class="series__st[ "]/)
     .slice(1)
     .map((row) => plain(`<div ${bare(row.split('<div class="series__more"')[0]!).replace(/<button[\s\S]*?<\/button>/g, "")}`));
@@ -285,7 +282,7 @@ describe("before it starts (drawn before the reskin, 1440-next.png)", () => {
   });
 
   test("faces the rosters across the spine in role order, coach last on the quiet tint", () => {
-    const rows = page(out)
+    const rows = aboveFooter(out)
       .split(/<div class="series__st series__st--roster[ "]/)
       .slice(1)
       .map((row) => plain(`<div ${bare(row).replace(/<span class="hint series__root[\s\S]*?<\/span><\/span>/g, "")}`));

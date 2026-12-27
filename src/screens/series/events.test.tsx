@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { LINE } from "../../fixtures/games";
 import { MANAGER } from "../../fixtures/week3";
-import { expectInOrder, html, plain, text } from "../../testing/render";
+import { aboveFooter, expectInOrder, html, plain, text } from "../../testing/render";
 import { eventOf, eventsOf } from "./events";
 import { SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive } from "./SeriesPage";
@@ -11,12 +11,9 @@ import { EVENT, WORDS } from "./words";
 
 const account = MANAGER.team;
 
-/** The page above its footer. */
-const page = (out: string) => out.split("<footer")[0] ?? "";
-
 /** Events' rows as text: home's names or games, its count, the event, away's count, its names or games. */
 const events = (out: string) =>
-  page(out)
+  aboveFooter(out)
     .split('<div class="series__ev">')
     .slice(1)
     .map((row) => (row.split('<div class="series__coaches">')[0] ?? "").split(/<(?:div|span) class="series__ev-(?=side|mid|count)/).slice(1).map((cell) => plain(`<div class="series__ev-${cell}`)));

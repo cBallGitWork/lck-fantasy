@@ -36,6 +36,9 @@ export const plain = (markup: string) =>
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, "&");
 
+/** A page's markup above its footer. */
+export const aboveFooter = (out: string) => out.split("<footer")[0] ?? "";
+
 /** The rendered text alone, entities decoded. */
 export const text = (node: ReactNode) => plain(html(node));
 

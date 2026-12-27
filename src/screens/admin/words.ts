@@ -74,6 +74,7 @@ export const WORDS = {
     noNationality: "Player has no flag",
     testManagerRefused: "Test manager save refused",
     removedRejoined: "Removed manager rejoined",
+    leagueCaseMissed: "Test league case never ran",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",

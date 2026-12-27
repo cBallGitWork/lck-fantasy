@@ -43,12 +43,14 @@ export const makeTestManagerLeagues = internalMutation({
 });
 
 /** The leagues' set cases due as `gameweek` is made: each late joiner joins, and each maker removes his
- *  member, who tries the code again. Then what is left of the press (`then`). */
+ *  member, who tries the code again. At the season's last gameweek, a case that never ran (a season
+ *  without its gameweek, or that week never made) is an alert. Then what is left of the press (`then`). */
 export const playTestManagerLeagues = internalMutation({
   args: { season: v.id("seasons"), gameweek: v.number(), then: v.optional(pressArg) },
   handler: async (ctx, { season: seasonId, gameweek, then }): Promise<null> => {
     const { season, competition } = await requireSeasonById(ctx, seasonId, "playTestManagerLeagues");
     const alerts: NewAlert[] = [];
+    const last = Math.max(...(await gameweeksOf(ctx, seasonId)).map(({ number }) => number));
     for (const row of await leagueRowsOf(ctx, seasonId)) {
       const league = await ctx.db.get(row.league);
       if (league === null || league.kind !== "private") throw new Error(`Test managers' league ${row.league} is gone.`);
@@ -63,10 +65,12 @@ export const playTestManagerLeagues = internalMutation({
           await removeFromPrivateLeagueFor(ctx, maker.acting, league._id, removed.acting.entry._id);
           return true;
         });
-        if (out !== null && "joined" in (await joinPrivateLeagueFor(ctx, removed.acting, league.code))) {
+        const back = out === null ? null : await tryAs(alerts, removed, `try back into ${league.name}`, () => joinPrivateLeagueFor(ctx, removed.acting, league.code));
+        if (back !== null && "joined" in back) {
           alerts.push({ kind: "removedRejoined", message: `${removed.name} rejoined ${league.name} after its maker removed them.`, names: [removed.acting.account], season: seasonId });
         }
       }
+      if (gameweek === last) alerts.push(...(await missedCases(ctx, row, league, season, competition)));
     }
     await raiseAlerts(ctx, alerts, competition);
     if (then !== undefined) await bookNext(ctx, seasonId, then);
@@ -105,6 +109,20 @@ async function makeLeague(ctx: MutationCtx, { season, competition }: { season: D
     await ctx.db.insert("testManagerLeagues", { season: season._id, league: made.league, maker: makerNumber, lateJoiner, removed, twin });
   }
   await raiseAlerts(ctx, alerts, competition);
+}
+
+/** An alert for each of `row`'s set cases the league doesn't show as run: the late joiner not in it, or
+ *  the removed member never removed. */
+async function missedCases(ctx: QueryCtx, row: Doc<"testManagerLeagues">, league: { _id: Id<"leagues">; name: string }, season: Doc<"seasons">, competition: Doc<"competitions">): Promise<NewAlert[]> {
+  const isIn = async (table: "leagueEntries" | "leagueRemovals", n: number) => {
+    const { acting } = await testManager(ctx, n, season, competition);
+    const found = await ctx.db.query(table).withIndex("by_league", (q) => q.eq("league", league._id).eq("entry", acting.entry._id)).first();
+    return found !== null;
+  };
+  const missed: { n: number; what: string }[] = [];
+  if (row.lateJoiner !== undefined && !(await isIn("leagueEntries", row.lateJoiner))) missed.push({ n: row.lateJoiner, what: `late join (gameweek ${lateJoinGameweek})` });
+  if (row.removed !== undefined && !(await isIn("leagueRemovals", row.removed))) missed.push({ n: row.removed, what: `removal (gameweek ${removeGameweek})` });
+  return missed.map(({ n, what }) => ({ kind: "leagueCaseMissed", message: `${league.name}'s ${what} never ran.`, names: [testManagerAccount(n)], season: season._id }));
 }
 
 async function testManager(ctx: QueryCtx, n: number, season: Doc<"seasons">, competition: Doc<"competitions">): Promise<ActingTestManager> {

@@ -10,11 +10,15 @@ import { SIM_SETTING } from "./clock";
 import { testManagerAccount } from "./testManagerRoll";
 import { add, world, type World } from "./testManagerStore.setup";
 
-/** Whether a removed manager's next code is let in, as a broken ban would. */
-const letBackIn = vi.hoisted(() => ({ on: false }));
+/** Whether a removed manager's next code is let in, as a broken ban would, or thrown out, as a
+ *  limit would. */
+const letBackIn = vi.hoisted(() => ({ on: false, throws: false }));
 vi.mock("../leagues/privateLeagues", async (actual) => {
   const real = await actual<typeof import("../leagues/privateLeagues")>();
+  const { ConvexError } = await import("convex/values");
   const joinPrivateLeagueFor: typeof real.joinPrivateLeagueFor = async (ctx, acting, code) => {
+    const removed = await ctx.db.query("leagueRemovals").filter((q) => q.eq(q.field("entry"), acting.entry._id)).first();
+    if (letBackIn.throws && removed !== null) throw new ConvexError({ rule: "tooManyWrongCodes" });
     const result = await real.joinPrivateLeagueFor(ctx, acting, code);
     return letBackIn.on && "wrong" in result && result.wrong.rule === "removed" ? { joined: (await ctx.db.query("leagues").withIndex("by_code", (q) => q.eq("code", code)).unique())!._id } : result;
   };
@@ -68,6 +72,7 @@ describe("test managers' private leagues, made and played through the Leagues pa
     vi.stubEnv(SIM_SETTING, "true");
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     letBackIn.on = false;
+    letBackIn.throws = false;
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -114,6 +119,28 @@ describe("test managers' private leagues, made and played through the Leagues pa
     letBackIn.on = true;
     for (let gameweek = 2; gameweek <= removeGameweek; gameweek++) await playTo(t, season, gameweek);
     expect((await leagueNow(t)).alerts).toEqual([{ kind: "removedRejoined", names: [testManagerAccount(row.removed!)] }]);
+  }, 120_000);
+
+  test("a try back in the rules throw out is an alert, and the week still books what is left", async () => {
+    const { t, season } = await signedUp();
+    const { row } = await leagueNow(t);
+    letBackIn.throws = true;
+    for (let gameweek = 2; gameweek <= removeGameweek; gameweek++) await playTo(t, season, gameweek);
+    const { accounts, alerts } = await leagueNow(t);
+    expect(accounts).not.toContain(testManagerAccount(row.removed!));
+    expect(alerts).toEqual([{ kind: "testManagerRefused", names: [testManagerAccount(row.removed!)] }]);
+  }, 120_000);
+
+  test("a set case whose gameweek was never made is an alert at the season's last gameweek", async () => {
+    const { t, season } = await signedUp();
+    const { row } = await leagueNow(t);
+    const last = await t.run(async (ctx) => Math.max(...(await gameweeksOf(ctx, season)).map(({ number }) => number)));
+    expect(last).toBeGreaterThan(removeGameweek);
+    // The removal's gameweek is skipped, as a press past its deadline would; the late join still runs.
+    for (let gameweek = 2; gameweek <= last; gameweek++) if (gameweek !== removeGameweek) await playTo(t, season, gameweek);
+    const { accounts, alerts } = await leagueNow(t);
+    expect(accounts).toContain(testManagerAccount(row.lateJoiner!));
+    expect(alerts).toEqual([{ kind: "leagueCaseMissed", names: [testManagerAccount(row.removed!)] }]);
   }, 120_000);
 
   test("the twin signs up with his source's team and makes his every choice, so the two tie (spec/08, Tables)", async () => {

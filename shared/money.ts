@@ -7,7 +7,10 @@ import { REGION } from "./region";
 export const WON_PER_M = 1_000_000;
 
 /** An amount in won, written as every page writes money: the sign, then `18.5m`, a minus in front when below zero. */
-export function formatWon(won: number): string {
+export const formatWon = (won: number): string => formatMoney(won, REGION.currency);
+
+/** An amount as `formatWon` writes it, with a given region's sign: the server's, which has no region of its own (`€18.5m`). */
+export function formatMoney(won: number, currency: string): string {
   const amount = (Math.abs(won) / WON_PER_M).toFixed(1);
-  return `${won < 0 ? MINUS : ""}${REGION.currency}${amount}m`;
+  return `${won < 0 ? MINUS : ""}${currency}${amount}m`;
 }

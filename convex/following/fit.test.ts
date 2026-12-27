@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import draftLines from "../../data/cheer-lines.json";
 import { bandCuts, fillLine, linesThatFit, scoreBand, type Receiver, type ReceiverWeek } from "./fit";
 import { LINE_SETTINGS } from "./following.fixture";
+import { LCK_2027, LEC_2027 } from "../world/season";
 import { addLine, approveLine, type CheerLine, type NewLine } from "./lines";
 
 /** The draft set, every line waiting. */
@@ -29,9 +30,10 @@ const quiet: ReceiverWeek = {
   benchPoints: 3,
 };
 
-function receiver(week: Partial<ReceiverWeek> | null, leagues: Partial<Receiver["leagues"]> = {}): Receiver {
+function receiver(week: Partial<ReceiverWeek> | null, leagues: Partial<Receiver["leagues"]> = {}, currency = "₩"): Receiver {
   return {
     team: "Minji FC",
+    currency,
     week: week === null ? null : { ...quiet, ...week },
     leagues: { topOf: [], bottomOf: [], ...leagues },
   };
@@ -101,6 +103,17 @@ describe("a line fills in the receiver's own numbers (spec/14, Lines)", () => {
   test("a dear flop's price, in m as money shows everywhere", () => {
     const flopWeek = receiver({ starters: [{ name: "Chovy", price: 12 * WON_PER_M, points: 1 }] });
     expect(fillLine(line("p20"), flopWeek, LINE_SETTINGS)).toBe("₩12.0M SPENT. WE DEMAND TO SEE THE SPREADSHEET.");
+  });
+
+  test("in the LEC, the price is in its own money (spec/16, The LEC; #1018)", () => {
+    const flopWeek = receiver({ starters: [{ name: "Caps", price: 12 * WON_PER_M, points: 1 }] }, {}, LEC_2027.competition.currency);
+    expect(fillLine(line("p20"), flopWeek, LINE_SETTINGS)).toBe("€12.0M SPENT. WE DEMAND TO SEE THE SPREADSHEET.");
+    expect(fillLine(line("p21"), flopWeek, LINE_SETTINGS)).toBe("€12.0M ON ONE PICK. WHO APPROVED THIS BUDGET?");
+  });
+
+  test("the lines are every region's, so none names a league (#1018)", () => {
+    const leagues = [LCK_2027, LEC_2027].map((season) => season.competition.name);
+    for (const { text } of draft) for (const league of leagues) expect(text).not.toMatch(new RegExp(`\\b${league}\\b`, "i"));
   });
 
   test("hits, rank moves, leagues, the Captain and the team", () => {

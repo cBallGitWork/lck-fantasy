@@ -64,6 +64,14 @@ describe("the lines that fit a manager's last final week (spec/14, Lines)", () =
     for (const id of ["p05", "p08", "p18", "c03", "c06", "c11"]) expect(lines.has(id), id).toBe(false);
   });
 
+  test("a dear flop's price is in the competition's own money, as the LEC's euros (#1018)", async () => {
+    const { t, minji, linesFor } = await world();
+    await t.run(async (ctx) => {
+      for (const { _id } of await ctx.db.query("competitions").collect()) await ctx.db.patch(_id, { currency: "€" });
+    });
+    expect((await linesFor("Jun", minji)).get("p20")).toBe("€10.0M SPENT. WE DEMAND TO SEE THE SPREADSHEET.");
+  });
+
   test("the week's best: a high score with its points, top of the league, and no blank", async () => {
     const { t, jun, linesFor } = await world();
     const { points } = (await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", jun).eq("gameweek", 1)).unique()))!;

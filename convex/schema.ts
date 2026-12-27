@@ -16,7 +16,7 @@ import { wrongCodes } from "./leagues/wrongCodes";
 import { accountWrites, invites, managers } from "./signIn/managerTables";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { streams } from "./world/streams";
+import { streams } from "./world/streamTables";
 import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
@@ -285,5 +285,5 @@ export default defineSchema({
   testManagerWeeks: defineTable({ season: v.id("seasons"), gameweek: v.number() }).index("by_gameweek", ["season", "gameweek"]),
 
   alerts, // convex/admin/alertTables.ts
-  streams, // convex/world/streams.ts
+  streams, // convex/world/streamTables.ts
 });

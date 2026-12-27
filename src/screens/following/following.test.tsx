@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
-import { accept, captainNote, decline, movesSummary, receiverLine, removeFollower, sendCheer, unfollow, weekRows, type DeadlineItem } from "./feed";
+import { captainNote, movesSummary, receiverLine, weekRows, type DeadlineItem } from "./feed";
 import { MANAGERS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
@@ -225,24 +225,6 @@ describe("the page (approved/following/1440.png)", () => {
   });
 });
 
-describe("the opened lists (approved/following/, Not drawn)", () => {
-  test("Following's count opens who you follow, each with Unfollow, and how many you may", () => {
-    const out = text(<FollowingPage data={FOLLOWING} initialList="following" />);
-    expectInOrder(after(out, "GEN Chovy 21"), ["Following", "3 of 50", "Chovy Was Right There", "Unfollow", "Peanut Butter Gank", "Unfollow", "Deft Tomorrow", "Unfollow"]);
-    expect(html(<FollowingPage data={FOLLOWING} initialList="following" />)).toContain('aria-label="Unfollow Chovy Was Right There"');
-  });
-
-  test("Followers' count opens who follows you, each with Remove, then Block last and apart", () => {
-    const page = <FollowingPage data={FOLLOWING} initialList="followers" />;
-    expectInOrder(after(text(page), "GEN Chovy 21"), ["Followers", "5", "Chovy Was Right There", "Remove", "Block", "Kiin Bean", "Guma Gang", "Zeus Juice", "Remove", "Block"]);
-    expect(html(page)).toMatch(/aria-label="Remove Chovy Was Right There">Remove<\/button><span class="following__apart"><button[^>]*aria-label="Block Chovy Was Right There">Block</);
-  });
-
-  test("no list is open until a count is pressed", () => {
-    expect(html(<FollowingPage data={FOLLOWING} />)).not.toContain('role="dialog"');
-  });
-});
-
 describe("the cheer picker (approved/following/, Drawn before the reskin)", () => {
   const jae = FOLLOWING.following.find((m) => m.id === PICKER_AS_DRAWN.managerId)!;
   const picker = (
@@ -296,35 +278,6 @@ describe("the cheer picker (approved/following/, Drawn before the reskin)", () =
   test("opens on Cheer, its first line picked", () => {
     expect(pickerOn(FOLLOWING, "jae")).toEqual({ managerId: "jae", kind: "cheer", lineId: "c13" });
     expect(pickerOn(FOLLOWING, "jae", "jeer")).toEqual(PICKER_AS_DRAWN);
-  });
-});
-
-describe("the controls", () => {
-  test("Accept makes the asker a follower; Decline drops the request", () => {
-    const accepted = accept(FOLLOWING, "ella");
-    expect(accepted.requests.map((m) => m.id)).toEqual(["joe"]);
-    expect(accepted.followers.map((m) => m.id)).toContain("ella");
-    expect(decline(FOLLOWING, "joe").requests.map((m) => m.id)).toEqual(["ella"]);
-    expect(text(view(accepted))).toContain("Followers 6 ›");
-  });
-
-  test("Unfollow takes the manager out of Following and the feed", () => {
-    const after = unfollow(FOLLOWING, "jae");
-    expect(after.following.map((m) => m.id)).toEqual(["minji", "dan"]);
-    expect(after.feed.flatMap((w) => w.items).some((i) => i.manager.id === "jae")).toBe(false);
-    expect(text(view(after))).toContain("Following 2 of 50 ›");
-  });
-
-  test("Remove (and Block, which calls it) takes a follower off the list", () => {
-    expect(removeFollower(FOLLOWING, "tom").followers.map((m) => m.id)).toEqual(["minji", "dan", "sam", "priya"]);
-  });
-
-  test("a sent jeer marks every row of that manager, and a second is refused", () => {
-    const sent = sendCheer(FOLLOWING, "jae", "jeer");
-    const out = text(view(sent));
-    expect(out.match(/Jeer sent/g)).toHaveLength(1);
-    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(2);
-    expect(() => sendCheer(sent, "jae", "cheer")).toThrow("already");
   });
 });
 

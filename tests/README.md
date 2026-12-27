@@ -9,6 +9,7 @@ Tests that cross features, such as the signed-out pick to sign-up path and the p
 - `stylesOrder.test.ts`: the base styles load before every part's, on the dev server and in a production build, and a screen's own after the Rift's.
 - `voice.test.ts`: no words file uses a word from the Broadcast voice's Never table (`.claude/agents/broadcast.md`), an em dash in a sentence, a `!` but 화이팅's, or a US spelling.
 - `seasonJson.test.ts`: the season file's writer (`scripts/seasonJson.mjs`): one line a part where it fits.
+- `matchDay.test.ts`: which series hold a release to the live site (`scripts/matchDay.mjs`): the region's own day, and one that ran past midnight.
 - `designLint.test.ts`: the slop lint (`scripts/design/lint.mjs`): a passing and a failing page per rule, its levels and exit codes, and Flol's approved pictures clean under `.studio/design.json`.
 - `glossary.test.ts`: no words file uses a word from SPEC.md's Glossary Not column.
 - `support/oe2025.ts`: the LCK's 2025 games from `data/lck/2025`, for the sim's first prices in its tests, kept out of `convex/`.

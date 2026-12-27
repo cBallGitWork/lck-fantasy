@@ -108,6 +108,24 @@ test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (s
   expect(joinedCheer("Baron Steal EU ")).toBe("Baron Steal EU is in. FIGHTING!");
 });
 
+test("in the LEC a team's full name is the LEC's: Series, the sign-up sheet and Settings name Fnatic, never a code or an LCK team", async () => {
+  const site = await siteAt("/lec/settings", "lck,lec");
+  const [{ teamName }, { teamOption }, { TEAM_OPTIONS }] = await Promise.all([
+    import("../fixtures/competition"),
+    import("../screens/pick-team-signed-out/SignUp"),
+    import("../screens/settings/form"),
+  ]);
+  expect(teamName("FNC")).toBe("Fnatic");
+  expect(teamName("MKOI")).toBe("Movistar KOI");
+  expect(teamName("GEN")).toBe("GEN");
+  expect(teamOption("teams:1", "G2").label).toBe("G2 Esports");
+  expect(TEAM_OPTIONS).toHaveLength(10);
+  expect(TEAM_OPTIONS).toContainEqual({ value: "VIT", label: "Team Vitality" });
+  const settings = await site.htmlAt("/lec/settings");
+  expect(settings).toContain('alt="FNC crest" style="width:var(--m-settings-crest);height:var(--m-settings-crest)"/></span><span>Fnatic</span>');
+  expect(settings).not.toContain("Gen.G");
+});
+
 test("an invite's link names no region: it opens the site's first, and its code serves every region (spec/10; #759)", async () => {
   const testers = await siteAt("/invite/AAAA-4TQ1", "lec");
   expect(testers.startsAt("/invite/AAAA-4TQ1")).toBe("/lec/invite/AAAA-4TQ1");

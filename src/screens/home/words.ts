@@ -1,7 +1,7 @@
 // Home's words, named once. Every word a player reads on this screen lives here
 // (approved/home/, as the pictures have them).
 
-import { CHEER_LABEL, DOT, HEADS, weekName, weekSeries } from "../../parts";
+import { DOT, HEADS, weekName, weekSeries } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { WORDS as TRANSFERS } from "../transfers/words";
 import type { FactKind } from "./types";
@@ -39,8 +39,8 @@ export const WORDS = {
   allManagers: "All managers",
   leagues: SCREEN_NAME.leagues,
   allLeagues: HEADS.allLeagues,
-  /** A followed manager's key; it opens the picker (the picture's `Cheer / Jeer`, put in the Broadcast voice, #339). */
-  cheer: CHEER_LABEL,
+  /** A followed manager's key, as the picture has it and spec/14 settles (Craig, 16 Nov 2026); it opens the picker. Kept through the Broadcast readers (#339). */
+  cheer: "Cheer / Jeer",
   /** A stream's picker, for a screen reader. */
   stream: "Stream",
 } as const;

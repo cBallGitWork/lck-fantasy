@@ -519,7 +519,7 @@
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
-/* Following: the name, under it the series with the points taken in it on the one line; Cheer or jeer. */
+/* Following: the name, under it the series with the points taken in it on the one line; Cheer / Jeer. */
 .home__feed {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

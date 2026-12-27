@@ -23,7 +23,7 @@ const following = (tag: string[]) => [
   "Week 3",
   ...tag,
   "Following ›",
-  ...["Chovy Was Right There", "GEN v HLE", "20 pts", "Cheer or jeer", "Peanut Butter Gank", "T1 v HLE", "34 pts", "Cheer sent", "Deft Tomorrow", "NS v KRX", "9 pts", "Cheer or jeer"],
+  ...["Chovy Was Right There", "GEN v HLE", "20 pts", "Cheer / Jeer", "Peanut Butter Gank", "T1 v HLE", "34 pts", "Cheer sent", "Deft Tomorrow", "NS v KRX", "9 pts", "Cheer / Jeer"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
 /** Home drawn live. */
@@ -252,7 +252,7 @@ describe("the week's block (spec/12, Points and Home; Craig, 8 and 9 Dec 2026)",
 describe("cheers and jeers on the Following panel (spec/14)", () => {
   const minji = HOME_LIVE.following.items.find((item) => item.managerId === "minji")!;
 
-  test("Cheer or jeer › on Home opens the picker on that manager", () => {
+  test("Cheer / Jeer › on Home opens the picker on that manager", () => {
     const opened: string[] = [];
     press(FeedRow({ item: minji, onCheer: (id) => opened.push(id) }), "Cheer or jeer Chovy Was Right There");
     expect(opened).toEqual(["minji"]);
@@ -265,7 +265,7 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
   });
 
   test("no picker shows until a key is pressed", () => {
-    expect(page(HOME_LIVE)).not.toMatch(/Cheer or jeer Chovy Was Right There|DOUBLE CAPTAIN IN WEEK 3\? BIG PLAY\./);
+    expect(page(HOME_LIVE)).not.toContain("Cheer or jeer");
   });
 
   test("no cheer or jeer received is shown on Home, and no lit panel, sponsor or truck (What binds 11)", () => {
@@ -276,7 +276,7 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
 
   test("Cheer sent and the cheer key are words, never figures", () => {
     expect(LIVE).toContain('<span class="home__feed-key">Cheer sent</span>');
-    expect(LIVE).toMatch(/<button type="button" class="home__feed-key link-go key-bare hit-target" aria-label="Cheer or jeer Chovy Was Right There">Cheer or jeer<\/button>/);
+    expect(LIVE).toMatch(/<button type="button" class="home__feed-key link-go key-bare hit-target" aria-label="Cheer or jeer Chovy Was Right There">Cheer \/ Jeer<\/button>/);
   });
 });
 

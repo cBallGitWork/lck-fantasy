@@ -167,7 +167,7 @@ export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
 /** The Following block's cheering: the cheer or jeer sent each manager this week, by manager id, and the key's action. */
 export interface Cheering {
   sent?: Record<string, CheerKind>;
-  /** `Cheer or jeer ›` on a row: opens the picker (spec/14); with none, a row has no key. */
+  /** `Cheer / Jeer ›` on a row: opens the picker (spec/14); with none, a row has no key. */
   onCheer?: (managerId: string) => void;
 }
 
@@ -190,7 +190,7 @@ function Sides({ series }: { series: string }) {
   );
 }
 
-/** One followed manager's row (What binds 11): his team's name, never his own (spec/08); under it the series and his points in it; `Cheer or jeer ›`, or what was sent him this week. */
+/** One followed manager's row (What binds 11): his team's name, never his own (spec/08); under it the series and his points in it; `Cheer / Jeer ›`, or what was sent him this week. */
 export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) {
   const already = sent?.[item.managerId];
   return (

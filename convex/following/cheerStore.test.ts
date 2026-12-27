@@ -77,8 +77,8 @@ describe("the lines that fit a manager's last final week (spec/14, Lines)", () =
     const { points } = (await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", jun).eq("gameweek", 1)).unique()))!;
     expect(points).toBeGreaterThan(0);
     const lines = await linesFor("Minji", jun);
-    expect(lines.get("c11")).toBe(`${points} POINTS! 커피차 (COFFEE TRUCK) FOR Jun!`);
-    expect(lines.get("c07")).toBe("TOP OF Office. 대박 (AMAZING). DRINK UP.");
+    expect(lines.get("c11")).toBe(`${points} POINTS. A COFFEE TRUCK FOR Jun.`);
+    expect(lines.get("c07")).toBe("TOP OF Office. MASSIVE. DRINK UP.");
     expect(lines.has("p24")).toBe(false);
   });
 

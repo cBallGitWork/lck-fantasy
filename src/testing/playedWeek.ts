@@ -37,4 +37,4 @@ export const MY_WEEK: NonNullable<MyPoints["week"]> = {
   gameweek: 3, split: 1, squad: WEEK.squad, armband: { captain: "Faker" }, buff: null, hits: 1,
   names: [{ key: "player:Bdd", name: "Bidi" }], rules: { captainMultiplier: 1.5, hitPoints: 6, bestGames: 2 },
 };
-export const MINE: MyPoints = { teamName: "Sam's Nine", banner: "샘", simNow: null, weeks: WEEKS, week: MY_WEEK };
+export const MINE: MyPoints = { teamName: "Sam's Nine", simNow: null, weeks: WEEKS, week: MY_WEEK };

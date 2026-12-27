@@ -15,7 +15,7 @@ const HEAD = { team: "T1", name: "kkOma", legalName: "Kim Jeong-gyun" } as const
 
 /** T1's player in roster place `i`, from the shared roster, with his price, points and owned % from Stats. */
 function t1Player(role: RoleKey, i: number): RosterRow {
-  const name = ROSTERS.T1[i]?.[0];
+  const name = ROSTERS.T1[i];
   const priceM = T1_PRICES_M[i];
   if (name === undefined || priceM === undefined) throw new Error(`T1 has no rostered player ${i}`);
   const { points, ownedPct } = statsOf(name);

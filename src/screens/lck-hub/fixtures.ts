@@ -15,13 +15,13 @@ import type { HubStarter, LckHubData, Roster, RosterMember, StandingsRow, TeamRo
 /** A standing as the table draws it: its last five as results. */
 const row = ({ last5, ...rest }: Standing): StandingsRow => ({ ...rest, last5: [...last5].map((r) => (r === "W" ? "W" : "L")) });
 
-/** A roster in role order, Top to Support then the coach: game name, hangul, and price in m where set. */
-const roster = (name: string, league: string, people: readonly (readonly [string, string])[], pricesM?: readonly number[]): Roster => ({
+/** A roster in role order, Top to Support then the coach: game name, and price in m where set. */
+const roster = (name: string, league: string, people: readonly string[], pricesM?: readonly number[]): Roster => ({
   name,
   league,
-  members: people.map(([game, hangul], i): RosterMember => {
+  members: people.map((game, i): RosterMember => {
     const money = pricesM?.[i];
-    return { id: playerId(game), name: game, hangul, role: PERSON_ROLES[i] ?? "coach", ...(money === undefined ? {} : { priceWon: mToWon(money) }) };
+    return { id: playerId(game), name: game, role: PERSON_ROLES[i] ?? "coach", ...(money === undefined ? {} : { priceWon: mToWon(money) }) };
   }),
 });
 
@@ -51,7 +51,6 @@ const isOver = (s: Series) => s.state === "final" || s.state === "notFinal";
 
 export const LCK_HUB: LckHubData = {
   title: COMPETITION_TITLE,
-  hangul: "스플릿 1",
   deadline: WEEK4_DEADLINE,
   nextDeadline: null,
   openStage: 0,
@@ -76,7 +75,7 @@ export const LCK_HUB: LckHubData = {
       academy: roster(
         "T1 Esports Academy",
         LCK_CL,
-        [["Haru", "김하루"], ["Sejin", "박세진"], ["Dowon", "이도원"], ["Minjae", "최민재"], ["Yunho", "정윤호"]],
+        ["Haru", "Sejin", "Dowon", "Minjae", "Yunho"],
         T1_ACADEMY_PRICES,
       ),
     },

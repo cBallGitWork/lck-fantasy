@@ -11,7 +11,7 @@ import type { Standings, StandingsLeague, StandingsRow } from "../../convex/leag
 import type { TablePage } from "../../convex/leagues/tablePage";
 import { overallTier, type Tier } from "../../convex/leagues/tiers";
 import { REGION_SEASON, SEASON_DATA, TIER_CUTOFFS } from "../../shared/region";
-import type { SplitStanding } from "../parts/display/TierMark";
+import type { SplitStanding } from "../parts/display/TierTag";
 import { LEAGUE_NAME, type SeasonSplits } from "../parts/words";
 
 /** A league's season table: none where the server has none, undefined while it loads. */

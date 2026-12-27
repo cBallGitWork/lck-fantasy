@@ -9,7 +9,6 @@ import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame } from "../../server/liveWeek";
 import { pageId, splitName } from "../../server/week";
 import type { HubSeries, HubStage, HubWeek, LckHubData, StandingsRow, TeamRosters } from "./types";
-import { hangulSplit } from "./words";
 
 type Rosters = FunctionReturnType<typeof api.gameweeks.seasonSchedule.teamRosters>;
 /** A series with its length where it is known. */
@@ -119,7 +118,6 @@ export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone:
   const deadlineOf = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
   return {
     title: `${splitName(read.split)} ${REGION_SEASON.year}`,
-    hangul: hangulSplit(read.split),
     deadline: read.deadline === null ? null : { ...deadlineOf(read.deadline), countdown: "" },
     nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline),
     openStage: Math.max(0, read.stages.findIndex(({ gameweeks }) => gameweeks.includes(read.gameweek))),

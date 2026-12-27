@@ -1,7 +1,8 @@
 // Test managers signed up (spec/10, The road to launch, steps 1 and 2; spec/15, Test managers): each
 // joins the competitions his run gives him through Save team's own store, so the sign-up rules check
 // his squad and he enters Overall, his country's and his team's leagues as a manager does. His first
-// squad is his style's. Run again, a test manager who already has a team in a season is left as he is.
+// squad is his style's, or, for a twin, his source's (testManagerLeagues.ts). Run again, a test manager who
+// already has a team in a season is left as he is. Once the last is in, their private leagues are made.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";

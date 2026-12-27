@@ -104,7 +104,7 @@ describe("test managers' private leagues, made and played through the Leagues pa
     const afterJoin = await leagueNow(t);
     expect(afterJoin.accounts).toContain(late);
     expect(afterJoin.accounts).not.toContain(removed);
-    expect(afterJoin.league.startGameweek).toBe(1);
+    expect(afterJoin.league).toMatchObject({ kind: "private", startGameweek: 1 });
     expect(afterJoin.alerts).toEqual([]);
   }, 120_000);
 

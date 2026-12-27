@@ -10,7 +10,8 @@ import { internal } from "../_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { now } from "../admin/clock";
-import { followMovedSeries, type MovedSeries } from "../gameweeks/movedDeadline";
+import { gameweeksOf } from "../gameweeks/gameweek";
+import { followFirstReads, followMovedSeries, type MovedSeries, type SeriesStart } from "../gameweeks/movedDeadline";
 import { requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { liveRow, startWatching } from "./live";
@@ -49,7 +50,8 @@ export const schedulesToRead = internalQuery({
 /** The league page's series, as schedulePage.ts reads them, stored for the season. A series new to it
  *  is stored only while it is still to be read, and booked to start and to stop; one the page now says
  *  is over stops; one moved is booked again (`readFrom`), or read on until its new start's hours are up,
- *  and takes its week's deadline with it where it moves the week's first series (movedDeadline.ts). */
+ *  and takes its week's deadline with it where it moves the week's first series, as does one new to it
+ *  that starts before its week's first was due (movedDeadline.ts). */
 export const storeSchedule = internalMutation({
   args: {
     ...seasonArgs,
@@ -72,12 +74,14 @@ export const storeSchedule = internalMutation({
     const stopAfterMs = stopAfterHours * MS_PER_HOUR;
     const lastReadsMs = LAST_READ_POLLS * pollSeconds * MS_PER_SECOND;
     const moves: MovedSeries[] = [];
+    const firstReads: SeriesStart[] = [];
     for (const { matchId, startsAt, over, games, teams: listed, wins, bestOf } of args.series) {
       const row = await seriesRow(ctx, matchId);
       if (row === null) {
         if (over || at >= startsAt + stopAfterMs) continue;
         await ctx.db.insert("scheduledSeries", { season: season._id, matchId, teams: await ourTeams(listed), startsAt, wins, bestOf, games, state: "toCome", started: [] });
         await book(ctx, matchId, startsAt, startsAt + stopAfterMs);
+        firstReads.push({ matchId, startsAt });
         continue;
       }
       if (over) {
@@ -102,6 +106,10 @@ export const storeSchedule = internalMutation({
         moves.push({ matchId, from: row.startsAt, to: startsAt });
       }
       if (row.state === "reading") await watchGames(ctx, { ...row, games });
+    }
+    // First, so a new series is inside its week's window when the moves find each week's first.
+    if (firstReads.length > 0) {
+      await followFirstReads(ctx, await gameweeksOf(ctx, season._id), firstReads, season.settings.deadlineMinutesBefore, competition.timeZone, at);
     }
     await followMovedSeries(ctx, season, moves, at);
   },

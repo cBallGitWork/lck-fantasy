@@ -101,6 +101,8 @@ export default defineSchema({
     split: v.number(),
     /** In ms since the epoch, UTC. */
     deadline: v.number(),
+    /** The season file's deadline, once the league's own dates have moved `deadline` off it; a reload with that same one keeps the move. */
+    movedFrom: v.optional(v.number()),
     state: gameweekState,
     /** Its stage's name, one of its season's `stages`; unset in a season with none. */
     stage: v.optional(v.string()),

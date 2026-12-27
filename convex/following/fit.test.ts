@@ -125,9 +125,9 @@ describe("a line fills in the receiver's own numbers (spec/14, Lines)", () => {
     expect(fillLine(line("p08"), receiver({ rankMove: -12_345 }), LINE_SETTINGS)).toBe("RED ARROW, 12,345. TAKE RESPONSIBILITY.");
     expect(fillLine(line("p11"), receiver({}, { bottomOf: ["Office"] }), LINE_SETTINGS)).toBe("LAST IN Office. PAST GLORY IS ALL WE HAVE LEFT.");
     expect(fillLine(line("c01"), receiver({ captain: { name: "Faker", points: 30, bestSeries: 21 } }), LINE_SETTINGS)).toBe(
-      "30 FROM Faker. WELL PLAYED!",
+      "30 FROM Faker. WELL PLAYED.",
     );
-    expect(fillLine(line("c11"), receiver({ points: 88 }), LINE_SETTINGS)).toBe("88 POINTS! A COFFEE TRUCK FOR Minji FC!");
+    expect(fillLine(line("c11"), receiver({ points: 88 }), LINE_SETTINGS)).toBe("88 POINTS. A COFFEE TRUCK FOR Minji FC.");
   });
 
   test("a line whose numbers the week lacks doesn't fill", () => {

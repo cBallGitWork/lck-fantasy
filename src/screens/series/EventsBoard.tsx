@@ -52,9 +52,9 @@ const total = (earned: readonly EventName[]) => earned.reduce((sum, { count }) =
  * Events, the second tab (What binds 7, 8 and 18): a row an event somebody earned, both sides starting at the centre.
  * The two coaches are named once, over the lines they earned.
  */
-export function EventsBoard({ series, live }: { series: PlayedSeries; live: boolean }) {
+export function EventsBoard({ series, final }: { series: PlayedSeries; final: boolean }) {
   const { home, away } = series;
-  const { players, coaches } = eventsOf(series, live);
+  const { players, coaches } = eventsOf(series, final);
   return (
     <div className="series__board">
       {players.map((row) => (

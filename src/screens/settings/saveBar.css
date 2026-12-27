@@ -60,11 +60,21 @@
 footer.settings__foot {
   margin-bottom: var(--m-settings-save-bar);
 }
+/* Why the last save was refused: the warning's plate across the window over the bar, its words level with the bar's, as Pick Team's. */
+.settings__save-refused {
+  padding-inline: max(var(--s-7), calc((100% - var(--m-page)) / 2 + var(--s-7)));
+}
+footer.settings__foot--refused {
+  margin-bottom: calc(var(--m-settings-save-bar) + var(--m-target-phone));
+}
 
 /* A window narrower than the top bar's one row: 32 each side, and the bar's keys take the width. */
 @media (max-width: 1240px) {
   .settings__save-in {
     padding: 0 var(--s-6);
+  }
+  .settings__save-refused {
+    padding-inline: var(--s-6);
   }
   .settings__save-group {
     flex: 1;
@@ -79,6 +89,9 @@ footer.settings__foot {
   }
   .settings__save-in {
     padding: 0 var(--s-3);
+  }
+  .settings__save-refused {
+    padding-inline: var(--s-3);
   }
   .settings__save-group {
     gap: var(--s-3);
@@ -107,5 +120,8 @@ footer.settings__foot {
   }
   footer.settings__foot {
     margin-bottom: var(--m-settings-save-bar-phone);
+  }
+  footer.settings__foot--refused {
+    margin-bottom: calc(var(--m-settings-save-bar-phone) + var(--m-target-phone));
   }
 }

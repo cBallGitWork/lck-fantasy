@@ -35,7 +35,6 @@ export const WORDS = {
   free: "No cost",
   undo: "Undo",
   players: LIST_WORDS.players,
-  allRoles: LIST_WORDS.allRoles,
   search: "Search a player",
   player: HEADS.player,
   price: HEADS.price,

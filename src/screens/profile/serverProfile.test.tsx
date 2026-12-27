@@ -3,7 +3,8 @@
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Id } from "../../../convex/_generated/dataModel";
-import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import type { StandingsRow } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import type { ManagerProfile, ProfileWeek } from "../../../convex/profile/page";
 import { WON_PER_M } from "../../../shared/money";
 import { NO_SIGN_IN, type SignIn } from "../../parts";
@@ -34,8 +35,9 @@ vi.mock("convex/react", async (actual) => ({
 vi.mock("../../parts", async (actual) => ({ ...(await actual<typeof import("../../parts")>()), browserZone: () => "Europe/London" }));
 
 const row = (entry: string, rank: number): StandingsRow => ({ entry: entry as Id<"entries">, rank, total: 100, mine: false, move: 2, teamName: entry, manager: null, country: "KR", week: 0, hasTier: true, chase: null });
-const table = (...rows: StandingsRow[]): Standings => ({ league: { kind: "overall" }, week: 3, rows });
-const TABLES: Record<string, Standings> = { overall: table(row("e2", 1), row("e1", 2), row("e3", 3)), office: table(row("e1", 1)) };
+/** A season table as a rank reads it: the manager's row alone, out of `size`. */
+const table = (size: number, mine: StandingsRow): TablePage => ({ league: { kind: "overall" }, week: 3, rows: [mine], size, runs: [] });
+const TABLES: Record<string, TablePage> = { overall: table(3, row("e1", 2)), office: table(1, row("e1", 1)) };
 
 const week = (gameweek: number, more: Partial<ProfileWeek> = {}): ProfileWeek => ({
   gameweek, final: true, points: 50, rank: 9, weekRank: 4, move: 1, transfers: 0, hit: 0, bank: 1 * WON_PER_M, value: 99 * WON_PER_M, buff: null, ...more,

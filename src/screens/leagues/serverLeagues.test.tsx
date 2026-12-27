@@ -15,11 +15,18 @@ vi.mock("convex/react", async (actual) => ({
   useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
     if (args === "skip") return undefined;
     if (args.entries !== undefined) return server.captains;
-    return args.league === undefined ? server.mine : server.tables[args.league];
+    return args.league === undefined ? server.mine : paged(server.tables[args.league]);
   },
-  useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, server.tables[args.league]])),
+  useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, paged(server.tables[args.league])])),
   useMutation: () => server.mutation,
 }));
+
+/** A table as the server sends a page of it: here every row on one page. */
+function paged(table: unknown) {
+  if (table === null || table === undefined) return table;
+  const { rows } = table as Standings;
+  return { ...(table as Standings), size: rows.length, runs: [rows] };
+}
 
 const signedIn = vi.hoisted(() => ({ value: true }));
 /** What each main action the page drew does when pressed, by its label. */

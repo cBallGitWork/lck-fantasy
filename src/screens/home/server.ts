@@ -3,7 +3,7 @@
 import type { HomeFacts, NamedPick } from "../../../convex/gameweeks/homeFacts";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { MyLeague } from "../../../convex/leagues/page";
-import type { Standings } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import { captainsOf, type Armband } from "../../../convex/squads/carry";
 import { allPicks, pickKey, playerKey, type Pick as SquadPick, type Squad } from "../../../convex/squads/squad";
 import { SEASON_DATA } from "../../../shared/region";
@@ -34,7 +34,7 @@ export interface HomeReads {
   /** The squad this browser kept from Pick your squad, part-picked or whole. */
   kept?: Squad;
   leagues: readonly MyLeague[];
-  tableOf: (league: string) => Standings | null | undefined;
+  tableOf: (league: string) => TablePage | null | undefined;
   /** Who you follow, with the latest gameweek's feed. */
   following: FollowingData;
   /** The break between two splits, and nothing of a week being picked for; none outside one. */
@@ -108,7 +108,7 @@ function leaguesOf({ leagues, tableOf, overallSplit }: HomeReads): Pick<HomeShar
   const table = overall && tableOf(overall.id);
   const row = myRow(table);
   return {
-    overall: { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null },
+    overall: { tier: tierOf(row, table?.size ?? 0), rank: row?.rank ?? null, move: row?.move ?? null },
     ...(overallSplit && { overallSplit }),
     leagues: leagues.filter((one) => one !== overall).map((league) => {
       const mine = myRow(tableOf(league.id));

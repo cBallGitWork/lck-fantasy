@@ -5,7 +5,7 @@ import { REGION_SEASON } from "../../../shared/region";
 import { STREAMS } from "../../fixtures/streams";
 import { browserZone, LoadingPage } from "../../parts";
 import { useBetweenSplits } from "../../server/betweenSplits";
-import { useSeasonTables, useSplitStanding } from "../../server/leagues";
+import { useLeagueRanks, useSplitStanding } from "../../server/leagues";
 import { useClock, useTicks } from "../../server/useClock";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
@@ -28,7 +28,7 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
   const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, open ? { ...REGION_SEASON, gameweek: open.gameweek } : "skip");
   const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   const leagues = useQuery(api.leagues.page.myLeagues, REGION_SEASON);
-  const tableOf = useSeasonTables(leagues?.leagues);
+  const tableOf = useLeagueRanks(leagues?.leagues);
   const overallSplit = useSplitStanding(leagues?.leagues, tableOf);
   const between = useBetweenSplits(browserZone());
   const following = useServerFollowing({ before: false });

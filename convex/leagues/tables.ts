@@ -130,15 +130,11 @@ export interface FirstPageCut {
   around: number;
 }
 
-/** A table's first page as runs of rows, a gap between runs (spec/08, The Leagues page; Craig,
+/** A table's first page as runs of ranks, first to last, a gap between runs (spec/08, The Leagues page; Craig,
  *  28 Nov 2026): where the table runs past one page and the manager's row is not among its top rows,
  *  the top rows, then the rows round theirs; one run where the two meet. Otherwise the page as it is.
- *  Example: 86 managers, yours 14th, top 5 and 2 either side: 1st to 5th, then 12th to 16th. */
-export function firstPage<R>(table: readonly R[], isMine: (row: R) => boolean, cut: FirstPageCut): R[][] {
-  return firstPageRanks(table.length, table.findIndex(isMine) + 1, cut).map(({ first, last }) => table.slice(first - 1, last));
-}
-
-/** `firstPage`'s runs as ranks, first to last, for a table of `size` rows where the manager's is `mine`, 0 with none. */
+ *  Example: 86 managers, yours 14th, top 5 and 2 either side: 1st to 5th, then 12th to 16th.
+ *  `size` is the table's rows and `mine` the manager's rank, 0 with none. */
 export function firstPageRanks(size: number, mine: number, cut: FirstPageCut): { first: number; last: number }[] {
   const page = [{ first: 1, last: Math.min(size, cut.pageSize) }];
   if (size <= cut.pageSize || mine <= cut.top) return page;

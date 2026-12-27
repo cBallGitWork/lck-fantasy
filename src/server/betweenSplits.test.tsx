@@ -33,7 +33,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":myLeagues")) return { leagues: [{ id: "all", kind: "overall", name: "Overall" }] };
     return undefined;
   },
-  useQueries: (asked: object) => Object.fromEntries(Object.keys(asked).map((key) => [key, { rows: [ROW], week: 11 }])),
+  useQueries: (asked: object) => Object.fromEntries(Object.keys(asked).map((key) => [key, { rows: [ROW], week: 11, size: 1, runs: [] }])),
   useMutation: () => async () => null,
 }));
 

@@ -12,7 +12,7 @@ import type { ShownWeek } from "../../server/liveWeek";
 import { scoredWeek, type MyPick, type MyWeek } from "../../server/myPoints";
 import { pageId } from "../../server/week";
 import { headFigures, type WeekFigures } from "../../server/weekFigures";
-import type { Standings } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import type { FollowState, HistoryRow, PickSeries, PointsWeek, ProfileData, ProfilePick, Transfer, TransferWeek } from "./fixtures";
 import { halvesOf } from "./regions";
 import { followCapped, transfersCost, WORDS } from "./words";
@@ -26,7 +26,7 @@ export interface ProfileReads {
   games: ShownWeek | undefined;
   figures: WeekFigures | null | undefined;
   cheers: readonly { kind: CheerKind; text: string; from: string }[] | undefined;
-  tableOf: (league: string) => Standings | null | undefined;
+  tableOf: (league: string) => TablePage | null | undefined;
   /** Each region the manager plays, for the top's halves; undefined while it loads. */
   regions?: readonly ManagerRegion[];
   zone: string;
@@ -42,7 +42,7 @@ export function dataOf(reads: ProfileReads): Omit<ProfileData, "currentWeek"> {
   const overall = profile.leagues.find(({ kind }) => kind === "overall");
   const table = overall && tableOf(overall.id);
   const row = rowOf(table, profile.entry);
-  const standing = { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null };
+  const standing = { tier: tierOf(row, table?.size ?? 0), rank: row?.rank ?? null, move: row?.move ?? null };
   const halves = regions && halvesOf(regions, standing, tableOf);
   return {
     manager: { id: profile.entry, team: profile.team, country: profile.country, follow, overall: standing, ...(halves && { regions: halves }) },

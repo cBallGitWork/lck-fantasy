@@ -4,13 +4,17 @@
 import type { CoachLine, CoachTable, PlayerLine, PlayerTable } from "../../../convex/scoring/game";
 import type { SeriesRules } from "../../../convex/scoring/series";
 import type { TierCutoff, TierName } from "../../../convex/leagues/tiers";
+import type { SeasonFile } from "../../../convex/world/season";
 import { PLAYER_ROLES, type PlayerRole } from "../../../convex/squads/squad";
 import { formatWon, momentIn } from "../../parts";
 import { addTo } from "../../../shared/addTo";
 import { SEASON_DATA as season } from "../../../shared/region";
-import { SQUAD_SIZE } from "../../rift";
+import { teamName } from "../../fixtures/competition";
+import { RIFT_SLOT_OF, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 
 const settings = season.settings;
+/** The season's stages; none in a season whose dates aren't out. */
+const stages: NonNullable<SeasonFile["stages"]> = ("stages" in season ? (season.stages as SeasonFile["stages"]) : undefined) ?? [];
 
 export const BENCH = settings.squad.benchSize;
 export const STARTERS = SQUAD_SIZE - BENCH;
@@ -20,7 +24,47 @@ export const BUDGET = formatWon(settings.budget);
 export const FREE_PER_WEEK = settings.transfers.freePerGameweek;
 export const BANK_CAP = settings.transfers.bankCap;
 export const FREE_AFTER_UNLIMITED = settings.transfers.freeAfterUnlimited;
+/** Days from a split's end until the next one's transfers open (spec/03, Between the splits). */
+export const REOPEN_DAYS = settings.transfers.reopenDays;
+/** Whether Overall is cut into Legend and Rise for the second split: the LCK's is, the LEC's stays whole (spec/16). */
+export const OVERALL_SPLITS = settings.overallSplits;
+/** The season's knockout stages, as its data names them (`Road to MSI`, `Playoffs`): those with a bigger team cap
+ *  (spec/10, Knockouts). None in a season whose stages aren't out. */
+export const KNOCKOUT_STAGES: readonly string[] = [
+  ...new Set(stages.filter((stage) => stage.teamCap !== null && stage.teamCap > settings.squad.teamCap).map((stage) => stage.name)),
+];
+
 /** The smallest and the biggest price move, up or down, from transfers or form (spec/02, Price moves). */
+
+/** A player from the season's first prices, as an example names him: `Chovy`, `Gen.G`, `Mid`, and his price. */
+export interface ExamplePlayer {
+  name: string;
+  team: string;
+  role: string;
+  won: number;
+}
+
+type FirstPick = SeasonFile["prices"][number]["picks"][number];
+const firstPicks = ((season.prices[0]?.picks ?? []) as readonly FirstPick[])
+  .filter((pick): pick is FirstPick & { handle: string } => pick.role !== "coach" && pick.handle !== undefined)
+  .sort((a, b) => b.won - a.won);
+
+function example(pick: (typeof firstPicks)[number] | undefined, what: string): ExamplePlayer {
+  if (!pick) throw new Error(`The season's first prices have no ${what} for Help's examples.`);
+  return { name: pick.handle, team: teamName(pick.team), role: ROLE_NAME[RIFT_SLOT_OF[pick.role as PlayerRole]], won: pick.won };
+}
+
+/** The region's priciest Mid, the prices' example: Chovy in the LCK, Caps in the LEC. */
+export const STAR = example(
+  firstPicks.find((pick) => pick.role === "mid"),
+  "Mid",
+);
+/** The priciest player who isn't him, the Captain's example. */
+export const CAPTAIN_PICK = example(
+  firstPicks.find((pick) => pick.handle !== STAR.name),
+  "second player",
+);
+
 export const PRICE_STEPS = { smallest: settings.prices.step, biggest: Math.max(...settings.prices.biggerMoves.map((move) => move.step)) };
 
 /** The data Help's tables read: the scoring, and the competition's tier cut-offs and deadlines. */

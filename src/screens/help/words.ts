@@ -5,7 +5,7 @@ import type { PlayerRole } from "../../../convex/squads/squad";
 import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/week3";
 import { NONE, SCORING_LINE } from "../../parts";
 import { RIFT_SLOT_OF, ROLE_NAME } from "../../rift";
-import type { CoachRow, PlayerRow, RoleGroup } from "./facts";
+import { KNOCKOUT_STAGES, type CoachRow, type PlayerRow, type RoleGroup } from "./facts";
 
 /** The page's two tabs, by id. */
 export const TABS = ["Help", "Rules"] as const;
@@ -52,8 +52,22 @@ export const CAPTAIN_EXAMPLE = 9;
 export const KNOCKOUT_TEAM_CAP = TEAM_CAP + 1;
 export const DEADLINE_RULE = "The deadline is 15 minutes before the week's first series.";
 
+const listed = (names: readonly string[], last: string) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} ${last} ${names.at(-1)}` : (names[0] ?? ""));
 /** `A, B or C`. */
-export const orList = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : (names[0] ?? ""));
+export const orList = (names: readonly string[]) => listed(names, "or");
+/** `A, B and C`. */
+const andList = (names: readonly string[]) => listed(names, "and");
+
+/** The knockouts as Help names them, from the season's stages: `Road to MSI and the playoffs`; the playoffs where its stages aren't out. */
+export const KNOCKOUTS = KNOCKOUT_STAGES.length > 0 ? andList(KNOCKOUT_STAGES.map((stage) => (stage === "Playoffs" ? "the playoffs" : stage))) : "the playoffs";
+/** The same, leading a line: `The playoffs`. */
+export const KNOCKOUTS_HEAD = KNOCKOUTS.charAt(0).toUpperCase() + KNOCKOUTS.slice(1);
+
+/** Where each buff Help lists is played, and whether it can be cancelled, as Rules and the guide both say it (spec/06). */
+export const BUFF_PLAY: Record<BuffName, string> = {
+  "Double Captain": "Play Double Captain on Pick Team. It counts once you save, and you can cancel it until the deadline.",
+  Remake: "Play Remake on Transfers. Once you confirm it, it can't be cancelled.",
+};
 
 export const MENU_TITLE = "Help menu";
 

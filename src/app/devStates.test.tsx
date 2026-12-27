@@ -107,7 +107,7 @@ const KEY: Record<string, string> = {
   "help/help": "Flol is a free fantasy game",
   "help/help-step4": "‹ Step 3: Choose your Captain",
   "help/rules": "Selecting your squad",
-  "help/rules-open": "₩15.2m",
+  "help/rules-open": "₩20.2m",
 };
 
 const named = DEV_STATES.map((s) => ({ ...s, name: `${s.page}/${s.state}` }));

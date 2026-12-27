@@ -1,15 +1,21 @@
 // Help's Rules, every word of them: each rule, in groups, each item opening and closing, as FPL's
 // Rules (spec/12, Help).
 import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
+import { SALE_UNIT, sellingPrice } from "../../../../convex/squads/budget";
 import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
 import { REGION } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEPS, STARTERS } from "../facts";
-import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, OVERALL_SPLITS, PRICE_STEPS, REOPEN_DAYS, STAR, STARTERS } from "../facts";
+import { BUFF_PLAY, CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, KNOCKOUTS, KNOCKOUTS_HEAD, type Item } from "../words";
 
-/** Faker's price in the prices example, before he goes up. */
-const PRICE_EXAMPLE = 15_000_000;
+/** How far the selling example's price moves, up and down, from what he was bought at. */
+const SALE_MOVE = 4 * SALE_UNIT;
+/** What the prices' example player sells for at a price: `₩20.2m at ₩20.4m`. */
+const sells = (price: number) => `${formatWon(sellingPrice(STAR.won, price))} at ${formatWon(price)}`;
+
+/** The weeks, or days, transfers stay locked between the splits. */
+const REOPEN = REOPEN_DAYS % 7 === 0 ? plural(REOPEN_DAYS / 7, "week") : plural(REOPEN_DAYS, "day");
 
 /** A Captain's minus score, shown rounding towards zero. */
 const MINUS_EXAMPLE = -3;
@@ -34,8 +40,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
         title: "Positions",
         blocks: [{ list: ["Your squad needs at least one player for each position. Beyond that, your Flex and bench can be anyone.", "In your squad, a player counts as the position his team lists him in, even if he plays somewhere else for a game."] }],
       },
-      { id: "budget", title: "Budget", blocks: [{ list: [`Your squad must cost no more than ${BUDGET} of game money. In Road to MSI and the playoffs you get more.`] }] },
-      { id: "per-team", title: "Players per team", blocks: [{ list: [`You can have no more than ${TEAM_CAP} from one ${REGION.name} team, counting the coach. In Road to MSI and the playoffs it's ${KNOCKOUT_TEAM_CAP}.`] }] },
+      { id: "budget", title: "Budget", blocks: [{ list: [`Your squad must cost no more than ${BUDGET} of game money. In ${KNOCKOUTS} you get more.`] }] },
+      { id: "per-team", title: "Players per team", blocks: [{ list: [`You can have no more than ${TEAM_CAP} from one ${REGION.name} team, counting the coach. In ${KNOCKOUTS} it's ${KNOCKOUT_TEAM_CAP}.`] }] },
     ],
   },
   {
@@ -97,7 +103,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
               ["Its second week", plural(FREE_AFTER_UNLIMITED, "free transfer")],
               ["Every week after", `${plural(FREE_PER_WEEK, "free transfer")}; unused ones carry over, up to ${BANK_CAP}`],
               ["Each extra transfer", `${MINUS}${HIT_POINTS} points off that week's score`],
-              ["Road to MSI and playoffs", "The same as any other week"],
+              [KNOCKOUTS_HEAD, "The same as any other week"],
             ],
           },
           { list: ["You can swap a player for one in another position, as long as you still have one in every position. A coach can only be swapped for another coach."] },
@@ -114,9 +120,9 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
         blocks: [
           {
             list: [
-              "Once Split 1 ends, transfers are locked until 2 weeks before Split 2's first deadline. Then they're free and unlimited.",
-              "In Split 2 you pick your team again. Your Split 1 team is wiped, and you start with an empty squad, the full budget and new prices.",
-              "If you don't save a new team by Split 2's first deadline, you score zero that week. You can still pick one for the next week, free and unlimited.",
+              `Once a split ends, transfers are locked until ${REOPEN} before the next split's first deadline. Then they're free and unlimited.`,
+              "In the next split you pick your team again. Your old team is wiped, and you start with an empty squad, the full budget and new prices.",
+              "If you don't save a new team by that split's first deadline, you score zero that week. You can still pick one for the next week, free and unlimited.",
             ],
           },
         ],
@@ -131,14 +137,14 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
               `If lots of people playing Flol buy a player, his price goes up; if lots sell, it goes down. The more who do, the bigger the change: ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
               `If buying and selling don't move him, his form does: scoring well lately pushes his price up, and scoring badly pulls it down, by ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
               "A player hardly anyone picks slowly gets cheaper. No price drops below a set minimum.",
-              "Sell a player or coach and you get what you paid plus half of any rise, rounded down to ₩0.1m. A fall comes off in full. Bought at ₩15m, Faker sells for ₩15.2m at ₩15.4m, or ₩14.6m at ₩14.6m.",
+              `Sell a player or coach and you get what you paid plus half of any rise, rounded down to ${formatWon(SALE_UNIT)}. A fall comes off in full. Bought at ${formatWon(STAR.won)}, ${STAR.name} sells for ${sells(STAR.won + SALE_MOVE)}, or ${sells(STAR.won - SALE_MOVE)}.`,
             ],
           },
           {
             ex: [
-              "Say a huge number of people bought Faker, T1's star Mid, in Week 2, and he scored 22, more than any other Mid. Buying counts before form, and a price changes once a week at most: at the Week 3 deadline his price went up ",
+              `Say a huge number of people bought ${STAR.name}, ${STAR.team}'s star ${STAR.role}, in Week 2, and he scored 22, more than any other ${STAR.role}. Buying counts before form, and a price changes once a week at most: at the Week 3 deadline his price went up `,
               { rise: formatWon(PRICE_STEPS.biggest) },
-              `, from ${formatWon(PRICE_EXAMPLE)} to ${formatWon(PRICE_EXAMPLE + PRICE_STEPS.biggest)}.`,
+              `, from ${formatWon(STAR.won)} to ${formatWon(STAR.won + PRICE_STEPS.biggest)}.`,
             ],
           },
           { link: "priceChanges" },
@@ -158,8 +164,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
             list: [
               "You get one of each per split. One you haven't played when the split ends is lost.",
               "You can play only one in any week, in any stage, playoffs included.",
-              "Play Double Captain on Pick Team. It counts once you save, and you can cancel it until the deadline.",
-              "Play Remake on Transfers. Transfers you've already made that week are free too, and your free transfers still carry over. You can't cancel it, or play it when transfers are already unlimited.",
+              BUFF_PLAY["Double Captain"],
+              `${BUFF_PLAY.Remake} Transfers you've already made that week are free too, and your free transfers still carry over. You can't play it when transfers are already unlimited.`,
               "Under Double Captain, either Captain playing no games just scores nothing; nobody steps in.",
             ],
           },
@@ -200,7 +206,14 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "tables",
         title: "Tables and splits",
-        blocks: [{ list: ["Every league is ranked on total points, with a table for the whole season and one for each split.", "In Split 2, Overall is cut in two. The top half from Split 1 go into Legend and the rest into Rise, and everyone keeps their points. If you join in Split 2, you start in Rise."] }],
+        blocks: [
+          {
+            list: [
+              "Every league is ranked on total points, with a table for the whole season and one for each split.",
+              ...(OVERALL_SPLITS ? ["In the second split, Overall is cut in two. The top half from the first split go into Legend and the rest into Rise, and everyone keeps their points. If you join in the second split, you start in Rise."] : []),
+            ],
+          },
+        ],
       },
       {
         id: "private",

@@ -9,12 +9,16 @@ import { internalMutation, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
 import { entryIn, entryOf, managerOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
 import { pickKey } from "../squads/squad";
+import { storedWeek } from "../squads/storedWeek";
+import { gameweeksOf } from "../gameweeks/gameweek";
 import { requireSeason } from "../world/season";
 import { markPlaying, now } from "./clock";
+import { testManagerLeagues, twinSources, type TestManagerLeague, type TestManagerLeagueSettings } from "./testManagerLeagues";
 import {
   competitionsOf,
   rollFavouriteTeam,
   rollTestManager,
+  styleOf,
   testManagerAccount,
   testManagerCount,
   type TestManagerGroup,
@@ -26,6 +30,7 @@ import { teamRowsOf } from "../world/teams";
 
 const DATA = testManagerData as typeof testManagerData & {
   habits: TestManagerHabits;
+  leagues: TestManagerLeagueSettings;
   plans: Record<string, TestManagerGroup[]>;
   regions: Record<string, TestManagerRegion>;
 };
@@ -37,7 +42,7 @@ const BATCH = 10;
 /** The Terms' version held for an account the server made, a test manager's or a Spark run's: nobody ticked the box. */
 export const NO_TERMS = "none: never shown";
 
-const group = v.object({ competitions: v.array(v.string()), managers: v.number() });
+export const group = v.object({ competitions: v.array(v.string()), managers: v.number() });
 
 /** Signs up a run's test managers from number `from`, `BATCH` at a time, each batch scheduling the
  *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json
@@ -46,13 +51,15 @@ const group = v.object({ competitions: v.array(v.string()), managers: v.number()
 export const addTestManagers = internalMutation({
   args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), only: v.optional(v.string()), from: v.optional(v.number()) },
   handler: async (ctx, { year, plan, groups: given, only, from = 0 }) => {
-    const groups = given ?? planOf(plan);
+    const groups = groupsOf(plan, given);
     const total = testManagerCount(groups);
     if (only !== undefined && !groups.some((one) => one.competitions.includes(only))) throw new Error(`None of the run's test managers play the ${only}.`);
     const plays = (competition: string) => only === undefined || competition === only;
     const to = Math.min(from + BATCH, total);
     const at = await now(ctx);
     const seasons = new Map<string, SeasonForTestManagers>();
+    const played = [...new Set(groups.flatMap((one) => one.competitions))].filter(plays);
+    const twins = new Map(played.map((competition) => [competition, twinSources(testManagerLeaguesOf(groups, competition))]));
     let added = 0;
     for (let n = from; n < to; n++) {
       const random = seeded(n + 1);
@@ -66,11 +73,12 @@ export const addTestManagers = internalMutation({
         const squad = testManagerFirstSquad({ style: roll.style, teamId: favourite }, season.week, DATA.habits, random);
         const manager = await managerOf(ctx, roll.account);
         if ((await entryIn(ctx, manager, season.season._id)) !== null) continue;
+        const source = twins.get(competition)!.get(n);
+        const team = source === undefined ? { squad, favouriteTeam: season.teamRow(favourite) } : await twinTeam(ctx, source, season);
         await storeNewTeam(ctx, season.season, season.market, at, manager, {
           account: roll.account,
-          squad,
+          ...team,
           teamName: roll.teamName,
-          favouriteTeam: season.teamRow(favourite),
           country: roll.country,
           agreedVersion: NO_TERMS,
           name: roll.name,
@@ -79,8 +87,10 @@ export const addTestManagers = internalMutation({
         added++;
       }
     }
-    await markPlaying(ctx, to < total);
+    // The sim's keys wait for the leagues too, made once the last test manager is in.
+    await markPlaying(ctx, true);
     if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, only, from: to });
+    else await ctx.scheduler.runAfter(0, internal.admin.testManagerLeagueStore.makeTestManagerLeagues, { year, plan, groups: given, competitions: played });
     const signedUp = (count: number) => Array.from({ length: count }, (_, n) => n).filter((n) => competitionsOf(n, groups).some(plays)).length;
     return { added, upTo: signedUp(to), of: signedUp(total) };
   },
@@ -100,6 +110,24 @@ function planOf(plan: string | undefined): TestManagerGroup[] {
   return groups;
 }
 
+/** A run's groups: `groups` given, else its plan's. */
+export const groupsOf = (plan: string | undefined, groups: TestManagerGroup[] | undefined) => groups ?? planOf(plan);
+
+/** The private leagues a run's test managers make in `competition`, from data/testManagers.json: a
+ *  twin pair is two of one style. */
+export function testManagerLeaguesOf(groups: readonly TestManagerGroup[], competition: string): TestManagerLeague[] {
+  const numbers = Array.from({ length: testManagerCount(groups) }, (_, n) => n).filter((n) => competitionsOf(n, groups).includes(competition));
+  return testManagerLeagues(numbers, DATA.leagues, (a, b) => styleOf(a) === styleOf(b));
+}
+
+/** A twin's team: his source's first squad and favourite team, his source signed up before him. */
+async function twinTeam(ctx: QueryCtx, source: number, { season, gameweeks }: SeasonForTestManagers) {
+  const entry = await entryOf(ctx, testManagerAccount(source), season._id);
+  const week = entry && (await storedWeek(ctx, entry._id, gameweeks, entry.firstGameweek));
+  if (!week) throw new Error(`Test manager ${source} has no team for his twin to copy.`);
+  return { squad: week.squad, favouriteTeam: entry!.favouriteTeam };
+}
+
 /** A competition's fans, from data/testManagers.json. */
 function regionOf(competition: string): TestManagerRegion {
   const region = DATA.regions[competition];
@@ -112,6 +140,7 @@ interface SeasonForTestManagers {
   season: Doc<"seasons">;
   market: SignUpMarket;
   week: FirstSquadWeek;
+  gameweeks: Doc<"gameweeks">[];
   teamCodes: string[];
   teamRow: (code: string) => Id<"teams">;
 }
@@ -131,6 +160,7 @@ async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: n
     market,
     // No form before he has seen a game: his style picks among the season's prices.
     week: { squadSettings: market.squadSettings, budget: settings.budget, autoFillGap: settings.autoFillGap, pool, prices: market.prices, form: new Map() },
+    gameweeks: await gameweeksOf(ctx, season._id),
     teamCodes,
     teamRow: (code) => teamRows.get(code)!,
   };

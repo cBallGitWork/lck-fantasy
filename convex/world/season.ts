@@ -6,6 +6,7 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 import { internal } from "../_generated/api";
 import { now } from "../admin/clock";
 import { deadlinePassed, findGameweek, gameweeksOf } from "../gameweeks/gameweek";
+import { requireOeGoldMark } from "../feeds/oraclesElixir";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
 import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import { keepSettings, keptSettings, type RanUnder } from "./gameweekSettings";
@@ -50,6 +51,7 @@ export const loadSeason = internalMutation({
 
 /** A season file stored, each row updated in place. */
 export async function storeSeason(ctx: MutationCtx, data: SeasonFile): Promise<Id<"seasons">> {
+  requireOeGoldMark(data.settings.scoring.player.goldLeadAt.atMinutes);
   const competition = await upsertCompetition(ctx, data.competition);
   const { season, before } = await upsertSeason(ctx, competition, data);
   await upsertGameweeks(ctx, season, data, before);

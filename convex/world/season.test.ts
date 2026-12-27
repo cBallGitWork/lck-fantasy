@@ -254,4 +254,10 @@ describe("a broken season file is refused", () => {
     data.prices[0]!.picks.push({ team: "T1", role: "mid", handle: "Faker", won: 1 });
     await expect(loaded(data)).rejects.toThrow("twice in gameweek 1");
   });
+
+  test("a gold mark other than final stats' 15 minutes (spec/11, Live)", async () => {
+    const data = structuredClone(LCK_2027);
+    data.settings.scoring.player.goldLeadAt.atMinutes = 14;
+    await expect(loaded(data)).rejects.toThrow("read at 14 minutes, but final stats read it at 15");
+  });
 });

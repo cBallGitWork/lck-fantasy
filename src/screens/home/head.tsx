@@ -1,5 +1,5 @@
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BREAK_WORDS, BuffIcon, count, countdownFiguresIn, countdownText, cx, FigureRow, MainAction, NONE, OutlinedKey, OverallLine, RegionBadge, splitOver, Time, WarningBar, weekLine, weekName } from "../../parts";
+import { Backdrop, BREAK_WORDS, BuffIcon, count, CountdownFigures, countdownText, cx, FigureRow, MainAction, NONE, OutlinedKey, OverallLine, RegionBadge, splitOver, Time, WarningBar, weekLine, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import { dateAndTime } from "./lineup";
 import type { HomeBreakData, HomeData, HomeDeadline } from "./types";
@@ -59,20 +59,11 @@ export function NextDeadlines({ next, title = WORDS.nextDeadlines, strip = false
 }
 
 /** The countdown, the page's biggest figure, on the region's backdrop. */
-function CountdownFigures({ words }: { words: string }) {
-  const figures = countdownFiguresIn(words);
+function CountdownBox({ words }: { words: string }) {
   return (
     <div className="home__count-box">
       <Backdrop className="home__backdrop" />
-      <p className={cx("home__count num", figures.length > 2 && "home__count--long")}>
-        <span className="unseen">{words}</span>
-        {figures.map(({ n, unit }) => (
-          <span key={unit} aria-hidden="true">
-            {n}
-            <small>{unit}</small>
-          </span>
-        ))}
-      </p>
+      <CountdownFigures words={words} className="home__count" />
     </div>
   );
 }
@@ -93,7 +84,7 @@ function BreakSide({ over, next, seasonPoints }: HomeBreakData) {
               <Time local={next.opens} sans />
             </b>
           </p>
-          <CountdownFigures words={next.countdown} />
+          <CountdownBox words={next.countdown} />
         </>
       ) : (
         <div className="home__count-box home__count-box--over">
@@ -122,7 +113,7 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
           <Time local={deadline.local} sans />
         </b>
       </p>
-      <CountdownFigures words={countdownText(deadline.countdown)} />
+      <CountdownBox words={countdownText(deadline.countdown)} />
       <div className={cx("home__keys", deadline.needsTeam && "home__keys--one")}>
         <TeamKeys needsTeam={deadline.needsTeam} {...keys} />
       </div>

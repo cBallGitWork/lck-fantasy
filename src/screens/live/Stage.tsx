@@ -1,5 +1,4 @@
-import { Fragment } from "react";
-import { countdownFigures, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
+import { CountdownFigures, countdownText, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
 import type { Stream } from "../../fixtures/streams";
 import type { LiveBug, NextSeries, Picker } from "./types";
 import { bestOfLong, gameOf, languageOf, streamOf, WORDS } from "./words";
@@ -47,14 +46,7 @@ export function NextScreen({ next }: { next?: NextSeries }) {
           <span className="live__label">
             <Time local={next.local} sans />
           </span>
-          <div className="live__count num">
-            {countdownFigures(next.countdown).map(({ n, unit }) => (
-              <Fragment key={unit}>
-                {n}
-                <small>{unit}</small>
-              </Fragment>
-            ))}
-          </div>
+          <CountdownFigures words={countdownText(next.countdown)} className="live__count" />
         </>
       )}
     </div>

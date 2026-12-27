@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { CountdownFigures } from "../display/CountdownFigures";
 import { Time } from "../display/Time";
-import { countdownFiguresIn } from "../text/time";
 import { cx } from "../util/cx";
 import { DEADLINE } from "../words";
 import { Backdrop } from "./Backdrop";
@@ -37,7 +37,6 @@ export function DeadlineHead({
   /** What else stands on the name's line: a link on (`Price changes ›`). */
   children?: ReactNode;
 }) {
-  const figures = countdownFiguresIn(countdown);
   return (
     <header className={cx("deadline-head", wide && "deadline-head--wide", views !== undefined && "deadline-head--views")}>
       <h1 className="deadline-head__title">{title}</h1>
@@ -62,17 +61,7 @@ export function DeadlineHead({
             </>
           )}
         </p>
-        {countdown && (
-          <p className={cx("deadline-head__count num", figures.length > 2 && "deadline-head__count--long")}>
-            <span className="unseen">{countdown}</span>
-            {figures.map(({ n, unit }) => (
-              <span key={unit} aria-hidden="true">
-                {n}
-                <small>{unit}</small>
-              </span>
-            ))}
-          </p>
-        )}
+        <CountdownFigures words={countdown} className="deadline-head__count" />
       </div>
     </header>
   );

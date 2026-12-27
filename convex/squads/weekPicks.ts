@@ -72,9 +72,12 @@ function captainKey(squad: Squad, id: string): string {
   return pickKey(captain.pick);
 }
 
-/** What a manager's squads add to the counts: his saved Captain, the Limitless week's in its place, and a second Captain. */
+/** `n` added to a pick's `count` in `change`. */
+const addTo = (change: PicksChange, key: string, count: Count, n: number) => change.set(key, { ...change.get(key), [count]: (change.get(key)?.[count] ?? 0) + n });
+
+/** What a manager's squads add to the counts, `times` over: his saved Captain, the Limitless week's in its place, and a second Captain. */
 function countsOf({ saved, limitless }: StandingSquads, times: number, change: PicksChange) {
-  const add = (key: string, count: Count, n: number) => change.set(key, { ...change.get(key), [count]: (change.get(key)?.[count] ?? 0) + n * times });
+  const add = (key: string, count: Count, n: number) => addTo(change, key, count, n * times);
   if (saved === null) return;
   const savedCaptain = captainKey(saved.squad, saved.armband.captain);
   add(savedCaptain, "saved", 1);
@@ -99,8 +102,8 @@ export function squadsChange(before: StandingSquads, after: StandingSquads): Pic
 export function transfersChange(transfers: readonly { out: string; in: string }[], times: 1 | -1): PicksChange {
   const change: PicksChange = new Map();
   for (const { out, in: bought } of transfers) {
-    change.set(bought, { ...change.get(bought), bought: (change.get(bought)?.bought ?? 0) + times });
-    change.set(out, { ...change.get(out), sold: (change.get(out)?.sold ?? 0) + times });
+    addTo(change, bought, "bought", times);
+    addTo(change, out, "sold", times);
   }
   return change;
 }

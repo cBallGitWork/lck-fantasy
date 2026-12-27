@@ -2,7 +2,7 @@
 
 The real world, for every region: competitions, seasons, stages, teams, players, contracts, series, games, lineups. Filled by feeds, corrected by an admin, never written by the game. A region's facts are its data folder, `data/<region>/`, never code here (#374).
 
-- `season.ts`: a competition's season from its `data/<region>/` file (its settings, splits, stages, gameweeks and prices), loaded again in place, and read back (`loadSeason`, `seasonOf`).
+- `season.ts`: a competition's season from its `data/<region>/` file (its settings, splits, stages, gameweeks and prices), loaded again in place (a deadline the league has moved kept), and read back (`loadSeason`, `seasonOf`).
 - `seasonSettings.ts`: the validators for a season's settings and its stages'.
 - `gameweekSettings.ts`: the settings each gameweek runs under, kept apart from its row (#888), joined on as `runsUnder` (`settledGameweeksOf`, `withSettings`).
 - `simSeason.ts`: the sim's season, the LCK's 2026 laid out as 2027's from `data/lck/2026/sim-plan.json` into `season-2026.json` (`loadSimSeason`, refused off the sim), and the rows it plays (`simRows`).

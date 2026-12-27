@@ -22,6 +22,7 @@ export { TeamCode } from "./display/TeamCode";
 export { Kit } from "./display/Kit";
 export { Columns } from "./frame/Columns";
 export { LoadingPage, NeedsTeam, SeasonOver } from "./frame/NeedsTeam";
+export { tabFromSearch, useAddressTab } from "./util/addressTab";
 export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
 export { firstClick } from "./util/firstClick";

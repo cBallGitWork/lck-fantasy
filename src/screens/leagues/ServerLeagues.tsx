@@ -4,8 +4,8 @@ import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, Empty, Loading, ownOf, Toast, useSignIn } from "../../parts";
-import { leagueGo, PATHS } from "../../paths";
+import { browserZone, Empty, Loading, ownOf, Toast, useAddressTab, useSignIn } from "../../parts";
+import { leagueGo, PATHS, TAB_SEARCH } from "../../paths";
 import { leagueName, useSeasonTables, useSplitStanding } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { useNote } from "./arrival";
@@ -41,8 +41,8 @@ export function ServerLeagues() {
   const leagueId: string | undefined = params.leagueId ?? mine.find((league) => league.kind === "overall")?.id;
   const linkedCode = params.code;
 
-  const [tabs, setTabs] = useState<Record<string, TableTab>>({});
-  const tab = (leagueId === undefined ? undefined : ownOf(tabs, leagueId)) ?? SERVER_TABS.seasonTab;
+  // The tab is the address's, and a league's address is its own, so each league opens on its own tab.
+  const [tab, chooseTab] = useAddressTab(SERVER_TABS.tabs, SERVER_TABS.seasonTab);
   const [pages, setPages] = useState<Record<string, number>>({});
   const [groups, setGroups] = useState<Record<string, OverallGroup>>({});
   const chosenGroup = leagueId === undefined ? undefined : ownOf(groups, leagueId);
@@ -125,14 +125,15 @@ export function ServerLeagues() {
   const summaries = mine.map((league) => summaryOf(league, seasonTable(league.id)));
   const privates = read?.privates ?? { count: 0, cap: 0 };
   const starts = (read?.startChoices ?? []).map((choice) => scoringWeekOf(choice, zone));
+  // Another league's tab goes to its address on that tab.
   const openTab = (id: string, next: TableTab) => {
-    setTabs({ ...tabs, [id]: next });
     setPages({ ...pages, [id]: FIRST_PAGE });
+    if (id === leagueId) chooseTab(next);
+    else void navigate({ ...leagueGo(id), search: { [TAB_SEARCH]: next } });
   };
   const split = splitRowOf(mine, splitStanding, { leagueId, tab }, {
     openTab,
     showAll: (id) => setGroups({ ...groups, [id]: WORDS.groups.all }),
-    goTo: (id) => void navigate(leagueGo(id)),
   });
   const list = read && (
     <LeagueList leagues={summaries} openId={open ? leagueId : undefined} split={split} privates={privates} weeksLeft={starts.length > 0} onCreate={() => openForm({ kind: "create" })} onJoin={() => openForm({ kind: "join" })} />

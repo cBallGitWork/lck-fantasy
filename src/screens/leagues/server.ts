@@ -59,16 +59,15 @@ export function summaryOf(league: MyLeague, seasonTable: StandingsRead | null | 
   return { id: league.id, name: leagueName(league), kind: league.kind === "private" ? "private" : "general", mark, rank, move: mine?.move ?? null, size: league.size };
 }
 
-/** What pressing a row of the list does to the page: a league's tab opened, its group switched to everyone, and the page gone to its address. */
+/** What pressing a row of the list does to the page: a league's tab opened, at its address if it isn't the open one, and its group switched to everyone. */
 export interface OpensTable {
   openTab: (league: string, tab: TableTab) => void;
   showAll: (league: string) => void;
-  goTo: (league: string) => void;
 }
 
 /** Your split's row under Overall's: none before the season's second split. It opens Overall on that split's tab, on everyone's
  *  table, whose rank it shows, not Legend's or Rise's; Overall's own row goes back to the season's (spec/08, Overall tiers). */
-export function splitRowOf(leagues: readonly MyLeague[], standing: SplitStanding | undefined, shown: { leagueId: string | undefined; tab: TableTab }, { openTab, showAll, goTo }: OpensTable): SplitRow | undefined {
+export function splitRowOf(leagues: readonly MyLeague[], standing: SplitStanding | undefined, shown: { leagueId: string | undefined; tab: TableTab }, { openTab, showAll }: OpensTable): SplitRow | undefined {
   const overall = leagues.find((league) => league.kind === "overall");
   if (!overall || !standing) return undefined;
   const onOverall = shown.leagueId === overall.id;
@@ -80,8 +79,6 @@ export function splitRowOf(leagues: readonly MyLeague[], standing: SplitStanding
     onOpen: () => {
       openTab(overall.id, standing.name);
       showAll(overall.id);
-      // Already on Overall, by a bare /leagues or its own address: moving would mount the page afresh and lose the tab.
-      if (!onOverall) goTo(overall.id);
     },
   };
 }

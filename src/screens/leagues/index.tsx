@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { browserZone, Empty, Toast, useDevState } from "../../parts";
+import { browserZone, Empty, Toast, useAddressTab, useDevState } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
 import {
   BAD_CODE,
@@ -128,7 +128,8 @@ function MadeUpLeagues() {
   const noSuchLeague = opened.kind === "none" && params.leagueId !== undefined;
   const league = "view" in opened ? opened.view : (mine.views[OPEN_LEAGUE_ID] ?? LEAGUES.overall!);
   const [note, setNote] = useNote(opened.kind === "deleted");
-  const [tabs, setTabs] = useState<Record<string, TableTab>>({});
+  // The tab is the address's, and a league's address is its own, so each league opens on its own tab.
+  const [tab, chooseTab] = useAddressTab(COMPETITION.tabs, league.openTab);
   const [chosenGroup, setGroup] = useState<OverallGroup | null>(null);
   const group = league.kind === "overall" ? (chosenGroup ?? league.openGroup) : undefined;
   const [pages, setPages] = useState<Record<string, number>>({});
@@ -170,12 +171,11 @@ function MadeUpLeagues() {
     return true;
   };
 
-  const tab = tabs[league.id] ?? league.openTab;
   const table = {
     competition: COMPETITION,
     tab,
     onTab: (next: TableTab) => {
-      setTabs({ ...tabs, [league.id]: next });
+      chooseTab(next);
       setPage(FIRST_PAGE);
     },
     table: page === FIRST_PAGE ? league.tables[tableKey(COMPETITION, tab, group)] : undefined,

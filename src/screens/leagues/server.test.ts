@@ -38,7 +38,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("your split's row under Overall's (spec/08, Overall tiers)", () => {
   const SPLIT_2 = { name: "Split 2", rank: 31, move: 2 };
-  const opens = () => ({ openTab: vi.fn(), showAll: vi.fn(), goTo: vi.fn() });
+  const opens = () => ({ openTab: vi.fn(), showAll: vi.fn() });
   const rowAt = (leagueId: string, tab: string, does = opens()) => splitRowOf([overall, pub], SPLIT_2, { leagueId, tab }, does)!;
 
   test("your rank there, out of everyone on Overall; none in the first split, or before Overall is read", () => {
@@ -53,20 +53,13 @@ describe("your split's row under Overall's (spec/08, Overall tiers)", () => {
     expect(rowAt("pub", "Split 2").open).toBe(false);
   });
 
-  test("pressed on Overall, it opens the split's tab on everyone's table and stays put, so the tab isn't lost", () => {
-    const does = opens();
-    rowAt("overall", HEADS.season, does).onOpen();
-    expect(does.openTab.mock.calls).toEqual([["overall", "Split 2"]]);
-    expect(does.showAll.mock.calls).toEqual([["overall"]]);
-    expect(does.goTo).not.toHaveBeenCalled();
-  });
-
-  test("pressed on another league, it opens the same and goes to Overall", () => {
-    const does = opens();
-    rowAt("pub", HEADS.season, does).onOpen();
-    expect(does.openTab.mock.calls).toEqual([["overall", "Split 2"]]);
-    expect(does.showAll.mock.calls).toEqual([["overall"]]);
-    expect(does.goTo.mock.calls).toEqual([["overall"]]);
+  test("pressed on Overall or another league, it opens Overall on the split's tab, on everyone's table", () => {
+    for (const on of ["overall", "pub"]) {
+      const does = opens();
+      rowAt(on, HEADS.season, does).onOpen();
+      expect(does.openTab.mock.calls, on).toEqual([["overall", "Split 2"]]);
+      expect(does.showAll.mock.calls, on).toEqual([["overall"]]);
+    }
   });
 
   test("Overall's own row goes back to the season's tab and leaves the group alone", () => {

@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { cx, FootBar, HEADS, Empty, PageFrame, TabPanel, Tabs } from "../../parts";
+import { cx, FootBar, HEADS, Empty, PageFrame, TabPanel, Tabs, useAddressTab } from "../../parts";
 import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
 import { Cheers, Leagues } from "./columns";
 import type { FollowState, ProfileData } from "./fixtures";
@@ -46,7 +46,7 @@ export function ProfilePage({
   /** Known signed out: Follow opens the signed-out window, and Log in comes back here (spec/12, Home). */
   signedOut?: boolean;
 }) {
-  const [tab, setTab] = useState<ProfileTab>(initialTab);
+  const [tab, setTab] = useAddressTab<ProfileTab>(TABS, initialTab);
   const tabsId = useId();
   const { follow } = data.manager;
   const week = data.weeks.find((w) => w.week === weekNo);

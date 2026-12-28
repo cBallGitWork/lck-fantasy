@@ -1,10 +1,13 @@
-/* The bench's rows on their ground, and in Slots view on a phone each with the week that opens under it (PointsTeam.tsx). */
+/* The bench's rows on their ground beside the Rift; a phone's are the lineup's own, on the page's (PointsRift.tsx). */
 .points__bench-cells {
   display: grid;
   background: var(--bar);
 }
-.points__bench-one + .points__bench-one {
-  border-top: var(--m-rule) solid var(--rule);
+@media (max-width: 600px) {
+  .points__bench-cells {
+    margin-inline: var(--s-3);
+    background: none;
+  }
 }
 /* Points that don't count. */
 .points__off {

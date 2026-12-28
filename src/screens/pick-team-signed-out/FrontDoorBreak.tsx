@@ -51,7 +51,7 @@ export function FrontDoorBreak({ over, next, favouriteTeams, initialFavourite = 
               </p>
             </div>
           )}
-          <EmptySquad title={WORDS.squad} className="pick-team-signed-out__shut" />
+          <EmptySquad list title={WORDS.squad} className="pick-team-signed-out__shut" />
         </div>
       </div>
       {logIn.sheet}

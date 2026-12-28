@@ -94,17 +94,20 @@
       {
         "tier": "challenger",
         "division": null,
-        "topPercent": 0.02
+        "topPercent": 0.02,
+        "atLeast": 1
       },
       {
         "tier": "grandmaster",
         "division": null,
-        "topPercent": 0.06
+        "topPercent": 0.06,
+        "atLeast": 3
       },
       {
         "tier": "master",
         "division": null,
-        "topPercent": 0.7
+        "topPercent": 0.7,
+        "atLeast": 5
       },
       {
         "tier": "diamond",

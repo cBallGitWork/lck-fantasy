@@ -168,6 +168,10 @@
   .pick-team__rift-bench > .pick-team__bench-band {
     margin-inline: 0;
   }
+  .pick-team__bench-rows {
+    margin-inline: var(--s-3);
+    background: none;
+  }
   /* Two keys and his full card on one row, the 2nd Captain's while Double Captain is on. */
   .pick-team__key {
     padding: 0 var(--s-1);

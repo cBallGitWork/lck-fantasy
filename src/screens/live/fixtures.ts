@@ -79,7 +79,7 @@ function points(moment: Moment, p: PointsPick) {
 const rest = (moment: Moment): RestPlayer[] => starters.filter((p) => !playsIn(p)).map((p) => ({ ...base(moment, p), series: weekSeries(moment, p.team) }));
 
 const livePlayers: PanelPlayer[] = starters.filter(playsIn).map((p) => ({ ...base("live", p), games: liveGames(p), liveGame: true, kda: liveKda(p) }));
-const finalPlayers: PanelPlayer[] = starters.filter(playsIn).map((p) => ({ ...base("idle", p), games: finalIn(p).games, won: finalIn(p).coachResult }));
+const finalPlayers: PanelPlayer[] = starters.filter(playsIn).map((p) => ({ ...base("idle", p), games: finalIn(p).games, result: finalIn(p).coachResult }));
 
 const bug = (s: Series) => {
   if (!s.score) throw new Error(`Series ${s.id} has no score`);

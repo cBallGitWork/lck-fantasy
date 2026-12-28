@@ -1,0 +1,45 @@
+// @vitest-environment node
+// Help on a deployment: each week's deadline is the server's, which moves with its first series (spec/10; #1058).
+import { getFunctionName, type FunctionReference } from "convex/server";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
+import { MS_PER_HOUR } from "../../../shared/time";
+import { PATHS } from "../../paths";
+import { browserZone } from "../../parts";
+import { WORDS as PARTS_WORDS } from "../../parts/words";
+import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { deadlineIn } from "./facts";
+import { HELP_DATA } from "./index";
+
+const server = vi.hoisted(() => ({ deadlines: undefined as unknown }));
+vi.mock("convex/react", async (actual) => ({
+  ...(await actual<typeof import("convex/react")>()),
+  useQuery: (query: FunctionReference<"query">) => (getFunctionName(query).endsWith(":seasonDeadlines") ? server.deadlines : undefined),
+}));
+
+beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
+afterAll(() => vi.unstubAllEnvs());
+
+/** The Deadlines rule alone, open. */
+async function deadlinesRule() {
+  const out = await htmlAt(`${PATHS.help}#deadlines`);
+  return out.match(/<details id="deadlines".*?<\/details>/)?.[0] ?? "";
+}
+
+const inFile = HELP_DATA.deadlines!.map(({ week, deadline }) => ({ week, deadline: new Date(deadline).getTime() }));
+const shown = (deadline: number) => deadlineIn(deadline, browserZone()).local;
+
+test("a visitor sees Week 4's deadline two hours earlier once its first series moves, and no longer the season file's", async () => {
+  const week4 = inFile.find(({ week }) => week === 4)!.deadline;
+  const moved = week4 - 2 * MS_PER_HOUR;
+  server.deadlines = inFile.map((one) => (one.week === 4 ? { week: 4, deadline: moved } : one));
+  const out = plain(await deadlinesRule());
+  expectInOrder(out, ["Week 3", "Week 4", shown(moved)]);
+  expect(out).not.toContain(shown(week4));
+});
+
+test("while the server's load it shows none of the season file's", async () => {
+  server.deadlines = undefined;
+  const out = await deadlinesRule();
+  expect(out).toContain(`aria-label="${PARTS_WORDS.loading}"`);
+  expect(plain(out)).not.toContain("Week 4");
+});

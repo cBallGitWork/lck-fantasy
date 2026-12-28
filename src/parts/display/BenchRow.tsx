@@ -5,8 +5,8 @@ import { ShirtTile } from "./ShirtTile";
 
 /**
  * A bench player's row under the lineup (approved/home/, What binds 3 and 18): his number in the bench's order, his
- * role's icon and the role, a small shirt tile, then his team's bar, code and name. On a phone each is a ruled row as
- * tall as its tile.
+ * role's icon and the role, a small shirt tile, then his team's bar, code and name. On a phone he is a
+ * `StarterSlot`, a row as the starters'.
  */
 export function BenchRow({
   order,

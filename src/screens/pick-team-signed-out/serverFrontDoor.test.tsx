@@ -13,7 +13,7 @@ import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { SCHEDULE, STATS, WEEK } from "../../testing/serverWeek";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import type { FrontDoorProps } from "./FrontDoor";
-import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
+import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, isSigningUp, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
 import { overAtToday, WORDS } from "./words";
@@ -87,11 +87,11 @@ beforeEach(() => {
 });
 
 /** The front door as this browser opens it, and where it has sent the visitor once its effects have run. */
-function open(signedIn = false, router = routerAt(PATHS.createTeam)) {
+function open(signedIn = false, router = routerAt(PATHS.createTeam), backFromSignIn = false) {
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue();
   const markup = htmlOn(
     router,
-    <SignInProvider value={{ ...NO_SIGN_IN, signedIn }}>
+    <SignInProvider value={{ ...NO_SIGN_IN, signedIn, backFromSignIn }}>
       <FrontDoorScreen />
     </SignInProvider>,
   );
@@ -316,6 +316,54 @@ describe("logging in with a guest squad kept (spec/09, Signing in again)", () =>
     expect(plain(markup)).toContain("Picked 9 / 9");
     expect(readGuestSquad(browser, COMPETITION_ID)).toEqual({ kept: "squad", squad: FULL });
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+// Craig, 28 Dec 2026: back from Google he had to press Save team again to name his team (spec/09, Signing up).
+describe("AC-915: back from the sign-in Save team asked for", () => {
+  const back = (signedIn = true) => open(signedIn, undefined, true);
+  const STEP_TWO = [WORDS.yourTeam, "2 of 2", WORDS.teamName];
+  let tab: Storage;
+  beforeEach(() => {
+    tab = keptStorage() as Storage;
+    vi.stubGlobal("sessionStorage", tab);
+    server.hasTeam = false;
+    open();
+    door.props!.onSigningUp!(true);
+  });
+
+  test("the page opens on naming the team, with the nine still picked", () => {
+    const out = plain(back().markup);
+    expect(out).toContain("Picked 9 / 9");
+    expectInOrder(out, STEP_TWO);
+  });
+
+  test("closed, it stays closed when the page is opened again", () => {
+    back();
+    door.props!.onSigningUp!(false);
+    expect(isSigningUp(tab)).toBe(false);
+    expect(plain(back().markup)).not.toContain("2 of 2");
+  });
+
+  test("after Log in it doesn't open, nor back without signing in, nor on a later visit", () => {
+    expect(plain(back(false).markup)).not.toContain("2 of 2");
+    expect(plain(open(true).markup)).not.toContain("2 of 2");
+    door.props!.onSigningUp!(false);
+    expect(plain(back().markup)).not.toContain("2 of 2");
+  });
+
+  test("not until the account is known to have no team, and never for one that has", () => {
+    server.hasTeam = undefined;
+    expect(plain(back().markup)).not.toContain("2 of 2");
+    server.hasTeam = true;
+    expect(plain(back().markup)).not.toContain("2 of 2");
+  });
+
+  test("a squad that no longer fits says why instead", () => {
+    server.frontDoor = reads(PLAYERS.map((p) => ({ ...p, priceWon: p.priceWon * 2 })));
+    const { markup } = back();
+    expect(plain(markup)).not.toContain("2 of 2");
+    expect(markup).toMatch(SAVE_OFF);
   });
 });
 

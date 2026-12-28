@@ -9,10 +9,10 @@ import type { ManagerWeek as ScoredWeek, ScoringRules } from "../gameweeks/weekP
 import { scoringRulesOf } from "../gameweeks/weekPoints";
 import { entryWeek } from "../gameweeks/pointsStore";
 import { entryIn, managerOf, signedInAccount } from "../signIn/store";
-import { allPicks, pickKey, type Pick as SquadPick } from "../squads/squad";
+import { allPicks, onRoster, pickKey, type Pick as SquadPick } from "../squads/squad";
 import { playedBuff, transfersIn } from "../squads/storedWeek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
-import { findSeason, pickName, pickOfPrice, seasonArgs } from "../world/season";
+import { findSeason, marketAt, pickName, pickOfPrice, seasonArgs } from "../world/season";
 import { followsOf } from "./page";
 
 /** A followed manager's gameweek: his squad, Captains and buff at the deadline, his hits, and each transfer in the order made. */
@@ -54,6 +54,7 @@ export const followedWeeks = query({
     const row = gameweek === undefined ? latest : passed.find((one) => one.number === gameweek);
     if (latest === undefined || row === undefined) return null;
     const { settings } = row.runsUnder;
+    const { roster } = await marketAt(ctx, season._id, row.number);
 
     const followed = (await followsOf(ctx, me._id)).filter((follow) => follow.accepted);
     const weeks = await Promise.all(
@@ -62,7 +63,8 @@ export const followedWeeks = query({
         if (entry === null || entry.firstGameweek > row.number) return null;
         const scoring = await entryWeek(ctx, gameweeks, entry, row.number, settings.buffs, competition.timeZone);
         if (scoring === null) return null;
-        const { squad, armband, buff, hits } = scoring.week;
+        const { armband, buff, hits } = scoring.week;
+        const squad = onRoster(scoring.week.squad, roster);
         const made = await transfersIn(ctx, entry._id, row.number);
         const buffName = (await playedBuff(ctx, entry._id, row.number, settings.buffs))?.name ?? null;
         return { entry: entry._id, team: entry.teamName, squad, armband, buff, buffName, hits, transfers: made.map((one) => ({ out: pickOfPrice(one.out), in: pickOfPrice(one.in) })) };

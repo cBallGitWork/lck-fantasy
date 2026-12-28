@@ -145,6 +145,20 @@ const dayOf = (at: number, zone: string) => momentIn(at, zone, { time: false });
 /** A series' score with `team`'s games first. */
 const scoreFor = (teams: readonly string[], score: readonly [number, number], team: string): Score => (teams[0] === team ? [score[0], score[1]] : [score[1], score[0]]);
 
+/** His team in a gameweek: the one he played it for, where he has moved since. */
+const teamIn = (pick: StatsPick, gameweek: number) => pick.playedFor?.find((one) => one.gameweek === gameweek)?.team ?? pick.teamId;
+
+/** Which side of a started series he is on: the team he played it for, else his team that week where it is theirs; none where he
+ *  has no part in it. */
+function sideOf(one: ShownSeries, pick: StatsPick, gameweek: number): { team: string; his: ShownPick | undefined } | null {
+  const key = pickKey(pick);
+  const his = one.picks.find((held) => held.key === key);
+  const team = his?.team ?? teamIn(pick, gameweek);
+  return one.teams.includes(team) ? { team, his } : null;
+}
+
+const otherOf = (teams: readonly string[], team: string) => teams.find((code) => code !== team)!;
+
 /** A series he has played, or his team played without him, as the strip and History show it. */
 export interface PlayedRow {
   id: string;
@@ -177,15 +191,15 @@ export function playedRowsOf(
     const score = scoreFor(listed.teams, listed.score, team);
     return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? sum(score) : one.champions.length, priceM: one.won === null ? null : inM(one.won), points: one.points }];
   });
-  const stillOpen = (week?.series ?? []).filter((one) => one.teams.includes(pick.teamId) && !rows.some((row) => row.id === one.id));
-  const key = pickKey(pick);
-  const open = stillOpen.map((one): PlayedRow => {
-    const his = one.picks.find((held) => held.key === key);
-    const score = scoreFor(one.teams, one.score, pick.teamId);
-    return {
-      id: one.id, week: schedule.gameweek, day: dayOf(one.startedAt, zone), opponent: one.teams.find((code) => code !== pick.teamId)!, score,
+  const open = (week?.series ?? []).flatMap((one): PlayedRow[] => {
+    const side = sideOf(one, pick, schedule.gameweek);
+    if (side === null || rows.some((row) => row.id === one.id)) return [];
+    const { team, his } = side;
+    const score = scoreFor(one.teams, one.score, team);
+    return [{
+      id: one.id, week: schedule.gameweek, day: dayOf(one.startedAt, zone), opponent: otherOf(one.teams, team), score,
       games: coach ? sum(score) : (his?.games.length ?? 0), priceM: inM(pick.won), points: his?.points ?? 0, live: true,
-    };
+    }];
   });
   return [...rows, ...open];
 }
@@ -201,12 +215,12 @@ export interface ComingRow {
   local: string;
 }
 
-/** His team's series to come, in order of start. */
-export function comingRowsOf(schedule: SeasonSchedule, team: string, now: number, zone: string): ComingRow[] {
+/** His team's series to come, in order of start: each week's, his team that week's. */
+export function comingRowsOf(schedule: SeasonSchedule, pick: StatsPick, now: number, zone: string): ComingRow[] {
   return rowsOf(schedule)
-    .filter((row) => row.teams.includes(team) && row.score === null && row.startsAt > now)
+    .filter((row) => row.teams.includes(teamIn(pick, row.gameweek)) && row.score === null && row.startsAt > now)
     .map(({ id, gameweek, startsAt, teams, bestOf }) => ({
-      id, week: gameweek, day: dayOf(startsAt, zone), opponent: teams.find((code) => code !== team)!, local: momentIn(startsAt, zone, { day: false }), ...(bestOf !== undefined && { bestOf }),
+      id, week: gameweek, day: dayOf(startsAt, zone), opponent: otherOf(teams, teamIn(pick, gameweek)), local: momentIn(startsAt, zone, { day: false }), ...(bestOf !== undefined && { bestOf }),
     }));
 }
 
@@ -221,15 +235,16 @@ export type WeekRow =
   | { id: string; day: string; opponent: string; state: "final" | "live"; score: Score; pick: ShownPick | undefined }
   | { id: string; day: string; opponent: string; state: "upcoming"; local: string };
 
-/** This week's series of his team's, in order, and his points in them. */
-export function weekRowsOf(week: ShownWeek, team: string, key: string, zone: string): { rows: WeekRow[]; total: number } {
-  const other = (teams: readonly string[]) => teams.find((code) => code !== team)!;
-  const played = week.series
-    .filter((one) => one.teams.includes(team))
-    .map((one: ShownSeries) => ({ at: one.startedAt, row: { id: one.id, day: dayOf(one.startedAt, zone), opponent: other(one.teams), state: one.state === "live" ? ("live" as const) : ("final" as const), score: scoreFor(one.teams, one.score, team), pick: one.picks.find((held) => held.key === key) } }));
+/** `gameweek`'s series of his team's that week, and any he played for another, in order, and his points in them. */
+export function weekRowsOf(week: ShownWeek, gameweek: number, pick: StatsPick, zone: string): { rows: WeekRow[]; total: number } {
+  const team = teamIn(pick, gameweek);
+  const played = week.series.flatMap((one) => {
+    const side = sideOf(one, pick, gameweek);
+    return side === null ? [] : [{ at: one.startedAt, row: { id: one.id, day: dayOf(one.startedAt, zone), opponent: otherOf(one.teams, side.team), state: one.state === "live" ? ("live" as const) : ("final" as const), score: scoreFor(one.teams, one.score, side.team), pick: side.his } }];
+  });
   const toCome = week.toCome
     .filter((one) => one.teams.includes(team))
-    .map((one) => ({ at: one.startsAt, row: { id: one.id, day: dayOf(one.startsAt, zone), opponent: other(one.teams), state: "upcoming" as const, local: momentIn(one.startsAt, zone, { day: false }) } }));
+    .map((one) => ({ at: one.startsAt, row: { id: one.id, day: dayOf(one.startsAt, zone), opponent: otherOf(one.teams, team), state: "upcoming" as const, local: momentIn(one.startsAt, zone, { day: false }) } }));
   const rows = [...played, ...toCome].sort((a, b) => a.at - b.at).map((one) => one.row);
   return { rows, total: sum(played.map((one) => one.row.pick?.points ?? 0)) };
 }

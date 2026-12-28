@@ -77,6 +77,27 @@ describe("a player moving team mid-split (TR-602)", () => {
     expect(await move("Zeus", "HLE")).toEqual({ gameweek: 2 });
   });
 
+  // #1076: his rows are saved with HLE, and nobody saves the squad again.
+  test("a squad nobody saves again shows him on his new team from that week, and on his old one before it", async () => {
+    const { t, seasonId, entry, me, move, pass } = await moving();
+    await pass(1);
+    await t.run((ctx) => ctx.db.insert("priceMoves", { season: seasonId, gameweek: 1, at: 1_000, moved: 0 }));
+    expect(await move("Zeus", "T1")).toEqual({ gameweek: 2 });
+    const stats = async () => (await t.query(api.gameweeks.weekStats.seasonStats, LCK))!.picks.find((pick) => pick.id === "Zeus")!;
+    // Week 1 is still being played, and he plays it for Hanwha Life.
+    expect(await stats()).toMatchObject({ teamId: "T1", playedFor: [{ gameweek: 1, team: "HLE" }] });
+    await pass(2);
+    const teamOf = (squad: { starters: { pick: { id: string; teamId: string } }[] }) => squad.starters.find(({ pick }) => pick.id === "Zeus")!.pick.teamId;
+    for (const [gameweek, team] of [[1, "HLE"], [2, "T1"]] as const) {
+      expect([gameweek, teamOf((await me.query(api.gameweeks.myPoints.myWeekPoints, { ...LCK, gameweek }))!.week!.squad)]).toEqual([gameweek, team]);
+      expect([gameweek, teamOf((await t.query(api.profile.page.managerWeek, { ...LCK, manager: entry, gameweek }))!.squad)]).toEqual([gameweek, team]);
+    }
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").collect()) if (row.number === 1) await ctx.db.patch(row._id, { state: "final" });
+    });
+    expect((await stats()).playedFor).toBeUndefined();
+  });
+
   // #1069: the row is both the weekly move's price and the admin's team.
   describe("his price having moved at the deadline before", () => {
     /** Week 1's deadline passed with Zeus up ₩0.1m for Week 2, and what Price changes and Stats say of him. */

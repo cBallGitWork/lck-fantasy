@@ -3,12 +3,12 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
-import { internalAction, internalMutation, internalQuery, query, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internalAction, internalMutation, internalQuery, query, type MutationCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { goldLeadEarned, isQuickWin, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import type { StoredPickSeries } from "../stats/storedSeries";
 import { pickKey, type Roster, type Squad, pickKeysOf } from "../squads/squad";
-import { findSeason, isWeeklyMove, marketAt, pricedPickKey, priceRowsOf, pricesFor, seasonArgs } from "../world/season";
+import { findSeason, isWeeklyMove, marketAt, onSaleRows, pricedPickKey, priceRowsOf, pricesFor, seasonArgs } from "../world/season";
 import { sum } from "../../shared/sum";
 import { gameweeksOf, splitStart } from "./gameweek";
 import { linePointsOf } from "./linePoints";
@@ -192,6 +192,9 @@ export type StatsPick = RosterPick & {
   form: number;
   /** The share of managers who held him at the last deadline, 0 to 1; null before the first. */
   owned: number | null;
+  /** His team in each gameweek played but not final yet, where he has moved since: `teamId` is his team in the
+   *  gameweek being picked for. */
+  playedFor?: { gameweek: number; team: string }[];
 };
 
 export interface SeasonStats {
@@ -211,7 +214,9 @@ export const seasonStats = query({
     const { gameweek, picks } = await pricedRoster(ctx, args, season._id, gameweeks, await now(ctx));
     const rows = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season._id)).collect();
     const ownedOf = ownedShares(rows.at(-1));
-    const moves = await lastMoves(ctx, season._id, gameweeks, gameweek);
+    const prices = await priceRowsOf(ctx, season._id);
+    const moves = lastMoves(prices, gameweeks, gameweek);
+    const playing = gameweeks.filter((one) => one.state !== "final" && one.number < gameweek).map(({ number }) => ({ number, rows: onSaleRows(prices, gameweeks, number) }));
     const newestFirst = [...rows].reverse().map((row) => new Map(row.picks.map((pick) => [pick.key, pick])));
     const formOf = (key: string) => {
       const weeks = newestFirst.flatMap((week) => week.get(key) ?? []).filter((week) => week.series > 0).slice(0, season.settings.prices.formWeeks);
@@ -220,7 +225,11 @@ export const seasonStats = query({
     return {
       picks: picks.map((pick) => {
         const key = pickKey(pick);
-        return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: ownedOf(key) };
+        const playedFor = playing.flatMap(({ number, rows }) => {
+          const team = rows.get(key)?.team ?? pick.teamId;
+          return team === pick.teamId ? [] : [{ gameweek: number, team }];
+        });
+        return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: ownedOf(key), ...(playedFor.length > 0 && { playedFor }) };
       }),
       weeks: rows.flatMap((row) => {
         const played = row.picks.filter((pick) => pick.games > 0).map(({ key, games, series, seriesWon, points, lines, linePoints }) => ({ key, games, series, seriesWon, points, lines, linePoints }));
@@ -238,12 +247,12 @@ export function ownedShares(week: Doc<"weekStats"> | null | undefined): (key: st
 
 /** What each price's newest row up to `gameweek` in its split moved it by, where a weekly move stored that row: an
  *  admin's team move at the price he had leaves his last move standing. */
-async function lastMoves(ctx: QueryCtx, season: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<Map<string, number>> {
+function lastMoves(prices: readonly Doc<"prices">[], gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Map<string, number> {
   const newest = new Map<string, Doc<"prices">>();
   const moves = new Map<string, number>();
   if (gameweek === 0) return moves; // a season with no gameweek yet
   const from = splitStart(gameweeks, gameweek);
-  for (const row of (await priceRowsOf(ctx, season)).filter((one) => one.fromGameweek >= from && one.fromGameweek <= gameweek).sort((a, b) => a.fromGameweek - b.fromGameweek)) {
+  for (const row of prices.filter((one) => one.fromGameweek >= from && one.fromGameweek <= gameweek).sort((a, b) => a.fromGameweek - b.fromGameweek)) {
     const key = pricedPickKey(row);
     const before = newest.get(key);
     const teamMoveAlone = row.setBy === "admin" && !isWeeklyMove(row) && row.won === before?.won;

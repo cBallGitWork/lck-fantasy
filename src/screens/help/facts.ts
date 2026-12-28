@@ -26,8 +26,10 @@ export const BANK_CAP = settings.transfers.bankCap;
 export const FREE_AFTER_UNLIMITED = settings.transfers.freeAfterUnlimited;
 /** Days from a split's end until the next one's transfers open (spec/03, Between the splits). */
 export const REOPEN_DAYS = settings.transfers.reopenDays;
-/** Whether Overall is cut into Legend and Rise for the second split: the LCK's is, the LEC's stays whole (spec/16). */
-export const OVERALL_SPLITS = settings.overallSplits;
+/** The splits Overall's Legend and Rise come from and play in, by name: the season's first two, a closed test's left out
+ *  (spec/08, Legend and Rise, whose names stand until the season's data has the split). None in the LEC, whose Overall stays whole (spec/16). */
+const [firstSplit, secondSplit] = (season.splits as SeasonFile["splits"]).filter((split) => split.closedTest !== true);
+export const OVERALL_CUT = settings.overallSplits ? { from: firstSplit?.name ?? "Split 1", into: secondSplit?.name ?? "Split 2" } : null;
 /** The season's knockout stages, as its data names them (`Road to MSI`, `Playoffs`): those with a bigger team cap
  *  (spec/10, Knockouts). None in a season whose stages aren't out. */
 export const KNOCKOUT_STAGES: readonly string[] = [

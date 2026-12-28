@@ -16,7 +16,6 @@ import type { Id } from "../_generated/dataModel";
 export const ALERT_KINDS = [
   "feedDown",
   "noLaneOpponent",
-  "unknownLivePlayer",
   "pointsMismatch",
   "pageError",
   "fetchFailed",
@@ -31,6 +30,7 @@ export const ALERT_KINDS = [
   "testManagerRefused",
   "removedRejoined",
   "leagueCaseMissed",
+  "unknownLivePlayer",
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 

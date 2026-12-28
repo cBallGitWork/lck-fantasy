@@ -72,7 +72,6 @@ export const WORDS = {
   kind: {
     feedDown: "Feed down",
     noLaneOpponent: "No lane opponent",
-    unknownLivePlayer: "Live player not known",
     pointsMismatch: "Points mismatch",
     pageError: "Page error",
     fetchFailed: "Stats fetch failed",
@@ -87,6 +86,7 @@ export const WORDS = {
     testManagerRefused: "Test manager save refused",
     removedRejoined: "Removed manager rejoined",
     leagueCaseMissed: "Test league case never ran",
+    unknownLivePlayer: "Live player not known",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",

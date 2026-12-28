@@ -71,6 +71,13 @@ describe("private league actions from the page act for the signed-in account's o
     expect((await (await as(t, craig)).query(store.leaguesOf, { entry: craig })).map((l) => l.kind)).toEqual(["overall", "country", "team"]);
   });
 
+  test("before the league has a table, its maker reads every other member to remove; anyone else reads none (#1055)", async () => {
+    const { t, sam, asCraig, asSam, league } = await pub();
+    expect(await asCraig.query(page.membersOffTable, { ...LCK, league })).toEqual([{ entry: sam, teamName: "Sam's Squad", country: "South Korea" }]);
+    expect(await asSam.query(page.membersOffTable, { ...LCK, league })).toEqual([]);
+    expect(await t.query(page.membersOffTable, { ...LCK, league })).toEqual([]);
+  });
+
   test("a removed manager's code finds nothing, the same as a code no league has, so the ban isn't announced (Craig, 28 Nov 2026)", async () => {
     const { sam, asCraig, asSam, league, code } = await pub();
     await asCraig.mutation(page.removeFromLeague, { ...LCK, league, member: sam });

@@ -126,6 +126,15 @@ describe("a league you made (league.html)", () => {
     expect(html(table({ startMode: "removing", picked: "priya-shah" }))).toMatch(/<tr class="leagues__picked">[^]*?Zeus Juice/);
   });
 
+  test("#1055: with no table, Remove lists every member but the maker by team name; with one, a new manager not on it is under its rows", () => {
+    const offTable = [{ managerId: "kim", team: "Kim", country: "South Korea" }, { managerId: "jo", team: "Jo", country: "Nigeria" }];
+    const none = html(table({ startMode: "removing", table: undefined, offTable }));
+    expect(none.match(/aria-label="Remove [^"]+"/g)).toEqual(['aria-label="Remove Kim"', 'aria-label="Remove Jo"']);
+    expect([plain(none), plain(html(table({ table: undefined, offTable })))].map((shown) => shown.includes("No table yet"))).toEqual([false, true]);
+    // With a table, Kim under its last row, picked here.
+    expect(html(table({ startMode: "removing", picked: "kim", offTable: offTable.slice(0, 1) }))).toMatch(/aria-label="Remove Gank Plank"[^]*<tr class="leagues__picked">[^]*?aria-label="Remove Kim"/);
+  });
+
   test("spec/09: Rename refuses a name of spaces alone, as Create does: Save off, No name beside it", () => {
     const markup = html(<LeagueTable league={{ ...league, name: "   " }} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} startMode="renaming" />);
     expect(plain(markup)).toContain("No name");

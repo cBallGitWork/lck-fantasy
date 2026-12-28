@@ -54,6 +54,16 @@ describe("a league's table kept and read a page at a time (#762; spec/08, The Le
     expect(read.rows.map((row) => [row.entry, row.rank, row.mine])).toEqual([[jo, 3, true], [sam, 1, false]]);
   });
 
+  test("with a table, the maker's members to remove off it are only a manager new to the game whose first gameweek hasn't counted (#1055)", async () => {
+    const { t, craig, asCraig, league, code } = await pub();
+    const t1 = (await t.run((ctx) => ctx.db.get(craig)))!.favouriteTeam;
+    const kim = await entryOf(t, "Kim's Kings", "South Korea", t1);
+    await t.run((ctx) => ctx.db.patch(kim, { firstGameweek: 3 }));
+    await (await as(t, kim)).mutation(page.joinLeague, { ...LCK, code });
+    await t.action(internal.leagues.tableStore.keepLeagueTables, { league });
+    expect(await asCraig.query(page.membersOffTable, { ...LCK, league })).toEqual([{ entry: kim, teamName: "Kim's Kings", country: "South Korea" }]);
+  });
+
   test("a manager who joins or is removed changes the table once its keeping, booked then, has run", async () => {
     const { t, craig, jo, asCraig, league, code } = await pub();
     const t1 = (await t.run((ctx) => ctx.db.get(craig)))!.favouriteTeam;

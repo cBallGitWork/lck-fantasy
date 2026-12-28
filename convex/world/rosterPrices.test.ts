@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import { OE_2025_GAMES } from "../../tests/support/oe2025";
 import { OE_2026_GAMES } from "../../tests/support/oe2026";
 import { LCK_2027 } from "./season";
-import { rosterPrices, withFirstPrices, type RosterPlayer } from "./rosterPrices";
+import type { OeGame } from "../feeds/oraclesElixir";
+import { rosterPrices, splitPast, withFirstPrices, type RosterPlayer } from "./rosterPrices";
 import { simIds } from "./simSeason";
 import rosters from "../../data/lck/rosters-2027.json";
 
@@ -97,5 +98,40 @@ describe("withFirstPrices", () => {
     const got = withFirstPrices({ ...LCK_2027, prices: [], priceLines: undefined }, priced);
     expect(got.prices).toEqual([{ fromGameweek: 1, picks: priced.picks }]);
     expect(got.priceLines).toEqual([{ split: 1, line: priced.line, teamShares: [] }]);
+  });
+});
+
+describe("a later split's first prices (spec/02, Price moves: each split starts on fresh prices)", () => {
+  const last = LCK_2027.gameweeks.at(-1)!;
+  const split2Week = { ...last, number: last.number + 1, split: 2, deadline: "2027-04-01T07:45:00Z", state: "toCome" as const };
+  const season = { ...LCK_2027, gameweeks: [...LCK_2027.gameweeks, split2Week] };
+  const priced = { picks: [{ team: "T1", role: "coach" as const, won: 9_000_000 }], line: { ...LCK_2027.priceLines![0]!.line, topBlend: 0.5 }, teamShares: [] };
+
+  test("writes split 2's prices from its first gameweek and its line, and leaves split 1's alone", () => {
+    const got = withFirstPrices(season, priced, 2);
+    expect(got.prices).toEqual([...LCK_2027.prices, { fromGameweek: split2Week.number, picks: priced.picks }]);
+    expect(got.priceLines).toEqual([...LCK_2027.priceLines!, { split: 2, line: priced.line, teamShares: [] }]);
+  });
+
+  test("a split the season file doesn't hold is refused in words", () => {
+    expect(() => withFirstPrices(season, priced, 3)).toThrow("The 2027 season has no split 3: it holds 1 and 2.");
+    expect(() => splitPast(season, 3, {})).toThrow("no split 3");
+    expect(() => withFirstPrices(LCK_2027, priced, 2)).toThrow("Split 2 has no gameweek to price from.");
+  });
+
+  test("the first split runs on the two years before the season, last year first", () => {
+    expect(splitPast(season, 1, { 2026: OE_2026_GAMES, 2025: OE_2025_GAMES })).toEqual([OE_2026_GAMES, OE_2025_GAMES]);
+    expect(() => splitPast(season, 1, { 2026: OE_2026_GAMES })).toThrow("No games for 2025");
+  });
+
+  test("a later split runs on the season's split before it as last season, then last year", () => {
+    const game = (iso: string) => ({ startedAt: Date.parse(iso) }) as OeGame;
+    const before = game("2026-12-01T08:00:00Z");
+    const inSplit1 = game("2027-01-10T08:00:00Z");
+    const inSplit2 = game("2027-04-02T08:00:00Z");
+    const [lastSeason, theOneBefore] = splitPast(season, 2, { 2027: [before, inSplit1, inSplit2], 2026: OE_2026_GAMES });
+    expect(lastSeason).toEqual([inSplit1]);
+    expect(theOneBefore).toBe(OE_2026_GAMES);
+    expect(() => splitPast(season, 2, { 2026: OE_2026_GAMES })).toThrow("No games for 2027");
   });
 });

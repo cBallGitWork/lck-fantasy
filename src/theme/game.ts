@@ -21,6 +21,10 @@ export const game = {
     badgePale: "#F4F6FA",
     badgeShield: "#0B0B10",
     badgeRibbon: "#B5121B",
+    /** The large badges' other three (the chooser's): the magpie cut into the LCK's star, the LEC ribbon's ends and their folds. */
+    badgeCut: "#0A1226",
+    badgeRibbonEnd: "#7A0C12",
+    badgeRibbonFold: "#4A070B",
     /** An SVG mask's two values, never seen as colours: what it keeps and what it cuts (the head's brush stroke). */
     maskKeep: "#FFFFFF",
     maskCut: "#000000",

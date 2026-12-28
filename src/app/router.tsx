@@ -15,7 +15,7 @@ import { DEV_STATES_PATH, opensLanding } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { ErrorPage, RootErrorPage } from "./ErrorPage";
 import { AppFrame, leaveTrail, useSignIn } from "../parts";
-import { REGION_BASE } from "../../shared/region";
+import { AT_CHOOSER, REGION_BASE } from "../../shared/region";
 import { BARE_COMPARE, canonicalPath, insideRegion, membersOnly, outOfRegion, pageTitle, partsOf, PATHS, PRODUCT, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
 import { ThemeStyle } from "../theme";
@@ -49,6 +49,9 @@ export const SignedOutPage = lazyRouteComponent(() => import("../screens/pick-te
 /** What a visitor sees at the region's address, where a manager has Home (spec/09). */
 export const LandingScreen = lazyRouteComponent(() => import("../screens/landing"), "LandingScreen");
 
+/** Bare flol.gg on a site of two regions: a visitor picks one, a manager goes on to theirs (spec/16). */
+export const ChooserScreen = lazyRouteComponent(() => import("../screens/chooser"), "ChooserScreen");
+
 /** Compare's rule, fetched with Compare's script. */
 const toStatsWithNoPlayer = async (playerId: string | undefined) => (await import("../screens/compare")).toStatsWithNoPlayer(playerId);
 
@@ -68,6 +71,16 @@ function Root() {
   // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
   const { signedOut } = useSignIn();
   const landingInDev = useRouterState({ select: (s) => import.meta.env.DEV && opensLanding(s.location.search) });
+  if (AT_CHOOSER && !notFound && routeId === PATHS.home) {
+    return (
+      <AppFrame title={PRODUCT} path={path}>
+        <ThemeStyle />
+        <Suspense fallback={null}>
+          <ChooserScreen />
+        </Suspense>
+      </AppFrame>
+    );
+  }
   const landing = !notFound && routeId === PATHS.home && (signedOut || landingInDev);
   const visitorPage = landing ? <LandingScreen /> : signedOut && !notFound && membersOnly(routeId) ? <SignedOutPage /> : null;
   return (

@@ -1,0 +1,86 @@
+import { useQueries, useQuery } from "convex/react";
+import { useEffect } from "react";
+import { api } from "../../../convex/_generated/api";
+import { SITE_REGIONS, siteSeasonOf, type RegionKey } from "../../../shared/region";
+import { browserZone, Loading, momentIn, rememberedView, useDeadline, useSignIn, VIEW_KEYS, weekName } from "../../parts";
+import { useClock } from "../../server/useClock";
+import { useLogIn } from "../pick-team-signed-out/useLogIn";
+import { Chooser, type SiteRegion, type WeekRead } from "./Chooser";
+import { WEEKS } from "./fixtures";
+import { weekOn } from "./words";
+
+/** No region kept: this browser hasn't played one, or kept one the site doesn't open. */
+const NONE = "";
+
+/** The region this browser last played in (VIEW_KEYS.region, kept by src/app/app.tsx), if the site opens it. */
+export function keptRegion(storage?: Parameters<typeof rememberedView>[2]): RegionKey | null {
+  const kept = rememberedView<RegionKey | typeof NONE>(VIEW_KEYS.region, [NONE, ...SITE_REGIONS.map(({ key }) => key)], storage);
+  return kept === NONE ? null : kept;
+}
+
+/**
+ * Where bare flol.gg sends a signed-in manager (spec/16): the region they last played. A browser that hasn't kept one (a new
+ * device) goes to the first region the site opens where they have a team, else the site's first.
+ */
+export function landingRegion(kept: RegionKey | null, withTeam: readonly RegionKey[], regions: readonly RegionKey[] = SITE_REGIONS.map(({ key }) => key)): RegionKey | undefined {
+  return kept ?? regions.find((key) => withTeam.includes(key)) ?? regions[0];
+}
+
+/**
+ * Sends a signed-in manager on to their region, loading its page. A read that fails is thrown, for the page's error. A read
+ * still undefined is a Convex query not yet answered: Convex retries it while the connection is down, as on every page.
+ */
+function ToLastRegion() {
+  const kept = keptRegion();
+  // Whether each region holds the manager's team, read only where this browser kept none.
+  const reads = useQueries(kept === null ? Object.fromEntries(SITE_REGIONS.map(({ key, season }) => [key, { query: api.signIn.store.hasTeam, args: season }])) : {});
+  const failed = Object.values(reads).find((read): read is Error => read instanceof Error);
+  if (failed) throw failed;
+  const read = kept !== null || SITE_REGIONS.every(({ key }) => reads[key] !== undefined);
+  const to = read ? landingRegion(kept, SITE_REGIONS.filter(({ key }) => reads[key] === true).map(({ key }) => key)) : undefined;
+  useEffect(() => {
+    const address = SITE_REGIONS.find(({ key }) => key === to)?.address;
+    if (address) window.location.replace(address);
+  }, [to]);
+  return <Loading />;
+}
+
+/** A region's week from the server: the week a new team is picked for, its deadline counting down, and its series. */
+function useServerWeek({ key, season }: SiteRegion): WeekRead {
+  const zone = browserZone();
+  const read = useQuery(api.signIn.frontDoor.frontDoor, season);
+  const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, read ? { ...season, gameweek: read.gameweek } : "skip");
+  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, useClock(read?.simNow ?? null));
+  if (read === null) return null;
+  if (read === undefined || schedule === undefined) return undefined;
+  return {
+    week: weekOn(read.split, weekName(read.gameweek, siteSeasonOf(key))),
+    deadline: { local: momentIn(read.deadline, zone), countdown: due.countdown },
+    // A series missing a team is a knockout slot not yet filled: it shows once both teams are known.
+    series: [...schedule]
+      .sort((a, b) => a.startsAt - b.startsAt)
+      .flatMap(({ id, teams: [home, away], startsAt, bestOf }) => (home && away ? [{ id, when: momentIn(startsAt, zone), teams: [home, away] as const, bestOf }] : [])),
+  };
+}
+
+/** The picture's weeks, with no server. */
+const madeUpWeek = ({ key }: SiteRegion): WeekRead => WEEKS[key];
+
+/**
+ * Bare flol.gg on a site that opens more than one region (spec/16, One account, two regions): a visitor picks one on the
+ * chooser, and a signed-in manager goes on to the region they last played. Without Convex it shows the picture's weeks.
+ */
+export function ChooserScreen() {
+  const signIn = useSignIn();
+  const logIn = useLogIn(signIn);
+  const convex = Boolean(import.meta.env.VITE_CONVEX_URL);
+  if (signIn.signedIn) return <ToLastRegion />;
+  // Until the sign-in has loaded, nothing: a manager would see the chooser flash before going on.
+  if (convex && !signIn.signedOut) return null;
+  return (
+    <>
+      <Chooser useWeek={convex ? useServerWeek : madeUpWeek} onLogIn={logIn.open} />
+      {logIn.sheet}
+    </>
+  );
+}

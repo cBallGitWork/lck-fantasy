@@ -1,10 +1,10 @@
 import { ConvexAuthProvider, useAuthActions, type TokenStorage } from "@convex-dev/auth/react";
 import { RouterProvider } from "@tanstack/react-router";
 import { useConvexAuth, useQuery, type ConvexReactClient } from "convex/react";
-import { StrictMode, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
-import { REGION_SEASON } from "../../shared/region";
-import { browserStorage, keepTried, signedInBack, SignInProvider, tabStorage, unfinishedSignIn } from "../parts";
+import { AT_CHOOSER, REGION_KEY, REGION_SEASON } from "../../shared/region";
+import { browserStorage, keepTried, rememberView, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
 import { KeepingClient } from "./keepingClient";
 import { router } from "./router";
 
@@ -29,7 +29,11 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   const open = useQuery(api.signIn.providers.signInOpen) ?? [];
   const { isAuthenticated, isLoading } = useConvexAuth();
   // Kept read across pages, so coming back to Home or Points doesn't load again, its top bar a visitor's meanwhile.
-  useQuery(api.signIn.store.hasTeam, isAuthenticated ? REGION_SEASON : "skip");
+  const hasTeam = useQuery(api.signIn.store.hasTeam, isAuthenticated ? REGION_SEASON : "skip");
+  // A region with the manager's team in it is the one they last played, where bare flol.gg sends them (spec/16).
+  useEffect(() => {
+    if (hasTeam === true && !AT_CHOOSER) rememberView(VIEW_KEYS.region, REGION_KEY);
+  }, [hasTeam]);
   const teamName = useQuery(api.signIn.store.myTeamName, isAuthenticated ? REGION_SEASON : "skip") ?? null;
   const admin = useQuery(api.admin.access.amAdmin, isAuthenticated ? {} : "skip") ?? false;
   const actions = useAuthActions();

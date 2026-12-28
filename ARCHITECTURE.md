@@ -38,6 +38,7 @@ product's set, because it is proven on these services.
 | Playwright | drives Chrome for Forge's QA panel walk tool (`scripts/qa-walk.mjs`); dev only |
 | `pretendard` | the look's text face (`docs/design/plate.md`, Type), served by the site in a variable weight, so no page waits on another host for its words; free (OFL) |
 | `@fontsource-variable/unbounded` | the look's display face, served by the site the same way; free (OFL) |
+| `@fontsource-variable/cinzel` | the region badges' Roman capitals at the chooser's size (`docs/design/approved/regions/`, The badges), served the same way and fetched only with the chooser's script; free (OFL) |
 
 `convex/_generated/` is the output of `npx convex codegen`, run against the deployment, and is
 committed; never edit it by hand (its headers still say `npx convex dev` until the next run). The

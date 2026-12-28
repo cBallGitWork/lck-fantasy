@@ -38,7 +38,8 @@ export { LeaveGuard, LeaveSheet, leavesPage } from "./controls/LeaveGuard";
 export { GoWord, LinkGo } from "./controls/LinkGo";
 export { MainAction, MainLink } from "./controls/MainAction";
 export { Yours } from "./display/Yours";
-export { RegionBadge } from "./display/RegionBadge";
+export { BADGE_BOX, RegionBadge, SHIELD_RIM, starPoints } from "./display/RegionBadge";
+export { Logo } from "./display/Logo";
 export { BirthdayBanner } from "./display/BirthdayBanner";
 export { Cake } from "./display/Cake";
 export { BackKey } from "./controls/BackKey";
@@ -147,6 +148,7 @@ export {
   faceOff,
   HEADS,
   LEAGUE_NAME,
+  LOG_IN,
   HINTS,
   PAGE_FAILED,
   playBuff,

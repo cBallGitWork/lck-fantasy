@@ -672,4 +672,10 @@ export const measure = {
   /** A buff as one key beside the money, and the most its words take before they run to a second line. */
   buffKey: 52,
   buffKeyWords: 150,
+  /** Bare flol.gg's chooser (approved/regions/, chooser.html): a region's badge, its crests in the row of ten and in a series' row, and a
+   *  series' time column. */
+  chooserBadge: 176,
+  chooserCrest: 48,
+  chooserSeriesCrest: 24,
+  chooserWhen: 128,
 } as const;

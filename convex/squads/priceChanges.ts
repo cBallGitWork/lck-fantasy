@@ -5,7 +5,7 @@ import { query } from "../_generated/server";
 import { now } from "../admin/clock";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { ownedShares } from "../gameweeks/weekStats";
-import { findSeason, latestRows, pickName, pickOfPrice, pricedPickKey, priceRowsOf, seasonArgs } from "../world/season";
+import { findSeason, isWeeklyMove, latestRows, pickName, pickOfPrice, pricedPickKey, priceRowsOf, seasonArgs } from "../world/season";
 import type { Pick } from "./squad";
 
 /** One pick's weekly move, in won, under the name screens show; owned as Stats shows it, the share at the last
@@ -45,7 +45,7 @@ export const priceChanges = query({
       .map(async ({ gameweek, at }): Promise<PriceChangeWeek> => {
         const before = latestRows(prices, gameweek);
         const moved = prices.flatMap((row) => {
-          const was = row.fromGameweek === gameweek + 1 && row.setBy === "move" ? before.get(pricedPickKey(row)) : undefined;
+          const was = row.fromGameweek === gameweek + 1 && isWeeklyMove(row) ? before.get(pricedPickKey(row)) : undefined;
           return was === undefined ? [] : [{ row, was: was.won }];
         });
         const changes = moved.map(async ({ row, was }) => {

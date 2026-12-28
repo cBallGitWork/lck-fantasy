@@ -1,5 +1,5 @@
 import { BUFFS } from "../../fixtures/week3";
-import { CaptainMark, cx, DIVISION_NUMERAL, ArrowLink, NONE, signed, TierCrest, tierInk, tierName, Time, weekOfSeason } from "../../parts";
+import { CaptainMark, cx, DIVISION_NUMERAL, ArrowLink, Loading, NONE, signed, TierCrest, tierInk, tierName, Time, weekOfSeason } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tiersUp, type CoachRow, type HelpData } from "./facts";
@@ -186,6 +186,7 @@ function TiersTable({ data }: { data: HelpData }) {
 }
 
 function DeadlinesTable({ data }: { data: HelpData }) {
+  if (!data.deadlines) return <Loading />;
   return (
     <table className="help__table help__table--named">
       <thead>

@@ -329,24 +329,29 @@ export async function playBuffFor(ctx: MutationCtx, saver: Saver, args: WeekArgs
 /** The signed-in manager's own week, the one open for picking: its squad, armband and buff, its bank and
  *  transfers, and the rules they run under. Null with no team this season, or once every deadline has
  *  passed. The players on sale and their prices are the front door's list (convex/signIn/frontDoor.ts),
- *  which is for this same gameweek. */
+ *  which is for this same gameweek. With `locked`, once every deadline stored has passed it is the last
+ *  gameweek's, its team locked, until its last series finishes (spec/03, Between the splits): the next
+ *  split's gameweeks may not be out yet. Null then too for a manager with no team that split. */
 export const myWeek = query({
-  args: seasonArgs,
-  handler: async (ctx, args) => {
+  args: { ...seasonArgs, locked: v.optional(v.boolean()) },
+  handler: async (ctx, { locked = false, ...args }) => {
     const account = await requireSignedIn(ctx);
     const found = await findSeason(ctx, args.competition, args.year);
     const entry = found && (await entryOf(ctx, account, found.season._id));
-    return entry && readWeek(ctx, found, entry);
+    return entry && readWeek(ctx, found, entry, locked);
   },
 });
 
-/** `entry`'s open week, as `myWeek` returns it. */
-async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "account" | "at">, entry: Doc<"entries">) {
+/** `entry`'s open week, or its locked last one, as `myWeek` returns it. */
+async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "account" | "at">, entry: Doc<"entries">, locked: boolean) {
   const at = await now(ctx);
   const gameweeks = await settledGameweeksOf(ctx, season);
-  const gameweek = openGameweek(gameweeks, at);
+  const open = openGameweek(gameweeks, at);
+  const last = gameweeks.at(-1);
+  const gameweek = open ?? (locked && last?.state !== "final" ? last : undefined);
   if (gameweek === undefined) return null;
   const team = await storedWeek(ctx, entry._id, gameweeks, gameweek.number);
+  if (open === undefined && team === null) return null;
   const shown = team ?? (await lastTeam(ctx, entry._id, gameweek.number));
   if (shown === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek.number}.`);
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);

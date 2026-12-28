@@ -17,7 +17,11 @@ import { entryIn, entryOf } from "../signIn/store";
 import type { Transfer } from "../squads/budget";
 import type { Armband } from "../squads/carry";
 import type { Squad } from "../squads/squad";
-import { confirmTransfersFor, saveLineupFor, type Saver } from "../squads/weekStore";
+import {
+  confirmTransfersFor,
+  saveLineupFor,
+  type Saver,
+} from "../squads/weekStore";
 import type { NewAlert } from "./alertKinds";
 import { testManagerAccount } from "./testManagerRoll";
 import testManagerData from "../../data/testManagers.json";
@@ -27,7 +31,11 @@ export const EDGES = testManagerData.edges;
 
 /** When a late panicker saves his week: a minute of the deadline's last `lastMinutes`, at random, or
  *  now when the clock is already inside them. */
-export function lateAt(at: number, deadline: number, random: () => number): number {
+export function lateAt(
+  at: number,
+  deadline: number,
+  random: () => number,
+): number {
   const minutes = 1 + Math.floor(random() * EDGES.lastMinutes);
   return Math.max(at, deadline - minutes * MS_PER_MINUTE);
 }
@@ -46,30 +54,63 @@ export interface RuleBreaker {
 
 /** A rule-breaker's tries, before his week: a transfer over his budget, and his lineup after the deadline.
  *  Each must be refused, for that rule; one that goes through, or is refused for another, is an alert. */
-export async function breakRules(ctx: MutationCtx, breaker: RuleBreaker): Promise<NewAlert[]> {
+export async function breakRules(
+  ctx: MutationCtx,
+  breaker: RuleBreaker,
+): Promise<NewAlert[]> {
   const { saver, gameweek, deadline, lineup, overBudget } = breaker;
   const tries: { what: string; rule: string; run: () => Promise<unknown> }[] = [
-    { what: "lineup after the deadline", rule: "deadlinePassed", run: () => saveLineupFor(ctx, { ...saver, at: deadline + MS_PER_MINUTE }, { gameweek, ...lineup }) },
+    {
+      what: "lineup after the deadline",
+      rule: "deadlinePassed",
+      run: () =>
+        saveLineupFor(
+          ctx,
+          { ...saver, at: deadline + MS_PER_MINUTE },
+          { gameweek, ...lineup },
+        ),
+    },
   ];
-  if (overBudget !== null) tries.unshift({ what: "transfer over budget", rule: "overBudget", run: () => confirmTransfersFor(ctx, saver, { gameweek, transfers: [overBudget] }) });
+  if (overBudget !== null)
+    tries.unshift({
+      what: "transfer over budget",
+      rule: "overBudget",
+      run: () =>
+        confirmTransfersFor(ctx, saver, { gameweek, transfers: [overBudget] }),
+    });
   const alerts: NewAlert[] = [];
   for (const { what, rule, run } of tries) {
     const refused = await refusedRule(run);
     if (refused === rule) continue;
-    const how = refused === null ? "went through" : `was refused as ${refused}, not ${rule}`;
-    alerts.push({ kind: "ruleBreakAllowed", message: `${breaker.name}'s ${what} in gameweek ${gameweek} ${how}.`, names: [saver.account], season: saver.season._id });
+    const how =
+      refused === null
+        ? "went through"
+        : refused === undefined
+          ? `was refused with no rule, not ${rule}`
+          : `was refused as ${refused}, not ${rule}`;
+    alerts.push({
+      kind: "ruleBreakAllowed",
+      message: `${breaker.name}'s ${what} in gameweek ${gameweek} ${how}.`,
+      names: [saver.account],
+      season: saver.season._id,
+    });
   }
   return alerts;
 }
 
-/** The rule a save was refused for; null when it went through. */
-async function refusedRule(run: () => Promise<unknown>): Promise<string | null> {
+/** The rule a save was refused for; null when it went through, undefined when it was refused with no rule. */
+export async function refusedRule(
+  run: () => Promise<unknown>,
+): Promise<string | null | undefined> {
   try {
     await run();
     return null;
   } catch (error) {
     if (!(error instanceof ConvexError)) throw error;
-    return (error.data as { rule: string }).rule;
+    const data: unknown = error.data;
+    if (typeof data !== "object" || data === null || !("rule" in data))
+      return undefined;
+    return typeof data.rule === "string" ? data.rule : undefined;
   }
 }
 
@@ -86,36 +127,65 @@ export interface Social {
 /** A social test manager's week: he accepts every request waiting for him, asks to follow the social test
  *  managers nearest him he hasn't yet, cheers or jeers one he follows, and in his first weeks joins one more
  *  of the test managers' private leagues. A step the rules refuse is an alert, and the rest carry on. */
-export async function beSocial(ctx: MutationCtx, social: Social): Promise<NewAlert[]> {
+export async function beSocial(
+  ctx: MutationCtx,
+  social: Social,
+): Promise<NewAlert[]> {
   const { sender, gameweek, found, random } = social;
   const { season, competition } = found;
   const { manager, entry } = sender;
-  const entryOfManager = async (id: Id<"managers">) => entryIn(ctx, await ctx.db.get(id), season._id);
+  const entryOfManager = async (id: Id<"managers">) =>
+    entryIn(ctx, await ctx.db.get(id), season._id);
   const alerts: NewAlert[] = [];
   const tryTo = async (what: string, run: () => Promise<unknown>) => {
     const refused = await refusedRule(run);
-    if (refused !== null) alerts.push({ kind: "testManagerRefused", message: `${manager.name}'s ${what} in gameweek ${gameweek} was refused: ${refused}`, names: [manager.account], season: season._id });
+    if (refused !== null)
+      alerts.push({
+        kind: "testManagerRefused",
+        message: `${manager.name}'s ${what} in gameweek ${gameweek} was refused: ${refused}`,
+        names: [manager.account],
+        season: season._id,
+      });
   };
 
-  const waiting = await ctx.db.query("follows").withIndex("by_followed", (q) => q.eq("followed", manager._id)).collect();
+  const waiting = await ctx.db
+    .query("follows")
+    .withIndex("by_followed", (q) => q.eq("followed", manager._id))
+    .collect();
   for (const request of waiting.filter((row) => !row.accepted)) {
     const theirs = await entryOfManager(request.follower);
-    if (theirs !== null) await tryTo("accepting a follow", () => stepFor(ctx, manager._id, theirs._id, acceptFollow));
+    if (theirs !== null)
+      await tryTo("accepting a follow", () =>
+        stepFor(ctx, manager._id, theirs._id, acceptFollow),
+      );
   }
 
-  const asked = new Set((await followsOf(ctx, manager._id)).map((row) => row.followed));
+  const asked = new Set(
+    (await followsOf(ctx, manager._id)).map((row) => row.followed),
+  );
   for (const theirs of await nearestSocial(ctx, social.seed, season._id)) {
     if (theirs.manager === manager._id || asked.has(theirs.manager)) continue;
-    await tryTo("follow", () => stepFor(ctx, manager._id, theirs._id, askingUnder(season.settings.followCap)));
+    await tryTo("follow", () =>
+      stepFor(
+        ctx,
+        manager._id,
+        theirs._id,
+        askingUnder(season.settings.followCap),
+      ),
+    );
   }
 
-  const followed = (await followsOf(ctx, manager._id)).filter((row) => row.accepted);
+  const followed = (await followsOf(ctx, manager._id)).filter(
+    (row) => row.accepted,
+  );
   if (followed.length > 0) {
     const to = await entryOfManager(oneOf(followed, random).followed);
     const lines = to && (await linesFrom(ctx, found, sender, to._id));
     if (to !== null && lines !== null && lines.length > 0) {
       const { id, kind } = oneOf(lines, random);
-      await tryTo("cheer or jeer", () => sendFrom(ctx, found, sender, { entry: to._id, kind, line: id }));
+      await tryTo("cheer or jeer", () =>
+        sendFrom(ctx, found, sender, { entry: to._id, kind, line: id }),
+      );
     }
   }
 
@@ -124,7 +194,11 @@ export async function beSocial(ctx: MutationCtx, social: Social): Promise<NewAle
     const league = await leagueToJoin(ctx, entry, random);
     if (league !== null) {
       await tryTo(`join of ${league.name}`, async () => {
-        const joined = await joinPrivateLeagueFor(ctx, { account: manager.account, entry, season, competition }, league.code);
+        const joined = await joinPrivateLeagueFor(
+          ctx,
+          { account: manager.account, entry, season, competition },
+          league.code,
+        );
         if ("wrong" in joined) throw new ConvexError(joined.wrong);
       });
     }
@@ -136,11 +210,16 @@ type PrivateLeague = Extract<Doc<"leagues">, { kind: "private" }>;
 
 /** The `EDGES.follows` social test managers nearest test manager `n`, either side, nearest first: each
  *  `EDGES.cycle` holds one. */
-async function nearestSocial(ctx: QueryCtx, n: number, season: Id<"seasons">): Promise<Doc<"entries">[]> {
+async function nearestSocial(
+  ctx: QueryCtx,
+  n: number,
+  season: Id<"seasons">,
+): Promise<Doc<"entries">[]> {
   const found: Doc<"entries">[] = [];
   for (let step = 1; step <= EDGES.follows; step++) {
     for (const m of [n - step * EDGES.cycle, n + step * EDGES.cycle]) {
-      const entry = m < 0 ? null : await entryOf(ctx, testManagerAccount(m), season);
+      const entry =
+        m < 0 ? null : await entryOf(ctx, testManagerAccount(m), season);
       if (entry !== null && found.length < EDGES.follows) found.push(entry);
     }
   }
@@ -149,13 +228,26 @@ async function nearestSocial(ctx: QueryCtx, n: number, season: Id<"seasons">): P
 
 /** One of the test managers' private leagues, at random, that `entry` isn't in and was never removed from;
  *  null when there is none. */
-async function leagueToJoin(ctx: QueryCtx, entry: Doc<"entries">, random: () => number): Promise<PrivateLeague | null> {
-  const rows = await ctx.db.query("testManagerLeagues").withIndex("by_season", (q) => q.eq("season", entry.season)).collect();
+async function leagueToJoin(
+  ctx: QueryCtx,
+  entry: Doc<"entries">,
+  random: () => number,
+): Promise<PrivateLeague | null> {
+  const rows = await ctx.db
+    .query("testManagerLeagues")
+    .withIndex("by_season", (q) => q.eq("season", entry.season))
+    .collect();
   const outside: PrivateLeague[] = [];
   for (const { league } of rows) {
     const isIn = async (table: "leagueEntries" | "leagueRemovals") =>
-      (await ctx.db.query(table).withIndex("by_league", (q) => q.eq("league", league).eq("entry", entry._id)).first()) !== null;
-    if ((await isIn("leagueEntries")) || (await isIn("leagueRemovals"))) continue;
+      (await ctx.db
+        .query(table)
+        .withIndex("by_league", (q) =>
+          q.eq("league", league).eq("entry", entry._id),
+        )
+        .first()) !== null;
+    if ((await isIn("leagueEntries")) || (await isIn("leagueRemovals")))
+      continue;
     const row = await ctx.db.get(league);
     if (row?.kind === "private") outside.push(row);
   }

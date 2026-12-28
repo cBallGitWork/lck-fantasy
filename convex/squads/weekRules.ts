@@ -14,6 +14,12 @@ interface WeekRules {
   unlimited: boolean;
 }
 
+/** A knockout stage: one allowed more from a team than the season's cap (spec/10, Knockouts). Not its transfers:
+ *  no knockout's are unlimited now (Craig, 21 Dec 2026). */
+export function isKnockout(stage: { teamCap: number | null }, seasonCap: number | null): boolean {
+  return stage.teamCap !== null && seasonCap !== null && stage.teamCap > seasonCap;
+}
+
 export function weekRules(gameweek: SettledGameweek): WeekRules {
   const { settings, stages } = gameweek.runsUnder;
   if (gameweek.stage === undefined) {

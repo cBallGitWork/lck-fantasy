@@ -3,7 +3,7 @@
 // manager by an entry; a cheer belongs to one region's season.
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
-import { mutation, query, type QueryCtx } from "../_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { gameweeksOf, latestPassed } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
@@ -42,8 +42,14 @@ async function currentGameweek(ctx: QueryCtx, season: Id<"seasons">): Promise<nu
 const sentBy = (ctx: QueryCtx, from: Id<"managers">, season: Id<"seasons">, gameweek: number) =>
   ctx.db.query("cheers").withIndex("by_from", (q) => q.eq("from", from).eq("season", season).eq("gameweek", gameweek)).collect();
 
+/** Who sends a cheer: a manager and their team in the season. */
+export interface Sender {
+  manager: Doc<"managers">;
+  entry: Doc<"entries">;
+}
+
 /** The signed-in manager and their team in the season; null for either that isn't there. */
-async function sender(ctx: QueryCtx, { season }: FoundSeason): Promise<{ manager: Doc<"managers">; entry: Doc<"entries"> } | null> {
+async function sender(ctx: QueryCtx, { season }: FoundSeason): Promise<Sender | null> {
   const manager = await me(ctx);
   const entry = await entryIn(ctx, manager, season._id);
   return manager === null || entry === null ? null : { manager, entry };
@@ -60,47 +66,64 @@ export interface OfferedLine {
  *  stored before it held the lines' numbers; null for a visitor, or a manager you don't follow or who has no team here. */
 export const linesFor = query({
   args: { ...seasonArgs, entry: v.id("entries") },
-  handler: async (ctx, { competition, year, entry: id }): Promise<OfferedLine[] | null> => {
+  handler: async (ctx, { competition, year, entry }): Promise<OfferedLine[] | null> => {
     const found = await findSeason(ctx, competition, year);
     const from = found && (await sender(ctx, found));
-    const entry = await ctx.db.get(id);
-    if (found === null || from === null || entry === null || entry.season !== found.season._id) return null;
-    const { follows } = await between(ctx, from.manager._id, entry.manager);
-    if (!follows.some((row) => row.followed === entry.manager && row.accepted)) return null;
-    const settings = lineSettingsOf(found.season);
-    if (settings === null) return [];
-    const lines = await storedLines(ctx);
-    const receiver = await receiverOf(ctx, found, from.entry, entry);
-    return CHEER_KINDS.flatMap((kind) =>
-      linesThatFit(lines, kind, receiver, settings)
-        .sort((a, b) => b.line.weight - a.line.weight)
-        .map(({ line, text }) => ({ id: line.id, kind, text })),
-    );
+    return found === null || from === null ? null : linesFrom(ctx, found, from, entry);
   },
 });
+
+/** `linesFor` for `from`: a test manager, who never signs in, reads them from server code (convex/admin/testManagerEdges.ts). */
+export async function linesFrom(ctx: QueryCtx, found: FoundSeason, from: Sender, id: Id<"entries">): Promise<OfferedLine[] | null> {
+  const entry = await ctx.db.get(id);
+  if (entry === null || entry.season !== found.season._id) return null;
+  const { follows } = await between(ctx, from.manager._id, entry.manager);
+  if (!follows.some((row) => row.followed === entry.manager && row.accepted)) return null;
+  const settings = lineSettingsOf(found.season);
+  if (settings === null) return [];
+  const lines = await storedLines(ctx);
+  const receiver = await receiverOf(ctx, found, from.entry, entry);
+  return CHEER_KINDS.flatMap((kind) =>
+    linesThatFit(lines, kind, receiver, settings)
+      .sort((a, b) => b.line.weight - a.line.weight)
+      .map(({ line, text }) => ({ id: line.id, kind, text })),
+  );
+}
+
+/** A cheer or jeer to send: to whom, which, and its line. */
+export interface Cheer {
+  entry: Id<"entries">;
+  kind: CheerKind;
+  line: string;
+}
 
 /** Send: one cheer or jeer to a manager you follow, for the current gameweek. */
 export const send = mutation({
   args: { ...seasonArgs, entry: v.id("entries"), kind: cheerKind, line: v.string() },
-  handler: async (ctx, { competition, year, entry: id, kind, line }): Promise<null> => {
+  handler: async (ctx, { competition, year, ...cheer }): Promise<null> => {
     const found = await requireSeason(ctx, competition, year);
-    const { season } = found;
     const from = await sender(ctx, found);
     if (from === null) throw refuseCheer({ rule: (await signedInAccount(ctx)) === null ? "signedOut" : "noTeam" });
-    const entry = await ctx.db.get(id);
-    if (entry === null || entry.season !== season._id) throw refuseCheer({ rule: "noManager" });
-    const gameweek = await currentGameweek(ctx, season._id);
-    if (gameweek === null) throw refuseCheer({ rule: "noGameweek" });
-    const settings = lineSettingsOf(season);
-    if (settings === null) throw refuseCheer({ rule: "lineDoesNotFit", lineId: line });
-
-    const wanted = { from: from.manager._id, to: entry.manager, kind, lineId: line, gameweek };
-    const sent = await sentBy(ctx, from.manager._id, season._id, gameweek);
-    const { text } = cheerToSend(sent, await between(ctx, from.manager._id, entry.manager), wanted, await storedLines(ctx), await receiverOf(ctx, found, from.entry, entry), settings);
-    await ctx.db.insert("cheers", { season: season._id, gameweek, from: from.manager._id, to: entry.manager, kind, line, text });
-    return null;
+    return sendFrom(ctx, found, from, cheer);
   },
 });
+
+/** `send` for `from`: a test manager, who never signs in, sends from server code (convex/admin/testManagerEdges.ts). */
+export async function sendFrom(ctx: MutationCtx, found: FoundSeason, from: Sender, { entry: id, kind, line }: Cheer): Promise<null> {
+  const { season } = found;
+  const entry = await ctx.db.get(id);
+  if (entry === null || entry.season !== season._id) throw refuseCheer({ rule: "noManager" });
+  const gameweek = await currentGameweek(ctx, season._id);
+  if (gameweek === null) throw refuseCheer({ rule: "noGameweek" });
+  const settings = lineSettingsOf(season);
+  if (settings === null) throw refuseCheer({ rule: "lineDoesNotFit", lineId: line });
+
+  const wanted = { from: from.manager._id, to: entry.manager, kind, lineId: line, gameweek };
+  const sent = await sentBy(ctx, from.manager._id, season._id, gameweek);
+  const { text } = cheerToSend(sent, await between(ctx, from.manager._id, entry.manager), wanted, await storedLines(ctx), await receiverOf(ctx, found, from.entry, entry), settings);
+  await ctx.db.insert("cheers", { season: season._id, gameweek, from: from.manager._id, to: entry.manager, kind, line, text });
+  return null;
+}
 
 /** The current gameweek's cheers and jeers for the signed-in manager. */
 export interface WeekCheers {

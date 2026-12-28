@@ -3,7 +3,7 @@
 // and the same for test manager n on every run: data/testManagers.json holds every list and weight.
 import { oneOf } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
-import { TEST_MANAGER_STYLES, type TestManagerStyle } from "./testManagers";
+import { TEST_MANAGER_EDGES, TEST_MANAGER_STYLES, type TestManagerEdge, type TestManagerStyle } from "./testManagers";
 
 /** Which competitions a run's test managers play, and how many play just those. */
 export interface TestManagerGroup {
@@ -65,6 +65,13 @@ export function competitionsOf(n: number, groups: readonly TestManagerGroup[]): 
 
 /** Test manager `n`'s style: the styles in turn, so each is a quarter. */
 export const styleOf = (n: number): TestManagerStyle => TEST_MANAGER_STYLES[n % TEST_MANAGER_STYLES.length]!;
+
+/** Test manager `n`'s edge, if he tests one: the last of each `cycle` test managers test the edges in
+ *  turn, one each, so a run's first few play plainly. */
+export function edgeOf(n: number, cycle: number): TestManagerEdge | undefined {
+  const place = n % cycle - (cycle - TEST_MANAGER_EDGES.length);
+  return place < 0 ? undefined : TEST_MANAGER_EDGES[place];
+}
 
 /** Test manager `n`: his style; a name and a country at random, from `region`'s fans: his group's
  *  first competition's, so one who plays both regions is one person. */

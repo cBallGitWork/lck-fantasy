@@ -111,6 +111,7 @@ export const seasonSettings = v.object({
       tier: tierName,
       division: tierDivision,
       topPercent: v.number(),
+      atLeast: v.optional(v.number()),
     }),
   ),
   /** Live points (spec/11, Live): how often each live game's feed is read, and how long with no new

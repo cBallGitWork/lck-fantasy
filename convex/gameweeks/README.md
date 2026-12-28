@@ -18,7 +18,7 @@ Gameweeks, deadlines and settling a gameweek.
 - `pointsStore.ts`: the Series line and Points' breakdown and averages, read from stored games and the season's scoring table, the managers a page at a time (#503). `pointsStore.fixture.ts` is its test world, BRION v DRX as gameweek 1; test-only files carry two dots in their name, so Convex never deploys them.
 - `myPoints.ts`: what Points and Live read (#515): a gameweek's played series with every pick's points, one answer for every manager, and the manager's own squad, Captains, buff and hits.
 - `liveWeek.ts`: a gameweek's live games scored for every pick, those in play apart from those over, and its series on the league page's schedule (#515).
-- `seasonSchedule.ts`: what Schedule reads: the season's stages and series, played and to come, and each team's roster at the week's prices.
+- `seasonSchedule.ts`: what Schedule reads: the season's stages and series, played and to come, and each team's roster at the week's prices; and every gameweek's deadline, for Help.
 - `seriesPage.ts`: which gameweek a series' link is in, by any id it has carried, and both teams' records in the split (#515).
 - `betweenSplits.ts`: the break between two splits, as every page in it reads it: the split that ended, and when the next one's transfers open; public, for the front door (spec/03, Between the splits; #948).
 - `deadlineTables.ts`: the tables stored once at a deadline, held apart from schema.ts: each entry's tier then, and the price move run after it.

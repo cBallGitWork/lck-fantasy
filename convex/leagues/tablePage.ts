@@ -10,7 +10,7 @@ import { gameweeksOf } from "../gameweeks/gameweek";
 import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { groupOfEntry } from "./overallGroups";
-import { builtTable, membership } from "./rows";
+import { builtTable, keptRow, membership } from "./rows";
 import { lastFinalOf, leagueOf, shownRow, weekShown, type RowsShown, type Standings, type StandingsRow } from "./standings";
 import { rangeOf, tabKey, tableGroup, type TableGroup } from "./tabs";
 import { chaseTag, firstPageRanks, groupedSplits, pageRanks } from "./tables";
@@ -87,9 +87,7 @@ function readRows(ctx: QueryCtx, built: Doc<"leagueTableBuilds">, shown: RowsSho
   return {
     ranks: async ({ first, last }: { first: number; last: number }) => Promise.all((await at(first, last)).map(drawn)),
     ofEntry: async (entry: Id<"entries">) => {
-      const row = await kept()
-        .withIndex("by_entry", (q) => q.eq("league", built.league).eq("tab", built.tab).eq("build", built.build).eq("entry", entry))
-        .unique();
+      const row = await keptRow(ctx, built, entry);
       return row === null ? null : drawn(row);
     },
   };

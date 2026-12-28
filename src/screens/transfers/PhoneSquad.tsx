@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { BenchStrip, EmptySlot, firstClick, formatWon, pointsOf, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
-import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, type SquadSlot } from "../../rift";
-import { slotId, slotWords, type SquadProps } from "./squadSlot";
+import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, slotWords, type SquadSlot } from "../../rift";
+import { slotId, type SquadProps } from "./squadSlot";
 import { benchPlace, buyA, inFor, WORDS } from "./words";
 
 /** A sold player's slot (spec/12; Craig, 17 and 18 Nov 2026): dashed and empty, one big `+`, who is going, and `Put back`. */

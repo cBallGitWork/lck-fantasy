@@ -52,6 +52,8 @@ export const LIST_WORDS = {
   /** The role filter, for a screen reader. */
   role: HEADS.role,
   allRoles: "All roles",
+  /** What an empty Flex or bench place takes. */
+  anyRole: "Any role",
   search: "Search a player",
   /** The two pickers, each its name over its choice. */
   sort: "Sort",

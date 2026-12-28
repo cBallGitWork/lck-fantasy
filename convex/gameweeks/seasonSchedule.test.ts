@@ -111,6 +111,20 @@ test("each team's roster at the week's prices, still there once the season's las
   expect(await bro()).toContainEqual(before.find((pick) => pick.id === "Morgan"));
 });
 
+test("every gameweek's deadline is the one stored now, moved or not, for a visitor; none for a season that isn't stored (#1058)", async () => {
+  const { t, season } = await world();
+  const deadlines = api.gameweeks.seasonSchedule.seasonDeadlines;
+  const before = await t.query(deadlines, LCK);
+  expect(before.map(({ week }) => week)).toEqual([1, 2, 3, 4]);
+  const moved = before[3]!.deadline - 2 * MS_PER_HOUR;
+  await t.run(async (ctx) => {
+    const week4 = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", 4)).unique())!;
+    await ctx.db.patch(week4._id, { deadline: moved, movedFrom: week4.deadline });
+  });
+  expect(await t.query(deadlines, LCK)).toEqual([...before.slice(0, 3), { week: 4, deadline: moved }]);
+  expect(await t.query(deadlines, { ...LCK, year: 1999 })).toEqual([]);
+});
+
 test("an academy player is marked, for Teams' academy column (spec/12, Teams)", async () => {
   const { t } = await world();
   await t.run(async (ctx) => {

@@ -87,6 +87,7 @@ export const WORDS = {
     removedRejoined: "Removed manager rejoined",
     leagueCaseMissed: "Test league case never ran",
     unknownLivePlayer: "Live player not known",
+    ruleBreakAllowed: "Rule break let through",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",

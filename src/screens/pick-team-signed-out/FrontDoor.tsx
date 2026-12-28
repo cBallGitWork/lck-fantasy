@@ -23,12 +23,13 @@ import {
   Time,
   Toast,
   usePhone,
+  useWrapped,
   Warning,
   type SaveOutcome,
   type SignIn,
   type SlotSeries,
 } from "../../parts";
-import { benchName, BENCH_SLOTS, firstSort, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, type ListFilters, type SquadSlot } from "../../rift";
+import { benchName, BENCH_SLOTS, EmptyRow, firstSort, HeldRow, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, SquadTable, type ListFilters, type SquadSlot } from "../../rift";
 import { PlayerList } from "./PlayerList";
 import {
   add,
@@ -177,13 +178,14 @@ function Figure({ label, last = false, children }: { label: string; last?: boole
 const Of = ({ of }: { of: number | string }) => <span className="pick-team-signed-out__of">/ {of}</span>;
 
 /**
- * The front door (docs/design/approved/front-door/): under the head, Your team until the first pick, the money, the seven
- * starters in one row and the bench at the left; the player list in its column at the right, from the top of the body; the save bar pinned to
+ * The front door (docs/design/approved/front-door/): under the head, Your team until the first pick, the money, the squad
+ * as Transfers' list and the bench at the left; the player list in its column at the right, from the top of the body; the save bar pinned to
  * the window's foot. No Rift. On a phone the slots are short rows and the list comes straight after the bench.
  */
 export function FrontDoor(props: FrontDoorProps) {
   const { players, rules, signIn = NO_SIGN_IN, newTeam, onJoined } = props;
   const phone = usePhone();
+  const wrapped = useWrapped();
   const [picked, setPicked] = useState(() => possible(props.initialSquad, players, rules.squad));
   const squad = stillListed(picked, players);
   const [tapped, setTapped] = useState<SquadSlot | null>(props.initialInPlay ?? null);
@@ -251,13 +253,13 @@ export function FrontDoor(props: FrontDoorProps) {
     change(done.squad);
     say(done.news);
   };
-  /** The player list, under the nine on a phone. */
+  /** The player list, under the nine in a window with one column. */
   const list = useRef<HTMLDivElement>(null);
-  /** An empty slot's tap puts it in play: the list shows its role, brought into the window on a phone. */
+  /** An empty slot's tap puts it in play: the list shows its role, brought into the window where it stands under the squad. */
   const play = (slot: SquadSlot) => {
     setTapped(slot);
     setFilters({ ...filters, role: filterFor(slot) });
-    if (phone) list.current?.scrollIntoView({ block: "start" });
+    if (wrapped) list.current?.scrollIntoView({ block: "start" });
   };
 
   const held = holders(squad, players);
@@ -278,7 +280,14 @@ export function FrontDoor(props: FrontDoorProps) {
   );
   // The slot in play: the empty one last tapped, while the list still shows its role.
   const inPlay = tapped !== null && !held[tapped] && filters.role === filterFor(tapped) ? tapped : null;
-  /** One of the nine: picked, his slot with his price and the `×` that takes him out; empty, the dashed slot that puts it in play. */
+  const lineup = `${props.week} lineup`;
+  /** One of the nine on a desk: picked, his row and the `×` that takes him out; empty, the row that puts it in play. */
+  const rowOf = (slot: SquadSlot, benchOrder?: number) => {
+    const p = held[slot];
+    if (!p) return <EmptyRow key={slot} slot={slot} benchOrder={benchOrder} inPlay={inPlay === slot} onSelect={() => play(slot)} />;
+    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={p} points={p.points} series={props.series[p.team] ?? []} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
+  };
+  /** The same on a phone: picked, his slot with his price and the `×` that takes him out; empty, the dashed slot that puts it in play. */
   const slotOf = (slot: SquadSlot, benchOrder?: number) => {
     const p = held[slot];
     if (!p) {
@@ -353,8 +362,19 @@ export function FrontDoor(props: FrontDoorProps) {
             </span>
           </div>
           {!phone && blocked}
-          <SlotRow folds title={`${props.week} lineup`} className="pick-team-signed-out__lineup">{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
-          <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
+          {phone ? (
+            <>
+              <SlotRow title={lineup} className="pick-team-signed-out__lineup">
+                {LINEUP_ORDER.map((slot) => slotOf(slot))}
+              </SlotRow>
+              <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
+            </>
+          ) : (
+            <SquadTable title={lineup} className="pick-team-signed-out__lineup">
+              {LINEUP_ORDER.map((slot) => rowOf(slot))}
+              {BENCH_SLOTS.map((slot, i) => rowOf(slot, i + 1))}
+            </SquadTable>
+          )}
         </div>
         <div className="pick-team-signed-out__side" ref={list}>
           <PlayerList week={props.week} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} onFilters={setFilters} onPick={pick} />

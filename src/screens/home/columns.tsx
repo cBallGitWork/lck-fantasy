@@ -5,6 +5,7 @@ import {
   CHEER_WORD,
   count,
   Crest,
+  Empty,
   FactMark,
   FinalTag,
   FoldPanel,
@@ -27,9 +28,9 @@ import {
 } from "../../parts";
 import { PATHS } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
-import type { Doubt, FactKind, FeedItem, HomeFollowing, HomeIdleData, HomeLeague, HomeWeek, ManagersWeek, Named } from "./types";
+import type { Doubt, FactKind, FeedItem, HomeIdleData, HomeLeague, HomeShared, HomeWeek, ManagersWeek, Named } from "./types";
 import { Who } from "./who";
-import { FACT_WORD, sentWord, seriesTitle, weekSoFar, WORDS } from "./words";
+import { FACT_WORD, requestsWaiting, sentWord, seriesTitle, weekSoFar, WORDS } from "./words";
 
 /**
  * The week's block (What binds 7): titled with its week, Points › beside the title; the total as its large figure,
@@ -213,29 +214,39 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
   );
 }
 
-/** Following (What binds 11): the title, its week, Following ›; a row for each followed manager's series. No cheer or jeer received is shown here. */
-export function Following({ following, now, sent, onCheer }: { following: HomeFollowing; now: number } & Cheering) {
+/** Following (What binds 11): the title, its week, Following ›; a row for each followed manager's series, or a short line with none.
+ *  Always here, as nothing else opens the page, so requests to follow you are over the rows. No cheer or jeer received is shown here. */
+export function Following({ following, followsNoOne, requests, now, sent, onCheer }: Pick<HomeShared, "following" | "followsNoOne" | "requests"> & { now: number } & Cheering) {
   return (
     <Panel
       band
       title={WORDS.following}
       sub={
-        <>
-          {weekBeside(following.week, now)}
-          {!following.final && (
-            <>
-              {" "}
-              <NotFinalTag />
-            </>
-          )}
-        </>
+        following && (
+          <>
+            {weekBeside(following.week, now)}
+            {!following.final && (
+              <>
+                {" "}
+                <NotFinalTag />
+              </>
+            )}
+          </>
+        )
       }
       go={<ArrowLink go={{ to: PATHS.following }}>{WORDS.following}</ArrowLink>}
       className="home__block home__following"
     >
-      {following.items.map((item) => (
-        <FeedRow key={item.id} item={item} sent={sent} onCheer={following.cheerable ? onCheer : undefined} />
-      ))}
+      {requests > 0 && (
+        <Strip>
+          <ArrowLink go={{ to: PATHS.following }}>{requestsWaiting(requests)}</ArrowLink>
+        </Strip>
+      )}
+      {following ? (
+        following.items.map((item) => <FeedRow key={item.id} item={item} sent={sent} onCheer={following.cheerable ? onCheer : undefined} />)
+      ) : (
+        <Empty title={followsNoOne ? WORDS.followNoOne : WORDS.noSeries} />
+      )}
     </Panel>
   );
 }

@@ -36,8 +36,17 @@ test("a phone keeps the live game in the head, where the Rift has no band", () =
 
 test("Slots view: Overall is in Leagues, under the bench, and a bench player's week opens under his own row", () => {
   const shut = html(<PointsPage view="slots" data={FINAL} />);
-  expectInOrder(plain(shut), ["Average", "Perfect score", "TopHLE Zeus", "Bench", "1 Mid KT Bdd", "2 Jungle KT Cuzz", "Overall"]);
+  expectInOrder(plain(shut), ["Average", "Perfect score", "TopHLE Zeus", "Bench", "1 · Mid", "KT Bdd", "2 · Jungle", "KT Cuzz", "Overall"]);
   const bench = html(<PointsPage view="slots" data={FINAL} open="Bdd" />).split('class="slot-bench"')[1]!;
-  expect(bench).toMatch(/rift-bench-row--open" aria-expanded="true"/);
+  expect(bench).toMatch(/starter-slot--bench[^"]*starter-slot--open"[^>]*aria-expanded="true"/);
   expectInOrder(plain(`<i>${bench}`), ["KT Bdd", "Full card", "KT Cuzz"]);
+});
+
+test("Rift view's bench is Slots view's rows: the tapped one framed, his week under the Rift and not under his row", () => {
+  const out = html(<PointsPage data={FINAL} open="Bdd" />);
+  const bench = out.split('class="points__bench-cells"')[1]!.split("points__series-panel")[0]!;
+  expect(out).not.toContain("rift-bench-row");
+  expect(bench.match(/starter-slot--bench/g)).toHaveLength(2);
+  expect(bench).toMatch(/starter-slot--bench starter-slot--tapped[^"]*"[^>]*aria-pressed="true"/);
+  expect(bench).not.toMatch(/aria-expanded|Full card/);
 });

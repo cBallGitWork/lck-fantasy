@@ -23,6 +23,7 @@ export const WORDS = {
   downTitle: "Live points down",
   downNote: "Final points follow",
   won: "won",
+  lost: "lost",
 } as const;
 
 /** `Game 2`: the game being played. */

@@ -48,6 +48,7 @@ spec to the other reviewers.
 **Verdict:** ready for Craig / fix these first
 1. <what, and where on the picture> — <the change> (<the job in the brief it slows or misses>)
 2. ...
+**Three weakest:** <a, b, c>
 **Craig's calls**
 - <a question only Craig can settle, with the options>, or none
 ```

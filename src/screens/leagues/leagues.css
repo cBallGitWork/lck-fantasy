@@ -171,3 +171,12 @@
     font-size: min(var(--m-head-figure-phone), calc(21.5vw - var(--s-6)));
   }
 }
+@media (max-width: 600px) {
+  .leagues__page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
+  }
+}

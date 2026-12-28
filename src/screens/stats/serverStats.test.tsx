@@ -4,6 +4,7 @@ import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { NO_SIGN_IN, NONE } from "../../parts";
+import { MS_PER_HOUR } from "../../../shared/time";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { captainsOf, spansOf, statsRowsOf } from "./server";
@@ -74,6 +75,10 @@ describe("the server's Captains by tier", () => {
   });
 });
 
+/** A manager's open week as the page reads it, on a sim's clock two days and three hours before the deadline. */
+const NOW = Date.UTC(2027, 0, 11, 4, 45);
+const WEEK = { sells: [], teamName: "TSM Fans", simNow: NOW, deadline: NOW + 51 * MS_PER_HOUR, nextDeadline: null };
+
 describe("the page", () => {
   beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
   afterAll(() => vi.unstubAllEnvs());
@@ -104,12 +109,19 @@ describe("the page", () => {
   });
 
   test("a manager's own squad carries the dot, and their team name is on the page", async () => {
-    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" }, week: { sells: [{ id: "Faker", teamId: "T1", role: "mid", won: 1 }] } });
+    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" }, week: { ...WEEK, sells: [{ id: "Faker", teamId: "T1", role: "mid", won: 1 }] } });
     const out = await htmlAt(PATHS.stats);
     expect(plain(out)).toContain("TSM Fans");
     const dots = (html: string) => html.split('aria-label="Your player"').length - 1;
-    server.week = { sells: [] };
+    server.week = WEEK;
     expect(dots(out)).toBeGreaterThan(dots(await htmlAt(PATHS.stats)));
+  });
+
+  test("AC-917: the head counts down to a manager's next deadline; a visitor's has none", async () => {
+    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" }, week: WEEK });
+    expectInOrder(await page(), ["Stats", "Deadline", "2d 3h 0m"]);
+    Object.assign(server, { signedIn: false, team: undefined, week: undefined });
+    expect(await page()).not.toContain("Deadline");
   });
 
   test("before the first deadline owned shows none; loading shows no made-up player; no season lists nobody", async () => {

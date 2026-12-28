@@ -3,6 +3,7 @@
   --ink: var(--frame-ink);
   --on-ink: var(--frame);
   --quiet: var(--frame-ink);
+  --bar-edge: var(--keyline);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

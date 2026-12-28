@@ -22,6 +22,7 @@ export function PlayerCard({ state, player: p, dispatch, last3: series }: CardPr
     <div className="pick-team__card">
       <ShortCard
         team={p.team}
+        id={p.id}
         name={p.name}
         role={slotOf(state.draft, p.id) === "flex" ? flexAs(ROLE_NAME.flex, ROLE_NAME[p.role]) : ROLE_NAME[p.role]}
         price={money(p.priceM)}

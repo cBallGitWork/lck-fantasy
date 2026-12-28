@@ -139,7 +139,7 @@ describe("a table", () => {
 
   test("spec/08: a page's Captains join its rows, both under Double Captain, none for a manager with no team; unread, the page stays as it is", () => {
     const page = pageOf(rowsOf(table({ kind: "overall" }, [row(1), row(2), row(3)]), false), 3, PAGE_CUT);
-    const [faker, peyz] = [{ team: "T1", name: "Faker" }, { team: "T1", name: "Peyz" }];
+    const [faker, peyz] = [{ team: "T1", id: "Faker", name: "Faker" }, { team: "T1", id: "Peyz", name: "Peyz" }];
     const entry = (rank: number) => row(rank).entry;
     const read = [{ entry: entry(1), captains: [faker, peyz] }, { entry: entry(2), captains: [faker] }, { entry: entry(3), captains: [] }];
     expect(withCaptains(page, read).runs[0]?.map((r) => r.captains)).toEqual([[faker, peyz], [faker], []]);

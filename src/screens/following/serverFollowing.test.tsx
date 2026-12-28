@@ -175,7 +175,7 @@ describe("a gameweek of the feed", () => {
     expect(deadline).toEqual({ local: "13 Jan 7:45am" });
     expect(items.at(-1)).toEqual({
       kind: "deadline", id: "3-minji", manager: { id: "minji", team: "Minji's Mains" }, buff: { name: "Double Captain", effect: "doubleCaptain" }, transfers: 1, hit: 6,
-      swaps: [{ out: "Bidi", in: "Faker", teams: { out: "KT", in: "T1" }, soFar: 3 }],
+      swaps: [{ out: "Bidi", in: "Faker", teams: { out: "KT", in: "T1" }, ids: { out: "Bdd", in: "Faker" }, soFar: 3 }],
     });
     // Both Captains take its ×2, not the season's ×1.5.
     expect(items[0]).toMatchObject({ points: 36, players: [{ name: "Zeus", points: 14, captain: { before: 7, by: 2 } }, { name: "Faker", points: 18, captain: { before: 9, by: 2 } }, { name: "Tom", points: 4 }] });

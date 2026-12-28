@@ -66,7 +66,7 @@ export function PlayerCardPage({
     <PageFrame screen="player-card" account={account}>
       <Modal kind="full" title={`${card.team} ${card.name}`} name={
           <>
-            <PlayerName team={card.team} name={card.name} />
+            <PlayerName team={card.team} id={card.id} name={card.name} />
             {card.nationality !== undefined && <Flag country={card.nationality} className="short-card__flag" />}
           </>
         } onClose={back}>

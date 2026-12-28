@@ -11,7 +11,7 @@ import { deadlinePassed, gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { entryOf, signedInAccount } from "../signIn/store";
 import { pickKey } from "../squads/squad";
-import { findSeason, marketAt, seasonArgs } from "../world/season";
+import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { teamCodeOf } from "./page";
 import { groupOf, legendOf } from "./overallGroups";
@@ -191,7 +191,8 @@ export const leagueStandings = query({
 /** An entry's Captains in a gameweek: two under Double Captain, none with no team saved for the split. */
 export interface EntryCaptains {
   entry: Id<"entries">;
-  captains: { team: string; name: string }[];
+  /** `id` is the pick's own, his first handle; `name` his as shown (`pickName`). */
+  captains: { team: string; id: string; name: string }[];
 }
 
 /** The Captain column of one page of a table (spec/08, The Leagues page): each entry's Captains for `gameweek`, read
@@ -210,7 +211,8 @@ export const weekCaptains = query({
         const entry = await ctx.db.get(id);
         if (entry === null || entry.season !== season) return [];
         const captains = await captainsOf(ctx, entry, gameweeks, gameweek);
-        return [{ entry: id, captains: (captains ?? []).map((pick) => ({ team: roster.get(pickKey(pick))?.teamId ?? pick.teamId, name: pick.id })) }];
+        const named = (captains ?? []).map(async (pick) => ({ team: roster.get(pickKey(pick))?.teamId ?? pick.teamId, id: pick.id, name: await pickName(ctx, { competition, year }, pick) }));
+        return [{ entry: id, captains: await Promise.all(named) }];
       }),
     );
     return read.flat();

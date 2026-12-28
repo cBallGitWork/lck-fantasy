@@ -66,11 +66,23 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(row("gold")).toEqual({
       tier: "gold",
       managers: 1,
-      captain: { team: "GEN", role: "mid", handle: "Chovy", share: 100 },
+      captain: { team: "GEN", role: "mid", handle: "Chovy", name: "Chovy", share: 100 },
       buff: { name: "Double Captain", effect: "doubleCaptain", share: 100 },
     });
     expect(row("iron")).toMatchObject({ captain: { handle: "Faker", share: 100 }, buff: null });
     expect(row("challenger")).toEqual({ tier: "challenger", managers: 0, captain: null, buff: null });
+  });
+
+  test("a Captain renamed since the count reads by his new name, his row unchanged (#1078)", async () => {
+    const { t, ace, bea, count } = await twoManagers();
+    await pick(t, ace, 2, "Chovy");
+    await pick(t, bea, 2, "Faker");
+    await count(2, ace, bea);
+    await t.run((ctx) => ctx.db.insert("players", { handle: "Chovy", oeId: "oe-chovy", name: "ChovyNew" }));
+    const captains = (await panel(t, 2))!.rows.flatMap(({ captain }) => captain ?? []);
+    expect(captains.map(({ handle, name }) => [handle, name])).toEqual([["Chovy", "ChovyNew"], ["Faker", "Faker"]]);
+    const kept = await t.run((ctx) => ctx.db.query("tierPicks").collect());
+    expect(kept[0]!.rows.flatMap(({ captain }) => captain ?? [])[0]).toEqual({ team: "GEN", role: "mid", handle: "Chovy", share: 100 });
   });
 
   test("tiers are cut from ranked managers alone: two in their first gameweek leave 1st of two in Gold, and hold none", async () => {

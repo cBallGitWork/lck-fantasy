@@ -21,6 +21,7 @@ function thisWeekOf({ week, schedule, pick, zone }: CardReads): CoachWeek {
     series: rows.map((row) => {
       if (row.state === "upcoming") return row;
       const games = (row.pick?.games ?? []).map((game) => ({
+        game: game.game,
         lines: wordsOf(game),
         points: game.points,
         counts: game.counted,

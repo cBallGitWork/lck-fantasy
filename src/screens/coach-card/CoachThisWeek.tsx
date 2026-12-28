@@ -28,7 +28,7 @@ function Games({ s, week }: { s: PlayedSeries; week: CoachWeek }) {
     <CardGames
       first={WORDS.game}
       heads={[{ head: WORDS.scored }]}
-      games={s.games.map(({ result, counts, points: scored, clock, lines }) => ({ result, counts, points: scored, cells: [clock ?? (lines.length > 0 ? lines.join(DOT) : NONE)] }))}
+      games={s.games.map(({ game, result, counts, points: scored, clock, lines }) => ({ game, result, counts, points: scored, cells: [clock ?? (lines.length > 0 ? lines.join(DOT) : NONE)] }))}
       last={seriesRow(s, week)}
     />
   );

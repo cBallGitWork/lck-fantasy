@@ -35,7 +35,8 @@ export function ThisWeek({ week }: { week: Week }) {
             <CardGames
               first={WORDS.game}
               heads={HEADS}
-              games={s.games.map(({ outcome, counts, points, champion, clock, kda }) => ({
+              games={s.games.map(({ game, outcome, counts, points, champion, clock, kda }) => ({
+                game,
                 result: outcome,
                 counts,
                 points,

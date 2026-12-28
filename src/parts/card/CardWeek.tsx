@@ -51,6 +51,8 @@ export function CardWeekSeries({ s, points, children }: { s: WeekSeriesFacts; po
 
 /** One game of a series: what stands between its result and its points. */
 export interface CardGameRow {
+  /** Its number in the series: a sub may have come on in game 2 or 3. */
+  game: number;
   result?: "W" | "L";
   counts: boolean;
   points: number;
@@ -80,9 +82,9 @@ export function CardGames({ first, heads, games, last }: { first: string; heads:
         </tr>
       </thead>
       <tbody>
-        {games.map((game, i) => (
-          <tr key={i} className={cx(!game.counts && "card-week__dropped")}>
-            <td className="card-week__game-no">{gameNo(i + 1)}</td>
+        {games.map((game) => (
+          <tr key={game.game} className={cx(!game.counts && "card-week__dropped")}>
+            <td className="card-week__game-no">{gameNo(game.game)}</td>
             <td className="card-week__game-result">{game.result && <span className={cx("card-week__square", game.result === "W" && "card-week__square--won")}>{game.result}</span>}</td>
             {game.cells.map((cell, at) => (
               <td key={at} className={heads[at]?.className}>

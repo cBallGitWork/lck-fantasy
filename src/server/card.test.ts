@@ -74,7 +74,7 @@ describe("the player card off the server (#891)", () => {
     expect(card.thisWeek).toEqual({
       week: 3,
       total: 6,
-      series: [{ id: "s3", day: "Wed", opponent: "DK", score: [1, 0], state: "live", games: [{ champion: "Azir", kda: "4/1/6", points: 6, counts: true, outcome: "W" }] }],
+      series: [{ id: "s3", day: "Wed", opponent: "DK", score: [1, 0], state: "live", games: [{ game: 1, champion: "Azir", kda: "4/1/6", points: 6, counts: true, outcome: "W" }] }],
     });
   });
 

@@ -8,6 +8,7 @@ import { captainsOf, type Armband } from "../../../convex/squads/carry";
 import { allPicks, pickKey, playerKey, type Pick as SquadPick, type Squad } from "../../../convex/squads/squad";
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_MINUTE } from "../../../shared/time";
+import type { StoredNews } from "../../../convex/world/news";
 import type { StoredStream } from "../../../convex/world/streams";
 import { withLive } from "../../fixtures/streams";
 import { knownBuffs } from "../../fixtures/week3";
@@ -19,11 +20,12 @@ import type { ShownBreak } from "../../server/betweenSplits";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { shownWeek, type ShownSeries, type ShownWeek, type ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
+import { flagIn } from "../../server/news";
 import { doesOf, heldOf, needsNewTeam, splitName, type OnSale, type ServerWeek } from "../../server/week";
 import { headFigures, wholePct, type WeekFigures } from "../../server/weekFigures";
 import { guestPlayerOf, leftToPick, possible, stillListed } from "../pick-team-signed-out/pick";
 import { firstDeadlines, nextDeadlines, type Deadline } from "./deadlines";
-import type { HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeShared, HomeWeek, InSeries, ManagersWeek, PlayedBuff, WeekPick } from "./types";
+import type { Doubt, HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeShared, HomeWeek, InSeries, ManagersWeek, PlayedBuff, WeekPick } from "./types";
 
 /** What Home is drawn from. `played` is the team's latest week past its deadline, none before its first; `open` the
  *  week being picked for, none once the season's last deadline has passed. */
@@ -44,6 +46,8 @@ export interface HomeReads {
   overallSplit?: SplitStanding;
   /** The region's streams as an admin keeps them. */
   streams: readonly StoredStream[];
+  /** The region's news as an admin keeps it. */
+  news: readonly StoredNews[];
   /** The manager's remembered stream. */
   pickedStream: string;
   now: number;
@@ -71,8 +75,22 @@ function openBuff(week: ServerWeek): PlayedBuff | undefined {
   return effect && buffOf(effect);
 }
 
-/** The coming deadline and the three after. The server holds no news of a player yet, so nobody is in doubt. */
-function deadlineOf({ facts, open, now, zone }: HomeReads): HomeDeadline | null {
+/** Each of the week's starters flagged for one of its series still to come, the coach too, never the bench (spec/12, Home;
+ *  Craig, 28 Dec 2026): `Siwoo · Not starting Wed`. None before a new split's team is saved. */
+function doubtsOf({ open, onSale, news, zone }: HomeReads): Doubt[] {
+  if (open === null || open.week.startsAnew) return [];
+  const { week, schedule } = open;
+  const toCome = toComeOf(schedule);
+  const names = new Map(heldOf(week, onSale).map(({ pick, name }) => [pickKey(pick), name]));
+  return week.squad.starters.flatMap(({ pick }) => {
+    const flagged = flagIn(news, pick, toCome, zone);
+    return flagged ? [{ name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], ...flagged }] : [];
+  });
+}
+
+/** The coming deadline and the three after, with the starters who may not play. */
+function deadlineOf(reads: HomeReads): HomeDeadline | null {
+  const { facts, open, now, zone } = reads;
   if (open === null) return null;
   const { week } = open;
   const calendar = facts.deadlines.map(({ split, gameweek, at }): Deadline => ({ split: splitName(split), week: gameweek, at }));
@@ -85,7 +103,7 @@ function deadlineOf({ facts, open, now, zone }: HomeReads): HomeDeadline | null 
     freeTransfers: week.transfers.unlimited ? null : week.transfers.freeLeft,
     ...(needsNewTeam(week) && { needsTeam: true as const }),
     ...(buff && { buff }),
-    doubts: [],
+    doubts: doubtsOf(reads),
     next: nextDeadlines(calendar, current).map(({ split, week: number, at }) => ({ week: number, ...(split !== current.split && { split }), local: momentIn(at, zone, { date: true }) })),
   };
 }

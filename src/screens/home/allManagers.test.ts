@@ -17,7 +17,7 @@ const FACTS: HomeFacts = { teamName: "Sam's Nine", simNow: null, deadlines: [], 
 const home = (more: Partial<HomeReads> = {}, final = false) =>
   homeOf({
     facts: FACTS, played: { week: MY_WEEK, games: shownWeek({ ...GAMES, final }, [], [], 2), figures: FIGURES }, open: { week: WEEK, schedule: [] }, onSale: ON_SALE,
-    leagues: [], tableOf: () => null, following: { ...FOLLOWING, feed: [], following: [] }, streams: [], pickedStream: "x", now: DEADLINE, zone: "Europe/London", ...more,
+    leagues: [], tableOf: () => null, following: { ...FOLLOWING, feed: [], following: [] }, streams: [], news: [], pickedStream: "x", now: DEADLINE, zone: "Europe/London", ...more,
   }).managers;
 
 test("while the week being played is Home's: its most captained under it, then the coming week's most bought and sold so far", () => {

@@ -294,8 +294,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 - **The deadline panel**, the head's right side with no side column (the picture, 24 Dec 2026):
   the countdown, Pick Team and Transfers, free
   transfers, then (Craig, 27 Nov 2026, after FPL's Status and UCL Fantasy's Overview):
-  - a warning for each starter who may not play, opening Pick Team. Starters only, never the bench.
-    Example: `Siwoo · Not starting Wed`.
+  - a warning for each starter who may not play, opening Pick Team. Starters only, never the bench;
+    the coach is a starter (Craig, 28 Dec 2026). Example: `Siwoo · Not starting Wed`.
   - the next three deadlines, in the head's left at desktop width. Example: `Week 5 · 14 Apr
     7:45am`. Near a split's end they roll
     on into the next split's first deadline once its date is known (Craig, 9 Dec 2026).
@@ -409,6 +409,13 @@ F1 Fantasy, Sleeper and gol.gg).
   (Craig, 27 Dec 2026). The stats show their rank.
 - **News**: a short line and a flag an admin writes by hand, as FPL's staff do. Example: Benched
   for the Wednesday series.
+  - The flag is one, `Not starting`, set against one of his team's series; its day comes from that
+    series (Craig, 28 Dec 2026). Example: Siwoo, `Not starting` for DK v HLE on Wednesday, so Home says
+    `Siwoo · Not starting Wed` and marks only Wednesday's series.
+  - The flag ends by itself once its series is played. The news line stays on his card until an admin
+    changes or clears it (Craig, 28 Dec 2026).
+  - A coach's news is a player's: a flagged coach is warned for on Home the same way (Craig, 28 Dec
+    2026). Example: `kkOma · Not starting Wed`.
 - **Front**, before any tab: his points in the last 3 series and the next 3 series, by series,
   not by gameweek (Craig, 14 Nov 2026). Example: 10 · 12 · 5, next T1 v KT, Wednesday, Best of 3.
 - **Tabs**:

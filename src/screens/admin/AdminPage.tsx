@@ -9,6 +9,7 @@ import { CHEER_KINDS, CHEER_WORD, DOT, Empty, ErrorState, Field, formatWon, Load
 import { SCREEN_NAME } from "../../paths";
 import type { TopUps } from "../../../convex/admin/topUps";
 import type { StoredStream } from "../../../convex/world/streams";
+import { NewsTab, type NewsDesk } from "./NewsTab";
 import { StreamsTab, type StreamCalls } from "./StreamsTab";
 import { TopUpsTab, type OnTopUp } from "./TopUpsTab";
 import { CorrectionsTab } from "./CorrectionsTab";
@@ -341,7 +342,7 @@ function Lines({ lines, onDrafts, onAdd, onApprove }: { lines: Read<CheerLine[]>
 }
 
 /** The admin section (Craig, 19 Nov 2026): a plain page with no picture, its Sim tab, its Alerts,
- *  the season's Report, the cheer lines, the top-ups, the streams, the corrections and the stats file. */
+ *  the season's Report, the cheer lines, the top-ups, the streams, the news, the corrections and the stats file. */
 export function AdminPage({
   sim,
   alerts,
@@ -364,6 +365,7 @@ export function AdminPage({
   tab: firstTab = TABS[0],
   onSeason,
   jobs,
+  newsDesk,
 }: {
   sim: Read<SimState>;
   alerts: Read<Alert[]>;
@@ -381,6 +383,8 @@ export function AdminPage({
   tab?: AdminTab;
   /** The Corrections and Stats file tabs' reads and calls. */
   jobs: Jobs;
+  /** The News tab's reads and calls. */
+  newsDesk: NewsDesk;
 } & Run &
   LineCalls &
   StreamCalls) {
@@ -396,6 +400,7 @@ export function AdminPage({
         {tab === "Lines" && <Lines lines={lines} onDrafts={onDrafts} onAdd={onAdd} onApprove={onApprove} />}
         {tab === "TopUps" && <TopUpsTab topUps={topUps} onTopUp={onTopUp} zone={zone} />}
         {tab === "Streams" && <StreamsTab streams={streams} onAddStream={onAddStream} onEditStream={onEditStream} onRemoveStream={onRemoveStream} />}
+        {tab === "News" && <NewsTab {...newsDesk} zone={zone} />}
         {tab === "Corrections" && <CorrectionsTab jobs={jobs} zone={zone} />}
         {tab === "StatsFile" && <StatsFileTab oeFile={jobs.oeFile} onSetFile={jobs.onSetFile} />}
       </TabPanel>

@@ -52,7 +52,7 @@ export function CheerPicker({
           {WORDS.cancel}
         </button>
         {/* With no line picked there is nothing to send; the picture draws no reason for it. */}
-        <MainAction onClick={onSend} disabledReason={chosen ? undefined : ""}>
+        <MainAction sends onClick={onSend} disabledReason={chosen ? undefined : ""}>
           {WORDS.send}
         </MainAction>
       </div>

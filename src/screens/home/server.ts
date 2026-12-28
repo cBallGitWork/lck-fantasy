@@ -32,6 +32,8 @@ import type { Doubt, HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeI
 export interface HomeReads {
   facts: HomeFacts;
   played: { week: MyWeek; games: ShownWeek; figures: WeekFigures | null } | null;
+  /** With no `played`, the region's week being played, for its live series (#1059). */
+  playing?: { gameweek: number; games: ShownWeek } | null;
   open: { week: ServerWeek; schedule: readonly WeekSeries[] } | null;
   onSale: OnSale;
   /** The squad this browser kept from Pick your squad, part-picked or whole. */
@@ -285,11 +287,14 @@ export function homeOf(reads: HomeReads): HomeData {
   const series = showsPlayed(reads)
     ? { week: played!.week.gameweek, rows: rowsOf([...played!.games.series, ...played!.games.toCome]) }
     : { week: open!.week.gameweek, rows: rowsOf(toComeOf(open!.schedule)) };
-  const live = showsPlayed(reads) ? played!.games.series.find((one) => one.live !== undefined) : undefined;
+  // With no week of their own yet, the region's week being played still brings its live series, with none of theirs in it (#1059).
+  const playing = showsPlayed(reads) ? { gameweek: played!.week.gameweek, games: played!.games } : played === null ? reads.playing : null;
+  const live = playing?.games.series.find((one) => one.live !== undefined);
   if (live?.live) {
     const [home, away] = live.teams;
-    const buff = played!.week.buff && buffOf(played!.week.buff.effect);
-    return { ...base, series, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: inSeriesOf(played!, live), ...(buff && { liveBuff: buff }) };
+    const buff = played?.week.buff && buffOf(played.week.buff.effect);
+    const shown = { week: playing!.gameweek, rows: rowsOf([...playing!.games.series, ...playing!.games.toCome]) };
+    return { ...base, series: shown, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: played ? inSeriesOf(played, live) : [], ...(buff && { liveBuff: buff }) };
   }
   return { ...base, series, state: "idle", ...lineupOf(reads)! };
 }

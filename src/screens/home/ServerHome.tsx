@@ -24,7 +24,8 @@ import type { HomeData } from "./types";
 export function ServerHome({ children }: { children: (data: HomeData, cheering: HomeCheering) => ReactNode }) {
   const facts = useQuery(api.gameweeks.homeFacts.homeFacts, REGION_SEASON);
   const mine = useQuery(api.gameweeks.myPoints.myWeekPoints, REGION_SEASON);
-  const games = useShownWeek(mine?.week);
+  // With no week of their own yet, the region's being played, for its live series (#1059).
+  const games = useShownWeek(mine && (mine.week ?? mine.playing));
   const figures = useWeekFigures(mine?.week);
   const open = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
   const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, open ? { ...REGION_SEASON, gameweek: open.gameweek } : "skip");
@@ -42,11 +43,13 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
 
   if (!facts || !mine || open === undefined || market === undefined || leagues === undefined || between === undefined || !following || !streams || !news) return <LoadingPage page="home" />;
   if (open !== null && schedule === undefined) return <LoadingPage page="home" />;
-  if (mine.week !== null && (!games || figures === undefined)) return <LoadingPage page="home" />;
+  if ((mine.week ?? mine.playing) && !games) return <LoadingPage page="home" />;
+  if (mine.week !== null && figures === undefined) return <LoadingPage page="home" />;
   return children(
     homeOf({
       facts,
       played: mine.week && games && figures !== undefined ? { week: mine.week, games, figures } : null,
+      playing: !mine.week && mine.playing && games ? { gameweek: mine.playing.gameweek, games } : null,
       open: open && schedule ? { week: open, schedule } : null,
       onSale: market?.picks ?? [],
       ...(open?.startsAnew && { kept: keptSquad() }),

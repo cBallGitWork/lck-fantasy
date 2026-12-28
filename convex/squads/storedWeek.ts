@@ -10,8 +10,9 @@ import type { SettledGameweek } from "../world/gameweekSettings";
 import { pickOfPrice, pricedPickKey, pricedPickOf } from "../world/season";
 import { freesTransfers, isLimitless, type Buff, type BuffGameweek, type BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
-import { pickKey, startingPlayers, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
+import { pickKey, startingPlayers, STARTER_SLOTS, type Squad } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
+import { weekRules } from "./weekRules";
 import { addToWeekPicks, squadsChange, transfersChange, type PicksWeek, type StandingSquads } from "./weekPicks";
 import { sum } from "../../shared/sum";
 import { MS_PER_MINUTE } from "../../shared/time";
@@ -209,37 +210,6 @@ function rowsOf(entry: Id<"entries">, gameweek: number, { squad, armband, buyPri
       buyPrice,
     };
   });
-}
-
-/** What a gameweek's stage sets over the settings it runs under (spec/10, Stages and their settings): the squad's
- *  rules with its team cap, how much more than the season's budget it allows (null with no budget),
- *  and whether its transfers are unlimited. A season with no stages runs on its own settings. */
-interface WeekRules {
-  squad: SquadSettings;
-  /** The stage's budget less the season's: the knockouts' raise, spendable from the bank. */
-  raise: number | null;
-  unlimited: boolean;
-}
-
-export function weekRules(gameweek: SettledGameweek): WeekRules {
-  const { settings, stages } = gameweek.runsUnder;
-  if (gameweek.stage === undefined) {
-    return { squad: settings.squad, raise: settings.budget === null ? null : 0, unlimited: false };
-  }
-  const stage = stages?.find((one) => one.name === gameweek.stage);
-  if (stage === undefined) throw new Error(`Gameweek ${gameweek.number}'s stage ${gameweek.stage} isn't its season's.`);
-  return {
-    squad: { ...settings.squad, teamCap: stage.teamCap },
-    raise: stage.budget === null || settings.budget === null ? null : stage.budget - settings.budget,
-    unlimited: stage.unlimitedTransfers,
-  };
-}
-
-/** A gameweek's rules for an entry with `buff` on: Limitless takes off the budget, the team cap and the limit on
- *  transfers, and leaves the rest (spec/06). */
-export function rulesUnder(gameweek: SettledGameweek, buff: Pick<Buff, "effect"> | null): WeekRules {
-  const rules = weekRules(gameweek);
-  return isLimitless(buff) ? { squad: { ...rules.squad, teamCap: null }, raise: null, unlimited: true } : rules;
 }
 
 /** A gameweek's transfers (spec/03): open once the deadline before is `loadingMinutes` past, its

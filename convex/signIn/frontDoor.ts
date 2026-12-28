@@ -34,7 +34,7 @@ export const frontDoor = query({
       split: season.splits.find((split) => split.number === gameweek.split)?.name ?? null,
       gameweek: gameweek.number,
       deadline: gameweek.deadline,
-      rules: { squad: market.squadSettings, budget: settings.budget, autoFillGap: settings.autoFillGap },
+      rules: { squad: market.squadSettings, budget: market.budget, autoFillGap: settings.autoFillGap },
       nameMax: settings.teamNameMaxLength,
       picks,
       teams: teamsByCode(market.teamCodes),

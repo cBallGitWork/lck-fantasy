@@ -11,7 +11,7 @@ import { highest, pickHeld } from "../schema";
 import { captainTakes } from "../squads/buffs";
 import { multiplied } from "../squads/carry";
 import { playerKey } from "../squads/squad";
-import { weekRules } from "../squads/storedWeek";
+import { weekRules } from "../squads/weekRules";
 import { settledGameweekOf } from "../world/gameweekSettings";
 import { findSeason, marketAt, requireSeasonById, seasonArgs } from "../world/season";
 import { sum } from "../../shared/sum";

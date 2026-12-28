@@ -16,6 +16,7 @@ import { sum } from "../../shared/sum";
 import { MS_PER_HOUR } from "../../shared/time";
 import { SIM_SETTING } from "./clock";
 import { simLoadSteps } from "./simLoad";
+import { KNOCKOUT_RAISE } from "../signIn/store.setup";
 import { EDGES } from "./testManagerEdges";
 import { edgeOf } from "./testManagerRoll";
 import { add, world, type World } from "./testManagerStore.setup";
@@ -152,6 +153,29 @@ describe("test managers make their week at each deadline (#400)", () => {
     expect(picks.filter((row) => row.gameweek === 3)).toHaveLength(3 * 9);
     expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
   });
+
+  test("with no money left, a knockout week's ₩10m raise is theirs to spend, down to −₩10m, and a regular week's bank stays at zero or more (spec/10, Knockouts)", async () => {
+    /** Ten broke test managers' gameweek 2, a knockout one when `raise` is set; each bank as stored after it. */
+    const banksAfter = async (raise: number | null) => {
+      const { t, season } = await signedUp(10);
+      await t.run(async (ctx) => {
+        const row = (await ctx.db.get(season))!;
+        if (raise !== null) {
+          await ctx.db.patch(season, { stages: [{ name: "Playoffs", split: 1, teamCap: 3, budget: row.settings.budget! + raise, unlimitedTransfers: false }] });
+          for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number >= 2) await ctx.db.patch(gameweek._id, { stage: "Playoffs" });
+        }
+        for (const entry of await ctx.db.query("entries").collect()) await ctx.db.patch(entry._id, { bank: 0 });
+      });
+      await hourBefore(t, 2);
+      expect(await play(t, season)).toEqual({ made: 10, gameweek: 2 });
+      expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
+      return (await stored(t, 2)).map(({ bank }) => bank);
+    };
+    const knockout = await banksAfter(KNOCKOUT_RAISE);
+    expect(knockout.some((bank) => bank < 0)).toBe(true);
+    for (const bank of knockout) expect(bank).toBeGreaterThanOrEqual(-KNOCKOUT_RAISE);
+    for (const bank of await banksAfter(null)) expect(bank).toBeGreaterThanOrEqual(0);
+  }, 60_000);
 
   test("a deadline's price move hands on to them: they make the week it opens", async () => {
     const { t, season } = await signedUp(3);

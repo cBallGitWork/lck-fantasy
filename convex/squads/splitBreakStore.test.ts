@@ -10,7 +10,7 @@ import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { SQUAD, clozer, faker, kingen, player, scout, zeus } from "../signIn/store.setup";
 import { allPicks, type Pick, type Squad } from "./squad";
-import { m } from "./squads.fixture";
+import { fullStrengthLine, m } from "./squads.fixture";
 import { season, won, world } from "./weekStore.setup";
 
 const BUDGET = MADE_UP_2027.settings.budget!;
@@ -84,6 +84,30 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     // Faker sent as Gen.G's would slip past the cap of 2 from T1.
     expect(await refusal(saveSplitTeam(2, swapped("Faker", player("Faker", "GEN", "mid"))))).toEqual({ rule: "offRoster", pickId: "Faker" });
     expect(await refusal(saveSplitTeam(2, swapped("Faker", player("Nobody", "NS", "mid"))))).toEqual({ rule: "unpriced", pickId: "Nobody" });
+  });
+
+  test("a Split 1 player Split 2 doesn't price has left: off the list and refused, while Split 1's team holding him still reads (spec/02, Price moves; #1051)", async () => {
+    const { t, seasonId, saveSplitTeam, myWeek, read, pass } = await split2(season([1, 2, 2, 2]));
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("prices").collect()) if (row.handle === "Faker" && row.fromGameweek === 2) await ctx.db.delete(row._id);
+      await ctx.db.patch(seasonId, { priceLines: [fullStrengthLine(2)] });
+    });
+    // The break, before the window opens: the Split 1 team, Faker in it, reads without an error.
+    await patchGameweek(t, seasonId, 2, { deadline: Date.now() + 20 * MS_PER_DAY });
+    expect(await myWeek()).not.toBeNull();
+    const listed = (await t.query(api.signIn.frontDoor.frontDoor, LCK))!.picks.map((pick) => pick.id);
+    expect(listed).toContain("Zeus");
+    expect(listed).not.toContain("Faker");
+
+    await patchGameweek(t, seasonId, 2, { deadline: Date.now() + 7 * MS_PER_DAY });
+    expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual({ rule: "offRoster", pickId: "Faker" });
+    await saveSplitTeam(2, swapped("Faker", bdd));
+    expect((await read(1))!.squad).toEqual(SQUAD);
+    // Gone, his price no longer moves.
+    await pass(3);
+    const { moves } = (await t.query(internal.squads.priceMoveStore.moveNeeds, { season: seasonId, gameweek: 3 }))!;
+    expect(moves!.keys).toContain("player:Zeus");
+    expect(moves!.keys).not.toContain("player:Faker");
   });
 
   test("Split 1's first week is no new start: its team is changed by transfers", async () => {

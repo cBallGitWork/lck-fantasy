@@ -411,6 +411,26 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect((await row()).state).toBe("final");
   });
 
+  test("a series stored 1-0 against 1-2 on the page isn't final and moves no table; it counts once all three games are in (#1050)", async () => {
+    const { t, ace, sundayEnds, row, points, overall, runAt, over } = await live();
+    await over("wednesday");
+    await runAt(sundayEnds - TO_SUNDAY + SPEC_FINAL_AFTER_MS);
+    const table = await overall();
+    await loadSecondSeries(t, TO_SUNDAY, 1);
+    await t.run(async (ctx) => {
+      const sunday = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;
+      await ctx.db.patch(sunday._id, { wins: [1, 2], state: "stopped" });
+    });
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect((await row()).state).toBe("live");
+    expect(await points(ace)).toBe(40);
+    expect(await overall()).toEqual(table);
+    await loadSecondSeries(t, TO_SUNDAY);
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS + MS_PER_HOUR);
+    expect(await points(ace)).toBe(88);
+    expect((await row()).state).toBe("final");
+  });
+
   test("a week the page never listed waits out its week, in case a series is still to come", async () => {
     const { wednesdayEnds, row, runAt } = await live({ listed: false });
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
@@ -431,7 +451,8 @@ describe("the live site's timer finishes a week (#758)", () => {
   });
 
   test("points wait for the deadline's price move while it can still run", async () => {
-    const { t, season, ace, wednesdayEnds, points, runAt } = await live({ moved: false });
+    const { t, season, ace, wednesdayEnds, points, runAt, over } = await live({ moved: false });
+    await over("wednesday");
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
     expect(await points(ace)).toBeNull();
     await t.run((ctx) => ctx.db.insert("priceMoves", { season, gameweek: 1, at: DEADLINE, moved: null }));
@@ -452,7 +473,8 @@ describe("the live site's timer finishes a week (#758)", () => {
   });
 
   test("a week that throws is one alert, nothing kept of it, and is tried again until it stores", async () => {
-    const { t, season, ace, wednesdayEnds, row, points, alerts, runAt } = await live();
+    const { t, season, ace, wednesdayEnds, row, points, alerts, runAt, over } = await live();
+    await over("wednesday");
     const prices = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect());
     await t.run(async (ctx) => {
       for (const { _id } of prices) await ctx.db.patch(_id, { fromGameweek: 99 });

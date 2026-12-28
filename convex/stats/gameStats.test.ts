@@ -37,7 +37,7 @@ describe("seriesSettledStats", () => {
   const { endedAt, games, score } = series!;
   const pages = (gameIds: readonly string[]) => new Map(gameIds.map((id) => [leaguepediaGameKey(id), LEAGUEPEDIA_PAGES[id]]));
   const allIds = games.map((g) => g.gameId);
-  const isFinalAt = (now: number, stats: ReturnType<typeof seriesSettledStats>) => isFinalSeries({ endedAt, score, settledStatsIn: stats.settled }, SPEC_FINAL, now);
+  const isFinalAt = (now: number, stats: ReturnType<typeof seriesSettledStats>) => isFinalSeries({ endedAt, score, settledStatsIn: stats.settled, listed: null },SPEC_FINAL, now);
 
   test("with every game's settled stats, the series turns final at 3 hours, matching the scoring's fixture", () => {
     const stats = seriesSettledStats(games, pages(allIds));

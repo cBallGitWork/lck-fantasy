@@ -26,7 +26,7 @@ import { teamCodesOf } from "../world/teams";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 import { zoneDate } from "../../shared/zone";
 import { pressArg } from "./entryGameweeks";
-import { listedInWeek, unplayed } from "./listedSeries";
+import { listedInWeek, listingOf, unplayed } from "./listedSeries";
 import { deadlinePassed, endOf, gameweekIn, gameweekOf, gameweeksOf } from "./gameweek";
 import { everyPage, weekSeries } from "./pointsStore";
 import { addTallies, figuresOf, keepFigures, weekTally, type TallyPage } from "./weekFigures";
@@ -252,11 +252,13 @@ async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   const codes = await teamCodesOf(ctx, competition.name);
   const at = await now(ctx);
   const replaying = await replayingSeries(ctx);
+  const listed = await listedInWeek(ctx, row, next);
   const series = (await weekSeries(ctx, row, next, codes)).map((one) => {
     const isReplaying = replaying.has(one._id);
-    return { ...one, teams: one.teams.map((team) => codes.get(team) ?? null), isReplaying, isFinal: !isReplaying && isFinalSeries(one, season.settings.settled, at) };
+    const teams = one.teams.map((team) => codes.get(team) ?? null);
+    const isFinal = !isReplaying && isFinalSeries({ ...one, listed: listingOf(listed, teams, one.startedAt) }, season.settings.settled, at);
+    return { ...one, teams, isReplaying, isFinal };
   });
-  const listed = await listedInWeek(ctx, row, next);
   const nameOf = ({ teams, startedAt }: { teams: readonly (string | null)[]; startedAt: number }) =>
     `${teams.map((team) => team ?? "a team not known yet").join(" v ")} on ${new Date(zoneDate(startedAt, competition.timeZone)).toISOString().slice(0, 10)}`;
   const waiting = [...series.filter((one) => !one.isFinal), ...unplayed(listed, series).map((one) => ({ ...one, isReplaying: false }))].map((one) => ({ startedAt: one.startedAt, isReplaying: one.isReplaying, name: nameOf(one) }));

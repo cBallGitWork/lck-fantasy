@@ -206,11 +206,14 @@
   width: 100%;
   height: 100%;
 }
-/* The Captain's C on the tile's corner, and nothing else. */
-.profile__slot .profile__c {
+/* The Captain's C on the tile's corner, and nothing else: its hover holds the place, the C its size. */
+.profile__slot .profile__c-at {
   position: absolute;
   top: var(--s-2);
   right: var(--s-2);
+  display: flex;
+}
+.profile__slot .profile__c {
   width: var(--s-6);
   height: var(--s-6);
   font-size: var(--size-sub);
@@ -682,9 +685,11 @@
   .profile__tile {
     grid-area: tile;
   }
-  .profile__slot .profile__c {
+  .profile__slot .profile__c-at {
     top: var(--s-1);
     right: var(--s-1);
+  }
+  .profile__slot .profile__c {
     width: var(--m-mark-slot-phone);
     height: var(--m-mark-slot-phone);
     font-size: var(--size-label);

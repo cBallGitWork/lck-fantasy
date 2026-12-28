@@ -135,6 +135,8 @@ export const HEADS = {
 export const CARD_WORDS = {
   compare: "Compare",
   transferOut: "Sell",
+  /** On someone not in your nine, on a card opened from any page but Pick Team and Points. */
+  transferIn: "Buy",
   fixtures: "Fixtures",
   /** The full card's act row, for a reader: what you can do from the page that opened it. */
   acts: "Actions",

@@ -16,7 +16,7 @@ import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
-import { groupArg, PAGE_CUT, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
+import { groupArg, offTableOf, PAGE_CUT, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { FIRST_PAGE, type OverallGroup, type ScoringWeeks, type TableTab } from "./types";
 import { useSheet } from "./useSheet";
@@ -57,6 +57,9 @@ export function ServerLeagues() {
   // In one order, so a table that only re-sorts asks for the same Captains and keeps them on screen.
   const shownEntries = shown.runs.flat().map((row) => row.managerId as Id<"entries">).sort();
   const captains = useQuery(api.leagues.standings.weekCaptains, week === null ? "skip" : { ...REGION_SEASON, gameweek: week, entries: shownEntries });
+  // The maker's members with no row on this table yet, so Remove a manager reaches them too (#1055).
+  const making = mine.some((league) => league.id === leagueId && league.kind === "private" && league.maker);
+  const offTable = useQuery(api.leagues.page.membersOffTable, making ? { ...REGION_SEASON, league: leagueId as Id<"leagues">, split: splitOf(tab) } : "skip");
 
   // A league that was in your list and now reads as none was deleted, even as you view it (`useNote`).
   const [listed, setListed] = useState<ReadonlySet<string>>(() => new Set());
@@ -168,13 +171,13 @@ export function ServerLeagues() {
     const actions: LeagueActions = {
       onCopyLink: () => copyLink(league),
       onRename: (name) => void act(() => renameLeague({ ...REGION_SEASON, league: asLeague(leagueId), name })),
-      onRemove: (row) => openForm({ kind: "remove", id: leagueId, managerId: row.managerId, team: row.team }),
+      onRemove: ({ managerId, team }) => openForm({ kind: "remove", id: leagueId, managerId, team }),
       onDelete: () => openForm({ kind: "delete", id: leagueId }),
       onLeave: () => openForm({ kind: "leave", id: leagueId }),
     };
     return (
       <>
-        <LeagueTable key={leagueId} league={league} nameMax={LEAGUE_NAME_MAX} actions={actions} picked={form?.kind === "remove" ? form.managerId : undefined} {...table} />
+        <LeagueTable key={leagueId} league={league} nameMax={LEAGUE_NAME_MAX} actions={actions} picked={form?.kind === "remove" ? form.managerId : undefined} offTable={offTable?.map(offTableOf)} {...table} />
         {form?.kind === "delete" && summary && league.kind === "private" && (
           <DeleteSheet name={league.name} size={summary.size} scoringFrom={league.scoringFrom} onDelete={() => void drop(form.id, deleteLeague)} onClose={close} />
         )}

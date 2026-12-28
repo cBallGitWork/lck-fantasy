@@ -43,7 +43,9 @@ export interface SquadPlayer extends ListPlayer {
 
 /** What the manager has done: each slot he sold, with who he bought (null until he picks). */
 export interface Plan {
-  sold: Partial<Record<SquadSlot, ListPlayer | null>>;
+  /** In buying order, first bought first, as the server arranges by it (spec/03, Craig 23 Dec 2026): each buy
+   *  is written last (`boughtInto`), and no slot name is an integer key, so the object keeps that order. */
+  sold:Partial<Record<SquadSlot, ListPlayer | null>>;
   /** The slot the list is filling. */
   replacing: SquadSlot | null;
 }
@@ -73,7 +75,7 @@ export interface Step {
   refused?: true;
 }
 
-const soldSlots = (plan: Plan) => SQUAD_SLOTS.filter((slot) => slot in plan.sold);
+const soldSlots = (plan: Plan) => Object.keys(plan.sold) as SquadSlot[];
 const isEmpty = (plan: Pick<Plan, "sold">, slot: SquadSlot) => slot in plan.sold && !plan.sold[slot];
 const emptyList = (plan: Pick<Plan, "sold">) => SQUAD_SLOTS.filter((slot) => isEmpty(plan, slot));
 
@@ -96,6 +98,13 @@ export const fits = (slot: SquadSlot, role: PersonRole) => (slot === "coach") ==
 export function remove(squad: SquadPlayer[], plan: Plan, slot: SquadSlot): Step {
   const who = inSlot(squad, plan, slot) ?? outOf(squad, slot);
   return { plan: { sold: { ...plan.sold, [slot]: null }, replacing: slot }, toast: removed(who.name) };
+}
+
+/** The sold slots with a buy into one, written last so the buys stay in the order they were made. */
+function boughtInto(sold: Plan["sold"], slot: SquadSlot, player: ListPlayer): Plan["sold"] {
+  const rest = { ...sold };
+  delete rest[slot];
+  return { ...rest, [slot]: player };
 }
 
 /** A sold player back in his slot, as if never sold. */
@@ -139,11 +148,13 @@ const noRoom = (role: PersonRole) => (role === "coach" ? WORDS.sellCoach : WORDS
 
 /**
  * One of the nine bought back: he returns to his own slot at his old price, no buy at all (spec/03,
- * Undoing a transfer). Whoever was bought into it moves to the open slot first.
+ * Undoing a transfer). Whoever was bought into it moves to the open slot first, keeping his place in the buying order.
  */
 function buyBack(squad: SquadPlayer[], plan: Plan, own: SquadSlot, open: SquadSlot): Step {
   const inHis = plan.sold[own];
-  return backIn(squad, inHis ? { sold: { ...plan.sold, [open]: inHis }, replacing: own } : plan, own);
+  if (!inHis) return backIn(squad, plan, own);
+  const moved = Object.entries(plan.sold).flatMap(([slot, p]) => (slot === open ? [] : [slot === own ? [open, inHis] : [slot, p]]));
+  return backIn(squad, { sold: Object.fromEntries(moved) as Plan["sold"], replacing: own }, own);
 }
 
 /**
@@ -158,7 +169,7 @@ export function add(squad: SquadPlayer[], plan: Plan, player: ListPlayer, rules:
   if (why) return { plan, toast: why, refused: true };
   const own = squad.find((p) => p.id === player.id)?.slot;
   if (own) return buyBack(squad, plan, own, slot);
-  const sold = { ...plan.sold, [slot]: player };
+  const sold = boughtInto(plan.sold, slot, player);
   return { plan: { sold, replacing: emptyList({ sold })[0] ?? null }, toast: added(player.name) };
 }
 
@@ -168,7 +179,7 @@ export interface Move {
   in: ListPlayer | null;
 }
 
-/** Each sold slot with who went out and who came in. One bought back is no move: his slot is no longer sold (buyBack). */
+/** Each sold slot with who went out and who came in, in buying order, the order the confirm sends. One bought back is no move: his slot is no longer sold (buyBack). */
 export function moves(squad: SquadPlayer[], plan: Plan): Move[] {
   return soldSlots(plan).map((slot) => ({ out: outOf(squad, slot), in: plan.sold[slot] ?? null }));
 }

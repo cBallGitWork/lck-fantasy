@@ -2,7 +2,8 @@ import { ConvexError } from "convex/values";
 import { useState } from "react";
 import type { RosterPick, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import type { NewNews, NewsRefusal, StoredNews } from "../../../convex/world/news";
+import type { NewNews, NewsFlag, NewsRefusal, StoredNews } from "../../../convex/world/news";
+import { isSame } from "../../../shared/sameSeries";
 import { Empty, ErrorState, faceOff, Field, Loading, Select, Table } from "../../parts";
 import { rowsOf } from "../lck-hub/server";
 import { asError, simMoment, type Read } from "./AdminPage";
@@ -51,7 +52,12 @@ export function NewsTab({ rosters, schedule, news, zone, onSetNews, onClearNews 
     return `${pick.teamId} ${one?.name ?? pick.id}`;
   };
   const now = schedule?.simNow ?? opened;
-  const series = picked && schedule ? rowsOf(schedule).filter((one) => one.teams.includes(picked.teamId) && one.score === null && one.startsAt > now) : [];
+  /** A team's series still to come. */
+  const toCome = (team: string) => (schedule ? rowsOf(schedule).filter((one) => one.teams.includes(team) && one.score === null && one.startsAt > now) : []);
+  const series = picked ? toCome(picked.teamId) : [];
+  /** The series still to come that a kept flag is against, at the time it is listed for now. */
+  const listedFor = ({ teams, startsAt }: NewsFlag, among: readonly { teams: readonly string[]; startsAt: number }[]) =>
+    among.find((one) => isSame({ teams: one.teams, startedAt: one.startsAt }, { teams, startedAt: startsAt }));
   /** A flag against a series, as the form and the list say it: `Not starting: Wed 3 Feb 8:00am HLE v T1`. */
   const flagSaid = ({ teams, startsAt }: { teams: readonly string[]; startsAt: number }) => WORDS.notStartingFor(`${simMoment(startsAt, zone)} ${faceOff(teams[0]!, teams[1]!)}`);
   // Picking someone with news, or pressing Edit on it, fills the form with what is kept.
@@ -59,7 +65,7 @@ export function NewsTab({ rosters, schedule, news, zone, onSetNews, onClearNews 
     const one = kept.find((other) => other.key === chosen);
     setKey(chosen);
     setLine(one?.line ?? "");
-    setFlag(one?.flag ? String(one.flag.startsAt) : NO_FLAG);
+    setFlag(one?.flag ? String((listedFor(one.flag, toCome(one.pick.teamId)) ?? one.flag).startsAt) : NO_FLAG);
     setResult(undefined);
   };
   const press = (call: () => Promise<unknown>, done: string) => {
@@ -74,18 +80,19 @@ export function NewsTab({ rosters, schedule, news, zone, onSetNews, onClearNews 
       (e: unknown) => setResult(newsFailure(e)),
     );
   };
+  // A flag kept for a series no longer listed as to come stays offered, so Edit then Save keeps it.
+  const storedFlag = kept.find((one) => one.key === key)?.flag;
+  const keptFlag = storedFlag && listedFor(storedFlag, series) === undefined ? storedFlag : undefined;
   const save = () => {
     if (picked === undefined) return;
-    const flagged = series.find((one) => String(one.startsAt) === flag);
+    const flagged = [...series, ...(keptFlag ? [keptFlag] : [])].find((one) => String(one.startsAt) === flag);
     const pick = { id: picked.id, teamId: picked.teamId, role: picked.role };
     press(() => onSetNews({ pick, line, ...(flagged && { flag: { teams: flagged.teams, startsAt: flagged.startsAt } }) }), WORDS.newsSaved);
   };
-  // A flag kept for a series no longer listed as to come stays offered, so Edit then Save keeps it.
-  const keptFlag = kept.find((one) => one.key === key)?.flag;
   const flagOptions = [
     { value: NO_FLAG, label: WORDS.noFlag },
     ...series.map((one) => ({ value: String(one.startsAt), label: flagSaid(one) })),
-    ...(keptFlag && !series.some((one) => one.startsAt === keptFlag.startsAt) ? [{ value: String(keptFlag.startsAt), label: flagSaid(keptFlag) }] : []),
+    ...(keptFlag ? [{ value: String(keptFlag.startsAt), label: flagSaid(keptFlag) }] : []),
   ];
   return (
     <section className="admin__sim">

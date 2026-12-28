@@ -1,10 +1,15 @@
 // The season's series and rosters as Schedule reads them (spec/12, LCK hub).
+import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { OE_2026_ROWS } from "../../tests/support/oe2026";
 import { SIM_SETTING } from "../admin/clock";
 import { api, internal } from "../_generated/api";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import schema from "../schema";
 import type { Pick } from "../squads/squad";
+import { modules } from "../test.setup";
+import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { LCK } from "../world/season.fixture";
 import { dropKeptSettings } from "./gameweek.setup";
 import { shownPick } from "./seasonSchedule";
@@ -23,8 +28,9 @@ async function sim() {
   vi.stubEnv(SIM_SETTING, "true");
   const deadline = (number: number) => START - MS_PER_HOUR + (number - 1) * 7 * MS_PER_DAY;
   await t.run(async (ctx) => {
-    const stage = { split: 1, teamCap: 2, budget: null };
-    await ctx.db.patch(season, { stages: [{ ...stage, name: "Groups", unlimitedTransfers: false }, { ...stage, name: "Playoffs", unlimitedTransfers: true }] });
+    // As 2026's: the knockout told only by its bigger team cap, its transfers as ordinary (Craig, 21 Dec 2026).
+    const stage = { split: 1, budget: null, unlimitedTransfers: false };
+    await ctx.db.patch(season, { stages: [{ ...stage, name: "Groups", teamCap: 2 }, { ...stage, name: "Playoffs", teamCap: 3 }] });
     for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) {
       await ctx.db.patch(row._id, { split: 1, deadline: deadline(row.number), stage: row.number < 3 ? "Groups" : "Playoffs", state: "toCome" });
     }
@@ -76,6 +82,26 @@ describe("the season's series", () => {
     await finish(3);
     expect((await shown()).map(([gameweek]) => gameweek)).toEqual([1, 2, 3, 4]);
   });
+
+  test("the 2026 sim in Split 2 Week 5, its Playoffs' first, shows none of Weeks 6 and 7's series (#1064)", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
+    const weekFive = LCK_2026_SIM.gameweeks.find((one) => one.stage === "Playoffs")!;
+    const later = LCK_2026_SIM.gameweeks.filter((one) => one.stage === "Playoffs" && one.number > weekFive.number).map((one) => one.number);
+    const from = Date.parse(weekFive.deadline);
+    const t = convexTest({ schema, modules });
+    await t.mutation(internal.world.simSeason.loadSimSeason, {});
+    const rows = simRows(SIM_PLAN, OE_2026_ROWS).filter((row) => Date.parse(`${row.date!.replace(" ", "T")}Z`) >= from);
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").collect()) await ctx.db.patch(row._id, { state: row.number < weekFive.number ? "final" : "toCome" });
+    });
+    await t.mutation(internal.admin.clock.startSimClock, { at: from + 1 });
+    const stored = await t.run((ctx) => ctx.db.query("series").collect());
+    expect(stored.length).toBeGreaterThan(2);
+    const weeks = new Set((await t.query(schedule, { competition: SIM_PLAN.league, year: SIM_PLAN.year }))!.series.map(({ gameweek }) => gameweek));
+    expect([weekFive.number, ...later]).toEqual([16, 17, 18]);
+    expect([...weeks]).toEqual([weekFive.number]);
+  }, 60_000);
 
   test("the real site's: the league page's too, once both teams are known; a season with no stages has its splits", async () => {
     const { t, season } = await world();

@@ -3,6 +3,13 @@
 
 import type { Tier, TierName } from "../../convex/leagues/tiers";
 import { KOREAN, REGION, SEASON_DATA } from "../../shared/region";
+import {
+  weekLine as sharedWeekLine,
+  weekName as sharedWeekName,
+  weekNo as sharedWeekNo,
+  weekOfSeason as sharedWeekOfSeason,
+  type SeasonSplits,
+} from "../../shared/weekNames";
 import { PRODUCT } from "../paths";
 
 export const WORDS = {
@@ -62,26 +69,16 @@ export const faceOff = (a: string, b: string) => `${a} ${VERSUS} ${b}`;
 /** A card's birthday band (spec/13, Birthday week): `Faker's birthday week`. */
 export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 
-/** What a season says of its splits: their names, and each gameweek's. */
-export type SeasonSplits = { splits: readonly { number: number; name: string; closedTest?: boolean }[]; gameweeks: readonly { number: number; split: number }[] };
+export type { SeasonSplits };
 
-/** A gameweek's number as a player reads it: each split starts at Week 1 again (spec/10), where the season counts on. One the season doesn't list keeps its own. */
-export function weekNo(week: number, { gameweeks }: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA): number {
-  const split = gameweeks.find(({ number }) => number === week)?.split;
-  return split === undefined ? week : gameweeks.filter((one) => one.split === split && one.number <= week).length;
-}
+/** A gameweek's number as a player reads it (`shared/weekNames.ts`), in the site's season unless another is given. */
+export const weekNo = (week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA): number => sharedWeekNo(week, season);
 
 /** A week's name, from its number in the season: `Week 3`. */
-export const weekName = (week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => `Week ${weekNo(week, season)}`;
+export const weekName = (week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => sharedWeekName(week, season);
 
-/** A week's name where weeks of more than one split can stand together: `Split 2 Week 1`, or `Week 1` in a season
- *  whose weeks are one split's so far, such as the LCK's 2027 while only the Cup has weeks. */
-export function weekOfSeason(week: number, season: SeasonSplits = SEASON_DATA): string {
-  const split = season.gameweeks.find(({ number }) => number === week)?.split;
-  const withWeeks = new Set(season.gameweeks.map((gameweek) => gameweek.split));
-  const name = withWeeks.size > 1 ? season.splits.find(({ number }) => number === split)?.name : undefined;
-  return name === undefined ? weekName(week, season) : weekLine(name, week, season);
-}
+/** A week's name where weeks of more than one split can stand together: `Split 2 Week 1` (`shared/weekNames.ts`). */
+export const weekOfSeason = (week: number, season: SeasonSplits = SEASON_DATA): string => sharedWeekOfSeason(week, season);
 
 /** A week's series' title, on Home: `Week 3 series`. */
 export const weekSeries = (week: number) => `${weekName(week)} series`;
@@ -93,7 +90,7 @@ export const lineupTitle = (week: number) => `${weekName(week)} lineup`;
 export const eoOf = (pct: string) => `EO ${pct}`;
 
 /** A week with its competition: `LCK Week 3`. */
-export const weekLine = (competition: string, week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => `${competition} ${weekName(week, season)}`;
+export const weekLine = (competition: string, week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => sharedWeekLine(competition, week, season);
 
 /** A week's name on a page about week `now`: the split is named only where it is another one, so the last week of Split 1 reads `Split 1 Week 11` beside Split 2's `Week 1`. */
 export function weekBeside(week: number, now: number, season: SeasonSplits = SEASON_DATA): string {

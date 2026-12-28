@@ -60,11 +60,11 @@ function championsOf({ stored }: CardReads): ChampionRow[] | undefined {
 }
 
 export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCardData {
-  const { stats, schedule, pick, news, now, zone } = reads;
+  const { stats, schedule, pick, news, zone } = reads;
   const head = headOf(stats, pick);
   if (head.role === "coach") throw new Error(`${pickKey(pick)} is a coach, whose card is the coach card.`);
   const played = playedRowsOf({ ...reads, coach: false }, zone);
-  const coming = comingRowsOf(schedule, pick, now, zone);
+  const coming = comingRowsOf(reads, zone);
   const line = newsLine(news, pick);
   return {
     id: pageId(pick),

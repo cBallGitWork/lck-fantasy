@@ -26,7 +26,8 @@ function thisWeekOf({ week, schedule, pick, zone }: CardReads): CoachWeek {
         counts: game.counted,
         ...(game.live ? { clock: clockOf(game.lengthSeconds) } : { result: outcomeOf(game) }),
       }));
-      return { id: row.id, day: row.day, opponent: row.opponent, score: row.score, state: row.state, games, points: row.pick?.points ?? 0 };
+      const result = row.pick?.coachResult;
+      return { id: row.id, day: row.day, opponent: row.opponent, score: row.score, state: row.state, games, points: row.pick?.points ?? 0, ...(result !== undefined && { result }) };
     }),
   };
 }
@@ -40,10 +41,10 @@ function rosterOf({ stats, pick, mine }: CardReads): RosterRow[] {
 }
 
 export function coachCardOf(reads: CardReads): CoachCardData {
-  const { stats, schedule, pick, news, now, zone } = reads;
+  const { stats, schedule, pick, news, zone } = reads;
   const head = headOf(stats, pick);
   const played = playedRowsOf({ ...reads, coach: true }, zone);
-  const coming = comingRowsOf(schedule, pick, now, zone);
+  const coming = comingRowsOf(reads, zone);
   const line = newsLine(news, pick);
   return {
     team: head.team,

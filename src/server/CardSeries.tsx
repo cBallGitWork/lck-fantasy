@@ -14,6 +14,6 @@ export function CardSeries({ id, coach, children }: { id: string; coach: boolean
   if (read.state !== "found") return children(undefined);
   return children({
     last3: playedRowsOf({ ...read, coach }, read.zone).slice(-STRIP),
-    next3: comingRowsOf(read.schedule, read.pick, read.now, read.zone).slice(0, STRIP),
+    next3: comingRowsOf(read, read.zone).slice(0, STRIP),
   });
 }

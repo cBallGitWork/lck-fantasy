@@ -12,6 +12,7 @@ import { BENCH_SLOTS, isBench, rankedAmong, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_S
 import { headsById, type CardHead } from "../../server/card";
 import { known } from "../../server/liveWeek";
 import { flagIn } from "../../server/news";
+import { buffsOf } from "../transfers/server";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { PickPlayer, PickSeries, PickStats, PickTeamData } from "./fixtures";
 import type { PickTeam } from "./model";
@@ -73,7 +74,7 @@ const seriesOf = (schedule: readonly WeekSeries[], zone: string): PickSeries[] =
 
 /**
  * The page's data: the nine at today's prices, under the names screens show, the deadline in `zone` and the
- * buffs played here: Remake is Transfers' (spec/06, The buffs). Each player's figures are his card's (#837), and
+ * buffs, those played on Transfers apart (spec/06, The buffs). Each player's figures are his card's (#837), and
  * his Not starting flag where it holds for one of the week's series (Craig, 28 Dec 2026). The week's series are those
  * with both sides known.
  */
@@ -95,6 +96,7 @@ export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats, news
     players: Object.fromEntries(players.map((p) => [p.id, p])),
     series: seriesOf(schedule, zone),
     buffs: week.buffs.filter((buff) => !freesTransfers(buff)).map(({ name, effect, playedIn }) => ({ name, does: doesOf(name), here: effect, ...(playedIn !== null && { playedWeek: playedIn }) })),
+    onTransfers: buffsOf(week) ?? [],
   };
 }
 

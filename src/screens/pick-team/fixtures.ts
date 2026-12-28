@@ -7,6 +7,8 @@ import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLIN
 import { opponent } from "../../fixtures/series";
 import type { Countdown, DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
+import type { TransferBuff } from "../transfers/Buffs";
+import { REMAKE } from "../transfers/fixtures";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
 /** A squad member with what his card shows (spec/12, The player card). */
@@ -70,6 +72,8 @@ export interface PickTeamData {
   /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). None after the season's last. */
   nextDeadline: DeadlineAt | null;
   buffs: readonly PickBuffInfo[];
+  /** Remake and Limitless, played on Transfers: shown here all the same, with where each stands (Craig, 28 Dec 2026). */
+  onTransfers: readonly TransferBuff[];
 }
 
 
@@ -123,6 +127,7 @@ export const PICK_TEAM_DATA: PickTeamData = {
   buffs: [
     { name: "Double Captain", does: BUFF_DOES["Double Captain"], here: "doubleCaptain" },
   ],
+  onTransfers: [{ ...REMAKE, state: { kind: "available" } }],
 };
 
 const markOf = (mark: Mark) => {

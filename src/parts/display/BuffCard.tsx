@@ -1,4 +1,6 @@
 import type { BuffEffect } from "../../../convex/squads/buffs";
+import { PATHS, SCREEN_NAME } from "../../paths";
+import { GoLink } from "../controls/GoLink";
 import { firstClick } from "../util/firstClick";
 import { BUFF_STATE, cancelBuff, playBuff, playedWeek, stateAnd, WORDS } from "../words";
 import "./BuffCard.css";
@@ -19,13 +21,15 @@ export function buffStands(state: BuffState): string {
  * A buff's row, as FPL's chip (approved/pick-team/, What binds 11 and 17; plate.md, Parts): its icon in a small box,
  * its name (a heading) with what it does as its hover, its state under it, and a key on the quiet tint: Play when
  * available, Cancel when on this week, none otherwise. Never a count. On a phone it is a cell: icon and name, state,
- * then the key across it.
+ * then the key across it. One played on Transfers links there while it is available, and has no Cancel, as Remake and
+ * Limitless can't be undone (spec/06).
  */
 export function BuffCard({
   effect,
   name,
   does,
   state,
+  onTransfers = false,
   onPlay,
   onCancel,
 }: {
@@ -34,11 +38,19 @@ export function BuffCard({
   /** Its one line (spec/06), shown as the name's hover. */
   does: string;
   state: BuffState;
+  /** Played on Transfers, not on this page. */
+  onTransfers?: boolean;
   onPlay?: () => void;
   onCancel?: () => void;
 }) {
   const key =
-    state.kind === "available" ? (
+    onTransfers ? (
+      state.kind === "available" && (
+        <GoLink go={{ to: PATHS.transfers }} className="buff-card__key">
+          {SCREEN_NAME.transfers} ›
+        </GoLink>
+      )
+    ) : state.kind === "available" ? (
       <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
         {WORDS.play}
       </button>

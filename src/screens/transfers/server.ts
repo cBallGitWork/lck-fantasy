@@ -65,8 +65,8 @@ function stateOf({ name, problems, playedIn }: ServerWeek["buffs"][number], play
   return { kind: "unavailable", ...(problems.some(({ rule }) => rule === "alreadyUnlimited") && { why: WORDS.alreadyUnlimited }) };
 }
 
-/** The buffs played from Transfers, those that free its transfers (spec/06, The buffs); none in a season with none. */
-function buffsOf({ buff, buffs, carriesInto }: ServerWeek): TransferBuff[] | undefined {
+/** The buffs played from Transfers, those that free its transfers (spec/06, The buffs); none in a season with none. Pick Team shows them too. */
+export function buffsOf({ buff, buffs, carriesInto }: ServerWeek): TransferBuff[] | undefined {
   const here = buffs.filter(freesTransfers).map((one) => {
     const back = isLimitless(one) && carriesInto !== null ? weekName(carriesInto) : undefined;
     return { name: one.name, effect: one.effect, does: doesOf(one.name), state: stateOf(one, buff, back), ...(back !== undefined && { back }) };

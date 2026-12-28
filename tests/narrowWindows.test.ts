@@ -303,6 +303,25 @@ test("AC-917: on a phone Points fits 320, every Remove key and row arrow is on t
   await door.close();
 }, 60_000);
 
+test("AC-919: on a phone Standings and a manager's History and Transfers fit, with no table to scroll sideways and no column over another", async () => {
+  const faults: string[] = [];
+  for (const [page, state] of [["lck-hub", "standings"], ["profile", "history"], ["profile", "transfers"]] as const) {
+    for (const width of [320, IPHONE.width]) {
+      const shown = await open(stateUrl(page, state), { width, height: IPHONE.height });
+      const wide = await shown.locator(".table").evaluateAll((tables) =>
+        tables.flatMap((table) => {
+          const box = table.parentElement!;
+          const over = [...table.querySelectorAll("td")].filter((cell) => cell.scrollWidth > cell.clientWidth + 1).map((cell) => cell.textContent);
+          return box.scrollWidth > box.clientWidth ? [`${box.scrollWidth} in ${box.clientWidth}`, ...over] : over;
+        }),
+      );
+      faults.push(...wide.map((fault) => `${state} at ${width}: ${fault}`));
+      await shown.close();
+    }
+  }
+  expect(faults).toEqual([]);
+}, 60_000);
+
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];
   for (const viewport of [{ width: 320, height: 640 }, ZOOMED]) {

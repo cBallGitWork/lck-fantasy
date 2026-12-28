@@ -1,14 +1,27 @@
 // Confirming the transfers: what stops it, the week's confirms, and the week after one.
 
+import { teamFull } from "../../parts";
 import { SQUAD_SLOTS, type SquadSlot } from "../../rift";
 import { bankAfter, bankNow, freeLeft, pendingHit } from "./costs";
-import { emptySlots, transfersMade, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
+import { emptySlots, inSlot, transfersMade, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
 import { toBuy, WORDS } from "./words";
 
-/** Why Review and confirm is off: players still to buy, nothing to confirm, or over the budget. */
+/** A team the nine would hold more of than the cap, as a kept player's move can leave them (spec/01, The coach). */
+function teamOverCap(squad: SquadPlayer[], plan: Plan, cap: number): string | undefined {
+  const counts = new Map<string, number>();
+  for (const slot of SQUAD_SLOTS) {
+    const team = inSlot(squad, plan, slot)?.team;
+    if (team !== undefined) counts.set(team, (counts.get(team) ?? 0) + 1);
+  }
+  return [...counts].find(([, count]) => count > cap)?.[0];
+}
+
+/** Why Review and confirm is off: players still to buy, a team over the cap, nothing to confirm, or over the budget. */
 export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRules): string | undefined {
   const empty = emptySlots(plan);
   if (empty > 0) return toBuy(empty);
+  const over = teamOverCap(squad, plan, rules.teamCap);
+  if (over !== undefined) return teamFull(rules.teamCap, over);
   if (transfersMade(squad, plan) === 0) return WORDS.noChanges;
   if ((bankNow(squad, plan, rules.bank) ?? 0) < 0) return WORDS.overBudget;
   return undefined;

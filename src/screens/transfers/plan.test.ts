@@ -146,6 +146,15 @@ describe("several transfers in one go", () => {
     expect(reviewBlock(SQUAD, plan, RULES)).toBe("Over budget");
   });
 
+  test("a squad a move put over the cap can't confirm until a swap brings that team back, but under Limitless can (spec/01, The coach)", () => {
+    // Bdd moves to T1: with kkOma and Faker, 3 from T1.
+    const over = SQUAD.map((p) => (p.name === "Bdd" ? { ...p, team: "T1" } : p));
+    const unrelated: Plan = { sold: { flex: named("Kingen") }, replacing: null };
+    expect(reviewBlock(over, unrelated, RULES)).toBe("Max 2 from T1");
+    expect(reviewBlock(over, { ...unrelated, sold: { ...unrelated.sold, bench1: named("Clozer") } }, RULES)).toBeUndefined();
+    expect(reviewBlock(over, unrelated, { ...RULES, teamCap: Infinity })).toBeUndefined();
+  });
+
   test("Review and confirm is off with no changes or players still to buy (approved/transfers/, What binds 4)", () => {
     expect(reviewBlock(SQUAD, EMPTY_PLAN, RULES)).toBe("No changes");
     expect(reviewBlock(SQUAD, removed("top"), RULES)).toBe("1 player to buy");

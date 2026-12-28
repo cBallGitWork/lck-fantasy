@@ -5,13 +5,13 @@ import { bankAfterTransfers, budgetProblems, type Prices } from "../squads/budge
 import { buffLineup, buffProblems, freesTransfers, isLimitless, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
 import { armbandProblems } from "../squads/carry";
 import {
-  byPick, CARRY_MULTIPLIER, coach, faker, player, REGULAR_SETTINGS, TRANSFER_SETTINGS, validSquad,
+  byPick, CARRY_MULTIPLIER, coach, faker, player, REGULAR_SETTINGS, showmaker, TRANSFER_SETTINGS, validSquad,
 } from "../squads/squads.fixture";
 import { allPicks, pickKey, pickKeysOf, PLAYER_ROLES, squadProblems, type Pick, type Squad } from "../squads/squad";
 import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
 import { freeTransfersFor, settleTransfers, type TransferGameweek } from "../squads/transfers";
 import {
-  TEST_MANAGER_STYLES, testManagerWeek,
+  overBudgetTransfer, TEST_MANAGER_STYLES, testManagerWeek,
   type TestManager, type TestManagerDecisions, type TestManagerHabits,
 } from "./testManagers";
 
@@ -188,5 +188,38 @@ describe("testManagerWeek", () => {
     expect(decisions.transfers).toEqual([]);
     expect(decisions.squad).toEqual(squad);
     expect(decisions.bank).toBe(0);
+  });
+
+  test("a buff spammer plays the first buff he may, every week; others only now and then", () => {
+    const squad = validSquad();
+    const prices = byPick(allPicks(squad).map((pick): [Pick, number] => [pick, 10 * WON_PER_M]));
+    const week = { gameweek: gameweekOf(2), squadSettings: REGULAR_SETTINGS, budget: BUDGET, autoFillGap: 0, pool: allPicks(squad), prices, form: new Map<string, number>(), buffs: BUFFS };
+    const entry = { squad, bank: 0, buyPrices: prices, free: 1, buffPlays: [] };
+    const never = { ...HABITS, buffChance: 0 };
+    expect(testManagerWeek({ style: "random", edge: "buffSpammer" }, entry, week, never, seeded(1)).buffId).toBe(BUFFS[0]!.id);
+    expect(testManagerWeek({ style: "random", edge: "buffSpammer" }, { ...entry, buffPlays: [{ buffId: "bb", gameweekId: "gw1", splitId: "split1" }] }, week, never, seeded(1)).buffId).toBe(BUFFS[1]!.id);
+    expect(testManagerWeek({ style: "random" }, entry, week, never, seeded(1)).buffId).toBeNull();
+  });
+});
+
+describe("overBudgetTransfer: a rule-breaker's try (spec/15, Test managers)", () => {
+  // His nine at 10m each, ₩1m in the bank; on offer, Showmaker at 20m and a mid at 11m.
+  const squad = validSquad();
+  const cheapMid = player("cheapmid", "ns", "mid");
+  const prices = byPick([...allPicks(squad).map((pick): [Pick, number] => [pick, 10 * WON_PER_M]), [showmaker, 20 * WON_PER_M], [cheapMid, 11 * WON_PER_M]]);
+  const week = { squadSettings: REGULAR_SETTINGS, pool: [...allPicks(squad), showmaker, cheapMid], prices };
+
+  test("the dearest buy the squad's rules allow that leaves the bank below what the stage lets him spend", () => {
+    const transfer = overBudgetTransfer(squad, WON_PER_M, prices, week, 0)!;
+    expect(transfer.in).toEqual(showmaker);
+    expect(transferProblems(squad, [transfer], REGULAR_SETTINGS)).toEqual([]);
+    expect(bankAfterTransfers(WON_PER_M, [transfer], prices, prices)).toBeLessThan(0);
+  });
+
+  test("none when he can afford every buy, or the budget is off", () => {
+    expect(overBudgetTransfer(squad, 10 * WON_PER_M, prices, week, 0)).toBeNull();
+    // A knockout's raise covers it.
+    expect(overBudgetTransfer(squad, WON_PER_M, prices, week, 9 * WON_PER_M)).toBeNull();
+    expect(overBudgetTransfer(squad, null, prices, week, null)).toBeNull();
   });
 });

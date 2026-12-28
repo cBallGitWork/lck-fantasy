@@ -33,18 +33,3 @@
   line-height: var(--lh-tight);
   text-transform: uppercase;
 }
-/* The phone: a ruled row as tall as its tile, the roles in one column so the tiles line up. */
-@media (max-width: 600px) {
-  .bench-row {
-    gap: var(--s-2);
-    height: var(--m-row-tile-phone);
-    border-top: var(--m-rule) solid var(--rule);
-  }
-  .bench-row__order {
-    width: var(--s-4);
-    text-align: center;
-  }
-  .bench-row__role {
-    width: var(--m-bench-role-phone);
-  }
-}

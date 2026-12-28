@@ -339,8 +339,8 @@ Grilled 14 Nov 2026.
   made Captain before saving (Craig, 26 Dec 2026).
 - Transfers has one view, the squad with the player list beside it: no Rift and no switch (Craig,
   24 Dec 2026). At desktop width the squad is a list, a row a player: role, shirt, team and name, price,
-  season points and each of the week's series by day; every other page keeps the row of slots, and a
-  phone its rows (Craig, 26 Dec 2026).
+  season points and each of the week's series by day (Craig, 26 Dec 2026). Pick your squad's is the same
+  list (Craig, 28 Dec 2026). Every other page keeps the row of slots, and a phone its rows.
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.
 - Pick Team's bar counts the changes not yet saved: each swap is one, a new Captain one, a buff

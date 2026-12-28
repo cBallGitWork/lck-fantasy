@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { MouseEvent, ReactElement } from "react";
+import type { MouseEvent } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { budgetProblems } from "../../../convex/squads/budget";
 import { squadProblems } from "../../../convex/squads/squad";
@@ -13,8 +13,8 @@ import { MADE_UP } from "./index";
 import { FrontDoor, YourTeam, type FrontDoorProps } from "./FrontDoor";
 import { factsOf, PlayerList } from "./PlayerList";
 import { add, autoFilled, bankOf, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, removeAt, saveBlock, unpicked, type GuestPlayer } from "./pick";
-import { listed } from "../../rift";
-import { EmptySlot, formatWon, NO_SIGN_IN, OutlinedKey, StarterSlot } from "../../parts";
+import { EmptyRow, HeldRow, listed } from "../../rift";
+import { formatWon, NO_SIGN_IN, OutlinedKey } from "../../parts";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer, SIGN_IN_NOT_OPEN, WORDS } from "./words";
 
@@ -40,7 +40,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const figure = cssRule(css, ".pick-team-signed-out__figure");
     expect(figure).toContain("border-right: var(--m-rule) solid var(--rule);");
     expect(figure).not.toMatch(/background|box-shadow|border:|border-(top|bottom|left)/);
-    expect(cssRule(css, ".pick-team-signed-out__figure b")).toContain("font-size: var(--size-mark);");
+    expect(cssRule(css, ".pick-team-signed-out__figure b")).toContain("font-size: clamp(var(--size-head), calc((100cqw - var(--m-squad-close)) * 999), var(--size-mark));");
     expect(cssRule(css, ".pick-team-signed-out__money")).not.toMatch(/background|box-shadow/);
   });
 
@@ -117,13 +117,14 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), backdrop)).toContain("width: calc(100% + 2 * var(--s-4));");
   });
 
-  test("no Rift and no view switch: the starters are one row of seven slots, and the bench two thin rows on its strip (What binds 1 and 6)", () => {
+  test("no Rift and no view switch: the squad is Transfers' list, seven rows in role order and the bench's two under its strip (What binds 1 and 6)", () => {
     const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
     expect(markup).not.toMatch(/class="rift|Rift view|List view|view-toggle/);
-    const starters = markup.slice(markup.indexOf("slot-row__slots"), markup.indexOf("slot-bench"));
-    expect(starters.match(/class="starter-slot /g)).toHaveLength(7);
-    const bench = markup.slice(markup.indexOf("slot-bench__rows"), markup.indexOf("pick-team-signed-out__side"));
-    expect(bench.match(/class="starter-slot [^"]*starter-slot--bench/g)).toHaveLength(2);
+    const [starters, bench] = markup.slice(markup.indexOf('class="squad-table__list"'), markup.indexOf("pick-team-signed-out__side")).split("squad-table__bench");
+    expect(starters!.match(/class="squad-table__row/g)).toHaveLength(7);
+    expect(bench!.match(/class="squad-table__row/g)).toHaveLength(2);
+    expectInOrder(plain(starters!), ["Top", "Jungle", "Mid", "Bot", "Support", "Flex", "Coach"]);
+    expect(markup).not.toContain("starter-slot");
   });
 
   test("the head carries the deadline's day and time and its countdown, on the backdrop, and no hangul (What binds 3)", () => {
@@ -139,39 +140,39 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(late).not.toContain("pick-team-signed-out__count");
   });
 
-  test("an empty slot is one key: its role, the dashed place and what it takes; the Flex and the bench take Any role (What binds 8)", () => {
+  test("an empty row is one key: its role, + on the dashed place; the Flex and the bench take Any role (What binds 8)", () => {
     const markup = html(<FrontDoor {...props} />);
-    expect(markup).toContain('role="button" tabindex="0" aria-pressed="false" aria-label="Jungle, empty"');
+    expect(markup).toContain('<button type="button" class="squad-table__cells key-bare" aria-pressed="false" aria-label="Jungle, empty"');
     expect(markup).toContain('aria-label="Flex, Any role, empty"');
     expect(markup).toContain('aria-label="Bench 1, Any role, empty"');
-    expect(markup.match(/class="empty-slot__takes">Any role</g)).toHaveLength(3);
-    expect(markup.match(/class="starter-slot [^"]*empty-slot/g)).toHaveLength(9);
+    expect(markup.match(/class="squad-table__takes">Any role</g)).toHaveLength(3);
+    expect(markup.match(/squad-table__row--empty/g)).toHaveLength(9);
   });
 
-  test("the part-picked picture: Reset beside Auto-fill, the team at the cap with its bar and crest, each pick's series, price and ×, the picked not in the list", () => {
+  test("the part-picked picture: Reset beside Auto-fill, the team at the cap with its bar and crest, each pick's price, points, series and ×, the picked not in the list", () => {
     const page = <FrontDoor {...props} initialSquad={PART_SQUAD} />;
     const out = text(page);
-    expectInOrder(out, ["Picked 4 / 9", "Budget ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "Save team", "Top", "HLE Zeus", "Wed v DK", "Sat v NS", "₩14.0m", "Jungle", "T1 Faker", "GEN Ruler", "T1 kkOma", "₩7.0m"]);
+    expectInOrder(out, ["Picked 4 / 9", "Budget ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "Save team", "Top", "HLE Zeus", "₩14.0m", "44 pts", "Wed DK", "Sat NS", "Jungle", "T1 Faker", "GEN Ruler", "T1 kkOma", "₩7.0m"]);
     const markup = html(page);
     expect(markup).toMatch(/pick-team-signed-out__cap-team"><i class="team-bar[^>]*><\/i><span class="pick-team-signed-out__cap-crest"><img class="crest" [^>]*alt="T1 crest"/);
-    expect(markup.match(/<button type="button" class="quiet-key quiet-key--slot" aria-label="Remove [^"]+"/g)).toHaveLength(4);
+    expect(markup.match(/<button type="button" class="quiet-key quiet-key--row" aria-label="Remove [^"]+"/g)).toHaveLength(4);
     expect(markup).toContain('aria-label="Remove Zeus"');
     expect(listed(unpicked(PART_SQUAD, PLAYERS), { role: null, search: "", team: null, sort: "points" }, factsOf).map((p) => p.name)).not.toContain("Faker");
   });
 
   test("a tapped empty slot is in play: framed, and the list shows its role, until the list is put on another (What binds 9)", () => {
-    const tap = (role: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, EmptySlot, (slot) => slot.role === role).onSelect!();
-    const inPlay = (markup: string) => markup.match(/starter-slot--tapped[^>]*aria-label="([^"]+)"/g) ?? [];
+    const tap = (role: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, EmptyRow, (row) => row.slot === role).onSelect!();
+    const inPlay = (markup: string) => markup.match(/squad-table__row--shown"><button[^>]*aria-label="([^"]+)"/g) ?? [];
     const page = { ...props, initialSquad: PART_SQUAD };
     expect(inPlay(html(<Stepped draw={() => FrontDoor(page)} steps={[]} />))).toEqual([]);
-    const jungle = html(<Stepped draw={() => FrontDoor(page)} steps={[tap("Jungle")]} />);
+    const jungle = html(<Stepped draw={() => FrontDoor(page)} steps={[tap("jng")]} />);
     expect(inPlay(jungle)).toHaveLength(1);
-    expect(jungle).toContain('starter-slot--tapped" role="button" tabindex="0" aria-pressed="true" aria-label="Jungle, empty"');
+    expect(jungle).toContain('aria-pressed="true" aria-label="Jungle, empty"');
     expect(jungle).toMatch(/role-strip__cell role-strip__cell--on" aria-pressed="true"><svg.*?<\/svg>Jungle</);
     expect(plain(jungle)).toContain("GEN Canyon");
     expect(plain(jungle)).not.toContain("GEN Chovy");
     // The Flex and a bench place take any role, so the list goes to All roles.
-    const flex = html(<Stepped draw={() => FrontDoor(page)} steps={[tap("Jungle"), tap("Flex")]} />);
+    const flex = html(<Stepped draw={() => FrontDoor(page)} steps={[tap("jng"), tap("flex")]} />);
     expect(flex).toContain('aria-pressed="true" aria-label="Flex, Any role, empty"');
     expect(flex).toMatch(/role-strip__cell--on" aria-pressed="true">All roles</);
     // The list put on another role leaves no slot in play.
@@ -179,7 +180,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       const list = given(drawn, PlayerList);
       list.onFilters({ ...list.filters, role: "mid" });
     };
-    expect(inPlay(html(<Stepped draw={() => FrontDoor(page)} steps={[tap("Jungle"), toMid]} />))).toEqual([]);
+    expect(inPlay(html(<Stepped draw={() => FrontDoor(page)} steps={[tap("jng"), toMid]} />))).toEqual([]);
     // The part-picked picture opens with the Jungle's in play.
     expect(inPlay(html(<FrontDoor {...page} initialInPlay="jng" />))).toHaveLength(1);
   });
@@ -192,7 +193,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(picked).toContain('aria-label="Remove Canyon"');
     expect(plain(picked)).toContain("Canyon added");
     const remove = (drawn: Parameters<typeof given>[0]) =>
-      (given(drawn, StarterSlot, (slot) => slot.name === "Canyon").action as ReactElement<{ onClick: () => void }>).props.onClick();
+      given(drawn, HeldRow, (row) => row.player.name === "Canyon").onRemove();
     const removed = html(<Stepped draw={() => FrontDoor(page)} steps={[pick, remove]} />);
     expect(plain(removed)).toContain("Picked 4 / 9");
     expect(removed).toContain('aria-label="Jungle, empty"');
@@ -231,8 +232,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
   });
 
   test("the list has nearly half the page, and its rows scroll beside the squad so the two columns end level", () => {
-    expect(cssRule(css, ".pick-team-signed-out__side")).toMatch(/width: max\(\s*min\(46%,/);
-    expect(html(<FrontDoor {...props} />)).toContain("slot-row slot-row--folds");
+    expect(cssRule(css, ".pick-team-signed-out__side")).toContain("width: max(46%, calc(100% - var(--s-5) - var(--m-transfers-stage)));");
     const table = cssFile(import.meta.dirname, "../../rift/PlayerTable.css");
     expect(cssRule(table, ".player-table > .player-table__rows")).toMatch(/height: 0;\s*min-height: 100%;\s*overflow-y: auto;/);
   });
@@ -248,7 +248,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
     expect(markup).not.toContain('class="save-bar');
     expect(markup.match(/main-action__key/g)).toHaveLength(1);
-    const keys = markup.slice(markup.indexOf('class="pick-team-signed-out__keys"'), markup.indexOf('class="slot-row__slots"'));
+    const keys = markup.slice(markup.indexOf('class="pick-team-signed-out__keys"'), markup.indexOf('class="squad-table__list"'));
     expect(keys).toMatch(/disabled="">Save team/);
     expect(plain(keys)).not.toContain("to pick");
   });
@@ -261,7 +261,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(cssRule(stripPhone, ".role-strip__cell > svg")).toContain("display: block;");
     expect(cssRule(roleStrip, ".role-strip__cell > svg")).toContain("display: none;");
     const markup = html(<FrontDoor {...props} />);
-    expect(markup.indexOf("pick-team-signed-out__side")).toBeGreaterThan(markup.indexOf("slot-bench__rows"));
+    expect(markup.indexOf("pick-team-signed-out__side")).toBeGreaterThan(markup.indexOf("squad-table__bench"));
     expect(markup.match(/role-strip__cell[^>]*><svg/g)).toHaveLength(6);
   });
 

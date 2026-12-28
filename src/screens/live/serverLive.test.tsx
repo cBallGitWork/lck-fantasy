@@ -52,7 +52,7 @@ describe("the panel", () => {
     const [first] = games.series;
     const zeusOut = { ...games, series: [{ ...first!, picks: first!.picks.map((pick) => (pick.key === "player:Zeus" ? { ...pick, games: [{ ...pick.games[0]!, game: 3 }] } : pick)) }] };
     const panel = panelOf(MY_WEEK, zeusOut, FIGURES, ZONE);
-    expect(panel.players).toMatchObject([{ name: "Zeus", games: [null, null, 7] }, { name: "Faker", games: [4, 1, 5], mark: "C" }, { name: "T1", won: 3 }]);
+    expect(panel.players).toMatchObject([{ name: "Zeus", games: [null, null, 7] }, { name: "Faker", games: [4, 1, 5], mark: "C" }, { name: "T1", result: 3 }]);
     expect(panel.players.some((player) => player.liveGame)).toBe(false);
   });
 

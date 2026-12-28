@@ -16,7 +16,9 @@ import { allPicks, pickKey, type Pick, type PlayerRole } from "../squads/squad";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027 } from "../world/season";
+import { LCK_2026_SIM } from "../world/simSeason";
 import { rederiveWeek } from "./backtestScorer";
+import { SIM_SETTING } from "./clock";
 import { mismatchAlert, raiseMismatches, weekMismatches, type Mismatch } from "./seasonCheck";
 import { TEST_MANAGER_STYLES } from "./testManagers";
 
@@ -150,14 +152,30 @@ describe("a seeded mismatch is caught", () => {
   });
 
   test("each mismatch is a points mismatch alert naming the manager, the gameweek and the pick", () => {
-    expect(mismatchAlert({ manager: "Faker fan", gameweek: 3, part: "gamePoints", pick: "player:zeus", game: 2, app: 5, backtest: 6 })).toEqual({
+    expect(mismatchAlert({ manager: "Faker fan", gameweek: 3, part: "gamePoints", pick: "player:zeus", game: 2, app: 5, backtest: 6 }, LCK_2027)).toEqual({
       kind: "pointsMismatch",
       message: "Faker fan, Week 3: player:zeus game 2's game points 5 in the game, 6 in the backtest.",
       names: ["Faker fan", "Week 3", "player:zeus"],
     });
-    expect(mismatchAlert({ manager: "Faker fan", gameweek: 3, part: "total", app: 47, backtest: 46 }).message).toBe(
+    expect(mismatchAlert({ manager: "Faker fan", gameweek: 3, part: "total", app: 47, backtest: 46 }, LCK_2027).message).toBe(
       "Faker fan, Week 3: week total 47 in the game, 46 in the backtest.",
     );
+  });
+
+  test("names the week as its managers read it, its split's own, and raises it once however often it is found (spec/10, Gameweeks; #1064)", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.simSeason.loadSimSeason, {});
+    vi.unstubAllEnvs();
+    const splitTwo = LCK_2026_SIM.gameweeks.find((gameweek) => gameweek.split === 2)!.number;
+    expect(splitTwo).toBe(12);
+    const found: Mismatch = { manager: "Faker fan", gameweek: splitTwo, part: "total", app: 47, backtest: 46 };
+    const raise = () => t.run(async (ctx) => raiseMismatches(ctx, [found], (await ctx.db.query("seasons").first())!._id, { region: "Korea", timeZone: "Asia/Seoul" }));
+    await raise();
+    await raise();
+    expect((await t.run((ctx) => ctx.db.query("alerts").collect())).map(({ message, names }) => ({ message, names }))).toEqual([
+      { message: "Faker fan, Split 2 Week 1: week total 47 in the game, 46 in the backtest.", names: ["Faker fan", "Split 2 Week 1"] },
+    ]);
   });
 });
 
@@ -228,7 +246,8 @@ describe("many mismatches at once (Convex's per-function read limit)", () => {
     });
     const db = new Proxy(ctx.db, {
       get(target, prop) {
-        if (prop === "query") return query;
+        // Every other table's reads go on as they are: the week's names read its gameweeks.
+        if (prop === "query") return (table: Parameters<typeof ctx.db.query>[0]) => (table === "alerts" ? query(table) : ctx.db.query(table));
         const value = Reflect.get(target, prop) as unknown;
         return typeof value === "function" ? value.bind(target) : value;
       },

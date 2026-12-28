@@ -5,7 +5,7 @@ import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, LoadingPage, NoSuchPage } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { shownWeek, type ShownWeek } from "../../server/liveWeek";
-import type { MyPoints, MyWeek } from "../../server/myPoints";
+import type { MyPoints } from "../../server/myPoints";
 import { useClock, useTicks } from "../../server/useClock";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
@@ -36,7 +36,7 @@ export function ServerLive({ pickerOf }: { pickerOf: PickerOf }) {
 }
 
 /** Nothing live: the countdown to the next series, which may be the next gameweek's. */
-function Waiting({ mine, week, games, panel, picker }: { mine: MyPoints; week: MyWeek | PlayingWeek; games: ShownWeek; panel: Panel | null; picker: Picker }) {
+function Waiting({ mine, week, games, panel, picker }: { mine: MyPoints; week: PlayingWeek; games: ShownWeek; panel: Panel | null; picker: Picker }) {
   const [inWeek] = games.toCome;
   const after = useQuery(api.gameweeks.liveWeek.weekSchedule, inWeek ? "skip" : { ...REGION_SEASON, gameweek: week.gameweek + 1 });
   const next = inWeek ?? (after && shownWeek({ final: false, series: [] }, [], after, week.rules.bestGames).toCome[0]);

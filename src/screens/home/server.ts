@@ -288,12 +288,12 @@ export function homeOf(reads: HomeReads): HomeData {
     ? { week: played!.week.gameweek, rows: rowsOf([...played!.games.series, ...played!.games.toCome]) }
     : { week: open!.week.gameweek, rows: rowsOf(toComeOf(open!.schedule)) };
   // With no week of their own yet, the region's week being played still brings its live series, with none of theirs in it (#1059).
-  const playing = showsPlayed(reads) ? { gameweek: played!.week.gameweek, games: played!.games } : played === null ? reads.playing : null;
-  const live = playing?.games.series.find((one) => one.live !== undefined);
+  const playing = played === null ? reads.playing : null;
+  const live = (showsPlayed(reads) ? played!.games : playing?.games)?.series.find((one) => one.live !== undefined);
   if (live?.live) {
     const [home, away] = live.teams;
     const buff = played?.week.buff && buffOf(played.week.buff.effect);
-    const shown = { week: playing!.gameweek, rows: rowsOf([...playing!.games.series, ...playing!.games.toCome]) };
+    const shown = playing ? { week: playing.gameweek, rows: rowsOf([...playing.games.series, ...playing.games.toCome]) } : series;
     return { ...base, series: shown, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: played ? inSeriesOf(played, live) : [], ...(buff && { liveBuff: buff }) };
   }
   return { ...base, series, state: "idle", ...lineupOf(reads)! };

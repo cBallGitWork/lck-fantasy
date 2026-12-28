@@ -1,6 +1,6 @@
 import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { SPEC_FINAL } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
@@ -174,5 +174,15 @@ describe("the sim's clock (#398)", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  test("a page reads the sim's moment, and none on the real site or before the sim's clock starts (#1064)", async () => {
+    const t = convexTest(schema, modules);
+    const moment = () => t.query(api.admin.clock.simMoment, {});
+    expect(await moment()).toBeNull();
+    vi.stubEnv(SIM_SETTING, "true");
+    expect(await moment()).toBeNull();
+    await t.mutation(clock.startSimClock, { at: kst(5, 9) });
+    expect(await moment()).toBe(kst(5, 9));
   });
 });

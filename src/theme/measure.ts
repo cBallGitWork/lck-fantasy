@@ -293,10 +293,7 @@ export const measure = {
   /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
   slotEmpty: 334,
   slotEmptyIcon: 60,
-  /** The front door (approved/front-door/): the head's deadline; a crest in Your team; the least its seven slots take side by
-   *  side, and the least the list beside them does, with the rule's room. */
-  doorSeven: 791,
-  doorList: 512,
+  /** The front door (approved/front-door/): the head's deadline; a crest in Your team. */
   doorDue: 355,
   doorCrest: 30,
   /** Points (approved/points/): Overall's crest in Leagues; the head, and the total's row in a narrower window; the head
@@ -661,20 +658,23 @@ export const measure = {
   listColWeek: 76,
   listTeam: 160,
   listShirts: 560,
-  /** The squad at its widest, the list taking the rest; and the width under which its figures close up. */
+  /** The squad at its widest, the list taking the rest. */
   transfersStage: 960,
-  transfersClose: 640,
   /** What stands over the list. */
   transfersOver: 195,
-  /** The squad's rows: a player's place, with his role's icon over it where the squad has no room for the two side by side; his two
-   *  series, closer there too; his price and points; the bench's strip. */
-  transfersPlace: 104,
-  transfersPlaceClose: 64,
-  transfersColSeries: 204,
-  transfersColSeriesClose: 192,
-  transfersSquadPrice: 68,
-  transfersSquadPoints: 44,
-  transfersBench: 28,
+  /** The squad as a list on a desk, Transfers' and the front door's: a player's place, and where there is room for `Flex · Support` on a line; his price and points; his two series, and without
+   *  their days where the squad is narrower than `squadClose`, where the page's money closes up too; the bench's strip; and the width
+   *  under which his name is smaller and his place has no icon. */
+  squadPlaceTight: 84,
+  squadPlace: 112,
+  squadPlaceWide: 136,
+  squadPrice: 68,
+  squadPoints: 44,
+  squadWeek: 204,
+  squadWeekClose: 124,
+  squadClose: 676,
+  squadBench: 28,
+  squadTight: 590,
   /** The tapped player's card: its line of figures. */
   transfersFigures: 47,
   /** A buff as one key beside the money, and the most its words take before they run to a second line. */

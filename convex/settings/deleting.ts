@@ -21,7 +21,7 @@ export async function heirOf(ctx: QueryCtx, league: Id<"leagues">, maker: Id<"en
 /** The private leagues an entry made. */
 async function madeBy(ctx: QueryCtx, entry: Id<"entries">) {
   const leagues = await Promise.all((await membershipsOf(ctx, entry)).map((row) => leagueOf(ctx, row)));
-  return leagues.filter((league) => league.kind === "private" && league.maker === entry);
+  return leagues.filter((league): league is Doc<"leagues"> & { kind: "private" } => league.kind === "private" && league.maker === entry);
 }
 
 /**

@@ -169,8 +169,7 @@ describe("your leagues", () => {
   });
 
   test("until gameweek 1 is final, your rank with no tier or gaps (Craig, 23 Dec 2026)", () => {
-    const { tierGaps: _none, ...noGaps } = TABLE;
-    const underWay = { ...noGaps, rows: TABLE.rows.map((row) => ({ ...row, hasTier: false })) };
+    const underWay: TablePage = { league: TABLE.league, week: TABLE.week, size: TABLE.size, runs: [], rows: TABLE.rows.map((row) => ({ ...row, hasTier: false })) };
     expect(leaguesOf([LEAGUE], () => underWay)).toEqual({ overall: { tier: { tier: "unranked" }, rank: 2, move: 1 }, leagues: [], tierGaps: { promote: null, demote: null } });
   });
 

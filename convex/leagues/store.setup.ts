@@ -44,9 +44,7 @@ export async function tableOf(t: T, reader: Pick<T, "query">, args: FunctionArgs
   const league = await t.run(async (ctx) => ctx.db.normalizeId("leagues", args.league));
   if (league !== null) await t.action(internal.leagues.tableStore.keepLeagueTables, { league });
   const read = await reader.query(api.leagues.tablePage.leagueTablePage, { ...args, page: 1 });
-  if (read === null) return null;
-  const { size: _size, runs: _runs, tierGaps: _gaps, ...table } = read;
-  return table;
+  return read && { league: read.league, week: read.week, rows: read.rows };
 }
 
 /** An entry's stored gameweek, the last the week waited for: its points, level with everyone on the tie chain's steps. */

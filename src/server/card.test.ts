@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { StatsPick } from "../../convex/gameweeks/weekStats";
-import { seriesRow } from "../screens/coach-card/CoachThisWeek";
+import { seriesRow } from "../screens/coach-card/seriesRow";
 import { coachCardOf } from "../screens/coach-card/server";
 import type { PlayedSeries } from "../screens/coach-card/types";
 import { captainWeekOf, playerCardOf } from "../screens/player-card/server";

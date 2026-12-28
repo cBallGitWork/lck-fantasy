@@ -1,6 +1,7 @@
-import { CardGames, CardWeek, CardWeekSeries, DOT, NONE, signed } from "../../parts";
+import { CardGames, CardWeek, CardWeekSeries, DOT, NONE } from "../../parts";
+import { seriesRow } from "./seriesRow";
 import type { CoachWeek, PlayedSeries, WeekSeries } from "./types";
-import { seriesIfs, WORDS } from "./words";
+import { WORDS } from "./words";
 
 const isPlayed = (s: WeekSeries): s is PlayedSeries => s.state !== "upcoming";
 
@@ -32,12 +33,4 @@ function Games({ s, week }: { s: PlayedSeries; week: CoachWeek }) {
       last={seriesRow(s, week)}
     />
   );
-}
-
-/** The series' own row: `Series win +3`, `Series loss −1`, once that result is in his points; while it is live or
- *  level, both; none while it is over and its result not yet in. */
-export function seriesRow({ state, score, result }: PlayedSeries, { seriesWon, seriesLost }: CoachWeek): [label: string, points: string] | undefined {
-  if (state === "live" || score[0] === score[1]) return [seriesIfs(signed(seriesWon), signed(seriesLost)), NONE];
-  if (result === undefined) return undefined;
-  return [score[0] > score[1] ? WORDS.seriesWon : WORDS.seriesLost, signed(result)];
 }

@@ -193,7 +193,7 @@ async function makeWeek(
     const lineup = { squad: decisions.squad, ...decisions.armband };
     alerts.push(...(await breakRules(ctx, { saver, name: manager.name ?? manager.account, gameweek: gameweek.number, deadline: gameweek.deadline, lineup, overBudget })));
   }
-  if (edge === "social") alerts.push(...(await beSocial(ctx, { sender: { manager, entry }, seed, gameweek: gameweek.number, competition, random: edgeRandom })));
+  if (edge === "social") alerts.push(...(await beSocial(ctx, { sender: { manager, entry }, seed, gameweek: gameweek.number, found: { season, competition }, random: edgeRandom })));
   // Each save stands on its own, as a manager's do: a refused one leaves the earlier ones saved, and the alert says which.
   const saved: string[] = [];
   const play = async () => {

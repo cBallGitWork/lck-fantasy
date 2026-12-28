@@ -12,7 +12,8 @@ import { linesFrom, sendFrom, type Sender } from "../following/cheerStore";
 import { acceptFollow } from "../following/follows";
 import { askingUnder, followsOf, stepFor } from "../following/page";
 import { joinPrivateLeagueFor } from "../leagues/privateLeagues";
-import { entryOf } from "../signIn/store";
+import type { FoundSeason } from "../following/receiver";
+import { entryIn, entryOf } from "../signIn/store";
 import type { Transfer } from "../squads/budget";
 import type { Armband } from "../squads/carry";
 import type { Squad } from "../squads/squad";
@@ -78,7 +79,7 @@ export interface Social {
   /** The number his choices come from: his own, or a twin's source's. */
   seed: number;
   gameweek: number;
-  competition: Doc<"competitions">;
+  found: FoundSeason;
   random: () => number;
 }
 
@@ -86,9 +87,10 @@ export interface Social {
  *  managers nearest him he hasn't yet, cheers or jeers one he follows, and in his first weeks joins one more
  *  of the test managers' private leagues. A step the rules refuse is an alert, and the rest carry on. */
 export async function beSocial(ctx: MutationCtx, social: Social): Promise<NewAlert[]> {
-  const { sender, gameweek, competition, random } = social;
+  const { sender, gameweek, found, random } = social;
+  const { season, competition } = found;
   const { manager, entry } = sender;
-  const season = (await ctx.db.get(entry.season))!;
+  const entryOfManager = async (id: Id<"managers">) => entryIn(ctx, await ctx.db.get(id), season._id);
   const alerts: NewAlert[] = [];
   const tryTo = async (what: string, run: () => Promise<unknown>) => {
     const refused = await refusedRule(run);
@@ -97,7 +99,7 @@ export async function beSocial(ctx: MutationCtx, social: Social): Promise<NewAle
 
   const waiting = await ctx.db.query("follows").withIndex("by_followed", (q) => q.eq("followed", manager._id)).collect();
   for (const request of waiting.filter((row) => !row.accepted)) {
-    const theirs = await entryOfManager(ctx, request.follower, season._id);
+    const theirs = await entryOfManager(request.follower);
     if (theirs !== null) await tryTo("accepting a follow", () => stepFor(ctx, manager._id, theirs._id, acceptFollow));
   }
 
@@ -107,10 +109,9 @@ export async function beSocial(ctx: MutationCtx, social: Social): Promise<NewAle
     await tryTo("follow", () => stepFor(ctx, manager._id, theirs._id, askingUnder(season.settings.followCap)));
   }
 
-  const found = { season, competition };
   const followed = (await followsOf(ctx, manager._id)).filter((row) => row.accepted);
   if (followed.length > 0) {
-    const to = await entryOfManager(ctx, oneOf(followed, random).followed, season._id);
+    const to = await entryOfManager(oneOf(followed, random).followed);
     const lines = to && (await linesFrom(ctx, found, sender, to._id));
     if (to !== null && lines !== null && lines.length > 0) {
       const { id, kind } = oneOf(lines, random);
@@ -132,9 +133,6 @@ export async function beSocial(ctx: MutationCtx, social: Social): Promise<NewAle
 }
 
 type PrivateLeague = Extract<Doc<"leagues">, { kind: "private" }>;
-
-const entryOfManager = async (ctx: QueryCtx, manager: Id<"managers">, season: Id<"seasons">) =>
-  ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager).eq("season", season)).unique();
 
 /** The `EDGES.follows` social test managers nearest test manager `n`, either side, nearest first: each
  *  `EDGES.cycle` holds one. */

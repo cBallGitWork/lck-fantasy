@@ -148,6 +148,9 @@
   font-family: var(--font-sans);
   letter-spacing: 0;
 }
+.short-card__flag {
+  width: var(--m-flag-card);
+}
 .short-card__legal {
   margin-left: var(--s-1);
   padding-left: var(--s-3);

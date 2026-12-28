@@ -4,7 +4,7 @@ import { firstSort, listed, SQUAD_SLOTS, type ListFacts, type ListFilters, type 
 import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 
 /** A player as the list shows him: a figure he has none of yet is null. */
-export const factsOf = ({ id, name, team, role, priceWon, stats }: ListPlayer): ListFacts => ({
+export const factsOf = ({ id, name, team, role, priceWon, stats, nationality }: ListPlayer): ListFacts => ({
   key: id,
   name,
   team,
@@ -12,6 +12,7 @@ export const factsOf = ({ id, name, team, role, priceWon, stats }: ListPlayer): 
   priceWon,
   points: stats?.points ?? null,
   ownedPct: stats?.ownedPct ?? null,
+  ...(nationality !== undefined && { nationality }),
 });
 
 /** The list with nothing filtered, best points first. */

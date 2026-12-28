@@ -4,7 +4,7 @@ import { gamesCount, orNone, perGame, signed } from "../text/figures";
 import { HEADS } from "../words";
 import type { CardFacts, SeasonLine } from "./types";
 
-/** The Season's lines, on every tab (approved/player-card/, What binds 11): each scoring line's total, per game and points, the points with their sign; a coach's series lines have no per game. Points show only where some line has them: the server keeps none for a player's. */
+/** The Season's lines, on every tab (approved/player-card/, What binds 11): each scoring line's total, per game and points, the points with their sign; a coach's series lines have no per game. Points show only where some line has them: none while a week is stored without them. */
 export function SeasonLines({ season }: { season: CardFacts["season"] }) {
   const scored = season.lines.some((l) => l.points !== null);
   return (

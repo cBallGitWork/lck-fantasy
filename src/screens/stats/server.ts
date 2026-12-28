@@ -40,6 +40,7 @@ export function statsRowsOf(season: SeasonStats, { tab, span }: Pick<StatsView, 
         mine: mine.has(key),
         lines: Object.fromEntries(linesFor(tab).map(({ key: line }) => [line, total((one) => one.lines[line] ?? 0)])),
         ...(tab !== PLAYERS && { series: [won, total((one) => one.series) - won] as const }),
+        ...(pick.nationality !== undefined && { nationality: pick.nationality }),
       };
     });
 }

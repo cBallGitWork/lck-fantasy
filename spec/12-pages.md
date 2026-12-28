@@ -407,6 +407,14 @@ F1 Fantasy, Sleeper and gol.gg).
 - **Header**, as FPL's: team, role, price and season total. Beside every tab: owned by % and, once
   the game is live, the gameweek's transfers in and out (the picture, 24 Dec 2026), with no form
   (Craig, 27 Dec 2026). The stats show their rank.
+  - Transfers in and out count the transfers confirmed for the week whose deadline is next, as
+    FPL (Craig, 28 Dec 2026). An undone one isn't counted; a Limitless one is. Both reset to 0 at
+    each deadline, and nothing shows before the season's first deadline. Example: on Tuesday a
+    manager sells Faker for Chovy, undoes it, then does it again on Wednesday: In 1 for Chovy,
+    Out 1 for Faker.
+  - His legal name is Leaguepedia's romanised one, family name first (`Lee Sang-hyeok`), for every
+    rostered player and each team's head coach; anyone it has no name for shows none (Craig,
+    28 Dec 2026).
 - **News**: a short line and a flag an admin writes by hand, as FPL's staff do. Example: Benched
   for the Wednesday series.
   - The flag is one, `Not starting`, set against one of his team's series; its day comes from that
@@ -425,8 +433,17 @@ F1 Fantasy, Sleeper and gol.gg).
   - Fixtures: his team's next series, Best of 3 or Best of 5.
   - History: each series' points, with each gameweek's price and total shown once, then past
     seasons: past LCK seasons scored by Flol's lines, as many years as the data allows (Craig,
-    14 Nov 2026).
-  - Champions: each champion he has played this season, with games and average points.
+    14 Nov 2026). Craig, 28 Dec 2026:
+    - Every past season is scored on all nine lines: Leaguepedia's games are fetched for LCK 2025
+      and LEC 2025 and 2026, as for LCK 2026, since Oracle's Elixir has no solo kills or steals.
+    - A series scores as Flol scores one now: its best 2 games count, at this season's line values,
+      with no Captain. Per game is points ÷ games played. Example: a Best of 3 at 14, 3 and 11 is
+      25, and 8.3 a game.
+    - One row a year, covering every game in the file's league rows (Cup, splits and playoffs),
+      but not MSI or Worlds.
+  - Champions: each champion he has played this season, with games and average points. The
+    average is over every game he played on it, dropped games included (Craig, 28 Dec 2026).
+    Example: Azir in all three games of a Best of 3 at 12, 8 and 2 (the 2 dropped) averages 7.3.
 - **Season stats**: the scoring lines only ([spec/05](05-scoring.md)), as per-game averages and
   totals, beside every tab (Craig, 14 Nov 2026); on a phone above the tab row (the picture,
   24 Dec 2026).

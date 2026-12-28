@@ -20,23 +20,37 @@ export function pickAt(stats: SeasonStats, id: string, coach?: boolean): StatsPi
   return stats.picks.find((pick) => (pick.role === "coach") === coach && pageId(pick) === id);
 }
 
-/** A pick's season over the weeks stored: his points, games, series and a coach's series won, and each line's count. */
+/** A pick's season over the weeks stored: his points, games, series and a coach's series won, and each line's count
+ *  and points; the points none while a week of his is stored without them. */
 interface PickSeason {
   points: number;
   games: number;
   series: number;
   seriesWon: number;
   lines: Record<string, number>;
+  linePoints: Record<string, number> | null;
 }
 
-const NO_SEASON: PickSeason = { points: 0, games: 0, series: 0, seriesWon: 0, lines: {} };
+const NO_SEASON: PickSeason = { points: 0, games: 0, series: 0, seriesWon: 0, lines: {}, linePoints: {} };
+
+/** Two records of figures by line, added. */
+function addLines(to: Record<string, number>, more: Readonly<Record<string, number>>): Record<string, number> {
+  for (const [line, figure] of Object.entries(more)) to[line] = (to[line] ?? 0) + figure;
+  return to;
+}
 
 function seasonsOf(stats: SeasonStats): Map<string, PickSeason> {
   const seasons = new Map<string, PickSeason>();
-  for (const { key, points, games, series, seriesWon, lines } of stats.weeks.flatMap((week) => week.picks)) {
-    const season = seasons.get(key) ?? { ...NO_SEASON, lines: {} };
-    for (const [line, count] of Object.entries(lines)) season.lines[line] = (season.lines[line] ?? 0) + count;
-    seasons.set(key, { points: season.points + points, games: season.games + games, series: season.series + series, seriesWon: season.seriesWon + (seriesWon ?? 0), lines: season.lines });
+  for (const { key, points, games, series, seriesWon, lines, linePoints } of stats.weeks.flatMap((week) => week.picks)) {
+    const season = seasons.get(key) ?? { ...NO_SEASON, lines: {}, linePoints: {} };
+    seasons.set(key, {
+      points: season.points + points,
+      games: season.games + games,
+      series: season.series + series,
+      seriesWon: season.seriesWon + (seriesWon ?? 0),
+      lines: addLines(season.lines, lines),
+      linePoints: season.linePoints === null || linePoints === undefined ? null : addLines(season.linePoints, linePoints),
+    });
   }
   return seasons;
 }
@@ -87,10 +101,11 @@ export function headsOf(stats: SeasonStats): (pick: StatsPick) => CardHead {
 /** The series line's values, held per competition (spec/05). */
 export const { coachSeriesWin, coachSeriesLoss } = SEASON_DATA.settings.scoring.series;
 
-/** His season by scoring line, as his card and Compare list it. The server keeps no points by game line; a coach's
- *  series lines' points are their count by their value. */
-export function seasonLinesOf({ role, season: { lines, series, seriesWon } }: CardHead): SeasonLine[] {
-  const counted = Object.entries(role === "coach" ? COACH_LINES : PLAYER_LINES).map(([key, line]) => ({ line, total: lines[key] ?? 0, points: null }));
+/** His season by scoring line, as his card and Compare list it: each line's count over every game, its points over
+ *  those that counted, none while a week of his is stored without them (#1021); a coach's series lines' points are
+ *  their count by their value. */
+export function seasonLinesOf({ role, season: { lines, linePoints, series, seriesWon } }: CardHead): SeasonLine[] {
+  const counted = Object.entries(role === "coach" ? COACH_LINES : PLAYER_LINES).map(([key, line]) => ({ line, total: lines[key] ?? 0, points: linePoints === null ? null : (linePoints[key] ?? 0) }));
   if (role !== "coach") return counted;
   const lost = series - seriesWon;
   return [

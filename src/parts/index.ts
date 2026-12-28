@@ -105,6 +105,7 @@ export { SectionHead } from "./frame/SectionHead";
 export { SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesResult";
 export { CardFixtures } from "./card/CardFixtures";
 export { CardHistory } from "./card/CardHistory";
+export { CardGames, CardWeek, CardWeekSeries } from "./card/CardWeek";
 export { FullCard } from "./card/FullCard";
 export type { CardFacts, CardFixture, CardSeasons, CardSeries, SeasonLine } from "./card/types";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";

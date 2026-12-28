@@ -179,6 +179,14 @@
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
+/* A tab that is one table (Fixtures, Champions, Roster) has its heads on a strip. */
+.full-card__table--strip {
+  margin-top: var(--s-4);
+}
+.full-card__table--strip thead {
+  --off-ink: var(--ink);
+  background: var(--strip);
+}
 /* A week's strip: its number, his price that week, his total, all in ink (plate.md, the strip); the series under it carry no rule of their own at first. */
 .full-card__week {
   --off-ink: var(--ink);
@@ -435,6 +443,9 @@
   }
   .full-card__series {
     flex-wrap: wrap;
+  }
+  .full-card__fixture > .full-card__day {
+    margin-right: var(--s-2);
   }
   .full-card__table .full-card__name,
   .full-card__table .full-card__wraps {

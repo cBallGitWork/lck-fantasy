@@ -1,14 +1,17 @@
 /* The tapped player's week on Points (approved/points/, What binds 5, 14 and 22): his head and his sum; its series and
-   games are PointsSeries.css's. On a desk it stands bare in the side column; on a phone on the tint, under the Rift or
+   games are PointsSeries.css's. On a desk it stands bare in the side column; on a phone edge to edge under the Rift, or
    under his own row. Every value a token; the widths in the media queries are the theme's. */
 .points__card--row {
   display: none;
 }
-.points__card-head {
+/* His head stands on a band (plate.md, Parts), his tile at its edge; figures that don't count are told by their weight there. */
+.points__card .points__card-head {
+  --off-on-bar: var(--band-ink);
   display: flex;
   align-items: center;
   gap: var(--s-3);
   min-height: var(--m-points-card-head);
+  padding: 0 var(--s-4) 0 0;
 }
 .points__card-who {
   min-width: 0;
@@ -88,9 +91,6 @@
   font-weight: var(--w-regular);
 }
 @media (max-width: 600px) {
-  .points__card {
-    background: var(--bar);
-  }
   .points__card--side {
     display: none;
     --m-points-card-head: var(--m-points-card-head-phone);
@@ -101,9 +101,11 @@
     order: 1;
     margin: 0 calc(-1 * var(--s-3));
   }
-  .points__card-head {
+  .points__card .points__card-head {
     gap: var(--s-2);
-    padding-right: var(--s-4);
+  }
+  .points__card-name {
+    line-height: var(--lh-tight);
   }
   .points__card-role {
     font-size: var(--size-sub);

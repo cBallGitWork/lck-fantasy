@@ -1,6 +1,6 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import schema from "../schema";
 import { modules, noNetwork, pendingJobs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
@@ -156,6 +156,25 @@ describe("a series' two teams", () => {
     await runAt(t, START, "startSeries");
     expect(await frames(t)).toHaveLength(LYON_GEN.games.length);
   });
+});
+
+// spec/12, News: a Not starting flag is set against a series, and ends once it is played (#1093).
+test("a Not starting flag moves with its series, a day or an hour on, and another series' stays", async () => {
+  const FLAGGED = { competition: LCK.competition, key: "player:Faker", pick: { id: "Faker", teamId: "T1", role: "mid" as const }, line: "Benched", flag: { teams: ["GEN", "T1"], startsAt: START } };
+  const NEXT_WEEK = { ...FLAGGED, key: "player:Oner", flag: { ...FLAGGED.flag, startsAt: START + 7 * MS_PER_DAY } };
+  const t = await loaded();
+  await store(t, series());
+  await t.run(async (ctx) => {
+    await ctx.db.insert("news", FLAGGED);
+    await ctx.db.insert("news", NEXT_WEEK);
+  });
+  const flags = () => t.run(async (ctx) => (await ctx.db.query("news").collect()).map(({ flag }) => flag!.startsAt));
+  await store(t, series(false, START + MS_PER_DAY));
+  expect(await flags()).toEqual([START + MS_PER_DAY, NEXT_WEEK.flag.startsAt]);
+  await store(t, series(false, START + MS_PER_DAY + MS_PER_HOUR));
+  expect(await flags()).toEqual([START + MS_PER_DAY + MS_PER_HOUR, NEXT_WEEK.flag.startsAt]);
+  await runAt(t, START + MS_PER_DAY + MS_PER_HOUR + STOP_AFTER_MS, "stopSeries");
+  expect((await t.query(api.world.news.newsList, LCK)).map(({ line, flag }) => [line, flag?.startsAt])).toEqual([["Benched", undefined], ["Benched", NEXT_WEEK.flag.startsAt]]);
 });
 
 // spec/11, Live: a game is read from its series' scheduled start, until 6 hours after it.

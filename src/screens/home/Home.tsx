@@ -22,8 +22,9 @@ interface HomeActions extends Cheering, DeadlineKeys {
 export function HomePage({ data, actions }: { data: HomeData; actions: HomeActions }) {
   const { deadline, series } = data;
   const keys = { onPickSquad: actions.onPickSquad, onPickTeam: actions.onPickTeam, onTransfers: actions.onTransfers };
-  const doubts = deadline?.doubts ?? [];
   // The series are the lineup's own week's: each starter's series carry their day, and he stands in the list.
+  // The warnings are for the week being picked for, so the week still being played shows none.
+  const lineupDoubts = data.state === "idle" && data.lineupWeek === deadline?.week ? deadline.doubts : [];
   const lineupSeries = data.state === "idle" && series.week === data.lineupWeek;
   const between = data.state === "break";
   const leagues = <Leagues leagues={data.leagues} />;
@@ -33,7 +34,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
       {data.state === "live" ? (
         <StreamPanel data={data} onPickStream={actions.onPickStream} />
       ) : (
-        data.state === "idle" && <LineupPanel data={data} buff={data.lineupBuff} doubts={doubts} {...(lineupSeries && { week: series.rows })} />
+        data.state === "idle" && <LineupPanel data={data} buff={data.lineupBuff} doubts={lineupDoubts} {...(lineupSeries && { week: series.rows })} />
       )}
       {deadline && <NextDeadlines next={deadline.next} strip />}
       {between && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} strip />}
@@ -42,7 +43,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
           {data.week && <WeekBlock week={data.week} now={series.week} />}
           {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} now={series.week} />}
         </div>
-        {between ? <div className="home__column">{leagues}</div> : <div className="home__column">{series.rows.length > 0 && <WeekSeries week={series.week} rows={series.rows} doubts={doubts} {...(data.state === "idle" && lineupSeries && { starters: data.lineup })} />}</div>}
+        {between ? <div className="home__column">{leagues}</div> : <div className="home__column">{series.rows.length > 0 && <WeekSeries week={series.week} rows={series.rows} doubts={lineupDoubts} {...(data.state === "idle" && lineupSeries && { starters: data.lineup })} />}</div>}
         <div className={cx("home__column", !between && "home__column--under")}>
           {!between && leagues}
           {data.following && <Following following={data.following} now={series.week} sent={actions.sent} onCheer={actions.onCheer} />}

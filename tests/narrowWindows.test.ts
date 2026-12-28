@@ -51,7 +51,7 @@ const riftFaults = (page: Page) =>
     const box = (e: Element) => e.getBoundingClientRect();
     const name = (e: Element) => e.textContent?.slice(0, 16);
     const rift = document.querySelector(".pick-team__rift .week-rift");
-    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench .rift-bench-row")];
+    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench :is(.rift-bench-row, .starter-slot)")];
     for (const [i, a] of tiles.entries()) {
       for (const b of tiles.slice(i + 1)) {
         const [p, q] = [box(a), box(b)];
@@ -200,6 +200,30 @@ test("the player card, the coach card, Compare and Transfers in one column: ever
   expect(faults).toEqual([]);
 }, 240_000);
 
+/** Every lineup row on a phone as [the shirt's left, the row's height], the starters' and the bench's. */
+const lineupRows = (page: Page) =>
+  page.evaluate(() => {
+    const rows = (list: string) => [...document.querySelectorAll(list)].map((row) => [row.querySelector(".shirt-tile")?.getBoundingClientRect().left ?? -1, row.getBoundingClientRect().height] as const);
+    return { starters: rows(".slot-row .starter-slot"), bench: rows(":is(.home__bench, .slot-bench) .starter-slot") };
+  });
+
+test("on a phone the bench is the starters' own row: its shirts in their column, its rows as tall, on Home, Pick Team, Points and Transfers", async () => {
+  const pages = [["home", "/lck?state=idle"], ["pick-team", PICK_TEAM.find((s) => s.state === SLOTS_VIEW)?.url ?? ""], ["points", "/lck/points"], ["transfers", "/lck/transfers"]] as const;
+  for (const [name, url] of pages) {
+    const page = await open(url, { width: 390, height: 844 });
+    if (name === "points") await page.getByRole("button", { name: /^Slots/ }).click();
+    await page.locator(":is(.home__bench, .slot-bench) .starter-slot").first().waitFor();
+    const { starters, bench } = await lineupRows(page);
+    expect([starters.length, bench.length], name).toEqual([7, 2]);
+    const [left, height] = starters[0] ?? [];
+    for (const [benchLeft, benchHeight] of bench) {
+      expect(benchLeft, `${name}: shirt`).toBe(left);
+      expect(Math.abs(benchHeight - (height ?? 0)), `${name}: height`).toBeLessThanOrEqual(1);
+    }
+    await page.close();
+  }
+}, 120_000);
+
 /** Each wide page and what overflows it first: an element past the window's right whose parent isn't. */
 async function overflows(page: Page): Promise<string | null> {
   return page.evaluate(() => {
@@ -301,6 +325,25 @@ test("AC-917: on a phone Points fits 320, every Remove key and row arrow is on t
   await redrawn(door);
   expect((await boxOf(door, ".pick-team-signed-out__side")).top).toBeLessThan(IPHONE.height / 2);
   await door.close();
+}, 60_000);
+
+test("AC-919: on a phone Standings and a manager's History and Transfers fit, with no table to scroll sideways and no column over another", async () => {
+  const faults: string[] = [];
+  for (const [page, state] of [["lck-hub", "standings"], ["profile", "history"], ["profile", "transfers"]] as const) {
+    for (const width of [320, IPHONE.width]) {
+      const shown = await open(stateUrl(page, state), { width, height: IPHONE.height });
+      const wide = await shown.locator(".table").evaluateAll((tables) =>
+        tables.flatMap((table) => {
+          const box = table.parentElement!;
+          const over = [...table.querySelectorAll("td")].filter((cell) => cell.scrollWidth > cell.clientWidth + 1).map((cell) => cell.textContent);
+          return box.scrollWidth > box.clientWidth ? [`${box.scrollWidth} in ${box.clientWidth}`, ...over] : over;
+        }),
+      );
+      faults.push(...wide.map((fault) => `${state} at ${width}: ${fault}`));
+      await shown.close();
+    }
+  }
+  expect(faults).toEqual([]);
 }, 60_000);
 
 test("every page's top bar fits 320 and 200% zoom", async () => {

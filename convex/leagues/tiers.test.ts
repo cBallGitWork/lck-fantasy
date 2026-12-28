@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SPEC_TIER_CUTOFFS as CUTOFFS, entryWeek } from "./leagues.fixture";
+import { SHARES_ALONE, SPEC_TIER_CUTOFFS as CUTOFFS, entryWeek } from "./leagues.fixture";
 import { leagueTable, legendAndRise, type LeagueMember, type TableRow } from "./tables";
 import { finalTiers, hasTier, overallTier, tierGaps } from "./tiers";
 
@@ -29,8 +29,19 @@ describe("overallTier", () => {
     expect(overallTier(441, 10_000, CUTOFFS)).toEqual({ tier: "emerald", division: 1 });
   });
 
-  test("a field too small for one Challenger has none: 1st of 1,000 is Master", () => {
-    expect(overallTier(1, 1_000, CUTOFFS)).toEqual({ tier: "master", division: null });
+  test("a small field still has its top three tiers: 1st is Challenger, 2nd and 3rd Grandmaster, 4th and 5th Master, then the shares", () => {
+    const tierAt = (rank: number) => overallTier(rank, 50, CUTOFFS);
+    expect([1, 2, 3, 4, 5].map((rank) => tierAt(rank).tier)).toEqual(["challenger", "grandmaster", "grandmaster", "master", "master"]);
+    // 6th of 50 is the top 12%: Emerald III ends at 13%.
+    expect(tierAt(6)).toEqual({ tier: "emerald", division: 3 });
+  });
+
+  test("a line with no least size holds nobody in a field too small for it", () => {
+    expect(overallTier(1, 1_000, SHARES_ALONE)).toEqual({ tier: "master", division: null });
+  });
+
+  test("a field smaller than the top tiers' sizes still gives everyone a tier", () => {
+    expect([1, 2].map((rank) => overallTier(rank, 2, CUTOFFS).tier)).toEqual(["challenger", "grandmaster"]);
   });
 
   test("the tier moves as soon as the rank does, with no protection at a floor", () => {
@@ -93,8 +104,12 @@ describe("tierGaps", () => {
     expect(tierGaps(table(10_000), "e10000", CUTOFFS).demote).toBeNull();
   });
 
-  test("in a field too small for Grandmaster, Master is the top", () => {
-    expect(tierGaps(table(1_000), "e1", CUTOFFS).promote).toBeNull();
+  test("in a small field the gaps are to the last Master and the first manager under your own line", () => {
+    expect(tierGaps(table(50), "e6", CUTOFFS)).toEqual({
+      promote: { points: 2, tier: { tier: "master", division: null } },
+      demote: { points: 2, tier: { tier: "emerald", division: 4 } },
+    });
+    expect(tierGaps(table(50), "e1", CUTOFFS)).toEqual({ promote: null, demote: { points: 2, tier: { tier: "grandmaster", division: null } } });
   });
 });
 

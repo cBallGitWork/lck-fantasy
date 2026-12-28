@@ -49,13 +49,20 @@ export async function between(ctx: QueryCtx, mine: Id<"managers">, theirs: Id<"m
 }
 
 /** One of follows.ts's steps taken by the signed-in manager towards `entry`'s, and what it changed stored. */
-async function step(ctx: MutationCtx, entry: Id<"entries">, take: (state: Follows, mine: string, theirs: string) => Follows): Promise<null> {
+async function step(ctx: MutationCtx, entry: Id<"entries">, take: FollowStep): Promise<null> {
   const mine = await me(ctx);
   if (mine === null) throw refuseFollow({ rule: (await signedInAccount(ctx)) === null ? "signedOut" : "noTeam" });
+  return stepFor(ctx, mine._id, entry, take);
+}
+
+type FollowStep = (state: Follows, mine: string, theirs: string) => Follows;
+
+/** `step` for `mine`: a test manager, who never signs in, takes it from server code (convex/admin/testManagerEdges.ts). */
+export async function stepFor(ctx: MutationCtx, mine: Id<"managers">, entry: Id<"entries">, take: FollowStep): Promise<null> {
   const theirs = (await ctx.db.get(entry))?.manager;
   if (theirs === undefined) throw refuseFollow({ rule: "noManager" });
-  const before = await between(ctx, mine._id, theirs);
-  const after = take(before, mine._id, theirs);
+  const before = await between(ctx, mine, theirs);
+  const after = take(before, mine, theirs);
 
   const asId = (id: string) => id as Id<"managers">;
   for (const row of before.follows) {
@@ -82,9 +89,12 @@ export const askToFollow = mutation({
   args: { ...seasonArgs, ...entryArg },
   handler: async (ctx, { competition, year, entry }): Promise<null> => {
     const { settings } = (await requireSeason(ctx, competition, year)).season;
-    return step(ctx, entry, (state, mine, theirs) => requestFollow(state, mine, theirs, settings.followCap));
+    return step(ctx, entry, askingUnder(settings.followCap));
   },
 });
+
+/** Follow's step under the season's cap. */
+export const askingUnder = (cap: number): FollowStep => (state, mine, theirs) => requestFollow(state, mine, theirs, cap);
 
 /** ✓ Following or Requested pressed, or Unfollow in the list. */
 export const stopFollowing = mutation({ args: entryArg, handler: (ctx, { entry }): Promise<null> => step(ctx, entry, unfollow) });

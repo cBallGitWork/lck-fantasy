@@ -1,0 +1,229 @@
+/* The squad as a list on a desk (approved/transfers/, What binds 1 to 4; approved/front-door/, 6 to 9). Its heads stand on
+   the band, over the same columns as its rows: the place, the shirt, the name, then price, points and the week. Where the
+   squad is narrow the week drops its days, as the player list has none. */
+.squad-table {
+  container-type: inline-size;
+}
+.squad-table__title {
+  position: relative;
+  margin-top: 0;
+}
+.squad-table__heads,
+.squad-table__cells {
+  display: grid;
+  grid-template-columns: clamp(var(--m-squad-place-tight), calc((100cqw - var(--m-squad-tight)) * 999), clamp(var(--m-squad-place), 14cqw, var(--m-squad-place-wide))) var(--m-target-phone) minmax(0, 1fr) var(--m-squad-price) var(--m-squad-points) clamp(var(--m-squad-week-close), calc((100cqw - var(--m-squad-close)) * 999), var(--m-squad-week));
+  align-items: center;
+  column-gap: var(--s-1);
+}
+.squad-table__heads {
+  position: absolute;
+  inset: auto 0 var(--s-2);
+  padding-right: calc(var(--m-quiet-key) + var(--s-2));
+  font-family: var(--font-sans);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  letter-spacing: 0;
+  text-align: right;
+  text-transform: none;
+  pointer-events: none;
+}
+.squad-table__heads > :first-child {
+  grid-column: 4;
+}
+.squad-table__heads > :last-child {
+  padding-left: var(--s-2);
+  text-align: left;
+}
+.squad-table__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A row: the player and his figures; then `×` on the quiet key; and what is said of him, under both. */
+.squad-table__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-quiet-key);
+  align-items: center;
+  column-gap: var(--s-2);
+  border-bottom: var(--m-rule) solid var(--rule);
+  /* Brought into the window, it stands clear of a page's foot. */
+  scroll-margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone) + var(--s-4));
+}
+.squad-table__cells {
+  min-width: 0;
+  min-height: var(--m-target-phone);
+  padding: 0;
+  text-align: right;
+}
+.squad-table__cells > b {
+  font-weight: var(--w-heavy);
+}
+/* A tapped row, or the one the list is filling, is framed. */
+.squad-table__row--shown {
+  background: var(--bar);
+  box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--frame);
+}
+.squad-table__place {
+  display: flex;
+  align-items: center;
+  padding-left: var(--s-2);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-align: left;
+  text-transform: uppercase;
+}
+/* In the narrowest window the role's name stands alone. */
+.squad-table__place > svg {
+  flex: none;
+  width: clamp(0rem, calc((100cqw - var(--m-squad-tight)) * 999), var(--m-target));
+  height: var(--m-target);
+  margin-right: clamp(0rem, calc((100cqw - var(--m-squad-tight)) * 999), var(--s-1));
+}
+.squad-table__shirt {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.squad-table__person {
+  display: grid;
+  gap: var(--m-rule-heavy);
+  justify-items: start;
+  min-width: 0;
+  text-align: left;
+}
+/* A name too long for its column goes under his team's code, past the bar, never cut. */
+.squad-table__name {
+  position: relative;
+  flex-wrap: wrap;
+  gap: 0 var(--s-1);
+  min-width: 0;
+  padding-left: calc(var(--s-3) + var(--m-rule-heavy));
+  overflow-wrap: anywhere;
+}
+.squad-table__bar {
+  position: absolute;
+  left: 0;
+}
+/* A step smaller only in the narrowest window; the longest breaks before it meets the price. */
+.squad-table__nick {
+  min-width: 0;
+  font-size: clamp(var(--size-small), calc((100cqw - var(--m-squad-tight)) * 999), var(--size-body));
+  overflow-wrap: anywhere;
+}
+/* What is happening to him, `Selling` or `Buying for Canyon`, on the band's colour. */
+.squad-table__chip {
+  padding: 0 var(--s-1);
+  background: var(--band);
+  color: var(--band-ink);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+}
+/* A figure's column says what it is, so its word is for a reader alone. */
+.squad-table__unit {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.squad-table__series {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-left: var(--s-2);
+}
+.squad-table__one-series {
+  display: grid;
+  grid-template-columns: clamp(0em, calc((100cqw - var(--m-squad-close)) * 999), 2.4em) var(--m-crest-cell) auto;
+  align-items: center;
+  justify-content: start;
+  column-gap: clamp(var(--m-rule-heavy), calc((100cqw - var(--m-squad-close)) * 999), var(--s-1));
+  font-size: var(--size-label);
+  white-space: nowrap;
+}
+.squad-table__one-series > :nth-child(2) {
+  display: grid;
+  justify-self: center;
+}
+.squad-table__day {
+  overflow: hidden;
+  color: var(--quiet);
+  font-weight: var(--w-semi);
+  text-align: left;
+}
+.squad-table__warned {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: var(--s-2);
+}
+/* Sold: the whole row dashed, the page's one dashed line; `+` in the shirt's place, `Selling` after his name. */
+.squad-table__row.squad-table__row--sold {
+  grid-template-columns: clamp(var(--m-squad-place-tight), calc((100cqw - var(--m-squad-tight)) * 999), clamp(var(--m-squad-place), 14cqw, var(--m-squad-place-wide))) var(--m-target-phone) minmax(0, 1fr) auto;
+  column-gap: var(--s-1);
+  min-height: var(--m-target-phone);
+  padding-right: var(--s-2);
+  border-bottom-color: transparent;
+  outline: var(--m-rule-heavy) dashed var(--quiet);
+  outline-offset: calc(-1 * var(--m-rule-heavy));
+}
+/* The one the list is filling is framed, in the dashes' place. */
+.squad-table__row.squad-table__row--sold.squad-table__row--shown {
+  outline-color: transparent;
+}
+.squad-table__row > .squad-table__fill {
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+}
+.squad-table__row--sold > .squad-table__person {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.squad-table__back {
+  padding: 0 var(--s-3);
+  font-size: var(--size-sub);
+}
+/* Why he can't come back, clear of the frame. */
+.squad-table__row--sold > .squad-table__warned {
+  margin-left: var(--s-2);
+}
+/* Empty: the whole row one key, the place his shirt goes dashed with the `+` in it. */
+.squad-table__row--empty > .squad-table__cells {
+  grid-column: 1 / -1;
+  grid-template-columns: clamp(var(--m-squad-place-tight), calc((100cqw - var(--m-squad-tight)) * 999), clamp(var(--m-squad-place), 14cqw, var(--m-squad-place-wide))) var(--m-target-phone) minmax(0, 1fr);
+  text-align: left;
+}
+.squad-table__row--empty > .squad-table__cells:hover {
+  background: var(--bar);
+}
+.squad-table__gap {
+  display: grid;
+  place-items: center;
+  height: var(--m-target);
+  min-height: calc(var(--m-target-phone) - 2 * var(--m-rule-bold));
+  margin: 0 var(--m-rule-heavy);
+  border: var(--m-rule-heavy) dashed var(--quiet);
+}
+.squad-table__takes {
+  color: var(--quiet);
+  font-weight: var(--w-semi);
+}
+/* Shut, while nobody can pick: a thin solid edge, as a dashed one can be filled. */
+.squad-table__row--shut .squad-table__gap {
+  border: var(--m-rule) solid var(--rule);
+}
+.squad-table__row--shut > .squad-table__cells:hover {
+  background: none;
+}
+.squad-table__bench {
+  display: flex;
+  align-items: center;
+  min-height: var(--m-squad-bench);
+  padding: 0 var(--s-4);
+  background: var(--strip);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+}

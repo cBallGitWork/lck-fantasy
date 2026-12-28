@@ -4,7 +4,7 @@ import type { CardFrom } from "../../paths";
 import type { RoleKey } from "../../rift";
 import type { TABS } from "./words";
 
-/** Where the card was opened: from Pick Team it can sell the coach; from Points, or any other page, it only compares. */
+/** Where the card was opened: from Pick Team it can sell the coach; from Points it only compares. */
 export type CoachFrom = CardFrom;
 
 /** A team by its code, in either region: `T1`, `G2`. */

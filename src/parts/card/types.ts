@@ -16,6 +16,8 @@ export type Place = number | null;
 
 /** The head, act row's facts, strip and rail: what stands on every tab. */
 export interface CardFacts {
+  /** The id his card is reached by, which his birthday goes by. */
+  id?: string;
   name: string;
   /** None on the server, which holds no legal name. */
   legalName?: string;

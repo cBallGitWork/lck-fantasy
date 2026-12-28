@@ -69,7 +69,7 @@ function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: 
   }));
   const byId = new Map(managers.map((week) => [week.entry as string, week]));
   const nameOf = new Map(names.map(({ key, name }) => [key, name]));
-  const named = (pick: SquadPick) => ({ name: nameOf.get(pickKey(pick)) ?? idOfKey(pickKey(pick)), team: pick.teamId as TeamCode });
+  const named = (pick: SquadPick) => ({ id: pick.id, name: nameOf.get(pickKey(pick)) ?? idOfKey(pickKey(pick)), team: pick.teamId as TeamCode });
 
   const player = ({ pick, points, multiplied }: SeriesPick): SeriesPlayer => ({ ...named(pick), points, ...(multiplied && pick.role !== "coach" && { captain: multiplied }) });
   const itemOf = (item: RuleItem): FeedItem => {
@@ -85,7 +85,7 @@ function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: 
         ...(week.hits > 0 && { hit: week.hits * rules.hitPoints }),
         swaps: item.swaps.map((swap) => {
           const [out, into] = [named(swap.out), named(swap.in)];
-          return { out: out.name, in: into.name, teams: { out: out.team, in: into.team }, soFar: swap.soFar };
+          return { out: out.name, in: into.name, teams: { out: out.team, in: into.team }, ids: { out: out.id, in: into.id }, soFar: swap.soFar };
         }),
       };
     }

@@ -50,6 +50,13 @@ describe("a series' link", () => {
     expect(await records()).toEqual({ BRO: [0, 0], KRX: [0, 0] });
     await t.run((ctx) => ctx.db.patch(listed, { wins: [1, 2] }));
     expect(await records()).toEqual({ BRO: [0, 1], KRX: [1, 0] });
+    // Stored part-way, the league page's result counts, as one it has over before any of its stats are stored (#1081).
+    await t.run(async (ctx) => {
+      const { score } = (await ctx.db.get(series))!;
+      await ctx.db.patch(series, { score: score.map((won) => (won === Math.max(...score) ? 1 : 0)) });
+      await ctx.db.patch(listed, { wins: [2, 1] });
+    });
+    expect(await records()).toEqual({ BRO: [1, 0], KRX: [0, 1] });
   });
 
   test("lolesports.com's id opens the series before it is stored and after", async () => {
@@ -61,6 +68,17 @@ describe("a series' link", () => {
     });
     expect(await placeOf(t, "m1")).toMatchObject({ gameweek: 1, teams: ["T1", "BRO"], startsAt: listed.startsAt, records: [[0, 0], [0, 1]] });
     expect(await placeOf(t, "m2")).toBeNull();
+  });
+
+  test("a series over on the league page counts before it is stored; postponed or level in games, it doesn't (#1081)", async () => {
+    const { t, season } = await world();
+    const listed = { season, games: [], started: [], state: "stopped" as const, teams: ["T1", "GEN"] };
+    await t.run(async (ctx) => {
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "over", startsAt: START + MS_PER_HOUR, wins: [2, 1] });
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "postponed", startsAt: START + 24 * MS_PER_HOUR });
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "level", startsAt: START + 48 * MS_PER_HOUR, wins: [1, 1] });
+    });
+    expect(await placeOf(t, "over")).toMatchObject({ teams: ["T1", "GEN"], records: [[1, 0], [0, 1]] });
   });
 
   test("on the sim, one its clock hasn't reached is in no record yet", async () => {
@@ -75,6 +93,8 @@ describe("a series' link", () => {
     vi.stubEnv(SIM_SETTING, "true");
     await t.mutation(internal.admin.clock.startSimClock, { at: START + 24 * MS_PER_HOUR });
     const replay = await t.run((ctx) => ctx.db.insert("liveFrames", { season, esportsGameId: OE_GAME_1.gameId, state: "polling", since: START, readAt: null, reading: null }));
+    // Nor by the league page, which has it over.
+    await t.run((ctx) => ctx.db.insert("scheduledSeries", { season, matchId: "m0", startsAt: START, teams: ["BRO", "KRX"], wins: [0, 2], games: [], started: [], state: "stopped" }));
     expect((await placeOf(t, series))!.records).toEqual([[0, 0], [0, 0]]);
     await t.run((ctx) => ctx.db.patch(replay, { state: "finished" }));
     expect((await placeOf(t, series))!.records.flat().sort()).toEqual([0, 0, 1, 1]);

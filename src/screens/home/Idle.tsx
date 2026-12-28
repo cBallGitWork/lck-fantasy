@@ -40,6 +40,7 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
             icon={iconOf(p.slot)}
             role={p.plays ? flexAs(ROLE_NAME[p.slot], ROLE_NAME[p.plays]) : ROLE_NAME[p.slot]}
             team={p.team}
+            id={p.id}
             name={p.name}
             captain={p.mark === "C"}
             captainLine={captainHint(captainBy(buff))}
@@ -52,9 +53,9 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
         <h3 className="home__label">{WORDS.bench}</h3>
         {data.bench.map((p, i) =>
           phone ? (
-            <StarterSlot key={p.name} icon={iconOf(p.role)} role={benchPlays(i + 1, ROLE_NAME[p.role])} team={p.team} name={p.name} series={plays(p.team, p.opponents)} />
+            <StarterSlot key={p.name} icon={iconOf(p.role)} role={benchPlays(i + 1, ROLE_NAME[p.role])} team={p.team} id={p.id} name={p.name} series={plays(p.team, p.opponents)} />
           ) : (
-            <BenchRow key={p.name} order={i + 1} icon={iconOf(p.role)} role={ROLE_NAME[p.role]} team={p.team} name={p.name} />
+            <BenchRow key={p.name} order={i + 1} icon={iconOf(p.role)} role={ROLE_NAME[p.role]} team={p.team} id={p.id} name={p.name} />
           ),
         )}
       </div>

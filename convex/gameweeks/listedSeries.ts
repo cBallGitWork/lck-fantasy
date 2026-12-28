@@ -23,7 +23,7 @@ export const listedOf = ({ teams, startsAt, state, wins = [] }: Doc<"scheduledSe
 });
 
 /** The series the league page lists in a season, by their scheduled starts from `from` up to `until`. */
-export async function listedBetween(ctx: QueryCtx, season: Id<"seasons">, from: number, until: number): Promise<ListedInWeek[]> {
+async function listedBetween(ctx: QueryCtx, season: Id<"seasons">, from: number, until: number): Promise<ListedInWeek[]> {
   const rows = await ctx.db
     .query("scheduledSeries")
     .withIndex("by_season", (q) => q.eq("season", season).gte("startsAt", from).lt("startsAt", until))

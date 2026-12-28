@@ -13,6 +13,7 @@ import { TeamBar } from "./TeamBar";
  */
 export function PlayerName({
   team,
+  id,
   name,
   row,
   className,
@@ -21,6 +22,8 @@ export function PlayerName({
   phoneSmall = false,
 }: {
   team: string;
+  /** His id, which his cake goes by (`Cake`). */
+  id?: string;
   name: string;
   row?: boolean;
   className?: string;
@@ -35,7 +38,7 @@ export function PlayerName({
       <TeamBar team={team} wide className={classes?.bar} />
       {mark}
       <span className={cx("player-name__team", classes?.team)}>{team}</span> <span className={cx("player-name__name", classes?.name)}>{name}</span>
-      <Cake name={name} />
+      <Cake id={id} name={name} />
     </span>
   );
 }

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, usePhone, weekName } from "../../parts";
+import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, useOnline, usePhone, weekName } from "../../parts";
 import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
 import "./LeagueHead.css";
@@ -227,8 +227,10 @@ export const adminItems = (actions: LeagueActions, setMode: (mode: MakerMode) =>
 export function RenameField({ name, maxLength, onDone }: { name: string; maxLength: number; onDone: (name: string | null) => void }) {
   const [value, setValue] = useState(name);
   const refused = nameReason(value);
+  const online = useOnline();
   const save = () => {
-    if (refused) return;
+    // Enter sends nothing while the connection is down, as Save is off (spec/12).
+    if (refused || !online) return;
     const next = value.trim();
     onDone(next !== name ? next : null);
   };
@@ -248,7 +250,7 @@ export function RenameField({ name, maxLength, onDone }: { name: string; maxLeng
         />
         <small className="num">{nameCount(value.length, maxLength)}</small>
       </span>
-      <MainAction saves disabledReason={refused} onClick={save}>
+      <MainAction sends disabledReason={refused} onClick={save}>
         {WORDS.save}
       </MainAction>
       <OutlinedKey onClick={() => onDone(null)}>{BACK}</OutlinedKey>

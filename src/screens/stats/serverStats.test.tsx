@@ -59,18 +59,18 @@ describe("the server's Captains by tier", () => {
   test("spec/08: the Captains tab names each tier's Captain and marks your tier, for the week counted; null before the count", () => {
     const buff = { name: "Double Captain", effect: "doubleCaptain" as const, share: 9 };
     const rows = [
-      { tier: "challenger" as const, managers: 4, captain: { team: "GEN", role: "mid" as const, handle: "Chovy", share: 61 }, buff },
+      { tier: "challenger" as const, managers: 4, captain: { team: "GEN", role: "mid" as const, handle: "Chovy", name: "Chovy the Second", share: 61 }, buff },
       { tier: "iron" as const, managers: 0, captain: null, buff: null },
     ];
     expect(captainsOf({ gameweek: 2, rows, mine: "iron" })).toEqual({ week: 2, picks: [
-      { tier: "challenger", captain: { player: { team: "GEN", name: "Chovy" }, share: 61 }, buff, mine: false },
+      { tier: "challenger", captain: { player: { team: "GEN", id: "Chovy", name: "Chovy the Second" }, share: 61 }, buff, mine: false },
       { tier: "iron", captain: null, buff: null, mine: true },
     ] });
     expect(captainsOf(null)).toBeNull();
   });
 
   test("a Captain with no handle is an error, never a blank name", () => {
-    const nameless = { tier: "gold" as const, captain: { team: "GEN", handle: null, share: 61 }, buff: null };
+    const nameless = { tier: "gold" as const, captain: { team: "GEN", handle: null, name: "Chovy", share: 61 }, buff: null };
     expect(() => captainsOf({ gameweek: 2, rows: [nameless], mine: null } as unknown as Parameters<typeof captainsOf>[0])).toThrow("A tier's Captain from GEN has no handle");
   });
 });
@@ -98,7 +98,7 @@ describe("the page", () => {
   });
 
   test("Captains shows the last counted week by tier, with no filters; before the first count it says so (spec/08)", async () => {
-    server.captains = { gameweek: 2, rows: [{ tier: "iron", managers: 1, captain: { team: "T1", role: "mid", handle: "Faker", share: 100 }, buff: null }], mine: "iron" };
+    server.captains = { gameweek: 2, rows: [{ tier: "iron", managers: 1, captain: { team: "T1", role: "mid", handle: "Faker", name: "Faker", share: 100 }, buff: null }], mine: "iron" };
     const out = await page("?tab=Captains");
     expectInOrder(out, ["Week 2", "Iron", "Faker", "100%", NONE]);
     expect(out).not.toContain("Max price");

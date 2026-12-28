@@ -14,7 +14,7 @@ import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
 import { keepMoves } from "../following/weekMoves";
 import { keepGroups } from "../leagues/overallGroups";
-import { keepFinishes } from "../leagues/seasonFinishes";
+import { isLastSplit, keepFinishes } from "../leagues/seasonFinishes";
 import { keepTables } from "../leagues/tableStore";
 import { keepTierPicks } from "../leagues/tierPicksStore";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
@@ -173,7 +173,7 @@ export const startWeek = internalMutation({
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
     if (!deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
-    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null };
+    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null && isLastSplit(competition, season, row.split) };
     if ((await figuresOf(ctx, week)) === null) return "figures";
     return (await stillReplaying(ctx)) ? "replays" : null;
   },

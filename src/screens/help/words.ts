@@ -2,7 +2,7 @@
 // and the rules in rules/words.ts; every number comes from facts.ts or the competition's data, so a tuned
 // value changes the text with it.
 import type { PlayerRole } from "../../../convex/squads/squad";
-import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/week3";
+import { BUFF_DOES, BUFFS, CAPTAIN_MULTIPLIER, TEAM_CAP } from "../../fixtures/week3";
 import { NONE, SCORING_LINE } from "../../parts";
 import { RIFT_SLOT_OF, ROLE_NAME } from "../../rift";
 import { KNOCKOUT_STAGES, type CoachRow, type PlayerRow, type RoleGroup } from "./facts";
@@ -63,10 +63,13 @@ export const KNOCKOUTS = KNOCKOUT_STAGES.length > 0 ? andList(KNOCKOUT_STAGES.ma
 /** The same, leading a line: `The playoffs`. */
 export const KNOCKOUTS_HEAD = KNOCKOUTS.charAt(0).toUpperCase() + KNOCKOUTS.slice(1);
 
+type Buff = (typeof BUFFS)[number];
+
 /** Where each buff Help lists is played, and whether it can be cancelled, as Rules and the guide both say it (spec/06). */
-export const BUFF_PLAY: Record<BuffName, string> = {
+export const BUFF_PLAY: Record<Buff, string> = {
   "Double Captain": "Play Double Captain on Pick Team. It counts once you save, and you can cancel it until the deadline.",
   Remake: "Play Remake on Transfers. Once you confirm it, it can't be cancelled.",
+  Limitless: "Play Limitless on Transfers. Once you confirm it, it can't be cancelled.",
 };
 
 export const MENU_TITLE = "Help menu";
@@ -188,10 +191,11 @@ export const TIER_HEAD = "Top % of everyone";
 export const DEADLINE_HEADS = { week: "Week", deadline: "Deadline" };
 
 /** What each buff is like elsewhere (spec/06). */
-export const BUFF_LIKE: Record<BuffName, string> = {
+export const BUFF_LIKE: Record<Buff, string> = {
   "Double Captain": NONE,
   Remake: "FPL's Wildcard",
+  Limitless: "FPL's Free Hit",
 };
 
 /** Each buff's one line, as its Pick Team card says it. */
-export const buffDoes = (buff: BuffName) => BUFF_DOES[buff];
+export const buffDoes = (buff: Buff) => BUFF_DOES[buff];

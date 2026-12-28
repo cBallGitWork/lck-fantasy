@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { api } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { patchGameweek } from "../gameweeks/gameweek.setup";
-import { BRO_SQUAD, fourTransfers, T1_SQUAD, world as played } from "../gameweeks/pointsStore.fixture";
+import { BRO_SQUAD, fourTransfers, SQUAD_PRICE, T1_SQUAD, world as played } from "../gameweeks/pointsStore.fixture";
 import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
@@ -36,6 +36,14 @@ describe("the weeks the feed is made from (spec/14, The feed)", () => {
     expect(week.managers[0]!.squad.starters).toHaveLength(7);
     expect(week.names).toContainEqual({ key: "player:Clozer", name: "Clozer" });
     expect(week.rules).toMatchObject({ captainMultiplier: LCK_2027.settings.carryMultiplier, hitPoints: LCK_2027.settings.transfers.hitPoints });
+  });
+
+  test("a player who has moved team since the squad was saved shows on his new one from that week (#1076)", async () => {
+    const { t, season, read } = await world();
+    await patchGameweek(t, season, 2, { deadline: Date.now() - MS_PER_DAY });
+    await t.run((ctx) => ctx.db.insert("prices", { season, fromGameweek: 2, team: "T1", role: "mid", handle: "Clozer", won: SQUAD_PRICE, setBy: "admin" }));
+    const teamIn = async (gameweek: number) => (await read("Jun", gameweek))!.managers[0]!.squad.starters.find(({ slot }) => slot === "mid")!.pick;
+    expect([await teamIn(1), await teamIn(2)]).toMatchObject([{ id: "Clozer", teamId: "BRO" }, { id: "Clozer", teamId: "T1" }]);
   });
 
   test("it is one-way: Minji sees nobody", async () => {

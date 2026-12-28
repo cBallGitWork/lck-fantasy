@@ -56,7 +56,7 @@ export function rederiveWeek(week: ManagerWeek, games: WeekGames, rules: Scoring
         : series.games.map((g) => playerGame(g, rules.player));
       gamePoints.set(key, [...(gamePoints.get(key) ?? []), ...each]);
       points += bestOf(each, rules.series.bestGames);
-      if ("wonSeries" in series) points += series.wonSeries ? rules.series.coachSeriesWin : rules.series.coachSeriesLoss;
+      if ("wonSeries" in series && series.wonSeries !== null) points += series.wonSeries ? rules.series.coachSeriesWin : rules.series.coachSeriesLoss;
     }
     weekOf.set(key, points);
   }

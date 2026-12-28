@@ -4,6 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import { pickKey } from "../squads/squad";
 import { LCK_2027, pickOfPrice } from "../world/season";
 import { BENCH_BOOST, LCK } from "../world/season.fixture";
+import { patchGameweek } from "./gameweek.setup";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { addTallies, keepFigures, type TallyPage, type WeekFigures } from "./weekFigures";
@@ -89,6 +90,17 @@ describe("a gameweek's figures over every manager (#758)", () => {
       await ctx.db.patch(row._id, { perfect: undefined });
     });
     expect((await read(w))!.perfect).toBeNull();
+  });
+
+  test("the Perfect score is under its stage's team cap: two from a team in the groups, three in the knockouts (spec/10)", async () => {
+    const perfectIn = async (stage: string) => {
+      const w = await world();
+      await patchGameweek(w.t, w.season, 1, { stage });
+      return (await figures(w)).perfect;
+    };
+    expect(await perfectIn("Groups")).toBe(43);
+    // Three a team: KRX's coach 10, Ucal 9 as Captain 13 and LazyFeel 6 at flex; BRO's Morgan 8, Hype 8 and HamBak 5; then NS's Andil 4.
+    expect(await perfectIn("Playoffs")).toBe(54);
   });
 
   test("past one page of managers, every page counts; the Highest, level, is whose team was made first", async () => {

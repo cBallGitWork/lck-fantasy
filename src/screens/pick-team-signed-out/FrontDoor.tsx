@@ -285,7 +285,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const blocked = left === 0 && block !== undefined && <Warning className={phone ? undefined : "pick-team-signed-out__blocked"}>{block}</Warning>;
   /** Save team, the page's one filled key: beside Reset and Auto-fill, or in a phone's save bar (What binds 12). */
   const saveKey = (
-    <MainAction wide={phone} tall={phone} keyClassName={phone ? undefined : "pick-team-signed-out__save"} disabledReason={busy || block !== undefined ? "" : undefined} onClick={press}>
+    <MainAction wide={phone} tall={phone} sends={newTeam !== undefined} keyClassName={phone ? undefined : "pick-team-signed-out__save"} disabledReason={busy || block !== undefined ? "" : undefined} onClick={press}>
       {WORDS.save}
     </MainAction>
   );

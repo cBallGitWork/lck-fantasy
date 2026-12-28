@@ -46,6 +46,9 @@ export const leagueTableBuilds = defineTable({
   upTo: v.union(v.number(), v.null()),
   size: v.number(),
   members: v.number(),
+  /** The managers ranked on the table a gameweek before `upTo`, whose ranks its moves are from; none on a table kept
+   *  before it was counted, until it is kept again. */
+  before: v.optional(v.number()),
 })
   .index("by_tab", ["league", "tab"])
   .index("by_season", ["season"]);

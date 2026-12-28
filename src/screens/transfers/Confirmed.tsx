@@ -75,7 +75,7 @@ export function Confirmed({
         <span className="transfers__paid">{costWords(c.hit, hitPoints)}</span>
       </span>
       {i === 0 && !c.keeps && (
-        <OutlinedKey quiet className="transfers__undo" disabledReason={sending ? "" : undefined} onClick={() => onUndo(c.id)}>
+        <OutlinedKey quiet sends className="transfers__undo" disabledReason={sending ? "" : undefined} onClick={() => onUndo(c.id)}>
           {WORDS.undo}
         </OutlinedKey>
       )}

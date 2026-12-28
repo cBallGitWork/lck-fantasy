@@ -11,14 +11,14 @@ import { WarningTriangle } from "./WarningTriangle";
  * is a link, a yellow triangle in its own box, his shirt tile, his team's bar, code and name, his news in yellow, its
  * note and `›` at the right. On a phone it is two lines, the player over his news and its note.
  */
-export function WarningBar({ team, name, news, go }: { team: string; name: string; news: PlayerNews; go: Go }) {
+export function WarningBar({ team, id, name, news, go }: { team: string; id?: string; name: string; news: PlayerNews; go: Go }) {
   return (
     <GoLink go={go} className="warning-bar">
       <span className="warning-bar__sign">
         <WarningTriangle size="sign" />
       </span>
       <ShirtTile team={team} size="row" className="warning-bar__tile" />
-      <PlayerName team={team} name={name} className="warning-bar__player" /> <span className="warning-bar__flag">{news.flag}</span>{" "}
+      <PlayerName team={team} id={id} name={name} className="warning-bar__player" /> <span className="warning-bar__flag">{news.flag}</span>{" "}
       <span className="warning-bar__note">{news.note}</span>
       <span className="warning-bar__go" aria-hidden="true">
         ›

@@ -103,14 +103,23 @@ export interface TierGaps {
 export function tierGaps(table: readonly Pick<TableRow, "entryId" | "rank" | "total">[], entryId: string, cutoffs: readonly TierCutoff[]): TierGaps {
   const own = table.find((row) => row.entryId === entryId);
   if (own === undefined) throw new Error(`${entryId} is not in the Overall table.`);
-  const managers = table.length;
-  const { lastRank, lastAbove } = lineFor(own.rank, managers, cutoffs);
-  const tierOf = (row: Pick<TableRow, "rank">) => overallTier(row.rank, managers, cutoffs);
+  const { above, below } = gapRanks(own.rank, table.length, cutoffs);
+  const at = (rank: number | null) => (rank === null ? undefined : table.find((row) => row.rank === rank));
+  return gapsAt(own, at(above), at(below), table.length, cutoffs);
+}
 
-  const atLine = table.filter((row) => row.rank <= lastAbove).at(-1);
-  const below = table.find((row) => row.rank > lastRank);
+/** The two ranks a manager's tier gaps measure to, on an Overall table of `managers` with no shared rank: the last of
+ *  the line above theirs, and the first under their own; null where there is no such line. */
+export function gapRanks(rank: number, managers: number, cutoffs: readonly TierCutoff[]): { above: number | null; below: number | null } {
+  const { lastRank, lastAbove } = lineFor(rank, managers, cutoffs);
+  return { above: lastAbove === 0 ? null : lastAbove, below: lastRank < managers ? lastRank + 1 : null };
+}
+
+/** `tierGaps` from the manager's own row and the rows at their `gapRanks`, so a table of thousands is read three rows. */
+export function gapsAt(own: Pick<TableRow, "total">, above: Pick<TableRow, "rank" | "total"> | undefined, below: Pick<TableRow, "rank" | "total"> | undefined, managers: number, cutoffs: readonly TierCutoff[]): TierGaps {
+  const tierOf = (row: Pick<TableRow, "rank">) => overallTier(row.rank, managers, cutoffs);
   return {
-    promote: atLine === undefined ? null : { points: atLine.total - own.total, tier: tierOf(atLine) },
+    promote: above === undefined ? null : { points: above.total - own.total, tier: tierOf(above) },
     demote: below === undefined ? null : { points: own.total - below.total, tier: tierOf(below) },
   };
 }

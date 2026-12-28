@@ -1,5 +1,5 @@
 import { REGION } from "../../shared/region";
-import { BREAK_WORDS, count, DeadlineHead, LEAGUE_NAME, ArrowLink, NONE, PageFrame, splitOver, TierCrest, tierName, Time, type Standing } from "../parts";
+import { BREAK_WORDS, count, DeadlineHead, LEAGUE_NAME, ArrowLink, NONE, PageFrame, SectionHead, splitOver, TierCrest, tierName, Time, type Standing } from "../parts";
 import { PATHS, SCREEN_NAME, type Go } from "../paths";
 import "./BreakPage.css";
 import { EmptySquad } from "./EmptySquad";
@@ -47,7 +47,7 @@ export function BreakPage({ page, data }: { page: keyof typeof PAGES; data: Brea
       <div className="break-page__work">
         <EmptySquad className="break-page__squad" />
         <aside className="break-page__side">
-          <h2 className="break-page__label">{REGION.season}</h2>
+          <SectionHead band>{REGION.season}</SectionHead>
           <div className="break-page__overall">
             <TierCrest tier={overall.tier.tier} large />
             <p>
@@ -60,8 +60,8 @@ export function BreakPage({ page, data }: { page: keyof typeof PAGES; data: Brea
           </div>
           {next && (
             <>
-              <h2 className="break-page__label">{next.split}</h2>
-              <div className="break-page__row break-page__row--plain">
+              <SectionHead band>{next.split}</SectionHead>
+              <div className="break-page__row">
                 <span>{BREAK_WORDS.firstDeadline}</span>{" "}
                 <b>
                   <Time local={next.firstDeadline} sans />

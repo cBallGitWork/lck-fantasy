@@ -24,11 +24,11 @@ const nameSize = (team: string): CSSProperties => ({
 export function FollowKey({ follow, onFollow }: { follow: FollowState; onFollow: () => void }) {
   if (follow === "self") return null;
   return follow === "follow" ? (
-    <MainAction wide tall onClick={onFollow}>
+    <MainAction wide tall sends onClick={onFollow}>
       {FOLLOW_LABEL[follow]}
     </MainAction>
   ) : (
-    <OutlinedKey onClick={onFollow}>{FOLLOW_LABEL[follow]}</OutlinedKey>
+    <OutlinedKey sends onClick={onFollow}>{FOLLOW_LABEL[follow]}</OutlinedKey>
   );
 }
 

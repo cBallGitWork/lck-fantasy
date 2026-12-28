@@ -21,7 +21,11 @@ export function playerSeriesPoints(gamePoints: number[], rules: SeriesRules): nu
   return sum(gamePoints.filter((_, index) => best.has(index)));
 }
 
-/** The coach's series: its best games, plus the win or loss points. */
-export function coachSeriesPoints(gamePoints: number[], wonSeries: boolean, rules: SeriesRules): number {
-  return playerSeriesPoints(gamePoints, rules) + (wonSeries ? rules.coachSeriesWin : rules.coachSeriesLoss);
+/** The coach's series: its best games, plus the win or loss points once it is won. */
+export function coachSeriesPoints(gamePoints: number[], wonSeries: boolean | null, rules: SeriesRules): number {
+  return playerSeriesPoints(gamePoints, rules) + coachResultPoints(wonSeries, rules);
 }
+
+/** A coach's points for a series won or lost; none while it is level. */
+export const coachResultPoints = (wonSeries: boolean | null, rules: SeriesRules): number =>
+  wonSeries === null ? 0 : wonSeries ? rules.coachSeriesWin : rules.coachSeriesLoss;

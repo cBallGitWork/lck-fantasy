@@ -113,7 +113,7 @@ export function PlayerTable<P>({
   const groups = PERSON_ROLES.map((role) => ({ role, rows: rows.filter((player) => factsOf(player).role === role) })).filter((group) => group.rows.length > 0);
   const row = (player: P) => {
     const facts = factsOf(player);
-    const { key, name, team, priceWon, nationality } = facts;
+    const { key, id: pick = key, name, team, priceWon, nationality } = facts;
     const { tried, known } = warnings(player);
     return (
       <li key={key} className={cx("player-table__row", shown === key && "player-table__row--shown")}>
@@ -124,7 +124,7 @@ export function PlayerTable<P>({
             <ShirtTile team={team} size="row" className="player-table__shirt" />
             <span className="player-table__named">
               {flags && (nationality === undefined ? <span className="player-table__flag" /> : <Flag country={nationality} className="player-table__flag" />)}
-              <PlayerName team={team} name={name} className="player-table__name" classes={{ bar: "player-table__bar" }} />
+              <PlayerName team={team} id={pick} name={name} className="player-table__name" classes={{ bar: "player-table__bar" }} />
             </span>{" "}
             <b className="player-table__price num">{dear?.(player) ? <Warning kind="figure">{formatWon(priceWon)}</Warning> : formatWon(priceWon)}</b>{" "}
             <PlayerFigures facts={facts} series={series} />

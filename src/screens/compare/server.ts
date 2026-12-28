@@ -21,7 +21,7 @@ export function comparePlayerOf(reads: CardReads): ComparePlayer {
     ...(head.moveM !== 0 && { moveM: head.moveM }),
     ownedPct: head.ownedPct,
     last3: playedRowsOf({ ...reads, coach: head.role === "coach" }, zone).slice(-STRIP),
-    next3: comingRowsOf(schedule, pick.teamId, now, zone).slice(0, STRIP),
+    next3: comingRowsOf(schedule, pick, now, zone).slice(0, STRIP),
     lines: seasonLinesOf(head),
   };
 }

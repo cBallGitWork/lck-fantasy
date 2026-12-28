@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { SPEC_PLAYER_TABLE } from "../scoring/scoring.fixture";
 import { DHOKLA, GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
-import { biggestMultikill, livePlayerStats, liveTeamStats, parseLiveWindow, PAUSED, readWindow, type LiveReading, type LiveWindow } from "./liveWindow";
+import { biggestMultikill, liveLengthSeconds, livePlayerStats, liveTeamStats, parseLiveWindow, PAUSED, readWindow, type LiveReading, type LiveWindow } from "./liveWindow";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
 const GOLD_AT_MINUTES = SPEC_PLAYER_TABLE.goldLeadAt.atMinutes;
@@ -99,6 +99,11 @@ describe("readWindow", () => {
     const read = fold(start, paused, resumed, wallClock15, gameClock15);
     expect(livePlayerStats(read, KIIN).goldLeadAt).not.toBeNull();
     expect(read.pausedMs).toBe(2 * minute);
+    // The clock Points, Series and the cards show is the game's too: 15:00 at the gold mark, not 17:00 (#1070).
+    expect(liveLengthSeconds(read)).toBe((15 * minute) / SECOND);
+    expect(liveLengthSeconds(fold(start, paused, resumed))).toBe((10 * minute) / SECOND);
+    // A reading stored before pauses were kept counts none.
+    expect(liveLengthSeconds({ ...read, pausedMs: undefined })).toBe((17 * minute) / SECOND);
   });
 
   test("a window already read changes nothing", () => {

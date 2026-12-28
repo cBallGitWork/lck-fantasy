@@ -1,7 +1,7 @@
 // The league forms as the pictures draw them (docs/design/approved/leagues/): each a sheet over the
 // Leagues page. Each is fed by props; the screen (index.tsx) holds the leagues.
 import { useId, useRef, useState, type ReactNode } from "react";
-import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, SheetKeys } from "../../parts";
+import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, SheetKeys, useOnline } from "../../parts";
 import { leagueGo } from "../../paths";
 import { CopyKey } from "./CopyKey";
 import { capReason, nameReason } from "./forms";
@@ -32,11 +32,13 @@ function useActsOnce<Args extends unknown[]>(call: (...args: Args) => WentThroug
 
 /** A sheet's box and keys as a form: Enter in the box, or a phone's Go, does what its main key does, and nothing while that is off. */
 function SheetForm({ disabledReason, onSubmit, children }: { disabledReason?: string; onSubmit: () => void; children: ReactNode }) {
+  // Enter sends nothing while the connection is down, as the key is off (spec/12).
+  const online = useOnline();
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (disabledReason === undefined) onSubmit();
+        if (disabledReason === undefined && online) onSubmit();
       }}
     >
       {children}
@@ -83,7 +85,7 @@ export function CreateSheet({
           </select>
         </div>
         <SheetKeys onBack={onClose}>
-          <MainAction disabledReason={disabledReason} onClick={create}>
+          <MainAction sends disabledReason={disabledReason} onClick={create}>
             {WORDS.createKey}
           </MainAction>
         </SheetKeys>
@@ -149,7 +151,7 @@ export function JoinSheet({
           <Field label={WORDS.codeOrLink} value={code} error={error} onChange={(e) => setCode(e.target.value)} />
         </div>
         <SheetKeys onBack={onClose}>
-          <MainAction disabledReason={disabledReason} onClick={join}>
+          <MainAction sends disabledReason={disabledReason} onClick={join}>
             {WORDS.joinKey}
           </MainAction>
         </SheetKeys>
@@ -165,7 +167,7 @@ export function LeaveSheet({ name, rank, size, onLeave, onClose }: { name: strin
     <Modal kind="sheet" title={leaveTitle(name)} onClose={onClose}>
       {rank !== null && <p>{placeOf(rank, count(size))}</p>}
       <SheetKeys onBack={onClose}>
-        <OutlinedKey ends onClick={onLeave}>
+        <OutlinedKey ends sends onClick={onLeave}>
           {WORDS.leave}
         </OutlinedKey>
       </SheetKeys>
@@ -191,7 +193,7 @@ export function DeleteSheet({
     <Modal kind="sheet" title={deleteTitle(name)} onClose={onClose}>
       <p>{deleteLine(plural(size, WORDS.manager), firstWeek)}</p>
       <SheetKeys onBack={onClose}>
-        <OutlinedKey ends onClick={onDelete}>
+        <OutlinedKey ends sends onClick={onDelete}>
           {WORDS.deleteKey}
         </OutlinedKey>
       </SheetKeys>
@@ -205,7 +207,7 @@ export function RemoveSheet({ team, onRemove, onClose }: { team: string; onRemov
     <Modal kind="sheet" title={removeTitle(team)} onClose={onClose}>
       <p>{WORDS.cantRejoin}</p>
       <SheetKeys onBack={onClose}>
-        <OutlinedKey ends onClick={onRemove}>
+        <OutlinedKey ends sends onClick={onRemove}>
           {WORDS.remove}
         </OutlinedKey>
       </SheetKeys>

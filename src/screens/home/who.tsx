@@ -7,7 +7,7 @@ import { FACT_WORD } from "./words";
 export function Who({ who }: { who: Named }) {
   return (
     <span className={cx("home__who", who.mine && "yours")}>
-      <RowPlayer team={who.team} name={who.name} />
+      <RowPlayer team={who.team} id={who.id} name={who.name} />
       {who.mine && <Yours />}
     </span>
   );

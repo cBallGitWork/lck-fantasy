@@ -56,7 +56,7 @@ export function DeleteSheet({
         <button type="button" className="settings__text-key key-bare" onClick={onBack}>
           {WORDS.back}
         </button>
-        <MainAction onClick={onDelete}>{teamOnly ? deleteTeam(region) : WORDS.deleteAccount}</MainAction>
+        <MainAction sends onClick={onDelete}>{teamOnly ? deleteTeam(region) : WORDS.deleteAccount}</MainAction>
       </div>
     </Modal>
   );

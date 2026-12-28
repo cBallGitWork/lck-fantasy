@@ -81,8 +81,15 @@ export const REGION_KEY = region;
 
 /** The region's season, as data/<region>/ holds it: read here once, every other file reads it from here. */
 export const SEASON_DATA = season;
+/** How many splits a season's file gives it, those whose dates aren't out counted. */
+const splitsIn = ({ splitCount, splits }: SeasonFile["data"]) => splitCount ?? splits.length;
 /** How many splits the season has, those whose dates aren't out counted. */
-export const SPLIT_COUNT = season.splitCount ?? season.splits.length;
+export const SPLIT_COUNT = splitsIn(season);
+/** `SPLIT_COUNT` for any season, by its competition's name and its year, for the server: the count isn't stored. Undefined for one with no file. */
+export function splitCountOf(competition: string, year: number): number | undefined {
+  const held = Object.values(SEASONS).flatMap((years): SeasonFile[] => Object.values(years)).find(({ data }) => data.competition.name === competition && data.year === year);
+  return held && splitsIn(held.data);
+}
 /** Overall's tier cut-offs from the season's settings (spec/08), typed as the tier rules take them:
  *  convex/world/season.ts's validators check the file's tiers and divisions as it is loaded. */
 export const TIER_CUTOFFS = season.settings.tierCutoffs as readonly TierCutoff[];

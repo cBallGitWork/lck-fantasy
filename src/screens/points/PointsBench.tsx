@@ -13,6 +13,7 @@ export function BenchCell({ player, order, tapped, onTap }: { player: PointsPlay
       order={order}
       role={player.role}
       team={player.team}
+      id={player.cardId}
       name={player.name}
       mark={player.autoSub && <AutoSubMark />}
       note={player.satOut ? WORDS.didntPlay : undefined}

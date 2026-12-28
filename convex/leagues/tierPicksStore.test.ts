@@ -66,11 +66,23 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(row("gold")).toEqual({
       tier: "gold",
       managers: 1,
-      captain: { team: "GEN", role: "mid", handle: "Chovy", share: 100 },
+      captain: { team: "GEN", role: "mid", handle: "Chovy", name: "Chovy", share: 100 },
       buff: { name: "Double Captain", effect: "doubleCaptain", share: 100 },
     });
     expect(row("iron")).toMatchObject({ captain: { handle: "Faker", share: 100 }, buff: null });
     expect(row("challenger")).toEqual({ tier: "challenger", managers: 0, captain: null, buff: null });
+  });
+
+  test("a Captain renamed since the count reads by his new name, his row unchanged (#1078)", async () => {
+    const { t, ace, bea, count } = await twoManagers();
+    await pick(t, ace, 2, "Chovy");
+    await pick(t, bea, 2, "Faker");
+    await count(2, ace, bea);
+    await t.run((ctx) => ctx.db.insert("players", { handle: "Chovy", oeId: "oe-chovy", name: "ChovyNew" }));
+    const captains = (await panel(t, 2))!.rows.flatMap(({ captain }) => captain ?? []);
+    expect(captains.map(({ handle, name }) => [handle, name])).toEqual([["Chovy", "ChovyNew"], ["Faker", "Faker"]]);
+    const kept = await t.run((ctx) => ctx.db.query("tierPicks").collect());
+    expect(kept[0]!.rows.flatMap(({ captain }) => captain ?? [])[0]).toEqual({ team: "GEN", role: "mid", handle: "Chovy", share: 100 });
   });
 
   test("tiers are cut from ranked managers alone: two in their first gameweek leave 1st of two in Gold, and hold none", async () => {
@@ -225,16 +237,32 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await expect(count(2, ace, bea)).rejects.toThrow(`Entry ${ace} has no squad for gameweek 2.`);
   });
 
-  test("a manager with no team saved for the new split keeps his tier but counts in no row (spec/03, Between the splits)", async () => {
-    const { t, lck, ace, bea, count } = await twoManagers();
-    await patchGameweek(t, lck, 1, { split: 1 });
-    for (const gameweek of [2, 3]) await patchGameweek(t, lck, gameweek, { split: 2 });
-    await pick(t, ace, 1, "Chovy");
-    await pick(t, bea, 2, "Faker");
-    await count(2, ace, bea);
-    const read = await panel(t, 2, ace);
-    expect(read?.mine).toBe("gold");
-    expect(read?.rows.find((r) => r.tier === "gold")).toMatchObject({ managers: 0, captain: null });
-    expect(read?.rows.find((r) => r.tier === "iron")).toMatchObject({ managers: 1 });
+  describe("a manager with no team saved for the new split (spec/03, Between the splits)", () => {
+    /** Ace, wiped, and Bea, with a team and Double Captain on, at Split 2's first deadline. */
+    async function wiped() {
+      const w = await twoManagers();
+      const { t, lck, ace, bea } = w;
+      await patchGameweek(t, lck, 1, { split: 1 });
+      for (const gameweek of [2, 3]) await patchGameweek(t, lck, gameweek, { split: 2 });
+      await pick(t, ace, 1, "Chovy");
+      await pick(t, bea, 2, "Faker", "Double Captain");
+      return w;
+    }
+
+    test("counts in the tier he holds, with no Captain and no buff (spec/08, The Leagues page)", async () => {
+      const { t, ace, bea, count } = await wiped();
+      await count(2, ace, bea);
+      const read = await panel(t, 2, ace);
+      expect(read?.mine).toBe("gold");
+      expect(read?.rows.find((r) => r.tier === "gold")).toMatchObject({ managers: 1, captain: null, buff: null });
+      expect(read?.rows.find((r) => r.tier === "iron")).toMatchObject({ managers: 1, captain: { share: 100 } });
+    });
+
+    test("is in his tier's shares: of two in it, one with a team, that one's Captain and buff are 50% each", async () => {
+      const { t, lck, ace, bea, count } = await wiped();
+      await patchSettings(t, lck, { tierCutoffs: [{ tier: "gold", division: 1, topPercent: 100 }] });
+      await count(2, ace, bea);
+      expect((await panel(t, 2))?.rows.find((r) => r.tier === "gold")).toMatchObject({ managers: 2, captain: { handle: "Faker", share: 50 }, buff: { name: "Double Captain", share: 50 } });
+    });
   });
 });

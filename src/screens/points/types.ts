@@ -75,6 +75,8 @@ export interface PointsStarter extends PointsPlayer {
 /** A line of Your week: one of the Stars, the Flop or one of the Killers; each group listed by points. */
 export interface WeekPick {
   label: "Star" | "Flop" | "Killer";
+  /** The id he is kept by, which his cake goes by. */
+  id?: string;
   name: string;
   team: string;
   points: number;

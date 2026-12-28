@@ -53,7 +53,7 @@ export function PickSecond({
             rowClass={(row) => (canPick(row.id) ? "compare__result--pick" : undefined)}
             onRow={(row) => (canPick(row.id) ? () => onPick(row.id) : undefined)}
             columns={[
-              { key: "name", className: "compare__result-name", cell: (row) => <PlayerName team={row.team} name={row.name} className="compare__result-player" classes={{ name: "compare__result-handle" }} /> },
+              { key: "name", className: "compare__result-name", cell: (row) => <PlayerName team={row.team} id={row.id} name={row.name} className="compare__result-player" classes={{ name: "compare__result-handle" }} /> },
               { key: "price", className: "compare__result-price num", cell: (row) => money(row.priceM) },
               { key: "points", className: "compare__result-points num", cell: (row) => pointsOrNone(row.points) },
             ]}

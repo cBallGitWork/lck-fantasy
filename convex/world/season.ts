@@ -228,7 +228,7 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
       const held = byRow.get(rowKey(row));
       if (held !== undefined) {
         // A mark the file dropped is dropped too, and a deadline's move the file prices is the file's from now on.
-        await ctx.db.patch(held._id, { academy: undefined, ...row, setBy: held.setBy === "admin" ? "admin" : undefined });
+        await ctx.db.patch(held._id, { academy: undefined, weeklyMove: undefined, ...row, setBy: held.setBy === "admin" ? "admin" : undefined });
         continue;
       }
       if (stored.length > 0 && !priced.has(key) && (played(fromGameweek - 1) || played(fromGameweek))) {
@@ -254,6 +254,9 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
   }
 }
 
+/** Whether a weekly move set a price row's price, an admin having moved the player's team on it since or not. */
+export const isWeeklyMove = ({ setBy, weeklyMove }: { setBy?: string; weeklyMove?: boolean }): boolean => setBy === "move" || weeklyMove === true;
+
 /** A price row's academy mark, carried to a row stored from it. */
 export const academyOf = (row: { academy?: boolean }) => (row.academy === true ? { academy: true } : {});
 
@@ -274,10 +277,14 @@ export const shownName = (player: { handle: string; name?: string }): string => 
  *  one handle (a newcomer took a renamed player's old one), the pick can't tell them apart, so it
  *  shows the handle, and says so in the log. */
 export async function pickName(ctx: QueryCtx, { competition, year }: { competition: string; year: number }, pick: Pick): Promise<string> {
-  if (pick.role === "coach") return headCoachOf(competition, year, pick.id) ?? pick.id;
-  const players = await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", pick.id)).collect();
-  if (players.length > 1) console.error(`${players.length} players are stored under the handle ${pick.id}; shown by the handle.`);
-  return players.length === 1 ? shownName(players[0]!) : pick.id;
+  return pick.role === "coach" ? (headCoachOf(competition, year, pick.id) ?? pick.id) : playerName(ctx, pick.id);
+}
+
+/** `pickName` for a player, by his handle alone. */
+export async function playerName(ctx: QueryCtx, handle: string): Promise<string> {
+  const players = await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", handle)).collect();
+  if (players.length > 1) console.error(`${players.length} players are stored under the handle ${handle}; shown by the handle.`);
+  return players.length === 1 ? shownName(players[0]!) : handle;
 }
 
 /** A squad's pick as a price row names it: the reverse of `pickOfPrice`. */

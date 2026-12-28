@@ -20,6 +20,8 @@ test("a score, its result and a per-game figure", () => {
   expect(score([2, 1])).toBe("2–1");
   expect([outcome(true), outcome(false)]).toEqual(["W", "L"]);
   expect([result([2, 1]), result([1, 2])]).toEqual(["W 2–1", "L 1–2"]);
+  // Level, its file was read part-way through it: nobody has won or lost yet (#1079).
+  expect(result([1, 1])).toBe("1–1");
   expect(perGame(49, 10)).toBe("4.9");
   expect(perGame(5, 0)).toBe(NONE);
   expect([perGameValue(49, 10), perGameValue(5, 0)]).toEqual([4.9, 0]);

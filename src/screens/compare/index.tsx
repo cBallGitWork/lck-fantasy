@@ -89,7 +89,7 @@ export function CompareScreen() {
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
   const dev = useDevState({ pick: { right: null } });
-  const pick = (id: string) => (second: { id: string }) => void navigate({ ...compareGo(id), search: { [COMPARE_WITH_SEARCH]: second.id }, replace: true });
+  const pick = (id: string) => (second: { id: string }) => void navigate({ ...compareGo(id), search: { [COMPARE_WITH_SEARCH]: second.id }, replace: true, resetScroll: false });
   if (dev === undefined && playerId !== undefined && import.meta.env.VITE_CONVEX_URL) {
     const second = search[COMPARE_WITH_SEARCH];
     return <ServerCompare key={playerId} id={playerId} secondId={typeof second === "string" ? second : undefined} onPick={pick(playerId)} />;

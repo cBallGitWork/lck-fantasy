@@ -15,6 +15,7 @@ export function RiftBenchRow({
   order,
   role,
   team,
+  id,
   name,
   mark,
   note,
@@ -25,6 +26,8 @@ export function RiftBenchRow({
   order: number;
   role: PersonRole;
   team: string;
+  /** His id, which his cake goes by (`Cake`). */
+  id?: string;
   name: string;
   /** Beside his role: an auto-sub's. */
   mark?: ReactNode;
@@ -47,7 +50,7 @@ export function RiftBenchRow({
         {mark && <span className="bench-row__mark">{mark}</span>}
       </span>{" "}
       <ShirtTile team={team} size="row" className="bench-row__tile" />
-      <PlayerName team={team} name={name} className="bench-row__name" />{" "}
+      <PlayerName team={team} id={id} name={name} className="bench-row__name" />{" "}
       {note !== undefined && <span className="bench-row__note">{note}</span>}{" "}
       {(end !== undefined || state === "swap") && <span className="bench-row__end">{state === "swap" ? <SwapMark /> : end}</span>}
     </button>

@@ -83,7 +83,7 @@ export function ConfirmSheet({
         <button type="button" className="transfers__back key-outlined" onClick={onBack}>
           {WORDS.back}
         </button>
-        <MainAction saves disabledReason={sending ? "" : undefined} onClick={onConfirm}>
+        <MainAction sends disabledReason={sending ? "" : undefined} onClick={onConfirm}>
           {WORDS.confirm}
         </MainAction>
       </div>

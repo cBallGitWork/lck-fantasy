@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "../util/cx";
-import { useOnline } from "../util/online";
+import { useOffWhileOffline } from "../util/online";
 import type { Go } from "../../paths";
 import { GoLink } from "./GoLink";
 import "./MainAction.css";
@@ -15,7 +15,7 @@ export function MainAction({
   disabledReason,
   wide,
   tall,
-  saves,
+  sends,
   className,
   keyClassName,
 }: {
@@ -27,14 +27,14 @@ export function MainAction({
   wide?: boolean;
   /** As tall as its box (the save bar's key; the profile's Follow, in the head and in the foot bar). */
   tall?: boolean;
-  /** A Save or Confirm: off while the connection is down, as the offline line says, and nothing queues to land later (spec/12). */
-  saves?: boolean;
+  /** A key that sends a change (Save, Confirm, Play, Create, Follow): off while the connection is down, as the offline line says, so
+   *  nothing queues to land later (spec/12). */
+  sends?: boolean;
   /** The page's own class on the action, and on its key (Settings' save bar: the key's width and height). */
   className?: string;
   keyClassName?: string;
 }) {
-  const online = useOnline();
-  const off = disabledReason !== undefined || (saves === true && !online);
+  const off = useOffWhileOffline(disabledReason, sends);
   return (
     <span className={cx("main-action", wide && "main-action--wide", tall && "main-action--tall", className)}>
       {off && <span className="main-action__reason">{disabledReason}</span>}

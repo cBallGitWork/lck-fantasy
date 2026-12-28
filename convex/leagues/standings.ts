@@ -8,7 +8,8 @@ import { query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { deadlinePassed, gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
-import { findSeason, seasonArgs } from "../world/season";
+import { pickKey } from "../squads/squad";
+import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { teamCodeOf } from "./page";
 import type { TabMember, TabRow, TableGroup } from "./tabs";
@@ -143,7 +144,8 @@ export async function shownRow(ctx: QueryCtx, row: TabRow, entry: Doc<"entries">
 /** An entry's Captains in a gameweek: two under Double Captain, none with no team saved for the split. */
 export interface EntryCaptains {
   entry: Id<"entries">;
-  captains: { team: string; name: string }[];
+  /** `id` is the pick's own, his first handle; `name` his as shown (`pickName`). */
+  captains: { team: string; id: string; name: string }[];
 }
 
 /** The Captain column of one page of a table (spec/08, The Leagues page): each entry's Captains for `gameweek`, read
@@ -156,12 +158,14 @@ export const weekCaptains = query({
     if (season === undefined) return null;
     const gameweeks = await gameweeksOf(ctx, season);
     if (!deadlinePassed(gameweekIn(gameweeks, season, gameweek).deadline, await now(ctx))) return null;
+    const { roster } = await marketAt(ctx, season, gameweek);
     const read = await Promise.all(
       entries.map(async (id): Promise<EntryCaptains[]> => {
         const entry = await ctx.db.get(id);
         if (entry === null || entry.season !== season) return [];
         const captains = await captainsOf(ctx, entry, gameweeks, gameweek);
-        return [{ entry: id, captains: (captains ?? []).map((pick) => ({ team: pick.teamId, name: pick.id })) }];
+        const named = (captains ?? []).map(async (pick) => ({ team: roster.get(pickKey(pick))?.teamId ?? pick.teamId, id: pick.id, name: await pickName(ctx, { competition, year }, pick) }));
+        return [{ entry: id, captains: await Promise.all(named) }];
       }),
     );
     return read.flat();

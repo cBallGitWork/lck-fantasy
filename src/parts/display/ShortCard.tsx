@@ -34,6 +34,7 @@ const LONG_NAME = 9;
  */
 export function ShortCard({
   team,
+  id,
   name,
   role,
   price,
@@ -45,6 +46,8 @@ export function ShortCard({
   children,
 }: {
   team: string;
+  /** His id, which his cake goes by (`Cake`). */
+  id?: string;
   name: string;
   /** His role in words: `Mid`, or a Flex's with his own. */
   role: string;
@@ -63,7 +66,7 @@ export function ShortCard({
 }) {
   return (
     <section className="short-card" aria-label={`${team} ${name}`}>
-      <CardHeadline team={team} name={name} role={role} price={price} move={move} />
+      <CardHeadline team={team} id={id} name={name} role={role} price={price} move={move} />
       {news && <NewsStrip news={news} className="short-card__news" />}
       {among !== undefined && <p className="short-card__among">{among}</p>}
       <dl className="short-card__rows">
@@ -98,6 +101,7 @@ export function ShortCard({
  */
 export function CardHeadline({
   team,
+  id,
   name,
   role,
   price,
@@ -105,6 +109,8 @@ export function CardHeadline({
   full,
 }: {
   team: string;
+  /** His id, which his cake goes by (`Cake`). */
+  id?: string;
   name: string;
   role: string;
   price: string;
@@ -119,7 +125,7 @@ export function CardHeadline({
         <Name className={cx("short-card__name", !full && team.length + name.length > LONG_NAME && "short-card__name--long")}>
           <TeamBar team={team} wide />
           <span className="short-card__team">{team}</span> <span className="short-card__handle">{name}</span>
-          <Cake name={name} />
+          <Cake id={id} name={name} />
           {full?.nationality !== undefined && <Flag country={full.nationality} className="short-card__flag" />}
         </Name>
         <p className="short-card__role">

@@ -56,18 +56,18 @@ export function birthdayWeekAt(gameweeks: readonly Gameweek[], now: number): { f
   return { from, to: next === undefined ? from + MS_PER_WEEK : next.deadline };
 }
 
-/** The week's birthdays, kept per week so each name's lookup doesn't read them all again. */
+/** The week's birthdays, in lower case, kept per week so each name's lookup doesn't read them all again. */
 const byWeek = new Map<number, ReadonlySet<string>>();
 
-/** Whether `name` has a birthday in the gameweek at `now` (the clock, read as the page draws), so an
- *  open tab moves on at each deadline. None before the season's first deadline. */
-export function hasBirthday(name: string, now = Date.now()): boolean {
+/** Whether `handle`, in any case, as a page's id is in lower, has a birthday in the gameweek at `now` (the clock,
+ *  read as the page draws), so an open tab moves on at each deadline. None before the season's first deadline. */
+export function hasBirthday(handle: string, now = Date.now()): boolean {
   const week = birthdayWeekAt(SEASON_DATA.gameweeks, now);
   if (week === null) return false;
-  let names = byWeek.get(week.from);
-  if (names === undefined) {
-    names = birthdaysInWeek(BIRTHDAYS, week.from, week.to, REGION.timeZone);
-    byWeek.set(week.from, names);
+  let handles = byWeek.get(week.from);
+  if (handles === undefined) {
+    handles = new Set([...birthdaysInWeek(BIRTHDAYS, week.from, week.to, REGION.timeZone)].map((one) => one.toLowerCase()));
+    byWeek.set(week.from, handles);
   }
-  return names.has(name);
+  return handles.has(handle.toLowerCase());
 }

@@ -13,7 +13,7 @@ import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { clockOf, seriesRow, wordsOf } from "../../server/games";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
-import { scoredWeek, scoringLineup, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
+import { scoredWeek, scoringLineup, subbed, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
 import { idOfKey, splitName, type OnSale } from "../../server/week";
 import { headFigures, ownershipIn, wholePct, type WeekFigures } from "../../server/weekFigures";
 import type { ComingSeries, PointsData, PointsPlayer, PointsStarter, StartedSeries, WeekPick } from "./types";
@@ -70,7 +70,7 @@ function yourWeekOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null,
   const ownership = new Map([...played].map(([key, { points }]) => [key, { key, points, effectiveOwnership: ownedOf(key) }]));
   const own = { lineup: lineup.filter(({ pick }) => played.has(pickKey(pick))), multipliers, squad: pickKeysOf(week.squad), played: new Set(played.keys()) };
   const { stars, flop, killers } = yourWeek(ownership, own, null, SEASON_DATA.settings.yourWeek);
-  const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({ label, name: nameOf(one.key), team: played.get(one.key)!.team, points: one.points, ownedPct: wholePct(one.effectiveOwnership) });
+  const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({ label, id: idOfKey(one.key), name: nameOf(one.key), team: played.get(one.key)!.team, points: one.points, ownedPct: wholePct(one.effectiveOwnership) });
   return [...stars.map(line("Star")), ...(flop ? [line("Flop")(flop)] : []), ...killers.map(line("Killer"))];
 }
 
@@ -93,21 +93,6 @@ export function namesFrom(week: MyWeek, onSale: OnSale): (key: string) => string
     if (name === undefined) console.error(`No name for ${key}: neither in the squad nor on sale.`);
     return name ?? idOfKey(key);
   };
-}
-
-/** Your nine as the week scored them: an auto-sub in the slot he fills, the starter he replaced in his place on the bench (spec/12, Points). */
-function subbed({ starters, bench, subs }: Pick<ReturnType<typeof scoredWeek>, "starters" | "bench" | "subs">) {
-  type Placed<T> = T & { autoSub?: true };
-  const placed = { starters: starters.map((one): Placed<(typeof starters)[number]> => one), bench: bench.map((one): Placed<MyPick> => one) };
-  for (const sub of subs) {
-    const on = placed.starters.findIndex(({ slot }) => slot === sub.slot);
-    const off = placed.bench.findIndex(({ pick }) => pickKey(pick) === pickKey(sub.in));
-    const [starter, comesOn] = [placed.starters[on], placed.bench[off]];
-    if (starter === undefined || comesOn === undefined) throw new Error(`An auto-sub names no pick of this week's: ${pickKey(sub.in)} for ${sub.slot}.`);
-    placed.starters[on] = { ...comesOn, slot: sub.slot, autoSub: true };
-    placed.bench[off] = { ...starter, autoSub: true };
-  }
-  return placed;
 }
 
 /** Points' week. */

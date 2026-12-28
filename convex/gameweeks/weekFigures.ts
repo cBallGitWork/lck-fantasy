@@ -11,6 +11,7 @@ import { highest, pickHeld } from "../schema";
 import { captainTakes } from "../squads/buffs";
 import { multiplied } from "../squads/carry";
 import { playerKey } from "../squads/squad";
+import { weekRules } from "../squads/storedWeek";
 import { settledGameweekOf } from "../world/gameweekSettings";
 import { findSeason, marketAt, requireSeasonById, seasonArgs } from "../world/season";
 import { sum } from "../../shared/sum";
@@ -107,12 +108,12 @@ export const tallyPage = internalQuery({
 export const figuresOf = (ctx: QueryCtx, { season, gameweek }: Week): Promise<Doc<"weekFigures"> | null> =>
   ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
 
-/** A gameweek's Perfect score, from everyone it had a price for, under the rules it ran on. */
+/** A gameweek's Perfect score, from everyone it had a price for, under the rules it ran on: its stage's team cap, 3 in the knockouts (spec/10). */
 async function perfectScoreOf(ctx: QueryCtx, { season: seasonId, gameweek }: Week, points: ReadonlyMap<string, number>): Promise<number | null> {
   const { season } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
-  const { settings } = (await settledGameweekOf(ctx, season, gameweek)).runsUnder;
+  const settled = await settledGameweekOf(ctx, season, gameweek);
   const { roster } = await marketAt(ctx, seasonId, gameweek);
-  return perfectScore(roster.values(), points, settings.squad, settings.carryMultiplier);
+  return perfectScore(roster.values(), points, weekRules(settled).squad, settled.runsUnder.settings.carryMultiplier);
 }
 
 /** A gameweek's figures, Stats' counts and series points from its tally, in place of those before. `scored`: a series of it counts, or

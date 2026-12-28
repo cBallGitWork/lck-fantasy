@@ -89,9 +89,9 @@ function WeekFigures({ week }: { week: WeekTotal }) {
 
 /**
  * Live's head (What binds 2 and 3). Left: the page's name with the competition and week beside it, and under them the
- * series, named here and nowhere else. Right, over the panel's column: your week.
+ * series, named here and nowhere else. Right, over the panel's column: your week, none before your first deadline.
  */
-export function LiveHead({ stage, bug, week }: { stage?: string; bug?: ReactNode; week: WeekTotal }) {
+export function LiveHead({ stage, bug, week }: { stage?: string; bug?: ReactNode; week?: WeekTotal }) {
   return (
     <header className="live__head">
       <div className="live__title">
@@ -101,7 +101,7 @@ export function LiveHead({ stage, bug, week }: { stage?: string; bug?: ReactNode
         </div>
         {bug && <div className="live__series">{bug}</div>}
       </div>
-      <WeekFigures week={week} />
+      {week && <WeekFigures week={week} />}
     </header>
   );
 }

@@ -157,17 +157,35 @@ export async function entryPoints(ctx: QueryCtx, { season, competition }: { seas
   return { weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names, rules: { captainMultiplier, hitPoints, bestGames: series.bestGames } } };
 }
 
+/** The gameweek the region is playing, whoever has a team in it: the latest whose deadline has passed, else the season's
+ *  first, still to start. Live and Home read its series for a manager with no week of their own yet (#1059). */
+export interface PlayingWeek {
+  gameweek: number;
+  split: number;
+  rules: Pick<ScoringRules["series"], "bestGames">;
+}
+
+async function playingWeek(ctx: QueryCtx, season: Doc<"seasons">, at: number): Promise<PlayingWeek | null> {
+  const gameweeks = await gameweeksOf(ctx, season._id);
+  const row = gameweeks.filter((one) => deadlinePassed(one.deadline, at)).at(-1) ?? gameweeks[0];
+  if (row === undefined) return null;
+  const { bestGames } = scoringRulesOf((await withSettings(ctx, season, row)).runsUnder.settings).series;
+  return { gameweek: row.number, split: row.split, rules: { bestGames } };
+}
+
 /** The signed-in manager's week: `gameweek`'s, or the latest whose deadline has passed. `first` and `latest` are
  *  the weeks there are to show, null before the team's first deadline; `week` is null for any other, and has nobody
- *  in it with no team saved for its split (spec/03). Null with no team this season. `simNow` is the sim's clock, null on the real site, for a page to count down by. */
+ *  in it with no team saved for its split (spec/03). `playing` is the region's week being played, null with no gameweeks.
+ *  Null with no team this season. `simNow` is the sim's clock, null on the real site, for a page to count down by. */
 export const myWeekPoints = query({
   args: { ...seasonArgs, gameweek: v.optional(v.number()) },
-  handler: async (ctx, { competition: name, year, gameweek }): Promise<{ teamName: string; simNow: number | null; weeks: { first: number; latest: number } | null; week: MyWeek | null } | null> => {
+  handler: async (ctx, { competition: name, year, gameweek }): Promise<{ teamName: string; simNow: number | null; weeks: { first: number; latest: number } | null; week: MyWeek | null; playing: PlayingWeek | null } | null> => {
     const account = await requireSignedIn(ctx);
     const found = await findSeason(ctx, name, year);
     const entry = found && (await entryOf(ctx, account, found.season._id));
     if (found === null || entry === null) return null;
-    return { teamName: entry.teamName, simNow: isSim() ? await now(ctx) : null, ...(await entryPoints(ctx, found, entry, gameweek)) };
+    const at = await now(ctx);
+    return { teamName: entry.teamName, simNow: isSim() ? at : null, ...(await entryPoints(ctx, found, entry, gameweek)), playing: await playingWeek(ctx, found.season, at) };
   },
 });
 

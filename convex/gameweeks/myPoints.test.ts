@@ -125,6 +125,17 @@ describe("the manager's own week (#515)", () => {
     expect(await mine(t, 1)).toMatchObject({ weeks: { first: 2, latest: 2 }, week: null });
   });
 
+  test("#1059: the week the region is playing, whoever's team it is, and the season's first before its first deadline", async () => {
+    const { t, entry } = await world();
+    await entry("Ace", BRO_SQUAD, 2);
+    await clockAt(t, OE_GAME_1.startedAt - 2 * MS_PER_HOUR);
+    expect(await mine(t)).toMatchObject({ week: null, playing: { gameweek: 1, split: 1, rules: { bestGames: expect.any(Number) } } });
+    await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("simClock").first())!._id, { now: OE_GAME_1.startedAt }));
+    expect(await mine(t)).toMatchObject({ week: null, playing: { gameweek: 1 } });
+    await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("simClock").first())!._id, { now: OE_GAME_1.startedAt + MS_PER_DAY }));
+    expect(await mine(t)).toMatchObject({ week: { gameweek: 2 }, playing: { gameweek: 2 } });
+  });
+
   test("nobody signed in is refused, and an account with no team has no week", async () => {
     const { t } = await world();
     await expect(t.query(myWeekPoints, LCK)).rejects.toThrow("signedOut");

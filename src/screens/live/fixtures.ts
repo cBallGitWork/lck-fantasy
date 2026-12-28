@@ -26,7 +26,7 @@ import { TOP_MANAGER as SHARED_TOP_MANAGER } from "../../fixtures/managers";
 import { fromSide, seriesById, seriesOf } from "../../fixtures/series";
 import { STREAMS, type Stream } from "../../fixtures/streams";
 import { weekLine } from "../../parts";
-import type { LiveDownProps, LiveIdleProps, LiveNowProps, PanelPlayer, RestPlayer, WeekSeries } from "./types";
+import type { LiveDownProps, LiveIdleProps, LiveNowProps, Panel, PanelPlayer, RestPlayer, WeekSeries } from "./types";
 
 /** With nothing live, every stream is greyed. */
 export const IDLE_STREAMS: Stream[] = STREAMS.map((s) => ({ ...s, live: false }));
@@ -86,8 +86,11 @@ const bug = (s: Series) => {
   return { home: s.home, away: s.away, score: s.score };
 };
 
+/** The pictures' manager has a week: a panel, never none. */
+type WithPanel = { panel: Panel };
+
 /** A series live: T1 1–0 DK, game 2 (`1440.png`). */
-export const LIVE_NOW: Omit<LiveNowProps, "picker"> = {
+export const LIVE_NOW: Omit<LiveNowProps, "picker"> & WithPanel = {
   account: SIGNED_IN,
   bug: { ...bug(LIVE_SERIES), game: LIVE_SERIES.liveGame ?? 1, bestOf: BEST_OF, stage: STAGE },
   panel: {
@@ -100,10 +103,10 @@ export const LIVE_NOW: Omit<LiveNowProps, "picker"> = {
 
 /** The live feed down at the same moment: every point stays at the last reading, under Not final,
  *  until the final points land (spec/11, Live). */
-export const LIVE_DOWN: Omit<LiveDownProps, "picker"> = LIVE_NOW;
+export const LIVE_DOWN: Omit<LiveDownProps, "picker"> & WithPanel = LIVE_NOW;
 
 /** Nothing live: Sunday morning before KRX v BRO; Saturday's T1 2–0 DK final (`1440-idle.png`). */
-export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> = {
+export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> & WithPanel = {
   account: SIGNED_IN,
   next: {
     home: NEXT_SERIES.home,

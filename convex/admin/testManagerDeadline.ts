@@ -4,7 +4,8 @@
 // skipped: his transfers with the odd −6, then a buff now and then, then his lineup and Captain. His
 // decisions are his style's (testManagers.ts), seeded by his number and the gameweek. A save the rules
 // refuse raises an admin alert, never a silent gap, saying what of his week was saved before it, and
-// the rest carry on.
+// the rest carry on. One testing an edge (spec/15, Test managers) plays it too: gone quiet makes no week
+// from `EDGES.quietFrom`, and the rest are testManagerEdges.ts's.
 import { ConvexError, v, type Infer } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -26,10 +27,11 @@ import { teamCodesOf } from "../world/teams";
 import type { NewAlert } from "./alertKinds";
 import { raiseAlerts } from "./alerts";
 import { now } from "./clock";
-import { testManagerNumber } from "./testManagerRoll";
+import { beSocial, breakRules, EDGES, lateAt } from "./testManagerEdges";
+import { edgeOf, testManagerNumber } from "./testManagerRoll";
 import { twinSeeds } from "./testManagerLeagueStore";
 import { testManagersIn } from "./testManagerStore";
-import { testManagerWeek, type TestManagerHabits } from "./testManagers";
+import { overBudgetTransfer, testManagerWeek, type TestManagerEdge, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
 
 const HABITS: TestManagerHabits = testManagerData.habits;
@@ -76,17 +78,20 @@ export const playTestManagers = internalMutation({
     const week = await weekOf(ctx, { at, season, competition, zone, gameweeks, gameweek }, form);
     const twins = await twinSeeds(ctx, season._id);
     let made = 0;
-    const refusals: NewAlert[] = [];
+    const alerts: NewAlert[] = [];
     for (const entry of page.page) {
       const manager = (await ctx.db.get(entry.manager))!;
       // A test manager picked his first gameweek's squad as he signed up.
       if (manager.testStyle === undefined || entry.firstGameweek >= gameweek.number) continue;
+      // A twin makes his source's choices, his edge too, so the two stay tied.
       const seed = twins.get(manager.account) ?? testManagerNumber(manager.account);
-      const refused = await makeWeek(ctx, { entry, manager, seed, favourite: codes.get(entry.favouriteTeam), week });
+      const edge = edgeOf(seed, EDGES.cycle);
+      if (edge === "goneQuiet" && gameweek.number >= EDGES.quietFrom) continue;
+      const refused = await makeWeek(ctx, { entry, manager, seed, edge, favourite: codes.get(entry.favouriteTeam), week }, alerts);
       if (refused === null) made++;
-      else refusals.push({ kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account], season: season._id });
+      else alerts.push({ kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account], season: season._id });
     }
-    await raiseAlerts(ctx, refusals, competition);
+    await raiseAlerts(ctx, alerts, competition);
     if (!page.isDone) {
       await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id, cursor: page.continueCursor, gameweek: gameweek.number, form, then });
     } else await ctx.scheduler.runAfter(0, internal.admin.testManagerLeagueStore.playTestManagerLeagues, { season: season._id, gameweek: gameweek.number, then });
@@ -139,9 +144,11 @@ async function weekOf(ctx: QueryCtx, at: SeasonAt, form: Infer<typeof formArg>) 
   const { season, gameweek } = at;
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
   const { settings } = gameweek.runsUnder;
+  const rules = weekRules(gameweek);
   return {
     ...at,
-    squadSettings: weekRules(gameweek).squad,
+    squadSettings: rules.squad,
+    raise: rules.raise,
     budget: settings.budget,
     autoFillGap: settings.autoFillGap,
     roster,
@@ -153,28 +160,40 @@ async function weekOf(ctx: QueryCtx, at: SeasonAt, form: Infer<typeof formArg>) 
 
 type Week = Awaited<ReturnType<typeof weekOf>>;
 
-/** One test manager's week, saved: null when every save went through, else why one was refused. */
+/** One test manager's week, saved: null when every save went through, else why one was refused. His
+ *  edge's own alerts go on `alerts`. */
 async function makeWeek(
   ctx: MutationCtx,
-  { entry, manager, seed, favourite, week }: { entry: Doc<"entries">; manager: Doc<"managers">; seed: number; favourite: string | undefined; week: Week },
+  { entry, manager, seed, edge, favourite, week }: { entry: Doc<"entries">; manager: Doc<"managers">; seed: number; edge: TestManagerEdge | undefined; favourite: string | undefined; week: Week },
+  alerts: NewAlert[],
 ): Promise<string | null> {
   const { at, season, competition, zone, gameweeks, gameweek } = week;
   const stored = await storedWeek(ctx, entry._id, gameweeks, gameweek.number);
   const window = transferWeek(gameweeks, gameweek, await teamFrom(ctx, entry._id, gameweeks, gameweek.number), zone);
   const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id), window);
   const { free } = await transfersAt(ctx, gameweeks, entry, gameweek.number, zone);
+  // No team in a new split: he picks a whole one, as he did signing up (spec/03). Each pick on
+  // the team the roster lists him with now, as a manager's own saves read him.
+  const squad = stored && onRoster(stored.squad, week.roster);
+  const buyPrices = stored?.buyPrices ?? new Map();
   const decisions = testManagerWeek(
-    { style: manager.testStyle!, teamId: favourite },
-    // No team in a new split: he picks a whole one, as he did signing up (spec/03). Each pick on
-    // the team the roster lists him with now, as a manager's own saves read him.
-    { squad: stored && onRoster(stored.squad, week.roster), bank: entry.bank ?? 0, buyPrices: stored?.buyPrices ?? new Map(), free, buffPlays: buffs.plays },
+    { style: manager.testStyle!, teamId: favourite, edge },
+    { squad, bank: entry.bank ?? 0, buyPrices, free, buffPlays: buffs.plays },
     { ...week, budget: entry.bank === null ? null : week.budget, gameweek: buffs.gameweek, buffs: buffs.buffs },
     HABITS,
     seeded((seed + 1) * WEEK_SEED + gameweek.number),
   );
+  // The edges' own rolls, apart from his week's.
+  const edgeRandom = seeded(-((seed + 1) * WEEK_SEED + gameweek.number));
 
-  const saver = { account: manager.account, at, season, competition };
+  const saver = { account: manager.account, at: edge === "latePanicker" ? lateAt(at, gameweek.deadline, edgeRandom) : at, season, competition };
   const saving = { gameweek: gameweek.number };
+  if (edge === "ruleBreaker") {
+    const overBudget = squad && overBudgetTransfer(squad, entry.bank, buyPrices, week, week.raise);
+    const lineup = { squad: decisions.squad, ...decisions.armband };
+    alerts.push(...(await breakRules(ctx, { saver, name: manager.name ?? manager.account, gameweek: gameweek.number, deadline: gameweek.deadline, lineup, overBudget })));
+  }
+  if (edge === "social") alerts.push(...(await beSocial(ctx, { sender: { manager, entry }, seed, gameweek: gameweek.number, competition, random: edgeRandom })));
   // Each save stands on its own, as a manager's do: a refused one leaves the earlier ones saved, and the alert says which.
   const saved: string[] = [];
   const play = async () => {

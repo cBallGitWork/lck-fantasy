@@ -30,11 +30,11 @@ export const pickTeamSaves = (saveTeam: (args: SaveTeamArgs) => Promise<unknown>
 export function ServerPickTeam({ view, swapping, onView }: { view: PickView; swapping?: string; onView: (view: PickView) => void }) {
   const { save, kept, logIn } = useLogInToSave("pickTeam", pickTeamSaves(useMutation(api.squads.weekStore.saveTeam)));
   const news = useNewsList();
-  if (news === undefined) return <LoadingPage page="pickTeam" />;
   return (
     <>
       <MyWeek page="pickTeam">
         {({ week, market, schedule, stats, now, zone }) => {
+          if (news === undefined) return <LoadingPage page="pickTeam" />;
           const team = teamOf(week);
           return (
             <PickTeamPage

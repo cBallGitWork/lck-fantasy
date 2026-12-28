@@ -52,7 +52,8 @@ export function NewsTab({ rosters, schedule, news, zone, onSetNews, onClearNews 
   };
   const now = schedule?.simNow ?? opened;
   const series = picked && schedule ? rowsOf(schedule).filter((one) => one.teams.includes(picked.teamId) && one.score === null && one.startsAt > now) : [];
-  const seriesSaid = ({ teams, startsAt }: { teams: readonly string[]; startsAt: number }) => `${simMoment(startsAt, zone)} ${faceOff(teams[0]!, teams[1]!)}`;
+  /** A flag against a series, as the form and the list say it: `Not starting: Wed 3 Feb 8:00am HLE v T1`. */
+  const flagSaid = ({ teams, startsAt }: { teams: readonly string[]; startsAt: number }) => WORDS.notStartingFor(`${simMoment(startsAt, zone)} ${faceOff(teams[0]!, teams[1]!)}`);
   // Picking someone with news, or pressing Edit on it, fills the form with what is kept.
   const choose = (chosen: string) => {
     const one = kept.find((other) => other.key === chosen);
@@ -83,8 +84,8 @@ export function NewsTab({ rosters, schedule, news, zone, onSetNews, onClearNews 
   const keptFlag = kept.find((one) => one.key === key)?.flag;
   const flagOptions = [
     { value: NO_FLAG, label: WORDS.noFlag },
-    ...series.map((one) => ({ value: String(one.startsAt), label: WORDS.notStartingFor(seriesSaid(one)) })),
-    ...(keptFlag && !series.some((one) => one.startsAt === keptFlag.startsAt) ? [{ value: String(keptFlag.startsAt), label: WORDS.notStartingFor(seriesSaid(keptFlag)) }] : []),
+    ...series.map((one) => ({ value: String(one.startsAt), label: flagSaid(one) })),
+    ...(keptFlag && !series.some((one) => one.startsAt === keptFlag.startsAt) ? [{ value: String(keptFlag.startsAt), label: flagSaid(keptFlag) }] : []),
   ];
   return (
     <section className="admin__sim">
@@ -107,7 +108,7 @@ export function NewsTab({ rosters, schedule, news, zone, onSetNews, onClearNews 
           columns={[
             { key: "who", head: JOBS.player, cell: (one) => nameOf(one.pick) },
             { key: "line", head: WORDS.newsLine, cell: (one) => one.line },
-            { key: "flag", head: WORDS.newsFlag, className: "quiet", cell: (one) => (one.flag ? WORDS.notStartingFor(seriesSaid(one.flag)) : WORDS.noFlag) },
+            { key: "flag", head: WORDS.newsFlag, className: "quiet", cell: (one) => (one.flag ? flagSaid(one.flag) : WORDS.noFlag) },
             {
               key: "edit",
               cell: (one) => (

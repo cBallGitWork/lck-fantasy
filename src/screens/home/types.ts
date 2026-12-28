@@ -132,8 +132,11 @@ export interface HomeShared {
   deadline: HomeDeadline | null;
   /** The week's series, as Points' panel. */
   series: { week: number; rows: SeriesRow[] };
-  /** Null until the server keeps who follows whom (#764). */
+  /** Null with no finished series to list. */
   following: HomeFollowing | null;
+  followsNoOne: boolean;
+  /** How many managers wait for your yes to follow you. */
+  requests: number;
   /** Empty with nothing counted, and between the splits. */
   managers: ManagersWeek[];
   /** Null before the team's first deadline. */

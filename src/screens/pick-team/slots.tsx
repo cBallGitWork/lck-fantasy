@@ -49,14 +49,15 @@ export function Starters(props: ViewProps) {
   );
 }
 
-/** The bench under the starters (What binds 7): the same slot laid on its side, 1 coming on first. */
-export function Bench(props: ViewProps) {
+/** The two on the bench, in order: Slots view's, and Rift view's on a phone. */
+export function BenchSlots(props: ViewProps) {
   const stateOf = slotState(props);
-  return (
-    <BenchStrip>
-      {BENCH_SLOTS.map((slot, i) => (
-        <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} stateOf={stateOf} />
-      ))}
-    </BenchStrip>
-  );
+  return BENCH_SLOTS.map((slot, i) => <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} stateOf={stateOf} />);
 }
+
+/** The bench under the starters (What binds 7): the same slot laid on its side, 1 coming on first. */
+export const Bench = (props: ViewProps) => (
+  <BenchStrip>
+    <BenchSlots {...props} />
+  </BenchStrip>
+);

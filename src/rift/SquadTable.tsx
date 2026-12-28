@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CARD_WORDS, Crest, cx, DOT, emptySaid, firstClick, formatWon, HEADS, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, Warning } from "../parts";
+import { benchPlays, CARD_WORDS, Crest, cx, emptySaid, firstClick, formatWon, HEADS, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, Warning } from "../parts";
 import { RoleIcon } from "./RoleIcon";
 import { isBench, type PersonRole, type SquadSlot } from "./roles";
 import { slotWords } from "./slotWords";
@@ -18,7 +18,7 @@ function Place({ slot, benchOrder, plays }: RowSlot & { plays: PersonRole }) {
   return (
     <span className="squad-table__place">
       {icon}
-      <span>{benchOrder === undefined ? role : `${benchOrder}${DOT}${role}`}</span>
+      <span>{benchOrder === undefined ? role : benchPlays(benchOrder, role)}</span>
     </span>
   );
 }

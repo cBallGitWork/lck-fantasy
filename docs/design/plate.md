@@ -146,7 +146,8 @@ From Home ([approved/home/](approved/home/README.md)):
   one row of equal columns, a rule between two, no gap before Flex and Coach; the team's bar beside its
   code over the name, with no crest of his own; then, straight under, the bench's one strip, its name and
   its two players. Transfers and Pick your squad, with a player list beside the squad, are a list on a
-  desk, a row a player in the player list's columns (Craig, 26 and 28 Dec 2026). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip. Beside a
+  desk, a row a player in the player list's columns (Craig, 26 and 28 Dec 2026). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip, its
+  two the starters' own row with their order by the role, `1 · Mid`, in Rift view too (Craig, 28 Dec 2026). Beside a
   card the slots are smaller, and each page keeps its own facts under the name.
 - **The bench row.**
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its

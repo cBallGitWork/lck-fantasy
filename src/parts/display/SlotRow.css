@@ -64,7 +64,7 @@
   .slot-bench__rows > :nth-child(n) {
     border-left: 0;
   }
-  .slot-bench__rows > .starter-slot--bench:nth-child(n) {
+  .slot-bench__rows .starter-slot--bench:nth-child(n) {
     border-top: var(--m-rule) solid var(--rule);
   }
 }

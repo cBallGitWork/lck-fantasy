@@ -149,6 +149,7 @@ export {
   DIVISION_NUMERAL,
   emptySaid,
   DOT,
+  benchPlays,
   flexAs,
   eoOf,
   faceOff,

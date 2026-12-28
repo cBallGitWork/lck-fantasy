@@ -218,8 +218,6 @@ export const measure = {
   /** The warning bar's triangle, and its box on a phone. */
   warningSign: 28,
   warningBoxPhone: 38,
-  /** A bench row's role column on a phone, so the tiles line up. */
-  benchRolePhone: 88,
   /** A row with a big figure (`Free transfers`), and on a phone. */
   figureRow: 50,
   figureRowPhone: 46,

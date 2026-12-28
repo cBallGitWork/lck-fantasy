@@ -20,7 +20,7 @@ import {
   removeFromPrivateLeagueFor,
   renamePrivateLeagueFor,
 } from "./privateLeagues";
-import { builtTable, leaguesWithSizes, membersOf } from "./rows";
+import { builtTable, keptRow, leaguesWithSizes, membersOf } from "./rows";
 import { tabKey } from "./tabs";
 import type { WrongCode } from "./wrongCodes";
 
@@ -124,15 +124,9 @@ export const membersOffTable = query({
     const league = await ctx.db.get(leagueId);
     if (mine === null || league === null || league.kind !== "private" || league.maker !== mine.entry._id) return [];
     const built = await builtTable(ctx, league._id, tabKey(split, undefined));
-    const onTable = async (entry: Id<"entries">) =>
-      built !== null &&
-      (await ctx.db
-        .query("leagueRows")
-        .withIndex("by_entry", (q) => q.eq("league", league._id).eq("tab", built.tab).eq("build", built.build).eq("entry", entry))
-        .unique()) !== null;
     const off: OffTable[] = [];
     for (const { entry: id } of await membersOf(ctx, league._id)) {
-      if (id === mine.entry._id || (await onTable(id))) continue;
+      if (id === mine.entry._id || (built !== null && (await keptRow(ctx, built, id)) !== null)) continue;
       const entry = await ctx.db.get(id);
       if (entry === null) throw new Error(`League ${league._id} holds entry ${id}, which isn't stored.`);
       const manager = await ctx.db.get(entry.manager);

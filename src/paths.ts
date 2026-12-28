@@ -218,6 +218,12 @@ export const SWAP_SEARCH = "swap";
 /** Pick Team with a player tapped and those he can swap with lit, as the player card's Swap with bench opens it (spec/12). */
 export const pickTeamSwapping = (id: string) => `${PATHS.pickTeam}?${SWAP_SEARCH}=${encodeURIComponent(id)}`;
 
+/** The search key Pick Team opens with a player made Captain, unsaved, under: `/pick-team?captain=faker`. */
+export const CAPTAIN_SEARCH = "captain";
+
+/** Pick Team with a starter made Captain in the draft, as the player card's Make Captain opens it (spec/04). */
+export const pickTeamCaptaining = (id: string) => `${PATHS.pickTeam}?${CAPTAIN_SEARCH}=${encodeURIComponent(id)}`;
+
 /** A league's page. */
 export const leagueGo = (id: string): Go => ({ to: PATHS.league, params: { leagueId: id } });
 

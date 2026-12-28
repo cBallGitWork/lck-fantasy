@@ -223,9 +223,9 @@ export function biggestMultikill(killTimes: readonly (number | null)[]): number 
   return biggest >= 2 ? biggest : 0;
 }
 
-/** The game's length so far: its first frame with gold to its last. */
-export function liveLengthSeconds(reading: LiveReading): number {
-  return reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / MS_PER_SECOND);
+/** The game's length so far: its first frame with gold to its last, pauses left out, as the game clock counts it. */
+export function liveLengthSeconds({ startedAt, lastFrameAt, pausedMs = 0 }: LiveReading): number {
+  return startedAt === null ? 0 : Math.round((lastFrameAt - startedAt - pausedMs) / MS_PER_SECOND);
 }
 
 /** A player's live stats in the scoring's shape. Gold lead at 15 is against the other team's

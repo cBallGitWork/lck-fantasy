@@ -43,11 +43,14 @@
 .live__tile {
   grid-area: tile;
 }
-/* The Captain's C on the tile's corner, a ring of the keyline holding it off the shirt. */
-.live__c {
+/* The Captain's C on the tile's corner, a ring of the keyline holding it off the shirt: its hover holds the place. */
+.live__c-at {
   position: absolute;
   top: var(--s-1);
   right: var(--s-1);
+  display: flex;
+}
+.live__c {
   box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
 }
 /* The icon is the Rift's own drawing: its box sizes it. */

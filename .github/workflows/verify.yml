@@ -1,6 +1,8 @@
-# The local gate, on every pull request and on main: `verify` runs `npm run verify` (the doc and hook checks, lint,
-# types and tests) and actionlint over the workflows, and `build` makes the production bundle, so a break shows here
-# before Vercel. The `main` ruleset requires `verify` (docs/PIPELINE.md).
+# The local gate (`npm run verify`), on every pull request and on main, split into jobs that run side by side: `checks`
+# runs `npm run checks` (the doc and hook checks, lint and types) and actionlint over the workflows, `unit` runs
+# `npm test` in parts, and `build` makes the production bundle, so a break shows here before Vercel. `verify` is the
+# one result for `checks` and `unit`, and the `main` ruleset requires it (docs/PIPELINE.md). Split on 28 Dec 2026: as
+# one job it took 6 to 10 minutes, and 8 of 23 runs were stopped at the 10-minute limit with no test failing.
 # Actions pinned to the SHAs claude-build.yml uses.
 name: verify
 
@@ -24,9 +26,10 @@ env:
   ACTIONLINT_VERSION: 1.7.12
   ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  # its linux_amd64 tarball
   SHELLCHECK_OPTS: --severity=warning
+  UNIT_PARTS: 3  # keep in step with `unit`'s `part` matrix below
 
 jobs:
-  verify:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,10 +39,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version-file: .nvmrc
+          cache: npm
       # the hook checks run on the runner's own bash, python3, git and jq: say which
       - run: bash --version | head -1 && python3 --version && git --version && jq --version
       - run: npm ci
-      - run: npm run verify
+      - run: npm run checks
       # the metered API key is out of every workflow (claude-build.yml's header): builds bill the subscription only
       - name: No workflow reads the metered API key
         run: |
@@ -63,8 +67,44 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version-file: .nvmrc
+          cache: npm
       - run: npm ci
       - run: npm run build
+
+  # `npm test` split across runners by vitest's own shards, so every test file runs in exactly one part
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0  # as `checks` has it: a test may read git history
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --shard=${{ matrix.part }}/${{ env.UNIT_PARTS }}
+
+  # the one result the ruleset requires for the two above: red unless every one of them passed. A part stopped at its
+  # limit is red here too, where the lead sees it and starts a fix round (it reads a failed `verify`, not a cancelled one)
+  verify:
+    needs: [checks, unit]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || { echo "::error::a job verify waits on ended $r"; exit 1; }
+          done
 
   # `smoke` (the app loaded in a browser) goes here. Add it to the `main` ruleset's required checks then
   # (docs/PIPELINE.md).

@@ -1,7 +1,6 @@
 // The server's reads as the coach card (#891): any priced coach's own figures, by his team's code. Pure, so it is
 // tested without a deployment. The server keeps no past seasons, legal name or the week's transfers, so the card
 // leaves them out; the series lines' points are their count by their value.
-import { pickKey } from "../../../convex/squads/squad";
 import { PERSON_ROLES } from "../../rift";
 import { coachSeriesLoss, coachSeriesWin, comingRowsOf, headOf, heldKeys, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";
 import { clockOf, wordsOf } from "../../server/games";
@@ -12,7 +11,7 @@ import { coachesOf } from "./words";
 
 /** This week's series of his team's, each game with the lines it scored. */
 function thisWeekOf({ week, schedule, pick, zone }: CardReads): CoachWeek {
-  const { rows, total } = weekRowsOf(week, pick.teamId, pickKey(pick), zone);
+  const { rows, total } = weekRowsOf(week, schedule.gameweek, pick, zone);
   return {
     week: schedule.gameweek,
     total,
@@ -44,7 +43,7 @@ export function coachCardOf(reads: CardReads): CoachCardData {
   const { stats, schedule, pick, news, now, zone } = reads;
   const head = headOf(stats, pick);
   const played = playedRowsOf({ ...reads, coach: true }, zone);
-  const coming = comingRowsOf(schedule, pick.teamId, now, zone);
+  const coming = comingRowsOf(schedule, pick, now, zone);
   const line = newsLine(news, pick);
   return {
     team: head.team,

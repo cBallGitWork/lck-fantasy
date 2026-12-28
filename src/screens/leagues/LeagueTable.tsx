@@ -6,8 +6,8 @@ import "./LeagueHead.css";
 import { CalendarMark } from "./Marks";
 import { Pager } from "./Pager";
 import { QuietKey } from "./QuietKey";
-import { COLUMN, Standings, TABLE, type Removing } from "./Standings";
-import type { CompetitionTabs, LeagueView, StandingRow, Standings as StandingsData, TableTab } from "./types";
+import { COLUMN, OffTable, Standings, TABLE, type Removing } from "./Standings";
+import type { CompetitionTabs, LeagueView, OffTableMember, Removable, Standings as StandingsData, TableTab } from "./types";
 import { nameCount, seasonLine, weekStartsOn, WORDS } from "./words";
 
 /** A table on its way, or one that didn't come (plate.md, States). */
@@ -35,7 +35,7 @@ export interface LeagueActions {
   onCopyLink: () => Promise<boolean>;
   onRename: (name: string) => void;
   /** A manager picked to remove: the confirm opens. */
-  onRemove: (row: StandingRow) => void;
+  onRemove: (manager: Removable) => void;
   onDelete: () => void;
   onLeave: () => void;
 }
@@ -102,16 +102,21 @@ export function TableBody({
   onFindMe,
   tiered = false,
   removing,
-}: { league: LeagueView; tiered?: boolean; removing?: Removing } & Omit<TableProps, "competition" | "tab" | "onTab">) {
+  offTable = [],
+}: { league: LeagueView; tiered?: boolean; removing?: Removing; offTable?: readonly OffTableMember[] } & Omit<TableProps, "competition" | "tab" | "onTab">) {
   if (status === "loading") return <LoadingTable week={league.week} deadlinePassed={league.deadlinePassed} />;
   if (status === "error") return <ErrorState title={WORDS.tableFailed} line={WORDS.checkConnection} onRetry={onRetry} centre />;
+  // While the maker removes, a member with no row yet is listed under the table, or in its place before there is one (#1055).
+  const off = removing && offTable.length > 0 && <OffTable members={offTable} removing={removing} />;
   if (!table) {
+    if (off) return off;
     const starts = league.startsOn;
     return starts ? <Empty title={WORDS.noTable} line={weekStartsOn(starts.week, starts.starts)} mark={<CalendarMark />} centre /> : <Empty title={WORDS.noTable} centre />;
   }
   return (
     <>
       <Standings table={table} week={league.week} deadlinePassed={league.deadlinePassed} tiered={tiered} removing={removing} />
+      {off}
       {table.pages > 1 && <Pager pages={table.pages} page={page} onPage={onPage} onFindMe={onFindMe} />}
     </>
   );
@@ -146,12 +151,15 @@ export function LeagueTable({
   actions,
   startMode = "idle",
   picked,
+  offTable,
   ...table
 }: {
   league: Exclude<LeagueView, { kind: "overall" }>;
   /** The longest name Rename takes. */
   nameMax: number;
   actions: LeagueActions;
+  /** For the maker: the members with no row on this table yet, whom Remove a manager reaches too. */
+  offTable?: readonly OffTableMember[];
   /** What the maker is doing as it opens (the pictures' admin, rename and remove-pick). */
   startMode?: MakerMode;
   /** The manager picked to remove, filled behind the confirm. */
@@ -203,7 +211,7 @@ export function LeagueTable({
       tabs={<WhichTable {...table} />}
       keys={keys}
     >
-      <TableBody league={league} removing={mode === "removing" ? { onPick: actions.onRemove, picked } : undefined} {...table} />
+      <TableBody league={league} removing={mode === "removing" ? { onPick: actions.onRemove, picked } : undefined} offTable={offTable} {...table} />
     </LeaguePanel>
   );
 }

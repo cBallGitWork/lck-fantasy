@@ -10,7 +10,8 @@ import { now } from "../admin/clock";
 import { deadlinePassed, gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { entryOf, signedInAccount } from "../signIn/store";
-import { findSeason, seasonArgs } from "../world/season";
+import { pickKey } from "../squads/squad";
+import { findSeason, marketAt, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { teamCodeOf } from "./page";
 import { groupOf, legendOf } from "./overallGroups";
@@ -203,12 +204,13 @@ export const weekCaptains = query({
     if (season === undefined) return null;
     const gameweeks = await gameweeksOf(ctx, season);
     if (!deadlinePassed(gameweekIn(gameweeks, season, gameweek).deadline, await now(ctx))) return null;
+    const { roster } = await marketAt(ctx, season, gameweek);
     const read = await Promise.all(
       entries.map(async (id): Promise<EntryCaptains[]> => {
         const entry = await ctx.db.get(id);
         if (entry === null || entry.season !== season) return [];
         const captains = await captainsOf(ctx, entry, gameweeks, gameweek);
-        return [{ entry: id, captains: (captains ?? []).map((pick) => ({ team: pick.teamId, name: pick.id })) }];
+        return [{ entry: id, captains: (captains ?? []).map((pick) => ({ team: roster.get(pickKey(pick))?.teamId ?? pick.teamId, name: pick.id })) }];
       }),
     );
     return read.flat();

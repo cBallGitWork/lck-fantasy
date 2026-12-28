@@ -1,10 +1,11 @@
 import { describe, expect, test } from "vitest";
+import type { StatsPick } from "../../convex/gameweeks/weekStats";
 import { coachCardOf } from "../screens/coach-card/server";
 import { captainWeekOf, playerCardOf } from "../screens/player-card/server";
 import { FIGURES, GAMES, MY_WEEK } from "../testing/playedWeek";
 import { headOf, pickAt, placeIn } from "./card";
-import { BDD, CHOVY, FAKER, firstWeekWithoutLinePoints, M, reads, SCHEDULE, STATS, stored, T1_COACH, WEEK, ZEUS } from "./card.fixture";
-import { shownWeek } from "./liveWeek";
+import { BDD, CHOVY, FAKER, firstWeekWithoutLinePoints, HOUR, M, reads, SCHEDULE, series, START, STATS, stored, T1_COACH, WEEK, ZEUS } from "./card.fixture";
+import { shownWeek, type ShownWeek } from "./liveWeek";
 import type { ServerWeek } from "./week";
 
 describe("a card's address names one person (spec/12)", () => {
@@ -113,6 +114,36 @@ describe("the player card off the server (#891)", () => {
   test("a week stored before line points were leaves every line's points none, never a part-season", () => {
     const lines = playerCardOf(reads({ stats: firstWeekWithoutLinePoints(STATS) })).season.lines;
     expect(lines.map((one) => one.points)).toEqual(lines.map(() => null));
+  });
+});
+
+// #1076: Zeus plays week 3 for Hanwha Life, and an admin moves him to T1 from week 4.
+describe("the card of a player who has moved team with his old team's week still being played", () => {
+  const moved: StatsPick = { ...ZEUS, playedFor: [{ gameweek: 3, team: "HLE" }] };
+  const his = (team: string) => ({ key: "player:Zeus", team, points: 22, games: [{ game: 1, points: 22, counted: true, lines: [], lengthSeconds: 1800, won: true, player: { role: "top" as const, champion: "Jax", kda: [9, 0, 4] as [number, number, number], multikill: 1 } }] });
+  const played = (team: string): ShownWeek["series"][number] => ({ ...WEEK.series[0]!, id: "s5" as ShownWeek["series"][number]["id"], teams: ["GEN", "HLE"], score: [0, 2], state: "notFinal", picks: [his(team)] });
+  const schedule = { ...SCHEDULE, series: [...SCHEDULE.series, series("s6", 3, START + 360 * HOUR, ["KT", "HLE"], null), series("s7", 3, START + 361 * HOUR, ["GEN", "T1"], null)] };
+  const week: ShownWeek = { ...WEEK, series: [...WEEK.series, played("HLE")], toCome: [{ id: "s6", startsAt: START + 360 * HOUR, teams: ["KT", "HLE"] }, { id: "s7", startsAt: START + 361 * HOUR, teams: ["GEN", "T1"] }] };
+  const card = playerCardOf(reads({ pick: moved, schedule, week }));
+
+  test("This week holds the series he scored in and his old team's to come, none of his new team's", () => {
+    expect(card.team).toBe("T1");
+    expect(card.thisWeek?.total).toBe(22);
+    expect(card.thisWeek?.series).toMatchObject([
+      { id: "s5", opponent: "GEN", score: [2, 0], state: "final", games: [{ points: 22 }] },
+      { id: "s6", opponent: "KT", state: "upcoming" },
+    ]);
+  });
+
+  test("Last 3 and History hold the series he played alone, and Next 3 his new team's from the week he joins", () => {
+    expect(card.past).toMatchObject([{ id: "s5", opponent: "GEN", score: [2, 0], games: 1, points: 22, live: true }]);
+    expect(card.history?.rows.map(({ id }) => id)).toEqual(["s5"]);
+    expect(card.next).toMatchObject([{ id: "s6", week: 3, opponent: "KT" }, { id: "s4", week: 4, opponent: "HLE" }]);
+  });
+
+  test("a series he has points in counts whichever team he played it for, before an admin has moved him", () => {
+    const early = playerCardOf(reads({ pick: ZEUS, week: { ...WEEK, series: [played("HLE")] } }));
+    expect(early.thisWeek).toMatchObject({ total: 22, series: [{ id: "s5", opponent: "GEN", score: [2, 0] }] });
   });
 });
 

@@ -91,8 +91,8 @@
 }
 
 /* The work area, under a heavy rule the page's width (What binds 1): the money, the starters and the bench at the
-   left; at the right, past a thin rule, the list's column from the top of the body: nearly half the page, less where that would
-   squeeze the seven slots, and past the squad's widest all the rest. In a window with no room for both the lineup folds. The two end level: the list's rows scroll in what the left column leaves them. */
+   left; at the right, past a thin rule, the list's column from the top of the body: nearly half the page, and past the
+   squad's widest all the rest, as on Transfers. The two end level: the list's rows scroll in what the left column leaves them. */
 .pick-team-signed-out__work {
   display: flex;
   align-items: stretch;
@@ -104,15 +104,13 @@
 .pick-team-signed-out__stage {
   flex: 1 1 0;
   min-width: 0;
+  container-type: inline-size;
 }
 .pick-team-signed-out__side {
   display: flex;
   flex: none;
   flex-direction: column;
-  width: max(
-    min(46%, calc(100% - var(--s-5) - var(--m-door-seven) + clamp(0rem, calc((var(--m-door-list) + var(--s-5) + var(--m-door-seven) - 100%) * 999), 100%))),
-    calc(100% - var(--s-5) - var(--m-transfers-stage))
-  );
+  width: max(46%, calc(100% - var(--s-5) - var(--m-transfers-stage)));
   min-width: 0;
   padding-left: var(--s-5);
   border-left: var(--m-rule) solid var(--rule);
@@ -180,7 +178,7 @@
   margin-top: var(--s-3);
   border-top: var(--m-rule) solid var(--rule);
 }
-/* The money (What binds 4 and 5): a row of big figures, a thin rule between two; at its end Reset and Auto-fill. */
+/* The money (What binds 4 and 5): a row of big figures, a step smaller beside a narrow squad, a thin rule between two; at its end Reset and Auto-fill. */
 .pick-team-signed-out__money {
   display: flex;
   flex-wrap: wrap;
@@ -193,8 +191,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-  margin-right: var(--s-5);
-  padding-right: var(--s-5);
+  margin-right: var(--s-4);
+  padding-right: var(--s-4);
   border-right: var(--m-rule) solid var(--rule);
   white-space: nowrap;
 }
@@ -212,7 +210,7 @@
   display: flex;
   align-items: baseline;
   font-family: var(--font-display);
-  font-size: var(--size-mark);
+  font-size: clamp(var(--size-head), calc((100cqw - var(--m-squad-close)) * 999), var(--size-mark));
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
   letter-spacing: var(--track-head);
@@ -234,8 +232,10 @@
   font-size: var(--size-head);
   letter-spacing: 0;
 }
+/* The crest stands past the line, so the three labels stay level. */
 .pick-team-signed-out__cap-crest {
   display: flex;
+  margin-block: calc(-1 * var(--s-1));
 }
 .pick-team-signed-out__keys {
   display: flex;
@@ -248,7 +248,7 @@
   align-self: stretch;
 }
 
-/* The starters and the bench (What binds 6) are the shared row and strip (SlotRow.css), a little under the money. */
+/* The starters and the bench (What binds 6) are the shared list (SquadTable.css), on a phone the shared rows (SlotRow.css), a little under the money. */
 .pick-team-signed-out__lineup {
   margin-top: var(--s-4);
 }

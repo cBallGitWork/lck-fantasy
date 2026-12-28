@@ -55,6 +55,8 @@ export interface ProfilePick extends ProfilePlayer {
   mark?: Mark;
   /** The week's points, Captain's ×1.5 in; absent when he didn't play. */
   points?: number;
+  /** He came on in a final week, or went off for the one who did: the swap mark, as Points'. */
+  autoSub?: true;
   /** A Captain's own points, before his multiplier: the sum beside his points, `17 × 1.5`. */
   own?: number;
   /** That multiplier, where the week's own is known; else the season's for the buff played. */

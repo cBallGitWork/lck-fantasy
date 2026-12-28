@@ -47,8 +47,9 @@ export const pricedPick = {
   handle: v.optional(v.string()),
 };
 
-/** A price row's marks (spec/02): an academy player, his floor the academy price; who stored it, unset for the season file's. */
-const priceRowFlags = { academy: v.optional(v.boolean()), setBy: v.optional(v.union(v.literal("move"), v.literal("admin"))) };
+/** A price row's marks (spec/02): an academy player, his floor the academy price; who stored it, unset for the season file's;
+ *  `weeklyMove` where an admin has since moved the player's team on a row a weekly move stored, so its price is still that move's. */
+const priceRowFlags = { academy: v.optional(v.boolean()), setBy: v.optional(v.union(v.literal("move"), v.literal("admin"))), weeklyMove: v.optional(v.literal(true)) };
 
 /** The most points a manager has in a gameweek, and whose; null before anyone has scored. */
 export const highest = v.union(v.object({ entry: v.id("entries"), points: v.number() }), v.null());

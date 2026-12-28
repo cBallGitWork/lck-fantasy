@@ -133,6 +133,12 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
         { entry: craig, captains: [{ team: "T1", name: "Faker" }, { team: "T1", name: "Peyz" }] },
         { entry: sam, captains: [{ team: "T1", name: "Faker" }] },
       ]);
+      // Moved to Gen.G from gameweek 3 with neither squad saved since, he is Gen.G's in the column (#1076).
+      await t.run(async (ctx) => {
+        const { season, role, handle, won } = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Faker")!;
+        await ctx.db.insert("prices", { season, fromGameweek: 3, team: "GEN", role, handle, won, setBy: "admin" });
+      });
+      expect((await read())![1]).toEqual({ entry: sam, captains: [{ team: "GEN", name: "Faker" }] });
     });
 
     test("more than a page of managers at once is refused", async () => {

@@ -6,6 +6,8 @@ What [Pick Team](../pick-team/) and [Transfers](../transfers/) show from the end
 
 **Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The empty squad is the same row and strip. The pictures are from before it.
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): on Pick Team and Transfers the season and the next split each stand on a band, as `Team` does ([plate.md](../../plate.md), Parts). The pictures are from before it.
+
 | File | Shows |
 |---|---|
 | `1440.png`, `page.html` | Pick Team, the LCK, Split 1 over |
@@ -68,5 +70,5 @@ What [Pick Team](../pick-team/) and [Transfers](../transfers/) show from the end
 2. **Head:** `Split 1 is over` is the page's name; there is no `Pick your squad`. At the right, on the backdrop, `Picking opens` (never `Transfers open`, as a visitor has nobody to transfer), its date and time, and the countdown. With no dates yet, `LCK 2027` stands there alone.
 3. **Your team** comes first and can be chosen: the crest chosen has the ink line under it. The browser keeps the choice for sign-up.
 4. **One row under it:** `LCK 2027 Split 2`, `First deadline` and its date. Only the first deadline. Left out with no dates yet.
-5. **The squad** is one row of seven solid-edged slots across the whole page, then the bench's two. Nothing in it can be tapped. No money row, Reset, Auto-fill, player list or save bar, so no side column.
+5. **The squad** is the front door's list across the whole page on a desk (Craig, 28 Dec 2026; `front-door-1440-list.png` is the built page): seven rows, each with a solid-edged place, then the bench's two. On a phone it is Home's rows. Nothing in it can be tapped. No money row, Reset, Auto-fill, player list or save bar, so no side column.
 6. **On a phone:** the head, Your team as two rows of five, the first deadline, `Squad`, `Bench`.

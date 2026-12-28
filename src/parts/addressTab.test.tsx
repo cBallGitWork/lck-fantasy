@@ -3,14 +3,23 @@
 import { describe, expect, test, vi } from "vitest";
 import { PROFILE } from "../screens/profile/fixtures";
 import { SERIES_VIEWS } from "../screens/series/fixtures";
+import { useStatsView } from "../screens/stats/useStatsView";
 import { NO_SIGN_IN } from "./util/signIn";
 import { tabFromSearch, useAddressTab } from "./util/addressTab";
+import { COMPARE_WITH_SEARCH, compareGo } from "../paths";
 import { html, htmlAt } from "../testing/render";
 
 const went = vi.hoisted((): unknown[] => []);
 vi.mock("@tanstack/react-router", async (actual) => ({
   ...(await actual<typeof import("@tanstack/react-router")>()),
   useNavigate: () => (go: unknown) => went.push(go),
+}));
+// Compare's page as a second player is picked on it.
+vi.mock("../screens/compare/ServerCompare", () => ({
+  ServerCompare: ({ onPick }: { onPick: (second: { id: string }) => void }) => {
+    onPick({ id: "chovy" });
+    return null;
+  },
 }));
 
 /** GEN v HLE, over, the series a link opens with both tabs. */
@@ -52,4 +61,23 @@ test("a tab chosen takes the last one's place in the history, and the page stays
   }
   html(<Choosing />);
   expect(went).toEqual([expect.objectContaining({ to: ".", replace: true, resetScroll: false })]);
+});
+
+test("a filter on Stats leaves the page where it is scrolled to; the next page of the list opens at its top", () => {
+  function Changing({ change }: { change: Parameters<ReturnType<typeof useStatsView>["onChange"]>[0] }) {
+    useStatsView([], () => []).onChange(change);
+    return null;
+  }
+  went.length = 0;
+  html(<Changing change={{ role: "mid" }} />);
+  html(<Changing change={{ page: 2 }} />);
+  expect(went).toEqual([expect.objectContaining({ replace: true, resetScroll: false }), expect.objectContaining({ replace: true, resetScroll: true })]);
+});
+
+test("Compare's second player, picked, goes in the address in place, and the page stays where it is scrolled to", async () => {
+  vi.stubEnv("VITE_CONVEX_URL", "https://flol.example");
+  went.length = 0;
+  await htmlAt("/compare/faker");
+  vi.unstubAllEnvs();
+  expect(went).toEqual([expect.objectContaining({ ...compareGo("faker"), search: { [COMPARE_WITH_SEARCH]: "chovy" }, replace: true, resetScroll: false })]);
 });

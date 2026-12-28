@@ -13,10 +13,18 @@ import { oneOf } from "../../shared/seeded";
 export const TEST_MANAGER_STYLES = ["form", "loyal", "cheapStars", "random"] as const;
 export type TestManagerStyle = (typeof TEST_MANAGER_STYLES)[number];
 
+/** The edges some also test (spec/15, Test managers): gone quiet from a week on; plays every buff at
+ *  the first chance; makes his week in the deadline's last minutes; tries what the rules forbid, each
+ *  try refused; follows, cheers, jeers and joins leagues. */
+export const TEST_MANAGER_EDGES = ["goneQuiet", "buffSpammer", "latePanicker", "ruleBreaker", "social"] as const;
+export type TestManagerEdge = (typeof TEST_MANAGER_EDGES)[number];
+
 export interface TestManager {
   style: TestManagerStyle;
   /** The team a loyal manager favours. */
   teamId?: string;
+  /** The edge he tests, if any. */
+  edge?: TestManagerEdge;
 }
 
 /** How test managers play, the same for every style: the sim's data, never code. */
@@ -86,7 +94,7 @@ export function testManagerWeek(
   const best = bestFirst(manager, week, random);
   const shortlisted = shortlister(manager, best, habits, random);
   // The buff first: under Remake or Limitless he makes an unlimited week's transfers.
-  const buff = playableBuff(entry, week, habits, random);
+  const buff = playableBuff(manager, entry, week, habits, random);
 
   const limitless = isLimitless(buff);
 
@@ -208,9 +216,34 @@ function nextTransfer(
   return null;
 }
 
-/** A buff he may play this week, now and then. */
-function playableBuff(entry: TestManagerEntry, week: TestManagerWeek, habits: TestManagerHabits, random: () => number): Buff | null {
+/** A buff he may play this week, now and then; a buff spammer the first he may, every week he may. */
+function playableBuff(manager: TestManager, entry: TestManagerEntry, week: TestManagerWeek, habits: TestManagerHabits, random: () => number): Buff | null {
   const playable = week.buffs.filter((buff) => buffProblems(buff, entry.buffPlays, week.gameweek).length === 0);
+  if (manager.edge === "buffSpammer") return playable[0] ?? null;
   if (playable.length === 0 || random() >= habits.buffChance) return null;
   return oneOf(playable, random);
+}
+
+/** A rule-breaker's over-budget try: a transfer the squad's rules allow that leaves the bank below what
+ *  the stage's `raise` lets him spend, the dearest such; null when he can afford every buy, or the budget is off. */
+export function overBudgetTransfer(
+  squad: Squad,
+  bank: number | null,
+  buyPrices: Prices,
+  week: { squadSettings: SquadSettings; pool: readonly Pick[]; prices: Prices },
+  raise: number | null,
+): Transfer | null {
+  if (bank === null || raise === null) return null;
+  const owned = pickKeysOf(squad);
+  let dearest: { transfer: Transfer; left: number } | null = null;
+  for (const out of allPicks(squad)) {
+    for (const pickIn of week.pool) {
+      if (owned.has(pickKey(pickIn)) || priceOf(pickIn, week.prices) === undefined) continue;
+      const transfer = { out, in: pickIn };
+      if (transferProblems(squad, [transfer], week.squadSettings).length > 0) continue;
+      const left = bankAfterTransfers(bank, [transfer], week.prices, buyPrices);
+      if (left + raise < 0 && (dearest === null || left < dearest.left)) dearest = { transfer, left };
+    }
+  }
+  return dearest?.transfer ?? null;
 }

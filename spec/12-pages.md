@@ -112,10 +112,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Tabs: Fixtures, Results, Standings and Teams, each its own (Craig, 15 Nov 2026). Standings
     show W, L, sets won and lost, +/−, Win % and the last 5.
   - Teams shows each team's LCK roster beside its academy (LCK CL) roster.
-  - Sheep Esports' latest LCK headlines sit beside the tabs, each with a thumbnail, linking out.
-    They come from Sheep's LCK tag page (Craig, 15 Nov 2026). When it can't be reached, the
-    headlines hide (Craig, 9 Dec 2026). The LEC's page shows Sheep's LEC headlines in the same
-    place (the picture, 24 Dec 2026).
+  - No news source is picked, so the News column beside the tabs stays hidden until Craig picks
+    one. Sheep Esports' headlines are not shown (Craig, 28 Dec 2026; was Sheep's LCK tag page,
+    15 Nov 2026).
   - The picture is `docs/design/approved/lck-hub/`.
   - Fixtures' ‹ stops at the current week; past weeks are on Results (Craig, 17 Nov 2026).
   - A stage not yet started says when it starts, from the competition's data. Example: "Starts

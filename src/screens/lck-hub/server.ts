@@ -131,7 +131,7 @@ function yoursOf(stages: readonly ScheduleStage[], { lineupWeek, lineup }: HubLi
 /** Home's lineup, as `lineupOf` gives it. */
 type HubLineup = Pick<HomeIdleData, "lineupWeek" | "lineup">;
 
-/** The page's data at `now`, its times in `zone`, with the manager's starters marked where Home shows his lineup. No news source is read yet, so the headlines hide (#116). */
+/** The page's data at `now`, its times in `zone`, with the manager's starters marked where Home shows his lineup. No news source is picked, so the headlines hide (Craig, 28 Dec 2026). */
 export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string, lineup: HubLineup | null = null): LckHubData {
   const rows = rowsOf(read);
   const yours = lineup && yoursOf(read.stages, lineup);

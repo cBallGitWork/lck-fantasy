@@ -92,6 +92,14 @@ describe("once its games are stored", () => {
     expect(one!.picks.every((pick) => pick.coachResult === undefined)).toBe(true);
   });
 
+  test("it keeps the league page's length, and in a final week, with no page read, works it out from its score (#1065)", () => {
+    expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ over: true, wins: [0, 2], bestOf: 5 })]).series[0]).toMatchObject({ id: "s1", bestOf: 5 });
+    expect(week([stored(["T1", "T1"], [7, 6])], [], [], true).series[0]).toMatchObject({ id: "s1", bestOf: 3 });
+    expect(week([stored(["T1", "GEN", "T1", "GEN", "T1"], [1, 2, 3, 4, 5])], [], [], true).series[0]).toMatchObject({ bestOf: 5 });
+    // Level, it may yet go either way: no length to tell.
+    expect(week([stored(["T1", "GEN"], [7, 2])], [], [], true).series[0]!.bestOf).toBeUndefined();
+  });
+
   test("the same two teams days apart are two series", () => {
     expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
   });
@@ -112,6 +120,8 @@ describe("the sim's replay (spec/15, The replay)", () => {
 
   test("a stored series is still to come until its first reading, so its result never shows early", () => {
     expect(week([SERIES], ["oe1", "oe2", "oe3"].map(waiting))).toEqual({ final: false, series: [], toCome: [{ id: "s1", startsAt: T0, teams: ["T1", "GEN"] }] });
+    // Its score so far isn't its length: only the league page's is.
+    expect(week([SERIES], [game("oe1", "finished", reading(7, true)), waiting("oe2"), waiting("oe3")]).series[0]!.bestOf).toBeUndefined();
   });
 
   test("it shows only what has been replayed, and its stored self once every game has", () => {

@@ -2,7 +2,8 @@
 // The split's rank beside Overall's (spec/08, Overall tiers), on a season with two splits: the simulated 2026.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { MyLeague } from "../../convex/leagues/page";
-import type { Standings, StandingsRow } from "../../convex/leagues/standings";
+import type { StandingsRow } from "../../convex/leagues/standings";
+import type { TablePage } from "../../convex/leagues/tablePage";
 import season2026 from "../../data/lck/2026/season-2026.json";
 import { html } from "../testing/render";
 import { splitBeside, useSplitStanding } from "./leagues";
@@ -20,7 +21,7 @@ vi.mock("../../shared/region", async (actual) => ({ ...(await actual<typeof impo
 const weekOf = (split: number) => season2026.gameweeks.find((one) => one.split === split)!.number;
 const OVERALL = { id: "overall", kind: "overall", size: 50 } as unknown as MyLeague;
 const row = { rank: 4, move: 2, mine: true } as StandingsRow;
-const table = (week: number | null, rows: StandingsRow[] = [row]): Standings => ({ league: { kind: "overall" }, week, rows });
+const table = (week: number | null, rows: StandingsRow[] = [row]): TablePage => ({ league: { kind: "overall" }, week, rows, size: 50, runs: [] });
 
 /** What the hook gives a page, with Overall's season table counted up to `week`. */
 function standing(week: number | null) {

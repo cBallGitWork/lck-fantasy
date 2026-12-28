@@ -1,12 +1,12 @@
 // The server's reads (convex/gameweeks/myPoints.ts) as Points' shapes: the manager's own week scored on the
 // week's played games by the game's own code. Pure, so it is tested without a deployment.
 import type { MyLeague } from "../../../convex/leagues/page";
-import type { Standings } from "../../../convex/leagues/standings";
-import { tierGaps, type TierGaps } from "../../../convex/leagues/tiers";
+import type { TablePage } from "../../../convex/leagues/tablePage";
+import type { TierGaps } from "../../../convex/leagues/tiers";
 import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
 import { pickKey, pickKeysOf } from "../../../convex/squads/squad";
 import { yourWeek } from "../../../convex/gameweeks/yourWeek";
-import { SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
+import { SEASON_DATA } from "../../../shared/region";
 import { count, momentIn, NONE, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
@@ -40,17 +40,20 @@ const comingSeries = ({ id, startsAt, teams: [first, second] }: ToCome, team: st
   id, day: momentIn(startsAt, zone, { time: false }), opponent: team === first ? second : first, state: "next", local: momentIn(startsAt, zone, { day: false }),
 });
 
-/** Your rank in each league but Overall from its season table, no rank yet a dash; your place on Overall, and both its tier gaps. */
-export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string) => Standings | null | undefined): Pick<PointsData, "overall" | "leagues" | "tierGaps"> {
-  let gaps: TierGaps = { promote: null, demote: null };
+/** No tier line to show: before you hold a tier, or before the table loads. */
+const NO_GAPS: TierGaps = { promote: null, demote: null };
+
+/** Your rank in each league but Overall from your row on its season table, no rank yet a dash; your place on Overall,
+ *  and both its tier gaps as the server read them. */
+export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string) => TablePage | null | undefined): Pick<PointsData, "overall" | "leagues" | "tierGaps"> {
+  let gaps: TierGaps = NO_GAPS;
   let overall: PointsData["overall"];
   const ranks = leagues.flatMap((league) => {
     const table = tableOf(league.id);
     const mine = myRow(table);
     if (league.kind !== "overall") return [{ name: leagueName(league), rank: mine ? count(mine.rank) : NONE, move: mine?.move ?? null }];
-    const rows = table?.rows ?? [];
-    if (mine?.hasTier) gaps = tierGaps(rows.map(({ entry, rank, total }) => ({ entryId: entry, rank, total })), mine.entry, TIER_CUTOFFS);
-    overall = { tier: tierOf(mine, rows.length), rank: mine?.rank ?? null, move: mine?.move ?? null };
+    gaps = table?.tierGaps ?? NO_GAPS;
+    overall = { tier: tierOf(mine, table?.size ?? 0), rank: mine?.rank ?? null, move: mine?.move ?? null };
     return [];
   });
   return { overall, leagues: ranks, tierGaps: gaps };

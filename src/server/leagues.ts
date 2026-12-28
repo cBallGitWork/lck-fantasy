@@ -1,6 +1,5 @@
 // Your leagues as the server reads them (convex/leagues/page.ts's myLeagues), each with your row on its season table
-// (tablePage.ts's leagueTablePage, or on Points still standings.ts's whole leagueStandings): the names, your row and
-// Overall's tier, which Leagues, Home, profiles and Points share.
+// (tablePage.ts's leagueTablePage): the names, your row and Overall's tier, which Leagues, Home, profiles and Points share.
 import { useQueries } from "convex/react";
 import { useMemo } from "react";
 import { api } from "../../convex/_generated/api";
@@ -33,21 +32,10 @@ function tableRead<Table>(read: unknown, league: string): Table | undefined {
   return undefined;
 }
 
-/** Each league's season table read whole, by its id: Points' alone, until it reads ranks as the other pages do (#762). */
-export function useSeasonTables(leagues: readonly Listed[] = NO_LEAGUES): (league: string) => SeasonTable {
-  // `useQueries` resubscribes whenever its object is a new one, so it is made once per list (#575).
-  const queries = useMemo(
-    () => Object.fromEntries(leagues.map(({ id, season = REGION_SEASON }) => [id, { query: api.leagues.standings.leagueStandings, args: { ...season, league: id } }])),
-    [leagues],
-  );
-  const reads = useQueries(queries);
-  return (league) => tableRead<SeasonTable>(reads[league], league);
-}
-
 /** Each league's season table as your rank reads it, by its id: your row, and `entry`'s where the list names one, with
- *  its size, never the table's rows. */
+ *  its size and on Overall your tier gaps, never the table's rows. */
 export function useLeagueRanks(leagues: readonly Listed[] = NO_LEAGUES): (league: string) => RankTable {
-  // Made once per list, as `useSeasonTables`'s.
+  // `useQueries` resubscribes whenever its object is a new one, so it is made once per list (#575).
   const queries = useMemo(
     () =>
       Object.fromEntries(
@@ -69,7 +57,7 @@ export function splitBeside(week: number | null | undefined, { splits, gameweeks
 
 /** The manager's rank in the split being played, out of everyone in it, never Legend's or Rise's alone; none in the
  *  first split, or before it loads. */
-export function useSplitStanding(leagues: readonly MyLeague[] = NO_LEAGUES, tableOf: (league: string) => SeasonTable): SplitStanding | undefined {
+export function useSplitStanding(leagues: readonly MyLeague[] = NO_LEAGUES, tableOf: (league: string) => RankTable): SplitStanding | undefined {
   const overall = leagues.find(({ kind }) => kind === "overall")?.id;
   const split = splitBeside(overall === undefined ? undefined : tableOf(overall)?.week);
   const number = split?.number;

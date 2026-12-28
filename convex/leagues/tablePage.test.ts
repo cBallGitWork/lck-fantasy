@@ -7,6 +7,8 @@ import { LCK } from "../world/season.fixture";
 import { as, entryOf, keepAllTables, world, type T } from "./store.setup";
 import { ROWS_PER_WRITE } from "./tableStore";
 import { SEASON_TAB } from "./tabs";
+import { tierGaps } from "./tiers";
+import { sharedPlaces } from "../following/receiver";
 
 const tablePage = api.leagues.tablePage.leagueTablePage;
 const page = api.leagues.page;
@@ -38,12 +40,12 @@ async function pub() {
 }
 
 describe("a league's table kept and read a page at a time (#762; spec/08, The Leagues page)", () => {
-  test("a page shows what the table read whole shows: ranks, moves, the week, the totals and your chase tag", async () => {
-    const { craig, asCraig, league } = await pub();
-    const whole = (await asCraig.query(api.leagues.standings.leagueStandings, { ...LCK, league }))!;
+  test("a page shows the table: ranks, moves, the week, the totals and your chase tag", async () => {
+    const { craig, sam, jo, asCraig, league } = await pub();
     const read = (await asCraig.query(tablePage, { ...LCK, league, page: 1 }))!;
-    expect(read).toEqual({ ...whole, size: 3, runs: [whole.rows] });
-    expect(read.rows.find((row) => row.entry === craig)).toMatchObject({ rank: 2, move: -1, total: 60, chase: { kind: "chasing", points: 10, rank: 1 } });
+    expect(read).toMatchObject({ size: 3, runs: [read.rows] });
+    expect(read.rows.map((row) => [row.entry, row.rank, row.move, row.week, row.total])).toEqual([[sam, 1, 1, 30, 70], [craig, 2, -1, 10, 60], [jo, 3, 0, 20, 40]]);
+    expect(read.rows.find((row) => row.entry === craig)).toMatchObject({ chase: { kind: "chasing", points: 10, rank: 1 } });
     // With no page asked, only your own row comes, for your rank alone.
     expect((await asCraig.query(tablePage, { ...LCK, league }))!).toMatchObject({ size: 3, runs: [], rows: [{ entry: craig, rank: 2 }] });
   });
@@ -163,8 +165,28 @@ describe("a table of thousands loads, Convex's limits on (#762)", () => {
       expect(read.runs.map((run) => run.map((row) => row.rank))).toEqual([[1, 2, 3, 4, 5], [1499, 1500, 1501, 1502, 1503]]);
       expect(read.rows.find((row) => row.mine)).toMatchObject({ rank: 1501, chase: { kind: "chasing", points: 1, rank: 1500 } });
     }
-    // The table read whole, as Points still reads it, fails past about 1,365 members.
-    await expect(asOne.query(api.leagues.standings.leagueStandings, { ...LCK, league: leagues.pub })).rejects.toThrow();
+  });
+
+  test("Points of 2,000: your Overall rank with both tier gaps, read from the rows at the tier lines", { timeout: 600_000 }, async () => {
+    const { t, season, leagues } = await crowd(2_000, 0);
+    await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.overall });
+    const read = (await signedInAs(t, "account-1500").query(tablePage, { ...LCK, league: leagues.overall }))!;
+    expect(read).toMatchObject({ size: 2_000, runs: [], rows: [{ rank: 1501, total: 500, mine: true }] });
+    // Rank r scores 2,001 − r, so the gaps are the ranks between, as the table read whole works them out.
+    const { tierCutoffs } = (await t.run((ctx) => ctx.db.get(season)))!.settings;
+    const whole = Array.from({ length: 2_000 }, (_, i) => ({ entryId: `e${i + 1}`, rank: i + 1, total: 2_000 - i }));
+    expect(read.tierGaps).toEqual(tierGaps(whole, "e1501", tierCutoffs));
+    expect(read.tierGaps?.promote?.points).toBeGreaterThan(0);
+  });
+
+  test("a cheer's top and bottom of a shared private league of 2,000", { timeout: 600_000 }, async () => {
+    const { t, entries, leagues } = await crowd(2_000, 2_000);
+    await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.pub });
+    const places = (sender: number, receiver: number) =>
+      t.run(async (ctx) => sharedPlaces(ctx, (await ctx.db.get(entries[sender]!))!, (await ctx.db.get(entries[receiver]!))!, 1));
+    expect(await places(1_000, 0)).toEqual({ topOf: ["Everyone's League"], bottomOf: [] });
+    expect(await places(0, 1_999)).toEqual({ topOf: [], bottomOf: ["Everyone's League"] });
+    expect(await places(0, 1_000)).toEqual({ topOf: [], bottomOf: [] });
   });
 
   test("a private league of 2,000 is deleted, its kept rows a batch at a time", { timeout: 600_000 }, async () => {

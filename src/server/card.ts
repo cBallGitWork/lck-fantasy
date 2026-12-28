@@ -7,7 +7,7 @@ import { REGION_SEASON, SEASON_DATA } from "../../shared/region";
 import { COACH_LINES, COACH_SERIES_LINES, momentIn, PLAYER_LINES, sum, wonToM, type Score, type SeasonLine } from "../parts";
 import { RIFT_SLOT_OF, type PersonRole } from "../rift";
 import { rowsOf } from "../screens/lck-hub/server";
-import type { ShownGame, ShownPick, ShownSeries, ShownWeek } from "./liveWeek";
+import { seriesAt, type ShownGame, type ShownPick, type ShownSeries, type ShownWeek } from "./liveWeek";
 import { pageId, splitName, type ServerWeek } from "./week";
 
 /** The games of a series that count, as the season's data holds it (spec/05). */
@@ -144,6 +144,9 @@ const scoreFor = (teams: readonly string[], score: readonly [number, number], te
 /** His team in a gameweek: the one he played it for, where he has moved since. */
 const teamIn = (pick: StatsPick, gameweek: number) => pick.playedFor?.find((one) => one.gameweek === gameweek)?.team ?? pick.teamId;
 
+/** His price in a gameweek: the one it held, where it has moved since. */
+const wonIn = (pick: StatsPick, gameweek: number) => pick.pricedFor?.find((one) => one.gameweek === gameweek)?.won ?? pick.won;
+
 /** Which side of a started series he is on: the team he played it for, else his team that week where it is theirs; none where he
  *  has no part in it. */
 function sideOf(one: ShownSeries, pick: StatsPick, gameweek: number): { team: string; his: ShownPick | undefined } | null {
@@ -166,12 +169,13 @@ export interface PlayedRow {
   games: number;
   priceM: number | null;
   points: number;
-  /** Being played, or its points not yet stored. */
+  /** Being played. */
   live?: boolean;
 }
 
-/** Each series stored for him (`seasonSeries`), oldest first, then this week's not yet stored, his points so far. A
- *  coach's games are the series', but a forfeit's: he started none of it, as there was none to start. */
+/** Each series stored for him (`seasonSeries`), oldest first, then this week's not yet stored, his points so far at
+ *  that week's price, tagged live only while it is played. A coach's games are the series', but a forfeit's: he
+ *  started none of it, as there was none to start. */
 export function playedRowsOf(
   { stored, schedule, week, pick, coach }: { stored: readonly PickSeriesPoints[]; schedule: SeasonSchedule; week: ShownWeek | undefined; pick: StatsPick; coach: boolean },
   zone: string,
@@ -195,7 +199,7 @@ export function playedRowsOf(
     const forfeit = his?.games.length === 0;
     return [{
       id: one.id, week: schedule.gameweek, day: dayOf(one.startedAt, zone), opponent: otherOf(one.teams, team), score,
-      games: coach && !forfeit ? sum(score) : (his?.games.length ?? 0), priceM: wonToM(pick.won), points: his?.points ?? 0, live: true,
+      games: coach && !forfeit ? sum(score) : (his?.games.length ?? 0), priceM: wonToM(wonIn(pick, schedule.gameweek)), points: his?.points ?? 0, ...(one.state === "live" && { live: true }),
     }];
   });
   return [...rows, ...open];
@@ -212,10 +216,15 @@ export interface ComingRow {
   local: string;
 }
 
-/** His team's series to come, in order of start: each week's, his team that week's. */
-export function comingRowsOf(schedule: SeasonSchedule, pick: StatsPick, now: number, zone: string): ComingRow[] {
+/** His team's series to come, in order of start: each week's, his team that week's. One past its listed start stays
+ *  until this week has it being played or over, so it is here or among those played, never both. */
+export function comingRowsOf({ schedule, week, pick, now }: { schedule: SeasonSchedule; week: ShownWeek | undefined; pick: StatsPick; now: number }, zone: string): ComingRow[] {
+  const toCome = ({ teams, startsAt }: { teams: [string, string]; startsAt: number }) => {
+    const shown = week && seriesAt(week, teams, startsAt);
+    return shown === undefined ? startsAt > now : !("score" in shown);
+  };
   return rowsOf(schedule)
-    .filter((row) => row.teams.includes(teamIn(pick, row.gameweek)) && row.score === null && row.startsAt > now)
+    .filter((row) => row.teams.includes(teamIn(pick, row.gameweek)) && row.score === null && toCome(row))
     .map(({ id, gameweek, startsAt, teams, bestOf }) => ({
       id, week: gameweek, day: dayOf(startsAt, zone), opponent: otherOf(teams, teamIn(pick, gameweek)), local: momentIn(startsAt, zone, { day: false }), ...(bestOf !== undefined && { bestOf }),
     }));

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY } from "../../shared/time";
 import lckTeams from "../../data/lck/teams.json";
 import { SIM_SETTING } from "../admin/clock";
@@ -47,6 +48,13 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
   test("the team cap is the first gameweek's stage's, so a knockout joiner may pick three from one team (spec/10, Knockouts)", async () => {
     const { t } = await world(inKnockouts(season()));
     expect((await t.query(frontDoor, LCK))?.rules.squad.teamCap).toBe(3);
+  });
+
+  test("the budget is the first gameweek's stage's, so a knockout joiner has ₩110m and a regular one ₩100m (spec/10, Knockouts)", async () => {
+    const knockout = await world(inKnockouts(season()));
+    expect((await knockout.t.query(frontDoor, LCK))?.rules.budget).toBe(110 * WON_PER_M);
+    const regular = await world();
+    expect((await regular.t.query(frontDoor, LCK))?.rules.budget).toBe(100 * WON_PER_M);
   });
 
   test("a renamed player is listed under his new name, his pick still the handle he was stored under (Craig, 8 Dec 2026, #685)", async () => {

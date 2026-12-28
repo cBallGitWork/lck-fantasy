@@ -18,6 +18,8 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Changed by Craig, 26 Dec 2026**, "Yes, build the list", after "1 row is hard to read, is a vertical list better?" and "fantasy lcs did that": on a desk the squad is a list, a row a player, in the player list's own columns, with the week's fixtures by day. An FPL player and a UX reviewer compared it with the row and both chose it. Pick your squad has the same list since 28 Dec 2026; every other page keeps the row, and the phone keeps its rows. The rules below are changed with it.
 
+**Changed, 28 Dec 2026** ([#1023](https://github.com/cBallGitWork/lck-fantasy/issues/1023)): the money's first figure reads `Budget`, the shared word every other page uses, over the squad, in the foot, in the list and on the confirm sheet. A rule below or a picture that says `Bank` means it. The pictures are from before it.
+
 Earlier approvals: first drawn 13 to 16 Nov 2026; redrawn in Pick Team's look and approved 26 Nov 2026 ("Yes, save it"); Remake and Limitless added 23 Dec 2026 ("Yes to all, ship it", [#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)).
 
 ## Files

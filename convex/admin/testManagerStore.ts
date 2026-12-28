@@ -160,7 +160,7 @@ async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: n
     season,
     market,
     // No form before he has seen a game: his style picks among the season's prices.
-    week: { squadSettings: market.squadSettings, budget: settings.budget, autoFillGap: settings.autoFillGap, pool, prices: market.prices, form: new Map() },
+    week: { squadSettings: market.squadSettings, budget: market.budget, autoFillGap: settings.autoFillGap, pool, prices: market.prices, form: new Map() },
     gameweeks: await gameweeksOf(ctx, season._id),
     teamCodes,
     teamRow: (code) => teamRows.get(code)!,

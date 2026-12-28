@@ -61,6 +61,7 @@ function weekSeries(id: string, games: number[], coachResult?: number): PlayedSe
         clock,
       };
     }),
+    result: coachResult ?? (s.state === "live" || side.score[0] === side.score[1] ? undefined : side.score[0] > side.score[1] ? SERIES_WON : SERIES_LOST),
     points: seriesPoints(games, coachResult),
   };
 }

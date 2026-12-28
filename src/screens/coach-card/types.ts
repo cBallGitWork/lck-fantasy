@@ -35,6 +35,8 @@ export interface PlayedSeries {
   score: Score;
   state: "final" | "live";
   games: WeekGame[];
+  /** His points for the series won or lost, once they are in `points`. */
+  result?: number;
   points: number;
 }
 

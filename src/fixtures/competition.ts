@@ -60,8 +60,9 @@ export const COUNTED_PER_SERIES = season.settings.scoring.series.bestGames;
 export const BEST_OF = 3;
 export const TEAM_CAP = season.settings.squad.teamCap;
 export const HIT_POINTS = season.settings.transfers.hitPoints;
-export const BUFFS = ["Double Captain", "Remake"] as const;
-export type BuffName = (typeof BUFFS)[number];
+export type BuffName = "Double Captain" | "Remake";
+/** The season's buffs, as its data names them: Limitless only where the season has it (spec/06). */
+export const BUFFS = season.settings.buffs.map(({ name }) => name as BuffName | "Limitless");
 
 type SeasonBuff = SeasonFile["settings"]["buffs"][number];
 

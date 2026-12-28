@@ -194,6 +194,11 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(plain(page("scoring"))).toContain("If a game ends before the gold lead is checked, everyone on the winning team gets the point for it.");
   });
 
+  test("Legend and Rise come from Split 1 and play in Split 2, the LCK Cup left out as a closed test (spec/08, Legend and Rise; #1083)", () => {
+    expect(plain(page("tables"))).toContain("In Split 2, Overall is cut in two. The top half from Split 1 go into Legend and the rest into Rise, and everyone keeps their points. If you join in Split 2, you start in Rise.");
+    expect(plain(page("glossary"))).toContain("The top and bottom halves of Overall in Split 2.");
+  });
+
   test("Ties gives every step in order (spec/08, Tables)", () => {
     expectInOrder(plain(page("ties")), ["fewer transfers", "unlimited don't count", "Captains scored more", "lower team value", "team made first"]);
   });

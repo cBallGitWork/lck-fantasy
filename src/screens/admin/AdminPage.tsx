@@ -155,7 +155,7 @@ export function WipeSheet({ onClose, onWipe }: { onClose: () => void; onWipe: ()
     <Modal kind="sheet" title={WORDS.wipeTitle} onClose={onClose}>
       <p>{WORDS.wipeLine}</p>
       <SheetKeys onBack={onClose}>
-        <OutlinedKey ends onClick={wipe}>
+        <OutlinedKey ends sends onClick={wipe}>
           {WORDS.wipe}
         </OutlinedKey>
       </SheetKeys>

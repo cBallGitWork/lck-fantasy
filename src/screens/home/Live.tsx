@@ -88,7 +88,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
                   <tr key={p.name}>
                     <td>
                       <span className="home__yours-who">
-                        <Who who={{ name: p.name, team: p.team }} />
+                        <Who who={{ id: p.id, name: p.name, team: p.team }} />
                         {p.mark && <MarkBadge mark={p.mark} by={captainBy(data.liveBuff)} />}
                       </span>
                     </td>

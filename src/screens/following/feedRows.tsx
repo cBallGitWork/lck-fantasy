@@ -59,7 +59,7 @@ function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplie
           const sum = captainNote(p, multiplier);
           return (
             <li key={p.name}>
-              <PlayerName team={p.team} name={p.name} phoneSmall />
+              <PlayerName team={p.team} id={p.id} name={p.name} phoneSmall />
               {p.captain && (
                 <>
                   {" "}
@@ -122,11 +122,11 @@ function DeadlineRow({ item, cheerKey }: { item: DeadlineItem; cheerKey: React.R
           </li>
           {shown.map((s) => (
             <li key={s.out}>
-              <PlayerName team={s.teams.out} name={s.out} phoneSmall />{" "}
+              <PlayerName team={s.teams.out} id={s.ids?.out} name={s.out} phoneSmall />{" "}
               <span className="following__for" role="img" aria-label={WORDS.swapFor}>
                 →
               </span>{" "}
-              <PlayerName team={s.teams.in} name={s.in} phoneSmall /> <Gain soFar={s.soFar} />
+              <PlayerName team={s.teams.in} id={s.ids?.in} name={s.in} phoneSmall /> <Gain soFar={s.soFar} />
             </li>
           ))}
         </ul>

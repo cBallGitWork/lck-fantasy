@@ -122,8 +122,23 @@ test("the LCK's Help names its knockouts and Legend and Rise from its season, an
   const lck = await wholeHelp(await siteAt("/lck/help", "lck", "2026"), "/lck");
   expect(lck).toContain("In Road to MSI and the playoffs you get more.");
   expect(lck).toContain("Road to MSI and the playoffsThe same as any other week");
-  expect(lck).toContain("Overall is cut in two. The top half from the first split go into Legend");
+  expect(lck).toContain("In Split 2, Overall is cut in two. The top half from Split 1 go into Legend");
   expect(lck).not.toMatch(KNOCKOUTS_UNLIMITED);
+});
+
+test("Help's buffs are its season's own: three on the simulated 2026, with Limitless in its count, table, rule and glossary, and two on 2027 (spec/06; #1083)", async () => {
+  const lck = await wholeHelp(await siteAt("/lck/help", "lck", "2026"), "/lck");
+  expect(lck).toContain("Buffs3one-offs you play");
+  expect(lck).toContain("LimitlessNo budget or team cap for one weekFPL's Free Hit");
+  expect(lck).toContain("A one-off you play in a week: Double Captain, Remake or Limitless.");
+  // Once in the guide's step, once in Rules, which says what it leaves and when it can't be played.
+  expect(lck.match(/Play Limitless on Transfers\. Once you confirm it, it can't be cancelled\./g)).toHaveLength(2);
+  expect(lck).toContain("Transfers you make after it are free and unlimited, but extra ones you've already made that week still cost points. You can't undo those while Limitless is on. Your old squad and the budget you had left are back the week after.");
+  vi.resetModules();
+  const live = await wholeHelp(await siteAt("/lck/help", "lck", "2027"), "/lck");
+  expect(live).toContain("Buffs2one-offs you play");
+  expect(live).toContain("A one-off you play in a week: Double Captain or Remake.");
+  expect(live).not.toContain("Limitless");
 });
 
 test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (spec/16, The LEC)", async () => {

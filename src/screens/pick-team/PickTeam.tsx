@@ -86,7 +86,7 @@ function SaveRow({ data, state, dispatch, locked, refused }: ViewProps & { locke
       }
     >
       {/* `No changes` already leads the bar, so the disabled key's own reason stays empty. */}
-      <MainAction wide tall saves disabledReason={locked ? WORDS.locked : changes === 0 || state.saving ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
+      <MainAction wide tall sends disabledReason={locked ? WORDS.locked : changes === 0 || state.saving ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
         {WORDS.save}
       </MainAction>
     </SaveBar>

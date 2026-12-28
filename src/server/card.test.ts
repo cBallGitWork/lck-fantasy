@@ -180,6 +180,17 @@ describe("the coach card off the server (#891)", () => {
     expect(week?.series[0]).toMatchObject({ games: [{ game: 2 }, { game: 3 }] });
   });
 
+  test("a season of one forfeit: its points and series show, with 0 games in the head and in History (#1079)", () => {
+    const stats = { ...STATS, weeks: [{ gameweek: 1, picks: [{ key: "coach:T1", games: 0, series: 1, seriesWon: 1, points: 3, lines: {}, linePoints: {} }] }] };
+    const forfeit = coachCardOf(reads({ pick: T1_COACH, stats, stored: [{ ...stored("s1", 1, "KT", 3, 10 * M, []), started: false }] }));
+    expect(forfeit.season).toMatchObject({ points: 3, place: 1, games: 0 });
+    expect(forfeit.history?.rows.find(({ id }) => id === "s1")).toMatchObject({ score: [2, 0], games: 0, points: 3 });
+    // Not stored yet, it has none either.
+    const open = series("s1", 1, START, ["T1", "KT"], [2, 0]);
+    const week = { ...WEEK, series: [{ ...WEEK.series[0]!, id: open.id, teams: open.teams, score: [2, 0], state: "notFinal", live: undefined, picks: [{ key: "coach:T1", team: "T1", points: 3, coachResult: 3, games: [] }] }] } as unknown as ShownWeek;
+    expect(coachCardOf(reads({ pick: T1_COACH, week })).history?.rows).toMatchObject([{ id: "s1", games: 0, points: 3 }]);
+  });
+
   test("Roster: his team's players, yours marked, one with no games yet with no points", () => {
     const mine = { sells: [{ id: "Zeus", teamId: "T1", role: "top", won: 10 * M }], squad: { starters: [], bench: [] } } as unknown as ServerWeek;
     expect(coachCardOf(reads({ pick: T1_COACH, mine })).roster).toEqual([

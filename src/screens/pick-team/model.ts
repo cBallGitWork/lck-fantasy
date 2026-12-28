@@ -94,6 +94,12 @@ const isMarkable = (team: PickTeam, id: string) => {
   return slot !== undefined && !isBench(slot) && slot !== "coach";
 };
 
+/** The team with `id` made Captain, or the same team when he can't be or already is. The second Captain made Captain hands his second C to the old one. */
+export function madeCaptain(team: PickTeam, id: string): PickTeam {
+  if (!isMarkable(team, id) || team.captain === id) return team;
+  return team.secondCaptain === id ? { ...team, captain: id, secondCaptain: team.captain } : { ...team, captain: id };
+}
+
 /** The starters who can take the second C, in the broadcast's order: those who can be Captain, bar the Captain. */
 const secondCandidates = (team: PickTeam) => LINEUP_ORDER.map((slot) => team.slots[slot]).filter((id) => isMarkable(team, id) && id !== team.captain);
 
@@ -262,11 +268,10 @@ function editReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) =
         return { ...state, selected: undefined };
       case "view":
         return { ...state, view: action.view };
-      case "makeCaptain":
-        if (!isMarkable(draft, action.id) || draft.captain === action.id) return state;
-        // The second Captain made Captain hands his second C to the old Captain, so both still wear one.
-        if (draft.secondCaptain === action.id) return withDraft(state, { ...draft, captain: action.id, secondCaptain: draft.captain });
-        return withDraft(state, { ...draft, captain: action.id });
+      case "makeCaptain": {
+        const next = madeCaptain(draft, action.id);
+        return next === draft ? state : withDraft(state, next);
+      }
       case "makeSecondCaptain":
         if (draft.buff !== DOUBLE_CAPTAIN || !secondCandidates(draft).includes(action.id)) return state;
         return withDraft(state, { ...draft, secondCaptain: action.id });

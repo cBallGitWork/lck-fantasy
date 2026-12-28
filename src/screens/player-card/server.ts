@@ -8,6 +8,7 @@ import { comingRowsOf, headOf, historyTitle, outcomeOf, playedRowsOf, seasonLine
 import { clockOf } from "../../server/games";
 import { newsLine } from "../../server/news";
 import type { ShownWeek } from "../../server/liveWeek";
+import { pageId } from "../../server/week";
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
 import type { CardReads } from "../../server/useCard";
 import type { WeekFigures } from "../../server/weekFigures";
@@ -66,6 +67,7 @@ export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCar
   const coming = comingRowsOf(schedule, pick, now, zone);
   const line = newsLine(news, pick);
   return {
+    id: pageId(pick),
     name: head.name,
     ...(pick.nationality !== undefined && { nationality: pick.nationality }),
     role: head.role,

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { SIM_SETTING } from "../admin/clock";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { refusal } from "../refusal.setup";
 import { autoFill } from "../signIn/autoFill";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
@@ -110,6 +111,31 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     expect(await t.withIdentity({ subject: "jun|session" }).query(week.myWeek, { ...LCK, year: 1999 })).toBeNull();
     await pass(3);
     expect(await myWeek()).toBeNull();
+  });
+});
+
+describe("a split's last week, the next split's gameweeks not stored yet (spec/03, Between the splits)", () => {
+  const LOCKED = { ...LCK, locked: true };
+
+  test("is the locked team from its deadline until it is final, asked for by name", async () => {
+    const { t, me, seasonId, myWeek, saveTeam, pass } = await world();
+    await pass(2);
+    await saveTeam(3, { squad: SWAPPED, captain: "Clozer", buff: null });
+    // With a deadline to come, it is the open week either way.
+    expect(await me.query(week.myWeek, LOCKED)).toEqual(await myWeek());
+    await pass(3);
+    expect(await myWeek()).toBeNull();
+    expect(await me.query(week.myWeek, LOCKED)).toMatchObject({ gameweek: 3, squad: SWAPPED, armband: { captain: "Clozer" }, nextDeadline: null, startsAnew: false });
+    await patchGameweek(t, seasonId, 3, { state: "live" });
+    expect(await me.query(week.myWeek, LOCKED)).toMatchObject({ gameweek: 3, squad: SWAPPED });
+    await patchGameweek(t, seasonId, 3, { state: "final" });
+    expect(await me.query(week.myWeek, LOCKED)).toBeNull();
+  });
+
+  test("is nobody's who saved no team that split: the split before's is wiped", async () => {
+    const { me, pass } = await world(season([1, 2]));
+    await pass(2);
+    expect(await me.query(week.myWeek, LOCKED)).toBeNull();
   });
 });
 

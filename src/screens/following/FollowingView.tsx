@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, OutlinedKey, PageFrame, SectionHead, Strip, usePhone, weekName } from "../../parts";
+import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, OutlinedKey, PageFrame, SectionHead, Strip, useOnline, usePhone, weekName } from "../../parts";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
 import { Week } from "./feedRows";
 import type { ListKind } from "./Lists";
@@ -75,6 +75,8 @@ const Opens = () => (
  */
 function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAccept: (id: string) => void; onDecline: (id: string) => void }) {
   const phone = usePhone();
+  // Decline sends a change: off while the connection is down, as Accept is (spec/12).
+  const online = useOnline();
   const [open, setOpen] = useState(false);
   return (
     <section className="following__requests">
@@ -96,10 +98,10 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
             <div key={m.id} className="following__request">
               <Who manager={m} />
               <div className="following__request-keys">
-                <OutlinedKey className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.team)}>
+                <OutlinedKey sends className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.team)}>
                   {WORDS.accept}
                 </OutlinedKey>
-                <button type="button" className="following__quiet-key key-bare" aria-label={named(WORDS.decline, m.team)} onClick={() => onDecline(m.id)}>
+                <button type="button" className="following__quiet-key key-bare" disabled={!online} aria-label={named(WORDS.decline, m.team)} onClick={() => onDecline(m.id)}>
                   {WORDS.decline}
                 </button>
               </div>

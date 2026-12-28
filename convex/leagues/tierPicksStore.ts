@@ -15,7 +15,7 @@ import { ENTRIES_PER_PAGE, everyPage } from "../gameweeks/pointsStore";
 import { tierPicksRow } from "../schema";
 import { entryOf, signedInAccount } from "../signIn/store";
 import type { BuffEffect } from "../squads/buffs";
-import { findSeason, pricedPickOf, pricesAt, seasonArgs } from "../world/season";
+import { findSeason, pickName, pickOfPrice, pricedPickOf, pricesAt, seasonArgs } from "../world/season";
 import type { FinishersPage } from "./seasonFinishes";
 import { leagueTable } from "./tables";
 import { TIER_PICKS_FROM_GAMEWEEK, tierPicks, type DeadlinePicks } from "./tierPicks";
@@ -115,12 +115,17 @@ export const storeTierPicks = internalMutation({
   },
 });
 
+type StoredTier = Doc<"tierPicks">["rows"][number];
+
+/** A tier's row as read: its Captain by the name he is shown by now (`pickName`), beside the handle he is kept by. */
+type TierRow = Omit<StoredTier, "captain"> & { captain: (NonNullable<StoredTier["captain"]> & { name: string }) | null };
+
 /** A gameweek's ten rows, Challenger to Iron, and the tier the reader held at its deadline, null for one who
  *  held none or isn't signed in. Null before gameweek 2 and before the deadline, as the Captain column
  *  (spec/08), and until the deadline's count has run. With no gameweek named, the last one counted. */
 export const tierPicksOf = query({
   args: { ...seasonArgs, gameweek: v.optional(v.number()) },
-  handler: async (ctx, { competition, year, gameweek: named }): Promise<{ gameweek: number; rows: Doc<"tierPicks">["rows"]; mine: TierName | null } | null> => {
+  handler: async (ctx, { competition, year, gameweek: named }): Promise<{ gameweek: number; rows: TierRow[]; mine: TierName | null } | null> => {
     const season = (await findSeason(ctx, competition, year))?.season._id;
     if (season === undefined) return null;
     const count = named === undefined ? await lastCountOf(ctx, season) : await countOf(ctx, season, named);
@@ -130,7 +135,8 @@ export const tierPicksOf = query({
     const account = await signedInAccount(ctx);
     const reader = account === null ? null : await entryOf(ctx, account, season);
     const mine = reader === null ? null : await tierOf(ctx, season, gameweek, reader._id);
-    return { gameweek, rows: count.rows, mine: mine === null || mine.tier === "unranked" ? null : mine.tier };
+    const rows = await Promise.all(count.rows.map(async (row) => ({ ...row, captain: row.captain && { ...row.captain, name: await pickName(ctx, { competition, year }, pickOfPrice(row.captain)) } })));
+    return { gameweek, rows, mine: mine === null || mine.tier === "unranked" ? null : mine.tier };
   },
 });
 

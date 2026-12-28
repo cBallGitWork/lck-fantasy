@@ -1,6 +1,5 @@
 import { Navigate } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
-import type { FunctionReturnType } from "convex/server";
 import type { ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import type { WeekSeries } from "../../convex/gameweeks/liveWeek";
@@ -11,15 +10,13 @@ import { PATHS } from "../paths";
 import { BreakWeek } from "./BreakWeek";
 import { useBetweenSplits } from "./betweenSplits";
 import { useClock } from "./useClock";
-import { needsNewTeam, type ServerWeek } from "./week";
-
-type Market = NonNullable<FunctionReturnType<typeof api.signIn.frontDoor.frontDoor>>;
+import { needsNewTeam, type OnSale, type ServerWeek } from "./week";
 
 /** What a squad page is drawn from on the server. */
 interface MyWeekRead {
   week: ServerWeek;
-  /** Everyone on sale, and the teams. */
-  market: Pick<Market, "picks" | "teams">;
+  /** Everyone on sale, or in the game in a locked last week, and the teams. */
+  market: { picks: OnSale; teams: readonly { code: string }[] };
   /** The open week's series. */
   schedule: readonly WeekSeries[];
   /** Everyone's season, their figures; null with none stored. */
@@ -35,12 +32,18 @@ const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
 /**
  * A squad page on the server (spec/12, Pick Team and Transfers): the manager's own open week and the players on
  * sale for it, with the week's series and everyone's figures. It shows what the server holds now, a save made on another page included.
- * Between the splits it is the break's page, and once transfers reopen the manager goes to Pick your squad until a team is saved for the new split (spec/03). Loading until all are read, and the season's end once every deadline has passed.
+ * Between the splits it is the break's page, and once transfers reopen the manager goes to Pick your squad until a team is saved for the new split (spec/03). After a
+ * split's last deadline, with the next split's weeks not out yet, it is the locked team until the last series finishes. Loading until all are read, and the season's end once there is no such week.
  */
 export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; children: (read: MyWeekRead) => ReactNode }) {
   const between = useBetweenSplits(browserZone());
-  const week = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
-  const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
+  const open = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
+  const locked = useQuery(api.squads.weekStore.myWeek, open === null ? { ...REGION_SEASON, locked: true } : "skip");
+  const week = open ?? locked;
+  const onSale = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
+  // With every deadline passed nobody is on sale, so a locked week's names and prices are the teams' own.
+  const rosters = useQuery(api.gameweeks.seasonSchedule.teamRosters, locked ? REGION_SEASON : "skip");
+  const market = locked ? rosters && { picks: rosters.flatMap(({ picks }) => picks), teams: rosters.map(({ team }) => ({ code: team })) } : onSale;
   const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, week ? { ...REGION_SEASON, gameweek: week.gameweek } : "skip");
   const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
   const simNow = week?.simNow ?? null;

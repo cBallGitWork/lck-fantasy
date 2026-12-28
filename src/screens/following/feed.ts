@@ -17,6 +17,8 @@ export interface When {
 
 /** A player's points in a series; `captain` when he took the multiplier, with his points before it, and the multiplier where it isn't the season's own, as under Double Captain. */
 export interface SeriesPlayer {
+  /** The id he is kept by, which his cake goes by. */
+  id?: string;
   name: string;
   team: TeamCode;
   points: number;
@@ -43,6 +45,8 @@ export interface Swap {
   in: string;
   /** Each one's team, so a row names him as team bar, code, name (plate.md, Rules 4). */
   teams: { out: TeamCode; in: TeamCode };
+  /** The ids they are kept by, which their cakes go by. */
+  ids?: { out: string; in: string };
   /** The player in's points less the player out's, so far. */
   soFar: number;
 }

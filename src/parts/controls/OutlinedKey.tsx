@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { cx } from "../util/cx";
+import { useOffWhileOffline } from "../util/online";
 import "./OutlinedKey.css";
 
 /**
@@ -23,6 +24,7 @@ export function OutlinedKey({
   tall = false,
   quiet = false,
   low = false,
+  sends,
   autoFocus,
   className,
 }: {
@@ -38,12 +40,14 @@ export function OutlinedKey({
   tall?: boolean;
   quiet?: boolean;
   low?: boolean;
+  /** Sends a change (`Undo`, `Leave league`): off while the connection is down, as MainAction's, so nothing queues to land later (spec/12). */
+  sends?: boolean;
   /** Takes focus as it is drawn: the key a closed search gives focus back to. */
   autoFocus?: boolean;
   /** The page's own class, where a row sets the key's size (Following's rows). */
   className?: string;
 }) {
-  const off = disabledReason !== undefined;
+  const off = useOffWhileOffline(disabledReason, sends);
   const key = (
     <button
       type="button"
@@ -56,7 +60,7 @@ export function OutlinedKey({
       {children}
     </button>
   );
-  if (!off || disabledReason === "") return key;
+  if (!off || !disabledReason) return key;
   return (
     <span className="outlined-key__off">
       {key}

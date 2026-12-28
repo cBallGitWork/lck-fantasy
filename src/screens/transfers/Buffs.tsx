@@ -65,7 +65,7 @@ export function Buffs({
           )}
           <p className="transfers__ask-warn">{WORDS.noUndo}</p>
           <SheetKeys onBack={onBack}>
-            <MainAction disabledReason={sending ? "" : undefined} onClick={() => onPlay(asked.name)}>
+            <MainAction sends disabledReason={sending ? "" : undefined} onClick={() => onPlay(asked.name)}>
               {BUFF_KEYS.play}
             </MainAction>
           </SheetKeys>

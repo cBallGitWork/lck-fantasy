@@ -22,23 +22,23 @@ const home = (more: Partial<HomeReads> = {}, final = false) =>
 
 test("while the week being played is Home's: its most captained under it, then the coming week's most bought and sold so far", () => {
   expect(home()).toEqual([
-    { week: 3, soFar: false, facts: [{ kind: "captained", name: "Chovy", team: "T1", value: 38 }] },
-    { week: 4, soFar: true, facts: [{ kind: "bought", name: "Kiin", team: "T1", value: 36_750 }, { kind: "sold", name: "Zeka", team: "T1", value: 28_930 }] },
+    { week: 3, soFar: false, facts: [{ kind: "captained", id: "Chovy", name: "Chovy", team: "T1", value: 38 }] },
+    { week: 4, soFar: true, facts: [{ kind: "bought", id: "Kiin", name: "Kiin", team: "T1", value: 36_750 }, { kind: "sold", id: "Zeka", name: "Zeka", team: "T1", value: 28_930 }] },
   ]);
 });
 
 test("once it is final, all three for the coming week so far; yours carry the dot", () => {
   expect(home({}, true)).toEqual([
     { week: 4, soFar: true, facts: [
-      { kind: "captained", name: "Ruler", team: "T1", value: 25, mine: true },
-      { kind: "bought", name: "Kiin", team: "T1", value: 36_750 },
-      { kind: "sold", name: "Zeka", team: "T1", value: 28_930 },
+      { kind: "captained", id: "Ruler", name: "Ruler", team: "T1", value: 25, mine: true },
+      { kind: "bought", id: "Kiin", name: "Kiin", team: "T1", value: 36_750 },
+      { kind: "sold", id: "Zeka", name: "Zeka", team: "T1", value: 28_930 },
     ] },
   ]);
 });
 
 test("a week with nothing counted shows no group, and the season's last week its most captained alone", () => {
-  const chovy = [{ week: 3, soFar: false, facts: [{ kind: "captained", name: "Chovy", team: "T1", value: 38 }] }];
+  const chovy = [{ week: 3, soFar: false, facts: [{ kind: "captained", id: "Chovy", name: "Chovy", team: "T1", value: 38 }] }];
   expect(home({ facts: { ...FACTS, managers: [WEEK3, { ...WEEK4, captained: null, bought: null, sold: null }] } })).toEqual(chovy);
   expect(home({ open: null }, true)).toEqual(chovy);
 });

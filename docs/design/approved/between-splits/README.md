@@ -6,6 +6,8 @@ What [Pick Team](../pick-team/) and [Transfers](../transfers/) show from the end
 
 **Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The empty squad is the same row and strip. The pictures are from before it.
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): on Pick Team and Transfers the season and the next split each stand on a band, as `Team` does ([plate.md](../../plate.md), Parts). The pictures are from before it.
+
 | File | Shows |
 |---|---|
 | `1440.png`, `page.html` | Pick Team, the LCK, Split 1 over |

@@ -112,10 +112,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Tabs: Fixtures, Results, Standings and Teams, each its own (Craig, 15 Nov 2026). Standings
     show W, L, sets won and lost, +/−, Win % and the last 5.
   - Teams shows each team's LCK roster beside its academy (LCK CL) roster.
-  - Sheep Esports' latest LCK headlines sit beside the tabs, each with a thumbnail, linking out.
-    They come from Sheep's LCK tag page (Craig, 15 Nov 2026). When it can't be reached, the
-    headlines hide (Craig, 9 Dec 2026). The LEC's page shows Sheep's LEC headlines in the same
-    place (the picture, 24 Dec 2026).
+  - No news source is picked, so the News column beside the tabs stays hidden until Craig picks
+    one. Sheep Esports' headlines are not shown (Craig, 28 Dec 2026; was Sheep's LCK tag page,
+    15 Nov 2026).
   - The picture is `docs/design/approved/lck-hub/`.
   - Fixtures' ‹ stops at the current week; past weeks are on Results (Craig, 17 Nov 2026).
   - A stage not yet started says when it starts, from the competition's data. Example: "Starts
@@ -295,8 +294,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 - **The deadline panel**, the head's right side with no side column (the picture, 24 Dec 2026):
   the countdown, Pick Team and Transfers, free
   transfers, then (Craig, 27 Nov 2026, after FPL's Status and UCL Fantasy's Overview):
-  - a warning for each starter who may not play, opening Pick Team. Starters only, never the bench.
-    Example: `Siwoo · Not starting Wed`.
+  - a warning for each starter who may not play, opening Pick Team. Starters only, never the bench;
+    the coach is a starter (Craig, 28 Dec 2026). Example: `Siwoo · Not starting Wed`.
   - the next three deadlines, in the head's left at desktop width. Example: `Week 5 · 14 Apr
     7:45am`. Near a split's end they roll
     on into the next split's first deadline once its date is known (Craig, 9 Dec 2026).
@@ -418,6 +417,13 @@ F1 Fantasy, Sleeper and gol.gg).
     28 Dec 2026).
 - **News**: a short line and a flag an admin writes by hand, as FPL's staff do. Example: Benched
   for the Wednesday series.
+  - The flag is one, `Not starting`, set against one of his team's series; its day comes from that
+    series (Craig, 28 Dec 2026). Example: Siwoo, `Not starting` for DK v HLE on Wednesday, so Home says
+    `Siwoo · Not starting Wed` and marks only Wednesday's series.
+  - The flag ends by itself once its series is played. The news line stays on his card until an admin
+    changes or clears it (Craig, 28 Dec 2026).
+  - A coach's news is a player's: a flagged coach is warned for on Home the same way (Craig, 28 Dec
+    2026). Example: `kkOma · Not starting Wed`.
 - **Front**, before any tab: his points in the last 3 series and the next 3 series, by series,
   not by gameweek (Craig, 14 Nov 2026). Example: 10 · 12 · 5, next T1 v KT, Wednesday, Best of 3.
 - **Tabs**:

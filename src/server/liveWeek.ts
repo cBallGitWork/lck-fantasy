@@ -9,7 +9,7 @@ import { bestGames } from "../../convex/scoring/series";
 import { coachKey } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
-import { MS_PER_HOUR } from "../../shared/time";
+import { isSame } from "../../shared/sameSeries";
 import { momentIn, type SlotSeries } from "../parts";
 
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
@@ -51,14 +51,9 @@ export interface ShownWeek {
   toCome: ToCome[];
 }
 
-/** A pair can meet twice in a week, never twice this close: a stored series and a read one of the same two
- *  teams that start within it are one. */
-const SAME_SERIES_MS = 12 * MS_PER_HOUR;
-
 type Reading = NonNullable<LiveGame["reading"]>;
 type ReadGame = LiveGame & { reading: Reading; number: number };
 
-const samePair = (a: readonly (string | null)[], b: readonly (string | null)[]) => a.length === b.length && a.every((team) => b.includes(team));
 /** Both sides of a series are known: a knockout's may not be yet. */
 export const known = (teams: readonly (string | null)[]): teams is [string, string] => teams.length === 2 && !teams.includes(null);
 
@@ -104,9 +99,7 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
 export const seriesAt = ({ series, toCome }: ShownWeek, teams: [string, string], startsAt: number): ShownSeries | ToCome | undefined =>
   series.find((one) => isSame(one, { teams, startedAt: startsAt })) ?? toCome.find((one) => isSame({ ...one, startedAt: one.startsAt }, { teams, startedAt: startsAt }));
 
-/** Whether two rows are one series, however each was read. */
-export const isSame = (one: Pick<ShownSeries, "teams" | "startedAt">, other: Pick<ShownSeries, "teams" | "startedAt">) =>
-  samePair(one.teams, other.teams) && Math.abs(one.startedAt - other.startedAt) < SAME_SERIES_MS;
+export { isSame };
 
 /** Each game of a stored series by its id, with its number: its coaches played them all. */
 const gameNumbers = ({ picks }: PlayedWeekSeries) => new Map(picks.flatMap((pick) => pick.games.map((game) => [game.id, game.game] as const)));

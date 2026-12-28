@@ -31,6 +31,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":seasonStats")) return null;
     if (name.endsWith(":homeFacts")) return { teamName: "Sam's Nine" };
     if (name.endsWith(":myLeagues")) return { leagues: [{ id: "all", kind: "overall", name: "Overall" }] };
+    if (name.endsWith(":newsList")) return [];
     return undefined;
   },
   useQueries: (asked: object) => Object.fromEntries(Object.keys(asked).map((key) => [key, { rows: [ROW], week: 11, size: 1, runs: [] }])),

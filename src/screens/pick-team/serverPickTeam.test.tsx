@@ -5,7 +5,8 @@ import { ConvexError } from "convex/values";
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { SEASON_DATA } from "../../../shared/region";
-import { MS_PER_MINUTE } from "../../../shared/time";
+import type { StoredNews } from "../../../convex/world/news";
+import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { BUFF_DOES } from "../../fixtures/week3";
 import { NO_SIGN_IN, savedOrRefused, SEASON_OVER, VIEW_KEYS } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
@@ -17,7 +18,7 @@ import { canSave, pickReducer, sameTeam, type PickState, type PickTeam } from ".
 import { dataOf, refusedLine, sentTeam, teamOf } from "./server";
 import { SAVE_FAILED } from "./words";
 
-const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, schedule: undefined as unknown, stats: undefined as unknown, hasTeam: true as boolean | undefined,
+const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, schedule: undefined as unknown, stats: undefined as unknown, news: [] as unknown, hasTeam: true as boolean | undefined,
   rows: {
     last3: [{ opponent: "KT", points: 12 }, { opponent: "GEN", points: 9 }, { opponent: "DK", points: 6 }],
     next3: [{ opponent: "HLE", day: "Wed" }],
@@ -30,7 +31,7 @@ vi.mock("convex/react", async (actual) => ({
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? null : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : name.endsWith(":seasonStats") ? server.stats : server.market;
+    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? null : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : name.endsWith(":seasonStats") ? server.stats : name.endsWith(":newsList") ? server.news : server.market;
   },
   useMutation: () => async () => null,
 }));
@@ -38,7 +39,12 @@ vi.mock("convex/react", async (actual) => ({
 const ROWS = server.rows;
 
 const saved = teamOf(WEEK);
-const data = dataOf(WEEK, ON_SALE, { schedule: SCHEDULE, stats: STATS }, "Europe/London");
+const data = dataOf(WEEK, ON_SALE, { schedule: SCHEDULE, stats: STATS, news: [] }, "Europe/London");
+/** Faker flagged for KT v T1, the week's first series, on the Wednesday; Bidi for a series not this week's. */
+const NEWS: StoredNews[] = [
+  { key: "player:Faker", pick: faker, line: "Benched for the Wednesday series", flag: { teams: ["T1", "KT"], startsAt: SCHEDULE[1]!.startsAt } },
+  { key: "player:Bdd", pick: bdd, line: "Out next week", flag: { teams: ["KT", "GEN"], startsAt: DEADLINE + 7 * MS_PER_DAY } },
+];
 const roleOf = (id: string) => data.players[id]!.role;
 const reduce = pickReducer(roleOf, (id) => data.players[id]!.priceM);
 const fresh: PickState = { saved, draft: saved, view: "slots" };
@@ -49,7 +55,7 @@ afterAll(() => vi.unstubAllEnvs());
 afterEach(() => vi.restoreAllMocks());
 beforeEach(() => {
   stubStorage(keptStorage() as Storage);
-  Object.assign(server, { week: WEEK, market: { picks: ON_SALE }, schedule: SCHEDULE, stats: STATS, hasTeam: true, rows: ROWS });
+  Object.assign(server, { week: WEEK, market: { picks: ON_SALE }, schedule: SCHEDULE, stats: STATS, news: [], hasTeam: true, rows: ROWS });
 });
 
 describe("the page", () => {
@@ -99,6 +105,13 @@ describe("the page", () => {
     expectInOrder(plain(out), ["Among 2 mids", "Owned40%", "1st", "Season21", "1st", "Last 3 series", "KT12", "GEN9", "DK6"]);
   });
 
+  test("a player flagged for one of the week's series says Not starting and its day on his tile (Craig, 28 Dec 2026)", async () => {
+    server.news = NEWS;
+    expect(await at(PATHS.pickTeam)).toContain('Not starting <span class="week-rift__news-note">Wed</span>');
+    server.news = undefined;
+    expect(await page()).not.toContain("Zeus");
+  });
+
   test("a player with no game yet has dashes and no rank, and one the season has no figures on the same", async () => {
     server.rows = undefined;
     for (const id of ["bdd", "cuzz"]) expect(plain(await at(pickTeamSwapping(id)))).toContain("Owned—Season—Last 3 series—");
@@ -110,6 +123,13 @@ describe("the server's week as the page's", () => {
     expect(data.players.bdd).toMatchObject({ name: "Bidi", priceM: 10.5, role: "mid", team: "KT", stats: { season: null, ownedPct: null } });
     expect(data.players.faker).toMatchObject({ priceMove: 0.5 });
     expect(data.players.cuzz).toMatchObject({ name: "Cuzz", priceM: 9, stats: null });
+    expect(Object.values(data.players).filter((p) => p.news)).toEqual([]);
+  });
+
+  test("his news is the flag with its series' day, only for a series of this week's", () => {
+    const flagged = dataOf(WEEK, ON_SALE, { schedule: SCHEDULE, stats: STATS, news: NEWS }, "Europe/London");
+    expect(flagged.players.faker!.news).toEqual({ flag: "Not starting", note: "Wed" });
+    expect(flagged.players.bdd!.news).toBeUndefined();
   });
 
   test("what Save sends is what the server gave, placed anew: ids, the bench's order, both Captains and the buff's name", () => {
@@ -128,7 +148,7 @@ describe("the server's week as the page's", () => {
 
   test("Remake is Transfers': not among Pick Team's buffs, and while it is on a Save sends it back (spec/06, The buffs)", () => {
     const remade: ServerWeek = { ...WEEK, buff: "Remake", buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems: [], playedIn: null }] };
-    expect(dataOf(remade, ON_SALE, { schedule: [], stats: null }, "UTC").buffs.map((buff) => buff.name)).toEqual(["Double Captain"]);
+    expect(dataOf(remade, ON_SALE, { schedule: [], stats: null, news: [] }, "UTC").buffs.map((buff) => buff.name)).toEqual(["Double Captain"]);
     expect(sentTeam(teamOf(remade), remade).buff).toBe("Remake");
   });
 

@@ -10,9 +10,10 @@ import type { TopUps } from "../../../convex/admin/topUps";
 import type { CheerLine } from "../../../convex/following/lines";
 import type { StoredStream } from "../../../convex/world/streams";
 import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
-import { REGION } from "../../../shared/region";
+import { REGION, REGION_SEASON } from "../../../shared/region";
 import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
 import { useJobs } from "./jobs";
+import type { NewsReads } from "./NewsTab";
 import { WORDS } from "./words";
 
 /** Why an admin read was refused, if it was refused for who is signed in. */
@@ -38,6 +39,9 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       lines: { query: api.following.lineStore.adminLines, args: {} },
       topUps: { query: api.admin.topUps.topUps, args: { competition: REGION.name } },
       streams: { query: api.world.streams.streamList, args: { competition: REGION.name } },
+      rosters: { query: api.gameweeks.seasonSchedule.teamRosters, args: REGION_SEASON },
+      schedule: { query: api.gameweeks.seasonSchedule.seasonSchedule, args: REGION_SEASON },
+      news: { query: api.world.news.newsList, args: REGION_SEASON },
     }),
     [year],
   );
@@ -57,6 +61,8 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   const addStream = useMutation(api.world.streams.addStream);
   const editStream = useMutation(api.world.streams.editStream);
   const removeStream = useMutation(api.world.streams.removeStream);
+  const setNews = useMutation(api.world.news.setNews);
+  const clearNews = useMutation(api.world.news.clearNews);
   const jobs = useJobs();
   const sim = reads.sim as Read<SimState>;
   const refused = refusalOf(sim);
@@ -86,6 +92,13 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       onClose={(alert) => closeAlert({ alert: alert as Id<"alerts"> })}
       zone={browserZone()}
       jobs={jobs}
+      newsDesk={{
+        rosters: reads.rosters as NewsReads["rosters"],
+        schedule: reads.schedule as NewsReads["schedule"],
+        news: reads.news as NewsReads["news"],
+        onSetNews: (news) => setNews({ competition: REGION.name, news }),
+        onClearNews: (pick) => clearNews({ competition: REGION.name, pick }),
+      }}
     />
   );
 }

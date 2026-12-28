@@ -43,6 +43,15 @@ describe("the player card off the server (#891)", () => {
     expect(card.transfers).toBeUndefined();
   });
 
+  test("his news line under the head once an admin writes it, never another's (spec/12, News)", () => {
+    const news = [
+      { key: "player:Faker", pick: FAKER, line: "Benched for the Wednesday series", flag: { teams: ["T1", "KT"], startsAt: 0 } },
+      { key: "player:Zeus", pick: ZEUS, line: "Rested" },
+    ];
+    expect(playerCardOf(reads({ news })).news).toBe("Benched for the Wednesday series");
+    expect(playerCardOf(reads({ pick: CHOVY, news })).news).toBeUndefined();
+  });
+
   test("the strip: his last series with this week's live one, then his team's next, its length where listed", () => {
     expect(card.past).toMatchObject([
       { id: "s1", week: 1, day: "Wed", opponent: "KT", points: 12 },
@@ -112,12 +121,17 @@ describe("the coach card off the server (#891)", () => {
 
   test("his name is his own, and the series lines score by their values", () => {
     expect(card).toMatchObject({ team: "T1", name: "kkOma" });
+    expect(card.news).toBeUndefined();
     expect(card.season).toMatchObject({ points: 8, place: 1, field: "1 coaches", games: 5 });
     expect(card.season.lines.find((line) => line.line === "Most drakes")).toEqual({ line: "Most drakes", total: 2, points: 2 });
     expect(card.season.lines.filter((line) => line.series)).toEqual([
       { line: "Series win", total: 1, points: 3, series: true },
       { line: "Series loss", total: 1, points: -1, series: true },
     ]);
+  });
+
+  test("his news line, as a player's (spec/12, News)", () => {
+    expect(coachCardOf(reads({ pick: T1_COACH, news: [{ key: "coach:T1", pick: T1_COACH, line: "Out for Wednesday's series" }] })).news).toBe("Out for Wednesday's series");
   });
 
   test("History shows the series being played, tagged Live; a coach's games are his team's", () => {

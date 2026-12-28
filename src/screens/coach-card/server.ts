@@ -1,10 +1,11 @@
 // The server's reads as the coach card (#891): any priced coach's own figures, by his team's code. Pure, so it is
-// tested without a deployment. The server keeps no news, past seasons, legal name or the week's transfers, so the
-// card leaves them out; the series lines' points are their count by their value.
+// tested without a deployment. The server keeps no past seasons, legal name or the week's transfers, so the card
+// leaves them out; the series lines' points are their count by their value.
 import { pickKey } from "../../../convex/squads/squad";
 import { PERSON_ROLES } from "../../rift";
 import { coachSeriesLoss, coachSeriesWin, comingRowsOf, headOf, heldKeys, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";
 import { clockOf, wordsOf } from "../../server/games";
+import { newsLine } from "../../server/news";
 import type { CardReads } from "../../server/useCard";
 import type { CoachCardData, CoachWeek, RosterRow } from "./types";
 import { coachesOf } from "./words";
@@ -39,13 +40,15 @@ function rosterOf({ stats, pick, mine }: CardReads): RosterRow[] {
 }
 
 export function coachCardOf(reads: CardReads): CoachCardData {
-  const { stats, schedule, pick, now, zone } = reads;
+  const { stats, schedule, pick, news, now, zone } = reads;
   const head = headOf(stats, pick);
   const played = playedRowsOf({ ...reads, coach: true }, zone);
   const coming = comingRowsOf(schedule, pick.teamId, now, zone);
+  const line = newsLine(news, pick);
   return {
     team: head.team,
     name: head.name,
+    ...(line && { news: line }),
     priceM: head.priceM,
     priceMove: head.moveM,
     ownedPct: head.ownedPct,

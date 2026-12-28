@@ -134,6 +134,7 @@ export interface HomeShared {
   series: { week: number; rows: SeriesRow[] };
   /** Null with no finished series to list. */
   following: HomeFollowing | null;
+  /** Following's empty line is then `You follow no one`, not `No series yet`. */
   followsNoOne: boolean;
   /** How many managers wait for your yes to follow you. */
   requests: number;

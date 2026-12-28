@@ -76,7 +76,7 @@ async function sim() {
   };
   const isFinal = async (id: Id<"series">) => {
     const row = (await t.run((ctx) => ctx.db.get(id)))!;
-    return isFinalSeries(row, SPEC_FINAL, await now());
+    return isFinalSeries({ ...row, listed: null }, SPEC_FINAL, await now());
   };
   return { t, series, now, openGameweek, isFinal };
 }

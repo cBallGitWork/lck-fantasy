@@ -8,8 +8,10 @@ import { replayingSeries } from "../feeds/live";
 import { requirePrice } from "../squads/budget";
 import type { Pick } from "../squads/squad";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
+import { isSeriesOver } from "../world/series";
 import { nationalityOf, teamCodesOf } from "../world/teams";
 import { gameweeksOf, openGameweek } from "./gameweek";
+import { listedOf, listingOf } from "./listedSeries";
 
 /** A stage of the season, or a whole split where its season has none yet, and its first deadline. */
 export interface ScheduleStage {
@@ -75,18 +77,17 @@ export const seasonSchedule = query({
       isSim() && week.number > current.number && (stageOf(week) !== stageOf(current) || kinds[stageOf(week)]!.unlimitedTransfers);
 
     const held = await replayingSeries(ctx);
+    const onPage = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season._id).gte("startsAt", from)).collect();
+    const pageResults = onPage.map(listedOf);
     const rows = await ctx.db.query("series").withIndex("by_startedAt", (q) => q.gte("startedAt", from)).collect();
     const series = rows.flatMap((row): ScheduleSeries[] => {
       const [first, second] = row.teams.map((team) => codes.get(team));
       const startsAt = row.startedAt!;
       const week = weekAt(startsAt);
       if (!first || !second || (startsAt > at && tellsTooMuch(week))) return [];
-      const [one, other] = row.score as [number, number];
-      // Level in games, its file was read part-way through it.
-      const over = row.endedAt <= at && one !== other && !held.has(row._id);
-      return [{ id: row._id, gameweek: week.number, startsAt, teams: [first, second], score: over ? [one, other] : null }];
+      const over = row.endedAt <= at && !held.has(row._id) && isSeriesOver({ ...row, listed: listingOf(pageResults, [first, second], startsAt) });
+      return [{ id: row._id, gameweek: week.number, startsAt, teams: [first, second], score: over ? (row.score as [number, number]) : null }];
     });
-    const onPage = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season._id).gte("startsAt", from)).collect();
     const listed = onPage.flatMap(({ matchId, teams, startsAt, wins, bestOf, state }): ListedSeries[] => {
       const [first, second] = teams ?? [];
       return first && second ? [{ id: matchId, gameweek: weekAt(startsAt).number, startsAt, teams: [first, second], wins, bestOf, over: state === "stopped" }] : [];

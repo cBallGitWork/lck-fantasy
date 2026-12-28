@@ -37,10 +37,11 @@ export function pairKey(teamIds: readonly [string, string]): string {
 }
 
 /** Games grouped into series, in start order: game 1 opens a series for its two teams, and each
- *  later game joins the pair's open series; a later game with its last game's number is that game's
- *  replay after a remake, and takes the remake's place, a game 1 only on the same match day. A remake,
+ *  later game joins the pair's open series on its match day; a later game with its last game's number
+ *  is that game's replay after a remake, and takes the remake's place, on that match day too. A remake,
  *  or a game out of sequence (the file has game 2 but no game 1, as DK v Gen.G on 1 Aug 2026), is
- *  returned in `unplaced`, for an admin to see, rather than stop the rest of the day's games loading. */
+ *  returned in `unplaced`, for an admin to see, rather than stop the rest of the day's games loading:
+ *  so a later day's lone game never rewrites the pair's last series, whose week may be final. */
 export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series: Series<G>[]; unplaced: G[] } {
   const open = new Map<string, G[]>();
   const all: G[][] = [];
@@ -49,17 +50,17 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series
     const key = pairKey(game.teamIds);
     const current = open.get(key);
     const last = current?.at(-1);
-    const remadeGameOne = last?.gameNumber === 1 && sameMatchDay(game.startedAt, last.startedAt);
-    if (game.gameNumber === 1 && !remadeGameOne) {
+    const onItsDay = current !== undefined && sameMatchDay(game.startedAt, current[0]!.startedAt);
+    if (game.gameNumber === 1 && !(onItsDay && last?.gameNumber === 1)) {
       const fresh = [game];
       open.set(key, fresh);
       all.push(fresh);
-    } else if (current !== undefined && last?.gameNumber === game.gameNumber - 1) {
-      current.push(game);
-    } else if (current !== undefined && last?.gameNumber === game.gameNumber) {
+    } else if (onItsDay && last?.gameNumber === game.gameNumber - 1) {
+      current!.push(game);
+    } else if (onItsDay && last?.gameNumber === game.gameNumber) {
       // The same game again: the first was remade, and only the replay counts (spec/15, Feed trouble).
-      unplaced.push(current.pop()!);
-      current.push(game);
+      unplaced.push(current!.pop()!);
+      current!.push(game);
     } else {
       unplaced.push(game);
     }
@@ -82,10 +83,35 @@ export function forfeitSeries(winner: string, loser: string, winnerGames: number
   return { teamIds: [winner, loser], games: [], score: [winnerGames, 0], endedAt: at };
 }
 
-/** Whether a series is final at `now`: the season's `finalAfterHours` after it ended, once its settled
- *  stats are in; until then it is provisional (spec/11, Final). One level in games isn't over: the file
- *  was read part-way through it. In a season stored before the hours were kept, none is. */
-export function isFinalSeries(series: { endedAt: number; settledStatsIn: boolean; score: readonly number[] }, { finalAfterHours }: { finalAfterHours?: number }, now: number): boolean {
-  const [one, other] = series.score;
-  return finalAfterHours !== undefined && series.settledStatsIn && one !== other && now >= series.endedAt + finalAfterHours * MS_PER_HOUR;
+/** A series as lolesports.com's league page lists it: whether it is over there, and how many of its games
+ *  have been won by then. */
+export interface PageResult {
+  over: boolean;
+  gamesWon: number;
+}
+
+/** A stored series, and the league page's listing of it, null for one the page never listed. */
+export interface StoredResult {
+  score: readonly number[];
+  /** Set on a forfeit an admin entered (#661). */
+  forfeitAt?: number;
+  listed: PageResult | null;
+}
+
+/** Whether a stored series is over: the stats file can be read part-way through one, or miss a game that
+ *  won't load. A forfeit is, as an admin entered it. One the league page lists is once the page has it over
+ *  and every game won there is stored: a 1-0 stored against 1-2 there isn't. One the page never listed (the
+ *  sim's, or a season loaded from files alone) falls back to its score: level in games, it isn't. */
+export function isSeriesOver({ score, forfeitAt, listed }: StoredResult): boolean {
+  if (forfeitAt !== undefined) return true;
+  const [one = 0, other = 0] = score;
+  if (listed !== null) return listed.over && one + other >= listed.gamesWon;
+  return one !== other;
+}
+
+/** Whether a series is final at `now`: over (`isSeriesOver`), and the season's `finalAfterHours` after it
+ *  ended, once its settled stats are in; until then it is provisional (spec/11, Final). In a season stored
+ *  before the hours were kept, none is. */
+export function isFinalSeries(series: StoredResult & { endedAt: number; settledStatsIn: boolean }, { finalAfterHours }: { finalAfterHours?: number }, now: number): boolean {
+  return finalAfterHours !== undefined && series.settledStatsIn && isSeriesOver(series) && now >= series.endedAt + finalAfterHours * MS_PER_HOUR;
 }

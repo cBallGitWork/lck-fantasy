@@ -8,8 +8,10 @@ import { now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
 import { withSettings } from "../world/gameweekSettings";
 import { findSeason, seasonArgs } from "../world/season";
+import { isSeriesOver, SAME_MATCH_DAY_MS } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
+import { listedBetween, listingOf, type ListedInWeek } from "./listedSeries";
 import { scoringRulesOf } from "./weekPoints";
 
 /** Series won and lost so far in the split. */
@@ -41,11 +43,13 @@ async function startOf(ctx: QueryCtx, id: string, codes: Codes): Promise<{ teams
   return game && { teams: [codes.get(game.blue.team), codes.get(game.red.team)], startsAt: game.startedAt };
 }
 
-/** A team's record over `played`. One level in games isn't over: its file was read part-way through it. */
-const recordOf = (played: readonly Doc<"series">[], codes: Codes, team: string): SeriesRecord => {
-  const won = played.flatMap(({ teams, score }) => {
+/** A team's record over `played`, each series counting once it is over (`isSeriesOver`). */
+const recordOf = (played: readonly Doc<"series">[], listed: readonly ListedInWeek[], codes: Codes, team: string): SeriesRecord => {
+  const won = played.flatMap((series) => {
+    const { teams, score, startedAt } = series;
     const at = teams.findIndex((one) => codes.get(one) === team);
-    return at === -1 || score[0] === score[1] ? [] : [score[at]! > score[1 - at]!];
+    if (at === -1 || !isSeriesOver({ ...series, listed: listingOf(listed, teams.map((one) => codes.get(one)), startedAt) })) return [];
+    return [score[at]! > score[1 - at]!];
   });
   return [won.filter(Boolean).length, won.filter((one) => !one).length];
 };
@@ -70,12 +74,14 @@ export const seriesPlace = query({
     const ended = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", until)).collect();
     const held = await replayingSeries(ctx);
     const played = ended.filter(({ _id }) => !held.has(_id));
+    // Listed from a match day before the split's first deadline, so a series started just after it finds its listing.
+    const listed = await listedBetween(ctx, found.season._id, from - SAME_MATCH_DAY_MS, until + 1);
     return {
       gameweek: row.number,
       split: row.split,
       teams: [first, second],
       startsAt: start.startsAt,
-      records: [recordOf(played, codes, first), recordOf(played, codes, second)],
+      records: [recordOf(played, listed, codes, first), recordOf(played, listed, codes, second)],
       rules: { bestGames: scoringRulesOf((await withSettings(ctx, found.season, row)).runsUnder.settings).series.bestGames },
     };
   },

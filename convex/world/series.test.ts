@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { BRION, DRX, OE_SERIES_GAMES as games } from "../feeds/fixtures/oe.fixture";
 import { SPEC_FINAL, SPEC_FINAL_AFTER_MS } from "./world.fixture";
-import { forfeitSeries, groupSeries, isFinalSeries } from "./series";
+import { forfeitSeries, groupSeries, isFinalSeries, isSeriesOver } from "./series";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 
 describe("groupSeries", () => {
@@ -49,6 +49,24 @@ describe("groupSeries", () => {
     expect(unplaced.map((g) => g.gameId)).toEqual(["remake"]);
   });
 
+  test("a lone game 2 months after the pair's 2-0 is set aside, leaving the 2-0 as it was (#1050)", () => {
+    const [one, two] = games;
+    const april = [one!, { ...two!, winnerId: one!.winnerId }];
+    const august = { ...two!, gameId: "august-2", startedAt: two!.startedAt + 110 * 24 * MS_PER_HOUR };
+    const before = groupSeries(april).series;
+    const { series, unplaced } = groupSeries([...april, august]);
+    expect(series).toEqual(before);
+    expect(unplaced.map((g) => g.gameId)).toEqual(["august-2"]);
+  });
+
+  test("a lone game 3 on a later day doesn't join the pair's last series either", () => {
+    const [one, two, three] = games;
+    const later = { ...three!, gameId: "later-3", startedAt: three!.startedAt + 3 * 24 * MS_PER_HOUR };
+    const { series, unplaced } = groupSeries([one!, two!, later]);
+    expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId, two!.gameId]]);
+    expect(unplaced.map((g) => g.gameId)).toEqual(["later-3"]);
+  });
+
   test("a one-game series, then the pair's next one the following day, are two series", () => {
     const [one] = games;
     const nextDay = { ...one!, gameId: "next-day", startedAt: one!.startedAt + 20 * MS_PER_HOUR };
@@ -70,9 +88,37 @@ describe("forfeitSeries (SC-621, #661)", () => {
   });
 });
 
+describe("isSeriesOver (#1050)", () => {
+  test("a 1-0 stored against 1-2 on the league page isn't over, and is once all three games are in", () => {
+    const listed = { over: true, gamesWon: 3 };
+    expect(isSeriesOver({ score: [1, 0], listed })).toBe(false);
+    expect(isSeriesOver({ score: [1, 1], listed })).toBe(false);
+    expect(isSeriesOver({ score: [1, 2], listed })).toBe(true);
+  });
+
+  test("one the page still has going on isn't over, whatever is stored", () => {
+    expect(isSeriesOver({ score: [2, 0], listed: { over: false, gamesWon: 2 } })).toBe(false);
+  });
+
+  test("a forfeit is over as an admin entered it, listed or not (#661)", () => {
+    expect(isSeriesOver({ score: [2, 0], forfeitAt: 1, listed: { over: false, gamesWon: 0 } })).toBe(true);
+    expect(isSeriesOver({ score: [2, 0], forfeitAt: 1, listed: null })).toBe(true);
+  });
+
+  test("one the page never listed falls back to its score: level in games, it isn't over", () => {
+    expect(isSeriesOver({ score: [1, 0], listed: null })).toBe(true);
+    expect(isSeriesOver({ score: [1, 1], listed: null })).toBe(false);
+  });
+});
+
 describe("isFinalSeries", () => {
   const endedAt = Date.UTC(2025, 0, 15, 10, 36);
-  const series = { endedAt, settledStatsIn: true, score: [1, 2] };
+  const series = { endedAt, settledStatsIn: true, score: [1, 2], listed: null };
+
+  test("a 1-0 stored against 1-2 on the league page isn't final, however long after its game (#1050)", () => {
+    expect(isFinalSeries({ ...series, score: [1, 0], listed: { over: true, gamesWon: 3 } }, SPEC_FINAL, endedAt + 10 * MS_PER_HOUR)).toBe(false);
+    expect(isFinalSeries({ ...series, listed: { over: true, gamesWon: 3 } }, SPEC_FINAL, endedAt + SPEC_FINAL_AFTER_MS)).toBe(true);
+  });
   test("final 3 hours after the series ends, once the settled stats are in", () => {
     expect(isFinalSeries(series, SPEC_FINAL, endedAt + SPEC_FINAL_AFTER_MS)).toBe(true);
     expect(isFinalSeries(series, SPEC_FINAL, endedAt + SPEC_FINAL_AFTER_MS - 1)).toBe(false);

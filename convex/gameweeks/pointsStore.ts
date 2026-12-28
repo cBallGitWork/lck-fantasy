@@ -16,9 +16,10 @@ import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/
 import { playedBuff, savedWeek, storedWeek, transfersAt } from "../squads/storedWeek";
 import { settledGameweekOf, settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
 import { pricedPickOf, requireSeasonById } from "../world/season";
-import { isFinalSeries } from "../world/series";
+import { isFinalSeries, type PageResult } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, endOf, gameweekIn, nextGameweek } from "./gameweek";
+import { listedInWeek, listingOf } from "./listedSeries";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreLineup, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
@@ -44,16 +45,19 @@ export async function weekSeries(ctx: QueryCtx, { deadline }: Doc<"gameweeks">, 
   return rows.filter((row) => codes.has(row.teams[0]!)).map((row) => ({ ...row, startedAt: row.startedAt! }));
 }
 
-/** A series played in a gameweek: its row, when it started, and each pick's games in it, by `pickKey`. */
+/** A series played in a gameweek: its row, when it started, the league page's listing of it, and each pick's
+ *  games in it, by `pickKey`. */
 interface PlayedSeries {
   id: Id<"series">;
   row: Doc<"series">;
   startedAt: number;
+  listed: PageResult | null;
   picks: Map<string, StoredPickSeries>;
 }
 
-/** Each pick's games in the series a gameweek has played so far, provisional ones too. One the sim's clock
- *  hasn't reached isn't played yet. The week's games are read once. */
+/** Each pick's games in the series a gameweek has played so far, provisional ones too, with the league page's
+ *  listing of each, which says whether it is over. One the sim's clock hasn't reached isn't played yet. The
+ *  week's games are read once. */
 export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, next: Doc<"gameweeks"> | null, codes: ReadonlyMap<Id<"teams">, string>): Promise<PlayedSeries[]> {
   const at = await now(ctx);
   if (!deadlinePassed(gameweek.deadline, at)) return [];
@@ -63,7 +67,16 @@ export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">
     .withIndex("by_startedAt", (q) => q.gte("startedAt", gameweek.deadline).lt("startedAt", Math.min(endOf(next), at + 1)))
     .collect();
   const played = (await weekSeries(ctx, gameweek, next, codes)).filter((row) => row.startedAt <= at);
-  return Promise.all(played.map(async (row) => ({ id: row._id, row, startedAt: row.startedAt, picks: await storedSeriesGames(ctx, row, codes, games.filter((game) => game.series === row._id)) })));
+  const listed = await listedInWeek(ctx, gameweek, next);
+  return Promise.all(
+    played.map(async (row) => ({
+      id: row._id,
+      row,
+      startedAt: row.startedAt,
+      listed: listingOf(listed, row.teams.map((team) => codes.get(team)), row.startedAt),
+      picks: await storedSeriesGames(ctx, row, codes, games.filter((game) => game.series === row._id)),
+    })),
+  );
 }
 
 /** An entry whose team scores in a gameweek, its week, and the regular transfers it made for it. */
@@ -128,7 +141,7 @@ export async function storedWeekSeries(ctx: QueryCtx, seasonId: Id<"seasons">, g
   const at = await now(ctx);
   const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
   const replaying = await replayingSeries(ctx);
-  const series = played.map((one) => ({ ...one, isFinal: !replaying.has(one.id) && isFinalSeries(one.row, season.settings.settled, at) }));
+  const series = played.map((one) => ({ ...one, isFinal: !replaying.has(one.id) && isFinalSeries({ ...one.row, listed: one.listed }, season.settings.settled, at) }));
   const games = new Map<string, PickSeries[]>();
   for (const one of series) if (one.isFinal) for (const [key, picked] of one.picks) addTo(games, key, picked);
   return { season, competition, gameweeks, codes, row, settings, rules, series, games };

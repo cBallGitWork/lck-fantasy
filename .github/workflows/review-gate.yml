@@ -24,8 +24,10 @@ permissions:
   contents: read  # a pull request's commits: on a private repo the job's token can't read them without it
   actions: read
 
+# A review run is told apart by its title ("review #N"), never its commit: every review the lead starts by hand runs on
+# main's commit, so two ending together cancelled each other and one pull request waited on for a review it had (#1107).
 concurrency:
-  group: review-gate-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || 'all' }}
+  group: review-gate-${{ github.event.pull_request.number || github.event.workflow_run.display_title || 'all' }}
   cancel-in-progress: true
 
 env:

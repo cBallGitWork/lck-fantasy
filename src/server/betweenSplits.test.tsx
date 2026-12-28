@@ -6,6 +6,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vit
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { NO_SIGN_IN, SEASON_OVER } from "../parts";
 import { PATHS } from "../paths";
+import { WORDS as PICK_TEAM } from "../screens/pick-team/words";
+import { WORDS as TRANSFERS } from "../screens/transfers/words";
 import { expectInOrder, htmlAt, plain } from "../testing/render";
 import { keptStorage, stubStorage } from "../testing/storage";
 import { DEADLINE, ON_SALE, SCHEDULE, WEEK } from "../testing/serverWeek";
@@ -84,15 +86,27 @@ describe("a new split's team (spec/03; Craig, 25 Dec 2026)", () => {
   });
 });
 
+/** The split's last week an hour past its deadline, the next split's weeks not out yet. */
+const LOCKED_WEEK = { between: null, week: null, market: null, locked: { ...WEEK, simNow: DEADLINE + MS_PER_HOUR, nextDeadline: null, carriesInto: null } };
+
 describe.each([PATHS.pickTeam, PATHS.transfers])("%s once every deadline stored has passed (spec/03; #1077)", (path) => {
   const page = async () => plain(await htmlAt(path, { ...NO_SIGN_IN, signedIn: true }));
 
   test("shows the locked team while the split's last week is played, the next split's weeks not out yet", async () => {
-    Object.assign(server, { between: null, week: null, market: null, locked: { ...WEEK, simNow: DEADLINE + MS_PER_HOUR, nextDeadline: null, carriesInto: null } });
+    Object.assign(server, LOCKED_WEEK);
     const out = await page();
     // Bidi is Bdd's new name, so the names are the server's too.
     expectInOrder(out, ["Week 4", "Zeus", "Bidi"]);
     expect(out).not.toContain(SEASON_OVER.title);
+  });
+
+  test("its Save, or Review and confirm, is off, as nothing can change", async () => {
+    Object.assign(server, LOCKED_WEEK);
+    const out = await htmlAt(path, { ...NO_SIGN_IN, signedIn: true });
+    expect(out).toContain(path === PATHS.pickTeam ? PICK_TEAM.locked : TRANSFERS.loading);
+    const keys = out.match(/<button[^>]*main-action__key[^>]*>/g) ?? [];
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toContain('disabled=""');
   });
 
   test("says the season's over only with no such week, and nothing before it is known", async () => {

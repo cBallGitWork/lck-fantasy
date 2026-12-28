@@ -182,6 +182,8 @@ export const WORDS = {
         return `That team isn't one of the ${REGION.name}'s.`;
       case "notHisSeries":
         return "That series isn't one of his team's.";
+      case "noSuchSeries":
+        return "That series isn't on the schedule.";
     }
   },
 } as const;

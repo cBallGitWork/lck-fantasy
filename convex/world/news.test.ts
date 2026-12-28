@@ -65,6 +65,12 @@ describe("news (spec/12, News)", () => {
     expect(await refusal(set({ ...BENCHED, flag: { teams: ["T1", "KRX"], startsAt: START } }))).toEqual({ rule: "notHisSeries" });
   });
 
+  test("a flag for a series not on the schedule is refused, as it would never show or end", async () => {
+    const { list, set } = await setUp();
+    expect(await refusal(set({ ...BENCHED, flag: { ...FLAG, startsAt: START + MS_PER_DAY } }))).toEqual({ rule: "noSuchSeries" });
+    expect(await list()).toEqual([]);
+  });
+
   test("a manager who isn't an admin can't write news", async () => {
     const { t } = await setUp();
     const me = signedInAs(t, "manager-account");

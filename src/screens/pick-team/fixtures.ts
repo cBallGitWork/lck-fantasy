@@ -3,12 +3,10 @@
 // owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
 import { last3PlayedBy, rankAmong } from "../../fixtures/players";
-import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick } from "../../fixtures/week3";
+import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, REMAKE, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick } from "../../fixtures/week3";
 import { opponent } from "../../fixtures/series";
-import type { Countdown, DeadlineAt } from "../../parts";
+import type { Countdown, DeadlineAt, TransferBuff } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
-import type { TransferBuff } from "../transfers/Buffs";
-import { REMAKE } from "../transfers/fixtures";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
 /** A squad member with what his card shows (spec/12, The player card). */

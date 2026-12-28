@@ -10,6 +10,16 @@ import { Hint } from "./Hint";
 /** Where a buff stands this week (plate.md, A buff): played in an earlier week, on this week, off while another is on, or free to play. */
 export type BuffState = { kind: "available" } | { kind: "on"; /** What more to say of it: `old squad back Week 5`. */ then?: string } | { kind: "unavailable"; /** Why, after the word: `already unlimited`. */ why?: string } | { kind: "played"; week: number };
 
+/** A buff played from Transfers (spec/06), there and on Pick Team: its name, its icon's effect, its one line, and where it stands this week. */
+export interface TransferBuff {
+  name: string;
+  effect: BuffEffect;
+  does: string;
+  state: BuffState;
+  /** The week the squad saved before it is back, `Week 5`: Limitless's, but in a split's last week. */
+  back?: string;
+}
+
 /** Where a buff stands, in words: `Available`, `Played Week 3`, `Unavailable, already unlimited`, `On this week, old squad back Week 5`. */
 export function buffStands(state: BuffState): string {
   if (state.kind === "played") return playedWeek(state.week);

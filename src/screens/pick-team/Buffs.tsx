@@ -1,5 +1,4 @@
-import { BUFF_KEYS, BuffCard, MainAction, Modal, SectionHead, SheetKeys, type BuffState } from "../../parts";
-import { buffOn } from "../transfers/words";
+import { BUFF_KEYS, BuffCard, buffOn, MainAction, Modal, SectionHead, SheetKeys, type BuffState, type TransferBuff } from "../../parts";
 import type { PickBuffInfo } from "./fixtures";
 import type { ViewProps } from "./format";
 import { buffAsk, WORDS } from "./words";
@@ -19,6 +18,8 @@ export function Buffs({ data, state, dispatch }: ViewProps) {
     return on ? { kind: "unavailable" } : { kind: "available" };
   };
   const playedHere = data.buffs.find((b) => b.here === on);
+  // The server greys these once a buff is saved as on. This covers one just played here and not saved yet.
+  const onTransfers = ({ state: stands }: TransferBuff): BuffState => (stands.kind === "available" && playedHere ? { kind: "unavailable", why: buffOn(playedHere.name) } : stands);
   const asked = data.buffs.find((b) => b.here === state.asking);
   return (
     <section className="pick-team__buffs" aria-labelledby="pick-team-buffs">
@@ -38,7 +39,7 @@ export function Buffs({ data, state, dispatch }: ViewProps) {
           />
         ))}
         {data.onTransfers.map((b) => (
-          <BuffCard key={b.name} effect={b.effect} name={b.name} does={b.does} onTransfers state={b.state.kind === "available" && playedHere ? { kind: "unavailable", why: buffOn(playedHere.name) } : b.state} />
+          <BuffCard key={b.name} effect={b.effect} name={b.name} does={b.does} onTransfers state={onTransfers(b)} />
         ))}
       </div>
       {asked && <BuffSheet buff={asked} onPlay={() => dispatch({ type: "playBuff", buff: asked.here })} onKeep={() => dispatch({ type: "keepBuffs" })} />}

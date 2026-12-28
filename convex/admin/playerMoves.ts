@@ -10,7 +10,7 @@ import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { moveRun } from "../squads/priceMoveStore";
 import { playerKey } from "../squads/squad";
-import { academyOf, latestRows, pickName, pickOfPrice, priceRowsOf, requireSeason, seasonArgs } from "../world/season";
+import { academyOf, onSaleRows, pickName, pickOfPrice, priceRowsOf, requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { requireAdmin } from "./access";
 import { now } from "./clock";
@@ -56,9 +56,10 @@ export const playerMoves = query({
     if (season === undefined) return { season: null, gameweek: null, teams: [], players: [] };
     const { year } = season;
     const label = `${competition} ${year}`;
-    const open = openGameweek(await gameweeksOf(ctx, season._id), await now(ctx));
+    const gameweeks = await gameweeksOf(ctx, season._id);
+    const open = openGameweek(gameweeks, await now(ctx));
     if (open === undefined) return { season: { label, year }, gameweek: null, teams: [], players: [] };
-    const onSale = [...latestRows(await priceRowsOf(ctx, season._id), open.number).values()];
+    const onSale = [...onSaleRows(await priceRowsOf(ctx, season._id), gameweeks, open.number).values()];
     const players = await Promise.all(
       onSale.flatMap((row) => (row.handle === undefined ? [] : [pickName(ctx, { competition, year }, pickOfPrice(row)).then((name) => ({ handle: row.handle!, name, team: row.team }))])),
     );
@@ -85,13 +86,14 @@ export const movePlayer = mutation({
 async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year: number; handle: string; team: string }) {
   const { competition, season } = await requireSeason(ctx, args.competition, args.year);
   if (![...codesByOeId(competition.name).values()].includes(args.team)) throw refuseMove({ rule: "noSuchTeam", team: args.team });
-  const open = openGameweek(await gameweeksOf(ctx, season._id), await now(ctx));
+  const gameweeks = await gameweeksOf(ctx, season._id);
+  const open = openGameweek(gameweeks, await now(ctx));
   if (open === undefined) throw refuseMove({ rule: "seasonOver" });
   // A row stored before the move at the deadline before would stop that move storing its prices.
   if (open.number > 1 && (await moveRun(ctx, season._id, open.number - 1)) === null) throw refuseMove({ rule: "pricesMoving", gameweek: open.number });
 
   const his = (await priceRowsOf(ctx, season._id)).filter((row) => row.role !== "coach" && row.handle === args.handle);
-  const current = latestRows(his, open.number).get(playerKey(args.handle));
+  const current = onSaleRows(his, gameweeks, open.number).get(playerKey(args.handle));
   if (current === undefined) throw refuseMove({ rule: "noSuchPlayer", handle: args.handle });
   if (current.team === args.team) throw refuseMove({ rule: "sameTeam", team: args.team });
 

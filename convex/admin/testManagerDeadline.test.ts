@@ -134,6 +134,8 @@ describe("test managers make their week at each deadline (#400)", () => {
     const { t, season } = await signedUp(3);
     await t.run(async (ctx) => {
       for (const row of await ctx.db.query("gameweeks").collect()) if (row.number >= 3) await ctx.db.patch(row._id, { split: 2 });
+      // Split 2 starts on fresh prices (spec/02, Price moves): Split 1's first again, from gameweek 3.
+      for (const { _id, _creationTime, ...row } of await ctx.db.query("prices").collect()) if (row.fromGameweek === 1) await ctx.db.insert("prices", { ...row, fromGameweek: 3 });
     });
     await hourBefore(t, 3);
     expect(await play(t, season)).toEqual({ made: 3, gameweek: 3 });

@@ -6,7 +6,8 @@ import { reviewBlock } from "./confirm";
 import { bankNow, pendingHit } from "./costs";
 import { PICTURE_PLAN, RULES, SQUAD } from "./fixtures";
 import { arrange } from "./lineup";
-import { add, EMPTY_PLAN, emptySlots, remove, restore, slotHolding, transfersMade, type Plan } from "./plan";
+import { add, EMPTY_PLAN, emptySlots, moves, remove, restore, slotHolding, transfersMade, type Plan } from "./plan";
+import type { SquadSlot } from "../../rift";
 
 describe("removing and restoring", () => {
   test("removing a player empties his slot, makes it the one the list fills, and says so", () => {
@@ -117,6 +118,33 @@ describe("several transfers in one go", () => {
     const plan: Plan = { sold: { jng: named("ShowMaker"), flex: named("Oner"), bench1: named("Lucid") }, replacing: null };
     const lineup = arrange(SQUAD, plan);
     expect([lineup.jng.name, lineup.flex.name, lineup.bench1.name]).toEqual(["Oner", "ShowMaker", "Lucid"]);
+  });
+
+  describe("of two new Junglers both bought for starters, the one bought first starts (spec/03, Craig 23 Dec 2026)", () => {
+    // A Top on the bench: Siwoo there, Cuzz at the Flex.
+    const squad = SQUAD.map((p) => (p.name === "Siwoo" ? { ...p, slot: "bench2" as const } : p.name === "Cuzz" ? { ...p, slot: "flex" as const } : p));
+    const sell = (plan: Plan, ...slots: SquadSlot[]) => slots.reduce((p, slot) => remove(squad, p, slot).plan, plan);
+    const buy = (plan: Plan, ...who: string[]) =>
+      who.reduce((p, name) => {
+        const step = add(squad, p, named(name), RULES);
+        if (step.refused) throw new Error(step.toast);
+        return step.plan;
+      }, plan);
+    const sent = (plan: Plan) => moves(squad, plan).map((m) => [m.out.name, m.in?.name]);
+
+    test("Oner into the Mid's place, then Lucid into the Top's: Oner starts at Jungle, Lucid sits on the bench", () => {
+      const plan = buy(sell(buy(sell(EMPTY_PLAN, "jng", "mid"), "Oner"), "top"), "Lucid", "Clozer");
+      const lineup = arrange(squad, plan);
+      expect([lineup.jng.name, lineup.top.name, lineup.mid.name, lineup.bench2.name]).toEqual(["Oner", "Siwoo", "Clozer", "Lucid"]);
+      expect(sent(plan)).toEqual([["Faker", "Oner"], ["Zeus", "Lucid"], ["Canyon", "Clozer"]]);
+    });
+
+    test("Lucid into the Top's place first, then Oner into the Mid's: Lucid starts at Jungle, Oner sits on the bench", () => {
+      const plan = buy(sell(buy(sell(EMPTY_PLAN, "top"), "Lucid"), "jng", "mid"), "Oner", "Clozer");
+      const lineup = arrange(squad, plan);
+      expect([lineup.jng.name, lineup.top.name, lineup.mid.name, lineup.bench2.name]).toEqual(["Lucid", "Siwoo", "Clozer", "Oner"]);
+      expect(sent(plan)).toEqual([["Zeus", "Lucid"], ["Faker", "Oner"], ["Canyon", "Clozer"]]);
+    });
   });
 
   test("a buy that would leave a role empty is refused, with why", () => {

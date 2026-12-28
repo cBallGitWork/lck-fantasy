@@ -13,9 +13,9 @@ import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { clockOf, seriesRow, wordsOf } from "../../server/games";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
-import { scoredWeek, scoringLineup, subbed, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
+import { scoredWeek, scoringLineup, subbed, weekPointsIn, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
 import { idOfKey, splitName, type OnSale } from "../../server/week";
-import { headFigures, ownershipIn, wholePct, type WeekFigures } from "../../server/weekFigures";
+import { headFigures, ownershipIn, perfectNow, wholePct, type PerfectRules, type WeekFigures } from "../../server/weekFigures";
 import type { ComingSeries, PointsData, PointsPlayer, PointsStarter, StartedSeries, WeekPick } from "./types";
 
 /** A series from a pick's side: his team's games won first. */
@@ -81,6 +81,8 @@ export interface PointsReads {
   weeks: NonNullable<MyPoints["weeks"]>;
   games: ShownWeek;
   figures: WeekFigures | null;
+  /** What the Perfect score is worked out on; null before the week's figures are in. */
+  perfectRules: PerfectRules | null;
   nameOf: (key: string) => string;
   zone: string;
 }
@@ -96,7 +98,7 @@ export function namesFrom(week: MyWeek, onSale: OnSale): (key: string) => string
 }
 
 /** Points' week. */
-export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: PointsReads): Omit<PointsData, "overall" | "leagues" | "tierGaps"> {
+export function dataOf({ mine, week, weeks, games, figures, perfectRules, nameOf, zone }: PointsReads): Omit<PointsData, "overall" | "leagues" | "tierGaps"> {
   const scored = scoredWeek(week, games);
   const { total } = scored;
   const { starters, bench } = subbed(scored);
@@ -128,7 +130,7 @@ export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: Poin
     ...(hit > 0 && { hit: { points: hit, transfers: week.hits } }),
     final: games.final,
     ...headFigures(figures),
-    perfect: figures?.perfect ?? null,
+    perfect: perfectNow(figures, perfectRules, weekPointsIn(games)),
     live: live?.live && { home: live.teams[0], away: live.teams[1], game: live.live.game },
     starters: starters.map((one) => ({ ...playerOf(one), slot: RIFT_SLOT_OF[one.slot], plays: flexPlays(RIFT_SLOT_OF[one.slot], RIFT_SLOT_OF[one.pick.role]) })),
     bench: bench.map(playerOf),

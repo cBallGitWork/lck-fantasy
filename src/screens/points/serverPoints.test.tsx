@@ -12,7 +12,9 @@ import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain, text } from "../../testing/render";
 import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY, WEEKS } from "../../testing/playedWeek";
+import { bdd, canyon, coach, cuzz, delight, faker, ruler, siwoo, zeus } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
+import { SEASON_DATA } from "../../../shared/region";
 import { PointsPage } from "./PointsPage";
 import { shownWeek, type PlayedGames } from "../../server/liveWeek";
 import type { OnSale } from "../../server/week";
@@ -35,9 +37,15 @@ const TABLE: TablePage = {
 };
 
 const ON_SALE: OnSale = [{ id: "Zeka", teamId: "HLE", role: "mid", won: 1, name: "Zekka" }];
-const data = (week: Partial<typeof MY_WEEK> = {}, games: Partial<PlayedGames> = {}, live: LiveGame[] = [], schedule: WeekSeries[] = [], figures: PointsReads["figures"] = null) => {
+const data = (week: Partial<typeof MY_WEEK> = {}, games: Partial<PlayedGames> = {}, live: LiveGame[] = [], schedule: WeekSeries[] = [], figures: PointsReads["figures"] = null, perfectRules: PointsReads["perfectRules"] = null) => {
   const own = { ...MY_WEEK, ...week };
-  return dataOf({ mine: MINE, week: own, weeks: WEEKS, games: shownWeek({ ...GAMES, ...games }, live, schedule, MY_WEEK.rules.bestGames), figures, nameOf: namesFrom(own, ON_SALE), zone: "Europe/London" });
+  return dataOf({ mine: MINE, week: own, weeks: WEEKS, games: shownWeek({ ...GAMES, ...games }, live, schedule, MY_WEEK.rules.bestGames), figures, perfectRules, nameOf: namesFrom(own, ON_SALE), zone: "Europe/London" });
+};
+/** The week's Perfect score rules: the nine your squad is drawn from, no team cap, the Captain's ×1.5. */
+const PERFECT_RULES: NonNullable<PointsReads["perfectRules"]> = {
+  roster: [zeus, canyon, faker, ruler, delight, siwoo, coach, bdd, cuzz],
+  squad: { starterSlots: SEASON_DATA.settings.squad.starterSlots, teamCap: null },
+  captainMultiplier: 1.5,
 };
 const starter = (read: ReturnType<typeof data>, slot: string) => read.starters.find((one) => one.slot === slot)!;
 
@@ -105,6 +113,17 @@ describe("live (spec/11, Live)", () => {
     expect(starter(now, "jng")).toMatchObject({ points: 8, series: [{ id: "m1", opponent: "DK", state: "live", score: [1, 0], games: [{ game: 1, won: true, clock: undefined }, { game: 2, won: undefined, clock: "14:20" }] }] });
     expect(now.live).toEqual({ home: "GEN", away: "DK", game: 2 });
     expect(now.series.at(-1)).toMatchObject({ home: "GEN", away: "DK", score: [1, 0], state: "live" });
+  });
+
+  test("the Perfect score is worked out on the live points too, so it is never below the total (#1066)", () => {
+    // Stored when T1 v HLE turned final: Canyon's live 8 isn't in it.
+    const now = data({}, {}, [read("x1", 5, 1800, true), read("x2", 3, 860, false)], [LISTED], { ...FIGURES, perfect: 20 }, PERFECT_RULES);
+    // Zeus 7, Canyon 8, Faker 9 as Captain 13, Bdd 6 at flex and T1's coach 4.
+    expect(now.perfect).toBe(38);
+    expect(now.perfect).toBeGreaterThanOrEqual(now.total);
+    // Before anyone has played, or with no rules to work it out on, the stored one stands.
+    expect(data({}, { series: [] }, [], [], FIGURES, PERFECT_RULES).perfect).toBe(61);
+    expect(data({}, {}, [], [], FIGURES).perfect).toBe(61);
   });
 
   test("a series still to come is on his card and in the week's list, with its time", () => {
@@ -190,6 +209,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":myLeagues")) return { leagues: [LEAGUE] };
     if (name.endsWith(":playedGames")) return server.games;
     if (name.endsWith(":weekFigures")) return server.figures;
+    if (name.endsWith(":perfectRules")) return null;
     if (name.endsWith(":frontDoor")) return { picks: ON_SALE };
     if (name.endsWith(":liveGames") || name.endsWith(":weekSchedule")) return [];
     server.asked.push((args as { gameweek?: number }).gameweek);

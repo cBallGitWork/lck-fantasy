@@ -29,7 +29,9 @@ export const leagues = defineTable(
 export const leagueEntries = defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]).index("by_entry", ["entry"]);
 
 /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
-export const leagueRemovals = defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]);
+export const leagueRemovals = defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"])
+  // A deleted team's removals, found to go with it (convex/settings/deleting.ts).
+  .index("by_entry", ["entry"]);
 
 /** A league's table on one tab as last worked out (#762; convex/leagues/tableStore.ts): `season`, a split's (`split-2`), or on
  *  Overall's grouped split Legend's or Rise's. `build` names its rows, all written before the table swaps to them; `upTo`

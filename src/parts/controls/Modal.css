@@ -105,8 +105,11 @@
     background: var(--ground) fixed;
     box-shadow: 0 var(--m-rule) 0 var(--rule);
   }
+  /* The name, then an LEC player's flag a step after it (spec/16, Flags). */
   .modal__name {
     display: flex;
+    align-items: center;
+    gap: var(--s-2);
     min-width: 0;
   }
   .modal__box--wide .modal__top {

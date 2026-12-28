@@ -48,6 +48,8 @@ export interface StatsRow {
   lines: Readonly<Record<string, number>>;
   /** A coach's series won and lost. */
   series?: Score;
+  /** An LEC player's country, for his flag (spec/16, Flags). */
+  nationality?: string;
 }
 
 /** The columns that sort, besides the lines. */

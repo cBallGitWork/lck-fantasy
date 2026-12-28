@@ -2,7 +2,7 @@
 
 **Contents:** [The workflows](#the-workflows) · [Secrets and the variable](#secrets-and-the-variable) · [The main ruleset](#the-main-ruleset) · [Labels](#labels) · [Setup, in order](#setup-in-order) · [Releasing to the live site](#releasing-to-the-live-site) · [Loading a real season onto a site](#loading-a-real-season-onto-a-site)
 
-Issues get built, reviewed and merged on GitHub without a chat session. It is ported from draft-platform and cut down for a repo with no app yet. Nothing runs until the setup steps at the end are done: every workflow says what is missing and stops green.
+Issues get built, reviewed and merged on GitHub without a chat session. It is ported from draft-platform, and has run since 14 Nov 2026. Where a secret or the ruleset is missing, the workflow that needs it says so and stops green.
 
 ## The workflows
 
@@ -20,7 +20,7 @@ Issues get built, reviewed and merged on GitHub without a chat session. It is po
 
 Start a build by hand: `gh workflow run claude-build.yml --ref <branch> -f issue=<n>`. Test a pipeline change the same way from its branch before it merges, and `gh workflow run lead.yml --ref <branch> -f dry_run=true` for the lead.
 
-Not ported: `look-gate.yml` (no screens yet), `release-check.yml` (`release.yml` checks before it releases), `CODEOWNERS` (no path waits for Craig yet), the nightly CI run, and `verify`'s smoke job. `verify.yml` has a comment where it goes.
+Not ported: `look-gate.yml` (no status compares a screen with its picture), `release-check.yml` (`release.yml` checks before it releases), `CODEOWNERS` (no path waits for Craig yet), the nightly CI run, and `verify`'s smoke job. `verify.yml` has a comment where it goes.
 
 ## Secrets and the variable
 

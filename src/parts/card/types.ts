@@ -6,7 +6,7 @@ import type { Score } from "../text/figures";
 export interface SeasonLine {
   line: string;
   total: number;
-  /** None where the server keeps no points by line. */
+  /** None while a week of his is stored without points by line. */
   points: number | null;
   series?: boolean;
 }
@@ -19,6 +19,8 @@ export interface CardFacts {
   name: string;
   /** None on the server, which holds no legal name. */
   legalName?: string;
+  /** An LEC player's country, for his flag after his name (spec/16, Flags). */
+  nationality?: string;
   team: string;
   /** An admin's news line, shown under the head. */
   news?: string;

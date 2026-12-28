@@ -20,22 +20,29 @@ export const BDD = pick("Bdd", "KT", "mid");
 export const ZEUS = pick("Zeus", "T1", "top", { owned: 0.2 });
 export const T1_COACH = pick("T1", "T1", "coach", { name: "kkOma", form: 4, owned: 0.3 });
 
-/** Two weeks counted: Faker 12 then 9, Chovy 20 and Zeus 5; Bdd has played none. */
+/** Two weeks counted: Faker 12 then 9, Chovy 20 and Zeus 5; Bdd has played none. Faker's third game in week 2 was
+ *  dropped, so his line points count 7 of his 8 kills. */
 export const STATS: SeasonStats = {
   picks: [FAKER, CHOVY, BDD, ZEUS, T1_COACH],
   weeks: [
     { gameweek: 1, picks: [
-      { key: "player:Faker", games: 2, series: 1, points: 12, lines: { kills: 5, deaths: 2 } },
-      { key: "player:Chovy", games: 2, series: 1, points: 20, lines: { kills: 9 } },
-      { key: "player:Zeus", games: 2, series: 1, points: 5, lines: {} },
-      { key: "coach:T1", games: 2, series: 1, seriesWon: 1, points: 7, lines: { firstTower: 1 } },
+      { key: "player:Faker", games: 2, series: 1, points: 12, lines: { kills: 5, deaths: 2 }, linePoints: { kills: 5, deaths: -2 } },
+      { key: "player:Chovy", games: 2, series: 1, points: 20, lines: { kills: 9 }, linePoints: { kills: 9 } },
+      { key: "player:Zeus", games: 2, series: 1, points: 5, lines: {}, linePoints: {} },
+      { key: "coach:T1", games: 2, series: 1, seriesWon: 1, points: 7, lines: { firstTower: 1 }, linePoints: { firstTower: 1 } },
     ] },
     { gameweek: 2, picks: [
-      { key: "player:Faker", games: 3, series: 1, points: 9, lines: { kills: 3 } },
-      { key: "coach:T1", games: 3, series: 1, seriesWon: 0, points: 1, lines: { drakes: 2 } },
+      { key: "player:Faker", games: 3, series: 1, points: 9, lines: { kills: 3 }, linePoints: { kills: 2 } },
+      { key: "coach:T1", games: 3, series: 1, seriesWon: 0, points: 1, lines: { drakes: 2 }, linePoints: { drakes: 2 } },
     ] },
   ],
 };
+
+/** `stats` with its first week stored before line points were (#1021). */
+export const firstWeekWithoutLinePoints = (stats: SeasonStats): SeasonStats => ({
+  ...stats,
+  weeks: stats.weeks.map((week, i) => (i > 0 ? week : { ...week, picks: week.picks.map((row) => ({ ...row, linePoints: undefined })) })),
+});
 
 export const series = (id: string, gameweek: number, startsAt: number, teams: [string, string], score: [number, number] | null) => ({ id, gameweek, startsAt, teams, score });
 

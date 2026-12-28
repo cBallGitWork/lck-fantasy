@@ -124,11 +124,11 @@
     grid-auto-columns: auto;
   }
 }
-/* The phone (plate.md, The phone): 16 each side, and the pages in one row, 44 high. */
+/* The phone (plate.md, The phone): 16 each side, the logo's row and the pages' each 44 high, nothing between them. */
 @media (max-width: 600px) {
   .top-bar {
-    gap: var(--s-3);
-    padding: var(--s-3) var(--s-4) 0;
+    gap: 0 var(--s-3);
+    padding: 0 var(--s-4);
   }
   .top-bar__word {
     display: flex;

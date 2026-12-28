@@ -482,6 +482,8 @@
   }
   /* The backdrop runs the full width, out to the window's edges. */
   .lck-hub__scene {
+    height: auto;
+    min-height: var(--m-head-scene-phone-h);
     margin: 0 calc(var(--s-4) * -1);
     padding: 0 var(--s-4);
   }

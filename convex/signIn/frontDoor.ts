@@ -6,11 +6,12 @@ import { query } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { requirePrice } from "../squads/budget";
 import type { Pick } from "../squads/squad";
-import { findSeason, pickName, seasonArgs } from "../world/season";
+import { shownPick } from "../gameweeks/seasonSchedule";
+import { findSeason, seasonArgs } from "../world/season";
 import { signUpMarket } from "./store";
 
-/** One pick the list offers, at its price in won, under the name screens show (`pickName`). */
-export type FrontDoorPick = Pick & { won: number; name: string };
+/** One pick the list offers, at its price in won, under the name screens show, with an LEC player's nationality (`shownPick`). */
+export type FrontDoorPick = Pick & { won: number; name: string; nationality?: string };
 
 /** The front door's read: null before the season is stored or once every deadline has passed. */
 export const frontDoor = query({
@@ -25,7 +26,7 @@ export const frontDoor = query({
     const { settings } = season;
     const { gameweek } = market;
     const picks: FrontDoorPick[] = await Promise.all(
-      [...market.roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, market.prices), name: await pickName(ctx, args, pick) })),
+      [...market.roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, market.prices), ...(await shownPick(ctx, args, pick)) })),
     );
     return {
       /** The sim's moment, which its deadline is on; null on the real site, where a page has the real time. */

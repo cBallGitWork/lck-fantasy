@@ -289,6 +289,7 @@
 /* Standings: one table per group. */
 .lck-hub__groups {
   display: grid;
+  margin-top: var(--s-4);
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
 }
@@ -511,6 +512,33 @@
   .lck-hub__work {
     margin: 0 calc(var(--s-4) * -1);
     padding: 0 var(--s-4);
+  }
+  /* Standings: with the phone's fewer columns the figures close up, and the last five take what theirs need. */
+  .lck-hub__standings table {
+    min-width: 0;
+  }
+  .lck-hub__standings table :is(th, td) {
+    padding-inline: var(--s-1);
+  }
+  .lck-hub__standings col:first-child {
+    width: calc(var(--s-4) + var(--s-1));
+  }
+  .lck-hub__standings .lck-hub__team {
+    gap: var(--s-1);
+  }
+  .lck-hub__standings col:nth-child(n + 3) {
+    width: calc(var(--s-5) + var(--s-1));
+  }
+  /* The difference has a sign and may have two figures. */
+  .lck-hub__standings col:nth-child(5) {
+    width: calc(var(--s-6) + var(--s-1));
+  }
+  .lck-hub__standings col:last-child {
+    width: calc(var(--s-3) * 5 + var(--s-3));
+  }
+  .lck-hub__form {
+    width: var(--s-3);
+    font-size: var(--size-small);
   }
   .lck-hub__title {
     min-height: var(--s-8);

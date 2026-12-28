@@ -1,4 +1,4 @@
-import { Crest, cx, NONE, pct, SectionHead, signed, Table, TeamCode, type Column } from "../../parts";
+import { Crest, cx, NONE, pct, SectionHead, signed, Table, TeamCode, usePhone, type Column } from "../../parts";
 import type { StandingsGroup, StandingsRow } from "./types";
 import { STANDINGS_HEADS as HEADS } from "./words";
 
@@ -39,15 +39,21 @@ const columns = (group: StandingsGroup): Column<StandingsRow>[] => [
   },
 ];
 
+/** The columns a phone leaves out, so the rest fit with no sideways scroll: the games behind +/−, and Win %, which W and L give. */
+const DESK_ONLY = ["sw", "sl", "pct"];
+/** A phone's columns, their widths all in the page's own CSS. */
+const phoneColumns = (group: StandingsGroup) => columns(group).filter(({ key }) => !DESK_ONLY.includes(key)).map((column) => ({ ...column, width: undefined }));
+
 /** Standings: one table per group, in the group's order. */
 export function Standings({ groups }: { groups: StandingsGroup[] }) {
+  const phone = usePhone();
   return (
     <div className="lck-hub__groups">
       {groups.map((g) => (
         <section key={g.name}>
-          <SectionHead className="lck-hub__title">{g.name}</SectionHead>
+          <SectionHead band>{g.name}</SectionHead>
           <div className="lck-hub__standings">
-            <Table columns={columns(g)} rows={g.rows} rowKey={(r) => r.team} label={g.name} />
+            <Table columns={phone ? phoneColumns(g) : columns(g)} rows={g.rows} rowKey={(r) => r.team} label={g.name} />
           </div>
         </section>
       ))}

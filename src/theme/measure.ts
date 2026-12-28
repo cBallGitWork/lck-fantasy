@@ -71,6 +71,10 @@ export const measure = {
   /** A page head's figure on its backdrop, at the head's right (approved/stats/). */
   headScene: 452,
   headSceneH: 96,
+  /** The biggest figure in a phone's head: Home's countdown, Points' total, your rank on Leagues, Stats' countdown; and
+   *  the head's box behind Schedule's deadline there (Craig, 28 Dec 2026: the tops were too big on a phone). */
+  headFigurePhone: 40,
+  headScenePhoneH: 64,
   /** The phone's foot bar: one row of keys, pinned to the window's foot (approved/home/, 390). */
   footBar: 76,
   /** Home (approved/home/): the head's right side, the middle column, the keys, the week's figures and its rows. */
@@ -82,7 +86,7 @@ export const measure = {
   homeFactRow: 56,
   homeFeedRow: 76,
   homeBadge: 40,
-  homeBadgePhone: 34,
+  homeBadgePhone: 28,
   homeBackdrop: 232,
   homeBackdropPhone: 132,
   homeFactMark: 24,
@@ -483,7 +487,7 @@ export const measure = {
   statsColCount: 48,
   statsColCountMid: 76,
   statsColCountWide: 92,
-  statsPhoneBand: 58,
+  statsPhoneBand: 48,
   statsPhoneRole: 58,
   statsPhoneRow: 62,
   statsPhonePrice: 53,
@@ -497,7 +501,7 @@ export const measure = {
    *  on a phone too; and eight list rows' height, past which the private leagues scroll in place, at each size. */
   leaguesSide: 380,
   leaguesScene: 355,
-  leaguesHeadPhone: 80,
+  leaguesHeadPhone: 64,
   leaguesKey: 44,
   leaguesKeys: 56,
   leaguesRow: 46,

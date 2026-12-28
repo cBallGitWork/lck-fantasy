@@ -240,6 +240,31 @@ test("no page scrolls sideways: every route and approved state at 390, each page
   expect(wide).toEqual([]);
 }, 480_000);
 
+/** An iPhone 16's window under Safari's bars. */
+const IPHONE = { width: 393, height: 660 };
+/** The box of the first element `selector` finds, its foot worked out. */
+const boxOf = async (page: Page, selector: string) => {
+  const box = await page.locator(selector).first().boundingBox();
+  if (!box) throw new Error(`${selector} isn't drawn`);
+  return { top: box.y, foot: box.y + box.height };
+};
+
+// Craig, 28 Dec 2026: "on iPhone 16, some of the top elements are way too big on all pages".
+test("AC-916: on an iPhone the top bar is two rows of 44, Stats' Price changes stays under it with a deadline or none, and Home's backdrop ends before Free transfers", async () => {
+  const page = await open(PATHS.stats, IPHONE);
+  const bar = await boxOf(page, ".top-bar");
+  // Two rows a thumb can press, and the rules over and under the pages' own.
+  expect(bar.foot - bar.top).toBeLessThanOrEqual(2 * measure.targetPhone + 3);
+  expect((await boxOf(page, ".stats__changes")).top).toBeGreaterThanOrEqual(bar.foot);
+  await page.evaluate(() => document.querySelector(".stats__scene")?.remove());
+  expect((await boxOf(page, ".stats__changes")).top).toBeGreaterThanOrEqual(bar.foot);
+  expect((await boxOf(page, ".stats__changes")).foot).toBeLessThanOrEqual((await boxOf(page, ".stats__head")).foot);
+  await page.close();
+  const home = await open(PATHS.home, IPHONE);
+  expect((await boxOf(home, ".home__count-box .home__backdrop")).foot).toBeLessThanOrEqual((await boxOf(home, ".home__figures")).top + 1);
+  await home.close();
+}, 60_000);
+
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];
   for (const viewport of [{ width: 320, height: 640 }, ZOOMED]) {

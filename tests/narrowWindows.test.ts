@@ -51,7 +51,7 @@ const riftFaults = (page: Page) =>
     const box = (e: Element) => e.getBoundingClientRect();
     const name = (e: Element) => e.textContent?.slice(0, 16);
     const rift = document.querySelector(".pick-team__rift .week-rift");
-    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench .rift-bench-row")];
+    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench :is(.rift-bench-row, .starter-slot)")];
     for (const [i, a] of tiles.entries()) {
       for (const b of tiles.slice(i + 1)) {
         const [p, q] = [box(a), box(b)];
@@ -253,3 +253,27 @@ test("every page's top bar fits 320 and 200% zoom", async () => {
   }
   expect(wide).toEqual([]);
 }, 240_000);
+
+/** Every lineup row on a phone as [the shirt's left, the row's height], the starters' and the bench's. */
+const lineupRows = (page: Page) =>
+  page.evaluate(() => {
+    const rows = (list: string) => [...document.querySelectorAll(list)].map((row) => [row.querySelector(".shirt-tile")?.getBoundingClientRect().left ?? -1, row.getBoundingClientRect().height] as const);
+    return { starters: rows(".slot-row .starter-slot"), bench: rows(":is(.home__bench, .slot-bench) .starter-slot") };
+  });
+
+test("on a phone the bench is the starters' own row: its shirts in their column, its rows as tall, on Home, Pick Team, Points and Transfers", async () => {
+  const pages = [["home", "/lck?state=idle"], ["pick-team", PICK_TEAM.find((s) => s.state === SLOTS_VIEW)?.url ?? ""], ["points", "/lck/points"], ["transfers", "/lck/transfers"]] as const;
+  for (const [name, url] of pages) {
+    const page = await open(url, { width: 390, height: 844 });
+    if (name === "points") await page.getByRole("button", { name: /^Slots/ }).click();
+    await page.locator(":is(.home__bench, .slot-bench) .starter-slot").first().waitFor();
+    const { starters, bench } = await lineupRows(page);
+    expect([starters.length, bench.length], name).toEqual([7, 2]);
+    const [left, height] = starters[0] ?? [];
+    for (const [benchLeft, benchHeight] of bench) {
+      expect(benchLeft, `${name}: shirt`).toBe(left);
+      expect(Math.abs(benchHeight - (height ?? 0)), `${name}: height`).toBeLessThanOrEqual(1);
+    }
+    await page.close();
+  }
+}, 120_000);

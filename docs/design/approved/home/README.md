@@ -64,7 +64,7 @@ On a phone (390):
 15. **Top:** the wordmark, the region switcher and the account on one row; then one row of four pages and **More** ([plate.md](../../plate.md), The phone). Nothing slides.
 16. **Head, one column:** the badge and name; Overall on one row; `Week N deadline` and its time; the countdown; Free transfers; the warning, on two lines (the player, then `Not starting` and the day) with `›` at the right.
 17. **Pick Team and Transfers are pinned** in a bar at the foot of the screen, and are not in the head.
-18. **The lineup is seven rows:** the shirt tile, the role's icon, then three lines: the role, the team's code and the name, his series on one line (`Wed v DK · Sat v NS`). The C sits on the tile; `Not starting` and its day is a dark tag at the end of the role's line. Three starters show above the pinned bar on a screen 844 high. The bench is two rows under its own title.
+18. **The lineup is seven rows:** the shirt tile, the role's icon, then three lines: the role, the team's code and the name, his series on one line (`Wed v DK · Sat v NS`). The C sits on the tile; `Not starting` and its day is a dark tag at the end of the role's line. Three starters show above the pinned bar on a screen 844 high. The bench is two rows under its own title, the starters' own row with their order by the role, `1 · Mid` (Craig, 28 Dec 2026).
 19. **Next deadlines come after the bench:** three cells in a row, the week over its date and time.
 20. **Then one column, in this order:** the week's block; the week's series, with the filled time and no role marks; Leagues; Following; All managers; Help, Privacy and Terms; Riot's notice.
 

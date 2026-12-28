@@ -152,6 +152,7 @@ export {
   HINTS,
   PAGE_FAILED,
   playBuff,
+  NOT_STARTING,
   RIOT_NOTICE,
   SAVED_NEWS,
   SCORING_LINE,

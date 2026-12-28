@@ -46,7 +46,7 @@ const TABLE: TablePage = { league: { kind: "overall" }, week: 3, rows: [row(2, t
 const played = (live: LiveGame[] = [], schedule: WeekSeries[] = [], final = false): NonNullable<HomeReads["played"]> => ({ week: MY_WEEK, games: shownWeek({ ...GAMES, final }, live, schedule, 2), figures: FIGURES });
 const NOBODY: FollowingData = { ...FOLLOWING, feed: [], following: [] };
 const home = (more: Partial<HomeReads> = {}) =>
-  homeOf({ facts: FACTS, played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, leagues: LEAGUES, tableOf: (id) => (id === "p" ? null : TABLE), following: NOBODY, streams: STORED_STREAMS, pickedStream: "x", now: DEADLINE - 90 * MS_PER_MINUTE, zone: "Europe/London", ...more });
+  homeOf({ facts: FACTS, played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, leagues: LEAGUES, tableOf: (id) => (id === "p" ? null : TABLE), following: NOBODY, streams: STORED_STREAMS, news: [], pickedStream: "x", now: DEADLINE - 90 * MS_PER_MINUTE, zone: "Europe/London", ...more });
 const idle = (more: Partial<HomeReads> = {}) => {
   const data = home(more);
   if (data.state !== "idle") throw new Error("A series is live.");
@@ -105,7 +105,6 @@ describe("the shapes", () => {
     expect(home({ open: { week: limitless, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "limitless", name: "Limitless", does: "No budget or team cap for one week" } });
     expect(home({ open: null }).deadline).toBeNull();
   });
-
   test("the week being played until it is final, then the one being picked for", () => {
     const now = idle({ played: played([], [{ ...LISTED, wins: undefined }]) });
     expect(now).toMatchObject({ lineupWeek: 3, series: { week: 3 } });
@@ -181,7 +180,7 @@ describe("the page", () => {
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
     Object.assign(server, {
-      reads: { betweenSplits: null, homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null, streamList: STORED_STREAMS },
+      reads: { betweenSplits: null, homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null, streamList: STORED_STREAMS, newsList: [] },
       live: [],
       schedule: { 4: [NEXT_WEEK] },
     });
@@ -292,7 +291,7 @@ describe("the page", () => {
   });
 
   test("it loads until every read is in", async () => {
-    for (const read of ["homeFacts", "myWeekPoints", "myWeek", "frontDoor", "myLeagues", "weekFigures", "playedGames", "myFollowing", "followedWeeks", "myCheers", "streamList"]) {
+    for (const read of ["homeFacts", "myWeekPoints", "myWeek", "frontDoor", "myLeagues", "weekFigures", "playedGames", "myFollowing", "followedWeeks", "myCheers", "streamList", "newsList"]) {
       const held = server.reads[read];
       server.reads[read] = undefined;
       expect(await markup(), read).toContain("state-loading__bar");

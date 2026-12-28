@@ -2,10 +2,11 @@ import { useMutation } from "convex/react";
 import type { FunctionArgs } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone } from "../../parts";
+import { browserZone, LoadingPage } from "../../parts";
 import { CardSeries } from "../../server/CardSeries";
 import { useLogInToSave, type Saves } from "../../server/logInToSave";
 import { MyWeek } from "../../server/MyWeek";
+import { useNewsList } from "../../server/news";
 import { slotOf, type PickView } from "./model";
 import { PickTeamPage } from "./PickTeam";
 import { dataOf, refusedLine, sentTeam, teamOf } from "./server";
@@ -28,14 +29,16 @@ export const pickTeamSaves = (saveTeam: (args: SaveTeamArgs) => Promise<unknown>
  */
 export function ServerPickTeam({ view, swapping, onView }: { view: PickView; swapping?: string; onView: (view: PickView) => void }) {
   const { save, kept, logIn } = useLogInToSave("pickTeam", pickTeamSaves(useMutation(api.squads.weekStore.saveTeam)));
+  const news = useNewsList();
   return (
     <>
       <MyWeek page="pickTeam">
         {({ week, market, schedule, stats, now, zone }) => {
+          if (news === undefined) return <LoadingPage page="pickTeam" />;
           const team = teamOf(week);
           return (
             <PickTeamPage
-              data={dataOf(week, market.picks, { schedule, stats }, zone)}
+              data={dataOf(week, market.picks, { schedule, stats, news }, zone)}
               initial={{ saved: team, draft: team, view, ...(swapping && slotOf(team, swapping) && { selected: swapping }) }}
               team={team}
               now={now}

@@ -4,12 +4,14 @@ import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
+import type { StoredNews } from "../../../convex/world/news";
 import { freesTransfers } from "../../../convex/squads/buffs";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
 import { momentIn, refusalLine, wonToM } from "../../parts";
 import { BENCH_SLOTS, isBench, rankedAmong, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
 import { headsById, type CardHead } from "../../server/card";
 import { known } from "../../server/liveWeek";
+import { flagIn } from "../../server/news";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { PickPlayer, PickSeries, PickStats, PickTeamData } from "./fixtures";
 import type { PickTeam } from "./model";
@@ -71,16 +73,18 @@ const seriesOf = (schedule: readonly WeekSeries[], zone: string): PickSeries[] =
 
 /**
  * The page's data: the nine at today's prices, under the names screens show, the deadline in `zone` and the
- * buffs played here: Remake is Transfers' (spec/06, The buffs). Each player's figures are his card's (#837),
- * with no news yet: the server keeps none. The week's series are those with both sides known.
+ * buffs played here: Remake is Transfers' (spec/06, The buffs). Each player's figures are his card's (#837), and
+ * his Not starting flag where it holds for one of the week's series (Craig, 28 Dec 2026). The week's series are those
+ * with both sides known.
  */
-export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats }: { schedule: readonly WeekSeries[]; stats: SeasonStats | null }, zone: string): PickTeamData {
+export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats, news }: { schedule: readonly WeekSeries[]; stats: SeasonStats | null; news: readonly StoredNews[] }, zone: string): PickTeamData {
   const heads = headsById(stats);
   const players = heldOf(week, onSale).map(({ pick, name, price }): PickPlayer => {
     const id = pageId(pick);
     const role = RIFT_SLOT_OF[pick.role];
     const head = heads.get(id);
-    return { id, name, team: pick.teamId, role, priceM: wonToM(price), stats: statsOf(head), ...(head && head.moveM !== 0 && { priceMove: head.moveM }) };
+    const flagged = flagIn(news, pick, schedule, zone);
+    return { id, name, team: pick.teamId, role, priceM: wonToM(price), stats: statsOf(head), ...(head && head.moveM !== 0 && { priceMove: head.moveM }), ...(flagged && { news: flagged }) };
   });
   const { account, deadline, nextDeadline } = weekFacts(week, zone);
   return {

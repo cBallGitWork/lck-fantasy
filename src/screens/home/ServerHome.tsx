@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { withLive } from "../../fixtures/streams";
+import { useNewsList } from "../../server/news";
 import { useStreamList } from "../../server/streams";
 import { browserZone, LoadingPage } from "../../parts";
 import { useBetweenSplits } from "../../server/betweenSplits";
@@ -35,10 +36,11 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
   const following = useServerFollowing({ before: false });
   const picker = useServerCheers();
   const streams = useStreamList();
+  const news = useNewsList();
   const now = useClock(facts?.simNow ?? null);
   useTicks(open?.deadline, now);
 
-  if (!facts || !mine || open === undefined || market === undefined || leagues === undefined || between === undefined || !following || !streams) return <LoadingPage page="home" />;
+  if (!facts || !mine || open === undefined || market === undefined || leagues === undefined || between === undefined || !following || !streams || !news) return <LoadingPage page="home" />;
   if (open !== null && schedule === undefined) return <LoadingPage page="home" />;
   if (mine.week !== null && (!games || figures === undefined)) return <LoadingPage page="home" />;
   return children(
@@ -54,6 +56,7 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
       between,
       following,
       streams,
+      news,
       pickedStream: keptStream(withLive(streams, true)),
       now: now(),
       zone: browserZone(),

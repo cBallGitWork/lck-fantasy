@@ -48,6 +48,7 @@ const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, r
     onWipe={() => Promise.reject(new Error("unwiped"))}
     onClose={() => Promise.reject(new Error("unclosed"))}
     jobs={NO_JOBS}
+    newsDesk={{ rosters: undefined, schedule: undefined, news: undefined, onSetNews: unasked, onClearNews: unasked }}
   />
 );
 
@@ -246,7 +247,7 @@ describe("the admin section, opened through useQueries (#575)", () => {
     const out = text(opened(client));
     for (const tab of TABS) expect(out).toContain(TAB_NAMES[tab]);
     expect(out).toContain(WORDS.simDate);
-    expect(counted.reads).toBe(9);
+    expect(counted.reads).toBe(12);
   });
 
   test("an account that isn't an admin renders once, not in a loop", () => {
@@ -260,7 +261,7 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "world/streams:streamList": [],
     });
     expect(() => html(opened(client))).not.toThrow();
-    expect(counted.reads).toBe(9);
+    expect(counted.reads).toBe(12);
   });
 });
 

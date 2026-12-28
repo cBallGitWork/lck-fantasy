@@ -17,6 +17,7 @@ vi.mock("convex/react", async (actual) => ({
     const name = getFunctionName(query);
     if (name.endsWith(":seasonStats")) return server.stats;
     if (name.endsWith(":seasonSchedule")) return SCHEDULE;
+    if (name.endsWith(":newsList")) return [];
     return name.endsWith(":seasonSeries") ? server.series[args.key] : undefined;
   },
 }));

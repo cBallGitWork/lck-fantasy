@@ -18,6 +18,7 @@ import { accountWrites, invites, managers } from "./signIn/managerTables";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { weekPicks } from "./squads/weekPicksTable";
+import { news } from "./world/newsTables";
 import { streams } from "./world/streamTables";
 import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision, tierName } from "./world/seasonSettings";
 
@@ -291,9 +292,9 @@ export default defineSchema({
   // and its test managers' weeks and private leagues.
   // `playing` is when a press's jobs last moved on, in real time, and unset once they are done.
   simClock: defineTable({ now: v.number(), playing: v.optional(v.number()) }),
-  testManagerWeeks, // convex/admin/testManagerTables.ts
-  testManagerLeagues, // convex/admin/testManagerTables.ts
+  testManagerWeeks, testManagerLeagues, // convex/admin/testManagerTables.ts
 
   alerts, // convex/admin/alertTables.ts
   streams, // convex/world/streamTables.ts
+  news, // convex/world/newsTables.ts
 });

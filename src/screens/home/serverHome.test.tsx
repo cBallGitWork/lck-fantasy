@@ -150,6 +150,13 @@ describe("the shapes", () => {
     expect(double.state === "live" && double.liveBuff?.effect).toBe("doubleCaptain");
   });
 
+  test("#1059: before his first deadline, the region's live series and its week's series, with none of his players; nothing live, his lineup", () => {
+    const playing = { gameweek: 3, games: shownWeek(GAMES, [reading], [LISTED], 2) };
+    expect(home({ played: null, playing })).toMatchObject({ state: "live", live: { home: "GEN", away: "DK", score: [1, 0], game: 2 }, inSeries: [], series: { week: 3 }, week: null });
+    expect(home({ played: null, playing })).not.toHaveProperty("liveBuff");
+    expect(home({ played: null, playing: { gameweek: 3, games: shownWeek(GAMES, [], [], 2) } })).toMatchObject({ state: "idle", lineupWeek: 4, series: { week: 4 } });
+  });
+
   test("the lineup Schedule marks is Home's: none while a series is live, between the splits, or with no week at all", () => {
     const reads = { played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE };
     expect(lineupOf(reads)).toMatchObject({ lineupWeek: 3, lineup: idle().lineup });
@@ -267,6 +274,16 @@ describe("the page", () => {
     const out = await page();
     expectInOrder(out, ["Sam's Nine", "Week 4 deadline", "Week 4 lineup", "Week 4 series"]);
     expect(out).not.toContain("Average");
+  });
+
+  test("#1059: before his first deadline with a series live, the stream and its score, and none of his players", async () => {
+    server.reads.myWeekPoints = { ...MINE, weeks: null, week: null };
+    server.live = [reading];
+    server.schedule = { 3: [LISTED], 4: [NEXT_WEEK] };
+    const out = await page();
+    expectInOrder(out, ["GEN", "1–0", "DK", "Game 2 · Bo3", "Streams", "Week 3 series"]);
+    expect(out).not.toMatch(/Your players|Average/);
+    expect(await markup()).toMatch(/src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*muted=true"/);
   });
 
   test("after the season's last deadline: his last week, with no countdown", async () => {

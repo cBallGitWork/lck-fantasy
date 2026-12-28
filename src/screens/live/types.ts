@@ -107,7 +107,8 @@ export interface NextSeries {
 export interface LiveNowProps {
   account: string;
   bug: LiveBug;
-  panel: Panel;
+  /** Null before the manager's first deadline: No points yet in its place (#1059). */
+  panel: Panel | null;
   picker: Picker;
 }
 
@@ -119,6 +120,7 @@ export interface LiveIdleProps {
   next?: NextSeries;
   /** None before the week's first. */
   last?: FinalBug;
-  panel: Panel;
+  /** As LiveNowProps'. */
+  panel: Panel | null;
   picker: Picker;
 }

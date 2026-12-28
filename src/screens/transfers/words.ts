@@ -9,8 +9,8 @@ export const WORDS = {
   priceChanges: SCREEN_NAME.priceChanges,
   /** The three figures over the squad, for a screen reader: they have no title. */
   money: "Your money",
-  bank: "Bank",
-  /** The bank with no budget: under Limitless, or a stage without one. */
+  bank: HEADS.bank,
+  /** The budget with no limit: under Limitless, or a stage without one. */
   noLimit: "No limit",
   freeTransfers: HEADS.freeTransfers,
   /** Free transfers in a week with no limit and no hits. */

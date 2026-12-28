@@ -10,7 +10,7 @@ const UNLIMITED = { ...TRANSFERS_PICTURE, rules: { ...TRANSFERS_PICTURE.rules, u
 describe("an unlimited week (spec/03, Knockouts; TR-408)", () => {
   test("the money reads Unlimited and Cost 0, with a swap waiting", () => {
     const out = text(<TransfersPage {...UNLIMITED} />);
-    expectInOrder(out, ["Bank₩5.5m", "Free transfersUnlimited", "Cost to confirm0", "Review 1 transfer ›", "DK Siwoo→NS Kingen"]);
+    expectInOrder(out, ["Budget₩5.5m", "Free transfersUnlimited", "Cost to confirm0", "Review 1 transfer ›", "DK Siwoo→NS Kingen"]);
   });
 
   test("the confirm sheet reads Unlimited and no cost", () => {

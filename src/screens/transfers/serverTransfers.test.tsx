@@ -69,7 +69,7 @@ describe("the page", () => {
 
   test("shows the manager's squad, week and bank on the server's clock, and no made-up figure", async () => {
     const out = await page();
-    expectInOrder(out, ["Week 4", "2d 0h 0m", "Bank₩0.5m", "Free transfers1", "Cost to confirm0", "₩9.0m", WORDS.noChanges]);
+    expectInOrder(out, ["Week 4", "2d 0h 0m", "Budget₩0.5m", "Free transfers1", "Cost to confirm0", "₩9.0m", WORDS.noChanges]);
     expect(out).toContain("Sam's Nine");
     expect(out).toContain("Bidi");
     // Faker has points, so the list sorts by them, though Bidi has none yet (#678).
@@ -142,7 +142,7 @@ describe("the server's week as the page's", () => {
     expect(off.rules.bank).toBeNull();
     expect(reviewBlock(off.squad, swapSiwoo("showmaker"), off.rules)).toBeUndefined();
     expect(reviewBlock(data.squad, swapSiwoo("showmaker"), data.rules)).toBe(WORDS.overBudget);
-    expect(text(<TransfersPage {...off} />)).toContain("BankNo limit");
+    expect(text(<TransfersPage {...off} />)).toContain("BudgetNo limit");
   });
 
   test("each confirm shows the hit its own transfers took, the free ones going to the first made", () => {
@@ -262,7 +262,7 @@ describe("Limitless (spec/06; approved/transfers/, What binds 20 to 22)", () => 
     server.week = { ...WEEK, ...on };
     const page = async () => plain(await htmlAt(PATHS.transfers, { ...NO_SIGN_IN, signedIn: true }));
     const shown = await page();
-    expectInOrder(shown, ["BankNo limit", "Free transfersUnlimited", "Cost to confirm0", "Unavailable, Limitless on", "On this week, old squad back Week 5"]);
+    expectInOrder(shown, ["BudgetNo limit", "Free transfersUnlimited", "Cost to confirm0", "Unavailable, Limitless on", "On this week, old squad back Week 5"]);
     const undos = (confirms: ReturnType<typeof read>["confirms"]) => html(<Confirmed confirms={confirms} hitPoints={6} open onOpen={() => {}} onUndo={() => {}} />).match(/transfers__undo/g)?.length ?? 0;
     expect(undos(read(on).confirms)).toBe(1);
     expect(undos(read(on).confirms.slice(0, 2))).toBe(0);

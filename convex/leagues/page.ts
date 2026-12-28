@@ -62,7 +62,8 @@ export function teamCodeOf(league: Doc<"leagues"> & { kind: "team" }, codes: Rea
   return team;
 }
 
-function myLeague(league: Doc<"leagues"> & { size: number }, entry: Id<"entries">, codes: ReadonlyMap<Id<"teams">, string>): MyLeague {
+/** A league as a page lists it: its kind and what names it, a team's by its code. */
+export function myLeague(league: Doc<"leagues"> & { size: number }, entry: Id<"entries">, codes: ReadonlyMap<Id<"teams">, string>): MyLeague {
   const base = { id: league._id, size: league.size };
   switch (league.kind) {
     case "overall":

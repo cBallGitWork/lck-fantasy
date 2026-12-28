@@ -199,7 +199,7 @@ export type StatsPick = RosterPick & {
 
 export interface SeasonStats {
   picks: StatsPick[];
-  /** Each gameweek with a game counted, in order. */
+  /** Each gameweek with a series counted, in order, and everyone with one: a forfeit's coaches have a series and no game. */
   weeks: { gameweek: number; picks: Omit<PickStats, "owners">[] }[];
 }
 
@@ -232,7 +232,7 @@ export const seasonStats = query({
         return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: ownedOf(key), ...(playedFor.length > 0 && { playedFor }) };
       }),
       weeks: rows.flatMap((row) => {
-        const played = row.picks.filter((pick) => pick.games > 0).map(({ key, games, series, seriesWon, points, lines, linePoints }) => ({ key, games, series, seriesWon, points, lines, linePoints }));
+        const played = row.picks.filter((pick) => pick.series > 0).map(({ key, games, series, seriesWon, points, lines, linePoints }) => ({ key, games, series, seriesWon, points, lines, linePoints }));
         return played.length === 0 ? [] : [{ gameweek: row.gameweek, picks: played }];
       }),
     };

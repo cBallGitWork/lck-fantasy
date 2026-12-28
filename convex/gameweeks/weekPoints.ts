@@ -10,10 +10,10 @@ import { sum } from "../../shared/sum";
 import type { Doc } from "../_generated/dataModel";
 
 /** One series a pick played in the gameweek: a player's games, or the coach's team's and whether it
- *  won the series. */
+ *  won the series, null while nobody has. */
 export type PickSeries =
   | { games: PlayerGameStats[] }
-  | { games: TeamGameStats[]; wonSeries: boolean };
+  | { games: TeamGameStats[]; wonSeries: boolean | null };
 
 /** Each pick's series this gameweek, by `pickKey`; a pick with none played no game. */
 export type WeekGames = ReadonlyMap<string, readonly PickSeries[]>;

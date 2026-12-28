@@ -69,7 +69,7 @@ export function placeAmong<T>(field: readonly T[], him: T, figure: (one: T) => n
 /** The share held as a whole per cent, as Stats shows it; none before the first deadline. */
 const ownedPctOf = (pick: StatsPick) => (pick.owned === null ? null : Math.round(pick.owned * 100));
 
-/** What both cards' heads show, ranked among his role, coaches among coaches. A figure is none before his first game. */
+/** What both cards' heads show, ranked among his role, coaches among coaches. A figure is none before his first series. */
 export interface CardHead {
   name: string;
   team: string;
@@ -84,7 +84,7 @@ export interface CardHead {
 /** Reads any pick's head off the season, counted once. */
 export function headsOf(stats: SeasonStats): (pick: StatsPick) => CardHead {
   const seasons = seasonsOf(stats);
-  const played = (one: StatsPick) => (seasons.get(pickKey(one))?.games ?? 0) > 0;
+  const played = (one: StatsPick) => (seasons.get(pickKey(one))?.series ?? 0) > 0;
   const points = (one: StatsPick) => (played(one) ? seasons.get(pickKey(one))!.points : null);
   return (pick) => {
     const season = seasons.get(pickKey(pick)) ?? NO_SEASON;
@@ -166,7 +166,7 @@ export interface PlayedRow {
   day: string;
   opponent: string;
   score: Score;
-  /** His games in it; a coach's are his team's. */
+  /** His games in it; a coach's are his team's, none in a forfeit. */
   games: number;
   priceM: number | null;
   points: number;
@@ -175,7 +175,7 @@ export interface PlayedRow {
 }
 
 /** Each series stored for him (`seasonSeries`), oldest first, then this week's not yet stored, his points so far. A
- *  coach's games are the series'. */
+ *  coach's games are the series', but a forfeit's: he started none of it, as there was none to start. */
 export function playedRowsOf(
   { stored, schedule, week, pick, coach }: { stored: readonly PickSeriesPoints[]; schedule: SeasonSchedule; week: ShownWeek | undefined; pick: StatsPick; coach: boolean },
   zone: string,
@@ -189,16 +189,17 @@ export function playedRowsOf(
     }
     const team = listed.teams.find((code) => code !== one.opponent)!;
     const score = scoreFor(listed.teams, listed.score, team);
-    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? sum(score) : one.champions.length, priceM: one.won === null ? null : inM(one.won), points: one.points }];
+    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? (one.started ? sum(score) : 0) : one.champions.length, priceM: one.won === null ? null : inM(one.won), points: one.points }];
   });
   const open = (week?.series ?? []).flatMap((one): PlayedRow[] => {
     const side = sideOf(one, pick, schedule.gameweek);
     if (side === null || rows.some((row) => row.id === one.id)) return [];
     const { team, his } = side;
     const score = scoreFor(one.teams, one.score, team);
+    const forfeit = his?.games.length === 0;
     return [{
       id: one.id, week: schedule.gameweek, day: dayOf(one.startedAt, zone), opponent: otherOf(one.teams, team), score,
-      games: coach ? sum(score) : (his?.games.length ?? 0), priceM: inM(pick.won), points: his?.points ?? 0, live: true,
+      games: coach && !forfeit ? sum(score) : (his?.games.length ?? 0), priceM: inM(pick.won), points: his?.points ?? 0, live: true,
     }];
   });
   return [...rows, ...open];

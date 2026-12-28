@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DOT, firstClick, FootPlayer, formatWon, LinkGo, NONE, OutlinedKey, orNone, pct, PriceMove, QuietMark, WON_PER_M } from "../../parts";
+import { DOT, firstClick, FootPlayer, formatWon, ArrowLink, NONE, OutlinedKey, orNone, pct, PriceMove, QuietMark, WON_PER_M } from "../../parts";
 import { cardGo } from "../../paths";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import type { ListPlayer, SquadPlayer } from "./plan";
@@ -22,7 +22,7 @@ interface CardProps {
 function Keys({ player: p, does, onKey }: CardProps) {
   return (
     <>
-      <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>
+      <ArrowLink go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</ArrowLink>
       <OutlinedKey quiet className="transfers__card-key" onClick={firstClick(onKey)}>
         <QuietMark mark={KEYS[does].mark} /> {KEYS[does].word}
       </OutlinedKey>

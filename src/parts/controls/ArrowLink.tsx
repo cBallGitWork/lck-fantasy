@@ -1,22 +1,22 @@
 import type { ReactNode } from "react";
 import type { Go } from "../../paths";
 import { GoLink } from "./GoLink";
-import "./LinkGo.css";
+import "./ArrowLink.css";
 
 /**
  * A link that names where it goes and ends with `›`; one leaving Flol (`out`, its address) ends with `↗`.
  * At least 24 to hit, even where a grid draws it shorter (Series' VOD).
  */
-export function LinkGo({ children, ...to }: { children: ReactNode } & ({ go: Go } | { out: string })) {
+export function ArrowLink({ children, ...to }: { children: ReactNode } & ({ go: Go } | { out: string })) {
   if ("out" in to) {
     return (
-      <a className="link-go hit-target" href={to.out} target="_blank" rel="noreferrer">
+      <a className="arrow-link hit-target" href={to.out} target="_blank" rel="noreferrer">
         {children} ↗
       </a>
     );
   }
   return (
-    <GoLink go={to.go} className="link-go hit-target">
+    <GoLink go={to.go} className="arrow-link hit-target">
       {children} ›
     </GoLink>
   );
@@ -27,5 +27,5 @@ export function LinkGo({ children, ...to }: { children: ReactNode } & ({ go: Go 
  * ending `›`, with no target of its own.
  */
 export function GoWord({ children }: { children: ReactNode }) {
-  return <span className="link-go link-go--word">{children} ›</span>;
+  return <span className="arrow-link arrow-link--word">{children} ›</span>;
 }

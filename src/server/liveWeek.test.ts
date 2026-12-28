@@ -100,6 +100,13 @@ describe("once its games are stored", () => {
     expect(week([stored(["T1", "GEN"], [7, 2])], [], [], true).series[0]!.bestOf).toBeUndefined();
   });
 
+  test("not yet final, with no page read, a part-played series gets no length from its score so far (#1065)", () => {
+    // 1–0 of a best of 3 isn't a best of 1, and 2–0 of a best of 5 isn't a best of 3.
+    const notFinal = (won: ("T1" | "GEN")[]) => ({ ...stored(won, won.map(() => 7)), final: false });
+    expect(week([notFinal(["T1"])], []).series[0]).toMatchObject({ state: "notFinal", bestOf: undefined });
+    expect(week([notFinal(["T1", "T1"])], []).series[0]).toMatchObject({ state: "notFinal", bestOf: undefined });
+  });
+
   test("the same two teams days apart are two series", () => {
     expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
   });

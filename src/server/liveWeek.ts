@@ -70,8 +70,8 @@ export function teamSeries(schedule: readonly WeekSeries[], zone: string): Recor
   return Object.fromEntries(series);
 }
 
-/** A series' length: the league page's where it lists one, else worked from a score that is over, as a series won
- *  2–0 or 2–1 was a best of 3 and one won 3 a best of 5; unknown while it is level. */
+/** A series' length: the league page's where it lists one, else worked from its score, passed only once the series
+ *  is over, as a series won 2–0 or 2–1 was a best of 3 and one won 3 a best of 5; unknown while it is level. */
 export function lengthOf(listed: number | undefined, score?: readonly number[] | null): number | undefined {
   if (listed !== undefined) return listed;
   return score && score[0] !== score[1] ? 2 * Math.max(...score) - 1 : undefined;
@@ -85,8 +85,11 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
   const listedLength = (one: { teams: readonly string[]; startedAt: number }) => schedule.find((other) => isSame(one, { teams: other.teams, startedAt: other.startsAt }))?.bestOf;
   for (const one of played.series) {
     const replayed = replayedSeries(one, live, best);
-    // A stored series keeps the league page's length, or its own score's once it is over, so a final week has it too.
-    if ("score" in replayed) series.push({ ...replayed, bestOf: lengthOf(listedLength(replayed), replayed.state === "live" ? null : replayed.score) });
+    // A stored series keeps the league page's length, or, once it is surely over (it or its week final), its score's.
+    if ("score" in replayed) {
+      const over = replayed.state === "final" || (played.final && replayed.state !== "live");
+      series.push({ ...replayed, bestOf: lengthOf(listedLength(replayed), over ? replayed.score : null) });
+    }
     else toCome.push({ ...replayed, bestOf: listedLength({ ...replayed, startedAt: replayed.startsAt }) });
   }
   for (const read of readSeries(live.filter((game) => !stored.has(game.id)), schedule)) {

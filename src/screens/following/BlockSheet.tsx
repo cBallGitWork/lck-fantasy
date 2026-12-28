@@ -8,7 +8,7 @@ export function BlockSheet({ follower, onBlock, onClose }: { follower: Manager; 
     <Modal kind="sheet" title={blockTitle(follower.team)} onClose={onClose}>
       <p>{WORDS.blockLine}</p>
       <SheetKeys onBack={onClose}>
-        <MainAction onClick={onBlock}>{WORDS.block}</MainAction>
+        <MainAction sends onClick={onBlock}>{WORDS.block}</MainAction>
       </SheetKeys>
     </Modal>
   );

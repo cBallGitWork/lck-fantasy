@@ -84,6 +84,27 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
     });
   });
 
+  test("a joiner whose first gameweek is a knockout spends its ₩110m, his bank against the season's ₩100m as on Transfers (spec/10, Knockouts)", async () => {
+    // Faker at ₩30.5m from gameweek 2, the first to join: ₩106m, a bank of −₩6m.
+    const dearer = (won: number) => inKnockouts(season([{ team: "T1", role: "mid", handle: "Faker", won }]));
+    const knockout = await world(dearer(30_500_000));
+    await knockout.save();
+    expect((await stored(knockout.t)).entries).toMatchObject([{ bank: -6 * WON_PER_M }]);
+
+    // At ₩35.5m: ₩111m, over the knockout's ₩110m.
+    expect(await refusal<SaveRefusal>((await world(dearer(35_500_000))).save())).toEqual({
+      rule: "signUp",
+      problems: [{ rule: "squad", problem: { rule: "overBudget", budget: 110 * WON_PER_M, cost: 111 * WON_PER_M } }],
+    });
+
+    // A regular week stops at ₩100m.
+    const regular = await world(season([{ team: "T1", role: "mid", handle: "Faker", won: 30_500_000 }]));
+    expect(await refusal<SaveRefusal>(regular.save())).toEqual({
+      rule: "signUp",
+      problems: [{ rule: "squad", problem: { rule: "overBudget", budget: 100 * WON_PER_M, cost: 106 * WON_PER_M } }],
+    });
+  });
+
   test("after the last deadline there is no gameweek left to join", async () => {
     const { save } = await world(season([], Date.now() - 30 * MS_PER_DAY));
     expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "seasonOver" });

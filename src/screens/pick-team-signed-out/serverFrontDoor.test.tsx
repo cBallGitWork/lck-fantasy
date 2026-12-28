@@ -143,10 +143,10 @@ describe("a new split's team", () => {
     expect(navigate).toHaveBeenCalledWith({ to: PATHS.pickTeam });
   });
 
-  test("the budget has the stage's raise in it, and none with the budget off", () => {
+  test("the budget is the front door's, its stage's raise already in it, never added twice; none with the budget off", () => {
     server.week = { ...ANEW, rules: { ...ANEW.rules, raise: 2_000_000 } };
     open(true);
-    expect(door.props!.rules.budget).toBe(RULES.budget! + 2_000_000);
+    expect(door.props!.rules.budget).toBe(RULES.budget);
     server.week = { ...ANEW, rules: { ...ANEW.rules, raise: null } };
     open(true);
     expect(door.props!.rules.budget).toBeNull();

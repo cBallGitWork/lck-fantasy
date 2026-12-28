@@ -21,11 +21,8 @@ test("every made-up manager's country has its flag drawn", () => {
   for (const { country } of Object.values(MANAGERS)) expect(html(<Flag country={country} />), country).toContain("flag__art");
 });
 
-/** LEC players' countries with no flag drawn yet (https://github.com/cBallGitWork/lck-fantasy/issues/510). */
-const NOT_DRAWN = ["Canada", "Croatia", "Lithuania", "Slovenia", "Taiwan"];
-
-test("an LEC player's nationality finds its flag: Turkey and the Czech Republic go by the names Flol's flags have", () => {
+test("every LEC player's nationality has its flag drawn: Turkey and the Czech Republic go by the names Flol's flags have", () => {
   const nationalities = new Set(lecRosters.players.map((player) => player.nationality));
   const boxed = [...nationalities].filter((country) => !html(<Flag country={country} />).includes("flag__art"));
-  expect(boxed.sort()).toEqual(NOT_DRAWN);
+  expect(boxed).toEqual([]);
 });

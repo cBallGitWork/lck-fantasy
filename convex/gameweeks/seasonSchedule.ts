@@ -8,7 +8,7 @@ import { replayingSeries } from "../feeds/live";
 import { requirePrice } from "../squads/budget";
 import type { Pick } from "../squads/squad";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
-import { teamCodesOf } from "../world/teams";
+import { nationalityOf, teamCodesOf } from "../world/teams";
 import { gameweeksOf, openGameweek } from "./gameweek";
 
 /** A stage of the season, or a whole split where its season has none yet, and its first deadline. */
@@ -106,9 +106,16 @@ export const seasonSchedule = query({
   },
 });
 
+/** A pick as a list shows him: his `pickName`, and a player's nationality from his league's rosters file, so his flag shows
+ *  before his first game is loaded; none for a coach or in a league without flags (spec/16, Flags). */
+export async function shownPick(ctx: QueryCtx, names: { competition: string; year: number }, pick: Pick): Promise<{ name: string; nationality?: string }> {
+  const nationality = pick.role === "coach" ? undefined : nationalityOf(names.competition, pick.id);
+  return { name: await pickName(ctx, names, pick), ...(nationality !== undefined && { nationality }) };
+}
+
 /** Anyone in the game on his team, at his price and under the name screens show. */
-/** `academy` marks an academy player (spec/02). */
-export type RosterPick = Pick & { won: number; name: string; academy?: true };
+/** `academy` marks an academy player (spec/02); `nationality` an LEC player's, for his flag (`shownPick`). */
+export type RosterPick = Pick & { won: number; name: string; nationality?: string; academy?: true };
 
 /** Everyone in the game at the open gameweek's prices, or the last's once every deadline has passed, and which it is. */
 export async function pricedRoster(ctx: QueryCtx, names: { competition: string; year: number }, season: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number): Promise<{ gameweek: number; picks: RosterPick[] }> {
@@ -116,7 +123,7 @@ export async function pricedRoster(ctx: QueryCtx, names: { competition: string; 
   if (gameweek === undefined) return { gameweek: 0, picks: [] };
   const { prices, roster, academy } = await marketAt(ctx, season, gameweek.number);
   const picks = await Promise.all(
-    [...roster].map(async ([key, pick]): Promise<RosterPick> => ({ ...pick, won: requirePrice(pick, prices), name: await pickName(ctx, names, pick), ...(academy.has(key) && { academy: true as const }) })),
+    [...roster].map(async ([key, pick]): Promise<RosterPick> => ({ ...pick, won: requirePrice(pick, prices), ...(await shownPick(ctx, names, pick)), ...(academy.has(key) && { academy: true as const }) })),
   );
   return { gameweek: gameweek.number, picks };
 }

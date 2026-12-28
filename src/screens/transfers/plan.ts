@@ -29,6 +29,8 @@ export interface ListPlayer {
   role: PersonRole;
   priceWon: number;
   stats: PlayerFigures | null;
+  /** An LEC player's country, for his flag (spec/16, Flags). */
+  nationality?: string;
 }
 
 /** One of the nine: his slot, his sell price, what he cost and costs now, his C. */

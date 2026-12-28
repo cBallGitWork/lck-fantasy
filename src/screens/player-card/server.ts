@@ -64,6 +64,7 @@ export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCar
   const coming = comingRowsOf(schedule, pick.teamId, now, zone);
   return {
     name: head.name,
+    ...(pick.nationality !== undefined && { nationality: pick.nationality }),
     role: head.role,
     team: head.team,
     season: {

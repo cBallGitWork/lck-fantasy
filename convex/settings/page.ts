@@ -15,6 +15,7 @@ import { entryOf, managerOf, signedInAccount } from "../signIn/store";
 import type { WriteRefusal } from "../signIn/writeLimits";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
+import { deleteRowsOf, eraseAccount, eraseEntry } from "./deleting";
 
 /** Why a Save was refused, for the page to say: nobody signed in or no team in the season, a team name sign-up
  *  wouldn't take, a zone that doesn't exist, a favourite team or country past its lock, or the write limit. */
@@ -62,7 +63,8 @@ async function otherTeamsOf(ctx: QueryCtx, entries: readonly Doc<"entries">[], s
  * The Settings page's data: what the manager has saved (the team name, favourite team by its code, country, the zone
  * picked or null for the browser's, the two emails), whether favourite team and country are locked, the season's cap
  * on the team name, the next deadline (null once every one has passed), the account's email and provider, and the
- * manager's teams in other regions. Null when nobody is signed in or they have no team in the season.
+ * manager's teams in other regions, and what the Delete sheet lists (./deleting.ts). Null when nobody is signed in or
+ * they have no team in the season.
  */
 export const mySettings = query({
   args: seasonArgs,
@@ -87,7 +89,35 @@ export const mySettings = query({
       deadline: openGameweek(await gameweeksOf(ctx, season._id), at)?.deadline ?? null,
       ...(await signInOf(ctx, account)),
       otherTeams: await otherTeamsOf(ctx, entries, season),
+      deleting: await deleteRowsOf(ctx, entry, manager, competition.name),
     };
+  },
+});
+
+/** Delete team: this region's team erased, for a manager with a team in another region too, who keeps it and the
+ *  account (spec/12). A manager with no other team deletes the account instead, as the page offers no other key. */
+export const deleteTeam = mutation({
+  args: seasonArgs,
+  handler: async (ctx, args): Promise<null> => {
+    const found = await mine(ctx, args);
+    if (found === null) throw refuseSettings({ rule: (await signedInAccount(ctx)) === null ? "signedOut" : "noTeam" });
+    const others = await otherTeamsOf(ctx, await entriesOf(ctx, found.manager), found.season);
+    if (others.length === 0) throw new Error(`Manager ${found.manager._id} has no other team: Delete account erases this one.`);
+    await eraseEntry(ctx, found.entry);
+    return null;
+  },
+});
+
+/** Delete account: every team and the account itself erased at once, signed out everywhere (spec/12). */
+export const deleteAccount = mutation({
+  args: {},
+  handler: async (ctx): Promise<null> => {
+    const account = await signedInAccount(ctx);
+    if (account === null) throw refuseSettings({ rule: "signedOut" });
+    const manager = await managerOf(ctx, account);
+    if (manager === null) throw refuseSettings({ rule: "noTeam" });
+    await eraseAccount(ctx, manager);
+    return null;
   },
 });
 

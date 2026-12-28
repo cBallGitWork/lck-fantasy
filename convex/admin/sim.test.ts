@@ -389,7 +389,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         checks: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.name === "admin/seasonCheck:checkGameweek"),
       }));
       expect(series.length).toBe(simGames.filter((g) => g.gameNumber === 1).length);
-      expect(series.filter((s) => !isFinalSeries(s, LCK_2026_SIM.settings.settled, now)).map((s) => s.waiting)).toEqual([]);
+      expect(series.filter((s) => !isFinalSeries({ ...s, listed: null }, LCK_2026_SIM.settings.settled, now)).map((s) => s.waiting)).toEqual([]);
 
       // So is every gameweek, by the presses alone, and each manager's row in it (#758).
       expect(gameweeks.filter((gameweek) => gameweek.state !== "final").map((gameweek) => gameweek.number)).toEqual([]);

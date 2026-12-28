@@ -135,11 +135,11 @@ describe("loadLeaguepedia", () => {
   test("the series turns final 3 hours after it ends, once every game's page is in", async () => {
     const t = await loaded();
     for (const id of GAME_IDS.slice(0, 2)) await loadPage(t, id);
-    const before = (await snapshot(t)).series[0]!;
+    const before = { ...(await snapshot(t)).series[0]!, listed: null };
     expect(before).toMatchObject({ settledStatsIn: false, waiting: [`${GAME_IDS[2]}: no Leaguepedia page "${leaguepediaGameKey(GAME_IDS[2]!)}"`] });
     expect(isFinalSeries(before, SPEC_FINAL, before.endedAt + 10 * MS_PER_HOUR)).toBe(false);
     await loadPage(t, GAME_IDS[2]!);
-    const after = (await snapshot(t)).series[0]!;
+    const after = { ...(await snapshot(t)).series[0]!, listed: null };
     expect(after).toMatchObject({ settledStatsIn: true, waiting: [] });
     expect(isFinalSeries(after, SPEC_FINAL, after.endedAt + SPEC_FINAL_AFTER_MS - 1)).toBe(false);
     expect(isFinalSeries(after, SPEC_FINAL, after.endedAt + SPEC_FINAL_AFTER_MS)).toBe(true);

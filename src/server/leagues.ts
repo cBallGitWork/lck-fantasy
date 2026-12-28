@@ -47,12 +47,14 @@ export function useLeagueRanks(leagues: readonly Listed[] = NO_LEAGUES): (league
   return (league) => tableRead<RankTable>(reads[league], league);
 }
 
-/** The split whose rank stands beside Overall's: the one `week`, the last with points, is in. None in the season's
- *  first, where the two ranks are the same (spec/08, Overall tiers). */
+/** The split whose rank stands beside Overall's: the one `week`, the last with points, is in. None in a closed test,
+ *  such as the LCK Cup, nor in the season's first split past it, whose teams start from the wipe: there the two ranks
+ *  are the same (spec/08, Overall tiers; spec/10, The road to launch), the split Legend and Rise count as the first. */
 export function splitBeside(week: number | null | undefined, { splits, gameweeks }: SeasonSplits = SEASON_DATA) {
   const played = gameweeks.find(({ number }) => number === week)?.split;
-  const first = Math.min(...splits.map(({ number }) => number));
-  return played === first ? undefined : splits.find(({ number }) => number === played);
+  const counted = splits.filter((split) => split.closedTest !== true);
+  const first = Math.min(...counted.map(({ number }) => number));
+  return played === first ? undefined : counted.find(({ number }) => number === played);
 }
 
 /** The manager's rank in the split being played, out of everyone in it, never Legend's or Rise's alone; none in the

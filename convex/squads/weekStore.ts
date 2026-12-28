@@ -21,7 +21,8 @@ import { buffProblems, freesTransfers, isLimitless, type BuffProblem } from "./b
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
 import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
-import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, rulesUnder, startLimitless, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, writeWeek } from "./storedWeek";
+import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, startLimitless, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, writeWeek } from "./storedWeek";
+import { rulesUnder } from "./weekRules";
 import { transfersOpen, type TransferGameweek } from "./transfers";
 import { addToWeekPicks, transfersChange, type PicksWeek } from "./weekPicks";
 

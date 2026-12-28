@@ -3,7 +3,7 @@
 import { convexTest, type TestConvex } from "convex-test";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { DRX, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { lckOeId, storeTeam } from "../world/teams.fixture";
@@ -57,9 +57,11 @@ export const settleAll = (t: TestConvex<typeof schema>) =>
     for (const { _id } of await ctx.db.query("series").collect()) await ctx.db.patch(_id, { settledStatsIn: true, waiting: [] });
   });
 
-/** BRION v KRX again, the same games `later` than the first series, loaded as the file would send them and settled. */
-export async function loadSecondSeries(t: TestConvex<typeof schema>, later: number): Promise<void> {
-  const rows = OE_FIXTURE_ROWS.map((row) => ({
+/** BRION v KRX again, the same games `later` than the first series, loaded as the file would send them and settled;
+ *  its first `games` alone for a file read part-way through it. */
+export async function loadSecondSeries(t: TestConvex<typeof schema>, later: number, games = OE_FIXTURE_GAMES.length): Promise<void> {
+  const loaded = new Set(OE_FIXTURE_GAMES.slice(0, games).map((game) => game.gameId));
+  const rows = OE_FIXTURE_ROWS.filter((row) => loaded.has(row.gameid!)).map((row) => ({
     ...row,
     gameid: `${row.gameid}-second`,
     teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!,

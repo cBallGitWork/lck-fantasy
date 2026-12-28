@@ -52,6 +52,16 @@ describe("the split beside Overall", () => {
     expect(splitBeside(weekOf(2))).toEqual({ number: 2, name: "Split 2" });
   });
 
+  test("a closed test as split 1, the LCK Cup, is left out: none in it or in split 2, the first past the wipe, and split 3's beside (#1063)", () => {
+    const season = {
+      splits: [{ number: 1, name: "LCK Cup", closedTest: true }, { number: 2, name: "Split 1" }, { number: 3, name: "Split 2" }],
+      gameweeks: [1, 2, 3].map((split) => ({ number: split, split })),
+    };
+    expect(splitBeside(1, season)).toBeUndefined();
+    expect(splitBeside(2, season)).toBeUndefined();
+    expect(splitBeside(3, season)).toEqual({ number: 3, name: "Split 2" });
+  });
+
   test("your rank there is read from the split's whole table, never Legend's or Rise's", () => {
     server.read = table(weekOf(2));
     expect(standing(weekOf(2))).toEqual({ name: "Split 2", rank: 4, move: 2 });

@@ -17,7 +17,8 @@ import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { isLimitless } from "../squads/buffs";
 import { saveSplitTeamFor } from "../squads/splitBreakStore";
-import { buffPlaysOf, buffRules, storedWeek, teamFrom, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
+import { buffPlaysOf, buffRules, storedWeek, teamFrom, transfersAt, transferWeek } from "../squads/storedWeek";
+import { weekBudget, weekRules } from "../squads/weekRules";
 import { onRoster } from "../squads/squad";
 import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
@@ -144,12 +145,13 @@ async function weekOf(ctx: QueryCtx, at: SeasonAt, form: Infer<typeof formArg>) 
   const { season, gameweek } = at;
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
   const { settings } = gameweek.runsUnder;
-  const rules = weekRules(gameweek);
+  const { squad, raise } = weekRules(gameweek);
   return {
     ...at,
-    squadSettings: rules.squad,
-    raise: rules.raise,
-    budget: settings.budget,
+    squadSettings: squad,
+    // A whole new squad costs up to the stage's budget, and transfers spend the bank plus its raise (spec/10).
+    budget: weekBudget(gameweek),
+    raise,
     autoFillGap: settings.autoFillGap,
     roster,
     pool: [...roster.values()],
@@ -178,7 +180,8 @@ async function makeWeek(
   const buyPrices = stored?.buyPrices ?? new Map();
   const decisions = testManagerWeek(
     { style: manager.testStyle!, teamId: favourite, edge },
-    { squad, bank: entry.bank ?? 0, buyPrices, free, buffPlays: buffs.plays },
+    // His week spends the bank plus the stage's raise, as Transfers lets a manager (spec/10).
+    { squad, bank: (entry.bank ?? 0) + (week.raise ?? 0), buyPrices, free, buffPlays: buffs.plays },
     { ...week, budget: entry.bank === null ? null : week.budget, gameweek: buffs.gameweek, buffs: buffs.buffs },
     HABITS,
     seeded((seed + 1) * WEEK_SEED + gameweek.number),

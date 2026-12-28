@@ -16,7 +16,8 @@ import { joinAutoLeagues } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
 import { buyPricesAt, squadCost, type Prices } from "../squads/budget";
 import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad, type SquadSettings } from "../squads/squad";
-import { weekRules, writeWeek } from "../squads/storedWeek";
+import { writeWeek } from "../squads/storedWeek";
+import { weekBudget, weekRules } from "../squads/weekRules";
 import { admit, type InviteRefusal } from "./invites";
 import { firstCaptain, signUpProblems, type SignUpProblem } from "./signUp";
 import { countWrite } from "./writeLimits";
@@ -99,6 +100,8 @@ async function openSeason(ctx: MutationCtx, account: string, manager: Doc<"manag
 export interface SignUpMarket {
   gameweek: Doc<"gameweeks">;
   squadSettings: SquadSettings;
+  /** What the first squad may cost: the season's budget plus the stage's raise; null with no budget. */
+  budget: number | null;
   prices: Prices;
   roster: Roster;
   teamCodes: Map<Id<"teams">, string>;
@@ -111,7 +114,7 @@ export async function signUpMarket(ctx: QueryCtx, competition: string, season: D
   if (open === undefined) return null;
   const gameweek = await withSettings(ctx, season, open);
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  return { gameweek, squadSettings: weekRules(gameweek).squad, prices, roster, teamCodes: await teamCodesOf(ctx, competition) };
+  return { gameweek, squadSettings: weekRules(gameweek).squad, budget: weekBudget(gameweek), prices, roster, teamCodes: await teamCodesOf(ctx, competition) };
 }
 
 /** A sign-up's answers: the squad, the three questions and the Terms' version. A test manager also
@@ -151,7 +154,7 @@ export async function storeNewTeam(ctx: MutationCtx, season: Doc<"seasons">, mar
 type TeamAnswers = Pick<NewTeam, "squad" | "teamName" | "favouriteTeam" | "country">;
 
 /** Throws every sign-up rule the team breaks in `season`, at the market's prices; nothing when it breaks none. */
-function refuseProblems({ settings }: Doc<"seasons">, { squadSettings, prices, roster, teamCodes }: SignUpMarket, team: TeamAnswers) {
+function refuseProblems({ settings }: Doc<"seasons">, { squadSettings, budget, prices, roster, teamCodes }: SignUpMarket, team: TeamAnswers) {
   // A pick's team and role are his roster's, checked before any rule counts them (spec/01). One off
   // the price list altogether is the rules' to refuse, as unpriced.
   const listed = allPicks(team.squad).filter((pick) => roster.has(pickKey(pick)));
@@ -160,14 +163,15 @@ function refuseProblems({ settings }: Doc<"seasons">, { squadSettings, prices, r
   const fields = { teamName: team.teamName, favouriteTeamId: team.favouriteTeam, country: team.country };
   const problems = signUpProblems(team.squad, prices, fields, {
     squad: squadSettings,
-    budget: settings.budget,
+    budget,
     teamNameMaxLength: settings.teamNameMaxLength,
     teamIds: [...teamCodes.keys()],
   });
   if (problems.length > 0) throw refuseSave({ rule: "signUp", problems });
 }
 
-/** The manager's entry for `season`, already checked: the entry, its picks at the market's prices,
+/** The manager's entry for `season`, already checked: the entry, its bank against the season's budget
+ *  (below zero by any of a knockout stage's raise spent, as on Transfers, spec/10), its picks at the market's prices,
  *  its first Captain and its three leagues. */
 async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { gameweek, prices }: SignUpMarket, manager: Id<"managers">, team: TeamAnswers) {
   const { settings } = season;

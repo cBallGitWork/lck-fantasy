@@ -63,7 +63,7 @@ export const faceOff = (a: string, b: string) => `${a} ${VERSUS} ${b}`;
 export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 
 /** What a season says of its splits: their names, and each gameweek's. */
-export type SeasonSplits = { splits: readonly { number: number; name: string }[]; gameweeks: readonly { number: number; split: number }[] };
+export type SeasonSplits = { splits: readonly { number: number; name: string; closedTest?: boolean }[]; gameweeks: readonly { number: number; split: number }[] };
 
 /** A gameweek's number as a player reads it: each split starts at Week 1 again (spec/10), where the season counts on. One the season doesn't list keeps its own. */
 export function weekNo(week: number, { gameweeks }: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA): number {

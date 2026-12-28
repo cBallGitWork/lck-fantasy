@@ -3,6 +3,7 @@
 // Its name's two dots keep it out of the deployment. A test file using it mocks convex/world/teams
 // with the made-up LEC, as store.test.ts does.
 import { convexTest } from "convex-test";
+import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY } from "../../shared/time";
 import { api, internal } from "../_generated/api";
 import schema from "../schema";
@@ -51,9 +52,13 @@ export function season(later: SeasonFile["prices"][number]["picks"] = [], deadli
   };
 }
 
-/** `data` with every gameweek in a knockout stage: three from one team, not two (spec/10, Knockouts). */
+/** The knockouts' lift to the budget: ₩110m against the regular ₩100m (spec/10, Knockouts). */
+export const KNOCKOUT_RAISE = 10 * WON_PER_M;
+
+/** `data` with every gameweek in a knockout stage: three from one team, not two, and the budget raised (spec/10, Knockouts). */
 export function inKnockouts(data: SeasonFile): SeasonFile {
-  const stage = { name: "Playoffs", split: 1, teamCap: 3, budget: data.settings.budget, unlimitedTransfers: false };
+  const budget = data.settings.budget === null ? null : data.settings.budget + KNOCKOUT_RAISE;
+  const stage = { name: "Playoffs", split: 1, teamCap: 3, budget, unlimitedTransfers: false };
   return { ...data, stages: [stage], gameweeks: data.gameweeks.map((gameweek) => ({ ...gameweek, split: stage.split, stage: stage.name })) };
 }
 

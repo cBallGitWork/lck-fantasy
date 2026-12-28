@@ -6,7 +6,8 @@ import { firstCaptain } from "../signIn/signUp";
 import { buyPricesAt } from "./budget";
 import { allPicks, squadArg, squadProblems, type Squad } from "./squad";
 import { bankAtSplitStart } from "./splitBreak";
-import { weekRules, writeWeek } from "./storedWeek";
+import { writeWeek } from "./storedWeek";
+import { weekRules } from "./weekRules";
 import { openNewTeamWeek, refuseOnMarket, refuseOverBudget, refuseWeek, requireAccount, weekArgs, type Saver, type WeekArgs } from "./weekStore";
 
 /** Save a later split's team on its empty pitch, for its first week or, missed, any after it (spec/03):

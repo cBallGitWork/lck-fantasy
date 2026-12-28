@@ -61,8 +61,9 @@ function useGuest() {
   };
 }
 
-/** The split's budget and rules for the week a new team is picked for, its stage's raise in the budget (spec/10). */
-const newTeamRules = (rules: FrontDoorProps["rules"], { rules: { squad, raise } }: ServerWeek): FrontDoorProps["rules"] => ({ ...rules, squad, budget: rules.budget === null || raise === null ? null : rules.budget + raise });
+/** The rules for the week a new team is picked for: the front door's, its stage's raise already in the budget
+ *  (spec/10), as both read the same open week; no budget under Limitless. */
+const newTeamRules = (rules: FrontDoorProps["rules"], { rules: { squad, raise } }: ServerWeek): FrontDoorProps["rules"] => ({ ...rules, squad, budget: raise === null ? null : rules.budget });
 
 /** The page while the players load, or with none to pick once the season's deadlines have all gone. */
 function Shut({ loading }: { loading: boolean }) {

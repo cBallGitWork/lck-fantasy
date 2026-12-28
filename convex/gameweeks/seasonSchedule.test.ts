@@ -92,6 +92,19 @@ describe("the season's series", () => {
     expect(read.simNow).toBeNull();
   });
 
+  test("the real site's stored series shows no score until the league page has it over with every game won there stored (#1050)", async () => {
+    const { t, season } = await world();
+    const listed = await t.run((ctx) =>
+      ctx.db.insert("scheduledSeries", { season, matchId: "m1", teams: ["BRO", "KRX"], startsAt: START, wins: [1, 1], games: [], started: [], state: "reading" }),
+    );
+    const scores = async () => (await t.query(schedule, LCK))!.series.map(({ score }) => score);
+    expect(await scores()).toEqual([null]);
+    await t.run((ctx) => ctx.db.patch(listed, { wins: [2, 2], state: "stopped" }));
+    expect(await scores()).toEqual([null]);
+    await t.run((ctx) => ctx.db.patch(listed, { wins: [1, 2] }));
+    expect((await scores())[0]).not.toBeNull();
+  });
+
   test("none for a season that isn't stored", async () => {
     const { t } = await world();
     expect(await t.query(schedule, { ...LCK, year: 1999 })).toBeNull();

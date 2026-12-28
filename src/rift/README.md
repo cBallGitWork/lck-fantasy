@@ -14,5 +14,6 @@ The Rift: the map, the starters on it, the bench beside it and the role icons. I
 - `roles.ts`: role names, the five player roles (`ROLE_KEYS`), the lineup order, the squad's size (`squadSize`), the role a Flex plays (`flexPlays`); a player's role or coach (`PersonRole`), the squad's nine places (`SquadSlot`, `SQUAD_SLOTS`, `BENCH_SLOTS`, `isBench`), and the server's slots as the Rift's and back (`RIFT_SLOT_OF`, `STARTER_SLOT_OF`).
 - `sort.ts`: how a list of players to pick from is sorted, one with no figure yet last.
 - `words.ts`: the Rift's words, and those the squad's screens share: `SQUAD_WORDS`, a role's players as a group (`ROLE_PLURAL`), and the player lists' (`LIST_WORDS`, `SORT_WORDS`, `SORT_CHOICES`, `keyFor`).
-- `EmptySquad.tsx`: the squad between the splits, on Pick Team, Transfers and the front door: seven shut slots and the bench's two, nothing to tap (`docs/design/approved/between-splits/`).
+- `SquadTable.tsx`: the squad beside that list on a desk, Transfers' and Pick your squad's: the band with its columns' heads, a row a player, sold or empty, then the bench; `slotWords.tsx` names a slot (`Flex · Top`).
+- `EmptySquad.tsx`: the squad between the splits, on Pick Team, Transfers and the front door (there `list`): seven shut slots and the bench's two, nothing to tap (`docs/design/approved/between-splits/`).
 - `BreakPage.tsx`: Pick Team and Transfers between the splits, the same page under each one's name.

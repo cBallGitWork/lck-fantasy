@@ -204,9 +204,7 @@
 .full-card__versus {
   display: inline-flex;
   align-items: center;
-  gap: 0 var(--s-1);
-}
-.full-card__versus {
+  gap: 0 var(--s-2);
   white-space: nowrap;
 }
 .full-card__versus > b {

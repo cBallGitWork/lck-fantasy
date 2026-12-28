@@ -40,7 +40,7 @@
 .series-strip__versus {
   display: flex;
   align-items: center;
-  gap: var(--s-1);
+  gap: var(--s-2);
   font-size: var(--size-body);
   font-weight: var(--w-semi);
   line-height: var(--lh-tight);

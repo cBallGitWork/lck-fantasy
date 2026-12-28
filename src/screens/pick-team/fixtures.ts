@@ -3,9 +3,9 @@
 // owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
 import { last3PlayedBy, rankAmong } from "../../fixtures/players";
-import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick } from "../../fixtures/week3";
+import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, REMAKE, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick } from "../../fixtures/week3";
 import { opponent } from "../../fixtures/series";
-import type { Countdown, DeadlineAt } from "../../parts";
+import type { Countdown, DeadlineAt, TransferBuff } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
@@ -70,6 +70,8 @@ export interface PickTeamData {
   /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). None after the season's last. */
   nextDeadline: DeadlineAt | null;
   buffs: readonly PickBuffInfo[];
+  /** Remake and Limitless, played on Transfers: shown here all the same, with where each stands (Craig, 28 Dec 2026). */
+  onTransfers: readonly TransferBuff[];
 }
 
 
@@ -123,6 +125,7 @@ export const PICK_TEAM_DATA: PickTeamData = {
   buffs: [
     { name: "Double Captain", does: BUFF_DOES["Double Captain"], here: "doubleCaptain" },
   ],
+  onTransfers: [{ ...REMAKE, state: { kind: "available" } }],
 };
 
 const markOf = (mark: Mark) => {

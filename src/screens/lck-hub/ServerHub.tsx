@@ -4,9 +4,10 @@ import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, Empty, Loading, PageFrame, useSignIn } from "../../parts";
 import { useBetweenSplits } from "../../server/betweenSplits";
+import { useNewsList } from "../../server/news";
 import { useClock } from "../../server/useClock";
 import { useShownWeek } from "../../server/useShownWeek";
-import { lineupOf } from "../home/server";
+import { doubtsOf, lineupOf } from "../home/server";
 import { keptSquad } from "../pick-team-signed-out/keptSquad";
 import { LckHub } from "./LckHub";
 import { hubOf } from "./server";
@@ -22,34 +23,36 @@ export function ServerHub() {
   const rosters = useQuery(api.gameweeks.seasonSchedule.teamRosters, REGION_SEASON);
   const lineup = useLineup(signedIn);
   const now = useClock(read?.simNow ?? null);
-  const data = useMemo(() => read && rosters && lineup && hubOf(read, rosters, now(), browserZone(), lineup.lineup), [read, rosters, lineup, now]);
+  const data = useMemo(() => read && rosters && lineup && hubOf(read, rosters, now(), browserZone(), lineup.lineup, lineup.doubtsIn), [read, rosters, lineup, now]);
   const account = lineup?.teamName ?? null;
   if (data === undefined || lineup === undefined) return <Bare account={account} />;
   if (data === null || data.teams.length === 0) return <Bare account={account} title={WORDS.noSeries} />;
   return <Hub data={data} account={account} now={now} />;
 }
 
-/** The signed-in manager's team name and Home's lineup (`lineupOf`), read as Home reads them; both none for a visitor or a
- *  manager with no team here. Undefined while loading. */
-function useLineup(signedIn: boolean): { teamName: string | null; lineup: ReturnType<typeof lineupOf> } | undefined {
+/** The signed-in manager's team name, Home's lineup (`lineupOf`) and its Not starting warnings (`doubtsOf`), read as Home reads
+ *  them; none for a visitor or a manager with no team here. Undefined while loading. */
+function useLineup(signedIn: boolean): { teamName: string | null; lineup: ReturnType<typeof lineupOf>; doubtsIn?: Parameters<typeof hubOf>[5] } | undefined {
   const args = signedIn ? REGION_SEASON : "skip";
   const mine = useQuery(api.gameweeks.myPoints.myWeekPoints, args);
   const games = useShownWeek(mine?.week);
   const open = useQuery(api.squads.weekStore.myWeek, args);
   const market = useQuery(api.signIn.frontDoor.frontDoor, args);
   const between = useBetweenSplits(browserZone());
+  const news = useNewsList();
   if (!signedIn) return { teamName: null, lineup: null };
-  if (mine === undefined || open === undefined || market === undefined || between === undefined || (mine?.week && !games)) return undefined;
+  if (mine === undefined || open === undefined || market === undefined || between === undefined || news === undefined || (mine?.week && !games)) return undefined;
   if (mine === null) return { teamName: null, lineup: null };
+  const onSale = market?.picks ?? [];
   const lineup = lineupOf({
     played: mine.week && games ? { week: mine.week, games, figures: null } : null,
     // The marks need no opponents, so the week's own series aren't read.
     open: open && { week: open, schedule: [] },
-    onSale: market?.picks ?? [],
+    onSale,
     ...(open?.startsAnew && { kept: keptSquad() }),
     between,
   });
-  return { teamName: mine.teamName, lineup };
+  return { teamName: mine.teamName, lineup, doubtsIn: (gameweek, toCome) => doubtsOf(open?.gameweek === gameweek ? open : null, toCome, { onSale, news, zone: browserZone() }) };
 }
 
 function Hub({ data, account, now }: { data: LckHubData; account: string | null; now: () => number }) {

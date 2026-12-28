@@ -2,6 +2,7 @@
 // them. Every name and number is an example.
 
 import { bestGames } from "../../convex/scoring/series";
+import type { BuffEffect } from "../../convex/squads/buffs";
 import type { SeasonFile } from "../../convex/world/season";
 import simPlan from "../../data/lck/2026/sim-plan.json";
 import lck from "../../data/lck/teams.json";
@@ -116,3 +117,9 @@ export const SIGNED_IN: string = MANAGER.team;
 
 /** A player's or coach's id, as his card is reached by: his name in lower case. */
 export const playerId = (name: string) => name.toLowerCase();
+
+/** Remake, the buff Transfers plays (spec/06), as the season's data names it: free to play in the picture. */
+const FREES: BuffEffect = "freeTransfers";
+const remake = season.settings.buffs.find((buff) => buff.effect === FREES);
+if (!remake) throw new Error("The season's data has no buff that frees the week's transfers.");
+export const REMAKE = { name: remake.name, effect: FREES, does: BUFF_DOES.Remake };

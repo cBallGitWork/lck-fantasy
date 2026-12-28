@@ -9,6 +9,7 @@ import { bdd, canyon, coach, DEADLINE, faker, ON_SALE, WEEK, zeus } from "../../
 import { FOLLOWING } from "../following/fixtures";
 import { Home } from "./index";
 import { homeOf, type HomeReads } from "./server";
+import type { HomeIdleData } from "./types";
 
 /** KT v T1, the day after the deadline: a Thursday. */
 const THURSDAY: WeekSeries = { id: "n1", teams: ["KT", "T1"], startsAt: DEADLINE + MS_PER_DAY, over: false, games: [] };
@@ -37,6 +38,14 @@ test("a warning for each starter flagged for one of the week's series, the coach
 
 test("none before a new split's team is saved: the wiped team is nobody's", () => {
   expect(home({ open: { week: { ...WEEK, startsAnew: true }, schedule: [THURSDAY] } }).deadline!.doubts).toEqual([]);
+});
+
+test("while the week before is still being played, only the deadline panel warns (#1092)", () => {
+  const playing = { ...home(), lineupWeek: WEEK.gameweek - 1, series: { ...home().series, week: WEEK.gameweek - 1 } } as HomeIdleData;
+  const said = (data: HomeIdleData) => html(<Home data={data} />).split("Not starting").length;
+  const bars = html(<Home data={playing} />).match(/<a class="warning-bar".*?<\/a>/g)!.join("").split("Not starting").length;
+  expect(said(home() as HomeIdleData)).toBeGreaterThan(bars);
+  expect(said(playing)).toBe(bars);
 });
 
 test("the deadline panel warns for him, opening Pick Team", () => {

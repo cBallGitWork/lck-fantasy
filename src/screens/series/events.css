@@ -154,9 +154,11 @@
   .series__coaches .series__label {
     font-size: var(--size-small);
   }
-  .series__coaches .series__pl:first-child,
+  .series__coaches .series__pl:first-child {
+    margin: 0 var(--s-2) 0 0;
+  }
   .series__coaches .series__pl:last-child {
-    margin: 0;
+    margin: 0 0 0 var(--s-2);
   }
   .series__coaches .series__nm-bar {
     box-shadow: 0 0 0 var(--m-rule) var(--keyline-pale);

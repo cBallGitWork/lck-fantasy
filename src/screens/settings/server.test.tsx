@@ -10,9 +10,10 @@ import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { BROWSER_ZONE, DEADLINE_AT, DRAFT, SAVED } from "./fixtures";
 import { Settings } from "./index";
-import { accountOf, refusedLine, savedOf, sentOf, zonesWith, type MySettings } from "./server";
-import { BROWSER } from "./settings";
-import { SAVE_FAILED } from "./words";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { accountOf, deleteRowsOf, refusedLine, savedOf, sentOf, zonesWith, type MySettings } from "./server";
+import { BROWSER, type Deleting } from "./settings";
+import { SAVE_FAILED, WORDS } from "./words";
 
 const server = vi.hoisted(() => ({ mine: undefined as unknown }));
 vi.mock("convex/react", async (actual) => ({
@@ -23,6 +24,13 @@ vi.mock("convex/react", async (actual) => ({
   },
   useMutation: () => async () => null,
 }));
+
+/** The Delete sheet opened at once, when set. */
+const sheet = vi.hoisted(() => ({ open: undefined as Deleting | undefined }));
+vi.mock("./SettingsForm", async (actual) => {
+  const real = await actual<typeof import("./SettingsForm")>();
+  return { ...real, Settings: (props: Parameters<typeof real.Settings>[0]) => <real.Settings {...props} deleting={sheet.open ?? props.deleting ?? null} /> };
+});
 
 /** What the page hands its save bar: Save as pressed. */
 const page = vi.hoisted(() => ({ onSave: (): void => {} }));
@@ -51,6 +59,19 @@ const MINE: MySettings = {
   email: "sam@example.com",
   provider: "discord",
   otherTeams: ["Sam's EU Nine"],
+  // A manager in Week 1 with 40 points and one private league of their own (#761).
+  deleting: {
+    weeks: { from: 1, to: 1, points: 40 },
+    leagues: [
+      { id: "overall" as Id<"leagues">, size: 0, kind: "overall" },
+      { id: "korea" as Id<"leagues">, size: 0, kind: "country", country: "South Korea" },
+      { id: "gen" as Id<"leagues">, size: 0, kind: "team", team: "GEN" },
+      { id: "nine" as Id<"leagues">, size: 0, kind: "private", name: "Nine Lives", code: "NINE01", startGameweek: 1, maker: true },
+    ],
+    following: 2,
+    followers: 1,
+    made: [{ name: "Nine Lives", heir: "Jun's Jungle", here: true }],
+  },
 };
 
 let storage: ReturnType<typeof keptStorage>;
@@ -60,6 +81,7 @@ beforeEach(() => {
   storage = keptStorage();
   stubStorage(storage as Storage);
   server.mine = MINE;
+  sheet.open = undefined;
 });
 
 describe("the page on a deployment", () => {
@@ -74,6 +96,29 @@ describe("the page on a deployment", () => {
     const out = plain(await htmlAt(PATHS.settings, { ...NO_SIGN_IN, signedIn: true }));
     expect(out).not.toContain("Baron Steal");
     expect(out).not.toContain("Team name");
+  });
+
+  test("the Delete sheet lists the manager's own rows, never the picture's made-up ones (#761)", async () => {
+    sheet.open = "account";
+    const out = plain(await htmlAt(PATHS.settings, { ...NO_SIGN_IN, signedIn: true }));
+    expectInOrder(out, [
+      "Delete account?",
+      "Week 1 · 40 pts",
+      "Ranks in 4 leagues",
+      "Overall, South Korea, GEN supporters, 1 private",
+      "2 following · 1 follower",
+      "Nine LivesJun's Jungle becomes admin",
+    ]);
+    for (const made of ["Baron Steal", "Weeks 1–3", "187", "Ranks in 5", "United Kingdom", "12 following", "Pub League", "Haru"]) expect(out).not.toContain(made);
+  });
+});
+
+describe("the Delete sheet's rows from the server's", () => {
+  test("a league with nobody else in it is deleted, and another region's is the account's alone", () => {
+    const rows = deleteRowsOf({ ...MINE.deleting, weeks: null, made: [{ name: "Solo", heir: null, here: true }, { name: "EU Pub", heir: "Jun EU", here: false }] });
+    expect(rows).toContainEqual({ what: "Points and history" });
+    expect(rows).toContainEqual({ what: "Solo", detail: WORDS.leagueGoes });
+    expect(rows).toContainEqual({ what: "EU Pub", detail: "Jun EU becomes admin", account: true });
   });
 });
 

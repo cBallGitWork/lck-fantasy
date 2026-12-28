@@ -653,11 +653,10 @@
   }
   .home__name {
     gap: var(--s-3);
-    font-size: var(--size-mark);
-  }
-  .home__name--long,
-  .home__name--longer {
     font-size: var(--size-head);
+  }
+  .home__name--longer {
+    font-size: var(--size-lead);
   }
   .home__name .home__badge {
     width: var(--m-home-badge-phone);
@@ -723,13 +722,34 @@
   }
   .home__due {
     gap: var(--s-3);
-    padding-top: var(--s-4);
+    padding-top: var(--s-2);
   }
   .home__due b {
-    font-size: var(--size-head);
+    font-size: var(--size-lead);
   }
   .home__count-box {
-    margin: var(--s-3) 0 var(--s-4);
+    margin: var(--s-3) 0;
+  }
+  /* A split that is over stands inside the phone's shorter backdrop. */
+  .home__count-box--over {
+    height: auto;
+    padding: var(--s-6) 0 var(--s-7);
+  }
+  .home__count-box--over .home__over {
+    font-size: var(--size-mark);
+  }
+  .home__count,
+  .home__count--long {
+    font-size: var(--m-head-figure-phone);
+  }
+  .home__count small,
+  .home__count--long small {
+    font-size: var(--size-body);
+  }
+  /* The backdrop ends with the countdown's box, clear of the row under it. */
+  .home__count-box:not(.home__count-box--over) .home__backdrop {
+    top: calc(-1 * var(--s-3));
+    height: calc(100% + 2 * var(--s-3));
   }
   .home__figures {
     border-top: var(--m-rule) solid var(--rule);
@@ -779,5 +799,25 @@
   }
   .home__managers {
     order: 5;
+  }
+}
+/* The stream picker's keys are 44 to tap on a phone (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .home__pick,
+  .home__picker-more {
+    min-height: var(--m-target-phone);
+  }
+  /* The narrowest phones: a three-figure week a step smaller and its tags on two lines, so Average and Highest keep
+     their room. */
+  .home__status-total {
+    padding: 0 clamp(var(--s-2), calc((100vw - var(--m-phone-narrow)) * 999), var(--s-4));
+  }
+  .home__status-total > b {
+    font-size: clamp(var(--size-title), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-total));
+  }
+  .home__status-tags {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: clamp(calc(var(--s-7) * 3), calc((100vw - var(--m-phone-narrow)) * 999), 100vw);
   }
 }

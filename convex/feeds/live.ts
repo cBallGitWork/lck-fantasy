@@ -10,6 +10,9 @@ import { raiseAlert, raiseAlerts } from "../admin/alerts";
 import { isSim, now } from "../admin/clock";
 import { requireSeason, requireSeasonById } from "../world/season";
 import { errorText } from "../helpers";
+import type { NewAlert } from "../admin/alertKinds";
+import { codesByOeId } from "../world/teams";
+import { withHandles } from "./livePlayers";
 import { parseLiveWindow, readWindow } from "./liveWindow";
 import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND, SECONDS_PER_MINUTE } from "../../shared/time";
 
@@ -72,9 +75,13 @@ export const storeLiveRead = internalMutation({
     }
     const at = await now(ctx);
     if (reading !== null && reading.lastFrameAt > (row.reading?.lastFrameAt ?? 0)) {
-      // The first reading names any player with no lane opponent (spec/11, Live).
+      // The first reading names its players: each is matched to the handle his picks use (#1049), and an
+      // admin is told of any with no lane opponent (spec/11, Live) or no match.
       if (row.reading === null) {
-        await raiseAlerts(ctx, reading.alerts.map((message) => ({ kind: "noLaneOpponent", message, names: [esportsGameId], season: row.season })), home);
+        const matched = await withHandles(ctx, reading, codesByOeId(home.name), row.season);
+        reading = matched.reading;
+        const noOpponent = reading.alerts.map((message): NewAlert => ({ kind: "noLaneOpponent", message, names: [esportsGameId], season: row.season }));
+        await raiseAlerts(ctx, [...noOpponent, ...matched.alerts], home);
       }
       const state = reading.finished ? "finished" : "polling";
       await ctx.db.patch(row._id, { reading, readAt: at, state, lastError: undefined });

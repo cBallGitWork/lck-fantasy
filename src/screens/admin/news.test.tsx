@@ -60,6 +60,21 @@ describe("the News tab", () => {
     expect(sent).toEqual([{ pick: COACH, line: "Out for Wednesday's series", flag: { teams: ["HLE", "T1"], startsAt: HLE_T1 } }]);
   });
 
+  test("a flag whose series moved an hour, or is no longer listed, is kept by Edit then Save", () => {
+    const kept = (startsAt: number) => {
+      const sent: NewNews[] = [];
+      const onSetNews = (news: NewNews) => {
+        sent.push(news);
+        return new Promise<never>(() => {});
+      };
+      const news = [{ ...KEPT[0]!, flag: { teams: ["HLE", "T1"], startsAt } }];
+      text(<Stepped draw={draw({ onSetNews, news })} steps={[choose(JOBS.player, "coach:T1"), type("Out on Wednesday"), save]} />);
+      return sent[0]?.flag;
+    };
+    expect(kept(HLE_T1 - HOUR)).toEqual({ teams: ["HLE", "T1"], startsAt: HLE_T1 });
+    expect(kept(HLE_T1 + 48 * HOUR)).toEqual({ teams: ["HLE", "T1"], startsAt: HLE_T1 + 48 * HOUR });
+  });
+
   test("a refused save says the rule it broke, in words", () => {
     expect(newsFailure(new ConvexError({ rule: "noLine" })).message).toBe("Write his line: his card shows it.");
     expect(newsFailure(new ConvexError({ rule: "notHisSeries" })).message).toBe(WORDS.newsRefused({ rule: "notHisSeries" }));

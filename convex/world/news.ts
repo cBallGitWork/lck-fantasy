@@ -4,7 +4,7 @@
 import { v } from "convex/values";
 import { isSame, sameSeriesWindow } from "../../shared/sameSeries";
 import type { Id } from "../_generated/dataModel";
-import { mutation, query, type QueryCtx } from "../_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { requireAdmin } from "../admin/access";
 import { replayingSeries } from "../feeds/live";
@@ -77,6 +77,19 @@ export const newsList = query({
     );
   },
 });
+
+/** A flag moves with its series: each kept against one that has `moved` takes its new start, so it still shows and still ends. */
+export async function followMovedFlags(ctx: MutationCtx, competition: string, moved: readonly { teams: readonly (string | null)[]; from: number; to: number }[]): Promise<void> {
+  if (moved.length === 0) return;
+  const rows = await ctx.db
+    .query("news")
+    .withIndex("by_competition_key", (q) => q.eq("competition", competition))
+    .collect();
+  for (const { _id, flag } of rows) {
+    const move = flag && moved.find(({ teams, from }) => isSame({ teams, startedAt: from }, { teams: flag.teams, startedAt: flag.startsAt }));
+    if (move) await ctx.db.patch(_id, { flag: { ...flag, startsAt: move.to } });
+  }
+}
 
 /** An admin writes a pick's news, or changes it: the new line and flag take the old ones' place. */
 export const setNews = mutation({

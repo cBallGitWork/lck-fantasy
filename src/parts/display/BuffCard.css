@@ -14,6 +14,12 @@
 .buff-card:last-child {
   border-bottom: var(--m-rule) solid var(--rule);
 }
+/* Greyed, as on Transfers: played already, or not this week. */
+.buff-card--played,
+.buff-card--unavailable {
+  --ink: var(--off-ink);
+  color: var(--off-ink);
+}
 .buff-card__box {
   display: grid;
   grid-area: box;
@@ -43,6 +49,8 @@
 /* The key sits on the quiet tint, a thin rule over and under it; 44 high. */
 .buff-card__key {
   grid-area: key;
+  display: grid;
+  place-items: center;
   height: var(--m-target-phone);
   padding: 0 var(--s-5);
   background: var(--bar);

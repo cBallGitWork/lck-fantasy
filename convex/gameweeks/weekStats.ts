@@ -195,6 +195,9 @@ export type StatsPick = RosterPick & {
   /** His team in each gameweek played but not final yet, where he has moved since: `teamId` is his team in the
    *  gameweek being picked for. */
   playedFor?: { gameweek: number; team: string }[];
+  /** His price in won in each gameweek played but not final yet, where it has moved since: `won` is his price in the
+   *  gameweek being picked for. */
+  pricedFor?: { gameweek: number; won: number }[];
 };
 
 export interface SeasonStats {
@@ -229,7 +232,11 @@ export const seasonStats = query({
           const team = rows.get(key)?.team ?? pick.teamId;
           return team === pick.teamId ? [] : [{ gameweek: number, team }];
         });
-        return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: ownedOf(key), ...(playedFor.length > 0 && { playedFor }) };
+        const pricedFor = playing.flatMap(({ number, rows }) => {
+          const won = rows.get(key)?.won ?? pick.won;
+          return won === pick.won ? [] : [{ gameweek: number, won }];
+        });
+        return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: ownedOf(key), ...(playedFor.length > 0 && { playedFor }), ...(pricedFor.length > 0 && { pricedFor }) };
       }),
       weeks: rows.flatMap((row) => {
         const played = row.picks.filter((pick) => pick.series > 0).map(({ key, games, series, seriesWon, points, lines, linePoints }) => ({ key, games, series, seriesWon, points, lines, linePoints }));

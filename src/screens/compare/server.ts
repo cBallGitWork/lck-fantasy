@@ -8,7 +8,7 @@ import type { ComparePlayer, SearchRow } from "./fixtures";
 
 /** One side of Compare. */
 export function comparePlayerOf(reads: CardReads): ComparePlayer {
-  const { stats, schedule, pick, now, zone } = reads;
+  const { stats, pick, zone } = reads;
   const head = headOf(stats, pick);
   return {
     id: pageId(pick),
@@ -21,7 +21,7 @@ export function comparePlayerOf(reads: CardReads): ComparePlayer {
     ...(head.moveM !== 0 && { moveM: head.moveM }),
     ownedPct: head.ownedPct,
     last3: playedRowsOf({ ...reads, coach: head.role === "coach" }, zone).slice(-STRIP),
-    next3: comingRowsOf(schedule, pick, now, zone).slice(0, STRIP),
+    next3: comingRowsOf(reads, zone).slice(0, STRIP),
     lines: seasonLinesOf(head),
   };
 }

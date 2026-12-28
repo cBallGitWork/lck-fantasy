@@ -135,6 +135,15 @@ describe("a player moving team mid-split (TR-602)", () => {
       expect(await changes()).toEqual([{ ...rise[0]!, teamId: "KT" }]);
     });
 
+    // #1060: a card's series not stored yet shows the week being played's price.
+    test("Stats keeps his price for the week still being played, and drops it once that week is final", async () => {
+      const { t, won } = await risen();
+      const zeusOf = async () => (await t.query(api.gameweeks.weekStats.seasonStats, LCK))!.picks.find((pick) => pick.id === "Zeus")!;
+      expect(await zeusOf()).toMatchObject({ won: won + m(0.1), pricedFor: [{ gameweek: 1, won }] });
+      await t.run(async (ctx) => Promise.all((await ctx.db.query("gameweeks").collect()).filter((row) => row.number === 1).map((row) => ctx.db.patch(row._id, { state: "final" }))));
+      expect((await zeusOf()).pricedFor).toBeUndefined();
+    });
+
     test("a price the season file then sets for that week is the file's, no move", async () => {
       const { t, move, changes, stats } = await risen();
       await move("Zeus", "T1");

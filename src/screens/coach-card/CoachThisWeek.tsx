@@ -34,8 +34,10 @@ function Games({ s, week }: { s: PlayedSeries; week: CoachWeek }) {
   );
 }
 
-/** The series' own row: `Series win +3`, `Series loss −1`; while it is live or level, both. */
-function seriesRow({ state, score }: PlayedSeries, { seriesWon, seriesLost }: CoachWeek): [label: string, points: string] {
+/** The series' own row: `Series win +3`, `Series loss −1`, once that result is in his points; while it is live or
+ *  level, both; none while it is over and its result not yet in. */
+export function seriesRow({ state, score, result }: PlayedSeries, { seriesWon, seriesLost }: CoachWeek): [label: string, points: string] | undefined {
   if (state === "live" || score[0] === score[1]) return [seriesIfs(signed(seriesWon), signed(seriesLost)), NONE];
-  return score[0] > score[1] ? [WORDS.seriesWon, signed(seriesWon)] : [WORDS.seriesLost, signed(seriesLost)];
+  if (result === undefined) return undefined;
+  return [score[0] > score[1] ? WORDS.seriesWon : WORDS.seriesLost, signed(result)];
 }

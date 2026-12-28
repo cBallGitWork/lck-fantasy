@@ -201,7 +201,7 @@ describe("This week, from Points (1440-week.png)", () => {
   test("a lost series ends with Series loss −1", () => {
     const [won] = FROM_POINTS.week?.series ?? [];
     if (won?.state !== "final") throw new Error("Week 3's first T1 series is final");
-    const week = { ...FROM_POINTS.week!, series: [{ ...won, score: [1, 2] as [number, number] }] };
+    const week = { ...FROM_POINTS.week!, series: [{ ...won, score: [1, 2] as [number, number], result: -1 }] };
     expect(tabOf({ ...FROM_POINTS, week }, "points", "This week")).toContain("Series loss−1");
     // Level, it is nobody's yet (#1079).
     const level = tabOf({ ...FROM_POINTS, week: { ...week, series: [{ ...won, score: [1, 1] as [number, number] }] } }, "points", "This week");

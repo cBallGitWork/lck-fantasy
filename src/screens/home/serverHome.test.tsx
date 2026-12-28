@@ -195,8 +195,9 @@ describe("the page", () => {
       ...["Week 3 lineup", "Zeus", "Bench", "Bidi"],
       ...["Week 3", "Average", "21", "18", "Not final", "Highest", "44", "Star", "Kiin", "Flop", "Faker"],
       ...["Week 3 series", "HLE", "2", "KT", "T1 supporters"],
+      ...["Following", "Following ›", "You follow no one"],
     ]);
-    for (const made of [HOME_LIVE.team, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
+    for (const made of [HOME_LIVE.team, "Requests", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
     // Nobody's profile runs on real managers yet.
     expect(await markup()).not.toContain('href="/manager/');
   });
@@ -288,6 +289,24 @@ describe("the page", () => {
     const shut = await page();
     expectInOrder(shut, row);
     expect(shut).not.toContain("Cheer / Jeer");
+  });
+
+  test("Following is always there with its way to the page: with no one followed and a request waiting, and with no finished series yet (#1053)", async () => {
+    const minji = { entry: "minji" as Id<"entries">, team: "Minji's Mains" };
+    const lists = { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] };
+    const card = async () => (await markup()).match(/<section[^>]*home__following.*?<\/section>/)?.[0] ?? "";
+    const links = (out: string) => [...out.matchAll(/<a[^>]*href="\/following"[^>]*>(.*?)<\/a>/g)].map(([, words]) => words);
+
+    server.reads.myFollowing = { ...lists, requests: [minji] };
+    const asked = await card();
+    expect(links(asked)).toEqual(["Following ›", "Requests 1 ›"]);
+    expect(plain(asked)).toContain("You follow no one");
+
+    server.reads.myFollowing = { ...lists, following: [minji] };
+    const early = await card();
+    expect(links(early)).toEqual(["Following ›"]);
+    expect(plain(early)).toContain("No series yet");
+    expect(plain(early)).not.toContain("You follow no one");
   });
 
   test("it loads until every read is in", async () => {

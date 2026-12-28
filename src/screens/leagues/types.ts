@@ -79,6 +79,12 @@ export interface StandingRow {
   tier?: Tier;
 }
 
+/** A manager the maker may remove: a row of the table, or a member with none yet. */
+export type Removable = Pick<StandingRow, "managerId" | "team">;
+
+/** A member of a private league with no row on its table yet, which its maker may still remove (spec/08). */
+export type OffTableMember = Removable & Pick<StandingRow, "country">;
+
 /** One table: runs of consecutive rows, a gap (`⋯`) between runs (`firstPageRanks`), and how many pages it holds. */
 export interface Standings {
   runs: StandingRow[][];

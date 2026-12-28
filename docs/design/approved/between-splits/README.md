@@ -68,5 +68,5 @@ What [Pick Team](../pick-team/) and [Transfers](../transfers/) show from the end
 2. **Head:** `Split 1 is over` is the page's name; there is no `Pick your squad`. At the right, on the backdrop, `Picking opens` (never `Transfers open`, as a visitor has nobody to transfer), its date and time, and the countdown. With no dates yet, `LCK 2027` stands there alone.
 3. **Your team** comes first and can be chosen: the crest chosen has the ink line under it. The browser keeps the choice for sign-up.
 4. **One row under it:** `LCK 2027 Split 2`, `First deadline` and its date. Only the first deadline. Left out with no dates yet.
-5. **The squad** is one row of seven solid-edged slots across the whole page, then the bench's two. Nothing in it can be tapped. No money row, Reset, Auto-fill, player list or save bar, so no side column.
+5. **The squad** is the front door's list across the whole page on a desk (Craig, 28 Dec 2026; `front-door-1440-list.png` is the built page): seven rows, each with a solid-edged place, then the bench's two. On a phone it is Home's rows. Nothing in it can be tapped. No money row, Reset, Auto-fill, player list or save bar, so no side column.
 6. **On a phone:** the head, Your team as two rows of five, the first deadline, `Squad`, `Bench`.

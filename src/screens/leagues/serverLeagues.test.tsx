@@ -1,6 +1,8 @@
 // @vitest-environment node
 // The Leagues page on a deployment: its list and tables read from the server (spec/08, The Leagues page).
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { getFunctionName, type FunctionReference } from "convex/server";
+import type { OffTable } from "../../../convex/leagues/page";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
 import { useState } from "react";
 import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
@@ -11,13 +13,21 @@ import { CreateSheet } from "./Sheets";
 import { chaseText, WORDS } from "./words";
 
 // With `late`, your leagues are still loading on the page's first draw and arrive on its next, the page still mounted.
-const server = vi.hoisted(() => ({ mine: undefined as unknown, late: false, tables: {} as Record<string, unknown>, captains: undefined as unknown, mutation: vi.fn(async (): Promise<unknown> => null) }));
+const server = vi.hoisted(() => ({
+  mine: undefined as unknown,
+  late: false,
+  tables: {} as Record<string, unknown>,
+  captains: undefined as unknown,
+  offTable: [] as OffTable[],
+  mutation: vi.fn(async (): Promise<unknown> => null),
+}));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
-  useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
+  useQuery: (query: FunctionReference<"query">, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
     const [arrived, arrive] = useState(false);
     if (args === "skip") return undefined;
     if (args.entries !== undefined) return server.captains;
+    if (getFunctionName(query) === "leagues/page:membersOffTable") return server.offTable;
     if (args.league !== undefined) return paged(server.tables[args.league]);
     if (!server.late || arrived) return server.mine;
     arrive(true);
@@ -76,6 +86,7 @@ beforeEach(() => {
   signedIn.value = true;
   server.late = false;
   server.captains = undefined;
+  server.offTable = [];
   server.mine = {
     leagues: [
       { id: "overall", kind: "overall", size: 3 },

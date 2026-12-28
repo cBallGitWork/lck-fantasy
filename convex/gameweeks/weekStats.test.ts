@@ -81,6 +81,13 @@ describe("a season's stats", () => {
     ]);
   });
 
+  test("a series stored level is in nobody's season, so it is no coach's loss (#1079)", async () => {
+    const { t, store, read } = await managed();
+    await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("series").first())!._id, { score: [1, 1] }));
+    await store();
+    expect((await read()).weeks).toEqual([]);
+  });
+
   test("owned is the share of managers holding him, none before a deadline; form his points per series", async () => {
     const { store, read, pick } = await managed();
     expect(await pick("Clozer")).toMatchObject({ won: SQUAD_PRICE, owned: null, form: 0, move: 0 });

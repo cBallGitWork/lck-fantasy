@@ -45,7 +45,7 @@ const coachLines = (game: TeamGameStats, { coach }: ScoringRules): Record<string
 const linesOf = (one: PickSeries, rules: ScoringRules) =>
   "wonSeries" in one ? one.games.map((game) => coachLines(game, rules)) : one.games.map((game) => playerLines(game, rules));
 
-/** Each pick's counts over some managers' gameweek: everyone they hold, and everyone with a game in `games`. */
+/** Each pick's counts over some managers' gameweek: everyone they hold, and everyone with a series in `games`. */
 export function countStats(squads: readonly Squad[], games: WeekGames, points: ReadonlyMap<string, number>, rules: ScoringRules): PickStats[] {
   const owners = new Map<string, number>();
   for (const squad of squads) for (const key of pickKeysOf(squad)) owners.set(key, (owners.get(key) ?? 0) + 1);

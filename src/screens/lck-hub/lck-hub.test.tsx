@@ -7,26 +7,23 @@ import { LCK_HUB } from "./fixtures";
 import { startHub } from "./hubState";
 import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
-import type { HubTab, LckHubData } from "./types";
+import type { HubNews, HubTab, LckHubData } from "./types";
 
 const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.team} tab={tab} />;
 
 const HEAD = ["Schedule", "LCK Cup 2027", "Deadline", "Wed 7:45am", "3d 19h 35m"];
 const TABS = ["Fixtures", "Results", "Standings", "Teams"];
 const STAGES = ["Groups", "Play-In", "Playoffs"];
-const NEWS = [
-  "News",
-  "Sheep Esports",
-  "T1 win four in a row after their opening loss to GEN",
-  "15 Jan ↗",
-  'Kiin: "Canyon makes the top side easy"',
-  "BNK FEARX bench their jungler for Sunday",
-  "14 Jan ↗",
-  "DK's Siwoo leads every top laner in solo kills",
-  "Week 3 preview: T1 v DK on Saturday",
-  "12 Jan ↗",
-  "More on Sheep Esports ↗",
-];
+/** A news source's headlines, made up here only: none is picked, so the fixture has none (Craig, 28 Dec 2026). */
+const NEWS: HubNews = {
+  source: "A source",
+  headlines: [
+    { headline: "T1 win four in a row", date: "15 Jan", url: "https://news.example/t1" },
+    { headline: "Week 3 preview", date: "12 Jan", url: "https://news.example/week-3" },
+  ],
+  moreUrl: "https://news.example/",
+};
+const withNews = (tab: HubTab) => page(tab, { ...LCK_HUB, news: NEWS });
 
 describe("each state renders from the fixture, in the picture's order", () => {
   test("Fixtures shows Week 3's series still to finish by day, each mirrored about your time with both records under W–L", () => {
@@ -45,7 +42,6 @@ describe("each state renders from the fixture, in the picture's order", () => {
       "Sun 17 Jan",
       "2–3KRX8:00amBRO0–5›",
       "0–5BFX10:30amDNS3–2›",
-      ...NEWS,
     ]);
     expect(out).not.toContain("GEN2–1HLE");
     expect(out).not.toContain("Bo3");
@@ -70,7 +66,6 @@ describe("each state renders from the fixture, in the picture's order", () => {
       "NS0–2KRX›",
       "Sat 16 Jan",
       "GEN2–1HLE›",
-      ...NEWS,
     ]);
     // T1 v DK is live and Sunday is to come: on Fixtures, not Results.
     expect(out).not.toMatch(/T1\d–\dDK|Sun 17 Jan|W–L/);
@@ -97,7 +92,6 @@ describe("each state renders from the fixture, in the picture's order", () => {
       "3DNS3275+260%WLLWW",
       "4KT3388050%WLWLW",
       "5BFX05210−80%LLLLL",
-      ...NEWS,
     ]);
     expect(out).not.toContain("Dplus KIA");
   });
@@ -121,7 +115,6 @@ describe("each state renders from the fixture, in the picture's order", () => {
       "MidDowon₩5.5m",
       "BotMinjae₩5.0m",
       "SupportYunho₩5.0m",
-      ...NEWS,
     ]);
     expect(out).not.toContain("Play-In");
     expect(out).not.toContain("Coach—");
@@ -138,7 +131,7 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
   });
 
   test("the stage strip stands in the tabs' row, and the news comes after the list", () => {
-    const out = html(page("Fixtures"));
+    const out = html(withNews("Fixtures"));
     expectInOrder(out, ['class="lck-hub__bar"', 'role="tablist"', 'class="lck-hub__stages"', 'role="tabpanel"', "lck-hub__title", "lck-hub__days", 'class="lck-hub__news"']);
   });
 
@@ -221,8 +214,9 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
   });
 
   test("a headline's date has no day, and its picture's slot stands before it", () => {
-    const out = html(page("Fixtures"));
-    expect(text(page("Fixtures"))).not.toMatch(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ Jan ↗/);
+    const out = html(withNews("Fixtures"));
+    expectInOrder(text(withNews("Fixtures")), ["News", "A source", "T1 win four in a row", "15 Jan ↗", "Week 3 preview", "12 Jan ↗", "More on A source ↗"]);
+    expect(text(withNews("Fixtures"))).not.toMatch(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ Jan ↗/);
     expectInOrder(out, ["lck-hub__story", "lck-hub__thumb", "lck-hub__headline", "lck-hub__story-date"]);
   });
 });
@@ -234,7 +228,7 @@ describe("links", () => {
     const teams = html(page("Teams"));
     expect(teams).toContain('href="/player/faker"');
     expect(teams).toContain('href="/coach/kkoma"');
-    expect(html(page("Fixtures"))).toMatch(/href="https:\/\/www\.sheepesports\.com\/" target="_blank"/);
+    expect(html(withNews("Fixtures"))).toMatch(/href="https:\/\/news\.example\/t1" target="_blank"/);
   });
 
   test("the top bar marks its link, which reads as the league, LCK here (Craig, 24 Dec 2026)", () => {
@@ -255,11 +249,14 @@ test("Standings' and Teams' crests are about 40px, a team-only row's (spec/13-ko
   for (const tab of ["Standings", "Teams"] as const) expect(html(page(tab)), tab).toMatch(/alt="T1 crest" style="width:var\(--m-crest-team-row\);height:var\(--m-crest-team-row\)"/);
 });
 
-test("when the news source can't be reached, the headlines hide, with no error (Craig, 9 Dec 2026)", () => {
-  const out = text(<LckHub data={{ ...LCK_HUB, news: null }} account={MANAGER.team} />);
-  expect(out).not.toContain(LCK_HUB.news!.headlines[0]!.headline);
-  expect(out).not.toContain(LCK_HUB.news!.source);
-  expect(out).toContain(LCK_HUB.title);
+test("no news source is picked, so the News column hides, with no error and no Sheep Esports (Craig, 28 Dec 2026; UI-154)", () => {
+  expect(LCK_HUB.news).toBeNull();
+  for (const tab of ["Fixtures", "Results", "Standings", "Teams"] as const) {
+    const out = html(page(tab));
+    expect(out, tab).not.toContain("lck-hub__news");
+    expect(out, tab).not.toMatch(/sheep/i);
+    expect(text(page(tab)), tab).toContain(LCK_HUB.title);
+  }
 });
 
 test("Win % is rounded, and a dash before a team's first series", () => {

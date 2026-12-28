@@ -9,6 +9,8 @@ import { BEST_GAMES, pickAt } from "./card";
 import type { ShownWeek } from "./liveWeek";
 import { useClock } from "./useClock";
 import { useShownWeek } from "./useShownWeek";
+import type { StoredNews } from "../../convex/world/news";
+import { useNewsList } from "./news";
 import type { ServerWeek } from "./week";
 
 /** Everything a card reads: the season's stats and his row in them, his series, the schedule, this week's games, and
@@ -20,6 +22,8 @@ export interface CardReads {
   schedule: SeasonSchedule;
   week: ShownWeek;
   mine: ServerWeek | null;
+  /** The region's news, his among it where an admin has written some. */
+  news: readonly StoredNews[];
   now: number;
   zone: string;
 }
@@ -38,9 +42,10 @@ export function useCardReads(id: string, coach?: boolean): CardRead {
   const week = useShownWeek(schedule && { gameweek: schedule.gameweek, rules: { bestGames: BEST_GAMES } });
   const mine = useQuery(api.squads.weekStore.myWeek, mineArgs);
   const account = useQuery(api.signIn.store.myTeamName, mineArgs) ?? null;
+  const news = useNewsList();
   const now = useClock(schedule?.simNow ?? null);
   if (stats === null || schedule === null || (stats !== undefined && pick === undefined)) return { account, state: "none" };
-  if (stats === undefined || schedule === undefined || pick === undefined || stored === undefined || week === undefined || (signedIn && mine === undefined)) return { account, state: "loading" };
+  if (stats === undefined || schedule === undefined || pick === undefined || stored === undefined || week === undefined || news === undefined || (signedIn && mine === undefined)) return { account, state: "loading" };
   // Null is a season not stored, which `stats` has already answered as `none`; the two reads can only differ for a moment.
-  return { account, state: "found", stats, pick, stored: stored ?? [], schedule, week, mine: mine ?? null, now: now(), zone: browserZone() };
+  return { account, state: "found", stats, pick, stored: stored ?? [], schedule, week, mine: mine ?? null, news, now: now(), zone: browserZone() };
 }

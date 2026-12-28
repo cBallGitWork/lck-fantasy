@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Cake, CaptainMark, Crest, cx, DOT, flexAs, GoLink, lineupTitle, Loading, NONE, PlayerName, pointsOf, SectionHead, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
+import { AutoSubMark, Cake, CaptainMark, Crest, cx, DOT, flexAs, GoLink, lineupTitle, Loading, NONE, PlayerName, pointsOf, SectionHead, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
 import { cardGo } from "../../paths";
 import { EmptySquad, isBench, ROLE_NAME, RoleIcon, SQUAD_SIZE, type SlotKey } from "../../rift";
 import { buffEffect, captainTimes } from "./buffs";
@@ -19,6 +19,15 @@ const TO = (
     {ROW_ARROW}
   </span>
 );
+
+/** After the role's name, on an auto-sub and on the starter he replaced, as on Points (approved/points/, What binds 29). */
+const subMark = ({ autoSub }: ProfilePick) =>
+  autoSub && (
+    <>
+      {" "}
+      <AutoSubMark className="profile__sub-mark" />
+    </>
+  );
 
 /** The dot between two series on one line: a bench player's, and a starter's where his slot is a row. */
 const BETWEEN = <span className="profile__opp-dot">{DOT}</span>;
@@ -56,7 +65,10 @@ function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
     <GoLink className="profile__slot" go={cardGo(pick.id, pick.slot === "coach")}>
       <span className="profile__role">
         {iconOf(slot)}
-        <span className="profile__role-name">{pick.plays ? flexAs(ROLE_NAME[slot], ROLE_NAME[pick.plays]) : ROLE_NAME[slot]}</span>
+        <span className="profile__role-name">
+          {pick.plays ? flexAs(ROLE_NAME[slot], ROLE_NAME[pick.plays]) : ROLE_NAME[slot]}
+          {subMark(pick)}
+        </span>
       </span>
       <ShirtTile team={pick.team} size="slot" played className="profile__tile">
         {pick.mark && <CaptainMark size="tile" className="profile__c" />}
@@ -101,6 +113,7 @@ function BenchPick({ pick, order }: { pick: ProfilePick; order: number }) {
         <span className="profile__role-name">
           <span className="profile__sub-place">{benchRole(order, ROLE_NAME[role])}</span>
           <span className="profile__sub-role">{ROLE_NAME[role]}</span>
+          {subMark(pick)}
         </span>
       </span>
       <ShirtTile team={pick.team} size="row" played className="profile__tile" />

@@ -206,6 +206,11 @@
   width: 100%;
   height: 100%;
 }
+/* An auto-sub's mark, after his slot's name, as on Points. */
+.profile__sub-mark {
+  display: inline-grid;
+  vertical-align: middle;
+}
 /* The Captain's C on the tile's corner, and nothing else. */
 .profile__slot .profile__c {
   position: absolute;
@@ -637,6 +642,10 @@
     align-self: end;
     margin: 0 0 var(--m-rule-heavy) var(--s-2);
     font-size: var(--size-small);
+  }
+  /* The mark takes no height of its own, so its row stays as high as the rest. */
+  .profile__sub-mark {
+    margin: calc(var(--s-1) * -1) 0;
   }
   .profile__tile {
     grid-area: tile;

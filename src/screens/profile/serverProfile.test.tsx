@@ -15,7 +15,7 @@ import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { dataOf, refusedLine, type ProfileReads } from "./server";
 import { followCapped, transfersCost, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ profile: undefined as unknown, week: undefined as unknown, cheers: [] as unknown, follow: undefined as unknown, asked: [] as unknown[] }));
+const server = vi.hoisted(() => ({ profile: undefined as unknown, week: undefined as unknown, cheers: [] as unknown, games: undefined as unknown, follow: undefined as unknown, asked: [] as unknown[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: "skip" | Record<string, unknown>) => {
@@ -25,7 +25,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":managerWeek")) return (server.asked.push(args.gameweek), server.week);
     if (name.endsWith(":weekCheers")) return server.cheers;
     if (name.endsWith(":followState")) return server.follow;
-    if (name.endsWith(":playedGames")) return GAMES;
+    if (name.endsWith(":playedGames")) return server.games;
     if (name.endsWith(":weekFigures")) return FIGURES;
     return [];
   },
@@ -63,6 +63,20 @@ describe("the reads as the page's data", () => {
     expect(shown.team).toHaveLength(MY_WEEK.squad.starters.length + MY_WEEK.squad.bench.length);
     expect(shown.team!.find((one) => one.slot === "mid")).toMatchObject({ id: "faker", mark: "C", points: 13, own: 9, by: 1.5, series: [{ day: "Wed", opponent: "HLE", result: "W 2–1" }] });
     expect(shown.team!.find((one) => one.slot === "bench1")).toMatchObject({ name: "Bidi", plays: "mid", points: 6 });
+  });
+
+  test("a final week's auto-sub stands in the slot he fills, the starter he replaced on the bench, both marked, and the seven add up to the total before the hit (#1075)", () => {
+    const final = shownWeek({ ...GAMES, final: true }, [], [], MY_WEEK.rules.bestGames);
+    const { points, team } = read({ games: final }).weeks[0]!;
+    const inSlot = (slot: string) => team!.find((one) => one.slot === slot);
+    // Siwoo had no game: Bidi, first on the bench, came on at Flex, as on Points.
+    expect(inSlot("flex")).toMatchObject({ name: "Bidi", plays: "mid", points: 6, autoSub: true });
+    expect(inSlot("bench1")).toMatchObject({ name: "Siwoo", points: undefined, autoSub: true, series: [] });
+    expect(team!.filter((one) => one.autoSub)).toHaveLength(2);
+    const seven = team!.filter((one) => !one.slot.startsWith("bench")).reduce((all, one) => all + (one.points ?? 0), 0);
+    expect(seven - MY_WEEK.hits * MY_WEEK.rules.hitPoints).toBe(points);
+    // Until the week is final each starter stands.
+    expect(read().weeks[0]!.team!.filter((one) => one.autoSub)).toEqual([]);
   });
 
   test("a week not on show, or still loading, has its stored points and no team yet", () => {
@@ -109,13 +123,20 @@ describe("the reads as the page's data", () => {
 describe("the page", () => {
   beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
   afterAll(() => vi.unstubAllEnvs());
-  beforeEach(() => Object.assign(server, { profile: PROFILE, week: MY_WEEK, cheers: [], follow: "follow", asked: [] }));
+  beforeEach(() => Object.assign(server, { profile: PROFILE, week: MY_WEEK, games: GAMES, cheers: [], follow: "follow", asked: [] }));
   const ME: SignIn = { ...NO_SIGN_IN, signedIn: true, teamName: "Sam's Nine" };
   const page = async (query = "", signIn: SignIn = ME, id = "e1") => plain(await htmlAt(`${PATHS.profile.replace("$managerId", id)}${query}`, signIn));
 
   test("a real manager's page: their team, the latest week and Follow", async () => {
     expectInOrder(await page(), ["Baron Nashers", "Week 3", "18", "Not final", "Follow", "Points", "Faker", "Cheers and jeers", WORDS.noCheers, "Leagues", "Office"]);
     expect(server.asked).toContain(3);
+  });
+
+  test("a final week's auto-sub and the starter he replaced each carry the swap mark after the role's name (#1075)", async () => {
+    server.games = { ...GAMES, final: true };
+    const out = await htmlAt(PATHS.profile.replace("$managerId", "e1"), ME);
+    expect(out.match(/swap-mark--sub/g)).toHaveLength(2);
+    expectInOrder(plain(out), ["Flex", "Bidi", "Bench", "Siwoo", WORDS.didntPlay]);
   });
 
   test("Highest's link opens the week it names; a week they haven't, the latest", async () => {

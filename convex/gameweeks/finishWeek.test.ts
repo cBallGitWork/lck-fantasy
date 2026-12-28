@@ -229,13 +229,13 @@ describe("the live site's timer finishes a week (#758)", () => {
 
       await endWeek();
       expect((await row()).state).toBe("final");
-      // Of two managers, Gold III's 51% is the first line to hold one, and only the last holds both.
+      // Of two managers, 1st is Challenger and 2nd Grandmaster: each top tier has a least size.
       expect(await finishes()).toEqual([
-        { entry: ace, rank: 1, tier: { tier: "gold", division: 3 } },
-        { entry: bea, rank: 2, tier: { tier: "iron", division: 4 } },
+        { entry: ace, rank: 1, tier: { tier: "challenger", division: null } },
+        { entry: bea, rank: 2, tier: { tier: "grandmaster", division: null } },
       ]);
-      expect(await past(ace)).toEqual([{ season: "LCK 2027", tier: { tier: "gold", division: 3 }, rank: 1 }]);
-      expect(await past(bea)).toEqual([{ season: "LCK 2027", tier: { tier: "iron", division: 4 }, rank: 2 }]);
+      expect(await past(ace)).toEqual([{ season: "LCK 2027", tier: { tier: "challenger", division: null }, rank: 1 }]);
+      expect(await past(bea)).toEqual([{ season: "LCK 2027", tier: { tier: "grandmaster", division: null }, rank: 2 }]);
       expect(await alerts()).toEqual([]);
     });
 
@@ -316,8 +316,8 @@ describe("the live site's timer finishes a week (#758)", () => {
     await t.run((ctx) => ctx.db.insert("priceMoves", { season, gameweek: 2, at: DEADLINE + 7 * MS_PER_DAY, moved: 0 }));
     await runAt(DEADLINE + 7 * MS_PER_DAY);
     const counted = (await panel(2))!.rows.filter(({ managers }) => managers > 0);
-    // Of two, 1st is Gold and 2nd is Iron.
-    expect(counted.map(({ tier, managers, captain }) => [tier, managers, captain?.share])).toEqual([["gold", 1, 100], ["iron", 1, 100]]);
+    // Of two, 1st is Challenger and 2nd Grandmaster.
+    expect(counted.map(({ tier, managers, captain }) => [tier, managers, captain?.share])).toEqual([["challenger", 1, 100], ["grandmaster", 1, 100]]);
     await runAt(DEADLINE + 7 * MS_PER_DAY + MS_PER_HOUR);
     expect(await t.run((ctx) => ctx.db.query("tierPicks").collect())).toHaveLength(1);
   });

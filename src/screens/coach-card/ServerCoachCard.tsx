@@ -1,7 +1,8 @@
 import { Loading, NoSuchPage, PageFrame } from "../../parts";
 import { PATHS, SCREEN_NAME, type CardFrom } from "../../paths";
+import { placeIn } from "../../server/card";
 import { useCardReads } from "../../server/useCard";
-import { CoachCardPage, TRANSFER_OUT } from "./CoachCardPage";
+import { CoachCardPage } from "./CoachCardPage";
 import { coachCardOf } from "./server";
 import { WORDS } from "./words";
 
@@ -17,5 +18,5 @@ export function ServerCoachCard({ id, from, onClose, onGo }: { id: string; from?
       </PageFrame>
     );
   }
-  return <CoachCardPage data={coachCardOf(read)} id={id} from={from} account={read.account} onClose={onClose} onTransferOut={() => onGo(TRANSFER_OUT)} />;
+  return <CoachCardPage data={coachCardOf(read)} id={id} from={from} account={read.account} mine={placeIn(read.mine, read.pick).mine} onClose={onClose} onGo={onGo} />;
 }

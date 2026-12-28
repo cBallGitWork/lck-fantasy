@@ -14,9 +14,9 @@ const divisions = (tier: TierName, tops: [number, number, number, number]): Tier
 
 /** Top % of Overall, best first (spec/08, Overall tiers). */
 export const SPEC_TIER_CUTOFFS: TierCutoff[] = [
-  { tier: "challenger", division: null, topPercent: 0.02 },
-  { tier: "grandmaster", division: null, topPercent: 0.06 },
-  { tier: "master", division: null, topPercent: 0.7 },
+  { tier: "challenger", division: null, topPercent: 0.02, atLeast: 1 },
+  { tier: "grandmaster", division: null, topPercent: 0.06, atLeast: 3 },
+  { tier: "master", division: null, topPercent: 0.7, atLeast: 5 },
   ...divisions("diamond", [1.5, 2.4, 3.3, 4.4]),
   ...divisions("emerald", [6.9, 9.6, 13, 16]),
   ...divisions("platinum", [20, 24, 29, 34]),
@@ -25,3 +25,6 @@ export const SPEC_TIER_CUTOFFS: TierCutoff[] = [
   ...divisions("bronze", [83, 87, 91, 96]),
   ...divisions("iron", [97, 98, 99, 100]),
 ];
+
+/** The same cut-offs by share alone, no tier with a least size: a test's two managers fall in different tiers by how many they are ranked among. */
+export const SHARES_ALONE: TierCutoff[] = SPEC_TIER_CUTOFFS.map(({ tier, division, topPercent }) => ({ tier, division, topPercent }));

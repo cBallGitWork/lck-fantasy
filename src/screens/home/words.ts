@@ -1,8 +1,9 @@
 // Home's words, named once. Every word a player reads on this screen lives here
 // (approved/home/, as the pictures have them).
 
-import { DOT, HEADS, weekName, weekSeries } from "../../parts";
+import { CARD_EMPTY_TAB, DOT, HEADS, weekName, weekSeries } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
+import { WORDS as FOLLOWING } from "../following/words";
 import { WORDS as TRANSFERS } from "../transfers/words";
 import type { FactKind } from "./types";
 
@@ -36,6 +37,9 @@ export const WORDS = {
   highest: HEADS.highest,
   owned: HEADS.owned,
   following: SCREEN_NAME.following,
+  followNoOne: FOLLOWING.followNoOne,
+  /** Following, before anyone you follow has a finished series. */
+  noSeries: CARD_EMPTY_TAB["This week"],
   allManagers: "All managers",
   leagues: SCREEN_NAME.leagues,
   allLeagues: HEADS.allLeagues,
@@ -63,6 +67,9 @@ export const splitDeadlines = (split: string) => `${split} deadlines`;
 
 /** `Week 3 series`: the series panel's title. */
 export const seriesTitle = weekSeries;
+
+/** `Requests 2`: the link to those who ask to follow you. */
+export const requestsWaiting = (count: number) => `${FOLLOWING.requests} ${count}`;
 
 /** `Week 4 so far`: All managers' sub-band over the coming week's transfers. */
 export const weekSoFar = (week: number) => `${weekName(week)} so far`;

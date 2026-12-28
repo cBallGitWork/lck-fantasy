@@ -1,10 +1,9 @@
 // What the squad's row on a desk and its slot on a phone share.
 
 import type { ReactNode } from "react";
-import { ROLE_NAME, RoleIcon, type PersonRole, type SquadSlot } from "../../rift";
+import type { SquadSlot } from "../../rift";
 import type { SlotHolder } from "./lineup";
 import type { Fixture } from "./plan";
-import { flexPlays } from "./words";
 
 /** What the squad's slots share: who holds each, the week's series, who is tapped and bought, and the keys. */
 export interface SquadProps {
@@ -26,12 +25,6 @@ export interface SquadProps {
   warned: { slot: SquadSlot; text: string } | null;
   /** Who a slot's buy is for. */
   outName: (slot: SquadSlot) => string;
-}
-
-/** The slot's icon and its name: the Flex its star with the role he plays, a bench place his own role, a starter his. */
-export function slotWords(slot: SquadSlot, playing: PersonRole): { icon: ReactNode; role: string } {
-  const role = ROLE_NAME[playing];
-  return slot === "flex" ? { icon: <RoleIcon role="flex" solid unread />, role: flexPlays(ROLE_NAME.flex, role) } : { icon: <RoleIcon role={playing} solid unread />, role };
 }
 
 /** A slot's own id, so the page can bring it into the window. */

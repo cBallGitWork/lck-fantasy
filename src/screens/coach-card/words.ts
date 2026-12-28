@@ -18,6 +18,7 @@ export const WORDS = {
   /** An address naming no coach: `/coach/nobody`, with Stats › under it. */
   noSuchCoach: "No such coach",
   transferOut: CARD_WORDS.transferOut,
+  transferIn: CARD_WORDS.transferIn,
   roster: "Roster",
   player: HEADS.player,
   price: HEADS.price,

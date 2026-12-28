@@ -31,6 +31,13 @@ export const builtTable = (ctx: QueryCtx, league: Id<"leagues">, tab: string) =>
     .withIndex("by_tab", (q) => q.eq("league", league).eq("tab", tab))
     .unique();
 
+/** An entry's row on a kept table, or null where it has none. */
+export const keptRow = (ctx: QueryCtx, built: Doc<"leagueTableBuilds">, entry: Id<"entries">) =>
+  ctx.db
+    .query("leagueRows")
+    .withIndex("by_entry", (q) => q.eq("league", built.league).eq("tab", built.tab).eq("build", built.build).eq("entry", entry))
+    .unique();
+
 /** Every table kept for a league gone with it, as its maker deletes it, and their rows booked to go a batch at a time,
  *  as a league of thousands has too many for one run. */
 export async function dropTables(ctx: MutationCtx, league: Id<"leagues">): Promise<void> {

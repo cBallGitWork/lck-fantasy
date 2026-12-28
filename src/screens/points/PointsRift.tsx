@@ -1,7 +1,8 @@
-import { against, captainHint, NONE, SectionHead } from "../../parts";
+import { against, captainHint, NONE, SectionHead, usePhone } from "../../parts";
 import { WeekRift, type SlotKey, type WeekStarter } from "../../rift";
 import { BenchCell } from "./PointsBench";
 import "./PointsRift.css";
+import { RiftBenchSlots } from "./PointsTeam";
 import type { PointsPlayer, PointsStarter } from "./types";
 import { stillToPlay, WORDS } from "./words";
 
@@ -25,15 +26,18 @@ function tileOf({ slot, team, name, points, mark, captain, series, autoSub }: Po
 
 /** The bench on its band, a row a player (What binds 20 and 22). */
 function RiftBench({ bench, shown, onTap }: { bench: readonly PointsPlayer[]; shown?: string; onTap: (name: string) => void }) {
+  const phone = usePhone();
   return (
     <section className="points__rift-bench" aria-labelledby="points-bench">
       <SectionHead band id="points-bench" className="points__bench-band">
         {WORDS.bench}
       </SectionHead>
       <div className="points__bench-cells">
-        {bench.map((player, i) => (
-          <BenchCell key={player.name} player={player} order={i + 1} tapped={player.name === shown} onTap={onTap} />
-        ))}
+        {phone ? (
+          <RiftBenchSlots bench={bench} shown={shown} onOpen={onTap} />
+        ) : (
+          bench.map((player, i) => <BenchCell key={player.name} player={player} order={i + 1} tapped={player.name === shown} onTap={onTap} />)
+        )}
       </div>
     </section>
   );

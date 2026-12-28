@@ -5,36 +5,35 @@ import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import { CoachRoster } from "./CoachRoster";
 import { CoachThisWeek } from "./CoachThisWeek";
-import type { CoachCardData, CoachFrom, CoachTab } from "./types";
+import type { CoachCardData, CoachTab } from "./types";
 import { EMPTY_TAB, TAB_NAMES, TABS, WORDS } from "./words";
 import "./coach-card.css";
 
 /**
  * The full coach card (docs/design/approved/coach-card/): the player card with the coach's lines, and a Roster in place
- * of Champions. From Pick Team it can sell him; from any other page, only Compare. A coach is never Captain.
+ * of Champions. From Points it only compares; from any other page it has its transfer key (`transfer`). A coach is never Captain.
  */
 export function CoachCard({
   data,
   id = playerId(data.name),
-  from,
+  transfer,
   initialTab,
-  onTransferOut,
 }: {
   data: CoachCardData;
   /** The coach the address names: his team's code on the server, `t1`. */
   id?: string;
-  from?: CoachFrom;
+  /** Sell for your coach, Buy for another. */
+  transfer?: { mine: boolean; onTransfer: () => void };
   initialTab: CoachTab;
-  onTransferOut?: () => void;
 }) {
   return (
     <FullCard
       card={data}
       role={ROLE_NAME.coach}
       keys={
-        from === "pickTeam" && (
-          <OutlinedKey quiet onClick={onTransferOut}>
-            {WORDS.transferOut}
+        transfer && (
+          <OutlinedKey quiet onClick={transfer.onTransfer}>
+            {transfer.mine ? WORDS.transferOut : WORDS.transferIn}
           </OutlinedKey>
         )
       }

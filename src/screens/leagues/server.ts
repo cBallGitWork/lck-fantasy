@@ -1,7 +1,7 @@
 // The server's reads (convex/leagues/page.ts's myLeagues, tablePage.ts's leagueTablePage) as the page's
 // shapes (types.ts). Pure, so each is tested without a deployment.
 import { ConvexError } from "convex/values";
-import type { MyLeague, PageRefusal } from "../../../convex/leagues/page";
+import type { MyLeague, OffTable, PageRefusal } from "../../../convex/leagues/page";
 import type { EntryCaptains, StandingsRow } from "../../../convex/leagues/standings";
 import type { TablePage } from "../../../convex/leagues/tablePage";
 import type { TableGroup } from "../../../convex/leagues/tabs";
@@ -12,7 +12,7 @@ import { leagueJoinGo, addressOf } from "../../paths";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { REGION, SEASON_DATA } from "../../../shared/region";
 import { joinLine } from "./forms";
-import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OverallGroup, ScoringWeek, SplitRow, StandingRow, Standings, TableTab } from "./types";
+import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OffTableMember, OverallGroup, ScoringWeek, SplitRow, StandingRow, Standings, TableTab } from "./types";
 import { atCap, leagueWritesTill, WORDS } from "./words";
 
 /** Overall's tables on its grouped tab, in the switch's order. */
@@ -105,6 +105,9 @@ const drawnRow = (row: StandingsRow, size: number | null): StandingRow => ({
   chase: row.chase,
   tier: size === null ? undefined : tierOf(row, size),
 });
+
+/** A member with no row on the table yet (`membersOffTable`), as the maker's Remove list draws them. */
+export const offTableOf = (member: OffTable): OffTableMember => ({ team: member.teamName, country: member.country, managerId: member.entry });
 
 /** How many pages a table of `size` rows runs to, one at least. */
 export const pagesOf = (size: number, cut: Pick<FirstPageCut, "pageSize">) => Math.max(1, Math.ceil(size / cut.pageSize));

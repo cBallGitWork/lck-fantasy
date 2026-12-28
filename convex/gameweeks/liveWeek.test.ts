@@ -40,6 +40,20 @@ describe("the week's live games", () => {
     expect(kiin.lines).not.toContain("steal");
   });
 
+  // spec/11-live-points.md, Final: renamed, he keeps his picks (#1049).
+  test("a live reading with 'GEN Chovy ' scores for player:Chovy, and a renamed player's new name under his old handle", async () => {
+    const all = await world();
+    const reading = readingOf(start, end);
+    const chovy = reading.players.find(({ name }) => name === "GEN Chovy")!;
+    const kiin = reading.players.find(({ name }) => name === "GEN Kiin")!;
+    chovy.name = "GEN Chovy ";
+    Object.assign(kiin, { name: "GEN KiinNew", handle: "Kiin" });
+    await frame(all, "x1", "finished", reading);
+    const keys = (await games(all.t, true))[0]!.reading!.picks.map(({ key }) => key);
+    expect(keys).toEqual(expect.arrayContaining(["player:Chovy", "player:Kiin"]));
+    expect(keys).not.toContain("player:KiinNew");
+  });
+
   test("those in play, a feed that went down among them, are read apart from those over", async () => {
     const all = await world();
     await frame(all, "x1", "finished", readingOf(start, end));

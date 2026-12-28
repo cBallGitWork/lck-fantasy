@@ -1,18 +1,19 @@
 // @vitest-environment node
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { ROSTERS } from "../../fixtures/rosters";
 import { T1_FIXTURES, T1_PLAYED } from "../../fixtures/t1Season";
 import { LIVE_SERIES_ID, playerId } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
 import { ROLE_KEYS } from "../../rift";
 import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
+import { given } from "../../testing/steps";
 import { CoachCard } from "./CoachCard";
 import { EMPTY_TAB, TABS, WORDS } from "./words";
 import { FROM_PICK_TEAM, FROM_POINTS, WEEK4_BEFORE_SERIES } from "./fixtures";
 import { CoachCardPage, FIRST_TAB, TRANSFER_OUT } from "./index";
 import type { CoachCardData, CoachFrom, CoachTab } from "./types";
 
-const card = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => <CoachCard data={data} from={from} initialTab={tab} />;
+const card = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => <CoachCard data={data} transfer={from === "pickTeam" ? { mine: true, onTransfer: noop } : undefined} initialTab={tab} />;
 
 describe("the page", () => {
   test("is the coach-card screen: the card over the page, opened on the picture's tab", () => {
@@ -246,11 +247,50 @@ describe("Fixtures, the player card's", () => {
   });
 });
 
-test("Sell shows only from Pick Team; from any other page Compare alone (spec/12-pages.md:317)", async () => {
-  expect(plain(await htmlAt("/coach/kkoma?from=pickTeam"))).toContain("Sell");
-  const elsewhere = plain(await htmlAt("/coach/kkoma"));
-  expect(elsewhere).toContain("Compare ›");
-  expect(elsewhere).not.toContain("Sell");
+describe("the keys follow where the card opened and whose coach he is, as the player card's (spec/12; Craig, 1 Dec 2026, on #585; #1068)", () => {
+  const acts = async (path: string) => {
+    const markup = await htmlAt(path);
+    return plain(markup.slice(markup.indexOf('class="full-card__acts"'), markup.indexOf('class="full-card__body"')));
+  };
+
+  test("from Pick Team, Stats, the hub or any other page: Sell for your coach", async () => {
+    for (const path of ["/coach/kkoma?from=pickTeam", "/coach/kkoma", "/coach/t1", "/coach/kkoma?from=stats"]) {
+      const keys = await acts(path);
+      expectInOrder(keys, [WORDS.transferOut, "Compare ›"]);
+      expect(keys, path).not.toContain(WORDS.transferIn);
+    }
+  });
+
+  test("from any other page: Buy for a coach who isn't yours", async () => {
+    for (const path of ["/coach/ryu", "/coach/gen"]) {
+      const keys = await acts(path);
+      expectInOrder(keys, [WORDS.transferIn, "Compare ›"]);
+      expect(keys, path).not.toContain(WORDS.transferOut);
+    }
+  });
+
+  test("from Points: Compare alone, yours or not", async () => {
+    for (const path of ["/coach/kkoma?from=points", "/coach/ryu?from=points"]) {
+      const keys = await acts(path);
+      expect(keys).toContain("Compare ›");
+      for (const key of [WORDS.transferOut, WORDS.transferIn]) expect(keys, path).not.toContain(key);
+    }
+  });
+
+  test("Sell goes to Transfers with your coach sold; Buy with that one picked, the list on coaches and nobody sold", async () => {
+    const goesTo = (props: { id: string; mine: boolean }) => {
+      const onGo = vi.fn();
+      const page = CoachCardPage({ data: FROM_PICK_TEAM, onClose: noop, onGo, ...props });
+      given(page, CoachCard).transfer?.onTransfer();
+      return onGo.mock.lastCall?.[0] as string;
+    };
+    expect(goesTo({ id: "t1", mine: true })).toBe(TRANSFER_OUT);
+    expect(goesTo({ id: "ryu", mine: false })).toBe("/transfers?buy=ryu");
+    const buying = await htmlAt("/transfers?buy=ryu");
+    expect(buying).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Coach</);
+    expect(buying).toContain('href="/coach/ryu"');
+    expect(buying).not.toContain('aria-label="Put back');
+  });
 });
 
 test("the week's transfers in and out show once the game is live, never before (spec/12-pages.md:301-302)", () => {

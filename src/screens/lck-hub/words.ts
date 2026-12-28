@@ -53,5 +53,5 @@ export const bestOfLine = (games: number) => `Best of ${games}`;
 /** A stage not yet started, with its first day from the competition's data: `Starts 10 Mar`. */
 export const starts = (day: string) => `Starts ${day}`;
 
-/** `More on Sheep Esports`: the news's last link, out to its source. */
+/** `More on <source>`: the news's last link, out to its source. */
 export const moreOn = (source: string) => `More on ${source}`;

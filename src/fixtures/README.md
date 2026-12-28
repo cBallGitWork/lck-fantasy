@@ -14,6 +14,7 @@ Only data two or more screens share lives here. A screen's own made-up data goes
 - `standings.ts`: the two groups' standings at the preview's moment, worked from the series played, as the LCK hub, Series and Stats share them (`standingOf`, `recordOf`, `recordAfter`, `gamesOf`).
 - `t1Season.ts`: T1's series played and to come, and Faker's and kkOma's season figures, as their cards and Compare share them.
 - `myLeagues.ts`: Baron Steal FC's Overall rank and tier, his four other leagues, and his season total, as Home, Points and Leagues list them.
+- `break.ts`: the made-up break between Split 1 and Split 2, as Home, Pick Team and Transfers show it (`docs/design/approved/between-splits/`).
 - `streams.ts`: Split 1's streams list, as Home's and Live's pickers both show it, the one they open on, and a stream's label (`STREAMS`, `DEFAULT_STREAM`, `streamLabel`).
 - `series.ts`: a series by its id, a team's series, its week (`weekOfSeries`), its opponent, and a series read from one team's side (`playedFromSide` for one played).
 - `photos.ts`: a player's saved portrait for the pictures' split, by handle (`photoOf`), from `data/lck/photos/`; none yet.

@@ -2,7 +2,8 @@
 // schema and the admin page can read it.
 import type { Id } from "../_generated/dataModel";
 
-/** A live game's feed went down; a live player has no lane opponent; a test manager's points, as
+/** A live game's feed went down; a live player has no lane opponent, or matches no stored or priced
+ *  player (#1049); a test manager's points, as
  *  the app scored them, differ from the backtest scorer's (spec/10, The road to launch, step 1); a page
  *  broke in a manager's browser (#620); a settled stats fetch failed, a match day's games never came
  *  in, a game has no Leaguepedia page yet (spec/11, Final; #618), or a load couldn't place a game in a
@@ -15,6 +16,7 @@ import type { Id } from "../_generated/dataModel";
 export const ALERT_KINDS = [
   "feedDown",
   "noLaneOpponent",
+  "unknownLivePlayer",
   "pointsMismatch",
   "pageError",
   "fetchFailed",

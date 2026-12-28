@@ -72,6 +72,7 @@ export const WORDS = {
   kind: {
     feedDown: "Feed down",
     noLaneOpponent: "No lane opponent",
+    unknownLivePlayer: "Live player not known",
     pointsMismatch: "Points mismatch",
     pageError: "Page error",
     fetchFailed: "Stats fetch failed",

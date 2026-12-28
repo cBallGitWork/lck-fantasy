@@ -23,6 +23,8 @@ interface Pick {
   points?: number;
   /** The Captain's sum, written once under his figure (`17 × 1.5`): his week before the multiplier, and the multiplier. */
   sum?: { before: number; by: number };
+  /** What the Captain scores times this week, for his C's hover: 2 under Double Captain (spec/04); the competition's multiplier where unset. */
+  by?: number;
 }
 
 /** One of a player's series in the week, from his team's side: its day, the other team, and the result once it is played. */
@@ -40,8 +42,8 @@ export interface PanelPlayer extends Pick {
   liveGame?: boolean;
   /** The live game's K/D/A. */
   kda?: string;
-  /** A coach's points for the series won. */
-  won?: number;
+  /** A coach's points for the series' result, from the season's data: a win's (+3) or a loss's (-1). */
+  result?: number;
 }
 
 /** The rest of your week: one row each, his week's series beneath his name. */

@@ -8,7 +8,7 @@ import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { cheerLines, cheers } from "./following/cheerTables";
 import { SCORE_BANDS } from "./following/fit";
 import { blocks, follows } from "./following/followTables";
-import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
+import { deadlineTiers, priceMoves } from "./gameweeks/deadlineTables";
 import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
 import { overallGroups } from "./leagues/groupsTable";
 import { leagueEntries, leagueRemovals, leagueRows, leagues, leagueTableBuilds } from "./leagues/leagueTables";
@@ -19,7 +19,7 @@ import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { weekPicks } from "./squads/weekPicksTable";
 import { streams } from "./world/streamTables";
-import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
+import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision, tierName } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 

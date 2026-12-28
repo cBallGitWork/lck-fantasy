@@ -10,7 +10,7 @@ import { requirePrice } from "../squads/budget";
 import { splitStart } from "../squads/storedWeek";
 import { weekPicksOf, type WeekPick } from "../squads/weekPicks";
 import { sum } from "../../shared/sum";
-import { deadlinePassed, gameweeksOf, openGameweek } from "./gameweek";
+import { deadlinePassed, gameweeksOf, lastFinal, latestPassed, openGameweek } from "./gameweek";
 import { FLOP_POOL_SIZE, pickStarAndFlop } from "./starAndFlop";
 import { figuresOf } from "./weekFigures";
 
@@ -63,13 +63,13 @@ export const homeFacts = query({
     if (found === null || entry === null) return null;
     const at = await now(ctx);
     const gameweeks = await gameweeksOf(ctx, found.season._id);
-    const lastFinal = gameweeks.filter((one) => one.state === "final").at(-1);
-    const shown = [gameweeks.filter((one) => deadlinePassed(one.deadline, at)).at(-1), openGameweek(gameweeks, at)].flatMap((one) => one ?? []);
+    const final = lastFinal(gameweeks);
+    const shown = [latestPassed(gameweeks, at), openGameweek(gameweeks, at)].flatMap((one) => one ?? []);
     return {
       teamName: entry.teamName,
       simNow: isSim() ? at : null,
       deadlines: gameweeks.filter((one) => !deadlinePassed(one.deadline, at)).map(({ split, number, deadline }) => ({ split, gameweek: number, at: deadline })),
-      starFlop: lastFinal ? await starFlopOf(ctx, args, lastFinal) : null,
+      starFlop: final ? await starFlopOf(ctx, args, final) : null,
       managers: await Promise.all(shown.map((gameweek) => managersOf(ctx, args, gameweeks, gameweek))),
     };
   },

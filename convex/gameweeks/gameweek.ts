@@ -50,6 +50,14 @@ export async function inFinalGameweek(ctx: QueryCtx, competition: Id<"competitio
 export const openGameweek = <Gameweek extends { deadline: number }>(gameweeks: readonly Gameweek[], now: number): Gameweek | undefined =>
   gameweeks.find((gameweek) => !deadlinePassed(gameweek.deadline, now));
 
+/** The latest gameweek, in number order, whose deadline has passed at `now`. Undefined before the first's. */
+export const latestPassed = <Gameweek extends { deadline: number }>(gameweeks: readonly Gameweek[], now: number): Gameweek | undefined =>
+  gameweeks.filter((gameweek) => deadlinePassed(gameweek.deadline, now)).at(-1);
+
+/** The latest final gameweek, in number order. Undefined before any is final. */
+export const lastFinal = <Gameweek extends { state: Doc<"gameweeks">["state"] }>(gameweeks: readonly Gameweek[]): Gameweek | undefined =>
+  gameweeks.filter((gameweek) => gameweek.state === "final").at(-1);
+
 /** Whether a deadline has passed at `now`: from that moment a gameweek's squads are fixed and its
  *  picks are shown (spec/08). */
 export function deadlinePassed(deadline: number, now: number): boolean {

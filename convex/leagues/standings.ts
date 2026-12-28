@@ -7,7 +7,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
-import { deadlinePassed, gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, gameweekIn, gameweeksOf, lastFinal } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
@@ -121,7 +121,7 @@ export interface RowsShown {
 }
 
 /** The latest final gameweek, or null before one is. */
-export const lastFinalOf = (gameweeks: readonly Doc<"gameweeks">[]): number | null => gameweeks.filter((gameweek) => gameweek.state === "final").at(-1)?.number ?? null;
+export const lastFinalOf = (gameweeks: readonly Doc<"gameweeks">[]): number | null => lastFinal(gameweeks)?.number ?? null;
 
 /** A table's row as the page draws it, with its team and manager; `chase` is worked out only for the reader's own row. */
 export async function shownRow(ctx: QueryCtx, row: TabRow, entry: Doc<"entries">, shown: RowsShown, chase: () => Promise<ChaseTag | null>): Promise<StandingsRow> {

@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
+import { entryGameweekOf } from "../gameweeks/entryGameweeks";
 import { deadlinePassed } from "../gameweeks/gameweek";
 import { entryPoints, type MyWeek } from "../gameweeks/myPoints";
 import { figuresOf } from "../gameweeks/weekFigures";
@@ -155,7 +156,7 @@ export const weekCheers = query({
 });
 
 async function historyOf(ctx: QueryCtx, { season }: Found, gameweeks: readonly SettledGameweek[], entry: Doc<"entries">, week: SettledGameweek, made: ProfileTransfers): Promise<ProfileWeek> {
-  const row = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", week.number)).unique();
+  const row = await entryGameweekOf(ctx, entry._id, week.number);
   const hasTeam = (await teamFrom(ctx, entry._id, gameweeks, week.number)) !== null;
   return {
     gameweek: week.number,

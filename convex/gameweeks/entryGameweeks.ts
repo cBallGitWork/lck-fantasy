@@ -86,10 +86,7 @@ export const storeGameweekPoints = internalMutation({
       const scored = stored.weeks.get(entry);
       const result = scored === undefined ? NOT_SCORING : weekRow(scored, await bankAtDeadline(ctx, stored.season, stored.gameweeks, doc, gameweek), points, stored.rules, prices, isFinal);
       const row = { season, entry, gameweek, state: isFinal ? ("final" as const) : ("live" as const), ...result };
-      const existing = await ctx.db
-        .query("entryGameweeks")
-        .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek))
-        .unique();
+      const existing = await entryGameweekOf(ctx, entry, gameweek);
       if (existing === null) await ctx.db.insert("entryGameweeks", row);
       else await ctx.db.replace(existing._id, row);
     }
@@ -98,6 +95,10 @@ export const storeGameweekPoints = internalMutation({
 });
 
 /** An entry's season total and each split's, in split order; a split with no stored gameweek is 0. */
+/** One entry's stored row for a gameweek; null until its points are stored. */
+export const entryGameweekOf = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Doc<"entryGameweeks"> | null> =>
+  ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).unique();
+
 export interface EntryTotals {
   season: number;
   splits: { split: number; points: number }[];

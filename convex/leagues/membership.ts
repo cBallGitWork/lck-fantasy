@@ -1,5 +1,5 @@
 // Who is in which league, and who may change it (spec/08-leagues.md).
-import { deadlinePassed, openGameweek } from "../gameweeks/gameweek";
+import { deadlinePassed, latestPassed, openGameweek } from "../gameweeks/gameweek";
 
 export interface LeagueSettings {
   /** The most private leagues one manager can be in: 25, as in FPL. */
@@ -45,7 +45,7 @@ export function currentGameweek(gameweeks: readonly { number: number; deadline: 
   const sorted = [...gameweeks].sort((a, b) => a.number - b.number);
   const first = sorted[0];
   if (first === undefined) throw new Error("A season with no gameweeks has no current one.");
-  return sorted.filter((gameweek) => deadlinePassed(gameweek.deadline, now)).at(-1)?.number ?? first.number;
+  return latestPassed(sorted, now)?.number ?? first.number;
 }
 
 /** The gameweeks a new private league can count from: the next one open for transfers, first as the

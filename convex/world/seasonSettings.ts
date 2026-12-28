@@ -8,7 +8,8 @@ import { literals } from "../helpers";
 import { writeLimit } from "../signIn/writeLimits";
 
 /** A tier's division, I to IV; Master, Grandmaster and Challenger have none (convex/leagues/tiers.ts, `Division`). */
-export const tierDivision = v.union(v.literal(1), v.literal(2), v.literal(3), v.literal(4), v.null());
+export const tierName = literals(TIER_NAMES);
+export const tierDivision =v.union(v.literal(1), v.literal(2), v.literal(3), v.literal(4), v.null());
 
 /** A number for each of `keys`: slot sizes, role minimums. */
 const countPer = <K extends string>(keys: readonly K[]) =>
@@ -107,7 +108,7 @@ export const seasonSettings = v.object({
    *  Overall tiers). Required, as `live` is. */
   tierCutoffs: v.array(
     v.object({
-      tier: literals(TIER_NAMES),
+      tier: tierName,
       division: tierDivision,
       topPercent: v.number(),
     }),

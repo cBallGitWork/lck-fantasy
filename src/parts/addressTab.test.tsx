@@ -3,6 +3,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { PROFILE } from "../screens/profile/fixtures";
 import { SERIES_VIEWS } from "../screens/series/fixtures";
+import { useStatsView } from "../screens/stats/useStatsView";
 import { NO_SIGN_IN } from "./util/signIn";
 import { tabFromSearch, useAddressTab } from "./util/addressTab";
 import { html, htmlAt } from "../testing/render";
@@ -52,4 +53,15 @@ test("a tab chosen takes the last one's place in the history, and the page stays
   }
   html(<Choosing />);
   expect(went).toEqual([expect.objectContaining({ to: ".", replace: true, resetScroll: false })]);
+});
+
+test("a filter on Stats leaves the page where it is scrolled to; the next page of the list opens at its top", () => {
+  function Changing({ change }: { change: Parameters<ReturnType<typeof useStatsView>["onChange"]>[0] }) {
+    useStatsView([], () => []).onChange(change);
+    return null;
+  }
+  went.length = 0;
+  html(<Changing change={{ role: "mid" }} />);
+  html(<Changing change={{ page: 2 }} />);
+  expect(went).toEqual([expect.objectContaining({ replace: true, resetScroll: false }), expect.objectContaining({ replace: true, resetScroll: true })]);
 });

@@ -5,7 +5,7 @@
 // and a closed test's invite, so Save team sends its code after the trip to Google or Discord (spec/10).
 import { PLAYER_ROLES, STARTER_SLOTS, type Pick, type Squad, type SquadPick } from "../../../convex/squads/squad";
 import { REGION } from "../../../shared/region";
-import { browserStorage } from "../../parts";
+import { browserStorage, type TabStorage } from "../../parts";
 import { leagueJoinGo, PATHS, type Go } from "../../paths";
 
 /** The browser storage key the guest's squad is kept under, one a region, so an LEC squad never replaces an LCK one. */
@@ -69,6 +69,19 @@ export const readGuestTeam = (storage: CodeStorage): string | null => storage.ge
 export function forgetGuestTeam(storage: CodeStorage): void {
   storage.removeItem(GUEST_TEAM_KEY);
 }
+
+/** The tab's storage key saying Save team is waiting for its sign-in, one a region. */
+export const SIGNING_UP_KEY = `flol.signingUp.${REGION.name}`;
+
+/** As the tab leaves for Google or Discord: whether it is Save team that sent it, so the page opens on step 2 when it is back
+ *  signed in (spec/09, Signing up), and not after Log in, which stays on the page (Signing in again). */
+export function keepSigningUp(storage: TabStorage | undefined, waiting: boolean): void {
+  if (waiting) storage?.setItem(SIGNING_UP_KEY, "true");
+  else storage?.removeItem(SIGNING_UP_KEY);
+}
+
+/** Save team is waiting for its sign-in. */
+export const isSigningUp = (storage: TabStorage | undefined): boolean => (storage?.getItem(SIGNING_UP_KEY) ?? null) !== null;
 
 /** The browser storage key a league link's code is kept under while its guest signs up: a league is one region's. */
 export const GUEST_LEAGUE_KEY = `flol.guestLeagueCode.${REGION.name}`;

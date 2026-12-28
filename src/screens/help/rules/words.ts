@@ -1,12 +1,12 @@
 // Help's Rules, every word of them: each rule, in groups, each item opening and closing, as FPL's
 // Rules (spec/12, Help).
-import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
+import { BUFFS, captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { SALE_UNIT, sellingPrice } from "../../../../convex/squads/budget";
 import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
 import { REGION } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, OVERALL_SPLITS, PRICE_STEPS, REOPEN_DAYS, STAR, STARTERS } from "../facts";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, OVERALL_CUT, PRICE_STEPS, REOPEN_DAYS, STAR, STARTERS } from "../facts";
 import { BUFF_PLAY, CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, KNOCKOUTS, KNOCKOUTS_HEAD, type Item } from "../words";
 
 /** How far the selling example's price moves, up and down, from what he was bought at. */
@@ -166,6 +166,9 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
               "You can play only one in any week, in any stage, playoffs included.",
               BUFF_PLAY["Double Captain"],
               `${BUFF_PLAY.Remake} Transfers you've already made that week are free too, and your free transfers still carry over. You can't play it when transfers are already unlimited.`,
+              ...(BUFFS.includes("Limitless")
+                ? [`${BUFF_PLAY.Limitless} Your old squad and the budget you had left are back at the next deadline. Extra transfers you've already made that week still cost points. You can't play it when transfers are already unlimited.`]
+                : []),
               "Under Double Captain, either Captain playing no games just scores nothing; nobody steps in.",
             ],
           },
@@ -210,7 +213,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Every league is ranked on total points, with a table for the whole season and one for each split.",
-              ...(OVERALL_SPLITS ? ["In the second split, Overall is cut in two. The top half from the first split go into Legend and the rest into Rise, and everyone keeps their points. If you join in the second split, you start in Rise."] : []),
+              ...(OVERALL_CUT ? [`In ${OVERALL_CUT.into}, Overall is cut in two. The top half from ${OVERALL_CUT.from} go into Legend and the rest into Rise, and everyone keeps their points. If you join in ${OVERALL_CUT.into}, you start in Rise.`] : []),
             ],
           },
         ],

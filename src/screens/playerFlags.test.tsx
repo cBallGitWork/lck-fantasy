@@ -7,6 +7,7 @@ import { PlayerTable, type ListFacts } from "../rift";
 import { NO_FILTERS } from "./transfers/list";
 import { CARD_FROM_PICK_TEAM } from "./player-card/fixtures";
 import { PlayerCard } from "./player-card/PlayerCard";
+import { PlayerCardPage } from "./player-card";
 import { MANAGER } from "../fixtures/week3";
 import { SEASON_PLAYERS, SPANS, STATS_DUE, CAPTAINS_WEEK3 } from "./stats/fixtures";
 import { START_VIEW } from "./stats/stats";
@@ -76,4 +77,13 @@ test("his card shows Caps's flag after his name, and none for Faker", () => {
   expect(caps.match(DENMARK)).toHaveLength(1);
   expect(caps).toMatch(/<span class="short-card__handle">Caps<\/span>(?:(?!<\/h1>).)*class="flag short-card__flag"/s);
   expect(card(CARD_FROM_PICK_TEAM)).not.toMatch(ANY_FLAG);
+});
+
+const sheet = (data: typeof CARD_FROM_PICK_TEAM) => html(<PlayerCardPage card={data} openedFrom="points" />);
+
+test("on a phone the sheet's pinned top row, which carries his name, carries Caps's flag too; Faker's none", () => {
+  const caps = sheet({ ...CARD_FROM_PICK_TEAM, name: "Caps", nationality: "Denmark" });
+  expect(caps).toMatch(/<span class="modal__name">(?:(?!<\/span><\/div>).)*class="flag short-card__flag" role="img" aria-label="Denmark"/s);
+  expect(caps.match(DENMARK)).toHaveLength(2);
+  expect(sheet(CARD_FROM_PICK_TEAM)).not.toMatch(ANY_FLAG);
 });

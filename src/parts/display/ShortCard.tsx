@@ -94,7 +94,7 @@ export function ShortCard({
  * tile, the team's bar, code and name, the crest and his role, his price and its last move on the chip. `full` is the
  * full card's: his name the page's own heading and never stepped down, the crest at 26 (spec/13), his legal name past
  * a thin rule after his role, and an LEC player's flag after his name (spec/16, Flags; never on the short card); on a phone a
- * smaller tile and no name, which the sheet's pinned top row carries.
+ * smaller tile and no name, which the sheet's pinned top row carries, his flag with it.
  */
 export function CardHeadline({
   team,

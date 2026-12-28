@@ -106,6 +106,16 @@ export const seasonSchedule = query({
   },
 });
 
+/** Every gameweek's deadline as stored, so moved with its first series (movedDeadline.ts), for Help's Deadlines. Open to a visitor. */
+export const seasonDeadlines = query({
+  args: seasonArgs,
+  handler: async (ctx, { competition, year }): Promise<{ week: number; deadline: number }[]> => {
+    const found = await findSeason(ctx, competition, year);
+    if (found === null) return [];
+    return (await gameweeksOf(ctx, found.season._id)).map(({ number, deadline }) => ({ week: number, deadline }));
+  },
+});
+
 /** A pick as a list shows him: his `pickName`, and a player's nationality from his league's rosters file, so his flag shows
  *  before his first game is loaded; none for a coach or in a league without flags (spec/16, Flags). */
 export async function shownPick(ctx: QueryCtx, names: { competition: string; year: number }, pick: Pick): Promise<{ name: string; nationality?: string }> {

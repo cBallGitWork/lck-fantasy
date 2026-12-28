@@ -4,12 +4,14 @@ import type { ForfeitRefusal } from "../../../convex/admin/forfeits";
 import type { PlayerMoveRefusal } from "../../../convex/admin/playerMoves";
 import type { NameRefusal } from "../../../convex/admin/teamNames";
 import type { OeFileRefusal } from "../../../convex/feeds/settled";
-import { HEADS, plural, weekOfSeason } from "../../parts";
+import { HEADS, NOT_STARTING, plural, weekOfSeason } from "../../parts";
+import { REGION } from "../../../shared/region";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
+import type { NewsRefusal } from "../../../convex/world/news";
 import type { StreamPlatform, StreamRefusal } from "../../../convex/world/streams";
 
 /** The section's tabs, by id. */
-export const TABS = ["Sim", "Alerts", "Report", "Lines", "TopUps", "Streams", "Corrections", "StatsFile"] as const;
+export const TABS = ["Sim", "Alerts", "Report", "Lines", "TopUps", "Streams", "News", "Corrections", "StatsFile"] as const;
 export type AdminTab = (typeof TABS)[number];
 
 /** The word each tab shows. */
@@ -20,6 +22,7 @@ export const TAB_NAMES: Record<AdminTab, string> = {
   Lines: "Cheer lines",
   TopUps: "Top-ups",
   Streams: "Streams",
+  News: "News",
   Corrections: "Corrections",
   StatsFile: "Stats file",
 };
@@ -157,6 +160,28 @@ export const WORDS = {
         return "Give the stream its language and its code, as 한국어 and ko.";
       case "badChannel":
         return refusal.platform === "Twitch" ? "A Twitch channel is its login alone, as lck, not its address." : "A YouTube channel is its id, UC and 22 more, from its About page; not its @handle.";
+    }
+  },
+  noNews: "No news yet: no card has a line, and nothing warns.",
+  newsLine: "Line",
+  /** What the line is: his card shows it under the head. */
+  newsLineShape: "on his card, as Benched for the Wednesday series",
+  newsFlag: "Flag",
+  noFlag: "No flag",
+  /** `Not starting: Wed 21 Jan 8:00am T1 v KT`. */
+  notStartingFor: (series: string) => `${NOT_STARTING}: ${series}`,
+  saveNews: "Save news",
+  clearNews: "Clear",
+  newsSaved: "News saved.",
+  newsCleared: "News cleared.",
+  newsRefused: (refusal: NewsRefusal): string => {
+    switch (refusal.rule) {
+      case "noLine":
+        return "Write his line: his card shows it.";
+      case "notInRegion":
+        return `That team isn't one of the ${REGION.name}'s.`;
+      case "notHisSeries":
+        return "The flag's series isn't one of his team's.";
     }
   },
 } as const;

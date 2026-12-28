@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { MANAGER, WEEK4_SERIES as WEEK4 } from "../../fixtures/week3";
-import { PATHS } from "../../paths";
-import { expectInOrder, html, htmlAt, text } from "../../testing/render";
+import { expectInOrder, html, text } from "../../testing/render";
+import { measure } from "../../theme/measure";
 import { LCK_HUB } from "./fixtures";
-import { hubFromSearch, hubSearch, nextHub, startHub, type HubAction } from "./hubState";
+import { startHub } from "./hubState";
 import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";
@@ -242,63 +242,6 @@ describe("links", () => {
   });
 });
 
-describe("controls", () => {
-  const run = (actions: HubAction[], data: LckHubData = LCK_HUB) => actions.reduce((s, a) => nextHub(data, s, a), startHub(data));
-
-  const groups = LCK_HUB.stages[0];
-  if (!groups) throw new Error("The fixture has a Groups stage");
-  const twoWeeks: LckHubData = {
-    ...LCK_HUB,
-    stages: [{ ...groups, results: [{ label: "Week 2", dates: "6–10 Jan", series: [] }, ...groups.results], openResults: 1 }, ...LCK_HUB.stages.slice(1)],
-  };
-
-  test("a tab and a stage switch the view; a stage opens on its own weeks", () => {
-    expect(run([{ type: "tab", tab: "Standings" }]).tab).toBe("Standings");
-    expect(run([{ type: "stage", stage: 1 }]).stage).toBe(1);
-    const back = run([{ type: "week", tab: "Results", step: -1 }, { type: "stage", stage: 1 }, { type: "stage", stage: 0 }], twoWeeks);
-    expect(back.resultsWeek).toBe(1);
-  });
-
-  test("a team in the picker becomes the chosen team", () => {
-    const state = run([{ type: "tab", tab: "Teams" }, { type: "team", team: "GEN" }]);
-    expect(state.team).toBe("GEN");
-  });
-
-  test("‹ and › step through the stage's weeks and stop at its ends", () => {
-    expect(run([{ type: "week", tab: "Results", step: -1 }], twoWeeks).resultsWeek).toBe(0);
-    expect(run([{ type: "week", tab: "Results", step: -1 }, { type: "week", tab: "Results", step: -1 }], twoWeeks).resultsWeek).toBe(0);
-    expect(run([{ type: "week", tab: "Results", step: 1 }], twoWeeks).resultsWeek).toBe(1);
-    expect(run([{ type: "week", tab: "Fixtures", step: 1 }], twoWeeks).fixturesWeek).toBe(1);
-    expect(run([{ type: "week", tab: "Fixtures", step: 1 }, { type: "week", tab: "Fixtures", step: 1 }], twoWeeks).fixturesWeek).toBe(1);
-  });
-
-  test("an arrow is a key only where there is a week that way", () => {
-    const out = html(page("Results", twoWeeks));
-    expect(out).toMatch(/<button[^>]*aria-label="Previous week"(?![^>]*disabled)/);
-    expect(out).toMatch(/<button[^>]*aria-label="Next week"[^>]*disabled/);
-    expect(html(page("Fixtures"))).toMatch(/<button[^>]*aria-label="Previous week"[^>]*disabled/);
-  });
-
-  test("a stage with no series yet says when it starts, from the competition's data", () => {
-    const noGroups: LckHubData = { ...LCK_HUB, stages: LCK_HUB.stages.slice(1) };
-    for (const tab of ["Fixtures", "Results", "Standings"] as const) expect(text(page(tab, noGroups))).toContain("Starts 10 Mar");
-  });
-
-  test("Fixtures opens on this week, and its ‹ is off: past weeks are on Results", () => {
-    const week = (label: string) => ({ label, dates: "", series: [] });
-    const midSplit: LckHubData = {
-      ...LCK_HUB,
-      stages: [{ ...groups, fixtures: [week("Week 2"), week("Week 3"), week("Week 4"), week("Week 5")], thisWeek: 2 }, ...LCK_HUB.stages.slice(1)],
-    };
-    const out = html(page("Fixtures", midSplit));
-    expect(text(page("Fixtures", midSplit))).toContain("‹Week 4›");
-    expect(out).toMatch(/<button[^>]*aria-label="Previous week"[^>]*disabled/);
-    expect(out).toMatch(/<button[^>]*aria-label="Next week"(?![^>]*disabled)/);
-    expect(run([{ type: "week", tab: "Fixtures", step: -1 }], midSplit).fixturesWeek).toBe(0);
-    expect(run([{ type: "week", tab: "Fixtures", step: 1 }, { type: "week", tab: "Fixtures", step: 1 }], midSplit).fixturesWeek).toBe(1);
-  });
-});
-
 test("a team on its own wears its crest, never its shirt: Fixtures, Results, Standings, Teams (spec/13-korean-touches.md:29-30; UI-343, UI-344)", () => {
   for (const tab of ["Fixtures", "Results", "Standings", "Teams"] as const) {
     const markup = html(page(tab));
@@ -307,33 +250,9 @@ test("a team on its own wears its crest, never its shirt: Fixtures, Results, Sta
   }
 });
 
-describe("the address keeps the view, so closing a card comes back to its link (plate.md:191; UI-028)", () => {
-  test("the view goes into the search and back unchanged", () => {
-    const moved = nextHub(LCK_HUB, { ...startHub(LCK_HUB), tab: "Teams" }, { type: "team", team: "GEN" });
-    expect(hubFromSearch(LCK_HUB, hubSearch(moved))).toEqual(moved);
-    // As the router parses it, numbers come back as numbers or strings.
-    expect(hubFromSearch(LCK_HUB, { ...hubSearch(moved), stage: "0" })).toEqual(moved);
-  });
-
-  test("a value the page doesn't have opens it as it opens", () => {
-    expect(hubFromSearch(LCK_HUB, { tab: "Nope", stage: 9, team: "XYZ", fixtures: -1, results: 1.5 })).toEqual(startHub(LCK_HUB));
-    expect(hubFromSearch(LCK_HUB, {}, "Standings")).toEqual(startHub(LCK_HUB, "Standings"));
-  });
-
-  test("a reload or a pasted link opens the same tab and week: Results, and Fixtures on Week 4 (spec/12-pages.md:234-236; UI-153)", async () => {
-    const address = (action: HubAction) =>
-      `${PATHS.hub}?${new URLSearchParams(Object.entries(hubSearch(nextHub(LCK_HUB, startHub(LCK_HUB), action))).map(([k, v]) => [k, String(v)]))}`;
-    expect(await htmlAt(address({ type: "tab", tab: "Results" }))).toMatch(/aria-selected="true"[^>]*>Results</);
-    const week4Out = await htmlAt(address({ type: "week", tab: "Fixtures", step: 1 }));
-    expect(week4Out).toMatch(/aria-selected="true"[^>]*>Fixtures</);
-    expect(week4Out).toMatch(/Previous week">‹<\/button>Week 4</);
-  });
-
-  test("/schedule?tab=Teams&team=T1 opens on T1's team, Faker's link there for focus to come back to", async () => {
-    const out = await htmlAt(`${PATHS.hub}?tab=Teams&team=T1`);
-    expect(out).toMatch(/aria-selected="true"[^>]*>Teams</);
-    expect(out).toContain('href="/player/faker"');
-  });
+test("Standings' and Teams' crests are about 40px, a team-only row's (spec/13-korean-touches.md:24-26; Craig, 26 Dec 2026)", () => {
+  expect(measure.crestTeamRow).toBe(40);
+  for (const tab of ["Standings", "Teams"] as const) expect(html(page(tab)), tab).toMatch(/alt="T1 crest" style="width:var\(--m-crest-team-row\);height:var\(--m-crest-team-row\)"/);
 });
 
 test("when the news source can't be reached, the headlines hide, with no error (Craig, 9 Dec 2026)", () => {

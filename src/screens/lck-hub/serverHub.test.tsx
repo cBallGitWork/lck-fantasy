@@ -49,8 +49,8 @@ describe("the reads as the page's shapes", () => {
   test("a week's series still to finish are Fixtures and those over Results, each in the reader's zone", () => {
     const [stage] = hub().stages;
     expect(stage!.fixtures).toEqual([
-      { label: "Week 1", dates: "1–5 Apr", bestOf: 3, series: [{ id: "c", day: "Sun", date: "5 Apr", local: "9:00am", home: "BRO", away: "T1" }] },
-      { label: "Week 2", dates: "8 Apr", series: [{ id: "d", day: "Wed", date: "8 Apr", local: "9:00am", home: "HLE", away: "KT" }] },
+      { week: 1, label: "Week 1", dates: "1–5 Apr", bestOf: 3, series: [{ id: "c", day: "Sun", date: "5 Apr", local: "9:00am", home: "BRO", away: "T1" }] },
+      { week: 2, label: "Week 2", dates: "8 Apr", series: [{ id: "d", day: "Wed", date: "8 Apr", local: "9:00am", home: "HLE", away: "KT" }] },
     ]);
     expect(stage!.results.map(({ label, series }) => [label, series.map(({ id, score }) => [id, score])])).toEqual([["Week 1", [["a", [2, 0]], ["b", [1, 2]]]]]);
   });

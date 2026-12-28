@@ -163,6 +163,8 @@ export interface HomeLiveData extends HomeShared {
   /** The manager's remembered pick. */
   pickedStream: string;
   inSeries: InSeries[];
+  /** The buff played in the live series' week: Double Captain's C reads ×2. */
+  liveBuff?: PlayedBuff;
 }
 
 /** A lineup card: Card view's, with the week's opponents. */

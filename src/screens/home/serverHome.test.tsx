@@ -146,6 +146,9 @@ describe("the shapes", () => {
     expect(home({ played: played([reading], [LISTED]) })).toMatchObject({
       state: "live", live: { home: "GEN", away: "DK", score: [1, 0], game: 2, bestOf: 3 }, inSeries: [{ name: "Canyon", team: "GEN", points: 3 }], week: { points: 21 },
     });
+    expect(home({ played: played([reading], [LISTED]) })).not.toHaveProperty("liveBuff");
+    const double = home({ played: { ...played([reading], [LISTED]), week: { ...MY_WEEK, buff: { effect: "doubleCaptain", multiplier: 2 }, armband: { captain: "Faker", secondCaptain: "Zeus" } } } });
+    expect(double.state === "live" && double.liveBuff?.effect).toBe("doubleCaptain");
   });
 
   test("the lineup Schedule marks is Home's: none while a series is live, between the splits, or with no week at all", () => {

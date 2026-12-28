@@ -270,7 +270,8 @@ export function homeOf(reads: HomeReads): HomeData {
   const live = showsPlayed(reads) ? played!.games.series.find((one) => one.live !== undefined) : undefined;
   if (live?.live) {
     const [home, away] = live.teams;
-    return { ...base, series, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: inSeriesOf(played!, live) };
+    const buff = played!.week.buff && buffOf(played!.week.buff.effect);
+    return { ...base, series, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: inSeriesOf(played!, live), ...(buff && { liveBuff: buff }) };
   }
   return { ...base, series, state: "idle", ...lineupOf(reads)! };
 }

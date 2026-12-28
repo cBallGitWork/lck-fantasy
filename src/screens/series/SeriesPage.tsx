@@ -1,5 +1,5 @@
-import { useId, useState, type ReactNode } from "react";
-import { Backdrop, BackKey, Crest, cx, FinalTag, gameNo, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, usePhone, VERSUS } from "../../parts";
+import { useId, type ReactNode } from "react";
+import { Backdrop, BackKey, Crest, cx, FinalTag, gameNo, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, useAddressTab, usePhone, VERSUS } from "../../parts";
 import { PATHS } from "../../paths";
 import type { SlotKey } from "../../rift";
 import "./series.css";
@@ -132,7 +132,7 @@ function Games({ series }: { series: PlayedSeries }) {
 /** The two tabs on the band, centred over the spine (What binds 5), and the chosen one's board. `openRow` is the Player stats row that arrives opened. */
 function Boards({ series, live, final, openOn, openRow }: { series: PlayedSeries; live: boolean; final: boolean; openOn: SeriesTab; openRow?: SlotKey }) {
   const id = useId();
-  const [tab, setTab] = useState<SeriesTab>(openOn);
+  const [tab, setTab] = useAddressTab<SeriesTab>(TABS, openOn);
   return (
     <>
       <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} band />

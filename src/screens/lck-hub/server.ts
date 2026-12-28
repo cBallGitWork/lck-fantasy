@@ -61,6 +61,7 @@ function weekOf(gameweek: number, all: readonly Row[], zone: string, on: (row: R
   const days = all.map((row) => shown(row, zone).date);
   const lengths = new Set(all.flatMap(({ bestOf }) => bestOf ?? []));
   return {
+    week: gameweek,
     label: weekOfSeason(gameweek),
     dates: datesOf(days[0]!, days.at(-1)!),
     series: all.filter(on).map((row) => shown(row, zone)),

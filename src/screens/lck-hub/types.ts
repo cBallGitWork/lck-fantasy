@@ -19,6 +19,8 @@ export interface HubSeries {
 
 /** One week's series, as Fixtures or Results shows them. */
 export interface HubWeek {
+  /** Its gameweek's number, which the address keeps, so a link to Week 4 stays Week 4 as the weeks turn (spec/12, The pages). */
+  week: number;
   label: string;
   /** `20–24 Jan`. */
   dates: string;

@@ -1,7 +1,6 @@
-import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { BenchRow, captainHint, flexAs, lineupTitle, type SeriesRow, SlotRow, StarterSlot, Tag } from "../../parts";
 import { EmptySquad, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
-import { newsOf, seriesOf } from "./lineup";
+import { captainBy, newsOf, seriesOf } from "./lineup";
 import type { Doubt, HomeIdleData, PlayedBuff } from "./types";
 import { WORDS } from "./words";
 
@@ -42,7 +41,7 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
             team={p.team}
             name={p.name}
             captain={p.mark === "C"}
-            captainLine={captainHint(buff?.effect === "doubleCaptain" ? DOUBLE_CAPTAIN_MULTIPLIER : CAPTAIN_MULTIPLIER)}
+            captainLine={captainHint(captainBy(buff))}
             news={newsOf(p.name, doubts) ?? (p.news === undefined ? undefined : { flag: p.news, note: "" })}
             series={plays(p.team, p.opponents)}
           />

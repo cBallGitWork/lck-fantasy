@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { Go } from "../../paths";
 import { LinkGo } from "../controls/LinkGo";
 import { TabPanel, Tabs } from "../controls/Tabs";
@@ -7,6 +7,7 @@ import { NewsStrip } from "../display/NewsStrip";
 import { SeriesStrip } from "../display/SeriesStrip";
 import { CardFigureRow, CardHeadline } from "../display/ShortCard";
 import { Backdrop } from "../frame/Backdrop";
+import { useAddressTab } from "../util/addressTab";
 import { count, ordinal, orNone, pct, pointsOrNone } from "../text/figures";
 import { money } from "../text/money";
 import { CARD_WORDS, HEADS } from "../words";
@@ -47,7 +48,7 @@ export function FullCard<T extends string>({
   initialTab: T;
   body: (tab: T) => ReactNode;
 }) {
-  const [tab, setTab] = useState(initialTab);
+  const [tab, setTab] = useAddressTab(tabs, initialTab);
   const tabsId = useId();
   const { season, priceMove: move } = card;
   return (

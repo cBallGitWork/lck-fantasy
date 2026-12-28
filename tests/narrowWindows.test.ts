@@ -278,3 +278,43 @@ test("every page's top bar fits 320 and 200% zoom", async () => {
   }
   expect(wide).toEqual([]);
 }, 240_000);
+
+/** The LCK's own stages, one more than the approved picture's three. */
+const LCK_STAGES = ["Rounds 1-2", "Road to MSI", "Legend and Rise", "Playoffs"];
+
+test("Schedule's tabs and the LCK's four stages stand clear of each other at every width, whichever stage is chosen", async () => {
+  const hub = DEV_STATES.find((s) => s.page === "lck-hub" && s.state === "hub");
+  if (!hub) throw new Error("Schedule has no approved state");
+  const page = await open(hub.url, { width: 1440, height: 900 });
+  await page.evaluate((names) => {
+    const strip = document.querySelector(".lck-hub__stages .view-toggle");
+    const key = strip?.querySelector(".view-toggle__key:not(.view-toggle__key--on)");
+    if (!strip || !key) throw new Error("Schedule has no stage strip");
+    strip.replaceChildren(
+      ...names.map((name) => {
+        const stage = key.cloneNode() as Element;
+        stage.textContent = name;
+        return stage;
+      }),
+    );
+  }, LCK_STAGES);
+  const faults: string[] = [];
+  for (const width of [measure.narrow, measure.narrow + 1, 1240, 1241, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const chosen of LCK_STAGES.keys()) {
+      const at = await page.evaluate((on) => {
+        document.querySelectorAll(".lck-hub__stages .view-toggle__key").forEach((k, i) => k.classList.toggle("view-toggle__key--on", i === on));
+        const box = (selector: string) => {
+          const all = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+          return { left: Math.min(...all.map((b) => b.left)), right: Math.max(...all.map((b) => b.right)), top: Math.min(...all.map((b) => b.top)), bottom: Math.max(...all.map((b) => b.bottom)) };
+        };
+        const [tabs, stages, main] = [box(".lck-hub__tabs .tabs__tab"), box(".lck-hub__stages .view-toggle__key"), box(".lck-hub__main")];
+        return { clear: stages.left > tabs.right || stages.top >= tabs.bottom, inside: stages.right <= main.right + 1 };
+      }, chosen);
+      if (!at.clear) faults.push(`${LCK_STAGES[chosen]} at ${width}: a stage over a tab`);
+      if (!at.inside) faults.push(`${LCK_STAGES[chosen]} at ${width}: the stages past the page's column`);
+    }
+  }
+  expect(faults).toEqual([]);
+  await page.close();
+}, 60_000);

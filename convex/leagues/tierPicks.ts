@@ -60,6 +60,6 @@ function tally<T>(items: readonly T[], key: (item: T) => string): { item: T; cou
 }
 
 /** The most counted, a tie broken by `order`; null with none. */
-function top<T>(counted: { item: T; count: number }[], order: (a: T, b: T) => number): { item: T; count: number } | null {
+export function top<T>(counted: { item: T; count: number }[], order: (a: T, b: T) => number): { item: T; count: number } | null {
   return [...counted].sort((a, b) => b.count - a.count || order(a.item, b.item))[0] ?? null;
 }

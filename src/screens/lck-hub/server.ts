@@ -4,6 +4,8 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { REGION, REGION_SEASON } from "../../../shared/region";
+import { academyOf } from "../../fixtures/competition";
+import type { HomeIdleData } from "../home/types";
 import { momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame } from "../../server/liveWeek";
@@ -101,21 +103,38 @@ function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row
   };
 }
 
-/** A team's roster, in role order and the dearest first in a role, its coach last. The game has no academy players yet. */
-const rosterOf = ({ team, picks }: Rosters[number]): TeamRosters => ({
-  team,
-  lck: {
-    name: team,
-    league: REGION.name,
-    members: picks
-      .map((pick) => ({ id: pageId(pick), name: pick.name, role: RIFT_SLOT_OF[pick.role], priceWon: pick.won }))
-      .sort((a, b) => PERSON_ROLES.indexOf(a.role) - PERSON_ROLES.indexOf(b.role) || b.priceWon - a.priceWon),
-  },
-});
+/** Some of a team's picks in role order, the dearest first in a role, the coach last. */
+const membersOf = (picks: Rosters[number]["picks"]) =>
+  picks
+    .map((pick) => ({ id: pageId(pick), name: pick.name, role: RIFT_SLOT_OF[pick.role], priceWon: pick.won }))
+    .sort((a, b) => PERSON_ROLES.indexOf(a.role) - PERSON_ROLES.indexOf(b.role) || b.priceWon - a.priceWon);
 
-/** The page's data at `now`, its times in `zone`. No news source is read yet, so the headlines hide (#116). */
-export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string): LckHubData {
+/** A team's roster, and its academy's beside it where the team has academy players and the region's teams file names its academy (spec/12, Teams). */
+function rosterOf({ team, picks }: Rosters[number]): TeamRosters {
+  const academy = academyOf(team);
+  const academyPicks = academy === undefined ? [] : picks.filter((pick) => pick.academy === true);
+  return {
+    team,
+    lck: { name: team, league: REGION.name, members: membersOf(picks.filter((pick) => !academyPicks.includes(pick))) },
+    ...(academy && academyPicks.length > 0 && { academy: { ...academy, members: membersOf(academyPicks) } }),
+  };
+}
+
+/** The manager's starters as Home's lineup holds them, marked on their week's series as Home marks them (approved/lck-hub/,
+ *  What binds 8): each one's role, a Flex's own, and the Captain. The server holds no news of a player yet, so none carries a warning. */
+function yoursOf(stages: readonly ScheduleStage[], { lineupWeek, lineup }: HubLineup): LckHubData["yours"] {
+  const stage = stages.findIndex(({ gameweeks }) => gameweeks.includes(lineupWeek));
+  if (stage === -1 || lineup.length === 0) return undefined;
+  return { stage, week: weekOfSeason(lineupWeek), starters: lineup.map((p) => ({ team: p.team, name: p.name, role: p.plays ?? p.slot, ...(p.mark === "C" && { captain: true }) })) };
+}
+
+/** Home's lineup, as `lineupOf` gives it. */
+type HubLineup = Pick<HomeIdleData, "lineupWeek" | "lineup">;
+
+/** The page's data at `now`, its times in `zone`, with the manager's starters marked where Home shows his lineup. No news source is read yet, so the headlines hide (#116). */
+export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string, lineup: HubLineup | null = null): LckHubData {
   const rows = rowsOf(read);
+  const yours = lineup && yoursOf(read.stages, lineup);
   const deadlineOf = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
   return {
     title: `${splitName(read.split)} ${REGION_SEASON.year}`,
@@ -125,5 +144,6 @@ export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone:
     stages: read.stages.map((stage) => stageOf(stage, rows, now, zone)),
     teams: rosters.map(rosterOf),
     news: null,
+    ...(yours && { yours }),
   };
 }

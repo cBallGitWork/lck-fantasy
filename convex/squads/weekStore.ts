@@ -21,8 +21,9 @@ import { buffProblems, freesTransfers, isLimitless, type BuffProblem } from "./b
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
 import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
-import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, rulesUnder, startLimitless, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, writeWeek } from "./storedWeek";
+import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, rulesUnder, splitStart, startLimitless, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, writeWeek } from "./storedWeek";
 import { transfersOpen, type TransferGameweek } from "./transfers";
+import { addToWeekPicks, transfersChange, type PicksWeek } from "./weekPicks";
 
 /** Why a save was refused, for the screen to say; never a silent no. */
 export type WeekRefusal =
@@ -132,6 +133,9 @@ async function openedWeek(ctx: MutationCtx, { account, at, season, competition }
   return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, window, prices, roster, stored, limitless: isLimitless(played), rules: rulesUnder(gameweek, played) };
 }
 
+/** Where a gameweek is, as All managers' counts are kept by. */
+const picksWeekOf = (season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">): PicksWeek => ({ season: season._id, gameweek: gameweek.number, splitStart: splitStart(gameweeks, gameweek.number) });
+
 /** Refused while the gameweek's transfers are shut: between the splits, or while it loads (spec/03). */
 function refuseLocked(window: TransferGameweek, at: number) {
   if (!transfersOpen(window, at)) throw refuseWeek({ rule: window.opensSplit ? "transfersLocked" : "loading", opensAt: window.opensAt });
@@ -165,7 +169,7 @@ export const confirmTransfers = mutation({
 
 /** `confirmTransfers` for `saver`. */
 export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: WeekArgs & { transfers: Transfer[] }) {
-  const { at, zone, entry, gameweeks, gameweek, window, prices, roster, stored, limitless, rules } = await openWeek(ctx, saver, args);
+  const { at, season, zone, entry, gameweeks, gameweek, window, prices, roster, stored, limitless, rules } = await openWeek(ctx, saver, args);
   if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
   refuseLocked(window, at);
   refuseOnMarket(args.transfers.flatMap((t) => [t.out, t.in]), prices, roster);
@@ -192,6 +196,8 @@ export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: 
     });
     buyPrices.set(pickKey(pickIn), requirePrice(pickIn, prices));
   }
+  // A Limitless week's transfers count too: each is a buy for the week (#1019).
+  await addToWeekPicks(ctx, picksWeekOf(season, gameweeks, gameweek), transfersChange(args.transfers.map((t) => ({ out: pickKey(t.out), in: pickKey(t.in) })), 1));
   const squad = arrangeByRole(stored.squad, args.transfers);
   await writeWeek(ctx, entry._id, gameweek.number, { squad, armband: passArmband(stored, squad), buyPrices });
   if (bank !== null) await ctx.db.patch(entry._id, { bank });
@@ -217,7 +223,7 @@ function armbandBefore(before: Armband, now: Armband, squad: Squad, prices: Pric
 export const undoTransfers = mutation({
   args: { ...weekArgs, confirm: v.number() },
   handler: async (ctx, args) => {
-    const { zone, entry, gameweeks, gameweek, prices, roster, stored, limitless } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
+    const { season, zone, entry, gameweeks, gameweek, prices, roster, stored, limitless } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
     const rows = await transfersIn(ctx, entry._id, gameweek.number);
     if (rows.length === 0) throw refuseWeek({ rule: "nothingToUndo" });
     const latest = Math.max(...rows.map((row) => row.confirm));
@@ -232,6 +238,7 @@ export const undoTransfers = mutation({
     const armband = before ? armbandBefore(before.armband, stored.armband, squad, prices) : passArmband(stored, squad);
     await writeWeek(ctx, entry._id, gameweek.number, { squad, armband, buyPrices });
     for (const row of undone) await ctx.db.delete(row._id);
+    await addToWeekPicks(ctx, picksWeekOf(season, gameweeks, gameweek), transfersChange(undone.map((row) => ({ out: pricedPickKey(row.out), in: pricedPickKey(row.in) })), -1));
     const bank = entry.bank === null || limitless ? entry.bank : entry.bank + undone.reduce((total, row) => total + row.inPrice - row.outPrice, 0);
     if (bank !== null) await ctx.db.patch(entry._id, { bank });
     const { free, hits, hit } = await transfersAt(ctx, gameweeks, entry, gameweek.number, zone);

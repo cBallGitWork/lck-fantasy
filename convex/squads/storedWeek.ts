@@ -5,13 +5,14 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { WithoutSystemFields } from "convex/server";
-import { gameweekIn } from "../gameweeks/gameweek";
+import { gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
 import type { SettledGameweek } from "../world/gameweekSettings";
 import { pickOfPrice, pricedPickKey, pricedPickOf } from "../world/season";
 import { freesTransfers, isLimitless, type Buff, type BuffGameweek, type BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, startingPlayers, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
+import { addToWeekPicks, squadsChange, transfersChange, type PicksWeek, type StandingSquads } from "./weekPicks";
 import { sum } from "../../shared/sum";
 import { MS_PER_MINUTE } from "../../shared/time";
 import { daysBefore } from "../../shared/zone";
@@ -158,17 +159,39 @@ export function buffRules(
 }
 
 /** The week stored as the entry's for `gameweek`, in place of any already there: over its Limitless squad
- *  once that has started, so the saved one is never touched, else over its picks. */
+ *  once that has started, so the saved one is never touched, else over its picks. All managers' counts follow it. */
 export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, week: StoredWeek) {
   const limitless = await limitlessPicks(ctx, entry, gameweek);
+  const before = await standingSquads(ctx, entry, gameweek, limitless);
   const old = limitless.length > 0 ? limitless : await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
   for (const row of old) await ctx.db.delete(row._id);
   for (const row of rowsOf(entry, gameweek, week)) await ctx.db.insert(limitless.length > 0 ? "limitlessPicks" : "picks", row);
+  await addToWeekPicks(ctx, before.week, squadsChange(before.squads, limitless.length > 0 ? { ...before.squads, limitless: week } : { saved: week, limitless: null }));
 }
 
 /** An entry's Limitless squad for `gameweek` started from the one it has, `writeWeek` writing there from now on (spec/06). */
 export async function startLimitless(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, week: StoredWeek) {
+  const before = await standingSquads(ctx, entry, gameweek, []);
   for (const row of rowsOf(entry, gameweek, week)) await ctx.db.insert("limitlessPicks", row);
+  await addToWeekPicks(ctx, before.week, squadsChange(before.squads, { ...before.squads, limitless: week }));
+}
+
+/** An entry's Captains and transfers taken off `gameweek`'s counts, as the entry goes (convex/admin/wipe.ts). */
+export async function forgetWeekPicks(ctx: MutationCtx, entry: Id<"entries">, gameweek: number) {
+  const before = await standingSquads(ctx, entry, gameweek, await limitlessPicks(ctx, entry, gameweek));
+  await addToWeekPicks(ctx, before.week, squadsChange(before.squads, { saved: null, limitless: null }));
+  await addToWeekPicks(ctx, before.week, transfersChange((await transfersIn(ctx, entry, gameweek)).map((row) => ({ out: pricedPickKey(row.out), in: pricedPickKey(row.in) })), -1));
+}
+
+/** An entry's squads standing for `gameweek`, as All managers counts them, with where the gameweek is; `limitless` its Limitless rows. */
+async function standingSquads(ctx: QueryCtx, entry: Id<"entries">, gameweek: number, limitless: readonly PickRow[]): Promise<{ week: PicksWeek; squads: StandingSquads }> {
+  const held = await ctx.db.get(entry);
+  if (held === null) throw new Error(`No entry ${entry}.`);
+  const from = splitStart(await gameweeksOf(ctx, held.season), gameweek);
+  return {
+    week: { season: held.season, gameweek, splitStart: from },
+    squads: { saved: weekFrom(entry, gameweek, await latestPicks(ctx, entry, gameweek, from)), limitless: limitless.length > 0 ? weekFrom(entry, gameweek, limitless) : null },
+  };
 }
 
 /** A week's rows: the Captain's first and the second Captain's next, as `weekFrom` reads them. */

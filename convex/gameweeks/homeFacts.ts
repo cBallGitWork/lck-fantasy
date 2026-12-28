@@ -5,7 +5,12 @@ import type { Doc } from "../_generated/dataModel";
 import { isSim, now } from "../admin/clock";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
-import { deadlinePassed, gameweeksOf } from "./gameweek";
+import { top } from "../leagues/tierPicks";
+import { requirePrice } from "../squads/budget";
+import { splitStart } from "../squads/storedWeek";
+import { weekPicksOf, type WeekPick } from "../squads/weekPicks";
+import { sum } from "../../shared/sum";
+import { deadlinePassed, gameweeksOf, openGameweek } from "./gameweek";
 import { FLOP_POOL_SIZE, pickStarAndFlop } from "./starAndFlop";
 import { figuresOf } from "./weekFigures";
 
@@ -26,6 +31,26 @@ export interface HomeFacts {
   deadlines: { split: number; gameweek: number; at: number }[];
   /** The last final gameweek's, more than one each when still tied; null until one is final (Craig, 8 Dec 2026). */
   starFlop: { gameweek: number; stars: NamedPick[]; flops: NamedPick[] } | null;
+  /** All managers' counts (spec/12, Home) for the latest gameweek whose deadline has passed and the one being picked for, each where there is one. */
+  managers: WeekManagers[];
+}
+
+/** A pick All managers names: his key, name and team, and how many managers. */
+export interface CountedPick {
+  key: string;
+  name: string;
+  team: string;
+  count: number;
+}
+
+/** A gameweek's most captained, the Captain who plays and Double Captain's second each counting (spec/04, spec/06), and its most bought
+ *  and most sold, each null with none; `managers` is how many have a team for it, whom the Captains are a share of. */
+export interface WeekManagers {
+  gameweek: number;
+  managers: number;
+  captained: CountedPick | null;
+  bought: CountedPick | null;
+  sold: CountedPick | null;
 }
 
 /** The signed-in manager's; null with no team this season. */
@@ -39,14 +64,41 @@ export const homeFacts = query({
     const at = await now(ctx);
     const gameweeks = await gameweeksOf(ctx, found.season._id);
     const lastFinal = gameweeks.filter((one) => one.state === "final").at(-1);
+    const shown = [gameweeks.filter((one) => deadlinePassed(one.deadline, at)).at(-1), openGameweek(gameweeks, at)].flatMap((one) => one ?? []);
     return {
       teamName: entry.teamName,
       simNow: isSim() ? at : null,
       deadlines: gameweeks.filter((one) => !deadlinePassed(one.deadline, at)).map(({ split, number, deadline }) => ({ split, gameweek: number, at: deadline })),
       starFlop: lastFinal ? await starFlopOf(ctx, args, lastFinal) : null,
+      managers: await Promise.all(shown.map((gameweek) => managersOf(ctx, args, gameweeks, gameweek))),
     };
   },
 });
+
+/** A gameweek's All managers from its kept counts (convex/squads/weekPicks.ts). A tie goes to the dearer pick at its prices, then the first by name, as Overall's Captains by tier. */
+async function managersOf(ctx: QueryCtx, names: { competition: string; year: number }, gameweeks: readonly Doc<"gameweeks">[], { season, number }: Doc<"gameweeks">): Promise<WeekManagers> {
+  const picks = await weekPicksOf(ctx, { season, gameweek: number, splitStart: splitStart(gameweeks, number) });
+  const { prices, roster } = await marketAt(ctx, season, number);
+  const pickOf = (key: string) => {
+    const pick = roster.get(key);
+    if (pick === undefined) throw new Error(`${key} is in gameweek ${number}'s counts and not on its roster.`);
+    return pick;
+  };
+  const most = async (count: (pick: WeekPick) => number): Promise<CountedPick | null> => {
+    const counted = picks.map((pick) => ({ item: pick.key, count: count(pick) })).filter((one) => one.count > 0);
+    const best = top(counted, (a, b) => requirePrice(pickOf(b), prices) - requirePrice(pickOf(a), prices) || a.localeCompare(b, "en"));
+    if (best === null) return null;
+    const pick = pickOf(best.item);
+    return { key: best.item, name: await pickName(ctx, names, pick), team: pick.teamId, count: best.count };
+  };
+  return {
+    gameweek: number,
+    managers: sum(picks.map(({ saved }) => saved)),
+    captained: await most(({ saved, limitless, second }) => saved + limitless + second),
+    bought: await most(({ bought }) => bought),
+    sold: await most(({ sold }) => sold),
+  };
+}
 
 /** A final gameweek's star and flop from its stored figures; null where none are stored or nobody's team scored. */
 async function starFlopOf(ctx: QueryCtx, names: { competition: string; year: number }, { season, number }: Doc<"gameweeks">): Promise<HomeFacts["starFlop"]> {

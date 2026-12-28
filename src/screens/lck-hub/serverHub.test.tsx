@@ -5,6 +5,7 @@ import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ListedSeries, ScheduleSeries, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../../shared/time";
+import { academyOf } from "../../fixtures/competition";
 import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
@@ -39,7 +40,7 @@ const READ: SeasonSchedule = {
   simNow: WED + MS_PER_DAY,
 };
 const ROSTERS = [
-  { team: "T1", picks: [{ id: "T1", teamId: "T1", role: "coach" as const, won: 7_000_000, name: "kkOma" }, { id: "Smash", teamId: "T1", role: "bot" as const, won: 8_000_000, name: "Smash" }, { id: "Peyz", teamId: "T1", role: "bot" as const, won: 15_000_000, name: "Peyz" }, { id: "Doran", teamId: "T1", role: "top" as const, won: 12_500_000, name: "Doran" }] },
+  { team: "T1", picks: [{ id: "T1", teamId: "T1", role: "coach" as const, won: 7_000_000, name: "kkOma" }, { id: "Smash", teamId: "T1", role: "bot" as const, won: 8_000_000, name: "Smash" }, { id: "Peyz", teamId: "T1", role: "bot" as const, won: 15_000_000, name: "Peyz" }, { id: "Doran", teamId: "T1", role: "top" as const, won: 12_500_000, name: "Doran" }, { id: "Haru", teamId: "T1", role: "top" as const, won: 5_000_000, name: "Haru", academy: true as const }] },
   { team: "KT", picks: [{ id: "Bdd", teamId: "KT", role: "mid" as const, won: 14_000_000, name: "Bdd" }] },
 ];
 const hub = (read: Partial<SeasonSchedule> = {}) => hubOf({ ...READ, ...read }, ROSTERS, READ.simNow!, LONDON);
@@ -86,14 +87,37 @@ describe("the reads as the page's shapes", () => {
     expect([datesOf("30 Dec", "3 Jan"), datesOf("20 Jan", "24 Jan"), datesOf("9 Jun", "9 Jun")]).toEqual(["30 Dec–3 Jan", "20–24 Jan", "9 Jun"]);
   });
 
-  test("a roster is in role order, the dearest first in a role, the coach by name last", () => {
+  test("a roster is in role order, the dearest first in a role, the coach by name last; its academy players stand beside it (spec/12, Teams)", () => {
     expect(hub().teams[0]).toEqual({
       team: "T1",
       lck: { name: "T1", league: "LCK", members: [
         { id: "doran", name: "Doran", role: "top", priceWon: 12_500_000 }, { id: "peyz", name: "Peyz", role: "bot", priceWon: 15_000_000 },
         { id: "smash", name: "Smash", role: "bot", priceWon: 8_000_000 }, { id: "t1", name: "kkOma", role: "coach", priceWon: 7_000_000 },
       ] },
+      academy: { name: "T1 Esports Academy", league: "LCK CL", members: [{ id: "haru", name: "Haru", role: "top", priceWon: 5_000_000 }] },
     });
+    expect(hub().teams[1]!.academy).toBeUndefined();
+  });
+
+  test("your starters mark their week's series as Home's lineup holds them: a Flex by the role he plays, the Captain's C (approved/lck-hub/, What binds 8)", () => {
+    const lineup = [
+      { slot: "top" as const, name: "Doran", team: "T1", mark: "C" as const, opponents: [] },
+      { slot: "flex" as const, plays: "mid" as const, name: "Bdd", team: "KT", opponents: [] },
+    ];
+    expect(hubOf(READ, ROSTERS, READ.simNow!, LONDON, { lineupWeek: 2, lineup }).yours).toEqual({
+      stage: 0,
+      week: "Week 2",
+      starters: [{ team: "T1", name: "Doran", role: "top", captain: true }, { team: "KT", name: "Bdd", role: "mid" }],
+    });
+    // A new split's team not yet picked, or a week no stage holds: nothing to mark.
+    expect(hubOf(READ, ROSTERS, READ.simNow!, LONDON, { lineupWeek: 2, lineup: [] }).yours).toBeUndefined();
+    expect(hubOf(READ, ROSTERS, READ.simNow!, LONDON, { lineupWeek: 9, lineup }).yours).toBeUndefined();
+    expect(hub().yours).toBeUndefined();
+  });
+
+  test("the LEC, which names no academy, has no academy column", () => {
+    expect(academyOf("T1", "lck")).toEqual({ name: "T1 Esports Academy", league: "LCK CL" });
+    expect(academyOf("G2", "lec")).toBeUndefined();
   });
 });
 
@@ -105,7 +129,11 @@ vi.mock("convex/react", async (actual) => ({
     const name = getFunctionName(query);
     if (name.endsWith(":seasonSchedule")) return server.schedule;
     if (name.endsWith(":teamRosters")) return server.rosters;
-    return server.team;
+    if (name.endsWith(":myWeekPoints")) return server.team;
+    if (name.endsWith(":frontDoor")) return { picks: [] };
+    // No week open to pick for, and no break between splits.
+    if (name.endsWith(":myWeek") || name.endsWith(":betweenSplits")) return null;
+    throw new Error(`The test serves no ${name}.`);
   },
 }));
 vi.mock("../../parts", async (actual) => ({
@@ -128,14 +156,14 @@ describe("the page", () => {
   });
 
   test("a manager's team name is on it", async () => {
-    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" } });
+    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans", week: null } });
     expect(await page()).toContain("TSM Fans");
   });
 
   test("Results, Standings and Teams read the same season", async () => {
     expectInOrder(await page("?tab=Results"), ["Week 1", "HLE", "2–0", "BRO", "KT", "1–2", "T1"]);
     expectInOrder(await page("?tab=Standings"), ["Rounds 1-2", "HLE", "T1", "KT", "BRO"]);
-    expectInOrder(await page("?tab=Teams&team=T1"), ["Doran", "Peyz", "Smash", "kkOma"]);
+    expectInOrder(await page("?tab=Teams&team=T1"), ["Doran", "Peyz", "Smash", "kkOma", "T1 Esports Academy", "LCK CL", "Haru"]);
   });
 
   test("a stage with nothing on a tab says why: not started, no results yet, no fixtures left", async () => {

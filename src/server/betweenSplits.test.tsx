@@ -4,11 +4,11 @@
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
-import { NO_SIGN_IN } from "../parts";
+import { NO_SIGN_IN, SEASON_OVER } from "../parts";
 import { PATHS } from "../paths";
 import { expectInOrder, htmlAt, plain } from "../testing/render";
 import { keptStorage, stubStorage } from "../testing/storage";
-import { ON_SALE, SCHEDULE, WEEK } from "../testing/serverWeek";
+import { DEADLINE, ON_SALE, SCHEDULE, WEEK } from "../testing/serverWeek";
 import { breakOf, inBreak } from "./betweenSplits";
 import { needsNewTeam } from "./week";
 
@@ -16,7 +16,7 @@ const OPENS = Date.UTC(2027, 6, 7, 7, 45);
 const NEXT = { split: 2, name: "Split 2", opensAt: OPENS, deadline: OPENS + 14 * MS_PER_DAY };
 const READ = { simNow: OPENS - 9 * MS_PER_DAY - 4 * MS_PER_HOUR, split: 1, name: "Split 1", gameweek: 11, next: NEXT as typeof NEXT | null, teams: [] };
 
-const server = vi.hoisted(() => ({ between: undefined as unknown, week: undefined as unknown }));
+const server = vi.hoisted(() => ({ between: undefined as unknown, week: undefined as unknown, locked: undefined as unknown, market: undefined as unknown }));
 const ROW = { entry: "me", rank: 1, move: 3, teamName: "Sam's Nine", manager: null, country: "GB", week: 40, total: 1187, mine: true, hasTier: true, chase: null };
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
@@ -25,8 +25,9 @@ vi.mock("convex/react", async (actual) => ({
     const name = getFunctionName(query);
     if (name.endsWith(":hasTeam")) return true;
     if (name.endsWith(":betweenSplits")) return server.between;
-    if (name.endsWith(":myWeek")) return server.week;
-    if (name.endsWith(":frontDoor")) return { picks: ON_SALE, teams: [] };
+    if (name.endsWith(":myWeek")) return (args as { locked?: boolean }).locked ? server.locked : server.week;
+    if (name.endsWith(":frontDoor")) return server.market;
+    if (name.endsWith(":teamRosters")) return [{ team: "KT", picks: ON_SALE }];
     if (name.endsWith(":weekSchedule")) return SCHEDULE;
     if (name.endsWith(":seasonStats")) return null;
     if (name.endsWith(":homeFacts")) return { teamName: "Sam's Nine" };
@@ -44,6 +45,8 @@ beforeEach(() => {
   stubStorage(keptStorage() as Storage);
   server.between = READ;
   server.week = undefined;
+  server.locked = undefined;
+  server.market = { picks: ON_SALE, teams: [] };
 });
 
 describe("the break", () => {
@@ -78,6 +81,25 @@ describe("a new split's team (spec/03; Craig, 25 Dec 2026)", () => {
     expect(plain(await htmlAt(path, { ...NO_SIGN_IN, signedIn: true }))).not.toMatch(/Zeus|Ruler/);
     server.week = WEEK;
     expect(plain(await htmlAt(path, { ...NO_SIGN_IN, signedIn: true }))).toMatch(/Zeus/);
+  });
+});
+
+describe.each([PATHS.pickTeam, PATHS.transfers])("%s once every deadline stored has passed (spec/03; #1077)", (path) => {
+  const page = async () => plain(await htmlAt(path, { ...NO_SIGN_IN, signedIn: true }));
+
+  test("shows the locked team while the split's last week is played, the next split's weeks not out yet", async () => {
+    Object.assign(server, { between: null, week: null, market: null, locked: { ...WEEK, simNow: DEADLINE + MS_PER_HOUR, nextDeadline: null, carriesInto: null } });
+    const out = await page();
+    // Bidi is Bdd's new name, so the names are the server's too.
+    expectInOrder(out, ["Week 4", "Zeus", "Bidi"]);
+    expect(out).not.toContain(SEASON_OVER.title);
+  });
+
+  test("says the season's over only with no such week, and nothing before it is known", async () => {
+    Object.assign(server, { between: null, week: null, market: null });
+    expect(await page()).not.toContain(SEASON_OVER.title);
+    server.locked = null;
+    expectInOrder(await page(), [SEASON_OVER.title, SEASON_OVER.line]);
   });
 });
 

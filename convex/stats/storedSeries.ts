@@ -15,10 +15,11 @@ interface InSeries {
   team: string;
 }
 
-/** A pick's games in a stored series (`PickSeries`), each with its place and, for a player, his champion. */
+/** A pick's games in a stored series (`PickSeries`), each with its place and, for a player, his champion. A series level
+ *  in games is won by nobody yet: its file was read part-way through it. */
 export type StoredPickSeries =
   | { games: (PlayerGameStats & InSeries & { champion: string })[] }
-  | { games: (TeamGameStats & InSeries)[]; wonSeries: boolean };
+  | { games: (TeamGameStats & InSeries)[]; wonSeries: boolean | null };
 
 /** A player's stored game. Solo kills and steals come with Leaguepedia's match data; until it is in
  *  they score 0. */
@@ -71,7 +72,8 @@ export async function storedSeriesGames(ctx: QueryCtx, series: Doc<"series">, co
   }
   const won = (team: Id<"teams">) => {
     const at = series.teams.indexOf(team);
-    return series.score[at]! > series.score[1 - at]!;
+    const [ours, theirs] = [series.score[at]!, series.score[1 - at]!];
+    return ours === theirs ? null : ours > theirs;
   };
   const picks = new Map<string, StoredPickSeries>([...players].map(([key, list]) => [key, { games: list }]));
   for (const [team, list] of coaches) picks.set(pickKey({ id: codeOf(team), teamId: codeOf(team), role: "coach" }), { games: list, wonSeries: won(team) });

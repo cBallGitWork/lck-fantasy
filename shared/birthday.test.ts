@@ -58,6 +58,15 @@ test("every first-team player in the 2027 rosters has a birthday, under the name
   expect(firstTeam.filter(({ handle }) => BIRTHDAYS[handle] === undefined).map(({ team, handle }) => `${team} ${handle}`)).toEqual([]);
 });
 
+test("a handle is found in any case: a page's id is his handle in lower case (#1078)", () => {
+  const at = Date.parse(SEASON_DATA.gameweeks[0]!.deadline);
+  const { from, to } = birthdayWeekAt(SEASON_DATA.gameweeks, at)!;
+  const [handle] = birthdaysInWeek(BIRTHDAYS, from, to, REGION.timeZone);
+  if (handle === undefined) throw new Error("Nobody's birthday is in the season's first week");
+  expect(hasBirthday(handle.toLowerCase(), at)).toBe(true);
+  expect(hasBirthday(handle.toUpperCase(), at)).toBe(true);
+});
+
 test("the cake week follows the clock: the gameweek whose deadline last passed, to the next deadline; none before the first (UI-348)", () => {
   const weeks = [
     { number: 1, deadline: "2027-01-06T07:45:00Z" },

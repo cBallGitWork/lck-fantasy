@@ -8,6 +8,7 @@ import { comingRowsOf, headOf, historyTitle, outcomeOf, playedRowsOf, seasonLine
 import { clockOf } from "../../server/games";
 import { newsLine } from "../../server/news";
 import type { ShownWeek } from "../../server/liveWeek";
+import { pageId } from "../../server/week";
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
 import type { CardReads } from "../../server/useCard";
 import type { WeekFigures } from "../../server/weekFigures";
@@ -31,7 +32,7 @@ export function captainWeekOf(week: MyWeek, games: ShownWeek, figures: WeekFigur
 
 /** This week's series of his team's, each game with its champion, K/D/A and points. */
 function thisWeekOf({ week, schedule, pick, zone }: CardReads, captain?: CaptainWeek): CardWeek {
-  const { rows, total } = weekRowsOf(week, pick.teamId, pickKey(pick), zone);
+  const { rows, total } = weekRowsOf(week, schedule.gameweek, pick, zone);
   return {
     week: schedule.gameweek,
     total: captain?.points ?? total,
@@ -62,9 +63,10 @@ export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCar
   const head = headOf(stats, pick);
   if (head.role === "coach") throw new Error(`${pickKey(pick)} is a coach, whose card is the coach card.`);
   const played = playedRowsOf({ ...reads, coach: false }, zone);
-  const coming = comingRowsOf(schedule, pick.teamId, now, zone);
+  const coming = comingRowsOf(schedule, pick, now, zone);
   const line = newsLine(news, pick);
   return {
+    id: pageId(pick),
     name: head.name,
     ...(pick.nationality !== undefined && { nationality: pick.nationality }),
     role: head.role,

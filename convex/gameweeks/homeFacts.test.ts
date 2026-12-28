@@ -2,6 +2,8 @@
 import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
 import { MS_PER_DAY } from "../../shared/time";
+import { coachKey, playerKey } from "../squads/squad";
+import { pricedPickKey, priceRowsOf } from "../world/season";
 import { LCK } from "../world/season.fixture";
 import { BRO_SQUAD, T1_SQUAD, world } from "./pointsStore.fixture";
 
@@ -50,6 +52,26 @@ describe("Home's own facts", () => {
       expect(figures.picks).toContainEqual(expect.objectContaining({ key, ...rest }));
       expect([name, team].every((word) => word.length > 0)).toBe(true);
     }
+  });
+
+  test("a star with no price that week is still named, with the team he played for: a player signed mid-split, or a coach (spec/02)", async () => {
+    const { t, season, read } = await managed(1);
+    const unpriced = [playerKey("LazyFeel"), coachKey("KRX")];
+    await t.run(async (ctx) => {
+      for (const row of await priceRowsOf(ctx, season)) if (unpriced.includes(pricedPickKey(row))) await ctx.db.delete(row._id);
+      // Renamed since: the players table has his new name.
+      const player = (await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", "LazyFeel")).unique())!;
+      await ctx.db.patch(player._id, { name: "Lazy" });
+    });
+    const starred = async (key: string) => {
+      await t.run(async (ctx) => {
+        const row = (await ctx.db.query("weekFigures").first())!;
+        await ctx.db.patch(row._id, { picks: row.picks.map((pick) => ({ ...pick, points: pick.key === key ? 40 : 1 })) });
+      });
+      return (await read())!.starFlop!.stars;
+    };
+    expect(await starred(unpriced[0]!)).toEqual([{ key: "player:LazyFeel", name: "Lazy", team: "KRX", points: 40, effectiveOwnership: 0 }]);
+    expect(await starred(unpriced[1]!)).toEqual([{ key: "coach:KRX", name: "KRX", team: "KRX", points: 40, effectiveOwnership: 0 }]);
   });
 
   test("nobody without a team has any", async () => {

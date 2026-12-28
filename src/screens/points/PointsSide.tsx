@@ -45,7 +45,7 @@ export function YourWeek({ picks }: { picks: WeekPick[] }) {
               </Strip>
               {group.map((pick) => (
                 <div key={pick.name} className="points__pick">
-                  <PlayerName team={pick.team} name={pick.name} className="points__pick-player" classes={{ name: "points__pick-name" }} />
+                  <PlayerName team={pick.team} id={pick.id} name={pick.name} className="points__pick-player" classes={{ name: "points__pick-name" }} />
                   <b className="points__pick-points num">{pointsOf(pick.points)}</b>
                   <span className="points__pick-owned num">{pct(pick.ownedPct)}</span>
                 </div>

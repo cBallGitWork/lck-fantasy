@@ -434,6 +434,13 @@ describe("the controls work on the list", () => {
     expect(statsFromSearch(statsSearch(coaches), [START_VIEW.span], statsRows)).toEqual(coaches);
   });
 
+  test("a coach whose only series was a forfeit stands by his points, above one yet to play (#1079)", () => {
+    const [base] = SEASON_COACHES;
+    const coach = (name: string, points: number, games: number, series: [number, number]) => ({ ...base!, id: name, name, points, games, series });
+    const rows = [coach("Unplayed", 0, 0, [0, 0]), coach("Played", 1, 2, [0, 1]), coach("Forfeit", 3, 0, [1, 0]), coach("Given up", -1, 0, [0, 1])];
+    expect(listRows(rows, { ...START_VIEW, tab: "Coaches" }).map((row) => row.name)).toEqual(["Forfeit", "Played", "Given up", "Unplayed"]);
+  });
+
   test("Coaches sorts by series won, highest first (spec/12, Stats: any column sorts); Players has no such column", () => {
     const won = listRows(SEASON_COACHES, { ...START_VIEW, tab: "Coaches", sort: "series" }).map((r) => r.series?.[0] ?? 0);
     expect(won).toEqual([...won].sort((a, b) => b - a));

@@ -51,6 +51,7 @@ export function StarterSlot({
   icon,
   role,
   team,
+  id,
   name,
   captain = false,
   captainLine,
@@ -75,6 +76,8 @@ export function StarterSlot({
   /** The slot's role in words: `Mid`, or a Flex's with his own, `Flex · Top`. */
   role: ReactNode;
   team: string;
+  /** His id, which his cake goes by (`Cake`). */
+  id?: string;
   name: string;
   captain?: boolean;
   /** The C's hover line, the multiplier from the competition's data: `Scores ×1.5 this week` (spec/12, Words). */
@@ -158,7 +161,7 @@ export function StarterSlot({
           <span className="starter-slot__team">{team}</span>{" "}
           <span className="starter-slot__name">
             {name}
-            <Cake name={name} />
+            <Cake id={id} name={name} />
           </span>
         </div>
       </div>

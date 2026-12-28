@@ -7,13 +7,13 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { scoreCoachGame, scorePlayerGame, type CoachLine, type PlayerLine } from "../scoring/game";
-import { bestGames } from "../scoring/series";
+import { bestGames, coachResultPoints } from "../scoring/series";
 import { entryOf, requireSignedIn } from "../signIn/store";
-import { allPicks, coachKey, pickKey, type PlayerRole, type Squad } from "../squads/squad";
+import { allPicks, coachKey, onRoster, pickKey, type PlayerRole, type Squad } from "../squads/squad";
 import { requireWiped } from "../squads/storedWeek";
 import type { StoredPickSeries } from "../stats/storedSeries";
 import { settledGameweeksOf, withSettings } from "../world/gameweekSettings";
-import { findSeason, pickName, seasonArgs } from "../world/season";
+import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
 import { isFinalSeries } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, gameweeksOf } from "./gameweek";
@@ -35,7 +35,7 @@ export interface PlayedGame {
   player?: { role: PlayerRole; champion: string; kda: [number, number, number]; multikill: number };
 }
 
-/** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds. */
+/** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds: none while it is level. */
 export interface PlayedPick {
   key: string;
   team: string;
@@ -68,7 +68,7 @@ function playedPick(key: string, stored: StoredPickSeries, final: boolean, rules
     return {
       key,
       points,
-      coachResult: one.wonSeries ? rules.series.coachSeriesWin : rules.series.coachSeriesLoss,
+      ...(one.wonSeries !== null && { coachResult: coachResultPoints(one.wonSeries, rules.series) }),
       games: one.games.map((game, index) => ({ ...base(game, index), lines: scoredLines(scoreCoachGame(game, rules.coach)) })),
     };
   }
@@ -151,7 +151,9 @@ export async function entryPoints(ctx: QueryCtx, { season, competition }: { seas
   const { settings } = row.runsUnder;
   const scoring = await entryWeek(ctx, gameweeks, entry, row.number, settings.buffs, competition.timeZone);
   if (scoring === null) requireWiped(entry, gameweeks, row.number);
-  const { squad, armband, buff, hits } = scoring?.week ?? MISSED;
+  const { squad: saved, armband, buff, hits } = scoring?.week ?? MISSED;
+  // Saved before a player moved team and not since, it still names his old one.
+  const squad = onRoster(saved, (await marketAt(ctx, season._id, row.number)).roster);
   const { captainMultiplier, hitPoints, series } = scoringRulesOf(settings);
   const names = await namesOf(ctx, { competition: competition.name, year: season.year }, squad);
   return { weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names, rules: { captainMultiplier, hitPoints, bestGames: series.bestGames } } };

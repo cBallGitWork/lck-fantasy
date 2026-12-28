@@ -4,7 +4,7 @@ import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP } from "../.
 import { plural } from "../../../parts";
 import { REGION, SEASON_DATA, SPLIT_COUNT } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_PICK, FREE_PER_WEEK, OVERALL_SPLITS, STARTERS } from "../facts";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_PICK, FREE_PER_WEEK, OVERALL_CUT, STARTERS } from "../facts";
 import { BUFF_PLAY, CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "../words";
 
 export const INTRO = {
@@ -197,7 +197,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
     terms: [
       ["Price change", "When a player's price goes up or down, once a week at the deadline."],
       ["Overall", "The league with everyone in it."],
-      ...(OVERALL_SPLITS ? [["Legend and Rise", "The top and bottom halves of Overall in the second split."] as const] : []),
+      ...(OVERALL_CUT ? [["Legend and Rise", `The top and bottom halves of Overall in ${OVERALL_CUT.into}.`] as const] : []),
       ["Tier", "Your place in Overall, shown as a League of Legends tier from Iron to Challenger."],
     ],
   },

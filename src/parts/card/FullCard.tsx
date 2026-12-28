@@ -53,10 +53,11 @@ export function FullCard<T extends string>({
   const { season, priceMove: move } = card;
   return (
     <div className="full-card">
-      <BirthdayBanner name={card.name} />
+      <BirthdayBanner id={card.id} name={card.name} />
       <header className="full-card__head">
         <CardHeadline
           team={card.team}
+          id={card.id}
           name={card.name}
           role={role}
           price={money(card.priceM)}

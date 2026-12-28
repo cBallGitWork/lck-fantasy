@@ -15,7 +15,7 @@ export function SwapMark({ className }: { className?: string }) {
   );
 }
 
-/** An auto-sub's mark on Points (approved/points/, What binds 29): the same arrows, smaller, beside a slot's name or on a phone's shirt. */
+/** An auto-sub's mark on Points or a manager's page (approved/points/, What binds 29): the same arrows, smaller, beside a slot's name or on a phone's shirt. */
 export function AutoSubMark({ className }: { className?: string }) {
   return (
     <span className={cx("swap-mark swap-mark--sub", className)} role="img" aria-label={AUTO_SUB_MARK}>

@@ -58,7 +58,7 @@ export function TopUpSheet({ gameweek, onClose, onTopUp }: { gameweek: number; o
     <Modal kind="sheet" title={WORDS.topUpTitle(gameweek)} onClose={onClose}>
       <p>{WORDS.topUpLine(gameweek)}</p>
       <SheetKeys onBack={onClose}>
-        <OutlinedKey ends onClick={onTopUp}>
+        <OutlinedKey ends sends onClick={onTopUp}>
           {WORDS.topUp(gameweek)}
         </OutlinedKey>
       </SheetKeys>

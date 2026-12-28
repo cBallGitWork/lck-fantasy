@@ -8,7 +8,7 @@ import { squadProblems } from "../squads/squad";
 import { storedWeek } from "../squads/storedWeek";
 import { weekTransfers } from "../squads/weekStore.setup";
 import { modules } from "../test.setup";
-import { LCK_2027 } from "../world/season";
+import { academyOf, LCK_2027, pickOfPrice, pricedPickOf } from "../world/season";
 import { SIM_PLAN } from "../world/simSeason";
 import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
@@ -16,6 +16,8 @@ import { sum } from "../../shared/sum";
 import { MS_PER_HOUR } from "../../shared/time";
 import { SIM_SETTING } from "./clock";
 import { simLoadSteps } from "./simLoad";
+import { EDGES } from "./testManagerEdges";
+import { edgeOf } from "./testManagerRoll";
 import { add, world, type World } from "./testManagerStore.setup";
 
 /** How many of the next weeks decided name a Captain who isn't in the squad, so the lineup's save is refused. */
@@ -134,6 +136,10 @@ describe("test managers make their week at each deadline (#400)", () => {
     const { t, season } = await signedUp(3);
     await t.run(async (ctx) => {
       for (const row of await ctx.db.query("gameweeks").collect()) if (row.number >= 3) await ctx.db.patch(row._id, { split: 2 });
+      // Split 2 starts on fresh prices (spec/02, Price moves): Split 1's first again, from gameweek 3.
+      for (const row of await ctx.db.query("prices").collect()) {
+        if (row.fromGameweek === 1) await ctx.db.insert("prices", { season: row.season, ...pricedPickOf(pickOfPrice(row)), won: row.won, ...academyOf(row), fromGameweek: 3 });
+      }
     });
     await hourBefore(t, 3);
     expect(await play(t, season)).toEqual({ made: 3, gameweek: 3 });
@@ -240,7 +246,9 @@ describe("test managers inside Convex's limits on the real 2026 season", () => {
     }));
     expect(pages.length).toBeGreaterThanOrEqual(toMake.length);
     expect(pages.filter((job) => job.state.kind !== "success")).toEqual([]);
-    expect(saved).toHaveLength(MANAGERS * toMake.length);
-    expect(alerts.filter((alert) => alert.kind === "testManagerRefused")).toEqual([]);
+    // Test manager 15 goes quiet from gameweek 3: he saves none of them; 16 to 19 play their edges.
+    expect(edgeOf(15, EDGES.cycle)).toBe("goneQuiet");
+    expect(saved).toHaveLength((MANAGERS - 1) * toMake.length);
+    expect(alerts.filter((alert) => alert.kind === "testManagerRefused" || alert.kind === "ruleBreakAllowed")).toEqual([]);
   }, 600_000);
 });

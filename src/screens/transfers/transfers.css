@@ -51,8 +51,8 @@
   align-items: flex-end;
 }
 .transfers__money > div {
-  margin-right: clamp(var(--s-2), calc((100cqw - var(--m-transfers-close)) / 8), var(--s-5));
-  padding-right: clamp(var(--s-2), calc((100cqw - var(--m-transfers-close)) / 8), var(--s-5));
+  margin-right: clamp(var(--s-2), calc((100cqw - var(--m-squad-close)) / 8), var(--s-5));
+  padding-right: clamp(var(--s-2), calc((100cqw - var(--m-squad-close)) / 8), var(--s-5));
   border-right: var(--m-rule) solid var(--rule);
   white-space: nowrap;
 }
@@ -83,9 +83,8 @@
   margin-top: var(--s-2);
 }
 
-/* One of the nine, a row on a desk and a slot on a phone, comes into the window clear of the foot. */
-.transfers__slot,
-.transfers__squad .transfers__row {
+/* A phone's slot comes into the window clear of the foot. */
+.transfers__slot {
   scroll-margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone) + var(--s-4));
 }
 .transfers__slot-warned {
@@ -193,48 +192,11 @@
   gap: var(--s-4);
   font-weight: var(--w-semi);
 }
-.transfers__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* A row: the player and his figures, all one key that shows his card; then `+` on the quiet key; and why he can't be
-   bought, under both. */
-.transfers__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--m-quiet-key);
-  align-items: center;
-  column-gap: var(--s-2);
-  border-bottom: var(--m-rule) solid var(--rule);
-}
-/* A name too long for its column goes under his team's code, past the bar, never cut. */
-.transfers__name {
-  position: relative;
-  flex-wrap: wrap;
-  row-gap: 0;
-  min-width: 0;
-  padding-left: calc(var(--s-3) + var(--m-rule-heavy));
-}
-.transfers__name-bar {
-  position: absolute;
-  left: 0;
-}
-/* A figure's column says what it is, so its word is for a reader alone; a phone's row shows it. */
-.transfers__unit {
-  position: absolute;
-  clip-path: inset(50%);
-}
 .transfers__row-warned {
   grid-column: 1 / -1;
   justify-self: start;
   margin-bottom: var(--s-2);
 }
-/* A tapped row is framed, as a tapped slot is: a frame means tapped and nothing else. */
-.transfers__row--shown {
-  background: var(--bar);
-  box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--frame);
-}
-
 /* Under the squad and the list, the page's width (What binds 13): the week's confirms, brought into the window clear of
    the foot. */
 .transfers__under {
@@ -274,7 +236,7 @@
   flex: 1;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--s-7) clamp(var(--s-2), calc((100cqw - var(--m-transfers-close)) / 8), var(--s-5));
+  gap: var(--s-7) clamp(var(--s-2), calc((100cqw - var(--m-squad-close)) / 8), var(--s-5));
   height: var(--m-transfers-figures);
   overflow: hidden;
   min-width: 0;
@@ -299,7 +261,7 @@
 }
 /* The money, then a rule, then how he plays. */
 .transfers__card-price {
-  padding-right: clamp(var(--s-2), calc((100cqw - var(--m-transfers-close)) / 8), var(--s-5));
+  padding-right: clamp(var(--s-2), calc((100cqw - var(--m-squad-close)) / 8), var(--s-5));
   border-right: var(--m-rule) solid var(--rule);
 }
 .transfers__card-price dd {
@@ -694,9 +656,16 @@
     display: flex;
     justify-content: space-between;
   }
+  /* Flush with the window's foot, on the sheet's own ground, so no row shows through it. */
   .transfers__sheet-keys {
+    bottom: calc(-1 * var(--s-7));
     flex-wrap: wrap;
     justify-content: flex-end;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-2) 0;
+    background:
+      linear-gradient(var(--bar), var(--bar)),
+      var(--ground) fixed;
   }
   .transfers__sheet-deadline {
     flex-basis: 100%;

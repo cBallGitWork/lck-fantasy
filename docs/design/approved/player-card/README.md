@@ -8,6 +8,8 @@ The full player card. It opens from **Full card ›** on a page's short card, or
 
 **Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Season, the split and Past seasons; strips on the weeks of History. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
 
+**Changed 28 Dec 2026** (Craig, 28 Dec 2026, "using old style before we added colour/header rows"); not in the pictures yet: This week is the [coach card](../coach-card/README.md)'s rule 4, with Champion and K D A for Scored: the week on a band with EO, your Captain's working and the total, each series on a strip. `Last 3 series` and `Next 3 series` stand on strips, as do the heads of Fixtures and Champions. A Fixtures row reads the day, `v`, the opponent's crest and code, `Best of 3`.
+
 History: approved 14 Nov 2026 ("save"), after a first drawing Craig called "a sea of info": grouped by series, not by week, the price once a week, Season on every tab. Changed 16 Nov 2026: the page says each thing once.
 
 | File | Shows |

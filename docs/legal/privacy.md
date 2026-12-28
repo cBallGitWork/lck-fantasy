@@ -13,7 +13,7 @@ to [privacy email] about anything here.
 
 - From Google or Discord, when you sign up: your email address and an account id. Never a
   password.
-- What you give us: your team name, hangul banner, favourite team and country, and your settings.
+- What you give us: your team name, favourite team and country, and your settings.
 - What you do in the game: your squads, transfers, Captain picks, buffs, points, leagues, follows
   and cheers and jeers.
 - When you agreed to these pages, and which version.
@@ -22,7 +22,7 @@ to [privacy email] about anything here.
 profile. Emails are sent only if you turn them on in Settings, and you can turn them off there
 at any time. No marketing, no ads, no selling your data.
 
-**What is public.** Your team name, favourite team, country, banner and points show on league
+**What is public.** Your team name, favourite team, country and points show on league
 tables and your profile. Your email never does.
 
 **Who else handles it.**

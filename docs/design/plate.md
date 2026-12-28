@@ -145,8 +145,9 @@ From Home ([approved/home/](approved/home/README.md)):
 - **The lineup** (Craig, 26 Dec 2026), the same on every page: `Week 4 lineup` on a band; the seven in
   one row of equal columns, a rule between two, no gap before Flex and Coach; the team's bar beside its
   code over the name, with no crest of his own; then, straight under, the bench's one strip, its name and
-  its two players. Transfers alone is a list on a desk, a row a player in its player list's columns
-  (Craig, 26 Dec 2026, "Yes, build the list"). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip. Beside a
+  its two players. Transfers and Pick your squad, with a player list beside the squad, are a list on a
+  desk, a row a player in the player list's columns (Craig, 26 and 28 Dec 2026). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip, its
+  two the starters' own row with their order by the role, `1 · Mid`, in Rift view too (Craig, 28 Dec 2026). Beside a
   card the slots are smaller, and each page keeps its own facts under the name.
 - **The bench row.**
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
@@ -154,6 +155,7 @@ From Home ([approved/home/](approved/home/README.md)):
   On the long pages only: Home, Pick Team, Transfers, Points, Following, a profile, the player and
   coach cards, Live, the league's page, Help, and the landing page's four steps. Stats, Compare, Price changes, Settings, a
   league's table and the front door have none. The two cards' bands are 44 high, their heads 18.
+  A tapped player's head on Points and Pick Team is a band too, his shirt's tile at its edge (Craig, 28 Dec 2026).
 - **Tabs on the band:** Series' two tabs stand on it, the open one underlined in the band's ink.
 - **The strip:** a group inside a section, 28 to 34 high, its label in body type.
 - **A shut section, on a phone:** the week's series on Home, Pick Team and Points is its band alone,

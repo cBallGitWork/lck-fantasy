@@ -24,6 +24,7 @@ export const WORDS = {
   transferOut: CARD_WORDS.transferOut,
   /** A player not in your nine, on a card opened from any page but Pick Team and Points. */
   transferIn: "Buy",
+  game: "Game",
   champions: "Champions",
   champion: "Champion",
   games: HEADS.games,

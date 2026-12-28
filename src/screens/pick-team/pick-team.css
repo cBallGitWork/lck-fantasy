@@ -37,7 +37,7 @@
   background: var(--bar);
 }
 
-/* The buffs (What binds 11): two ruled rows under the card. */
+/* The buffs (What binds 11): a ruled row each under the card. */
 .pick-team__buffs {
   min-width: 0;
 }
@@ -115,7 +115,7 @@
   }
 }
 /* The phone (What binds 14 to 19): the shared rows;
-   the buffs two cells side by side; the card gives way to the tapped player's row in the foot. */
+   the buffs cells side by side; the card gives way to the tapped player's row in the foot. */
 @media (max-width: 600px) {
   .pick-team__work {
     --m-page-side-phone: var(--s-3);
@@ -167,6 +167,10 @@
   }
   .pick-team__rift-bench > .pick-team__bench-band {
     margin-inline: 0;
+  }
+  .pick-team__bench-rows {
+    margin-inline: var(--s-3);
+    background: none;
   }
   /* Two keys and his full card on one row, the 2nd Captain's while Double Captain is on. */
   .pick-team__key {

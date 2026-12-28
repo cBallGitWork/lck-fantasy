@@ -530,6 +530,11 @@
     margin: 0;
     font-size: inherit;
   }
+  /* As tall as a starter's: the desk's cut on its lines would let the price stretch the row. */
+  .starter-slot--bench :is(.starter-slot__who, .starter-slot__series) {
+    overflow: visible;
+    white-space: normal;
+  }
   .starter-slot--short :is(.starter-slot__dot, .starter-slot__role-word) {
     position: static;
     overflow: visible;

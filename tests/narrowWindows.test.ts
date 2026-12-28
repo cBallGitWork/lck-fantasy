@@ -51,7 +51,7 @@ const riftFaults = (page: Page) =>
     const box = (e: Element) => e.getBoundingClientRect();
     const name = (e: Element) => e.textContent?.slice(0, 16);
     const rift = document.querySelector(".pick-team__rift .week-rift");
-    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench .rift-bench-row")];
+    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench :is(.rift-bench-row, .starter-slot)")];
     for (const [i, a] of tiles.entries()) {
       for (const b of tiles.slice(i + 1)) {
         const [p, q] = [box(a), box(b)];
@@ -200,6 +200,30 @@ test("the player card, the coach card, Compare and Transfers in one column: ever
   expect(faults).toEqual([]);
 }, 240_000);
 
+/** Every lineup row on a phone as [the shirt's left, the row's height], the starters' and the bench's. */
+const lineupRows = (page: Page) =>
+  page.evaluate(() => {
+    const rows = (list: string) => [...document.querySelectorAll(list)].map((row) => [row.querySelector(".shirt-tile")?.getBoundingClientRect().left ?? -1, row.getBoundingClientRect().height] as const);
+    return { starters: rows(".slot-row .starter-slot"), bench: rows(":is(.home__bench, .slot-bench) .starter-slot") };
+  });
+
+test("on a phone the bench is the starters' own row: its shirts in their column, its rows as tall, on Home, Pick Team, Points and Transfers", async () => {
+  const pages = [["home", "/lck?state=idle"], ["pick-team", PICK_TEAM.find((s) => s.state === SLOTS_VIEW)?.url ?? ""], ["points", "/lck/points"], ["transfers", "/lck/transfers"]] as const;
+  for (const [name, url] of pages) {
+    const page = await open(url, { width: 390, height: 844 });
+    if (name === "points") await page.getByRole("button", { name: /^Slots/ }).click();
+    await page.locator(":is(.home__bench, .slot-bench) .starter-slot").first().waitFor();
+    const { starters, bench } = await lineupRows(page);
+    expect([starters.length, bench.length], name).toEqual([7, 2]);
+    const [left, height] = starters[0] ?? [];
+    for (const [benchLeft, benchHeight] of bench) {
+      expect(benchLeft, `${name}: shirt`).toBe(left);
+      expect(Math.abs(benchHeight - (height ?? 0)), `${name}: height`).toBeLessThanOrEqual(1);
+    }
+    await page.close();
+  }
+}, 120_000);
+
 /** Each wide page and what overflows it first: an element past the window's right whose parent isn't. */
 async function overflows(page: Page): Promise<string | null> {
   return page.evaluate(() => {
@@ -265,6 +289,63 @@ test("AC-916: on an iPhone the top bar is two rows of 44, Stats' Price changes s
   await home.close();
 }, 60_000);
 
+const stateUrl = (page: string, state: string) => {
+  const found = DEV_STATES.find((s) => s.page === page && s.state === state);
+  if (!found) throw new Error(`no state ${page}/${state}`);
+  return found.url;
+};
+
+// The phone testers' scan, 28 Dec 2026.
+test("AC-917: on a phone Points fits 320, every Remove key and row arrow is on the page and 44 to tap, four stages stay in their cells, and an empty slot's tap brings the player list in", async () => {
+  const points = await open(stateUrl("points", "points"), { width: 320, height: IPHONE.height });
+  expect(await pageWidth(points)).toBe(320);
+  await points.close();
+  for (const [state, keys] of [["remove-pick", ".leagues__c-remove button"], ["league", "td.leagues__go a"]] as const) {
+    const leagues = await open(stateUrl("leagues", state), IPHONE);
+    const boxes = await leagues.locator(keys).evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes.length, state).toBeGreaterThan(0);
+    for (const box of boxes) {
+      expect(box.right, state).toBeLessThanOrEqual(IPHONE.width);
+      expect(Math.min(box.width, box.height), state).toBeGreaterThanOrEqual(measure.targetPhone);
+    }
+    await leagues.close();
+  }
+  const hub = await open(stateUrl("lck-hub", "hub"), IPHONE);
+  const cut = await hub.locator(".lck-hub__stages .view-toggle__key").evaluateAll((keys) => {
+    const strip = keys[0]!.parentElement!;
+    strip.append(keys[0]!.cloneNode(true));
+    const all = [...strip.children] as HTMLElement[];
+    ["LCK Cup", "Road to MSI", "Legend and Rise", "Playoffs"].forEach((name, i) => (all[i]!.textContent = name));
+    return all.filter((key) => key.scrollWidth > key.clientWidth).map((key) => key.textContent);
+  });
+  expect(cut).toEqual([]);
+  await hub.close();
+  const door = await open(stateUrl("front-door", "front"), IPHONE);
+  await door.getByRole("button", { name: /Mid/ }).first().click();
+  await redrawn(door);
+  expect((await boxOf(door, ".pick-team-signed-out__side")).top).toBeLessThan(IPHONE.height / 2);
+  await door.close();
+}, 60_000);
+
+test("AC-919: on a phone Standings and a manager's History and Transfers fit, with no table to scroll sideways and no column over another", async () => {
+  const faults: string[] = [];
+  for (const [page, state] of [["lck-hub", "standings"], ["profile", "history"], ["profile", "transfers"]] as const) {
+    for (const width of [320, IPHONE.width]) {
+      const shown = await open(stateUrl(page, state), { width, height: IPHONE.height });
+      const wide = await shown.locator(".table").evaluateAll((tables) =>
+        tables.flatMap((table) => {
+          const box = table.parentElement!;
+          const over = [...table.querySelectorAll("td")].filter((cell) => cell.scrollWidth > cell.clientWidth + 1).map((cell) => cell.textContent);
+          return box.scrollWidth > box.clientWidth ? [`${box.scrollWidth} in ${box.clientWidth}`, ...over] : over;
+        }),
+      );
+      faults.push(...wide.map((fault) => `${state} at ${width}: ${fault}`));
+      await shown.close();
+    }
+  }
+  expect(faults).toEqual([]);
+}, 60_000);
+
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];
   for (const viewport of [{ width: 320, height: 640 }, ZOOMED]) {
@@ -278,3 +359,43 @@ test("every page's top bar fits 320 and 200% zoom", async () => {
   }
   expect(wide).toEqual([]);
 }, 240_000);
+
+/** The LCK's own stages, one more than the approved picture's three. */
+const LCK_STAGES = ["Rounds 1-2", "Road to MSI", "Legend and Rise", "Playoffs"];
+
+test("Schedule's tabs and the LCK's four stages stand clear of each other at every width, whichever stage is chosen", async () => {
+  const hub = DEV_STATES.find((s) => s.page === "lck-hub" && s.state === "hub");
+  if (!hub) throw new Error("Schedule has no approved state");
+  const page = await open(hub.url, { width: 1440, height: 900 });
+  await page.evaluate((names) => {
+    const strip = document.querySelector(".lck-hub__stages .view-toggle");
+    const key = strip?.querySelector(".view-toggle__key:not(.view-toggle__key--on)");
+    if (!strip || !key) throw new Error("Schedule has no stage strip");
+    strip.replaceChildren(
+      ...names.map((name) => {
+        const stage = key.cloneNode() as Element;
+        stage.textContent = name;
+        return stage;
+      }),
+    );
+  }, LCK_STAGES);
+  const faults: string[] = [];
+  for (const width of [measure.narrow, measure.narrow + 1, 1240, 1241, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const chosen of LCK_STAGES.keys()) {
+      const at = await page.evaluate((on) => {
+        document.querySelectorAll(".lck-hub__stages .view-toggle__key").forEach((k, i) => k.classList.toggle("view-toggle__key--on", i === on));
+        const box = (selector: string) => {
+          const all = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+          return { left: Math.min(...all.map((b) => b.left)), right: Math.max(...all.map((b) => b.right)), top: Math.min(...all.map((b) => b.top)), bottom: Math.max(...all.map((b) => b.bottom)) };
+        };
+        const [tabs, stages, main] = [box(".lck-hub__tabs .tabs__tab"), box(".lck-hub__stages .view-toggle__key"), box(".lck-hub__main")];
+        return { clear: stages.left > tabs.right || stages.top >= tabs.bottom, inside: stages.right <= main.right + 1 };
+      }, chosen);
+      if (!at.clear) faults.push(`${LCK_STAGES[chosen]} at ${width}: a stage over a tab`);
+      if (!at.inside) faults.push(`${LCK_STAGES[chosen]} at ${width}: the stages past the page's column`);
+    }
+  }
+  expect(faults).toEqual([]);
+  await page.close();
+}, 60_000);

@@ -19,7 +19,7 @@ export const WORDS = {
   /** After it over the squad on a desk: `Cost to confirm`. */
   toConfirm: "to confirm",
   /** What a sold player's Flex or bench slot takes. */
-  anyRole: "Any role",
+  anyRole: LIST_WORDS.anyRole,
   /** The save bar's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   reset: "Reset",
@@ -81,21 +81,10 @@ export const WORDS = {
   noUndo: "You can't undo this",
   /** On Limitless's sheet, over the week the squad saved before it is back (spec/06). */
   oldSquadBack: "Old squad back",
-  /** Why Remake or Limitless is greyed in a week whose transfers are unlimited already (spec/06). */
-  alreadyUnlimited: "already unlimited",
 } as const;
-
-/** `Double Captain on`: why a buff is greyed while another is on this week (approved/transfers/, What binds 20). */
-export const buffOn = (name: string) => `${name} on`;
 
 /** `Bench 1`: a sold bench place, for a reader. */
 export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
-
-/** `1 · Mid`: a bench player's order and his role. */
-export const benchPlays = (order: number, role: string) => `${order}${DOT}${role}`;
-
-/** `Flex · Top`: the Flex's slot, with the role he plays. */
-export const flexPlays = (flex: string, role: string) => `${flex}${DOT}${role}`;
 
 /** `−6 pts · 1 extra transfer`: a confirm's cost, with what it is for (spec/03). */
 export const costFor = (cost: string, extra: number) => `${cost}${DOT}${plural(extra, "extra transfer")}`;
@@ -105,9 +94,6 @@ export const weekCost = (week: string) => `${week} cost`;
 
 /** `−6 pts stays`: the hit Limitless leaves as it is, on its sheet. */
 export const stays = (cost: string) => `${cost} stays`;
-
-/** `old squad back Week 5`: after `On this week,` while Limitless is on. */
-export const squadBack = (week: string) => `old squad back ${week}`;
 
 /** `−6 pts → 0`: a figure before and after. */
 export const fromTo = (from: string | number, to: string | number) => `${from} → ${to}`;

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { api } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { patchGameweek } from "../gameweeks/gameweek.setup";
-import { SPEC_TIER_CUTOFFS } from "./leagues.fixture";
+import { SHARES_ALONE, SPEC_TIER_CUTOFFS } from "./leagues.fixture";
 import { as, entryOf, newEntry, patchSettings, world, type T } from "./store.setup";
 import { keepTierPicks } from "./tierPicksStore";
 import { LCK } from "../world/season.fixture";
@@ -39,9 +39,10 @@ const panel = async (t: T, gameweek: number | undefined, reader?: Id<"entries">)
   return reader === undefined ? t.query(api.leagues.tierPicksStore.tierPicksOf, args) : (await as(t, reader)).query(api.leagues.tierPicksStore.tierPicksOf, args);
 };
 
-/** Two managers on spec/08's cut-offs: of two, 1st is Gold III and 2nd is Iron IV. */
+/** Two managers on spec/08's shares alone: of two, 1st is Gold III and 2nd is Iron IV. */
 async function twoManagers() {
   const { t, t1, lck } = await world();
+  await patchSettings(t, lck, { tierCutoffs: SHARES_ALONE });
   const ace = await entryOf(t, "Ace", "United Kingdom", t1);
   const bea = await entryOf(t, "Bea", "South Korea", t1);
   for (const gameweek of [2, 3]) await patchGameweek(t, lck, gameweek, { deadline: Date.now() - MS_PER_HOUR });
@@ -74,6 +75,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
 
   test("tiers are cut from ranked managers alone: two in their first gameweek leave 1st of two in Gold, and hold none", async () => {
     const { t, t1, lck } = await world();
+    await patchSettings(t, lck, { tierCutoffs: SHARES_ALONE });
     await patchGameweek(t, lck, 2, { deadline: Date.now() - MS_PER_HOUR });
     const entries: Id<"entries">[] = [];
     for (const firstGameweek of [1, 1, 2, 2]) {
@@ -199,7 +201,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
   }, 120_000);
 
   test("the stored season's cut-offs are spec/08's starting table", async () => {
-    const { t, lck } = await twoManagers();
+    const { t, lck } = await world();
     const stored = await t.run(async (ctx) => (await ctx.db.get(lck))!.settings.tierCutoffs);
     expect(stored).toEqual(SPEC_TIER_CUTOFFS);
   });

@@ -1,5 +1,5 @@
-import { eoOf, gameNo, NONE, pct, pointsOf, seriesResult, seriesTitle, sum, Table, Time, weekName } from "../../parts";
-import type { CardWeek, PlayedSeries, WeekSeries } from "./card";
+import { CARD_WORDS, CardGames, CardWeek, CardWeekSeries, eoOf, pct, pointsOf, sum } from "../../parts";
+import type { CardWeek as Week, PlayedSeries, WeekSeries } from "./card";
 import { captainSum, WORDS } from "./words";
 
 /** A series' points: the games that count. */
@@ -7,72 +7,54 @@ const seriesPoints = (s: PlayedSeries) => sum(s.games.filter((g) => g.counts).ma
 
 const isPlayed = (s: WeekSeries): s is PlayedSeries => s.state !== "upcoming";
 
+/** The games' columns between a game's result and its points. */
+const HEADS = [
+  { head: WORDS.champion, className: "card-week__lead" },
+  { head: CARD_WORDS.kda, className: "card-week__kda num" },
+];
+
 /**
- * This week: each series with its score and points in its head (the strip carries its Live tag), each game with champion, K/D/A and points,
- * then the week's total, his effective ownership for the week beside it (Craig, 9 Dec 2026), and on your Captain's what Captains averaged. A series not yet started shows its time and — for points, and the total is — until his first game (spec/12).
+ * This week, as the coach card's: the week's band with his total, his effective ownership for the week before it (Craig,
+ * 9 Dec 2026) and your Captain's working; each series with its games, champion, K/D/A and points; on your Captain's what
+ * Captains averaged. The strip over the tabs carries the Live tag. A series not yet started shows its time and — for
+ * points, and the total is — until his first game (spec/12).
  */
-export function ThisWeek({ week }: { week: CardWeek }) {
+export function ThisWeek({ week }: { week: Week }) {
   const played = week.series.filter(isPlayed);
   const started = played.some((s) => s.games.length > 0);
-  const raw = sum(played.map(seriesPoints));
+  const beside = (
+    <>
+      {week.eoPct !== undefined && <span>{eoOf(pct(week.eoPct))}</span>} {started && week.captain !== undefined && <span>{captainSum(sum(played.map(seriesPoints)), week.captain)}</span>}
+    </>
+  );
   return (
-    <div className="player-card__week">
+    <CardWeek week={week.week} total={started ? week.total : undefined} beside={beside}>
       {week.series.map((s) => (
-        <section key={s.id}>
-          <h2 className="player-card__section">
-            <span>
-              {seriesTitle(s.day, s.opponent)}{" "}
-              <span className="full-card__quiet">
-                {isPlayed(s) ? seriesResult(s.score, s.state === "live") : <Time local={s.local} />}
-              </span>
-            </span>
-            <b className="num">{isPlayed(s) ? pointsOf(seriesPoints(s)) : NONE}</b>
-          </h2>
+        <CardWeekSeries key={s.id} s={s} points={isPlayed(s) ? seriesPoints(s) : undefined}>
           {isPlayed(s) && (
-            <Table
-              own="full-card__table player-card__games"
-              rows={s.games.map((game, i) => ({ game, no: i + 1 }))}
-              rowKey={(r) => String(r.no)}
-              rowClass={(r) => (r.game.counts ? undefined : "player-card__dropped")}
-              columns={[
-                { key: "no", className: "player-card__game-no full-card__quiet", cell: (r) => gameNo(r.no) },
-                {
-                  key: "champion",
-                  className: "full-card__grow",
-                  cell: ({ game }) => (
-                    <>
-                      {game.champion} <span className="full-card__quiet">· {game.outcome ?? game.clock}</span>
-                    </>
-                  ),
-                },
-                { key: "kda", figure: true, className: "player-card__game-kda", cell: (r) => r.game.kda },
-                { key: "points", figure: true, className: "player-card__game-pts player-card__points", cell: (r) => pointsOf(r.game.points) },
-              ]}
+            <CardGames
+              first={WORDS.game}
+              heads={HEADS}
+              games={s.games.map(({ outcome, counts, points, champion, clock, kda }) => ({
+                result: outcome,
+                counts,
+                points,
+                cells: [
+                  <>
+                    {champion} {clock !== undefined && <span className="full-card__quiet num">{clock}</span>}
+                  </>,
+                  kda,
+                ],
+              }))}
             />
           )}
-        </section>
+        </CardWeekSeries>
       ))}
-      <Table
-        own="full-card__table player-card__games player-card__total-row"
-        rows={[week]}
-        rowKey={(w) => String(w.week)}
-        columns={[
-          { key: "week", className: "full-card__grow", cell: (w) => weekName(w.week) },
-          { key: "eo", className: "full-card__quiet", cell: (w) => w.eoPct !== undefined && eoOf(pct(w.eoPct)) },
-          {
-            key: "captain",
-            figure: true,
-            className: "full-card__quiet",
-            cell: (w) => started && w.captain !== undefined && captainSum(raw, w.captain),
-          },
-          { key: "total", figure: true, className: "player-card__points", cell: (w) => (started ? pointsOf(w.total) : NONE) },
-        ]}
-      />
       {week.captain !== undefined && typeof week.captainsAverage === "number" && (
         <p className="player-card__averaged">
           <span>{WORDS.captainsAveraged}</span> <b className="num">{pointsOf(week.captainsAverage)}</b>
         </p>
       )}
-    </div>
+    </CardWeek>
   );
 }

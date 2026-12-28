@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { firstClick, mToWon, SideOver, VIEW_KEYS } from "../../parts";
+import { ALREADY_UNLIMITED, firstClick, mToWon, SideOver, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
-import { BUFFS } from "../../fixtures/week3";
+import { BUFFS, REMAKE } from "../../fixtures/week3";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectDeadlinePart, expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { Buffs } from "./Buffs";
-import { LIMITLESS, PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
+import { LIMITLESS, PICTURE_PLAN, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
 import { confirmTransfers } from "./confirm";
 import { NO_FILTERS } from "./list";
@@ -72,14 +72,14 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
       "2 · JungleKT Cuzz",
       "Players",
     ]);
-    expect(page.match(/id="transfers-[a-z0-9]+" class="transfers__row/g)).toHaveLength(9);
+    expect(page.match(/id="transfers-[a-z0-9]+" class="squad-table__row/g)).toHaveLength(9);
     expect(page).toContain('aria-label="Sell Zeus"');
   });
 
   test("the bought player's row says Buying, and who he is for; no other does, and nothing in the squad is green", () => {
-    expect(page.match(/class="transfers__chip"/g)).toHaveLength(1);
-    expect(page).toMatch(/class="transfers__chip">Buying for Siwoo/);
-    expect(between(page, 'class="transfers__squad"', "transfers__side")).not.toMatch(/class="(rise|fall)/);
+    expect(page.match(/class="squad-table__chip"/g)).toHaveLength(1);
+    expect(page).toMatch(/class="squad-table__chip">Buying for Siwoo/);
+    expect(between(page, 'class="squad-table transfers__squad"', "transfers__side")).not.toMatch(/class="(rise|fall)/);
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, owned, both opponents and +; no form (Craig, 27 Dec 2026)", () => {
@@ -96,7 +96,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   test("no card is open before a tap; the player just bought, tapped, has his price and its last move with nothing paid yet, his owned and next 3, the week after's past a dot", () => {
     expect(page).not.toContain('class="transfers__card"');
     const tapped = html(<Stepped draw={() => TransfersPage(TRANSFERS_PICTURE)} steps={[(drawn) => given(drawn, Squad).onShow({ slot: "flex", empty: false, player: named("Kingen") })]} />);
-    const card = between(tapped, 'class="transfers__card"', "transfers__bench");
+    const card = between(tapped, 'class="transfers__card"', "squad-table__bench");
     expect(card.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")).toMatch(/Price₩6\.5m.*₩0\.1m.*Owned3%Next 3DNS, HLE · KRX.*Full card ›.*Sell/);
     expect(out).not.toMatch(/› ›|Among|Season points|Last 3|Gold lead/);
   });
@@ -115,7 +115,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
 
   test("the page ends with no sponsor's slot, and every list row's player has his team's bar", () => {
     expect(out).not.toContain("Sponsor");
-    expect(between(page, "transfers__list", "transfers__under").match(/team-bar/g)!.length).toBeGreaterThanOrEqual(TRANSFERS_PICTURE.players.length - 1);
+    expect(between(page, "squad-table__list", "transfers__under").match(/team-bar/g)!.length).toBeGreaterThanOrEqual(TRANSFERS_PICTURE.players.length - 1);
   });
 });
 
@@ -125,7 +125,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
 
   test("his row is dashed: his place, who is going, Selling, then Put back; the list is Replacing him, his own figures first, on his role", () => {
     expectInOrder(out, ["Flex · Top", "DK Siwoo", "Selling", "Put back", "Coach"]);
-    expect(page.match(/transfers__row--sold/g)).toHaveLength(1);
+    expect(page.match(/squad-table__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a Top"');
     expect(page).toContain('aria-label="Put back Siwoo"');
     expectInOrder(out, ["Replacing", "DK Siwoo₩11.5m27 pts 12% owned", "Put back", "All roles"]);
@@ -155,15 +155,15 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
   });
 
   test("his row is framed as the one being filled; no other is, and no card is open", () => {
-    expect(page).toMatch(/id="transfers-flex" class="transfers__row transfers__row--sold transfers__row--shown"/);
-    expect(page.match(/transfers__row--shown/g)).toHaveLength(1);
+    expect(page).toMatch(/id="transfers-flex" class="squad-table__row squad-table__row--sold squad-table__row--shown"/);
+    expect(page.match(/squad-table__row--shown/g)).toHaveLength(1);
     expect(page).not.toContain('class="transfers__card"');
   });
 
   test("a sold bench player's row says its order and offers him back", () => {
     const bench = { sold: { bench1: null }, replacing: "bench1" as const };
     const sold = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={bench} />);
-    expect(sold).toMatch(/id="transfers-bench1" class="transfers__row transfers__row--sold/);
+    expect(sold).toMatch(/id="transfers-bench1" class="squad-table__row squad-table__row--sold/);
     expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={bench} />), ["Bench", "1 · Mid", "KT Bdd", "Selling", "Put back", "2 · JungleKT Cuzz"]);
     expect(sold).toContain('aria-label="Put back Bdd"');
   });
@@ -209,7 +209,7 @@ describe("a tap shows a player's card (What binds 14; Controls)", () => {
 
   test("one of yours tapped is framed and his card opens under his row, with × Sell", () => {
     const page = after(tapSlot);
-    expect(page).toMatch(/id="transfers-mid" class="transfers__row transfers__row--shown">(?:(?!<\/li>).)*Faker(?:(?!<\/li>).)*class="transfers__card"/);
+    expect(page).toMatch(/id="transfers-mid" class="squad-table__row squad-table__row--shown">(?:(?!<\/li>).)*Faker(?:(?!<\/li>).)*class="transfers__card"/);
     expect(card(page)).toMatch(/aria-label="T1 Faker".*Sells for.*Paid.*Price now.*Owned.*<\/svg> Sell</s);
     expect(card(page)).not.toContain("Form");
   });
@@ -217,7 +217,7 @@ describe("a tap shows a player's card (What binds 14; Controls)", () => {
   test("tapped again his card shuts: no row is framed but the one being filled", () => {
     for (const twice of [after(tapRow, tapRow), after(tapSlot, tapSlot)]) {
       expect(twice).not.toContain('class="transfers__card"');
-      expect(twice.match(/transfers__row--shown/g)).toHaveLength(1);
+      expect(twice.match(/squad-table__row--shown/g)).toHaveLength(1);
     }
   });
 
@@ -385,7 +385,7 @@ describe("each step says what it did where it was pressed (What binds 8 and 12)"
   test("a refused + says why in full on his own row, and nobody is bought", () => {
     const page = after(buy("PerfecT"));
     expect(page).toMatch(/PerfecT(?:(?!<\/li>).)*role="alert"(?:(?!<\/li>).)*Max 2 from KT/s);
-    expect(page).toContain("transfers__row--sold");
+    expect(page).toContain("squad-table__row--sold");
   });
 
   test("the warning goes with the next step", () => {
@@ -527,8 +527,8 @@ describe("the buffs (spec/06; What binds 20 and 21)", () => {
     const on = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={[{ ...REMAKE, state: { kind: "on" } }]} />);
     expectInOrder(on, ["Remake", "On this week"]);
     expect(between(on, "Buffs", "Top")).not.toMatch(/Cancel|Play/);
-    const off = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={[{ ...REMAKE, state: { kind: "unavailable", why: WORDS.alreadyUnlimited } }]} />);
-    expect(off).toContain(WORDS.alreadyUnlimited);
+    const off = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={[{ ...REMAKE, state: { kind: "unavailable", why: ALREADY_UNLIMITED } }]} />);
+    expect(off).toContain(ALREADY_UNLIMITED);
     expect(between(off, "Buffs", "Top")).not.toContain("Play");
   });
 
@@ -567,7 +567,7 @@ describe("the buffs (spec/06; What binds 20 and 21)", () => {
 
 test("a view kept for another page, or from when Transfers had two, changes nothing: the squad, and the kept views left alone (TR-044; Craig, 24 Dec 2026)", async () => {
   const fresh = await htmlAt(PATHS.transfers);
-  expect(fresh.match(/id="transfers-[a-z0-9]+" class="transfers__row/g)).toHaveLength(9);
+  expect(fresh.match(/id="transfers-[a-z0-9]+" class="squad-table__row/g)).toHaveLength(9);
   /** Where a browser still holds the view it last chose on Transfers. */
   const oldKey = "flol.transfersView";
   const kept = keptStorage({ [VIEW_KEYS.board]: "Card view", [oldKey]: "List view" });
@@ -579,7 +579,7 @@ test("a view kept for another page, or from when Transfers had two, changes noth
 test("arriving from a player card's Sell, his slot is sold, whatever slot he stands in", async () => {
   expect(await htmlAt(transfersSelling("faker"))).toContain('aria-label="Put back Faker"');
   expect(await htmlAt(transfersSelling("bdd"))).toContain('aria-label="Put back Bdd"');
-  expect(await htmlAt(transfersSelling("nobody"))).not.toContain("transfers__row--sold");
+  expect(await htmlAt(transfersSelling("nobody"))).not.toContain("squad-table__row--sold");
 });
 
 test("a double click acts once: its second click is dropped, so × Sell can't turn into + Buy and buy him back; a keyboard press acts", () => {

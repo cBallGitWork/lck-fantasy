@@ -67,8 +67,8 @@ describe("a league you made (league.html)", () => {
     ]);
   });
 
-  test("a table with no split or Remove column takes two-line rows on a narrow window; one with either keeps one line", () => {
-    expect([html(table()), html(table({ startMode: "removing" }))].map((markup) => markup.includes("leagues__table--lines"))).toEqual([true, false]);
+  test("a table with no split column takes two-line rows on a narrow window, while removing a manager too", () => {
+    expect([html(table()), html(table({ startMode: "removing" }))].map((markup) => markup.includes("leagues__table--lines"))).toEqual([true, true]);
   });
 
   test("Copy link and Admin are quiet keys beside the code, not outlined ones", () => {
@@ -124,6 +124,15 @@ describe("a league you made (league.html)", () => {
 
   test("remove.html: the picked row filled behind the confirm", () => {
     expect(html(table({ startMode: "removing", picked: "priya-shah" }))).toMatch(/<tr class="leagues__picked">[^]*?Zeus Juice/);
+  });
+
+  test("#1055: with no table, Remove lists every member but the maker by team name; with one, a new manager not on it is under its rows", () => {
+    const offTable = [{ managerId: "kim", team: "Kim", country: "South Korea" }, { managerId: "jo", team: "Jo", country: "Nigeria" }];
+    const none = html(table({ startMode: "removing", table: undefined, offTable }));
+    expect(none.match(/aria-label="Remove [^"]+"/g)).toEqual(['aria-label="Remove Kim"', 'aria-label="Remove Jo"']);
+    expect([plain(none), plain(html(table({ table: undefined, offTable })))].map((shown) => shown.includes("No table yet"))).toEqual([false, true]);
+    // With a table, Kim under its last row, picked here.
+    expect(html(table({ startMode: "removing", picked: "kim", offTable: offTable.slice(0, 1) }))).toMatch(/aria-label="Remove Gank Plank"[^]*<tr class="leagues__picked">[^]*?aria-label="Remove Kim"/);
   });
 
   test("spec/09: Rename refuses a name of spaces alone, as Create does: Save off, No name beside it", () => {

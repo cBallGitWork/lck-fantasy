@@ -146,10 +146,18 @@ describe("the server's week as the page's", () => {
     expect(played).toMatchObject({ captain: "ruler", secondCaptain: "faker", buff: "doubleCaptain" });
   });
 
-  test("Remake is Transfers': not among Pick Team's buffs, and while it is on a Save sends it back (spec/06, The buffs)", () => {
+  test("Remake is Transfers': apart from the buffs played here, and while it is on a Save sends it back (spec/06, The buffs)", () => {
     const remade: ServerWeek = { ...WEEK, buff: "Remake", buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems: [], playedIn: null }] };
     expect(dataOf(remade, ON_SALE, { schedule: [], stats: null, news: [] }, "UTC").buffs.map((buff) => buff.name)).toEqual(["Double Captain"]);
+    expect(dataOf(remade, ON_SALE, { schedule: [], stats: null, news: [] }, "UTC").onTransfers).toMatchObject([{ name: "Remake", state: { kind: "on" } }]);
     expect(sentTeam(teamOf(remade), remade).buff).toBe("Remake");
+  });
+
+  test("in a split's first week Remake and Limitless are still there, unavailable and saying why (Craig, 28 Dec 2026)", () => {
+    const problems = [{ rule: "alreadyUnlimited" as const }];
+    const first: ServerWeek = { ...WEEK, buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems, playedIn: null }, { name: "Limitless", effect: "limitless", problems, playedIn: null }] };
+    const why = { kind: "unavailable", why: "already unlimited" };
+    expect(dataOf(first, ON_SALE, { schedule: [], stats: null, news: [] }, "UTC").onTransfers).toMatchObject([{ name: "Remake", state: why }, { name: "Limitless", state: why }]);
   });
 
   test("every buff in the season's data has words", () => {

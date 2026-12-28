@@ -177,4 +177,11 @@
   .leagues__which {
     flex: 1 1 100%;
   }
+  .leagues__league-name:has(.leagues__rename),
+  .leagues__rename-box {
+    flex: 1 1 100%;
+  }
+  .leagues__rename-box {
+    height: var(--m-target-phone);
+  }
 }

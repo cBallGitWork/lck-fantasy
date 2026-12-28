@@ -11,7 +11,7 @@ import { WORDS } from "./words";
 import { nextFollow, Profile, type ProfileTab } from ".";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
+  <Profile data={data} account={MANAGER.team} initialTab={tab} weekNo={week} />
 );
 
 /** The profile with its Week 3 changed. */
@@ -71,7 +71,7 @@ describe("Points", () => {
     const markup = html(page("Points"));
     expect(markup).toMatch(/<span class="shirt-tile shirt-tile--slot[^"]* profile__tile"[^>]*><img class="shirt-tile__shirt"[^>]*><\/span><span class="profile__who-line"><i class="team-bar team-bar--wide profile__bar"[^>]*><\/i><span class="profile__code">GEN<\/span> <span class="profile__pname">Kiin/);
     expect(markup.match(/class="captain-mark captain-mark--tile profile__c"/g)).toHaveLength(2);
-    const captains = markup.split('class="profile__slot"').filter((slot) => slot.includes('profile__c" role="img" aria-label="Captain">C</span></span>'));
+    const captains = markup.split('class="profile__slot"').filter((slot) => slot.includes('profile__c" role="img" aria-label="Captain">C</span>'));
     expect(captains).toHaveLength(2);
     expect(captains[0]).toContain('<span class="profile__pname">Ruler');
     expect(plain(markup)).not.toMatch(/\bV\b/);
@@ -83,7 +83,6 @@ describe("Points", () => {
     const plainWeek = text(page("Points", withWeek3((week) => ({ ...week, buff: undefined }))));
     expect(plainWeek).toContain(`14 × ${CAPTAIN_MULTIPLIER}`);
   });
-
   test("a series is read from the player's side with the other side's crest; a result is plain words, never green or red", () => {
     const markup = html(page("Points"));
     expect(markup).toMatch(/<span class="profile__opp-day">Wed<\/span> <span class="profile__opp-v">v<\/span> <span class="profile__opp-crest"><img class="crest"[^>]*alt="KT crest"[^>]*><\/span><b>KT<\/b> <span class="profile__opp-result num">W 2–0<\/span>/);

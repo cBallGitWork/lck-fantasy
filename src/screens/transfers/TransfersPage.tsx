@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, ArrowLink, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, usePhone, useWrapped, type DeadlineAt, type SaveOutcome } from "../../parts";
+import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, ArrowLink, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, usePhone, useWrapped, type DeadlineAt, type SaveOutcome, type TransferBuff } from "../../parts";
 import { PATHS } from "../../paths";
 import { isBench, ROLE_NAME, type SquadSlot, type ListFilters } from "../../rift";
-import { Buffs, type TransferBuff } from "./Buffs";
+import { Buffs } from "./Buffs";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed, costLabel, costWords } from "./Confirmed";

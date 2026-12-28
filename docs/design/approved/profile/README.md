@@ -101,7 +101,7 @@ The spec was changed to match this picture on 24 Dec 2026 (spec/13, spec/14: no 
 
 ## Not drawn
 
-- History and Transfers in this look (their older pictures are above), and what the head's figure shows on them.
+- History and Transfers in this look (their older pictures are above), and what the head's figure shows on them. As built (28 Dec 2026), each week over its swaps is a strip, and on a phone nothing scrolls sideways: a swap is two lines, who came in under who went out; a History week keeps its points, total and overall rank, with its other figures named on a line under it.
 - The page once Follow is sent (Requested) or accepted (Following), and whether the phone's pinned bar stays then.
 - Your own profile, which has no Follow.
 - A week that is not final, a week before the latest (both keys on) and Week 1.

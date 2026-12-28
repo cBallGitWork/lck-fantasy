@@ -13,6 +13,7 @@ Calls from before it that still hold:
 - 24 Dec 2026, "All pages are right": one design in two palettes, at 1440 and at 390.
 - 25 Dec 2026: Perfect score beside Average and Highest ("All three are right"). Rift view back as the first view, after "this could be our USP, a quality rift view"; on its tile, "I like the team name ahead of player, remove that little strip on rift tile".
 - 26 Dec 2026: Rift view's other states, "Approve and build it"; one lineup and bench on every page, "the home one looks great", "lets make that consistent" ([plate.md](../../plate.md), Parts, The lineup).
+- 28 Dec 2026, "just match the row in general, same style": on a phone a bench player is drawn as a starter's own row, his order by his role (`1 · Mid`), in Rift view too ([plate.md](../../plate.md), Parts, The lineup). It stands over rules 15, 20 and 22 and the picture where they show the thin row.
 - 26 Dec 2026: the Rift's words bigger ("rift view text really hard to read", then "Yes, build it"): 18, 19 and 22.
 
 | File | Shows |
@@ -61,7 +62,7 @@ Rules 3, 4, 6, 13 and 14 are Slots view; 18 to 22 are Rift view; 23 to 30 a week
 3. **A slot** and the row of seven are the lineup every page has ([plate.md](../../plate.md), Parts, The lineup). The figure is the week's total alone (Craig, 27 Nov 2026: no series row), his week's opponents under it, played or to come (`v HLE, GEN`), or a dash with none (Craig, 24 Dec 2026). With a series still to come it is the total so far, then that opponent: `7, v GEN`. The Captain's slot shows his result, never the working.
 4. **The tapped slot** is framed and stays in line. A tap only chooses whose week to read. Before any tap the page shows the Captain's.
 5. **The player's week**, in both views at the right:
-   - Head: the shirt on the team's colour; the team's bar, code and name, the crest and role under them; his total at the right.
+   - Head: the shirt on the team's colour; the team's bar, code and name, the crest and role under them; his total at the right, all on a band (Craig, 28 Dec 2026). The games under it stand on the page's own ground, on a phone too.
    - The line under it: for the Captain the C, `Captain` and the working once, `17 × 1.5`; then Full card ›, for everyone.
    - Then a series a block. Its head is a strip: day, the opponent's crest, `v HLE ›`, the result in plain ink (`W 2–1`), its points at the right. A game is two lines: `G1`, `W` or `L` on a square, the champion, kills, deaths and assists as `6/1/9`, its points; then the lines that scored (`Gold lead · Solo`). A dropped game is in quiet ink. Nothing is boxed, and no result is green or red.
    - The coach has no champion and no K/D/A; each of his series ends with `Series win +3` or `Series loss −1`.

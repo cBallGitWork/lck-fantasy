@@ -75,12 +75,10 @@ function openBuff(week: ServerWeek): PlayedBuff | undefined {
   return effect && buffOf(effect);
 }
 
-/** Each of the week's starters flagged for one of its series still to come, the coach too, never the bench (spec/12, Home;
- *  Craig, 28 Dec 2026): `Siwoo · Not starting Wed`. None before a new split's team is saved. */
-function doubtsOf({ open, onSale, news, zone }: HomeReads): Doubt[] {
-  if (open === null || open.week.startsAnew) return [];
-  const { week, schedule } = open;
-  const toCome = toComeOf(schedule);
+/** Each of the week's starters flagged for one of `toCome`, its series still to come, the coach too, never the bench (spec/12,
+ *  Home; Craig, 28 Dec 2026): `Siwoo · Not starting Wed`. None before a new split's team is saved. Schedule marks the same. */
+export function doubtsOf(week: ServerWeek | null, toCome: Parameters<typeof flagIn>[2], { onSale, news, zone }: Pick<HomeReads, "onSale" | "news" | "zone">): Doubt[] {
+  if (week === null || week.startsAnew) return [];
   const names = new Map(heldOf(week, onSale).map(({ pick, name }) => [pickKey(pick), name]));
   return week.squad.starters.flatMap(({ pick }) => {
     const flagged = flagIn(news, pick, toCome, zone);
@@ -103,7 +101,7 @@ function deadlineOf(reads: HomeReads): HomeDeadline | null {
     freeTransfers: week.transfers.unlimited ? null : week.transfers.freeLeft,
     ...(needsNewTeam(week) && { needsTeam: true as const }),
     ...(buff && { buff }),
-    doubts: doubtsOf(reads),
+    doubts: doubtsOf(week, toComeOf(open.schedule), reads),
     next: nextDeadlines(calendar, current).map(({ split, week: number, at }) => ({ week: number, ...(split !== current.split && { split }), local: momentIn(at, zone, { date: true }) })),
   };
 }
@@ -275,6 +273,8 @@ export function homeOf(reads: HomeReads): HomeData {
     ...leaguesOf(reads),
     deadline: deadlineOf(reads),
     following: followingOf(reads.following),
+    followsNoOne: reads.following.following.length === 0,
+    requests: reads.following.requests.length,
     managers: managersOn(reads, mine),
     week: weekOf(reads, mine),
   };

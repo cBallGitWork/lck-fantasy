@@ -18,11 +18,11 @@ import type { OnSale } from "../../server/week";
 import { dataOf, leaguesOf, namesFrom, type PointsReads } from "./server";
 import { WORDS } from "./words";
 
-const LEAGUE: MyLeague = { id: "overall" as Id<"leagues">, kind: "overall", size: 3 };
+const LEAGUE: MyLeague = { id: "overall" as Id<"leagues">, kind: "overall", size: 4 };
 const row = (rank: number, total: number, mine = false): StandingsRow => ({
   entry: `e${rank}` as Id<"entries">, rank, total, mine, move: mine ? 1 : null, teamName: `Team ${rank}`, manager: null, country: "GB", week: 40, hasTier: true, chase: null,
 });
-const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1, 110), row(2, 100, true), row(3, 90)] };
+const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1, 110), row(2, 100, true), row(3, 95), row(4, 90)] };
 
 const ON_SALE: OnSale = [{ id: "Zeka", teamId: "HLE", role: "mid", won: 1, name: "Zekka" }];
 const data = (week: Partial<typeof MY_WEEK> = {}, games: Partial<PlayedGames> = {}, live: LiveGame[] = [], schedule: WeekSeries[] = [], figures: PointsReads["figures"] = null) => {
@@ -155,6 +155,7 @@ describe("your leagues", () => {
     expect(read.overall).toMatchObject({ rank: 2, move: 1 });
     expect(read.overall?.tier.tier).not.toBe("unranked");
     expect(read.leagues).toMatchObject([{ rank: "2", move: 1 }]);
+    // 2nd is Grandmaster: 1st is Challenger, and Master starts at 4th.
     expect([read.tierGaps.promote?.points, read.tierGaps.demote?.points]).toEqual([10, 10]);
   });
 

@@ -4,19 +4,19 @@ import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
-import { freesTransfers, isLimitless } from "../../../convex/squads/buffs";
+import { isLimitless } from "../../../convex/squads/buffs";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import { momentIn, mToWon, refusalLine, sum, timeIn, weekName, type BuffState } from "../../parts";
+import { momentIn, mToWon, refusalLine, sum, timeIn, weekName } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
+import { buffsOf } from "../../server/buffs";
 import { headsById, type CardHead } from "../../server/card";
 import { teamSeries } from "../../server/liveWeek";
-import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
-import type { TransferBuff } from "./Buffs";
+import { heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { CardFacts } from "./card";
 import type { Confirm } from "./confirm";
 import type { ListPlayer } from "./plan";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
-import { buffOn, FAILED, NOT_DONE, opensOn, REFUSED_WHY, squadBack, triesTill, WORDS } from "./words";
+import { FAILED, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
 
 type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>["transfers"];
 
@@ -55,24 +55,6 @@ function confirmsOf({ transfers, buff, buffs }: ServerWeek, names: ReadonlyMap<s
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {
   if (opensAt === null) return undefined;
   return startsAnew ? { until: null, why: opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) } : { until: opensAt, why: WORDS.loading };
-}
-
-/** Where a buff stands this week, and why it is greyed where the picture says (approved/transfers/, What binds 16). */
-function stateOf({ name, problems, playedIn }: ServerWeek["buffs"][number], played: string | null, back: string | undefined): BuffState {
-  if (played === name) return { kind: "on", ...(back !== undefined && { then: squadBack(back) }) };
-  if (playedIn !== null) return { kind: "played", week: playedIn };
-  if (played !== null) return { kind: "unavailable", why: buffOn(played) };
-  if (problems.length === 0) return { kind: "available" };
-  return { kind: "unavailable", ...(problems.some(({ rule }) => rule === "alreadyUnlimited") && { why: WORDS.alreadyUnlimited }) };
-}
-
-/** The buffs played from Transfers, those that free its transfers (spec/06, The buffs); none in a season with none. */
-function buffsOf({ buff, buffs, carriesInto }: ServerWeek): TransferBuff[] | undefined {
-  const here = buffs.filter(freesTransfers).map((one) => {
-    const back = isLimitless(one) && carriesInto !== null ? weekName(carriesInto) : undefined;
-    return { name: one.name, effect: one.effect, does: doesOf(one.name), state: stateOf(one, buff, back), ...(back !== undefined && { back }) };
-  });
-  return here.length > 0 ? here : undefined;
 }
 
 /**

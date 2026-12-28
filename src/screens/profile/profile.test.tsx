@@ -11,7 +11,7 @@ import { WORDS } from "./words";
 import { nextFollow, Profile, type ProfileTab } from ".";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
+  <Profile data={data} account={MANAGER.team} initialTab={tab} weekNo={week} />
 );
 
 /** The profile with its Week 3 changed. */

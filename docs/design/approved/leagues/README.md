@@ -34,7 +34,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 | `1440-delete.png` | `delete` | Delete confirm |
 | `1440-leave.png` | `leave` | Leave confirm |
 | `1440-join-bad.png` | `join-bad` | Join with a code no league has: a red edge, a mark and the spec's line |
-| `1440-remove-pick.png` | `remove-pick` | Remove a manager: a Remove key on every row but yours, Done in Admin's place |
+| `1440-remove-pick.png` | `remove-pick` | Remove a manager: a Remove key on every row but yours, Done in Admin's place; on a phone it ends the two-line row, over the week and total |
 | `1440-remove.png` | `remove` | The Remove confirm, the picked row filled behind it |
 | `1440-rename.png` | `rename` | Rename in place: the name as a box with its count, Save and Back |
 | `1440-cap.png` | `cap` | 25 private leagues: the list scrolls in place, Create and Join off with the reason |

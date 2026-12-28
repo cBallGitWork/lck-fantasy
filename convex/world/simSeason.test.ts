@@ -10,6 +10,9 @@ import { OE_2026_GAMES, OE_2026_ROWS } from "../../tests/support/oe2026";
 import { oeGames, type OeRow } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, SIM_SCHEDULE, simIds, simRows, simSeasonFile, stageOf } from "./simSeason";
 import { splitPrices } from "./simPrices";
+import { onSaleRows, pickOfPrice, pricesFor } from "./season";
+import { refuseOnMarket } from "../squads/weekStore";
+import type { Pick } from "../squads/squad";
 import lckTeams from "../../data/lck/teams.json";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
 
@@ -109,6 +112,30 @@ describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", ()
     expect(LCK_2026_SIM.settings.prices.seasonWeights).toEqual([0.75, 0.25]);
     expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], IDS, LCK_2026_SIM.settings).picks);
     expect(split1.picks).toEqual(SPLIT_1.picks);
+  });
+
+  describe("from Split 2's first gameweek only its own prices are on sale (spec/02, Price moves; #1051)", () => {
+    const rows = LCK_2026_SIM.prices.flatMap(({ fromGameweek, picks }) => picks.map((pick) => ({ ...pick, fromGameweek })));
+    const market = (gameweek: number) => {
+      const onSale = onSaleRows(rows, LCK_2026_SIM.gameweeks, gameweek);
+      return { onSale, prices: pricesFor(rows, gameweek), roster: new Map([...onSale].map(([key, row]) => [key, pickOfPrice(row)])) };
+    };
+    const loki: Pick = { id: "Loki", teamId: "BRO", role: "mid" };
+
+    test("65 on sale at gameweek 12, where 75 picks have a price by then: Loki and the other nine left after Split 1", () => {
+      expect(market(11).onSale.size).toBe(split1.picks.length);
+      expect(market(12).onSale.size).toBe(split2.picks.length);
+      expect(split2.picks).toHaveLength(65);
+      expect(market(12).prices.size).toBe(75);
+      expect(market(12).onSale.has("player:Loki")).toBe(false);
+    });
+
+    test("Save team refuses Loki in Split 2, yet a Split 1 squad holding him is still priced", async () => {
+      const { prices, roster } = market(12);
+      expect(await refusal(() => refuseOnMarket([loki], prices, roster))).toEqual({ rule: "offRoster", pickId: "Loki" });
+      expect(prices.get("player:Loki")).toBe(priceOf(split1.picks, "Loki")!.won);
+      expect(() => refuseOnMarket([loki], market(11).prices, market(11).roster)).not.toThrow();
+    });
   });
 
   test("each split's line and team strengths are kept with the season, so form is priced on the same line", () => {

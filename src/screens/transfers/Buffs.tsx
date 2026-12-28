@@ -1,16 +1,6 @@
-import { isLimitless, type BuffEffect } from "../../../convex/squads/buffs";
-import { askBuff, BUFF_KEYS, BuffIcon, BuffKey, MainAction, Modal, SheetKeys, type BuffState } from "../../parts";
+import { isLimitless } from "../../../convex/squads/buffs";
+import { askBuff, BUFF_KEYS, BuffIcon, BuffKey, MainAction, Modal, SheetKeys, type TransferBuff } from "../../parts";
 import { fromTo, stays, weekCost, WORDS } from "./words";
-
-/** A buff played from Transfers (spec/06): its name, its icon's effect, its one line, and where it stands this week. */
-export interface TransferBuff {
-  name: string;
-  effect: BuffEffect;
-  does: string;
-  state: BuffState;
-  /** The week the squad saved before it is back, `Week 5`: Limitless's, but in a split's last week. */
-  back?: string;
-}
 
 /**
  * The buffs Transfers plays (approved/transfers/, What binds 16 and 17), always in sight at the top: one key each, at the

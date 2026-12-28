@@ -72,9 +72,11 @@
   .break-page__work {
     flex-direction: column;
   }
+  /* The air over its band. */
   .break-page__squad {
     flex: none;
     order: 2;
+    margin-top: var(--s-5);
   }
   .break-page__side {
     flex: none;

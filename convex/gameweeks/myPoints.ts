@@ -175,7 +175,7 @@ async function playingWeek(ctx: QueryCtx, season: Doc<"seasons">, at: number): P
 
 /** The signed-in manager's week: `gameweek`'s, or the latest whose deadline has passed. `first` and `latest` are
  *  the weeks there are to show, null before the team's first deadline; `week` is null for any other, and has nobody
- *  in it with no team saved for its split (spec/03). `playing` is the region's week being played, null with no gameweeks.
+ *  in it with no team saved for its split (spec/03). `playing` is the region's week being played, read only when `week` is null, and null with no gameweeks.
  *  Null with no team this season. `simNow` is the sim's clock, null on the real site, for a page to count down by. */
 export const myWeekPoints = query({
   args: { ...seasonArgs, gameweek: v.optional(v.number()) },
@@ -185,7 +185,8 @@ export const myWeekPoints = query({
     const entry = found && (await entryOf(ctx, account, found.season._id));
     if (found === null || entry === null) return null;
     const at = await now(ctx);
-    return { teamName: entry.teamName, simNow: isSim() ? at : null, ...(await entryPoints(ctx, found, entry, gameweek)), playing: await playingWeek(ctx, found.season, at) };
+    const points = await entryPoints(ctx, found, entry, gameweek);
+    return { teamName: entry.teamName, simNow: isSim() ? at : null, ...points, playing: points.week === null ? await playingWeek(ctx, found.season, at) : null };
   },
 });
 

@@ -148,6 +148,7 @@ export {
   DEADLINE,
   DIVISION_NUMERAL,
   DOT,
+  benchPlays,
   flexAs,
   eoOf,
   faceOff,

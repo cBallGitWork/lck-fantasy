@@ -75,7 +75,7 @@ describe("the player card off the server (#891)", () => {
     expect(card.thisWeek).toEqual({
       week: 3,
       total: 6,
-      series: [{ id: "s3", day: "Wed", opponent: "DK", score: [1, 0], state: "live", games: [{ champion: "Azir", kda: "4/1/6", points: 6, counts: true, outcome: "W" }] }],
+      series: [{ id: "s3", day: "Wed", opponent: "DK", score: [1, 0], state: "live", games: [{ game: 1, champion: "Azir", kda: "4/1/6", points: 6, counts: true, outcome: "W" }] }],
     });
   });
 
@@ -170,6 +170,14 @@ describe("the coach card off the server (#891)", () => {
       { id: "s3", games: 1, live: true },
       { id: "s1", games: 2, live: undefined },
     ]);
+  });
+
+  test("This week's games keep their own numbers in the series (#1082)", () => {
+    const [series] = WEEK.series;
+    const [played] = series!.picks;
+    const games = [2, 3].map((game) => ({ ...played!.games[0]!, game, player: undefined }));
+    const { week } = coachCardOf(reads({ pick: T1_COACH, week: { ...WEEK, series: [{ ...series!, picks: [{ ...played!, key: "coach:T1", games }] }] } }));
+    expect(week?.series[0]).toMatchObject({ games: [{ game: 2 }, { game: 3 }] });
   });
 
   test("a season of one forfeit: its points and series show, with 0 games in the head and in History (#1079)", () => {

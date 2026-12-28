@@ -53,6 +53,7 @@ function weekSeries(id: string, games: number[], coachResult?: number): PlayedSe
     games: games.map((points, i) => {
       const { won, clock } = gameAt(s, i, HEAD.team);
       return {
+        game: i + 1,
         result: won === undefined ? undefined : won ? "W" : "L",
         lines: [...(lines[i]?.lines ?? [])],
         points,

@@ -15,6 +15,8 @@ export type CoachTab = (typeof TABS)[number];
 
 /** One game of a series this week: its result, the coach lines it scored and its points. */
 export interface WeekGame {
+  /** Its number in the series. */
+  game: number;
   result?: "W" | "L";
   lines: string[];
   points: number;

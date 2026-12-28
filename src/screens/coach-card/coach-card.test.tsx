@@ -221,7 +221,7 @@ describe("This week before his team's first series (spec/12, The coach card), We
     const week = WEEK4_BEFORE_SERIES;
     const [first, second] = week.series;
     if (!first || !second) throw new Error("Week 4 has two T1 series");
-    const game = { result: "W" as const, lines: ["First tower"], points: 1, counts: true };
+    const game = { game: 1, result: "W" as const, lines: ["First tower"], points: 1, counts: true };
     const started = { id: first.id, day: first.day, opponent: first.opponent, state: "live" as const, score: [1, 0] as [number, number], games: [game], points: 1 };
     const live = tabOf({ ...before, week: { ...week, series: [started, second], total: 1 } }, "pickTeam", "This week");
     expect(live).toBe("Week 4 1Wedv  KT1–01GameScoredPtsG1WFirst tower1+3 if won, −1 if lost—Satv  GEN8:00am—");

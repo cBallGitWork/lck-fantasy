@@ -40,6 +40,7 @@ function thisWeekOf({ week, schedule, pick, zone }: CardReads, captain?: Captain
     series: rows.map((row) => {
       if (row.state === "upcoming") return row;
       const games = (row.pick?.games ?? []).map((game): CardGame => ({
+        game: game.game,
         champion: game.player?.champion ?? NONE,
         kda: game.player ? game.player.kda.join("/") : NONE,
         points: game.points,

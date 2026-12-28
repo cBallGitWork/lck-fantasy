@@ -228,7 +228,7 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
       const held = byRow.get(rowKey(row));
       if (held !== undefined) {
         // A mark the file dropped is dropped too, and a deadline's move the file prices is the file's from now on.
-        await ctx.db.patch(held._id, { academy: undefined, ...row, setBy: held.setBy === "admin" ? "admin" : undefined });
+        await ctx.db.patch(held._id, { academy: undefined, weeklyMove: undefined, ...row, setBy: held.setBy === "admin" ? "admin" : undefined });
         continue;
       }
       if (stored.length > 0 && !priced.has(key) && (played(fromGameweek - 1) || played(fromGameweek))) {
@@ -253,6 +253,9 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
     await ctx.scheduler.runAfter(0, internal.admin.alerts.raiseAlertOnceRun, { kind: "priceKept", message, names, season, home: { region, timeZone }, scope: "ever" });
   }
 }
+
+/** Whether a weekly move set a price row's price, an admin having moved the player's team on it since or not. */
+export const isWeeklyMove = ({ setBy, weeklyMove }: { setBy?: string; weeklyMove?: boolean }): boolean => setBy === "move" || weeklyMove === true;
 
 /** A price row's academy mark, carried to a row stored from it. */
 export const academyOf = (row: { academy?: boolean }) => (row.academy === true ? { academy: true } : {});

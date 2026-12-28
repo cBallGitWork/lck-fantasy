@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import { rememberedView, VIEW_KEYS, type BuffState } from "../../parts";
-import { PATHS, pickTeamSwapping } from "../../paths";
+import { PATHS, pickTeamCaptaining, pickTeamSwapping } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
@@ -496,6 +496,15 @@ test("arriving from a card's Swap with bench, the player is tapped and those he 
   expect(slotStates(zeus)).toEqual({ tapped: 1, swap: 1, lowered: 7 });
   expect(zeus).toMatch(/starter-slot--swap(?:(?!class="starter-slot ).)*Siwoo/);
   expect(await htmlAt(pickTeamSwapping("nobody"))).toBe(await htmlAt(PATHS.pickTeam));
+});
+
+test("arriving from a card's Make Captain, the starter wears the C, unsaved; a bench player or anyone not in the squad is ignored (Craig, 28 Dec 2026, on #766)", async () => {
+  const zeus = await htmlAt(pickTeamCaptaining("zeus"));
+  expect(riftTile(zeus, "Zeus")).toContain("captain-mark");
+  expect(riftTile(zeus, "Faker")).not.toContain("captain-mark");
+  expect(plain(zeus)).toContain("1 change");
+  // Bdd sits on the bench, so the C stays on Faker and nothing waits to save.
+  for (const id of ["bdd", "nobody"]) expect(await htmlAt(pickTeamCaptaining(id))).toBe(await htmlAt(PATHS.pickTeam));
 });
 
 test("Pick Team opens on Rift view the first time, then on the view the browser keeps, and on Rift view where storage is blocked or holds no such view (spec/12)", async () => {

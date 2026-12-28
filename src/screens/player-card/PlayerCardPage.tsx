@@ -1,16 +1,20 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Flag, Modal, PageFrame, PlayerName, useAnnounce, useBackToOpener } from "../../parts";
-import { compareGo, pickTeamSwapping, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
-import { markNews, type Mark } from "../../rift";
+import { Flag, Modal, PageFrame, PlayerName, useBackToOpener } from "../../parts";
+import { compareGo, pickTeamCaptaining, pickTeamSwapping, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
 import { CARD_FROM_PICK_TEAM, MARK_AT_PICK_TEAM } from "./fixtures";
 import { PlayerCard } from "./PlayerCard";
 
-/** Where the keys go: Swap with bench to Pick Team with him tapped, Sell to Transfers with him sold (spec/12), Buy to
- *  Transfers on his role with him picked (Craig, 1 Dec 2026, on #585). */
-export const cardKeysGo = (id: string) => ({ swap: pickTeamSwapping(id), transferOut: transfersSelling(id), transferIn: transfersBuying(id) });
+/** Where the keys go: Make Captain to Pick Team with him Captain and unsaved (Craig, 28 Dec 2026, on #766), Swap with bench
+ *  to Pick Team with him tapped, Sell to Transfers with him sold (spec/12), Buy to Transfers on his role with him picked
+ *  (Craig, 1 Dec 2026, on #585). */
+export const cardKeysGo = (id: string) => ({
+  captain: pickTeamCaptaining(id),
+  swap: pickTeamSwapping(id),
+  transferOut: transfersSelling(id),
+  transferIn: transfersBuying(id),
+});
 
 /** Whether the made-up squad's nine hold him, by id. */
 const inMadeUpSquad = (id: string) => [...MY_PLAYERS].some((name) => playerId(name) === id);
@@ -45,8 +49,6 @@ export function PlayerCardPage({
 }) {
   const back = useBackToOpener();
   const navigate = useNavigate();
-  const [mark, setMark] = useState<CardMark>(initialMark ?? undefined);
-  const announce = useAnnounce();
   const goes = cardKeysGo(id);
   const transfer =
     openedFrom === undefined ? { mine, onTransfer: () => void navigate({ href: mine ? goes.transferOut : goes.transferIn }) } : undefined;
@@ -54,11 +56,8 @@ export function PlayerCardPage({
     openedFrom === "pickTeam"
       ? {
           starter,
-          mark,
-          onMark: (next: Mark) => {
-            if (next !== mark) announce(markNews(card.name, next));
-            setMark(next);
-          },
+          mark: initialMark ?? undefined,
+          onMark: () => void navigate({ href: goes.captain }),
           onSwap: () => void navigate({ href: goes.swap }),
           onTransferOut: () => void navigate({ href: goes.transferOut }),
         }

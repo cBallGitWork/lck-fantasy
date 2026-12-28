@@ -17,6 +17,16 @@ describe("the Pick Team keys go on", () => {
     expect(markup.match(/rift-bench-row--swap/g)).toHaveLength(1);
   });
 
+  test("Make Captain to Pick Team with him Captain and unsaved (Craig, 28 Dec 2026, on #766)", async () => {
+    const zeus = cardKeysGo("zeus").captain;
+    expect(zeus).toBe("/pick-team?captain=zeus");
+    const markup = await htmlAt(zeus);
+    const tileOf = (name: string) => markup.split("<li ").find((tile) => tile.includes(`<b>${name}</b>`))!.split("</li>")[0];
+    expect(tileOf("Zeus")).toContain("captain-mark");
+    expect(tileOf("Faker")).not.toContain("captain-mark");
+    expect(plain(markup)).toContain("1 change");
+  });
+
   test("Sell to Transfers with him already sold", async () => {
     expect(goes.transferOut).toBe("/transfers?sell=faker");
     // His slot is the dashed empty slot, `Put back` under it (spec/12, A sold player's slot), the list on mids.

@@ -64,6 +64,9 @@ const livePlayer = v.object({
   participantId: v.number(),
   esportsPlayerId: v.string(),
   name: v.string(),
+  /** The handle his picks name him by, matched on the game's first reading (livePlayers.ts); unset on a
+   *  reading stored before then, and on a team we don't know. */
+  handle: v.optional(v.string()),
   champion: v.string(),
   teamId: v.string(),
   role: literals(PLAYER_ROLES),
@@ -77,7 +80,7 @@ const livePlayer = v.object({
   /** When each kill was seen, for multikills; null when the feed skipped the moment. */
   killTimes: v.array(nullableNumber),
 });
-type LivePlayer = Infer<typeof livePlayer>;
+export type LivePlayer = Infer<typeof livePlayer>;
 
 const liveTeam = v.object({
   teamId: v.string(),

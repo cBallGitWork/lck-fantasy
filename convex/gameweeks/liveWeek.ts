@@ -5,6 +5,7 @@ import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
+import { feedName, knownTeams } from "../feeds/livePlayers";
 import { liveLengthSeconds, livePlayerStats, liveTeamStats, type LiveReading } from "../feeds/liveWindow";
 import { scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
 import { coachKey, pickKey } from "../squads/squad";
@@ -54,15 +55,9 @@ export const liveGames = query({
   },
 });
 
-/** A reading scored for each pick in it: a team we don't know has none. */
+/** A reading scored for each pick in it, by the handle his picks use: a team we don't know has none. */
 function scoredReading(reading: LiveReading, codes: ReadonlyMap<string, string>, rules: ScoringRules): NonNullable<LiveGame["reading"]> {
-  const known = new Set(codes.values());
-  const teams = reading.teams.flatMap(({ teamId }) => {
-    const players = reading.players.filter((player) => player.teamId === teamId);
-    // The feed names its players `T1 Faker` and its teams by ids of its own; a replay, both as Oracle's Elixir does.
-    const code = codes.get(teamId) ?? players.map(({ name }) => name.split(" ")[0]!).find((one) => known.has(one));
-    return code === undefined ? [] : [{ teamId, code, players }];
-  });
+  const teams = knownTeams(reading, codes);
   const picks = teams.flatMap(({ teamId, code, players }): LivePick[] => {
     const coach = scoreCoachGame(liveTeamStats(reading, teamId), rules.coach);
     return [
@@ -70,9 +65,8 @@ function scoredReading(reading: LiveReading, codes: ReadonlyMap<string, string>,
       ...players.map((player) => {
         const stats = livePlayerStats(reading, player.participantId);
         const lines = scorePlayerGame(stats, rules.player);
-        const handle = player.name.startsWith(`${code} `) ? player.name.slice(code.length + 1) : player.name;
         return {
-          key: pickKey({ id: handle, teamId: code, role: player.role }), team: code, points: total(lines), lines: scoredLines(lines),
+          key: pickKey({ id: player.handle ?? feedName(player.name, code), teamId: code, role: player.role }), team: code, points: total(lines), lines: scoredLines(lines),
           player: { role: player.role, champion: player.champion, kda: [stats.kills, stats.deaths, stats.assists] as [number, number, number], multikill: stats.biggestMultikill },
         };
       }),

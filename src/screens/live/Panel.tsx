@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import { CaptainMark, DOT, gameNo, GoLink, ArrowLink, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, VERSUS } from "../../parts";
+import { CaptainMark, captainHint, DOT, gameNo, GoLink, ArrowLink, Hint, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, signed, VERSUS } from "../../parts";
+import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { cardGo, PATHS } from "../../paths";
 import { RoleIcon } from "../../rift";
 import { LiveMark } from "./Head";
@@ -16,7 +17,11 @@ function Row({ player, big, children }: { player: RestPlayer; big?: boolean; chi
   return (
     <GoLink go={cardGo(player.id, player.role === "coach")} className="live__row">
       <ShirtTile team={player.team} size="row" big={big} className="live__tile">
-        {player.mark === "C" && <CaptainMark size="fact" className="live__c" />}
+        {player.mark === "C" && (
+          <Hint onKey line={captainHint(player.by ?? CAPTAIN_MULTIPLIER)} className="live__c-at">
+            <CaptainMark size="fact" className="live__c" />
+          </Hint>
+        )}
       </ShirtTile>
       <RoleIcon role={player.role} solid className="live__icon" />
       <PlayerName team={player.team} name={player.name} className="live__who" />
@@ -32,7 +37,7 @@ function Row({ player, big, children }: { player: RestPlayer; big?: boolean; chi
   );
 }
 
-/** One of your players in the series: its games in order (`G1 4 · G2 1`), a dash for a game with no reading, a coach's points for the series won, the live game tagged Live, then his K/D/A in it. */
+/** One of your players in the series: its games in order (`G1 4 · G2 1`), a dash for a game with no reading, a coach's points for the series' result (`won +3`, `lost −1`), the live game tagged Live, then his K/D/A in it. */
 function PlayerRow({ player }: { player: PanelPlayer }) {
   return (
     <Row player={player} big>
@@ -44,7 +49,7 @@ function PlayerRow({ player }: { player: PanelPlayer }) {
           </span>
         </Fragment>
       ))}
-      {player.won !== undefined && `${DOT}${WORDS.won} +${player.won}`}
+      {player.result !== undefined && `${DOT}${player.result > 0 ? WORDS.won : WORDS.lost} ${signed(player.result)}`}
       {player.liveGame && <LiveMark small />}
       {player.kda && (
         <b className="live__kda" aria-label={WORDS.kda}>

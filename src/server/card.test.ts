@@ -141,6 +141,14 @@ describe("the coach card off the server (#891)", () => {
     ]);
   });
 
+  test("This week's games keep their own numbers in the series (#1082)", () => {
+    const [series] = WEEK.series;
+    const [played] = series!.picks;
+    const games = [2, 3].map((game) => ({ ...played!.games[0]!, game, player: undefined }));
+    const { week } = coachCardOf(reads({ pick: T1_COACH, week: { ...WEEK, series: [{ ...series!, picks: [{ ...played!, key: "coach:T1", games }] }] } }));
+    expect(week?.series[0]).toMatchObject({ games: [{ game: 2 }, { game: 3 }] });
+  });
+
   test("Roster: his team's players, yours marked, one with no games yet with no points", () => {
     const mine = { sells: [{ id: "Zeus", teamId: "T1", role: "top", won: 10 * M }], squad: { starters: [], bench: [] } } as unknown as ServerWeek;
     expect(coachCardOf(reads({ pick: T1_COACH, mine })).roster).toEqual([

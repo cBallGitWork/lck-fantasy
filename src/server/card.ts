@@ -8,7 +8,7 @@ import { REGION_SEASON, SEASON_DATA } from "../../shared/region";
 import { COACH_LINES, COACH_SERIES_LINES, momentIn, PLAYER_LINES, sum, type Score, type SeasonLine } from "../parts";
 import { RIFT_SLOT_OF, type PersonRole } from "../rift";
 import { rowsOf } from "../screens/lck-hub/server";
-import { isSame, type ShownGame, type ShownPick, type ShownSeries, type ShownWeek } from "./liveWeek";
+import { seriesAt, type ShownGame, type ShownPick, type ShownSeries, type ShownWeek } from "./liveWeek";
 import { pageId, splitName, type ServerWeek } from "./week";
 
 /** The games of a series that count, as the season's data holds it (spec/05). */
@@ -223,9 +223,10 @@ export interface ComingRow {
 /** His team's series to come, in order of start: each week's, his team that week's. One past its listed start stays
  *  until this week has it being played or over, so it is here or among those played, never both. */
 export function comingRowsOf({ schedule, week, pick, now }: { schedule: SeasonSchedule; week: ShownWeek | undefined; pick: StatsPick; now: number }, zone: string): ComingRow[] {
-  const at = ({ teams, startsAt }: { teams: readonly string[]; startsAt: number }) => ({ teams, startedAt: startsAt });
-  const toCome = (row: { teams: readonly string[]; startsAt: number }) =>
-    !(week?.series ?? []).some((one) => isSame(one, at(row))) && (row.startsAt > now || (week?.toCome ?? []).some((one) => isSame(at(one), at(row))));
+  const toCome = ({ teams, startsAt }: { teams: [string, string]; startsAt: number }) => {
+    const shown = week && seriesAt(week, teams, startsAt);
+    return shown === undefined ? startsAt > now : !("score" in shown);
+  };
   return rowsOf(schedule)
     .filter((row) => row.teams.includes(teamIn(pick, row.gameweek)) && row.score === null && toCome(row))
     .map(({ id, gameweek, startsAt, teams, bestOf }) => ({

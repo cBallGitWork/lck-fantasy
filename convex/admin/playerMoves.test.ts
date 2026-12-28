@@ -140,7 +140,7 @@ describe("a player moving team mid-split (TR-602)", () => {
       const { t, won } = await risen();
       const zeusOf = async () => (await t.query(api.gameweeks.weekStats.seasonStats, LCK))!.picks.find((pick) => pick.id === "Zeus")!;
       expect(await zeusOf()).toMatchObject({ won: won + m(0.1), pricedFor: [{ gameweek: 1, won }] });
-      await t.run(async (ctx) => Promise.all((await ctx.db.query("gameweeks").collect()).filter((row) => row.number === 1).map((row) => ctx.db.patch(row._id, { state: "final" }))));
+      await t.run(async (ctx) => void (await Promise.all((await ctx.db.query("gameweeks").collect()).filter((row) => row.number === 1).map((row) => ctx.db.patch(row._id, { state: "final" })))));
       expect((await zeusOf()).pricedFor).toBeUndefined();
     });
 

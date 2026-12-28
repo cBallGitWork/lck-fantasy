@@ -10,6 +10,8 @@ Where a manager sets their starters, bench order and Captain, and plays a buff, 
 
 **Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. A tapped slot is framed and stays in line; the swap mark on a bench row is at its right end. The pictures are from before it.
 
+**Changed by Craig, 28 Dec 2026**, "just match the row in general, same style": on a phone a bench player is drawn as a starter's own row, his order by his role (`1 · Mid`), in Rift view too ([plate.md](../../plate.md), Parts, The lineup). It stands over rules 23 and 24 and the phone pictures where they show the thin row.
+
 **Rift view drawn and approved by Craig, 26 Dec 2026** ("Draw it", then "Yes, build it"): laid out as Points', what binds 21 to 24, with its own pictures below. On a phone it changes rule 19: with a change to save, the tapped player's row stands over the save row, in both views.
 
 **Since the picture:** Craig kept the Rift view and its switch on 24 Dec 2026: Rift view first, this picture's slots second as Slots view, the choice shared with Points and Perfect game.

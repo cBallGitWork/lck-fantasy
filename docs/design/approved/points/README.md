@@ -13,6 +13,7 @@ Calls from before it that still hold:
 - 24 Dec 2026, "All pages are right": one design in two palettes, at 1440 and at 390.
 - 25 Dec 2026: Perfect score beside Average and Highest ("All three are right"). Rift view back as the first view, after "this could be our USP, a quality rift view"; on its tile, "I like the team name ahead of player, remove that little strip on rift tile".
 - 26 Dec 2026: Rift view's other states, "Approve and build it"; one lineup and bench on every page, "the home one looks great", "lets make that consistent" ([plate.md](../../plate.md), Parts, The lineup).
+- 28 Dec 2026, "just match the row in general, same style": on a phone a bench player is drawn as a starter's own row, his order by his role (`1 · Mid`), in Rift view too ([plate.md](../../plate.md), Parts, The lineup). It stands over rules 15, 20 and 22 and the picture where they show the thin row.
 - 26 Dec 2026: the Rift's words bigger ("rift view text really hard to read", then "Yes, build it"): 18, 19 and 22.
 
 | File | Shows |

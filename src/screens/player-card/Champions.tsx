@@ -9,7 +9,7 @@ export function Champions({ rows }: { rows: ChampionRow[] }) {
   return (
     <div className="full-card__champions">
       <Table
-        own="full-card__table"
+        own="full-card__table full-card__table--strip"
         label={WORDS.champions}
         rows={byGames}
         rowKey={(r) => r.champion}

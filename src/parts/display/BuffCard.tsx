@@ -1,4 +1,6 @@
 import type { BuffEffect } from "../../../convex/squads/buffs";
+import { PATHS, SCREEN_NAME } from "../../paths";
+import { GoLink } from "../controls/GoLink";
 import { firstClick } from "../util/firstClick";
 import { BUFF_STATE, cancelBuff, playBuff, playedWeek, stateAnd, WORDS } from "../words";
 import "./BuffCard.css";
@@ -7,6 +9,16 @@ import { Hint } from "./Hint";
 
 /** Where a buff stands this week (plate.md, A buff): played in an earlier week, on this week, off while another is on, or free to play. */
 export type BuffState = { kind: "available" } | { kind: "on"; /** What more to say of it: `old squad back Week 5`. */ then?: string } | { kind: "unavailable"; /** Why, after the word: `already unlimited`. */ why?: string } | { kind: "played"; week: number };
+
+/** A buff played from Transfers (spec/06), there and on Pick Team: its name, its icon's effect, its one line, and where it stands this week. */
+export interface TransferBuff {
+  name: string;
+  effect: BuffEffect;
+  does: string;
+  state: BuffState;
+  /** The week the squad saved before it is back, `Week 5`: Limitless's, but in a split's last week. */
+  back?: string;
+}
 
 /** Where a buff stands, in words: `Available`, `Played Week 3`, `Unavailable, already unlimited`, `On this week, old squad back Week 5`. */
 export function buffStands(state: BuffState): string {
@@ -19,13 +31,15 @@ export function buffStands(state: BuffState): string {
  * A buff's row, as FPL's chip (approved/pick-team/, What binds 11 and 17; plate.md, Parts): its icon in a small box,
  * its name (a heading) with what it does as its hover, its state under it, and a key on the quiet tint: Play when
  * available, Cancel when on this week, none otherwise. Never a count. On a phone it is a cell: icon and name, state,
- * then the key across it.
+ * then the key across it. One played on Transfers links there while it is available, and has no Cancel, as Remake and
+ * Limitless can't be undone (spec/06).
  */
 export function BuffCard({
   effect,
   name,
   does,
   state,
+  onTransfers = false,
   onPlay,
   onCancel,
 }: {
@@ -34,11 +48,19 @@ export function BuffCard({
   /** Its one line (spec/06), shown as the name's hover. */
   does: string;
   state: BuffState;
+  /** Played on Transfers, not on this page. */
+  onTransfers?: boolean;
   onPlay?: () => void;
   onCancel?: () => void;
 }) {
   const key =
-    state.kind === "available" ? (
+    onTransfers ? (
+      state.kind === "available" && (
+        <GoLink go={{ to: PATHS.transfers }} className="buff-card__key">
+          {SCREEN_NAME.transfers} ›
+        </GoLink>
+      )
+    ) : state.kind === "available" ? (
       <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
         {WORDS.play}
       </button>

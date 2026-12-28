@@ -33,7 +33,8 @@ Open questions are in [docs/to-grill.md](../docs/to-grill.md).
 | Limitless | A squad for one week with no budget and no team cap; the old squad is back at the next deadline (Craig, 21 and 22 Dec 2026) | Transfers | FPL's Free Hit |
 
 Where each is played follows FPL: the rebuilds on Transfers, Double Captain on Pick Team (Craig,
-21 Dec 2026).
+21 Dec 2026). Pick Team shows all three, one that can't be played greyed, never missing (Craig,
+28 Dec 2026).
 
 Double Captain example: the Captain scores 12 and the second Captain 10, so they give 24 and 20,
 not 18 and 10. Either one playing no game just scores nothing; nobody steps in. ×2, not the

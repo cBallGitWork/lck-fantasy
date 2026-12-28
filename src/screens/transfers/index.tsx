@@ -1,12 +1,12 @@
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { browserZone, NeedsTeam, timeIn, useDevState } from "../../parts";
+import { ALREADY_UNLIMITED, browserZone, buffOn, NeedsTeam, squadBack, timeIn, useDevState, type TransferBuff } from "../../parts";
 import { BUY_SEARCH, SELL_SEARCH } from "../../paths";
 import { BREAK } from "../../fixtures/break";
+import { REMAKE } from "../../fixtures/week3";
 import { previewNow } from "../../fixtures/weeks";
 import { BreakPage } from "../../rift";
-import { LIMITLESS, LIMITLESS_PLAN, PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_NOW, TRANSFERS_PICTURE } from "./fixtures";
-import type { TransferBuff } from "./Buffs";
+import { LIMITLESS, LIMITLESS_PLAN, PICTURE_PLAN, SOLD_PLAN, TRANSFERS_NOW, TRANSFERS_PICTURE } from "./fixtures";
 import { confirmTransfers, type Confirm } from "./confirm";
 import { costWords } from "./Confirmed";
 import { lineupIds } from "./lineup";
@@ -14,7 +14,7 @@ import { opening, type Asked } from "./opening";
 import { moves, outOf, type SquadPlayer, type TransferRules } from "./plan";
 import { ServerTransfers } from "./ServerTransfers";
 import { TransfersPage, type Shut, type TransfersPageProps } from "./TransfersPage";
-import { buffOn, squadBack, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /**
  * Transfers (docs/design/approved/transfers/): the manager's own squad from the server, for anyone with one, and
@@ -132,7 +132,7 @@ function MadeUpTransfers({ asked }: { asked: Asked }) {
   const stateOf = ({ name, back }: MadeUpBuff): TransferBuff["state"] => {
     if (played === name) return { kind: "on", ...(back !== undefined && { then: squadBack(back) }) };
     if (played !== undefined) return { kind: "unavailable", why: buffOn(played) };
-    return week.rules.unlimited ? { kind: "unavailable", why: WORDS.alreadyUnlimited } : { kind: "available" };
+    return week.rules.unlimited ? { kind: "unavailable", why: ALREADY_UNLIMITED } : { kind: "available" };
   };
 
   if (dev?.between) return <BreakPage page="transfers" data={BREAK} />;

@@ -5,7 +5,7 @@ import type { api } from "../../../convex/_generated/api";
 import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { academyOf } from "../../fixtures/competition";
-import type { HomeIdleData } from "../home/types";
+import type { Doubt, HomeIdleData } from "../home/types";
 import { momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame } from "../../server/liveWeek";
@@ -121,20 +121,32 @@ function rosterOf({ team, picks }: Rosters[number]): TeamRosters {
 }
 
 /** The manager's starters as Home's lineup holds them, marked on their week's series as Home marks them (approved/lck-hub/,
- *  What binds 8): each one's role, a Flex's own, and the Captain. The server holds no news of a player yet, so none carries a warning. */
-function yoursOf(stages: readonly ScheduleStage[], { lineupWeek, lineup }: HubLineup): LckHubData["yours"] {
+ *  What binds 8): each one's role, a Flex's own, the Captain, and the day of a series he isn't starting. */
+function yoursOf(stages: readonly ScheduleStage[], { lineupWeek, lineup }: HubLineup, doubts: readonly Doubt[]): LckHubData["yours"] {
   const stage = stages.findIndex(({ gameweeks }) => gameweeks.includes(lineupWeek));
   if (stage === -1 || lineup.length === 0) return undefined;
-  return { stage, week: weekOfSeason(lineupWeek), starters: lineup.map((p) => ({ team: p.team, name: p.name, role: p.plays ?? p.slot, ...(p.mark === "C" && { captain: true }) })) };
+  const newsOf = ({ name }: HubLineup["lineup"][number]) => doubts.find((one) => one.name === name);
+  return {
+    stage,
+    week: weekOfSeason(lineupWeek),
+    starters: lineup.map((p) => {
+      const news = newsOf(p);
+      return { team: p.team, name: p.name, role: p.plays ?? p.slot, ...(p.mark === "C" && { captain: true }), ...(news && { news: { flag: news.flag, day: news.note } }) };
+    }),
+  };
 }
 
 /** Home's lineup, as `lineupOf` gives it. */
 type HubLineup = Pick<HomeIdleData, "lineupWeek" | "lineup">;
 
+/** Your lineup's starters who may not play, given a week's series still to come: none for a week no longer being picked for. */
+type DoubtsIn = (gameweek: number, toCome: readonly Row[]) => readonly Doubt[];
+
 /** The page's data at `now`, its times in `zone`, with the manager's starters marked where Home shows his lineup. No news source is picked, so the headlines hide (Craig, 28 Dec 2026). */
-export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string, lineup: HubLineup | null = null): LckHubData {
+export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string, lineup: HubLineup | null = null, doubtsIn: DoubtsIn = () => []): LckHubData {
   const rows = rowsOf(read);
-  const yours = lineup && yoursOf(read.stages, lineup);
+  const toCome = rows.filter((row) => row.gameweek === lineup?.lineupWeek && row.score === null);
+  const yours = lineup && yoursOf(read.stages, lineup, doubtsIn(lineup.lineupWeek, toCome));
   const deadlineOf = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
   return {
     title: `${splitName(read.split)} ${REGION_SEASON.year}`,

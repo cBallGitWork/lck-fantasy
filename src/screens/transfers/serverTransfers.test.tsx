@@ -5,7 +5,7 @@ import { ConvexError } from "convex/values";
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../../shared/time";
-import { NO_SIGN_IN, savedOrRefused, SEASON_OVER } from "../../parts";
+import { ALREADY_UNLIMITED, NO_SIGN_IN, savedOrRefused, SEASON_OVER } from "../../parts";
 import { BUY_SEARCH, PATHS, SELL_SEARCH } from "../../paths";
 import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
@@ -198,7 +198,7 @@ describe("Remake (spec/06; approved/transfers/, What binds 20 to 22)", () => {
     expect(stateIn(withRemake({ problems: [{ rule: "alreadyUnlimited" }] }, { buff: "Remake" }))).toEqual([["Remake", { kind: "on" }]]);
     expect(stateIn(withRemake({ playedIn: 3, problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }] }))).toEqual([["Remake", { kind: "played", week: 3 }]]);
     expect(stateIn(withRemake({ problems: [{ rule: "oneBuffPerGameweek", playedBuffId: "Double Captain" }] }, { buff: "Double Captain" }))).toEqual([["Remake", { kind: "unavailable", why: "Double Captain on" }]]);
-    expect(stateIn(withRemake({ problems: [{ rule: "alreadyUnlimited" }] }))).toEqual([["Remake", { kind: "unavailable", why: WORDS.alreadyUnlimited }]]);
+    expect(stateIn(withRemake({ problems: [{ rule: "alreadyUnlimited" }] }))).toEqual([["Remake", { kind: "unavailable", why: ALREADY_UNLIMITED }]]);
     expect(stateIn(withRemake({ problems: [{ rule: "notInThisStage", stageId: "playoffs" }] }))).toEqual([["Remake", { kind: "unavailable" }]]);
   });
 

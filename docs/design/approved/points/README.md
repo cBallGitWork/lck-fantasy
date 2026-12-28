@@ -61,7 +61,7 @@ Rules 3, 4, 6, 13 and 14 are Slots view; 18 to 22 are Rift view; 23 to 30 a week
 3. **A slot** and the row of seven are the lineup every page has ([plate.md](../../plate.md), Parts, The lineup). The figure is the week's total alone (Craig, 27 Nov 2026: no series row), his week's opponents under it, played or to come (`v HLE, GEN`), or a dash with none (Craig, 24 Dec 2026). With a series still to come it is the total so far, then that opponent: `7, v GEN`. The Captain's slot shows his result, never the working.
 4. **The tapped slot** is framed and stays in line. A tap only chooses whose week to read. Before any tap the page shows the Captain's.
 5. **The player's week**, in both views at the right:
-   - Head: the shirt on the team's colour; the team's bar, code and name, the crest and role under them; his total at the right.
+   - Head: the shirt on the team's colour; the team's bar, code and name, the crest and role under them; his total at the right, all on a band (Craig, 28 Dec 2026). The games under it stand on the page's own ground, on a phone too.
    - The line under it: for the Captain the C, `Captain` and the working once, `17 × 1.5`; then Full card ›, for everyone.
    - Then a series a block. Its head is a strip: day, the opponent's crest, `v HLE ›`, the result in plain ink (`W 2–1`), its points at the right. A game is two lines: `G1`, `W` or `L` on a square, the champion, kills, deaths and assists as `6/1/9`, its points; then the lines that scored (`Gold lead · Solo`). A dropped game is in quiet ink. Nothing is boxed, and no result is green or red.
    - The coach has no champion and no K/D/A; each of his series ends with `Series win +3` or `Series loss −1`.

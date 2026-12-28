@@ -160,9 +160,10 @@ describe("the season file loaded again after a player moved team", () => {
 
   test("a later split's price is the file's, team and all", async () => {
     const { move, reload, his } = await reloading([1, 1, 2]);
-    await reload();
+    // Split 2's fresh prices, from gameweek 3 and Zeus with Hanwha Life, are added to the file after the move.
+    await reload((data) => data.prices.splice(1));
     await move("Zeus", "T1");
-    await reload(pricedAgain(3, m(9)));
+    await reload();
     expect((await his()).map((row) => row.team)).toEqual(["T1", "HLE"]);
   });
 

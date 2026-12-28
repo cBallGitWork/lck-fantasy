@@ -8,6 +8,10 @@
   align-items: center;
   column-gap: var(--s-4);
 }
+/* The short card's head stands on a band (plate.md, Parts), his tile at its edge. */
+.band.short-card__who {
+  padding: 0 var(--s-4) 0 0;
+}
 /* The team's bar, its code, then his name in the wide face; a long one steps down a size, and wraps before it is cut. */
 .short-card__name {
   display: flex;

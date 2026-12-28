@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Backdrop, cx, FinalTag, GoLink, GoWord, lineupTitle, LinkGo, LiveMark, NONE, PageFrame, pointsOf, SectionHead, usePhone, ViewToggle, weekLines, WeekStep } from "../../parts";
+import { Backdrop, cx, FinalTag, GoLink, GoWord, lineupTitle, ArrowLink, LiveMark, NONE, PageFrame, pointsOf, SectionHead, usePhone, ViewToggle, weekLines, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { BOARD_VIEWS, EmptySquad, type BoardView } from "../../rift";
 import "./points.css";
@@ -73,7 +73,7 @@ const LiveGame = ({ live, band = false }: { live: NonNullable<PointsData["live"]
   <span className={cx("points__live", band && "points__live--band")}>
     <LiveMark bare={band} />
     <b>{liveGame(live.home, live.away, live.game)}</b>
-    <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+    <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>
   </span>
 );
 

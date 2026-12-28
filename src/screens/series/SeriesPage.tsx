@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Backdrop, BackKey, Crest, cx, FinalTag, gameNo, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, useAddressTab, usePhone, VERSUS } from "../../parts";
+import { Backdrop, BackKey, Crest, cx, FinalTag, gameNo, ArrowLink, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, useAddressTab, usePhone, VERSUS } from "../../parts";
 import { PATHS } from "../../paths";
 import type { SlotKey } from "../../rift";
 import "./series.css";
@@ -119,7 +119,7 @@ function Games({ series }: { series: PlayedSeries }) {
           <span className="series__len num">{"clock" in game ? game.clock : game.length}</span>
           {"vod" in game && game.vod && (
             <span className="series__vod">
-              <LinkGo out={game.vod}>{tall ? <span className="unseen">{WORDS.vod}</span> : WORDS.vod}</LinkGo>
+              <ArrowLink out={game.vod}>{tall ? <span className="unseen">{WORDS.vod}</span> : WORDS.vod}</ArrowLink>
             </span>
           )}
         </div>
@@ -167,7 +167,7 @@ function Played({ series, live, final = false, account, openOn = TABS[0], openRo
               <LiveTag chip />
               <NotFinalTag chip />
               <span className="series__go">
-                <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+                <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>
               </span>
             </>
           ) : (
@@ -196,7 +196,7 @@ export function SeriesNext({ series, account }: { series: NextSeries; account: s
   const { home, away } = series;
   return (
     <PageFrame screen="series" active="hub" account={account}>
-      <Head home={home} away={away} when={series.when} figure={<p className="series__digits series__digits--v">{VERSUS}</p>} state={<LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>} />
+      <Head home={home} away={away} when={series.when} figure={<p className="series__digits series__digits--v">{VERSUS}</p>} state={<ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>} />
       <RosterBoard home={home} away={away} />
     </PageFrame>
   );

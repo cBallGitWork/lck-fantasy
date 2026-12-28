@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { browserZone, knownZones, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce, type SaveOutcome } from "../../parts";
+import { browserZone, knownZones, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAddressTab, useAnnounce, type SaveOutcome } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { REGION } from "../../../shared/region";
 import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
@@ -8,6 +8,7 @@ import {
   changedFields,
   keepTheme,
   keptTheme,
+  TABS,
   type Account,
   type DeleteRow,
   type Deleting,
@@ -95,7 +96,7 @@ export function Settings({
   onDeleteAccount?: () => void | Promise<void>;
   onDeleteTeam?: () => void | Promise<void>;
 }) {
-  const [tab, setTab] = useState<SettingsTab>(firstTab);
+  const [tab, setTab] = useAddressTab<SettingsTab>(TABS, firstTab);
   const [saved, setSaved] = useState(() => savedAtStart ?? savedHere());
   const announce = useAnnounce();
   const [draft, setDraft] = useState(draftAtStart ?? saved);

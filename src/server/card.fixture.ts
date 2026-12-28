@@ -38,6 +38,12 @@ export const STATS: SeasonStats = {
   ],
 };
 
+/** `stats` with its first week stored before line points were (#1021). */
+export const firstWeekWithoutLinePoints = (stats: SeasonStats): SeasonStats => ({
+  ...stats,
+  weeks: stats.weeks.map((week, i) => (i > 0 ? week : { ...week, picks: week.picks.map((row) => ({ ...row, linePoints: undefined })) })),
+});
+
 export const series = (id: string, gameweek: number, startsAt: number, teams: [string, string], score: [number, number] | null) => ({ id, gameweek, startsAt, teams, score });
 
 export const SCHEDULE: SeasonSchedule = {

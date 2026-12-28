@@ -187,7 +187,7 @@ describe("a pick's season by series (#887)", () => {
     await store();
     const stored = await read();
     await t.run(async (ctx) => {
-      for (const row of await ctx.db.query("weekStats").collect()) await ctx.db.patch(row._id, { picks: row.picks.map(({ linePoints: _, ...pick }) => pick) });
+      for (const row of await ctx.db.query("weekStats").collect()) await ctx.db.patch(row._id, { picks: row.picks.map((pick) => ({ ...pick, linePoints: undefined })) });
     });
     expect((await read()).weeks[0]!.picks.every((pick) => pick.linePoints === undefined)).toBe(true);
     await t.action(internal.gameweeks.weekStats.fillSeriesPoints, {});

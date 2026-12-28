@@ -3,7 +3,7 @@ import { coachCardOf } from "../screens/coach-card/server";
 import { captainWeekOf, playerCardOf } from "../screens/player-card/server";
 import { FIGURES, GAMES, MY_WEEK } from "../testing/playedWeek";
 import { headOf, pickAt, placeIn } from "./card";
-import { BDD, CHOVY, FAKER, M, reads, SCHEDULE, STATS, stored, T1_COACH, WEEK, ZEUS } from "./card.fixture";
+import { BDD, CHOVY, FAKER, firstWeekWithoutLinePoints, M, reads, SCHEDULE, STATS, stored, T1_COACH, WEEK, ZEUS } from "./card.fixture";
 import { shownWeek } from "./liveWeek";
 import type { ServerWeek } from "./week";
 
@@ -102,9 +102,7 @@ describe("the player card off the server (#891)", () => {
   });
 
   test("a week stored before line points were leaves every line's points none, never a part-season", () => {
-    const [first, second] = STATS.weeks;
-    const older = { ...STATS, weeks: [{ ...first!, picks: first!.picks.map(({ linePoints: _, ...row }) => row) }, second!] };
-    const lines = playerCardOf(reads({ stats: older })).season.lines;
+    const lines = playerCardOf(reads({ stats: firstWeekWithoutLinePoints(STATS) })).season.lines;
     expect(lines.map((one) => one.points)).toEqual(lines.map(() => null));
   });
 });

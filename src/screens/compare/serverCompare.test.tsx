@@ -4,7 +4,7 @@ import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { NO_SIGN_IN, NONE } from "../../parts";
-import { SCHEDULE, STATS, stored } from "../../server/card.fixture";
+import { firstWeekWithoutLinePoints, SCHEDULE, STATS, stored } from "../../server/card.fixture";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { searchRowsOf } from "./server";
 import { WORDS } from "./words";
@@ -46,7 +46,7 @@ describe("the page off the server", () => {
   });
 
   test("a week stored before line points were reads a dash for every line's points", async () => {
-    server.stats = { ...WITH_RYU, weeks: WITH_RYU.weeks.map((week) => ({ ...week, picks: week.picks.map(({ linePoints: _, ...row }) => row) })) };
+    server.stats = firstWeekWithoutLinePoints(WITH_RYU);
     expectInOrder(await sheetAt("/compare/faker?with=zeus"), ["8", "1.6", NONE, "Kills", NONE, "0.0", "0"]);
   });
 

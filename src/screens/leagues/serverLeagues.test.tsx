@@ -2,6 +2,7 @@
 // The Leagues page on a deployment: its list and tables read from the server (spec/08, The Leagues page).
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import { useState } from "react";
 import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { GUEST_LEAGUE_KEY } from "../pick-team-signed-out/guestSquad";
@@ -9,13 +10,18 @@ import { LEAGUE_NAME_MAX, SCORING_WEEKS } from "./fixtures";
 import { CreateSheet } from "./Sheets";
 import { chaseText, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown>, captains: undefined as unknown, mutation: vi.fn(async (): Promise<unknown> => null) }));
+// With `late`, your leagues are still loading on the page's first draw and arrive on its next, the page still mounted.
+const server = vi.hoisted(() => ({ mine: undefined as unknown, late: false, tables: {} as Record<string, unknown>, captains: undefined as unknown, mutation: vi.fn(async (): Promise<unknown> => null) }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
+    const [arrived, arrive] = useState(false);
     if (args === "skip") return undefined;
     if (args.entries !== undefined) return server.captains;
-    return args.league === undefined ? server.mine : paged(server.tables[args.league]);
+    if (args.league !== undefined) return paged(server.tables[args.league]);
+    if (!server.late || arrived) return server.mine;
+    arrive(true);
+    return undefined;
   },
   useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, paged(server.tables[args.league])])),
   useMutation: () => server.mutation,
@@ -68,6 +74,7 @@ const PUB: Standings = {
 
 beforeEach(() => {
   signedIn.value = true;
+  server.late = false;
   server.captains = undefined;
   server.mine = {
     leagues: [
@@ -143,6 +150,13 @@ describe("the Leagues page on the server", () => {
   test("spec/08: a league's link opens Join a league over your leagues, the code in", async () => {
     const out = await htmlAt("/leagues/join/gank-4tq1");
     expectInOrder(plain(out), ["Join a league", "Code or link"]);
+    expect(out).toContain('value="GANK-4TQ1"');
+  });
+
+  test("#1054: a league's link drawn while your leagues load keeps Join a league open, the code in, once they arrive", async () => {
+    server.late = true;
+    const out = await htmlAt("/leagues/join/GANK-4TQ1");
+    expect(plain(out)).toContain("Your leagues");
     expect(out).toContain('value="GANK-4TQ1"');
   });
 

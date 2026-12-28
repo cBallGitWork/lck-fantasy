@@ -522,6 +522,47 @@
 .profile__past {
   margin-top: var(--s-5);
 }
+/* Closer cells on a phone, so every column fits down to 320. */
+@media (max-width: 600px) {
+  :is(.profile__history, .profile__transfers) table :is(th, td) {
+    padding-inline: var(--s-2);
+  }
+}
+/* A phone's swap: who went out over who came in, each line a finger high. */
+.profile__swap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--s-1);
+  min-height: var(--m-target-phone);
+}
+.profile__swap + .profile__swap {
+  margin-top: calc(-1 * var(--s-3));
+}
+/* A phone's history week: its other figures under its row, the rule under both. */
+.profile__history .profile__week-more td {
+  height: auto;
+  padding-bottom: var(--s-3);
+}
+.profile__week-rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  color: var(--quiet);
+  font-size: var(--size-small);
+}
+.profile__week-rest b {
+  color: var(--ink);
+}
+.profile__history tr:has(+ .profile__week-more) td {
+  border-bottom-color: transparent;
+}
+/* A week over its swaps is a strip, as a group's head is on every page (plate.md, Parts). */
+.profile__transfers tr:has(> td[colspan]) td {
+  background: var(--strip);
+  color: var(--ink);
+}
 
 /* A window narrower than the top bar's one row: the page is 32 each side; the head reads down (whose page, the week,
    the total, Overall, Follow); the slots stand four a row and a series line drops its crest to keep its words; the

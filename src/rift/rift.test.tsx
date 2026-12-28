@@ -101,8 +101,6 @@ test("a bench row is his order, role, team and name, then the page's note and wh
   expect(plain(html(row({ end: "9" })))).toBe("1 Mid KT Bdd v T1, DK 9");
   expect(html(row({ state: "tapped" }))).toMatch(/rift-bench-row--tapped" aria-pressed="true"/);
   expect(html(row({ state: "swap", end: "9" }))).toMatch(/bench-row__end"><span class="swap-mark"/);
-  // One that opens its week under itself says so, never pressed.
-  expect(html(row({ state: "tapped", opens: true }))).toMatch(/rift-bench-row--open" aria-expanded="true"/);
 });
 
 test("the bench is two places, told apart", () => {

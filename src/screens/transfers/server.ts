@@ -6,7 +6,7 @@ import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { isLimitless } from "../../../convex/squads/buffs";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import { momentIn, mToWon, refusalLine, sum, timeIn, weekName } from "../../parts";
+import { momentIn, mToWon, refusalLine, sum, teamFull, timeIn, weekName } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
 import { buffsOf } from "../../server/buffs";
 import { headsById, type CardHead } from "../../server/card";
@@ -107,9 +107,11 @@ export function sentTransfers(transfers: readonly { out: string; in: string }[],
 /** What Transfers asks the server to do. */
 export type Asking = keyof typeof FAILED;
 
-/** Why the server refused a confirm, an Undo or a buff, in the manager's zone. */
+/** Why the server refused a confirm, an Undo or a buff, in the manager's zone; a team over the cap by name, as the page says it. */
 export function refusedLine(refusal: Refusal, did: Asking, zone: string): string {
   const said = (why: string) => `${NOT_DONE[did]} ${why}`;
+  const overCap = refusal.rule === "transfers" ? refusal.problems.find((problem) => problem.rule === "overTeamCap") : undefined;
+  if (overCap) return said(`${teamFull(overCap.cap, overCap.teamId)}.`);
   if (refusal.rule === "tooManyWrites") return said(triesTill(momentIn(refusal.retryAt, zone)));
   if (refusal.rule === "transfersLocked") return said(`${opensOn(momentIn(refusal.opensAt, zone, { date: true, dayName: false }))}.`);
   const lines = Object.fromEntries(Object.entries(REFUSED_WHY).map(([rule, why]) => [rule, said(why)]));

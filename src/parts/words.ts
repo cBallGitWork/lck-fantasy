@@ -44,6 +44,9 @@ export const DOT = " · ";
 /** `Flex · Top`: the Flex's slot, with the role he plays. */
 export const flexAs = (flex: string, role: string) => `${flex}${DOT}${role}`;
 
+/** `1 · Mid`: a bench player's order and his role. */
+export const benchPlays = (order: number, role: string) => `${order}${DOT}${role}`;
+
 /** Between two sides: `T1 v GEN`. */
 export const VERSUS = "v";
 

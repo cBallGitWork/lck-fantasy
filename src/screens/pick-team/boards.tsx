@@ -1,20 +1,22 @@
-import { captainHint, lineupTitle, SectionHead } from "../../parts";
+import { captainHint, lineupTitle, SectionHead, usePhone } from "../../parts";
 import { BENCH_SLOTS, RiftBenchRow, LINEUP_ORDER, WeekRift, type SquadSlot, type WeekStarter } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { captainMultiplier, fixtureLine, isCaptain, slotState, type ViewProps } from "./format";
+import { BenchSlots } from "./slots";
 import { WORDS } from "./words";
 
-/** The bench on its band, a row a player: his order, shirt, role, name and the week's opponents (What binds 23). */
+/** The bench on its band, a row a player: his order, shirt, role, name and the week's opponents (What binds 23); on a phone Slots view's rows. */
 function RiftBench(props: ViewProps) {
   const { data, state, dispatch } = props;
   const stateOf = slotState(props);
+  const phone = usePhone();
   return (
     <section className="pick-team__rift-bench" aria-labelledby="pick-team-bench">
       <SectionHead band id="pick-team-bench" className="pick-team__bench-band">
         {WORDS.bench}
       </SectionHead>
       <div className="pick-team__bench-rows">
-        {BENCH_SLOTS.map((slot, i) => {
+        {phone ? <BenchSlots {...props} /> : BENCH_SLOTS.map((slot, i) => {
           const p = data.players[state.draft.slots[slot]] as PickPlayer;
           return <RiftBenchRow key={slot} order={i + 1} role={p.role} team={p.team} id={p.id} name={p.name} note={fixtureLine(data.series, p.team)} state={stateOf(p.id)} onTap={() => dispatch({ type: "select", id: p.id })} />;
         })}

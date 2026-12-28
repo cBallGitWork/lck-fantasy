@@ -1,4 +1,4 @@
-import { BenchRow, captainHint, flexAs, lineupTitle, type SeriesRow, SlotRow, StarterSlot, Tag } from "../../parts";
+import { BenchRow, benchPlays, captainHint, flexAs, lineupTitle, type SeriesRow, SlotRow, StarterSlot, Tag, usePhone } from "../../parts";
 import { EmptySquad, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { captainBy, newsOf, seriesOf } from "./lineup";
 import type { Doubt, HomeIdleData, PlayedBuff } from "./types";
@@ -9,11 +9,12 @@ const iconOf = (role: SlotKey) => <RoleIcon role={role} solid unread />;
 
 /**
  * The object with nothing live (approved/home/, What binds 3, 9 and 18): `Week N lineup` on its band, the seven
- * starters in one row, then the bench in its order. A played buff is a tag by the title. `week` is the week's series,
- * where they are the lineup's week's, so each starter's series carry their day; `doubts` the starters who may not play.
+ * starters in one row, then the bench in its order, on a phone rows as the starters'. A played buff is a tag by the
+ * title. `week` is the week's series, where they are the lineup's week's, so each starter's series carry their day; `doubts` the starters who may not play.
  * With no team saved for the split, the nine waiting on Pick your squad tagged `Not saved`, else empty slots (spec/03, spec/12).
  */
 export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; buff?: PlayedBuff; week?: readonly SeriesRow[]; doubts: readonly Doubt[] }) {
+  const phone = usePhone();
   const title = lineupTitle(data.lineupWeek);
   if (data.lineup.length === 0)
     return (
@@ -50,9 +51,13 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
       </SlotRow>
       <div className="home__bench">
         <h3 className="home__label">{WORDS.bench}</h3>
-        {data.bench.map((p, i) => (
-          <BenchRow key={p.name} order={i + 1} icon={iconOf(p.role)} role={ROLE_NAME[p.role]} team={p.team} id={p.id} name={p.name} />
-        ))}
+        {data.bench.map((p, i) =>
+          phone ? (
+            <StarterSlot key={p.name} icon={iconOf(p.role)} role={benchPlays(i + 1, ROLE_NAME[p.role])} team={p.team} id={p.id} name={p.name} series={plays(p.team, p.opponents)} />
+          ) : (
+            <BenchRow key={p.name} order={i + 1} icon={iconOf(p.role)} role={ROLE_NAME[p.role]} team={p.team} id={p.id} name={p.name} />
+          ),
+        )}
       </div>
     </div>
   );

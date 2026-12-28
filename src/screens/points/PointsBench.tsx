@@ -5,10 +5,9 @@ import type { PointsPlayer } from "./types";
 import { WORDS } from "./words";
 
 /**
- * A bench player's cell: his row, with his points quiet while they don't count (approved/points/, What binds 20 and 28).
- * `opens`: Slots view's row on a phone, which opens his week under itself; Rift view shows it at the page's side, or under the Rift.
+ * A bench player's row beside the Rift, with his points quiet while they don't count (approved/points/, What binds 20 and 28).
  */
-export function BenchCell({ player, order, tapped, onTap, opens }: { player: PointsPlayer; order: number; tapped: boolean; onTap: (name: string) => void; opens?: boolean }) {
+export function BenchCell({ player, order, tapped, onTap }: { player: PointsPlayer; order: number; tapped: boolean; onTap: (name: string) => void }) {
   return (
     <RiftBenchRow
       order={order}
@@ -20,7 +19,6 @@ export function BenchCell({ player, order, tapped, onTap, opens }: { player: Poi
       note={player.satOut ? WORDS.didntPlay : undefined}
       end={<b className={cx("num", !player.counts && "points__off")}>{pointsOrNone(player.points)}</b>}
       state={tapped ? "tapped" : undefined}
-      opens={opens}
       onTap={() => onTap(player.name)}
     />
   );

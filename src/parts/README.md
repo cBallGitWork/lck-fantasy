@@ -97,7 +97,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `SwapMark.tsx`: the swap mark: two arrows in a small square of the frame's colour on each player the tapped one can swap with, said `Can swap`. `SwapIcon` is its two arrows alone, for a key. `AutoSubMark` is the same mark, smaller, on Points' auto-sub and the starter he replaced.
 - `ShortCard.tsx`: the short player card: his shirt on its tile, the team's bar, code and name, crest and role, price and its last move on the chip; ruled rows, each a figure and its rank, the group they are among said once; his last series, each the other side and his points; then a row the page fills (Captain's state or key, `Full card ›`). `CardHeadline` is its headline alone, and with `full` the full card's: his name the page's `h1`, his legal name after his role; `CardFigureRow` is one of its ruled rows, `tall` on the full card.
 - `FootPlayer.tsx`: the phone's one row for a tapped player in the window's foot, on the frame's colour: his team's bar, the code over his name, then what the page gives it.
-- `BenchRow.tsx`: a bench player's row: his number, role icon and role, the small shirt tile, his name.
+- `BenchRow.tsx`: a bench player's row: his number, role icon and role, the small shirt tile, his name; Home's on a desk (a phone draws `StarterSlot`).
 - `WarningBar.tsx`: the dark bar for a starter who may not play, a link: the triangle's box, the shirt tile, the player, his news in yellow, its note and `›`; two lines on a phone.
 - `FigureRow.tsx`: a ruled row, its label at the left and a big figure at the right (`Free transfers`).
 - `ListRow.tsx`: a ruled list row: a name, its figure, and the move on its chip (`RankMove`), as Home's Leagues.

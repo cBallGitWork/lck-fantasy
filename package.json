@@ -14,7 +14,8 @@
     "sim:load": "node scripts/load-sim.mjs",
     "season:load": "node scripts/load-season.mjs",
     "prices:first": "node scripts/first-prices.mjs",
-    "verify": "node scripts/contents-lists.mjs && node scripts/regression-pack.mjs && node scripts/studio-kit.mjs && node scripts/design/lint.mjs docs/design/approved && .claude/hooks/test.sh && npm run lint && npm run typecheck && npm test"
+    "checks": "node scripts/contents-lists.mjs && node scripts/regression-pack.mjs && node scripts/studio-kit.mjs && node scripts/design/lint.mjs docs/design/approved && .claude/hooks/test.sh && npm run lint && npm run typecheck",
+    "verify": "npm run checks && npm test"
   },
   "dependencies": {
     "@auth/core": "^0.41.3",

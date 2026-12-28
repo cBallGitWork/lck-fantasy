@@ -2,7 +2,7 @@ import { count, Crest, cx, Flag, Hint, HINTS, NONE, OutlinedKey, PlayerName, Ran
 import { profileGo } from "../../paths";
 import "./Standings.css";
 import "./StandingsNarrow.css";
-import type { StandingRow, Standings as StandingsData } from "./types";
+import type { OffTableMember, Removable, StandingRow, Standings as StandingsData } from "./types";
 import { chaseText, removeLabel, WORDS } from "./words";
 
 /** Ranks drawn as the podium's squares: gold, silver and bronze (plate.md, Colour). */
@@ -29,9 +29,16 @@ export const COLUMN = {
 
 /** Remove a manager: a Remove key on every row but yours, and the row picked for the confirm. */
 export interface Removing {
-  onPick: (row: StandingRow) => void;
+  onPick: (manager: Removable) => void;
   picked?: string;
 }
+
+/** A row's Remove key, named for a reader with the team it removes. */
+const removeKey = (manager: Removable, removing: Removing) => (
+  <OutlinedKey small label={removeLabel(manager.team)} onClick={() => removing.onPick(manager)}>
+    {WORDS.remove}
+  </OutlinedKey>
+);
 
 /**
  * A league's table (approved/leagues/, What binds 5 to 10 and 20): thin ruled rows, no box. Rank (1 to 3 on the podium's
@@ -63,12 +70,7 @@ export function Standings({
           head: "",
           className: COLUMN.remove,
           headClass: COLUMN.remove,
-          cell: (r) =>
-            !r.mine && (
-              <OutlinedKey small label={removeLabel(r.team)} onClick={() => removing.onPick(r)}>
-                {WORDS.remove}
-              </OutlinedKey>
-            ),
+          cell: (r) => !r.mine && removeKey(r, removing),
         },
       ]
     : [];
@@ -87,8 +89,31 @@ export function Standings({
   );
 }
 
+/**
+ * While the maker removes a manager, the members with no row on the table yet, each by flag and team name with its Remove
+ * key, in the table's columns with no head: every member but the maker before the league's first counted gameweek, then
+ * only a manager new to the game whose first gameweek hasn't counted (spec/08, Private leagues; #1055).
+ */
+export function OffTable({ members, removing }: { members: readonly OffTableMember[]; removing: Removing }) {
+  const blank = () => null;
+  return (
+    <Table
+      own={cx(TABLE, `${TABLE}--lines`, `${TABLE}--removing`)}
+      columns={[
+        column<OffTableMember>("rank", undefined, blank),
+        column<OffTableMember>("move", undefined, blank),
+        column<OffTableMember>("name", undefined, Name, { fullText: (m) => m.team }),
+        column<OffTableMember>("remove", undefined, (m) => removeKey(m, removing)),
+      ]}
+      rows={[...members]}
+      rowKey={(m) => m.managerId}
+      rowClass={(m) => (m.managerId === removing.picked ? "leagues__picked" : undefined)}
+    />
+  );
+}
+
 /** A column with its class on its head and its cells. */
-const column = (key: keyof typeof COLUMN, head: string, cell: Column<StandingRow>["cell"], more: Partial<Column<StandingRow>> = {}): Column<StandingRow> => ({
+const column = <R = StandingRow,>(key: keyof typeof COLUMN, head: string | undefined, cell: Column<R>["cell"], more: Partial<Column<R>> = {}): Column<R> => ({
   key,
   head,
   cell,
@@ -129,7 +154,7 @@ function Rank({ rank }: StandingRow) {
 }
 
 /** Team: the manager's flag first, so the flags line up (plate.md, A flag), then his team's name alone, never his own (spec/08), then your row's chase tag as a filled chip. A long name wraps before it is cut; a row that cuts it holds it whole on hover (the column's `fullText`). */
-function Name(row: StandingRow) {
+function Name(row: OffTableMember & Partial<Pick<StandingRow, "chase">>) {
   return (
     <span className="leagues__name">
       <Flag country={row.country} className="leagues__flag" />

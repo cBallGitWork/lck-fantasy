@@ -4,6 +4,7 @@ import { kdaText } from "../../fixtures/games";
 import { countdownOf, momentIn, weekLine } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
+import { captainTakes } from "../../../convex/squads/buffs";
 import { scoredWeek, type MyPick, type MyWeek } from "../../server/myPoints";
 import { splitName } from "../../server/week";
 import { headFigures, type WeekFigures } from "../../server/weekFigures";
@@ -50,12 +51,13 @@ export function panelOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | n
   const { total, starters, bench } = scoredWeek(week, games);
   const stage = onStage(games);
   const inSeries = (one: MyPick) => one.played.find(({ series }) => series === stage)?.pick;
+  const by = captainTakes(week.buff, week.rules.captainMultiplier);
   const players: PanelPlayer[] = [];
   const rest: RestPlayer[] = [];
   for (const one of [...starters, ...bench.filter(({ counts }) => counts)]) {
     const base: RestPlayer = {
       id: one.id, name: one.name, team: one.pick.teamId, role: RIFT_SLOT_OF[one.pick.role], points: one.points,
-      ...(one.captain && { mark: "C" as const }),
+      ...(one.captain && { mark: "C" as const, by: one.by ?? by }),
       ...(one.captain && one.before !== undefined && one.by !== undefined && { sum: { before: one.before, by: one.by } }),
     };
     const pick = inSeries(one);
@@ -77,6 +79,6 @@ function gamesOf({ games, coachResult }: ShownPick, { picks }: ShownSeries): Omi
   return {
     games: Array.from({ length: count }, (_, i) => games.find(({ game }) => game === i + 1)?.points ?? null),
     ...(live && { liveGame: true, kda: live.player && kdaText(live.player.kda) }),
-    won: coachResult,
+    result: coachResult,
   };
 }

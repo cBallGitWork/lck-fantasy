@@ -280,6 +280,7 @@ test("each refusal says what didn't happen and why; one with no words is logged 
   expect(await refuse({ rule: "nothingToUndo" }, "undo")).toEqual({ refused: "Not undone. Your transfers have changed." });
   expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open 7 Jul 8:45am." });
   expect(await refuse({ rule: "tooManyWrites", kind: "transfers", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not confirmed. Too many tries. Try again Thu 9:00am." });
+  expect(await refuse({ rule: "transfers", problems: [{ rule: "overTeamCap", teamId: "T1", cap: 2, actual: 3 }] })).toEqual({ refused: "Not confirmed. Max 2 from T1." });
   expect(await refuse({ rule: "buff", problems: [{ rule: "alreadyUnlimited" }] }, "play")).toEqual({ refused: "Not played. You can't play that buff this week." });
   const logged = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(await refuse({ rule: "noTransfers" })).toEqual({ refused: FAILED.confirm });

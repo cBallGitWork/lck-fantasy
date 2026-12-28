@@ -107,8 +107,10 @@ Overall shows each manager's place as a LoL ranked tier, Iron to Challenger (Cra
 - The tier comes from the manager's rank on the whole Overall season table, Split 2 included
   (not Legend or Rise), against percentile cut-offs. One tier for the season; split tables have
   none.
-- The cut-offs are data, per competition. Master, Grandmaster and Challenger at beta size are
-  set once sign-ups are known (a late call, Craig, 14 Nov 2026).
+- The cut-offs are data, per competition. However few play, 1st is Challenger, 2nd and 3rd at
+  least Grandmaster, 4th and 5th at least Master (Craig, 28 Dec 2026, after 1st of 50 on staging
+  topped out at Diamond I; the sizes are Claude's pick and his to change). Example: of 50
+  managers, 6th is Emerald III, by the shares below.
 - The tier moves whenever the rank does, when a series turns final
   ([spec/11](11-live-points.md)). No protection: a manager drops a tier as soon as their rank
   does. Example: T1 v Gen.G turns final at 10pm KST; Emerald IV becomes Emerald III.

@@ -7,10 +7,9 @@ import { ROLE_NAME } from "./words";
 import "./RiftBenchRow.css";
 
 /**
- * A bench player's row beside the Rift, and on a phone under it (approved/points/, What binds 20 and 28;
+ * A bench player's row beside the Rift, or under it in a narrow window; on a phone he is a `StarterSlot`, a row as Slots view's (approved/points/, What binds 20 and 28;
  * approved/pick-team/, What binds 23): his order, shirt, role and name, the page's `note` under them and what stands
  * at the row's `end`. A key: `state` frames it, frames it with the swap mark, or lowers it a step, as a slot's.
- * `opens`: a row that opens something under itself (Points' Slots view on a phone), its frame left open at the foot.
  */
 export function RiftBenchRow({
   order,
@@ -22,7 +21,6 @@ export function RiftBenchRow({
   note,
   end,
   state,
-  opens = false,
   onTap,
 }: {
   order: number;
@@ -31,21 +29,18 @@ export function RiftBenchRow({
   /** His id, which his cake goes by (`Cake`). */
   id?: string;
   name: string;
-  /** Beside his role, on his shirt's corner on a phone: an auto-sub's. */
+  /** Beside his role: an auto-sub's. */
   mark?: ReactNode;
   note?: ReactNode;
   end?: ReactNode;
   state?: SlotState;
-  opens?: boolean;
   onTap: () => void;
 }) {
-  const tapped = state === "tapped";
   return (
     <button
       type="button"
-      className={cx("rift-bench-row key-bare", state && `rift-bench-row--${tapped && opens ? "open" : state}`)}
-      aria-pressed={opens ? undefined : tapped}
-      aria-expanded={opens ? tapped : undefined}
+      className={cx("rift-bench-row key-bare", state && `rift-bench-row--${state}`)}
+      aria-pressed={state === "tapped"}
       onClick={onTap}
     >
       <b className="bench-row__order">{order}</b>{" "}

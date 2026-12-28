@@ -15,6 +15,8 @@ export interface TierCutoff {
   tier: TierName;
   division: Division | null;
   topPercent: number;
+  /** The line holds ranks 1 to this many however few play, so a small field still has a Challenger. */
+  atLeast?: number;
 }
 
 /** A tier a rank gives: every one but Unranked. */
@@ -29,10 +31,15 @@ export type Tier = { tier: "unranked" } | RankedTier;
  *  rank exactly on a cut-off can't fall either side by float error. */
 const BASIS_POINTS = 10_000;
 
-/** The ranks a line holds, counting from 1st: a line too thin for one manager holds none, so a
- *  small field has no Challenger until the cut-offs are set for it. */
-function seats(cutoff: TierCutoff, managers: number): number {
-  return Math.floor((Math.round(cutoff.topPercent * 100) * managers) / BASIS_POINTS);
+/** The last rank each line holds, best line first: its share of the field, or its `atLeast` where that
+ *  is more, and never short of the line above it. A line too thin for one manager holds none. */
+function lastRanks(cutoffs: readonly TierCutoff[], managers: number): number[] {
+  let held = 0;
+  return cutoffs.map(({ topPercent, atLeast = 0 }) => {
+    const share = Math.floor((Math.round(topPercent * 100) * managers) / BASIS_POINTS);
+    held = Math.min(managers, Math.max(held, share, atLeast));
+    return held;
+  });
 }
 
 /** Cut-offs run best first, each wider than the last, and the last takes everyone (100%). */
@@ -46,14 +53,16 @@ function checkCutoffs(cutoffs: readonly TierCutoff[]): void {
   if (cutoffs[cutoffs.length - 1]?.topPercent !== 100) throw new Error("The last tier cut-off must be 100%.");
 }
 
-/** The line a rank falls under, and the one just above it (none for the top line). */
-function lineFor(rank: number, managers: number, cutoffs: readonly TierCutoff[]): { line: TierCutoff; above: TierCutoff | undefined } {
+/** The line a rank falls under, the last rank it holds, and the last rank of the lines above it (0 with nobody above). */
+function lineFor(rank: number, managers: number, cutoffs: readonly TierCutoff[]): { line: TierCutoff; lastRank: number; lastAbove: number } {
   checkCutoffs(cutoffs);
   if (!Number.isInteger(rank) || rank < 1 || rank > managers) throw new Error(`Rank ${rank} is not on a table of ${managers}.`);
-  const index = cutoffs.findIndex((cutoff) => rank <= seats(cutoff, managers));
+  const held = lastRanks(cutoffs, managers);
+  const index = held.findIndex((last) => rank <= last);
   const line = cutoffs[index];
-  if (line === undefined) throw new Error(`No tier cut-off holds rank ${rank} of ${managers}.`);
-  return { line, above: cutoffs[index - 1] };
+  const lastRank = held[index];
+  if (line === undefined || lastRank === undefined) throw new Error(`No tier cut-off holds rank ${rank} of ${managers}.`);
+  return { line, lastRank, lastAbove: held[index - 1] ?? 0 };
 }
 
 /** A manager's tier from their rank on the whole Overall season table of `managers` ranked
@@ -95,12 +104,11 @@ export function tierGaps(table: readonly Pick<TableRow, "entryId" | "rank" | "to
   const own = table.find((row) => row.entryId === entryId);
   if (own === undefined) throw new Error(`${entryId} is not in the Overall table.`);
   const managers = table.length;
-  const { line, above } = lineFor(own.rank, managers, cutoffs);
+  const { lastRank, lastAbove } = lineFor(own.rank, managers, cutoffs);
   const tierOf = (row: Pick<TableRow, "rank">) => overallTier(row.rank, managers, cutoffs);
 
-  const lineAbove = above === undefined ? 0 : seats(above, managers);
-  const atLine = table.filter((row) => row.rank <= lineAbove).at(-1);
-  const below = table.find((row) => row.rank > seats(line, managers));
+  const atLine = table.filter((row) => row.rank <= lastAbove).at(-1);
+  const below = table.find((row) => row.rank > lastRank);
   return {
     promote: atLine === undefined ? null : { points: atLine.total - own.total, tier: tierOf(atLine) },
     demote: below === undefined ? null : { points: own.total - below.total, tier: tierOf(below) },

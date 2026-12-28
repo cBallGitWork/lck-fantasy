@@ -274,6 +274,8 @@ export function homeOf(reads: HomeReads): HomeData {
     ...leaguesOf(reads),
     deadline: deadlineOf(reads),
     following: followingOf(reads.following),
+    followsNoOne: reads.following.following.length === 0,
+    requests: reads.following.requests.length,
     managers: managersOn(reads, mine),
     week: weekOf(reads, mine),
   };

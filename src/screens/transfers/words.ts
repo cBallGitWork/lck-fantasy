@@ -19,7 +19,7 @@ export const WORDS = {
   /** After it over the squad on a desk: `Cost to confirm`. */
   toConfirm: "to confirm",
   /** What a sold player's Flex or bench slot takes. */
-  anyRole: "Any role",
+  anyRole: LIST_WORDS.anyRole,
   /** The save bar's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   reset: "Reset",
@@ -85,12 +85,6 @@ export const WORDS = {
 
 /** `Bench 1`: a sold bench place, for a reader. */
 export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
-
-/** `1 · Mid`: a bench player's order and his role. */
-export const benchPlays = (order: number, role: string) => `${order}${DOT}${role}`;
-
-/** `Flex · Top`: the Flex's slot, with the role he plays. */
-export const flexPlays = (flex: string, role: string) => `${flex}${DOT}${role}`;
 
 /** `−6 pts · 1 extra transfer`: a confirm's cost, with what it is for (spec/03). */
 export const costFor = (cost: string, extra: number) => `${cost}${DOT}${plural(extra, "extra transfer")}`;

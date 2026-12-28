@@ -16,7 +16,7 @@ export const WORDS = {
   /** Over the empty seven on a phone, between the splits. */
   squad: "Squad",
   /** What an empty Flex or bench place takes; an empty Flex is named Flex, as Pick Team names the slot. */
-  anyRole: "Any role",
+  anyRole: LIST_WORDS.anyRole,
   players: LIST_WORDS.players,
   /** The bar at the window's foot, for a screen reader. */
   saveLabel: "Save",

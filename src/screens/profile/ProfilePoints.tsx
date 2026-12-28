@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Cake, CaptainMark, Crest, cx, DOT, flexAs, GoLink, lineupTitle, Loading, NONE, PlayerName, pointsOf, SectionHead, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
+import { Cake, CaptainMark, captainHint, Crest, cx, DOT, flexAs, GoLink, Hint, lineupTitle, Loading, NONE, PlayerName, pointsOf, SectionHead, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
 import { cardGo } from "../../paths";
 import { EmptySquad, isBench, ROLE_NAME, RoleIcon, SQUAD_SIZE, type SlotKey } from "../../rift";
 import { buffEffect, captainTimes } from "./buffs";
@@ -59,7 +59,11 @@ function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
         <span className="profile__role-name">{pick.plays ? flexAs(ROLE_NAME[slot], ROLE_NAME[pick.plays]) : ROLE_NAME[slot]}</span>
       </span>
       <ShirtTile team={pick.team} size="slot" played className="profile__tile">
-        {pick.mark && <CaptainMark size="tile" className="profile__c" />}
+        {pick.mark && (
+          <Hint onKey line={captainHint(pick.by ?? times)} className="profile__c-at">
+            <CaptainMark size="tile" className="profile__c" />
+          </Hint>
+        )}
       </ShirtTile>
       <span className="profile__who-line">
         <TeamBar team={pick.team} wide className="profile__bar" />

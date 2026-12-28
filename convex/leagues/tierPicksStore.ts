@@ -98,9 +98,9 @@ export const storeTiers = internalMutation({
       if (kept === null) await ctx.db.insert("deadlineTiers", { season, gameweek, entry: id, tier });
       else await ctx.db.patch(kept._id, { tier });
       const captains = await captainsOf(ctx, entry, gameweeks, gameweek);
-      if (captains === null) continue;
-      const buff = await playedBuff(ctx, id, gameweek, settings.buffs);
-      managers.push({ tier, captains, buff: buff?.name ?? null });
+      // With no team he still holds the tier, so he counts in its total, with no Captain and no buff (spec/08).
+      const buff = captains && (await playedBuff(ctx, id, gameweek, settings.buffs));
+      managers.push({ tier, captains: captains ?? [], buff: buff?.name ?? null });
     }
     return managers;
   },
@@ -155,7 +155,7 @@ const lastCountOf = (ctx: QueryCtx, season: Id<"seasons">) =>
     .first();
 
 /** The entry's Captains for the gameweek: one, or two under Double Captain, from the squad standing
- *  then, carried over if unchanged. Null with no team saved for the split (spec/03), who counts in no row. */
+ *  then, carried over if unchanged. Null with no team saved for the split (spec/03). */
 export async function captainsOf(ctx: QueryCtx, entry: Doc<"entries">, gameweeks: readonly Doc<"gameweeks">[], gameweek: number): Promise<Pick[] | null> {
   const week = await storedWeek(ctx, entry._id, gameweeks, gameweek);
   if (week === null) {

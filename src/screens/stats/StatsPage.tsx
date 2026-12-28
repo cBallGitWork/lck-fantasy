@@ -8,6 +8,7 @@ import {
   cx,
   type DeadlineAt,
   Empty,
+  Flag,
   GoLink,
   ArrowLink,
   money,
@@ -414,7 +415,7 @@ function Worded({ after, children }: { after?: string; children: ReactNode }) {
 }
 
 /**
- * A player or coach (What binds 5 and 18): his team's bar, its crest, the code, then his name in the display face,
+ * A player or coach (What binds 5 and 18): an LEC player's flag first (spec/16, Flags), his team's bar, its crest, the code, then his name in the display face,
  * as the shared name in a line with the crest this list alone has between them; all of it opens his card, read as
  * `T1 Faker`, the crest unread beside its code. He is said yours to a reader. Then the phone's key, which opens the
  * row in place.
@@ -423,6 +424,7 @@ function Who({ row, open, onOpen }: { row: Ranked; open: boolean; onOpen: () => 
   return (
     <>
       <GoLink go={cardGo(row.id, row.role === "coach")} className="stats__name hover-line hit-target">
+        {row.nationality !== undefined && <Flag country={row.nationality} className="stats__flag" />}
         <span className="stats__team-bar">
           <TeamBar team={row.team} wide />
         </span>

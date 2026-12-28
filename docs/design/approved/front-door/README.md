@@ -75,7 +75,7 @@ Changed by the reskin:
 
 None: on this one the spec stands, and the build follows it, not the picture.
 
-- **spec/16, Flags**: an LEC player's flag shows by his name in the player list (the Transfers list, the Stats table and the pop-up are named). The LEC picture's list has no flag.
+- **spec/16, Flags**: an LEC player's flag shows by his name in the player list (the Transfers list, the Stats table and the pop-up are named). The LEC picture's list has no flag; the built list, Transfers' own, shows it (#510).
 
 ## Controls
 

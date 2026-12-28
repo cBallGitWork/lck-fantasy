@@ -653,11 +653,10 @@
   }
   .home__name {
     gap: var(--s-3);
-    font-size: var(--size-mark);
-  }
-  .home__name--long,
-  .home__name--longer {
     font-size: var(--size-head);
+  }
+  .home__name--longer {
+    font-size: var(--size-lead);
   }
   .home__name .home__badge {
     width: var(--m-home-badge-phone);
@@ -723,13 +722,26 @@
   }
   .home__due {
     gap: var(--s-3);
-    padding-top: var(--s-4);
+    padding-top: var(--s-2);
   }
   .home__due b {
-    font-size: var(--size-head);
+    font-size: var(--size-lead);
   }
   .home__count-box {
-    margin: var(--s-3) 0 var(--s-4);
+    margin: var(--s-3) 0;
+  }
+  .home__count,
+  .home__count--long {
+    font-size: var(--m-head-figure-phone);
+  }
+  .home__count small,
+  .home__count--long small {
+    font-size: var(--size-body);
+  }
+  /* The backdrop ends with the countdown's box, clear of the row under it. */
+  .home__count-box:not(.home__count-box--over) .home__backdrop {
+    top: calc(-1 * var(--s-3));
+    height: calc(100% + 2 * var(--s-3));
   }
   .home__figures {
     border-top: var(--m-rule) solid var(--rule);

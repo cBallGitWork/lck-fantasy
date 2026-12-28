@@ -4,8 +4,10 @@ import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { SIM_SETTING } from "../admin/clock";
 import { api, internal } from "../_generated/api";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import type { Pick } from "../squads/squad";
 import { LCK } from "../world/season.fixture";
 import { dropKeptSettings } from "./gameweek.setup";
+import { shownPick } from "./seasonSchedule";
 import { SQUAD_PRICE, world } from "./pointsStore.fixture";
 
 const START = OE_GAME_1.startedAt;
@@ -118,4 +120,13 @@ test("an academy player is marked, for Teams' academy column (spec/12, Teams)", 
   const bro = (await t.query(api.gameweeks.seasonSchedule.teamRosters, LCK)).find((one) => one.team === "BRO")!.picks;
   expect(bro).toContainEqual({ id: "Academic", teamId: "BRO", role: "top", won: 5_000_000, name: "Academic", academy: true });
   expect(bro.find((pick) => pick.id === "Morgan")).not.toHaveProperty("academy");
+});
+
+test("an LEC player carries his nationality from the rosters file before his first game is stored; an LCK player and a coach carry none (spec/16, Flags)", async () => {
+  const { t } = await world();
+  const lec = { competition: "LEC", year: 2027 };
+  const shown = (names: { competition: string; year: number }, pick: Pick) => t.run((ctx) => shownPick(ctx, names, pick));
+  expect(await shown(lec, { id: "Caps", teamId: "G2", role: "mid" })).toEqual({ name: "Caps", nationality: "Denmark" });
+  expect(await shown(lec, { id: "G2", teamId: "G2", role: "coach" })).not.toHaveProperty("nationality");
+  expect(await shown(LCK, { id: "Faker", teamId: "T1", role: "mid" })).toEqual({ name: "Faker" });
 });

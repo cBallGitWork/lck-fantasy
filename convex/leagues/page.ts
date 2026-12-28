@@ -20,7 +20,8 @@ import {
   removeFromPrivateLeagueFor,
   renamePrivateLeagueFor,
 } from "./privateLeagues";
-import { leaguesWithSizes } from "./rows";
+import { builtTable, leaguesWithSizes, membersOf } from "./rows";
+import { tabKey } from "./tabs";
 import type { WrongCode } from "./wrongCodes";
 
 /** Why a page call was refused: a league action's reasons, or no team in the season to act for. */
@@ -100,6 +101,45 @@ export const myLeagues = query({
       gameweek: { number: current, deadlinePassed: deadlinePassed(gameweekIn(gameweeks, season._id, current).deadline, at) },
       startChoices: startGameweekChoices(gameweeks, at).map(({ number, deadline }) => ({ gameweek: number, deadline })),
     };
+  },
+});
+
+/** A member a league's maker may remove who has no row on the table shown. */
+export interface OffTable {
+  entry: Id<"entries">;
+  teamName: string;
+  country: string;
+}
+
+/**
+ * The members of a private league with no row on its table on `split`'s tab, the season's when not given, by team name:
+ * every member before the table has its first counted gameweek, then only a manager new to the game whose first gameweek
+ * hasn't counted. Read for the maker alone, so Remove a manager reaches them too (spec/08, Private leagues: the maker
+ * removes a manager, with no condition); anyone else, or a league that isn't private, gets none.
+ */
+export const membersOffTable = query({
+  args: { ...seasonArgs, league: v.id("leagues"), split: v.optional(v.number()) },
+  handler: async (ctx, { league: leagueId, split, ...args }): Promise<OffTable[]> => {
+    const mine = await myEntry(ctx, args);
+    const league = await ctx.db.get(leagueId);
+    if (mine === null || league === null || league.kind !== "private" || league.maker !== mine.entry._id) return [];
+    const built = await builtTable(ctx, league._id, tabKey(split, undefined));
+    const onTable = async (entry: Id<"entries">) =>
+      built !== null &&
+      (await ctx.db
+        .query("leagueRows")
+        .withIndex("by_entry", (q) => q.eq("league", league._id).eq("tab", built.tab).eq("build", built.build).eq("entry", entry))
+        .unique()) !== null;
+    const off: OffTable[] = [];
+    for (const { entry: id } of await membersOf(ctx, league._id)) {
+      if (id === mine.entry._id || (await onTable(id))) continue;
+      const entry = await ctx.db.get(id);
+      if (entry === null) throw new Error(`League ${league._id} holds entry ${id}, which isn't stored.`);
+      const manager = await ctx.db.get(entry.manager);
+      if (manager === null) throw new Error(`Entry ${id}'s manager ${entry.manager} isn't stored.`);
+      off.push({ entry: id, teamName: entry.teamName, country: manager.country });
+    }
+    return off.sort((a, b) => a.teamName.localeCompare(b.teamName));
   },
 });
 

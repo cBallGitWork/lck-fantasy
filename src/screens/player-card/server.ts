@@ -1,6 +1,6 @@
 // The server's reads as the player card (#891): his own figures for any priced player, never another's card.
 // Pure, so it is tested without a deployment. The server keeps no past seasons, legal name, photo, K/D/A by
-// series, points by line, results by champion or the week's transfers, so the card leaves them out.
+// series, results by champion or the week's transfers, so the card leaves them out.
 import { pickKey, type Pick as SquadPick } from "../../../convex/squads/squad";
 import { NONE } from "../../parts";
 import { rankedAmong } from "../../rift";

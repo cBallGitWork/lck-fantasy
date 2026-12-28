@@ -6,7 +6,7 @@ import type { Score } from "../text/figures";
 export interface SeasonLine {
   line: string;
   total: number;
-  /** None where the server keeps no points by line. */
+  /** None while a week of his is stored without points by line. */
   points: number | null;
   series?: boolean;
 }

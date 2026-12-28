@@ -1,5 +1,5 @@
 // The server's reads as Compare's two sides (#894): the figures each one's card shows, by the cards' own reader. Pure, so
-// it is tested without a deployment. The server keeps no points by game line, so those read as none.
+// it is tested without a deployment. A line's points read as none while a week of his is stored without them.
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { comingRowsOf, headOf, headsById, playedRowsOf, seasonLinesOf, STRIP } from "../../server/card";
 import type { CardReads } from "../../server/useCard";

@@ -3,7 +3,7 @@ import { coachCardOf } from "../screens/coach-card/server";
 import { captainWeekOf, playerCardOf } from "../screens/player-card/server";
 import { FIGURES, GAMES, MY_WEEK } from "../testing/playedWeek";
 import { headOf, pickAt, placeIn } from "./card";
-import { BDD, CHOVY, FAKER, M, reads, SCHEDULE, STATS, stored, T1_COACH, WEEK, ZEUS } from "./card.fixture";
+import { BDD, CHOVY, FAKER, firstWeekWithoutLinePoints, M, reads, SCHEDULE, STATS, stored, T1_COACH, WEEK, ZEUS } from "./card.fixture";
 import { shownWeek } from "./liveWeek";
 import type { ServerWeek } from "./week";
 
@@ -101,8 +101,18 @@ describe("the player card off the server (#891)", () => {
     expect([fresh.history, fresh.fixtures, fresh.champions]).toEqual([undefined, undefined, undefined]);
   });
 
-  test("the Season panel counts each line, with no points by line the server doesn't keep", () => {
-    expect(card.season.lines.find((line) => line.line === "Kills")).toEqual({ line: "Kills", total: 8, points: null });
+  test("the Season panel counts each line over every game, its points over the games that counted (#1021)", () => {
+    const line = (name: string) => card.season.lines.find((one) => one.line === name);
+    expect([line("Kills"), line("Deaths"), line("Assists")]).toEqual([
+      { line: "Kills", total: 8, points: 7 },
+      { line: "Deaths", total: 2, points: -2 },
+      { line: "Assists", total: 0, points: 0 },
+    ]);
+  });
+
+  test("a week stored before line points were leaves every line's points none, never a part-season", () => {
+    const lines = playerCardOf(reads({ stats: firstWeekWithoutLinePoints(STATS) })).season.lines;
+    expect(lines.map((one) => one.points)).toEqual(lines.map(() => null));
   });
 });
 
@@ -113,6 +123,7 @@ describe("the coach card off the server (#891)", () => {
     expect(card).toMatchObject({ team: "T1", name: "kkOma" });
     expect(card.news).toBeUndefined();
     expect(card.season).toMatchObject({ points: 8, place: 1, field: "1 coaches", games: 5 });
+    expect(card.season.lines.find((line) => line.line === "Most drakes")).toEqual({ line: "Most drakes", total: 2, points: 2 });
     expect(card.season.lines.filter((line) => line.series)).toEqual([
       { line: "Series win", total: 1, points: 3, series: true },
       { line: "Series loss", total: 1, points: -1, series: true },

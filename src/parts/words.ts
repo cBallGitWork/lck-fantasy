@@ -205,6 +205,9 @@ export const PAGE_FAILED = { title: "Page didn't load", line: "If it keeps happe
 /** The link a visitor with an account takes (spec/09, Signing in again). */
 export const LOG_IN = "Log in ›";
 
+/** The one news flag an admin sets, against one of a player's series (spec/12, News; Craig, 28 Dec 2026). */
+export const NOT_STARTING = "Not starting";
+
 /** What the live region says when a save goes through. */
 export const SAVED_NEWS = "Saved";
 

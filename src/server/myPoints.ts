@@ -61,3 +61,18 @@ export function scoredWeek(week: MyWeek, games: ShownWeek): { total: number; sta
     subs,
   };
 }
+
+/** The nine as the week scored them: an auto-sub in the slot he fills, the starter he replaced in his place on the bench (spec/12, Points). */
+export function subbed({ starters, bench, subs }: Pick<ReturnType<typeof scoredWeek>, "starters" | "bench" | "subs">) {
+  type Placed<T> = T & { autoSub?: true };
+  const placed = { starters: starters.map((one): Placed<(typeof starters)[number]> => one), bench: bench.map((one): Placed<MyPick> => one) };
+  for (const sub of subs) {
+    const on = placed.starters.findIndex(({ slot }) => slot === sub.slot);
+    const off = placed.bench.findIndex(({ pick }) => pickKey(pick) === pickKey(sub.in));
+    const [starter, comesOn] = [placed.starters[on], placed.bench[off]];
+    if (starter === undefined || comesOn === undefined) throw new Error(`An auto-sub names no pick of this week's: ${pickKey(sub.in)} for ${sub.slot}.`);
+    placed.starters[on] = { ...comesOn, slot: sub.slot, autoSub: true };
+    placed.bench[off] = { ...starter, autoSub: true };
+  }
+  return placed;
+}

@@ -1,8 +1,8 @@
 // The LCK hub picture's made-up data (docs/design/approved/lck-hub/hub.html), at the preview's moment
 // (src/fixtures/weeks.ts, NOW): Week 3's Saturday, T1 v DK live. Records, sets and form are the
 // series played so far. Rosters are 2026's, a
-// placeholder; the academy and its prices are made up. Headlines are made up and link to Sheep
-// Esports' front page until #116 brings its LCK tag page. Your starters are Home's Week 4 lineup.
+// placeholder; the academy and its prices are made up. No news source is picked, so there are no
+// headlines and the News column hides (Craig, 28 Dec 2026). Your starters are Home's Week 4 lineup.
 
 import { ROSTERS, T1_PRICES_M } from "../../fixtures/rosters";
 import { WEEK3_STANDINGS, type Standing } from "../../fixtures/standings";
@@ -32,8 +32,6 @@ const lck = (team: TeamCode, pricesM?: readonly number[]): TeamRosters => ({ tea
 
 /** Academy players are in the pool like FPL's reserves, at cheap-pick prices; there is no academy coach. */
 const T1_ACADEMY_PRICES = [5.0, 5.0, 5.5, 5.0, 5.0];
-
-const SHEEP = "https://www.sheepesports.com/";
 
 const WEEK3_DATES = "13–17 Jan";
 
@@ -89,16 +87,6 @@ export const LCK_HUB: LckHubData = {
     lck("BRO"),
     lck("BFX"),
   ],
-  news: {
-    source: "Sheep Esports",
-    headlines: [
-      { headline: "T1 win four in a row after their opening loss to GEN", date: "15 Jan", url: SHEEP },
-      { headline: 'Kiin: "Canyon makes the top side easy"', date: "15 Jan", url: SHEEP },
-      { headline: "BNK FEARX bench their jungler for Sunday", date: "14 Jan", url: SHEEP },
-      { headline: "DK's Siwoo leads every top laner in solo kills", date: "14 Jan", url: SHEEP },
-      { headline: "Week 3 preview: T1 v DK on Saturday", date: "12 Jan", url: SHEEP },
-    ],
-    moreUrl: SHEEP,
-  },
+  news: null,
   yours: { stage: 0, week: LINEUP_WEEK, starters: STARTERS },
 };

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { against, AutoSubMark, BenchStrip, captainHint, cx, DOT, Hint, HINTS, LiveMark, NONE, pointsOrNone, SlotRow, StarterSlot, usePhone } from "../../parts";
+import { against, AutoSubMark, BenchStrip, captainHint, cx, DOT, Hint, HINTS, LiveMark, NONE, pointsOrNone, SlotRow, StarterSlot } from "../../parts";
 import { ROLE_NAME, RoleIcon } from "../../rift";
-import { BenchCell } from "./PointsBench";
 import { RowWeek } from "./PointsCard";
 import "./PointsTeam.css";
 import type { PointsPlayer, PointsStarter } from "./types";
@@ -95,30 +94,22 @@ export function Lineup({ title, after, starters, ...team }: TeamProps & { title:
   );
 }
 
-/** The bench on a phone (What binds 15): under its name on the strip, a row a player, his week opening under his own row. */
-function PhoneBench({ bench, open, onOpen }: TeamProps & { bench: PointsPlayer[] }) {
-  return (
-    <BenchStrip>
-      <div className="points__bench-cells">
-        {bench.map((p, i) => (
-          <div key={p.name} className="points__bench-one">
-            <BenchCell player={p} order={i + 1} tapped={p.name === open} onTap={onOpen} opens />
-            {p.name === open && <RowWeek player={p} />}
-          </div>
-        ))}
-      </div>
-    </BenchStrip>
-  );
+/** A bench player's slot, his order by his role. */
+function BenchSlot({ player: p, order, inPlace = true, ...team }: TeamProps & { player: PointsPlayer; order: number; inPlace?: boolean }) {
+  const slot = slotOf(p, team);
+  return <StarterSlot {...slot} opens={inPlace ? slot.opens : undefined} icon={<RoleIcon role={p.role} solid unread />} role={<>{ROLE_NAME[p.role]}{subMark(p)}</>} benchOrder={order} />;
 }
 
-/** The bench, one thin row on the strip under the lineup (What binds 6): each in his order, his points at the row's end. */
+/** Rift view's bench on a phone (What binds 22): Slots view's rows, the tapped one framed, his week under the Rift and not under his row. */
+export const RiftBenchSlots = ({ bench, ...team }: TeamProps & { bench: readonly PointsPlayer[] }) => bench.map((p, i) => <BenchSlot key={p.name} player={p} order={i + 1} inPlace={false} {...team} />);
+
+/** The bench, one thin row on the strip under the lineup (What binds 6): each in his order, his points at the row's end; on a phone rows as the starters', his week opening under his own (What binds 15). */
 export function Bench({ bench, ...team }: TeamProps & { bench: PointsPlayer[] }) {
-  if (usePhone()) return <PhoneBench bench={bench} {...team} />;
   return (
     <BenchStrip>
       {bench.map((p, i) => (
         <div key={p.name} className={cx("points__slot", p.name === team.shown && "points__slot--tapped")}>
-          <StarterSlot {...slotOf(p, team)} icon={<RoleIcon role={p.role} solid unread />} role={<>{ROLE_NAME[p.role]}{subMark(p)}</>} benchOrder={i + 1} />
+          <BenchSlot player={p} order={i + 1} {...team} />
           {p.name === team.open && <RowWeek player={p} />}
         </div>
       ))}

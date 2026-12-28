@@ -32,12 +32,19 @@ test("on a phone the band and the bench's name run past the page's own sides, wh
   expect(cssRule(phone, ".slot-row__slots,\n  .slot-bench")).toContain("display: block;");
 });
 
-// Transfers' is a list on a desk (Craig, 26 Dec 2026).
-test.each(["/?state=idle", "/pick-team?state=slots", "/create-team"])("%s draws its lineup with the shared row", async (path) => {
+// Transfers' and Pick your squad's are the list beside their players on a desk (Craig, 26 and 28 Dec 2026).
+test.each(["/?state=idle", "/pick-team?state=slots"])("%s draws its lineup with the shared row", async (path) => {
   const out = await htmlAt(path);
   expect(out.match(/class="slot-row[ "]/g)).toHaveLength(1);
   const row = out.slice(out.indexOf('class="slot-row__slots"'));
   expect(row.indexOf("starter-slot")).toBeGreaterThan(-1);
+});
+
+test.each(["/transfers", "/create-team"])("%s draws its squad with the shared list", async (path) => {
+  const out = await htmlAt(path);
+  expect(out.match(/class="squad-table[ "]/g)).toHaveLength(1);
+  expect(out.match(/class="squad-table__row/g)).toHaveLength(9);
+  expect(out).not.toContain('class="slot-row');
 });
 
 test("no page lays out a row of slots of its own but the profile, whose slots are links (Help's is a drawing of the places)", () => {

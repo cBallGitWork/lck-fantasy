@@ -73,8 +73,8 @@ export interface HelpData {
   coach: CoachTable;
   series: SeriesRules;
   tiers: readonly TierCutoff[];
-  /** The season's weeks and their deadlines, as instants. */
-  deadlines: readonly { week: number; deadline: string }[];
+  /** The season's weeks and their deadlines, as instants; undefined while the server's load. */
+  deadlines: readonly { week: number; deadline: string | number }[] | undefined;
   /** The manager's time zone, as the browser gives it. */
   zone: string;
 }
@@ -153,7 +153,7 @@ export function tierRows(cutoffs: readonly TierCutoff[]): TierRow[] {
 }
 
 /** A deadline as the Time part shows it, a date and a time with no day (plate.md, rule 8): `30 Dec 7:45am`. */
-export function deadlineIn(instant: string, zone: string): { local: string } {
+export function deadlineIn(instant: string | number, zone: string): { local: string } {
   return { local: momentIn(instant, zone, { date: true, dayName: false }) };
 }
 

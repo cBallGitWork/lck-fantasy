@@ -17,6 +17,8 @@ import { MS_PER_HOUR } from "../../shared/time";
 import { SIM_SETTING } from "./clock";
 import { simLoadSteps } from "./simLoad";
 import { KNOCKOUT_RAISE } from "../signIn/store.setup";
+import { EDGES } from "./testManagerEdges";
+import { edgeOf } from "./testManagerRoll";
 import { add, world, type World } from "./testManagerStore.setup";
 
 /** How many of the next weeks decided name a Captain who isn't in the squad, so the lineup's save is refused. */
@@ -268,7 +270,9 @@ describe("test managers inside Convex's limits on the real 2026 season", () => {
     }));
     expect(pages.length).toBeGreaterThanOrEqual(toMake.length);
     expect(pages.filter((job) => job.state.kind !== "success")).toEqual([]);
-    expect(saved).toHaveLength(MANAGERS * toMake.length);
-    expect(alerts.filter((alert) => alert.kind === "testManagerRefused")).toEqual([]);
+    // Test manager 15 goes quiet from gameweek 3: he saves none of them; 16 to 19 play their edges.
+    expect(edgeOf(15, EDGES.cycle)).toBe("goneQuiet");
+    expect(saved).toHaveLength((MANAGERS - 1) * toMake.length);
+    expect(alerts.filter((alert) => alert.kind === "testManagerRefused" || alert.kind === "ruleBreakAllowed")).toEqual([]);
   }, 600_000);
 });

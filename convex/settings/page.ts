@@ -14,8 +14,8 @@ import { refuse } from "../refusal";
 import { entryOf, managerOf, signedInAccount } from "../signIn/store";
 import type { WriteRefusal } from "../signIn/writeLimits";
 import { findSeason, seasonArgs } from "../world/season";
-import { deleteRowsOf, eraseAccount, eraseEntry } from "./deleting";
 import { teamCodesOf } from "../world/teams";
+import { deleteRowsOf, eraseAccount, eraseEntry } from "./deleting";
 
 /** Why a Save was refused, for the page to say: nobody signed in or no team in the season, a team name sign-up
  *  wouldn't take, a zone that doesn't exist, a favourite team or country past its lock, or the write limit. */
@@ -63,7 +63,8 @@ async function otherTeamsOf(ctx: QueryCtx, entries: readonly Doc<"entries">[], s
  * The Settings page's data: what the manager has saved (the team name, favourite team by its code, country, the zone
  * picked or null for the browser's, the two emails), whether favourite team and country are locked, the season's cap
  * on the team name, the next deadline (null once every one has passed), the account's email and provider, and the
- * manager's teams in other regions, and what the Delete sheet lists (./deleting.ts). Null when nobody is signed in or they have no team in the season.
+ * manager's teams in other regions, and what the Delete sheet lists (./deleting.ts). Null when nobody is signed in or
+ * they have no team in the season.
  */
 export const mySettings = query({
   args: seasonArgs,

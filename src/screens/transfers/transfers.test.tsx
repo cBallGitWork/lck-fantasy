@@ -52,8 +52,8 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
     expect(out).not.toMatch(/[\uac00-\ud7a3]/);
   });
 
-  test("the money over the squad: Bank, Free transfers and Cost to confirm, all ink, then the buffs", () => {
-    expectInOrder(out, ["Bank₩5.5m", "Free transfers0", "Cost to confirm−6 pts", "Buffs", "Remake", "Top"]);
+  test("the money over the squad: Budget, Free transfers and Cost to confirm, all ink, then the buffs", () => {
+    expectInOrder(out, ["Budget₩5.5m", "Free transfers0", "Cost to confirm−6 pts", "Buffs", "Remake", "Top"]);
     expect(between(page, "transfers__money", "transfers__squad")).not.toMatch(/rise|fall|transfers__over/);
   });
 
@@ -134,7 +134,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
   });
 
   test("the bank has his price back, and the foot says he is going for nobody yet: its key and Choose both lead to the list", () => {
-    expectInOrder(out, ["Bank₩12.0m", "Free transfers0", "Cost to confirm0"]);
+    expectInOrder(out, ["Budget₩12.0m", "Free transfers0", "Cost to confirm0"]);
     expectInOrder(out, ["Choose a player ›", "Not confirmed", "DK Siwoo→Choose", "Reset"]);
     expect(out).not.toMatch(/Review \d/);
   });
@@ -265,7 +265,7 @@ test("past three swaps the foot's band counts them, with the money, and opens on
   const plan = { sold: { top: null, jng: null, mid: null, bot: null }, replacing: "bot" as const };
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={plan} />);
   expect(page).toMatch(/<div id="([^"]+)" hidden="" class="transfers__tray">.*aria-expanded="false" aria-controls="\1"/s);
-  expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={plan} />), ["Not confirmed · 4", "Bank", "Choose 4 players ›"]);
+  expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={plan} />), ["Not confirmed · 4", "Budget", "Choose 4 players ›"]);
   expect(page).not.toContain("save-bar__waiting");
 });
 
@@ -295,18 +295,18 @@ describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
       "KRX Hype₩5.5m",
       "Free transfers used0",
       "Cost−12 pts · 2 extra transfers",
-      "Bank₩0.5m → ₩5.0m",
+      "Budget₩0.5m → ₩5.0m",
       "Deadline Wed 7:45am",
       "Back",
       "Confirm",
     ]);
   });
 
-  test("its Bank goes from the bank before the round to the bank after it: a ₩9.0m player sold for an ₩8.0m one adds ₩1.0m", () => {
+  test("its Budget goes from the bank before the round to the bank after it: a ₩9.0m player sold for an ₩8.0m one adds ₩1.0m", () => {
     const squad = TRANSFERS_PICTURE.squad.map((p) => (p.slot === "flex" ? { ...p, priceWon: mToWon(9) } : p));
     const plan = { sold: { flex: { ...named("Kingen"), priceWon: mToWon(8) } }, replacing: null };
     const out = text(<TransfersPage {...TRANSFERS_PICTURE} squad={squad} initialPlan={plan} reviewing />);
-    expect(out).toContain("Bank₩0.5m → ₩1.5m");
+    expect(out).toContain("Budget₩0.5m → ₩1.5m");
   });
 
   test("its deadline is the Deadline part, and it stands off the page", () => {
@@ -329,7 +329,7 @@ describe("before any change", () => {
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={EMPTY_PLAN} />);
 
   test("no cost, the bank as it stands, no card, Review and confirm off, Reset grey, and the foot leads to what the week has confirmed (What binds 7)", () => {
-    expectInOrder(out, ["Bank₩0.5m", "Free transfers0", "Cost to confirm0", "Players", "Confirmed", "Confirmed · 3 transfers · −6 pts", "Review and confirm ›", "Reset"]);
+    expectInOrder(out, ["Budget₩0.5m", "Free transfers0", "Cost to confirm0", "Players", "Confirmed", "Confirmed · 3 transfers · −6 pts", "Review and confirm ›", "Reset"]);
     expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
     expect(page).not.toContain('class="transfers__card"');
     expect(out).not.toContain(WORDS.notConfirmed);
@@ -354,7 +354,7 @@ describe("once Siwoo → Kingen is confirmed (#215)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} squad={after.squad} rules={after.rules} confirms={[confirm, ...confirms]} initialPlan={EMPTY_PLAN} />);
 
   test("the squad has Kingen, the bank is the new one, and nothing is left to review", () => {
-    expectInOrder(out, ["Bank₩5.5m", "Free transfers0", "Cost to confirm0", "Flex · TopNS Kingen", "Confirmed · 4 transfers"]);
+    expectInOrder(out, ["Budget₩5.5m", "Free transfers0", "Cost to confirm0", "Flex · TopNS Kingen", "Confirmed · 4 transfers"]);
     expect(out).not.toContain("DK Siwoo₩");
   });
 
@@ -541,14 +541,14 @@ describe("the buffs (spec/06; What binds 20 and 21)", () => {
     expect(free).toContain("Old squad backWeek 5");
   });
 
-  test("Limitless on, in the made-up week: over the budget and the cap, Review and confirm is live, the confirms before it have no Undo, and the sheet's Bank is No limit", async () => {
+  test("Limitless on, in the made-up week: over the budget and the cap, Review and confirm is live, the confirms before it have no Undo, and the sheet's Budget is No limit", async () => {
     const on = await htmlAt(`${PATHS.transfers}?state=limitless`);
-    expect(on).toMatch(/Bank<\/dt><dd><b class="num">No limit/);
+    expect(on).toMatch(/Budget<\/dt><dd><b class="num">No limit/);
     expect(on).toContain("Review 4 transfers ›");
     expect(on).not.toContain("The next buy costs");
     expect(on).toContain("Confirmed");
     expect(on).not.toContain("transfers__undo");
-    expect(await htmlAt(`${PATHS.transfers}?state=limitless-confirm`)).toMatch(/Bank<\/dt><dd>(?:<b class="num">|)No limit.*Confirm/s);
+    expect(await htmlAt(`${PATHS.transfers}?state=limitless-confirm`)).toMatch(/Budget<\/dt><dd>(?:<b class="num">|)No limit.*Confirm/s);
     // Remake stands alone until it goes live (What binds 20).
     expect(await htmlAt(PATHS.transfers)).not.toContain("Limitless");
   });

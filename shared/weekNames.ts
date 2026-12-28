@@ -2,7 +2,7 @@
 // for the pages (src/parts/words.ts, which reads the site's season) and the server's admin alerts alike.
 
 /** What a season says of its splits: their names, and each gameweek's. */
-export type SeasonSplits = { splits: readonly { number: number; name: string }[]; gameweeks: readonly { number: number; split: number }[] };
+export type SeasonSplits = { splits: readonly { number: number; name: string; closedTest?: boolean }[]; gameweeks: readonly { number: number; split: number }[] };
 
 /** A gameweek's number as a player reads it: each split starts at Week 1 again, where the season counts on. One the season doesn't list keeps its own. */
 export function weekNo(week: number, { gameweeks }: Pick<SeasonSplits, "gameweeks">): number {

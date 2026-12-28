@@ -1,6 +1,8 @@
 // @vitest-environment node
 // The Leagues page on a deployment: its list and tables read from the server (spec/08, The Leagues page).
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { getFunctionName, type FunctionReference } from "convex/server";
+import type { OffTable } from "../../../convex/leagues/page";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
 import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
@@ -9,12 +11,19 @@ import { LEAGUE_NAME_MAX, SCORING_WEEKS } from "./fixtures";
 import { CreateSheet } from "./Sheets";
 import { chaseText, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown>, captains: undefined as unknown, mutation: vi.fn(async (): Promise<unknown> => null) }));
+const server = vi.hoisted(() => ({
+  mine: undefined as unknown,
+  tables: {} as Record<string, unknown>,
+  captains: undefined as unknown,
+  offTable: [] as OffTable[],
+  mutation: vi.fn(async (): Promise<unknown> => null),
+}));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
-  useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
+  useQuery: (query: FunctionReference<"query">, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
     if (args === "skip") return undefined;
     if (args.entries !== undefined) return server.captains;
+    if (getFunctionName(query) === "leagues/page:membersOffTable") return server.offTable;
     return args.league === undefined ? server.mine : paged(server.tables[args.league]);
   },
   useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, paged(server.tables[args.league])])),
@@ -69,6 +78,7 @@ const PUB: Standings = {
 beforeEach(() => {
   signedIn.value = true;
   server.captains = undefined;
+  server.offTable = [];
   server.mine = {
     leagues: [
       { id: "overall", kind: "overall", size: 3 },

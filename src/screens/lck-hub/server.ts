@@ -4,6 +4,7 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { REGION, REGION_SEASON } from "../../../shared/region";
+import { pageScore } from "../../../shared/sameSeries";
 import { academyOf } from "../../fixtures/competition";
 import type { Doubt, HomeIdleData } from "../home/types";
 import { momentIn, weekOfSeason } from "../../parts";
@@ -27,10 +28,7 @@ const lengthOf = (score: readonly number[]) => 2 * Math.max(...score) - 1;
 export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "listed">): Row[] {
   const at = ({ teams, startsAt }: ScheduleSeries | (typeof listed)[number]) => ({ teams, startedAt: startsAt });
   const stored = series.map((one): Row => ({ ...one, bestOf: listed.find((other) => isSame(at(one), at(other)))?.bestOf ?? (one.score ? lengthOf(one.score) : undefined) }));
-  const pageOnly = listed.filter((one) => !series.some((other) => isSame(at(one), at(other)))).map(({ wins, over, ...one }): Row => {
-    const [home, away] = wins ?? [];
-    return { ...one, score: over && home !== undefined && away !== undefined && home !== away ? [home, away] : null };
-  });
+  const pageOnly = listed.filter((one) => !series.some((other) => isSame(at(one), at(other)))).map(({ wins, over, ...one }): Row => ({ ...one, score: pageScore({ wins, over }) }));
   return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
 }
 

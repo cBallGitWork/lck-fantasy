@@ -1,4 +1,4 @@
-import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, ordinal, orNone, OutlinedKey, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
+import { CaptainState, flexAs, FootPlayer, ArrowLink, money, NONE, ordinal, orNone, OutlinedKey, pct, pointsOf, pointsOrNone, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, ROLE_NAME } from "../../rift";
 import type { PickPlayer, PickStats } from "./fixtures";
@@ -57,7 +57,7 @@ export function PlayerFoot({ state, player: p, dispatch }: CardProps) {
  */
 function CardKeys({ state, player: p, dispatch }: CardProps) {
   const slot = slotOf(state.draft, p.id);
-  const full = <LinkGo go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</LinkGo>;
+  const full = <ArrowLink go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</ArrowLink>;
   if (p.role === "coach" || slot === undefined || isBench(slot)) return full;
   const { captain, secondCaptain, buff } = state.draft;
   const second = buff === DOUBLE_CAPTAIN;

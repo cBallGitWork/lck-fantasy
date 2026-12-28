@@ -21,7 +21,7 @@ function SeriesFacts({ s, opens }: { s: PointsSeries; opens?: boolean }) {
     <>
       <span className="points__small">{s.day}</span>
       <Crest team={s.opponent} size="crestCell" />
-      <span className="link-go points__series-go">
+      <span className="arrow-link points__series-go">
         {against([s.opponent])}
         <span className="points__series-mark" aria-hidden="true">
           {" ›"}

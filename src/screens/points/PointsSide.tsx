@@ -1,4 +1,4 @@
-import { type FactKind, FactMark, FoldPanel, Hint, HINTS, LinkGo, ListRow, LiveMark, OverallLine, Panel, pct, PlayerName, pointsOf, score, SeriesMirror, SeriesResult, type SeriesRow, Strip, tierName, weekSeries } from "../../parts";
+import { type FactKind, FactMark, FoldPanel, Hint, HINTS, ArrowLink, ListRow, LiveMark, OverallLine, Panel, pct, PlayerName, pointsOf, score, SeriesMirror, SeriesResult, type SeriesRow, Strip, tierName, weekSeries } from "../../parts";
 import { PATHS } from "../../paths";
 import "./PointsSide.css";
 import type { PointsData, WeekPick } from "./types";
@@ -93,7 +93,7 @@ function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
 /** Leagues, under the tapped player's week (What binds 10): Overall and both tier gaps, then each league with your rank as a plain number and its move on a chip; All leagues › in its head. */
 export function Leagues({ overall, overallSplit, tierGaps, leagues }: Pick<PointsData, "overall" | "overallSplit" | "tierGaps" | "leagues">) {
   return (
-    <Panel band title={WORDS.leagues} go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="points__block points__leagues">
+    <Panel band title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="points__block points__leagues">
       {overall && (
         <div className="points__standing">
           <OverallLine compact standing={overall} split={overallSplit} />

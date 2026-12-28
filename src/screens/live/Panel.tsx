@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { CaptainMark, DOT, gameNo, GoLink, LinkGo, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, VERSUS } from "../../parts";
+import { CaptainMark, DOT, gameNo, GoLink, ArrowLink, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, VERSUS } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { RoleIcon } from "../../rift";
 import { LiveMark } from "./Head";
@@ -83,7 +83,7 @@ function RestRow({ player }: { player: RestPlayer }) {
  * at its top says so (What binds 17).
  */
 export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
-  const points = <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>;
+  const points = <ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>;
   return (
     <aside className="live__panel">
       <section className="live__now">

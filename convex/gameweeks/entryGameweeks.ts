@@ -94,11 +94,11 @@ export const storeGameweekPoints = internalMutation({
   },
 });
 
-/** An entry's season total and each split's, in split order; a split with no stored gameweek is 0. */
 /** One entry's stored row for a gameweek; null until its points are stored. */
 export const entryGameweekOf = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Doc<"entryGameweeks"> | null> =>
   ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).unique();
 
+/** An entry's season total and each split's, in split order; a split with no stored gameweek is 0. */
 export interface EntryTotals {
   season: number;
   splits: { split: number; points: number }[];

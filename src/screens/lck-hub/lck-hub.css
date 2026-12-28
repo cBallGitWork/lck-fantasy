@@ -129,7 +129,7 @@
   flex: 1 0 auto;
   height: var(--m-schedule-bar);
 }
-.lck-hub__tabs .tabs {
+.lck-hub__tabs > [role="tablist"] {
   border-bottom-color: transparent;
 }
 /* The stage: a filled strip, the chosen key underlined, as the region switcher. */

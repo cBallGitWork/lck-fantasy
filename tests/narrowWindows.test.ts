@@ -240,6 +240,69 @@ test("no page scrolls sideways: every route and approved state at 390, each page
   expect(wide).toEqual([]);
 }, 480_000);
 
+/** An iPhone 16's window under Safari's bars. */
+const IPHONE = { width: 393, height: 660 };
+/** The box of the first element `selector` finds, its foot worked out. */
+const boxOf = async (page: Page, selector: string) => {
+  const box = await page.locator(selector).first().boundingBox();
+  if (!box) throw new Error(`${selector} isn't drawn`);
+  return { top: box.y, foot: box.y + box.height };
+};
+
+// Craig, 28 Dec 2026: "on iPhone 16, some of the top elements are way too big on all pages".
+test("AC-916: on an iPhone the top bar is two rows of 44, Stats' Price changes stays under it with a deadline or none, and Home's backdrop ends before Free transfers", async () => {
+  const page = await open(PATHS.stats, IPHONE);
+  const bar = await boxOf(page, ".top-bar");
+  // Two rows a thumb can press, and the rules over and under the pages' own.
+  expect(bar.foot - bar.top).toBeLessThanOrEqual(2 * measure.targetPhone + 3);
+  expect((await boxOf(page, ".stats__changes")).top).toBeGreaterThanOrEqual(bar.foot);
+  await page.evaluate(() => document.querySelector(".stats__scene")?.remove());
+  expect((await boxOf(page, ".stats__changes")).top).toBeGreaterThanOrEqual(bar.foot);
+  expect((await boxOf(page, ".stats__changes")).foot).toBeLessThanOrEqual((await boxOf(page, ".stats__head")).foot);
+  await page.close();
+  const home = await open(PATHS.home, IPHONE);
+  expect((await boxOf(home, ".home__count-box .home__backdrop")).foot).toBeLessThanOrEqual((await boxOf(home, ".home__figures")).top + 1);
+  await home.close();
+}, 60_000);
+
+const stateUrl = (page: string, state: string) => {
+  const found = DEV_STATES.find((s) => s.page === page && s.state === state);
+  if (!found) throw new Error(`no state ${page}/${state}`);
+  return found.url;
+};
+
+// The phone testers' scan, 28 Dec 2026.
+test("AC-917: on a phone Points fits 320, every Remove key and row arrow is on the page and 44 to tap, four stages stay in their cells, and an empty slot's tap brings the player list in", async () => {
+  const points = await open(stateUrl("points", "points"), { width: 320, height: IPHONE.height });
+  expect(await pageWidth(points)).toBe(320);
+  await points.close();
+  for (const [state, keys] of [["remove-pick", ".leagues__c-remove button"], ["league", "td.leagues__go a"]] as const) {
+    const leagues = await open(stateUrl("leagues", state), IPHONE);
+    const boxes = await leagues.locator(keys).evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes.length, state).toBeGreaterThan(0);
+    for (const box of boxes) {
+      expect(box.right, state).toBeLessThanOrEqual(IPHONE.width);
+      expect(Math.min(box.width, box.height), state).toBeGreaterThanOrEqual(measure.targetPhone);
+    }
+    await leagues.close();
+  }
+  const hub = await open(stateUrl("lck-hub", "hub"), IPHONE);
+  const cut = await hub.locator(".lck-hub__stages .view-toggle__key").evaluateAll((keys) => {
+    const strip = keys[0]!.parentElement!;
+    strip.append(keys[0]!.cloneNode(true));
+    const all = [...strip.children] as HTMLElement[];
+    ["LCK Cup", "Road to MSI", "Legend and Rise", "Playoffs"].forEach((name, i) => (all[i]!.textContent = name));
+    return all.filter((key) => key.scrollWidth > key.clientWidth).map((key) => key.textContent);
+  });
+  expect(cut).toEqual([]);
+  await hub.close();
+  const door = await open(stateUrl("front-door", "front"), IPHONE);
+  await door.getByRole("button", { name: /Mid/ }).first().click();
+  await redrawn(door);
+  expect((await boxOf(door, ".pick-team-signed-out__side")).top).toBeLessThan(IPHONE.height / 2);
+  await door.close();
+}, 60_000);
+
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];
   for (const viewport of [{ width: 320, height: 640 }, ZOOMED]) {
@@ -253,3 +316,43 @@ test("every page's top bar fits 320 and 200% zoom", async () => {
   }
   expect(wide).toEqual([]);
 }, 240_000);
+
+/** The LCK's own stages, one more than the approved picture's three. */
+const LCK_STAGES = ["Rounds 1-2", "Road to MSI", "Legend and Rise", "Playoffs"];
+
+test("Schedule's tabs and the LCK's four stages stand clear of each other at every width, whichever stage is chosen", async () => {
+  const hub = DEV_STATES.find((s) => s.page === "lck-hub" && s.state === "hub");
+  if (!hub) throw new Error("Schedule has no approved state");
+  const page = await open(hub.url, { width: 1440, height: 900 });
+  await page.evaluate((names) => {
+    const strip = document.querySelector(".lck-hub__stages .view-toggle");
+    const key = strip?.querySelector(".view-toggle__key:not(.view-toggle__key--on)");
+    if (!strip || !key) throw new Error("Schedule has no stage strip");
+    strip.replaceChildren(
+      ...names.map((name) => {
+        const stage = key.cloneNode() as Element;
+        stage.textContent = name;
+        return stage;
+      }),
+    );
+  }, LCK_STAGES);
+  const faults: string[] = [];
+  for (const width of [measure.narrow, measure.narrow + 1, 1240, 1241, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const chosen of LCK_STAGES.keys()) {
+      const at = await page.evaluate((on) => {
+        document.querySelectorAll(".lck-hub__stages .view-toggle__key").forEach((k, i) => k.classList.toggle("view-toggle__key--on", i === on));
+        const box = (selector: string) => {
+          const all = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+          return { left: Math.min(...all.map((b) => b.left)), right: Math.max(...all.map((b) => b.right)), top: Math.min(...all.map((b) => b.top)), bottom: Math.max(...all.map((b) => b.bottom)) };
+        };
+        const [tabs, stages, main] = [box(".lck-hub__tabs .tabs__tab"), box(".lck-hub__stages .view-toggle__key"), box(".lck-hub__main")];
+        return { clear: stages.left > tabs.right || stages.top >= tabs.bottom, inside: stages.right <= main.right + 1 };
+      }, chosen);
+      if (!at.clear) faults.push(`${LCK_STAGES[chosen]} at ${width}: a stage over a tab`);
+      if (!at.inside) faults.push(`${LCK_STAGES[chosen]} at ${width}: the stages past the page's column`);
+    }
+  }
+  expect(faults).toEqual([]);
+  await page.close();
+}, 60_000);

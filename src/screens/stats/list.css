@@ -56,6 +56,9 @@
   font-size: var(--size-lead);
   line-height: var(--lh-tight);
 }
+.stats__flag {
+  width: var(--m-flag-player);
+}
 .stats__team-bar {
   display: flex;
   flex: none;

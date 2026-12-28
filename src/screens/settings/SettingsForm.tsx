@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { browserZone, knownZones, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce, type SaveOutcome } from "../../parts";
+import { browserZone, knownZones, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAddressTab, useAnnounce, type SaveOutcome } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { REGION } from "../../../shared/region";
 import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
@@ -8,6 +8,7 @@ import {
   changedFields,
   keepTheme,
   keptTheme,
+  TABS,
   type Account,
   type DeleteRow,
   type Deleting,
@@ -91,10 +92,11 @@ export function Settings({
   onSave?: (values: SettingsValues) => Promise<SaveOutcome>;
   /** Rejects when it fails: the page then says so and keeps what isn't saved. */
   onSignOut?: () => void | Promise<void>;
-  onDeleteAccount?: () => void;
-  onDeleteTeam?: () => void;
+  /** Each rejects when it fails: the page then says so, and nothing is deleted. */
+  onDeleteAccount?: () => void | Promise<void>;
+  onDeleteTeam?: () => void | Promise<void>;
 }) {
-  const [tab, setTab] = useState<SettingsTab>(firstTab);
+  const [tab, setTab] = useAddressTab<SettingsTab>(TABS, firstTab);
   const [saved, setSaved] = useState(() => savedAtStart ?? savedHere());
   const announce = useAnnounce();
   const [draft, setDraft] = useState(draftAtStart ?? saved);
@@ -103,6 +105,10 @@ export function Settings({
   const [signingOut, setSigningOut] = useState(signingOutAtStart);
   /** Sign outs that failed, while the toast says so; 0 shows none. */
   const [signOutsFailed, setSignOutsFailed] = useState(0);
+  /** Deletes that failed, while the toast says so; 0 shows none. */
+  const [deletesFailed, setDeletesFailed] = useState(0);
+  /** A delete is on its way: another press sends nothing. */
+  const removing = useRef(false);
   /** Why the last save was refused, said until the draft it was for changes. */
   const [refused, setRefused] = useState<{ draft: SettingsValues; why: string } | null>(null);
   /** A save is on its way: another press sends nothing. */
@@ -135,6 +141,18 @@ export function Settings({
       setSignOutsFailed((failed) => failed + 1);
     } finally {
       letGo.current = false;
+    }
+  };
+  const remove = async (erase: () => void | Promise<void>) => {
+    if (removing.current) return;
+    removing.current = true;
+    try {
+      await erase();
+    } catch (error) {
+      console.error("Delete failed:", error);
+      setDeletesFailed((failed) => failed + 1);
+    } finally {
+      removing.current = false;
     }
   };
   return (
@@ -172,13 +190,14 @@ export function Settings({
           region={region}
           rows={deleteRows}
           onBack={() => setDeleting(null)}
-          onDelete={deleting === "team" ? onDeleteTeam : onDeleteAccount}
+          onDelete={() => void remove(deleting === "team" ? onDeleteTeam : onDeleteAccount)}
           onDownload={download}
         />
       )}
       {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={() => void signOut()} />}
       <LeaveGuard unsaved={unsaved} letGo={letGo} />
       {signOutsFailed > 0 && <Toast message={WORDS.signOutFailed} n={signOutsFailed} onDone={() => setSignOutsFailed(0)} />}
+      {deletesFailed > 0 && <Toast message={WORDS.deleteFailed} n={deletesFailed} onDone={() => setDeletesFailed(0)} />}
     </>
   );
 }

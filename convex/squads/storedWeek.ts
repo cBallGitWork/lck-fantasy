@@ -5,7 +5,7 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { WithoutSystemFields } from "convex/server";
-import { gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
+import { gameweekIn, gameweeksOf, splitStart } from "../gameweeks/gameweek";
 import type { SettledGameweek } from "../world/gameweekSettings";
 import { pickOfPrice, pricedPickKey, pricedPickOf } from "../world/season";
 import { freesTransfers, isLimitless, type Buff, type BuffGameweek, type BuffPlay } from "./buffs";
@@ -48,12 +48,6 @@ type PickRow = WithoutSystemFields<Doc<"picks">>;
 /** The last team an entry saved, an earlier split's too: what a page shows until he picks the split's own. */
 export async function lastTeam(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
   return weekFrom(entry, gameweek, await latestPicks(ctx, entry, gameweek, 1));
-}
-
-/** The first gameweek of `gameweek`'s split. */
-export function splitStart(gameweeks: readonly Doc<"gameweeks">[], gameweek: number): number {
-  const { split } = gameweeks.find((one) => one.number === gameweek)!;
-  return Math.min(...gameweeks.filter((one) => one.split === split).map((one) => one.number));
 }
 
 /** Refused as a data fault unless `entry` can be without a team in `gameweek`: only a split that started

@@ -11,7 +11,7 @@ import type { Doc } from "../_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { refuse } from "../refusal";
-import { deadlinePassed, openGameweek } from "../gameweeks/gameweek";
+import { deadlinePassed, openGameweek, splitStart } from "../gameweeks/gameweek";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { settledGameweeksOf } from "../world/gameweekSettings";
@@ -21,7 +21,7 @@ import { buffProblems, freesTransfers, isLimitless, type BuffProblem } from "./b
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
 import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
-import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, splitStart, startLimitless, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, writeWeek } from "./storedWeek";
+import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, startLimitless, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, writeWeek } from "./storedWeek";
 import { rulesUnder } from "./weekRules";
 import { transfersOpen, type TransferGameweek } from "./transfers";
 import { addToWeekPicks, transfersChange, type PicksWeek } from "./weekPicks";

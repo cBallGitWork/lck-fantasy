@@ -73,7 +73,7 @@ export function PlayerWeek({ player }: { player: ShownPlayer }) {
   const full = cardGo(player.cardId, coach, "points");
   return (
     <section className={cx("points__card points__card--side", !player.counts && "points__card--off")} aria-label={`${player.team} ${player.name}`}>
-      <header className="points__card-head">
+      <header className="band band--card points__card-head">
         <CardWho player={player} />
         <div className="points__sum">
           <CardTotal player={player} />

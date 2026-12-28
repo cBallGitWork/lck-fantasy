@@ -67,8 +67,8 @@ describe("a league you made (league.html)", () => {
     ]);
   });
 
-  test("a table with no split or Remove column takes two-line rows on a narrow window; one with either keeps one line", () => {
-    expect([html(table()), html(table({ startMode: "removing" }))].map((markup) => markup.includes("leagues__table--lines"))).toEqual([true, false]);
+  test("a table with no split column takes two-line rows on a narrow window, while removing a manager too", () => {
+    expect([html(table()), html(table({ startMode: "removing" }))].map((markup) => markup.includes("leagues__table--lines"))).toEqual([true, true]);
   });
 
   test("Copy link and Admin are quiet keys beside the code, not outlined ones", () => {

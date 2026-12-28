@@ -16,6 +16,8 @@ export function useHubView(data: LckHubData, tab?: HubTab): { state: HubState; o
         // From the address as it is now, so two quick presses of › move two weeks.
         search: (now: Record<string, unknown>) => hubSearch(data, nextHub(data, hubFromSearch(data, now, tab), action)),
         replace: true,
+        // Else the router scrolls to the top on each press.
+        resetScroll: false,
       }),
   };
 }

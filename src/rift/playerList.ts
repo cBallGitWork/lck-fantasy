@@ -23,6 +23,8 @@ export interface ListFacts {
   priceWon: number;
   points: number | null;
   ownedPct: number | null;
+  /** An LEC player's country, for his flag; none for a coach or an LCK player (spec/16, Flags). */
+  nationality?: string;
 }
 
 const SORT_VALUE: Record<ListSort, (p: ListFacts) => number | null> = {

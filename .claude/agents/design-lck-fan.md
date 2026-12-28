@@ -47,6 +47,7 @@ the product manager.
 **Verdict:** ready for Craig / fix these first
 1. <what, and where on the picture> — <the change> (<what a fan expects, or the plate.md line it rests on>)
 2. ...
+**Three weakest:** <a, b, c>
 **Craig's calls**
 - <a question only Craig can settle, with the options>, or none
 ```

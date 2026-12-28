@@ -157,6 +157,17 @@
   text-align: right;
   text-decoration: none;
 }
+/* His flag, in the LEC, then his name: the flags line up, a coach's blank keeping their gap (spec/16, Flags). */
+.player-table__named {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.player-table__flag {
+  flex: none;
+  width: var(--m-flag-player);
+}
 /* A name too long for its column goes under his team's code, past the bar, never cut. */
 .player-table__name {
   position: relative;

@@ -19,7 +19,7 @@ not endorse or sponsor this project. Player photos are the LCK's.
 
 **Your team.**
 
-- Team names and banners must not be offensive or pretend to be someone else. We may change or
+- Team names must not be offensive or pretend to be someone else. We may change or
   remove one that is.
 - Your favourite team and country can't be changed after your first deadline.
 

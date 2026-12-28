@@ -184,15 +184,16 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
       "Compare ›",
       ...STRIP,
       ...TABS,
-      "Wed · v HLE", "W 2–1", "12",
-      "G1", "Azir", "· W", "6/1/9", "5",
-      "G2", "Taliyah", "· L", "2/4/5", "2",
-      "G3", "Galio", "· W", "4/0/14", "7",
-      "Sat · v DK", "1–0", "5",
-      "G1", "Orianna", "· W", "5/2/8", "4",
-      "G2", "Sylas", "· 14:20", "1/0/2", "1",
-      // His effective ownership for the week beside the total (spec/12, Series page; Craig, 9 Dec 2026).
+      // His effective ownership for the week beside the total (spec/12, Series page; Craig, 9 Dec 2026), on the week's band.
       "Week 3", "EO 46%", "Captain 17 ×1.5 =", "25",
+      "Wed", "HLE", "W 2–1", "12",
+      "Game", "Champion", "K D A", "Pts",
+      "G1", "W", "Azir", "6/1/9", "5",
+      "G2", "L", "Taliyah", "2/4/5", "2",
+      "G3", "W", "Galio", "4/0/14", "7",
+      "Sat", "DK", "1–0", "5",
+      "G1", "W", "Orianna", "5/2/8", "4",
+      "G2", "Sylas", "14:20", "1/0/2", "1",
       // Craig, 26 Dec 2026: it moved here from Points.
       "Captains averaged", "19",
       ...RAIL,
@@ -208,9 +209,16 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
     expect(markup).toMatch(/<div class="full-card__acts" role="group" aria-label="Actions"><span class="full-card__compare"><a[^>]*>Compare ›<\/a><\/span><\/div>/);
   });
 
-  test("strikes through the game that doesn't count", () => {
-    expect(html(screen)).toMatch(/player-card__dropped"><td[^>]*>G2<\/td><td[^>]*>Taliyah/);
-    expect(html(screen).match(/player-card__dropped/g)).toHaveLength(1);
+  test("draws the game that doesn't count in quiet ink", () => {
+    expect(html(screen)).toMatch(/card-week__dropped"><td[^>]*>G2<\/td>(?:(?!<\/tr>).)*Taliyah/);
+    expect(html(screen).match(/card-week__dropped/g)).toHaveLength(1);
+  });
+
+  test("stands the week on a band and each series on a strip that opens its page", () => {
+    const markup = html(screen);
+    expect(markup).toMatch(/<h2 class="section-head band band--card full-card__title">Week 3/);
+    expect(markup.match(/<h3><a[^>]*class="[^"]*strip card-week__head"/g)).toHaveLength(2);
+    expect(markup.match(/card-week__square--won/g)).toHaveLength(3);
   });
 
   test("says Live once, on the strip, and never Final", () => {
@@ -248,8 +256,10 @@ describe("History lists every series this season, the strip's among them (What b
     const table = history.slice(history.indexOf("LCK Cup 2027"), history.indexOf("Past seasons"));
     expectInOrder(table, ["Week 1", "GEN", "NS", "Week 2", "DNS", "BFX", "W 2–1", "Week 3", "HLE", "W 2–1"]);
     const fixtures = text(<FromPickTeam initialTab="Fixtures" />);
-    expect(fixtures).not.toContain("T1 v KT");
-    expect(fixtures).not.toContain("T1 v BRO");
+    const listed = fixtures.slice(fixtures.indexOf("Your time"), fixtures.indexOf("Owned", fixtures.indexOf("Your time")));
+    expect(listed).toContain("KRX");
+    expect(listed).not.toContain("KT");
+    expect(listed).not.toContain("BRO");
   });
 
   test("a week's total is his own points, every series of the week counted (spec/12: never the Captain's ×1.5)", () => {
@@ -278,9 +288,9 @@ describe("Fixtures, with a news line", () => {
       ...STRIP,
       ...TABS,
       "Week", "Series", "Your time",
-      "5", "Sun · T1 v KRX · Best of 3", "10:30am",
-      "6", "Wed · T1 v DK · Best of 3", "8:00am",
-      "Sat · T1 v HLE · Best of 3", "10:30am",
+      "5", "Sun", "KRX", "Best of 3", "10:30am",
+      "6", "Wed", "DK", "Best of 3", "8:00am",
+      "Sat", "HLE", "Best of 3", "10:30am",
       ...RAIL,
       ...SEASON,
     ]);
@@ -372,12 +382,12 @@ describe("This week before any of his games (Week 4, a later moment)", () => {
   const out = text(screen);
 
   test("lists the week's series with opponent and time, points as —", () => {
-    expectInOrder(out, [...TABS, "Wed · v KT", "10:30am", "—", "Sat · v GEN", "8:00am", "—", "Week 4", "—", "Owned"]);
+    expectInOrder(out, [...TABS, "Week 4", "—", "Wed", "KT", "10:30am", "—", "Sat", "GEN", "8:00am", "—", "Owned"]);
   });
 
   test("shows no games, no score and no Captain line yet", () => {
     const tab = out.slice(out.indexOf("Champions"), out.indexOf("Owned"));
-    expect(tab).toBe("ChampionsWed · v KT 10:30am—Sat · v GEN 8:00am—Week 4—");
+    expect(tab).toMatch(/^ChampionsWeek 4\s*—Wedv\s*KT10:30am—Satv\s*GEN8:00am—$/);
   });
 
   test("fills in game by game: a started series shows its games, the next still —", () => {
@@ -387,7 +397,7 @@ describe("This week before any of his games (Week 4, a later moment)", () => {
     const started = { ...first, state: "live" as const, score: [1, 0] as [number, number], games: [game] };
     const week = { week: 4, series: [started, second], total: 6 };
     const live = text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, thisWeek: week }} initialTab="This week" />);
-    expectInOrder(live, ["Wed · v KT", "1–0", "6", "G1", "Azir", "5/1/7", "6", "Sat · v GEN", "8:00am", "—", "Week 4", "6"]);
+    expectInOrder(live, ["Week 4", "6", "Wed", "KT", "1–0", "6", "G1", "W", "Azir", "5/1/7", "6", "Sat", "GEN", "8:00am", "—"]);
   });
 });
 

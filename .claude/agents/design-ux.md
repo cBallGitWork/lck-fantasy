@@ -47,6 +47,7 @@ Leave whether a feature belongs to the product manager reviewer.
 **Verdict:** ready for Craig / fix these first
 1. <what, and where on the picture> — <the change> (<the plate.md line or rule it breaks>)
 2. ...
+**Three weakest:** <a, b, c>
 **Craig's calls**
 - <anything plate.md doesn't settle, with the options>, or none
 ```

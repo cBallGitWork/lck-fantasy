@@ -8,7 +8,7 @@ import { squadProblems } from "../squads/squad";
 import { storedWeek } from "../squads/storedWeek";
 import { weekTransfers } from "../squads/weekStore.setup";
 import { modules } from "../test.setup";
-import { LCK_2027 } from "../world/season";
+import { academyOf, LCK_2027, pickOfPrice, pricedPickOf } from "../world/season";
 import { SIM_PLAN } from "../world/simSeason";
 import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
@@ -135,6 +135,10 @@ describe("test managers make their week at each deadline (#400)", () => {
     const { t, season } = await signedUp(3);
     await t.run(async (ctx) => {
       for (const row of await ctx.db.query("gameweeks").collect()) if (row.number >= 3) await ctx.db.patch(row._id, { split: 2 });
+      // Split 2 starts on fresh prices (spec/02, Price moves): Split 1's first again, from gameweek 3.
+      for (const row of await ctx.db.query("prices").collect()) {
+        if (row.fromGameweek === 1) await ctx.db.insert("prices", { season: row.season, ...pricedPickOf(pickOfPrice(row)), won: row.won, ...academyOf(row), fromGameweek: 3 });
+      }
     });
     await hourBefore(t, 3);
     expect(await play(t, season)).toEqual({ made: 3, gameweek: 3 });

@@ -194,3 +194,56 @@ test("a player with no same-role opponent raises an admin alert naming the game 
   const messages = (await alerts(t)).map((a) => a.message);
   expect(messages.some((m) => m.startsWith(`Live game ${GAME}:`) && m.includes("(top) has no top"))).toBe(true);
 });
+
+// spec/11-live-points.md, Final: a player is known by his id, not his name; renamed, he keeps his picks (#1049).
+describe("matching live players to the handles their picks use", () => {
+  const CHOVY = 8;
+  /** The first window of game `esportsGameId`, with Chovy's feed name, and his feed id, as given. */
+  function named(name: string, esportsPlayerId?: string, esportsGameId = GAME) {
+    const window = { ...structuredClone(start), esportsGameId };
+    const chovy = window.gameMetadata.redTeamMetadata.participantMetadata.find((p) => p.participantId === CHOVY)!;
+    chovy.summonerName = name;
+    if (esportsPlayerId !== undefined) chovy.esportsPlayerId = esportsPlayerId;
+    return { window, feedId: chovy.esportsPlayerId };
+  }
+  const handleOf = async (t: Test, esportsGameId = GAME) => {
+    const row = await t.run((ctx) => ctx.db.query("liveFrames").withIndex("by_esportsGameId", (q) => q.eq("esportsGameId", esportsGameId)).unique());
+    return row!.reading!.players.find((p) => p.participantId === CHOVY)!.handle;
+  };
+  const unknownAlerts = async (t: Test) => (await alerts(t)).filter(({ kind }) => kind === "unknownLivePlayer");
+
+  test("a trailing space in the feed's name is trimmed: 'GEN Chovy ' is Chovy", async () => {
+    const t = await watched(GAME);
+    await read(t, 0, named("GEN Chovy ").window);
+    expect(await handleOf(t)).toBe("Chovy");
+    expect(await unknownAlerts(t)).toEqual([]);
+  });
+
+  test("a renamed player's new name finds his old handle by his latest name, and his feed id is kept", async () => {
+    const t = await watched(GAME);
+    await t.run((ctx) => ctx.db.insert("players", { handle: "Chovy", oeId: "oe-chovy", name: "ChovyNew" }));
+    const { window, feedId } = named("GEN ChovyNew");
+    await read(t, 0, window);
+    expect(await handleOf(t)).toBe("Chovy");
+    expect((await t.run((ctx) => ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", "Chovy")).unique()))!.feedId).toBe(feedId);
+  });
+
+  test("renamed before his settled stats land, the feed id kept from an earlier game still finds him", async () => {
+    const t = await watched(GAME, "other");
+    await t.run((ctx) => ctx.db.insert("players", { handle: "Chovy", oeId: "oe-chovy" }));
+    const { window, feedId } = named("GEN Chovy");
+    await read(t, 0, window);
+    await read(t, 1, named("GEN ChovyNew", feedId, "other").window, "other");
+    expect(await handleOf(t, "other")).toBe("Chovy");
+    expect(await unknownAlerts(t)).toEqual([]);
+  });
+
+  test("a player on a known team who matches nobody keeps his feed name, and an admin is told", async () => {
+    const t = await watched(GAME);
+    await read(t, 0, named("GEN Nobody").window);
+    expect(await handleOf(t)).toBe("Nobody");
+    const [alert, ...more] = await unknownAlerts(t);
+    expect(more).toEqual([]);
+    expect(alert).toMatchObject({ names: [GAME, "Nobody"], message: expect.stringContaining(`Live game ${GAME}: GEN's mid "GEN Nobody"`) });
+  });
+});

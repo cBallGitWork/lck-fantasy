@@ -4,8 +4,8 @@
 /* A narrow window (What binds 20): a table row is two lines. Rank, the team, the week and the total; under them the
    move, the flag and the Captain as bar, code and name, with no crest, and never the manager's own name (spec/08); on
    your row the chase tag ends the second line; `›` ends the row. The head reads Rank, Team, the week, Total. Overall's tier
-   ends the second line, so its team, Captain and points stay in sight. A table with a split or a Remove column has no
-   picture here: it keeps its one line and scrolls in its own box. */
+   ends the second line, so its team, Captain and points stay in sight. A table with a split has no picture here:
+   it keeps its one line and scrolls in its own box. */
 @media (max-width: 1000px) {
   .leagues__table--lines.leagues__table tr {
     display: grid;
@@ -185,6 +185,43 @@
   }
   .leagues__table--lines.leagues__table .leagues__gap {
     display: flex;
+  }
+  /* While the maker removes a manager, Remove ends the row in the week and total's place, so no key is off the window. */
+  .leagues__table--removing.leagues__table--lines.leagues__table thead tr {
+    grid-template-columns: var(--m-leagues-rank-phone) minmax(0, 1fr);
+  }
+  .leagues__table--removing.leagues__table--lines.leagues__table tbody tr {
+    grid-template-columns: var(--m-leagues-rank-phone) var(--m-leagues-flag-phone) minmax(0, 1fr) auto;
+    grid-template-areas: "rank team team remove" "move flag captain remove";
+  }
+  .leagues__table--removing :is(th, td):is(.leagues__c-week, .leagues__c-total),
+  .leagues__table--removing th.leagues__c-remove {
+    display: none;
+  }
+  .leagues__table--lines td.leagues__c-remove {
+    grid-area: remove;
+    align-self: center;
+  }
+  /* On its way: the team's bar on its line. */
+  .leagues__table--lines td.leagues__c-name > .leagues__skel {
+    grid-area: team;
+    align-self: end;
+  }
+}
+@media (max-width: 600px) {
+  /* 44 to tap (plate.md, Accessibility), reaching back over the total. */
+  .leagues__table--lines .leagues__go a,
+  .leagues__table--removing .leagues__c-remove button {
+    min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
+  }
+  .leagues__table--lines td.leagues__go {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .leagues__table--lines .leagues__go a {
+    flex: none;
+    justify-content: flex-end;
   }
 }
 /* The phone: the tier's crest alone, its name unseen yet still read out, so a Captain's name keeps its line. */

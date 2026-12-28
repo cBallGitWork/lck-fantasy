@@ -52,7 +52,7 @@ function WhenAndWho({ s }: { s: StripSeries }) {
 
 /**
  * A card's series strip (approved/player-card/, What binds 6): the last 3 with his points (`Live` while live), then the
- * next 3 with their length written out where it is known, two halves under their heads with a heavy upright rule between. A cell is three
+ * next 3 with their length written out where it is known, two halves under their heads, each on a strip, with a heavy upright rule between. A cell is three
  * lines, the week and day, `v` with the other side's crest and code, then its figure, and opens its series; the next
  * series is heavy in full ink, the two after it quiet.
  */
@@ -60,7 +60,7 @@ export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: 
   return (
     <div className="series-strip">
       <section className="series-strip__half">
-        <h3 className="series-strip__head">{CARD_WORDS.last3}</h3>
+        <h3 className="strip series-strip__head">{CARD_WORDS.last3}</h3>
         <div className="series-strip__cells">
           {past.map((s) => (
             <GoLink key={cellKey(s)} go={seriesGo(s.id)} className="series-strip__cell">
@@ -74,7 +74,7 @@ export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: 
         </div>
       </section>
       <section className="series-strip__half">
-        <h3 className="series-strip__head">{CARD_WORDS.next3}</h3>
+        <h3 className="strip series-strip__head">{CARD_WORDS.next3}</h3>
         <div className="series-strip__cells">
           {next.map((s, i) => (
             <GoLink key={cellKey(s)} go={seriesGo(s.id)} className={cx("series-strip__cell", i === 0 ? "series-strip__cell--first" : "series-strip__cell--later")}>

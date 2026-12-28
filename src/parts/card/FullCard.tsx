@@ -61,7 +61,7 @@ export function FullCard<T extends string>({
           role={role}
           price={money(card.priceM)}
           move={move ? { up: move > 0, amount: money(Math.abs(move)) } : undefined}
-          full={{ legalName: card.legalName }}
+          full={{ legalName: card.legalName, nationality: card.nationality }}
         />
         <div className="full-card__hero">
           <Backdrop className="full-card__backdrop" />

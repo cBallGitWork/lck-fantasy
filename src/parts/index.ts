@@ -6,7 +6,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@fontsource-variable/unbounded";
 import "../theme/base.css";
 export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange, useFocusOnceLoaded } from "./frame/AppFrame";
-export { BuffCard, type BuffState } from "./display/BuffCard";
+export { BuffCard, type BuffState, type TransferBuff } from "./display/BuffCard";
 export { BuffKey } from "./display/BuffKey";
 export { BuffIcon } from "./display/BuffIcon";
 export { FactMark, type FactKind } from "./display/FactMark";
@@ -105,6 +105,7 @@ export { SectionHead } from "./frame/SectionHead";
 export { SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesResult";
 export { CardFixtures } from "./card/CardFixtures";
 export { CardHistory } from "./card/CardHistory";
+export { CardGames, CardWeek, CardWeekSeries } from "./card/CardWeek";
 export { FullCard } from "./card/FullCard";
 export type { CardFacts, CardFixture, CardSeasons, CardSeries, SeasonLine } from "./card/types";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
@@ -126,7 +127,10 @@ export {
   against,
   askBuff,
   BACK,
+  ALREADY_UNLIMITED,
   BUFF_KEYS,
+  buffOn,
+  squadBack,
   captainHint,
   CARD_EMPTY_TAB,
   COACH_LINES,

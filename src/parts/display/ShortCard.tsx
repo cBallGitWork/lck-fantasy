@@ -3,6 +3,7 @@ import { cx } from "../util/cx";
 import { moveWords, VERSUS } from "../words";
 import { Cake } from "./Cake";
 import { Crest } from "./Crest";
+import { Flag } from "./Flag";
 import { NewsStrip, type PlayerNews } from "./NewsStrip";
 import { ShirtTile } from "./ShirtTile";
 import "./ShortCard.css";
@@ -92,7 +93,8 @@ export function ShortCard({
  * A card's headline, the short card's and the full card's (approved/player-card/, What binds 2): his shirt on its
  * tile, the team's bar, code and name, the crest and his role, his price and its last move on the chip. `full` is the
  * full card's: his name the page's own heading and never stepped down, the crest at 26 (spec/13), his legal name past
- * a thin rule after his role; on a phone a smaller tile and no name, which the sheet's pinned top row carries.
+ * a thin rule after his role, and an LEC player's flag after his name (spec/16, Flags; never on the short card); on a phone a
+ * smaller tile and no name, which the sheet's pinned top row carries, his flag with it.
  */
 export function CardHeadline({
   team,
@@ -107,17 +109,18 @@ export function CardHeadline({
   role: string;
   price: string;
   move?: { up: boolean; amount: string };
-  full?: { legalName?: string };
+  full?: { legalName?: string; nationality?: string };
 }) {
   const Name = full ? "h1" : "h2";
   return (
-    <div className={cx("short-card__who", full && "short-card__who--full")}>
+    <div className={cx("short-card__who", full ? "short-card__who--full" : "band band--card")}>
       <ShirtTile team={team} size="card" />
       <div className="short-card__facts">
         <Name className={cx("short-card__name", !full && team.length + name.length > LONG_NAME && "short-card__name--long")}>
           <TeamBar team={team} wide />
           <span className="short-card__team">{team}</span> <span className="short-card__handle">{name}</span>
           <Cake name={name} />
+          {full?.nationality !== undefined && <Flag country={full.nationality} className="short-card__flag" />}
         </Name>
         <p className="short-card__role">
           <Crest team={team} size={full ? "playerCardCrest" : "crestGame"} /> {role}

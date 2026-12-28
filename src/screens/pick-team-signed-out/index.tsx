@@ -5,7 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, weekName, type SaveOutcome } from "../../parts";
+import { browserZone, Empty, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, tabStorage, weekName, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
@@ -17,7 +17,7 @@ import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
-import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
+import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
 import { keptSquad } from "./keptSquad";
 import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
@@ -26,13 +26,15 @@ import { SAVE_NOT_LIVE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
 
-/** The account has a team: its guest squad, favourite team and invite have done their work. */
-const forgetKept = () =>
+/** The account has a team: its guest squad, favourite team, invite and wait for a sign-in have done their work. */
+const forgetKept = () => {
+  keepSigningUp(tabStorage(), false);
   withStorage((storage) => {
     forgetGuestSquad(storage);
     forgetGuestTeam(storage);
     forgetInviteCode(storage);
   }, undefined);
+};
 
 /** The pictures' states, each opened by `?state=` in dev: a squad part-picked, and the page between the splits. */
 const DEV: Record<string, { squad?: typeof PART_SQUAD; newTeam?: true; between?: Pick<FrontDoorBreakProps, "over" | "next"> }> = {
@@ -55,6 +57,7 @@ function useGuest() {
     onSquad: (squad: SavedTeam["squad"]) => withStorage((storage) => keepGuestSquad(storage, COMPETITION_ID, squad), undefined),
     initialFavourite: withStorage(readGuestTeam, null),
     onFavourite: (team: string) => withStorage((storage) => keepGuestTeam(storage, team), undefined),
+    onSigningUp: (waiting: boolean) => keepSigningUp(tabStorage(), waiting),
   };
 }
 
@@ -162,6 +165,8 @@ function ServerFrontDoor() {
       week={weekName(read.gameweek)}
       deadline={{ local: momentIn(read.deadline, browserZone()), countdown: due.countdown }}
       nameMax={read.nameMax}
+      // Back signed in from Save team's sign-in, once the account is known to have no team.
+      signingUp={hasTeam === false && guest.signIn.backFromSignIn === true && isSigningUp(tabStorage())}
       onSave={onSave}
       onJoined={onward}
     />

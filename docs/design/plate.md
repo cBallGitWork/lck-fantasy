@@ -154,6 +154,7 @@ From Home ([approved/home/](approved/home/README.md)):
   On the long pages only: Home, Pick Team, Transfers, Points, Following, a profile, the player and
   coach cards, Live, the league's page, Help, and the landing page's four steps. Stats, Compare, Price changes, Settings, a
   league's table and the front door have none. The two cards' bands are 44 high, their heads 18.
+  A tapped player's head on Points and Pick Team is a band too, his shirt's tile at its edge (Craig, 28 Dec 2026).
 - **Tabs on the band:** Series' two tabs stand on it, the open one underlined in the band's ink.
 - **The strip:** a group inside a section, 28 to 34 high, its label in body type.
 - **A shut section, on a phone:** the week's series on Home, Pick Team and Points is its band alone,
@@ -326,7 +327,11 @@ Every page is drawn at 390 in both regions.
   few pages there are stay in one row with no More.
 - Keys and rows you press are 44 high. A foot bar is one row.
 - Long lists become rows, never a table squeezed down.
-- The head figure keeps the width and the backdrop; it is never shrunk to a stub.
+- The top bar is two rows of 44, the logo's and the pages', with nothing between them (Craig, 28 Dec 2026: on
+  an iPhone 16 the tops were "way too big on all pages"; the pictures' 68 high logo row is gone).
+- The head figure keeps the width and the backdrop; it is never shrunk to a stub. It is 40 at its biggest:
+  Home's countdown, Points' total, your rank on Leagues, Stats' countdown (52 and more in the pictures). A
+  page's name, and your team's on Home, is 22.
 - A whole-screen sheet pins its top row (name, Close).
 - No layout may need a name set vertically: one that does is the wrong layout (Craig, 23 Dec 2026).
 

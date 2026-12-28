@@ -8,7 +8,7 @@ import { WORDS } from "./words";
 export function CoachRoster({ team, rows }: { team: string; rows: RosterRow[] }) {
   return (
     <Table<RosterRow>
-      own="full-card__table coach-card__roster"
+      own="full-card__table full-card__table--strip coach-card__roster"
       label={WORDS.roster}
       rows={rows}
       rowKey={(r) => r.name}

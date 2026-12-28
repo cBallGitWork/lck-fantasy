@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { rememberedView, VIEW_KEYS } from "../../parts";
+import { rememberedView, VIEW_KEYS, type BuffState } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
-import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render";
+import { expectInOrder, hovers, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
 import { changeCount, pickNews, swapIds, type PickAction, type PickState } from "./model";
@@ -14,7 +14,7 @@ import { NONE_TAPPED, playerOf, reduce, RIFT_NONE_TAPPED, run, SLOTS_SWAP, view 
 const roleOf = (id: string) => playerOf(id).role;
 
 /** The buffs, each its name, state and key; what it does is its hover. */
-const BUFFS = ["Buffs", "Double Captain", "Available", "Play"];
+const BUFFS = ["Buffs", "Double Captain", "Available", "Play", "Remake", "Available", "Transfers ›"];
 
 /** The week's series, a column a day: each day, then its series mirrored about their times. */
 const SERIES = ["Week 4 series", "Wed", "HLE8:00amDK", "T110:30amKT", "Thu", "GEN8:00amBRO", "NS10:30amDNS", "Fri", "KRX8:00amBFX", "DK10:30amKT", "Sat", "T18:00amGEN", "HLE10:30amNS", "Sun", "BRO8:00amBFX", "KRX10:30amDNS"];
@@ -215,11 +215,11 @@ test("Slots view, Faker tapped, no changes: the picture's content in its order (
   // Nothing to save: Save is off, and Reset stands grey.
   expect(markup).toMatch(/main-action__key[^"]*"[^>]*disabled/);
   expect(markup).toContain('class="pick-team__reset key-bare hover-line pick-team__reset--idle"');
-  // Pick Team's one buff plays here, with its line as its hover and no count; it doesn't link to Transfers (spec/06).
+  // Double Captain plays here, with its line as its hover and no count; Remake links to Transfers, where it is played (spec/06).
   expect(markup.match(/aria-label="Play /g)).toHaveLength(1);
   expect(hovers(markup)).toContainEqual(["Double Captain", "A second Captain; both score ×2"]);
   expect(out).not.toMatch(/\d left/);
-  expect(markup).not.toMatch(/class="arrow-link[^"]*" href="\/transfers"/);
+  expect(markup.match(/class="buff-card__key"[^>]*href="[^"]*\/transfers"|href="[^"]*\/transfers"[^>]*class="buff-card__key"/g)).toHaveLength(1);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
   // Every series opens its own page.
   expect(markup.match(/class="series-mirror__go"/g)).toHaveLength(10);
@@ -313,7 +313,9 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, 
   ]);
   // The buff's row says it is on, so the bar gives only the count; his series are on his slot, not his card.
   expect(out).toContain("1 changeSave team");
-  expect(out).not.toContain("Double Captain on");
+  // Remake says why it is off; the bar says nothing of the buff.
+  expect(out.match(/Double Captain on/g)).toHaveLength(1);
+  expect(out).toContain("RemakeUnavailable, Double Captain on");
   expect(out).not.toContain("Bo3");
   const markup = html(view(SLOTS_SWAP));
   expect(slotStates(markup)).toEqual({ tapped: 1, swap: 3, lowered: 5 });
@@ -437,6 +439,28 @@ test("each buff is a heading under the Buffs section's, and Play names its buff;
   const page = text(<PickTeamView data={played} state={PICK_TEAM_STATES.slots} dispatch={() => {}} />);
   expectInOrder(page, ["Double Captain", "Played Week 2"]);
   expect(page).not.toContain("Played Week 2Play");
+});
+
+// Craig, 28 Dec 2026: "unavailable chips should still show on the pick team page rather than disappear".
+test("SQ-864: Remake and Limitless always show, saying where each stands; only one free to play links to Transfers, and neither has Play or Cancel here", () => {
+  const does = "What it does";
+  const shown = (state: BuffState, page = PICK_TEAM_STATES.slots) => {
+    const onTransfers = [{ name: "Limitless", effect: "limitless" as const, does, state }];
+    const markup = html(<PickTeamView data={{ ...PICK_TEAM_DATA, onTransfers }} state={page} dispatch={() => {}} />);
+    return plain(markup.slice(markup.indexOf('class="pick-team__buffs"'), markup.indexOf("save-bar")));
+  };
+  expect(shown({ kind: "available" })).toMatch(/Limitless.*Available.*Transfers ›/);
+  for (const [state, words] of [
+    [{ kind: "unavailable", why: "already unlimited" }, "Unavailable, already unlimited"],
+    [{ kind: "played", week: 3 }, "Played Week 3"],
+    [{ kind: "on", then: "old squad back Week 5" }, "On this week, old squad back Week 5"],
+  ] as const) {
+    const row = shown(state).split("Limitless")[1]!;
+    expect(row).toContain(words);
+    expect(row).not.toMatch(/Transfers ›|Play\b|Cancel/);
+  }
+  // Double Captain put on here, before it is saved: one buff a week.
+  expect(shown({ kind: "available" }, run(PICK_TEAM_STATES.slots, { type: "playBuff", buff: "doubleCaptain" }))).toMatch(/Limitless.*Unavailable, Double Captain on/);
 });
 
 test("tapping one bench player then the other swaps bench 1 and 2, as FPL; one buff a week; Reset drops the draft and Save keeps it", () => {

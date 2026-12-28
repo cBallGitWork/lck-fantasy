@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { firstClick, mToWon, SideOver, VIEW_KEYS } from "../../parts";
+import { ALREADY_UNLIMITED, firstClick, mToWon, SideOver, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
-import { BUFFS } from "../../fixtures/week3";
+import { BUFFS, REMAKE } from "../../fixtures/week3";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectDeadlinePart, expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { Buffs } from "./Buffs";
-import { LIMITLESS, PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
+import { LIMITLESS, PICTURE_PLAN, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
 import { confirmTransfers } from "./confirm";
 import { NO_FILTERS } from "./list";
@@ -527,8 +527,8 @@ describe("the buffs (spec/06; What binds 20 and 21)", () => {
     const on = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={[{ ...REMAKE, state: { kind: "on" } }]} />);
     expectInOrder(on, ["Remake", "On this week"]);
     expect(between(on, "Buffs", "Top")).not.toMatch(/Cancel|Play/);
-    const off = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={[{ ...REMAKE, state: { kind: "unavailable", why: WORDS.alreadyUnlimited } }]} />);
-    expect(off).toContain(WORDS.alreadyUnlimited);
+    const off = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={[{ ...REMAKE, state: { kind: "unavailable", why: ALREADY_UNLIMITED } }]} />);
+    expect(off).toContain(ALREADY_UNLIMITED);
     expect(between(off, "Buffs", "Top")).not.toContain("Play");
   });
 

@@ -27,6 +27,15 @@ function stored<Gameweek extends Doc<"gameweeks">>(gameweek: Gameweek | null | u
   return gameweek;
 }
 
+/** A gameweek as far as which split it is in. */
+export type SplitWeek = Pick<Doc<"gameweeks">, "number" | "split">;
+
+/** The first gameweek of `gameweek`'s split. */
+export function splitStart(gameweeks: readonly SplitWeek[], gameweek: number): number {
+  const { split } = gameweeks.find((one) => one.number === gameweek)!;
+  return Math.min(...gameweeks.filter((one) => one.split === split).map((one) => one.number));
+}
+
 /** The gameweek after `gameweek` in its season; null after the season's last. */
 export const nextGameweek = (ctx: QueryCtx, { season, number }: Doc<"gameweeks">): Promise<Doc<"gameweeks"> | null> =>
   findGameweek(ctx, season, number + 1);

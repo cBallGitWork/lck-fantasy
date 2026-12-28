@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, weekName } from "../../parts";
+import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, usePhone, weekName } from "../../parts";
 import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
 import "./LeagueHead.css";
@@ -130,7 +130,7 @@ function LoadingTable({ week, deadlinePassed }: { week: number; deadlinePassed: 
   ];
   return (
     <div role="status" aria-label={WORDS.tableLoading}>
-      <Table columns={columns} rows={Array.from({ length: LOADING_ROWS }, (_, i) => i)} rowKey={String} own={`${TABLE} ${TABLE}--loading`} />
+      <Table columns={columns} rows={Array.from({ length: LOADING_ROWS }, (_, i) => i)} rowKey={String} own={`${TABLE} ${TABLE}--lines ${TABLE}--loading`} />
     </div>
   );
 }
@@ -159,6 +159,8 @@ export function LeagueTable({
 } & TableProps) {
   const [mode, setMode] = useState<MakerMode>(startMode);
   const renaming = mode === "renaming";
+  // On a phone the name being typed has the header to itself.
+  const phone = usePhone();
   const title = renaming ? (
     <RenameField
       name={league.name}
@@ -174,7 +176,7 @@ export function LeagueTable({
   );
   // A visitor reads the table and nothing more: joining needs the code, which only members are shown (spec/08).
   const keys =
-    league.kind === "private" && league.role !== "visitor" ? (
+    league.kind === "private" && league.role !== "visitor" && !(renaming && phone) ? (
       <>
         <span className="leagues__code num">{league.code}</span>
         <span className="leagues__key-copy">

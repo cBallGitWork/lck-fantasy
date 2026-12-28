@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { FollowRefusal } from "../../../convex/following/page";
 import type { ManagerRegion } from "../../../convex/profile/regions";
@@ -21,17 +21,16 @@ const NO_REGIONS: readonly ManagerRegion[] = [];
 
 /**
  * A manager's profile on the server (spec/12, Manager profile): anyone's, signed in or not, by the entry its address
- * names. It opens on the week `asked`, or the latest past its deadline, and each week's team is read as it is shown.
+ * names. It shows the week `asked`, or the latest past its deadline, and each week's team is read as it is shown.
  */
 export function ServerProfile({ managerId, asked }: { managerId: string; asked: number }) {
   const { signedIn, teamName = null } = useSignIn();
   const navigate = useNavigate();
-  const [weekNo, setWeekNo] = useState(asked);
   const { toast, say } = useToast();
 
   const who = { ...REGION_SEASON, manager: managerId };
   const profile = useQuery(api.profile.page.managerProfile, who);
-  const shown = profile?.weeks.find((week) => week.gameweek === weekNo)?.gameweek ?? profile?.weeks[0]?.gameweek;
+  const shown = profile?.weeks.find((week) => week.gameweek === asked)?.gameweek ?? profile?.weeks[0]?.gameweek;
   const inWeek = shown === undefined ? "skip" : { ...who, gameweek: shown };
   const week = useQuery(api.profile.page.managerWeek, inWeek) ?? undefined;
   const games = useShownWeek(week);
@@ -69,7 +68,7 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
   const data = dataOf({ profile, follow: state ?? "follow", shown, week, games, figures, cheers, tableOf, regions, zone: browserZone() });
   return (
     <>
-      <ProfilePage data={data} account={teamName} weekNo={shown} onWeek={setWeekNo} onFollow={(next) => void onFollow(next)} signedOut={!signedIn} />
+      <ProfilePage data={data} account={teamName} weekNo={shown} onFollow={(next) => void onFollow(next)} signedOut={!signedIn} />
       {toast}
     </>
   );

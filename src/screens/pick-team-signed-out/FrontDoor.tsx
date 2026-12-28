@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import {
   BankFigure,
@@ -30,7 +30,7 @@ import {
   type SlotSeries,
 } from "../../parts";
 import { benchName, BENCH_SLOTS, EmptyRow, firstSort, HeldRow, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, SquadTable, type ListFilters, type SquadSlot } from "../../rift";
-import { PLAYERS_ID, PlayerList } from "./PlayerList";
+import { PlayerList } from "./PlayerList";
 import {
   add,
   autoFilled,
@@ -264,11 +264,13 @@ export function FrontDoor(props: FrontDoorProps) {
     change(done.squad);
     say(done.news);
   };
+  /** The player list, under the nine in a window with one column. */
+  const list = useRef<HTMLDivElement>(null);
   /** An empty slot's tap puts it in play: the list shows its role, brought into the window where it stands under the squad. */
   const play = (slot: SquadSlot) => {
     setTapped(slot);
     setFilters({ ...filters, role: filterFor(slot) });
-    if (wrapped && !phone) document.getElementById(PLAYERS_ID)?.scrollIntoView({ block: "start" });
+    if (wrapped) list.current?.scrollIntoView({ block: "start" });
   };
 
   const held = holders(squad, players);
@@ -385,7 +387,7 @@ export function FrontDoor(props: FrontDoorProps) {
             </SquadTable>
           )}
         </div>
-        <div className="pick-team-signed-out__side">
+        <div className="pick-team-signed-out__side" ref={list}>
           <PlayerList week={props.week} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} onFilters={setFilters} onPick={pick} />
         </div>
       </div>

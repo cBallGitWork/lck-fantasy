@@ -5,7 +5,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { now } from "../admin/clock";
-import { deadlinePassed, findGameweek, gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, findGameweek, gameweeksOf, splitStart, type SplitWeek } from "../gameweeks/gameweek";
 import { followFirstReads, seriesStarts } from "../gameweeks/movedDeadline";
 import { requireOeGoldMark } from "../feeds/oraclesElixir";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
@@ -286,11 +286,12 @@ export const pricedPickOf = (pick: Pick): PricedPick =>
 
 type PriceRow = PricedPick & { fromGameweek: number; won: number };
 
-/** Each pick's row for `gameweek`, keyed by `pickKey`: its row from the latest gameweek up to it. */
-export function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek: number): Map<string, Row> {
+/** Each pick's row for `gameweek`, keyed by `pickKey`: its row from the latest gameweek up to it, none
+ *  before `from`. */
+export function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek: number, from = 1): Map<string, Row> {
   const latest = new Map<string, Row>();
   for (const row of rows) {
-    if (row.fromGameweek > gameweek) continue;
+    if (row.fromGameweek > gameweek || row.fromGameweek < from) continue;
     const key = pricedPickKey(row);
     const held = latest.get(key);
     if (held === undefined || row.fromGameweek > held.fromGameweek) latest.set(key, row);
@@ -312,13 +313,22 @@ export async function pricesAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: n
   return pricesFor(await priceRowsOf(ctx, season), gameweek);
 }
 
-/** A season's prices and roster for `gameweek`, each pick's from its latest row up to it, and its academy players by `pickKey` (spec/02). */
+/** The picks on sale in `gameweek`, each his latest row: only those priced in its split, as each split
+ *  starts from a fresh set of prices (spec/02, Price moves), so one an earlier split priced and this one
+ *  didn't has left. */
+export const onSaleRows = <Row extends PriceRow>(rows: readonly Row[], gameweeks: readonly SplitWeek[], gameweek: number): Map<string, Row> =>
+  latestRows(rows, gameweek, splitStart(gameweeks, gameweek));
+
+/** A season's prices for `gameweek`, every pick's from its latest row up to it, so an earlier split's
+ *  squad is still priced; its roster, the picks on sale (`onSaleRows`); and its academy players on sale,
+ *  by `pickKey` (spec/02). */
 export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster; academy: ReadonlySet<string> }> {
-  const latest = [...latestRows(await priceRowsOf(ctx, season), gameweek)];
+  const rows = await priceRowsOf(ctx, season);
+  const onSale = [...onSaleRows(rows, await gameweeksOf(ctx, season), gameweek)];
   return {
-    prices: new Map(latest.map(([key, row]) => [key, row.won])),
-    roster: new Map(latest.map(([key, row]) => [key, pickOfPrice(row)])),
-    academy: new Set(latest.flatMap(([key, row]) => (row.academy === true ? [key] : []))),
+    prices: pricesFor(rows, gameweek),
+    roster: new Map(onSale.map(([key, row]) => [key, pickOfPrice(row)])),
+    academy: new Set(onSale.flatMap(([key, row]) => (row.academy === true ? [key] : []))),
   };
 }
 

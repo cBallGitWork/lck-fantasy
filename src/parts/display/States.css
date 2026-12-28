@@ -32,3 +32,8 @@
   color: var(--ink);
   padding: 0;
 }
+@media (max-width: 600px) {
+  .state__retry {
+    min-height: var(--m-target-phone);
+  }
+}

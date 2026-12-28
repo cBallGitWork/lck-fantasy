@@ -1,11 +1,17 @@
 // @vitest-environment node
 // A page's tab lives in its address, so a reload or a pasted link opens the same tab (spec/12-pages.md:259-261).
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { PROFILE } from "../screens/profile/fixtures";
 import { SERIES_VIEWS } from "../screens/series/fixtures";
 import { NO_SIGN_IN } from "./util/signIn";
-import { tabFromSearch } from "./util/addressTab";
-import { htmlAt } from "../testing/render";
+import { tabFromSearch, useAddressTab } from "./util/addressTab";
+import { html, htmlAt } from "../testing/render";
+
+const went = vi.hoisted((): unknown[] => []);
+vi.mock("@tanstack/react-router", async (actual) => ({
+  ...(await actual<typeof import("@tanstack/react-router")>()),
+  useNavigate: () => (go: unknown) => went.push(go),
+}));
 
 /** GEN v HLE, over, the series a link opens with both tabs. */
 const finalId = SERIES_VIEWS.final21.series.id;
@@ -18,6 +24,7 @@ describe("reloaded on its second tab, each page opens on it, not its first", () 
     ["Series", `/series/${finalId}?tab=Events`, "Events"],
     ["a profile", `/manager/${PROFILE.manager.id}?tab=History`, "History"],
     ["Leagues", "/leagues?tab=Split%201", "Split 1"],
+    ["Settings", "/settings?tab=Emails", "Emails"],
     ["the player card", "/player/faker?tab=Champions", "Champions"],
     ["the coach card", "/coach/kkoma?tab=Roster", "Roster"],
   ])("%s", async (_, path, tab) => {
@@ -36,4 +43,13 @@ test("a tab is read only where it is one of the page's", () => {
   expect(tabFromSearch({ tab: "history" }, tabs, "Points")).toBe("Points");
   expect(tabFromSearch({ tab: 3 }, tabs, "Points")).toBe("Points");
   expect(tabFromSearch({}, tabs, "Points")).toBe("Points");
+});
+
+test("a tab chosen takes the last one's place in the history, and the page stays where it is scrolled to (#1096)", () => {
+  function Choosing() {
+    useAddressTab(["Season", "Split 1"], "Season")[1]("Split 1");
+    return null;
+  }
+  html(<Choosing />);
+  expect(went).toEqual([expect.objectContaining({ to: ".", replace: true, resetScroll: false })]);
 });

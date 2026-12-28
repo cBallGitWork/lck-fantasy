@@ -189,7 +189,7 @@ describe("This week, from Points (1440-week.png)", () => {
 
   test("offers Compare only, and draws the game that doesn't count in quiet ink", () => {
     expect(text(screen)).not.toContain("Sell");
-    expect(html(screen).match(/coach-card__dropped/g)).toHaveLength(1);
+    expect(html(screen).match(/card-week__dropped/g)).toHaveLength(1);
   });
 
   test("says Live once, on the strip, and never Final", () => {
@@ -209,7 +209,7 @@ describe("This week before his team's first series (spec/12, The coach card), We
   const before = { ...FROM_PICK_TEAM, week: WEEK4_BEFORE_SERIES };
 
   test("lists the week's series with opponent and time, points as —; no games, score or series row yet", () => {
-    expect(tabOf(before, "pickTeam", "This week")).toBe("Week 4—Wedv  KT10:30am—Satv  GEN8:00am—");
+    expect(tabOf(before, "pickTeam", "This week")).toBe("Week 4 —Wedv  KT10:30am—Satv  GEN8:00am—");
   });
 
   test("fills in as played: a started series shows its games and its own row, the next still —", () => {
@@ -219,7 +219,7 @@ describe("This week before his team's first series (spec/12, The coach card), We
     const game = { result: "W" as const, lines: ["First tower"], points: 1, counts: true };
     const started = { id: first.id, day: first.day, opponent: first.opponent, state: "live" as const, score: [1, 0] as [number, number], games: [game], points: 1 };
     const live = tabOf({ ...before, week: { ...week, series: [started, second], total: 1 } }, "pickTeam", "This week");
-    expect(live).toBe("Week 41Wedv  KT1–01GameScoredPtsG1WFirst tower1+3 if won, −1 if lost—Satv  GEN8:00am—");
+    expect(live).toBe("Week 4 1Wedv  KT1–01GameScoredPtsG1WFirst tower1+3 if won, −1 if lost—Satv  GEN8:00am—");
   });
 });
 
@@ -242,7 +242,7 @@ describe("Roster (1440-roster.png)", () => {
 
 describe("Fixtures, the player card's", () => {
   test("lists T1's series after the strip's 3 to come, each week's number once, and your time alone", () => {
-    expect(tabOf(FROM_PICK_TEAM, "pickTeam", "Fixtures")).toBe("WeekSeriesYour time5Sun · T1 v KRX · Best of 310:30am6Wed · T1 v DK · Best of 38:00amSat · T1 v HLE · Best of 310:30am");
+    expect(tabOf(FROM_PICK_TEAM, "pickTeam", "Fixtures")).toBe("WeekSeriesYour time5Sunv  KRX · Best of 310:30am6Wedv  DK · Best of 38:00amSatv  HLE · Best of 310:30am");
   });
 });
 

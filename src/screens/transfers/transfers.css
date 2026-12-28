@@ -656,9 +656,16 @@
     display: flex;
     justify-content: space-between;
   }
+  /* Flush with the window's foot, on the sheet's own ground, so no row shows through it. */
   .transfers__sheet-keys {
+    bottom: calc(-1 * var(--s-7));
     flex-wrap: wrap;
     justify-content: flex-end;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-2) 0;
+    background:
+      linear-gradient(var(--bar), var(--bar)),
+      var(--ground) fixed;
   }
   .transfers__sheet-deadline {
     flex-basis: 100%;

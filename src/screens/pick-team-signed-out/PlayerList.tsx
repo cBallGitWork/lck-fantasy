@@ -8,9 +8,6 @@ import { WORDS } from "./words";
 /** A player as the list shows him. */
 export const factsOf = (player: GuestPlayer): ListFacts => ({ ...player, key: listKey(player) });
 
-/** The list's title, so an empty slot can lead to it. */
-export const PLAYERS_ID = "pick-team-signed-out-players";
-
 /**
  * The list to pick from (approved/front-door/, What binds 10, 11 and 17): the shared table, Transfers' own. A row opens his
  * card; no row is greyed: a refused `+` says why under him.
@@ -38,7 +35,7 @@ export function PlayerList({
 }) {
   return (
     <PlayerTable
-      id={PLAYERS_ID}
+      id="pick-team-signed-out-players"
       title={WORDS.players}
       week={week}
       rows={listed(players, filters, factsOf)}

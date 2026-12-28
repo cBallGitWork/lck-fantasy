@@ -1,5 +1,7 @@
+import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { cx, FootBar, HEADS, Empty, PageFrame, TabPanel, Tabs, useAddressTab } from "../../parts";
+import { PROFILE_WEEK_SEARCH, TAB_SEARCH } from "../../paths";
 import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
 import { Cheers, Leagues } from "./columns";
 import type { FollowState, ProfileData } from "./fixtures";
@@ -30,7 +32,6 @@ export function ProfilePage({
   account,
   initialTab = "Points",
   weekNo,
-  onWeek,
   onFollow,
   signedOut = false,
 }: {
@@ -40,13 +41,13 @@ export function ProfilePage({
   initialTab?: ProfileTab;
   /** The week on show; none before the manager's first. */
   weekNo: number | undefined;
-  onWeek: (week: number) => void;
   /** The follow key was pressed, with the state it moves to. */
   onFollow: (next: FollowState) => void;
   /** Known signed out: Follow opens the signed-out window, and Log in comes back here (spec/12, Home). */
   signedOut?: boolean;
 }) {
   const [tab, setTab] = useAddressTab<ProfileTab>(TABS, initialTab);
+  const navigate = useNavigate();
   const tabsId = useId();
   const { follow } = data.manager;
   const week = data.weeks.find((w) => w.week === weekNo);
@@ -55,15 +56,19 @@ export function ProfilePage({
 
   const [askingIn, setAskingIn] = useState(false);
   const pressFollow = () => (signedOut ? setAskingIn(true) : onFollow(nextFollow(follow)));
-  const openWeek = (n: number) => {
-    onWeek(n);
-    setTab("Points");
-  };
+  // The address takes the week, as it does a tab, so a reload, or Back from a player's card, shows it again (spec/12, The pages).
+  const openWeek = (n: number) =>
+    void navigate({
+      to: ".",
+      search: (now: Record<string, unknown>) => ({ ...now, [PROFILE_WEEK_SEARCH]: n, [TAB_SEARCH]: "Points" satisfies ProfileTab }),
+      replace: true,
+      resetScroll: false,
+    });
 
   const onPoints = tab === "Points" ? week : undefined;
   return (
     <PageFrame screen="profile" account={account}>
-      <ProfileHead manager={data.manager} week={onPoints} follow={follow} onFollow={pressFollow} onWeek={onWeek} hasPrev={week !== undefined && hasWeek(week.week - 1)} hasNext={week !== undefined && hasWeek(week.week + 1)} />
+      <ProfileHead manager={data.manager} week={onPoints} follow={follow} onFollow={pressFollow} onWeek={openWeek} hasPrev={week !== undefined && hasWeek(week.week - 1)} hasNext={week !== undefined && hasWeek(week.week + 1)} />
       <div className="profile__body">
         <div className="profile__tabs">
           <Tabs display id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />

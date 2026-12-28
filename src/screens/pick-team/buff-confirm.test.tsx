@@ -43,7 +43,7 @@ test("Play opens the sheet: the buff's name, its one line, then Cancel and Play;
   expect(html(view(asked))).toContain(SHEET);
   expectInOrder(text(view(asked)), ["Play Double Captain?", PICK_TEAM_DATA.buffs[0]!.does, "Cancel", "Play"]);
   // The buff still says Available behind it.
-  expect(text(view(asked)).match(/Available/g)).toHaveLength(1);
+  expect(text(view(asked))).toContain("Double CaptainAvailablePlay");
 });
 
 test("Play then Cancel leaves every buff unplayed, and the sheet shut", () => {
@@ -51,7 +51,7 @@ test("Play then Cancel leaves every buff unplayed, and the sheet shut", () => {
   expect(kept.draft).toBe(SAVED_TEAM);
   expect(kept.asking).toBeUndefined();
   expect(html(view(kept))).not.toContain(SHEET);
-  expect(text(view(kept)).match(/Available/g)).toHaveLength(1);
+  expect(text(view(kept))).toContain("Double CaptainAvailablePlay");
 });
 
 test("Play then the sheet's Play plays it, and greys any other buff", () => {

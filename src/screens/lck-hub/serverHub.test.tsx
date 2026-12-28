@@ -9,6 +9,7 @@ import { academyOf } from "../../fixtures/competition";
 import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { faker, WEEK as OPEN } from "../../testing/serverWeek";
 import { datesOf, hubOf, rowsOf, standingsOf } from "./server";
 import { startHub } from "./hubState";
 import { WORDS } from "./words";
@@ -115,13 +116,25 @@ describe("the reads as the page's shapes", () => {
     expect(hub().yours).toBeUndefined();
   });
 
+  test("a starter who may not play carries his flag and its day, for his lineup's week still to come (What binds 8; #1095)", () => {
+    const lineup = [{ slot: "top" as const, name: "Doran", team: "T1", opponents: [] }, { slot: "mid" as const, name: "Bdd", team: "KT", opponents: [] }];
+    const asked: [number, string[]][] = [];
+    const doubtsIn = (gameweek: number, toCome: readonly ScheduleSeries[]) => {
+      asked.push([gameweek, toCome.map(({ id }) => id)]);
+      return [{ name: "Doran", team: "T1", role: "top" as const, flag: "Not starting", note: "Sun" }];
+    };
+    const yours = hubOf(READ, ROSTERS, READ.simNow!, LONDON, { lineupWeek: 1, lineup }, doubtsIn).yours;
+    expect(asked).toEqual([[1, ["c"]]]);
+    expect(yours!.starters.map(({ name, news }) => [name, news])).toEqual([["Doran", { flag: "Not starting", day: "Sun" }], ["Bdd", undefined]]);
+  });
+
   test("the LEC, which names no academy, has no academy column", () => {
     expect(academyOf("T1", "lck")).toEqual({ name: "T1 Esports Academy", league: "LCK CL" });
     expect(academyOf("G2", "lec")).toBeUndefined();
   });
 });
 
-const server = vi.hoisted(() => ({ schedule: undefined as unknown, rosters: undefined as unknown, team: undefined as unknown, signedIn: false }));
+const server = vi.hoisted(() => ({ schedule: undefined as unknown, rosters: undefined as unknown, team: undefined as unknown, open: null as unknown, news: [] as unknown, signedIn: false }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
@@ -131,8 +144,10 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":teamRosters")) return server.rosters;
     if (name.endsWith(":myWeekPoints")) return server.team;
     if (name.endsWith(":frontDoor")) return { picks: [] };
-    // No week open to pick for, and no break between splits.
-    if (name.endsWith(":myWeek") || name.endsWith(":betweenSplits")) return null;
+    if (name.endsWith(":myWeek")) return server.open;
+    if (name.endsWith(":newsList")) return server.news;
+    // No break between splits.
+    if (name.endsWith(":betweenSplits")) return null;
     throw new Error(`The test serves no ${name}.`);
   },
 }));
@@ -145,7 +160,7 @@ vi.mock("../../parts", async (actual) => ({
 describe("the page", () => {
   beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
   afterAll(() => vi.unstubAllEnvs());
-  beforeEach(() => Object.assign(server, { schedule: READ, rosters: ROSTERS, team: undefined, signedIn: false }));
+  beforeEach(() => Object.assign(server, { schedule: READ, rosters: ROSTERS, team: undefined, open: null, news: [], signedIn: false }));
   const page = async (search = "") => plain(await htmlAt(`${PATHS.hub}${search}`));
 
   test("a visitor sees the season's own weeks, counting down by the sim's clock, and none of the made-up ones", async () => {
@@ -158,6 +173,20 @@ describe("the page", () => {
   test("a manager's team name is on it", async () => {
     Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans", week: null } });
     expect(await page()).toContain("TSM Fans");
+  });
+
+  test("a flagged starter's warning is on his flagged series in the open week, and no other (#1095)", async () => {
+    const T1_KT = { ...SERIES[2]!, id: "e", gameweek: 1, startsAt: WED + 2 * MS_PER_DAY, teams: ["T1", "KT"] as [string, string] };
+    const flag = { teams: ["BRO", "T1"], startsAt: SERIES[2]!.startsAt };
+    Object.assign(server, {
+      signedIn: true, team: { teamName: "TSM Fans", week: null }, open: { ...OPEN, gameweek: 1 },
+      schedule: { ...READ, series: [...SERIES, T1_KT] }, news: [{ key: "player:Faker", pick: faker, line: "Benched for Sunday", flag }],
+    });
+    const warnings = async () => (await htmlAt(PATHS.hub)).match(/role="img" aria-label="[^"]*Not starting"/g) ?? [];
+    expect(await warnings()).toHaveLength(1);
+    expectInOrder(await htmlAt(PATHS.hub), ["Fri", "Faker", "Sun", "Not starting"]);
+    server.news = [];
+    expect(await warnings()).toEqual([]);
   });
 
   test("Results, Standings and Teams read the same season", async () => {

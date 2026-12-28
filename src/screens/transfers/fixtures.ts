@@ -2,7 +2,6 @@
 // Siwoo sold (the picture's moment, `SOLD_PLAN`) or sold and Kingen bought into the Flex at −6 (`PICTURE_PLAN`). Built on the shared made-up week
 // (src/fixtures/week3.ts); the list's players and the week's confirms are the picture's own.
 
-import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   BUFF_DOES,
@@ -11,6 +10,7 @@ import {
   SIGNED_IN,
   PICK_TEAM_SQUAD,
   playerId,
+  REMAKE,
   statsOf,
   STATS_PLAYERS,
   TEAM_CAP,
@@ -21,8 +21,7 @@ import {
   type TeamCode,
 } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
-import { mToWon, sum, timeIn, weekName } from "../../parts";
-import type { TransferBuff } from "./Buffs";
+import { mToWon, sum, timeIn, weekName, type TransferBuff } from "../../parts";
 import type { CardFacts } from "./card";
 import type { Confirm, Moved } from "./confirm";
 import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
@@ -115,12 +114,6 @@ export const SOLD_PLAN: Plan = { sold: { flex: null }, replacing: "flex" };
 
 /** Siwoo sold, Kingen in. */
 export const PICTURE_PLAN: Plan = { sold: { flex: PLAYERS.find((p) => p.name === "Kingen") ?? null }, replacing: null };
-
-/** Remake, the buff Transfers plays (spec/06), as the season's data names it: free to play in the picture. */
-const FREES: BuffEffect = "freeTransfers";
-const remake = SEASON_DATA.settings.buffs.find((buff) => buff.effect === FREES);
-if (!remake) throw new Error("The season's data has no buff that frees the week's transfers.");
-export const REMAKE = { name: remake.name, effect: FREES, does: BUFF_DOES.Remake };
 
 /** Limitless, for its pictures' states: the made-up season doesn't hold it, so Remake stands alone on the page (What binds 16). */
 export const LIMITLESS = { name: SIM_LIMITLESS.name, effect: SIM_LIMITLESS.effect, does: BUFF_DOES.Limitless, back: weekName(5) } satisfies Omit<TransferBuff, "state">;

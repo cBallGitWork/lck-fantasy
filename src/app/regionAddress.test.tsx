@@ -133,7 +133,7 @@ test("Help's buffs are its season's own: three on the simulated 2026, with Limit
   expect(lck).toContain("A one-off you play in a week: Double Captain, Remake or Limitless.");
   // Once in the guide's step, once in Rules, which says what it leaves and when it can't be played.
   expect(lck.match(/Play Limitless on Transfers\. Once you confirm it, it can't be cancelled\./g)).toHaveLength(2);
-  expect(lck).toContain("Your old squad and the budget you had left are back at the next deadline. Extra transfers you've already made that week still cost points.");
+  expect(lck).toContain("Transfers you make after it are free and unlimited, but extra ones you've already made that week still cost points. You can't undo those while Limitless is on. Your old squad and the budget you had left are back the week after.");
   vi.resetModules();
   const live = await wholeHelp(await siteAt("/lck/help", "lck", "2027"), "/lck");
   expect(live).toContain("Buffs2one-offs you play");

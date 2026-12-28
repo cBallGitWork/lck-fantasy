@@ -167,7 +167,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
               BUFF_PLAY["Double Captain"],
               `${BUFF_PLAY.Remake} Transfers you've already made that week are free too, and your free transfers still carry over. You can't play it when transfers are already unlimited.`,
               ...(BUFFS.includes("Limitless")
-                ? [`${BUFF_PLAY.Limitless} Your old squad and the budget you had left are back at the next deadline. Extra transfers you've already made that week still cost points. You can't play it when transfers are already unlimited.`]
+                ? [`${BUFF_PLAY.Limitless} Transfers you make after it are free and unlimited, but extra ones you've already made that week still cost points. You can't undo those while Limitless is on. Your old squad and the budget you had left are back the week after. You can't play it when transfers are already unlimited.`]
                 : []),
               "Under Double Captain, either Captain playing no games just scores nothing; nobody steps in.",
             ],

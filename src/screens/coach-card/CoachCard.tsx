@@ -54,7 +54,7 @@ function tabBody(data: CoachCardData, tab: CoachTab): ReactNode {
     case "This week":
       return data.week && <CoachThisWeek week={data.week} />;
     case "Fixtures":
-      return data.fixtures && <CardFixtures team={data.team} fixtures={data.fixtures} next={data.next} />;
+      return data.fixtures && <CardFixtures fixtures={data.fixtures} next={data.next} />;
     case "History":
       return data.history && <CardHistory history={data.history} />;
     case "Roster":

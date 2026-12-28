@@ -113,7 +113,7 @@ export function CardHeadline({
 }) {
   const Name = full ? "h1" : "h2";
   return (
-    <div className={cx("short-card__who", full && "short-card__who--full")}>
+    <div className={cx("short-card__who", full ? "short-card__who--full" : "band band--card")}>
       <ShirtTile team={team} size="card" />
       <div className="short-card__facts">
         <Name className={cx("short-card__name", !full && team.length + name.length > LONG_NAME && "short-card__name--long")}>

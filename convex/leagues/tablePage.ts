@@ -14,6 +14,7 @@ import { builtTable, keptRow, membership } from "./rows";
 import { lastFinalOf, leagueOf, shownRow, weekShown, type RowsShown, type Standings, type StandingsRow } from "./standings";
 import { rangeOf, tabKey, tableGroup, type TableGroup } from "./tabs";
 import { chaseTag, firstPageRanks, groupedSplits, pageRanks } from "./tables";
+import { gapRanks, gapsAt, type TierCutoff, type TierGaps } from "./tiers";
 
 /** A page of a table. `rows` holds the page's rows and the reader's own, and the asked entry's, wherever they are. */
 export interface TablePage extends Standings {
@@ -21,6 +22,8 @@ export interface TablePage extends Standings {
   size: number;
   /** The page asked for, as runs of rows with a gap between them; none where no page is asked. */
   runs: StandingsRow[][];
+  /** On Overall's season table, the reader's two gaps to the tier lines once they hold a tier (spec/08, Points). */
+  tierGaps?: TierGaps;
 }
 
 /**
@@ -29,8 +32,9 @@ export interface TablePage extends Standings {
  * whole table (spec/08, Legend and Rise). Page `page` of it: page 1 the top rows and, where the reader's row is further
  * down, a gap and the rows round theirs (spec/08, The Leagues page); no rows with no page asked, as for a rank alone.
  * `rows` carries the reader's row, and `entry`'s where one is asked, for a rank on another manager's page. From a
- * deadline until that gameweek is first scored the week shown is the new one at 0, on the table as it stood. Null when
- * the address names none of the season's leagues.
+ * deadline until that gameweek is first scored the week shown is the new one at 0, on the table as it stood. On
+ * Overall's season table it carries the reader's tier gaps, read from the rows at the tier lines. Null when the address
+ * names none of the season's leagues.
  */
 export const leagueTablePage = query({
   args: { ...seasonArgs, league: v.string(), split: v.optional(v.number()), group: v.optional(tableGroup), page: v.optional(v.number()), entry: v.optional(v.id("entries")) },
@@ -59,7 +63,8 @@ export const leagueTablePage = query({
     const asking = other === undefined || other === reader ? null : await read.ofEntry(other);
     const onPage = new Set(runs.flat().map((row) => row.entry));
     const rows = [...runs.flat(), ...[mine, asking].filter((row): row is StandingsRow => row !== null && !onPage.has(row.entry))];
-    return { ...noTable, week, rows, size: built.size, runs };
+    const gaps = league.kind === "overall" && split === undefined && mine?.hasTier ? await read.gaps(mine, found.season.settings.tierCutoffs) : undefined;
+    return { ...noTable, week, rows, size: built.size, runs, ...(gaps && { tierGaps: gaps }) };
   },
 });
 
@@ -89,6 +94,11 @@ function readRows(ctx: QueryCtx, built: Doc<"leagueTableBuilds">, shown: RowsSho
     ofEntry: async (entry: Id<"entries">) => {
       const row = await keptRow(ctx, built, entry);
       return row === null ? null : drawn(row);
+    },
+    gaps: async (own: StandingsRow, cutoffs: readonly TierCutoff[]) => {
+      const { above, below } = gapRanks(own.rank, built.size, cutoffs);
+      const rowAt = async (rank: number | null) => (rank === null ? undefined : (await at(rank, rank))[0]);
+      return gapsAt(own, await rowAt(above), await rowAt(below), built.size, cutoffs);
     },
   };
 }

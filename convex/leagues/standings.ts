@@ -1,22 +1,18 @@
-// A league's table read from each member's stored gameweeks (spec/08, Tables; The Leagues page):
-// rank, movement, team and manager, the week's points and the total, for the season or a split.
-// Anyone with the league's address may read it (spec/08, Private leagues); only a member gets its code.
-// It reads every member, so it fails on a league of about 1,365 (#762): only Points still reads it, and every
-// other page reads one page of the table kept by convex/leagues/tableStore.ts (tablePage.ts).
+// A league table's rows as the pages draw them (spec/08, Tables; The Leagues page): rank, movement, team and manager,
+// the week's points and the total, for the season or a split, and the league above them. Every page reads one page of
+// the table kept by convex/leagues/tableStore.ts (tablePage.ts), never every member (#762). Anyone with the league's
+// address may read it (spec/08, Private leagues); only a member gets its code.
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { deadlinePassed, gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
-import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { teamCodeOf } from "./page";
-import { groupOf, legendOf } from "./overallGroups";
-import { membersOf } from "./rows";
-import { latestStored, rangeOf, tabKey, tableGroup, tabTable, type TabMember, type TabRow, type TableGroup } from "./tabs";
-import { chaseTag, groupedSplits, type ChaseTag, type EntryGameweek } from "./tables";
+import type { TabMember, TabRow, TableGroup } from "./tabs";
+import type { ChaseTag, EntryGameweek } from "./tables";
 import { captainsOf } from "./tierPicksStore";
 import { hasTier } from "./tiers";
 
@@ -143,49 +139,6 @@ export async function shownRow(ctx: QueryCtx, row: TabRow, entry: Doc<"entries">
     chase: isMine && shown.chases ? await chase() : null,
   };
 }
-
-/**
- * A league's table on a tab, worked out from every member's stored gameweeks (`tabTable`): the season, or split `split`
- * (Road to MSI inside Split 1's), from a private league's first gameweek, up to the latest gameweek stored. Its tier waits
- * for the week to be final (`hasTier`). From a deadline until that gameweek is first scored the week shown is the new one
- * at 0, on the table as it stood. Null when the address names none of the season's leagues. Overall on its grouped split's
- * tab is `group`'s table, the reader's own group's when not given (Legend for a reader with no entry): Legend's and Rise's
- * rank on season points with the split's beside them, `all` is the split's whole table (spec/08, Legend and Rise).
- */
-export const leagueStandings = query({
-  args: { ...seasonArgs, league: v.string(), split: v.optional(v.number()), group: v.optional(tableGroup) },
-  handler: async (ctx, { league: address, split, group: asked, ...args }): Promise<Standings | null> => {
-    const found = await findSeason(ctx, args.competition, args.year);
-    // The id comes from the page's address, so one naming no league reads as none, never a thrown error.
-    const leagueId = ctx.db.normalizeId("leagues", address);
-    const league = leagueId === null ? null : await ctx.db.get(leagueId);
-    if (found === null || league === null || league.season !== found.season._id) return null;
-    const season = found.season._id;
-    const account = await signedInAccount(ctx);
-    const reader = account === null ? null : ((await entryOf(ctx, account, season))?._id ?? null);
-    const memberRows = await membersOf(ctx, league._id);
-    const isMember = reader !== null && memberRows.some((row) => row.entry === reader);
-    const grouped = league.kind === "overall" && split !== undefined && groupedSplits(found.season)?.grouped === split;
-    const legend = grouped ? await legendOf(ctx, season) : new Set<string>();
-    const group: TableGroup | undefined = grouped ? (asked ?? (reader === null ? "legend" : groupOf(legend, reader))) : undefined;
-    const noTable = { league: await leagueOf(ctx, found.competition.name, league, reader, isMember, group), week: null, rows: [] };
-
-    const gameweeks = await gameweeksOf(ctx, season);
-    const range = rangeOf(gameweeks, split);
-    const upTo = latestStored(gameweeks, range.last);
-    if (upTo === null) return noTable;
-    const entries = (await Promise.all(memberRows.map((row) => ctx.db.get(row.entry)))).filter((entry) => entry !== null && entry.firstGameweek <= upTo) as Doc<"entries">[];
-    const byId = new Map(entries.map((entry) => [entry._id as string, entry]));
-    const members = await Promise.all(entries.map((entry) => memberOf(ctx, entry, rangeOf(gameweeks).first, upTo)));
-    const tab = { key: tabKey(split, group), split, ...(group === "legend" || group === "rise" ? { group } : {}) };
-    const table = tabTable(members, gameweeks, tab, league.kind === "private" ? league.startGameweek : range.first, legend);
-    if (table.upTo === null || table.rows.length === 0) return noTable;
-    const week = weekShown(gameweeks, upTo, range.last, await now(ctx));
-    const shown = { week, upTo, lastFinal: lastFinalOf(gameweeks), reader, chases: league.kind !== "overall" };
-    const rows = await Promise.all(table.rows.map((row) => shownRow(ctx, row, byId.get(row.entryId)!, shown, async () => chaseTag(table.rows, row.entryId))));
-    return { ...noTable, week, rows };
-  },
-});
 
 /** An entry's Captains in a gameweek: two under Double Captain, none with no team saved for the split. */
 export interface EntryCaptains {

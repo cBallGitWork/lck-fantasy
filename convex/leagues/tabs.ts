@@ -70,19 +70,20 @@ export interface TabRow {
 
 /**
  * A league's table on `tab`, counted from `start` (a private league's first gameweek) up to the latest gameweek stored,
- * `upTo`, null before there is one to count. Ranked on total points and the tie chain (`leagueTable`); a late joiner's
+ * `upTo`, null before there is one to count, and `before` the size of the table a gameweek earlier. Ranked on total points and the tie chain (`leagueTable`); a late joiner's
  * row starts with their first gameweek (Craig, 23 Dec 2026). Movement is against the same table a gameweek earlier,
  * which held only those whose first gameweek was before `upTo`. Legend's and Rise's rank `legend`'s or the rest on
  * season points, Split 1's included, with the split's beside them (spec/08, Legend and Rise).
  */
-export function tabTable(members: readonly TabMember[], gameweeks: readonly TabGameweek[], tab: Tab, start: number, legend: ReadonlySet<string>): { upTo: number | null; rows: TabRow[] } {
+export function tabTable(members: readonly TabMember[], gameweeks: readonly TabGameweek[], tab: Tab, start: number, legend: ReadonlySet<string>): { upTo: number | null; rows: TabRow[]; before: number } {
+  const none = { upTo: null, rows: [], before: 0 };
   // A split whose gameweeks aren't loaded yet has nothing to count.
-  if (!gameweeks.some((gameweek) => tab.split === undefined || gameweek.split === tab.split)) return { upTo: null, rows: [] };
+  if (!gameweeks.some((gameweek) => tab.split === undefined || gameweek.split === tab.split)) return none;
   const seasonRange = rangeOf(gameweeks);
   const range = rangeOf(gameweeks, tab.split);
   const from = Math.max(range.first, start);
   const upTo = latestStored(gameweeks, range.last);
-  if (upTo === null || upTo < from) return { upTo: null, rows: [] };
+  if (upTo === null || upTo < from) return none;
   const ranked = members.filter((member) => member.firstGameweek <= upTo && (tab.group === undefined || (legend.has(member.entryId) ? "legend" : "rise") === tab.group));
   const tableTo = (counted: readonly LeagueMember[], to: number): (TableRow & { splitTotal?: number })[] =>
     tab.group === undefined ? leagueTable(counted, range, from, to) : legendRiseTable(counted, seasonRange, range, to);
@@ -91,6 +92,7 @@ export function tabTable(members: readonly TabMember[], gameweeks: readonly TabG
   const moves = rankMovement(before, table);
   return {
     upTo,
+    before: before.length,
     rows: table.map((row) => ({
       entryId: row.entryId,
       rank: row.rank,

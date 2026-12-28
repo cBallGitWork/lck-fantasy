@@ -5,7 +5,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { LiveGame, WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { MyLeague } from "../../../convex/leagues/page";
-import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import type { StandingsRow } from "../../../convex/leagues/standings";
+import type { TablePage } from "../../../convex/leagues/tablePage";
 import { LINE } from "../../fixtures/games";
 import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
@@ -22,7 +23,16 @@ const LEAGUE: MyLeague = { id: "overall" as Id<"leagues">, kind: "overall", size
 const row = (rank: number, total: number, mine = false): StandingsRow => ({
   entry: `e${rank}` as Id<"entries">, rank, total, mine, move: mine ? 1 : null, teamName: `Team ${rank}`, manager: null, country: "GB", week: 40, hasTier: true, chase: null,
 });
-const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1, 110), row(2, 100, true), row(3, 95), row(4, 90)] };
+// Your row alone, with the table's size and your gaps as the server reads them: 2nd of 4 is Grandmaster, 10 behind 1st
+// in Challenger and 10 over 4th, where Master starts.
+const TABLE: TablePage = {
+  league: { kind: "overall" },
+  week: 3,
+  rows: [row(2, 100, true)],
+  size: 4,
+  runs: [],
+  tierGaps: { promote: { points: 10, tier: { tier: "challenger", division: null } }, demote: { points: 10, tier: { tier: "master", division: null } } },
+};
 
 const ON_SALE: OnSale = [{ id: "Zeka", teamId: "HLE", role: "mid", won: 1, name: "Zekka" }];
 const data = (week: Partial<typeof MY_WEEK> = {}, games: Partial<PlayedGames> = {}, live: LiveGame[] = [], schedule: WeekSeries[] = [], figures: PointsReads["figures"] = null) => {
@@ -153,19 +163,19 @@ describe("your leagues", () => {
   test("Overall is the head's: its tier, rank and move, with both gaps in points; every other league keeps its rank and move", () => {
     const read = leaguesOf([LEAGUE, PUB], () => TABLE);
     expect(read.overall).toMatchObject({ rank: 2, move: 1 });
-    expect(read.overall?.tier.tier).not.toBe("unranked");
+    expect(read.overall?.tier).toEqual({ tier: "grandmaster", division: null });
     expect(read.leagues).toMatchObject([{ rank: "2", move: 1 }]);
-    // 2nd is Grandmaster: 1st is Challenger, and Master starts at 4th.
-    expect([read.tierGaps.promote?.points, read.tierGaps.demote?.points]).toEqual([10, 10]);
+    expect(read.tierGaps).toEqual(TABLE.tierGaps);
   });
 
   test("until gameweek 1 is final, your rank with no tier or gaps (Craig, 23 Dec 2026)", () => {
-    const underWay = { ...TABLE, rows: TABLE.rows.map((row) => ({ ...row, hasTier: false })) };
+    const { tierGaps: _none, ...noGaps } = TABLE;
+    const underWay = { ...noGaps, rows: TABLE.rows.map((row) => ({ ...row, hasTier: false })) };
     expect(leaguesOf([LEAGUE], () => underWay)).toEqual({ overall: { tier: { tier: "unranked" }, rank: 2, move: 1 }, leagues: [], tierGaps: { promote: null, demote: null } });
   });
 
   test("no rank before a table holds you, and while it loads: Unranked in the head, a dash in a league's row", () => {
-    for (const table of [undefined, null, { ...TABLE, week: null, rows: [] }]) {
+    for (const table of [undefined, null, { league: TABLE.league, week: null, rows: [], size: 0, runs: [] }]) {
       expect(leaguesOf([LEAGUE, PUB], () => table)).toMatchObject({ overall: { tier: { tier: "unranked" }, rank: null, move: null }, leagues: [{ rank: "—", move: null }], tierGaps: { promote: null, demote: null } });
     }
   });

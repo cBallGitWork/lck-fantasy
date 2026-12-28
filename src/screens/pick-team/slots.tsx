@@ -24,6 +24,7 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
         )
       }
       team={p.team}
+      id={p.id}
       name={p.name}
       captain={benchOrder === undefined && isCaptain(state, p.id)}
       captainLine={captainHint(captainMultiplier(state))}

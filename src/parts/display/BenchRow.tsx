@@ -13,6 +13,7 @@ export function BenchRow({
   icon,
   role,
   team,
+  id,
   name,
 }: {
   /** His place on the bench: 1 comes on first. */
@@ -21,6 +22,8 @@ export function BenchRow({
   icon: ReactNode;
   role: string;
   team: string;
+  /** His id, which his cake goes by (`Cake`). */
+  id?: string;
   name: string;
 }) {
   return (
@@ -31,7 +34,7 @@ export function BenchRow({
         <span className="bench-row__role-name">{role}</span>
       </span>{" "}
       <ShirtTile team={team} size="row" />
-      <PlayerName team={team} name={name} />
+      <PlayerName team={team} id={id} name={name} />
     </div>
   );
 }

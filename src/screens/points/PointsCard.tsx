@@ -18,7 +18,7 @@ function CardWho({ player }: { player: ShownPlayer }) {
         <h2 className="points__card-name">
           <TeamBar team={player.team} wide />
           <span className="points__card-team">{player.team}</span> <span className="points__card-handle">{player.name}</span>
-          <Cake name={player.name} />
+          <Cake id={player.cardId} name={player.name} />
         </h2>
         <p className="points__card-role">
           <Crest team={player.team} size="crestCell" /> {ROLE_NAME[player.plays ?? player.role]}

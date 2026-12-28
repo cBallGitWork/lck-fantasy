@@ -38,7 +38,7 @@ function Side({ player, right, children }: { player: ComparePlayer; right?: bool
             </p>
             <h2 className="compare__name">
               {player.name}
-              <Cake name={player.name} />
+              <Cake id={player.id} name={player.name} />
             </h2>
           </div>
         </div>
@@ -99,7 +99,7 @@ export function CompareHead({ left, right, onChange, backOnChange }: { left: Com
 /** The two names in a phone's pinned top row, a line each: `T1 Faker v`, `GEN Chovy`. */
 function PinnedNames({ left, right }: { left: ComparePlayer; right: ComparePlayer | null }) {
   const name = (p: ComparePlayer) => (
-    <PlayerName team={p.team} name={p.name} className="compare__pinned-name" classes={{ bar: "compare__pinned-bar", team: "compare__pinned-team", name: "compare__pinned-handle" }} />
+    <PlayerName team={p.team} id={p.id} name={p.name} className="compare__pinned-name" classes={{ bar: "compare__pinned-bar", team: "compare__pinned-team", name: "compare__pinned-handle" }} />
   );
   return (
     <span className="compare__pinned">

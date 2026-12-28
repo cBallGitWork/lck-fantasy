@@ -30,8 +30,8 @@ const home = (more: Partial<HomeReads> = {}) =>
 
 test("a warning for each starter flagged for one of the week's series, the coach too; never the bench, nor a flag for a later week", () => {
   expect(home().deadline!.doubts).toEqual([
-    { name: "Faker", team: "T1", role: "mid", flag: "Not starting", note: "Thu" },
-    { name: "T1", team: "T1", role: "coach", flag: "Not starting", note: "Thu" },
+    { id: "Faker", name: "Faker", team: "T1", role: "mid", flag: "Not starting", note: "Thu" },
+    { id: "T1", name: "T1", team: "T1", role: "coach", flag: "Not starting", note: "Thu" },
   ]);
   expect(home({ news: [] }).deadline!.doubts).toEqual([]);
 });

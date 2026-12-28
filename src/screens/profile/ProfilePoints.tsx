@@ -66,7 +66,7 @@ function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
         <span className="profile__code">{pick.team}</span>{" "}
         <span className="profile__pname">
           {pick.name}
-          <Cake name={pick.name} />
+          <Cake id={pick.id} name={pick.name} />
         </span>
       </span>
       {pick.points === undefined ? (
@@ -105,7 +105,7 @@ function BenchPick({ pick, order }: { pick: ProfilePick; order: number }) {
       </span>
       <ShirtTile team={pick.team} size="row" played className="profile__tile" />
       <span className="profile__sub-who">
-        <PlayerName team={pick.team} name={pick.name} row className="profile__who-line" />
+        <PlayerName team={pick.team} id={pick.id} name={pick.name} row className="profile__who-line" />
         <span className="profile__opp profile__opp--run">
           {pick.series.length === 0
             ? WORDS.didntPlay

@@ -56,6 +56,8 @@ export interface SplitRow extends SplitStanding {
 /** A player named in a row, as his tile's plate: his team's code, then his name (plate.md, Parts). */
 interface NamedPlayer {
   team: string;
+  /** The handle he is kept by, where his shown name may be a newer one. */
+  id?: string;
   name: string;
 }
 

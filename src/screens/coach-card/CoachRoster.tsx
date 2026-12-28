@@ -23,7 +23,7 @@ export function CoachRoster({ team, rows }: { team: string; rows: RosterRow[] })
                 <RoleIcon role={r.role} /> <span className="coach-card__role-name">{ROLE_NAME[r.role]}</span>
               </span>
               <GoLink go={cardGo(r.id, false)} className="coach-card__name hover-line">
-                <PlayerName team={team} name={r.name} phoneSmall className="coach-card__player-name" />
+                <PlayerName team={team} id={r.id} name={r.name} phoneSmall className="coach-card__player-name" />
               </GoLink>
               {r.mine && <Yours />}
             </span>

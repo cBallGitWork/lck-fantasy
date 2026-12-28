@@ -54,6 +54,7 @@ const slotOf = (p: PointsPlayer, { open, shown, onOpen }: TeamProps) =>
   ({
     short: true,
     team: p.team,
+    id: p.cardId,
     name: p.name,
     total: <SlotTotal player={p} />,
     ...(p.satOut ? { note: WORDS.didntPlay } : { under: opponentsOf(p) }),

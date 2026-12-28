@@ -67,7 +67,7 @@ function yourWeekOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null,
   const ownership = new Map([...played].map(([key, { points }]) => [key, { key, points, effectiveOwnership: ownedOf(key) }]));
   const own = { lineup: lineup.filter(({ pick }) => played.has(pickKey(pick))), multipliers, squad: pickKeysOf(week.squad), played: new Set(played.keys()) };
   const { stars, flop, killers } = yourWeek(ownership, own, null, SEASON_DATA.settings.yourWeek);
-  const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({ label, name: nameOf(one.key), team: played.get(one.key)!.team, points: one.points, ownedPct: wholePct(one.effectiveOwnership) });
+  const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({ label, id: idOfKey(one.key), name: nameOf(one.key), team: played.get(one.key)!.team, points: one.points, ownedPct: wholePct(one.effectiveOwnership) });
   return [...stars.map(line("Star")), ...(flop ? [line("Flop")(flop)] : []), ...killers.map(line("Killer"))];
 }
 

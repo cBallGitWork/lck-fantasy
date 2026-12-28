@@ -150,6 +150,7 @@ function Captains({ captains = [] }: StandingRow) {
         <PlayerName
           key={captain.name}
           team={captain.team}
+          id={captain.id}
           name={captain.name}
           className="leagues__captain"
           mark={

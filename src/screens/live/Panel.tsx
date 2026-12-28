@@ -19,7 +19,7 @@ function Row({ player, big, children }: { player: RestPlayer; big?: boolean; chi
         {player.mark === "C" && <CaptainMark size="fact" className="live__c" />}
       </ShirtTile>
       <RoleIcon role={player.role} solid className="live__icon" />
-      <PlayerName team={player.team} name={player.name} className="live__who" />
+      <PlayerName team={player.team} id={player.id} name={player.name} className="live__who" />
       <span className="live__line num">{children}</span>
       <span className="live__pts num">
         <b>{pointsOrNone(player.points)}</b>

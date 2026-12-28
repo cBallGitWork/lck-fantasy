@@ -48,7 +48,7 @@ const SWAP_COLUMNS: Column<SwapRow>[] = [
     cell: ({ swap }) => (
       <>
         <TeamCode team={swap.out.team} /> <GoLink go={cardGo(swap.out.id, swap.slot === "coach")}>{swap.out.name}</GoLink>
-        <Cake name={swap.out.name} /> <small>{money(swap.out.priceM)}</small>
+        <Cake id={swap.out.id} name={swap.out.name} /> <small>{money(swap.out.priceM)}</small>
       </>
     ),
   },
@@ -62,7 +62,7 @@ const SWAP_COLUMNS: Column<SwapRow>[] = [
         <TeamCode team={swap.in.team} />{" "}
         <GoLink className="profile__name" go={cardGo(swap.in.id, swap.slot === "coach")}>
           {swap.in.name}
-          <Cake name={swap.in.name} />
+          <Cake id={swap.in.id} name={swap.in.name} />
         </GoLink>{" "}
         <small>{money(swap.in.priceM)}</small>
       </>

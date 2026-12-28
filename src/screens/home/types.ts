@@ -11,6 +11,8 @@ export type FactKind = Exclude<DrawnFact, "killer"> | "captained";
 
 /** A player named in a row: his team's bar and code, then his name, `T1 Faker`; a dot when he is yours. */
 export interface Named {
+  /** The id he is kept by, which his cake goes by. */
+  id?: string;
   name: string;
   team: string;
   mine?: boolean;
@@ -170,6 +172,8 @@ export interface HomeLiveData extends HomeShared {
 /** A lineup card: Card view's, with the week's opponents. */
 interface LineupPlayer {
   slot: SlotKey;
+  /** The id he is kept by, which his cake goes by. */
+  id?: string;
   name: string;
   team: string;
   /** The role a Flex plays. */
@@ -185,6 +189,8 @@ interface LineupPlayer {
 /** A bench player, in his order. */
 interface BenchPlayer {
   role: PersonRole;
+  /** The id he is kept by, which his cake goes by. */
+  id?: string;
   name: string;
   team: string;
   opponents: string[];

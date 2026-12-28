@@ -16,7 +16,7 @@ function RiftBench(props: ViewProps) {
       <div className="pick-team__bench-rows">
         {BENCH_SLOTS.map((slot, i) => {
           const p = data.players[state.draft.slots[slot]] as PickPlayer;
-          return <RiftBenchRow key={slot} order={i + 1} role={p.role} team={p.team} name={p.name} note={fixtureLine(data.series, p.team)} state={stateOf(p.id)} onTap={() => dispatch({ type: "select", id: p.id })} />;
+          return <RiftBenchRow key={slot} order={i + 1} role={p.role} team={p.team} id={p.id} name={p.name} note={fixtureLine(data.series, p.team)} state={stateOf(p.id)} onTap={() => dispatch({ type: "select", id: p.id })} />;
         })}
       </div>
     </section>

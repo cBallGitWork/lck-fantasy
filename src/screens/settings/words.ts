@@ -47,6 +47,10 @@ export const WORDS = {
   teamAndSquad: "Team and squad",
   pointsAndHistory: "Points and history",
   follows: "Following and followers",
+  /** A private league with nobody else in it, deleted with its maker's team (spec/12, Settings). */
+  leagueGoes: "Deleted. Nobody else is in it.",
+  /** When a delete fails: nothing is deleted. */
+  deleteFailed: "Couldn't delete. Try again.",
 } as const;
 
 export const TAB_NAMES: Record<SettingsTab, string> = {
@@ -128,8 +132,8 @@ export const deleteTeam = (region: string) => `Delete ${region} team`;
 /** `Delete LCK team?`: its sheet's title. */
 export const deleteTeamTitle = (region: string) => `${deleteTeam(region)}?`;
 
-/** `Weeks 1–3 · 187 pts`: the weeks played and the points they scored. */
-export const weeksPoints = (from: number, to: number, points: number) => `Weeks ${from}–${to} · ${pointsOf(points)} pts`;
+/** `Weeks 1–3 · 187 pts`, or `Week 1 · 40 pts`: the weeks played and the points they scored. */
+export const weeksPoints = (from: number, to: number, points: number) => `${from === to ? `Week ${from}` : `Weeks ${from}–${to}`} · ${pointsOf(points)} pts`;
 
 /** `Ranks in 5 leagues`. */
 export const ranksIn = (leagues: number) => `Ranks in ${plural(leagues, "league")}`;

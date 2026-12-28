@@ -5,8 +5,9 @@ import type { api } from "../../../convex/_generated/api";
 import type { SettingsRefusal } from "../../../convex/settings/page";
 import type { TeamCode } from "../../fixtures/week3";
 import { momentIn, refusalLine } from "../../parts";
-import { BROWSER, type Account, type SettingsValues, type ThemeChoice } from "./settings";
-import { nameTooLong, SAVE_FAILED, SAVE_REFUSED, savesTill } from "./words";
+import { leagueName } from "../../server/leagues";
+import { BROWSER, type Account, type DeleteRow, type SettingsValues, type ThemeChoice } from "./settings";
+import { followCounts, leagueList, nameTooLong, passesTo, ranksIn, SAVE_FAILED, SAVE_REFUSED, savesTill, weeksPoints, WORDS } from "./words";
 
 export type MySettings = NonNullable<FunctionReturnType<typeof api.settings.page.mySettings>>;
 
@@ -42,6 +43,19 @@ export function accountOf({ email, provider }: MySettings): Account {
   const named = provider === null ? undefined : PROVIDERS[provider];
   if (email === null || named === undefined) throw new Error(`The account's sign-in reads ${email ?? "no email"} from ${provider ?? "no provider"}.`);
   return { email, provider: named };
+}
+
+/** What the Delete sheet lists, from the server's rows: the team and squad, its weeks and points, its leagues, the
+ *  person's follows, and each private league with who it passes to; another region's league is the account's alone. */
+export function deleteRowsOf({ weeks, leagues, following, followers, made }: MySettings["deleting"]): DeleteRow[] {
+  const general = leagues.filter((league) => league.kind !== "private");
+  return [
+    { what: WORDS.teamAndSquad },
+    { what: WORDS.pointsAndHistory, ...(weeks !== null && { detail: weeksPoints(weeks.from, weeks.to, weeks.points) }) },
+    { what: ranksIn(leagues.length), detail: leagueList(general.map(leagueName), leagues.length - general.length) },
+    { what: WORDS.follows, detail: followCounts(following, followers), account: true },
+    ...made.map(({ name, heir, here }) => ({ what: name, detail: heir === null ? WORDS.leagueGoes : passesTo(heir), ...(!here && { account: true as const }) })),
+  ];
 }
 
 /** The zones on offer, with the manager's own where the list lacks it, so the picker shows what is saved. */

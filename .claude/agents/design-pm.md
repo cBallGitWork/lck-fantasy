@@ -43,6 +43,7 @@ Leave the look to the other three reviewers.
 **Verdict:** ready for Craig / fix these first
 1. <what, and where on the picture> — <the change> (<the spec line, or "no spec line">)
 2. ...
+**Three weakest:** <a, b, c>
 **Build cost and reach:** <a line or two>
 **Craig's calls**
 - <a question only Craig can settle, with the options>, or none

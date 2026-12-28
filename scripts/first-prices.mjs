@@ -8,16 +8,13 @@
 //   npm run prices:first            (the LCK)
 //   npm run prices:first -- lec     (the LEC)
 import { readFileSync, writeFileSync } from "node:fs";
-import { runnerImport } from "vite";
+import { load } from "./deployment.mjs";
 import { seasonJson } from "./seasonJson.mjs";
 
 const REGION = process.argv[2] ?? "lck";
 const YEAR = 2027;
 const SEASON = `data/${REGION}/season-${YEAR}.json`;
 const ROSTERS = `data/${REGION}/rosters-${YEAR}.json`;
-
-// Through Vite, as the tests read them: the modules are TypeScript, and the rows a `?raw` import.
-const load = async (path) => (await runnerImport(path, { configFile: false, logLevel: "error" })).module;
 const { rosterPrices, withFirstPrices } = await load("/convex/world/rosterPrices.ts");
 const { simIds } = await load("/convex/world/simSeason.ts");
 // Each region's past seasons, by year.

@@ -6,7 +6,7 @@ import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { freesTransfers } from "../../../convex/squads/buffs";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
-import { momentIn, refusalLine, WON_PER_M } from "../../parts";
+import { momentIn, refusalLine, wonToM } from "../../parts";
 import { BENCH_SLOTS, isBench, rankedAmong, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
 import { headsById, type CardHead } from "../../server/card";
 import { known } from "../../server/liveWeek";
@@ -80,7 +80,7 @@ export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats }: { 
     const id = pageId(pick);
     const role = RIFT_SLOT_OF[pick.role];
     const head = heads.get(id);
-    return { id, name, team: pick.teamId, role, priceM: price / WON_PER_M, stats: statsOf(head), ...(head && head.moveM !== 0 && { priceMove: head.moveM }) };
+    return { id, name, team: pick.teamId, role, priceM: wonToM(price), stats: statsOf(head), ...(head && head.moveM !== 0 && { priceMove: head.moveM }) };
   });
   const { account, deadline, nextDeadline } = weekFacts(week, zone);
   return {

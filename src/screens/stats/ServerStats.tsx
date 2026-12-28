@@ -1,9 +1,9 @@
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
-import { pickKey, type Pick } from "../../../convex/squads/squad";
 import { REGION_SEASON } from "../../../shared/region";
 import { Loading, PageFrame, useSignIn } from "../../parts";
+import { heldKeys } from "../../server/card";
 import { captainsOf, spansOf, statsRowsOf } from "./server";
 import { CAPTAINS, type StatsView } from "./stats";
 import { StatsPage } from "./StatsPage";
@@ -28,7 +28,7 @@ export function ServerStats() {
       </PageFrame>
     );
   }
-  return <Listed account={account} season={season ?? NOBODY} squad={new Set(week?.sells.map((pick) => pickKey(pick as Pick)))} />;
+  return <Listed account={account} season={season ?? NOBODY} squad={heldKeys(week ?? null)} />;
 }
 
 function Listed({ account, season, squad }: { account: string | null; season: SeasonStats; squad: ReadonlySet<string> }) {

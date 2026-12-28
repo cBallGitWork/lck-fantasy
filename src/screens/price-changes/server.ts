@@ -1,8 +1,7 @@
 // The server's weekly price moves as Price changes' weeks (spec/12, Price changes). Pure, so it is tested without a deployment.
 import type { PriceChange, PriceChanges } from "../../../convex/squads/priceChanges";
 import { pickKey } from "../../../convex/squads/squad";
-import { WON_PER_M } from "../../../shared/money";
-import { momentIn } from "../../parts";
+import { momentIn, wonToM } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
 import { pageId } from "../../server/week";
 import type { PriceMove, PriceWeek } from "./types";
@@ -13,8 +12,8 @@ const moveOf = (change: PriceChange, mine: ReadonlySet<string>): PriceMove => ({
   name: change.name,
   team: change.teamId,
   role: RIFT_SLOT_OF[change.role],
-  wasM: change.was / WON_PER_M,
-  nowM: change.now / WON_PER_M,
+  wasM: wonToM(change.was),
+  nowM: wonToM(change.now),
   ownedPct: change.owned === null ? null : Math.round(change.owned * 100),
   mine: mine.has(pickKey(change)),
 });

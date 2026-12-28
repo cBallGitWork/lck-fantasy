@@ -3,8 +3,7 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { pickKey } from "../../../convex/squads/squad";
-import { WON_PER_M } from "../../../shared/money";
-import { sum, weekOfSeason } from "../../parts";
+import { sum, weekOfSeason, wonToM } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
 import { pageId } from "../../server/week";
 import type { Captains } from "./CaptainsTab";
@@ -33,8 +32,8 @@ export function statsRowsOf(season: SeasonStats, { tab, span }: Pick<StatsView, 
         name: pick.name,
         team: pick.teamId,
         role: RIFT_SLOT_OF[pick.role],
-        priceM: pick.won / WON_PER_M,
-        moveM: pick.move / WON_PER_M,
+        priceM: wonToM(pick.won),
+        moveM: wonToM(pick.move),
         ownedPct: pick.owned === null ? null : Math.round(pick.owned * 100),
         points: total((one) => one.points),
         games: total((one) => one.games),

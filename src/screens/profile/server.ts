@@ -3,9 +3,8 @@
 import type { FollowRefusal } from "../../../convex/following/page";
 import type { ManagerProfile, ProfileSwap, ProfileTransfers } from "../../../convex/profile/page";
 import type { ManagerRegion } from "../../../convex/profile/regions";
-import { WON_PER_M } from "../../../shared/money";
 import type { TeamCode } from "../../fixtures/week3";
-import { momentIn, refusalLine, seriesResult, type CheerKind } from "../../parts";
+import { momentIn, refusalLine, seriesResult, wonToM, type CheerKind } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF, type SquadSlot } from "../../rift";
 import { leagueName, rowOf, tierOf } from "../../server/leagues";
 import type { ShownWeek } from "../../server/liveWeek";
@@ -35,7 +34,7 @@ export interface ProfileReads {
 /** Why Follow didn't go through. A block isn't said: it reads as any failure. */
 export const refusedLine = (refusal: FollowRefusal) => (refusal.rule === "followCap" ? followCapped(refusal.cap) : refusalLine(refusal, {}, WORDS.followFailed));
 
-const inM = (won: number | null) => (won === null ? undefined : won / WON_PER_M);
+const inM = (won: number | null) => (won === null ? undefined : wonToM(won));
 
 export function dataOf(reads: ProfileReads): Omit<ProfileData, "currentWeek"> {
   const { profile, follow, tableOf, regions, zone } = reads;
@@ -122,7 +121,7 @@ function historyOf({ weeks }: ManagerProfile, now: { rank: number; move: number 
   return oldestFirst.reverse();
 }
 
-const swapPick = ({ pick, name, won }: ProfileSwap["in"]) => ({ id: pageId(pick), name, team: pick.teamId as TeamCode, priceM: won / WON_PER_M });
+const swapPick = ({ pick, name, won }: ProfileSwap["in"]) => ({ id: pageId(pick), name, team: pick.teamId as TeamCode, priceM: wonToM(won) });
 
 const transferOf = ({ slot, out, in: into, gained }: ProfileSwap): Transfer => ({ slot: RIFT_SLOT_OF[slot], out: swapPick(out), in: swapPick(into), gained: gained ?? undefined });
 

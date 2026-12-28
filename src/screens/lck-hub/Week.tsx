@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import { CAPTAIN_MARK, CaptainMark, Crest, cx, DOT, GoLink, SectionHead, starterSaid, WarningTriangle, WeekStep } from "../../parts";
+import { bestOfWords, CAPTAIN_MARK, CaptainMark, Crest, cx, DOT, GoLink, SectionHead, starterSaid, WarningTriangle, WeekStep } from "../../parts";
 import { seriesGo } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { HubSeries, HubStarter, HubWeek } from "./types";
-import { bestOfLine, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** The week's line: `‹ Week 4 ›`, then at the right its dates and `Best of 3`, said once; an arrow is off where there is no week that way. */
 export function WeekTitle({ week, onPrev, onNext }: { week: HubWeek; onPrev?: () => void; onNext?: () => void }) {
   return (
-    <SectionHead className="lck-hub__title" noteClass="lck-hub__note" note={[week.dates, week.bestOf && bestOfLine(week.bestOf)].filter(Boolean).join(DOT)}>
+    <SectionHead className="lck-hub__title" noteClass="lck-hub__note" note={[week.dates, week.bestOf && bestOfWords(week.bestOf)].filter(Boolean).join(DOT)}>
       <WeekStep prev={onPrev} next={onNext} className="lck-hub__step" quiet>
         {week.label}
       </WeekStep>

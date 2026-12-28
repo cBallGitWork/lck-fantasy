@@ -8,3 +8,6 @@ export const money = (priceM: number) => formatWon(priceM * WON_PER_M);
 
 /** A price held in m, as won. */
 export const mToWon = (priceM: number) => Math.round(priceM * WON_PER_M);
+
+/** An amount in won, as m: what the server sends, as the pages hold it. */
+export const wonToM = (won: number) => won / WON_PER_M;

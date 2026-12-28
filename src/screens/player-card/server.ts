@@ -66,6 +66,7 @@ export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCar
   const line = newsLine(news, pick);
   return {
     name: head.name,
+    ...(pick.nationality !== undefined && { nationality: pick.nationality }),
     role: head.role,
     team: head.team,
     ...(line && { news: line }),

@@ -23,6 +23,8 @@ export interface GuestPlayer {
   priceWon: number;
   points: number | null;
   ownedPct: number | null;
+  /** An LEC player's country, for his flag (spec/16, Flags). */
+  nationality?: string;
 }
 
 /** The season's values the front door works from: data, never code (spec/10). */
@@ -47,6 +49,7 @@ export const guestPlayerOf = (pick: FrontDoorPick): GuestPlayer => ({
   priceWon: pick.won,
   points: null,
   ownedPct: null,
+  ...(pick.nationality !== undefined && { nationality: pick.nationality }),
 });
 
 /** Every pick the server lists, each with his season points and Owned % off Stats' season (`seasonStats`), as

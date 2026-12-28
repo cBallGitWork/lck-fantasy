@@ -121,6 +121,10 @@ export const measure = {
   /** A manager's flag (plate.md, A flag): leading a league table's Team · Manager cell, and before the name on the profile. */
   flagRow: 20,
   flagName: 24,
+  /** An LEC player's flag (spec/16, Flags): leading his row in the player list and Stats' table, and after his name on his card
+   *  (approved/regions/flags-transfers.html, flags-card.html). */
+  flagPlayer: 18,
+  flagCard: 32,
   /** Profile Points' slot, player and Pts columns. */
   colSlot: 150,
   colPlayer: 230,

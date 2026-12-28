@@ -19,6 +19,8 @@ export interface CardFacts {
   name: string;
   /** None on the server, which holds no legal name. */
   legalName?: string;
+  /** An LEC player's country, for his flag after his name (spec/16, Flags). */
+  nationality?: string;
   team: string;
   /** An admin's news line, shown under the head. */
   news?: string;

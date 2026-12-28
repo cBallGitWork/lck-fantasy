@@ -83,6 +83,15 @@ describe("once its games are stored", () => {
     expect(part.series[0]!.picks.every((pick) => pick.coachResult === undefined)).toBe(true);
   });
 
+  test("stored level with no reading of its next game, neither coach has won or lost it yet (#1079)", () => {
+    const level = stored(["T1", "GEN"], [7, 2]);
+    // As the server gives it (convex/gameweeks/myPoints.test.ts).
+    const held = { ...level, final: false, picks: level.picks.map((pick) => ({ ...pick, coachResult: undefined })) };
+    const [one] = week([held], [game("x3", "polling", null)], [listed({ wins: [1, 1] })]).series;
+    expect(one).toMatchObject({ score: [1, 1], state: "notFinal" });
+    expect(one!.picks.every((pick) => pick.coachResult === undefined)).toBe(true);
+  });
+
   test("the same two teams days apart are two series", () => {
     expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
   });

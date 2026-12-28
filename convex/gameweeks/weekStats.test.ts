@@ -62,6 +62,32 @@ describe("a season's stats", () => {
     expect(sum(Object.values(coach.linePoints!)) + coachSeriesLoss).toBe(coach.points);
   });
 
+  test("a forfeit alone in the week is its coaches' series won and lost, and no row for the players who sat out (#1079)", async () => {
+    const { t, store, read } = await managed();
+    await t.run(async (ctx) => {
+      // The week's one series given to its first team, with no game played.
+      const { teams, _id } = (await ctx.db.query("series").first())!;
+      for (const table of ["gameStats", "games"] as const) for (const row of await ctx.db.query(table).collect()) await ctx.db.delete(row._id);
+      await ctx.db.delete(_id);
+      const at = OE_GAME_1.startedAt;
+      await ctx.db.insert("series", { forfeitAt: at, startedAt: at, teams, score: [2, 0], endedAt: at, settledStatsIn: true, waiting: [] });
+    });
+    await store();
+    const { weeks } = await read();
+    expect(weeks).toHaveLength(1);
+    expect(weeks[0]!.picks.map(({ key, games, series, seriesWon, points }) => ({ key, games, series, seriesWon, points })).sort((a, b) => b.points - a.points)).toEqual([
+      { key: expect.stringMatching(/^coach:/), games: 0, series: 1, seriesWon: 1, points: 3 },
+      { key: expect.stringMatching(/^coach:/), games: 0, series: 1, seriesWon: 0, points: -1 },
+    ]);
+  });
+
+  test("a series stored level is in nobody's season, so it is no coach's loss (#1079)", async () => {
+    const { t, store, read } = await managed();
+    await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("series").first())!._id, { score: [1, 1] }));
+    await store();
+    expect((await read()).weeks).toEqual([]);
+  });
+
   test("owned is the share of managers holding him, none before a deadline; form his points per series", async () => {
     const { store, read, pick } = await managed();
     expect(await pick("Clozer")).toMatchObject({ won: SQUAD_PRICE, owned: null, form: 0, move: 0 });

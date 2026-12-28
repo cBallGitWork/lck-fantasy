@@ -7,7 +7,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { scoreCoachGame, scorePlayerGame, type CoachLine, type PlayerLine } from "../scoring/game";
-import { bestGames } from "../scoring/series";
+import { bestGames, coachResultPoints } from "../scoring/series";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { allPicks, coachKey, onRoster, pickKey, type PlayerRole, type Squad } from "../squads/squad";
 import { requireWiped } from "../squads/storedWeek";
@@ -35,7 +35,7 @@ export interface PlayedGame {
   player?: { role: PlayerRole; champion: string; kda: [number, number, number]; multikill: number };
 }
 
-/** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds. */
+/** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds: none while it is level. */
 export interface PlayedPick {
   key: string;
   team: string;
@@ -68,7 +68,7 @@ function playedPick(key: string, stored: StoredPickSeries, final: boolean, rules
     return {
       key,
       points,
-      coachResult: one.wonSeries ? rules.series.coachSeriesWin : rules.series.coachSeriesLoss,
+      ...(one.wonSeries !== null && { coachResult: coachResultPoints(one.wonSeries, rules.series) }),
       games: one.games.map((game, index) => ({ ...base(game, index), lines: scoredLines(scoreCoachGame(game, rules.coach)) })),
     };
   }

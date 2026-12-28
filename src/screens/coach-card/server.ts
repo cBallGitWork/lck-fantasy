@@ -1,6 +1,6 @@
 // The server's reads as the coach card (#891): any priced coach's own figures, by his team's code. Pure, so it is
-// tested without a deployment. The server keeps no news, past seasons, legal name or the week's transfers, nor
-// points by game line, so the card leaves them out; the series lines' points are their count by their value.
+// tested without a deployment. The server keeps no news, past seasons, legal name or the week's transfers, so the
+// card leaves them out; the series lines' points are their count by their value.
 import { pickKey } from "../../../convex/squads/squad";
 import { PERSON_ROLES } from "../../rift";
 import { coachSeriesLoss, coachSeriesWin, comingRowsOf, headOf, heldKeys, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";

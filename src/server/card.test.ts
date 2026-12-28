@@ -92,8 +92,20 @@ describe("the player card off the server (#891)", () => {
     expect([fresh.history, fresh.fixtures, fresh.champions]).toEqual([undefined, undefined, undefined]);
   });
 
-  test("the Season panel counts each line, with no points by line the server doesn't keep", () => {
-    expect(card.season.lines.find((line) => line.line === "Kills")).toEqual({ line: "Kills", total: 8, points: null });
+  test("the Season panel counts each line over every game, its points over the games that counted (#1021)", () => {
+    const line = (name: string) => card.season.lines.find((one) => one.line === name);
+    expect([line("Kills"), line("Deaths"), line("Assists")]).toEqual([
+      { line: "Kills", total: 8, points: 7 },
+      { line: "Deaths", total: 2, points: -2 },
+      { line: "Assists", total: 0, points: 0 },
+    ]);
+  });
+
+  test("a week stored before line points were leaves every line's points none, never a part-season", () => {
+    const [first, second] = STATS.weeks;
+    const older = { ...STATS, weeks: [{ ...first!, picks: first!.picks.map(({ linePoints: _, ...row }) => row) }, second!] };
+    const lines = playerCardOf(reads({ stats: older })).season.lines;
+    expect(lines.map((one) => one.points)).toEqual(lines.map(() => null));
   });
 });
 
@@ -103,6 +115,7 @@ describe("the coach card off the server (#891)", () => {
   test("his name is his own, and the series lines score by their values", () => {
     expect(card).toMatchObject({ team: "T1", name: "kkOma" });
     expect(card.season).toMatchObject({ points: 8, place: 1, field: "1 coaches", games: 5 });
+    expect(card.season.lines.find((line) => line.line === "Most drakes")).toEqual({ line: "Most drakes", total: 2, points: 2 });
     expect(card.season.lines.filter((line) => line.series)).toEqual([
       { line: "Series win", total: 1, points: 3, series: true },
       { line: "Series loss", total: 1, points: -1, series: true },

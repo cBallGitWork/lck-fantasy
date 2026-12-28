@@ -48,6 +48,20 @@ describe("a season's stats", () => {
     expect(coach.lines.drakes ?? 0).toBe(sides.filter(([ours, theirs]) => ours!.drakes > theirs!.drakes).length);
   });
 
+  test("each line's points are his counted games' alone, so they add up to his points; a coach's with his series loss (#1021)", async () => {
+    const { t, season, store, read } = await managed();
+    await store();
+    const { coachSeriesLoss } = (await t.run((ctx) => ctx.db.get(season)))!.settings.scoring.series;
+    const [week] = (await read()).weeks;
+    const of = (key: string) => week!.picks.find((pick) => pick.key === key)!;
+    const clozer = of("player:Clozer");
+    expect(Object.keys(clozer.linePoints!).length).toBeGreaterThan(0);
+    expect(sum(Object.values(clozer.linePoints!))).toBe(clozer.points);
+    // BRION lost it: −1 for the series loss, on no line.
+    const coach = of("coach:BRO");
+    expect(sum(Object.values(coach.linePoints!)) + coachSeriesLoss).toBe(coach.points);
+  });
+
   test("owned is the share of managers holding him, none before a deadline; form his points per series", async () => {
     const { store, read, pick } = await managed();
     expect(await pick("Clozer")).toMatchObject({ won: SQUAD_PRICE, owned: null, form: 0, move: 0 });
@@ -166,6 +180,18 @@ describe("a pick's season by series (#887)", () => {
     });
     expect(await t.action(internal.gameweeks.weekStats.fillSeriesPoints, {})).toBe(1);
     expect(await rows()).toEqual(stored);
+  });
+
+  test("a week stored before line points were gets them filled in, as storing it would have (#1021)", async () => {
+    const { t, store, read } = await managed();
+    await store();
+    const stored = await read();
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("weekStats").collect()) await ctx.db.patch(row._id, { picks: row.picks.map(({ linePoints: _, ...pick }) => pick) });
+    });
+    expect((await read()).weeks[0]!.picks.every((pick) => pick.linePoints === undefined)).toBe(true);
+    await t.action(internal.gameweeks.weekStats.fillSeriesPoints, {});
+    expect(await read()).toEqual(stored);
   });
 
   test("none for a season that isn't stored", async () => {

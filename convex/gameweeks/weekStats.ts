@@ -11,6 +11,7 @@ import { pickKey, type Roster, type Squad, pickKeysOf } from "../squads/squad";
 import { findSeason, marketAt, pricedPickKey, priceRowsOf, pricesFor, seasonArgs } from "../world/season";
 import { sum } from "../../shared/sum";
 import { gameweeksOf } from "./gameweek";
+import { linePointsOf } from "./linePoints";
 import { storedWeekSeries } from "./pointsStore";
 import { pricedRoster, type RosterPick } from "./seasonSchedule";
 import type { PickStats, SeriesPoint } from "./weekStatsTable";
@@ -61,6 +62,7 @@ export function countStats(squads: readonly Squad[], games: WeekGames, points: R
       ...(isCoach && { seriesWon: series.filter((one) => "wonSeries" in one && one.wonSeries).length }),
       points: points.get(key) ?? 0,
       lines,
+      linePoints: linePointsOf(series, rules),
     };
   });
 }
@@ -138,19 +140,23 @@ export const weeksWithPoints = internalQuery({
   },
 });
 
-/** A gameweek's series points kept from its stored games, as storing its points keeps them. */
+/** A gameweek's series points and each pick's line points kept from its stored games, as storing its points keeps them. */
 export const fillWeekSeries = internalMutation({
   args: { season: v.id("seasons"), gameweek: v.number() },
   handler: async (ctx, week): Promise<null> => {
-    const { series, codes, rules } = await storedWeekSeries(ctx, week.season, week.gameweek);
+    const { series, codes, rules, games } = await storedWeekSeries(ctx, week.season, week.gameweek);
     const { roster } = await marketAt(ctx, week.season, week.gameweek);
     await keepSeriesPoints(ctx, week, seriesPointsOf(series, codes, roster, rules));
+    const stats = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", week.season).eq("gameweek", week.gameweek)).unique();
+    if (stats !== null && stats.picks.some((pick) => pick.linePoints === undefined)) {
+      await ctx.db.patch(stats._id, { picks: stats.picks.map((pick) => ({ ...pick, linePoints: linePointsOf(games.get(pick.key) ?? [], rules) })) });
+    }
     return null;
   },
 });
 
-/** Series points kept for every gameweek stored before they were (#887), a gameweek a run; run once by hand on each
- *  site, `npx convex run gameweeks/weekStats:fillSeriesPoints`. Run again, it writes nothing new. */
+/** Series points (#887) and line points (#1021) kept for every gameweek stored before they were, a gameweek a run; run
+ *  once by hand on each site, `npx convex run gameweeks/weekStats:fillSeriesPoints`. Run again, it writes nothing new. */
 export const fillSeriesPoints = internalAction({
   args: {},
   handler: async (ctx): Promise<number> => {
@@ -216,7 +222,7 @@ export const seasonStats = query({
         return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: ownedOf(key) };
       }),
       weeks: rows.flatMap((row) => {
-        const played = row.picks.filter((pick) => pick.games > 0).map(({ key, games, series, seriesWon, points, lines }) => ({ key, games, series, seriesWon, points, lines }));
+        const played = row.picks.filter((pick) => pick.games > 0).map(({ key, games, series, seriesWon, points, lines, linePoints }) => ({ key, games, series, seriesWon, points, lines, linePoints }));
         return played.length === 0 ? [] : [{ gameweek: row.gameweek, picks: played }];
       }),
     };

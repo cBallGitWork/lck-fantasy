@@ -359,6 +359,16 @@ describe("AC-915: back from the sign-in Save team asked for", () => {
     expect(plain(back().markup)).not.toContain("2 of 2");
   });
 
+  test("once the team is saved it is forgotten, and a refused save keeps it", async () => {
+    const save = () => door.props!.onSave({ squad: FULL, answers: { teamName: "Baron Steal FC", favouriteTeam: "t1", country: "United Kingdom", ticked: true } });
+    back();
+    server.save.mockRejectedValueOnce(new ConvexError({ rule: "seasonOver" }));
+    expect(await save()).toHaveProperty("refused");
+    expect(isSigningUp(tab)).toBe(true);
+    expect(await save()).toEqual({ saved: true });
+    expect(isSigningUp(tab)).toBe(false);
+  });
+
   test("a squad that no longer fits says why instead", () => {
     server.frontDoor = reads(PLAYERS.map((p) => ({ ...p, priceWon: p.priceWon * 2 })));
     const { markup } = back();

@@ -26,13 +26,15 @@ import { SAVE_NOT_LIVE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
 
-/** The account has a team: its guest squad, favourite team and invite have done their work. */
-const forgetKept = () =>
+/** The account has a team: its guest squad, favourite team, invite and wait for a sign-in have done their work. */
+const forgetKept = () => {
+  keepSigningUp(tabStorage(), false);
   withStorage((storage) => {
     forgetGuestSquad(storage);
     forgetGuestTeam(storage);
     forgetInviteCode(storage);
   }, undefined);
+};
 
 /** The pictures' states, each opened by `?state=` in dev: a squad part-picked, and the page between the splits. */
 const DEV: Record<string, { squad?: typeof PART_SQUAD; newTeam?: true; between?: Pick<FrontDoorBreakProps, "over" | "next"> }> = {

@@ -57,7 +57,7 @@ describe("the shapes", () => {
   test("the week: his own total as Points has it, its Average and Highest, and the last final week's star and flop", () => {
     expect(home().week).toEqual({
       week: 3, final: false, points: 18, average: 21, highest: 44, highestBy: "e1",
-      starFlop: { week: 2, stars: [{ name: "Kiin", team: "GEN", points: 15, eoPct: 8 }], flops: [{ name: "Faker", team: "T1", points: 2, eoPct: 62, mine: true }] },
+      starFlop: { week: 2, stars: [{ id: "Kiin", name: "Kiin", team: "GEN", points: 15, eoPct: 8 }], flops: [{ id: "Faker", name: "Faker", team: "T1", points: 2, eoPct: 62, mine: true }] },
     });
     expect(home({ facts: { ...FACTS, starFlop: null } }).week).not.toHaveProperty("starFlop");
   });
@@ -148,6 +148,13 @@ describe("the shapes", () => {
     expect(home({ played: played([reading], [LISTED]) })).not.toHaveProperty("liveBuff");
     const double = home({ played: { ...played([reading], [LISTED]), week: { ...MY_WEEK, buff: { effect: "doubleCaptain", multiplier: 2 }, armband: { captain: "Faker", secondCaptain: "Zeus" } } } });
     expect(double.state === "live" && double.liveBuff?.effect).toBe("doubleCaptain");
+  });
+
+  test("#1059: before his first deadline, the region's live series and its week's series, with none of his players; nothing live, his lineup", () => {
+    const playing = { gameweek: 3, games: shownWeek(GAMES, [reading], [LISTED], 2) };
+    expect(home({ played: null, playing })).toMatchObject({ state: "live", live: { home: "GEN", away: "DK", score: [1, 0], game: 2 }, inSeries: [], series: { week: 3 }, week: null });
+    expect(home({ played: null, playing })).not.toHaveProperty("liveBuff");
+    expect(home({ played: null, playing: { gameweek: 3, games: shownWeek(GAMES, [], [], 2) } })).toMatchObject({ state: "idle", lineupWeek: 4, series: { week: 4 } });
   });
 
   test("the lineup Schedule marks is Home's: none while a series is live, between the splits, or with no week at all", () => {
@@ -267,6 +274,16 @@ describe("the page", () => {
     const out = await page();
     expectInOrder(out, ["Sam's Nine", "Week 4 deadline", "Week 4 lineup", "Week 4 series"]);
     expect(out).not.toContain("Average");
+  });
+
+  test("#1059: before his first deadline with a series live, the stream and its score, and none of his players", async () => {
+    server.reads.myWeekPoints = { ...MINE, weeks: null, week: null };
+    server.live = [reading];
+    server.schedule = { 3: [LISTED], 4: [NEXT_WEEK] };
+    const out = await page();
+    expectInOrder(out, ["GEN", "1–0", "DK", "Game 2 · Bo3", "Streams", "Week 3 series"]);
+    expect(out).not.toMatch(/Your players|Average/);
+    expect(await markup()).toMatch(/src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*muted=true"/);
   });
 
   test("after the season's last deadline: his last week, with no countdown", async () => {

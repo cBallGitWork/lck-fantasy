@@ -10,7 +10,7 @@ import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { moveRun } from "../squads/priceMoveStore";
 import { playerKey } from "../squads/squad";
-import { academyOf, onSaleRows, pickName, pickOfPrice, priceRowsOf, requireSeason, seasonArgs } from "../world/season";
+import { academyOf, isWeeklyMove, onSaleRows, pickName, pickOfPrice, priceRowsOf, requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { requireAdmin } from "./access";
 import { now } from "./clock";
@@ -97,7 +97,7 @@ async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year
   if (current === undefined) throw refuseMove({ rule: "noSuchPlayer", handle: args.handle });
   if (current.team === args.team) throw refuseMove({ rule: "sameTeam", team: args.team });
 
-  for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team, setBy: "admin" });
+  for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team, setBy: "admin", ...(isWeeklyMove(row) && { weeklyMove: true }) });
   if (current.fromGameweek < open.number) {
     await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won: current.won, ...academyOf(current), setBy: "admin" });
   }

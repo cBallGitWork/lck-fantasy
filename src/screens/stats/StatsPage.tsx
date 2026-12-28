@@ -433,7 +433,7 @@ function Who({ row, open, onOpen }: { row: Ranked; open: boolean; onOpen: () => 
         </span>
         <span className="stats__code">{row.team}</span>
         <span className="stats__handle">{row.name}</span>
-        <Cake name={row.name} />
+        <Cake id={row.id} name={row.name} />
       </GoLink>
       {row.mine && <Yours />}
       <button type="button" className="stats__open key-bare" aria-expanded={open} aria-label={rowKey(row.name, open)} onClick={onOpen}>

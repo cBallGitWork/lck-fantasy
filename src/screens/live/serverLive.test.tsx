@@ -153,9 +153,24 @@ describe("the page", () => {
     expect(out).not.toMatch(/Canyon|T1 Faker/);
   });
 
-  test("before the team's first deadline there are no points yet; loading until the server answers", async () => {
+  test("#1059: before the team's first deadline, the region's live series, its stream and picker, with No points yet in the panel's place", async () => {
     server.mine = { ...MINE, weeks: null, week: null };
-    expectInOrder(await page(), [WORDS.noPoints, "Pick Team"]);
+    server.live = [read("x2", 3, false)];
+    server.schedule = { 3: [LISTED] };
+    const html = await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true });
+    expect(html).toMatch(/<iframe class="live__embed" src="https:\/\/player\.twitch\.tv\/\?channel=lck/);
+    expect(html).not.toContain("live__chip--off");
+    const out = plain(html);
+    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", WORDS.noPoints, "Pick Team"]);
+    expect(out).not.toMatch(/Your week|Canyon|Rest of your week/);
+  });
+
+  test("#1059: before the team's first deadline with nothing live, the next series and its countdown, with No points yet in the panel's place; loading until the server answers", async () => {
+    server.mine = { ...MINE, simNow: FRIDAY - 90 * MS_PER_MINUTE, weeks: null, week: null };
+    server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
+    const out = await page();
+    expectInOrder(out, [WORDS.lastSeries, "Next", "Friday", "LCK Cup Week 3", "GEN", "DK", "1h30m", WORDS.noPoints, "Pick Team"]);
+    expect(out).not.toMatch(/Your week|Canyon/);
     server.mine = undefined;
     expect(await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true })).toContain("state-loading__bar");
   });

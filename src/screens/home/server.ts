@@ -21,7 +21,7 @@ import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { shownWeek, type ShownSeries, type ShownWeek, type ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyWeek } from "../../server/myPoints";
 import { flagIn } from "../../server/news";
-import { doesOf, heldOf, needsNewTeam, splitName, type OnSale, type ServerWeek } from "../../server/week";
+import { doesOf, heldOf, idOfKey, needsNewTeam, splitName, type OnSale, type ServerWeek } from "../../server/week";
 import { headFigures, wholePct, type WeekFigures } from "../../server/weekFigures";
 import { guestPlayerOf, leftToPick, possible, stillListed } from "../pick-team-signed-out/pick";
 import { firstDeadlines, nextDeadlines, type Deadline } from "./deadlines";
@@ -32,6 +32,8 @@ import type { Doubt, HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeI
 export interface HomeReads {
   facts: HomeFacts;
   played: { week: MyWeek; games: ShownWeek; figures: WeekFigures | null } | null;
+  /** With no `played`, the region's week being played, for its live series (#1059). */
+  playing?: { gameweek: number; games: ShownWeek } | null;
   open: { week: ServerWeek; schedule: readonly WeekSeries[] } | null;
   onSale: OnSale;
   /** The squad this browser kept from Pick your squad, part-picked or whole. */
@@ -82,7 +84,7 @@ export function doubtsOf(week: ServerWeek | null, toCome: Parameters<typeof flag
   const names = new Map(heldOf(week, onSale).map(({ pick, name }) => [pickKey(pick), name]));
   return week.squad.starters.flatMap(({ pick }) => {
     const flagged = flagIn(news, pick, toCome, zone);
-    return flagged ? [{ name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], ...flagged }] : [];
+    return flagged ? [{ id: pick.id, name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], ...flagged }] : [];
   });
 }
 
@@ -111,7 +113,7 @@ function weekOf({ facts, played }: HomeReads, mine: ReadonlySet<string>): HomeWe
   if (played === null) return null;
   const { week, games, figures } = played;
   const { average, highest } = headFigures(figures);
-  const pick = ({ key, name, team, points, effectiveOwnership }: NamedPick): WeekPick => ({ name, team, points, eoPct: wholePct(effectiveOwnership), ...(mine.has(key) && { mine: true }) });
+  const pick = ({ key, name, team, points, effectiveOwnership }: NamedPick): WeekPick => ({ id: idOfKey(key), name, team, points, eoPct: wholePct(effectiveOwnership), ...(mine.has(key) && { mine: true }) });
   const { starFlop } = facts;
   const buff = week.buff && buffOf(week.buff.effect);
   return {
@@ -146,6 +148,7 @@ function squadLineup(squad: Squad, armband: Armband | null, buff: PlayedBuff | u
   const captains = new Set((armband ? captainsOf(armband) : []).map(playerKey));
   const times = coachTimes(buff);
   const card = (pick: SquadPick) => ({
+    id: pick.id,
     name: nameOf(pick),
     team: pick.teamId,
     opponents: series.filter(({ teams }) => teams.includes(pick.teamId)).map(({ teams: [home, away] }) => (home === pick.teamId ? away : home)),
@@ -174,7 +177,7 @@ function inSeriesOf({ week, games }: NonNullable<HomeReads["played"]>, live: Sho
   const { starters, bench } = scoredWeek(week, games);
   return [...starters, ...bench].flatMap(({ name, pick, captain, played }) => {
     const one = played.find(({ series }) => series === live);
-    return one ? [{ name, team: pick.teamId, points: one.pick.points, ...(captain && { mark: "C" as const }) }] : [];
+    return one ? [{ id: pick.id, name, team: pick.teamId, points: one.pick.points, ...(captain && { mark: "C" as const }) }] : [];
   });
 }
 
@@ -218,7 +221,7 @@ function managersOn(reads: HomeReads, mine: ReadonlySet<string>): ManagersWeek[]
     if (week === undefined) return [];
     const facts = kinds.flatMap((kind) => {
       const pick = week[kind];
-      return pick ? [{ kind, name: pick.name, team: pick.team, value: kind === "captained" ? wholePct(pick.count / week.managers) : pick.count, ...(mine.has(pick.key) && { mine: true }) }] : [];
+      return pick ? [{ kind, id: idOfKey(pick.key), name: pick.name, team: pick.team, value: kind === "captained" ? wholePct(pick.count / week.managers) : pick.count, ...(mine.has(pick.key) && { mine: true }) }] : [];
     });
     return facts.length === 0 ? [] : [{ week: week.gameweek, soFar, facts }];
   };
@@ -285,11 +288,14 @@ export function homeOf(reads: HomeReads): HomeData {
   const series = showsPlayed(reads)
     ? { week: played!.week.gameweek, rows: rowsOf([...played!.games.series, ...played!.games.toCome]) }
     : { week: open!.week.gameweek, rows: rowsOf(toComeOf(open!.schedule)) };
-  const live = showsPlayed(reads) ? played!.games.series.find((one) => one.live !== undefined) : undefined;
+  // With no week of their own yet, the region's week being played still brings its live series, with none of theirs in it (#1059).
+  const playing = played === null ? reads.playing : null;
+  const live = (showsPlayed(reads) ? played!.games : playing?.games)?.series.find((one) => one.live !== undefined);
   if (live?.live) {
     const [home, away] = live.teams;
-    const buff = played!.week.buff && buffOf(played!.week.buff.effect);
-    return { ...base, series, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: inSeriesOf(played!, live), ...(buff && { liveBuff: buff }) };
+    const buff = played?.week.buff && buffOf(played.week.buff.effect);
+    const shown = playing ? { week: playing.gameweek, rows: rowsOf([...playing.games.series, ...playing.games.toCome]) } : series;
+    return { ...base, series: shown, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: withLive(reads.streams, true), pickedStream: reads.pickedStream, inSeries: played ? inSeriesOf(played, live) : [], ...(buff && { liveBuff: buff }) };
   }
   return { ...base, series, state: "idle", ...lineupOf(reads)! };
 }

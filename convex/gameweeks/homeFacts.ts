@@ -4,9 +4,11 @@ import { query, type QueryCtx } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 import { isSim, now } from "../admin/clock";
 import { entryOf, requireSignedIn } from "../signIn/store";
-import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
+import { findSeason, marketAt, pickName, playerName, seasonArgs } from "../world/season";
+import { teamCodesOf } from "../world/teams";
 import { top } from "../leagues/tierPicks";
 import { requirePrice } from "../squads/budget";
+import { coachKey, playerKey } from "../squads/squad";
 import { weekPicksOf, type WeekPick } from "../squads/weekPicks";
 import { sum } from "../../shared/sum";
 import { deadlinePassed, gameweeksOf, lastFinal, latestPassed, openGameweek, splitStart } from "./gameweek";
@@ -108,8 +110,20 @@ async function starFlopOf(ctx: QueryCtx, names: { competition: string; year: num
   const named = (picks: typeof stars) =>
     Promise.all(picks.map(async ({ key, points, weight }): Promise<NamedPick> => {
       const pick = roster.get(key);
-      if (pick === undefined) throw new Error(`${key} is in gameweek ${number}'s figures and not on its roster.`);
-      return { key, name: await pickName(ctx, names, pick), team: pick.teamId, points, effectiveOwnership: weight / figures.managers };
+      const who = pick ? { name: await pickName(ctx, names, pick), team: pick.teamId } : await unpricedPick(ctx, names, { season, number }, key);
+      return { key, ...who, points, effectiveOwnership: weight / figures.managers };
     }));
   return { gameweek: number, stars: await named(stars), flops: await named(flops) };
+}
+
+/** The name and team of a pick who scored in a gameweek he had no price for, as a player signed mid-split may (spec/02): the team is the one he last played the week for. */
+async function unpricedPick(ctx: QueryCtx, names: { competition: string; year: number }, { season, number }: Pick<Doc<"gameweeks">, "season" | "number">, key: string): Promise<{ name: string; team: string }> {
+  const rows = await ctx.db.query("seriesPoints").withIndex("by_pick", (q) => q.eq("season", season).eq("key", key)).collect();
+  const last = rows.filter((one) => one.gameweek === number).at(-1);
+  const series = last && (await ctx.db.get(last.series));
+  const codes = await teamCodesOf(ctx, names.competition);
+  const team = series?.teams.map((one) => codes.get(one)).find((code) => code !== last?.opponent);
+  if (team === undefined) throw new Error(`${key} is in gameweek ${number}'s figures, not on its roster and in none of its series.`);
+  const name = key === coachKey(team) ? await pickName(ctx, names, { id: team, teamId: team, role: "coach" }) : await playerName(ctx, key.slice(playerKey("").length));
+  return { name, team };
 }

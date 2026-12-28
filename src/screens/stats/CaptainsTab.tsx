@@ -7,7 +7,7 @@ import "./captains.css";
 /** A tier's row on Stats' Captains tab (spec/08; convex/leagues/tierPicks.ts): its most picked Captain and his share, its most played buff and its share; null where nobody played one, and both null in a tier nobody held. Shares are of every manager in the tier, in per cent. */
 export interface TierPick {
   tier: TierName;
-  captain: { player: { team: string; name: string }; share: number } | null;
+  captain: { player: { team: string; id: string; name: string }; share: number } | null;
   buff: { name: string; effect: BuffEffect; share: number } | null;
   /** The tier you held at the deadline. */
   mine: boolean;
@@ -40,7 +40,7 @@ const cls = (name: string) => ({ className: name, headClass: name });
 
 const COLUMNS: Column<TierPick>[] = [
   { key: "tier", head: WORDS.tier, ...cls("stats__cap-tier"), cell: (p) => <TierTag tier={{ tier: p.tier, division: null }} className="stats__tier" /> },
-  { key: "captain", head: WORDS.topCaptain, ...cls("stats__cap-captain"), cell: (p) => (p.captain ? <RowPlayer team={p.captain.player.team} name={p.captain.player.name} /> : NONE) },
+  { key: "captain", head: WORDS.topCaptain, ...cls("stats__cap-captain"), cell: (p) => (p.captain ? <RowPlayer team={p.captain.player.team} id={p.captain.player.id} name={p.captain.player.name} /> : NONE) },
   {
     key: "captainShare",
     head: <span className="unseen">{WORDS.share}</span>,

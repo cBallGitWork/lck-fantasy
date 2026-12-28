@@ -7,9 +7,8 @@ import { lastFinal } from "../gameweeks/gameweek";
 import { entryWeek } from "../gameweeks/pointsStore";
 import { figuresOf } from "../gameweeks/weekFigures";
 import { scoringRulesOf, weekLineup } from "../gameweeks/weekPoints";
-import { membershipsOf, membersOf } from "../leagues/rows";
-import { memberOf } from "../leagues/standings";
-import { leagueTable } from "../leagues/tables";
+import { builtTable, keptRow, membershipsOf } from "../leagues/rows";
+import { SEASON_TAB } from "../leagues/tabs";
 import { captainsOf, lineupPoints } from "../squads/carry";
 import { allPicks, pickKey, playerKey, type Pick } from "../squads/squad";
 import { transfersIn } from "../squads/storedWeek";
@@ -24,8 +23,8 @@ export interface FoundSeason {
   season: Doc<"seasons">;
 }
 
-/** The most private leagues two managers share that are read for a top or bottom place: a league's table reads every
- *  member's season, and a query may read only so much. */
+/** The most private leagues two managers share that are read for a top or bottom place, so a pair in many costs no
+ *  more than a pair in a few. */
 const LEAGUES_READ = 5;
 
 /** The lines' numbers, from the season's settings; null on a season stored before it held them. */
@@ -105,20 +104,35 @@ async function weekOf(ctx: QueryCtx, { season, competition }: FoundSeason, gamew
 }
 
 /** The private leagues both are in where `entry` is first or last on the table after `gameweek`, by name. */
-async function sharedPlaces(ctx: QueryCtx, sender: Doc<"entries">, entry: Doc<"entries">, gameweek: number): Promise<LeagueStanding> {
+export async function sharedPlaces(ctx: QueryCtx, sender: Doc<"entries">, entry: Doc<"entries">, gameweek: number): Promise<LeagueStanding> {
   const theirs = new Set<Id<"leagues">>((await membershipsOf(ctx, entry._id)).map((row) => row.league));
   const shared = (await membershipsOf(ctx, sender._id)).filter((row) => theirs.has(row.league));
   const rows = (await Promise.all(shared.map((row) => ctx.db.get(row.league)))).filter((league) => league?.kind === "private").slice(0, LEAGUES_READ);
   const places: LeagueStanding = { topOf: [], bottomOf: [] };
   for (const league of rows) {
-    if (league.startGameweek > gameweek) continue;
-    const entries = await Promise.all((await membersOf(ctx, league._id)).map((row) => ctx.db.get(row.entry)));
-    const ranked = entries.filter((one) => one !== null && one.firstGameweek <= gameweek) as Doc<"entries">[];
-    if (ranked.length < 2) continue;
-    const members = await Promise.all(ranked.map((one) => memberOf(ctx, one, league.startGameweek, gameweek)));
-    const table = leagueTable(members, { first: league.startGameweek, last: gameweek }, league.startGameweek, gameweek);
-    if (table[0]!.entryId === entry._id) places.topOf.push(league.name);
-    if (table.at(-1)!.entryId === entry._id) places.bottomOf.push(league.name);
+    const built = await builtTable(ctx, league._id, SEASON_TAB);
+    const place = built === null ? null : await placeAfter(ctx, built, entry._id, gameweek);
+    if (place === null || place.size < 2) continue;
+    if (place.rank === 1) places.topOf.push(league.name);
+    if (place.rank === place.size) places.bottomOf.push(league.name);
   }
   return places;
+}
+
+/** `entry`'s rank after `gameweek` on a league's kept season table, and the managers ranked on it then: from the table
+ *  counted to it, or from the one counted a week on through its moves, as the next week's points come in before it is
+ *  final. None for a manager not ranked then, or a table that counts neither week. */
+async function placeAfter(ctx: QueryCtx, built: Doc<"leagueTableBuilds">, entry: Id<"entries">, gameweek: number): Promise<{ rank: number; size: number } | null> {
+  if (built.upTo !== gameweek && built.upTo !== gameweek + 1) {
+    console.warn(`League ${built.league}'s kept table counts gameweek ${built.upTo}, not ${gameweek}, so no top or bottom cheer line names it.`);
+    return null;
+  }
+  const row = await keptRow(ctx, built, entry);
+  if (row === null) return null;
+  if (built.upTo === gameweek) return { rank: row.rank, size: built.size };
+  if (built.before === undefined) {
+    console.warn(`League ${built.league}'s kept table holds no size for a gameweek earlier until it is kept again, so no top or bottom cheer line names it.`);
+    return null;
+  }
+  return row.move === null ? null : { rank: row.rank + row.move, size: built.before };
 }

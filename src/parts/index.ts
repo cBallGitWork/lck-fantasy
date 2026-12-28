@@ -99,6 +99,7 @@ export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
 export { usePhone, useWrapped } from "./util/usePhone";
+export { useOnline, watchServer } from "./util/online";
 export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";

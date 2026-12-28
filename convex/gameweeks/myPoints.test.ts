@@ -4,6 +4,7 @@ import { api } from "../_generated/api";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
+import { sum } from "../../shared/sum";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { patchGameweek } from "./gameweek.setup";
 import { BRO_SQUAD, fourTransfers, world } from "./pointsStore.fixture";
@@ -46,6 +47,23 @@ describe("a gameweek's played series (#515)", () => {
     const forfeit = (await played(t)).series[1]!;
     expect(forfeit).toMatchObject({ score: [2, 0], startedAt: OE_GAME_1.startedAt + 6 * MS_PER_HOUR });
     expect(forfeit.picks.map(({ team, games, points }) => [team, games, points])).toEqual([[forfeit.teams[0], [], 3], [forfeit.teams[1], [], -1]]);
+  });
+
+  test("a series stored level has no win or loss yet: each coach has his games' points alone (#1079)", async () => {
+    const { t, series } = await world();
+    await t.run(async (ctx) => {
+      const third = (await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series)).collect()).find((game) => game.gameNumber === 3)!;
+      for (const row of await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", third._id)).collect()) await ctx.db.delete(row._id);
+      await ctx.db.delete(third._id);
+      await ctx.db.patch(series, { score: [1, 1] });
+    });
+    const week = await played(t);
+    for (const key of ["coach:BRO", "coach:KRX"]) {
+      const coach = pickOf(week, key);
+      expect(coach.games).toHaveLength(2);
+      expect(coach).not.toHaveProperty("coachResult");
+      expect(coach.points).toBe(sum(coach.games.map((game) => game.points)));
+    }
   });
 
   test("a series is Not final until 3 hours after it ends with its settled stats in, or the week is final", async () => {
@@ -123,6 +141,17 @@ describe("the manager's own week (#515)", () => {
     await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("simClock").first())!._id, { now: OE_GAME_1.startedAt + MS_PER_DAY }));
     expect(await mine(t)).toMatchObject({ weeks: { first: 2, latest: 2 }, week: { gameweek: 2 } });
     expect(await mine(t, 1)).toMatchObject({ weeks: { first: 2, latest: 2 }, week: null });
+  });
+
+  test("#1059: the week the region is playing, whoever's team it is, the season's first before its first deadline, and none once the manager has a week", async () => {
+    const { t, entry } = await world();
+    await entry("Ace", BRO_SQUAD, 2);
+    await clockAt(t, OE_GAME_1.startedAt - 2 * MS_PER_HOUR);
+    expect(await mine(t)).toMatchObject({ week: null, playing: { gameweek: 1, split: 1, rules: { bestGames: expect.any(Number) } } });
+    await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("simClock").first())!._id, { now: OE_GAME_1.startedAt }));
+    expect(await mine(t)).toMatchObject({ week: null, playing: { gameweek: 1 } });
+    await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("simClock").first())!._id, { now: OE_GAME_1.startedAt + MS_PER_DAY }));
+    expect(await mine(t)).toMatchObject({ week: { gameweek: 2 }, playing: null });
   });
 
   test("nobody signed in is refused, and an account with no team has no week", async () => {

@@ -12,6 +12,8 @@ export type CardTab = (typeof TABS)[number];
 
 /** One game in This week. `counts` is false for a game whose points don't count, struck through. */
 export interface CardGame {
+  /** Its number in the series. */
+  game: number;
   champion: string;
   /** The result once the game is over. */
   outcome?: "W" | "L";

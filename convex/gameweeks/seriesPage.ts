@@ -2,14 +2,17 @@
 // two teams' records. Its games are the week's (`playedGames`, `liveGames`, `weekSchedule`), read as Points
 // reads them. Open to a visitor, as the page is.
 import { v } from "convex/values";
-import type { Doc, Id } from "../_generated/dataModel";
+import { isSame, pageScore } from "../../shared/sameSeries";
+import type { Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
 import { withSettings } from "../world/gameweekSettings";
 import { findSeason, seasonArgs } from "../world/season";
+import { isSeriesOver, SAME_MATCH_DAY_MS } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
+import { listedOf, listingOf } from "./listedSeries";
 import { scoringRulesOf } from "./weekPoints";
 
 /** Series won and lost so far in the split. */
@@ -41,11 +44,14 @@ async function startOf(ctx: QueryCtx, id: string, codes: Codes): Promise<{ teams
   return game && { teams: [codes.get(game.blue.team), codes.get(game.red.team)], startsAt: game.startedAt };
 }
 
-/** A team's record over `played`. One level in games isn't over: its file was read part-way through it. */
-const recordOf = (played: readonly Doc<"series">[], codes: Codes, team: string): SeriesRecord => {
+/** A series as a record counts it, once over: its teams' codes, one not known yet null, and the games each has won. */
+type Played = { teams: (string | null)[]; score: readonly number[] };
+
+/** A team's record over `played`. */
+const recordOf = (played: readonly Played[], team: string): SeriesRecord => {
   const won = played.flatMap(({ teams, score }) => {
-    const at = teams.findIndex((one) => codes.get(one) === team);
-    return at === -1 || score[0] === score[1] ? [] : [score[at]! > score[1 - at]!];
+    const at = teams.indexOf(team);
+    return at === -1 ? [] : [score[at]! > score[1 - at]!];
   });
   return [won.filter(Boolean).length, won.filter((one) => !one).length];
 };
@@ -69,13 +75,27 @@ export const seriesPlace = query({
     const until = Math.min(await now(ctx), next);
     const ended = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", until)).collect();
     const held = await replayingSeries(ctx);
-    const played = ended.filter(({ _id }) => !held.has(_id));
+    // A series' listing starts on its match day, so up to that long before the split's first series.
+    const onPage = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", found.season._id).gte("startsAt", from - SAME_MATCH_DAY_MS).lte("startsAt", until)).collect();
+    const listed = onPage.map(listedOf);
+    const stored = ended.map((one) => {
+      const teams = one.teams.map((team) => codes.get(team) ?? null);
+      const startedAt = one.startedAt ?? one.endedAt;
+      const isHeld = held.has(one._id);
+      return { teams, score: one.score, startedAt, isHeld, over: !isHeld && isSeriesOver({ ...one, listed: listingOf(listed, teams, startedAt) }) };
+    });
+    // A series the league page has over counts at once, as on Schedule, though its stats aren't all stored yet.
+    const unstored = onPage.flatMap(({ teams, startsAt, wins, state }): Played[] => {
+      const score = startsAt >= from && pageScore({ wins, over: state === "stopped" });
+      return teams && score && !stored.some((one) => (one.over || one.isHeld) && isSame(one, { teams, startedAt: startsAt })) ? [{ teams, score }] : [];
+    });
+    const played = [...stored.filter(({ over }) => over), ...unstored];
     return {
       gameweek: row.number,
       split: row.split,
       teams: [first, second],
       startsAt: start.startsAt,
-      records: [recordOf(played, codes, first), recordOf(played, codes, second)],
+      records: [recordOf(played, first), recordOf(played, second)],
       rules: { bestGames: scoringRulesOf((await withSettings(ctx, found.season, row)).runsUnder.settings).series.bestGames },
     };
   },

@@ -41,7 +41,7 @@ export function JustDone({ title, moves, cost, onUndo, onClose }: JustDoneFacts 
         )}
       </div>
       {onUndo && (
-        <OutlinedKey className="transfers__done-undo" onClick={onUndo}>
+        <OutlinedKey sends className="transfers__done-undo" onClick={onUndo}>
           {WORDS.undo}
         </OutlinedKey>
       )}

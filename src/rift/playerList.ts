@@ -17,6 +17,8 @@ export interface ListFilters {
 /** A player as his row shows him; a figure he has none of yet is null. */
 export interface ListFacts {
   key: string;
+  /** The id the server keeps him by, where it isn't the key. */
+  id?: string;
   name: string;
   team: string;
   role: PersonRole;

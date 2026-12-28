@@ -45,7 +45,7 @@ export function AskSheet({ asked, onClose, onYes }: { asked: Asked; onClose: () 
     <Modal kind="sheet" title={asked.title} onClose={onClose}>
       <p>{asked.line}</p>
       <SheetKeys onBack={onClose}>
-        <OutlinedKey ends onClick={onYes}>
+        <OutlinedKey ends sends onClick={onYes}>
           {asked.act}
         </OutlinedKey>
       </SheetKeys>

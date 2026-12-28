@@ -14,18 +14,21 @@ import type { FinalBug, LiveBug, NextSeries, Panel, PanelPlayer, RestPlayer, Wee
 /** The series on the stage: the one being played, else the week's last. */
 export const onStage = ({ series }: ShownWeek): ShownSeries | undefined => series.find((one) => one.live !== undefined) ?? series.at(-1);
 
+/** The week on the stage: the manager's own, or the region's being played with none of theirs yet (#1059). */
+type StageWeek = Pick<MyWeek, "split" | "gameweek">;
+
 /** `Split 1 Week 3`. */
-const stageOf = (week: MyWeek) => weekLine(splitName(week.split), week.gameweek);
+const stageOf = (week: StageWeek) => weekLine(splitName(week.split), week.gameweek);
 const longDay = (at: number, zone: string) => momentIn(at, zone, { time: false, long: true });
 
 const shortDay = (at: number, zone: string) => momentIn(at, zone, { time: false });
 
-const bugOf = (series: ShownSeries, week: MyWeek) => ({ home: series.teams[0], away: series.teams[1], score: series.score, bestOf: series.bestOf, stage: stageOf(week) });
-export const liveBug = (series: ShownSeries, game: number, week: MyWeek): LiveBug => ({ ...bugOf(series, week), game });
-export const lastBug = (series: ShownSeries, week: MyWeek, zone: string): FinalBug => ({ ...bugOf(series, week), day: longDay(series.startedAt, zone), final: series.state === "final" });
+const bugOf = (series: ShownSeries, week: StageWeek) => ({ home: series.teams[0], away: series.teams[1], score: series.score, bestOf: series.bestOf, stage: stageOf(week) });
+export const liveBug = (series: ShownSeries, game: number, week: StageWeek): LiveBug => ({ ...bugOf(series, week), game });
+export const lastBug = (series: ShownSeries, week: StageWeek, zone: string): FinalBug => ({ ...bugOf(series, week), day: longDay(series.startedAt, zone), final: series.state === "final" });
 
 /** The next series with the time left to it at `now`; `week` is unset for one in a later gameweek. */
-export function nextSeries(one: ToCome, week: MyWeek | undefined, zone: string, now: number): NextSeries {
+export function nextSeries(one: ToCome, week: StageWeek | undefined, zone: string, now: number): NextSeries {
   return {
     home: one.teams[0],
     away: one.teams[1],

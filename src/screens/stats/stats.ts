@@ -176,7 +176,10 @@ function sortValue(row: StatsRow, key: SortKey, figures: Figures): number {
   }
 }
 
-/** The rows the filters keep, highest first by the sorted column; academy players (no games) last. */
+/** Whether he has yet to play: an academy player. A coach whose only series was a forfeit has no game, but its points. */
+const isUnplayed = ({ games, series }: StatsRow) => games === 0 && (series === undefined || series[0] + series[1] === 0);
+
+/** The rows the filters keep, highest first by the sorted column; anyone yet to play last. */
 export function listRows(rows: readonly StatsRow[], view: StatsView): StatsRow[] {
   const find = view.search.trim().toLowerCase();
   return rows
@@ -189,7 +192,7 @@ export function listRows(rows: readonly StatsRow[], view: StatsView): StatsRow[]
     )
     .sort(
       (a, b) =>
-        Number(a.games === 0) - Number(b.games === 0) || sortValue(b, view.sort, view.figures) - sortValue(a, view.sort, view.figures),
+        Number(isUnplayed(a)) - Number(isUnplayed(b)) || sortValue(b, view.sort, view.figures) - sortValue(a, view.sort, view.figures),
     );
 }
 

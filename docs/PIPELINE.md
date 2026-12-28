@@ -8,7 +8,7 @@ Issues get built, reviewed and merged on GitHub without a chat session. It is po
 
 | Workflow | What it does |
 |---|---|
-| `verify.yml` | On every pull request and on main: `npm run verify` and actionlint over the workflows (job `verify`, a required check), and the production bundle (job `build`, required once Craig adds it to the ruleset). |
+| `verify.yml` | On every pull request and on main: `npm run verify`, split into jobs side by side: `checks` (`npm run checks`, and actionlint over the workflows) and `unit` (`npm test`, in three parts), with one result for them all (job `verify`, a required check); and the production bundle (job `build`, required once Craig adds it to the ruleset). |
 | `review.yml` | Runs `.claude/agents/pr-reviewer.md` on Sonnet, read-only, once per pull request, and posts the verdict as one comment. |
 | `review-gate.yml` | Sets the `review-landed` status: pending until the review is posted, and after a "look at these first" until the fix round's commit is in. Only a comment by `github-actions`, the account `review.yml` posts as, counts as the review. A required check. |
 | `lane-auto.yml` | Approves every pull request from this repo: on each pull request's events, and as a sweep over every open one when `verify` ends, hourly and by hand (its pull-request trigger stopped starting on 2 Dec 2026). Not one by anyone but Craig that touches the pipeline's guards (`.claude/`, `.github/`, `scripts/`, `package.json`, `vercel.json`, `CLAUDE.md`), and not one labelled `lane:craig`. One it holds back gets a single comment saying it waits for Craig, with the one command that merges it (`gh pr merge <n> --squash --admin`), which a session hands him to run. Narrow the list when app code needs `package.json`. |

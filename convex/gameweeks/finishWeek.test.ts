@@ -8,6 +8,7 @@ import { keepFinishes, pastSeasonsOf } from "../leagues/seasonFinishes";
 import { signedInAs } from "../test.setup";
 import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { splitCountOf } from "../../shared/region";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 import { unplayed } from "./listedSeries";
 import { patchGameweek } from "./gameweek.setup";
@@ -194,8 +195,9 @@ describe("the live site's timer finishes a week (#758)", () => {
   });
 
   describe("the season's last gameweek (spec/08, Overall tiers)", () => {
-    /** `live` with gameweek 1 the season's only one, each manager's kept finish, and a manager's Past seasons. */
-    async function lastWeek() {
+    const LAST_SPLIT = splitCountOf(LCK.competition, LCK.year)!;
+    /** `live` with gameweek 1 the only one stored, in the season's last split or `split`, each manager's kept finish, and a manager's Past seasons. */
+    async function lastWeek(split = LAST_SPLIT) {
       const w = await live();
       const { t, season } = w;
       const later = () => t.run((ctx) => ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).gt("number", 1)).collect());
@@ -203,6 +205,7 @@ describe("the live site's timer finishes a week (#758)", () => {
       await t.run(async (ctx) => {
         for (const { _id } of laterWeeks) await ctx.db.delete(_id);
       });
+      await patchGameweek(t, season, 1, { split });
       const finishes = async () => (await t.run((ctx) => ctx.db.query("seasonFinishes").collect())).map(({ entry, rank, tier }) => ({ entry, rank, tier }));
       const past = (entry: Id<"entries">) => t.run(async (ctx) => pastSeasonsOf(ctx, (await ctx.db.get(entry))!.manager));
       /** Both series over and final: the timer's run that ends the week. */
@@ -214,7 +217,7 @@ describe("the live site's timer finishes a week (#758)", () => {
       };
       /** Gameweek 2 loaded again, as a season file with a later split would. */
       const loadLater = () => t.run(async (ctx) => {
-        const { number, split, deadline, state } = laterWeeks[0]!;
+        const { number, deadline, state } = laterWeeks[0]!;
         await ctx.db.insert("gameweeks", { season, number, split, deadline, state });
       });
       return { ...w, finishes, past, endWeek, loadLater };
@@ -258,6 +261,19 @@ describe("the live site's timer finishes a week (#758)", () => {
       const kept = await finishes();
       expect(kept.map(({ rank }) => rank)).toEqual(Array.from({ length: managers }, (_, i) => i + 1));
       expect(kept.at(-1)).toEqual({ entry: ace, rank: managers, tier: { tier: "iron", division: 4 } });
+    });
+
+    test("a split's last gameweek ends no season while splits are to come, their gameweeks not stored yet (#1077)", async () => {
+      const { t, season, ace, row, finishes, past, endWeek } = await lastWeek(1);
+      expect(LAST_SPLIT).toBe(3);
+      await endWeek();
+      expect((await row()).state).toBe("final");
+      expect(await finishes()).toEqual([]);
+      // Finishes kept too early, as they were before, aren't listed either.
+      await t.action((ctx) => keepFinishes(ctx, season));
+      expect(await past(ace)).toEqual([]);
+      await patchGameweek(t, season, 1, { split: LAST_SPLIT });
+      expect(await past(ace)).toHaveLength(1);
     });
 
     test("a season with a later gameweek loaded since hasn't ended: it is no past season", async () => {
@@ -395,6 +411,26 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect((await row()).state).toBe("final");
   });
 
+  test("a series stored 1-0 against 1-2 on the page isn't final and moves no table; it counts once all three games are in (#1050)", async () => {
+    const { t, ace, sundayEnds, row, points, overall, runAt, over } = await live();
+    await over("wednesday");
+    await runAt(sundayEnds - TO_SUNDAY + SPEC_FINAL_AFTER_MS);
+    const table = await overall();
+    await loadSecondSeries(t, TO_SUNDAY, 1);
+    await t.run(async (ctx) => {
+      const sunday = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;
+      await ctx.db.patch(sunday._id, { wins: [1, 2], state: "stopped" });
+    });
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect((await row()).state).toBe("live");
+    expect(await points(ace)).toBe(40);
+    expect(await overall()).toEqual(table);
+    await loadSecondSeries(t, TO_SUNDAY);
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS + MS_PER_HOUR);
+    expect(await points(ace)).toBe(88);
+    expect((await row()).state).toBe("final");
+  });
+
   test("a week the page never listed waits out its week, in case a series is still to come", async () => {
     const { wednesdayEnds, row, runAt } = await live({ listed: false });
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
@@ -415,7 +451,8 @@ describe("the live site's timer finishes a week (#758)", () => {
   });
 
   test("points wait for the deadline's price move while it can still run", async () => {
-    const { t, season, ace, wednesdayEnds, points, runAt } = await live({ moved: false });
+    const { t, season, ace, wednesdayEnds, points, runAt, over } = await live({ moved: false });
+    await over("wednesday");
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
     expect(await points(ace)).toBeNull();
     await t.run((ctx) => ctx.db.insert("priceMoves", { season, gameweek: 1, at: DEADLINE, moved: null }));
@@ -436,7 +473,8 @@ describe("the live site's timer finishes a week (#758)", () => {
   });
 
   test("a week that throws is one alert, nothing kept of it, and is tried again until it stores", async () => {
-    const { t, season, ace, wednesdayEnds, row, points, alerts, runAt } = await live();
+    const { t, season, ace, wednesdayEnds, row, points, alerts, runAt, over } = await live();
+    await over("wednesday");
     const prices = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect());
     await t.run(async (ctx) => {
       for (const { _id } of prices) await ctx.db.patch(_id, { fromGameweek: 99 });

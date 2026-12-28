@@ -1,8 +1,10 @@
 // The leagues store's test world: an LCK season, two teams, managers entered into their leagues.
 // Multi-dotted, as test.setup.ts, so Convex never deploys it.
 import { convexTest } from "convex-test";
+import type { FunctionArgs } from "convex/server";
 import { api, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
+import { gameweekOf } from "../gameweeks/gameweek";
 import { patchGameweek } from "../gameweeks/gameweek.setup";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
@@ -10,6 +12,7 @@ import { LCK_2027, type SeasonFile } from "../world/season";
 import { MADE_UP_2027 } from "../world/season.fixture";
 import { storeTeam } from "../world/teams.fixture";
 import { MS_PER_HOUR } from "../../shared/time";
+import type { Standings } from "./standings";
 
 export const store = internal.leagues.store;
 const page = api.leagues.page;
@@ -34,6 +37,29 @@ export async function world({ transactionLimits = false }: Pick<Parameters<typeo
 export async function keepAllTables(t: T): Promise<void> {
   for (const league of await t.run((ctx) => ctx.db.query("leagues").collect())) await t.action(internal.leagues.tableStore.keepLeagueTables, { league: league._id });
 }
+
+/** A league's table as its page shows it: its tables kept first, as the job that stores points keeps them, then page 1
+ *  read by `reader`, without what a page adds round the rows. */
+export async function tableOf(t: T, reader: Pick<T, "query">, args: FunctionArgs<typeof api.leagues.tablePage.leagueTablePage>): Promise<Standings | null> {
+  const league = await t.run(async (ctx) => ctx.db.normalizeId("leagues", args.league));
+  if (league !== null) await t.action(internal.leagues.tableStore.keepLeagueTables, { league });
+  const read = await reader.query(api.leagues.tablePage.leagueTablePage, { ...args, page: 1 });
+  return read && { league: read.league, week: read.week, rows: read.rows };
+}
+
+/** An entry's stored gameweek, the last the week waited for: its points, level with everyone on the tie chain's steps. */
+export const storeWeek = (t: T, entry: Id<"entries">, gameweek: number, points: number) =>
+  t.run(async (ctx) => {
+    const { season } = (await ctx.db.get(entry))!;
+    await ctx.db.insert("entryGameweeks", { season, entry, gameweek, points, hitPoints: 0, state: "final", transfers: 0, captainPoints: 0, teamValue: 0 });
+    await ctx.db.patch((await gameweekOf(ctx, season, gameweek))._id, { pointsIn: true });
+  });
+
+/** Gameweeks up to `last` final, the rest to come. */
+export const finalUpTo = (t: T, last: number) =>
+  t.run(async (ctx) => {
+    for (const gameweek of await ctx.db.query("gameweeks").collect()) await ctx.db.patch(gameweek._id, { state: gameweek.number <= last ? "final" : "toCome" });
+  });
 
 /** Every season's deadlines an hour apart, gameweeks up to `last` in the past and the rest to come:
  *  `last` is the current gameweek. */

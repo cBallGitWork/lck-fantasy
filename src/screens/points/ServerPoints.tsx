@@ -5,7 +5,7 @@ import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, LoadingPage, NoSuchPage, weekName } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { keepView, keptView } from "../../rift";
-import { useSeasonTables, useSplitStanding } from "../../server/leagues";
+import { useLeagueRanks, useSplitStanding } from "../../server/leagues";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
 import { PointsPage } from "./PointsPage";
@@ -28,7 +28,7 @@ export function ServerPoints() {
   const figures = useWeekFigures(week);
   const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   const leagues = useQuery(api.leagues.page.myLeagues, REGION_SEASON)?.leagues;
-  const tableOf = useSeasonTables(leagues);
+  const tableOf = useLeagueRanks(leagues);
   const overallSplit = useSplitStanding(leagues, tableOf);
 
   if (!mine) return <LoadingPage page="points" />;

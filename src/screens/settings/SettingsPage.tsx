@@ -117,7 +117,7 @@ export function SettingsPage(props: SettingsProps) {
                 <span>{changeCount(changed)}</span> <span>{changeNames(changed)}</span>
               </span>
               {/* A blank team name keeps Save grey, as sign-up's Save team. */}
-              <MainAction wide saves className="settings__save-main" keyClassName="settings__save-key" disabledReason={canSave(changed, draft) ? undefined : ""} onClick={onSave}>
+              <MainAction wide sends className="settings__save-main" keyClassName="settings__save-key" disabledReason={canSave(changed, draft) ? undefined : ""} onClick={onSave}>
                 {WORDS.save}
               </MainAction>
               <span className="settings__save-apart">

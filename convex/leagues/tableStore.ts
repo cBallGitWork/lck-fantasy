@@ -14,7 +14,7 @@ import { addTo } from "../../shared/addTo";
 import { legendOf } from "./overallGroups";
 import { builtTable, membershipsOf } from "./rows";
 import { memberOf } from "./standings";
-import { rangeOf, tabsOf, tabTable, type Tab, type TabGameweek, type TabMember, type TabRow } from "./tabs";
+import { rangeOf, tabsOf, tabTable, type Tab, type TabGameweek, type TabMember } from "./tabs";
 
 /** Rows written or dropped in one run: each is a small row, so a run stays far inside Convex's write limit. */
 export const ROWS_PER_WRITE = 1000;
@@ -119,7 +119,7 @@ export const storeRows = internalMutation({
 /** A table swapped to a build whose rows are all written. Says which build's rows are to go: the one it replaced, or
  *  none; or its own, where the league is gone or a newer build is in already. */
 export const swapTable = internalMutation({
-  args: { ...tableArgs, season: v.id("seasons"), builtAt: v.number(), upTo: v.union(v.number(), v.null()), size: v.number(), members: v.number() },
+  args: { ...tableArgs, season: v.id("seasons"), builtAt: v.number(), upTo: v.union(v.number(), v.null()), size: v.number(), members: v.number(), before: v.number() },
   handler: async (ctx, table): Promise<string | null> => {
     if ((await ctx.db.get(table.league)) === null) return table.build;
     const kept = await builtTable(ctx, table.league, table.tab);
@@ -170,13 +170,13 @@ export const dropLeagueRows = internalMutation({
 });
 
 /** A table's rows written as a new build, the table swapped to it, and the build it replaced and any strays dropped. */
-async function keepTable(ctx: ActionCtx, season: Id<"seasons">, league: Id<"leagues">, tab: string, builtAt: number, members: number, { upTo, rows }: { upTo: number | null; rows: TabRow[] }) {
+async function keepTable(ctx: ActionCtx, season: Id<"seasons">, league: Id<"leagues">, tab: string, builtAt: number, members: number, { upTo, rows, before }: ReturnType<typeof tabTable>) {
   const build = `${buildTime(builtAt)}-${Math.random().toString(36).slice(2, 10)}`;
   const stored = rows.map(({ entryId, ...row }) => ({ ...row, entry: entryId as Id<"entries"> }));
   for (let from = 0; from < stored.length; from += ROWS_PER_WRITE) {
     await ctx.runMutation(internal.leagues.tableStore.storeRows, { season, league, tab, build, rows: stored.slice(from, from + ROWS_PER_WRITE) });
   }
-  const gone = await ctx.runMutation(internal.leagues.tableStore.swapTable, { season, league, tab, build, builtAt, upTo, size: rows.length, members });
+  const gone = await ctx.runMutation(internal.leagues.tableStore.swapTable, { season, league, tab, build, builtAt, upTo, size: rows.length, members, before });
   if (gone !== null) while (await ctx.runMutation(internal.leagues.tableStore.dropRows, { league, tab, build: gone }));
   while (await ctx.runMutation(internal.leagues.tableStore.dropStrays, { league, tab, before: builtAt }));
 }

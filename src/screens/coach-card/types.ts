@@ -4,7 +4,7 @@ import type { CardFrom } from "../../paths";
 import type { RoleKey } from "../../rift";
 import type { TABS } from "./words";
 
-/** Where the card was opened: from Pick Team it can sell the coach; from Points, or any other page, it only compares. */
+/** Where the card was opened: from Pick Team it can sell the coach; from Points it only compares. */
 export type CoachFrom = CardFrom;
 
 /** A team by its code, in either region: `T1`, `G2`. */
@@ -15,6 +15,8 @@ export type CoachTab = (typeof TABS)[number];
 
 /** One game of a series this week: its result, the coach lines it scored and its points. */
 export interface WeekGame {
+  /** Its number in the series. */
+  game: number;
   result?: "W" | "L";
   lines: string[];
   points: number;

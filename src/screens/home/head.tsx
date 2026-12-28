@@ -134,7 +134,7 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
       {deadline.doubts.length > 0 && (
         <div className="home__warnings">
           {deadline.doubts.map((d) => (
-            <WarningBar key={d.name} team={d.team} name={d.name} news={{ flag: d.flag, note: d.note }} go={{ to: PATHS.pickTeam }} />
+            <WarningBar key={d.name} team={d.team} id={d.id} name={d.name} news={{ flag: d.flag, note: d.note }} go={{ to: PATHS.pickTeam }} />
           ))}
         </div>
       )}

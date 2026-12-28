@@ -8,7 +8,7 @@ import { momentIn, refusalLine, seriesResult, wonToM, type CheerKind } from "../
 import { flexPlays, RIFT_SLOT_OF, type SquadSlot } from "../../rift";
 import { leagueName, rowOf, tierOf } from "../../server/leagues";
 import type { ShownWeek } from "../../server/liveWeek";
-import { scoredWeek, type MyPick, type MyWeek } from "../../server/myPoints";
+import { scoredWeek, subbed, type MyPick, type MyWeek } from "../../server/myPoints";
 import { pageId } from "../../server/week";
 import { headFigures, type WeekFigures } from "../../server/weekFigures";
 import type { TablePage } from "../../../convex/leagues/tablePage";
@@ -63,23 +63,24 @@ function weekOf({ gameweek, points, final, buff }: ManagerProfile["weeks"][numbe
   if (gameweek !== shown) return stored;
   const { average, highest } = headFigures(figures ?? null);
   const scored = week && games && scoredWeek(week, games);
+  const placed = scored && subbed(scored);
   return {
     ...stored,
     ...(average !== null && { average }),
     ...(highest && { highest: highest.points, ...(highest.by && { highestBy: highest.by }) }),
     ...(cheers && { cheers: cheers.map(({ kind, text, from }) => ({ kind, line: text, fromTeam: from })) }),
-    ...(scored && {
+    ...(placed && {
       points: scored.total,
       final: games.final,
       team: [
-        ...scored.starters.map((one) => ({ ...pickOf(one, RIFT_SLOT_OF[one.slot], games, zone), plays: flexPlays(RIFT_SLOT_OF[one.slot], RIFT_SLOT_OF[one.pick.role]) })),
-        ...scored.bench.map((one, i) => ({ ...pickOf(one, `bench${i + 1}` as SquadSlot, games, zone), plays: RIFT_SLOT_OF[one.pick.role] })),
+        ...placed.starters.map((one) => ({ ...pickOf(one, RIFT_SLOT_OF[one.slot], games, zone), plays: flexPlays(RIFT_SLOT_OF[one.slot], RIFT_SLOT_OF[one.pick.role]) })),
+        ...placed.bench.map((one, i) => ({ ...pickOf(one, `bench${i + 1}` as SquadSlot, games, zone), plays: RIFT_SLOT_OF[one.pick.role] })),
       ],
     }),
   };
 }
 
-function pickOf({ pick, id, name, captain, points, before, by, played }: MyPick, slot: SquadSlot, games: ShownWeek, zone: string): ProfilePick {
+function pickOf({ pick, id, name, captain, points, before, by, played, autoSub }: MyPick & { autoSub?: true }, slot: SquadSlot, games: ShownWeek, zone: string): ProfilePick {
   const from = (at: number, [first, second]: readonly [string, string]): PickSeries => ({ day: momentIn(at, zone, { time: false }), opponent: (first === pick.teamId ? second : first) as TeamCode });
   return {
     slot,
@@ -88,6 +89,7 @@ function pickOf({ pick, id, name, captain, points, before, by, played }: MyPick,
     team: pick.teamId as TeamCode,
     ...(captain && { mark: "C" as const }),
     points,
+    ...(autoSub && { autoSub }),
     ...(captain && by !== undefined && before !== undefined && { own: before, by }),
     series: [
       ...played.map(({ series }) => {

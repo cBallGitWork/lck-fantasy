@@ -55,6 +55,7 @@ function gameAtPoints(id: string, index: number, counted: ReadonlySet<number>): 
   if (!detail?.champion || !detail.kda) throw new Error(`Game ${index + 1} of ${id} has no champion or K/D/A`);
   const { clock, won } = gameAt(seriesAtPoints(id), index, TEAM);
   return {
+    game: index + 1,
     champion: detail.champion,
     kda: kdaText(detail.kda),
     counts: counted.has(index),

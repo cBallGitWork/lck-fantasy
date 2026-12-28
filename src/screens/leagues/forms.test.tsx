@@ -199,6 +199,19 @@ describe("the sheet over the page", () => {
     html(<Stepped draw={usePage} steps={[() => page.sheet.open({ kind: "join" }), look, () => page.moveTo("flol-discord"), look]} />);
     expect(seen).toEqual([{ kind: "join" }, null]);
   });
+
+  test("#1054: opened before any league is open, it stays open as one opens, and closes as the page then moves", () => {
+    const seen: OpenForm[] = [];
+    let page: { sheet: ReturnType<typeof useSheet>; moveTo: (league: string) => void };
+    const usePage = () => {
+      const [league, moveTo] = useState<string>();
+      page = { sheet: useSheet(league, { kind: "join" }), moveTo };
+      return null;
+    };
+    const look = () => seen.push(page.sheet.form);
+    html(<Stepped draw={usePage} steps={[look, () => page.moveTo("overall"), look, () => page.moveTo("pub-league"), look]} />);
+    expect(seen).toEqual([{ kind: "join" }, { kind: "join" }, null]);
+  });
 });
 
 describe("a sheet's dim", () => {

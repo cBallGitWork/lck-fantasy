@@ -49,7 +49,7 @@ export function statsRowsOf(season: SeasonStats, { tab, span }: Pick<StatsView, 
 /** The Captains tab's read (convex/leagues/tierPicksStore.ts). */
 type TierPicksRead = FunctionReturnType<typeof api.leagues.tierPicksStore.tierPicksOf>;
 
-/** A Captain's name; he is always a player, so a row with none is broken data, never a blank on the page. */
+/** A Captain's handle; he is always a player, so a row with none is broken data, never a blank on the page. */
 function handleOf({ team, handle }: { team: string; handle?: string | null }): string {
   if (!handle) throw new Error(`A tier's Captain from ${team} has no handle`);
   return handle;
@@ -61,7 +61,7 @@ export const captainsOf = (read: NonNullable<TierPicksRead> | null): Captains | 
     week: read.gameweek,
     picks: read.rows.map(({ tier, captain, buff }) => ({
       tier,
-      captain: captain && { player: { team: captain.team, name: handleOf(captain) }, share: captain.share },
+      captain: captain && { player: { team: captain.team, id: handleOf(captain), name: captain.name }, share: captain.share },
       buff,
       mine: tier === read.mine,
     })),

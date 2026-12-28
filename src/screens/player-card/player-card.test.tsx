@@ -4,9 +4,11 @@ import { T1_FIXTURES, T1_PLAYED } from "../../fixtures/t1Season";
 import { weekStarts } from "../../parts";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
+import { reads, WEEK } from "../../server/card.fixture";
 import { WORDS } from "./words";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
 import { PlayerCard } from "./PlayerCard";
+import { playerCardOf } from "./server";
 import { PlayerCardPage } from ".";
 
 const PARTS = `${import.meta.dirname}/../../parts`;
@@ -393,12 +395,21 @@ describe("This week before any of his games (Week 4, a later moment)", () => {
   test("fills in game by game: a started series shows its games, the next still —", () => {
     const [first, second] = WEEK4_BEFORE_GAMES.series;
     if (!first || !second) throw new Error("Week 4 has two T1 series");
-    const game = { champion: "Azir", outcome: "W" as const, kda: "5/1/7", points: 6, counts: true };
+    const game = { game: 1, champion: "Azir", outcome: "W" as const, kda: "5/1/7", points: 6, counts: true };
     const started = { ...first, state: "live" as const, score: [1, 0] as [number, number], games: [game] };
     const week = { week: 4, series: [started, second], total: 6 };
     const live = text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, thisWeek: week }} initialTab="This week" />);
     expectInOrder(live, ["Week 4", "6", "Wed", "KT", "1–0", "6", "G1", "W", "Azir", "5/1/7", "6", "Sat", "GEN", "8:00am", "—"]);
   });
+});
+
+test("a sub's games keep their numbers in the series: on for games 2 and 3, he has G2 and G3 and no G1 (#1082)", () => {
+  const [series] = WEEK.series;
+  const [played] = series!.picks;
+  const games = [2, 3].map((game) => ({ ...played!.games[0]!, game }));
+  const card = playerCardOf(reads({ week: { ...WEEK, series: [{ ...series!, picks: [{ ...played!, games }] }] } }));
+  const out = text(<FromPickTeam card={card} initialTab="This week" />);
+  expect(out.match(/G\d(?=W)/g)).toEqual(["G2", "G3"]);
 });
 
 describe("the Season's lines (What binds 11)", () => {

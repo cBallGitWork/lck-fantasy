@@ -14,3 +14,9 @@ export const isSame = (one: { teams: readonly (string | null)[]; startedAt: numb
 
 /** The start times a series starting at `at` may be stored under. */
 export const sameSeriesWindow = (at: number) => ({ from: at - SAME_SERIES_MS, to: at + SAME_SERIES_MS });
+
+/** The score of a series the league page has over, which counts before its stats are stored; null until it is over, or while it is level in games. */
+export function pageScore({ wins, over }: { wins?: readonly number[]; over: boolean }): [number, number] | null {
+  const [one, other] = wins ?? [];
+  return over && one !== undefined && other !== undefined && one !== other ? [one, other] : null;
+}

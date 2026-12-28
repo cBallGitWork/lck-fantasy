@@ -1,0 +1,136 @@
+/* This week on both full cards (approved/coach-card/, What binds 4): the week's band, a strip a series, its games. Every
+   value a token; the band and the strip are Band.css's. */
+.card-week__sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0 var(--s-3);
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.card-week__sum > b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+.card-week__series + .card-week__series {
+  margin-top: var(--s-3);
+}
+/* A series' head, the tap to its page: the day, the other side, the result in plain ink, his points. */
+.card-week__head {
+  gap: 0;
+  min-height: var(--m-target-phone);
+  padding: 0 var(--s-2);
+  font-size: var(--size-body);
+  white-space: nowrap;
+}
+.card-week__day {
+  flex: none;
+  width: var(--s-7);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+/* One width for the other side, so the results stand in a line. */
+.card-week__versus {
+  width: calc(var(--s-8) + var(--s-6));
+}
+.card-week__result {
+  font-weight: var(--w-heavy);
+}
+.card-week__series-points {
+  margin-left: auto;
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+/* The games, a row one height. */
+.card-week__games {
+  width: 100%;
+  table-layout: fixed;
+}
+.card-week__games th {
+  height: var(--s-5);
+  padding: 0 var(--s-2);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  text-align: left;
+  text-transform: uppercase;
+}
+.card-week__games th:first-child {
+  width: calc(var(--s-8) + var(--s-6));
+}
+.card-week__games td {
+  height: var(--m-row);
+  padding: 0 var(--s-2);
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.card-week__games td.card-week__game-no {
+  font-size: var(--size-small);
+}
+.card-week__games td.card-week__game-result {
+  padding: 0;
+}
+/* A won game is a solid square, a lost one an outline, as on Points; never green or red. */
+.card-week__square {
+  display: grid;
+  place-items: center;
+  width: var(--m-points-game-result);
+  height: var(--m-target);
+  box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--ink);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.card-week__square--won {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.card-week__games td.card-week__lead {
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+}
+.card-week__games :is(th, td).card-week__kda {
+  width: var(--m-player-card-col-kda);
+  text-align: right;
+}
+.card-week__games th.card-week__points {
+  width: var(--m-player-card-col-pts);
+  text-align: right;
+}
+.card-week__games td.card-week__points {
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  text-align: right;
+}
+.card-week__games td.card-week__last {
+  font-weight: var(--w-bold);
+}
+.card-week__games .card-week__dropped td {
+  color: var(--off-ink);
+  font-weight: var(--w-regular);
+}
+@media (max-width: 600px) {
+  /* On the narrowest phones the week's sum takes a second line, the band growing with it. */
+  .card-week > .full-card__title {
+    padding-block: var(--s-1);
+  }
+  .card-week__head {
+    padding: 0 var(--s-4);
+  }
+  /* The champion's name keeps clear of his K D A. */
+  .card-week__games :is(th, td).card-week__lead {
+    padding-right: 0;
+  }
+  .card-week__games :is(th, td).card-week__kda {
+    width: var(--m-player-card-col-kda-phone);
+    padding-left: 0;
+  }
+  .card-week__games th:first-child {
+    width: calc(var(--s-7) + var(--s-6));
+  }
+}

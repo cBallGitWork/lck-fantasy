@@ -79,6 +79,10 @@
     width: var(--m-target-phone);
     height: var(--m-target-phone);
   }
+  /* A long title wraps clear of it. */
+  .modal__title {
+    padding-right: var(--s-6);
+  }
   .modal--full {
     padding: 0;
   }

@@ -15,14 +15,14 @@ import { testManagersDue } from "../admin/testManagerDeadline";
 import { errorText } from "../helpers";
 import { sum } from "../../shared/sum";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
-import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, latestPassed, nextGameweek } from "../gameweeks/gameweek";
+import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, latestPassed, nextGameweek, splitStart } from "../gameweeks/gameweek";
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { everyPage, gameweekSeriesPoints } from "../gameweeks/pointsStore";
-import { academyOf, latestRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
+import { academyOf, onSaleRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
 import { moveSettingsOut } from "../world/gameweekSettings";
 import { teamCodesOf } from "../world/teams";
 import { nextPrices, type PriceWeek } from "./prices";
-import { latestPicks, splitStart } from "./storedWeek";
+import { latestPicks } from "./storedWeek";
 
 /** A season's gameweek, whose deadline's move is meant. */
 const deadlineArgs = { season: v.id("seasons"), gameweek: v.number() };
@@ -183,7 +183,7 @@ async function moveStart(ctx: QueryCtx, { season, gameweek }: Deadline) {
 
 type MovingMarket = NonNullable<Awaited<ReturnType<typeof movingMarket>>>;
 
-/** The prices that move at `current`'s deadline, each pick's latest row up to it, with the season and
+/** The prices that move at `current`'s deadline, each pick on sale's latest row up to it, with the season and
  *  the split's price line; null at a deadline that moves none. */
 async function movingMarket(ctx: QueryCtx, current: Doc<"gameweeks">) {
   const { season: seasonId, number: gameweek, split } = current;
@@ -192,7 +192,7 @@ async function movingMarket(ctx: QueryCtx, current: Doc<"gameweeks">) {
   if (opensSplit || next?.split !== split) return null;
 
   const stored = await priceRowsOf(ctx, seasonId);
-  const rows = latestRows(stored, gameweek);
+  const rows = onSaleRows(stored, await gameweeksOf(ctx, seasonId), gameweek);
   // A player signed mid-split, priced from the next gameweek, has no price to move (spec/02, First prices).
   if (stored.some((row) => row.fromGameweek === gameweek + 1 && rows.has(pricedPickKey(row)))) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
   const season = (await ctx.db.get(seasonId))!;

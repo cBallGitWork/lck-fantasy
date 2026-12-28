@@ -10,7 +10,7 @@ import type { QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
 import { world as signUpWorld } from "../signIn/store.setup";
-import { pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
+import { pricedPickKey, pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
 import { LCK, MADE_UP_2027, TWO_SPLITS } from "../world/season.fixture";
 import type { Pick, Squad } from "./squad";
 import { storedWeek, transfersAt } from "./storedWeek";
@@ -32,10 +32,14 @@ export const won = (handle: string) => MADE_UP_2027.prices[0]!.picks.find((p) =>
 const LOADED = 2 * MS_PER_HOUR;
 
 /** data/lck's 2027 season on the made-up prices, with three gameweeks a week apart, the first a day
- *  off; `splits` gives each gameweek's split. */
+ *  off; `splits` gives each gameweek's split. Each split starts on the made-up prices again, from its
+ *  first gameweek (spec/02, Price moves). */
 export function season(splits = [1, 1, 1]): SeasonFile {
+  const [first] = MADE_UP_2027.prices;
+  const starts = [...new Set(splits)].map((split) => splits.indexOf(split) + 1);
   return {
     ...MADE_UP_2027,
+    prices: starts.map((fromGameweek) => ({ ...first!, fromGameweek })),
     splits: TWO_SPLITS,
     gameweeks: splits.map((split, i) => ({ number: i + 1, split, deadline: at(Date.now() + MS_PER_DAY + i * 7 * MS_PER_DAY), state: "toCome" as const })),
   };
@@ -64,9 +68,15 @@ export async function world(data = season()) {
     saveSplitTeam: (gameweek: number, squad: Squad) => me.mutation(api.squads.splitBreakStore.saveSplitTeam, { ...args(gameweek), squad }),
     read: (gameweek: number) => weekOf(t, entry, gameweek),
     bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),
-    /** A price for `pick` from `fromGameweek`, as a move or a split's fresh prices store it. */
+    /** A price for `pick` from `fromGameweek`, as a move or a split's fresh prices store it, in place of one stored there. */
     price: (pick: Pick, fromGameweek: number, money: number) =>
-      t.run((ctx) => ctx.db.insert("prices", { season: seasonId, fromGameweek, ...pricedPickOf(pick), won: money })),
+      t.run(async (ctx) => {
+        const key = pricedPickKey(pricedPickOf(pick));
+        const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", seasonId)).collect();
+        const held = rows.find((row) => row.fromGameweek === fromGameweek && pricedPickKey(row) === key);
+        if (held === undefined) await ctx.db.insert("prices", { season: seasonId, fromGameweek, ...pricedPickOf(pick), won: money });
+        else await ctx.db.patch(held._id, { won: money });
+      }),
     /** Moves gameweek `number`'s deadline `ago` into the past, the week after loaded by default, and
      *  every earlier one an hour apart before it. */
     pass: (number: number, ago = LOADED) =>

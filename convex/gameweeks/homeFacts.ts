@@ -7,10 +7,9 @@ import { entryOf, requireSignedIn } from "../signIn/store";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
 import { top } from "../leagues/tierPicks";
 import { requirePrice } from "../squads/budget";
-import { splitStart } from "../squads/storedWeek";
 import { weekPicksOf, type WeekPick } from "../squads/weekPicks";
 import { sum } from "../../shared/sum";
-import { deadlinePassed, gameweeksOf, lastFinal, latestPassed, openGameweek } from "./gameweek";
+import { deadlinePassed, gameweeksOf, lastFinal, latestPassed, openGameweek, splitStart } from "./gameweek";
 import { FLOP_POOL_SIZE, pickStarAndFlop } from "./starAndFlop";
 import { figuresOf } from "./weekFigures";
 

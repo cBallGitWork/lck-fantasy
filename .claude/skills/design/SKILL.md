@@ -75,7 +75,8 @@ Every label on the picture is written in the Broadcast voice (`.claude/agents/br
 ## 4. Look at it
 
 Open the file in the Browser pane at 1440 wide and take a screenshot. Read the picture: a
-picture you did not open is not evidence. Check there is no sideways scroll, no clipped text, no
+picture you did not open is not evidence. Run `node scripts/design/lint.mjs <the file>` on every
+picture drawn, and fix what it names. Check there is no sideways scroll, no clipped text, no
 font that failed to load, and no console error. Fix what the picture shows, and look again.
 
 Stop after three rounds in a row that change nothing the picture shows: say what is still wrong,

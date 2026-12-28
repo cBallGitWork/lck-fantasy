@@ -113,6 +113,7 @@ import type * as profile_regions from "../profile/regions.js";
 import type * as refusal from "../refusal.js";
 import type * as scoring_game from "../scoring/game.js";
 import type * as scoring_series from "../scoring/series.js";
+import type * as settings_deleting from "../settings/deleting.js";
 import type * as settings_page from "../settings/page.js";
 import type * as signIn_autoFill from "../signIn/autoFill.js";
 import type * as signIn_frontDoor from "../signIn/frontDoor.js";
@@ -264,6 +265,7 @@ declare const fullApi: ApiFromModules<{
   refusal: typeof refusal;
   "scoring/game": typeof scoring_game;
   "scoring/series": typeof scoring_series;
+  "settings/deleting": typeof settings_deleting;
   "settings/page": typeof settings_page;
   "signIn/autoFill": typeof signIn_autoFill;
   "signIn/frontDoor": typeof signIn_frontDoor;

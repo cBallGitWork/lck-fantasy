@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import {
   BankFigure,
@@ -91,6 +91,10 @@ export interface FrontDoorProps {
   initialInPlay?: SquadSlot;
   /** Opens on a sheet, in dev and tests. */
   initialStep?: Sheet;
+  /** Back signed in from Save team's sign-in: opens on step 2 by itself, if the squad can still be saved (spec/09, Signing up). */
+  signingUp?: boolean;
+  /** Off to sign in, from Save team or not, and Save team's sheet closed: the host keeps which for when the tab is back. */
+  onSigningUp?: (waiting: boolean) => void;
   /** Convex Auth's sign-in (`useSignIn`); nobody signed in and nothing open when not given. */
   signIn?: SignIn;
   /** Save team on the server: saved, or the line saying why not. */
@@ -192,7 +196,8 @@ export function FrontDoor(props: FrontDoorProps) {
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
   // Why the last `+` was refused, said on his row until the squad changes.
   const [refused, setRefused] = useState<{ key: string; text: string } | null>(null);
-  const [step, setStep] = useState<Sheet>(props.initialStep ?? (!discordUnfinished(signIn) ? 0 : leftToPick(squad, rules.squad) === 0 ? 1 : "logIn"));
+  /** The sheet opened or closed here; null until one is, as Save team's step 2 opens by itself back from its sign-in. */
+  const [opened, setStep] = useState<Sheet | null>(props.initialStep ?? (!discordUnfinished(signIn) ? null : leftToPick(squad, rules.squad) === 0 ? 1 : "logIn"));
   const [answers, setAnswers] = useState<SignUpAnswers>({
     teamName: "",
     favouriteTeam: props.favouriteTeams.find((team) => team.value === props.initialFavourite)?.value ?? null,
@@ -208,7 +213,14 @@ export function FrontDoor(props: FrontDoorProps) {
   }, [joined, onJoined]);
 
   const say = (message: string) => setToast({ message, n: (toast?.n ?? 0) + 1 });
-  const signInWith = (chosen: Provider) => void continueSignIn(chosen, signIn).then((line) => line && say(line));
+  const signInFor = (saving: boolean) => (chosen: Provider) => {
+    props.onSigningUp?.(saving);
+    void continueSignIn(chosen, signIn).then((line) => line && say(line));
+  };
+  const closeSignUp = () => {
+    props.onSigningUp?.(false);
+    setStep(0);
+  };
   const save = async (saved: Promise<SaveOutcome>, teamName: string) => {
     setSaving(true);
     const outcome = await saved;
@@ -218,7 +230,10 @@ export function FrontDoor(props: FrontDoorProps) {
     setJoined(true);
     say(joinedCheer(teamName));
   };
-  const signUp = (favouriteTeam: string) => save(props.onSave({ squad, answers: { ...answers, favouriteTeam } }), answers.teamName);
+  const signUp = (favouriteTeam: string) => {
+    setStep(2);
+    return save(props.onSave({ squad, answers: { ...answers, favouriteTeam } }), answers.teamName);
+  };
   /** Save team: the sign-up sheet, or a new split's team at once. */
   const press = () => (newTeam ? void save(newTeam.onSave(squad), newTeam.account) : setStep(firstSignUpStep(signIn.signedIn)));
   const answer = (patch: Partial<SignUpAnswers>) => {
@@ -236,10 +251,13 @@ export function FrontDoor(props: FrontDoorProps) {
     change(done.squad);
     say(done.news);
   };
-  /** An empty slot's tap puts it in play: the list shows its role. */
+  /** The player list, under the nine on a phone. */
+  const list = useRef<HTMLDivElement>(null);
+  /** An empty slot's tap puts it in play: the list shows its role, brought into the window on a phone. */
   const play = (slot: SquadSlot) => {
     setTapped(slot);
     setFilters({ ...filters, role: filterFor(slot) });
+    if (phone) list.current?.scrollIntoView({ block: "start" });
   };
 
   const held = holders(squad, players);
@@ -247,6 +265,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const left = leftToPick(squad, rules.squad);
   const bank = bankOf(squad, players, rules.budget);
   const block = saveBlock(squad, players, rules);
+  const step = opened ?? (props.signingUp && block === undefined ? 2 : 0);
   const cap = mostFromATeam(squad);
   const busy = joined || (newTeam !== undefined && saving);
   // All nine in and still not a team to save, as over the budget: a warning, under the money or in a phone's bar.
@@ -337,7 +356,7 @@ export function FrontDoor(props: FrontDoorProps) {
           <SlotRow folds title={`${props.week} lineup`} className="pick-team-signed-out__lineup">{LINEUP_ORDER.map((slot) => slotOf(slot))}</SlotRow>
           <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
         </div>
-        <div className="pick-team-signed-out__side">
+        <div className="pick-team-signed-out__side" ref={list}>
           <PlayerList week={props.week} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} onFilters={setFilters} onPick={pick} />
         </div>
       </div>
@@ -346,8 +365,8 @@ export function FrontDoor(props: FrontDoorProps) {
           {saveKey}
         </SaveBar>
       )}
-      {step === "logIn" && <LogInSheet onContinue={signInWith} onClose={() => setStep(0)} />}
-      {step === 1 && <SignUpStepOne onContinue={signInWith} onClose={() => setStep(0)} />}
+      {step === "logIn" && <LogInSheet onContinue={signInFor(false)} onClose={() => setStep(0)} />}
+      {step === 1 && <SignUpStepOne onContinue={signInFor(true)} onClose={closeSignUp} />}
       {step === 2 && (
         <SignUpStepTwo
           answers={answers}
@@ -359,7 +378,7 @@ export function FrontDoor(props: FrontDoorProps) {
           saving={saving}
           onBack={() => setStep(1)}
           onSave={() => answers.favouriteTeam && void signUp(answers.favouriteTeam)}
-          onClose={() => setStep(0)}
+          onClose={closeSignUp}
         />
       )}
       {toast && <Toast message={toast.message} n={toast.n} onDone={endToast} />}

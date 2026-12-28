@@ -1,84 +1,17 @@
-/* The player card's own: This week's games and the keys from Pick Team. The card itself is the shared full card's (src/parts/card/). */
-/* This week: a series' head, 2px ruled above all but the first; then its games. */
-.player-card__section {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--s-2);
-  margin: var(--s-5) 0 var(--s-2);
-  padding: var(--s-2) var(--s-2) 0;
-  border-top: var(--m-rule-heavy) solid var(--ink);
-  font-size: var(--size-body);
-  font-weight: var(--w-bold);
-}
-.player-card__week > :first-child > .player-card__section {
-  margin-top: var(--s-4);
-  padding-top: 0;
-  border-top: 0;
-}
-/* This week's games: G, champion, K/D/A, points; a game that doesn't count struck through. */
-.player-card__games {
-  table-layout: fixed;
-}
-.player-card__games td {
-  height: var(--m-row);
-  padding: 0 var(--s-2);
-  border-top: var(--m-rule) solid var(--rule);
-}
-.player-card__game-no {
-  width: var(--m-player-card-col-pts);
-}
-.player-card__game-kda {
-  width: var(--m-player-card-col-kda);
-}
-.player-card__game-pts {
-  width: var(--m-player-card-col-pts);
-}
-.player-card__games td.player-card__points {
-  font-weight: var(--w-heavy);
-}
-.player-card__games .player-card__dropped td.player-card__points {
-  color: var(--off-ink);
-  font-weight: var(--w-regular);
-  text-decoration: line-through;
-}
-/* The week's total: its sum stands beside it, the week taking the room that is left. */
-.player-card__total-row {
-  table-layout: auto;
-}
-.player-card__total-row td {
-  height: var(--m-card-head);
-  border-top: var(--m-rule-heavy) solid var(--ink);
-}
-.player-card__total-row td:first-child {
-  width: 100%;
-}
-.player-card__total-row .player-card__points {
-  font-size: var(--size-head);
-}
-/* Under your Captain's total: what Captains averaged, its figure under his. */
+/* The player card's own: what Captains averaged, and the keys from Pick Team. The card itself is the shared full card's (src/parts/card/). */
+/* After your Captain's week: what Captains averaged. */
 .player-card__averaged {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  min-height: var(--m-row);
+  margin-top: var(--s-2);
   padding: 0 var(--s-2);
+  border-top: var(--m-rule-heavy) solid var(--ink);
   font-weight: var(--w-semi);
-}
-/* The narrow window and the phone, as the card's other tables there (src/parts/card/FullCard.css). */
-@media (max-width: 1000px) {
-  .player-card__games {
-    table-layout: auto;
-  }
 }
 @media (max-width: 600px) {
   .player-card__wide {
     display: none;
-  }
-  .player-card__games td {
-    padding-left: var(--s-1);
-  }
-  /* The week's total keeps its sum on one line, inside the card on the narrowest phone. */
-  .player-card__total-row td {
-    height: var(--m-row);
-    padding-right: var(--s-1);
   }
 }

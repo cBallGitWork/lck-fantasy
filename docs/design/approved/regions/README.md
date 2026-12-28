@@ -24,6 +24,8 @@ The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol
 | `1440-profile-lec.png` | The same profile on the LEC tab (`?v=lec`) |
 | `1440-profile-one.png` | A manager who plays the LCK only (`?v=one`) |
 
+**Changed since:** the chooser's line under LCK reads `Korea`, as the LEC's reads `Europe`, not the picture's `LoL 챔피언스 코리아`: no hangul on any screen (spec/13, Hangul; Craig, 23 Dec 2026). A series' length reads `Best of 3`, not `Bo3` (spec/12; plate.md, Words). Issue #1065.
+
 ## The profile top
 
 **Approved:** Craig, 30 Nov 2026: `Use your reccs`, after the panel's round. A redraw of the built profile's top in Points', Home's and Leagues' look; it binds the top, and [profile/](../profile/README.md) still binds the tabs below.

@@ -265,7 +265,7 @@ describe("the page", () => {
   test("a series live: the stream, its score, and his players in it", async () => {
     server.live = [reading];
     server.schedule = { 3: [LISTED], 4: [NEXT_WEEK] };
-    expectInOrder(await page(), ["GEN", "1–0", "DK", "Game 2 · Bo3", "Streams", "Your players", "Canyon", "3", "Week 3 series"]);
+    expectInOrder(await page(), ["GEN", "1–0", "DK", "Game 2 · Best of 3", "Streams", "Your players", "Canyon", "3", "Week 3 series"]);
     expect(await markup()).toMatch(/src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*muted=true"/);
   });
 
@@ -281,7 +281,7 @@ describe("the page", () => {
     server.live = [reading];
     server.schedule = { 3: [LISTED], 4: [NEXT_WEEK] };
     const out = await page();
-    expectInOrder(out, ["GEN", "1–0", "DK", "Game 2 · Bo3", "Streams", "Week 3 series"]);
+    expectInOrder(out, ["GEN", "1–0", "DK", "Game 2 · Best of 3", "Streams", "Week 3 series"]);
     expect(out).not.toMatch(/Your players|Average/);
     expect(await markup()).toMatch(/src="https:\/\/player\.twitch\.tv\/\?channel=lck&amp;parent=[^"]*muted=true"/);
   });

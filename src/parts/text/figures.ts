@@ -66,10 +66,7 @@ export const pct = (n: number) => `${n}%`;
 /** Absence: a figure or a line there is none of (plate.md, Words). */
 export const NONE = "—";
 
-/** A series' length: `Bo3`. */
-export const bestOf = (n: number) => `Bo${n}`;
-
-/** A series' length written out, as the new look writes it (plate.md, Words): `Best of 3`. */
+/** A series' length, written out (plate.md, Words): `Best of 3`, never `Bo3`. */
 export const bestOfWords = (n: number) => `Best of ${n}`;
 
 /** A game of a series: `G2`. */

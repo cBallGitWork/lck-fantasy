@@ -216,9 +216,11 @@
     justify-content: space-between;
     gap: var(--s-2);
   }
+  /* On the narrowest phones each fact's figure wraps under its word, so the three keep one line. */
   .points__fact {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: baseline;
+    min-width: 0;
   }
   .points__fact b {
     font-size: var(--size-lead);
@@ -227,6 +229,7 @@
   a.points__fact,
   .points__live a {
     display: inline-flex;
+    align-content: center;
     align-items: center;
     min-height: var(--m-target-phone);
     margin: calc(-1 * var(--s-3)) 0;

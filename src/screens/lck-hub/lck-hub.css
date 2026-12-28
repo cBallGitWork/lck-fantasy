@@ -335,9 +335,9 @@
   width: var(--m-col-role);
 }
 .lck-hub__role-icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.1em;
+  width: var(--m-schedule-role);
+  height: var(--m-schedule-role);
+  vertical-align: middle;
   margin-right: var(--s-2);
 }
 .lck-hub__person b {
@@ -441,6 +441,12 @@
     position: static;
     display: block;
     margin-top: var(--s-3);
+  }
+  /* Four stages in a phone's width: a long name takes a second line in its cell. */
+  .lck-hub__stages.lck-hub__stages button {
+    padding-right: var(--s-1);
+    padding-left: var(--s-1);
+    white-space: normal;
   }
 }
 

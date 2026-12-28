@@ -265,6 +265,44 @@ test("AC-916: on an iPhone the top bar is two rows of 44, Stats' Price changes s
   await home.close();
 }, 60_000);
 
+const stateUrl = (page: string, state: string) => {
+  const found = DEV_STATES.find((s) => s.page === page && s.state === state);
+  if (!found) throw new Error(`no state ${page}/${state}`);
+  return found.url;
+};
+
+// The phone testers' scan, 28 Dec 2026.
+test("AC-917: on a phone Points fits 320, every Remove key and row arrow is on the page and 44 to tap, four stages stay in their cells, and an empty slot's tap brings the player list in", async () => {
+  const points = await open(stateUrl("points", "points"), { width: 320, height: IPHONE.height });
+  expect(await pageWidth(points)).toBe(320);
+  await points.close();
+  for (const [state, keys] of [["remove-pick", ".leagues__c-remove button"], ["league", "td.leagues__go a"]] as const) {
+    const leagues = await open(stateUrl("leagues", state), IPHONE);
+    const boxes = await leagues.locator(keys).evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes.length, state).toBeGreaterThan(0);
+    for (const box of boxes) {
+      expect(box.right, state).toBeLessThanOrEqual(IPHONE.width);
+      expect(Math.min(box.width, box.height), state).toBeGreaterThanOrEqual(measure.targetPhone);
+    }
+    await leagues.close();
+  }
+  const hub = await open(stateUrl("lck-hub", "hub"), IPHONE);
+  const cut = await hub.locator(".lck-hub__stages .view-toggle__key").evaluateAll((keys) => {
+    const strip = keys[0]!.parentElement!;
+    strip.append(keys[0]!.cloneNode(true));
+    const all = [...strip.children] as HTMLElement[];
+    ["LCK Cup", "Road to MSI", "Legend and Rise", "Playoffs"].forEach((name, i) => (all[i]!.textContent = name));
+    return all.filter((key) => key.scrollWidth > key.clientWidth).map((key) => key.textContent);
+  });
+  expect(cut).toEqual([]);
+  await hub.close();
+  const door = await open(stateUrl("front-door", "front"), IPHONE);
+  await door.getByRole("button", { name: /Mid/ }).first().click();
+  await redrawn(door);
+  expect((await boxOf(door, ".pick-team-signed-out__side")).top).toBeLessThan(IPHONE.height / 2);
+  await door.close();
+}, 60_000);
+
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];
   for (const viewport of [{ width: 320, height: 640 }, ZOOMED]) {

@@ -74,7 +74,7 @@ export const seriesPlace = query({
     const ended = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", until)).collect();
     const held = await replayingSeries(ctx);
     const played = ended.filter(({ _id }) => !held.has(_id));
-    // Listed from a match day before the split's first deadline, so a series started just after it finds its listing.
+    // A series' listing starts on its match day, so up to that long before the split's first series.
     const listed = await listedBetween(ctx, found.season._id, from - SAME_MATCH_DAY_MS, until + 1);
     return {
       gameweek: row.number,

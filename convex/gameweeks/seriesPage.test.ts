@@ -38,6 +38,20 @@ describe("a series' link", () => {
     expect(Object.fromEntries(place.teams.map((team, i) => [team, place.records[i]]))).toEqual({ BRO: [0, 1], KRX: [1, 0] });
   });
 
+  test("a record waits for the league page: a series it has with more games won than are stored isn't in it yet (#1050)", async () => {
+    const { t, series, season } = await world();
+    const listed = await t.run((ctx) =>
+      ctx.db.insert("scheduledSeries", { season, matchId: "m1", teams: ["BRO", "KRX"], startsAt: START, wins: [2, 2], games: [], started: [], state: "stopped" }),
+    );
+    const records = async () => {
+      const place = (await placeOf(t, series))!;
+      return Object.fromEntries(place.teams.map((team, i) => [team, place.records[i]]));
+    };
+    expect(await records()).toEqual({ BRO: [0, 0], KRX: [0, 0] });
+    await t.run((ctx) => ctx.db.patch(listed, { wins: [1, 2] }));
+    expect(await records()).toEqual({ BRO: [0, 1], KRX: [1, 0] });
+  });
+
   test("lolesports.com's id opens the series before it is stored and after", async () => {
     const { t, season } = await world();
     const listed = { season, startsAt: START + 2 * MS_PER_HOUR, games: [], started: [], state: "toCome" as const };

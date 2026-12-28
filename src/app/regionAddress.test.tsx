@@ -167,9 +167,14 @@ test("an invite's link names no region: it opens the site's first, and its code 
   expect(both.INVITE_KEY).toBe(testers.INVITE_KEY);
 });
 
-test("an address goes to its page's one in its region: `/points` to `/lck/points`, bare flol.gg to the region's Home", async () => {
-  const { startsAt } = await siteAt("/", "lck,lec");
+test("an address goes to its page's one in its region: `/points` to `/lck/points`; bare flol.gg on a one-region site to its Home", async () => {
+  const { startsAt } = await siteAt("/lck", "lck,lec");
   expect(startsAt("/")).toBe("/lck");
+  vi.resetModules();
+  expect((await siteAt("/", "lck")).startsAt("/")).toBe("/lck");
+  // On both regions bare flol.gg is the chooser, in no region (chooser.test.tsx).
+  vi.resetModules();
+  expect((await siteAt("/", "lck,lec")).startsAt("/")).toBe("/");
   expect(startsAt("/lck/")).toBe("/lck");
   expect(startsAt("/points?a=1#x")).toBe("/lck/points?a=1#x");
   expect(startsAt("/LCK/Points/02/")).toBe("/lck/points/2");

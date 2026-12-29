@@ -11,6 +11,15 @@
   "buffs": [{ "name": "Limitless", "effect": "limitless", "perSplit": 1 }],
   "settled": { "finalAfterHours": 0 },
   "signUpOpen": true,
+  "feedTrouble": {
+    "note": "The feed trouble the replay throws at a run (spec/15, Feed trouble), by Oracle's Elixir game id; convex/admin/simTrouble.ts reads it. Each `at` is the moment (UTC) of the first press that reaches it. lateStats: the game's Leaguepedia page (its solo kills and steals) is held back from the load and lands then, so its series waits. corrected: the load stores the player's assists wrong, and the file's true row lands then. remade: the game is played once more before itself, as a remade game would be, and only the replay counts. moved: the game's series moves `days` later, into the next week, announced then (spec/10's example: to week 4's Monday). playerMoves: each player moves team then, from the gameweek being picked for, as Diable and Taeyoon swapped between BNK FEARX and Nongshim RedForce in 2026. feedDrop: the replay's feed drops halfway through the game, and the series' next game comes back.",
+    "lateStats": { "game": "LOLTMNT01_365803", "at": "2026-04-17T00:00:00Z" },
+    "corrected": { "game": "LOLTMNT01_366241", "player": "Smash", "assists": 3, "at": "2026-04-16T00:00:00Z" },
+    "remade": { "game": "LOLTMNT01_367097" },
+    "moved": { "game": "LOLTMNT01_368165", "days": 9, "at": "2026-04-16T16:00:00Z" },
+    "playerMoves": { "moves": [{ "handle": "Diable", "team": "NS" }, { "handle": "Taeyoon", "team": "BFX" }], "at": "2026-04-30T00:00:00Z" },
+    "feedDrop": { "game": "LOLTMNT01_366261" }
+  },
   "stages": [
     {
       "name": "Rounds 1-2",

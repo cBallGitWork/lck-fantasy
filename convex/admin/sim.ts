@@ -19,6 +19,7 @@ import { gameweeksOf } from "../gameweeks/gameweek";
 import { findSeason, requireSeason } from "../world/season";
 import { SIM_PLAN } from "../world/simSeason";
 import { simManagers, testManagersIn } from "./testManagerStore";
+import { throwTroubles } from "./simTrouble";
 import { MS_PER_DAY } from "../../shared/time";
 
 /** The Sim page: not the sim, a sim whose clock isn't started, or its moment, whether a game is left,
@@ -120,11 +121,13 @@ export const nextDay = mutation({
     if (!(await requirePress(ctx, at))) return IGNORED;
     const move = await playNextDay(ctx, competition);
     if (move.to === null) return retryWeek(ctx, competition, move.from);
+    // Before the day's games are read, so a series moved off the day isn't played on it.
+    await throwTroubles(ctx, move.to);
     const games = await gamesBetween(ctx, move.from, move.to);
     await replayDay(ctx, competition, games);
     await bookPress(ctx, competition, move.to, false);
-    // Each series the day played is counted once, by its game 1.
-    return { to: move.to, series: games.filter((game) => game.gameNumber === 1).length, deadlines: await deadlinesPassed(ctx, competition, move) };
+    // Each series the day played is counted once, by its game 1; a remade game 1 is in none.
+    return { to: move.to, series: games.filter((game) => game.gameNumber === 1 && game.series !== undefined).length, deadlines: await deadlinesPassed(ctx, competition, move) };
   },
 });
 
@@ -194,7 +197,7 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
   if (games > 0) throw new Error(`Still replaying ${games} of the day's games: press again once they're final.`);
 }
 
-/** Books what the clock moving to `to` sets off, one job after another. Prices move at each deadline it passed,
+/** Books what the clock moving to `to` sets off, one job after another, once the feed trouble it reached is thrown (simTrouble.ts). Prices move at each deadline it passed,
  *  in turn (spec/02, Price moves), then, once the day's replays have played, each gameweek past its deadline and not final has its entries' points
  *  stored (and one final with its tables still to keep, them kept), turns final after its last series (convex/gameweeks/finishWeek.ts, #758), and is checked against the backtest's scorer (spec/10, The road to launch, step 1; #401),
  *  and test managers make the week now open (#400). Points wait for the last move, as a split's first
@@ -202,6 +205,7 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
  *  again first, so no press scores a week before its prices are in (#768). With `playOn`, Play to end's
  *  next step follows. */
 async function bookPress(ctx: MutationCtx, name: string, to: number, playOn: boolean): Promise<void> {
+  await throwTroubles(ctx, to);
   const seasons = await Promise.all(
     (await seasonsOf(ctx, name)).map(async ({ season, gameweeks }) => {
       const moves = await movesDue(ctx, season._id, gameweeks, to);

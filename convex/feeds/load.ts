@@ -15,7 +15,7 @@ import { nationalityOf, showsFlags } from "../world/teams";
 import { inFinalGameweek } from "../gameweeks/gameweek";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
-import { oeGame, oeGames, oeSeriesGame, rowsFingerprint, rowStart, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
+import { oeGame, oeGames, oeSeriesGame, rowsFingerprint, rowStart, sides, type OeGame, type OeRow, type OeTeamGame } from "./oraclesElixir";
 
 /** Whether a game, stored or new to the file, is left as it stands: it was played in one of `league`'s final gameweeks, or
  *  its corrected start, when one is given, is in one. */
@@ -30,7 +30,11 @@ export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: {
  *  stored, those out of sequence, which wait unplaced for an admin, and those left as they stood. */
 export const loadOracleElixir = internalMutation({
   args: { rows: v.array(rawRow), league: v.string() },
-  handler: async (ctx, { rows, league }) => {
+  handler: (ctx, { rows, league }) => loadOeRows(ctx, rows, league),
+});
+
+/** `loadOracleElixir`'s load, which the sim's feed trouble runs too (convex/admin/simTrouble.ts). */
+export async function loadOeRows(ctx: MutationCtx, rows: readonly OeRow[], league: string) {
     // Each pair to regroup, with its games just loaded.
     const pairs = new Map<string, Set<Id<"games">>>();
     // Oldest first, so a name changed between two of them ends as the later one has it.
@@ -53,8 +57,7 @@ export const loadOracleElixir = internalMutation({
     const unplaced: string[] = [];
     for (const [pair, loaded] of pairs) unplaced.push(...(await regroupPair(ctx, league, pair, loaded)));
     return { games: games.length, unplaced, kept, stored };
-  },
-});
+}
 
 /** What a fetch needs of a stored game: whether its Leaguepedia page is in, and when it started. */
 export interface GameFacts {
@@ -83,7 +86,11 @@ async function alertFinalWeek(ctx: MutationCtx, league: string, existing: Doc<"g
  *  Returns whether the game was kept as it stood instead, in one of `league`'s final gameweeks. */
 export const loadLeaguepedia = internalMutation({
   args: { gameId: v.string(), key: v.string(), payload: v.any(), league: v.string() },
-  handler: async (ctx, { gameId, key, payload, league }) => {
+  handler: (ctx, page) => loadPage(ctx, page),
+});
+
+/** `loadLeaguepedia`'s load, which the sim's feed trouble runs too (convex/admin/simTrouble.ts). */
+export async function loadPage(ctx: MutationCtx, { gameId, key, payload, league }: { gameId: string; key: string; payload: unknown; league: string }) {
     const game = await gameByOeId(ctx, gameId);
     if (game === null) throw new Error(`No game ${gameId}: load Oracle's Elixir's rows first.`);
     if ((await keptGames(ctx, league))(game)) return { kept: true };
@@ -98,8 +105,7 @@ export const loadLeaguepedia = internalMutation({
       await settleSeries(ctx, series, games);
     }
     return { kept: false };
-  },
-});
+}
 
 async function storeGame(ctx: MutationCtx, league: string, game: OeGame, existing: Doc<"games"> | null): Promise<{ pair: string; gameId: Id<"games">; facts: GameFacts }> {
   oeSeriesGame(game); // throws on a game with no single winner

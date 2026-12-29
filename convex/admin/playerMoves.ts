@@ -82,8 +82,8 @@ export const movePlayer = mutation({
   },
 });
 
-/** `movePlayer` once the admin is checked. */
-async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year: number; handle: string; team: string }) {
+/** `movePlayer` once the admin is checked; the sim's feed trouble moves its players this way too (simTrouble.ts). */
+export async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year: number; handle: string; team: string }) {
   const { competition, season } = await requireSeason(ctx, args.competition, args.year);
   if (![...codesByOeId(competition.name).values()].includes(args.team)) throw refuseMove({ rule: "noSuchTeam", team: args.team });
   const gameweeks = await gameweeksOf(ctx, season._id);

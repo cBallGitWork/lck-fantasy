@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { StatsPick } from "../../convex/gameweeks/weekStats";
 import { seriesRow } from "../screens/coach-card/seriesRow";
 import { coachCardOf } from "../screens/coach-card/server";
@@ -76,6 +76,14 @@ describe("the player card off the server (#891)", () => {
   test("History's K/D/A by series: his kills, deaths and assists over its games, none on a series stored before they were (#1021)", () => {
     const rows = playerCardOf(reads({ stored: [stored("s1", 1, "KT", 12, 18 * M, ["Azir", "Orianna"], { kda: [9, 3, 14] }), stored("s2", 2, "GEN", 9, 18.5 * M, ["Galio"])] })).history?.rows;
     expect(rows?.map((row) => [row.id, row.kda])).toEqual([["s3", "4/1/6"], ["s2", undefined], ["s1", "9/3/14"]]);
+  });
+
+  test("a stored K/D/A that isn't three numbers shows none, and says so", () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rows = playerCardOf(reads({ stored: [stored("s1", 1, "KT", 12, 18 * M, ["Azir", "Orianna"], { kda: [9, 3] })] })).history?.rows;
+    expect(rows?.find((row) => row.id === "s1")?.kda).toBeUndefined();
+    expect(said).toHaveBeenCalledWith(expect.stringContaining("K/D/A of 2 numbers"));
+    said.mockRestore();
   });
 
   test("a coach's History has no K/D/A", () => {

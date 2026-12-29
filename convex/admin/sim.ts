@@ -11,7 +11,7 @@ import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } fr
 import { beingRead } from "../feeds/live";
 import { replayDay } from "../feeds/replay";
 import { bookNext } from "../gameweeks/entryGameweeks";
-import { isOpen } from "../gameweeks/finishWeek";
+import { hasStep, isOpen } from "../gameweeks/finishWeek";
 import { moveRun } from "../squads/priceMoveStore";
 import { requireAdmin } from "./access";
 import { gamesBetween, isSim, markPlaying, nextGame, playNextDay, playToNextStop, playToWeekEnd, pressPlaying, requireSim, restOfSeason, runStart, seasonsOf, setSimClock, simClock, type ClockMove } from "./clock";
@@ -196,7 +196,7 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
 
 /** Books what the clock moving to `to` sets off, one job after another. Prices move at each deadline it passed,
  *  in turn (spec/02, Price moves), then, once the day's replays have played, each gameweek past its deadline and not final has its entries' points
- *  stored, turns final after its last series (convex/gameweeks/finishWeek.ts, #758), and is checked against the backtest's scorer (spec/10, The road to launch, step 1; #401),
+ *  stored (and one final with its tables still to keep, them kept), turns final after its last series (convex/gameweeks/finishWeek.ts, #758), and is checked against the backtest's scorer (spec/10, The road to launch, step 1; #401),
  *  and test managers make the week now open (#400). Points wait for the last move, as a split's first
  *  deadline keeps and fixes teams (spec/03, Between the splits). A move an earlier press failed at runs
  *  again first, so no press scores a week before its prices are in (#768). With `playOn`, Play to end's
@@ -205,7 +205,7 @@ async function bookPress(ctx: MutationCtx, name: string, to: number, playOn: boo
   const seasons = await Promise.all(
     (await seasonsOf(ctx, name)).map(async ({ season, gameweeks }) => {
       const moves = await movesDue(ctx, season._id, gameweeks, to);
-      return { season: season._id, moves, points: gameweeks.filter((gameweek) => isOpen(gameweek, to)).map((gameweek) => gameweek.number) };
+      return { season: season._id, moves, points: gameweeks.filter((gameweek) => hasStep(gameweek, to)).map((gameweek) => gameweek.number) };
     }),
   );
   await markPlaying(ctx, true);

@@ -9,7 +9,7 @@ import { signedInAs } from "../test.setup";
 import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { splitCountOf } from "../../shared/region";
-import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 import { unplayed } from "./listedSeries";
 import { patchGameweek } from "./gameweek.setup";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
@@ -315,6 +315,42 @@ describe("the live site's timer finishes a week (#758)", () => {
     await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
     expect((await row()).state).toBe("final");
     expect(await groups()).toEqual([[ace, "legend"], [bea, "rise"]]);
+  });
+
+  // spec/11, What moves when; spec/10, Gameweeks: final, the auto-subs settle and ranks lock.
+  test("tables that fail to keep as Split 1's last week turns final are kept by the next run, auto-subs in, the Split 1 tab too (#1168)", async () => {
+    const { t, season, ace, wednesdayEnds, sundayEnds, row, alerts, loadSunday, runAt, over } = await live();
+    await t.run(async (ctx) => {
+      await ctx.db.patch(season, { splits: TWO_SPLITS });
+      for (const later of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).gt("number", 1)).collect()) await ctx.db.patch(later._id, { split: 2 });
+    });
+    const league = await t.run(async (ctx) => (await ctx.db.query("leagues").collect()).find((one) => one.kind === "overall")!._id);
+    const totals = async (split?: number) =>
+      (await t.query(api.leagues.tablePage.leagueTablePage, { ...LCK, league, split, page: 1 }))!.rows.map(({ entry, total }) => [entry, total]);
+    await runAt(DEADLINE);
+    await over("wednesday");
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await totals()).toContainEqual([ace, 40]);
+    // A table holds one build: a second is a data fault its keeping throws on.
+    const doubled = await t.run(async (ctx) => {
+      const builds = await ctx.db.query("leagueTableBuilds").withIndex("by_tab", (q) => q.eq("league", league)).collect();
+      return Promise.all(builds.map(({ _id, _creationTime, ...build }) => ctx.db.insert("leagueTableBuilds", build)));
+    });
+    await loadSunday();
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await row()).toMatchObject({ state: "final", tablesDue: true });
+    expect(await alerts()).toEqual([{ kind: "weekStuck", message: expect.stringContaining("gameweek 1's league tables weren't kept") }]);
+    await t.run(async (ctx) => {
+      for (const id of doubled) await ctx.db.delete(id);
+    });
+    expect(await totals()).toContainEqual([ace, 40]);
+
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS + 5 * MS_PER_MINUTE);
+    expect((await row()).tablesDue).toBeUndefined();
+    // Rich on for Doran: 88, the auto-subs in.
+    expect(await totals()).toContainEqual([ace, 88]);
+    expect(await totals(1)).toContainEqual([ace, 88]);
   });
 
   // spec/08, The Leagues page: Overall's Captains and buffs by tier, from gameweek 2.

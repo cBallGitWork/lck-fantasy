@@ -198,6 +198,7 @@ export default defineSchema({
   })
     .index("by_manager", ["manager", "season"])
     .index("by_season", ["season"])
+    .index("by_firstGameweek", ["season", "firstGameweek"])
     // An admin's search for a team (convex/admin/teamNames.ts).
     .searchIndex("search_teamName", { searchField: "teamName", filterFields: ["season"] }),
   /** An entry's squad for one gameweek (docs/data-model.md, `picks`). */

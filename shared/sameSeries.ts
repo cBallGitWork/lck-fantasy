@@ -44,6 +44,14 @@ export const listsCutShort = (stored: StoredSeries, listed: ListedSeries): boole
   listed.startedAt - stored.startedAt < SERIES_MOVES_WITHIN_MS &&
   isCutShort(stored.score, listed.bestOf);
 
+/** `listed` with the length of the stored series' own listing, the one in `listings` on its game 1's match day,
+ *  where it has one with a length: a series is cut short or over at its own length, so a 2-1 in a best of 3
+ *  claims no best of 5 of the same pair days later (#1267). */
+export const atOwnLength = <Listed extends ListedSeries>(listings: readonly ListedSeries[], stored: StoredSeries, listed: Listed): Listed => {
+  const own = listings.find((one) => isSame(stored, one))?.bestOf;
+  return own === undefined ? listed : { ...listed, bestOf: own };
+};
+
 /** Whether the league page's listing is a stored series', however many days it was played over: listed from
  *  its game 1's match day to its last game's, or one cut short (`listsCutShort`, #1171). */
 export const listsSeries = (stored: StoredSeries & { endedAt?: number }, listed: ListedSeries): boolean =>

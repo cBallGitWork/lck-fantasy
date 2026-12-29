@@ -94,6 +94,13 @@ describe("groupSeries", () => {
       const weekOn = { ...two!, gameId: "week-on", startedAt: one!.startedAt + 8 * 24 * MS_PER_HOUR };
       expect(groupSeries([one!, weekOn], [listing(one!.startedAt)]).unplaced.map((g) => g.gameId)).toEqual(["week-on"]);
     });
+
+    test("a 2-0 over on its own best of 3 takes no lone game 3 from a best of 5 of the pair days later (#1267)", () => {
+      const twoNil = [one!, { ...two!, winnerId: one!.winnerId }];
+      const bestOf5 = { ...three!, gameId: "bo5-3", startedAt: three!.startedAt + 6 * 24 * MS_PER_HOUR };
+      const listings = [listing(one!.startedAt), listing(bestOf5.startedAt, 5)];
+      expect(groupSeries([...twoNil, bestOf5], listings).unplaced.map((g) => g.gameId)).toEqual(["bo5-3"]);
+    });
   });
 
   test("a one-game series, then the pair's next one the following day, are two series", () => {

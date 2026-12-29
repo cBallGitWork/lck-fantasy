@@ -1,6 +1,6 @@
 // Series from games, and when a series turns final (spec/11, Final). Oracle's Elixir has no series
 // id, so a series is a pair of teams' games from game 1 on.
-import { isCutShort, listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
+import { atOwnLength, isCutShort, listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 /** Two game 1s of a pair starting closer than this are on one match day, even one past midnight. In
@@ -43,8 +43,8 @@ export function pairKey(teamIds: readonly [string, string]): string {
  *  or a game out of sequence (the file has game 2 but no game 1, as DK v Gen.G on 1 Aug 2026), is
  *  returned in `unplaced`, for an admin to see, rather than stop the rest of the day's games loading:
  *  so a later day's lone game never rewrites the pair's last series, whose week may be final. Only a series
- *  `listings` has cut short takes its next game on a later day, within a week: the league page lists them
- *  as one, moved there (#1171). */
+ *  `listings` has cut short, at its own listing's length where it has one (`atOwnLength`, #1267), takes its
+ *  next game on a later day, within a week: the league page lists them as one, moved there (#1171). */
 export function groupSeries<G extends SeriesGame>(games: readonly G[], listings: readonly SeriesListing[] = []): { series: Series<G>[]; unplaced: G[] } {
   const open = new Map<string, G[]>();
   const all: G[][] = [];
@@ -52,7 +52,7 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[], listings:
   const isListedOn = (current: readonly G[], game: G) => {
     const first = current[0]!;
     const stored = { teams: first.teamIds, startedAt: first.startedAt, score: scoreOf(first.teamIds, current) };
-    return game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS && listings.some((listed) => listsCutShort(stored, listed));
+    return game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS && listings.some((listed) => listsCutShort(stored, atOwnLength(listings, stored, listed)));
   };
   for (const game of [...games].sort((a, b) => a.startedAt - b.startedAt)) {
     const key = pairKey(game.teamIds);

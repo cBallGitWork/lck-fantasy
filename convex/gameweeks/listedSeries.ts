@@ -4,7 +4,8 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { isSeriesOver, pairKey, SAME_MATCH_DAY_MS, sameMatchDay, type PageResult, type SeriesListing } from "../world/series";
-import { findSeason } from "../world/season";
+import { competitionByName, findSeason } from "../world/season";
+import { zoneYear } from "../../shared/zone";
 import { teamCodesOf } from "../world/teams";
 import { listsSeries, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import { sum } from "../../shared/sum";
@@ -72,12 +73,15 @@ export function unplayed(listed: readonly ListedInWeek[], stored: readonly { tea
 }
 
 /** The league page's listings of each unplaced game's pair, from a week before it to its match day, their
- *  teams as its games name them, for `groupSeries` (#1171): a listing with a team not known yet names no pair. */
+ *  teams as its games name them, for `groupSeries` (#1171): a listing with a team not known yet names no pair. A
+ *  game's listings are its season's, the year it was played on the competition's clock (spec/10). */
 export async function pairListings(ctx: QueryCtx, league: string, unplaced: readonly Pick<Doc<"games">, "startedAt" | "blue" | "red">[]): Promise<SeriesListing[]> {
+  const zone = (await competitionByName(ctx, league))?.timeZone;
+  if (zone === undefined) return []; // no such region on this site, so no league page listed it
   const codes = await teamCodesOf(ctx, league);
   const listings: SeriesListing[] = [];
   for (const { startedAt, blue, red } of unplaced) {
-    const found = await findSeason(ctx, league, new Date(startedAt).getUTCFullYear());
+    const found = await findSeason(ctx, league, zoneYear(startedAt, zone));
     if (found === null) continue;
     const byCode = new Map([blue.team, red.team].map((team) => [codes.get(team), team]));
     const rows = await ctx.db

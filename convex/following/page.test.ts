@@ -127,6 +127,26 @@ describe("following stored (spec/14, Following)", () => {
     expect(await jun.as.query(page.myFollowing, IN_LCK)).toMatchObject({ followCap: 1 });
   });
 
+  test("after the launch wipe, a follow of a manager who never makes a new team uses up no place (#1181)", async () => {
+    const { t, jun, minji, dan, rows } = await three();
+    // Real managers, whom the wipe keeps; Jun and Dan make a new team after it, Minji never does.
+    const returning = await t.run(async (ctx) => {
+      for (const { id } of [jun, minji, dan]) await ctx.db.patch(id, { testStyle: undefined });
+      return [(await ctx.db.get(jun.lck))!, (await ctx.db.get(dan.lck))!];
+    });
+    await follow(jun, minji);
+    for (const competition of [LCK, "LEC"]) await t.mutation(internal.admin.wipe.wipeSeason, { competition, year: YEAR });
+    await t.finishAllScheduledFunctions(vi.runAllTimers, 100_000);
+    const [, danNow] = await t.run(async (ctx) => {
+      for (const season of await ctx.db.query("seasons").collect()) await ctx.db.patch(season._id, { settings: { ...season.settings, followCap: 1 } });
+      return Promise.all(returning.map(({ manager, season, teamName, favouriteTeam, bank }) => ctx.db.insert("entries", { manager, season, teamName, favouriteTeam, firstGameweek: 1, bank })));
+    });
+    await ask(jun, danNow!);
+    expect(await rows()).toEqual({ follows: 2, blocks: 0 });
+    // Minji's follow stays stored, to come back if she returns, but neither shows nor counts.
+    expect(await lists(jun)).toEqual({ ...EMPTY, waiting: [{ entry: danNow, team: dan.name.team }] });
+  });
+
   test("your own profile has no key, and following yourself is refused", async () => {
     const { jun } = await three();
     expect(await jun.as.query(page.followState, { entry: jun.lck })).toBe("self");

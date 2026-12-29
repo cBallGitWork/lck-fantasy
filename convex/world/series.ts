@@ -99,14 +99,15 @@ export interface StoredResult {
 }
 
 /** Whether a stored series is over: the stats file can be read part-way through one, or miss a game that
- *  won't load. A forfeit is, as an admin entered it. One the league page lists is once the page has it over
- *  and every game won there is stored: a 1-0 stored against 1-2 there isn't. One the page never listed (the
- *  sim's, or a season loaded from files alone) falls back to its score: level in games, it isn't. */
+ *  won't load. A forfeit is, as an admin entered it. Level in games, one isn't, whatever the league page
+ *  says: a row stopped on hours alone keeps the wins it was last read with (#1152). Otherwise one the page
+ *  lists is once the page has it over and every game won there is stored: a 1-0 stored against 1-2 there
+ *  isn't. One the page never listed (the sim's, or a season loaded from files alone) is. */
 export function isSeriesOver({ score, forfeitAt, listed }: StoredResult): boolean {
   if (forfeitAt !== undefined) return true;
   const [one = 0, other = 0] = score;
-  if (listed !== null) return listed.over && one + other >= listed.gamesWon;
-  return one !== other;
+  if (one === other) return false;
+  return listed === null || (listed.over && one + other >= listed.gamesWon);
 }
 
 /** Whether a series is final at `now`: over (`isSeriesOver`), and the season's `finalAfterHours` after it

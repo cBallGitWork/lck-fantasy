@@ -3,7 +3,7 @@
 // series' own listing, which says whether it is over (convex/world/series.ts, `isSeriesOver`).
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
-import { pairKey, sameMatchDay, type PageResult } from "../world/series";
+import { isSeriesOver, pairKey, sameMatchDay, type PageResult } from "../world/series";
 import { sum } from "../../shared/sum";
 import { endOf } from "./gameweek";
 
@@ -46,17 +46,17 @@ export function listingOf(listed: readonly ListedInWeek[], teams: readonly (stri
 }
 
 /** The listed series still to be played or stored: each stored series is one listed for its pair, those
- *  left over standing for the ones listed with a team not known. One the page still has going on, or with
- *  more games won there than are stored, isn't all in: the stats file was read part-way through it. */
+ *  left over standing for the ones listed with a team not known. One stored that isn't over there
+ *  (`isSeriesOver`: still going on, more games won there than are stored, or level in games) isn't all in. */
 export function unplayed(listed: readonly ListedInWeek[], stored: readonly { teams: readonly (string | null)[]; score: readonly number[] }[]): ListedInWeek[] {
   const pairOf = ([one, other]: readonly (string | null)[]) => (one && other ? pairKey([one, other]) : null);
-  const left = stored.map(({ teams, score }) => ({ pair: pairOf(teams), games: sum(score) }));
+  const left = stored.map(({ teams, score }) => ({ pair: pairOf(teams), score }));
   const named = listed.filter(({ teams }) => pairOf(teams) !== null);
   const unnamed = listed.filter(({ teams }) => pairOf(teams) === null);
   return [...named, ...unnamed].filter(({ teams, over, gamesWon }) => {
     const pair = pairOf(teams);
     const i = pair === null ? left.length - 1 : left.findIndex((one) => one.pair === pair);
     const [played] = i < 0 ? [] : left.splice(i, 1);
-    return played === undefined || !over || played.games < gamesWon;
+    return played === undefined || !isSeriesOver({ score: played.score, listed: { over, gamesWon } });
   });
 }

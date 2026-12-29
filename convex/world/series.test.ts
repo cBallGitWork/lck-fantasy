@@ -105,6 +105,10 @@ describe("isSeriesOver (#1050)", () => {
     expect(isSeriesOver({ score: [2, 0], forfeitAt: 1, listed: null })).toBe(true);
   });
 
+  test("level in games isn't over, though the page has it stopped: a row stopped on hours keeps its 1-1 (#1152)", () => {
+    expect(isSeriesOver({ score: [1, 1], listed: { over: true, gamesWon: 2 } })).toBe(false);
+  });
+
   test("one the page never listed falls back to its score: level in games, it isn't over", () => {
     expect(isSeriesOver({ score: [1, 0], listed: null })).toBe(true);
     expect(isSeriesOver({ score: [1, 1], listed: null })).toBe(false);

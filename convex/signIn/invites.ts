@@ -28,11 +28,18 @@ function inviteRefusal(account: string, held: Doc<"invites"> | null, code: strin
 /** The sign-up check for a closed test: lets `account` in, claiming its link's invite on first use,
  *  or says why not. Run inside Save team, so a refused Save claims nothing. */
 export async function admit(ctx: MutationCtx, account: string, code: string | undefined, at: number): Promise<InviteRefusal | null> {
-  const held = await ctx.db.query("invites").withIndex("by_account", (q) => q.eq("used.account", account)).first();
+  const held = await inviteOf(ctx, account);
   const linked = code === undefined ? null : await inviteByCode(ctx, normalCode(code));
   const refusal = inviteRefusal(account, held, code, linked);
   if (refusal === null && held === null && linked !== null) await ctx.db.patch(linked._id, { used: { account, at } });
   return refusal;
+}
+
+/** Delete account unties the invite `account` signed up with, so its link works again for the same person
+ *  on a new account and no account id is left on it (#1180). */
+export async function freeInvite(ctx: MutationCtx, account: string): Promise<void> {
+  const held = await inviteOf(ctx, account);
+  if (held !== null) await ctx.db.patch(held._id, { used: undefined });
 }
 
 /** The personal link for `code`, on this deployment's own site (ARCHITECTURE.md, Deploys: `SITE_URL`). */
@@ -63,4 +70,7 @@ export const invites = internalQuery({
     (await ctx.db.query("invites").collect()).map((invite) => ({ for: invite.for, link: linkFor(invite.code), usedAt: invite.used?.at ?? null })),
 });
 
-const inviteByCode = (ctx: MutationCtx, code: string) => ctx.db.query("invites").withIndex("by_code", (q) => q.eq("code", code)).unique();
+/** The invite `account` signed up with, if any. */
+const inviteOf = (ctx: MutationCtx, account: string) => ctx.db.query("invites").withIndex("by_account", (q) => q.eq("used.account", account)).first();
+
+const inviteByCode =(ctx: MutationCtx, code: string) => ctx.db.query("invites").withIndex("by_code", (q) => q.eq("code", code)).unique();

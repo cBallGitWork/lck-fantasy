@@ -334,7 +334,7 @@ describe("the live site's timer finishes a week (#758)", () => {
     // A table holds one build: a second is a data fault its keeping throws on.
     const doubled = await t.run(async (ctx) => {
       const builds = await ctx.db.query("leagueTableBuilds").withIndex("by_tab", (q) => q.eq("league", league)).collect();
-      return Promise.all(builds.map(({ _id, _creationTime, ...build }) => ctx.db.insert("leagueTableBuilds", build)));
+      return Promise.all(builds.map(({ season, league, tab, build, builtAt, upTo, size, members, before }) => ctx.db.insert("leagueTableBuilds", { season, league, tab, build, builtAt, upTo, size, members, before })));
     });
     await loadSunday();
     await over("sunday");

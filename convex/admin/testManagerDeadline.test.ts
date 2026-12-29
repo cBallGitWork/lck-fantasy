@@ -1,7 +1,6 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
-import type { Id } from "../_generated/dataModel";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import schema from "../schema";
 import { squadProblems } from "../squads/squad";
@@ -19,7 +18,7 @@ import { simLoadSteps } from "./simLoad";
 import { KNOCKOUT_RAISE } from "../signIn/store.setup";
 import { EDGES } from "./testManagerEdges";
 import { edgeOf } from "./testManagerRoll";
-import { add, world, type World } from "./testManagerStore.setup";
+import { add, deadlineOf, hourBefore, play, signedUp, world, type World } from "./testManagerStore.setup";
 
 /** How many of the next weeks decided name a Captain who isn't in the squad, so the lineup's save is refused. */
 const badCaptains = vi.hoisted(() => ({ left: 0 }));
@@ -33,27 +32,6 @@ vi.mock("./testManagers", async (actual) => {
   };
   return { ...real, testManagerWeek };
 });
-
-const deadlineOf = (gameweek: number) => Date.parse(LCK_2027.gameweeks.find((one) => one.number === gameweek)!.deadline);
-
-/** Test managers signed up on the sim before gameweek 1's deadline. */
-async function signedUp(managers: number) {
-  const t = await world();
-  await t.mutation(internal.admin.clock.startSimClock, { at: deadlineOf(1) - MS_PER_HOUR });
-  await add(t, managers);
-  await t.finishAllScheduledFunctions(vi.runAllTimers);
-  const season = await t.run(async (ctx) => (await ctx.db.query("seasons").first())!._id);
-  return { t, season };
-}
-
-/** The clock an hour before `gameweek`'s deadline: its transfers open, the one before it passed. */
-const hourBefore = (t: World, gameweek: number) => t.mutation(internal.admin.clock.startSimClock, { at: deadlineOf(gameweek) - MS_PER_HOUR });
-
-async function play(t: World, season: Id<"seasons">) {
-  const first = await t.mutation(internal.admin.testManagerDeadline.playTestManagers, { season });
-  await t.finishAllScheduledFunctions(vi.runAllTimers);
-  return first;
-}
 
 /** Each test manager's week as stored for `gameweek`, his bank, his transfers and his buffs. */
 const stored = (t: World, gameweek: number) =>

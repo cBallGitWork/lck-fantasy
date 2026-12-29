@@ -207,7 +207,6 @@
   .chooser__series .chooser__when {
     grid-area: when;
     width: auto;
-    padding: 0;
   }
   .chooser__series :is(.chooser__home, .chooser__v, .chooser__away) {
     display: flex;

@@ -25,7 +25,7 @@ const server = vi.hoisted(() => ({
 }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
-  useQuery: (query: FunctionReference<"query">, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
+  useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
     const [arrived, arrive] = useState(false);
     if (args === "skip") return undefined;
     if (args.entries !== undefined) return server.captains;

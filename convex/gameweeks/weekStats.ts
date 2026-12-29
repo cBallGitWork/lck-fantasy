@@ -264,8 +264,12 @@ async function leftPicks(ctx: QueryCtx, names: { competition: string; year: numb
   const latest = latestRows(prices, gameweek);
   return Promise.all(
     [...counted].flatMap((key) => {
+      if (listed.has(key)) return [];
       const row = latest.get(key);
-      if (listed.has(key) || row === undefined) return [];
+      if (row === undefined) {
+        console.error(`Gameweek ${gameweek}: ${key} has a counted week but no price row, so his card and Stats row are missing.`);
+        return [];
+      }
       const pick = pickOfPrice(row);
       return [shownPick(ctx, names, pick).then((shown) => ({ ...pick, won: row.won, ...shown, left: true as const }))];
     }),

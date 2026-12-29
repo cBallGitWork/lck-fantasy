@@ -15,7 +15,7 @@ import { COUNTRIES, countryOfZone } from "../../../shared/countries";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoor, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
+import { FrontDoor, Head, type FrontDoorProps, type SavedTeam, type SecondTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
 import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
 import { keptSquad } from "./keptSquad";
@@ -104,6 +104,9 @@ function ServerFrontDoor() {
   const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, read ? { ...REGION_SEASON, gameweek: read.gameweek } : "skip");
   const hasTeam = useQuery(api.signIn.store.hasTeam, guest.signIn.signedIn && !saving ? REGION_SEASON : "skip");
   const saveNewTeam = useMutation(api.signIn.store.saveNewTeam);
+  // A manager with a team in another region starts this one on the short sheet (spec/16, One account, two regions).
+  const playsElsewhere = useQuery(api.signIn.store.playsAnotherRegion, guest.signIn.signedIn ? REGION_SEASON : "skip");
+  const saveSecondTeam = useMutation(api.signIn.store.saveSecondTeam);
   const onward = useCallback(() => void navigate(withStorage(onwardGo, { to: PATHS.pickTeam })), [navigate]);
   // A new split wipes his team, and he picks the next one here (spec/03). While it is being saved, and its cheer shows, the page stays.
   const week = useQuery(api.squads.weekStore.myWeek, hasTeam === true ? REGION_SEASON : "skip");
@@ -122,7 +125,9 @@ function ServerFrontDoor() {
   // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown).
   const now = useClock(read?.simNow ?? null);
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
-  if (read === undefined || between === undefined || (hasTeam === true && anew === null)) return <Shut loading />;
+  // Signed in, Save team waits to know which sheet it opens.
+  const asking = guest.signIn.signedIn && !saving && playsElsewhere === undefined;
+  if (read === undefined || between === undefined || asking || (hasTeam === true && anew === null)) return <Shut loading />;
   if (between !== null) {
     // Nobody can pick, so a visitor has nothing to do here: the landing page says when picking opens.
     if (guest.signIn.signedOut) return <Navigate to={PATHS.home} replace />;
@@ -133,18 +138,18 @@ function ServerFrontDoor() {
   // The list's first sort is set from its points, so it waits for them.
   if (schedule === undefined || stats === undefined) return <Shut loading />;
 
-  const onSave = async ({ squad, answers }: SavedTeam): Promise<SaveOutcome> => {
+  /** Either sheet's Save team, sent with the invite this browser keeps: the guest's squad is forgotten once it is saved. */
+  const signUp = async (send: (invite: { invite?: string }) => Promise<unknown>): Promise<SaveOutcome> => {
     setSaving(true);
-    const { teamName, favouriteTeam, country } = answers;
     const invite = linkedInvite ?? withStorage(readInviteCode, undefined);
-    const outcome = await savedOrRefused(
-      () => saveNewTeam({ ...REGION_SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION, ...(invite && { invite }) }),
-      browserZone(),
-    );
+    const outcome = await savedOrRefused(() => send(invite ? { invite } : {}), browserZone());
     if ("saved" in outcome) forgetKept();
     else setSaving(false);
     return outcome;
   };
+  const onSave = ({ squad, answers: { teamName, favouriteTeam, country } }: SavedTeam) =>
+    signUp((invite) => saveNewTeam({ ...REGION_SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION, ...invite }));
+  const onSecondSave = (team: SecondTeam) => signUp((invite) => saveSecondTeam({ ...REGION_SEASON, ...team, ...invite }));
   const saveNew = async (open: ServerWeek, squad: SavedTeam["squad"]): Promise<SaveOutcome> => {
     setRenewing(open);
     const outcome = await newTeamOrRefused(() => saveSplitTeam({ ...REGION_SEASON, gameweek: open.gameweek, squad }), browserZone());
@@ -156,6 +161,7 @@ function ServerFrontDoor() {
     <FrontDoor
       {...guest}
       {...(anew && { newTeam: { account: anew.teamName, onSave: (squad: SavedTeam["squad"]) => saveNew(anew, squad) } })}
+      {...(playsElsewhere === true && !anew && { secondTeam: { region: REGION.name, onSave: onSecondSave } })}
       players={players}
       rules={anew ? newTeamRules(read.rules, anew) : read.rules}
       series={teamSeries(schedule, browserZone())}

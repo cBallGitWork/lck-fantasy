@@ -1,0 +1,60 @@
+// @vitest-environment node
+// The short sheet (spec/16, One account, two regions; docs/design/approved/regions/, The short sheet): a manager with a
+// team in another region names this region's team and picks its favourite, and nothing else.
+import { describe, expect, test } from "vitest";
+import { COUNTRIES } from "../../../shared/countries";
+import { expectInOrder, html, noop, plain } from "../../testing/render";
+import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
+import { MADE_UP } from "./index";
+import { PLAYERS, RULES } from "./fixtures";
+import { autoFilled, EMPTY_SQUAD } from "./pick";
+import { secondTeamBlock, SecondTeamSheet, teamOption, type SignUpAnswers } from "./SignUp";
+import { WORDS, yourRegionTeam } from "./words";
+
+const TEAMS = [teamOption("g2", "G2"), teamOption("fnc", "FNC"), teamOption("bds", "BDS")];
+const ANSWERS: SignUpAnswers = { teamName: "", favouriteTeam: null, country: "", ticked: false };
+const sheet = (answers: Partial<SignUpAnswers> = {}) =>
+  html(<SecondTeamSheet region="LEC" answers={{ ...ANSWERS, ...answers }} onChange={noop} teams={TEAMS} nameMax={20} deadline={{ local: "Sat 4:45pm" }} onSave={noop} onClose={noop} />);
+
+describe("the short sheet asks only for a team name and a favourite team (spec/16)", () => {
+  test("titled for its region, it has the name with its counter, the favourite team and the lock line, and no country or tick", () => {
+    const out = plain(sheet({ teamName: "Baron Steal EU" }));
+    expectInOrder(out, [yourRegionTeam("LEC"), WORDS.teamName, "14/20", WORDS.favouriteTeam, WORDS.lockAfterFirst, "Sat 4:45pm", "Back", WORDS.save]);
+    expect(out).not.toContain(WORDS.country);
+    expect(out).not.toContain(WORDS.tickStart);
+    expect(out).not.toMatch(/\d of 2/);
+  });
+
+  test("the favourite team has no default, and its teams are alphabetical", () => {
+    const markup = sheet();
+    expect(markup).toContain(WORDS.chooseTeam);
+    const values = [...markup.matchAll(/<option value="(\w+)"/g)].map(([, value]) => value);
+    expect(values).toEqual([...TEAMS].sort((a, b) => a.label.localeCompare(b.label)).map((team) => team.value));
+  });
+
+  test("Save team is off, saying why, until both are filled", () => {
+    expect(secondTeamBlock({ teamName: " ", favouriteTeam: "g2" })).toBe(WORDS.nameYourTeam);
+    expect(secondTeamBlock({ teamName: "Baron Steal EU", favouriteTeam: null })).toBe(WORDS.pickFavourite);
+    expect(secondTeamBlock({ teamName: "Baron Steal EU", favouriteTeam: "g2" })).toBeUndefined();
+    expect(sheet({ teamName: "Baron Steal EU" })).toMatch(new RegExp(`${WORDS.pickFavourite}.*disabled=""`));
+    expect(sheet({ teamName: "Baron Steal EU", favouriteTeam: "g2" })).not.toContain('disabled=""');
+  });
+});
+
+describe("on the front door", () => {
+  const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
+  const secondTeam = { region: "LEC", onSave: async () => ({ saved: true }) as const };
+
+  test("a manager with a team in another region gets the short sheet, never the sign-up's steps", () => {
+    const out = plain(html(<FrontDoor {...props} secondTeam={secondTeam} initialStep="second" />));
+    expect(out).toContain(yourRegionTeam("LEC"));
+    expect(out).not.toContain(WORDS.tickStart);
+  });
+
+  test("back signed in from Save team's sign-in, it opens the short sheet, not step 2", () => {
+    const full = autoFilled(EMPTY_SQUAD, PLAYERS, RULES, () => 0.5);
+    const signingUp = (more: Partial<FrontDoorProps>) => plain(html(<FrontDoor {...props} initialSquad={full} signingUp {...more} />));
+    expect(signingUp({ secondTeam })).toContain(yourRegionTeam("LEC"));
+    expect(signingUp({})).toContain(WORDS.tickStart);
+  });
+});

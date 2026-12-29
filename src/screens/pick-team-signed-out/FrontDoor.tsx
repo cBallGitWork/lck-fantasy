@@ -49,7 +49,7 @@ import {
   type FrontDoorRules,
   type GuestPlayer,
 } from "./pick";
-import { continueSignIn, discordUnfinished, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
+import { continueSignIn, discordUnfinished, firstSignUpStep, LogInSheet, SecondTeamSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
 import { joinedCheer, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
@@ -59,8 +59,15 @@ export interface SavedTeam {
   answers: SignUpAnswers & { favouriteTeam: string };
 }
 
-/** Which sheet is open over the page: none, Save team's two steps, or Log in. */
-type Sheet = 0 | 1 | 2 | "logIn";
+/** What the short sheet's Save team hands the host: the squad and this region's two answers. */
+export interface SecondTeam {
+  squad: Squad;
+  teamName: string;
+  favouriteTeam: string;
+}
+
+/** Which sheet is open over the page: none, Save team's two steps, the short sheet for a second region, or Log in. */
+type Sheet = 0 | 1 | 2 | "second" | "logIn";
 
 export interface FrontDoorProps {
   players: GuestPlayer[];
@@ -103,6 +110,9 @@ export interface FrontDoorProps {
   /** A manager who has a team name but no team for the new split (spec/03): the same page under his own top bar, with nothing
    *  asked at sign-up; Save team saves at once. */
   newTeam?: { account: string; onSave: (squad: Squad) => Promise<SaveOutcome> };
+  /** A manager with a team in another region (spec/16, One account, two regions): Save team opens the short sheet, asking
+   *  only this region's team name and favourite team. */
+  secondTeam?: { region: string; onSave: (saved: SecondTeam) => Promise<SaveOutcome> };
   /** Once the cheer has shown: the host takes the new manager to Pick Team (spec/09). */
   onJoined?: () => void;
 }
@@ -194,7 +204,7 @@ const Of = ({ of }: { of: number | string }) => <span className="pick-team-signe
  * the window's foot. No Rift. On a phone the slots are short rows and the list comes straight after the bench.
  */
 export function FrontDoor(props: FrontDoorProps) {
-  const { players, rules, signIn = NO_SIGN_IN, newTeam, onJoined } = props;
+  const { players, rules, signIn = NO_SIGN_IN, newTeam, secondTeam, onJoined } = props;
   const phone = usePhone();
   const wrapped = useWrapped();
   const [picked, setPicked] = useState(() => possible(props.initialSquad, players, rules.squad));
@@ -247,8 +257,9 @@ export function FrontDoor(props: FrontDoorProps) {
     setStep(2);
     return save(props.onSave({ squad, answers: { ...answers, favouriteTeam } }), answers.teamName);
   };
-  /** Save team: the sign-up sheet, or a new split's team at once. */
-  const press = () => (newTeam ? void save(newTeam.onSave(squad), newTeam.account) : setStep(firstSignUpStep(signIn.signedIn)));
+  /** Save team: a new split's team at once, the short sheet for a second region, or the sign-up sheet. */
+  const press = () => (newTeam ? void save(newTeam.onSave(squad), newTeam.account) : setStep(secondTeam ? "second" : firstSignUpStep(signIn.signedIn)));
+  const saveSecond = (favouriteTeam: string) => secondTeam && void save(secondTeam.onSave({ squad, teamName: answers.teamName, favouriteTeam }), answers.teamName);
   const answer = (patch: Partial<SignUpAnswers>) => {
     setAnswers({ ...answers, ...patch });
     if (patch.favouriteTeam) props.onFavourite?.(patch.favouriteTeam);
@@ -278,7 +289,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const left = leftToPick(squad, rules.squad);
   const bank = bankOf(squad, players, rules.budget);
   const block = saveBlock(squad, players, rules);
-  const step = opened ?? (props.signingUp && block === undefined ? 2 : 0);
+  const step = opened ?? (props.signingUp && block === undefined ? (secondTeam ? "second" : 2) : 0);
   const cap = mostFromATeam(squad);
   const busy = joined || (newTeam !== undefined && saving);
   // All nine in and still not a team to save, as over the budget: a warning, under the money or in a phone's bar.
@@ -409,6 +420,19 @@ export function FrontDoor(props: FrontDoorProps) {
           saving={saving}
           onBack={() => setStep(1)}
           onSave={() => answers.favouriteTeam && void signUp(answers.favouriteTeam)}
+          onClose={closeSignUp}
+        />
+      )}
+      {step === "second" && secondTeam && (
+        <SecondTeamSheet
+          region={secondTeam.region}
+          answers={answers}
+          onChange={answer}
+          teams={props.favouriteTeams}
+          nameMax={props.nameMax}
+          deadline={props.deadline}
+          saving={saving}
+          onSave={() => answers.favouriteTeam && saveSecond(answers.favouriteTeam)}
           onClose={closeSignUp}
         />
       )}

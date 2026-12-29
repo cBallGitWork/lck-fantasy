@@ -51,11 +51,19 @@ export const WORDS = {
   /** Spec/09's sentence, its gameweek a week as the Glossary says a screen writes it:
    *  `Both lock when your first week starts: Wed 7:45am.` */
   lockAt: "Both lock when your first week starts:",
+  /** The short sheet's lock line (spec/16): `You can't change these after your first deadline, Sat 4:45pm.` */
+  lockAfterFirst: "You can't change these after your first deadline,",
+  /** Why the short sheet's Save team is off. */
+  nameYourTeam: "Name your team",
+  pickFavourite: "Pick a favourite team",
   tickStart: "I'm 16 or over and accept the",
   terms: SCREEN_NAME.terms,
   and: "and",
   privacy: SCREEN_NAME.privacy,
 } as const;
+
+/** `Your LEC team`: the short sheet's title (spec/16). */
+export const yourRegionTeam = (region: string) => `Your ${region} team`;
 
 /** `5 to pick`: why Save team is off. */
 export const toPick = (left: number) => `${left} to pick`;

@@ -6,7 +6,7 @@ import { pendingJobs, signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { as, entryOf, keepAllTables, world, type T } from "./store.setup";
 import { ROWS_PER_WRITE } from "./tableStore";
-import { SEASON_TAB } from "./tabs";
+import { SEASON_TAB, tabTable } from "./tabs";
 import { tierGaps } from "./tiers";
 import { sharedPlaces } from "../following/receiver";
 
@@ -97,6 +97,33 @@ describe("a league's table kept and read a page at a time (#762; spec/08, The Le
     expect(await t.run(async (ctx) => (await ctx.db.query("leagueRows").collect()).filter((row) => row.build === build).length)).toBe(0);
     expect((await asCraig.query(tablePage, { ...LCK, league, page: 1 }))!.size).toBe(3);
   });
+});
+
+describe("a team deleted while its league's table is kept (#1148; spec/12: Delete erases at once)", () => {
+  /** A keeping of Pub League's season table by hand, its members read before Jo deletes her account: `deleteAt` says
+   *  whether that lands before its rows are written or between the write and the swap. */
+  async function keepAround(deleteAt: "beforeStore" | "beforeSwap") {
+    const { t, craig, sam, jo, asCraig, league } = await pub();
+    const { season } = (await t.run((ctx) => ctx.db.get(craig)))!;
+    const needs = await t.query(internal.leagues.tableStore.tablesNeeds, { season });
+    const { members } = await t.query(internal.leagues.tableStore.membersPage, { season, league, paginationOpts: { numItems: 10, cursor: null } });
+    const tab = needs.otherTabs.find((one) => one.key === SEASON_TAB)!;
+    const { upTo, rows, before } = tabTable(members, needs.gameweeks, tab, 1, new Set(needs.legend));
+    const builtAt = Date.now() + 1;
+    const build = { season, league, tab: SEASON_TAB, build: `${String(builtAt).padStart(16, "0")}-race` };
+    const deleteJo = async () => (await as(t, jo)).mutation(api.settings.page.deleteAccount, {});
+    if (deleteAt === "beforeStore") await deleteJo();
+    await t.mutation(internal.leagues.tableStore.storeRows, { ...build, rows: rows.map(({ entryId, ...row }) => ({ ...row, entry: entryId as Id<"entries"> })) });
+    if (deleteAt === "beforeSwap") await deleteJo();
+    await t.mutation(internal.leagues.tableStore.swapTable, { ...build, builtAt, upTo, size: rows.length, members: members.length, before });
+    const read = (await asCraig.query(tablePage, { ...LCK, league, page: 1 }))!;
+    expect(read.rows.map((row) => row.entry)).toEqual([sam, craig]);
+    expect(await t.run(async (ctx) => (await ctx.db.query("leagueRows").collect()).filter((row) => row.entry === jo))).toEqual([]);
+  }
+
+  test("before its row is written, the new table never holds it", () => keepAround("beforeStore"));
+
+  test("between its row written and the table swapped, the row goes with it", () => keepAround("beforeSwap"));
 });
 
 /** A league's kept rows and tables, counted. */

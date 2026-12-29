@@ -6,7 +6,7 @@ import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
 import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, tabStorage, weekName, type SaveOutcome } from "../../parts";
-import { PATHS } from "../../paths";
+import { BUY_SEARCH, PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
 import { useClock } from "../../server/useClock";
@@ -34,10 +34,14 @@ const DEV: Record<string, { squad?: typeof PART_SQUAD; newTeam?: true; between?:
   "break-no-dates": { between: { over: SPLIT_OVER, next: null } },
 };
 
-/** What both front doors share: the visitor's country, the kept squad and favourite team, each kept again as it changes. */
+/** What both front doors share: the visitor's country, the kept squad and favourite team, each kept again as it changes, and
+ *  who a card's Buy came back for. */
 function useGuest() {
   const dev = useDevState(DEV)?.squad;
+  // A card's Buy, opened from this page's list, comes back here for him (#1203).
+  const buying = useRouterState({ select: (s): unknown => (s.location.search as Record<string, unknown>)[BUY_SEARCH] });
   return {
+    ...(typeof buying === "string" && { buying }),
     // The part-picked picture has the Jungle's slot in play.
     ...(dev && { initialInPlay: "jng" as const }),
     signIn: useSignIn(),

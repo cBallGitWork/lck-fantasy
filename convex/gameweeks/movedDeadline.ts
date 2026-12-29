@@ -31,9 +31,9 @@ export type WeekCalendar = Pick<Doc<"competitions">, "timeZone" | "weekStartsOn"
  *  deadline still opens that week while its new deadline falls after every series of the week before;
  *  one moved further is the week before's. One put back to a day in the calendar week the next week
  *  opens in, before its deadline, opens that week while its new deadline falls after every other series
- *  of its own (spec/10: HLE v KT put back to week 4's Monday counts in week 4); with no `weekStartsOn`
- *  it stays. A week left with no series keeps its deadline, and a new deadline already gone is now, so
- *  no save is undone. */
+ *  of its own but those put back with it (spec/10: HLE v KT put back to week 4's Monday counts in week 4);
+ *  with no `weekStartsOn` it stays. A week left with no series keeps its deadline, and a new deadline
+ *  already gone is now, so no save is undone. */
 export function movedDeadlines(
   gameweeks: readonly Pick<Doc<"gameweeks">, "number" | "deadline">[],
   starts: readonly SeriesStart[],
@@ -46,18 +46,32 @@ export function movedDeadlines(
   const beforeMs = minutesBefore * MS_PER_MINUTE;
   /** The index of the week whose window holds `startsAt`; -1 before the first deadline. */
   const weekAt = (startsAt: number) => deadlines.filter(({ deadline }) => deadline <= startsAt).length - 1;
+  /** Whether `to`, moved from the week at index `was`, is still in that week's window but falls in the
+   *  calendar week the next week opens in, by the competition's own clock. */
+  const putBackDay = (was: number, to: number) => {
+    const next = deadlines[was + 1];
+    return (
+      was >= 0 &&
+      next !== undefined &&
+      weekStartsOn !== undefined &&
+      weekAt(to) === was &&
+      weekStart(to, timeZone, weekStartsOn) === weekStart(next.deadline + beforeMs, timeZone, weekStartsOn)
+    );
+  };
   const changed = new Map<number, number>();
   for (const { matchId, from, to } of moves) {
     const others = starts.filter((one) => one.matchId !== matchId);
     const startsIn = (week: number) => others.filter(({ startsAt }) => weekAt(startsAt) === week).map(({ startsAt }) => startsAt);
     const was = weekAt(from);
-    /** Whether `to`, its new deadline after the rest of the week before `week`, opens `week`. */
-    const opens = (week: number) => week === 0 || Math.max(deadlines[week - 1]!.deadline, ...startsIn(week - 1)) < to - beforeMs;
+    // The rest of a night put back with it is judged with it, so the order of the moves makes no difference.
+    const putBackWith = new Set(moves.filter((one) => one.matchId !== matchId && weekAt(one.from) === was && putBackDay(was, one.to)).map((one) => one.matchId));
+    /** Whether `to`, its new deadline after the rest of the week before `week` but those put back with it, opens `week`. */
+    const opens = (week: number) => {
+      const rest = others.filter((one) => !putBackWith.has(one.matchId) && weekAt(one.startsAt) === week - 1).map(({ startsAt }) => startsAt);
+      return week === 0 || Math.max(deadlines[week - 1]!.deadline, ...rest) < to - beforeMs;
+    };
     const next = deadlines[was + 1];
-    /** Whether `to` falls in the calendar week the next week opens in, by the competition's own clock. */
-    const inNextsWeek = () =>
-      next !== undefined && weekStartsOn !== undefined && weekStart(to, timeZone, weekStartsOn) === weekStart(next.deadline + beforeMs, timeZone, weekStartsOn);
-    const putBack = was >= 0 && weekAt(to) === was && inNextsWeek() && opens(was + 1);
+    const putBack = putBackDay(was, to) && opens(was + 1);
     const stays = !putBack && was >= 0 && to < (next?.deadline ?? Number.POSITIVE_INFINITY) && (to >= deadlines[was]!.deadline || opens(was));
     const now = putBack ? was + 1 : stays ? was : weekAt(to);
     for (const week of new Set([was, now])) {

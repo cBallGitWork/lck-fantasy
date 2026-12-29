@@ -14,7 +14,7 @@ import { requireWiped } from "../squads/storedWeek";
 import type { StoredPickSeries } from "../stats/storedSeries";
 import { settledGameweeksOf, withSettings } from "../world/gameweekSettings";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
-import { isFinalSeries } from "../world/series";
+import { isFinalSeries, isSeriesOver } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, gameweeksOf } from "./gameweek";
 import { entryWeek, seriesInGameweek } from "./pointsStore";
@@ -35,7 +35,7 @@ export interface PlayedGame {
   player?: { role: PlayerRole; champion: string; kda: [number, number, number]; multikill: number };
 }
 
-/** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds: none while it is level. */
+/** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds: none while it is level or isn't over. */
 export interface PlayedPick {
   key: string;
   team: string;
@@ -59,8 +59,11 @@ export interface PlayedWeekSeries {
 /** A pick's games as they score before the series is final: a player's solo kills and steals wait for it (spec/11, Live). */
 const heldUntilFinal = (one: StoredPickSeries): StoredPickSeries => ("wonSeries" in one ? one : { games: one.games.map((game) => ({ ...game, soloKills: 0, steals: 0 })) });
 
-function playedPick(key: string, stored: StoredPickSeries, final: boolean, rules: ScoringRules): Omit<PlayedPick, "team"> {
-  const one = final ? stored : heldUntilFinal(stored);
+/** A coach's series has no win or loss while it isn't over (`isSeriesOver`): stored 1-0 part-way through a best of 3, neither has happened (spec/05). */
+const resultOnceOver = (one: StoredPickSeries, over: boolean): StoredPickSeries => ("wonSeries" in one && !over ? { ...one, wonSeries: null } : one);
+
+function playedPick(key: string, stored: StoredPickSeries, { final, over }: { final: boolean; over: boolean }, rules: ScoringRules): Omit<PlayedPick, "team"> {
+  const one = resultOnceOver(final ? stored : heldUntilFinal(stored), over);
   const { games: gamePoints, points } = pickSeriesPoints(one, rules);
   const best = bestGames(gamePoints, rules.series);
   const base = (game: StoredPickSeries["games"][number], index: number) => ({ id: game.oeId, game: game.gameNumber, won: game.won, points: gamePoints[index]!, counted: best.has(index), lengthSeconds: game.lengthSeconds });
@@ -111,7 +114,8 @@ export const playedGames = query({
     const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
     const series = played.map(({ id, row: stored, startedAt, listed, picks }): PlayedWeekSeries => {
       const teams = stored.teams.map((team) => codes.get(team)!) as [string, string];
-      const seriesFinal = final || isFinalSeries({ ...stored, listed }, season.settings.settled, at);
+      const result = { ...stored, listed };
+      const seriesFinal = final || isFinalSeries(result, season.settings.settled, at);
       return {
         id,
         startedAt,
@@ -119,7 +123,7 @@ export const playedGames = query({
         teams,
         score: stored.score as [number, number],
         final: seriesFinal,
-        picks: [...picks].map(([key, one]) => ({ ...playedPick(key, one, seriesFinal, rules), team: one.games[0]?.team ?? forfeited(key, teams) })),
+        picks: [...picks].map(([key, one]) => ({ ...playedPick(key, one, { final: seriesFinal, over: final || isSeriesOver(result) }, rules), team: one.games[0]?.team ?? forfeited(key, teams) })),
       };
     });
     return { final, series: series.sort((a, b) => a.startedAt - b.startedAt) };

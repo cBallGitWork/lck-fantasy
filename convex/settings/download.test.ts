@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
+import type { Doc } from "../_generated/dataModel";
 import { signedInAs } from "../test.setup";
 import { LEC_2027, as, entryOf, make, onPage, passDeadlines, secondEntry, world } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
@@ -18,7 +19,7 @@ describe("Download my data (spec/12, Settings, Your data)", () => {
     const { code } = await make(t, craig, "Pub League");
     await (await onPage(t, sam)).join(code);
     await t.run(async (ctx) => {
-      const [mine, theirs] = await Promise.all([craig, sam].map(async (id) => (await ctx.db.get(id))!));
+      const [mine, theirs] = (await Promise.all([craig, sam].map(async (id) => (await ctx.db.get(id))!))) as [Doc<"entries">, Doc<"entries">];
       await ctx.db.patch(mine.manager, { timeZone: "Europe/London", emails: { deadlineReminder: true, weeklyRecap: false } });
       await ctx.db.insert("entryGameweeks", { season: mine.season, entry: craig, gameweek: 1, points: 40, hitPoints: 4, state: "final" });
       await ctx.db.insert("picks", { entry: craig, gameweek: 1, slot: "top", ...ZEUS, captain: true, buyPrice: 9 });

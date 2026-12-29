@@ -6,7 +6,9 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
+import { weekOfSeason, type SeasonSplits } from "../../shared/weekNames";
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
+import { gameweeksOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "../gameweeks/pointsStore";
 import { scoreWeek, type WeekScore } from "../gameweeks/weekPoints";
 import type { NewAlert } from "./alertKinds";
@@ -57,14 +59,16 @@ const PART_LINE: Record<MismatchPart, string> = {
   buffShare: "buff's share",
 };
 
-/** A mismatch as an admin alert: `Faker fan, Week 3: week total 47 in the game, 46 in the backtest.` */
-export function mismatchAlert(m: Mismatch): NewAlert {
+/** A mismatch as an admin alert, its week named as the managers read it in `season` (spec/10, Gameweeks):
+ *  `Faker fan, Split 2 Week 1: week total 47 in the game, 46 in the backtest.` */
+export function mismatchAlert(m: Mismatch, season: SeasonSplits): NewAlert {
   const what = m.pick === undefined ? PART_LINE[m.part] : `${m.pick} game ${m.game}'s ${PART_LINE[m.part]}`;
   const value = (n: number | null) => (n === null ? "missing" : String(n));
+  const week = weekOfSeason(m.gameweek, season);
   return {
     kind: "pointsMismatch",
-    message: `${m.manager}, Week ${m.gameweek}: ${what} ${value(m.app)} in the game, ${value(m.backtest)} in the backtest.`,
-    names: [m.manager, `Week ${m.gameweek}`, ...(m.pick === undefined ? [] : [m.pick])],
+    message: `${m.manager}, ${week}: ${what} ${value(m.app)} in the game, ${value(m.backtest)} in the backtest.`,
+    names: [m.manager, week, ...(m.pick === undefined ? [] : [m.pick])],
   };
 }
 
@@ -72,10 +76,13 @@ export function mismatchAlert(m: Mismatch): NewAlert {
  *  week checked again after each press is one row while it stays wrong. */
 export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mismatch[], season: Id<"seasons">, home: AlertHome): Promise<void> {
   if (mismatches.length === 0) return;
+  const stored = await ctx.db.get(season);
+  if (stored === null) throw new Error(`No season ${season} to raise its points mismatches in.`);
+  const named = { splits: stored.splits, gameweeks: await gameweeksOf(ctx, season) };
   const raised = new Set((await openAlerts(ctx)).filter((alert) => alert.kind === "pointsMismatch" && alert.season === season).map((alert) => alert.message));
   const fresh: NewAlert[] = [];
   for (const m of mismatches) {
-    const alert = { ...mismatchAlert(m), season };
+    const alert = { ...mismatchAlert(m, named), season };
     if (raised.has(alert.message)) continue;
     raised.add(alert.message);
     fresh.push(alert);

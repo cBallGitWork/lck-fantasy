@@ -10,7 +10,7 @@ import { internalMutation, internalQuery, query, type MutationCtx, type QueryCtx
 import { highest, pickHeld } from "../schema";
 import { captainTakes } from "../squads/buffs";
 import { multiplied } from "../squads/carry";
-import { playerKey } from "../squads/squad";
+import { playerKey, type Pick as SquadPick, type SquadSettings } from "../squads/squad";
 import { weekRules } from "../squads/weekRules";
 import { settledGameweekOf } from "../world/gameweekSettings";
 import { findSeason, marketAt, requireSeasonById, seasonArgs } from "../world/season";
@@ -108,12 +108,26 @@ export const tallyPage = internalQuery({
 export const figuresOf = (ctx: QueryCtx, { season, gameweek }: Week): Promise<Doc<"weekFigures"> | null> =>
   ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
 
-/** A gameweek's Perfect score, from everyone it had a price for, under the rules it ran on: its stage's team cap, 3 in the knockouts (spec/10). */
-async function perfectScoreOf(ctx: QueryCtx, { season: seasonId, gameweek }: Week, points: ReadonlyMap<string, number>): Promise<number | null> {
+/** What a gameweek's Perfect score is worked out on: everyone it had a price for, under the rules it ran on, its stage's
+ *  team cap (3 in the knockouts, spec/10) and the Captain's multiplier. */
+export interface PerfectRules {
+  roster: SquadPick[];
+  squad: Pick<SquadSettings, "starterSlots" | "teamCap">;
+  captainMultiplier: number;
+}
+
+async function perfectRulesOf(ctx: QueryCtx, { season: seasonId, gameweek }: Week): Promise<PerfectRules> {
   const { season } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
   const settled = await settledGameweekOf(ctx, season, gameweek);
   const { roster } = await marketAt(ctx, seasonId, gameweek);
-  return perfectScore(roster.values(), points, weekRules(settled).squad, settled.runsUnder.settings.carryMultiplier);
+  const { starterSlots, teamCap } = weekRules(settled).squad;
+  return { roster: [...roster.values()], squad: { starterSlots, teamCap }, captainMultiplier: settled.runsUnder.settings.carryMultiplier };
+}
+
+/** A gameweek's Perfect score on its stored points, by `pickKey`. */
+async function perfectScoreOf(ctx: QueryCtx, week: Week, points: ReadonlyMap<string, number>): Promise<number | null> {
+  const { roster, squad, captainMultiplier } = await perfectRulesOf(ctx, week);
+  return perfectScore(roster, points, squad, captainMultiplier);
 }
 
 /** A gameweek's figures, Stats' counts and series points from its tally, in place of those before. `scored`: a series of it counts, or
@@ -178,5 +192,17 @@ export const weekFigures = query({
       perfect: row.perfect ?? null,
       picks: row.picks.map(({ key, points, weight, counting }) => ({ key, points, effectiveOwnership: row.managers === 0 ? 0 : weight / row.managers, counting })),
     };
+  },
+});
+
+/** A gameweek's Perfect score rules, so Points works it out on the week's points as they stand, live ones in, as its total
+ *  is (#1066); null for one not the season's, or before its deadline's figures are in. */
+export const perfectRules = query({
+  args: { ...seasonArgs, gameweek: v.number() },
+  handler: async (ctx, { competition, year, gameweek }): Promise<PerfectRules | null> => {
+    const found = await findSeason(ctx, competition, year);
+    if (found === null) return null;
+    const week = { season: found.season._id, gameweek };
+    return (await figuresOf(ctx, week)) === null ? null : perfectRulesOf(ctx, week);
   },
 });

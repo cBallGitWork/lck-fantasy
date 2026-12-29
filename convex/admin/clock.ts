@@ -4,7 +4,7 @@
 // runs the rest of the season a deadline at a time.
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
-import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internalMutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { refuse } from "../refusal";
 import { transferWeek } from "../squads/storedWeek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
@@ -149,6 +149,13 @@ export function requireSim() {
 
 /** The sim's clock row; null on a sim whose clock was never started. */
 export const simClock = (ctx: QueryCtx) => ctx.db.query("simClock").unique();
+
+/** The sim's moment, for what every page draws by it, such as the birthday cakes (spec/13, Birthday week); null on the
+ *  real site, and on a sim whose clock isn't started, so no page breaks for it. Open to a visitor. */
+export const simMoment = query({
+  args: {},
+  handler: async (ctx): Promise<number | null> => (isSim() ? ((await simClock(ctx))?.now ?? null) : null),
+});
 
 async function startedSimClock(ctx: QueryCtx) {
   requireSim();

@@ -4,7 +4,8 @@ import { useConvexAuth, useQuery, type ConvexReactClient } from "convex/react";
 import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { AT_CHOOSER, REGION_KEY, REGION_SEASON } from "../../shared/region";
-import { browserStorage, keepTried, rememberView, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
+import { BirthdayClock, browserStorage, keepTried, rememberView, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
+import { useClock } from "../server/useClock";
 import { KeepingClient } from "./keepingClient";
 import { router } from "./router";
 
@@ -47,6 +48,12 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, admin, unfinished, forgetUnfinished: () => setUnfinished(null), backFromSignIn, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
 }
 
+/** The sim's moment for the cakes on every page, so a birthday follows the sim's week; the real time on the real site (spec/13, Birthday week). */
+function SimBirthdays({ children }: { children: ReactNode }) {
+  const clock = useClock(useQuery(api.admin.clock.simMoment) ?? null);
+  return <BirthdayClock.Provider value={clock}>{children}</BirthdayClock.Provider>;
+}
+
 /** Where Convex Auth keeps the sign-in: this browser's storage, or, where that is blocked, this page until it closes, so the app still opens. */
 function signInStorage(): TokenStorage {
   const onThisPage = new Map<string, string>();
@@ -66,7 +73,9 @@ export function appTree(client: ConvexReactClient | null) {
     <StrictMode>
       {client ? (
         <ConvexAuthProvider client={client} storage={signInStorage()}>
-          <ConvexSignIn>{app}</ConvexSignIn>
+          <ConvexSignIn>
+            <SimBirthdays>{app}</SimBirthdays>
+          </ConvexSignIn>
         </ConvexAuthProvider>
       ) : (
         app

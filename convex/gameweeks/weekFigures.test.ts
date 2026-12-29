@@ -5,6 +5,7 @@ import { pickKey } from "../squads/squad";
 import { LCK_2027, pickOfPrice } from "../world/season";
 import { BENCH_BOOST, LCK } from "../world/season.fixture";
 import { patchGameweek } from "./gameweek.setup";
+import { perfectScore } from "./perfectScore";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { addTallies, keepFigures, type TallyPage, type WeekFigures } from "./weekFigures";
@@ -101,6 +102,17 @@ describe("a gameweek's figures over every manager (#758)", () => {
     expect(await perfectIn("Groups")).toBe(43);
     // Three a team: KRX's coach 10, Ucal 9 as Captain 13 and LazyFeel 6 at flex; BRO's Morgan 8, Hype 8 and HamBak 5; then NS's Andil 4.
     expect(await perfectIn("Playoffs")).toBe(54);
+  });
+
+  test("the Perfect score's rules, worked on the week's points, give the stored one, the stage's cap on; none before the week's figures are in (#1066)", async () => {
+    const w = await world();
+    await patchGameweek(w.t, w.season, 1, { stage: "Playoffs" });
+    const rulesOf = () => w.t.query(api.gameweeks.weekFigures.perfectRules, { ...LCK, gameweek: 1 });
+    expect(await rulesOf()).toBeNull();
+    const week = await figures(w);
+    const rules = (await rulesOf())!;
+    expect(rules).toMatchObject({ squad: { teamCap: 3 }, captainMultiplier: 1.5 });
+    expect(perfectScore(rules.roster, new Map(week.picks.map((pick) => [pick.key, pick.points])), rules.squad, rules.captainMultiplier)).toBe(54);
   });
 
   test("past one page of managers, every page counts; the Highest, level, is whose team was made first", async () => {

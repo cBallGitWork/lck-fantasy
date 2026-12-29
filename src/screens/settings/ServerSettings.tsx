@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Navigate, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { SettingsRefusal } from "../../../convex/settings/page";
@@ -49,12 +49,14 @@ export function ServerSettings() {
 }
 
 /** Settings for someone signed in with no team in the season: the Account part alone, its email from the sign-in, and
- *  Sign out and Delete account, which erases the sign-in (Craig, 29 Dec 2026, #1170). */
+ *  Sign out and Delete account, which erases the sign-in (Craig, 29 Dec 2026, #1170). With a team in another region,
+ *  whose Delete account would erase it too, they are sent to pick a team here, as before. */
 export function NoTeamSettings() {
   const { signedIn, signOut } = useSignIn();
   const signedInWith = useQuery(api.settings.page.mySignIn, signedIn ? {} : "skip");
   const onDeleteAccount = useDeleteAccount();
   if (!signedInWith) return <LoadingPage page="settings" />;
+  if (signedInWith.teamElsewhere) return <Navigate to={PATHS.createTeam} replace />;
   return <Settings noTeam firstTab="Account" account={accountOf(signedInWith)} onSignOut={signOut} onDeleteAccount={onDeleteAccount} />;
 }
 

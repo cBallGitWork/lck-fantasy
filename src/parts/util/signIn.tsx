@@ -15,9 +15,9 @@ export interface SignIn {
   /** The signed-in manager's team name, for every page's top bar; null until read, or with no team. Left out
    *  without Convex, where a page names its made-up team. */
   teamName?: string | null;
-  /** The signed-in account has a team in this season; left out until read, signed out and without Convex. False opens
+  /** The signed-in account has no team in any region; left out until read, signed out and without Convex. True opens
    *  the top bar's Settings key, as there is no team name to carry the account menu (#1170). */
-  hasTeam?: boolean;
+  noTeam?: boolean;
   /** The signed-in account is an admin, so the top bar links to the admin section; left out until read. */
   admin?: boolean;
   /** The provider this tab left for and came back from with no sign-in, as Discord sends back an account whose email isn't

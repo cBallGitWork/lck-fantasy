@@ -15,14 +15,14 @@ import { accountOf, deleteRowsOf, refusedLine, savedOf, sentOf, zonesWith, type 
 import { BROWSER, type Deleting } from "./settings";
 import { SAVE_FAILED, TAB_NAMES, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true, teamElsewhere: false }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
     if (name.endsWith(":hasTeam")) return server.hasTeam;
-    if (name.endsWith(":mySignIn")) return { email: "jo@gmail.com", provider: "google" };
+    if (name.endsWith(":mySignIn")) return { email: "jo@gmail.com", provider: "google", teamElsewhere: server.teamElsewhere };
     return server.hasTeam ? server.mine : null;
   },
   useMutation: () => async () => null,
@@ -85,11 +85,12 @@ beforeEach(() => {
   stubStorage(storage as Storage);
   server.mine = MINE;
   server.hasTeam = true;
+  server.teamElsewhere = false;
   sheet.open = undefined;
 });
 
 describe("signed in with no team (Craig, 29 Dec 2026, #1170)", () => {
-  const jo = { ...NO_SIGN_IN, signedIn: true, teamName: null, hasTeam: false };
+  const jo = { ...NO_SIGN_IN, signedIn: true, teamName: null, noTeam: true };
 
   test("Settings is the Account part alone: the sign-in's email, Sign out and Delete account, with no tabs or download", async () => {
     server.hasTeam = false;
@@ -111,6 +112,18 @@ describe("signed in with no team (Craig, 29 Dec 2026, #1170)", () => {
     const out = plain(await htmlAt(PATHS.settings, jo));
     expectInOrder(out, [WORDS.deleteTitle, WORDS.accountErased, WORDS.signInAndEmail, WORDS.backups, WORDS.back, WORDS.deleteAccount]);
     for (const gone of [WORDS.teamAndSquad, WORDS.follows, WORDS.keepCopy]) expect(out).not.toContain(gone);
+  });
+
+  test("with a team in another region, Settings here sends them to pick a team, never a sheet that hides it", async () => {
+    server.hasTeam = false;
+    server.teamElsewhere = true;
+    const out = plain(await htmlAt(PATHS.settings, { ...jo, noTeam: false }));
+    for (const gone of ["jo@gmail.com", WORDS.deleteAccount, WORDS.signInAndEmail]) expect(out).not.toContain(gone);
+  });
+
+  test("with a team in another region, the top bar has no Settings key", async () => {
+    const out = await htmlAt(PATHS.stats, { ...jo, noTeam: false });
+    expect(out).not.toMatch(/class="top-bar__me"[^>]*href="\/settings"/);
   });
 });
 

@@ -93,11 +93,11 @@ export function PageFrame({
   seriesLive?: boolean;
   children: ReactNode;
 }) {
-  const { signedIn, signedOut, teamName, hasTeam, admin } = useSignIn();
+  const { signedIn, signedOut, teamName, noTeam: noTeamAnywhere, admin } = useSignIn();
   // The server's name for the signed-in manager wins over the page's, which may be made up or not read yet.
   const shownAccount = signedOut ? null : teamName === undefined ? account : teamName;
-  // Signed in with no team: no name, and a Settings key in its place (#1170).
-  const noTeam = signedIn && hasTeam === false;
+  // Signed in with no team in any region: no name, and a Settings key in its place (#1170).
+  const noTeam = signedIn && noTeamAnywhere === true;
   return (
     <>
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>

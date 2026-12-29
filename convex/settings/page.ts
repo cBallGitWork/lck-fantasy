@@ -109,12 +109,16 @@ export const deleteTeam = mutation({
 });
 
 /** The signed-in account's email and provider, for Settings with no team in the season: its Account part alone
- *  (#1170). Null when nobody is signed in. */
+ *  (#1170), unless `teamElsewhere`, a team in another season, whose Delete account would erase it too. Null when
+ *  nobody is signed in. */
 export const mySignIn = query({
   args: {},
   handler: async (ctx) => {
     const account = await signedInAccount(ctx);
-    return account === null ? null : signInOf(ctx, account);
+    if (account === null) return null;
+    const manager = await managerOf(ctx, account);
+    const teamElsewhere = manager !== null && (await entriesOf(ctx, manager)).length > 0;
+    return { ...(await signInOf(ctx, account)), teamElsewhere };
   },
 });
 

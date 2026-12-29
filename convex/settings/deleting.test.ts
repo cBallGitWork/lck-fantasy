@@ -131,7 +131,7 @@ describe("Delete account (spec/12, Settings)", () => {
       return userId;
     });
     const jo = signedInAs(t, user);
-    expect(await jo.query(page.mySignIn, {})).toEqual({ email: "jo@gmail.com", provider: "google" });
+    expect(await jo.query(page.mySignIn, {})).toEqual({ email: "jo@gmail.com", provider: "google", teamElsewhere: false });
     await jo.mutation(page.deleteAccount, {});
     const left = await t.run(async (ctx) => ({
       user: await ctx.db.get(user),
@@ -140,6 +140,11 @@ describe("Delete account (spec/12, Settings)", () => {
       codes: await ctx.db.query("wrongCodes").withIndex("by_account", (q) => q.eq("account", user)).collect(),
     }));
     expect(left).toEqual({ user: null, ways: [], sessions: [], codes: [] });
+  });
+
+  test("an account with a team says so, so its Settings never shows the no-team sheet (#1170)", async () => {
+    const { t, craig } = await craigsWorld();
+    expect(await (await as(t, craig)).query(page.mySignIn, {})).toMatchObject({ teamElsewhere: true });
   });
 
   test("signed out, deletes nothing", async () => {

@@ -5,7 +5,7 @@
 // A series postponed after its start waits again, and is read on its new date, but for a game that had
 // already sent a reading: an admin pastes that one in again.
 import { v } from "convex/values";
-import type { Doc } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
@@ -14,9 +14,11 @@ import { gameweeksOf } from "../gameweeks/gameweek";
 import { followFirstReads, followMovedSeries, type MovedSeries, type SeriesStart } from "../gameweeks/movedDeadline";
 import { followMovedFlags } from "../world/news";
 import { requireSeason, seasonArgs } from "../world/season";
-import { codesByOeId } from "../world/teams";
+import { codesByOeId, teamCodesOf } from "../world/teams";
 import { liveRow, startWatching } from "./live";
 import { listedSeries } from "./liveTables";
+import { samePair, sameSeriesWindow } from "../../shared/sameSeries";
+import { sum } from "../../shared/sum";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 /** How many polls after a series stops its games may be read again. A dropped game's last read is
@@ -51,7 +53,8 @@ export const schedulesToRead = internalQuery({
 /** The league page's series, as schedulePage.ts reads them, stored for the season. A series new to it
  *  is stored only while it is still to be read, and booked to start and to stop; one the page now says
  *  is over stops; one moved is booked again (`readFrom`), or read on until its new start's hours are up,
- *  and takes its week's deadline with it where it moves the week's first series, as does one new to it
+ *  and takes its week's deadline with it where it moves the week's first series, unless a game of it is
+ *  played, as it then stays in game 1's week (#1194); as does one new to it
  *  that starts before its week's first was due (movedDeadline.ts), and any Not starting flag set against it. */
 export const storeSchedule = internalMutation({
   args: {
@@ -74,7 +77,8 @@ export const storeSchedule = internalMutation({
     };
     const stopAfterMs = stopAfterHours * MS_PER_HOUR;
     const lastReadsMs = LAST_READ_POLLS * pollSeconds * MS_PER_SECOND;
-    const moves: (MovedSeries & { teams: (string | null)[] })[] = [];
+    const moves: (MovedSeries & { teams: (string | null)[]; played: boolean })[] = [];
+    const codes = await teamCodesOf(ctx, competition.name);
     const firstReads: SeriesStart[] = [];
     for (const { matchId, startsAt, over, games, teams: listed, wins, bestOf } of args.series) {
       const row = await seriesRow(ctx, matchId);
@@ -92,13 +96,14 @@ export const storeSchedule = internalMutation({
       }
       const moved = startsAt !== row.startsAt;
       const from = moved ? readFrom(row, startsAt, at, stopAfterMs, lastReadsMs) : null;
+      const played = moved && (await hasPlayed(ctx, row, wins, codes));
       // A booking left at the old time does nothing.
       if (from !== null) {
         if (row.state === "reading") await stop(ctx, row);
         const teams = await ourTeams(listed);
         await ctx.db.patch(row._id, { teams, wins, bestOf, games, startsAt, state: "toCome", started: [] });
         await book(ctx, matchId, from, startsAt + stopAfterMs);
-        moves.push({ matchId, teams, from: row.startsAt, to: startsAt });
+        moves.push({ matchId, teams, from: row.startsAt, to: startsAt, played });
         continue;
       }
       if (row.state === "stopped") continue;
@@ -106,7 +111,7 @@ export const storeSchedule = internalMutation({
       await ctx.db.patch(row._id, { teams, wins, bestOf, games, startsAt });
       if (moved) {
         await bookStop(ctx, matchId, startsAt + stopAfterMs);
-        moves.push({ matchId, teams, from: row.startsAt, to: startsAt });
+        moves.push({ matchId, teams, from: row.startsAt, to: startsAt, played });
       }
       if (row.state === "reading") await watchGames(ctx, { ...row, games });
     }
@@ -114,7 +119,8 @@ export const storeSchedule = internalMutation({
     if (firstReads.length > 0) {
       await followFirstReads(ctx, await gameweeksOf(ctx, season._id), firstReads, season.settings.deadlineMinutesBefore, competition.timeZone, at);
     }
-    await followMovedSeries(ctx, competition, season, moves, at);
+    // One with a game played stays in game 1's week, so its move shifts no deadline (#1194).
+    await followMovedSeries(ctx, competition, season, moves.filter(({ played }) => !played), at);
     await followMovedFlags(ctx, competition.name, moves);
   },
 });
@@ -165,6 +171,17 @@ export const scheduleUnread = internalMutation({
     await raiseAlert(ctx, { kind: "feedDown", message, names: [page], season: found.season._id }, found.competition);
   },
 });
+
+/** Whether a series has a game played: won on the page, before or now (`wins`), read live, or stored. */
+async function hasPlayed(ctx: MutationCtx, row: Doc<"scheduledSeries">, wins: readonly number[] | undefined, codes: ReadonlyMap<Id<"teams">, string>): Promise<boolean> {
+  if (sum(row.wins ?? []) > 0 || sum(wins ?? []) > 0) return true;
+  for (const esportsGameId of row.started) if ((await liveRow(ctx, esportsGameId))?.reading) return true;
+  const [one, other] = row.teams ?? [];
+  if (!one || !other) return false;
+  const { from, to } = sameSeriesWindow(row.startsAt);
+  const stored = await ctx.db.query("series").withIndex("by_startedAt", (q) => q.gte("startedAt", from).lt("startedAt", to)).collect();
+  return stored.some(({ teams }) => samePair(teams.map((team) => codes.get(team) ?? null), [one, other]));
+}
 
 function seriesRow(ctx: MutationCtx, matchId: string) {
   return ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", matchId)).unique();

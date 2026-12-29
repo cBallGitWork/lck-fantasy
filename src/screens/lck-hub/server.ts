@@ -25,7 +25,7 @@ const FORM = 5;
 export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "listed">): Row[] {
   const at = ({ teams, startsAt }: ScheduleSeries | (typeof listed)[number]) => ({ teams, startedAt: startsAt });
   const stored = series.map((one): Row => ({ ...one, bestOf: lengthOf(listed.find((other) => isSame(at(one), at(other)))?.bestOf, one.score) }));
-  const pageOnly = listed.filter((one) => !series.some((other) => isSame(at(one), at(other)))).map(({ wins, over, ...one }): Row => ({ ...one, score: pageScore({ wins, over }) }));
+  const pageOnly = listed.filter((one) => !series.some((other) => isSame(at(one), at(other)))).map(({ wins, over, ...one }): Row => ({ ...one, score: pageScore({ wins, over, bestOf: one.bestOf }) }));
   return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
 }
 

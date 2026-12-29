@@ -9,6 +9,9 @@ import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { GUEST_LEAGUE_KEY } from "../pick-team-signed-out/guestSquad";
 import { LEAGUE_NAME_MAX, SCORING_WEEKS } from "./fixtures";
+import { given, Stepped, type Step } from "../../testing/steps";
+import { LeagueTable } from "./LeagueTable";
+import { ServerLeagues } from "./ServerLeagues";
 import { CreateSheet } from "./Sheets";
 import { chaseText, WORDS } from "./words";
 
@@ -25,11 +28,19 @@ const server = vi.hoisted(() => ({
 }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
-  useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
+  useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[]; full?: boolean }) => {
     const [arrived, arrive] = useState(false);
+    // As convex 1.50 does: a table asked for anew, as when `full` changes, reads as loading until the server answers (#1240).
+    const [askedFull, askFull] = useState<boolean>();
     if (args === "skip") return undefined;
     if (args.entries !== undefined) return server.captains;
-    if (args.league !== undefined) return paged(server.tables[args.league]);
+    if (args.league !== undefined) {
+      if (args.full !== askedFull) {
+        askFull(args.full);
+        if (askedFull !== undefined) return undefined;
+      }
+      return paged(server.tables[args.league]);
+    }
     if (!server.late || arrived) return server.mine;
     arrive(true);
     return undefined;
@@ -49,6 +60,13 @@ function paged(table: unknown) {
   const { rows } = table as Standings;
   return { ...(table as Standings), size: rows.length, runs: [rows] };
 }
+
+// The league in the address, for a page drawn outside the router's routes.
+const address = vi.hoisted(() => ({ leagueId: undefined as string | undefined }));
+vi.mock("@tanstack/react-router", async (actual) => {
+  const router = await actual<typeof import("@tanstack/react-router")>();
+  return { ...router, useParams: ((options) => (address.leagueId ? { leagueId: address.leagueId } : router.useParams(options))) as typeof router.useParams };
+});
 
 const signedIn = vi.hoisted(() => ({ value: true }));
 /** What each main action the page drew does when pressed, by its label. */
@@ -194,6 +212,41 @@ describe("the Leagues page on the server", () => {
     signedIn.value = true;
     expect(await htmlAt("/leagues/join/GANK-4TQ1")).toContain('value="GANK-4TQ1"');
     expect(storage.getItem(GUEST_LEAGUE_KEY)).toBeNull();
+  });
+});
+
+describe("#1240: Remove a manager in a league read from the server", () => {
+  /** Pub League's page after `steps`, each taken on what it last drew; a press while the table loads finds nothing to press. */
+  const drawn = (...steps: Step[]) => {
+    address.leagueId = "pub";
+    try {
+      return html(<Stepped draw={ServerLeagues} steps={steps} />);
+    } finally {
+      address.leagueId = undefined;
+    }
+  };
+  // What Remove a manager and Done each tell the page as they are pressed.
+  const removing = (on: boolean): Step => (page) => given(page, LeagueTable).onRemoving!(on);
+  const loads = noop;
+  /** Whom the Remove keys drawn are for: every row but the maker's own. */
+  const removeKeys = (out: string) => [...out.matchAll(/aria-label="Remove ([^"]+)"/g)].map(([, team]) => plain(team!));
+  const OTHERS = ["Minji's Mains"];
+
+  test("one press shows Done and the Remove keys, kept as the whole table loads", () => {
+    const out = drawn(removing(true), loads);
+    expect(plain(out)).toContain(WORDS.done);
+    expect(plain(out)).not.toContain(WORDS.admin);
+    expect(removeKeys(out)).toEqual(OTHERS);
+  });
+
+  test("Done puts Admin back, and the next press works first time too", () => {
+    const done = drawn(removing(true), loads, removing(false), loads);
+    expect(plain(done)).toContain(WORDS.admin);
+    expect(removeKeys(done)).toEqual([]);
+    expect(plain(done)).toContain("Minji's Mains");
+    const again = drawn(removing(true), loads, removing(false), loads, removing(true), loads);
+    expect(plain(again)).toContain(WORDS.done);
+    expect(removeKeys(again)).toEqual(OTHERS);
   });
 });
 

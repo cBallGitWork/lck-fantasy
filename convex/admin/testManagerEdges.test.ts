@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
+import { askingUnder, stepFor } from "../following/page";
 import { createPrivateLeagueFor } from "../leagues/privateLeagues";
 import { entryOf } from "../signIn/store";
 import { LCK_2027, requireSeasonById } from "../world/season";
@@ -215,6 +216,49 @@ describe("test managers who test the edges (spec/15, Test managers)", () => {
     );
     expect(social.leagues).toBe(leaguesAtStart + EDGES.leagueJoins);
 
+    expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
+  }, 120_000);
+
+  test("a real manager's requests are accepted at the next made week, by a plain test manager and one gone quiet", async () => {
+    const { t, season } = await signedUp();
+    for (const gameweek of [2, 3]) await make(t, season, gameweek);
+    const plain = 0;
+    const quiet = first("goneQuiet");
+    // Jo, a real manager with a team, asks to follow both from Follow on their profiles.
+    const jo = await t.run(async (ctx) => {
+      const manager = await ctx.db.insert("managers", {
+        account: "jo",
+        country: "South Korea",
+        agreed: { at: 0, version: "test" },
+      });
+      const { _id, _creationTime, ...entry } = (await entryOf(
+        ctx,
+        testManagerAccount(1),
+        season,
+      ))!;
+      await ctx.db.insert("entries", { ...entry, manager, teamName: "Jo's Rift" });
+      const { settings } = await ctx.db.get(season).then((row) => row!);
+      for (const n of [plain, quiet]) {
+        const theirs = (await entryOf(ctx, testManagerAccount(n), season))!;
+        await stepFor(ctx, manager, theirs._id, askingUnder(settings.followCap));
+      }
+      return manager;
+    });
+    const joFollows = () =>
+      t.run(async (ctx) =>
+        (
+          await ctx.db
+            .query("follows")
+            .withIndex("by_follower", (q) => q.eq("follower", jo))
+            .collect()
+        ).map(({ accepted }) => accepted),
+      );
+    expect(await joFollows()).toEqual([false, false]);
+
+    await make(t, season, 4);
+    expect(await joFollows()).toEqual([true, true]);
+    // He still saves no week of his own.
+    expect((await rowsOf(t, quiet)).weeks.filter((gw) => gw > 2)).toEqual([]);
     expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
   }, 120_000);
 

@@ -17,7 +17,7 @@ import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, Head, type FrontDoorProps, type SavedTeam, type SecondTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
-import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
+import { forgetKept, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
 import { keptSquad } from "./keptSquad";
 import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
@@ -25,16 +25,6 @@ import { teamOption } from "./SignUp";
 import { pickingOpens, SAVE_NOT_LIVE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
-
-/** The account has a team: its guest squad, favourite team, invite and wait for a sign-in have done their work. */
-const forgetKept = () => {
-  keepSigningUp(tabStorage(), false);
-  withStorage((storage) => {
-    forgetGuestSquad(storage);
-    forgetGuestTeam(storage);
-    forgetInviteCode(storage);
-  }, undefined);
-};
 
 /** The pictures' states, each opened by `?state=` in dev: a squad part-picked, and the page between the splits. */
 const DEV: Record<string, { squad?: typeof PART_SQUAD; newTeam?: true; between?: Pick<FrontDoorBreakProps, "over" | "next"> }> = {

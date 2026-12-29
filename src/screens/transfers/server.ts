@@ -7,7 +7,7 @@ import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { isLimitless } from "../../../convex/squads/buffs";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
 import { momentIn, mToWon, refusalLine, sum, teamFull, timeIn, weekName } from "../../parts";
-import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
+import { RIFT_SLOT_OF, riftMins, SQUAD_SLOTS } from "../../rift";
 import { buffsOf } from "../../server/buffs";
 import { headsById, type CardHead } from "../../server/card";
 import { teamSeries } from "../../server/liveWeek";
@@ -81,6 +81,7 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
       unlimited: transfers.unlimited,
       hitPoints: transfers.hitPoints,
       teamCap: rules.squad.teamCap ?? Infinity,
+      minPerRole: riftMins(rules.squad.minPerRole),
       bank: bank === null || rules.raise === null ? null : bank + rules.raise,
     },
     confirms: confirmsOf(week, names, zone),

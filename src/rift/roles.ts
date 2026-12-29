@@ -36,6 +36,16 @@ export const SQUAD_SIZE = squadSize(SEASON_DATA.settings.squad);
 /** The server's starter slots, its roles among them, as the Rift's. */
 export const RIFT_SLOT_OF = { top: "top", jungle: "jng", mid: "mid", bot: "bot", support: "sup", flex: "flex", coach: "coach" } as const satisfies Record<StarterSlot, SlotKey>;
 
+/** The season's fewest of each role (spec/01, The squad), keyed by the Rift's roles. */
+export const riftMins = (minPerRole: SquadSettings["minPerRole"]): Record<RoleKey, number> =>
+  Object.fromEntries(Object.entries(minPerRole).map(([role, min]) => [RIFT_SLOT_OF[role as keyof typeof minPerRole], min])) as Record<RoleKey, number>;
+
+/** The first role the players hold fewer of than its minimum, and how many more players every short role needs in all. */
+export function roleShortfall(roles: readonly (PersonRole | undefined)[], mins: Record<RoleKey, number>): { first: RoleKey | undefined; total: number } {
+  const short = ROLE_KEYS.map((role) => [role, Math.max(0, mins[role] - roles.filter((held) => held === role).length)] as const).filter(([, n]) => n > 0);
+  return { first: short[0]?.[0], total: sum(short.map(([, n]) => n)) };
+}
+
 /** The Rift's slots as the server's. */
 export const STARTER_SLOT_OF = Object.fromEntries(Object.entries(RIFT_SLOT_OF).map(([starter, rift]) => [rift, starter])) as {
   [S in StarterSlot as (typeof RIFT_SLOT_OF)[S]]: S;

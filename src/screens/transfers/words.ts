@@ -106,9 +106,6 @@ export const restored = (name: string) => `${name} restored`;
 /** `1 player to buy`: why Review and confirm is off while a slot is empty. */
 export const toBuy = (n: number) => `${plural(n, "player")} to buy`;
 
-/** `You'd have no Top`: the buy would leave the squad without one. */
-export const roleEmpty = (role: string) => `You'd have no ${role}`;
-
 /** `Replacing`: the list's title while it fills a sold player's slot, before his team and name. */
 export const REPLACING = "Replacing";
 

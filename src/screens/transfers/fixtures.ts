@@ -22,6 +22,7 @@ import {
 } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
 import { mToWon, sum, timeIn, weekName, type TransferBuff } from "../../parts";
+import { riftMins } from "../../rift";
 import type { CardFacts } from "./card";
 import type { Confirm, Moved } from "./confirm";
 import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
@@ -107,7 +108,7 @@ export const CONFIRMS: Confirm[] = [
 /** Free transfers left: the week's, less every move confirmed so far. */
 const freeLeft = Math.max(0, WEEK4_FREE_TRANSFERS - sum(CONFIRMS.map((c) => c.moves.length)));
 
-export const RULES: TransferRules = { freeTransfers: freeLeft, unlimited: false, hitPoints: HIT_POINTS, teamCap: TEAM_CAP, bank: mToWon(0.5) };
+export const RULES: TransferRules = { freeTransfers: freeLeft, unlimited: false, hitPoints: HIT_POINTS, teamCap: TEAM_CAP, minPerRole: riftMins(SEASON_DATA.settings.squad.minPerRole), bank: mToWon(0.5) };
 
 /** The picture's moment (approved/transfers/1440.png): Siwoo just sold, his Flex slot empty. */
 export const SOLD_PLAN: Plan = { sold: { flex: null }, replacing: "flex" };

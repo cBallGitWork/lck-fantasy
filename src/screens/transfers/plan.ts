@@ -4,8 +4,8 @@
 // convex/squads/; this is only what the page shows while the manager is still choosing.
 
 import { teamFull } from "../../parts";
-import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
-import { added, removed, restored, roleEmpty, WORDS } from "./words";
+import { roleShort, roleShortfall, SQUAD_SLOTS, type Mark, type PersonRole, type RoleKey, type SquadSlot } from "../../rift";
+import { added, removed, restored, WORDS } from "./words";
 
 /** A player's figures: his season total and owned. */
 interface PlayerFigures {
@@ -63,6 +63,8 @@ export interface TransferRules {
   hitPoints: number;
   /** Players and coach from one LCK team, at most. */
   teamCap: number;
+  /** The fewest of each role the nine hold, wherever they sit (spec/01, The squad). */
+  minPerRole: Record<RoleKey, number>;
   /** The bank before any transfer made now, in won; null with the budget off. */
   bank: number | null;
 }
@@ -123,18 +125,17 @@ function targetFor(plan: Plan, role: PersonRole): SquadSlot | undefined {
 }
 
 /**
- * Why a buy or a ↺ into a slot can never be valid, or nothing: his team at the cap, or a role left with no one
- * that the other empty slots can't still fill (the squad keeps at least one of each role). Over the
+ * Why a buy or a ↺ into a slot can never be valid, or nothing: his team at the cap, or a role left under its
+ * minimum by more than the other empty slots can still fill (spec/01, The squad). Over the
  * budget is allowed while choosing; it only stops the confirm, as FPL.
  */
 function refusal(squad: SquadPlayer[], plan: Plan, slot: SquadSlot, player: ListPlayer, rules: TransferRules): string | undefined {
   const others = SQUAD_SLOTS.filter((s) => s !== slot).map((s) => inSlot(squad, plan, s));
   if (others.filter((p) => p?.team === player.team).length >= rules.teamCap) return teamFull(rules.teamCap, player.team);
   if (player.role === "coach") return undefined;
-  const roles = new Set([...others.map((p) => p?.role), player.role]);
-  const missing = ROLE_KEYS.filter((role) => !roles.has(role));
+  const short = roleShortfall([...others.map((p) => p?.role), player.role], rules.minPerRole);
   const stillOpen = emptyList(plan).filter((s) => s !== slot && s !== "coach").length;
-  return missing.length > stillOpen ? roleEmpty(ROLE_NAME[missing[0]!]) : undefined;
+  return short.first && short.total > stillOpen ? roleShort(short.first, rules.minPerRole[short.first]) : undefined;
 }
 
 /** An empty slot's ↺: its sold player back, refused as a buy is, with why. With nobody bought he always can be: the squad is then only as it was. */

@@ -277,11 +277,11 @@ async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   const codes = await teamCodesOf(ctx, competition.name);
   const at = await now(ctx);
   const replaying = await replayingSeries(ctx);
-  const listed = await listedInWeek(ctx, row, next);
+  const { listings, inWeek: listed } = await listedInWeek(ctx, row, next, codes);
   const series = (await weekSeries(ctx, row, next, codes)).map((one) => {
     const isReplaying = replaying.has(one._id);
     const teams = one.teams.map((team) => codes.get(team) ?? null);
-    const isFinal = !isReplaying && isFinalSeries({ ...one, listed: listingOf(listed, { ...one, teams }) }, season.settings.settled, at);
+    const isFinal = !isReplaying && isFinalSeries({ ...one, listed: listingOf(listings, { ...one, teams }) }, season.settings.settled, at);
     return { ...one, teams, isReplaying, isFinal };
   });
   const nameOf = ({ teams, startedAt }: { teams: readonly (string | null)[]; startedAt: number }) =>

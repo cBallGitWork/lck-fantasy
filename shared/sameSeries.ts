@@ -50,8 +50,10 @@ export const listsSeries = (stored: StoredSeries & { endedAt?: number }, listed:
   listsCutShort(stored, listed) ||
   (samePair(stored.teams, listed.teams) && listed.startedAt > stored.startedAt - SAME_SERIES_MS && listed.startedAt < (stored.endedAt ?? stored.startedAt) + SAME_SERIES_MS);
 
-/** The score of a series the league page has over, which counts before its stats are stored; null until it is over, or while it is level in games. */
-export function pageScore({ wins, over }: { wins?: readonly number[]; over: boolean }): [number, number] | null {
+/** The score of a series the league page has over, which counts before its stats are stored; null until it is
+ *  over, while it is level in games, or while neither side has the wins its length needs: a row stopped on
+ *  hours at 1-0 in a best of 3 (#1194). */
+export function pageScore({ wins, over, bestOf }: { wins?: readonly number[]; over: boolean; bestOf?: number }): [number, number] | null {
   const [one, other] = wins ?? [];
-  return over && one !== undefined && other !== undefined && one !== other ? [one, other] : null;
+  return over && one !== undefined && other !== undefined && one !== other && !isCutShort([one, other], bestOf) ? [one, other] : null;
 }

@@ -138,6 +138,13 @@ describe("isSeriesOver (#1050)", () => {
     expect(isSeriesOver({ score: [1, 1], listed: { over: true, gamesWon: 2 } })).toBe(false);
   });
 
+  test("one short of a win at the page's length isn't over, though a row stopped on hours has it over (#1194)", () => {
+    expect(isSeriesOver({ score: [1, 0], listed: { over: true, gamesWon: 1, bestOf: 3 } })).toBe(false);
+    expect(isSeriesOver({ score: [2, 1], listed: { over: true, gamesWon: 3, bestOf: 5 } })).toBe(false);
+    expect(isSeriesOver({ score: [2, 0], listed: { over: true, gamesWon: 2, bestOf: 3 } })).toBe(true);
+    expect(isSeriesOver({ score: [1, 0], forfeitAt: 1, listed: { over: true, gamesWon: 1, bestOf: 3 } })).toBe(true);
+  });
+
   test("one the page never listed falls back to its score: level in games, it isn't over", () => {
     expect(isSeriesOver({ score: [1, 0], listed: null })).toBe(true);
     expect(isSeriesOver({ score: [1, 1], listed: null })).toBe(false);

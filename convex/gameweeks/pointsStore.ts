@@ -21,7 +21,7 @@ import { isFinalSeries, type PageResult } from "../world/series";
 import { splitHandles } from "../world/splitHandle";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, endOf, gameweekIn, gameweeksOf } from "./gameweek";
-import { listedInWeek, listingOf } from "./listedSeries";
+import { listingOf, listingsOfWeek } from "./listedSeries";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreLineup, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
@@ -71,7 +71,7 @@ export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">
     .collect();
   const played = (await weekSeries(ctx, gameweek, next, codes)).filter((row) => row.startedAt <= at);
   const priced = await splitHandles(ctx, gameweek.season, gameweeks, gameweek.split);
-  const listed = await listedInWeek(ctx, gameweek, next);
+  const listed = await listingsOfWeek(ctx, gameweek, next);
   return Promise.all(
     played.map(async (row) => ({
       id: row._id,

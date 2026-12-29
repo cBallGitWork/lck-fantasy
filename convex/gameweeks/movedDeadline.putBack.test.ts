@@ -7,9 +7,10 @@ import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027, LEC_2027 } from "../world/season";
 import type { ScheduledSeries } from "../feeds/schedulePage";
+import { codesByOeId } from "../world/teams";
 import { movedDeadlines } from "./movedDeadline";
-import { BEFORE, deadlineOf, fakeClock, FIRST, FRIDAY, LATER, LCK_WEEK, list, MINUTES, MONDAY, SECOND, series, seriesOfTeam, unlisted } from "./movedDeadline.fixture";
-import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { BEFORE, DEADLINE, deadlineOf, fakeClock, FIRST, FRIDAY, LATER, LCK_WEEK, list, MINUTES, MONDAY, SECOND, series, seriesOfTeam, unlisted } from "./movedDeadline.fixture";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 
 fakeClock();
 
@@ -37,6 +38,34 @@ describe("a series put back to the days before the next week's deadline", () => 
     expect(await deadlineOf(t, 4)).toBe(MONDAY - BEFORE);
     const [t1In, hleIn] = [await seriesOfTeam(t, "T1"), await seriesOfTeam(t, "HLE")];
     expect([t1In.get(3), hleIn.get(3), hleIn.get(4)]).toEqual([0, 0, 1]);
+  });
+
+  describe("one halted part-way, its game 1 played on the Friday, stays in game 1's week: week 4's deadline stays (#1194)", () => {
+    const t1Gen = (startsAt: number, wins?: number[]): ScheduledSeries => ({ ...series("a", startsAt), bestOf: 3, ...(wins && { wins }) });
+    const week4 = [{ ...series("x", FIRST), teams: ["HLE", "DK"] }];
+
+    test("won 1-0 on the page", async () => {
+      vi.setSystemTime(FRIDAY - MS_PER_DAY);
+      const t = await unlisted();
+      await list(t, t1Gen(FRIDAY), ...week4);
+      await list(t, t1Gen(FRIDAY, [1, 0]), ...week4);
+      await list(t, t1Gen(MONDAY, [1, 0]), ...week4);
+      expect(await deadlineOf(t, 4)).toBe(DEADLINE);
+    });
+
+    test("its game 1 stored, though the page names no win", async () => {
+      vi.setSystemTime(FRIDAY - MS_PER_DAY);
+      const t = await unlisted();
+      await list(t, t1Gen(FRIDAY), ...week4);
+      await t.run(async (ctx) => {
+        const oeIds = [...codesByOeId(LCK_WEEK.name)].filter(([, code]) => code === "T1" || code === "GEN").map(([oeId]) => oeId);
+        const teams = await Promise.all(oeIds.map((oeId) => ctx.db.insert("teams", { name: oeId, oeId })));
+        const startedAt = FRIDAY + 10 * MS_PER_MINUTE;
+        await ctx.db.insert("series", { teams, score: [1, 0], startedAt, endedAt: startedAt + MS_PER_HOUR, settledStatsIn: false, waiting: [] });
+      });
+      await list(t, t1Gen(MONDAY), ...week4);
+      expect(await deadlineOf(t, 4)).toBe(DEADLINE);
+    });
   });
 
   test("an LEC one put back from Friday to Monday stays in its week, which began the Friday", async () => {

@@ -537,7 +537,7 @@ describe("the live site's timer finishes a week (#758)", () => {
   });
 
   test("a week that throws is one alert, nothing kept of it, and is tried again until it stores", async () => {
-    const { t, season, ace, wednesdayEnds, row, points, alerts, runAt, over } = await live();
+    const { t, ace, wednesdayEnds, row, points, alerts, runAt, over } = await live();
     await over("wednesday");
     // A data fault: squads with no Captain (a pick with no price left is sold at what was paid, #1191).
     const captains = await t.run(async (ctx) => (await ctx.db.query("picks").collect()).filter((pick) => pick.captain));

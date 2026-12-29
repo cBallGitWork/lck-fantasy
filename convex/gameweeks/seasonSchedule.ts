@@ -88,7 +88,7 @@ export const seasonSchedule = query({
       const week = weekAt(startsAt);
       if (!first || !second || (startsAt > at && tellsTooMuch(week))) return [];
       const isHeld = held.has(row._id);
-      const over = row.endedAt <= at && !isHeld && isSeriesOver({ ...row, listed: listingOf(pageResults, [first, second], startsAt) });
+      const over = row.endedAt <= at && !isHeld && isSeriesOver({ ...row, listed: listingOf(pageResults, { teams: [first, second], startedAt: startsAt, endedAt: row.endedAt, score: row.score }) });
       // One the league page has over counts at once with the page's score, though its stats aren't all stored yet,
       // as on the Series page, once it has started; a sim replay still being played stays hidden.
       const page = isHeld ? undefined : onPage.find((one) => one.teams && one.startsAt <= at && isSame({ teams: one.teams, startedAt: one.startsAt }, { teams: [first, second], startedAt: startsAt }));

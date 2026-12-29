@@ -82,7 +82,7 @@ export const seriesPlace = query({
       const teams = one.teams.map((team) => codes.get(team) ?? null);
       const startedAt = one.startedAt ?? one.endedAt;
       const isHeld = held.has(one._id);
-      return { teams, score: one.score, startedAt, isHeld, over: !isHeld && isSeriesOver({ ...one, listed: listingOf(listed, teams, startedAt) }) };
+      return { teams, score: one.score, startedAt, isHeld, over: !isHeld && isSeriesOver({ ...one, listed: listingOf(listed, { ...one, teams, startedAt }) }) };
     });
     // A series the league page has over counts at once, as on Schedule, though its stats aren't all stored yet.
     const unstored = onPage.flatMap(({ teams, startsAt, wins, state }): Played[] => {

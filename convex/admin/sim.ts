@@ -154,11 +154,13 @@ export const playToEnd = mutation({
   },
 });
 
-/** A press's last job: Play to end's next step in the competition `playOn`, else the press is done. */
+/** A press's last job: trouble that waited for its price moves thrown (simTrouble.ts), then Play to end's next
+ *  step in the competition `playOn`, else the press is done. */
 export const finishPress = internalMutation({
   args: { playOn: v.union(v.string(), v.null()) },
   handler: async (ctx, { playOn }): Promise<null> => {
     requireSim();
+    await throwTroubles(ctx, (await simClock(ctx))!.now);
     const move = playOn === null ? null : await playToNextStop(ctx, playOn);
     if (playOn === null || move === null || move.to === null) await markPlaying(ctx, false);
     else await bookPress(ctx, playOn, move.to, true);

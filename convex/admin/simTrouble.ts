@@ -103,7 +103,8 @@ export const storeTroubles = internalMutation({
 });
 
 /** A press's trouble: each not yet thrown whose moment the clock has reached by `to`, in order. A move of players
- *  waits while the deadline before has its prices still to move, as an admin's would, for the next press. */
+ *  waits while the deadline before has its prices still to move, as an admin's would, until the press's end
+ *  (sim.ts's `finishPress`), once they have. */
 export async function throwTroubles(ctx: MutationCtx, to: number): Promise<void> {
   const due = (await ctx.db.query("simTroubles").collect()).filter((one) => one.at !== undefined && one.at <= to && one.thrown !== true);
   for (const one of due.sort((a, b) => a.at! - b.at!)) {

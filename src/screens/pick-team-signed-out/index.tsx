@@ -5,7 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, tabStorage, weekName, type SaveOutcome } from "../../parts";
+import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, tabStorage, weekName, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
@@ -136,7 +136,7 @@ function ServerFrontDoor() {
   }
   if (read === null) return <Shut loading={false} />;
   // In a split's last days the next one's first week is the one still open, but nobody can pick for it till its transfers open (Craig, 29 Dec 2026).
-  if (read.opensAt !== null) return <Shut loading={false} opens={momentIn(read.opensAt, browserZone(), { date: true, dayName: false })} />;
+  if (read.opensAt !== null) return <Shut loading={false} opens={momentIn(read.opensAt, browserZone(), IN_A_LINE)} />;
   // The list's first sort is set from its points, so it waits for them.
   if (schedule === undefined || stats === undefined) return <Shut loading />;
 

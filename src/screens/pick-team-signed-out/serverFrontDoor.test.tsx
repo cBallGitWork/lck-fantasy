@@ -67,6 +67,7 @@ const reads = (players: readonly GuestPlayer[]) => ({
   split: "Split 1",
   gameweek: 4,
   deadline: Date.UTC(2027, 0, 20, 7, 45),
+  opensAt: null as number | null,
   rules: RULES,
   nameMax: NAME_MAX,
   picks: players.map((p) => ({ ...pickOf(p), won: p.priceWon, name: p.name })),
@@ -172,6 +173,14 @@ describe("between the splits", () => {
     expectInOrder(plain(markup), ["Split 1 is over", "Picking opens", momentIn(OPENS, browserZone(), { date: true, dayName: false }), "9d", "Your team", "T1", "GEN", "LCK 2027 Split 2", "First deadline", "Squad", "Bench"]);
     expect(plain(markup)).not.toMatch(/Pick your squad|Auto-fill|Save team|Transfers open/);
     expect(markup.match(/squad-table__row--shut/g)).toHaveLength(9);
+  });
+
+  // Craig, 29 Dec 2026 (#1061): in a split's last days the next split's first week is the one open, but its picking isn't.
+  test("before the break, in a split's last days, sign-up is shut till the next split's picking opens", () => {
+    server.frontDoor = { ...reads(PLAYERS), opensAt: OPENS };
+    const out = plain(open().markup);
+    expectInOrder(out, ["Sign-up is shut", `Picking opens ${momentIn(OPENS, browserZone(), { date: true, dayName: false })}`]);
+    expect(out).not.toMatch(/Auto-fill|Save team|before the next season/);
   });
 
   test("it works with no dates out, when there is nobody on sale to read", () => {

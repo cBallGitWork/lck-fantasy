@@ -7,7 +7,7 @@ import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import type { StoredNews } from "../../../convex/world/news";
 import { freesTransfers } from "../../../convex/squads/buffs";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
-import { momentIn, refusalLine, WON_PER_M } from "../../parts";
+import { IN_A_LINE, momentIn, refusalLine, WON_PER_M } from "../../parts";
 import { BENCH_SLOTS, isBench, rankedAmong, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
 import { buffsOf } from "../../server/buffs";
 import { headsById, type CardHead } from "../../server/card";
@@ -98,12 +98,9 @@ export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats, news
     series: seriesOf(schedule, zone),
     buffs: week.buffs.filter((buff) => !freesTransfers(buff)).map(({ name, effect, playedIn }) => ({ name, does: doesOf(name), here: effect, ...(playedIn !== null && { playedWeek: playedIn }) })),
     onTransfers: buffsOf(week) ?? [],
-    ...(shutTill !== null && { shutTill: momentIn(shutTill, zone, OPENING_DAY) }),
+    ...(shutTill !== null && { shutTill: momentIn(shutTill, zone, IN_A_LINE) }),
   };
 }
-
-/** A day as an opening is written: `15 Jul 8:45am`. */
-const OPENING_DAY = { date: true, dayName: false } as const;
 
 /** When a wiped team's next split opens its transfers, while they are still shut; null otherwise (spec/03, Between the splits). */
 const shutTillOf = ({ startsAnew, transfers: { opensAt, opensSplit } }: ServerWeek): number | null => (startsAnew && opensSplit ? opensAt : null);
@@ -111,6 +108,6 @@ const shutTillOf = ({ startsAnew, transfers: { opensAt, opensSplit } }: ServerWe
 /** Why the server refused a save, in the manager's zone. */
 export function refusedLine(refusal: Refusal, zone: string): string {
   if (refusal.rule === "tooManyWrites") return savesTill(momentIn(refusal.retryAt, zone));
-  if (refusal.rule === "transfersLocked") return notSavedTill(momentIn(refusal.opensAt, zone, OPENING_DAY));
+  if (refusal.rule === "transfersLocked") return notSavedTill(momentIn(refusal.opensAt, zone, IN_A_LINE));
   return refusalLine(refusal, SAVE_REFUSED, SAVE_FAILED);
 }

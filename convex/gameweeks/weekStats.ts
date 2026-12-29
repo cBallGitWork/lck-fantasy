@@ -3,17 +3,17 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
-import { internalAction, internalMutation, internalQuery, query, type MutationCtx } from "../_generated/server";
+import { internalAction, internalMutation, internalQuery, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { goldLeadEarned, isQuickWin, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import type { StoredPickSeries } from "../stats/storedSeries";
 import { pickKey, type Roster, type Squad, pickKeysOf } from "../squads/squad";
-import { findSeason, isWeeklyMove, marketAt, onSaleRows, pricedPickKey, priceRowsOf, pricesFor, seasonArgs } from "../world/season";
+import { findSeason, isWeeklyMove, latestRows, marketAt, onSaleRows, pickOfPrice, pricedPickKey, priceRowsOf, pricesFor, seasonArgs } from "../world/season";
 import { sum } from "../../shared/sum";
 import { gameweeksOf, splitStart } from "./gameweek";
 import { linePointsOf } from "./linePoints";
 import { storedWeekSeries } from "./pointsStore";
-import { pricedRoster, type RosterPick } from "./seasonSchedule";
+import { pricedRoster, shownPick, type RosterPick } from "./seasonSchedule";
 import type { PickStats, SeriesPoint } from "./weekStatsTable";
 import { pickSeriesPoints, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
 
@@ -204,6 +204,9 @@ export type StatsPick = RosterPick & {
   /** His price in won in each gameweek played but not final yet, where it has moved since: `won` is his price in the
    *  gameweek being picked for. */
   pricedFor?: { gameweek: number; won: number }[];
+  /** One with a counted week this season and no price in the gameweek being picked for: off sale, listed at his last
+   *  price and team so his card and his weeks in Stats still show him (#1157). */
+  left?: true;
 };
 
 export interface SeasonStats {
@@ -220,10 +223,11 @@ export const seasonStats = query({
     if (found === null) return null;
     const { season } = found;
     const gameweeks = await gameweeksOf(ctx, season._id);
-    const { gameweek, picks } = await pricedRoster(ctx, args, season._id, gameweeks, await now(ctx));
+    const { gameweek, picks: onSale } = await pricedRoster(ctx, args, season._id, gameweeks, await now(ctx));
     const rows = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season._id)).collect();
     const ownedOf = ownedShares(rows.at(-1));
     const prices = await priceRowsOf(ctx, season._id);
+    const picks = [...onSale, ...(await leftPicks(ctx, args, onSale, rows, prices, gameweek))];
     const moves = lastMoves(prices, gameweeks, gameweek);
     const playing = gameweeks.filter((one) => one.state !== "final" && one.number < gameweek).map(({ number }) => ({ number, rows: onSaleRows(prices, gameweeks, number) }));
     const newestFirst = [...rows].reverse().map((row) => new Map(row.picks.map((pick) => [pick.key, pick])));
@@ -251,6 +255,22 @@ export const seasonStats = query({
     };
   },
 });
+
+/** Everyone with a counted week in `rows` and off sale in `gameweek`, each at his latest price row up to it: his last
+ *  price and team (#1157). */
+async function leftPicks(ctx: QueryCtx, names: { competition: string; year: number }, onSale: readonly RosterPick[], rows: readonly Doc<"weekStats">[], prices: readonly Doc<"prices">[], gameweek: number): Promise<(RosterPick & { left: true })[]> {
+  const listed = new Set(onSale.map(pickKey));
+  const counted = new Set(rows.flatMap((row) => row.picks.filter((pick) => pick.series > 0).map((pick) => pick.key)));
+  const latest = latestRows(prices, gameweek);
+  return Promise.all(
+    [...counted].flatMap((key) => {
+      const row = latest.get(key);
+      if (listed.has(key) || row === undefined) return [];
+      const pick = pickOfPrice(row);
+      return [shownPick(ctx, names, pick).then((shown) => ({ ...pick, won: row.won, ...shown, left: true as const }))];
+    }),
+  );
+}
 
 /** Each pick's share of the managers who held him at a gameweek's deadline, 0 to 1, from that week's counts; null before the first. */
 export function ownedShares(week: Doc<"weekStats"> | null | undefined): (key: string) => number | null {

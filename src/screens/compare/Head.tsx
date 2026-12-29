@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Backdrop, Cake, Crest, cx, Modal, money, OutlinedKey, placeOf, PlayerName, pointsOf, pointsOrNone, PriceMove, ShirtTile, TeamBar, VERSUS } from "../../parts";
+import { Backdrop, Cake, Crest, cx, Modal, money, orNone, OutlinedKey, placeOf, PlayerName, pointsOf, pointsOrNone, PriceMove, ShirtTile, TeamBar, VERSUS } from "../../parts";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import { Figure } from "./Figure";
 import type { ComparePlayer } from "./fixtures";
@@ -43,7 +43,7 @@ function Side({ player, right, children }: { player: ComparePlayer; right?: bool
           </div>
         </div>
         <p className="compare__price">
-          <b className="num">{money(player.priceM)}</b> {player.moveM !== undefined && <PriceMove asMoney money={player.moveM} className="compare__move" />}
+          <b className="num">{orNone(player.priceM, money)}</b> {player.moveM !== undefined && <PriceMove asMoney money={player.moveM} className="compare__move" />}
         </p>
         {children}
       </div>

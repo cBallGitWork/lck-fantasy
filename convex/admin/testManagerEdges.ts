@@ -2,7 +2,8 @@
 // so no rule is skipped: the late panicker's week saved in the deadline's last minutes, the
 // rule-breaker's tries, each of which must be refused, and the social one's follows, cheers, jeers and
 // league joins. Every test manager, whatever his edge, accepts the requests waiting for him (#1215).
-// Gone quiet and the buff spammer need no saves of their own (testManagerDeadline.ts, testManagers.ts). Which test manager tests which edge is testManagerRoll.ts's `edgeOf`.
+// Gone quiet and the buff spammer need no saves of their own (testManagerDeadline.ts, testManagers.ts).
+// Which test manager tests which edge is testManagerRoll.ts's `edgeOf`.
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";

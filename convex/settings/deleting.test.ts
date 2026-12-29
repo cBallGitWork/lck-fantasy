@@ -51,6 +51,22 @@ describe("the Delete sheet's rows (spec/12, Settings)", () => {
     const sam = await entryOf(t, "Sam's Nine", "South Korea", t1);
     expect((await (await as(t, sam)).query(page.mySettings, SEASON))!.deleting).toMatchObject({ weeks: null, following: 0, followers: 0, made: [] });
   });
+
+  test("a late joiner's weeks start at its first gameweek, not the 0 stored before it (spec/09, joining mid-season)", async () => {
+    const { t, t1 } = await world();
+    const sam = await entryOf(t, "Sam's Nine", "South Korea", t1);
+    const store = (gameweek: number, points: number) =>
+      t.run(async (ctx) => {
+        const { season } = (await ctx.db.get(sam))!;
+        await ctx.db.insert("entryGameweeks", { season, entry: sam, gameweek, points, hitPoints: 0, state: "final" });
+      });
+    await t.run((ctx) => ctx.db.patch(sam, { firstGameweek: 2 }));
+    await store(1, 0);
+    const weeks = async () => (await (await as(t, sam)).query(page.mySettings, SEASON))!.deleting.weeks;
+    expect(await weeks()).toBeNull();
+    await store(2, 30);
+    expect(await weeks()).toEqual({ from: 2, to: 2, points: 30 });
+  });
 });
 
 describe("Delete account (spec/12, Settings)", () => {

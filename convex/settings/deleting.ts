@@ -25,12 +25,16 @@ async function madeBy(ctx: QueryCtx, entry: Id<"entries">) {
 }
 
 /**
- * What the Delete sheet lists for the manager, `entry` this region's team: its weeks scored and their points (null
- * before any), its leagues, how many it follows and is followed by, and each private league any of the manager's teams
+ * What the Delete sheet lists for the manager, `entry` this region's team: its weeks scored from its first gameweek
+ * and their points (null before any), its leagues, how many it follows and is followed by, and each private league any of the manager's teams
  * made, with the team it passes to (null where it goes) and whether it is this region's.
  */
 export async function deleteRowsOf(ctx: QueryCtx, entry: Doc<"entries">, manager: Doc<"managers">, competition: string) {
-  const weeks = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
+  // From its first gameweek on: a team scores from its first deadline (spec/09), so a 0 stored before then isn't a week played.
+  const weeks = await ctx.db
+    .query("entryGameweeks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", entry.firstGameweek))
+    .collect();
   const codes = await teamCodesOf(ctx, competition);
   const leagues = await Promise.all((await membershipsOf(ctx, entry._id)).map((row) => leagueOf(ctx, row)));
   const made = [];

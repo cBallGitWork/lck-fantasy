@@ -163,13 +163,15 @@ export const outOfRegion = (address: string, base = REGION_BASE): string => (isI
 /** The search key a card opens with, naming the page that opened it: `/player/faker?from=pickTeam`. */
 export const CARD_FROM_SEARCH = "from";
 
-/** The pages whose card keys differ (spec/12, The player card, Buttons): from Pick Team its keys, from Points only Compare. Any other opener gives none. */
-export type CardFrom = "pickTeam" | "points";
+/** The pages whose card keys differ (spec/12, The player card, Buttons): from Pick Team its keys, from Points only Compare,
+ *  from Pick your squad a Buy back to it (#1203). Any other opener gives none. */
+const CARD_OPENERS = ["pickTeam", "points", "createTeam"] as const;
+export type CardFrom = (typeof CARD_OPENERS)[number];
 
 /** The opener a card's route reads from its search; none for any other page. */
 export function cardFrom(search: Record<string, unknown>): CardFrom | undefined {
   const from = search[CARD_FROM_SEARCH];
-  return from === "pickTeam" || from === "points" ? from : undefined;
+  return CARD_OPENERS.find((opener) => opener === from);
 }
 
 /** A player's card, or the coach's card for a coach, naming the page that opens it where its keys follow it. */
@@ -189,6 +191,10 @@ export const BUY_SEARCH = "buy";
 
 /** Transfers on a player's role with him picked, as a card's Buy opens it (Craig, 1 Dec 2026, on #585). */
 export const transfersBuying = (id: string) => `${PATHS.transfers}?${BUY_SEARCH}=${encodeURIComponent(id)}`;
+
+/** Where a card's Buy goes: from Pick your squad back there on his role with him shown, for anyone with no team to transfer
+ *  him into (#1203); from any other page Transfers. */
+export const buyingFrom = (id: string, from?: CardFrom) => (from === "createTeam" ? `${PATHS.createTeam}?${BUY_SEARCH}=${encodeURIComponent(id)}` : transfersBuying(id));
 
 /** The search key a page keeps its open tab under, so a reload opens it again: `/series/t1-gen?tab=Events` (spec/12, The pages). */
 export const TAB_SEARCH = "tab";

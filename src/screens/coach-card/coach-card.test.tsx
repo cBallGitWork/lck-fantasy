@@ -22,7 +22,7 @@ describe("the page", () => {
     expect(out).toContain('role="dialog"');
     expect(out).toMatch(/aria-current="page"[^>]*>Pick Team/);
     expect(out).toMatch(/aria-selected="true"[^>]*>History</);
-    expect(FIRST_TAB).toEqual({ pickTeam: "History", points: "This week" });
+    expect(FIRST_TAB).toEqual({ pickTeam: "History", points: "This week", createTeam: "History" });
     expect(out).toMatch(/<div class="modal__box modal__box--full" role="dialog" aria-modal="true" aria-label="T1 kkOma">/);
   });
 
@@ -294,6 +294,19 @@ describe("the keys follow where the card opened and whose coach he is, as the pl
     expect(buying).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Coach</);
     expect(buying).toContain('href="/coach/ryu"');
     expect(buying).not.toContain('aria-label="Put back');
+  });
+
+  test("from Pick your squad: Buy back there for him, never Sell, the last split's coach too, and no top-bar page lit (#1203)", async () => {
+    for (const path of ["/coach/ryu?from=createTeam", "/coach/kkoma?from=createTeam"]) {
+      const keys = await acts(path);
+      expectInOrder(keys, [WORDS.transferIn, "Compare ›"]);
+      expect(keys, path).not.toContain(WORDS.transferOut);
+    }
+    const onGo = vi.fn();
+    const page = CoachCardPage({ data: FROM_PICK_TEAM, id: "t1", from: "createTeam", mine: true, onClose: noop, onGo });
+    given(page, CoachCard).transfer?.onTransfer();
+    expect(onGo).toHaveBeenCalledWith("/create-team?buy=t1");
+    expect(html(page)).not.toMatch(/top-bar__item--on/);
   });
 });
 

@@ -199,7 +199,8 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
   if (games > 0) throw new Error(`Still replaying ${games} of the day's games: press again once they're final.`);
 }
 
-/** Books what the clock moving to `to` sets off, one job after another, once the feed trouble it reached is thrown (simTrouble.ts). Prices move at each deadline it passed,
+/** Books what the clock moving to `to` sets off, one job after another, once the feed trouble it reached is
+ *  thrown (simTrouble.ts). Prices move at each deadline it passed,
  *  in turn (spec/02, Price moves), then, once the day's replays have played, each gameweek past its deadline and not final has its entries' points
  *  stored (and one final with its tables still to keep, them kept), turns final after its last series (convex/gameweeks/finishWeek.ts, #758), and is checked against the backtest's scorer (spec/10, The road to launch, step 1; #401),
  *  and test managers make the week now open (#400). Points wait for the last move, as a split's first

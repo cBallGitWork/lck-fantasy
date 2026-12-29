@@ -35,28 +35,28 @@ export const loadOracleElixir = internalMutation({
 
 /** `loadOracleElixir`'s load, which the sim's feed trouble runs too (convex/admin/simTrouble.ts). */
 export async function loadOeRows(ctx: MutationCtx, rows: readonly OeRow[], league: string) {
-    // Each pair to regroup, with its games just loaded.
-    const pairs = new Map<string, Set<Id<"games">>>();
-    // Oldest first, so a name changed between two of them ends as the later one has it.
-    const games = oeGames(rows, league).sort((a, b) => a.startedAt - b.startedAt);
-    const isKept = await keptGames(ctx, league);
-    const kept: string[] = [];
-    const stored: Record<string, GameFacts> = {};
-    for (const game of games) {
-      const existing = await gameByOeId(ctx, game.gameId);
-      if (isKept(existing ?? game, game.startedAt)) {
-        kept.push(game.gameId);
-        if (existing !== null) stored[game.gameId] = gameFacts(existing);
-        if (game.startedAt !== existing?.startedAt) await alertFinalWeek(ctx, league, existing, game);
-      } else {
-        const { pair, gameId, facts } = await storeGame(ctx, league, game, existing);
-        pairs.set(pair, (pairs.get(pair) ?? new Set()).add(gameId));
-        stored[game.gameId] = facts;
-      }
+  // Each pair to regroup, with its games just loaded.
+  const pairs = new Map<string, Set<Id<"games">>>();
+  // Oldest first, so a name changed between two of them ends as the later one has it.
+  const games = oeGames(rows, league).sort((a, b) => a.startedAt - b.startedAt);
+  const isKept = await keptGames(ctx, league);
+  const kept: string[] = [];
+  const stored: Record<string, GameFacts> = {};
+  for (const game of games) {
+    const existing = await gameByOeId(ctx, game.gameId);
+    if (isKept(existing ?? game, game.startedAt)) {
+      kept.push(game.gameId);
+      if (existing !== null) stored[game.gameId] = gameFacts(existing);
+      if (game.startedAt !== existing?.startedAt) await alertFinalWeek(ctx, league, existing, game);
+    } else {
+      const { pair, gameId, facts } = await storeGame(ctx, league, game, existing);
+      pairs.set(pair, (pairs.get(pair) ?? new Set()).add(gameId));
+      stored[game.gameId] = facts;
     }
-    const unplaced: string[] = [];
-    for (const [pair, loaded] of pairs) unplaced.push(...(await regroupPair(ctx, league, pair, loaded)));
-    return { games: games.length, unplaced, kept, stored };
+  }
+  const unplaced: string[] = [];
+  for (const [pair, loaded] of pairs) unplaced.push(...(await regroupPair(ctx, league, pair, loaded)));
+  return { games: games.length, unplaced, kept, stored };
 }
 
 /** What a fetch needs of a stored game: whether its Leaguepedia page is in, and when it started. */
@@ -91,20 +91,20 @@ export const loadLeaguepedia = internalMutation({
 
 /** `loadLeaguepedia`'s load, which the sim's feed trouble runs too (convex/admin/simTrouble.ts). */
 export async function loadPage(ctx: MutationCtx, { gameId, key, payload, league }: { gameId: string; key: string; payload: unknown; league: string }) {
-    const game = await gameByOeId(ctx, gameId);
-    if (game === null) throw new Error(`No game ${gameId}: load Oracle's Elixir's rows first.`);
-    if ((await keptGames(ctx, league))(game)) return { kept: true };
-    await joinMatchData(ctx, game, payload);
-    const page = await pageRow(ctx, game._id);
-    if (page === null) await ctx.db.insert("gamePages", { game: game._id, page: payload });
-    else await ctx.db.patch(page._id, { page: payload });
-    await ctx.db.patch(game._id, { matchDataKey: key, matchData: undefined });
-    const { series } = game;
-    if (series !== undefined) {
-      const games = await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series)).collect();
-      await settleSeries(ctx, series, games);
-    }
-    return { kept: false };
+  const game = await gameByOeId(ctx, gameId);
+  if (game === null) throw new Error(`No game ${gameId}: load Oracle's Elixir's rows first.`);
+  if ((await keptGames(ctx, league))(game)) return { kept: true };
+  await joinMatchData(ctx, game, payload);
+  const page = await pageRow(ctx, game._id);
+  if (page === null) await ctx.db.insert("gamePages", { game: game._id, page: payload });
+  else await ctx.db.patch(page._id, { page: payload });
+  await ctx.db.patch(game._id, { matchDataKey: key, matchData: undefined });
+  const { series } = game;
+  if (series !== undefined) {
+    const games = await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series)).collect();
+    await settleSeries(ctx, series, games);
+  }
+  return { kept: false };
 }
 
 async function storeGame(ctx: MutationCtx, league: string, game: OeGame, existing: Doc<"games"> | null): Promise<{ pair: string; gameId: Id<"games">; facts: GameFacts }> {

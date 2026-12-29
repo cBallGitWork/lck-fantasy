@@ -67,7 +67,7 @@ function Week({ week, hub }: { week: WeekRead; hub: string }) {
                   <SeriesCrest team={home} />
                 </td>
                 <td className="chooser__v">{VERSUS}</td>
-                <td>
+                <td className="chooser__away">
                   <SeriesCrest team={away} />
                   <b>{away}</b>
                 </td>

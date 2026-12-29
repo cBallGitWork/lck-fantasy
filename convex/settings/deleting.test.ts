@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { refusal } from "../refusal.setup";
-import { LEC_2027, as, entryOf, keepAllTables, kinds, make, onPage, passDeadlines, secondEntry, world, type T } from "../leagues/store.setup";
+import { LEC_2027, as, entryOf, keepAllTables, kinds, make, onPage, passDeadlines, secondEntry, storeWeek, world, type T } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
 import { storeTeam } from "../world/teams.fixture";
 
@@ -97,6 +97,27 @@ describe("Delete account (spec/12, Settings)", () => {
     const craigLec = await secondEntry(t, craig, lec, "Caps Lock", g2);
     await (await as(t, craig)).mutation(page.deleteAccount, {});
     expect(await t.run((ctx) => ctx.db.get(craigLec))).toBeNull();
+  });
+
+  test("closes up the country and team tables, so the one below is told how far behind 1st he is, never 'clear' (#1149)", async () => {
+    const { t, t1 } = await world();
+    const four = [];
+    for (const [name, points] of [["Haru's Tower Divers", 210], ["Faker Fan", 200], ["Sam's Nine", 190], ["Gank City", 178]] as const) {
+      const entry = await entryOf(t, name, "South Korea", t1);
+      await storeWeek(t, entry, 1, points);
+      four.push(entry);
+    }
+    const [, craig, sam] = four;
+    await keepAllTables(t);
+    await (await as(t, craig!)).mutation(page.deleteAccount, {});
+    await t.finishAllScheduledFunctions(() => {});
+    const leagues = (await t.run((ctx) => ctx.db.query("leagues").collect())).filter((league) => league.kind === "country" || league.kind === "team");
+    expect(leagues).toHaveLength(2);
+    const asSam = await as(t, sam!);
+    for (const league of leagues) {
+      const read = (await asSam.query(api.leagues.tablePage.leagueTablePage, { ...SEASON, league: league._id }))!;
+      expect(read.rows).toMatchObject([{ entry: sam, rank: 2, chase: { kind: "chasing", points: 20, rank: 1 } }]);
+    }
   });
 
   test("signed out, deletes nothing", async () => {

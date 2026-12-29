@@ -93,7 +93,7 @@ jobs:
         run: '[[ "$ISSUE" =~ ^[0-9]+$ ]] && [[ -z "$PR" || "$PR" =~ ^[0-9]+$ ]] && [[ "$MODE" != fix || -n "$PR" ]]'
       # Nothing builds until setup is finished: the run says what is missing and stops green. That includes the `main`
       # ruleset: without it nothing stops the builder's account pushing to main, so no build starts (a free private
-      # repo is refused rulesets: the read fails, and counts as none). A comment run waits in the concurrency group
+      # repo is refused rulesets, which counts as none; any other failed read warns). A comment run waits in the concurrency group
       # behind any build of the same issue: by the time it starts, that build may have cleared the rules and built, so
       # it goes ahead only while the issue still has open rules.
       # It also reads who wrote the issue, for the prompt's last line: the builder follows an issue's body only when
@@ -111,7 +111,16 @@ jobs:
         run: |
           go=true
           # a refused read prints its error as the answer, so the read's own result is tested, then the count
-          if ! rules=$(gh api "repos/$GH_REPO/rules/branches/$DEFAULT_BRANCH" --jq 'length' 2>/dev/null) || ! [ "$rules" -gt 0 ] 2>/dev/null; then
+          refusal=""
+          if ! rules=$(gh api "repos/$GH_REPO/rules/branches/$DEFAULT_BRANCH" --jq 'length' 2>"$RUNNER_TEMP/rules-refusal"); then
+            rules=0
+            refusal=$(head -n 1 "$RUNNER_TEMP/rules-refusal")
+            # GitHub refuses rulesets to a free private repo: it has none. Any other refusal is a token or a permission
+            # gone wrong, so it warns rather than passing for a project not set up yet (Craig, 17 Nov 2026)
+            if [[ "$refusal" == *"Upgrade to GitHub Pro"* ]]; then refusal=""; fi
+            if [ -n "$refusal" ]; then echo "::warning::Couldn't read $DEFAULT_BRANCH's ruleset ($refusal)."; fi
+          fi
+          if ! [ "$rules" -gt 0 ] 2>/dev/null; then
             # a project whose main can't have a ruleset (a free private repo) may build anyway with "build.unguardedMain"
             # true: then only this run's own guards keep the builder off main (the "Guard main" step), and the run goes
             # red and opens an issue if main moved without a pull request (the "Check main" step)
@@ -120,6 +129,9 @@ jobs:
             if [ "$unguarded" = true ]; then
               echo "::notice::No ruleset on $DEFAULT_BRANCH: building with this run's own guards, as .studio/project.json allows (build.unguardedMain)."
               echo "unguarded=true" >> "$GITHUB_OUTPUT"
+            elif [ -n "$refusal" ]; then
+              echo "::warning::Nothing builds until $DEFAULT_BRANCH's ruleset can be read: check this job's token and permissions, then run the build again."
+              go=false
             else
               echo "::notice::No ruleset on $DEFAULT_BRANCH: nothing would stop the builder's account pushing to it, so nothing builds. Make the \`main\` ruleset first (it needs GitHub Pro on a private repo), or set build.unguardedMain in .studio/project.json."
               go=false
@@ -137,6 +149,22 @@ jobs:
             && ! gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx 'rules:open'; then
             echo "::notice::#$ISSUE no longer has open rules: an earlier run cleared them, so this comment starts nothing."
             go=false
+          fi
+          # a second build of an issue waits in the concurrency group and starts once the first ends: by then the first
+          # may have opened its pull request, or had it merged, so it builds nothing twice (draft-platform#4314). Only a
+          # ready pull request that closes the issue counts: a draft is an unfinished build to carry on from, and
+          # `Part of` one leaves work to do. A failed read stops nothing.
+          if [ "$go" = true ] && [ "$MODE" = build ]; then
+            state=$(gh issue view "$ISSUE" --json state --jq '.state' || true)
+            fixed_by=$(gh pr list --state open --limit 200 --json number,isDraft,isCrossRepository,body \
+              --jq "[.[] | select((.isDraft or .isCrossRepository) | not) | select((.body // \"\") | test(\"(?m)^Closes #$ISSUE\\\\b\"))][0].number // empty" || true)
+            if [ "$state" = CLOSED ]; then
+              echo "::notice::#$ISSUE is closed: nothing to build. Reopen it to build it again."
+              go=false
+            elif [ -n "$fixed_by" ]; then
+              echo "::notice::#$fixed_by is open and closes #$ISSUE: nothing to build. Close that pull request to build the issue again."
+              go=false
+            fi
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
           [ "$go" = true ] || exit 0
@@ -358,20 +386,30 @@ jobs:
           git config user.name "claude-build" && git config user.email "claude-build@users.noreply.github.com"
           # everything the run wrote, committed if there is any: .gitignore keeps out what should never be committed
           keep() { git add -A; git diff --cached --quiet || git commit -q -m "$1"; }
+          # a refused push is tried twice more, a minute then two apart, before the step fails: the work is lost when
+          # the run ends, and GitHub has refused one with a 403 on a token that worked elsewhere (draft-platform#4202)
+          push() { # the remote ref
+            local try
+            for try in 1 2 3; do
+              git push -q origin "HEAD:$1" && return
+              [ "$try" = 3 ] || { echo "::warning::couldn't push to $1 (try $try of 3): trying again"; sleep $((60 * try)); }
+            done
+            echo "::error::couldn't push to $1 after 3 tries: what this run wrote is lost"; return 1
+          }
           if [ "$MODE" = fix ]; then
             [ "$FINISHED" != true ] || { echo "The fix round finished: nothing to keep."; exit 0; }
             keep "wip: unfinished fix round of #$ISSUE"
             # commits no origin branch holds: the edits just committed, and any the round committed but never pushed
             [ -n "$(git log --oneline HEAD --not --remotes=origin)" ] || { echo "The fix round left nothing unpushed."; exit 0; }
             branch="$WIP_BRANCH$GITHUB_RUN_ID-pr-$PR"
-            git push -q origin "HEAD:refs/heads/$branch"
+            push "refs/heads/$branch"
             gh issue comment "$ISSUE" --body "The fix round on #$PR stopped before it finished, out of turns or cut off. What it hadn't pushed is on \`$branch\`, unreviewed and unverified, and not on the pull request, which can merge on its own and has had its one review round. If the pull request closes unmerged, the issue's next build carries on from that branch; if it merges, the next build leaves the branch alone."
             echo "::warning::Unfinished fix round kept on $branch"; exit 0
           fi
           if [ "$current" != HEAD ] && [ "$current" != "$GITHUB_REF_NAME" ] && [ -n "$(gh pr list --head "$current" --state open --json number --jq '.[].number')" ]; then  # the branch a test run started on has its own pull request, not the build's
             if [[ "$current" == "$WIP_BRANCH"* ]]; then  # a carried-on draft: keep what it wrote since its last push
               keep "$WIP_TITLE"
-              [ -z "$(git log --oneline HEAD --not --remotes=origin)" ] || git push -q origin "HEAD:refs/heads/$current"
+              [ -z "$(git log --oneline HEAD --not --remotes=origin)" ] || push "refs/heads/$current"
             fi
             echo "The build's pull request is open."; exit 0
           fi
@@ -380,7 +418,7 @@ jobs:
           # would hold only that branch's pipeline commits
           if [ -z "$(git log --oneline "$GITHUB_SHA..HEAD")" ]; then echo "Nothing written past where the run started: no draft."; exit 0; fi
           branch="$WIP_BRANCH$GITHUB_RUN_ID"  # the name the next build looks for; one per run, so none collide
-          git push -q origin "HEAD:refs/heads/$branch"
+          push "refs/heads/$branch"
           url=$(gh pr create --draft --base main --head "$branch" \
             --title "$WIP_TITLE" \
             --body "The build of #$ISSUE stopped before it opened its pull request, out of turns or cut off. This is what it wrote, unreviewed and unverified. Part of #$ISSUE")

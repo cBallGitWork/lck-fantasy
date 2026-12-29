@@ -88,16 +88,18 @@ export interface PastSeason {
   rank: number;
 }
 
-/** A manager's ended seasons, latest first, one row a season. A season has ended once the last gameweek of its last
- *  split is final: one whose next split isn't stored yet, or was stored after its finishes were kept, isn't listed. */
-export async function pastSeasonsOf(ctx: QueryCtx, manager: Id<"managers">): Promise<PastSeason[]> {
+/** A manager's ended seasons in one region, latest first, one row a season: the shown region's History holds only its
+ *  own (spec/16). A season has ended once the last gameweek of its last split is final: one whose next split isn't
+ *  stored yet, or was stored after its finishes were kept, isn't listed. */
+export async function pastSeasonsOf(ctx: QueryCtx, manager: Id<"managers">, region: Id<"competitions">): Promise<PastSeason[]> {
   const kept = await ctx.db.query("seasonFinishes").withIndex("by_manager", (q) => q.eq("manager", manager)).collect();
   const rows = await Promise.all(
     kept.map(async ({ season: seasonId, tier, rank }) => {
       const { season, competition } = await requireSeasonById(ctx, seasonId, "A final rank");
+      if (competition._id !== region) return null;
       const last = (await gameweeksOf(ctx, seasonId)).at(-1);
-      return { year: season.year, ended: last?.state === "final" && isLastSplit(competition, season, last.split), row: { season: `${competition.name} ${season.year}`, tier, rank } };
+      return last?.state === "final" && isLastSplit(competition, season, last.split) ? { year: season.year, row: { season: `${competition.name} ${season.year}`, tier, rank } } : null;
     }),
   );
-  return rows.filter((one) => one.ended).sort((a, b) => b.year - a.year || a.row.season.localeCompare(b.row.season)).map((one) => one.row);
+  return rows.filter((one) => one !== null).sort((a, b) => b.year - a.year).map((one) => one.row);
 }

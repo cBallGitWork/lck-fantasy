@@ -3,7 +3,9 @@ import lecSeason from "../../data/lec/season-2027.json";
 import lecTeams from "../../data/lec/teams.json";
 import { api, internal } from "../_generated/api";
 import { add, LCK, world, YEAR } from "../admin/testManagerStore.setup";
+import type { Id } from "../_generated/dataModel";
 import type { SeasonFile } from "../world/season";
+import { splitCountOf } from "../../shared/region";
 
 beforeEach(() => vi.useFakeTimers({ now: new Date("2026-12-23T12:00:00Z"), toFake: ["Date", "setTimeout"] }));
 afterEach(() => vi.useRealTimers());
@@ -59,4 +61,23 @@ describe("the regions a manager plays", () => {
     expect(await regions(lckOnly.lec._id)).toBeNull();
     expect(await regions("nobody")).toBeNull();
   });
+});
+
+// spec/16: "the shown region's team, leagues and History sit below"; spec/08: History's Past seasons, "LCK 2027, Diamond II, 2,104th".
+test("a two-region manager's Past seasons on each half list only that region's ended season", async () => {
+  const { t, both } = await two();
+  const finish = { lck: { rank: 2_104, tier: { tier: "diamond", division: 2 } }, lec: { rank: 18_330, tier: { tier: "gold", division: 1 } } } as const;
+  await t.run(async (ctx) => {
+    for (const region of ["lck", "lec"] as const) {
+      const entry = both[region];
+      const season = (await ctx.db.get(entry.season))!;
+      const competition = (await ctx.db.get(season.competition))!;
+      const last = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season._id)).collect()).at(-1)!;
+      await ctx.db.patch(last._id, { state: "final", split: splitCountOf(competition.name, season.year) ?? season.splits.length });
+      await ctx.db.insert("seasonFinishes", { season: season._id, entry: entry._id, manager: entry.manager, ...finish[region] });
+    }
+  });
+  const past = async (competition: string, entry: Id<"entries">) => (await t.query(api.profile.page.managerProfile, { competition, year: YEAR, manager: entry }))!.pastSeasons;
+  expect(await past(LCK, both.lck._id)).toEqual([{ season: `${LCK} ${YEAR}`, ...finish.lck }]);
+  expect(await past("LEC", both.lec._id)).toEqual([{ season: `LEC ${YEAR}`, ...finish.lec }]);
 });

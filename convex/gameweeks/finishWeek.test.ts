@@ -537,11 +537,12 @@ describe("the live site's timer finishes a week (#758)", () => {
   });
 
   test("a week that throws is one alert, nothing kept of it, and is tried again until it stores", async () => {
-    const { t, season, ace, wednesdayEnds, row, points, alerts, runAt, over } = await live();
+    const { t, ace, wednesdayEnds, row, points, alerts, runAt, over } = await live();
     await over("wednesday");
-    const prices = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect());
+    // A data fault: squads with no Captain (a pick with no price left is sold at what was paid, #1191).
+    const captains = await t.run(async (ctx) => (await ctx.db.query("picks").collect()).filter((pick) => pick.captain));
     await t.run(async (ctx) => {
-      for (const { _id } of prices) await ctx.db.patch(_id, { fromGameweek: 99 });
+      for (const { _id } of captains) await ctx.db.patch(_id, { captain: false });
     });
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
@@ -549,7 +550,7 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect((await row()).counted).toBeUndefined();
     expect(await alerts()).toEqual([{ kind: "weekStuck", message: expect.stringContaining("LCK 2027 gameweek 1's points weren't stored, and the job tries again in a few minutes: ") }]);
     await t.run(async (ctx) => {
-      for (const { _id, fromGameweek } of prices) await ctx.db.patch(_id, { fromGameweek });
+      for (const { _id } of captains) await ctx.db.patch(_id, { captain: true });
     });
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
     expect(await points(ace)).toBe(40);

@@ -93,15 +93,17 @@ export function PageFrame({
   seriesLive?: boolean;
   children: ReactNode;
 }) {
-  const { signedOut, teamName, admin } = useSignIn();
+  const { signedIn, signedOut, teamName, hasTeam, admin } = useSignIn();
   // The server's name for the signed-in manager wins over the page's, which may be made up or not read yet.
   const shownAccount = signedOut ? null : teamName === undefined ? account : teamName;
+  // Signed in with no team: no name, and a Settings key in its place (#1170).
+  const noTeam = signedIn && hasTeam === false;
   return (
     <>
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>
         {WORDS.skip}
       </a>
-      <TopBar active={active} account={shownAccount} accountOn={accountOn} admin={admin} seriesLive={seriesLive} onLogIn={onLogIn} />
+      <TopBar active={active} account={shownAccount} accountOn={accountOn} noTeam={noTeam} admin={admin} seriesLive={seriesLive} onLogIn={onLogIn} />
       <OfflineLine />
       <div
         className={cx("page-frame", side !== undefined && "page-frame--two columns", wide && "page-frame--wide", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow", flush && "page-frame--flush")}

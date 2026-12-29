@@ -13,14 +13,17 @@ import { Settings } from "./index";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { accountOf, deleteRowsOf, refusedLine, savedOf, sentOf, zonesWith, type MySettings } from "./server";
 import { BROWSER, type Deleting } from "./settings";
-import { SAVE_FAILED, WORDS } from "./words";
+import { SAVE_FAILED, TAB_NAMES, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
-    return getFunctionName(query).endsWith(":hasTeam") ? true : server.mine;
+    const name = getFunctionName(query);
+    if (name.endsWith(":hasTeam")) return server.hasTeam;
+    if (name.endsWith(":mySignIn")) return { email: "jo@gmail.com", provider: "google" };
+    return server.hasTeam ? server.mine : null;
   },
   useMutation: () => async () => null,
 }));
@@ -81,7 +84,34 @@ beforeEach(() => {
   storage = keptStorage();
   stubStorage(storage as Storage);
   server.mine = MINE;
+  server.hasTeam = true;
   sheet.open = undefined;
+});
+
+describe("signed in with no team (Craig, 29 Dec 2026, #1170)", () => {
+  const jo = { ...NO_SIGN_IN, signedIn: true, teamName: null, hasTeam: false };
+
+  test("Settings is the Account part alone: the sign-in's email, Sign out and Delete account, with no tabs or download", async () => {
+    server.hasTeam = false;
+    const out = plain(await htmlAt(PATHS.settings, jo));
+    expectInOrder(out, ["Settings", "jo@gmail.com", "from Google", WORDS.signOut, WORDS.public, WORDS.deleteAccount]);
+    for (const gone of ["Log in", WORDS.favouriteTeam, WORDS.timeZone, TAB_NAMES.Display, TAB_NAMES.Emails, WORDS.download, "Baron Steal"]) expect(out).not.toContain(gone);
+  });
+
+  test("the top bar's Settings key opens it, where the team name would sit", async () => {
+    server.hasTeam = false;
+    const out = await htmlAt(PATHS.stats, jo);
+    expect(out).toMatch(/<a[^>]*class="top-bar__me"[^>]*href="\/settings"[^>]*>Settings<\/a>/);
+    expect(plain(out)).not.toContain("Log in");
+  });
+
+  test("its Delete sheet lists the sign-in and email alone, and the backups line", async () => {
+    server.hasTeam = false;
+    sheet.open = "account";
+    const out = plain(await htmlAt(PATHS.settings, jo));
+    expectInOrder(out, [WORDS.deleteTitle, WORDS.accountErased, WORDS.signInAndEmail, WORDS.backups, WORDS.back, WORDS.deleteAccount]);
+    for (const gone of [WORDS.teamAndSquad, WORDS.follows, WORDS.keepCopy]) expect(out).not.toContain(gone);
+  });
 });
 
 describe("the page on a deployment", () => {

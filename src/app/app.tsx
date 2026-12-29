@@ -45,7 +45,7 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
     await actions.signIn(provider, { redirectTo: here() });
   };
   const signedOut = !isLoading && !isAuthenticated;
-  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, admin, unfinished, forgetUnfinished: () => setUnfinished(null), backFromSignIn, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
+  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, ...(hasTeam !== undefined && { hasTeam }), admin, unfinished, forgetUnfinished: () => setUnfinished(null), backFromSignIn, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
 }
 
 /** The sim's moment for the cakes on every page, so a birthday follows the sim's week; the real time on the real site (spec/13, Birthday week). */

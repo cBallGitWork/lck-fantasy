@@ -1,6 +1,7 @@
 // The Leagues page's calls (spec/08): the signed-in manager's leagues in a season, and the private
 // league actions, each for the account's own entry there. Public, as the page calls them; who acts is
 // the sign-in's, never sent. Each action runs its own in privateLeagues.ts, its rules and checks.
+import { paginationOptsValidator, type PaginationResult } from "convex/server";
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { mutation, query, type QueryCtx } from "../_generated/server";
@@ -20,7 +21,7 @@ import {
   removeFromPrivateLeagueFor,
   renamePrivateLeagueFor,
 } from "./privateLeagues";
-import { builtTable, keptRow, leaguesWithSizes, membersOf } from "./rows";
+import { builtTable, keptRow, leaguesWithSizes, membersPageOf } from "./rows";
 import { tabKey } from "./tabs";
 import type { WrongCode } from "./wrongCodes";
 
@@ -112,20 +113,22 @@ export interface OffTable {
 }
 
 /**
- * The members of a private league with no row on its table on `split`'s tab, the season's when not given, by team name:
+ * One page of the members of a private league with no row on its table on `split`'s tab, the season's when not given:
  * every member before the table has its first counted gameweek, then only a manager new to the game whose first gameweek
- * hasn't counted. Read for the maker alone, so Remove a manager reaches them too (spec/08, Private leagues: the maker
- * removes a manager, with no condition); anyone else, or a league that isn't private, gets none.
+ * hasn't counted. A page at a time, so a league of thousands never asks one call for more reads than Convex allows
+ * (#1169); the page sorts them by team name. Read for the maker alone, so Remove a manager reaches them too (spec/08,
+ * Private leagues: the maker removes a manager, with no condition); anyone else, or a league that isn't private, gets none.
  */
 export const membersOffTable = query({
-  args: { ...seasonArgs, league: v.id("leagues"), split: v.optional(v.number()) },
-  handler: async (ctx, { league: leagueId, split, ...args }): Promise<OffTable[]> => {
+  args: { ...seasonArgs, league: v.id("leagues"), split: v.optional(v.number()), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { league: leagueId, split, paginationOpts, ...args }): Promise<PaginationResult<OffTable>> => {
     const mine = await myEntry(ctx, args);
     const league = await ctx.db.get(leagueId);
-    if (mine === null || league === null || league.kind !== "private" || league.maker !== mine.entry._id) return [];
+    if (mine === null || league === null || league.kind !== "private" || league.maker !== mine.entry._id) return { page: [], isDone: true, continueCursor: "" };
     const built = await builtTable(ctx, league._id, tabKey(split, undefined));
+    const members = await membersPageOf(ctx, league._id, paginationOpts);
     const off: OffTable[] = [];
-    for (const { entry: id } of await membersOf(ctx, league._id)) {
+    for (const { entry: id } of members.page) {
       if (id === mine.entry._id || (built !== null && (await keptRow(ctx, built, id)) !== null)) continue;
       const entry = await ctx.db.get(id);
       if (entry === null) throw new Error(`League ${league._id} holds entry ${id}, which isn't stored.`);
@@ -133,7 +136,7 @@ export const membersOffTable = query({
       if (manager === null) throw new Error(`Entry ${id}'s manager ${entry.manager} isn't stored.`);
       off.push({ entry: id, teamName: entry.teamName, country: manager.country });
     }
-    return off.sort((a, b) => a.teamName.localeCompare(b.teamName));
+    return { ...members, page: off };
   },
 });
 

@@ -281,7 +281,7 @@ async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   const series = (await weekSeries(ctx, row, next, codes)).map((one) => {
     const isReplaying = replaying.has(one._id);
     const teams = one.teams.map((team) => codes.get(team) ?? null);
-    const isFinal = !isReplaying && isFinalSeries({ ...one, listed: listingOf(listed, teams, one.startedAt) }, season.settings.settled, at);
+    const isFinal = !isReplaying && isFinalSeries({ ...one, listed: listingOf(listed, { ...one, teams }) }, season.settings.settled, at);
     return { ...one, teams, isReplaying, isFinal };
   });
   const nameOf = ({ teams, startedAt }: { teams: readonly (string | null)[]; startedAt: number }) =>

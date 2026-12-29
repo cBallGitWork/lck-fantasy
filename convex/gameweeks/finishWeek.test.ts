@@ -3,7 +3,7 @@ import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { asAdmin } from "../admin/access.setup";
 import { SIM_SETTING } from "../admin/clock";
-import { DRX, gameOnePlayer, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { keepFinishes, pastSeasonsOf } from "../leagues/seasonFinishes";
 import { signedInAs } from "../test.setup";
 import { LCK, TWO_SPLITS } from "../world/season.fixture";
@@ -463,6 +463,34 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect(await overall()).toEqual(table);
     await loadSecondSeries(t, TO_SUNDAY);
     await runAt(sundayEnds + SPEC_FINAL_AFTER_MS + MS_PER_HOUR);
+    expect(await points(ace)).toBe(88);
+    expect((await row()).state).toBe("final");
+  });
+
+  test("a 1-0 cut short, its listing moved two days on and games 2 and 3 played there, is one 1-2 series: nothing final before, then the week (#1171)", async () => {
+    const { t, season, ace, wednesdayEnds, sundayEnds, row, points, runAt, over } = await live();
+    const toFriday = TO_SUNDAY - 2 * MS_PER_DAY;
+    await t.run(async (ctx) => {
+      // The listings are looked up in the season of the games' year, which is the fixture's 2025.
+      await ctx.db.patch(season, { year: 2025 });
+      const sunday = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;
+      await ctx.db.patch(sunday._id, { bestOf: 3, wins: [1, 0] });
+    });
+    await over("wednesday");
+    await loadSecondSeries(t, toFriday, 1);
+    await runAt(wednesdayEnds + toFriday + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(40);
+    expect((await row()).state).toBe("live");
+    await loadSecondSeries(t, TO_SUNDAY, OE_FIXTURE_GAMES.length, 1);
+    await t.run(async (ctx) => {
+      const sunday = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;
+      await ctx.db.patch(sunday._id, { wins: [1, 2], state: "stopped" });
+    });
+    const stored = await t.run((ctx) => ctx.db.query("series").collect());
+    expect(stored.map(({ score }) => score)).toEqual([[1, 2], [1, 2]]);
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS - 1);
+    expect((await row()).state).toBe("live");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
     expect(await points(ace)).toBe(88);
     expect((await row()).state).toBe("final");
   });

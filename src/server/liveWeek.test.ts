@@ -107,6 +107,18 @@ describe("once its games are stored", () => {
     expect(week([notFinal(["T1", "T1"])], []).series[0]).toMatchObject({ state: "notFinal", bestOf: undefined });
   });
 
+  test("a 1-0 cut short and finished two days on is one series: game 1 counted once, before and after the rest are stored (#1171)", () => {
+    const later = T0 + 2 * MS_PER_DAY;
+    const moved = listed({ startsAt: later, over: true, wins: [2, 1] });
+    const live = [game("x1", "finished", reading(5, true)), game("x2", "finished", reading(4, true, later)), game("x3", "finished", reading(3, true, later))];
+    const cutShort = week([stored(["T1"], [5])], live, [moved]);
+    expect(cutShort.series).toMatchObject([{ id: "s1", score: [1, 2] }]);
+    expect(faker(cutShort)).toMatchObject({ points: 9, games: [{ points: 5 }, { points: 4 }, { points: 3 }] });
+    const all = week([{ ...stored(["T1", "GEN", "GEN"], [5, 4, 3]), endedAt: later + 2 * MS_PER_HOUR }], live, [moved]);
+    expect(all.series).toMatchObject([{ id: "s1", score: [1, 2] }]);
+    expect(faker(all)!.games.map(({ points }) => points)).toEqual([5, 4, 3]);
+  });
+
   test("the same two teams days apart are two series", () => {
     expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
   });

@@ -35,7 +35,8 @@ export interface StatsRow {
   name: string;
   team: string;
   role: PersonRole;
-  priceM: number;
+  /** None for one never priced, as a player signed mid-split before an admin prices him (#1201). */
+  priceM: number | null;
   /** The last move in m: above 0 a rise, below a fall, 0 none. */
   moveM: number;
   /** Null before any team has been held at a deadline. */
@@ -158,15 +159,15 @@ export function statsFromSearch(search: Record<string, unknown>, spans: readonly
 /** The rows a page holds. */
 const PAGE_SIZE = 20;
 
-/** Points and the lines divide by games under Per game; price, owned and games never do. */
+/** Points and the lines divide by games under Per game; price, owned and games never do. No price or owned yet sorts as 0. */
 function sortValue(row: StatsRow, key: SortKey, figures: Figures): number {
   const divide = (n: number) => (figures === PER_GAME ? perGameValue(n, row.games) : n);
   switch (key) {
     case "ownedPct":
-      return row.ownedPct ?? 0;
     case "priceM":
+      return row[key] ?? 0;
     case "games":
-      return row[key];
+      return row.games;
     case "points":
       return divide(row.points);
     case SERIES_SORT:
@@ -187,7 +188,7 @@ export function listRows(rows: readonly StatsRow[], view: StatsView): StatsRow[]
       (r) =>
         (view.tab === COACHES || view.role === ALL || r.role === view.role) &&
         (view.team === ALL || r.team === view.team) &&
-        (view.maxPrice === null || r.priceM <= view.maxPrice) &&
+        (view.maxPrice === null || (r.priceM !== null && r.priceM <= view.maxPrice)) &&
         r.name.toLowerCase().includes(find),
     )
     .sort(
@@ -215,4 +216,4 @@ export function pageLabel(total: number, page: number): string {
 export const teamChoices = (rows: readonly StatsRow[]) => [...new Set(rows.map((r) => r.team))].sort();
 
 /** Max price's choices: each price the list holds, highest first, as FPL's Max cost lists them. */
-export const priceChoices = (rows: readonly StatsRow[]) => [...new Set(rows.map((r) => r.priceM))].sort((a, b) => b - a);
+export const priceChoices = (rows: readonly StatsRow[]) => [...new Set(rows.flatMap((r) => r.priceM ?? []))].sort((a, b) => b - a);

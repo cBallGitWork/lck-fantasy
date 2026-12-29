@@ -22,7 +22,7 @@ export function statsRowsOf(season: SeasonStats, { tab, span }: Pick<StatsView, 
   const weeks = season.weeks.filter(({ gameweek }) => span === SEASON || span === spanOf(gameweek)).map(({ picks }) => new Map(picks.map((pick) => [pick.key, pick])));
   return season.picks
     .filter((pick) => (pick.role === "coach") === (tab !== PLAYERS))
-    .sort((a, b) => b.won - a.won)
+    .sort((a, b) => (b.won ?? 0) - (a.won ?? 0))
     .map((pick) => {
       const key = pickKey(pick);
       const played = weeks.flatMap((week) => week.get(key) ?? []);
@@ -33,7 +33,7 @@ export function statsRowsOf(season: SeasonStats, { tab, span }: Pick<StatsView, 
         name: pick.name,
         team: pick.teamId,
         role: RIFT_SLOT_OF[pick.role],
-        priceM: pick.won / WON_PER_M,
+        priceM: pick.won === null ? null : pick.won / WON_PER_M,
         moveM: pick.move / WON_PER_M,
         ownedPct: pick.owned === null ? null : Math.round(pick.owned * 100),
         points: total((one) => one.points),

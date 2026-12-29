@@ -2,9 +2,12 @@
 // seasonStats lists him at his last price, as left, while the front door's list still leaves him off.
 import { createElement } from "react";
 import { expect, test } from "vitest";
-import { api } from "../../convex/_generated/api";
+import { api, internal } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
+import { T1_SQUAD, world as stored } from "../../convex/gameweeks/pointsStore.fixture";
 import { season, world } from "../../convex/squads/weekStore.setup";
+import { playerKey } from "../../convex/squads/squad";
+import { priceRowsOf } from "../../convex/world/season";
 import { LCK } from "../../convex/world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
 import { PLAYERS } from "../screens/stats/stats";
@@ -13,7 +16,7 @@ import { PlayerCardPage } from "../screens/player-card";
 import { CARD_FROM_POINTS } from "../screens/player-card/fixtures";
 import { WORDS } from "../screens/player-card/words";
 import { html, plain } from "../testing/render";
-import { comingRowsOf, pickAt, playedRowsOf, teammatesOf, weekRowsOf } from "./card";
+import { comingRowsOf, headOf, pickAt, playedRowsOf, teammatesOf, weekRowsOf } from "./card";
 import type { ShownWeek } from "./liveWeek";
 
 const POINTS = 7;
@@ -63,11 +66,32 @@ test("one who has left has no series to come, no rows this week but his own, and
   expect(weekRowsOf(week, 2, mate, zone).rows.map(({ id }) => id)).toEqual([played.id, coming.id]);
   expect(comingRowsOf({ schedule, week, pick: faker, now }, zone)).toEqual([]);
   expect(weekRowsOf(week, 2, faker, zone)).toEqual({ rows: [], total: 0 });
-  const stored = [{ series: split1.id, gameweek: 1, startedAt: split1.startsAt, opponent: "KT", started: true, champions: ["Azir", "Orianna"], won: 1, points: POINTS }];
-  expect(playedRowsOf({ stored, schedule, week, pick: faker, coach: false }, zone).map(({ id, points }) => [id, points])).toEqual([[split1.id, POINTS]]);
+  const history = [{ series: split1.id, gameweek: 1, startedAt: split1.startsAt, opponent: "KT", started: true, champions: ["Azir", "Orianna"], won: 1, points: POINTS }];
+  expect(playedRowsOf({ stored: history, schedule, week, pick: faker, coach: false }, zone).map(({ id, points }) => [id, points])).toEqual([[split1.id, POINTS]]);
 
   // No Buy on his card from Stats; still Buy for one on sale.
   const keys = (left: boolean) => plain(html(createElement(PlayerCardPage, { card: CARD_FROM_POINTS, id: "faker", mine: false, left })));
   expect(keys(true)).not.toContain(WORDS.transferIn);
   expect(keys(false)).toContain(WORDS.transferIn);
+});
+
+test("a signing with a counted week and never a price has his card and his week's points, at no price, and stays off sale (#1201)", async () => {
+  const { t, season: seasonId, entry } = await stored();
+  await t.run(async (ctx) => {
+    for (const row of await priceRowsOf(ctx, seasonId)) if (row.handle === "LazyFeel") await ctx.db.delete(row._id);
+  });
+  await entry("Bea", T1_SQUAD);
+  const { tally } = await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: seasonId, gameweek: 1, cursor: null });
+  await t.mutation(internal.gameweeks.finishWeek.endWeek, { season: seasonId, gameweek: 1, counted: [], last: false, tally });
+
+  const stats = (await t.query(api.gameweeks.weekStats.seasonStats, LCK))!;
+  expect(stats.picks.find((pick) => pick.id === "LazyFeel")).toMatchObject({ teamId: "KRX", role: "bot", won: null, left: true });
+  const card = pickAt(stats, "lazyfeel", false);
+  expect(card?.id).toBe("LazyFeel");
+  expect(headOf(stats, card!).priceM).toBeNull();
+  const scored = stats.weeks[0]!.picks.find((pick) => pick.key === playerKey("LazyFeel"))!.points;
+  expect(scored).not.toBe(0);
+  const week1 = statsRowsOf(stats, { tab: PLAYERS, span: "week-1" }, new Set());
+  expect(week1.find((row) => row.id === "lazyfeel")).toMatchObject({ priceM: null, points: scored });
+  expect((await t.query(api.signIn.frontDoor.frontDoor, LCK))!.picks.map((pick) => pick.id)).not.toContain("LazyFeel");
 });

@@ -15,8 +15,12 @@ import { pageId, splitName, type ServerWeek } from "./week";
 /** The games of a series that count, as the season's data holds it (spec/05). */
 export const BEST_GAMES = SEASON_DATA.settings.scoring.series.bestGames;
 
-/** Won as m. */
-const inM = (won: number) => won / WON_PER_M;
+/** Won as m; none for none, as one never priced has (#1201). */
+function inM(won: number): number;
+function inM(won: number | null): number | null;
+function inM(won: number | null): number | null {
+  return won === null ? null : won / WON_PER_M;
+}
 
 /** The pick an address names: a player by his handle, `faker`; a coach by his team's code, `t1`. A card's address is
  *  for one or the other; Compare's (`coach` left out) for either, a player first. */
@@ -75,7 +79,8 @@ export interface CardHead {
   name: string;
   team: string;
   role: PersonRole;
-  priceM: number;
+  /** None for one never priced (#1201). */
+  priceM: number | null;
   moveM: number;
   ownedPct: number | null;
   ownedPlace: number | null;
@@ -133,7 +138,7 @@ export function headsById(stats: SeasonStats | null): ReadonlyMap<string, CardHe
 export function teammatesOf(stats: SeasonStats, team: string) {
   const seasons = seasonsOf(stats);
   return stats.picks
-    .filter((pick) => pick.teamId === team && pick.role !== "coach" && pick.left !== true)
+    .filter((pick): pick is StatsPick & { won: number } => pick.teamId === team && pick.role !== "coach" && pick.left !== true && pick.won !== null)
     .map((pick) => {
       const season = seasons.get(pickKey(pick));
       return { key: pickKey(pick), id: pageId(pick), role: RIFT_SLOT_OF[pick.role], name: pick.name, priceM: inM(pick.won), points: season && season.games > 0 ? season.points : null, ownedPct: ownedPctOf(pick) };
@@ -212,7 +217,7 @@ export function playedRowsOf(
     const team = listed.teams.find((code) => code !== one.opponent)!;
     const score = scoreFor(listed.teams, listed.score, team);
     const kda = storedKda(one, pick);
-    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? (one.started ? sum(score) : 0) : one.champions.length, priceM: one.won === null ? null : inM(one.won), points: one.points, ...(kda && { kda: kdaOver([kda]) }) }];
+    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? (one.started ? sum(score) : 0) : one.champions.length, priceM: inM(one.won), points: one.points, ...(kda && { kda: kdaOver([kda]) }) }];
   });
   const open = (week?.series ?? []).flatMap((one): PlayedRow[] => {
     const side = sideOf(one, pick, schedule.gameweek);

@@ -178,6 +178,37 @@ describe("a pick's season by series (#887)", () => {
     for (const row of benched) expect(row).toMatchObject({ champions: [], points: 0, opponent: row.team === "BRO" ? "KRX" : "BRO" });
   });
 
+  test("a player's series keeps each game's points and result and his K/D/A over it; a coach's and a benched player's none (#1021)", async () => {
+    const { t, store } = await managed();
+    await store();
+    const games = await t.run(async (ctx) => {
+      const clozer = (await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", "Clozer")).unique())!;
+      const rows = await ctx.db.query("gameStats").withIndex("by_player", (q) => q.eq("player", clozer._id)).collect();
+      return Promise.all(rows.map(async (row) => ({ ...row, gameNumber: (await ctx.db.get(row.game))!.gameNumber }))).then((all) => all.sort((a, b) => a.gameNumber - b.gameNumber));
+    });
+    const [clozer] = (await seriesOf(t, "player:Clozer"))!;
+    expect(clozer!.gamePoints).toHaveLength(clozer!.champions.length);
+    expect(clozer!.gamesWon).toHaveLength(clozer!.champions.length);
+    expect(clozer!.kda).toEqual([sum(games.map((one) => one.kills)), sum(games.map((one) => one.deaths)), sum(games.map((one) => one.assists))]);
+    // The best 2 games count.
+    expect(clozer!.points).toBe(sum([...clozer!.gamePoints!].sort((a, b) => b - a).slice(0, 2)));
+    const [coach] = (await seriesOf(t, "coach:BRO"))!;
+    expect([coach!.gamePoints, coach!.gamesWon, coach!.kda]).toEqual([undefined, undefined, undefined]);
+    const benched = await t.run(async (ctx) => (await ctx.db.query("seriesPoints").collect()).filter((row) => !row.started && row.key.startsWith("player:")));
+    for (const row of benched) expect([row.gamePoints, row.kda]).toEqual([undefined, undefined]);
+  });
+
+  test("a series stored before its game figures were gets them filled in, as storing it would have (#1021)", async () => {
+    const { t, store } = await managed();
+    await store();
+    const before = await seriesOf(t, "player:Clozer");
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("seriesPoints").collect()) await ctx.db.patch(row._id, { gamePoints: undefined, gamesWon: undefined, kda: undefined });
+    });
+    await t.action(internal.gameweeks.weekStats.fillSeriesPoints, {});
+    expect(await seriesOf(t, "player:Clozer")).toEqual(before);
+  });
+
   test("a corrected series replaces its figures; stored again unchanged, nothing is written", async () => {
     const { t, store } = await managed();
     await store();

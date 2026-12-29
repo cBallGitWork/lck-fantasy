@@ -4,6 +4,7 @@ import type { SeasonSchedule } from "../../convex/gameweeks/seasonSchedule";
 import type { PickSeriesPoints, SeasonStats, StatsPick } from "../../convex/gameweeks/weekStats";
 import { pickKey, type Pick } from "../../convex/squads/squad";
 import { WON_PER_M } from "../../shared/money";
+import { kdaText } from "../fixtures/games";
 import { REGION_SEASON, SEASON_DATA } from "../../shared/region";
 import { COACH_LINES, COACH_SERIES_LINES, momentIn, PLAYER_LINES, sum, type Score, type SeasonLine } from "../parts";
 import { RIFT_SLOT_OF, type PersonRole } from "../rift";
@@ -173,9 +174,15 @@ export interface PlayedRow {
   games: number;
   priceM: number | null;
   points: number;
+  /** A player's kills, deaths and assists over his games, `9/3/14`; none for a coach, a series he didn't play or one
+   *  stored before they were kept (#1021). */
+  kda?: string;
   /** Being played. */
   live?: boolean;
 }
+
+/** Kills, deaths and assists added over some games or series, as History shows them. */
+const kdaOver = (each: readonly (readonly number[])[]): string => kdaText([0, 1, 2].map((at) => sum(each.map((one) => one[at] ?? 0))) as [number, number, number]);
 
 /** Each series stored for him (`seasonSeries`), oldest first, then this week's not yet stored, his points so far at
  *  that week's price, tagged live only while it is played. A coach's games are the series', but a forfeit's: he
@@ -193,7 +200,7 @@ export function playedRowsOf(
     }
     const team = listed.teams.find((code) => code !== one.opponent)!;
     const score = scoreFor(listed.teams, listed.score, team);
-    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? (one.started ? sum(score) : 0) : one.champions.length, priceM: one.won === null ? null : inM(one.won), points: one.points }];
+    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? (one.started ? sum(score) : 0) : one.champions.length, priceM: one.won === null ? null : inM(one.won), points: one.points, ...(one.kda && { kda: kdaOver([one.kda]) }) }];
   });
   const open = (week?.series ?? []).flatMap((one): PlayedRow[] => {
     const side = sideOf(one, pick, schedule.gameweek);
@@ -201,9 +208,10 @@ export function playedRowsOf(
     const { team, his } = side;
     const score = scoreFor(one.teams, one.score, team);
     const forfeit = his?.games.length === 0;
+    const kdas = (his?.games ?? []).flatMap((game) => (game.player ? [game.player.kda] : []));
     return [{
       id: one.id, week: schedule.gameweek, day: dayOf(one.startedAt, zone), opponent: otherOf(one.teams, team), score,
-      games: coach && !forfeit ? sum(score) : (his?.games.length ?? 0), priceM: inM(wonIn(pick, schedule.gameweek)), points: his?.points ?? 0, ...(one.state === "live" && { live: true }),
+      games: coach && !forfeit ? sum(score) : (his?.games.length ?? 0), priceM: inM(wonIn(pick, schedule.gameweek)), points: his?.points ?? 0, ...(kdas.length > 0 && { kda: kdaOver(kdas) }), ...(one.state === "live" && { live: true }),
     }];
   });
   return [...rows, ...open];

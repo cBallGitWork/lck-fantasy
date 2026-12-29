@@ -8,14 +8,14 @@ import { expectInOrder, html, noop, text } from "../../testing/render";
 import { SignInProvider, NO_SIGN_IN } from "../../parts";
 import { PLAYERS, PART_SQUAD, RULES } from "./fixtures";
 import { bdd, faker, STATS } from "../../testing/serverWeek";
-import { autoFilled, EMPTY_SQUAD, guestPlayerOf, guestPlayersOf, pickOf, possible } from "./pick";
+import { autoFilled, bankOf, EMPTY_SQUAD, fittedOnLanding, guestPlayerOf, guestPlayersOf, pickOf, possible } from "./pick";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { MADE_UP } from "./index";
 import { listed } from "../../rift";
 import { factsOf } from "./PlayerList";
 import { newTeamRefusedLine, refusedLine, savedOrRefused } from "./save";
-import { teamOption } from "./SignUp";
-import { CHECK_SQUAD, DISCORD_UNFINISHED, NEW_TEAM_REFUSED } from "./words";
+import { firstSignUpStep, teamOption } from "./SignUp";
+import { CHECK_SQUAD, DISCORD_UNFINISHED, NEW_TEAM_REFUSED, stepOf } from "./words";
 
 const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
 
@@ -126,6 +126,34 @@ describe("Log in", () => {
     expectInOrder(out, ["Log in", "GContinue with Google", "DContinue with Discord", "No password is stored.", "Privacy ›", "Terms ›"]);
     expect(out).not.toContain("1 of 2");
     expect(out).not.toContain("is kept while you sign up");
+  });
+});
+
+// spec/09: "Sign-up is asked on Save, once all 9 are picked and the squad is valid"; over the budget, "Save team stays off
+// and the bar says by how much ... until a swap" (#1154).
+describe("back from Save team's sign-in", () => {
+  const full = autoFilled(EMPTY_SQUAD, PLAYERS, RULES, () => 0.5);
+  const spent = RULES.budget! - bankOf(full, PLAYERS, RULES.budget)!;
+  const back = (rules: FrontDoorProps["rules"]) => text(<FrontDoor {...props} players={PLAYERS} rules={rules} initialSquad={full} signIn={{ ...NO_SIGN_IN, signedIn: true }} signingUp />);
+
+  test("a nine that fits opens step 2 by itself", () => {
+    expect(back(RULES)).toContain(stepOf(2));
+  });
+
+  test("a nine ₩0.3m over opens nothing", () => {
+    expect(back({ ...RULES, budget: spent - 300_000 })).not.toContain(stepOf(2));
+  });
+
+  test("over as he lands, the swap that makes it fit still opens nothing: Save team does", () => {
+    const landed = fittedOnLanding(null, true, false);
+    expect(landed).toBe(false);
+    expect(fittedOnLanding(landed, true, true)).toBe(false);
+    expect(firstSignUpStep(true)).toBe(2);
+  });
+
+  test("fitting as he lands is kept; an ordinary visit settles nothing", () => {
+    expect(fittedOnLanding(fittedOnLanding(null, true, true), true, false)).toBe(true);
+    expect(fittedOnLanding(null, false, true)).toBeNull();
   });
 });
 

@@ -27,7 +27,7 @@ import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND } from "../../s
 import { zoneDate } from "../../shared/zone";
 import { pressArg } from "./entryGameweeks";
 import { listedInWeek, listingOf, unplayed } from "./listedSeries";
-import { deadlinePassed, endOf, gameweekIn, gameweekOf, gameweeksOf } from "./gameweek";
+import { deadlinePassed, endOf, gameweekIn, gameweekOf, gameweeksOf, stagesToLoad } from "./gameweek";
 import { everyPage, weekSeries } from "./pointsStore";
 import { addTallies, figuresOf, keepFigures, weekTally, type TallyPage } from "./weekFigures";
 
@@ -176,11 +176,11 @@ export const tablesKept = internalMutation({
 });
 
 /** Sets a gameweek live, and says what its points are to count; null with nothing new. It waits for its
- *  deadline's price move, which fixes a split's kept teams (#768), until the next deadline, when that can no longer run. */
+ *  deadline's price move, which fixes a split's kept teams (#768), until the next deadline, when that can no longer run, or one that moves later (#1198). */
 export const startWeek = internalMutation({
   args: weekArgs,
   handler: async (ctx, week): Promise<Step | null> => {
-    const { row, next, at, counted, last, waiting, competition, season } = await standing(ctx, week);
+    const { row, next, at, counted, last, waiting, competition, season, movesLater } = await standing(ctx, week);
     if (!isOpen(row, at)) return row.tablesDue === true ? "tables" : null;
     if (row.state === "toCome") await ctx.db.patch(row._id, { state: "live" });
     const name = `${competition.name} ${season.year} gameweek ${row.number}`;
@@ -196,7 +196,7 @@ export const startWeek = internalMutation({
       const message = `${name} should be over but isn't final: it ${what}. Its auto-subs wait until then.`;
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
-    if (!deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
+    if (!movesLater && !deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
     if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null && isLastSplit(competition, season, row.split) };
     if ((await figuresOf(ctx, week)) === null) return "figures";
     if (row.tablesDue === true) return "tables";
@@ -290,7 +290,7 @@ async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   // The sim holds its whole season's series, those still to come with them; the live site knows of one to come only from the league page.
   const allKnown = isSim() || listed.length > 0 || at >= row.deadline + WEEK_MS;
   const counted: Counted = series.filter((one) => one.isFinal).map(({ _id, version = 0 }) => ({ series: _id, version }));
-  return { season, competition, row, next, at, counted, last: allKnown && counted.length > 0 && waiting.length === 0, waiting };
+  return { season, competition, row, next, at, counted, last: allKnown && counted.length > 0 && waiting.length === 0, waiting, movesLater: stagesToLoad(season, gameweeks, row).length > 0 };
 }
 
 /** Whether two storings count the same series at the same versions, in any order. */

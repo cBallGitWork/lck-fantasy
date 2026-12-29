@@ -3,8 +3,7 @@
 // move each pick once at most; the new prices are stored from the next gameweek, for its transfers.
 // Form goes through the split's line from its first prices, stored with the season. The move is an
 // action: form is read one gameweek a query and demand one page of managers a query, so each stays
-// inside Convex's per-function read limits however late the season; one mutation then stores it whole.
-import { paginationOptsValidator, type PaginationResult } from "convex/server";
+// inside Convex's per-function read limits however late the season (demand in priceDemand.ts); one mutation then stores it whole.
 import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
@@ -13,20 +12,16 @@ import { hasOpenAlert, raiseAlert } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
 import { testManagersDue } from "../admin/testManagerDeadline";
 import { errorText } from "../helpers";
-import { sum } from "../../shared/sum";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
-import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek, splitStart } from "../gameweeks/gameweek";
+import { alertStagesToLoad } from "../gameweeks/stagesToLoadAlert";
+import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek, stagesToLoad } from "../gameweeks/gameweek";
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
-import { everyPage, gameweekSeriesPoints } from "../gameweeks/pointsStore";
+import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { academyOf, onSaleRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
 import { moveSettingsOut } from "../world/gameweekSettings";
 import { teamCodesOf } from "../world/teams";
+import { deadlineArgs, demandArg, demandOf, type Deadline, type Demand } from "./priceDemand";
 import { nextPrices, type PriceWeek } from "./prices";
-import { latestPicks } from "./storedWeek";
-
-/** A season's gameweek, whose deadline's move is meant. */
-const deadlineArgs = { season: v.id("seasons"), gameweek: v.number() };
-type Deadline = { season: Id<"seasons">; gameweek: number };
 
 /** What a run books once its move is stored: the deadlines still to move, then what is left of the sim's press. */
 const nextRunArg = v.object({ gameweeks: v.array(v.number()), then: v.optional(pressArg) });
@@ -35,12 +30,6 @@ const nextRunArg = v.object({ gameweeks: v.array(v.number()), then: v.optional(p
  *  played the week before (spec/02: form moves only a pick who played that gameweek). */
 const formArg = v.array(v.object({ key: v.string(), weekSeriesPoints: v.array(v.array(v.number())), playedLastWeek: v.boolean() }));
 type Form = Infer<typeof formArg>;
-
-/** Managers with a saved squad at the deadline (spec/02's "managers"), and each pick's owners and its
- *  transfers in less out since the last deadline. */
-const demandArg = v.object({ managers: v.number(), picks: v.array(v.object({ key: v.string(), owners: v.number(), netTransfers: v.number() })) });
-type Demand = Infer<typeof demandArg>;
-type PickDemand = Demand["picks"][number];
 
 /**
  * At each of `gameweeks`' deadlines in turn, the first now and each next in its own run once the one
@@ -74,14 +63,16 @@ export const movePrices = internalAction({
  *  make that week, once (#890). The sim's presses do both themselves, so it does nothing there. */
 export const moveDuePrices = internalMutation({ args: {}, handler: async (ctx) => (isSim() ? undefined : bookDueMoves(ctx)) });
 
-/** `moveDuePrices`' run: it reads gameweek rows only, never the settings each keeps (#888). */
+/** `moveDuePrices`' run: it reads gameweek rows only, never the settings each keeps (#888). A split's last stored week
+ *  with a stage still to load is alerted on and moves once the next week is stored (#1198). */
 export async function bookDueMoves(ctx: MutationCtx) {
   const at = await now(ctx);
   for (const season of await ctx.db.query("seasons").collect()) {
     const gameweeks = await gameweeksOf(ctx, season._id);
     await moveSettingsOut(ctx, gameweeks);
+    await alertStagesToLoad(ctx, season, gameweeks, at);
     const due = gameweeks.filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
-    if (due === undefined) continue;
+    if (due === undefined || stagesToLoad(season, gameweeks, due).length > 0) continue;
     if ((await moveRun(ctx, season._id, due.number)) === null) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
     else if (await testManagersDue(ctx, season._id, gameweeks, at)) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id });
   }
@@ -187,15 +178,18 @@ type MovingMarket = NonNullable<Awaited<ReturnType<typeof movingMarket>>>;
  *  the split's price line; null at a deadline that moves none. */
 async function movingMarket(ctx: QueryCtx, current: Doc<"gameweeks">) {
   const { season: seasonId, number: gameweek, split } = current;
+  const season = (await ctx.db.get(seasonId))!;
+  const gameweeks = await gameweeksOf(ctx, seasonId);
+  // Its split isn't over, so it waits for the next week, never stored as moving none (#1198).
+  if (stagesToLoad(season, gameweeks, current).length > 0) throw new Error(`Gameweek ${gameweek}'s move waits for the next week to be stored.`);
   const next = await nextGameweek(ctx, current);
   const opensSplit = (await findGameweek(ctx, seasonId, gameweek - 1))?.split !== split;
   if (opensSplit || next?.split !== split) return null;
 
   const stored = await priceRowsOf(ctx, seasonId);
-  const rows = onSaleRows(stored, await gameweeksOf(ctx, seasonId), gameweek);
+  const rows = onSaleRows(stored, gameweeks, gameweek);
   // A player signed mid-split, priced from the next gameweek, has no price to move (spec/02, First prices).
   if (stored.some((row) => row.fromGameweek === gameweek + 1 && rows.has(pricedPickKey(row)))) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
-  const season = (await ctx.db.get(seasonId))!;
   const priceLine = season.priceLines?.find((one) => one.split === split);
   if (priceLine === undefined) throw new Error(`Season ${seasonId} has no price line for split ${split}: form has nothing to be priced on.`);
   return { season, rows, priceLine };
@@ -252,48 +246,3 @@ export const weekForm = internalQuery({
   },
 });
 
-/** The deadline's demand, every page of its managers added up. */
-async function demandOf(ctx: ActionCtx, deadline: Deadline): Promise<Demand> {
-  const pages = await everyPage((paginationOpts): Promise<DemandPage> => ctx.runQuery(internal.squads.priceMoveStore.demandPage, { ...deadline, paginationOpts }));
-  return { managers: sum(pages.map((page) => page.managers)), picks: addedUp(pages.flatMap((page) => page.picks)) };
-}
-
-/** Each pick's counts in one row. */
-function addedUp(counts: readonly PickDemand[]): PickDemand[] {
-  const picks = new Map<string, PickDemand>();
-  for (const { key, owners, netTransfers } of counts) {
-    const held = picks.get(key) ?? { key, owners: 0, netTransfers: 0 };
-    picks.set(key, { key, owners: held.owners + owners, netTransfers: held.netTransfers + netTransfers });
-  }
-  return [...picks.values()];
-}
-
-type DemandPage = Demand & Pick<PaginationResult<unknown>, "continueCursor" | "isDone">;
-
-/** The demand of one page of the season's entries; a squad first saved this gameweek counts only as
- *  owners. One last saved before it stood at the deadline before too, so it is read once. */
-export const demandPage = internalQuery({
-  args: { ...deadlineArgs, paginationOpts: paginationOptsValidator },
-  handler: async (ctx, { season, gameweek, paginationOpts }): Promise<DemandPage> => {
-    const from = splitStart(await gameweeksOf(ctx, season), gameweek);
-    const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", season)).paginate(paginationOpts);
-    const counts: PickDemand[] = [];
-    let managers = 0;
-    for (const entry of entries.page) {
-      const squad = await squadAt(ctx, entry._id, gameweek, from);
-      if (squad === null) continue;
-      managers++;
-      const before = squad.savedFor < gameweek ? squad : await squadAt(ctx, entry._id, gameweek - 1, from);
-      for (const key of squad.keys) counts.push({ key, owners: 1, netTransfers: before === null || before.keys.has(key) ? 0 : 1 });
-      for (const key of before?.keys ?? []) if (!squad.keys.has(key)) counts.push({ key, owners: 0, netTransfers: -1 });
-    }
-    return { managers, picks: addedUp(counts), continueCursor: entries.continueCursor, isDone: entries.isDone };
-  },
-});
-
-/** An entry's squad as it stood at `gameweek`'s deadline, by `pickKey`, and the gameweek it was saved for; null
- *  with none since `from`, the split's first gameweek. */
-async function squadAt(ctx: QueryCtx, entry: Id<"entries">, gameweek: number, from: number): Promise<{ keys: Set<string>; savedFor: number } | null> {
-  const picks = await latestPicks(ctx, entry, gameweek, from);
-  return picks && { keys: new Set(picks.map(pricedPickKey)), savedFor: picks[0]!.gameweek };
-}

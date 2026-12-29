@@ -33,7 +33,7 @@ const shown = async ({ myWeek }: World) => {
 };
 /** A gameweek's owners and net transfers, as its price move reads them. */
 const demand = async ({ t, seasonId }: World, gameweek: number) => {
-  const page = await t.query(internal.squads.priceMoveStore.demandPage, { season: seasonId, gameweek, paginationOpts: { cursor: null, numItems: 10 } });
+  const page = await t.query(internal.squads.priceDemand.demandPage, { season: seasonId, gameweek, paginationOpts: { cursor: null, numItems: 10 } });
   return new Map(page.picks.map(({ key, owners, netTransfers }) => [key, { owners, netTransfers }]));
 };
 /** The manager's row for a gameweek once its points are stored. */

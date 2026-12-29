@@ -30,6 +30,7 @@ export function PlayerCardPage({
   account = SIGNED_IN,
   mine = inMadeUpSquad(id),
   starter = true,
+  left = false,
 }: {
   card?: PlayerCardData;
   initialTab?: CardTab;
@@ -47,6 +48,8 @@ export function PlayerCardPage({
   mine?: boolean;
   /** In his starting five, so he can be Captain (spec/04). */
   starter?: boolean;
+  /** Off sale, as he has left (#1157): no Buy, as there is nobody to buy (#1200). */
+  left?: boolean;
 }) {
   const back = useBackToOpener();
   const navigate = useNavigate();
@@ -54,7 +57,9 @@ export function PlayerCardPage({
   // From Pick your squad he is never one of your nine: a new split's nine is picked there, whoever the last one held.
   const sells = openedFrom === undefined && mine;
   const transfer =
-    openedFrom === undefined || openedFrom === "createTeam" ? { mine: sells, onTransfer: () => void navigate({ href: sells ? goes.transferOut : goes.transferIn }) } : undefined;
+    (openedFrom === undefined || openedFrom === "createTeam") && (sells || !left)
+      ? { mine: sells, onTransfer: () => void navigate({ href: sells ? goes.transferOut : goes.transferIn }) }
+      : undefined;
   const actions =
     openedFrom === "pickTeam"
       ? {

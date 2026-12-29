@@ -16,6 +16,7 @@ import type { WriteRefusal } from "../signIn/writeLimits";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { deleteRowsOf, eraseAccount, eraseEntry } from "./deleting";
+import { dataOf } from "./download";
 
 /** Why a Save was refused, for the page to say: nobody signed in or no team in the season, a team name sign-up
  *  wouldn't take, a zone that doesn't exist, a favourite team or country past its lock, or the write limit. */
@@ -119,6 +120,18 @@ export const mySignIn = query({
     const manager = await managerOf(ctx, account);
     const teamElsewhere = manager !== null && (await entriesOf(ctx, manager)).length > 0;
     return { ...(await signInOf(ctx, account)), teamElsewhere };
+  },
+});
+
+/** Download my data: the signed-in manager's six parts, every region's teams in them (./download.ts). Null when
+ *  nobody is signed in or they have never signed up. */
+export const myData = query({
+  args: {},
+  handler: async (ctx) => {
+    const account = await signedInAccount(ctx);
+    if (account === null) return null;
+    const manager = await managerOf(ctx, account);
+    return manager === null ? null : dataOf(ctx, manager, await signInOf(ctx, account));
   },
 });
 

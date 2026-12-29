@@ -55,6 +55,8 @@ export const WORDS = {
   leagueGoes: "Deleted. Nobody else is in it.",
   /** When a delete fails: nothing is deleted. */
   deleteFailed: "Couldn't delete. Try again.",
+  /** When Download my data fails: no file is saved. */
+  downloadFailed: "Couldn't download. Try again.",
 } as const;
 
 export const TAB_NAMES: Record<SettingsTab, string> = {

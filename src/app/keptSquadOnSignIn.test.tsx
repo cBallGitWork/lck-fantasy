@@ -61,10 +61,16 @@ test("logging in from Points to an account with a team drops the kept squad and 
   expect(browser.getItem(INVITE_KEY)).toBeNull();
 });
 
-test("with a new split's team still to pick, the squad started for it is kept", () => {
-  server.week = { ...WEEK, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensSplit: true } };
+test("with a new split's team still to pick, its picking open, the squad started for it is kept", () => {
+  server.week = { ...WEEK, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensAt: null, opensSplit: true } };
   openOnPoints(true);
   expect(browser.getItem(GUEST_SQUAD_KEY)).not.toBeNull();
+});
+
+test("a new split whose picking hasn't opened yet drops it, as the pick-a-team page wants no new team yet", () => {
+  server.week = { ...WEEK, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensAt: Date.UTC(2027, 0, 14), opensSplit: true } };
+  openOnPoints(true);
+  expect(browser.getItem(GUEST_SQUAD_KEY)).toBeNull();
 });
 
 test("until the week has loaded, nothing is dropped", () => {

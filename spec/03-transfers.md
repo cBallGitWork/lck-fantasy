@@ -89,6 +89,9 @@ Craig, 13 Nov 2026:
   and when transfers open, once the date is known. Pick Team has no Rift view then. The picture is
   `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
 - A new manager can't pick a team in the break; they see the same date (Craig, 25 Dec 2026).
+- Nor in the split's last days, from its last deadline until its last series finishes: the landing
+  page stays as normal, and `Pick your squad` shows `Sign-up is shut` and `Picking opens 15 Jul`,
+  the next split's own date; from the last result the break's page takes over (Craig, 29 Dec 2026).
 - Transfers reopen 2 weeks before Split 2's first deadline, unlimited and free. Example: Split 2's
   first series is Wednesday 17:00 KST, so the deadline is 16:45; transfers open at 16:45 two
   Wednesdays before. Two weeks by the calendar, at the same local clock time, even across a clock

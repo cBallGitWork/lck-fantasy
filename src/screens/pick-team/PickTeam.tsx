@@ -8,7 +8,7 @@ import type { ViewProps } from "./format";
 import { canSave, changeCount, pickNews, pickReducer, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PlayerCard, PlayerFoot } from "./PlayerCard";
 import { Bench, Starters } from "./slots";
-import { changes as changesWord, WORDS } from "./words";
+import { changes as changesWord, opensOn, WORDS } from "./words";
 import "./pick-team.css";
 
 /** Draws the tapped player's card with his last 3 series, where they are read as he is tapped. */
@@ -20,7 +20,7 @@ type WithSeries = (player: PickPlayer, draw: (last3: PickStats["last3"]) => Reac
  * starters on the Rift with the bench beside it, laid out as Points, in Slots view the seven in one row with the bench as two thin
  * rows; under either the week's series a column a day; at the right the tapped player's short card and the two
  * buffs; and the save bar pinned to the window's foot. On a phone the slots are short rows and the tapped player
- * has a row in the foot. Once the week's deadline has passed, `locked`, Save is off.
+ * has a row in the foot. Once the week's deadline has passed, `locked`, Save is off; till a new split's transfers open, `shutTill`, it says when.
  */
 export function PickTeamView({ data, state, dispatch, locked = false, refused, withSeries = (_, draw) => draw(undefined) }: ViewProps & { locked?: boolean; refused?: string; withSeries?: WithSeries }) {
   const selected = state.selected ? data.players[state.selected] : undefined;
@@ -86,7 +86,7 @@ function SaveRow({ data, state, dispatch, locked, refused }: ViewProps & { locke
       }
     >
       {/* `No changes` already leads the bar, so the disabled key's own reason stays empty. */}
-      <MainAction wide tall sends disabledReason={locked ? WORDS.locked : changes === 0 || state.saving ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
+      <MainAction wide tall sends disabledReason={data.shutTill !== undefined ? opensOn(data.shutTill) : locked ? WORDS.locked : changes === 0 || state.saving ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
         {WORDS.save}
       </MainAction>
     </SaveBar>
@@ -154,17 +154,21 @@ export function PickTeamPage({
     dispatch({ type: "save" });
     announce(SAVED_NEWS);
   };
+  // Till the next split's transfers open, its wiped team can be looked at but not changed (spec/03, Between the splits).
+  const shut = data.shutTill !== undefined;
   const send = (action: PickAction) => {
-    if (action.type === "save" && (passed || state.saving)) return;
+    if (action.type === "save" && (passed || shut || state.saving)) return;
     if (action.type === "save" && canSave(state) && onSave) return void store(onSave(state.draft));
+    const next = reduce(state, action);
+    if (shut && (action.type === "askBuff" || next.draft !== state.draft)) return;
     if (action.type === "view") onView?.(action.view);
-    const news = pickNews(action, state, reduce(state, action), (id) => playerOf(id).name);
+    const news = pickNews(action, state, next, (id) => playerOf(id).name);
     if (news) announce(news);
     dispatch(action);
   };
   return (
     <>
-      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} refused={refused?.draft === state.draft ? refused.why : undefined} withSeries={withSeries} />
+      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed || shut} refused={refused?.draft === state.draft ? refused.why : undefined} withSeries={withSeries} />
       <LeaveGuard unsaved={canSave(state) && !keptForLogIn} />
     </>
   );

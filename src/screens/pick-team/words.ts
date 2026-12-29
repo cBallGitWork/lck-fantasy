@@ -4,6 +4,10 @@ import { CARD_WORDS, HEADS, askBuff, plural, SAVED_NEWS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { SQUAD_WORDS } from "../../rift";
 
+/** Save's reason and a refusal while the next split's transfers are shut: `Transfers open 15 Jul 8:45am`, as Transfers says it. */
+export { notSavedTill } from "../pick-team-signed-out/words";
+export { opensOn } from "../transfers/words";
+
 export const WORDS = {
   title: SCREEN_NAME.pickTeam,
   /** The seven slots' name for a screen reader: they have no title. */

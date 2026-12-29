@@ -8,7 +8,7 @@ import { NO_FILTERS } from "./transfers/list";
 import { CARD_FROM_PICK_TEAM } from "./player-card/fixtures";
 import { PlayerCard } from "./player-card/PlayerCard";
 import { PlayerCardPage } from "./player-card";
-import { MANAGER } from "../fixtures/week3";
+import { SAMPLE_MANAGER } from "../fixtures/week3";
 import { SEASON_PLAYERS, SPANS, STATS_DUE, CAPTAINS_WEEK3 } from "./stats/fixtures";
 import { START_VIEW } from "./stats/stats";
 import { StatsPage } from "./stats/StatsPage";
@@ -60,7 +60,7 @@ test("an LCK list has no flag and no gap: Faker's row starts at his name", () =>
 });
 
 const stats = (rows: typeof SEASON_PLAYERS) =>
-  html(<StatsPage account={MANAGER.team} view={START_VIEW} rows={rows} spans={SPANS} due={STATS_DUE} captains={CAPTAINS_WEEK3} onChange={noop} />);
+  html(<StatsPage account={SAMPLE_MANAGER.team} view={START_VIEW} rows={rows} spans={SPANS} due={STATS_DUE} captains={CAPTAINS_WEEK3} onChange={noop} />);
 
 test("Stats' table shows Caps's flag first in his name, and none for Faker", () => {
   const [first, ...rest] = SEASON_PLAYERS;

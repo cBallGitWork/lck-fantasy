@@ -188,15 +188,16 @@ async function movingMarket(ctx: QueryCtx, current: Doc<"gameweeks">) {
 
   const stored = await priceRowsOf(ctx, seasonId);
   const rows = onSaleRows(stored, gameweeks, gameweek);
-  // A player signed mid-split, priced from the next gameweek, has no price to move (spec/02, First prices).
-  if (stored.some((row) => row.fromGameweek === gameweek + 1 && rows.has(pricedPickKey(row)))) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
+  // A row the file already holds from the next gameweek, such as a new role, stands: no moved row on
+  // top of it (spec/02, First prices; #1263). A second run is caught by its stored run, never here.
+  const fileRowNext = new Set(stored.filter((row) => row.fromGameweek === gameweek + 1).map(pricedPickKey));
   const priceLine = season.priceLines?.find((one) => one.split === split);
   if (priceLine === undefined) throw new Error(`Season ${seasonId} has no price line for split ${split}: form has nothing to be priced on.`);
-  return { season, rows, priceLine };
+  return { season, rows, priceLine, fileRowNext };
 }
 
 /** The moved prices stored from the gameweek after `gameweek`; how many there were. */
-async function storePrices(ctx: MutationCtx, gameweek: number, { season, rows, priceLine }: MovingMarket, form: Form, { managers, picks }: Demand): Promise<number> {
+async function storePrices(ctx: MutationCtx, gameweek: number, { season, rows, priceLine, fileRowNext }: MovingMarket, form: Form, { managers, picks }: Demand): Promise<number> {
   const shareOf = new Map(priceLine.teamShares.map(({ team, share }) => [team, share]));
   const formOfPick = new Map(form.map((pick) => [pick.key, pick]));
   const demandFor = new Map(picks.map((pick) => [pick.key, pick]));
@@ -212,7 +213,7 @@ async function storePrices(ctx: MutationCtx, gameweek: number, { season, rows, p
   let moved = 0;
   for (const [key, won] of nextPrices(weeks, managers, priceLine.line, season.settings.prices)) {
     const row = rows.get(key)!;
-    if (won === row.won) continue;
+    if (won === row.won || fileRowNext.has(key)) continue;
     await ctx.db.insert("prices", { season: season._id, fromGameweek: gameweek + 1, ...pricedPickOf(pickOfPrice(row)), won, ...academyOf(row), setBy: "move" });
     moved++;
   }

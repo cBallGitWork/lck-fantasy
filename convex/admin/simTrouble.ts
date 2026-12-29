@@ -23,16 +23,14 @@ export interface SimTroublePlan {
   note?: string;
   lateStats: { game: string; at: string };
   corrected: { game: string; player: string; assists: number; at: string };
-  remade: { game: string };
+  remade: { game: string; gapMinutes: number };
   moved: { game: string; days: number; at: string };
   playerMoves: { moves: { handle: string; team: string }[]; at: string };
   feedDrop: { game: string };
 }
 
-/** How long before the replay a remade game ends: the gap between two of a series' games. */
-const REMAKE_GAP_MS = 10 * MS_PER_MINUTE;
 /** What a remade game's id adds to the id of the game replayed after it. */
-const REMADE_ID = "-remade";
+export const REMADE_ID = "-remade";
 
 const trouble = v.object(simTroubleFields);
 export type Trouble = Infer<typeof trouble>;
@@ -63,7 +61,7 @@ export function withTrouble(plan: SimTroublePlan, rows: readonly OeRow[], pages:
     troubles.push({ label: `lateStats ${lateStats.game}`, at: Date.parse(lateStats.at), page: { gameId: lateStats.game, key, payload: left.get(key) } });
     left.delete(key);
   }
-  if (has(remade.game)) sent.push(...remadeRows(games.get(remade.game)!));
+  if (has(remade.game)) sent.push(...remadeRows(games.get(remade.game)!, remade.gapMinutes));
   if (has(moved.game)) {
     const shift = moved.days * MS_PER_DAY;
     const series = seriesRows(games, moved.game).map((row) => ({ ...row, date: oeDate(rowStart(row) + shift) }));
@@ -74,11 +72,12 @@ export function withTrouble(plan: SimTroublePlan, rows: readonly OeRow[], pages:
   return { rows: sent, pages: left, troubles };
 }
 
-/** A remade game: the game itself played once more just before it, under an id of its own, so the grouping
- *  takes the later as the remake's replay and the first scores for nobody (spec/11, Live). */
-function remadeRows(rows: readonly OeRow[]): OeRow[] {
+/** A remade game: the game itself played once more just before it, ending `gapMinutes` before it starts, under an
+ *  id of its own, so the grouping takes the later as the remake's replay and the first scores for nobody (spec/11,
+ *  Live). */
+function remadeRows(rows: readonly OeRow[], gapMinutes: number): OeRow[] {
   const [first] = rows;
-  const ends = rowStart(first!) - REMAKE_GAP_MS;
+  const ends = rowStart(first!) - gapMinutes * MS_PER_MINUTE;
   const date = oeDate(ends - Number(first!.gamelength) * MS_PER_SECOND);
   return rows.map((row) => ({ ...row, gameid: `${row.gameid}${REMADE_ID}`, date }));
 }

@@ -19,6 +19,7 @@ import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
 import { oeGames } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { simLoadSteps } from "./simLoad";
+import { REMADE_ID } from "./simTrouble";
 import { LIMITLESS } from "../world/season.fixture";
 import { isFinalSeries } from "../world/series";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
@@ -376,7 +377,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         now: (await ctx.db.query("simClock").unique())!.now,
         series: await ctx.db.query("series").collect(),
         // A game in a series: the feed trouble's remade game has no Leaguepedia page.
-        stats: (await ctx.db.query("gameStats").collect()).filter((row) => row.raw.gameid !== `${SIM_PLAN.feedTrouble.remade.game}-remade`),
+        stats: (await ctx.db.query("gameStats").collect()).filter((row) => row.raw.gameid !== `${SIM_PLAN.feedTrouble.remade.game}${REMADE_ID}`),
         gameweeks: await ctx.db.query("gameweeks").collect(),
         points: await ctx.db.query("entryGameweeks").collect(),
         figures: await ctx.db.query("weekFigures").collect(),
@@ -416,7 +417,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
       // remade game (simTrouble.ts), and DK v Gen.G on 1 August 2026's game 2, with no game 1 (#768). Play to
       // end replays nothing, so no feed drops. No test manager was refused, and no point differs.
       expect(alerts).toEqual([
-        { kind: "unplacedGame", names: [`${SIM_PLAN.feedTrouble.remade.game}-remade`] },
+        { kind: "unplacedGame", names: [`${SIM_PLAN.feedTrouble.remade.game}${REMADE_ID}`] },
         { kind: "unplacedGame", names: ["LOLTMNT02_444730"] },
       ]);
 

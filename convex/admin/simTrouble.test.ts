@@ -15,7 +15,7 @@ import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { asAdmin } from "./access.setup";
 import { SIM_SETTING } from "./clock";
 import { simLoadSteps } from "./simLoad";
-import { withTrouble } from "./simTrouble";
+import { REMADE_ID, withTrouble } from "./simTrouble";
 import { MS_PER_DAY } from "../../shared/time";
 
 const PLAN = SIM_PLAN.feedTrouble;
@@ -44,7 +44,7 @@ describe("the sim's feed trouble plan (spec/15, Feed trouble)", () => {
 
   test("throws every trouble spec/15 lists at the 2026 snapshot", () => {
     expect(labels.sort()).toEqual(["corrected", "feedDrop", "lateStats", "moved", "playerMoves"]);
-    expect(sent.rows.filter((row) => row.gameid === `${PLAN.remade.game}-remade`)).toHaveLength(12);
+    expect(sent.rows.filter((row) => row.gameid === `${PLAN.remade.game}${REMADE_ID}`)).toHaveLength(12);
   });
 
   test("the wrong assists score differently from the true ones, and are corrected inside their week", () => {
@@ -76,7 +76,7 @@ describe("the sim's feed trouble plan (spec/15, Feed trouble)", () => {
   });
 
   test("the remade game ends before its replay starts, after the day's last game before it", () => {
-    const copy = sent.rows.find((row) => row.gameid === `${PLAN.remade.game}-remade`)!;
+    const copy = sent.rows.find((row) => row.gameid === `${PLAN.remade.game}${REMADE_ID}`)!;
     const start = startOf(PLAN.remade.game);
     const ends = rowStart(copy) + Number(copy.gamelength) * 1000;
     expect(ends).toBeLessThan(start);
@@ -118,7 +118,7 @@ test("five weeks of Next day with every trouble thrown: each lands, and points a
       lateSeries: await ctx.db.get((await game(PLAN.lateStats.game))!.series!),
       moved,
       movedSeries: (await ctx.db.get(moved.series!))!,
-      remade: await game(`${PLAN.remade.game}-remade`),
+      remade: await game(`${PLAN.remade.game}${REMADE_ID}`),
       replays: Object.fromEntries((await ctx.db.query("liveFrames").collect()).map((row) => [row.esportsGameId, row.state])),
       prices: (await ctx.db.query("prices").collect()).filter((row) => PLAN.playerMoves.moves.some((move) => move.handle === row.handle)),
     };
@@ -141,7 +141,7 @@ test("five weeks of Next day with every trouble thrown: each lands, and points a
   // Remade: played, in no series, so it scores for nobody.
   expect(world.remade).not.toBeNull();
   expect(world.remade!.series).toBeUndefined();
-  expect(world.replays[`${PLAN.remade.game}-remade`]).toBe("finished");
+  expect(world.replays[`${PLAN.remade.game}${REMADE_ID}`]).toBe("finished");
   // The feed dropped halfway through one game and came back for the series' next.
   expect(world.replays[PLAN.feedDrop.game]).toBe("down");
   expect(world.replays[NEXT_AFTER_DROP]).toBe("finished");
@@ -155,7 +155,7 @@ test("five weeks of Next day with every trouble thrown: each lands, and points a
   // The alerts are the trouble's own: the remade game in no series, and the dropped feed. No point differs.
   expect(world.alerts.map(({ kind, names }) => ({ kind, names })).sort((a, b) => a.kind.localeCompare(b.kind))).toEqual([
     { kind: "feedDown", names: [PLAN.feedDrop.game] },
-    { kind: "unplacedGame", names: [`${PLAN.remade.game}-remade`] },
+    { kind: "unplacedGame", names: [`${PLAN.remade.game}${REMADE_ID}`] },
   ]);
   expect(world.alerts.find((alert) => alert.kind === "feedDown")!.message).toContain(DROPPED);
 

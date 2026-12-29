@@ -39,7 +39,7 @@ export const sentOf = ({ teamName, favouriteTeam, country, timeZone, deadlineRem
 });
 
 /** The sign-in's email and provider; throws on an account Convex Auth keeps neither for, as no signed-in one is. */
-export function accountOf({ email, provider }: MySettings): Account {
+export function accountOf({ email, provider }: Pick<MySettings, "email" | "provider">): Account {
   const named = provider === null ? undefined : PROVIDERS[provider];
   if (email === null || named === undefined) throw new Error(`The account's sign-in reads ${email ?? "no email"} from ${provider ?? "no provider"}.`);
   return { email, provider: named };

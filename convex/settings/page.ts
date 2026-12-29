@@ -108,15 +108,28 @@ export const deleteTeam = mutation({
   },
 });
 
-/** Delete account: every team and the account itself erased at once, signed out everywhere (spec/12). */
+/** The signed-in account's email and provider, for Settings with no team in the season: its Account part alone
+ *  (#1170), unless `teamElsewhere`, a team in another season, whose Delete account would erase it too. Null when
+ *  nobody is signed in. */
+export const mySignIn = query({
+  args: {},
+  handler: async (ctx) => {
+    const account = await signedInAccount(ctx);
+    if (account === null) return null;
+    const manager = await managerOf(ctx, account);
+    const teamElsewhere = manager !== null && (await entriesOf(ctx, manager)).length > 0;
+    return { ...(await signInOf(ctx, account)), teamElsewhere };
+  },
+});
+
+/** Delete account: every team and the account itself erased at once, signed out everywhere (spec/12); with no team,
+ *  the sign-in alone (#1170). */
 export const deleteAccount = mutation({
   args: {},
   handler: async (ctx): Promise<null> => {
     const account = await signedInAccount(ctx);
     if (account === null) throw refuseSettings({ rule: "signedOut" });
-    const manager = await managerOf(ctx, account);
-    if (manager === null) throw refuseSettings({ rule: "noTeam" });
-    await eraseAccount(ctx, manager);
+    await eraseAccount(ctx, account, await managerOf(ctx, account));
     return null;
   },
 });

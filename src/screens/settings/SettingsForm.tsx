@@ -59,6 +59,7 @@ export function Settings({
   region = REGION.name,
   otherTeam,
   signingOut: signingOutAtStart = false,
+  noTeam = false,
   onSave = savedHereOnly,
   onSignOut = notConnected("Sign out"),
   onDeleteAccount = notConnected("Delete account"),
@@ -88,6 +89,9 @@ export function Settings({
   otherTeam?: string;
   /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
   signingOut?: boolean;
+  /** Signed in with no team: the Account part alone, with no tabs, no save bar and nothing to download, and a Delete
+   *  sheet listing the sign-in alone (Craig, 29 Dec 2026, #1170). */
+  noTeam?: boolean;
   /** Saved, or the line saying why not. */
   onSave?: (values: SettingsValues) => Promise<SaveOutcome>;
   /** Rejects when it fails: the page then says so and keeps what isn't saved. */
@@ -177,21 +181,22 @@ export function Settings({
         zones={zones}
         countries={countries}
         onSignOut={unsaved ? () => setSigningOut(true) : () => void signOut()}
-        onDownload={download}
+        {...(!noTeam && { onDownload: download })}
         onDelete={setDeleting}
         region={region}
+        noTeam={noTeam}
         {...(otherTeam !== undefined ? { otherTeam } : {})}
       />
       {deleting && (
         <DeleteSheet
           deleting={deleting}
-          team={saved.teamName}
+          team={noTeam ? null : saved.teamName}
           {...(otherTeam !== undefined ? { otherTeam } : {})}
           region={region}
-          rows={deleteRows}
+          rows={noTeam ? [{ what: WORDS.signInAndEmail }] : deleteRows}
           onBack={() => setDeleting(null)}
           onDelete={() => void remove(deleting === "team" ? onDeleteTeam : onDeleteAccount)}
-          onDownload={download}
+          {...(!noTeam && { onDownload: download })}
         />
       )}
       {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={() => void signOut()} />}

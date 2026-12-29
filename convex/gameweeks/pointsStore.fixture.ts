@@ -58,9 +58,9 @@ export const settleAll = (t: TestConvex<typeof schema>) =>
   });
 
 /** BRION v KRX again, the same games `later` than the first series, loaded as the file would send them and settled;
- *  its first `games` alone for a file read part-way through it. */
-export async function loadSecondSeries(t: TestConvex<typeof schema>, later: number, games = OE_FIXTURE_GAMES.length): Promise<void> {
-  const loaded = new Set(OE_FIXTURE_GAMES.slice(0, games).map((game) => game.gameId));
+ *  its games up to `games` alone for a file read part-way through it, and from `from` for the rest played another day. */
+export async function loadSecondSeries(t: TestConvex<typeof schema>, later: number, games = OE_FIXTURE_GAMES.length, from = 0): Promise<void> {
+  const loaded = new Set(OE_FIXTURE_GAMES.slice(from, games).map((game) => game.gameId));
   const rows = OE_FIXTURE_ROWS.filter((row) => loaded.has(row.gameid!)).map((row) => ({
     ...row,
     gameid: `${row.gameid}-second`,

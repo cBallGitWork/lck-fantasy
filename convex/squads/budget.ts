@@ -42,12 +42,19 @@ export function sellingPrice(buyPrice: number, price: number): number {
   return buyPrice + Math.floor((price - buyPrice) / 2 / SALE_UNIT) * SALE_UNIT;
 }
 
-/** A pick out's selling price, from his buying price in `buyPrices` and his current one. Throws on
- *  a pick with neither. */
+/** A pick out's selling price, from his buying price in `buyPrices` and his current one; with no
+ *  current one, as when the season file has dropped him, what was paid (#1191). Throws on a pick with
+ *  no buying price. */
 export function requireSellingPrice(pick: Pick, prices: Prices, buyPrices: Prices): number {
   const buyPrice = priceOf(pick, buyPrices);
   if (buyPrice === undefined) throw new Error(`No buying price for ${pickKey(pick)}.`);
-  return sellingPrice(buyPrice, requirePrice(pick, prices));
+  return sellingPrice(buyPrice, priceOf(pick, prices) ?? buyPrice);
+}
+
+/** A held squad's prices: each pick's current one, or what was paid for a pick the prices no longer
+ *  have, as when the season file has dropped him (#1191). */
+export function heldPrices(prices: Prices, paid: Prices): Prices {
+  return new Map([...paid, ...prices]);
 }
 
 /** The money bank after transfers: each pick out sells at his selling price, each pick in costs his
@@ -81,6 +88,10 @@ export function teamValue(squad: Squad, bank: number | null, prices: Prices): nu
 export function buyPricesAt(squad: Squad, prices: Prices): Map<string, number> {
   return new Map(allPicks(squad).map((pick) => [pickKey(pick), requirePrice(pick, prices)]));
 }
+
+/** A pick's price for a tie the dearer pick wins: one with no price left, as when the season file has
+ *  dropped him, ranks below every priced pick (#1191). */
+export const tiePrice = (pick: Pick, prices: Prices): number => priceOf(pick, prices) ?? 0;
 
 /** A pick's current price; throws when the price list doesn't know it, rather than count it as free. */
 export function requirePrice(pick: Pick, prices: Prices): number {

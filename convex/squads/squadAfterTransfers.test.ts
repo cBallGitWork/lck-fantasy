@@ -127,6 +127,39 @@ describe("a transfer of any role for any role", () => {
     expect([starterIn(swapped, "jungle"), swapped.bench]).toEqual([cuzz, [canyon, lucid]]);
   });
 
+  describe("two new junglers both bought for starters, one bought for the jungler himself: the one bought first still starts (Craig, 23 Dec 2026)", () => {
+    // The issue's case: Zeus starts at top, Oner at jungle, and Clear, a top, is on the bench.
+    const cuzz = player("cuzz", "kt", "jungle");
+    const clear = player("clear", "kt", "top");
+    const squad: Squad = { ...validSquad(), bench: [clear, bdd] };
+    const forZeus = { out: zeus, in: canyon };
+    const forOner = { out: oner, in: cuzz };
+
+    test("Zeus for Canyon, then Oner for Cuzz: Clear moves up to top, Canyon starts at jungle and Cuzz sits", () => {
+      const after = arrangeByRole(squad, [forZeus, forOner]);
+      expect([starterIn(after, "top"), starterIn(after, "jungle"), after.bench]).toEqual([clear, canyon, [cuzz, bdd]]);
+    });
+
+    test("Oner for Cuzz, then Zeus for Canyon: Cuzz starts at jungle and Canyon sits", () => {
+      const after = arrangeByRole(squad, [forOner, forZeus]);
+      expect([starterIn(after, "top"), starterIn(after, "jungle"), after.bench]).toEqual([clear, cuzz, [canyon, bdd]]);
+    });
+
+    test("one bought for the flex himself: the one bought first takes the flex", () => {
+      const forRuler = { out: ruler, in: cuzz };
+      const first = arrangeByRole(squad, [forZeus, forRuler]);
+      expect([starterIn(first, "top"), starterIn(first, "flex"), first.bench]).toEqual([clear, canyon, [cuzz, bdd]]);
+      const second = arrangeByRole(squad, [forRuler, forZeus]);
+      expect([starterIn(second, "flex"), second.bench]).toEqual([cuzz, [canyon, bdd]]);
+    });
+
+    test("both start: the one bought first takes jungle and the other the flex", () => {
+      const transfers = [{ out: ruler, in: cuzz }, forZeus, { out: oner, in: faker }];
+      const after = arrangeByRole(squad, transfers);
+      expect([starterIn(after, "top"), starterIn(after, "jungle"), starterIn(after, "flex"), after.bench]).toEqual([clear, cuzz, canyon, [faker, bdd]]);
+    });
+  });
+
   test("the coach is swapped for a coach, into the coach slot", () => {
     const transfers = [{ out: ktCoach, in: coach("dk") }];
     expect(transferProblems(validSquad(), transfers, REGULAR_SETTINGS)).toEqual([]);

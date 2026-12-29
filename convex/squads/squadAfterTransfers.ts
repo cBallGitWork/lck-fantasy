@@ -42,7 +42,9 @@ interface Seat<Slot extends AnySlot = AnySlot> {
  *  2. each role slot left empty takes a player of that role: a pick in first, wherever step 1 seated
  *     him, one bought for a starter before one bought for the bench (Craig, 23 Dec 2026); then the
  *     bench in bench order, and the flex only last, since a player already starting keeps his place;
- *  3. the picks in left over fill the seats left over, the flex before the bench, in transfer order.
+ *  3. the picks in left over fill the seats left over, the flex before the bench, in transfer order;
+ *  4. of each role's picks in bought for starters, the earliest bought takes the role's slot, then
+ *     the flex, even over a later one bought for that very seat (Craig, 23 Dec 2026).
  *  Every other pick keeps his seat, so the bench order holds where it can. Throws when no
  *  arrangement exists: check `transferProblems` first. */
 export function arrangeByRole(squad: Squad, transfers: readonly Transfer[]): Squad {
@@ -52,10 +54,12 @@ export function arrangeByRole(squad: Squad, transfers: readonly Transfer[]): Squ
   const seats: Seat[] = [...starters, ...bench];
   const unplaced: Pick[] = [];
   const boughtKeys = new Set(transfers.map((transfer) => pickKey(transfer.in)));
+  const boughtForStarters: Pick[] = [];
 
   for (const { out, in: pickIn } of transfers) {
     const seat = seats.find((s) => s.pick !== null && pickKey(s.pick) === pickKey(out));
     if (!seat) throw new Error(`${pickKey(out)} is not in the squad.`);
+    if (seat.slot !== "bench") boughtForStarters.push(pickIn);
     if (fitsSlot(pickIn.role, seat.slot)) {
       seat.pick = pickIn;
     } else {
@@ -85,8 +89,30 @@ export function arrangeByRole(squad: Squad, transfers: readonly Transfer[]): Squ
     seat.pick = unplaced.splice(fit, 1)[0]!;
   }
 
+  seatFirstBoughtFirst(starters, bench, boughtForStarters);
+
   return {
     starters: starters.map(({ slot, pick }) => ({ slot, pick: pick! })),
     bench: bench.map(({ pick }) => pick!),
   };
+}
+
+/** Step 4 of `arrangeByRole`: each role's picks in bought for starters swap seats among
+ *  themselves so that, in buying order, they hold the role's slot, then the flex, then the bench in
+ *  bench order. Only they move, each into a seat a pick of his role already held, so the squad
+ *  stays valid. */
+function seatFirstBoughtFirst(starters: readonly Seat<StarterSlot>[], bench: readonly Seat<"bench">[], boughtForStarters: readonly Pick[]): void {
+  for (const role of new Set(boughtForStarters.map((pick) => pick.role))) {
+    const keys = new Set(boughtForStarters.filter((pick) => pick.role === role).map(pickKey));
+    const held = (seats: readonly Seat[]) => seats.filter((seat) => seat.pick !== null && keys.has(pickKey(seat.pick)));
+    const seats = [
+      ...held(starters.filter((seat) => seat.slot !== "flex")),
+      ...held(starters.filter((seat) => seat.slot === "flex")),
+      ...held(bench),
+    ];
+    // Only those still in the squad: a pick in sold again later in the same transfers holds no seat.
+    const seated = new Set(seats.map((seat) => pickKey(seat.pick!)));
+    const picks = boughtForStarters.filter((pick) => seated.has(pickKey(pick)));
+    seats.forEach((seat, i) => { seat.pick = picks[i]!; });
+  }
 }

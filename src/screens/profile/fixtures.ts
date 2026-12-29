@@ -88,6 +88,8 @@ export interface PointsWeek {
   team?: ProfilePick[];
   /** Absent while they load. */
   cheers?: Parked[];
+  /** More were sent than `cheers` holds, the newest. */
+  moreCheers?: boolean;
 }
 
 export interface HistoryRow {

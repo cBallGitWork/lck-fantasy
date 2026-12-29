@@ -139,19 +139,26 @@ export const managerWeek = query({
   },
 });
 
-/** The cheers and jeers parked on a manager's gameweek, the newest first, each with its sender's team (spec/14). */
+/** A gameweek's cheers and jeers on a profile: the newest first, each with its sender's team. */
+export interface ProfileCheers {
+  list: { kind: CheerKind; text: string; from: string }[];
+  /** More were sent than `list` holds. */
+  more: boolean;
+}
+
+/** The cheers and jeers parked on a manager's gameweek (spec/14). */
 export const weekCheers = query({
   args: { ...profileArgs, gameweek: v.number() },
-  handler: async (ctx, { gameweek, ...args }): Promise<{ kind: CheerKind; text: string; from: string }[]> => {
+  handler: async (ctx, { gameweek, ...args }): Promise<ProfileCheers> => {
     const named = await namedIn(ctx, args);
-    if (named === null) return [];
+    if (named === null) return { list: [], more: false };
     const season = named.found.season._id;
-    const rows = await receivedIn(ctx, named.manager._id, season, gameweek);
+    const { rows, more } = await receivedIn(ctx, named.manager._id, season, gameweek);
     const cheers = await Promise.all(rows.map(async ({ kind, text, from }) => {
       const sender = await entryIn(ctx, await ctx.db.get(from), season);
       return sender === null ? [] : [{ kind, text, from: sender.teamName }];
     }));
-    return cheers.flat();
+    return { list: cheers.flat(), more };
   },
 });
 

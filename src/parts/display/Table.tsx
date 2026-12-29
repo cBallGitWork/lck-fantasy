@@ -69,6 +69,7 @@ export function Table<R>({
   className,
   headRowClass,
   gapClass,
+  gap = "⋯",
 }: {
   columns: Column<R>[];
   rows: R[];
@@ -97,6 +98,8 @@ export function Table<R>({
   headRowClass?: string;
   /** A page's own class on a `gap` row. */
   gapClass?: string;
+  /** What a `gap` row holds: `⋯`, or a page's key that opens the rows skipped. */
+  gap?: ReactNode;
 }) {
   const span = columns.length + (open ? 1 : 0);
   const table = (
@@ -128,7 +131,7 @@ export function Table<R>({
       <tbody>
         {rows.map((row) => (
           <Fragment key={rowKey(row)}>
-            <Sub sub={subAbove?.(row)} span={span} gapClass={gapClass} />
+            <Sub sub={subAbove?.(row)} span={span} gapClass={gapClass} gap={gap} />
             <tr
               className={cx(selected?.(row) && "table__row--selected", ruleAbove?.(row) && "table__row--rule", rowClass?.(row))}
               {...selectable(onRow?.(row))}
@@ -175,12 +178,12 @@ function Below({ below, span }: { below?: RowBelow; span: number }) {
   );
 }
 
-function Sub({ sub, span, gapClass }: { sub?: SubRow; span: number; gapClass?: string }) {
+function Sub({ sub, span, gapClass, gap }: { sub?: SubRow; span: number; gapClass?: string; gap: ReactNode }) {
   if (sub === undefined) return null;
   if (sub === "gap")
     return (
       <tr className={cx("table__gap", gapClass)}>
-        <td colSpan={span}>⋯</td>
+        <td colSpan={span}>{gap}</td>
       </tr>
     );
   return (

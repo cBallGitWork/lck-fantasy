@@ -4,10 +4,9 @@ import { query, type QueryCtx } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 import { isSim, now } from "../admin/clock";
 import { entryOf, requireSignedIn } from "../signIn/store";
-import { findSeason, marketAt, pickName, playerName, seasonArgs } from "../world/season";
+import { findSeason, latestRows, marketAt, pickName, pickOfPrice, playerName, priceRowsOf, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { top } from "../leagues/tierPicks";
-import { requirePrice } from "../squads/budget";
 import { coachKey, playerKey } from "../squads/squad";
 import { weekPicksOf, type WeekPick } from "../squads/weekPicks";
 import { sum } from "../../shared/sum";
@@ -76,25 +75,26 @@ export const homeFacts = query({
   },
 });
 
-/** A gameweek's All managers from its kept counts (convex/squads/weekPicks.ts). A tie goes to the dearer pick at its prices, then the first by name, as Overall's Captains by tier. */
+/** A gameweek's All managers from its kept counts (convex/squads/weekPicks.ts). A tie goes to the dearer pick at its prices, then the first by name, as Overall's Captains by tier.
+ *  A pick still held is named by his latest price row, an earlier split's or played week's too; one the season file has dropped
+ *  before any week he was priced for was played has none, so has no team to show, and is left out (#1191). */
 async function managersOf(ctx: QueryCtx, names: { competition: string; year: number }, gameweeks: readonly Doc<"gameweeks">[], { season, number }: Doc<"gameweeks">): Promise<WeekManagers> {
-  const picks = await weekPicksOf(ctx, { season, gameweek: number, splitStart: splitStart(gameweeks, number) });
-  const { prices, roster } = await marketAt(ctx, season, number);
-  const pickOf = (key: string) => {
-    const pick = roster.get(key);
-    if (pick === undefined) throw new Error(`${key} is in gameweek ${number}'s counts and not on its roster.`);
-    return pick;
-  };
+  const counts = await weekPicksOf(ctx, { season, gameweek: number, splitStart: splitStart(gameweeks, number) });
+  const latest = latestRows(await priceRowsOf(ctx, season), number);
+  const unnamed = counts.filter(({ key }) => !latest.has(key)).map(({ key }) => key);
+  if (unnamed.length > 0) console.warn(`${unnamed.join(", ")} in gameweek ${number}'s counts have no price row, so All managers leaves them out.`);
+  const named = counts.filter(({ key }) => latest.has(key));
+  const wonOf = (key: string) => latest.get(key)!.won;
   const most = async (count: (pick: WeekPick) => number): Promise<CountedPick | null> => {
-    const counted = picks.map((pick) => ({ item: pick.key, count: count(pick) })).filter((one) => one.count > 0);
-    const best = top(counted, (a, b) => requirePrice(pickOf(b), prices) - requirePrice(pickOf(a), prices) || a.localeCompare(b, "en"));
+    const counted = named.map((pick) => ({ item: pick.key, count: count(pick) })).filter((one) => one.count > 0);
+    const best = top(counted, (a, b) => wonOf(b) - wonOf(a) || a.localeCompare(b, "en"));
     if (best === null) return null;
-    const pick = pickOf(best.item);
+    const pick = pickOfPrice(latest.get(best.item)!);
     return { key: best.item, name: await pickName(ctx, names, pick), team: pick.teamId, count: best.count };
   };
   return {
     gameweek: number,
-    managers: sum(picks.map(({ saved }) => saved)),
+    managers: sum(counts.map(({ saved }) => saved)),
     captained: await most(({ saved, limitless, second }) => saved + limitless + second),
     bought: await most(({ bought }) => bought),
     sold: await most(({ sold }) => sold),

@@ -19,8 +19,9 @@ import { OverallTable } from "./OverallTable";
 import { OFF_TABLE_PAGE } from "../../../convex/leagues/tables";
 import { groupArg, offTableListOf, PAGE_CUT, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
-import { FIRST_PAGE, type OverallGroup, type ScoringWeeks, type TableTab } from "./types";
+import type { OverallGroup, ScoringWeeks, TableTab } from "./types";
 import { useSheet } from "./useSheet";
+import { useTablePages } from "./useTablePages";
 import { WORDS } from "./words";
 
 const standingsQuery = api.leagues.tablePage.leagueTablePage;
@@ -44,15 +45,17 @@ export function ServerLeagues() {
 
   // The tab is the address's, and a league's address is its own, so each league opens on its own tab.
   const [tab, chooseTab] = useAddressTab(SERVER_TABS.tabs, SERVER_TABS.seasonTab);
-  const [pages, setPages] = useState<Record<string, number>>({});
+  const [removingIn, setRemovingIn] = useState<string>();
+  if (removingIn !== undefined && removingIn !== leagueId) setRemovingIn(undefined);
+  const pages = useTablePages(leagueId, removingIn !== undefined);
   const [groups, setGroups] = useState<Record<string, OverallGroup>>({});
   const chosenGroup = leagueId === undefined ? undefined : ownOf(groups, leagueId);
   const seasonTable = useLeagueRanks(read?.leagues);
   const splitStanding = useSplitStanding(read?.leagues, seasonTable);
-  const asked = (leagueId === undefined ? undefined : ownOf(pages, leagueId)) ?? FIRST_PAGE;
-  const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup), page: asked });
+  const { page, whole } = pages.asked;
+  const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup), page, full: whole });
+  if (open) pages.fit(pagesOf(open.size, PAGE_CUT));
   const tiered = open?.league.kind === "overall" && tab === SERVER_TABS.seasonTab;
-  const page = Math.min(asked, pagesOf(open?.size ?? 0, PAGE_CUT));
   const shown = pageOf(open ? rowsOf(open, tiered) : [], open?.size ?? 0, PAGE_CUT, tab);
   const week = open?.week ?? null;
   // In one order, so a table that only re-sorts asks for the same Captains and keeps them on screen.
@@ -61,8 +64,6 @@ export function ServerLeagues() {
   // The maker's members with no row on this table yet, so Remove a manager reaches them too (#1055): read only while
   // it is open, a page at a time till every page is in, so the league page never waits on it (#1169).
   const making = mine.some((league) => league.id === leagueId && league.kind === "private" && league.maker);
-  const [removingIn, setRemovingIn] = useState<string>();
-  if (removingIn !== undefined && removingIn !== leagueId) setRemovingIn(undefined);
   const offTable = usePaginatedQuery(
     api.leagues.page.membersOffTable,
     making && removingIn === leagueId ? { ...REGION_SEASON, league: leagueId as Id<"leagues">, split: splitOf(tab) } : "skip",
@@ -142,7 +143,7 @@ export function ServerLeagues() {
   const starts = (read?.startChoices ?? []).map((choice) => scoringWeekOf(choice, zone));
   // Another league's tab goes to its address on that tab.
   const openTab = (id: string, next: TableTab) => {
-    setPages({ ...pages, [id]: FIRST_PAGE });
+    pages.reset(id);
     if (id === leagueId) chooseTab(next);
     else void navigate({ ...leagueGo(id), search: { [TAB_SEARCH]: next } });
   };
@@ -160,7 +161,6 @@ export function ServerLeagues() {
   const body = () => {
     if (leagueId === undefined || open === undefined || deleted) return <Loading label={WORDS.tableLoading} />;
     if (open === null) return <Empty centre title={WORDS.noSuchLeague} />;
-    const setPage = (next: number) => setPages({ ...pages, [leagueId]: next });
     const league = viewOf(leagueId, open, tab, week === null ? undefined : withCaptains(shown, captains), starts);
     const table: TableProps = {
       competition: SERVER_TABS,
@@ -170,13 +170,14 @@ export function ServerLeagues() {
       // The read is live: there is nothing to retry, as a table that throws reaches the page's error report.
       onRetry: () => {},
       page,
-      onPage: setPage,
-      onFindMe: () => setPage(pageWithMe(open, PAGE_CUT.pageSize)),
+      onPage: pages.turn,
+      onFindMe: () => pages.turn(pageWithMe(open, PAGE_CUT.pageSize)),
+      onWholePage: pages.openWhole,
     };
     if (league.kind === "overall") {
       const onGroup = (next: OverallGroup) => {
         setGroups({ ...groups, [leagueId]: next });
-        setPage(FIRST_PAGE);
+        pages.reset(leagueId);
       };
       return <OverallTable league={league} group={chosenGroup ?? league.openGroup} onGroup={onGroup} {...table} />;
     }

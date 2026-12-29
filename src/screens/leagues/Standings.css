@@ -263,6 +263,19 @@
   color: var(--quiet);
   text-align: center;
 }
+/* The `⋯` as a key that opens the page whole: drawn as the plain `⋯`, inked on hover. */
+.leagues__gap-key {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.leagues__gap-key:hover {
+  color: var(--ink);
+}
 /* A table on its way: `--bar` bars where its figures go. */
 .leagues__skel {
   display: inline-block;

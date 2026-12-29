@@ -295,7 +295,7 @@ describe("the page", () => {
 
   test("Following shows a manager you follow, with the cheer key once a line is approved, and what you sent", async () => {
     const minji = { entry: "minji" as Id<"entries">, team: "Minji's Mains" };
-    const cheers = { gameweek: 3, open: true, received: [], sent: [] as object[] };
+    const cheers = { gameweek: 3, open: true, received: [], more: false, sent: [] as object[] };
     const followed = { gameweek: 3, latest: 3, deadline: WEDNESDAY - MS_PER_DAY, managers: [{ ...minji, squad: WEEK.squad, armband: { captain: "Faker" }, buff: null, buffName: null, hits: 0, transfers: [] }], names: [], rules: { captainMultiplier: 1.5, hitPoints: 6, bestGames: 2 } };
     Object.assign(server.reads, { myFollowing: { followCap: 50, following: [minji], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: followed, myCheers: cheers });
     const row = ["Following", "Week 3", "Not final", "Minji's Mains", "HLE", "T1", "24"];

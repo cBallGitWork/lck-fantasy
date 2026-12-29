@@ -2,19 +2,19 @@ import { CHEER_WORD, GoLink, ListRow, Panel, weekName } from "../../parts";
 import { leagueGo } from "../../paths";
 import type { LeagueRow, Parked } from "./fixtures";
 import { countOrNone } from "./format";
-import { ROW_ARROW, WORDS } from "./words";
+import { cheersCount, ROW_ARROW, WORDS } from "./words";
 
 /**
  * The week's cheers and jeers (What binds 9; spec/14): the count beside the head, the week at its far end. Each is a
  * plain row: `Jeer` or `Cheer` as its label, the line in bold, the sender's team name under it and never the person's
  * (spec/08). A week with none says so in one line.
  */
-export function Cheers({ week, list }: { week: number; list: readonly Parked[] }) {
+export function Cheers({ week, list, more = false }: { week: number; list: readonly Parked[]; more?: boolean }) {
   return (
     <Panel
       band
       title={<span className="profile__block-name">{WORDS.cheers}</span>}
-      sub={list.length > 0 && <b className="profile__count num">{list.length}</b>}
+      sub={list.length > 0 && <b className="profile__count num">{cheersCount(list.length, more)}</b>}
       go={weekName(week)}
       className="profile__block profile__cheers"
     >

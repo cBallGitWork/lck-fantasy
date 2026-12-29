@@ -25,11 +25,10 @@ const refuseCheer = refuse<CheerRefusal>;
 /** The most cheers and jeers a page lists, the newest: any number of followers may send one. */
 const RECEIVED_SHOWN = 100;
 
-/** The cheers and jeers a manager was sent on a gameweek, the newest first; a list cut short is logged. */
-export async function receivedIn(ctx: QueryCtx, to: Id<"managers">, season: Id<"seasons">, gameweek: number): Promise<Doc<"cheers">[]> {
+/** The cheers and jeers a manager was sent on a gameweek, the newest first, and whether more were sent than it holds. */
+export async function receivedIn(ctx: QueryCtx, to: Id<"managers">, season: Id<"seasons">, gameweek: number): Promise<{ rows: Doc<"cheers">[]; more: boolean }> {
   const rows = await ctx.db.query("cheers").withIndex("by_to", (q) => q.eq("to", to).eq("season", season).eq("gameweek", gameweek)).order("desc").take(RECEIVED_SHOWN + 1);
-  if (rows.length > RECEIVED_SHOWN) console.warn(`Gameweek ${gameweek}: a manager has more than ${RECEIVED_SHOWN} cheers and jeers; only the newest ${RECEIVED_SHOWN} show.`);
-  return rows.slice(0, RECEIVED_SHOWN);
+  return { rows: rows.slice(0, RECEIVED_SHOWN), more: rows.length > RECEIVED_SHOWN };
 }
 
 /** The gameweek a cheer parks for; null before the season's first deadline. */
@@ -132,6 +131,8 @@ export interface WeekCheers {
   open: boolean;
   /** The newest first. */
   received: { id: Id<"cheers">; kind: CheerKind; text: string; from: FollowManager }[];
+  /** More were sent than `received` holds. */
+  more: boolean;
   /** Who you have cheered or jeered, by their entry here. */
   sent: { entry: Id<"entries">; kind: CheerKind }[];
 }
@@ -146,7 +147,7 @@ export const myCheers = query({
     if (found === null || mine === null || gameweek === null) return null;
     const season = found.season._id;
     const teamOf = async (manager: Id<"managers">) => entryIn(ctx, await ctx.db.get(manager), season);
-    const received = await receivedIn(ctx, mine.manager._id, season, gameweek);
+    const { rows: received, more } = await receivedIn(ctx, mine.manager._id, season, gameweek);
     const sent = await sentBy(ctx, mine.manager._id, season, gameweek);
     return {
       gameweek,
@@ -155,6 +156,7 @@ export const myCheers = query({
         const entry = await teamOf(from);
         return entry === null ? [] : [{ id: _id, kind, text, from: { entry: entry._id, team: entry.teamName } }];
       }))).flat(),
+      more,
       sent: (await Promise.all(sent.map(async ({ to, kind }) => {
         const entry = await teamOf(to);
         return entry === null ? [] : [{ entry: entry._id, kind }];

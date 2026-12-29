@@ -36,6 +36,7 @@ export function dataOf(lists: MyFollowing, weeks: readonly FollowedGames[], chee
     feed: feed.filter(({ items }) => items.length > 0),
     requests: managersOf(lists.requests),
     cheers: (cheers?.received ?? []).map(({ id, kind, text, from }) => ({ id, kind, text, from: { id: from.entry, team: from.team } })),
+    moreCheers: cheers?.more ?? false,
     following: managersOf(lists.following),
     followers: managersOf(lists.followers),
     blocked: managersOf(lists.blocked),

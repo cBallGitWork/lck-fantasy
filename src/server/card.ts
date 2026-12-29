@@ -146,8 +146,10 @@ const dayOf = (at: number, zone: string) => momentIn(at, zone, { time: false });
 /** A series' score with `team`'s games first. */
 const scoreFor = (teams: readonly string[], score: readonly [number, number], team: string): Score => (teams[0] === team ? [score[0], score[1]] : [score[1], score[0]]);
 
-/** His team in a gameweek: the one he played it for, where he has moved since. */
-const teamIn = (pick: StatsPick, gameweek: number) => pick.playedFor?.find((one) => one.gameweek === gameweek)?.team ?? pick.teamId;
+/** His team in a gameweek: the one he played it for, where he has moved since; none for one who has left, as his last
+ *  team's series aren't his (#1200). */
+const teamIn = (pick: StatsPick, gameweek: number): string | undefined =>
+  pick.playedFor?.find((one) => one.gameweek === gameweek)?.team ?? (pick.left === true ? undefined : pick.teamId);
 
 /** His price in a gameweek: the one it held, where it has moved since. */
 const wonIn = (pick: StatsPick, gameweek: number) => pick.pricedFor?.find((one) => one.gameweek === gameweek)?.won ?? pick.won;
@@ -158,7 +160,7 @@ function sideOf(one: ShownSeries, pick: StatsPick, gameweek: number): { team: st
   const key = pickKey(pick);
   const his = one.picks.find((held) => held.key === key);
   const team = his?.team ?? teamIn(pick, gameweek);
-  return one.teams.includes(team) ? { team, his } : null;
+  return team !== undefined && one.teams.includes(team) ? { team, his } : null;
 }
 
 const otherOf = (teams: readonly string[], team: string) => teams.find((code) => code !== team)!;
@@ -245,11 +247,12 @@ export function comingRowsOf({ schedule, week, pick, now }: { schedule: SeasonSc
     const shown = week && seriesAt(week, teams, startsAt);
     return shown === undefined ? startsAt > now : !("score" in shown);
   };
-  return rowsOf(schedule)
-    .filter((row) => row.teams.includes(teamIn(pick, row.gameweek)) && row.score === null && toCome(row))
-    .map(({ id, gameweek, startsAt, teams, bestOf }) => ({
-      id, week: gameweek, day: dayOf(startsAt, zone), opponent: otherOf(teams, teamIn(pick, gameweek)), local: momentIn(startsAt, zone, { day: false }), ...(bestOf !== undefined && { bestOf }),
-    }));
+  return rowsOf(schedule).flatMap((row) => {
+    const team = teamIn(pick, row.gameweek);
+    if (team === undefined || !row.teams.includes(team) || row.score !== null || !toCome(row)) return [];
+    const { id, gameweek, startsAt, teams, bestOf } = row;
+    return [{ id, week: gameweek, day: dayOf(startsAt, zone), opponent: otherOf(teams, team), local: momentIn(startsAt, zone, { day: false }), ...(bestOf !== undefined && { bestOf }) }];
+  });
 }
 
 /** History's head: the split being played and its year, `Split 1 2027`. */
@@ -270,9 +273,9 @@ export function weekRowsOf(week: ShownWeek, gameweek: number, pick: StatsPick, z
     const side = sideOf(one, pick, gameweek);
     return side === null ? [] : [{ at: one.startedAt, row: { id: one.id, day: dayOf(one.startedAt, zone), opponent: otherOf(one.teams, side.team), state: one.state === "live" ? ("live" as const) : ("final" as const), score: scoreFor(one.teams, one.score, side.team), pick: side.his } }];
   });
-  const toCome = week.toCome
-    .filter((one) => one.teams.includes(team))
-    .map((one) => ({ at: one.startsAt, row: { id: one.id, day: dayOf(one.startsAt, zone), opponent: otherOf(one.teams, team), state: "upcoming" as const, local: momentIn(one.startsAt, zone, { day: false }) } }));
+  const toCome = week.toCome.flatMap((one) =>
+    team !== undefined && one.teams.includes(team) ? [{ at: one.startsAt, row: { id: one.id, day: dayOf(one.startsAt, zone), opponent: otherOf(one.teams, team), state: "upcoming" as const, local: momentIn(one.startsAt, zone, { day: false }) } }] : [],
+  );
   const rows = [...played, ...toCome].sort((a, b) => a.at - b.at).map((one) => one.row);
   return { rows, total: sum(played.map((one) => one.row.pick?.points ?? 0)) };
 }

@@ -3,7 +3,7 @@
 
 import { HEADS } from "../parts";
 import type { Mark } from "./MarkBadge";
-import type { PersonRole, SlotKey } from "./roles";
+import type { PersonRole, RoleKey, SlotKey } from "./roles";
 
 export const WORDS = {
   /** The bench bar's head. */
@@ -34,6 +34,9 @@ export const ROLE_PLURAL: Record<PersonRole, string> = {
   sup: "Supports",
   coach: "Coaches",
 };
+
+/** Why a pick would leave a role under the season's minimum: `You'd have no Top` with a minimum of one, `Min 2 Mids` past it (spec/01, The squad). */
+export const roleShort = (role: RoleKey, min: number) => (min === 1 ? `You'd have no ${ROLE_NAME[role]}` : `Min ${min} ${ROLE_PLURAL[role]}`);
 
 /** `10 mids`: who a season rank is among. */
 export const rankedAmong = (n: number, role: PersonRole) => `${n} ${ROLE_PLURAL[role].toLowerCase()}`;

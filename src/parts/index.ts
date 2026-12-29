@@ -52,7 +52,6 @@ export { wrapFocus } from "./util/useDialog";
 export { plainOptions, Select } from "./controls/Select";
 export { ProviderMark } from "./display/ProviderMark";
 export {
-  bestOf,
   bestOfWords,
   count,
   gameNo,

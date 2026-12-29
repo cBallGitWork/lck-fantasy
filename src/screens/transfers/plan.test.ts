@@ -159,6 +159,30 @@ describe("several transfers in one go", () => {
     expect(add(SQUAD, removed("bot", "flex"), named("Clozer"), RULES).toast).toBe("Clozer added");
   });
 
+  describe("a role's minimum is the season's (spec/01, The squad): with two Mids, Faker and Bdd, the least", () => {
+    const twoMids = { ...RULES, minPerRole: { ...RULES.minPerRole, mid: 2 } };
+
+    test("Faker sold for a Jungler is refused, saying the minimum, never that no Mid is left; a Mid is fine", () => {
+      const plan = removed("mid");
+      expect(add(SQUAD, plan, named("Lucid"), twoMids)).toEqual({ plan, toast: "Min 2 Mids", refused: true });
+      expect(add(SQUAD, plan, named("Clozer"), twoMids).toast).toBe("Clozer added");
+    });
+
+    test("with a second slot open the Jungler can come first, the Mid still to buy", () => {
+      expect(add(SQUAD, removed("mid", "flex"), named("Lucid"), twoMids).toast).toBe("Lucid added");
+    });
+
+    test("↺ on a non-Mid is refused too, once the Mids are short", () => {
+      const plan = bought(removed("top", "mid"), "Lucid");
+      expect(plan.sold).toEqual({ top: null, mid: named("Lucid") });
+      expect(restore(SQUAD, plan, "top", twoMids)).toEqual({ plan, toast: "Min 2 Mids", refused: true });
+    });
+
+    test("with a minimum of one, as the season's data has it, Faker sold for a Jungler is fine", () => {
+      expect(add(SQUAD, removed("mid"), named("Lucid"), RULES).toast).toBe("Lucid added");
+    });
+  });
+
   test("a third from one team is refused, with the cap and the team", () => {
     expect(add(SQUAD, removed("top"), named("Chovy"), RULES)).toMatchObject({ toast: "Max 2 from GEN", refused: true });
   });

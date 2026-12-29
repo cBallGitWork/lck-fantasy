@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import lckTeams from "../../../data/lck/teams.json";
 import lecTeams from "../../../data/lec/teams.json";
 import { SITE_REGIONS, type RegionKey } from "../../../shared/region";
-import { bestOf, Crest, DEADLINE, Loading, LOG_IN, Logo, RIOT_NOTICE, SectionHead, VERSUS } from "../../parts";
+import { bestOfWords, Crest, DEADLINE, Loading, LOG_IN, Logo, RIOT_NOTICE, SectionHead, VERSUS } from "../../parts";
 import { PATHS, PRODUCT } from "../../paths";
 import { leagueOf, themeVars, tokensOf } from "../../theme/tokens";
 import { BigBadge } from "./BigBadge";
@@ -71,7 +71,7 @@ function Week({ week, hub }: { week: WeekRead; hub: string }) {
                   <SeriesCrest team={away} />
                   <b>{away}</b>
                 </td>
-                <td className="chooser__bo">{games === undefined ? "" : bestOf(games)}</td>
+                <td className="chooser__bo">{games === undefined ? "" : bestOfWords(games)}</td>
               </tr>
             ))}
           </tbody>
@@ -87,16 +87,13 @@ function Week({ week, hub }: { week: WeekRead; hub: string }) {
 function Half({ region, useWeek }: { region: SiteRegion; useWeek: ChooserProps["useWeek"] }) {
   const week = useWeek(region);
   const { key, name, address } = region;
-  const line = LEAGUE_LINE[key];
   return (
     <section className={`chooser__half chooser__half--${key}`} aria-label={name} style={leagueColours(name)}>
       <div className="chooser__head">
         <BigBadge region={key} />
         <div className="chooser__lock">
           <h1 className="chooser__name">{name}</h1>
-          <p className="chooser__line" lang={line.lang}>
-            {line.text}
-          </p>
+          <p className="chooser__line">{LEAGUE_LINE[key]}</p>
           {week && (
             <p className="chooser__due">
               {week.week}{" "}

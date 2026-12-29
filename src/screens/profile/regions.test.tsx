@@ -6,7 +6,7 @@ import type { StandingsRow } from "../../../convex/leagues/standings";
 import type { TablePage } from "../../../convex/leagues/tablePage";
 import type { ManagerRegion } from "../../../convex/profile/regions";
 import { TIER_CUTOFFS } from "../../../shared/region";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { expectInOrder, html, text } from "../../testing/render";
 import { PROFILE } from "./fixtures";
 import { halvesOf, openedElsewhere, otherOveralls } from "./regions";
@@ -56,7 +56,7 @@ describe("the halves", () => {
 
 describe("the top", () => {
   const halves = halvesOf([LCK_TEAM, LEC_TEAM], PROFILE.manager.overall, tableOf, IN_LCK)!;
-  const page = <Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, regions: halves } }} account={MANAGER.team} />;
+  const page = <Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, regions: halves } }} account={SAMPLE_MANAGER.team} />;
 
   test("its halves stand for the Overall line: each region, its team and its tier and rank", () => {
     expectInOrder(text(page), ["Chovy Was Right There", "LCK", "Chovy Was Right There", "Overall", "Diamond III", "21,804", "LEC ›", "Caps Lock On", "Overall", "2", "Week 3"]);
@@ -71,6 +71,6 @@ describe("the top", () => {
   });
 
   test("one region keeps its one Overall line", () => {
-    expect(html(<Profile data={PROFILE} account={MANAGER.team} />)).not.toContain("profile__regions");
+    expect(html(<Profile data={PROFILE} account={SAMPLE_MANAGER.team} />)).not.toContain("profile__regions");
   });
 });

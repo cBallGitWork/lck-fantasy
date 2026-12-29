@@ -37,11 +37,15 @@ describe("a series over", () => {
     const view = read(PLACE);
     expect(view.state).toBe("final");
     expect(played(view)).toMatchObject({
-      when: { competition: "LCK Cup", week: 3, day: "Wed", date: "13 Jan", local: "8:00am", format: undefined },
+      // Stored, its length worked from its score, 1–2 (#1065).
+      when: { competition: "LCK Cup", week: 3, day: "Wed", date: "13 Jan", local: "8:00am", format: "Best of 3" },
       score: [1, 2],
       games: [{ winner: "T1", length: "30:00" }, { winner: "HLE" }, { winner: "T1" }],
       home: { code: "HLE", name: "Hanwha Life", record: "3–1" }, away: { code: "T1", record: "4–0" },
     });
+    // The league page's length stands over the score's.
+    const listed: WeekSeries = { id: "m0", teams: ["HLE", "T1"], startsAt: WEDNESDAY, wins: [1, 2], bestOf: 5, over: true, games: [] };
+    expect(played(read(PLACE, GAMES, [], [listed])).when.format).toBe("Best of 5");
   });
 
   test("a player's games in their columns, a dash where he sat out, his lines, and your own marked", () => {

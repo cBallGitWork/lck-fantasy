@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bestOf, count, money, mToWon, MINUS, NONE, oneDecimal, ordinal, outcome, pct, perGame, perGameValue, placeOf, pointsOf, pointsOrNone, result, score, signed } from "..";
+import { bestOfWords, count, money, mToWon, MINUS, NONE, oneDecimal, ordinal, outcome, pct, perGame, perGameValue, placeOf, pointsOf, pointsOrNone, result, score, signed } from "..";
 
 test("a count marks its thousands", () => {
   expect([0, 999, 1204, 48211].map(count)).toEqual(["0", "999", "1,204", "48,211"]);
@@ -31,7 +31,7 @@ test("one decimal, a per cent, absence and a series' length", () => {
   expect([oneDecimal(9), oneDecimal(19.25)]).toEqual(["9.0", "19.3"]);
   expect(pct(46)).toBe("46%");
   expect(NONE).toBe("—");
-  expect(bestOf(3)).toBe("Bo3");
+  expect(bestOfWords(3)).toBe("Best of 3");
 });
 
 test("a place alone or among so many", () => {

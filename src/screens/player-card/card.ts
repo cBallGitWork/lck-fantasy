@@ -61,7 +61,7 @@ export interface CardWeek {
 export interface ChampionRow {
   champion: string;
   games: number;
-  /** His results and average points on the champion; none where the server keeps no figures by champion. */
+  /** His results and average points on the champion; none where a series of his is stored without each game's figures. */
   scored?: { wins: number; losses: number; average: number };
 }
 

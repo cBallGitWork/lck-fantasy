@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The hub's view in its address (spec/12-pages.md:259-261): what goes into the search, what comes back, and a reload.
 import { describe, expect, test } from "vitest";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
 import { htmlAt, text } from "../../testing/render";
 import { LCK_HUB } from "./fixtures";
@@ -22,7 +22,7 @@ describe("the address keeps the view, so closing a card comes back to its link (
     expect(hubSearch(LCK_HUB, week4)).toMatchObject({ fixtures: 4, results: 3 });
     const groups = LCK_HUB.stages[0]!;
     const turned: LckHubData = { ...LCK_HUB, stages: [{ ...groups, fixtures: groups.fixtures.slice(1) }, ...LCK_HUB.stages.slice(1)] };
-    const opened = (fixtures: unknown) => text(<LckHub data={turned} account={MANAGER.team} state={hubFromSearch(turned, { fixtures })} />);
+    const opened = (fixtures: unknown) => text(<LckHub data={turned} account={SAMPLE_MANAGER.team} state={hubFromSearch(turned, { fixtures })} />);
     expect(opened(4)).toContain("‹Week 4›");
     expect(opened("4")).toContain("‹Week 4›");
     expect(hubFromSearch(turned, { fixtures: 3 }).fixturesWeek).toBe(0);

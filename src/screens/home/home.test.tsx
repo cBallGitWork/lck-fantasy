@@ -49,7 +49,7 @@ describe("a series live (home.html)", () => {
     expectInOrder(out, [
       ...HEAD,
       ...deadline("3d19h35m"),
-      ...["Live", "T1 1–0 DK", "Game 2 · Bo3", "Live ›", "Muted"],
+      ...["Live", "T1 1–0 DK", "Game 2 · Best of 3", "Live ›", "Muted"],
       ...["Streams", "More ▾", "LCK · English", "Twitch", "LCK · English", "YouTube", "LCK · Korean", "YouTube", "Caedrel · English", "Twitch", "LCK · Vietnamese", "YouTube"],
       ...["Your players", "Pts", "T1 Faker", "C", "5", "DK Siwoo", "3", "T1 kkOma", "2"],
       ...["Week 3", "Points ›", "Average", "74", "94", "Not final", "Highest", "110"],

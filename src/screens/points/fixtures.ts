@@ -16,7 +16,7 @@ import {
   figuresOf,
   perfectScoreIn,
   gameAt,
-  MANAGER,
+  SAMPLE_MANAGER,
   MY_PLAYERS,
   playerId,
   POINTS_SQUAD,
@@ -171,7 +171,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
   const live = list.find((s) => s.state === "live");
   const { average, highest } = figuresOf(facts.week);
   return {
-    team: MANAGER.team,
+    team: SAMPLE_MANAGER.team,
     week: weekNav(facts.week, latest),
     weekNumber: facts.week,
     total: sum(starters.map((p) => p.points ?? 0)),

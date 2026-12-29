@@ -24,7 +24,9 @@ export const weekStats = defineTable({ season: v.id("seasons"), gameweek: v.numb
 /** A player's or coach's one final series, by `pickKey`, so a card reads his series without a game's page (#887): when
  *  it started, the other team's code, whether he played its first game, a coach whenever his team did, the champion
  *  he played in each of his games, in order, and his points from it. A player on either team's roster who played
- *  none of it has one too, with no champion and 0. */
+ *  none of it has one too, with no champion and 0. A player's also holds each game's points and result, in the
+ *  champions' order, and his kills, deaths and assists over the series, for his card's Champions and History
+ *  (#1021); missing on a row stored before they were. */
 export const seriesPoint = v.object({
   key: v.string(),
   series: v.id("series"),
@@ -33,6 +35,9 @@ export const seriesPoint = v.object({
   started: v.boolean(),
   champions: v.array(v.string()),
   points: v.number(),
+  gamePoints: v.optional(v.array(v.number())),
+  gamesWon: v.optional(v.array(v.boolean())),
+  kda: v.optional(v.array(v.number())),
 });
 export type SeriesPoint = Infer<typeof seriesPoint>;
 

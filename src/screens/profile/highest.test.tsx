@@ -2,7 +2,7 @@
 // Highest on a profile opens the top manager's team for the week on show (Craig, 8 Dec 2026).
 import type { ReactElement } from "react";
 import { expect, test, vi } from "vitest";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { TOP_MANAGER } from "../../fixtures/managers";
 import { html } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
@@ -20,7 +20,7 @@ vi.mock("@tanstack/react-router", async (actual) => ({
 test("Highest ›, in the head, opens the top manager's team on the week the head shows", () => {
   const weeks = PROFILE.weeks.map((week) => (week.week === 1 ? { ...week, average: 61, highest: 112, highestBy: TOP_MANAGER.id } : week));
   const data: ProfileData = { ...PROFILE, weeks };
-  expect(html(<Profile data={data} account={MANAGER.team} weekNo={1} />)).toContain(`href="/manager/${TOP_MANAGER.id}?week=1"`);
+  expect(html(<Profile data={data} account={SAMPLE_MANAGER.team} weekNo={1} />)).toContain(`href="/manager/${TOP_MANAGER.id}?week=1"`);
 });
 
 test("the open page follows its address from one week to another of the same manager", () => {

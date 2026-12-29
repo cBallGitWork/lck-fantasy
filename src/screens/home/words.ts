@@ -74,7 +74,7 @@ export const requestsWaiting = (count: number) => `${FOLLOWING.requests} ${count
 /** `Week 4 so far`: All managers' sub-band over the coming week's transfers. */
 export const weekSoFar = (week: number) => `${weekName(week)} so far`;
 
-/** `Game 2 · Bo3`: the live series' game and length. */
+/** `Game 2 · Best of 3`: the live series' game and length. */
 export const gameOf = (game: number, bestOf?: string) => [`Game ${game}`, ...(bestOf === undefined ? [] : [bestOf])].join(DOT);
 
 /** `Cheer sent`: a feed row's key once this week's cheer or jeer is sent. */

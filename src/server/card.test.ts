@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { StatsPick } from "../../convex/gameweeks/weekStats";
 import { seriesRow } from "../screens/coach-card/seriesRow";
 import { coachCardOf } from "../screens/coach-card/server";
@@ -66,11 +66,29 @@ describe("the player card off the server (#891)", () => {
 
   test("History: this week's live series tagged, then each stored, newest first, his games, the score his team's first and that week's price", () => {
     expect(card.history?.rows).toEqual([
-      { id: "s3", week: 3, day: "Wed", opponent: "DK", score: [1, 0], games: 1, priceM: 18.5, points: 6, live: true },
+      { id: "s3", week: 3, day: "Wed", opponent: "DK", score: [1, 0], games: 1, kda: "4/1/6", priceM: 18.5, points: 6, live: true },
       { id: "s2", week: 2, day: "Wed", opponent: "GEN", score: [1, 2], games: 3, priceM: 18.5, points: 9 },
       { id: "s1", week: 1, day: "Wed", opponent: "KT", score: [2, 0], games: 2, priceM: 18, points: 12 },
     ]);
     expect(card.history?.pastSeasons).toEqual([]);
+  });
+
+  test("History's K/D/A by series: his kills, deaths and assists over its games, none on a series stored before they were (#1021)", () => {
+    const rows = playerCardOf(reads({ stored: [stored("s1", 1, "KT", 12, 18 * M, ["Azir", "Orianna"], { kda: [9, 3, 14] }), stored("s2", 2, "GEN", 9, 18.5 * M, ["Galio"])] })).history?.rows;
+    expect(rows?.map((row) => [row.id, row.kda])).toEqual([["s3", "4/1/6"], ["s2", undefined], ["s1", "9/3/14"]]);
+  });
+
+  test("a stored K/D/A that isn't three numbers shows none, and says so", () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rows = playerCardOf(reads({ stored: [stored("s1", 1, "KT", 12, 18 * M, ["Azir", "Orianna"], { kda: [9, 3] })] })).history?.rows;
+    expect(rows?.find((row) => row.id === "s1")?.kda).toBeUndefined();
+    expect(said).toHaveBeenCalledWith(expect.stringContaining("K/D/A of 2 numbers"));
+    said.mockRestore();
+  });
+
+  test("a coach's History has no K/D/A", () => {
+    const coach = coachCardOf(reads({ pick: T1_COACH, stored: [stored("s1", 1, "KT", 7, 10 * M, [])] }));
+    expect(coach.history?.rows.every((row) => row.kda === undefined)).toBe(true);
   });
 
   test("This week by game: the champion, K/D/A, points and result", () => {
@@ -95,8 +113,25 @@ describe("the player card off the server (#891)", () => {
     expect(captainWeekOf(MY_WEEK, { ...games, series: [] }, FIGURES, FAKER)).toBeUndefined();
   });
 
-  test("Champions: each he has played and his games on it, no results or averages the server doesn't keep", () => {
+  test("Champions: each he has played and his games on it, no results or averages while a series is stored without them", () => {
     expect(card.champions).toEqual([{ champion: "Azir", games: 2 }, { champion: "Orianna", games: 1 }, { champion: "Galio", games: 1 }, { champion: "Sylas", games: 1 }]);
+  });
+
+  test("Champions: his W–L and average points over every game on it, dropped games included (Craig, 28 Dec 2026)", () => {
+    // Azir in all three games of a Best of 3 at 12, 8 and 2, the 2 dropped: 7.3 (spec/12, Champions).
+    const champions = playerCardOf(reads({ stored: [
+      stored("s1", 1, "KT", 20, 18 * M, ["Azir", "Azir", "Azir"], { gamePoints: [12, 8, 2], gamesWon: [true, false, true] }),
+      stored("s2", 2, "GEN", 5, 18.5 * M, ["Sylas"], { gamePoints: [5], gamesWon: [false] }),
+    ] })).champions;
+    expect(champions).toEqual([
+      { champion: "Azir", games: 3, scored: { wins: 2, losses: 1, average: 22 / 3 } },
+      { champion: "Sylas", games: 1, scored: { wins: 0, losses: 1, average: 5 } },
+    ]);
+  });
+
+  test("Champions shows no results while any series of his is stored without each game's figures", () => {
+    const champions = playerCardOf(reads({ stored: [stored("s1", 1, "KT", 20, 18 * M, ["Azir"], { gamePoints: [12], gamesWon: [true] }), stored("s2", 2, "GEN", 5, 18.5 * M, ["Azir"])] })).champions;
+    expect(champions).toEqual([{ champion: "Azir", games: 2 }]);
   });
 
   test("before a season's first series, History, Fixtures and Champions hold nothing, so each says so", () => {

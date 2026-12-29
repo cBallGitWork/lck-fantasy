@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
-import { MANAGER, WEEK4_DEADLINE } from "../fixtures/week3";
+import { SAMPLE_MANAGER, WEEK4_DEADLINE } from "../fixtures/week3";
 import { cssFile, cssRule } from "../testing/css";
 import { html, text } from "../testing/render";
 import { given } from "../testing/steps";
@@ -47,24 +47,24 @@ describe("top bar", () => {
   });
 
   test("names Flol, the eight pages in order, Rules and the account, with no sponsor and no folded menu; the league's page reads as its league, LCK (Craig, 24 Dec 2026)", () => {
-    const out = text(<TopBar active="points" account={MANAGER.team} />);
+    const out = text(<TopBar active="points" account={SAMPLE_MANAGER.team} />);
     expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsLCKLiveRulesBaron Steal FC ▾");
   });
 
   test("marks the active item", () => {
-    const out = html(<TopBar active="leagues" account={MANAGER.team} />);
+    const out = html(<TopBar active="leagues" account={SAMPLE_MANAGER.team} />);
     expect(out).toMatch(/aria-current="page"[^>]*>Leagues/);
     expect(out).toContain('href="/leagues"');
   });
 
   test("Live carries its dot only while a series is live (UI-012)", () => {
-    expect(html(<TopBar account={MANAGER.team} seriesLive />)).toContain("top-bar__item--live");
-    expect(html(<TopBar account={MANAGER.team} />)).not.toContain("top-bar__item--live");
+    expect(html(<TopBar account={SAMPLE_MANAGER.team} seriesLive />)).toContain("top-bar__item--live");
+    expect(html(<TopBar account={SAMPLE_MANAGER.team} />)).not.toContain("top-bar__item--live");
   });
 
   test("Rules opens Help's Rules tab, and is marked there and not on the guide (Craig, 24 Dec 2026)", () => {
-    expect(html(<TopBar account={MANAGER.team} />)).toMatch(/href="\/help#rules"[^>]*>Rules/);
-    expect(html(<TopBar active="rules" account={MANAGER.team} />)).toMatch(/aria-current="page"[^>]*>Rules/);
+    expect(html(<TopBar account={SAMPLE_MANAGER.team} />)).toMatch(/href="\/help#rules"[^>]*>Rules/);
+    expect(html(<TopBar active="rules" account={SAMPLE_MANAGER.team} />)).toMatch(/aria-current="page"[^>]*>Rules/);
   });
 
   test("a visitor's bar: Stats, the league's page and Rules, then Log in (front door picture; spec/16; Craig, 24 Dec 2026)", () => {
@@ -72,15 +72,15 @@ describe("top bar", () => {
   });
 
   test("an admin has Admin last, with a team or without; nobody else has it (Craig, 24 Dec 2026)", () => {
-    const out = html(<TopBar active="admin" account={MANAGER.team} admin />);
+    const out = html(<TopBar active="admin" account={SAMPLE_MANAGER.team} admin />);
     expect(out).toMatch(/href="\/admin"[^>]*aria-current="page"[^>]*>Admin|aria-current="page"[^>]*href="\/admin"[^>]*>Admin/);
-    expect(text(<TopBar account={MANAGER.team} admin />)).toContain("LiveRulesAdminBaron Steal FC");
+    expect(text(<TopBar account={SAMPLE_MANAGER.team} admin />)).toContain("LiveRulesAdminBaron Steal FC");
     expect(text(<TopBar account={null} admin />)).toContain("LCKRulesAdminLog in");
-    expect(text(<TopBar account={MANAGER.team} />)).not.toContain("Admin");
+    expect(text(<TopBar account={SAMPLE_MANAGER.team} />)).not.toContain("Admin");
   });
 
   test("opens the account menu when it has items", () => {
-    const out = html(<TopBar account={MANAGER.team} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
+    const out = html(<TopBar account={SAMPLE_MANAGER.team} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
     expect(out).toContain('aria-expanded="false"');
     expect(out).toContain("Baron Steal FC ▾");
   });
@@ -89,7 +89,7 @@ describe("top bar", () => {
 test("page head shows title, week, key figure, tags and up to three figures", () => {
   const head = (
     <PageHead
-      title={MANAGER.team}
+      title={SAMPLE_MANAGER.team}
       week={{ label: "Split 1 · Week 3", prev: { to: "/points" } }}
       figure={94}
       tags={<Tag kind="notFinal">Not final</Tag>}
@@ -286,7 +286,7 @@ test("a placeholder is one word, at the theme's width when given one", () => {
 
 test("the page frame puts the side column after the main", () => {
   const right = html(
-    <PageFrame screen="points" active="points" account={MANAGER.team} side={<p>side</p>}>
+    <PageFrame screen="points" active="points" account={SAMPLE_MANAGER.team} side={<p>side</p>}>
       <p>main</p>
     </PageFrame>,
   );

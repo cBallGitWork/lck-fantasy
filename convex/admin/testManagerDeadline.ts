@@ -5,7 +5,8 @@
 // decisions are his style's (testManagers.ts), seeded by his number and the gameweek. A save the rules
 // refuse raises an admin alert, never a silent gap, saying what of his week was saved before it, and
 // the rest carry on; so does an error no rule raised, with nothing of his week saved (#1174). One testing an edge (spec/15, Test managers) plays it too: gone quiet makes no week
-// from `EDGES.quietFrom`, and the rest are testManagerEdges.ts's.
+// from `EDGES.quietFrom`, and the rest are testManagerEdges.ts's. Every one, gone quiet too, accepts the
+// follow requests waiting for him (#1215).
 import { ConvexError, v, type Infer } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -29,7 +30,7 @@ import { teamCodesOf } from "../world/teams";
 import type { NewAlert } from "./alertKinds";
 import { raiseAlerts } from "./alerts";
 import { now } from "./clock";
-import { beSocial, breakRules, EDGES, lateAt } from "./testManagerEdges";
+import { acceptRequests, beSocial, breakRules, EDGES, lateAt } from "./testManagerEdges";
 import { edgeOf, testManagerNumber } from "./testManagerRoll";
 import { twinSeeds } from "./testManagerLeagueStore";
 import { testManagersIn } from "./testManagerStore";
@@ -86,10 +87,15 @@ export const playTestManagers = internalMutation({
       if (manager.testStyle === undefined || entry.firstGameweek >= gameweek.number) continue;
       // A twin makes his source's choices, his edge too, so the two stay tied.
       const seed = twins.get(manager.account) ?? testManagerNumber(manager.account);
-      if (edgeOf(seed, EDGES.cycle) === "goneQuiet" && gameweek.number >= EDGES.quietFrom) continue;
+      const quiet = edgeOf(seed, EDGES.cycle) === "goneQuiet" && gameweek.number >= EDGES.quietFrom;
       const refused = (why: string): NewAlert => ({ kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${why}`, names: [manager.account], season: season._id });
       // His week in a run of its own: an error no rule raised undoes his saves only, and the rest carry on (#1174).
       try {
+        // Gone quiet, he saves no week, but still accepts the requests waiting for him (#1215).
+        if (quiet) {
+          alerts.push(...(await ctx.runMutation(internal.admin.testManagerDeadline.acceptTestManagerRequests, { entry: entry._id, gameweek: gameweek.number })));
+          continue;
+        }
         const week = await ctx.runMutation(internal.admin.testManagerDeadline.makeTestManagerWeek, { entry: entry._id, at, gameweek: gameweek.number, seed, favourite: codes.get(entry.favouriteTeam), form });
         alerts.push(...week.alerts);
         if (week.refused === null) made++;
@@ -185,6 +191,17 @@ export const makeTestManagerWeek = internalMutation({
   },
 });
 
+/** A gone-quiet test manager's week, in a run of its own: no saves, only the requests waiting for him
+ *  accepted (#1215). Returns the alerts to raise. */
+export const acceptTestManagerRequests = internalMutation({
+  args: { entry: v.id("entries"), gameweek: v.number() },
+  handler: async (ctx, { entry: entryId, gameweek }): Promise<NewAlert[]> => {
+    const entry = (await ctx.db.get(entryId))!;
+    const manager = (await ctx.db.get(entry.manager))!;
+    return acceptRequests(ctx, manager, gameweek, entry.season);
+  },
+});
+
 /** One test manager's week, saved: null when every save went through, else why one was refused. His
  *  edge's own alerts go on `alerts`. */
 async function makeWeek(
@@ -219,6 +236,7 @@ async function makeWeek(
     const lineup = { squad: decisions.squad, ...decisions.armband };
     alerts.push(...(await breakRules(ctx, { saver, name: manager.name ?? manager.account, gameweek: gameweek.number, deadline: gameweek.deadline, lineup, overBudget })));
   }
+  alerts.push(...(await acceptRequests(ctx, manager, gameweek.number, season._id)));
   if (edge === "social") alerts.push(...(await beSocial(ctx, { sender: { manager, entry }, seed, gameweek: gameweek.number, found: { season, competition }, random: edgeRandom })));
   // Each save stands on its own, as a manager's do: a refused one leaves the earlier ones saved, and the alert says which.
   const saved: string[] = [];

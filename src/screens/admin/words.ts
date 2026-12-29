@@ -81,6 +81,7 @@ export const WORDS = {
     unknownTeam: "Team not known",
     priceMove: "Price move failed",
     weekStuck: "Week not finishing",
+    stagesToLoad: "Stage has no weeks",
     priceKept: "Price kept for played week",
     noNationality: "Player has no flag",
     testManagerRefused: "Test manager save refused",

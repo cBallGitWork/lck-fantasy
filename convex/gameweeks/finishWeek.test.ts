@@ -559,6 +559,16 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect(await points(ace)).toBe(40);
   });
 
+  test("but not in a split's last stored week with a stage still to load, whose move waits for the next week (#1198)", async () => {
+    const { t, season, ace, wednesdayEnds, points, runAt, over } = await live({ moved: false });
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).gt("number", 1)).collect()) await ctx.db.delete(row._id);
+    });
+    await over("wednesday");
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(40);
+  });
+
   test("a season stored before it held the 3 hours scores nothing and tells an admin to load it again", async () => {
     const { t, season, ace, wednesdayEnds, points, alerts, runAt } = await live();
     await t.run(async (ctx) => {

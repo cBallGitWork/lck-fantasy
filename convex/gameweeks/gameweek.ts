@@ -40,6 +40,18 @@ export function splitStart(gameweeks: readonly SplitWeek[], gameweek: number): n
 export const nextGameweek = (ctx: QueryCtx, { season, number }: Doc<"gameweeks">): Promise<Doc<"gameweeks"> | null> =>
   findGameweek(ctx, season, number + 1);
 
+/** The stages of `gameweek`'s split with no weeks stored, when it is the season's last stored week: such as the LEC's
+ *  play-offs, added once their dates are out (spec/10), so it isn't the split's end yet (#1198). Empty otherwise. */
+export function stagesToLoad(
+  { stages = [] }: Pick<Doc<"seasons">, "stages">,
+  gameweeks: readonly Pick<Doc<"gameweeks">, "number" | "split" | "stage">[],
+  { number, split }: SplitWeek,
+): string[] {
+  if (gameweeks.some((one) => one.number > number)) return [];
+  const loaded = new Set(gameweeks.filter((one) => one.split === split).map((one) => one.stage));
+  return stages.filter((stage) => stage.split === split && !loaded.has(stage.name)).map((stage) => stage.name);
+}
+
 /** When a gameweek ends, from the one after it: at that one's deadline, or never for the season's last. */
 export const endOf = (next: Pick<Doc<"gameweeks">, "deadline"> | null | undefined): number => next?.deadline ?? Number.POSITIVE_INFINITY;
 

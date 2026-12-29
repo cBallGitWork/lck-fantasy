@@ -6,7 +6,7 @@
 // (spec/15, Playing along).
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import type { Doc, Id } from "../_generated/dataModel";
+import type { Doc } from "../_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { beingRead } from "../feeds/live";
 import { replayDay } from "../feeds/replay";
@@ -15,7 +15,7 @@ import { hasStep, isOpen } from "../gameweeks/finishWeek";
 import { moveRun } from "../squads/priceMoveStore";
 import { requireAdmin } from "./access";
 import { gamesBetween, isSim, markPlaying, nextGame, playNextDay, playToNextStop, playToWeekEnd, pressPlaying, requireSim, restOfSeason, runStart, seasonsOf, setSimClock, simClock, type ClockMove } from "./clock";
-import { gameweeksOf } from "../gameweeks/gameweek";
+import { gameweeksOf, stagesToLoad } from "../gameweeks/gameweek";
 import { findSeason, requireSeason } from "../world/season";
 import { SIM_PLAN } from "../world/simSeason";
 import { simManagers, testManagersIn } from "./testManagerStore";
@@ -211,7 +211,7 @@ async function bookPress(ctx: MutationCtx, name: string, to: number, playOn: boo
   await throwTroubles(ctx, to);
   const seasons = await Promise.all(
     (await seasonsOf(ctx, name)).map(async ({ season, gameweeks }) => {
-      const moves = await movesDue(ctx, season._id, gameweeks, to);
+      const moves = await movesDue(ctx, season, gameweeks, to);
       return { season: season._id, moves, points: gameweeks.filter((gameweek) => hasStep(gameweek, to)).map((gameweek) => gameweek.number) };
     }),
   );
@@ -225,10 +225,11 @@ async function bookPress(ctx: MutationCtx, name: string, to: number, playOn: boo
   }
 }
 
-/** The gameweeks whose deadlines have passed by `to` with no price move stored, in order. */
-async function movesDue(ctx: QueryCtx, season: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], to: number): Promise<number[]> {
-  const passed = gameweeks.filter((gameweek) => gameweek.deadline <= to);
-  const runs = await Promise.all(passed.map((gameweek) => moveRun(ctx, season, gameweek.number)));
+/** The gameweeks whose deadlines have passed by `to` with no price move stored, in order; not a split's last
+ *  stored week with a stage still to load, which moves once the next week is stored (#1198). */
+async function movesDue(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], to: number): Promise<number[]> {
+  const passed = gameweeks.filter((gameweek) => gameweek.deadline <= to && stagesToLoad(season, gameweeks, gameweek).length === 0);
+  const runs = await Promise.all(passed.map((gameweek) => moveRun(ctx, season._id, gameweek.number)));
   return passed.filter((_, i) => runs[i] === null).map((gameweek) => gameweek.number);
 }
 

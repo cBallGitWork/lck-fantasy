@@ -6,6 +6,7 @@ import type { SeriesRules } from "../../../convex/scoring/series";
 import type { TierCutoff, TierName } from "../../../convex/leagues/tiers";
 import type { SeasonFile } from "../../../convex/world/season";
 import { PLAYER_ROLES, type PlayerRole } from "../../../convex/squads/squad";
+import { isKnockout } from "../../../convex/squads/weekRules";
 import { formatWon, momentIn } from "../../parts";
 import { addTo } from "../../../shared/addTo";
 import { SEASON_DATA as season } from "../../../shared/region";
@@ -33,7 +34,7 @@ export const OVERALL_CUT = settings.overallSplits ? { from: firstSplit?.name ?? 
 /** The season's knockout stages, as its data names them (`Road to MSI`, `Playoffs`): those with a bigger team cap
  *  (spec/10, Knockouts). None in a season whose stages aren't out. */
 export const KNOCKOUT_STAGES: readonly string[] = [
-  ...new Set(stages.filter((stage) => stage.teamCap !== null && stage.teamCap > settings.squad.teamCap).map((stage) => stage.name)),
+  ...new Set(stages.filter((stage) => isKnockout(stage, settings.squad.teamCap)).map((stage) => stage.name)),
 ];
 
 /** The smallest and the biggest price move, up or down, from transfers or recent points (spec/02, Price moves). */

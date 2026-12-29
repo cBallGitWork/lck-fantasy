@@ -42,6 +42,7 @@ export { BADGE_BOX, RegionBadge, SHIELD_RIM, starPoints } from "./display/Region
 export { Logo } from "./display/Logo";
 export { BirthdayBanner } from "./display/BirthdayBanner";
 export { Cake } from "./display/Cake";
+export { BirthdayClock } from "./display/birthday";
 export { BackKey } from "./controls/BackKey";
 export { leaveTrail, stepsToOpener } from "./util/trail";
 export { Menu, type MenuItem } from "./controls/Menu";

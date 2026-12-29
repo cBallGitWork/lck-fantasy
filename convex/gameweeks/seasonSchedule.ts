@@ -7,6 +7,7 @@ import { isSim, now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
 import { requirePrice } from "../squads/budget";
 import type { Pick } from "../squads/squad";
+import { isKnockout } from "../squads/weekRules";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
 import { isSeriesOver } from "../world/series";
 import { nationalityOf, teamCodesOf } from "../world/teams";
@@ -65,7 +66,7 @@ export const seasonSchedule = query({
     const from = gameweeks[0]!.deadline;
     const weekAt = (startsAt: number) => gameweeks.filter((one) => one.deadline <= startsAt).at(-1)!;
 
-    const kinds = season.stages ?? season.splits.map(({ name: split, number }) => ({ name: split, split: number, unlimitedTransfers: false }));
+    const kinds = season.stages ?? season.splits.map(({ name: split, number }) => ({ name: split, split: number, teamCap: null }));
     const stageOf = ({ split, stage }: (typeof gameweeks)[number]) => kinds.findIndex((kind) => kind.split === split && (stage === undefined || kind.name === stage));
     const stages = kinds.flatMap((kind, i) => {
       const weeks = gameweeks.filter((one) => stageOf(one) === i);
@@ -74,7 +75,7 @@ export const seasonSchedule = query({
     /** The sim holds its whole season from the start: a later stage's teams, or a knockout's later rounds', would
      *  say who gets there, so they wait for the stage, or the week, to be the one being played. */
     const tellsTooMuch = (week: (typeof gameweeks)[number]) =>
-      isSim() && week.number > current.number && (stageOf(week) !== stageOf(current) || kinds[stageOf(week)]!.unlimitedTransfers);
+      isSim() && week.number > current.number && (stageOf(week) !== stageOf(current) || isKnockout(kinds[stageOf(week)]!, season.settings.squad.teamCap));
 
     const held = await replayingSeries(ctx);
     const onPage = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season._id).gte("startsAt", from)).collect();

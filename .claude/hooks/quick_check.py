@@ -8,7 +8,9 @@ changes, or a commit since the session began. A tree that already passed in this
 checked again, so a turn of pure talk costs nothing. When the checks fail it exits 2 with their
 last lines on stderr, which Claude Code hands back to Claude to fix before it finishes; when they
 run out of time it stops them, and all they started, says so and lets the turn end. stop_hook_active (Claude is already fixing what a
-block said) lets the turn end at once, so it never loops. A project without "quickCheck", or a
+block said) lets the turn end at once, so it never loops. On GitHub's runners it never checks: a build
+runs its own check and its pull request the rest, so this is only for sessions Craig watches (Craig, 17
+Nov 2026: "Only sessions I watch"). A project without "quickCheck", or a
 folder that isn't a git checkout, is never checked. A payload that isn't JSON exits 1 with one line
 on stderr (hook_payload.py). State is kept per session in the temp folder. Stdlib only, Python 3.9+.
 """
@@ -31,6 +33,7 @@ SETTINGS = Path(".studio") / "project.json"
 DEFAULT_SECONDS = 90
 TAIL_LINES = 40  # of a failing check's output, handed back to Claude
 STATE_DIR = Path(tempfile.gettempdir()) / "claude-quick-check"  # one file per session id
+IN_ACTIONS = "GITHUB_ACTIONS"  # set on GitHub's runners: builds and the lead
 BLOCKED = 2  # Claude Code's exit code for "don't stop yet": stderr goes back to Claude
 
 
@@ -165,7 +168,7 @@ def main():
         folder = project_dir(field(payload, "cwd", str, ""))
     except BadPayload as error:
         return report(error, "the quick checks didn't run")
-    if active:
+    if active or os.environ.get(IN_ACTIONS):
         return 0
     project = (git(folder, "rev-parse", "--show-toplevel") or folder).strip()  # cwd may be a subfolder
     state = load(session)

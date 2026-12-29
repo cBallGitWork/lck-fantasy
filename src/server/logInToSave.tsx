@@ -36,6 +36,9 @@ export interface SaveHome {
 
 const keyOf = ({ region, page }: SaveHome) => `flol.keptSave.${region}.${page}`;
 
+/** `page` in the region this page load shows. */
+const homeOf = (page: SavingPage): SaveHome => ({ region: REGION_KEY, page });
+
 /** The pages that have looked for their kept save since this page load: only the first look may send it. */
 const lookedThisLoad = new Set<SavingPage>();
 
@@ -93,19 +96,18 @@ export function useLogInToSave<Kind extends string>(page: SavingPage, saves: Sav
   const { toast, say } = useToast();
   /** Set once the kept save has been looked for, so it is sent once, however often the page draws. */
   const looked = useRef(false);
-  const home: SaveHome = { region: REGION_KEY, page };
   useEffect(() => {
     if (!signIn.signedIn || looked.current) return;
     looked.current = true;
     // Every Log in leaves for the provider, so the page that sends a kept save is a fresh load, back signed in.
     const backFromLogIn = Boolean(signIn.backFromSignIn) && !lookedThisLoad.has(page);
     lookedThisLoad.add(page);
-    void finishKeptSave(tabStorage(), { region: REGION_KEY, page }, saves, backFromLogIn).then((line) => line && say(line));
+    void finishKeptSave(tabStorage(), homeOf(page), saves, backFromLogIn).then((line) => line && say(line));
   }, [signIn.signedIn, signIn.backFromSignIn, page, saves, say]);
 
-  const save = (kind: Kind, args: unknown) => sendOrKeep(tabStorage(), home, saves, { kind, args }, () => setKept(true));
+  const save = (kind: Kind, args: unknown) => sendOrKeep(tabStorage(), homeOf(page), saves, { kind, args }, () => setKept(true));
   const close = () => {
-    dropSave(tabStorage(), home);
+    dropSave(tabStorage(), homeOf(page));
     setKept(false);
   };
   const logIn = (

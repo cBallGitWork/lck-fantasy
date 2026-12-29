@@ -218,6 +218,19 @@ describe("the short sheet starts a second region (spec/16, One account, two regi
     expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
   });
 
+  test("Save team opens the short sheet only for an account with a team in another region this year, until it saves one here", async () => {
+    const { t, as, save, saveLec } = await twoRegions();
+    const plays = () => as().query(store.playsAnotherRegion, LEC);
+    expect(await plays()).toBe(false);
+    await t.mutation(internal.world.season.loadSeason, { data: { ...season(), year: LCK.year - 1 } });
+    await save({ year: LCK.year - 1 });
+    expect(await plays()).toBe(false);
+    await save();
+    expect(await plays()).toBe(true);
+    await saveLec();
+    expect(await plays()).toBe(false);
+  });
+
   test("an account that has never signed up is refused, and nothing is stored", async () => {
     const { t, saveLec } = await twoRegions();
     expect(await refusal(saveLec())).toEqual({ rule: "noManager" });

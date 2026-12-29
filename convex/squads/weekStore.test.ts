@@ -417,7 +417,7 @@ describe("two regions keep separate squads (spec/16)", () => {
     const lec = { ...LCK_2027, ...season(), competition: { ...LCK_2027.competition, name: "LEC" } };
     await t.mutation(internal.world.season.loadSeason, { data: lec });
     const g2 = await t.run((ctx) => storeTeam(ctx, "G2"));
-    const { entry: lecEntry } = await me.mutation(internal.signIn.store.saveSecondTeam, {
+    const { entry: lecEntry } = await me.mutation(api.signIn.store.saveSecondTeam, {
       competition: "LEC",
       year: 2027,
       squad: SQUAD,

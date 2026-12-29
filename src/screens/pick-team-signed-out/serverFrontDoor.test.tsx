@@ -16,19 +16,25 @@ import type { FrontDoorProps } from "./FrontDoor";
 import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, isSigningUp, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
-import { overAtToday, WORDS } from "./words";
+import { overAtToday, SAVE_REFUSED, WORDS } from "./words";
+import { REGION, REGION_SEASON } from "../../../shared/region";
 
-const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, stats: null as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn(), saveSplit: vi.fn() }));
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, stats: null as unknown, hasTeam: undefined as boolean | undefined, plays: false as boolean | undefined, save: vi.fn(), saveSecond: vi.fn(), saveSplit: vi.fn() }));
+const MUTATIONS = { saveSplitTeam: () => server.saveSplit, saveSecondTeam: () => server.saveSecond };
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    const answers: Record<string, unknown> = { hasTeam: server.hasTeam, betweenSplits: server.between, myWeek: server.week, weekSchedule: server.schedule, seasonStats: server.stats };
+    const answers: Record<string, unknown> = { hasTeam: server.hasTeam, playsAnotherRegion: server.plays, betweenSplits: server.between, myWeek: server.week, weekSchedule: server.schedule, seasonStats: server.stats };
     const answer = Object.entries(answers).find(([read]) => name.endsWith(`:${read}`));
     return answer ? answer[1] : server.frontDoor;
   },
-  useMutation: (mutation: FunctionReference<"mutation">) => (getFunctionName(mutation).endsWith(":saveSplitTeam") ? server.saveSplit : server.save),
+  useMutation: (mutation: FunctionReference<"mutation">) => {
+    const name = getFunctionName(mutation);
+    const found = Object.entries(MUTATIONS).find(([write]) => name.endsWith(`:${write}`));
+    return found ? found[1]() : server.save;
+  },
 }));
 
 // What the page last gave the front door, so a test can press Save team.
@@ -79,6 +85,8 @@ beforeEach(() => {
   server.frontDoor = reads(PLAYERS);
   server.schedule = SCHEDULE;
   server.hasTeam = undefined;
+  server.plays = false;
+  server.saveSecond.mockReset().mockResolvedValue(null);
   server.between = null;
   server.stats = null;
   server.week = WEEK;
@@ -374,6 +382,45 @@ describe("AC-915: back from the sign-in Save team asked for", () => {
     const { markup } = back();
     expect(plain(markup)).not.toContain("2 of 2");
     expect(markup).toMatch(SAVE_OFF);
+  });
+});
+
+// Spec/16, One account, two regions: a manager with a team in the other region starts this one on the short sheet.
+describe("a manager with a team in the other region", () => {
+  const team = { squad: FULL, teamName: "Baron Steal EU", favouriteTeam: "g2" };
+  beforeEach(() => {
+    server.hasTeam = false;
+    server.plays = true;
+  });
+
+  test("Save team offers the short sheet for this region; a new sign-up, or a visitor, gets none", () => {
+    open(true);
+    expect(door.props!.secondTeam?.region).toBe(REGION.name);
+    server.plays = false;
+    open(true);
+    expect(door.props!.secondTeam).toBeUndefined();
+    open(false);
+    expect(door.props!.secondTeam).toBeUndefined();
+  });
+
+  test("the page waits to know which sheet Save team opens", () => {
+    server.plays = undefined;
+    expect(open(true).markup).toContain(`aria-label="${WORDS.loading}"`);
+  });
+
+  test("its Save team sends this region's season, the squad and the two answers, then forgets the kept squad", async () => {
+    open(true);
+    expect(await door.props!.secondTeam!.onSave(team)).toEqual({ saved: true });
+    expect(server.saveSecond).toHaveBeenCalledWith({ ...REGION_SEASON, ...team });
+    expect(server.save).not.toHaveBeenCalled();
+    expect(browser.getItem(GUEST_SQUAD_KEY)).toBeNull();
+  });
+
+  test("a refusal says why, and the squad stays kept", async () => {
+    server.saveSecond.mockRejectedValueOnce(new ConvexError({ rule: "hasTeam" }));
+    open(true);
+    expect(await door.props!.secondTeam!.onSave(team)).toEqual({ refused: SAVE_REFUSED.hasTeam });
+    expect(readGuestSquad(browser, COMPETITION_ID)).toEqual({ kept: "squad", squad: FULL });
   });
 });
 

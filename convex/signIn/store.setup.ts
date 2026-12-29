@@ -13,12 +13,13 @@ import type { SeasonFile } from "../world/season";
 import { LCK, MADE_UP_2027 } from "../world/season.fixture";
 import { storeTeam } from "../world/teams.fixture";
 
-/** Save team's calls: the front door's two public, the short sheet's internal until a screen calls it. */
+/** Save team's calls, each public, as the front door makes them. */
 export const store = {
   saveNewTeam: api.signIn.store.saveNewTeam,
   hasTeam: api.signIn.store.hasTeam,
   myTeamName: api.signIn.store.myTeamName,
-  saveSecondTeam: internal.signIn.store.saveSecondTeam,
+  saveSecondTeam: api.signIn.store.saveSecondTeam,
+  playsAnotherRegion: api.signIn.store.playsAnotherRegion,
 };
 export const ACCOUNT = "craig";
 /** The Terms version these tests agree to: a made-up one, never the live version. */

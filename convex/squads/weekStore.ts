@@ -151,11 +151,12 @@ export function refuseOnMarket(sent: readonly Pick[], prices: Prices, roster: Ro
   if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
 }
 
-/** Refused unless each pick sold has his roster's team and role, or, off sale, as when the season file
- *  has dropped him, the team and role his squad holds him with: a held pick can always be sold (#1191). */
-function refuseOffSaleOut(outs: readonly Pick[], squad: Squad, roster: Roster) {
+/** Refused unless each pick sold has the team and role his squad holds him with, his team the roster's
+ *  now: a held pick can always be sold, one the season file has dropped (#1191) or given a new role
+ *  since he was bought (#1193). */
+function refuseUnheldOut(outs: readonly Pick[], squad: Squad) {
   const held = new Map(allPicks(squad).map((pick) => [pickKey(pick), pick]));
-  const [forged] = offRoster(outs, new Map([...held, ...roster]));
+  const [forged] = offRoster(outs, held);
   if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
 }
 
@@ -182,7 +183,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: 
   if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
   refuseLocked(window, at);
   refuseOnMarket(args.transfers.map((t) => t.in), prices, roster);
-  refuseOffSaleOut(args.transfers.map((t) => t.out), stored.squad, roster);
+  refuseUnheldOut(args.transfers.map((t) => t.out), stored.squad);
   const problems = transferProblems(stored.squad, args.transfers, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "transfers", problems });
   const bank = entry.bank === null || limitless ? entry.bank : bankAfterTransfers(entry.bank, args.transfers, prices, stored.buyPrices);

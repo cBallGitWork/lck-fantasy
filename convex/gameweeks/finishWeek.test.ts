@@ -542,7 +542,7 @@ describe("the live site's timer finishes a week (#758)", () => {
       ["2-1", [{ game: BRO_WIN }, { game: KRX_WIN }, { game: KRX_WIN_AGAIN }], [2, 1]],
       ["2-0", [{ game: KRX_WIN, number: 1 }, { game: KRX_WIN_AGAIN, number: 2 }], [2, 0]],
     ])("KRX win %s on Sunday: the next week waits for the best of 5 after its other series is final, then counts it and goes final", async (_, sundayGames, wins) => {
-      const { t, season, sundayEnds, row, runAt, over, alerts } = await live();
+      const { t, season, sundayEnds, row, runAt, over } = await live();
       await t.run(async (ctx) => {
         await ctx.db.patch(season, { year: 2025 });
         const sunday = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;

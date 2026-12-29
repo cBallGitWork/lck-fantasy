@@ -1,56 +1,16 @@
 import { convexTest } from "convex-test";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { api, internal } from "../_generated/api";
+import { describe, expect, test, vi } from "vitest";
+import { internal } from "../_generated/api";
 import { SIM_SETTING } from "../admin/clock";
 import schema from "../schema";
-import { modules, noNetwork, pendingJobs } from "../test.setup";
-import { LCK_2027 } from "../world/season";
+import { modules, pendingJobs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
-import type { LiveWindow } from "./liveWindow";
-import { MS_PER_MINUTE } from "../../shared/time";
+import { alerts, at, FEED_404, GAME, LIVE, liveGame, onMatchDay, read, T0, watched } from "./liveRead.fixture";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
-const GAME = start.esportsGameId;
-const LIVE = LCK_2027.settings.live;
-/** 25 Oct 2026, 21:00 UTC: 06:00 on the 26th in KST, so the whole test is one match day. */
-const T0 = Date.UTC(2026, 9, 25, 21, 0);
-/** Reads start a second after the game is watched: convex-test moves a frozen clock on a
- *  millisecond for each write, so reads exactly at T0 would land a little late. */
-const at = (minutes: number) => T0 + 1000 + minutes * MS_PER_MINUTE;
-const FEED_404 = "the feed answered 404";
 
-beforeEach(() => {
-  vi.useFakeTimers();
-  vi.setSystemTime(T0);
-  // Tests never reach the network: a booked read or email that ran would fail here.
-  vi.stubGlobal("fetch", noNetwork);
-});
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
-});
-
-async function watched(...games: string[]) {
-  const t = convexTest(schema, modules);
-  await t.mutation(internal.world.season.loadSeason, {});
-  for (const esportsGameId of games) await t.mutation(internal.feeds.live.watchLiveGame, { ...LCK, esportsGameId });
-  return t;
-}
-
-type Test = Awaited<ReturnType<typeof watched>>;
-
-/** One read of the feed, `minutes` into the reads: a window, or a failure. */
-async function read(t: Test, minutes: number, got: LiveWindow | { error: string }, esportsGameId = GAME) {
-  vi.setSystemTime(at(minutes));
-  const sent = "error" in got ? { window: null, error: got.error } : { window: got };
-  await t.mutation(internal.feeds.live.storeLiveRead, { esportsGameId, ...sent });
-}
-
-const liveGame = (t: Test) => t.query(api.stats.live.liveGame, { esportsGameId: GAME });
-/** The alerts stored, the newest first, as the admin's list shows them. */
-const alerts = (t: Test) => t.run((ctx) => ctx.db.query("alerts").order("desc").collect());
+onMatchDay();
 
 describe("reading a live game", () => {
   test("pasting a game id starts reading its feed at once", async () => {

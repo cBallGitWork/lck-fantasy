@@ -4,6 +4,8 @@ import { internal } from "../_generated/api";
 import { SIM_SETTING } from "../admin/clock";
 import schema from "../schema";
 import { modules, pendingJobs } from "../test.setup";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
+import { MS_PER_DAY } from "../../shared/time";
 import { LCK } from "../world/season.fixture";
 import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
 import { alerts, at, FEED_404, GAME, LIVE, liveGame, onMatchDay, read, T0, watched, type Test } from "./liveRead.fixture";
@@ -193,6 +195,29 @@ describe("matching live players to the handles their picks use", () => {
     await t.run((ctx) => ctx.db.insert("players", { handle: "Chovy", oeId: "oe-chovy" }));
     const { window, feedId } = named("GEN Chovy");
     await read(t, 0, window);
+    await read(t, 1, named("GEN ChovyNew", feedId, "other").window, "other");
+    expect(await handleOf(t, "other")).toBe("Chovy");
+    expect(await unknownAlerts(t)).toEqual([]);
+  });
+
+  // #1192: renamed between splits, the new split prices him by his new name.
+  test("renamed between splits, a stored player takes the name his split prices him by, and keeps his own where it prices that", async () => {
+    const t = await watched(GAME, "other");
+    const { window, feedId } = named("GEN ChovyNew");
+    const season = await t.run(async (ctx) => {
+      await ctx.db.insert("players", { handle: "Chovy", oeId: feedId });
+      return (await ctx.db.query("seasons").first())!._id;
+    });
+    // Gameweek 2 opens split 2 before the game, and prices him as ChovyNew alone.
+    await patchGameweek(t, season, 1, { deadline: T0 - 2 * MS_PER_DAY });
+    await patchGameweek(t, season, 2, { deadline: T0 - MS_PER_DAY, split: 2 });
+    await t.run((ctx) => ctx.db.insert("prices", { season, fromGameweek: 2, team: "GEN", role: "mid", handle: "ChovyNew", won: 20_000_000 }));
+    await read(t, 0, window);
+    expect(await handleOf(t)).toBe("ChovyNew");
+    // Had split 2 priced him by his old name, he keeps it.
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("prices").collect()) if (row.handle === "ChovyNew") await ctx.db.patch(row._id, { handle: "Chovy" });
+    });
     await read(t, 1, named("GEN ChovyNew", feedId, "other").window, "other");
     expect(await handleOf(t, "other")).toBe("Chovy");
     expect(await unknownAlerts(t)).toEqual([]);

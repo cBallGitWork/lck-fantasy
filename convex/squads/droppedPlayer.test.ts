@@ -8,6 +8,7 @@ import { refusal } from "../refusal.setup";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { LCK } from "../world/season.fixture";
 import { SQUAD, faker, scout } from "../signIn/store.setup";
+import { arrangeByRole } from "./squadAfterTransfers";
 import { m } from "./squads.fixture";
 import { season, won, world } from "./weekStore.setup";
 
@@ -53,13 +54,32 @@ describe("a held player the season file drops (#1191)", () => {
     expect(await refusal(w.confirm(2, [scout, faker]))).toEqual({ rule: "unpriced", pickId: "Faker" });
   });
 
-  test("missing from a new split's prices: a team saved for it can sell him, at his old split's price", async () => {
+  test("held to his split's end, dropped before it began: the next split's week opens on the wiped team and a new one saves (#1237)", async () => {
+    const w = await world(season([1, 2, 2]));
+    await dropFaker(w, [1, 2, 2]);
+    await w.pass(1);
+    const mine = (await w.myWeek())!;
+    expect(mine).toMatchObject({ gameweek: 2, startsAnew: true });
+    expect(mine.sells.find((pick) => pick.id === "Faker")).toMatchObject({ won: won("Faker"), paid: null });
+    // Both splits price the rest alike, so Scout in Faker's place leaves Split 1's bank plus the difference.
+    const bank = (await w.bank())!;
+    expect(await w.saveSplitTeam(2, arrangeByRole(SQUAD, [{ out: faker, in: scout }]))).toMatchObject({ bank: bank + won("Faker") - won("Scout") });
+  });
+
+  test("missing from a new split's prices: a team saved for it sells him and counts him at what was paid, never his old split's price (#1237)", async () => {
     const w = await world(season([1, 2, 2]));
     await w.pass(1);
     await w.saveSplitTeam(2, SQUAD);
     await dropFaker(w, [1, 2, 2], 2);
-    expect((await w.myWeek())!.sells.find((pick) => pick.id === "Faker")).toMatchObject({ won: won("Faker") });
+    // He ended Split 1 dearer than Split 2 bought him at: that rise is no one's.
+    await w.price(faker, 1, won("Faker") + m(3));
+    expect((await w.myWeek())!.sells.find((pick) => pick.id === "Faker")).toMatchObject({ won: won("Faker"), paid: won("Faker") });
+
+    await w.pass(2);
+    for (const last of [false, true]) await w.t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: w.seasonId, gameweek: 2, cursor: null, last });
+    expect(await scored(w, 2)).toMatchObject({ teamValue: m(100) });
+
     const bank = (await w.bank())!;
-    expect(await w.confirm(2, [faker, scout])).toMatchObject({ bank: bank + won("Faker") - won("Scout") });
+    expect(await w.confirm(3, [faker, scout])).toMatchObject({ bank: bank + won("Faker") - won("Scout") });
   });
 });

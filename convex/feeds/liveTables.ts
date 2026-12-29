@@ -46,6 +46,9 @@ export const liveFrames = defineTable({
   since: v.number(),
   /** When the last new reading came in; null before the first. */
   readAt: v.union(v.number(), v.null()),
+  /** When the next read is due, in ms since the epoch: one long overdue died on the way and is booked again
+   *  (#1173). Missing on a row stored before it was kept. */
+  nextReadAt: v.optional(v.number()),
   /** What went wrong on the latest read, for the alert if the feed goes down. */
   lastError: v.optional(v.string()),
   /** Null until the first window is read: no live points yet. */

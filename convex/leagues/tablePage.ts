@@ -30,15 +30,16 @@ export interface TablePage extends Standings {
  * A league's table on a tab as last kept: the season, or split `split` (Road to MSI inside Split 1's), and on Overall's
  * grouped split `group`'s, the reader's own group's when not given (Legend for a reader with no entry), `all` the split's
  * whole table (spec/08, Legend and Rise). Page `page` of it: page 1 the top rows and, where the reader's row is further
- * down, a gap and the rows round theirs (spec/08, The Leagues page); no rows with no page asked, as for a rank alone.
+ * down, a gap and the rows round theirs (spec/08, The Leagues page), or with `full` the page whole, as its gap opens it and
+ * as the maker removes a manager (#1211); no rows with no page asked, as for a rank alone.
  * `rows` carries the reader's row, and `entry`'s where one is asked, for a rank on another manager's page. From a
  * deadline until that gameweek is first scored the week shown is the new one at 0, on the table as it stood. On
  * Overall's season table it carries the reader's tier gaps, read from the rows at the tier lines. Null when the address
  * names none of the season's leagues.
  */
 export const leagueTablePage = query({
-  args: { ...seasonArgs, league: v.string(), split: v.optional(v.number()), group: v.optional(tableGroup), page: v.optional(v.number()), entry: v.optional(v.id("entries")) },
-  handler: async (ctx, { league: address, split, group: asked, page, entry: other, ...args }): Promise<TablePage | null> => {
+  args: { ...seasonArgs, league: v.string(), split: v.optional(v.number()), group: v.optional(tableGroup), page: v.optional(v.number()), full: v.optional(v.boolean()), entry: v.optional(v.id("entries")) },
+  handler: async (ctx, { league: address, split, group: asked, page, full = false, entry: other, ...args }): Promise<TablePage | null> => {
     const found = await findSeason(ctx, args.competition, args.year);
     // The id comes from the page's address, so one naming no league reads as none, never a thrown error.
     const leagueId = ctx.db.normalizeId("leagues", address);
@@ -59,7 +60,7 @@ export const leagueTablePage = query({
     const shown: RowsShown = { week, upTo: built.upTo, lastFinal: lastFinalOf(gameweeks), reader, chases: league.kind !== "overall" };
     const read = readRows(ctx, built, shown);
     const mine = reader === null ? null : await read.ofEntry(reader);
-    const runs = page === undefined ? [] : await Promise.all(ranksOn(page, built.size, mine?.rank ?? 0, found.season.settings).map(read.ranks));
+    const runs = page === undefined ? [] : await Promise.all(ranksOn(page, full, built.size, mine?.rank ?? 0, found.season.settings).map(read.ranks));
     const asking = other === undefined || other === reader ? null : await read.ofEntry(other);
     const onPage = new Set(runs.flat().map((row) => row.entry));
     const rows = [...runs.flat(), ...[mine, asking].filter((row): row is StandingsRow => row !== null && !onPage.has(row.entry))];
@@ -68,11 +69,11 @@ export const leagueTablePage = query({
   },
 });
 
-/** The ranks page `page` shows, as runs, of a table of `size` where the reader's is `mine`, 0 with none. */
-function ranksOn(page: number, size: number, mine: number, settings: Doc<"seasons">["settings"]) {
+/** The ranks page `page` shows, as runs, of a table of `size` where the reader's is `mine`, 0 with none; page 1 uncut where `full`. */
+function ranksOn(page: number, full: boolean, size: number, mine: number, settings: Doc<"seasons">["settings"]) {
   const cut = settings.leagueTablePage;
   if (cut === undefined) throw new Error("The season was stored before its league table's page size was data: load its season file again.");
-  return page === 1 ? firstPageRanks(size, mine, cut) : [pageRanks(page, cut)];
+  return page === 1 && !full ? firstPageRanks(size, mine, cut) : [pageRanks(page, cut)];
 }
 
 /** A table's kept rows read as the page draws them: those ranked `first` to `last`, or one entry's. */

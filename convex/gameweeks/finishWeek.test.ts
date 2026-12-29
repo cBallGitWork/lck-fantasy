@@ -207,7 +207,7 @@ describe("the live site's timer finishes a week (#758)", () => {
       });
       await patchGameweek(t, season, 1, { split });
       const finishes = async () => (await t.run((ctx) => ctx.db.query("seasonFinishes").collect())).map(({ entry, rank, tier }) => ({ entry, rank, tier }));
-      const past = (entry: Id<"entries">) => t.run(async (ctx) => pastSeasonsOf(ctx, (await ctx.db.get(entry))!.manager));
+      const past = (entry: Id<"entries">) => t.run(async (ctx) => pastSeasonsOf(ctx, (await ctx.db.get(entry))!.manager, (await ctx.db.get(season))!.competition));
       /** Both series over and final: the timer's run that ends the week. */
       const endWeek = async () => {
         await w.loadSunday();

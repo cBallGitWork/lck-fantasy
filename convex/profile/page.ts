@@ -124,7 +124,7 @@ export const managerProfile = query({
       weeks: await Promise.all(passed.map((week, i) => historyOf(ctx, found, gameweeks, entry, week, made[i]!))),
       transfers: made.filter((week) => week.swaps.length > 0),
       buffsLeft: (latest ?? gameweeks[0])?.runsUnder.settings.buffs.map((buff) => buff.name).filter((name) => !playedInSplit.has(name)) ?? [],
-      pastSeasons: await pastSeasonsOf(ctx, manager._id),
+      pastSeasons: await pastSeasonsOf(ctx, manager._id, found.competition._id),
     };
   },
 });

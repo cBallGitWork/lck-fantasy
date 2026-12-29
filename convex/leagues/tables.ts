@@ -162,10 +162,23 @@ export type OverallGroup = "legend" | "rise";
 /** Where a season's Overall splits: the split whose table makes the groups, its first, and the split they
  *  play in, its second (spec/08: "Split the global league from split 1 into legend and rise"), a closed
  *  test's split, the LCK Cup's, left out. Null where Overall stays whole, or the season has one such split. */
-export function groupedSplits(season: { splits: readonly { number: number; closedTest?: boolean }[]; settings: { overallSplits?: boolean } }): { from: number; grouped: number } | null {
+export function groupedSplits(season: GroupingSeason): { from: number; grouped: number } | null {
   if (!overallSplits(season.settings)) return null;
-  const [first, second] = season.splits.filter((split) => split.closedTest !== true).map((split) => split.number).sort((a, b) => a - b);
+  const [first, second] = openSplits(season);
   return first !== undefined && second !== undefined ? { from: first, grouped: second } : null;
+}
+
+type GroupingSeason = { splits: readonly { number: number; closedTest?: boolean }[]; settings: { overallSplits?: boolean } };
+
+/** A season's splits that aren't closed tests, by number, first first. */
+const openSplits = (season: GroupingSeason): number[] => season.splits.filter((split) => split.closedTest !== true).map((split) => split.number).sort((a, b) => a - b);
+
+/** The split whose table makes Overall's groups, where another split follows it: one named, or one the
+ *  season's `splitCount` counts before its name is loaded (#1196). Null where Overall stays whole or none follows. */
+export function groupingSplit(season: GroupingSeason, splitCount: number | undefined): number | null {
+  const [from] = overallSplits(season.settings) ? openSplits(season) : [];
+  if (from === undefined) return null;
+  return Math.max(splitCount ?? 0, ...season.splits.map((split) => split.number)) > from ? from : null;
 }
 
 /** Split 2's Overall groups: the top half of Split 1's Overall table goes to Legend, the rest to

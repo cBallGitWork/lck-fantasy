@@ -46,6 +46,28 @@ describe("Legend and Rise (spec/08)", () => {
     expect(kept.map(({ entry, group }) => [entry, group])).toEqual([[ace, "legend"], [bea, "legend"], [cat, "rise"], [dan, "rise"]]);
   });
 
+  test("groups are kept as Split 1 ends though Split 2 isn't named yet, as the season's split count says it follows (#1196)", async () => {
+    const { t, lck, cat, keep, read } = await split2();
+    await t.run(async (ctx) => {
+      for (const kept of await ctx.db.query("overallGroups").collect()) await ctx.db.delete(kept._id);
+      await ctx.db.patch(lck, { splits: TWO_SPLITS.slice(0, 1) });
+    });
+    await keep(2);
+    await t.run((ctx) => ctx.db.patch(lck, { splits: TWO_SPLITS }));
+    expect(shown(await read(cat, "legend"))).toEqual([["Ace", 1, 51, 1, null], ["Bea", 2, 42, 2, null]]);
+  });
+
+  test("a season whose Overall stays whole keeps no groups", async () => {
+    const { t, lck, keep } = await split2();
+    await t.run(async (ctx) => {
+      for (const kept of await ctx.db.query("overallGroups").collect()) await ctx.db.delete(kept._id);
+      const { settings } = (await ctx.db.get(lck))!;
+      await ctx.db.patch(lck, { settings: { ...settings, overallSplits: false } });
+    });
+    await keep(2);
+    expect(await t.run((ctx) => ctx.db.query("overallGroups").collect())).toEqual([]);
+  });
+
   test("Split 2 opens on your own group, ranked on season points with Split 2's beside them; one who joins in Split 2 is Rise", async () => {
     const { cat, eve, read } = await split2();
     const rise = await read(cat);

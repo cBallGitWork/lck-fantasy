@@ -106,12 +106,13 @@ const tableRow = v.object({ entry: v.id("entries"), rank: v.number(), move: v.un
 const buildTime = (builtAt: number) => String(builtAt).padStart(16, "0");
 
 /** A batch of a build's rows written; none is read until its table swaps to it. Nothing where the league is gone, so
- *  no row outlives it. */
+ *  no row outlives it, and no row for a team deleted since its members were read; one deleted after its row is written
+ *  takes that row with it (convex/settings/deleting.ts; #1148). */
 export const storeRows = internalMutation({
   args: { ...tableArgs, season: v.id("seasons"), rows: v.array(tableRow) },
   handler: async (ctx, { rows, ...build }): Promise<null> => {
     if ((await ctx.db.get(build.league)) === null) return null;
-    for (const row of rows) await ctx.db.insert("leagueRows", { ...build, ...row });
+    for (const row of rows) if ((await ctx.db.get(row.entry)) !== null) await ctx.db.insert("leagueRows", { ...build, ...row });
     return null;
   },
 });

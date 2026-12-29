@@ -35,7 +35,7 @@ export const builtTable = (ctx: QueryCtx, league: Id<"leagues">, tab: string) =>
 export const keptRow = (ctx: QueryCtx, built: Doc<"leagueTableBuilds">, entry: Id<"entries">) =>
   ctx.db
     .query("leagueRows")
-    .withIndex("by_entry", (q) => q.eq("league", built.league).eq("tab", built.tab).eq("build", built.build).eq("entry", entry))
+    .withIndex("by_build_entry", (q) => q.eq("league", built.league).eq("tab", built.tab).eq("build", built.build).eq("entry", entry))
     .unique();
 
 /** Every table kept for a league gone with it, as its maker deletes it, and their rows booked to go a batch at a time,

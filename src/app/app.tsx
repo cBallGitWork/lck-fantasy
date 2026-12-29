@@ -5,7 +5,9 @@ import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { AT_CHOOSER, REGION_KEY, REGION_SEASON } from "../../shared/region";
 import { BirthdayClock, browserStorage, keepTried, rememberView, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
+import { forgetKept } from "../screens/pick-team-signed-out/guestSquad";
 import { useClock } from "../server/useClock";
+import { needsNewTeam } from "../server/week";
 import { KeepingClient } from "./keepingClient";
 import { router } from "./router";
 
@@ -43,6 +45,15 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   const actions = useAuthActions();
   const [unfinished, setUnfinished] = useState(() => (typeof window === "undefined" ? null : unfinishedSignIn(tabStorage(), window.location.search)));
   const [backFromSignIn] = useState(() => typeof window !== "undefined" && signedInBack(window.location.search));
+  // Back from a sign-in to an account with a team, whichever page it returned to, the guest's kept squad is dropped (spec/09, Signing in again),
+  // once: the kept invite is every region's, so not on every signed-in load. A new split's team still to pick keeps the squad started for it.
+  const [keptChecked, setKeptChecked] = useState(false);
+  const week = useQuery(api.squads.weekStore.myWeek, backFromSignIn && hasTeam === true && !keptChecked ? REGION_SEASON : "skip");
+  useEffect(() => {
+    if (keptChecked || week === undefined) return;
+    if (!(week && needsNewTeam(week))) forgetKept();
+    setKeptChecked(true);
+  }, [week, keptChecked]);
   const signIn = async (provider: string) => {
     keepTried(tabStorage(), provider);
     await actions.signIn(provider, { redirectTo: here() });

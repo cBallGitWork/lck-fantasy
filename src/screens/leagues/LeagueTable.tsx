@@ -152,6 +152,7 @@ export function LeagueTable({
   startMode = "idle",
   picked,
   offTable,
+  onRemoving,
   ...table
 }: {
   league: Exclude<LeagueView, { kind: "overall" }>;
@@ -160,12 +161,18 @@ export function LeagueTable({
   actions: LeagueActions;
   /** For the maker: the members with no row on this table yet, whom Remove a manager reaches too. */
   offTable?: readonly OffTableMember[];
+  /** Said as Remove a manager opens and closes, so `offTable` is read only while it is open (#1169). */
+  onRemoving?: (removing: boolean) => void;
   /** What the maker is doing as it opens (the pictures' admin, rename and remove-pick). */
   startMode?: MakerMode;
   /** The manager picked to remove, filled behind the confirm. */
   picked?: string;
 } & TableProps) {
-  const [mode, setMode] = useState<MakerMode>(startMode);
+  const [mode, keepMode] = useState<MakerMode>(startMode);
+  const setMode = (next: MakerMode) => {
+    keepMode(next);
+    if ((next === "removing") !== (mode === "removing")) onRemoving?.(next === "removing");
+  };
   const renaming = mode === "renaming";
   // On a phone the name being typed has the header to itself.
   const phone = usePhone();

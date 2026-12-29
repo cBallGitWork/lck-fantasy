@@ -2,6 +2,10 @@
 // over a run of gameweeks: the season, or one split, from the league's start.
 import { sum } from "../../shared/sum";
 
+/** How many members a page of `membersOffTable` (page.ts) is asked for: up to three reads each, so a page stays well
+ *  inside the 4,096 reads Convex allows a call however big the league (#1169). Here, as the page imports it. */
+export const OFF_TABLE_PAGE = 500;
+
 export interface EntryGameweek {
   gameweek: number;
   points: number;

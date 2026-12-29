@@ -5,7 +5,7 @@ import { setWriteLimit } from "../signIn/writeLimits.setup";
 import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
-import { as, entryOf, keepAllTables, passDeadlines, setLeagueCaps, store, world } from "./store.setup";
+import { as, entryOf, everyOffTable, keepAllTables, passDeadlines, setLeagueCaps, store, world } from "./store.setup";
 
 const page = api.leagues.page;
 
@@ -73,9 +73,9 @@ describe("private league actions from the page act for the signed-in account's o
 
   test("before the league has a table, its maker reads every other member to remove; anyone else reads none (#1055)", async () => {
     const { t, sam, asCraig, asSam, league } = await pub();
-    expect(await asCraig.query(page.membersOffTable, { ...LCK, league })).toEqual([{ entry: sam, teamName: "Sam's Squad", country: "South Korea" }]);
-    expect(await asSam.query(page.membersOffTable, { ...LCK, league })).toEqual([]);
-    expect(await t.query(page.membersOffTable, { ...LCK, league })).toEqual([]);
+    expect(await everyOffTable(asCraig, { ...LCK, league })).toEqual([{ entry: sam, teamName: "Sam's Squad", country: "South Korea" }]);
+    expect(await everyOffTable(asSam, { ...LCK, league })).toEqual([]);
+    expect(await everyOffTable(t, { ...LCK, league })).toEqual([]);
   });
 
   test("a removed manager's code finds nothing, the same as a code no league has, so the ban isn't announced (Craig, 28 Nov 2026)", async () => {

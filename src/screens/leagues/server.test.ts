@@ -10,7 +10,7 @@ import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
+import { groupArg, offTableListOf, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { atCap, WORDS } from "./words";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
@@ -197,4 +197,10 @@ describe("a refused call says why (spec/08, Private leagues)", () => {
     expect(refusalLine(new Error("offline"), "UTC")).toBe(WORDS.actionFailed);
     expect(logged).toHaveBeenCalled();
   });
+});
+
+test("#1169: the maker's Remove list off the table is every page read so far, by team name", () => {
+  const member = (teamName: string) => ({ entry: teamName as Id<"entries">, teamName, country: "South Korea" });
+  const list = offTableListOf([member("Moss Rock"), member("Baron Steal FC"), member("Kim's Kings")]);
+  expect(list.map((one) => one.team)).toEqual(["Baron Steal FC", "Kim's Kings", "Moss Rock"]);
 });

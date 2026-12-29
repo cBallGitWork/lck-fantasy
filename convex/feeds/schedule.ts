@@ -114,7 +114,7 @@ export const storeSchedule = internalMutation({
     if (firstReads.length > 0) {
       await followFirstReads(ctx, await gameweeksOf(ctx, season._id), firstReads, season.settings.deadlineMinutesBefore, competition.timeZone, at);
     }
-    await followMovedSeries(ctx, season, moves, at);
+    await followMovedSeries(ctx, competition, season, moves, at);
     await followMovedFlags(ctx, competition.name, moves);
   },
 });

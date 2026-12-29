@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { refusal } from "../refusal.setup";
-import { LEC_2027, as, entryOf, keepAllTables, kinds, make, onPage, passDeadlines, secondEntry, world, type T } from "../leagues/store.setup";
+import { LEC_2027, as, entryOf, keepAllTables, kinds, make, onPage, passDeadlines, secondEntry, storeWeek, world, type T } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
 import { storeTeam } from "../world/teams.fixture";
 
@@ -51,6 +51,22 @@ describe("the Delete sheet's rows (spec/12, Settings)", () => {
     const sam = await entryOf(t, "Sam's Nine", "South Korea", t1);
     expect((await (await as(t, sam)).query(page.mySettings, SEASON))!.deleting).toMatchObject({ weeks: null, following: 0, followers: 0, made: [] });
   });
+
+  test("a late joiner's weeks start at its first gameweek, not the 0 stored before it (spec/09, joining mid-season)", async () => {
+    const { t, t1 } = await world();
+    const sam = await entryOf(t, "Sam's Nine", "South Korea", t1);
+    const store = (gameweek: number, points: number) =>
+      t.run(async (ctx) => {
+        const { season } = (await ctx.db.get(sam))!;
+        await ctx.db.insert("entryGameweeks", { season, entry: sam, gameweek, points, hitPoints: 0, state: "final" });
+      });
+    await t.run((ctx) => ctx.db.patch(sam, { firstGameweek: 2 }));
+    await store(1, 0);
+    const weeks = async () => (await (await as(t, sam)).query(page.mySettings, SEASON))!.deleting.weeks;
+    expect(await weeks()).toBeNull();
+    await store(2, 30);
+    expect(await weeks()).toEqual({ from: 2, to: 2, points: 30 });
+  });
 });
 
 describe("Delete account (spec/12, Settings)", () => {
@@ -81,6 +97,27 @@ describe("Delete account (spec/12, Settings)", () => {
     const craigLec = await secondEntry(t, craig, lec, "Caps Lock", g2);
     await (await as(t, craig)).mutation(page.deleteAccount, {});
     expect(await t.run((ctx) => ctx.db.get(craigLec))).toBeNull();
+  });
+
+  test("closes up the country and team tables, so the one below is told how far behind 1st he is, never 'clear' (#1149)", async () => {
+    const { t, t1 } = await world();
+    const four = [];
+    for (const [name, points] of [["Haru's Tower Divers", 210], ["Faker Fan", 200], ["Sam's Nine", 190], ["Gank City", 178]] as const) {
+      const entry = await entryOf(t, name, "South Korea", t1);
+      await storeWeek(t, entry, 1, points);
+      four.push(entry);
+    }
+    const [, craig, sam] = four;
+    await keepAllTables(t);
+    await (await as(t, craig!)).mutation(page.deleteAccount, {});
+    await t.finishAllScheduledFunctions(() => {});
+    const leagues = (await t.run((ctx) => ctx.db.query("leagues").collect())).filter((league) => league.kind === "country" || league.kind === "team");
+    expect(leagues).toHaveLength(2);
+    const asSam = await as(t, sam!);
+    for (const league of leagues) {
+      const read = (await asSam.query(api.leagues.tablePage.leagueTablePage, { ...SEASON, league: league._id }))!;
+      expect(read.rows).toMatchObject([{ entry: sam, rank: 2, chase: { kind: "chasing", points: 20, rank: 1 } }]);
+    }
   });
 
   test("signed out, deletes nothing", async () => {

@@ -68,5 +68,7 @@ export const leagueRows = defineTable({
   split: v.optional(v.number()),
 })
   .index("by_rank", ["league", "tab", "build", "rank"])
-  .index("by_entry", ["league", "tab", "build", "entry"])
+  .index("by_build_entry", ["league", "tab", "build", "entry"])
+  // A deleted team's rows in every build, those still being written too (convex/settings/deleting.ts; #1148).
+  .index("by_entry", ["entry"])
   .index("by_season", ["season"]);

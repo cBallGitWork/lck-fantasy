@@ -40,8 +40,8 @@ const storingArg = { counted: v.array(countedSeries), last: v.boolean() };
 type Storing = { counted: Counted; last: boolean };
 /** What a gameweek's step is to do: a storing, and whether it ends the season, as the last storing of its last
  *  gameweek does; its figures alone, with no points to store yet; or, on the sim, wait for the day's next series
- *  to finish its replay. */
-type Step = (Storing & { endsSeason: boolean }) | "figures" | "replays";
+ *  to finish its replay; or its league tables alone, kept again where an earlier step's keeping failed (#1168). */
+type Step = (Storing & { endsSeason: boolean }) | "figures" | "replays" | "tables";
 
 /** How often a sim press looks whether the day's replays are over. */
 const REPLAYS_CHECK_MS = 10 * MS_PER_SECOND;
@@ -72,7 +72,7 @@ export const watchWeeks = internalAction({
     }),
 });
 
-/** Every season's gameweeks past their deadline and not final. None on the sim, whose presses run their own. */
+/** Every season's gameweeks with a step to take. None on the sim, whose presses run their own. */
 export const openWeeks = internalQuery({
   args: {},
   handler: async (ctx): Promise<Week[]> => {
@@ -80,12 +80,15 @@ export const openWeeks = internalQuery({
     const at = await now(ctx);
     const seasons = await ctx.db.query("seasons").collect();
     const weeks = await Promise.all(seasons.map((season) => gameweeksOf(ctx, season._id)));
-    return weeks.flat().filter((gameweek) => isOpen(gameweek, at)).map(({ season, number }) => ({ season, gameweek: number }));
+    return weeks.flat().filter((gameweek) => hasStep(gameweek, at)).map(({ season, number }) => ({ season, gameweek: number }));
   },
 });
 
 /** Past its deadline and not final yet. */
 export const isOpen = ({ deadline, state }: Doc<"gameweeks">, at: number): boolean => deadlinePassed(deadline, at) && state !== "final";
+
+/** Open, or final with its league tables still to keep (#1168). */
+export const hasStep = (gameweek: Doc<"gameweeks">, at: number): boolean => isOpen(gameweek, at) || gameweek.tablesDue === true;
 
 /** A gameweek's step in a sim press, taken again as each of the day's series ends its replay, so the tables move once
  *  per series (spec/11, What moves when), then the check of what they stored (convex/admin/seasonCheck.ts, #401),
@@ -130,6 +133,10 @@ export const playWeekLater = internalMutation({
 async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "replays" | null> {
   const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
   if (step === null || step === "replays") return step;
+  if (step === "tables") {
+    await keepWeekTables(ctx, week);
+    return null;
+  }
   await keepBeside(ctx, week, "tierPicks", () => keepTierPicks(ctx, week));
   if (step === "figures") {
     const pages = await everyPage((paginationOpts): Promise<TallyPage> => ctx.runQuery(internal.gameweeks.weekFigures.tallyPage, { ...week, paginationOpts }));
@@ -147,9 +154,26 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "repla
   }
   const done = await ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...storing, tally: addTallies(pages) });
   // Once the week's points are in, as the tables count only weeks whose points are all stored.
-  await keepBeside(ctx, week, "tables", () => keepTables(ctx, week.season, week.gameweek));
+  await keepWeekTables(ctx, week);
   return done;
 }
+
+/** The league tables that count a gameweek kept, and no longer due; failing, they stay due for its next step, final or not (#1168). */
+async function keepWeekTables(ctx: ActionCtx, week: Week): Promise<void> {
+  await keepBeside(ctx, week, "tables", async () => {
+    await keepTables(ctx, week.season, week.gameweek);
+    await ctx.runMutation(internal.gameweeks.finishWeek.tablesKept, week);
+  });
+}
+
+/** A gameweek's tables kept with its points. */
+export const tablesKept = internalMutation({
+  args: weekArgs,
+  handler: async (ctx, week): Promise<null> => {
+    await ctx.db.patch((await gameweekOf(ctx, week.season, week.gameweek))._id, { tablesDue: undefined });
+    return null;
+  },
+});
 
 /** Sets a gameweek live, and says what its points are to count; null with nothing new. It waits for its
  *  deadline's price move, which fixes a split's kept teams (#768), until the next deadline, when that can no longer run. */
@@ -157,7 +181,7 @@ export const startWeek = internalMutation({
   args: weekArgs,
   handler: async (ctx, week): Promise<Step | null> => {
     const { row, next, at, counted, last, waiting, competition, season } = await standing(ctx, week);
-    if (!isOpen(row, at)) return null;
+    if (!isOpen(row, at)) return row.tablesDue === true ? "tables" : null;
     if (row.state === "toCome") await ctx.db.patch(row._id, { state: "live" });
     const name = `${competition.name} ${season.year} gameweek ${row.number}`;
     const names = [season._id, String(row.number)];
@@ -175,6 +199,7 @@ export const startWeek = internalMutation({
     if (!deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
     if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null && isLastSplit(competition, season, row.split) };
     if ((await figuresOf(ctx, week)) === null) return "figures";
+    if (row.tablesDue === true) return "tables";
     return (await stillReplaying(ctx)) ? "replays" : null;
   },
 });
@@ -193,7 +218,7 @@ export const endWeek = internalMutation({
       if (!still.last || !sameSeries(still.counted, counted)) return done;
     }
     const row = await gameweekOf(ctx, week.season, week.gameweek);
-    await ctx.db.patch(row._id, { counted, pointsIn: true, ...(last && { state: "final" as const }) });
+    await ctx.db.patch(row._id, { counted, pointsIn: true, tablesDue: true, ...(last && { state: "final" as const }) });
     await keepFigures(ctx, week, tally, counted.length > 0);
     return done;
   },
@@ -218,7 +243,7 @@ export const weekFailed = internalMutation({
 const KEPT_BESIDE = {
   tierPicks: "Captains and buffs by tier weren't counted, so Leagues shows none; its points aren't held up, and its next step tries again",
   moves: "ranks and top and bottom scores weren't kept, so managers' History shows none and no cheer or jeer about them fits; its points aren't held up",
-  tables: "league tables weren't kept, so every page shows the ranks from before it; its points aren't held up, and its next storing tries again",
+  tables: "league tables weren't kept, so every page shows the ranks from before it; its points aren't held up, and they are tried again until they are kept, its final week's too",
 } as const;
 const keptBeside = v.union(...Object.keys(KEPT_BESIDE).map((kept) => v.literal(kept as keyof typeof KEPT_BESIDE)));
 
@@ -256,7 +281,7 @@ async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   const series = (await weekSeries(ctx, row, next, codes)).map((one) => {
     const isReplaying = replaying.has(one._id);
     const teams = one.teams.map((team) => codes.get(team) ?? null);
-    const isFinal = !isReplaying && isFinalSeries({ ...one, listed: listingOf(listed, teams, one.startedAt) }, season.settings.settled, at);
+    const isFinal = !isReplaying && isFinalSeries({ ...one, listed: listingOf(listed, { ...one, teams }) }, season.settings.settled, at);
     return { ...one, teams, isReplaying, isFinal };
   });
   const nameOf = ({ teams, startedAt }: { teams: readonly (string | null)[]; startedAt: number }) =>

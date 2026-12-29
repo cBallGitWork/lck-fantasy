@@ -67,6 +67,35 @@ describe("groupSeries", () => {
     expect(unplaced.map((g) => g.gameId)).toEqual(["later-3"]);
   });
 
+  describe("a series cut short and finished another day (#1171)", () => {
+    const [one, two, three] = games;
+    const twoDays = 2 * 24 * MS_PER_HOUR;
+    const friday = [{ ...two!, startedAt: two!.startedAt + twoDays }, { ...three!, startedAt: three!.startedAt + twoDays }];
+    const listing = (startedAt: number, bestOf = 3) => ({ teams: [BRION, DRX], startedAt, bestOf });
+
+    test("its games 2 and 3 join game 1, the league page's listing moved to their day or kept on game 1's: one 1-2 series", () => {
+      for (const startedAt of [friday[0]!.startedAt, one!.startedAt]) {
+        const { series, unplaced } = groupSeries([one!, ...friday], [listing(startedAt)]);
+        expect(series.map((s) => s.games.map((g) => g.gameNumber))).toEqual([[1, 2, 3]]);
+        expect(series[0]!.score).toEqual([1, 2]);
+        expect(unplaced).toEqual([]);
+      }
+    });
+
+    test("with no listing, or one whose length game 1 already won, the later games stay set aside", () => {
+      expect(groupSeries([one!, ...friday]).unplaced).toHaveLength(2);
+      expect(groupSeries([one!, ...friday], [listing(friday[0]!.startedAt, 1)]).unplaced).toHaveLength(2);
+    });
+
+    test("a 2-0 never takes a later game 3, nor a cut-short series a game over a week on", () => {
+      const twoNil = [one!, { ...two!, winnerId: one!.winnerId }];
+      const later3 = { ...three!, gameId: "later-3", startedAt: three!.startedAt + twoDays };
+      expect(groupSeries([...twoNil, later3], [listing(later3.startedAt)]).unplaced.map((g) => g.gameId)).toEqual(["later-3"]);
+      const weekOn = { ...two!, gameId: "week-on", startedAt: one!.startedAt + 8 * 24 * MS_PER_HOUR };
+      expect(groupSeries([one!, weekOn], [listing(one!.startedAt)]).unplaced.map((g) => g.gameId)).toEqual(["week-on"]);
+    });
+  });
+
   test("a one-game series, then the pair's next one the following day, are two series", () => {
     const [one] = games;
     const nextDay = { ...one!, gameId: "next-day", startedAt: one!.startedAt + 20 * MS_PER_HOUR };
@@ -103,6 +132,10 @@ describe("isSeriesOver (#1050)", () => {
   test("a forfeit is over as an admin entered it, listed or not (#661)", () => {
     expect(isSeriesOver({ score: [2, 0], forfeitAt: 1, listed: { over: false, gamesWon: 0 } })).toBe(true);
     expect(isSeriesOver({ score: [2, 0], forfeitAt: 1, listed: null })).toBe(true);
+  });
+
+  test("level in games isn't over, though the page has it stopped: a row stopped on hours keeps its 1-1 (#1152)", () => {
+    expect(isSeriesOver({ score: [1, 1], listed: { over: true, gamesWon: 2 } })).toBe(false);
   });
 
   test("one the page never listed falls back to its score: level in games, it isn't over", () => {

@@ -1,5 +1,6 @@
 // Series from games, and when a series turns final (spec/11, Final). Oracle's Elixir has no series
 // id, so a series is a pair of teams' games from game 1 on.
+import { listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 /** Two game 1s of a pair starting closer than this are on one match day, even one past midnight. In
@@ -41,11 +42,18 @@ export function pairKey(teamIds: readonly [string, string]): string {
  *  is that game's replay after a remake, and takes the remake's place, on that match day too. A remake,
  *  or a game out of sequence (the file has game 2 but no game 1, as DK v Gen.G on 1 Aug 2026), is
  *  returned in `unplaced`, for an admin to see, rather than stop the rest of the day's games loading:
- *  so a later day's lone game never rewrites the pair's last series, whose week may be final. */
-export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series: Series<G>[]; unplaced: G[] } {
+ *  so a later day's lone game never rewrites the pair's last series, whose week may be final. Only a series
+ *  `listings` has cut short takes its next game on a later day, within a week: the league page lists them
+ *  as one, moved there (#1171). */
+export function groupSeries<G extends SeriesGame>(games: readonly G[], listings: readonly SeriesListing[] = []): { series: Series<G>[]; unplaced: G[] } {
   const open = new Map<string, G[]>();
   const all: G[][] = [];
   const unplaced: G[] = [];
+  const isListedOn = (current: readonly G[], game: G) => {
+    const first = current[0]!;
+    const stored = { teams: first.teamIds, startedAt: first.startedAt, score: scoreOf(first.teamIds, current) };
+    return game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS && listings.some((listed) => listsCutShort(stored, listed));
+  };
   for (const game of [...games].sort((a, b) => a.startedAt - b.startedAt)) {
     const key = pairKey(game.teamIds);
     const current = open.get(key);
@@ -55,7 +63,7 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series
       const fresh = [game];
       open.set(key, fresh);
       all.push(fresh);
-    } else if (onItsDay && last?.gameNumber === game.gameNumber - 1) {
+    } else if (last?.gameNumber === game.gameNumber - 1 && (onItsDay || isListedOn(current!, game))) {
       current!.push(game);
     } else if (onItsDay && last?.gameNumber === game.gameNumber) {
       // The same game again: the first was remade, and only the replay counts (spec/15, Feed trouble).
@@ -67,11 +75,23 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series
   }
   const series = all.map((seriesGames) => {
     const teamIds: [string, string] = [...seriesGames[0]!.teamIds];
-    const wins = (teamId: string) => seriesGames.filter((game) => game.winnerId === teamId).length;
-    const score: [number, number] = [wins(teamIds[0]), wins(teamIds[1])];
-    return { teamIds, games: seriesGames, score, endedAt: gameEnd(seriesGames.at(-1)!) };
+    return { teamIds, games: seriesGames, score: scoreOf(teamIds, seriesGames), endedAt: gameEnd(seriesGames.at(-1)!) };
   });
   return { series, unplaced };
+}
+
+/** A pair's series as the league page lists it, for `groupSeries`: its teams as its games name them, its
+ *  scheduled start and its length, unset where the page leaves it out. */
+export interface SeriesListing {
+  teams: readonly string[];
+  startedAt: number;
+  bestOf?: number;
+}
+
+/** Games won by each of `teamIds`, in their order. */
+function scoreOf(teamIds: readonly [string, string], games: readonly SeriesGame[]): [number, number] {
+  const wins = (teamId: string) => games.filter((game) => game.winnerId === teamId).length;
+  return [wins(teamIds[0]), wins(teamIds[1])];
 }
 
 /** A forfeit: the LCK awards `winner` the series, `winnerGames` to 0, with no game played (a 2-0 to
@@ -99,14 +119,15 @@ export interface StoredResult {
 }
 
 /** Whether a stored series is over: the stats file can be read part-way through one, or miss a game that
- *  won't load. A forfeit is, as an admin entered it. One the league page lists is once the page has it over
- *  and every game won there is stored: a 1-0 stored against 1-2 there isn't. One the page never listed (the
- *  sim's, or a season loaded from files alone) falls back to its score: level in games, it isn't. */
+ *  won't load. A forfeit is, as an admin entered it. Level in games, one isn't, whatever the league page
+ *  says: a row stopped on hours alone keeps the wins it was last read with (#1152). Otherwise one the page
+ *  lists is once the page has it over and every game won there is stored: a 1-0 stored against 1-2 there
+ *  isn't. One the page never listed (the sim's, or a season loaded from files alone) is. */
 export function isSeriesOver({ score, forfeitAt, listed }: StoredResult): boolean {
   if (forfeitAt !== undefined) return true;
   const [one = 0, other = 0] = score;
-  if (listed !== null) return listed.over && one + other >= listed.gamesWon;
-  return one !== other;
+  if (one === other) return false;
+  return listed === null || (listed.over && one + other >= listed.gamesWon);
 }
 
 /** Whether a series is final at `now`: over (`isSeriesOver`), and the season's `finalAfterHours` after it

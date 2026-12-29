@@ -110,7 +110,7 @@ async function clearEntries(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
 /** Each gameweek with points stored counted as without them; the gameweeks stay on the live site. */
 async function unmarkPoints(ctx: MutationCtx, season: Id<"seasons">): Promise<number> {
   const marked = (await gameweeksOf(ctx, season)).filter((gameweek) => gameweek.pointsIn === true);
-  for (const { _id } of marked) await ctx.db.patch(_id, { pointsIn: undefined, counted: undefined });
+  for (const { _id } of marked) await ctx.db.patch(_id, { pointsIn: undefined, counted: undefined, tablesDue: undefined });
   return marked.length;
 }
 

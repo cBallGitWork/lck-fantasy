@@ -1,4 +1,5 @@
 // A league's stored rows, read and joined: its members, a manager's membership and the leagues they're in.
+import type { PaginationOptions } from "convex/server";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
@@ -13,6 +14,10 @@ export async function leagueOf(ctx: QueryCtx, row: Doc<"leagueEntries">): Promis
 
 export const membersOf = (ctx: QueryCtx, league: Id<"leagues">) =>
   ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league)).collect();
+
+/** One page of a league's members, for a league too big to read whole in one call. */
+export const membersPageOf = (ctx: QueryCtx, league: Id<"leagues">, page: PaginationOptions) =>
+  ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league)).paginate(page);
 
 export const membershipsOf = (ctx: QueryCtx, entry: Id<"entries">) =>
   ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
@@ -35,7 +40,7 @@ export const builtTable = (ctx: QueryCtx, league: Id<"leagues">, tab: string) =>
 export const keptRow = (ctx: QueryCtx, built: Doc<"leagueTableBuilds">, entry: Id<"entries">) =>
   ctx.db
     .query("leagueRows")
-    .withIndex("by_entry", (q) => q.eq("league", built.league).eq("tab", built.tab).eq("build", built.build).eq("entry", entry))
+    .withIndex("by_build_entry", (q) => q.eq("league", built.league).eq("tab", built.tab).eq("build", built.build).eq("entry", entry))
     .unique();
 
 /** Every table kept for a league gone with it, as its maker deletes it, and their rows booked to go a batch at a time,
@@ -45,8 +50,8 @@ export async function dropTables(ctx: MutationCtx, league: Id<"leagues">): Promi
   for (const row of await ctx.db.query("leagueTableBuilds").withIndex("by_tab", (q) => q.eq("league", league)).collect()) await ctx.db.delete(row._id);
 }
 
-/** A private league's tables kept again (convex/leagues/tableStore.ts) once a manager has joined, left or been removed,
- *  so its table shows the change at once. */
+/** A league's tables kept again (convex/leagues/tableStore.ts) once a manager has joined, left or been removed from a
+ *  private one, or deleted their team, so its table shows the change at once. */
 export const keepTablesSoon = (ctx: MutationCtx, league: Id<"leagues">) => ctx.scheduler.runAfter(0, internal.leagues.tableStore.keepLeagueTables, { league });
 
 const KIND_ORDER: Doc<"leagues">["kind"][] = ["overall", "country", "team", "private"];

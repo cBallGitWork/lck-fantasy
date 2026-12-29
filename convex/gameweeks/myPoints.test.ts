@@ -66,6 +66,40 @@ describe("a gameweek's played series (#515)", () => {
     }
   });
 
+  test("a series stored 1-0 the league page has going on, or over at 1-2, has no win or loss yet (#1151)", async () => {
+    const { t, season, series } = await world();
+    await patchGameweek(t, season, 1, { state: "live" });
+    const listing = await t.run(async (ctx) => {
+      for (const game of (await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series)).collect()).filter((one) => one.gameNumber > 1)) {
+        for (const row of await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", game._id)).collect()) await ctx.db.delete(row._id);
+        await ctx.db.delete(game._id);
+      }
+      await ctx.db.patch(series, { score: [1, 0] });
+      return ctx.db.insert("scheduledSeries", { season, matchId: "m1", teams: ["BRO", "KRX"], startsAt: OE_GAME_1.startedAt, wins: [1, 0], bestOf: 3, games: [], started: [], state: "reading" });
+    });
+    const noResult = async () => {
+      const week = await played(t);
+      for (const key of ["coach:BRO", "coach:KRX"]) {
+        const coach = pickOf(week, key);
+        expect(coach.games).toHaveLength(1);
+        expect(coach).not.toHaveProperty("coachResult");
+        expect(coach.points).toBe(coach.games[0]!.points);
+      }
+    };
+    await noResult();
+    await t.run((ctx) => ctx.db.patch(listing, { wins: [1, 2], state: "stopped" }));
+    await noResult();
+  });
+
+  test("a series stored in full at 1-2, as the league page has it, keeps its win and loss (#1151)", async () => {
+    const { t, season } = await world();
+    await patchGameweek(t, season, 1, { state: "live" });
+    await t.run((ctx) => ctx.db.insert("scheduledSeries", { season, matchId: "m1", teams: ["BRO", "KRX"], startsAt: OE_GAME_1.startedAt, wins: [1, 2], bestOf: 3, games: [], started: [], state: "stopped" }));
+    const week = await played(t);
+    expect(pickOf(week, "coach:BRO")).toMatchObject({ coachResult: -1, points: 2 });
+    expect(pickOf(week, "coach:KRX")).toMatchObject({ coachResult: 3 });
+  });
+
   test("a series is Not final until 3 hours after it ends with its settled stats in, or the week is final", async () => {
     const { t, season, series } = await world();
     await patchGameweek(t, season, 1, { state: "live" });

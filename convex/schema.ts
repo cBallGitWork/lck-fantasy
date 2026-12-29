@@ -20,6 +20,7 @@ import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { weekPicks } from "./squads/weekPicksTable";
 import { news } from "./world/newsTables";
 import { streams } from "./world/streamTables";
+import { WEEKDAYS } from "../shared/zone";
 import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision, tierName } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
@@ -36,8 +37,8 @@ export const scoreBandValue = literals(SCORE_BANDS);
 export const gameweekState = literals(["toCome", "live", "final"]);
 
 /** A competition: its name, region, time zone (never shown: every time on screen is the manager's own,
- *  Craig, 19 Nov 2026) and the sign its money is written with (`₩`). */
-export const competitionFields = { name: v.string(), region: v.string(), timeZone: v.string(), currency: v.string() };
+ *  Craig, 19 Nov 2026), the sign its money is written with (`₩`) and the day its week starts (movedDeadline.ts). */
+export const competitionFields = { name: v.string(), region: v.string(), timeZone: v.string(), currency: v.string(), weekStartsOn: v.optional(literals(WEEKDAYS)) };
 
 /** A price's pick, by team code: a player by role and handle, or the team's coach, which is the team
  *  and has no handle (spec/01). */
@@ -117,6 +118,8 @@ export default defineSchema({
     pointsIn: v.optional(v.boolean()),
     /** The final series its stored points count, each at the `version` they counted (convex/gameweeks/finishWeek.ts). */
     counted: v.optional(v.array(countedSeries)),
+    /** Its points are stored and its league tables not kept with them yet, final or not: they are kept again until they are (#1168). */
+    tablesDue: v.optional(v.boolean()),
     /** An admin topped every manager's free transfers up to the cap for it (spec/03, Top-ups); unset is no. */
     toppedUp: v.optional(v.boolean()),
   }).index("by_season", ["season", "number"]),

@@ -13,6 +13,8 @@ import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import LEC_SCHEDULE from "../../data/lec/schedule-2027.json";
 
 const MINUTES = LCK_2027.settings.deadlineMinutesBefore!;
+/** The LCK's calendar: Korean time, its weeks from Monday. */
+const LCK_WEEK = LCK_2027.competition;
 const BEFORE = MINUTES * MS_PER_MINUTE;
 /** Gameweek 4's deadline in data/lck, 15 minutes before its first series. */
 const DEADLINE = Date.parse(LCK_2027.gameweeks.find((one) => one.number === 4)!.deadline);
@@ -92,6 +94,55 @@ describe("a week's deadline follows its first series", () => {
     const t = await loaded();
     await list(t, series("a", FIRST), series("b", SECOND + MS_PER_HOUR));
     expect(await deadlineOf(t, 4)).toBe(DEADLINE);
+  });
+});
+
+/** Friday 15 January 2027, 17:00 KST, in gameweek 3, and the Monday HLE v KT is put back to, before
+ *  gameweek 4's Wednesday deadline (spec/10:87-89). */
+const FRIDAY = Date.UTC(2027, 0, 15, 8);
+const MONDAY = Date.UTC(2027, 0, 18, 8);
+
+/** Each gameweek's listed series with `team` in it, by number, counted in its window from its deadline to the next's. */
+async function seriesOfTeam(t: Test, team: string): Promise<Map<number, number>> {
+  const weeks = (await t.run((ctx) => ctx.db.query("gameweeks").collect())).sort((a, b) => a.number - b.number);
+  const listed = await t.run((ctx) => ctx.db.query("scheduledSeries").collect());
+  const theirs = listed.filter(({ teams }) => teams?.includes(team));
+  return new Map(
+    weeks.map(({ number, deadline }, i) => {
+      const until = weeks[i + 1]?.deadline ?? Number.POSITIVE_INFINITY;
+      return [number, theirs.filter(({ startsAt }) => startsAt >= deadline && startsAt < until).length];
+    }),
+  );
+}
+
+describe("a series put back to the days before the next week's deadline", () => {
+  test("an LCK one put back from Friday to Monday opens week 4: HLE have no series in week 3 and two in week 4", async () => {
+    vi.setSystemTime(FRIDAY - MS_PER_DAY);
+    const t = await unlisted();
+    const hle = (matchId: string, startsAt: number) => ({ ...series(matchId, startsAt), teams: ["HLE", "KT"] });
+    const week4 = [series("x", FIRST), { ...series("y", SECOND), teams: ["HLE", "DK"] }];
+    await list(t, hle("a", FRIDAY), ...week4);
+    expect((await seriesOfTeam(t, "HLE")).get(3)).toBe(1);
+    await list(t, hle("a", MONDAY), ...week4);
+    expect(await deadlineOf(t, 4)).toBe(MONDAY - BEFORE);
+    const hleIn = await seriesOfTeam(t, "HLE");
+    expect([hleIn.get(3), hleIn.get(4)]).toEqual([0, 2]);
+  });
+
+  test("an LEC one put back from Friday to Monday stays in its week, which began the Friday", async () => {
+    const lec = { competition: LEC_2027.competition.name, year: LEC_2027.year };
+    const deadlines = LEC_2027.gameweeks.slice(0, 2).map(({ deadline }) => Date.parse(deadline));
+    vi.setSystemTime(deadlines[0]! - MS_PER_DAY);
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
+    const lecSeries = (matchId: string, start: string, teams: string[]) => ({ ...series(matchId, Date.parse(start)), teams });
+    const opener = lecSeries("a", "2027-01-15T16:00:00Z", ["VIT", "GX"]);
+    const week2 = lecSeries("c", "2027-01-21T16:00:00Z", ["SHFT", "SK"]);
+    const listLec = (...listed: ScheduledSeries[]) => t.mutation(internal.feeds.schedule.storeSchedule, { ...lec, series: listed });
+    await listLec(opener, lecSeries("b", "2027-01-15T18:15:00Z", ["MKOI", "KC"]), week2);
+    await listLec(opener, lecSeries("b", "2027-01-18T19:30:00Z", ["MKOI", "KC"]), week2);
+    expect([await deadlineOf(t, 1), await deadlineOf(t, 2)]).toEqual(deadlines);
+    expect((await seriesOfTeam(t, "MKOI")).get(1)).toBe(1);
   });
 });
 
@@ -205,7 +256,7 @@ describe("movedDeadlines", () => {
   test("a new deadline already gone is now, so no save is undone", () => {
     const at = 7 * MS_PER_DAY - 5 * MS_PER_MINUTE;
     const moved = [{ matchId: "a", from: week2First, to: 7 * MS_PER_DAY }];
-    expect(movedDeadlines(gameweeks, [{ matchId: "a", startsAt: 7 * MS_PER_DAY }], moved, MINUTES, at)).toEqual([{ number: 2, deadline: at }]);
+    expect(movedDeadlines(gameweeks, [{ matchId: "a", startsAt: 7 * MS_PER_DAY }], moved, MINUTES, LCK_WEEK, at)).toEqual([{ number: 2, deadline: at }]);
   });
 
   test("a series moved into the week before's play is that week's, and its own week opens with its next series", () => {
@@ -215,7 +266,7 @@ describe("movedDeadlines", () => {
       { matchId: "b", startsAt: 8 * MS_PER_DAY },
     ];
     const moved = [{ matchId: "a", from: week2First, to: 4 * MS_PER_DAY }];
-    expect(movedDeadlines(gameweeks, starts, moved, MINUTES, MS_PER_DAY)).toEqual([{ number: 2, deadline: 8 * MS_PER_DAY - BEFORE }]);
+    expect(movedDeadlines(gameweeks, starts, moved, MINUTES, LCK_WEEK, MS_PER_DAY)).toEqual([{ number: 2, deadline: 8 * MS_PER_DAY - BEFORE }]);
   });
 
   test("a series postponed into the next week, before its first, opens that week (spec/10: HLE v KT)", () => {
@@ -226,15 +277,32 @@ describe("movedDeadlines", () => {
     ];
     const moved = [{ matchId: "a", from: week2First, to: 14 * MS_PER_DAY + MS_PER_HOUR }];
     starts[0]!.startsAt = moved[0]!.to;
-    expect(movedDeadlines(gameweeks, starts, moved, MINUTES, MS_PER_DAY)).toEqual([
+    expect(movedDeadlines(gameweeks, starts, moved, MINUTES, LCK_WEEK, MS_PER_DAY)).toEqual([
       { number: 2, deadline: 9 * MS_PER_DAY - BEFORE },
       { number: 3, deadline: 14 * MS_PER_DAY + MS_PER_HOUR - BEFORE },
     ]);
   });
 
+  describe("a series put back from Friday to the next week's Monday", () => {
+    const weeks = [3, 4].map((number) => ({ number, deadline: Date.parse(LCK_2027.gameweeks.find((one) => one.number === number)!.deadline) }));
+    const putBack = [{ matchId: "a", from: FRIDAY, to: MONDAY }];
+    const starts = [{ matchId: "a", startsAt: MONDAY }, { matchId: "b", startsAt: FIRST }];
+    const at = FRIDAY - MS_PER_DAY;
+
+    test("opens the next week where the competition's week starts on Monday, and stays where it names no day", () => {
+      expect(movedDeadlines(weeks, starts, putBack, MINUTES, LCK_WEEK, at)).toEqual([{ number: 4, deadline: MONDAY - BEFORE }]);
+      expect(movedDeadlines(weeks, starts, putBack, MINUTES, { ...LCK_WEEK, weekStartsOn: undefined }, at)).toEqual([]);
+    });
+
+    test("stays in its week while one of its own week plays after it", () => {
+      const later = [...starts, { matchId: "c", startsAt: MONDAY + 3 * MS_PER_HOUR }];
+      expect(movedDeadlines(weeks, later, putBack, MINUTES, LCK_WEEK, at)).toEqual([]);
+    });
+  });
+
   test("a week left with no series keeps its deadline, and the week it moves to opens with it", () => {
     const moved = [{ matchId: "a", from: week2First, to: 15 * MS_PER_DAY }];
-    const changed = movedDeadlines(gameweeks, [{ matchId: "a", startsAt: 15 * MS_PER_DAY }], moved, MINUTES, MS_PER_DAY);
+    const changed = movedDeadlines(gameweeks, [{ matchId: "a", startsAt: 15 * MS_PER_DAY }], moved, MINUTES, LCK_WEEK, MS_PER_DAY);
     expect(changed).toEqual([{ number: 3, deadline: 15 * MS_PER_DAY - BEFORE }]);
   });
 });

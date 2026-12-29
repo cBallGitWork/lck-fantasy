@@ -10,6 +10,7 @@ import type { Pick } from "../squads/squad";
 import { isKnockout } from "../squads/weekRules";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
 import { isSeriesOver } from "../world/series";
+import { isSame, pageScore } from "../../shared/sameSeries";
 import { nationalityOf, teamCodesOf } from "../world/teams";
 import { gameweeksOf, openGameweek } from "./gameweek";
 import { listedOf, listingOf } from "./listedSeries";
@@ -86,8 +87,15 @@ export const seasonSchedule = query({
       const startsAt = row.startedAt!;
       const week = weekAt(startsAt);
       if (!first || !second || (startsAt > at && tellsTooMuch(week))) return [];
-      const over = row.endedAt <= at && !held.has(row._id) && isSeriesOver({ ...row, listed: listingOf(pageResults, [first, second], startsAt) });
-      return [{ id: row._id, gameweek: week.number, startsAt, teams: [first, second], score: over ? (row.score as [number, number]) : null }];
+      const isHeld = held.has(row._id);
+      const over = row.endedAt <= at && !isHeld && isSeriesOver({ ...row, listed: listingOf(pageResults, { teams: [first, second], startedAt: startsAt, endedAt: row.endedAt, score: row.score }) });
+      // One the league page has over counts at once with the page's score, though its stats aren't all stored yet,
+      // as on the Series page, once it has started; a sim replay still being played stays hidden.
+      const page = isHeld ? undefined : onPage.find((one) => one.teams && one.startsAt <= at && isSame({ teams: one.teams, startedAt: one.startsAt }, { teams: [first, second], startedAt: startsAt }));
+      // The page's wins, in its own teams' order, turned to the stored one.
+      const wins = page?.teams?.[0] === first ? page.wins : page?.wins && [...page.wins].reverse();
+      const score = over ? (row.score as [number, number]) : pageScore({ wins, over: page?.state === "stopped" });
+      return [{ id: row._id, gameweek: week.number, startsAt, teams: [first, second], score }];
     });
     const listed = onPage.flatMap(({ matchId, teams, startsAt, wins, bestOf, state }): ListedSeries[] => {
       const [first, second] = teams ?? [];

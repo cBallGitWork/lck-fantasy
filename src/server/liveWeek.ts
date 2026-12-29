@@ -9,7 +9,7 @@ import { bestGames } from "../../convex/scoring/series";
 import { coachKey } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
-import { isSame } from "../../shared/sameSeries";
+import { isSame, listsSeries } from "../../shared/sameSeries";
 import { momentIn, type SlotSeries } from "../parts";
 
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
@@ -92,16 +92,22 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
     }
     else toCome.push({ ...replayed, bestOf: listedLength({ ...replayed, startedAt: replayed.startsAt }) });
   }
-  for (const read of readSeries(live.filter((game) => !stored.has(game.id)), schedule)) {
-    const at = series.findIndex((one) => isSame(one, read));
-    const laid = laidOver(at === -1 ? null : series[at]!, read, best);
+  // A series played over days, or cut short and moved to a later one, is read there, its stored games standing (#1171).
+  const storedAs = (listed: { teams: readonly string[]; startedAt: number; bestOf?: number }) => {
+    const at = series.findIndex((one) => isSame(one, listed));
+    return at === -1 ? series.findIndex((one) => listsSeries(one, listed)) : at;
+  };
+  const read = readSeries(live.filter((game) => !stored.has(game.id)), schedule);
+  for (const one of read) {
+    const at = storedAs(one);
+    const laid = laidOver(at === -1 ? null : series[at]!, one, best);
     if (at === -1) series.push(laid);
     else series[at] = laid;
   }
   for (const { id, teams, startsAt, wins, bestOf, over } of schedule) {
-    if (!known(teams) || series.some((one) => isSame(one, { teams, startedAt: startsAt }))) continue;
+    if (!known(teams) || read.some((one) => one.id === id) || series.some((one) => isSame(one, { teams, startedAt: startsAt }))) continue;
     // Over with no reading and nothing stored yet: its score alone, until its stats land.
-    if (over && wins !== undefined) series.push({ id: id as ShownSeries["id"], startedAt: startsAt, teams, score: [wins[0]!, wins[1]!], state: "notFinal", bestOf, picks: [] });
+    if (over && wins !== undefined && storedAs({ teams, startedAt: startsAt, bestOf }) === -1) series.push({ id: id as ShownSeries["id"], startedAt: startsAt, teams, score: [wins[0]!, wins[1]!], state: "notFinal", bestOf, picks: [] });
     else if (!over) toCome.push({ id, startsAt, teams, bestOf });
   }
   return { final: played.final, series: series.sort((a, b) => a.startedAt - b.startedAt), toCome: toCome.sort((a, b) => a.startsAt - b.startsAt) };

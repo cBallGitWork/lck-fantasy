@@ -3,9 +3,9 @@
 // value changes the text with it.
 import type { PlayerRole } from "../../../convex/squads/squad";
 import { BUFF_DOES, BUFFS, CAPTAIN_MULTIPLIER, TEAM_CAP } from "../../fixtures/week3";
-import { NONE, SCORING_LINE } from "../../parts";
+import { NONE, ordinal, SCORING_LINE, tierName } from "../../parts";
 import { RIFT_SLOT_OF, ROLE_NAME } from "../../rift";
-import { KNOCKOUT_STAGES, type CoachRow, type PlayerRow, type RoleGroup } from "./facts";
+import { KNOCKOUT_STAGES, type CoachRow, type PlayerRow, type RoleGroup, type TierFloor } from "./facts";
 
 /** The page's two tabs, by id. */
 export const TABS = ["Help", "Rules"] as const;
@@ -188,6 +188,18 @@ export const PLAYER_HEADS = { what: "In a game", points: "Points", cap: "Cap per
 export const COACH_HEADS = { game: "In a game, the team", series: "In the series, the team", points: "Points" };
 export const BUFF_HEADS = { buff: "Buff", does: "What it does", like: "Like" };
 export const TIER_HEAD = "Top % of everyone";
+
+/** A floor's places: `1st`, `2nd and 3rd`, `4th to 8th`. */
+const placesOf = ({ from, to }: TierFloor) => (from === to ? ordinal(from) : `${ordinal(from)} ${to === from + 1 ? "and" : "to"} ${ordinal(to)}`);
+
+/** The places the top tiers hold however few play, from the cut-offs (spec/08): `Even if few managers play, 1st is
+ *  Challenger, 2nd and 3rd are at least Grandmaster and 4th and 5th are at least Master.` None with no floor. */
+export function tierFloorLine(floors: readonly TierFloor[]): string | null {
+  if (floors.length === 0) return null;
+  const clauses = floors.map((floor) => `${placesOf(floor)} ${floor.from === floor.to ? "is" : "are"} ${floor.top ? "" : "at least "}${tierName(floor)}`);
+  return `Even if few managers play, ${andList(clauses)}.`;
+}
+
 export const DEADLINE_HEADS = { week: "Week", deadline: "Deadline" };
 
 /** What each buff is like elsewhere (spec/06). */

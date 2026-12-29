@@ -73,7 +73,7 @@ export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">
       id: row._id,
       row,
       startedAt: row.startedAt,
-      listed: listingOf(listed, row.teams.map((team) => codes.get(team)), row.startedAt),
+      listed: listingOf(listed, { ...row, teams: row.teams.map((team) => codes.get(team)) }),
       picks: await storedSeriesGames(ctx, row, codes, games.filter((game) => game.series === row._id)),
     })),
   );

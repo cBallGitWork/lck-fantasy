@@ -4,13 +4,14 @@
 // skipped: his transfers with the odd −6, then a buff now and then, then his lineup and Captain. His
 // decisions are his style's (testManagers.ts), seeded by his number and the gameweek. A save the rules
 // refuse raises an admin alert, never a silent gap, saying what of his week was saved before it, and
-// the rest carry on. One testing an edge (spec/15, Test managers) plays it too: gone quiet makes no week
+// the rest carry on; so does an error no rule raised, with nothing of his week saved (#1174). One testing an edge (spec/15, Test managers) plays it too: gone quiet makes no week
 // from `EDGES.quietFrom`, and the rest are testManagerEdges.ts's.
 import { ConvexError, v, type Infer } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
+import { errorText } from "../helpers";
 import { sum } from "../../shared/sum";
 import { deadlinePassed, openGameweek } from "../gameweeks/gameweek";
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
@@ -76,7 +77,6 @@ export const playTestManagers = internalMutation({
       .query("entries")
       .withIndex("by_season", (q) => q.eq("season", season._id))
       .paginate({ cursor: args.cursor ?? null, numItems: PAGE });
-    const week = await weekOf(ctx, { at, season, competition, zone, gameweeks, gameweek }, form);
     const twins = await twinSeeds(ctx, season._id);
     let made = 0;
     const alerts: NewAlert[] = [];
@@ -86,11 +86,17 @@ export const playTestManagers = internalMutation({
       if (manager.testStyle === undefined || entry.firstGameweek >= gameweek.number) continue;
       // A twin makes his source's choices, his edge too, so the two stay tied.
       const seed = twins.get(manager.account) ?? testManagerNumber(manager.account);
-      const edge = edgeOf(seed, EDGES.cycle);
-      if (edge === "goneQuiet" && gameweek.number >= EDGES.quietFrom) continue;
-      const refused = await makeWeek(ctx, { entry, manager, seed, edge, favourite: codes.get(entry.favouriteTeam), week }, alerts);
-      if (refused === null) made++;
-      else alerts.push({ kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account], season: season._id });
+      if (edgeOf(seed, EDGES.cycle) === "goneQuiet" && gameweek.number >= EDGES.quietFrom) continue;
+      const refused = (why: string): NewAlert => ({ kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${why}`, names: [manager.account], season: season._id });
+      // His week in a run of its own: an error no rule raised undoes his saves only, and the rest carry on (#1174).
+      try {
+        const week = await ctx.runMutation(internal.admin.testManagerDeadline.makeTestManagerWeek, { entry: entry._id, at, gameweek: gameweek.number, seed, favourite: codes.get(entry.favouriteTeam), form });
+        alerts.push(...week.alerts);
+        if (week.refused === null) made++;
+        else alerts.push(refused(week.refused));
+      } catch (error) {
+        alerts.push(refused(`${errorText(error)} (nothing saved)`));
+      }
     }
     await raiseAlerts(ctx, alerts, competition);
     if (!page.isDone) {
@@ -161,6 +167,23 @@ async function weekOf(ctx: QueryCtx, at: SeasonAt, form: Infer<typeof formArg>) 
 }
 
 type Week = Awaited<ReturnType<typeof weekOf>>;
+
+/** One test manager's week for `gameweek`, in a run of its own inside `playTestManagers`' page: why a save
+ *  was refused (null when none was), and his edge's alerts to raise. */
+export const makeTestManagerWeek = internalMutation({
+  args: { entry: v.id("entries"), at: v.number(), gameweek: v.number(), seed: v.number(), favourite: v.optional(v.string()), form: formArg },
+  handler: async (ctx, { entry: entryId, at, gameweek: number, seed, favourite, form }): Promise<{ refused: string | null; alerts: NewAlert[] }> => {
+    const entry = (await ctx.db.get(entryId))!;
+    const manager = (await ctx.db.get(entry.manager))!;
+    const { season, competition } = await requireSeasonById(ctx, entry.season, "makeTestManagerWeek");
+    const gameweeks = await settledGameweeksOf(ctx, season);
+    const gameweek = gameweeks.find((one) => one.number === number)!;
+    const week = await weekOf(ctx, { at, season, competition, zone: competition.timeZone, gameweeks, gameweek }, form);
+    const alerts: NewAlert[] = [];
+    const refused = await makeWeek(ctx, { entry, manager, seed, edge: edgeOf(seed, EDGES.cycle), favourite, week }, alerts);
+    return { refused, alerts };
+  },
+});
 
 /** One test manager's week, saved: null when every save went through, else why one was refused. His
  *  edge's own alerts go on `alerts`. */

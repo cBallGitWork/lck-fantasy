@@ -5,7 +5,8 @@
     "name": "LCK",
     "region": "Korea",
     "timeZone": "Asia/Seoul",
-    "currency": "₩"
+    "currency": "₩",
+    "weekStartsOn": "Monday"
   },
   "year": 2026,
   "splits": [

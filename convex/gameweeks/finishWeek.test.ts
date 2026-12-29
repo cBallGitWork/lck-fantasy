@@ -3,13 +3,13 @@ import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { asAdmin } from "../admin/access.setup";
 import { SIM_SETTING } from "../admin/clock";
-import { DRX, gameOnePlayer, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { keepFinishes, pastSeasonsOf } from "../leagues/seasonFinishes";
 import { signedInAs } from "../test.setup";
 import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { splitCountOf } from "../../shared/region";
-import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 import { unplayed } from "./listedSeries";
 import { patchGameweek } from "./gameweek.setup";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
@@ -317,6 +317,42 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect(await groups()).toEqual([[ace, "legend"], [bea, "rise"]]);
   });
 
+  // spec/11, What moves when; spec/10, Gameweeks: final, the auto-subs settle and ranks lock.
+  test("tables that fail to keep as Split 1's last week turns final are kept by the next run, auto-subs in, the Split 1 tab too (#1168)", async () => {
+    const { t, season, ace, wednesdayEnds, sundayEnds, row, alerts, loadSunday, runAt, over } = await live();
+    await t.run(async (ctx) => {
+      await ctx.db.patch(season, { splits: TWO_SPLITS });
+      for (const later of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).gt("number", 1)).collect()) await ctx.db.patch(later._id, { split: 2 });
+    });
+    const league = await t.run(async (ctx) => (await ctx.db.query("leagues").collect()).find((one) => one.kind === "overall")!._id);
+    const totals = async (split?: number) =>
+      (await t.query(api.leagues.tablePage.leagueTablePage, { ...LCK, league, split, page: 1 }))!.rows.map(({ entry, total }) => [entry, total]);
+    await runAt(DEADLINE);
+    await over("wednesday");
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await totals()).toContainEqual([ace, 40]);
+    // A table holds one build: a second is a data fault its keeping throws on.
+    const doubled = await t.run(async (ctx) => {
+      const builds = await ctx.db.query("leagueTableBuilds").withIndex("by_tab", (q) => q.eq("league", league)).collect();
+      return Promise.all(builds.map(({ season, league, tab, build, builtAt, upTo, size, members, before }) => ctx.db.insert("leagueTableBuilds", { season, league, tab, build, builtAt, upTo, size, members, before })));
+    });
+    await loadSunday();
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await row()).toMatchObject({ state: "final", tablesDue: true });
+    expect(await alerts()).toEqual([{ kind: "weekStuck", message: expect.stringContaining("gameweek 1's league tables weren't kept") }]);
+    await t.run(async (ctx) => {
+      for (const id of doubled) await ctx.db.delete(id);
+    });
+    expect(await totals()).toContainEqual([ace, 40]);
+
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS + 5 * MS_PER_MINUTE);
+    expect((await row()).tablesDue).toBeUndefined();
+    // Rich on for Doran: 88, the auto-subs in.
+    expect(await totals()).toContainEqual([ace, 88]);
+    expect(await totals(1)).toContainEqual([ace, 88]);
+  });
+
   // spec/08, The Leagues page: Overall's Captains and buffs by tier, from gameweek 2.
   test("the next week's deadline counts Captains and buffs by tier, in the tiers held then; the first week's counts none", async () => {
     const { t, season, sundayEnds, loadSunday, runAt, over } = await live();
@@ -431,6 +467,34 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect((await row()).state).toBe("final");
   });
 
+  test("a 1-0 cut short, its listing moved two days on and games 2 and 3 played there, is one 1-2 series: nothing final before, then the week (#1171)", async () => {
+    const { t, season, ace, wednesdayEnds, sundayEnds, row, points, runAt, over } = await live();
+    const toFriday = TO_SUNDAY - 2 * MS_PER_DAY;
+    await t.run(async (ctx) => {
+      // The listings are looked up in the season of the games' year, which is the fixture's 2025.
+      await ctx.db.patch(season, { year: 2025 });
+      const sunday = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;
+      await ctx.db.patch(sunday._id, { bestOf: 3, wins: [1, 0] });
+    });
+    await over("wednesday");
+    await loadSecondSeries(t, toFriday, 1);
+    await runAt(wednesdayEnds + toFriday + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(40);
+    expect((await row()).state).toBe("live");
+    await loadSecondSeries(t, TO_SUNDAY, OE_FIXTURE_GAMES.length, 1);
+    await t.run(async (ctx) => {
+      const sunday = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;
+      await ctx.db.patch(sunday._id, { wins: [1, 2], state: "stopped" });
+    });
+    const stored = await t.run((ctx) => ctx.db.query("series").collect());
+    expect(stored.map(({ score }) => score)).toEqual([[1, 2], [1, 2]]);
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS - 1);
+    expect((await row()).state).toBe("live");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(88);
+    expect((await row()).state).toBe("final");
+  });
+
   test("a week the page never listed waits out its week, in case a series is still to come", async () => {
     const { wednesdayEnds, row, runAt } = await live({ listed: false });
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
@@ -526,5 +590,10 @@ describe("the listed series a week still waits for", () => {
     const threeGames = listed(["T1", "GEN"], { gamesWon: 3 });
     expect(unplayed([threeGames], [played("T1", "GEN")])).toEqual([threeGames]);
     expect(unplayed([threeGames], [{ teams: ["T1", "GEN"], score: [2, 1] }])).toEqual([]);
+  });
+
+  test("one stored level in games isn't all in, though the page has it stopped at 1-1 (#1152)", () => {
+    const stoppedLevel = listed(["T1", "GEN"]);
+    expect(unplayed([stoppedLevel], [{ teams: ["T1", "GEN"], score: [1, 1] }])).toEqual([stoppedLevel]);
   });
 });

@@ -25,12 +25,16 @@ async function madeBy(ctx: QueryCtx, entry: Id<"entries">) {
 }
 
 /**
- * What the Delete sheet lists for the manager, `entry` this region's team: its weeks scored and their points (null
- * before any), its leagues, how many it follows and is followed by, and each private league any of the manager's teams
+ * What the Delete sheet lists for the manager, `entry` this region's team: its weeks scored from its first gameweek
+ * and their points (null before any), its leagues, how many it follows and is followed by, and each private league any of the manager's teams
  * made, with the team it passes to (null where it goes) and whether it is this region's.
  */
 export async function deleteRowsOf(ctx: QueryCtx, entry: Doc<"entries">, manager: Doc<"managers">, competition: string) {
-  const weeks = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
+  // From its first gameweek on: a team scores from its first deadline (spec/09), so a 0 stored before then isn't a week played.
+  const weeks = await ctx.db
+    .query("entryGameweeks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", entry.firstGameweek))
+    .collect();
   const codes = await teamCodesOf(ctx, competition);
   const leagues = await Promise.all((await membershipsOf(ctx, entry._id)).map((row) => leagueOf(ctx, row)));
   const made = [];
@@ -54,21 +58,16 @@ export async function deleteRowsOf(ctx: QueryCtx, entry: Doc<"entries">, manager
 }
 
 /** One region's team erased with every row it has: each private league it made passed on or deleted, its rows on every
- *  league's kept tables, its removals from leagues, its deadline tiers and the season's cheers to and from its manager, then all `clearEntry` clears. */
+ *  league's tables, kept or still being written, its removals from leagues, its deadline tiers and the season's cheers
+ *  to and from its manager, then all `clearEntry` clears. */
 export async function eraseEntry(ctx: MutationCtx, entry: Doc<"entries">): Promise<void> {
   const kept: Id<"leagues">[] = [];
+  for (const { _id } of await ctx.db.query("leagueRows").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect()) await ctx.db.delete(_id);
   for (const row of await membershipsOf(ctx, entry._id)) {
     const league = await leagueOf(ctx, row);
-    const builds = await ctx.db.query("leagueTableBuilds").withIndex("by_tab", (q) => q.eq("league", league._id)).collect();
-    for (const { tab, build } of builds) {
-      const mine = await ctx.db
-        .query("leagueRows")
-        .withIndex("by_entry", (q) => q.eq("league", league._id).eq("tab", tab).eq("build", build).eq("entry", entry._id))
-        .unique();
-      if (mine !== null) await ctx.db.delete(mine._id);
-    }
-    if (league.kind !== "private") continue;
-    if (league.maker === entry._id) {
+    // Overall, every team of the season, closes up at its next keeping, as it shows no chase tag (#1149).
+    if (league.kind === "overall") continue;
+    if (league.kind === "private" && league.maker === entry._id) {
       const heir = await heirOf(ctx, league._id, entry._id);
       // With nobody to pass to, `clearEntry` deletes it with its maker.
       if (heir === null) continue;
@@ -90,7 +89,7 @@ export async function eraseEntry(ctx: MutationCtx, entry: Doc<"entries">): Promi
   ];
   for (const { _id } of rows) await ctx.db.delete(_id);
   await clearEntry(ctx, entry._id);
-  // Each private league it stays in keeps its tables again, without it.
+  // Each country, team and private league left keeps its tables again without it, so ranks and chase tags close up.
   for (const league of kept) await keepTablesSoon(ctx, league);
 }
 

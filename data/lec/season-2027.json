@@ -1,7 +1,7 @@
 {
   "note": "The LEC's 2027 season: its settings, the Winter split's gameweeks, January's closed test (data/lec/schedule-2027.json's weeks, each deadline 15 minutes before its week's first series) and every pick's first price, in euros on the LCK's scale (spec/16). The settings, stages and buffs are the LCK's until Craig sets the LEC's (SPEC.md, Later), but Overall stays whole (spec/16). The playoffs' gameweeks are added once their dates are out. `signUpOpen` is false for January's closed test (spec/10); set it true for the spring launch. Prices: `npm run prices:first -- lec`.",
   "madeUp": false,
-  "competition": { "name": "LEC", "region": "Europe", "timeZone": "Europe/Berlin", "currency": "€" },
+  "competition": { "name": "LEC", "region": "Europe", "timeZone": "Europe/Berlin", "currency": "€", "weekStartsOn": "Thursday" },
   "year": 2027,
   "splitCount": 3,
   "splits": [{ "number": 1, "name": "Winter", "closedTest": true }],

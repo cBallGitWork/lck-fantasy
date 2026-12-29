@@ -1,11 +1,11 @@
 // The server's reads (convex/profile/page.ts) as the profile's shapes: the week on show scored on its games by the game's
 // own code, as Points scores yours. Pure, so it is tested without a deployment.
 import type { FollowRefusal } from "../../../convex/following/page";
-import type { ManagerProfile, ProfileSwap, ProfileTransfers } from "../../../convex/profile/page";
+import type { ManagerProfile, ProfileCheers, ProfileSwap, ProfileTransfers } from "../../../convex/profile/page";
 import type { ManagerRegion } from "../../../convex/profile/regions";
 import { WON_PER_M } from "../../../shared/money";
 import type { TeamCode } from "../../fixtures/week3";
-import { momentIn, refusalLine, seriesResult, type CheerKind } from "../../parts";
+import { momentIn, refusalLine, seriesResult } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF, type SquadSlot } from "../../rift";
 import { leagueName, rowOf, tierOf } from "../../server/leagues";
 import type { ShownWeek } from "../../server/liveWeek";
@@ -25,7 +25,7 @@ export interface ProfileReads {
   week: MyWeek | undefined;
   games: ShownWeek | undefined;
   figures: WeekFigures | null | undefined;
-  cheers: readonly { kind: CheerKind; text: string; from: string }[] | undefined;
+  cheers: ProfileCheers | undefined;
   tableOf: (league: string) => TablePage | null | undefined;
   /** Each region the manager plays, for the top's halves; undefined while it loads. */
   regions?: readonly ManagerRegion[];
@@ -69,7 +69,7 @@ function weekOf({ gameweek, points, final, buff }: ManagerProfile["weeks"][numbe
     ...stored,
     ...(average !== null && { average }),
     ...(highest && { highest: highest.points, ...(highest.by && { highestBy: highest.by }) }),
-    ...(cheers && { cheers: cheers.map(({ kind, text, from }) => ({ kind, line: text, fromTeam: from })) }),
+    ...(cheers && { cheers: cheers.list.map(({ kind, text, from }) => ({ kind, line: text, fromTeam: from })), ...(cheers.more && { moreCheers: true }) }),
     ...(placed && {
       points: scored.total,
       final: games.final,

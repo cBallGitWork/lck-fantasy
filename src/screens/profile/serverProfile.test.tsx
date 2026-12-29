@@ -15,7 +15,8 @@ import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { dataOf, refusedLine, type ProfileReads } from "./server";
 import { followCapped, transfersCost, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ profile: undefined as unknown, week: undefined as unknown, cheers: [] as unknown, games: undefined as unknown, follow: undefined as unknown, asked: [] as unknown[] }));
+const NO_CHEERS = { list: [], more: false };
+const server = vi.hoisted(() => ({ profile: undefined as unknown, week: undefined as unknown, cheers: undefined as unknown, games: undefined as unknown, follow: undefined as unknown, asked: [] as unknown[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: "skip" | Record<string, unknown>) => {
@@ -53,7 +54,7 @@ const PROFILE: ManagerProfile = {
 };
 const games = shownWeek(GAMES, [], [], MY_WEEK.rules.bestGames);
 const read = (more: Partial<ProfileReads> = {}) =>
-  dataOf({ profile: PROFILE, follow: "follow", shown: 3, week: MY_WEEK, games, figures: FIGURES, cheers: [{ kind: "jeer", text: "SELL HIM", from: "Bo's Boys" }], tableOf: (id) => TABLES[id], zone: "Europe/London", ...more });
+  dataOf({ profile: PROFILE, follow: "follow", shown: 3, week: MY_WEEK, games, figures: FIGURES, cheers: { list: [{ kind: "jeer", text: "SELL HIM", from: "Bo's Boys" }], more: false }, tableOf: (id) => TABLES[id], zone: "Europe/London", ...more });
 
 describe("the reads as the page's data", () => {
   test("the week on show is scored on its games, the hit off, with its Average, and the Highest by whose team it is", () => {
@@ -123,7 +124,7 @@ describe("the reads as the page's data", () => {
 describe("the page", () => {
   beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
   afterAll(() => vi.unstubAllEnvs());
-  beforeEach(() => Object.assign(server, { profile: PROFILE, week: MY_WEEK, games: GAMES, cheers: [], follow: "follow", asked: [] }));
+  beforeEach(() => Object.assign(server, { profile: PROFILE, week: MY_WEEK, games: GAMES, cheers: NO_CHEERS, follow: "follow", asked: [] }));
   const ME: SignIn = { ...NO_SIGN_IN, signedIn: true, teamName: "Sam's Nine" };
   const page = async (query = "", signIn: SignIn = ME, id = "e1") => plain(await htmlAt(`${PATHS.profile.replace("$managerId", id)}${query}`, signIn));
 
@@ -137,6 +138,16 @@ describe("the page", () => {
     const out = await htmlAt(PATHS.profile.replace("$managerId", "e1"), ME);
     expect(out.match(/swap-mark--sub/g)).toHaveLength(2);
     expectInOrder(plain(out), ["Flex", "Bidi", "Bench", "Siwoo", WORDS.didntPlay]);
+  });
+
+  test("#1175: with more sent than the list holds, the count reads 100+; with 100 sent, a plain 100", async () => {
+    const list = Array.from({ length: 100 }, (_, i) => ({ kind: "jeer", text: `JEER ${i}`, from: "Bo's Boys" }));
+    server.cheers = { list, more: true };
+    expectInOrder(await page(), ["Cheers and jeers", "100+", "JEER 0"]);
+    server.cheers = { list, more: false };
+    const out = await page();
+    expectInOrder(out, ["Cheers and jeers", "100", "JEER 0"]);
+    expect(out).not.toContain("100+");
   });
 
   test("Highest's link opens the week it names; a week they haven't, the latest", async () => {

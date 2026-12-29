@@ -5,7 +5,10 @@ import { WORDS as TRANSFERS } from "../transfers/words";
 import type { FollowState } from "./fixtures";
 
 /** Profile's tabs, by id, in their order. */
-export const TABS = ["Points", "History", "Transfers"] as const;
+/** `100+`: the week's cheers and jeers, counted as Following counts them. */
+export { cheersCount } from "../following/words";
+
+export const TABS =["Points", "History", "Transfers"] as const;
 
 /** The word each tab shows. */
 export const TAB_NAMES: Record<(typeof TABS)[number], string> = {

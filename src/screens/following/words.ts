@@ -55,6 +55,9 @@ export const ofCap = (cap: number) => `of ${cap}`;
 /** `+ 2 more ›`: opens the swaps a deadline row doesn't list. */
 export const more = (n: number) => `+ ${n} more ›`;
 
+/** `100+`: the cheers and jeers you got, when more came than the list of the newest shows; else the plain number, `37`. */
+export const cheersCount = (shown: number, cut: boolean) => (cut ? `${shown}+` : `${shown}`);
+
 /** `Cheer sent`. */
 export const sent = (kind: string) => `${kind} sent`;
 

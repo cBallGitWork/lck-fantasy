@@ -30,6 +30,7 @@ export function PlayerCardPage({
   account = SIGNED_IN,
   mine = inMadeUpSquad(id),
   starter = true,
+  left = false,
 }: {
   card?: PlayerCardData;
   initialTab?: CardTab;
@@ -46,12 +47,14 @@ export function PlayerCardPage({
   mine?: boolean;
   /** In his starting five, so he can be Captain (spec/04). */
   starter?: boolean;
+  /** Off sale, as he has left (#1157): no Buy, as there is nobody to buy (#1200). */
+  left?: boolean;
 }) {
   const back = useBackToOpener();
   const navigate = useNavigate();
   const goes = cardKeysGo(id);
   const transfer =
-    openedFrom === undefined ? { mine, onTransfer: () => void navigate({ href: mine ? goes.transferOut : goes.transferIn }) } : undefined;
+    openedFrom === undefined && (mine || !left) ? { mine, onTransfer: () => void navigate({ href: mine ? goes.transferOut : goes.transferIn }) } : undefined;
   const actions =
     openedFrom === "pickTeam"
       ? {

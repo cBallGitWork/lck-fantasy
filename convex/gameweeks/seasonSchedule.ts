@@ -13,7 +13,7 @@ import { isSeriesOver } from "../world/series";
 import { listingFor, pageScore } from "../../shared/sameSeries";
 import { nationalityOf, teamCodesOf } from "../world/teams";
 import { gameweeksOf, openGameweek } from "./gameweek";
-import { listedOf, listingOf } from "./listedSeries";
+import { listedOf, listingOf, namedListings } from "./listedSeries";
 
 /** A stage of the season, or a whole split where its season has none yet, and its first deadline. */
 export interface ScheduleStage {
@@ -83,7 +83,7 @@ export const seasonSchedule = query({
     const held = await replayingSeries(ctx);
     const onPage = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season._id).gte("startsAt", from)).collect();
     const pageResults = onPage.map(listedOf);
-    const pageRows = onPage.flatMap((one) => (one.teams ? [{ ...one, teams: one.teams, startedAt: one.startsAt }] : []));
+    const pageRows = namedListings(onPage);
     const rows = await ctx.db.query("series").withIndex("by_startedAt", (q) => q.gte("startedAt", from)).collect();
     const series = rows.flatMap((row): ScheduleSeries[] => {
       const [first, second] = row.teams.map((team) => codes.get(team));

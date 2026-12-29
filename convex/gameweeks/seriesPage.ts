@@ -12,7 +12,7 @@ import { findSeason, seasonArgs } from "../world/season";
 import { isSeriesOver, SAME_MATCH_DAY_MS } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
-import { listedOf, listingOf } from "./listedSeries";
+import { listedOf, listingOf, namedListings } from "./listedSeries";
 import { scoringRulesOf } from "./weekPoints";
 
 /** Series won and lost so far in the split. */
@@ -86,7 +86,7 @@ export const seriesPlace = query({
     });
     // A series the league page has over counts at once, as on Schedule, though its stats aren't all stored yet;
     // one stored is its listing's, though on a later day it was played over or moved to (#1171).
-    const pageRows = onPage.flatMap((one) => (one.teams ? [{ ...one, teams: one.teams, startedAt: one.startsAt }] : []));
+    const pageRows = namedListings(onPage);
     const counted = new Set(stored.filter((one) => one.over || one.isHeld).map((one) => listingFor(pageRows, one)));
     const unstored = pageRows.flatMap((one): Played[] => {
       const score = one.startsAt >= from && pageScore({ wins: one.wins, over: one.state === "stopped" });

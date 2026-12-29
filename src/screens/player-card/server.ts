@@ -55,7 +55,7 @@ function thisWeekOf({ week, schedule, pick, zone }: CardReads, captain?: Captain
 /** Each champion he has played, his games on it, and his results and average points over every one of them, dropped
  *  games too (spec/12, Champions); those only while every series of his is stored with each game's figures (#1021).
  *  None before his first series is counted. */
-export function championsOf({ stored }: Pick<CardReads, "stored">): ChampionRow[] | undefined {
+function championsOf({ stored }: CardReads): ChampionRow[] | undefined {
   const games = stored.flatMap((series) => series.champions.map((champion, at) => ({ champion, points: series.gamePoints?.[at], won: series.gamesWon?.[at] })));
   if (games.length === 0) return undefined;
   const scored = games.every((game) => game.points !== undefined && game.won !== undefined);

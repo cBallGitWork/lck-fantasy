@@ -160,8 +160,8 @@ export const fillWeekSeries = internalMutation({
   },
 });
 
-/** Series points (#887), and line points and a player's game points, results and K/D/A by series (#1021), kept for every gameweek stored before they were, a gameweek a run; run
- *  once by hand on each site, `npx convex run gameweeks/weekStats:fillSeriesPoints`. Run again, it writes nothing new. */
+/** Series points (#887), and line points and a player's game points, results and K/D/A by series (#1021), kept for
+ *  every gameweek stored before they were, a gameweek a run; run once by hand on each site, `npx convex run gameweeks/weekStats:fillSeriesPoints`. Run again, it writes nothing new. */
 export const fillSeriesPoints = internalAction({
   args: {},
   handler: async (ctx): Promise<number> => {

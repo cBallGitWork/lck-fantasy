@@ -20,7 +20,7 @@ describe("the LEC's 2027 season in data/lec", () => {
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
     const got = (await t.query(internal.world.season.seasonOf, { competition: "LEC", year: 2027 }))!;
-    expect(got.competition).toEqual({ name: "LEC", region: "Europe", timeZone: "Europe/Berlin", currency: "€" });
+    expect(got.competition).toEqual({ name: "LEC", region: "Europe", timeZone: "Europe/Berlin", currency: "€", weekStartsOn: "Thursday" });
     expect(got.splits).toEqual([{ number: 1, name: "Winter", closedTest: true }]);
     expect(got.gameweeks).toHaveLength(LEC_2027.gameweeks.length);
   });

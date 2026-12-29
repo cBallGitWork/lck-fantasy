@@ -31,9 +31,9 @@ const priceOf = (prices: { handle?: string; team: string; role: string; won: num
   prices.find((p) => p.handle === handle)?.won;
 
 describe("a season loaded from data/lck", () => {
-  test("the LCK is a competition in KST, paid in won, with a 2027 season of the LCK Cup and Split 1", async () => {
+  test("the LCK is a competition in KST, paid in won, its weeks from Monday, with a 2027 season of the LCK Cup and Split 1", async () => {
     const got = (await (await loaded()).read())!;
-    expect(got.competition).toEqual({ name: "LCK", region: "Korea", timeZone: "Asia/Seoul", currency: "₩" });
+    expect(got.competition).toEqual({ name: "LCK", region: "Korea", timeZone: "Asia/Seoul", currency: "₩", weekStartsOn: "Monday" });
     expect(got.year).toBe(2027);
     expect(got.splits).toEqual([{ number: 1, name: "LCK Cup", closedTest: true }, { number: 2, name: "Split 1" }]);
     expect(got.madeUp).toBe(true);

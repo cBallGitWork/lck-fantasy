@@ -1,7 +1,7 @@
 {
   "note": "The LCK's 2027 season: its settings, the LCK Cup's stages and gameweeks and every pick's price in won. The Cup is split 1, January's closed test: its own split with its own buffs, its play-in and playoffs knockout stages, its groups, Super Week included, on the normal rules (spec/10, The road to launch; Knockouts). The spring's Split 1 is split 2. The gameweeks are made up until the Cup's dates are out (spec/10), the settings are spec/01-10's. `signUpOpen` is false for January's closed test (spec/10); set it true for the spring launch. The first prices and their line are the formula's on data/lck/rosters-2027.json, on 2026 and 2025, written by `npm run prices:first` (spec/02, First prices): Craig edits any price here and prices each rookie it names, before the competition opens. convex/world/season.ts loads it; a rerun updates in place.",
   "madeUp": true,
-  "competition": { "name": "LCK", "region": "Korea", "timeZone": "Asia/Seoul", "currency": "₩" },
+  "competition": { "name": "LCK", "region": "Korea", "timeZone": "Asia/Seoul", "currency": "₩", "weekStartsOn": "Monday" },
   "year": 2027,
   "splitCount": 3,
   "splits": [{ "number": 1, "name": "LCK Cup", "closedTest": true }, { "number": 2, "name": "Split 1" }],

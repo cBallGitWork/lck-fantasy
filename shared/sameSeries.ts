@@ -50,6 +50,11 @@ export const listsSeries = (stored: StoredSeries & { endedAt?: number }, listed:
   listsCutShort(stored, listed) ||
   (samePair(stored.teams, listed.teams) && listed.startedAt > stored.startedAt - SAME_SERIES_MS && listed.startedAt < (stored.endedAt ?? stored.startedAt) + SAME_SERIES_MS);
 
+/** A stored series' listing on the league page: the one starting about then, else one on a later day it was
+ *  played over or moved to (`listsSeries`, #1171). */
+export const listingFor = <Listed extends ListedSeries>(listed: readonly Listed[], stored: StoredSeries & { endedAt?: number }): Listed | undefined =>
+  listed.find((one) => isSame(stored, one)) ?? listed.find((one) => listsSeries(stored, one));
+
 /** The score of a series the league page has over, which counts before its stats are stored; null until it is
  *  over, while it is level in games, or while neither side has the wins its length needs: a row stopped on
  *  hours at 1-0 in a best of 3 (#1194). */

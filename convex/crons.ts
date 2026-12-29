@@ -14,11 +14,15 @@ const DEADLINE_CHECK_MINUTES = 1;
  *  (spec/11, What moves when), so a few minutes more is soon enough. */
 const WEEK_CHECK_MINUTES = 5;
 
+/** How often games being read are checked for a read that died (#1173): a minute, the feed's own pace. */
+const LOST_READ_CHECK_MINUTES = 1;
+
 const crons = cronJobs();
 
 crons.interval("read the league schedules", { minutes: SCHEDULE_READ_MINUTES }, internal.outbound.schedulePage.readSchedules);
 crons.interval("move prices at each deadline", { minutes: DEADLINE_CHECK_MINUTES }, internal.squads.priceMoveStore.watchDeadlines);
 crons.interval("finish gameweeks", { minutes: WEEK_CHECK_MINUTES }, internal.gameweeks.finishWeek.watchWeeks);
+crons.interval("read live games again after a lost read", { minutes: LOST_READ_CHECK_MINUTES }, internal.feeds.live.readLostGames);
 
 // Settled stats (spec/11, Final): each hour checks which seasons in play are due, each by its own
 // `settled.fetchEveryHours` (convex/outbound/settledStats.ts).

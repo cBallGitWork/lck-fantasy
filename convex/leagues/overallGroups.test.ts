@@ -1,6 +1,7 @@
 // Legend and Rise (spec/08): Split 1's Overall table kept as two groups, and each group's table on Split 2's tab.
 import { describe, expect, test } from "vitest";
 import type { Id } from "../_generated/dataModel";
+import type { MutationCtx } from "../_generated/server";
 import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import { keepGroups } from "./overallGroups";
 import type { Standings } from "./standings";
@@ -36,6 +37,10 @@ async function split2() {
   };
   return { t, lck, ace, bea, cat, dan, eve, keep, read };
 }
+/** Every group kept so far dropped, so a test keeps them again on its own season. */
+async function forgetGroups(ctx: MutationCtx): Promise<void> {
+  for (const kept of await ctx.db.query("overallGroups").collect()) await ctx.db.delete(kept._id);
+}
 const shown = (read: Standings) => read.rows.map((row) => [row.teamName, row.rank, row.total, row.split, row.move]);
 
 describe("Legend and Rise (spec/08)", () => {
@@ -49,7 +54,7 @@ describe("Legend and Rise (spec/08)", () => {
   test("groups are kept as Split 1 ends though Split 2 isn't named yet, as the season's split count says it follows (#1196)", async () => {
     const { t, lck, cat, keep, read } = await split2();
     await t.run(async (ctx) => {
-      for (const kept of await ctx.db.query("overallGroups").collect()) await ctx.db.delete(kept._id);
+      await forgetGroups(ctx);
       await ctx.db.patch(lck, { splits: TWO_SPLITS.slice(0, 1) });
     });
     await keep(2);
@@ -60,7 +65,7 @@ describe("Legend and Rise (spec/08)", () => {
   test("a season whose Overall stays whole keeps no groups", async () => {
     const { t, lck, keep } = await split2();
     await t.run(async (ctx) => {
-      for (const kept of await ctx.db.query("overallGroups").collect()) await ctx.db.delete(kept._id);
+      await forgetGroups(ctx);
       const { settings } = (await ctx.db.get(lck))!;
       await ctx.db.patch(lck, { settings: { ...settings, overallSplits: false } });
     });

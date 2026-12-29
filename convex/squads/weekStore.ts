@@ -16,7 +16,7 @@ import { entryOf, requireSignedIn } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { settledGameweeksOf } from "../world/gameweekSettings";
 import { findSeason, marketAt, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
-import { bankAfterTransfers, priceOf, priciestStarter, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
+import { bankAfterTransfers, heldPrices, priceOf, priciestStarter, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, freesTransfers, isLimitless, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
 import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
@@ -151,6 +151,14 @@ export function refuseOnMarket(sent: readonly Pick[], prices: Prices, roster: Ro
   if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
 }
 
+/** Refused unless each pick sold has his roster's team and role, or, off sale, as when the season file
+ *  has dropped him, the team and role his squad holds him with: a held pick can always be sold (#1191). */
+function refuseOffSaleOut(outs: readonly Pick[], squad: Squad, roster: Roster) {
+  const held = new Map(allPicks(squad).map((pick) => [pickKey(pick), pick]));
+  const [forged] = offRoster(outs, new Map([...held, ...roster]));
+  if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
+}
+
 /** Refused when the bank a save would leave is below zero by more than the stage's raise (spec/10);
  *  never with the budget off, when either is null. */
 export function refuseOverBudget(bank: number | null, raise: number | null) {
@@ -173,7 +181,8 @@ export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: 
   const { at, season, zone, entry, gameweeks, gameweek, window, prices, roster, stored, limitless, rules } = await openWeek(ctx, saver, args);
   if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
   refuseLocked(window, at);
-  refuseOnMarket(args.transfers.flatMap((t) => [t.out, t.in]), prices, roster);
+  refuseOnMarket(args.transfers.map((t) => t.in), prices, roster);
+  refuseOffSaleOut(args.transfers.map((t) => t.out), stored.squad, roster);
   const problems = transferProblems(stored.squad, args.transfers, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "transfers", problems });
   const bank = entry.bank === null || limitless ? entry.bank : bankAfterTransfers(entry.bank, args.transfers, prices, stored.buyPrices);
@@ -236,7 +245,7 @@ export const undoTransfers = mutation({
     for (const row of undone) buyPrices.set(pricedPickKey(row.out), row.outBuyPrice);
     const before = undone[0]!.weekBefore;
     const squad = before ? onRoster(before.squad, roster) : arrangeByRole(stored.squad, back);
-    const armband = before ? armbandBefore(before.armband, stored.armband, squad, prices) : passArmband(stored, squad);
+    const armband = before ? armbandBefore(before.armband, stored.armband, squad, heldPrices(prices, buyPrices)) : passArmband(stored, squad);
     await writeWeek(ctx, entry._id, gameweek.number, { squad, armband, buyPrices });
     for (const row of undone) await ctx.db.delete(row._id);
     await addToWeekPicks(ctx, picksWeekOf(season, gameweeks, gameweek), transfersChange(undone.map((row) => ({ out: pricedPickKey(row.out), in: pricedPickKey(row.in) })), -1));
@@ -322,7 +331,7 @@ export async function playBuffFor(ctx: MutationCtx, saver: Saver, args: WeekArgs
   if (isLimitless(held)) await startLimitless(ctx, entry._id, gameweek.number, stored);
   if (held.effect !== "doubleCaptain") return { secondCaptain: null };
   const { captain } = stored.armband;
-  const secondCaptain = priciestStarter(stored.squad, prices, captain)!.id;
+  const secondCaptain = priciestStarter(stored.squad, heldPrices(prices, stored.buyPrices), captain)!.id;
   await writeWeek(ctx, entry._id, gameweek.number, { ...stored, armband: { captain, secondCaptain } });
   return { secondCaptain };
 }

@@ -8,7 +8,7 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { markPlaying } from "../admin/clock";
-import { teamValue, type Prices } from "../squads/budget";
+import { heldPrices, teamValue, type Prices } from "../squads/budget";
 import { bankAtDeadline } from "../squads/storedWeek";
 import { marketAt } from "../world/season";
 import { gameweeksOf } from "./gameweek";
@@ -25,18 +25,16 @@ const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, t
 
 /** An entry's scoring week as stored: its points after hits, what the hits took off, and the tie
  *  chain's steps (spec/08, Tables): its regular transfers, its Captains' points and its team's value
- *  at its deadline: the gameweek's prices, with the `bank` held then, the saved squad's in a Limitless week. Every pick has a price here: a squad is saved
- *  only with each pick priced (`budgetProblems`), a transfer only with its pick in priced
- *  (`bankAfterTransfers`), and a price row holds for every later gameweek
- *  until a newer one replaces it (`pricesFor`), so `teamValue` throws only on a data fault. */
-function weekRow({ week, owned, regularTransfers }: ScoringEntry, bank: number | null, points: PickWeekPoints, rules: ScoringRules, prices: Prices, isFinal: boolean) {
+ *  at its deadline: the gameweek's prices, with the `bank` held then, the saved squad's in a Limitless week. A pick
+ *  the season file has dropped since he was bought counts at what was paid for him (#1191). */
+function weekRow({ week, owned, ownedPaid, regularTransfers }: ScoringEntry, bank: number | null, points: PickWeekPoints, rules: ScoringRules, prices: Prices, isFinal: boolean) {
   const { total, captainPoints } = scoreLineup(week, points, rules, isFinal);
   return {
     points: total,
     hitPoints: week.hits * rules.hitPoints,
     transfers: regularTransfers,
     captainPoints,
-    teamValue: teamValue(owned, bank, prices),
+    teamValue: teamValue(owned, bank, heldPrices(prices, ownedPaid)),
   };
 }
 

@@ -1,7 +1,7 @@
 // Overall's Captains and buffs by tier (spec/08-leagues.md, The Leagues page): at a gameweek's
 // deadline, each tier's most picked Captain and most played buff, each a share of every manager who
 // held the tier then.
-import { requirePrice, type Prices } from "../squads/budget";
+import { tiePrice, type Prices } from "../squads/budget";
 import { pickKey, type Pick } from "../squads/squad";
 import { TIER_NAMES, type TierName } from "./tiers";
 
@@ -27,7 +27,7 @@ export interface TierPicksRow {
 }
 
 /** The ten rows, Challenger to Iron. A tier nobody held still has its row, with neither. Unranked
- *  managers count in no tier. A tie goes to the most expensive Captain at `prices`, then the first
+ *  managers count in no tier. A tie goes to the most expensive Captain at `prices` (`tiePrice`), then the first
  *  by name; a buff tie to the first by name, as it has no price. */
 export function tierPicks(managers: readonly DeadlinePicks[], prices: Prices): TierPicksRow[] {
   return TIER_NAMES.map((tier) => {
@@ -35,7 +35,7 @@ export function tierPicks(managers: readonly DeadlinePicks[], prices: Prices): T
     const share = (count: number) => Math.round((count * 100) / held.length);
 
     const captains = tally(held.flatMap((manager) => manager.captains), pickKey);
-    const captain = top(captains, (a, b) => requirePrice(b, prices) - requirePrice(a, prices) || byName(a.id, b.id));
+    const captain = top(captains, (a, b) => tiePrice(b, prices) - tiePrice(a, prices) || byName(a.id, b.id));
     const buffs = tally(held.flatMap((manager) => (manager.buff === null ? [] : [manager.buff])), (name) => name);
     const buff = top(buffs, byName);
     return {

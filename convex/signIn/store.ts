@@ -11,12 +11,13 @@ import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { withSettings } from "../world/gameweekSettings";
-import { findSeason, marketAt, requireSeason, seasonArgs } from "../world/season";
+import { findSeason, marketAt, requireSeason, requireSeasonById, seasonArgs } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
 import { buyPricesAt, squadCost, type Prices } from "../squads/budget";
 import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad, type SquadSettings } from "../squads/squad";
-import { writeWeek } from "../squads/storedWeek";
+import { transferWeek, writeWeek } from "../squads/storedWeek";
+import { transfersOpen } from "../squads/transfers";
 import { weekBudget, weekRules } from "../squads/weekRules";
 import { admit, type InviteRefusal } from "./invites";
 import { firstCaptain, signUpProblems, type SignUpProblem } from "./signUp";
@@ -31,6 +32,8 @@ export type SaveRefusal =
   | { rule: "seasonOver" }
   | { rule: "hasTeam" }
   | { rule: "noManager" }
+  /** The gameweek joined opens a later split, whose transfers are shut until `opensAt` (spec/03, Between the splits). */
+  | { rule: "transfersLocked"; opensAt: number }
   | InviteRefusal;
 
 const refuseSave = refuse<SaveRefusal>;
@@ -78,7 +81,7 @@ export const saveSecondTeam = mutation({
 });
 
 /** The season a Save joins, what it buys at and when: refused when the account already has a team
- *  in it, a closed test turns it away, every deadline has passed, or the account's new-team limit is
+ *  in it, a closed test turns it away, every deadline has passed, the next split's transfers aren't open, or the account's new-team limit is
  *  reached (#617). */
 async function openSeason(ctx: MutationCtx, account: string, manager: Doc<"managers"> | null, args: { competition: string; year: number; invite?: string }) {
   const at = await now(ctx);
@@ -91,6 +94,7 @@ async function openSeason(ctx: MutationCtx, account: string, manager: Doc<"manag
   }
   const open = await signUpMarket(ctx, args.competition, season, at);
   if (open === null) throw refuseSave({ rule: "seasonOver" });
+  if (open.opensAt !== null) throw refuseSave({ rule: "transfersLocked", opensAt: open.opensAt });
   return { season, open, at };
 }
 
@@ -105,16 +109,23 @@ export interface SignUpMarket {
   prices: Prices;
   roster: Roster;
   teamCodes: Map<Id<"teams">, string>;
+  /** When picking opens while the gameweek opens a later split whose transfers are still shut (spec/03, Between the
+   *  splits); null once they are open, and in the season's first split or mid-split, the hour after a deadline included. */
+  opensAt: number | null;
 }
 
 export async function signUpMarket(ctx: QueryCtx, competition: string, season: Doc<"seasons">, at: number): Promise<SignUpMarket | null> {
   // A new entry scores from the first gameweek whose deadline is still to come when it joins, starting on
   // 0 points (spec/09, Joining late).
-  const open = openGameweek(await gameweeksOf(ctx, season._id), at);
+  const gameweeks = await gameweeksOf(ctx, season._id);
+  const open = openGameweek(gameweeks, at);
   if (open === undefined) return null;
   const gameweek = await withSettings(ctx, season, open);
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  return { gameweek, squadSettings: weekRules(gameweek).squad, budget: weekBudget(gameweek), prices, roster, teamCodes: await teamCodesOf(ctx, competition) };
+  const { competition: row } = await requireSeasonById(ctx, season._id, "signUpMarket");
+  const window = transferWeek(gameweeks, gameweek, null, row.timeZone);
+  const opensAt = window.opensSplit && !transfersOpen(window, at) ? window.opensAt : null;
+  return { gameweek, squadSettings: weekRules(gameweek).squad, budget: weekBudget(gameweek), prices, roster, teamCodes: await teamCodesOf(ctx, competition), opensAt };
 }
 
 /** A sign-up's answers: the squad, the three questions and the Terms' version. A test manager also

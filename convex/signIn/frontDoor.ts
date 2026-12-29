@@ -34,6 +34,8 @@ export const frontDoor = query({
       split: season.splits.find((split) => split.number === gameweek.split)?.name ?? null,
       gameweek: gameweek.number,
       deadline: gameweek.deadline,
+      /** When picking opens, while the next split's transfers are still shut: Pick your squad is shut till then. */
+      opensAt: market.opensAt,
       rules: { squad: market.squadSettings, budget: market.budget, autoFillGap: settings.autoFillGap },
       nameMax: settings.teamNameMaxLength,
       picks,

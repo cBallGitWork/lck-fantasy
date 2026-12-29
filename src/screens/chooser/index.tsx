@@ -19,11 +19,13 @@ export function keptRegion(storage?: Parameters<typeof rememberedView>[2]): Regi
 }
 
 /**
- * Where bare flol.gg sends a signed-in manager (spec/16): the region they last played. A browser that hasn't kept one (a new
- * device) goes to the first region the site opens where they have a team, else the site's first.
+ * Where bare flol.gg sends a signed-in manager (spec/16): the region this browser last played, if this account has a team
+ * there (a shared browser may have kept another account's region), else the first region the site opens where they have
+ * one. An account with no team anywhere goes to the kept region, else the site's first.
  */
 export function landingRegion(kept: RegionKey | null, withTeam: readonly RegionKey[], regions: readonly RegionKey[] = SITE_REGIONS.map(({ key }) => key)): RegionKey | undefined {
-  return kept ?? regions.find((key) => withTeam.includes(key)) ?? regions[0];
+  if (kept !== null && withTeam.includes(kept)) return kept;
+  return regions.find((key) => withTeam.includes(key)) ?? kept ?? regions[0];
 }
 
 /**
@@ -32,11 +34,11 @@ export function landingRegion(kept: RegionKey | null, withTeam: readonly RegionK
  */
 function ToLastRegion() {
   const kept = keptRegion();
-  // Whether each region holds the manager's team, read only where this browser kept none.
-  const reads = useQueries(kept === null ? Object.fromEntries(SITE_REGIONS.map(({ key, season }) => [key, { query: api.signIn.store.hasTeam, args: season }])) : {});
+  // Whether each region holds this account's team: the kept region may be another account's, on a shared browser.
+  const reads = useQueries(Object.fromEntries(SITE_REGIONS.map(({ key, season }) => [key, { query: api.signIn.store.hasTeam, args: season }])));
   const failed = Object.values(reads).find((read): read is Error => read instanceof Error);
   if (failed) throw failed;
-  const read = kept !== null || SITE_REGIONS.every(({ key }) => reads[key] !== undefined);
+  const read = SITE_REGIONS.every(({ key }) => reads[key] !== undefined);
   const to = read ? landingRegion(kept, SITE_REGIONS.filter(({ key }) => reads[key] === true).map(({ key }) => key)) : undefined;
   useEffect(() => {
     const address = SITE_REGIONS.find(({ key }) => key === to)?.address;

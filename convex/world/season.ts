@@ -327,14 +327,13 @@ export async function pricesAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: n
 export const onSaleRows = <Row extends PriceRow>(rows: readonly Row[], gameweeks: readonly SplitWeek[], gameweek: number): Map<string, Row> =>
   latestRows(rows, gameweek, splitStart(gameweeks, gameweek));
 
-/** A season's prices for `gameweek`, every pick's from its latest row up to it, so an earlier split's
- *  squad is still priced; its roster, the picks on sale (`onSaleRows`); and its academy players on sale,
- *  by `pickKey` (spec/02). */
+/** A season's market for `gameweek`: the picks on sale (`onSaleRows`) as its prices and its roster, so
+ *  only its split's prices count, never an earlier split's (spec/02, Price moves; #1237): a held pick
+ *  with none sells at what was paid. And its academy players on sale, by `pickKey` (spec/02). */
 export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster; academy: ReadonlySet<string> }> {
-  const rows = await priceRowsOf(ctx, season);
-  const onSale = [...onSaleRows(rows, await gameweeksOf(ctx, season), gameweek)];
+  const onSale = [...onSaleRows(await priceRowsOf(ctx, season), await gameweeksOf(ctx, season), gameweek)];
   return {
-    prices: pricesFor(rows, gameweek),
+    prices: new Map(onSale.map(([key, row]) => [key, row.won])),
     roster: new Map(onSale.map(([key, row]) => [key, pickOfPrice(row)])),
     academy: new Set(onSale.flatMap(([key, row]) => (row.academy === true ? [key] : []))),
   };

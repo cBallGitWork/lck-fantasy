@@ -6,6 +6,7 @@
 import type { Infer } from "convex/values";
 import { internalMutation } from "../_generated/server";
 import { requireSim } from "../admin/clock";
+import type { SimTroublePlan } from "../admin/simTrouble";
 import type { OeGame, OeRow } from "../feeds/oraclesElixir";
 import { LCK_2027, storeSeason, type SeasonFile } from "./season";
 import type { split, stage } from "./seasonSettings";
@@ -32,6 +33,8 @@ interface SimPlan {
   signUpOpen: boolean;
   /** Buffs the sim plays over the season's: Limitless, which goes live once it has been played here clean (spec/06). */
   buffs: SeasonFile["settings"]["buffs"];
+  /** The feed trouble a run throws (convex/admin/simTrouble.ts). */
+  feedTrouble: SimTroublePlan;
   /** Each stage with its source: the file's `split`, and whether its `playoffs` column is 1. */
   stages: (Infer<typeof stage> & { source: { split: string; playoffs: boolean } })[];
 }

@@ -398,10 +398,11 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
     buff: played?.name ?? null,
     buffs: buffs.buffs.map((buff) => ({ name: buff.name, effect: buff.effect, problems: buffProblems(buff, buffs.plays, buffs.gameweek), playedIn: playedEarlier(buff.id) })),
     bank: entry.bank,
-    /** What each of the nine sells for now, and what the manager paid (spec/02, Selling); a wiped team's are its prices now, with nothing paid. */
+    /** What each of the nine sells for now, and what the manager paid (spec/02, Selling); a wiped team's are its prices now,
+     *  or what was paid for one with none (#1237), with nothing paid. */
     sells: allPicks(squad).map((pick) => ({
       ...pick,
-      won: team === null ? requirePrice(pick, prices) : requireSellingPrice(pick, prices, team.buyPrices),
+      won: team === null ? requirePrice(pick, heldPrices(prices, shown.buyPrices)) : requireSellingPrice(pick, prices, team.buyPrices),
       paid: team === null ? null : requirePrice(pick, team.buyPrices),
     })),
     /** `raise` is how far below zero this stage lets the bank go (spec/10): null with no budget, as under Limitless,

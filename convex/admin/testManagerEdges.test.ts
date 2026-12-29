@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
-import type { Id } from "../_generated/dataModel";
+import type { WithoutSystemFields } from "convex/server";
+import type { Doc, Id } from "../_generated/dataModel";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { askingUnder, stepFor } from "../following/page";
 import { createPrivateLeagueFor } from "../leagues/privateLeagues";
@@ -222,25 +223,24 @@ describe("test managers who test the edges (spec/15, Test managers)", () => {
   test("a real manager's requests are accepted at the next made week, by a plain test manager and one gone quiet", async () => {
     const { t, season } = await signedUp();
     for (const gameweek of [2, 3]) await make(t, season, gameweek);
-    const plain = 0;
     const quiet = first("goneQuiet");
-    // Jo, a real manager with a team, asks to follow both from Follow on their profiles.
+    // Jo, a real manager with a team, asks to follow test manager 0, who plays plainly, and the quiet one.
     const jo = await t.run(async (ctx) => {
       const manager = await ctx.db.insert("managers", {
         account: "jo",
         country: "South Korea",
         agreed: { at: 0, version: "test" },
       });
-      const { _id, _creationTime, ...entry } = (await entryOf(
-        ctx,
-        testManagerAccount(1),
-        season,
-      ))!;
+      // Her team: test manager 1's, copied without its system fields.
+      const source = (await entryOf(ctx, testManagerAccount(1), season))!;
+      const entry = Object.fromEntries(
+        Object.entries(source).filter(([key]) => !key.startsWith("_")),
+      ) as WithoutSystemFields<Doc<"entries">>;
       await ctx.db.insert("entries", { ...entry, manager, teamName: "Jo's Rift" });
-      const { settings } = await ctx.db.get(season).then((row) => row!);
-      for (const n of [plain, quiet]) {
+      const { followCap } = (await ctx.db.get(season))!.settings;
+      for (const n of [0, quiet]) {
         const theirs = (await entryOf(ctx, testManagerAccount(n), season))!;
-        await stepFor(ctx, manager, theirs._id, askingUnder(settings.followCap));
+        await stepFor(ctx, manager, theirs._id, askingUnder(followCap));
       }
       return manager;
     });

@@ -117,6 +117,8 @@ export default defineSchema({
     pointsIn: v.optional(v.boolean()),
     /** The final series its stored points count, each at the `version` they counted (convex/gameweeks/finishWeek.ts). */
     counted: v.optional(v.array(countedSeries)),
+    /** Its points are stored and its league tables not kept with them yet, final or not: they are kept again until they are (#1168). */
+    tablesDue: v.optional(v.boolean()),
     /** An admin topped every manager's free transfers up to the cap for it (spec/03, Top-ups); unset is no. */
     toppedUp: v.optional(v.boolean()),
   }).index("by_season", ["season", "number"]),

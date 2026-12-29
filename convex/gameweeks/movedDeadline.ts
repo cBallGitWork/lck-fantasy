@@ -39,12 +39,11 @@ export function movedDeadlines(
   starts: readonly SeriesStart[],
   moves: readonly MovedSeries[],
   minutesBefore: number,
-  calendar: WeekCalendar,
+  { timeZone, weekStartsOn }: WeekCalendar,
   at: number,
 ): { number: number; deadline: number }[] {
   const deadlines = [...gameweeks].sort((a, b) => a.number - b.number).map(({ number, deadline }) => ({ number, deadline }));
   const beforeMs = minutesBefore * MS_PER_MINUTE;
-  const { timeZone, weekStartsOn } = calendar;
   /** The index of the week whose window holds `startsAt`; -1 before the first deadline. */
   const weekAt = (startsAt: number) => deadlines.filter(({ deadline }) => deadline <= startsAt).length - 1;
   const changed = new Map<number, number>();
@@ -58,7 +57,7 @@ export function movedDeadlines(
     /** Whether `to` falls in the calendar week the next week opens in, by the competition's own clock. */
     const inNextsWeek = () =>
       next !== undefined && weekStartsOn !== undefined && weekStart(to, timeZone, weekStartsOn) === weekStart(next.deadline + beforeMs, timeZone, weekStartsOn);
-    const putBack = was >= 0 && to >= deadlines[was]!.deadline && to < (next?.deadline ?? Number.POSITIVE_INFINITY) && inNextsWeek() && opens(was + 1);
+    const putBack = was >= 0 && weekAt(to) === was && inNextsWeek() && opens(was + 1);
     const stays = !putBack && was >= 0 && to < (next?.deadline ?? Number.POSITIVE_INFINITY) && (to >= deadlines[was]!.deadline || opens(was));
     const now = putBack ? was + 1 : stays ? was : weekAt(to);
     for (const week of new Set([was, now])) {

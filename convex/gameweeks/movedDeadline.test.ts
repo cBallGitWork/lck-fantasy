@@ -106,7 +106,7 @@ const MONDAY = Date.UTC(2027, 0, 18, 8);
 async function seriesOfTeam(t: Test, team: string): Promise<Map<number, number>> {
   const weeks = (await t.run((ctx) => ctx.db.query("gameweeks").collect())).sort((a, b) => a.number - b.number);
   const listed = await t.run((ctx) => ctx.db.query("scheduledSeries").collect());
-  const theirs = listed.filter(({ teams }) => teams.includes(team));
+  const theirs = listed.filter(({ teams }) => teams?.includes(team));
   return new Map(
     weeks.map(({ number, deadline }, i) => {
       const until = weeks[i + 1]?.deadline ?? Number.POSITIVE_INFINITY;

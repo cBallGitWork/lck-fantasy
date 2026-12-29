@@ -3,8 +3,10 @@
 import { createElement } from "react";
 import { expect, test } from "vitest";
 import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
 import { season, world } from "../../convex/squads/weekStore.setup";
 import { LCK } from "../../convex/world/season.fixture";
+import { MS_PER_DAY } from "../../shared/time";
 import { PLAYERS } from "../screens/stats/stats";
 import { statsRowsOf } from "../screens/stats/server";
 import { PlayerCardPage } from "../screens/player-card";
@@ -48,10 +50,10 @@ test("one who has left has no series to come, no rows this week but his own, and
   const faker = pickAt(stats, "faker", false)!;
   const mate = stats.picks.find((pick) => pick.teamId === "T1" && pick.role !== "coach" && pick.left !== true)!;
   const now = Date.now();
-  const day = 24 * 60 * 60 * 1000;
-  const played = { id: "t1-gen-2", gameweek: 2, startsAt: now - day, teams: ["T1", "GEN"] as [string, string], score: [2, 0] as [number, number] };
+  const day = MS_PER_DAY;
+  const played = { id: "t1-gen-2" as Id<"series">, gameweek: 2, startsAt: now - day, teams: ["T1", "GEN"] as [string, string], score: [2, 0] as [number, number] };
   const coming = { id: "t1-hle-2", gameweek: 2, startsAt: now + day, teams: ["T1", "HLE"] as [string, string] };
-  const split1 = { id: "t1-kt-1", gameweek: 1, startsAt: now - 8 * day, teams: ["T1", "KT"] as [string, string], score: [2, 1] as [number, number] };
+  const split1 = { id: "t1-kt-1" as Id<"series">, gameweek: 1, startsAt: now - 8 * day, teams: ["T1", "KT"] as [string, string], score: [2, 1] as [number, number] };
   const schedule = { split: 2, gameweek: 2, deadline: null, nextDeadline: null, stages: [], series: [split1, played, { ...coming, score: null }], listed: [], simNow: null };
   const week: ShownWeek = { final: false, series: [{ id: played.id, startedAt: played.startsAt, teams: played.teams, score: played.score, state: "notFinal", picks: [] }], toCome: [coming] };
   const zone = "UTC";

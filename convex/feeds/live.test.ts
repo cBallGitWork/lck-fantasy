@@ -6,7 +6,7 @@ import schema from "../schema";
 import { modules, pendingJobs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
-import { alerts, at, FEED_404, GAME, LIVE, liveGame, onMatchDay, read, T0, watched } from "./liveRead.fixture";
+import { alerts, at, FEED_404, GAME, LIVE, liveGame, onMatchDay, read, T0, watched, type Test } from "./liveRead.fixture";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
 

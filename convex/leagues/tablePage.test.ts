@@ -4,7 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import { gameweekOf } from "../gameweeks/gameweek";
 import { pendingJobs, signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
-import { as, entryOf, keepAllTables, world, type T } from "./store.setup";
+import { as, entryOf, everyOffTable, keepAllTables, world, type T } from "./store.setup";
 import { ROWS_PER_WRITE } from "./tableStore";
 import { SEASON_TAB, tabTable } from "./tabs";
 import { tierGaps } from "./tiers";
@@ -63,7 +63,7 @@ describe("a league's table kept and read a page at a time (#762; spec/08, The Le
     await t.run((ctx) => ctx.db.patch(kim, { firstGameweek: 3 }));
     await (await as(t, kim)).mutation(page.joinLeague, { ...LCK, code });
     await t.action(internal.leagues.tableStore.keepLeagueTables, { league });
-    expect(await asCraig.query(page.membersOffTable, { ...LCK, league })).toEqual([{ entry: kim, teamName: "Kim's Kings", country: "South Korea" }]);
+    expect(await everyOffTable(asCraig, { ...LCK, league })).toEqual([{ entry: kim, teamName: "Kim's Kings", country: "South Korea" }]);
   });
 
   test("a manager who joins or is removed changes the table once its keeping, booked then, has run", async () => {
@@ -130,15 +130,16 @@ describe("a team deleted while its league's table is kept (#1148; spec/12: Delet
 const keptOf = (t: T, league: Id<"leagues">) =>
   t.run(async (ctx) => [(await ctx.db.query("leagueRows").collect()).filter((row) => row.league === league).length, (await ctx.db.query("leagueTableBuilds").collect()).filter((row) => row.league === league).length]);
 
-/** `count` managers in a season, each with gameweek 1 stored, the first scoring most; each in Overall, and the first
- *  `inLeague` also in South Korea's league and a private league. Written straight to the store, a batch a run. */
-async function crowd(count: number, inLeague: number) {
+/** `count` managers in a season, each with gameweek 1 stored, the first scoring most, unless `counted` is false and no
+ *  gameweek has counted; each in Overall, and the first `inLeague` also in South Korea's league and a private league
+ *  the first made. Written straight to the store, a batch a run. */
+async function crowd(count: number, inLeague: number, counted = true) {
   const { t, t1 } = await world({ transactionLimits: true });
   const { season, leagues } = await t.run(async (ctx) => {
     const season = (await ctx.db.query("seasons").first())!._id;
     const overall = await ctx.db.insert("leagues", { season, kind: "overall" });
     const korea = await ctx.db.insert("leagues", { season, kind: "country", country: "South Korea" });
-    await ctx.db.patch((await gameweekOf(ctx, season, 1))._id, { pointsIn: true, state: "final" });
+    if (counted) await ctx.db.patch((await gameweekOf(ctx, season, 1))._id, { pointsIn: true, state: "final" });
     return { season, leagues: { overall, korea } };
   });
   const entries: Id<"entries">[] = [];
@@ -151,7 +152,7 @@ async function crowd(count: number, inLeague: number) {
         for (let i = from; i < Math.min(count, from + BATCH); i++) {
           const manager = await ctx.db.insert("managers", { account: `account-${i}`, country: "South Korea", agreed: { at: 0, version: "test" } });
           const entry = await ctx.db.insert("entries", { manager, season, teamName: `Team ${i}`, favouriteTeam: t1, firstGameweek: 1, bank: 0 });
-          await ctx.db.insert("entryGameweeks", { season, entry, gameweek: 1, points: count - i, hitPoints: 0, state: "final", transfers: 0, captainPoints: 0, teamValue: 0 });
+          if (counted) await ctx.db.insert("entryGameweeks", { season, entry, gameweek: 1, points: count - i, hitPoints: 0, state: "final", transfers: 0, captainPoints: 0, teamValue: 0 });
           await ctx.db.insert("leagueEntries", { league: leagues.overall, entry });
           if (i < inLeague) {
             pub ??= await ctx.db.insert("leagues", { season, kind: "private", name: "Everyone's League", code: "EVERY-1", maker: entry, startGameweek: 1 });
@@ -214,6 +215,18 @@ describe("a table of thousands loads, Convex's limits on (#762)", () => {
     expect(await places(1_000, 0)).toEqual({ topOf: ["Everyone's League"], bottomOf: [] });
     expect(await places(0, 1_999)).toEqual({ topOf: [], bottomOf: ["Everyone's League"] });
     expect(await places(0, 1_000)).toEqual({ topOf: [], bottomOf: [] });
+  });
+
+  test("a private league of 2,000 with no counted gameweek opens for its maker, who removes a member (#1169)", { timeout: 600_000 }, async () => {
+    const { t, entries, leagues } = await crowd(2_000, 2_000, false);
+    // Made and joined, its table is kept with no rows, so every member is off it.
+    await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.pub });
+    const maker = signedInAs(t, "account-0");
+    expect((await maker.query(tablePage, { ...LCK, league: leagues.pub, page: 1 }))!.size).toBe(0);
+    expect(await everyOffTable(maker, { ...LCK, league: leagues.pub })).toHaveLength(1_999);
+    await maker.mutation(page.removeFromLeague, { ...LCK, league: leagues.pub, member: entries[1_000]! });
+    const off = await everyOffTable(maker, { ...LCK, league: leagues.pub });
+    expect([off.length, off.some((one) => one.entry === entries[1_000])]).toEqual([1_998, false]);
   });
 
   test("a private league of 2,000 is deleted, its kept rows a batch at a time", { timeout: 600_000 }, async () => {

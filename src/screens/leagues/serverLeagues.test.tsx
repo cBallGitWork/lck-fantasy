@@ -19,6 +19,8 @@ const server = vi.hoisted(() => ({
   tables: {} as Record<string, unknown>,
   captains: undefined as unknown,
   offTable: [] as OffTable[],
+  /** What each draw asked `membersOffTable` for: its args, or "skip". */
+  offTableAsks: [] as unknown[],
   mutation: vi.fn(async (): Promise<unknown> => null),
 }));
 vi.mock("convex/react", async (actual) => ({
@@ -27,13 +29,17 @@ vi.mock("convex/react", async (actual) => ({
     const [arrived, arrive] = useState(false);
     if (args === "skip") return undefined;
     if (args.entries !== undefined) return server.captains;
-    if (getFunctionName(query) === "leagues/page:membersOffTable") return server.offTable;
     if (args.league !== undefined) return paged(server.tables[args.league]);
     if (!server.late || arrived) return server.mine;
     arrive(true);
     return undefined;
   },
   useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, paged(server.tables[args.league])])),
+  usePaginatedQuery: (query: FunctionReference<"query">, args: unknown) => {
+    expect(getFunctionName(query)).toBe("leagues/page:membersOffTable");
+    server.offTableAsks.push(args);
+    return { results: args === "skip" ? [] : server.offTable, status: "Exhausted", isLoading: false, loadMore: () => {} };
+  },
   useMutation: () => server.mutation,
 }));
 
@@ -87,6 +93,7 @@ beforeEach(() => {
   server.late = false;
   server.captains = undefined;
   server.offTable = [];
+  server.offTableAsks = [];
   server.mine = {
     leagues: [
       { id: "overall", kind: "overall", size: 3 },
@@ -129,6 +136,12 @@ describe("the Leagues page on the server", () => {
   test("spec/08: a private league's table, with its code and your chase tag", async () => {
     const out = plain(await htmlAt("/leagues/pub"));
     expectInOrder(out, ["Pub League", "LCK 2027 · from Week 1", "PUB-7K2Q", "Minji's Mains", "Baron Steal FC", chaseText({ kind: "chasing", points: 1, rank: 1 })]);
+  });
+
+  test("#1169: the maker's own league opens without asking for its members off the table, read only while Remove a manager is open", async () => {
+    expect(plain(await htmlAt("/leagues/pub"))).toContain("Minji's Mains");
+    expect(server.offTableAsks.length).toBeGreaterThan(0);
+    expect(server.offTableAsks.every((asked) => asked === "skip")).toBe(true);
   });
 
   test("spec/08: once the season's last deadline has passed no week is left to count from, so Create is off and says why", async () => {

@@ -47,6 +47,17 @@ export async function tableOf(t: T, reader: Pick<T, "query">, args: FunctionArgs
   return read && { league: read.league, week: read.week, rows: read.rows };
 }
 
+/** A league's members off its table, every page `reader` reads of them, `numItems` a page, as Remove a manager reads them (#1169). */
+export async function everyOffTable(reader: Pick<T, "query">, args: Omit<FunctionArgs<typeof api.leagues.page.membersOffTable>, "paginationOpts">, numItems = 500) {
+  const off = [];
+  for (let cursor: string | null = null; ; ) {
+    const read = await reader.query(page.membersOffTable, { ...args, paginationOpts: { numItems, cursor } });
+    off.push(...read.page);
+    if (read.isDone) return off;
+    cursor = read.continueCursor;
+  }
+}
+
 /** An entry's stored gameweek, the last the week waited for: its points, level with everyone on the tie chain's steps. */
 export const storeWeek = (t: T, entry: Id<"entries">, gameweek: number, points: number) =>
   t.run(async (ctx) => {

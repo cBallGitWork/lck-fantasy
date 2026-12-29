@@ -109,6 +109,13 @@ const drawnRow = (row: StandingsRow, size: number | null): StandingRow => ({
 /** A member with no row on the table yet (`membersOffTable`), as the maker's Remove list draws them. */
 export const offTableOf = (member: OffTable): OffTableMember => ({ team: member.teamName, country: member.country, managerId: member.entry });
 
+/** The maker's Remove list off the table: every page read so far, by team name. */
+export const offTableListOf = (members: readonly OffTable[]): OffTableMember[] => [...members].sort((a, b) => a.teamName.localeCompare(b.teamName)).map(offTableOf);
+
+/** How many members a page of `membersOffTable` asks for: up to three reads each, so a page stays well inside the
+ *  4,096 reads Convex allows a call however big the league (#1169). */
+export const OFF_TABLE_PAGE = 500;
+
 /** How many pages a table of `size` rows runs to, one at least. */
 export const pagesOf = (size: number, cut: Pick<FirstPageCut, "pageSize">) => Math.max(1, Math.ceil(size / cut.pageSize));
 

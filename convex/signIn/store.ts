@@ -5,7 +5,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { cleanName } from "../../shared/names";
 import type { Doc, Id } from "../_generated/dataModel";
-import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
@@ -63,8 +63,8 @@ export const saveNewTeam = mutation({
  *  region gives only a team name and a favourite team. Sign-in, country and the 16-or-over tick are
  *  the account's, so the manager is left as it is; the new entry joins this region's Overall, the
  *  account's country's league and its favourite team's. Refused as Save team is, and with
- *  `noManager` for an account that has never signed up. */
-export const saveSecondTeam = internalMutation({
+ *  `noManager` for an account that has never signed up. Public, as the front door calls it. */
+export const saveSecondTeam = mutation({
   args: teamArgs,
   handler: async (ctx, args) => {
     const account = await requireSignedIn(ctx);
@@ -203,6 +203,18 @@ export const hasTeam = query({
       return false;
     }
     return (await entryOf(ctx, account, found.season._id)) !== null;
+  },
+});
+
+/** Whether the signed-in account has no team this season but one in another region's season of its year, so its Save team
+ *  opens the short sheet (spec/16, One account, two regions). Public, as the front door reads it. */
+export const playsAnotherRegion = query({
+  args: seasonArgs,
+  handler: async (ctx, args): Promise<boolean> => {
+    const manager = await managerOf(ctx, await requireSignedIn(ctx));
+    const found = await findSeason(ctx, args.competition, args.year);
+    if (manager === null || found === null || (await entryIn(ctx, manager, found.season._id)) !== null) return false;
+    return playsIn(ctx, manager, args.year);
   },
 });
 

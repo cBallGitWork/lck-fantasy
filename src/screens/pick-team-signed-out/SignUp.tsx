@@ -4,7 +4,7 @@ import { teamName } from "../../fixtures/competition";
 import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time, useSignIn, type SignIn } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName, isBlankName, nameLength } from "../../../shared/names";
-import { continueWith, DISCORD_UNFINISHED, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, WORDS } from "./words";
+import { continueWith, DISCORD_UNFINISHED, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, WORDS, yourRegionTeam } from "./words";
 
 const PROVIDERS = ["Google", "Discord"] as const;
 export type Provider = (typeof PROVIDERS)[number];
@@ -111,6 +111,69 @@ function Providers({ onContinue }: { onContinue: (provider: Provider) => void })
         </GoLink>
       </p>
     </>
+  );
+}
+
+/** What the short sheet's Save team waits for, said beside it: a team name, then a favourite team; none once both are in. */
+export function secondTeamBlock({ teamName, favouriteTeam }: Pick<SignUpAnswers, "teamName" | "favouriteTeam">): string | undefined {
+  if (isBlankName(teamName)) return WORDS.nameYourTeam;
+  return favouriteTeam === null ? WORDS.pickFavourite : undefined;
+}
+
+/** The short sheet (spec/16, One account, two regions; approved/regions/, The short sheet): a manager with a team in
+ *  another region gives only this one's team name and favourite team, the teams alphabetical; sign-in, country and the
+ *  16+ tick are the account's. Back and ✕ close it, back to the squad. */
+export function SecondTeamSheet({
+  region,
+  answers,
+  onChange,
+  teams,
+  nameMax,
+  deadline,
+  saving = false,
+  onSave,
+  onClose,
+}: {
+  /** The region the team is for: `Your LEC team`. */
+  region: string;
+  answers: SignUpAnswers;
+  onChange: (patch: Partial<SignUpAnswers>) => void;
+  teams: TeamOption[];
+  nameMax: number;
+  /** The manager's first deadline in the region, when both answers lock. */
+  deadline: { local: string };
+  saving?: boolean;
+  onSave: () => void;
+  onClose: () => void;
+}) {
+  const block = secondTeamBlock(answers);
+  return (
+    <Modal kind="sheet" title={yourRegionTeam(region)} onClose={onClose}>
+      <Field
+        label={WORDS.teamName}
+        aside={`${nameLength(answers.teamName)}/${nameMax}`}
+        value={answers.teamName}
+        onChange={(e) => onChange({ teamName: capName(e.target.value, nameMax) })}
+      />
+      <label className="pick-team-signed-out__field">
+        {WORDS.favouriteTeam}
+        <Select
+          label={WORDS.favouriteTeam}
+          value={answers.favouriteTeam}
+          options={[...teams].sort((a, b) => a.label.localeCompare(b.label))}
+          empty={WORDS.chooseTeam}
+          onChange={(favouriteTeam) => onChange({ favouriteTeam })}
+        />
+      </label>
+      <p className="pick-team-signed-out__sub quiet">
+        {WORDS.lockAfterFirst} <Time {...deadline} />.
+      </p>
+      <SheetKeys onBack={onClose}>
+        <MainAction sends onClick={onSave} disabledReason={block ?? (saving ? "" : undefined)}>
+          {WORDS.save}
+        </MainAction>
+      </SheetKeys>
+    </Modal>
   );
 }
 

@@ -35,7 +35,7 @@ export interface PlayedGame {
   player?: { role: PlayerRole; champion: string; kda: [number, number, number]; multikill: number };
 }
 
-/** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds: none while it is level. */
+/** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds: none while it is level or isn't over. */
 export interface PlayedPick {
   key: string;
   team: string;

@@ -1,4 +1,5 @@
 // A league's stored rows, read and joined: its members, a manager's membership and the leagues they're in.
+import type { PaginationOptions } from "convex/server";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
@@ -13,6 +14,10 @@ export async function leagueOf(ctx: QueryCtx, row: Doc<"leagueEntries">): Promis
 
 export const membersOf = (ctx: QueryCtx, league: Id<"leagues">) =>
   ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league)).collect();
+
+/** One page of a league's members, for a league too big to read whole in one call. */
+export const membersPageOf = (ctx: QueryCtx, league: Id<"leagues">, page: PaginationOptions) =>
+  ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league)).paginate(page);
 
 export const membershipsOf = (ctx: QueryCtx, entry: Id<"entries">) =>
   ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();

@@ -1,6 +1,6 @@
 // League tables kept (#762; spec/08, Tables): every league's table on each tab worked out once, by the job that finishes
-// gameweeks each time a week's points are stored, and again for one private league when a manager joins, leaves or is
-// removed, so a page of a table reads its own rows, never every member's gameweeks. Members are read a page at a time and
+// gameweeks each time a week's points are stored, and again for one league when a manager joins, leaves or is removed
+// from a private one or deletes a team, so a page of a table reads its own rows, never every member's gameweeks. Members are read a page at a time and
 // rows written a batch at a time; a table swaps to its new rows only once all are written, so no reader sees half of one.
 import { paginationOptsValidator, type PaginationOptions } from "convex/server";
 import { v } from "convex/values";
@@ -211,8 +211,9 @@ export async function keepTables(ctx: ActionCtx, season: Id<"seasons">, gameweek
   await keepLeagues(ctx, season, started, leagues, members, (league, tab) => tab.split === undefined || tab.split === split || !league.built.includes(tab.key));
 }
 
-/** One league's every table kept again: booked when a manager joins, leaves or is removed from a private league, so
- *  its table shows the change at once, as it did when it was read whole. Nothing where the league is gone. */
+/** One league's every table kept again: booked when a manager joins, leaves or is removed from a private league, or
+ *  deletes a team in any league but Overall, so its table shows the change at once, as it did when it was read whole.
+ *  Nothing where the league is gone. */
 export const keepLeagueTables = internalAction({
   args: { league: v.id("leagues") },
   handler: async (ctx, { league }): Promise<null> => {

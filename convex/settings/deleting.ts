@@ -67,8 +67,9 @@ export async function eraseEntry(ctx: MutationCtx, entry: Doc<"entries">): Promi
         .unique();
       if (mine !== null) await ctx.db.delete(mine._id);
     }
-    if (league.kind !== "private") continue;
-    if (league.maker === entry._id) {
+    // Overall, every team of the season, closes up at its next keeping, as it shows no chase tag (#1149).
+    if (league.kind === "overall") continue;
+    if (league.kind === "private" && league.maker === entry._id) {
       const heir = await heirOf(ctx, league._id, entry._id);
       // With nobody to pass to, `clearEntry` deletes it with its maker.
       if (heir === null) continue;
@@ -90,7 +91,7 @@ export async function eraseEntry(ctx: MutationCtx, entry: Doc<"entries">): Promi
   ];
   for (const { _id } of rows) await ctx.db.delete(_id);
   await clearEntry(ctx, entry._id);
-  // Each private league it stays in keeps its tables again, without it.
+  // Each country, team and private league left keeps its tables again without it, so ranks and chase tags close up.
   for (const league of kept) await keepTablesSoon(ctx, league);
 }
 

@@ -45,8 +45,8 @@ export async function dropTables(ctx: MutationCtx, league: Id<"leagues">): Promi
   for (const row of await ctx.db.query("leagueTableBuilds").withIndex("by_tab", (q) => q.eq("league", league)).collect()) await ctx.db.delete(row._id);
 }
 
-/** A private league's tables kept again (convex/leagues/tableStore.ts) once a manager has joined, left or been removed,
- *  so its table shows the change at once. */
+/** A league's tables kept again (convex/leagues/tableStore.ts) once a manager has joined, left or been removed from a
+ *  private one, or deleted their team, so its table shows the change at once. */
 export const keepTablesSoon = (ctx: MutationCtx, league: Id<"leagues">) => ctx.scheduler.runAfter(0, internal.leagues.tableStore.keepLeagueTables, { league });
 
 const KIND_ORDER: Doc<"leagues">["kind"][] = ["overall", "country", "team", "private"];

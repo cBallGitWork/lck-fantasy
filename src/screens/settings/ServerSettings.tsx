@@ -1,5 +1,5 @@
 import { Navigate, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery } from "convex/react";
+import { useConvex, useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { SettingsRefusal } from "../../../convex/settings/page";
 import { REGION_SEASON } from "../../../shared/region";
@@ -13,7 +13,7 @@ import { SAVE_FAILED } from "./words";
 /**
  * Settings on the server (spec/12, Settings): what the manager has saved, read from the server, and Save as
  * `saveSettings`, which says Saved only once the server has; refused, the save bar says why, a write limit with when to
- * try again in the manager's zone (#650). The Delete sheet lists the manager's own rows, and its keys erase on the server.
+ * try again in the manager's zone (#650). The Delete sheet lists the manager's own rows, and its keys erase on the server. Download my data reads the six parts from the server as it is pressed.
  */
 export function ServerSettings() {
   const { signedIn, signOut } = useSignIn();
@@ -21,6 +21,7 @@ export function ServerSettings() {
   const saveSettings = useMutation(api.settings.page.saveSettings);
   const deleteTeam = useMutation(api.settings.page.deleteTeam);
   const onDeleteAccount = useDeleteAccount();
+  const convex = useConvex();
   if (!mine) return <LoadingPage page="settings" />;
   const zone = browserZone();
   const saved = savedOf(mine, keptTheme());
@@ -43,6 +44,7 @@ export function ServerSettings() {
       // With no team left here, the page goes to the front door (NeedsTeam).
       onDeleteTeam={async () => void (await deleteTeam(REGION_SEASON))}
       onDeleteAccount={onDeleteAccount}
+      dataOf={() => convex.query(api.settings.page.myData, {})}
       {...(otherTeam !== undefined && { otherTeam })}
     />
   );

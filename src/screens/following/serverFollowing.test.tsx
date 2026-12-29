@@ -58,7 +58,7 @@ const gameweek = (managers: FollowedWeek[], more: Partial<FollowedGameweek> = {}
   names: [{ key: "player:Zeus", name: "Zeus" }, { key: "player:Bdd", name: "Bidi" }, { key: "coach:T1", name: "Tom" }],
   rules: { captainMultiplier: 1.5, hitPoints: 6, bestGames: 2 }, ...more,
 });
-const cheers = (more: Partial<WeekCheers> = {}): WeekCheers => ({ gameweek: 3, open: true, received: [], sent: [], ...more });
+const cheers = (more: Partial<WeekCheers> = {}): WeekCheers => ({ gameweek: 3, open: true, received: [], more: false, sent: [], ...more });
 const LINES: OfferedLine[] = [
   { id: "c13", kind: "cheer", text: "WE BELIEVE." },
   { id: "p26", kind: "jeer", text: "EXPLAIN YOURSELF." },
@@ -123,6 +123,16 @@ describe("cheers and jeers on the server (spec/14)", () => {
     const out = plain(await htmlAt("/following", signedIn));
     expectInOrder(out, ["Cheers and jeers1", "Week 3", "Jeer EXPLAIN YOURSELF. Ella's Elders", "Week 3", "24 pts", "Cheer / Jeer ›", "Week 2", "24 pts"]);
     expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(1);
+  });
+
+  test("#1175: with more sent than the list holds, its head reads 100+; with 100 sent, a plain 100", async () => {
+    const received = Array.from({ length: 100 }, (_, i) => ({ id: `c${i}` as Id<"cheers">, kind: "jeer" as const, text: `JEER ${i}`, from: ELLA }));
+    server.cheers = cheers({ received, more: true });
+    expect(plain(await htmlAt("/following", signedIn))).toContain("Cheers and jeers100+");
+    server.cheers = cheers({ received });
+    const out = plain(await htmlAt("/following", signedIn));
+    expect(out).toContain("Cheers and jeers100");
+    expect(out).not.toContain("100+");
   });
 
   test("one sent greys the key and says which went", async () => {

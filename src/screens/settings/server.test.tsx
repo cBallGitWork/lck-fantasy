@@ -36,13 +36,14 @@ vi.mock("./SettingsForm", async (actual) => {
 });
 
 /** What the page hands its save bar: Save as pressed. */
-const page = vi.hoisted(() => ({ onSave: (): void => {} }));
+const page = vi.hoisted(() => ({ onSave: (): void => {}, onDownload: undefined as (() => void) | undefined }));
 vi.mock("./SettingsPage", async (actual) => {
   const real = await actual<typeof import("./SettingsPage")>();
   return {
     ...real,
     SettingsPage: (props: Parameters<typeof real.SettingsPage>[0]) => {
       page.onSave = props.onSave;
+      page.onDownload = props.onDownload;
       return <real.SettingsPage {...props} />;
     },
   };
@@ -226,6 +227,36 @@ describe("Save", () => {
     page.onSave();
     page.onSave();
     await vi.waitFor(() => expect(sends).toBe(1));
+  });
+});
+
+describe("Download my data (spec/12, Your data)", () => {
+  /** The file a press saves, read back, or null when none was. */
+  async function pressDownload(dataOf: () => Promise<unknown>): Promise<unknown> {
+    const files: Blob[] = [];
+    const link = { href: "", download: "", click: vi.fn() };
+    vi.stubGlobal("document", { createElement: () => link });
+    const made = vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => (files.push(blob as Blob), "blob:flol"));
+    const revoked = vi.spyOn(URL, "revokeObjectURL").mockImplementation(noop);
+    html(<Settings saved={SAVED} browserZone={BROWSER_ZONE} dataOf={dataOf} />);
+    page.onDownload!();
+    await new Promise((done) => setTimeout(done, 0));
+    made.mockRestore();
+    revoked.mockRestore();
+    vi.unstubAllGlobals();
+    return files[0] === undefined ? null : JSON.parse(await files[0].text());
+  }
+
+  test("saves the server's six parts as the file, not the page's settings", async () => {
+    const data = { team: [{ name: "Sam's Nine" }], squads: [], transfers: [], leagues: [], follows: { following: [], followers: [] }, settings: { country: "South Korea" } };
+    expect(await pressDownload(async () => data)).toEqual(data);
+  });
+
+  test("a failed read saves no file, and is logged", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(noop);
+    expect(await pressDownload(() => Promise.reject(new Error("offline")))).toBeNull();
+    expect(logged).toHaveBeenCalledWith("Download my data failed:", expect.any(Error));
+    logged.mockRestore();
   });
 });
 

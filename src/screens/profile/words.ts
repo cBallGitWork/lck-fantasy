@@ -4,6 +4,9 @@ import { WORDS as FOLLOWING } from "../following/words";
 import { WORDS as TRANSFERS } from "../transfers/words";
 import type { FollowState } from "./fixtures";
 
+/** `100+`: the week's cheers and jeers, counted as Following counts them. */
+export { cheersCount } from "../following/words";
+
 /** Profile's tabs, by id, in their order. */
 export const TABS = ["Points", "History", "Transfers"] as const;
 

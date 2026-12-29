@@ -4,7 +4,7 @@ import { PATHS } from "../../paths";
 import { keepView } from "../../rift";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
-import { HIT_POINTS, MANAGER } from "../../fixtures/competition";
+import { HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/competition";
 import { POINTS_FIXTURE } from "./fixtures";
 import type { PointsData, PointsSeries } from "./types";
 import { PointsPage } from "./PointsPage";
@@ -64,8 +64,8 @@ test("dropped from the page (Craig, 26 Dec 2026): the count of starters played a
 test("the page shows no hangul, no manager's own name, no Rift, no side column and no link off Perfect score", () => {
   const out = html(PICTURE);
   expect(plain(out)).not.toMatch(/[\u3131-\uD79D]/);
-  expect(plain(out)).toContain(MANAGER.team);
-  expect(plain(out)).not.toContain(MANAGER.name);
+  expect(plain(out)).toContain(SAMPLE_MANAGER.team);
+  expect(plain(out)).not.toContain(SAMPLE_MANAGER.name);
   for (const gone of ["rift-map", "page-frame__side", "page-frame--stick", 'role="dialog"']) expect(out).not.toContain(gone);
 });
 

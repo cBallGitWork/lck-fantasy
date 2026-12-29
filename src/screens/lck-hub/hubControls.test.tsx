@@ -1,14 +1,14 @@
 // @vitest-environment node
 // The hub's controls: a tab, a stage, a team, and ‹ › through a stage's weeks.
 import { describe, expect, test } from "vitest";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { html, text } from "../../testing/render";
 import { LCK_HUB } from "./fixtures";
 import { nextHub, startHub, type HubAction } from "./hubState";
 import { LckHub } from "./LckHub";
 import type { HubTab, LckHubData } from "./types";
 
-const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.team} tab={tab} />;
+const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={SAMPLE_MANAGER.team} tab={tab} />;
 
 describe("controls", () => {
   const run = (actions: HubAction[], data: LckHubData = LCK_HUB) => actions.reduce((s, a) => nextHub(data, s, a), startHub(data));

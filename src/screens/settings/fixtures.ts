@@ -2,7 +2,7 @@
 // Tuesday, before the deadline. Not roster data.
 // Both emails are off, as spec/12 sets them by default.
 
-import { MANAGER, WEEK4_DEADLINE } from "../../fixtures/week3";
+import { SAMPLE_MANAGER, WEEK4_DEADLINE } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
 import { regionTeams } from "../../parts";
 import { BROWSER, type Account, type DeleteRow, type SettingsValues } from "./settings";
@@ -10,10 +10,10 @@ import { followCounts, leagueList, passesTo, ranksIn, weeksPoints, WORDS } from 
 
 /** What Baron Steal FC has saved. */
 export const SAVED: SettingsValues = {
-  teamName: MANAGER.team,
+  teamName: SAMPLE_MANAGER.team,
   banner: "",
   favouriteTeam: regionTeams[0]!,
-  country: MANAGER.country,
+  country: SAMPLE_MANAGER.country,
   timeZone: BROWSER,
   theme: "Device",
   deadlineReminder: false,

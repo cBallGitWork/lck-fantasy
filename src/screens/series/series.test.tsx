@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
+import { SAMPLE_MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { aboveFooter, expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
@@ -8,7 +8,7 @@ import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
 import { WORDS } from "./words";
 
-const account = MANAGER.team;
+const account = SAMPLE_MANAGER.team;
 
 /** Markup without each name's effective ownership and a narrow window's line of games, which have tests of their own. */
 const bare = (markup: string) => markup.replace(/<span class="series__eo[\s\S]*?%<\/span>/g, "").replace(/<span class="series__sum[^>]*>(?:<(span|s) class="series__mini[\s\S]*?<\/span>[^<]*<\/\1>)*<\/span>/g, "");

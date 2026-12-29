@@ -184,7 +184,7 @@ describe("a manager with no Split 2 team at its first deadline (spec/03; Craig, 
     await deadline();
     await saveSplitTeam(3, SQUAD);
     await pass(3);
-    const { managers, picks } = await t.query(internal.squads.priceMoveStore.demandPage, { season: seasonId, gameweek: 3, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
+    const { managers, picks } = await t.query(internal.squads.priceDemand.demandPage, { season: seasonId, gameweek: 3, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
     expect(managers).toBe(1);
     expect(picks).toHaveLength(allPicks(SQUAD).length);
     expect(picks.every((pick) => pick.owners === 1 && pick.netTransfers === 0)).toBe(true);

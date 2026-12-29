@@ -81,7 +81,7 @@ export function ProfilePage({
         </TabPanel>
       </div>
       <div className={cx("profile__columns", !onPoints && "profile__columns--alone")}>
-        {onPoints?.cheers && <Cheers week={onPoints.week} list={onPoints.cheers} />}
+        {onPoints?.cheers && <Cheers week={onPoints.week} list={onPoints.cheers} more={onPoints.moreCheers} />}
         <Leagues leagues={data.leagues} />
       </div>
       {follow !== "self" && (

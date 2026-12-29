@@ -100,7 +100,7 @@ describe("a manager's page (spec/12, Manager profile)", () => {
     for (const address of ["nobody", "%3Cscript%3E", season, ace]) {
       expect(await profile(address)).toBeNull();
       expect(await week(address, 1)).toBeNull();
-      expect(await t.query(weekCheers, { ...LCK, manager: address, gameweek: 1 })).toEqual([]);
+      expect(await t.query(weekCheers, { ...LCK, manager: address, gameweek: 1 })).toEqual({ list: [], more: false });
     }
   });
 
@@ -119,5 +119,17 @@ test("spec/14: a week's cheers and jeers, the newest first, each from its sender
     for (const [gameweek, kind, text] of [[1, "cheer", "NICE"], [2, "cheer", "GOOD"], [2, "jeer", "BAD"]] as const) await ctx.db.insert("cheers", { season, gameweek, from, to, kind, line: "c01", text });
   });
   const cheers = await t.query(weekCheers, { ...LCK, manager: ace, gameweek: 2 });
-  expect(cheers).toEqual([{ kind: "jeer", text: "BAD", from: "Bo" }, { kind: "cheer", text: "GOOD", from: "Bo" }]);
+  expect(cheers).toEqual({ list: [{ kind: "jeer", text: "BAD", from: "Bo" }, { kind: "cheer", text: "GOOD", from: "Bo" }], more: false });
+});
+
+test.each([[100, false], [101, true]])("#1175: with %i cheers and jeers sent, the newest 100 show, and more than shown is %s", async (sent, more) => {
+  const { t, season, ace, bo } = await world();
+  await t.run(async (ctx) => {
+    const [to, from] = [(await ctx.db.get(ace))!.manager, (await ctx.db.get(bo))!.manager];
+    for (let i = 0; i < sent; i++) await ctx.db.insert("cheers", { season, gameweek: 2, from, to, kind: "jeer", line: "c01", text: `JEER ${i}` });
+  });
+  const cheers = await t.query(weekCheers, { ...LCK, manager: ace, gameweek: 2 });
+  expect(cheers.list).toHaveLength(100);
+  expect(cheers.list[0]!.text).toBe(`JEER ${sent - 1}`);
+  expect(cheers.more).toBe(more);
 });

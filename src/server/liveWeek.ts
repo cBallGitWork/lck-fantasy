@@ -113,9 +113,12 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
   return { final: played.final, series: series.sort((a, b) => a.startedAt - b.startedAt), toCome: toCome.sort((a, b) => a.startsAt - b.startsAt) };
 }
 
-/** The week's series of these two teams that starts about then: its id changes once its games are stored. */
+/** The week's series of these two teams that starts about then, or else the stored one a listing then is, played
+ *  over days or moved there (#1171): its id changes once its games are stored. */
 export const seriesAt = ({ series, toCome }: ShownWeek, teams: [string, string], startsAt: number): ShownSeries | ToCome | undefined =>
-  series.find((one) => isSame(one, { teams, startedAt: startsAt })) ?? toCome.find((one) => isSame({ ...one, startedAt: one.startsAt }, { teams, startedAt: startsAt }));
+  series.find((one) => isSame(one, { teams, startedAt: startsAt })) ??
+  toCome.find((one) => isSame({ ...one, startedAt: one.startsAt }, { teams, startedAt: startsAt })) ??
+  series.find((one) => listsSeries(one, { teams, startedAt: startsAt, bestOf: one.bestOf }));
 
 export { isSame };
 

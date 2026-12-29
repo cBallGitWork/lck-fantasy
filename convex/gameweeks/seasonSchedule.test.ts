@@ -131,6 +131,17 @@ describe("the season's series", () => {
     expect((await scores())[0]).not.toBeNull();
   });
 
+  test("a stored series names its listing on the day the league page moved it to (#1199)", async () => {
+    const { t, season, series } = await world();
+    const { score, endedAt } = (await t.run((ctx) => ctx.db.get(series)))!;
+    const friday = START + 2 * MS_PER_DAY;
+    await t.run(async (ctx) => {
+      await ctx.db.patch(series, { endedAt: Math.max(endedAt, friday + 2 * MS_PER_HOUR) });
+      await ctx.db.insert("scheduledSeries", { season, matchId: "m1", teams: ["BRO", "KRX"], startsAt: friday, wins: score, bestOf: 3, games: [], started: [], state: "stopped" });
+    });
+    expect((await t.query(schedule, LCK))!.series).toMatchObject([{ id: series, startsAt: START, listedAs: "m1" }]);
+  });
+
   test("none for a season that isn't stored", async () => {
     const { t } = await world();
     expect(await t.query(schedule, { ...LCK, year: 1999 })).toBeNull();

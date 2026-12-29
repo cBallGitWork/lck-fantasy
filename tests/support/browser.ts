@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import type { Browser } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { createServer } from "vite";
 
 const require = createRequire(import.meta.url);
@@ -16,9 +16,13 @@ export interface RunningApp {
   close: () => Promise<void>;
 }
 
-/** Starts the dev server on a free port, and a browser; whatever has started is closed again if the rest fails. */
-export async function startApp(): Promise<RunningApp> {
-  const server = await createServer({ logLevel: "silent", server: { port: 0, strictPort: false } });
+/**
+ * Starts the dev server on a free port, and a browser; whatever has started is closed again if the rest fails. `regions` is
+ * the site's FLOL_REGIONS (`lck,lec`, where bare flol.gg is the chooser); unset, the site tests run on, the LCK alone.
+ */
+export async function startApp(regions?: string): Promise<RunningApp> {
+  const define = regions === undefined ? {} : { define: { __FLOL_REGIONS__: JSON.stringify(regions) } };
+  const server = await createServer({ logLevel: "silent", server: { port: 0, strictPort: false }, ...define });
   try {
     await server.listen();
     const base = server.resolvedUrls?.local[0]?.replace(/\/$/, "") ?? "";
@@ -37,4 +41,14 @@ export async function startApp(): Promise<RunningApp> {
     await server.close();
     throw error;
   }
+}
+
+/** What overflows a page too wide for its window first: an element past the window's right whose parent isn't. Null when it fits. */
+export async function overflows(page: Page): Promise<string | null> {
+  return page.evaluate(() => {
+    if (document.documentElement.scrollWidth <= innerWidth) return null;
+    const past = (e: Element) => e.getBoundingClientRect().right > innerWidth;
+    const first = [...document.querySelectorAll("body *")].find((e) => past(e) && e.parentElement && !past(e.parentElement));
+    return `${document.documentElement.scrollWidth} wide, from ${first?.tagName.toLowerCase()}.${first?.getAttribute("class") ?? ""}`;
+  });
 }

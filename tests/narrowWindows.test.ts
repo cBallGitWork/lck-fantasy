@@ -10,7 +10,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { DEV_STATES } from "../src/app/devStates";
 import { PATHS } from "../src/paths";
 import { measure } from "../src/theme";
-import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
+import { overflows, START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The phone widths the regression pack runs (SQ-821), and 200% zoom on a 1440 desk. */
 const PHONES = [320, 390] as const;
@@ -223,16 +223,6 @@ test("on a phone the bench is the starters' own row: its shirts in their column,
     await page.close();
   }
 }, 120_000);
-
-/** Each wide page and what overflows it first: an element past the window's right whose parent isn't. */
-async function overflows(page: Page): Promise<string | null> {
-  return page.evaluate(() => {
-    if (document.documentElement.scrollWidth <= innerWidth) return null;
-    const past = (e: Element) => e.getBoundingClientRect().right > innerWidth;
-    const first = [...document.querySelectorAll("body *")].find((e) => past(e) && e.parentElement && !past(e.parentElement));
-    return `${document.documentElement.scrollWidth} wide, from ${first?.tagName.toLowerCase()}.${first?.getAttribute("class") ?? ""}`;
-  });
-}
 
 /** The routes with no approved picture, so no dev state: Privacy, Terms, Admin, and a page not found. */
 const UNDRAWN = [PATHS.privacy, PATHS.terms, PATHS.admin, "/no-such-page"].map((url) => ({ page: url, state: "route", url }));

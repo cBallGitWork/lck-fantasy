@@ -175,10 +175,59 @@
   max-width: var(--m-foot-notice);
   margin: 0;
 }
-/* The phone, until its own picture: the halves one over the other, the crests five to a row. */
+/* The phone, until its own picture: the halves one over the other on narrower sides, the crests five to a row, and each
+   series two lines, its time and length over its teams, so `Best of 3` fits beside the time (#1155). */
 @media (max-width: 600px) {
   .chooser__pick {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chooser__half {
+    padding-inline: var(--s-4);
+  }
+  .chooser__series,
+  .chooser__series tbody {
+    display: block;
+  }
+  .chooser__series tr {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: "when when bo" "home v away";
+    align-items: center;
+    padding: var(--s-2) var(--s-4) 0;
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .chooser__series tr:first-child {
+    border-top: 0;
+  }
+  .chooser__series td {
+    height: auto;
+    padding: 0;
+    border-top: 0;
+  }
+  .chooser__series .chooser__when {
+    grid-area: when;
+    width: auto;
+    padding: 0;
+  }
+  .chooser__series :is(.chooser__home, .chooser__v, .chooser__away) {
+    display: flex;
+    align-items: center;
+    height: var(--m-row);
+  }
+  .chooser__series .chooser__home {
+    grid-area: home;
+    justify-content: flex-end;
+  }
+  .chooser__series .chooser__v {
+    grid-area: v;
+    padding: 0 var(--s-2);
+  }
+  .chooser__series .chooser__away {
+    grid-area: away;
+  }
+  .chooser__series .chooser__bo {
+    grid-area: bo;
+    padding: 0;
   }
   .chooser__half + .chooser__half {
     border-left: 0;

@@ -129,11 +129,11 @@ export function headsById(stats: SeasonStats | null): ReadonlyMap<string, CardHe
   return new Map(stats.picks.map((pick) => [pageId(pick), head(pick)]));
 }
 
-/** His team's other players, each with his price, season points and owned. */
+/** His team's other players, each with his price, season points and owned; none who has left (#1157). */
 export function teammatesOf(stats: SeasonStats, team: string) {
   const seasons = seasonsOf(stats);
   return stats.picks
-    .filter((pick) => pick.teamId === team && pick.role !== "coach")
+    .filter((pick) => pick.teamId === team && pick.role !== "coach" && pick.left !== true)
     .map((pick) => {
       const season = seasons.get(pickKey(pick));
       return { key: pickKey(pick), id: pageId(pick), role: RIFT_SLOT_OF[pick.role], name: pick.name, priceM: inM(pick.won), points: season && season.games > 0 ? season.points : null, ownedPct: ownedPctOf(pick) };

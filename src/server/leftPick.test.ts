@@ -6,7 +6,7 @@ import { season, world } from "../../convex/squads/weekStore.setup";
 import { LCK } from "../../convex/world/season.fixture";
 import { PLAYERS } from "../screens/stats/stats";
 import { statsRowsOf } from "../screens/stats/server";
-import { pickAt } from "./card";
+import { pickAt, teammatesOf } from "./card";
 
 const POINTS = 7;
 
@@ -24,6 +24,8 @@ test("a Split 1 player with a counted week and no Split 2 price still has his ca
   expect(stats.picks.find((pick) => pick.id === "Faker")).toMatchObject({ teamId: "T1", won: split1Won, left: true });
   expect(stats.picks.find((pick) => pick.id === "Zeus")!.left).toBeUndefined();
   expect(pickAt(stats, "faker", false)?.id).toBe("Faker");
+  // Off his old team's list on a team-mate's card.
+  expect(teammatesOf(stats, "T1").map(({ id }) => id)).not.toContain("faker");
   const week1 = statsRowsOf(stats, { tab: PLAYERS, span: "week-1" }, new Set());
   expect(week1.find((row) => row.id === "faker")?.points).toBe(POINTS);
   expect((await t.query(api.signIn.frontDoor.frontDoor, LCK))!.picks.map((pick) => pick.id)).not.toContain("Faker");

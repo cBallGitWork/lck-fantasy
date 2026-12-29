@@ -3,7 +3,7 @@
 // never its own copy of them.
 import type { CoachLine, CoachTable, PlayerLine, PlayerTable } from "../../../convex/scoring/game";
 import type { SeriesRules } from "../../../convex/scoring/series";
-import type { TierCutoff, TierName } from "../../../convex/leagues/tiers";
+import type { RankedTier, TierCutoff, TierName } from "../../../convex/leagues/tiers";
 import type { SeasonFile } from "../../../convex/world/season";
 import { PLAYER_ROLES, type PlayerRole } from "../../../convex/squads/squad";
 import { isKnockout } from "../../../convex/squads/weekRules";
@@ -153,6 +153,27 @@ export function tierRows(cutoffs: readonly TierCutoff[]): TierRow[] {
     else rows.push({ tier: cutoff.tier, tops: [cutoff.topPercent] });
   }
   return rows;
+}
+
+/** Places a tier holds however few play: ranks `from` to `to`, and whether it is the top line, so
+ *  nothing better is open to them. */
+export interface TierFloor extends RankedTier {
+  from: number;
+  to: number;
+  top: boolean;
+}
+
+/** The lines with a least number of places, best first, each holding the ranks past the line above's
+ *  (spec/08, Overall tiers). A line whose least adds no rank is left out. */
+export function tierFloors(cutoffs: readonly TierCutoff[]): TierFloor[] {
+  const floors: TierFloor[] = [];
+  let held = 0;
+  cutoffs.forEach(({ tier, division, atLeast }, i) => {
+    if (atLeast === undefined || atLeast <= held) return;
+    floors.push({ tier, division, from: held + 1, to: atLeast, top: i === 0 });
+    held = atLeast;
+  });
+  return floors;
 }
 
 /** A deadline as the Time part shows it, a date and a time with no day (plate.md, rule 8): `30 Dec 7:45am`. */

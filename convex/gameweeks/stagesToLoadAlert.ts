@@ -17,7 +17,7 @@ export async function alertStagesToLoad(ctx: MutationCtx, season: Doc<"seasons">
   if (competition === null) throw new Error(`Season ${season._id}'s competition is gone.`);
   const split = season.splits.find((one) => one.number === last.split)?.name ?? competition.name;
   const message =
-    `${competition.name} ${season.year} gameweek ${last.number} is the last week stored for ${split}, but ${toLoad.join(" and ")} has none. ` +
+    `${competition.name} ${season.year} gameweek ${last.number} is the last week stored for ${split}, but ${toLoad.join(" and ")} ${toLoad.length === 1 ? "has" : "have"} none. ` +
     "Load its weeks before that deadline: until then its price move waits, and the site shows the locked team.";
   await raiseAlertOnce(ctx, { kind: "stagesToLoad", message, names: [season._id, String(last.number)], season: season._id }, competition, "ever");
 }

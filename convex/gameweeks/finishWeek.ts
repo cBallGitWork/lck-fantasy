@@ -197,7 +197,7 @@ export const startWeek = internalMutation({
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
     if (!movesLater && !deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
-    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null && isLastSplit(competition, season, row.split) };
+    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null && !movesLater && isLastSplit(competition, season, row.split) };
     if ((await figuresOf(ctx, week)) === null) return "figures";
     if (row.tablesDue === true) return "tables";
     return (await stillReplaying(ctx)) ? "replays" : null;

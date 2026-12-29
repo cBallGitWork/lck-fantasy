@@ -63,7 +63,7 @@ function snapshot(t: Test) {
 /** How many of the one stored series' games each pick has, by `pickKey`, read as Points reads them. */
 const seriesGames = (t: Test) =>
   t.run(async (ctx) => {
-    const picks = await storedSeriesGames(ctx, (await ctx.db.query("series").unique())!, await teamCodesOf(ctx, OE_FIXTURE_LEAGUE));
+    const picks = await storedSeriesGames(ctx, (await ctx.db.query("series").unique())!, await teamCodesOf(ctx, OE_FIXTURE_LEAGUE), new Set());
     return Object.fromEntries([...picks].map(([key, played]) => [key, played.games.length]));
   });
 

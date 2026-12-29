@@ -206,3 +206,31 @@ describe("a save", () => {
     expect(logged).toHaveBeenCalledOnce();
   });
 });
+
+// While a split's last week is played, the next split's first week shows the wiped team, locked till its transfers open (spec/03, Between the splits; #1061).
+describe("a wiped team before the next split's transfers open", () => {
+  const OPENS = Date.parse("2027-07-15T07:45:00Z");
+  const zone = "Europe/London";
+  const shut: ServerWeek = { ...WEEK, startsAnew: true, transfers: { ...WEEK.transfers, opensAt: OPENS, opensSplit: true } };
+  const opens = "Transfers open 15 Jul 8:45am";
+  const shutTillOf = (week: ServerWeek) => dataOf(week, ON_SALE, { schedule: [], stats: null, news: [] }, zone).shutTill;
+
+  test("the page shows it with Save off, saying when transfers open", async () => {
+    server.week = shut;
+    const markup = await htmlAt(PATHS.pickTeam, { ...NO_SIGN_IN, signedIn: true });
+    expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Save team/);
+    // In the browser's zone: the day, whatever the hour.
+    expect(plain(markup)).toContain("Transfers open 15 Jul");
+    expect(shutTillOf(shut)).toBe("15 Jul 8:45am");
+  });
+
+  test("only that stretch: an open week, or the hour after an ordinary deadline, isn't shut", () => {
+    const loading: ServerWeek = { ...WEEK, transfers: { ...WEEK.transfers, opensAt: OPENS, opensSplit: false } };
+    expect(shutTillOf(WEEK)).toBeUndefined();
+    expect(shutTillOf(loading)).toBeUndefined();
+  });
+
+  test("a transfersLocked refusal names the day", () => {
+    expect(refusedLine({ rule: "transfersLocked", opensAt: OPENS }, zone)).toBe(`Not saved. ${opens}.`);
+  });
+});

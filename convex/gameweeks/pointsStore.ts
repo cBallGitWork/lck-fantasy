@@ -17,8 +17,9 @@ import { playedBuff, savedWeek, storedWeek, transfersAt } from "../squads/stored
 import { settledGameweekOf, settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
 import { pricedPickOf, requireSeasonById } from "../world/season";
 import { isFinalSeries, type PageResult } from "../world/series";
+import { splitHandles } from "../world/splitHandle";
 import { teamCodesOf } from "../world/teams";
-import { deadlinePassed, endOf, gameweekIn, nextGameweek } from "./gameweek";
+import { deadlinePassed, endOf, gameweekIn, gameweeksOf } from "./gameweek";
 import { listedInWeek, listingOf } from "./listedSeries";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
@@ -57,8 +58,9 @@ interface PlayedSeries {
 
 /** Each pick's games in the series a gameweek has played so far, provisional ones too, with the league page's
  *  listing of each, which says whether it is over. One the sim's clock hasn't reached isn't played yet. The
- *  week's games are read once. */
-export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, next: Doc<"gameweeks"> | null, codes: ReadonlyMap<Id<"teams">, string>): Promise<PlayedSeries[]> {
+ *  week's games are read once. `gameweeks` is its season's, which say where its week and split end. */
+export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, gameweeks: readonly Doc<"gameweeks">[], codes: ReadonlyMap<Id<"teams">, string>): Promise<PlayedSeries[]> {
+  const next = gameweeks.find((one) => one.number === gameweek.number + 1) ?? null;
   const at = await now(ctx);
   if (!deadlinePassed(gameweek.deadline, at)) return [];
   // A game starting at `at` is played, as the sim's press counts it.
@@ -67,6 +69,7 @@ export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">
     .withIndex("by_startedAt", (q) => q.gte("startedAt", gameweek.deadline).lt("startedAt", Math.min(endOf(next), at + 1)))
     .collect();
   const played = (await weekSeries(ctx, gameweek, next, codes)).filter((row) => row.startedAt <= at);
+  const priced = await splitHandles(ctx, gameweek.season, gameweeks, gameweek.split);
   const listed = await listedInWeek(ctx, gameweek, next);
   return Promise.all(
     played.map(async (row) => ({
@@ -74,7 +77,7 @@ export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">
       row,
       startedAt: row.startedAt,
       listed: listingOf(listed, { ...row, teams: row.teams.map((team) => codes.get(team)) }),
-      picks: await storedSeriesGames(ctx, row, codes, games.filter((game) => game.series === row._id)),
+      picks: await storedSeriesGames(ctx, row, codes, priced, games.filter((game) => game.series === row._id)),
     })),
   );
 }
@@ -139,7 +142,7 @@ export async function storedWeekSeries(ctx: QueryCtx, seasonId: Id<"seasons">, g
   const { settings } = row.runsUnder;
   const rules = scoringRulesOf(settings);
   const at = await now(ctx);
-  const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
+  const played = await seriesInGameweek(ctx, row, gameweeks, codes);
   const replaying = await replayingSeries(ctx);
   const series = played.map((one) => ({ ...one, isFinal: !replaying.has(one.id) && isFinalSeries({ ...one.row, listed: one.listed }, season.settings.settled, at) }));
   const games = new Map<string, PickSeries[]>();
@@ -165,7 +168,7 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
   const row = await settledGameweekOf(ctx, season, gameweek);
   const rules = scoringRulesOf(row.runsUnder.settings);
   const points = new Map<string, number[]>();
-  for (const { picks } of await seriesInGameweek(ctx, row, await nextGameweek(ctx, row), codes)) {
+  for (const { picks } of await seriesInGameweek(ctx, row, await gameweeksOf(ctx, season._id), codes)) {
     for (const [key, played] of picks) addTo(points, key, pickSeriesPoints(played, rules).points);
   }
   return points;

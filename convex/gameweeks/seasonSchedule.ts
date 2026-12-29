@@ -94,7 +94,7 @@ export const seasonSchedule = query({
       const page = isHeld ? undefined : onPage.find((one) => one.teams && one.startsAt <= at && isSame({ teams: one.teams, startedAt: one.startsAt }, { teams: [first, second], startedAt: startsAt }));
       // The page's wins, in its own teams' order, turned to the stored one.
       const wins = page?.teams?.[0] === first ? page.wins : page?.wins && [...page.wins].reverse();
-      const score = over ? (row.score as [number, number]) : pageScore({ wins, over: page?.state === "stopped" });
+      const score = over ? (row.score as [number, number]) : pageScore({ wins, over: page?.state === "stopped", bestOf: page?.bestOf });
       return [{ id: row._id, gameweek: week.number, startsAt, teams: [first, second], score }];
     });
     const listed = onPage.flatMap(({ matchId, teams, startsAt, wins, bestOf, state }): ListedSeries[] => {

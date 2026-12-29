@@ -11,12 +11,11 @@ import { listsSeries, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import { sum } from "../../shared/sum";
 import { endOf } from "./gameweek";
 
-/** A series the league page lists: its teams' codes, one not known yet null, whether it is over there, and
- *  how many of its games have been won by then. */
+/** A series the league page lists: its teams' codes, one not known yet null, whether it is over there, how
+ *  many of its games have been won by then, and its length. */
 export interface ListedInWeek extends PageResult {
   teams: (string | null)[];
   startedAt: number;
-  bestOf?: number;
 }
 
 /** A league page row as `ListedInWeek` has it. */
@@ -37,9 +36,37 @@ async function listedBetween(ctx: QueryCtx, season: Id<"seasons">, from: number,
   return rows.map(listedOf);
 }
 
-/** The series the league page lists in a gameweek, by their scheduled starts. */
-export const listedInWeek = (ctx: QueryCtx, { season, deadline }: Pick<Doc<"gameweeks">, "season" | "deadline">, next: Pick<Doc<"gameweeks">, "deadline"> | null) =>
-  listedBetween(ctx, season, deadline, endOf(next));
+/** The listings a gameweek's stored series are looked up in (`listingOf`): the week's, and those up to
+ *  `SERIES_MOVES_WITHIN_MS` after it, as a series halted part-way may be listed again in the next week (#1194). */
+export const listingsOfWeek = (ctx: QueryCtx, { season, deadline }: Pick<Doc<"gameweeks">, "season" | "deadline">, next: Pick<Doc<"gameweeks">, "deadline"> | null) =>
+  listedBetween(ctx, season, deadline, endOf(next) + SERIES_MOVES_WITHIN_MS);
+
+/** A gameweek's `listings` (`listingsOfWeek`), and the series the league page lists in it by their
+ *  scheduled starts (`inWeek`): but for one a series stored in an earlier week is listed by (`listsSeries`),
+ *  which stays in game 1's week, wherever the page has moved the rest of it (#1194). */
+export async function listedInWeek(
+  ctx: QueryCtx,
+  week: Pick<Doc<"gameweeks">, "season" | "deadline">,
+  next: Pick<Doc<"gameweeks">, "deadline"> | null,
+  codes: ReadonlyMap<Id<"teams">, string>,
+): Promise<{ listings: ListedInWeek[]; inWeek: ListedInWeek[] }> {
+  const listings = await listingsOfWeek(ctx, week, next);
+  return { listings, inWeek: await notEarlierWeeks(ctx, listings.filter(({ startedAt }) => startedAt < endOf(next)), week.deadline, codes) };
+}
+
+/** `inWeek` but for those listings a series stored in the week before `deadline` is listed by. */
+async function notEarlierWeeks(ctx: QueryCtx, inWeek: ListedInWeek[], deadline: number, codes: ReadonlyMap<Id<"teams">, string>): Promise<ListedInWeek[]> {
+  if (inWeek.length === 0) return inWeek;
+  const before = await ctx.db
+    .query("series")
+    .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline - SERIES_MOVES_WITHIN_MS).lt("startedAt", deadline))
+    .collect();
+  const earlier = before.flatMap(({ teams, startedAt, endedAt, score }) => {
+    const [one, other] = teams.map((team) => codes.get(team));
+    return one && other && startedAt !== undefined ? [{ teams: [one, other], startedAt, endedAt, score }] : [];
+  });
+  return inWeek.filter((listing) => !earlier.some((stored) => listsSeries(stored, listing)));
+}
 
 /** A stored series' listing: the league page's series of its pair on its match day, or else one on a later
  *  day it was played over or moved to (`listsSeries`, #1171); null for one the page never listed. */
@@ -53,7 +80,7 @@ export function listingOf(
   const found =
     listed.find(({ teams: [first, second], startedAt: startsAt }) => first && second && pairKey([first, second]) === pair && sameMatchDay(startsAt, startedAt)) ??
     listed.find((listing) => listsSeries({ teams: [one, other], startedAt, endedAt, score }, listing));
-  return found === undefined ? null : { over: found.over, gamesWon: found.gamesWon };
+  return found === undefined ? null : { over: found.over, gamesWon: found.gamesWon, bestOf: found.bestOf };
 }
 
 /** The listed series still to be played or stored: each stored series is one listed for its pair, those
@@ -64,11 +91,11 @@ export function unplayed(listed: readonly ListedInWeek[], stored: readonly { tea
   const left = stored.map(({ teams, score }) => ({ pair: pairOf(teams), score }));
   const named = listed.filter(({ teams }) => pairOf(teams) !== null);
   const unnamed = listed.filter(({ teams }) => pairOf(teams) === null);
-  return [...named, ...unnamed].filter(({ teams, over, gamesWon }) => {
+  return [...named, ...unnamed].filter(({ teams, over, gamesWon, bestOf }) => {
     const pair = pairOf(teams);
     const i = pair === null ? left.length - 1 : left.findIndex((one) => one.pair === pair);
     const [played] = i < 0 ? [] : left.splice(i, 1);
-    return played === undefined || !isSeriesOver({ score: played.score, listed: { over, gamesWon } });
+    return played === undefined || !isSeriesOver({ score: played.score, listed: { over, gamesWon, bestOf } });
   });
 }
 

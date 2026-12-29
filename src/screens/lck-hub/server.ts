@@ -9,7 +9,7 @@ import { academyOf } from "../../fixtures/competition";
 import type { Doubt, HomeIdleData } from "../home/types";
 import { momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
-import { isSame } from "../../server/liveWeek";
+import { isSame, lengthOf } from "../../server/liveWeek";
 import { pageId, splitName } from "../../server/week";
 import type { HubSeries, HubStage, HubWeek, LckHubData, StandingsRow, TeamRosters } from "./types";
 
@@ -20,14 +20,11 @@ type Row = ScheduleSeries & { bestOf?: number };
 /** The results a team's last 5 shows. */
 const FORM = 5;
 
-/** A series won 2–0 or 2–1 was a Bo3, one won 3 a Bo5. */
-const lengthOf = (score: readonly number[]) => 2 * Math.max(...score) - 1;
-
 /** Every series once, in order of start: a stored one, with its length from the league page where it is listed there,
  *  and those the page alone has, one that is over with the page's score. */
 export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "listed">): Row[] {
   const at = ({ teams, startsAt }: ScheduleSeries | (typeof listed)[number]) => ({ teams, startedAt: startsAt });
-  const stored = series.map((one): Row => ({ ...one, bestOf: listed.find((other) => isSame(at(one), at(other)))?.bestOf ?? (one.score ? lengthOf(one.score) : undefined) }));
+  const stored = series.map((one): Row => ({ ...one, bestOf: lengthOf(listed.find((other) => isSame(at(one), at(other)))?.bestOf, one.score) }));
   const pageOnly = listed.filter((one) => !series.some((other) => isSame(at(one), at(other)))).map(({ wins, over, ...one }): Row => ({ ...one, score: pageScore({ wins, over }) }));
   return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
 }

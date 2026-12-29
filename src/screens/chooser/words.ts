@@ -3,11 +3,8 @@
 import { DOT } from "../../parts";
 import type { RegionKey } from "../../../shared/region";
 
-/** Under each region's name: the LCK's own name in hangul, the LEC's home (approved/regions/, chooser.html). */
-export const LEAGUE_LINE: Record<RegionKey, { text: string; lang?: string }> = {
-  lck: { text: "LoL 챔피언스 코리아", lang: "ko" },
-  lec: { text: "Europe" },
-};
+/** Under each region's name, its home in English: no hangul on any screen (spec/13, Hangul; Craig, 23 Dec 2026). */
+export const LEAGUE_LINE: Record<RegionKey, string> = { lck: "Korea", lec: "Europe" };
 
 /** Each region's one key (spec/16; Craig, 29 Nov 2026). */
 export const PICK: Record<RegionKey, string> = { lck: "Pick an LCK team", lec: "Pick an LEC team" };

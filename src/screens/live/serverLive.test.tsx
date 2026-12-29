@@ -72,7 +72,7 @@ test("the next series: its day in full, its time and what is left; one in a late
   expect(nextSeries(next, undefined, "Europe/London", FRIDAY + MS_PER_DAY)).toMatchObject({ stage: undefined, countdown: { days: 0, hours: 0, minutes: 0 } });
 });
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, live: [] as unknown[], figures: null as unknown, schedule: {} as Record<number, unknown>, streams: [] as unknown[] }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, played: undefined as unknown, live: [] as unknown[], figures: null as unknown, schedule: {} as Record<number, unknown>, streams: [] as unknown[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
@@ -80,7 +80,7 @@ vi.mock("convex/react", async (actual) => ({
     const { finished, gameweek } = args as { finished?: boolean; gameweek?: number };
     const name = getFunctionName(query);
     if (name.endsWith(":hasTeam")) return true;
-    if (name.endsWith(":playedGames")) return GAMES;
+    if (name.endsWith(":playedGames")) return server.played;
     if (name.endsWith(":weekFigures")) return server.figures;
     if (name.endsWith(":liveGames")) return finished ? [] : server.live;
     if (name.endsWith(":streamList")) return server.streams;
@@ -94,7 +94,7 @@ describe("the page", () => {
   afterAll(() => vi.unstubAllEnvs());
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
-    Object.assign(server, { mine: { ...MINE, simNow: FRIDAY - 90 * MS_PER_MINUTE }, live: [], figures: FIGURES, schedule: {}, streams: STREAMS });
+    Object.assign(server, { mine: { ...MINE, simNow: FRIDAY - 90 * MS_PER_MINUTE }, played: GAMES, live: [], figures: FIGURES, schedule: {}, streams: STREAMS });
   });
   const page = async () => plain(await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true }));
 
@@ -137,6 +137,14 @@ describe("the page", () => {
   test("nothing live: the next series and its countdown on the sim's clock, and the last one played", async () => {
     server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
     expectInOrder(await page(), ["KT", "2–0", "DNS", "Not final", WORDS.lastSeries, "Next", "Friday", "LCK Cup Week 3", "GEN", "DK", "1h30m"]);
+  });
+
+  test("#1065: the last series keeps its length once its stats are stored, from the league page, and in a final week from its score", async () => {
+    const stored: WeekSeries = { id: "m0", teams: ["KT", "DNS"], startsAt: WEDNESDAY + MS_PER_DAY, wins: [2, 0], bestOf: 3, over: true, games: [] };
+    server.schedule = { 3: [stored, { ...LISTED, wins: undefined }] };
+    expect(await page()).toContain(`${WORDS.lastSeries} · Thursday · Best of 3`);
+    server.played = { ...GAMES, final: true };
+    expect(await page()).toContain(`${WORDS.lastSeries} · Thursday · Best of 3`);
   });
 
   test("the week's series all played: the next gameweek's first", async () => {

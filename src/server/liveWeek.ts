@@ -70,15 +70,27 @@ export function teamSeries(schedule: readonly WeekSeries[], zone: string): Recor
   return Object.fromEntries(series);
 }
 
+/** A series' length: the league page's where it lists one, else worked from its score, passed only once the series
+ *  is over, as a series won 2–0 or 2–1 was a best of 3 and one won 3 a best of 5; unknown while it is level. */
+export function lengthOf(listed: number | undefined, score?: readonly number[] | null): number | undefined {
+  if (listed !== undefined) return listed;
+  return score && score[0] !== score[1] ? 2 * Math.max(...score) - 1 : undefined;
+}
+
 /** The week: `live` is every game with a feed, `schedule` the league page's series, `best` how many games of a series count. */
 export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedule: readonly WeekSeries[], best: number): ShownWeek {
   const series: ShownSeries[] = [];
   const toCome: ToCome[] = [];
   const stored = new Set(played.series.flatMap((one) => [...gameNumbers(one).keys()]));
+  const listedLength = (one: { teams: readonly string[]; startedAt: number }) => schedule.find((other) => isSame(one, { teams: other.teams, startedAt: other.startsAt }))?.bestOf;
   for (const one of played.series) {
     const replayed = replayedSeries(one, live, best);
-    if ("score" in replayed) series.push(replayed);
-    else toCome.push(replayed);
+    // A stored series keeps the league page's length, or, once it is surely over (it or its week final), its score's.
+    if ("score" in replayed) {
+      const over = replayed.state === "final" || (played.final && replayed.state !== "live");
+      series.push({ ...replayed, bestOf: lengthOf(listedLength(replayed), over ? replayed.score : null) });
+    }
+    else toCome.push({ ...replayed, bestOf: listedLength({ ...replayed, startedAt: replayed.startsAt }) });
   }
   for (const read of readSeries(live.filter((game) => !stored.has(game.id)), schedule)) {
     const at = series.findIndex((one) => isSame(one, read));
@@ -174,7 +186,7 @@ function laidOver(held: ShownSeries | null, read: ReadSeries, best: number): Sho
   return {
     id: held?.id ?? (read.id as ShownSeries["id"]),
     startedAt: held?.startedAt ?? read.startedAt,
-    teams, score, bestOf: read.bestOf,
+    teams, score, bestOf: read.bestOf ?? held?.bestOf,
     state: read.underWay ? "live" : "notFinal",
     ...(read.underWay && { live: { game: playing?.number ?? over + 1, down: playing?.state === "down" } }),
     picks: withReadings(held?.picks.map((pick) => ({ ...pick, coachResult: undefined })) ?? [], games, (team) => (swept === undefined ? null : team === swept), best, read.underWay),

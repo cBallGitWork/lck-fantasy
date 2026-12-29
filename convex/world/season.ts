@@ -78,6 +78,7 @@ export const seasonOf = internalQuery({
         region: competition.region,
         timeZone: competition.timeZone,
         currency: competition.currency,
+        weekStartsOn: competition.weekStartsOn,
       },
       year: season.year,
       madeUp: season.madeUp,

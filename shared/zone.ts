@@ -1,5 +1,5 @@
 // A time zone's calendar, read once: an instant's wall clock and date in a zone, and where its day ends.
-import { MS_PER_DAY, MS_PER_SECOND } from "./time";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_SECOND } from "./time";
 
 /** Each zone's clock reader, made once: making one takes far longer than reading it, and the server gets a second a job. */
 const clocks = new Map<string, Intl.DateTimeFormat>();
@@ -44,6 +44,17 @@ export const zoneDate = (instant: number, zone: string) => {
   const wall = wallClock(instant, zone);
   return wall - (((wall % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY);
 };
+
+/** The days of the week, as JavaScript counts them (0 is Sunday). */
+export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+
+/** The date that starts `instant`'s week in `zone`, for a week starting on `startsOn`, as that date's UTC midnight. */
+export function weekStart(instant: number, zone: string, startsOn: Weekday): number {
+  const date = zoneDate(instant, zone);
+  const since = (new Date(date).getUTCDay() - WEEKDAYS.indexOf(startsOn) + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+  return date - since * MS_PER_DAY;
+}
 
 /** `instant`'s year in `zone`: 00:30 KST on 1 January is the new year, though UTC is still on the old
  *  (spec/10, Craig, 9 Dec 2026). */

@@ -15,8 +15,8 @@ import plan from "../../data/lck/2026/sim-plan.json";
 import season2026 from "../../data/lck/2026/season-2026.json";
 import schedule2026 from "../../data/lck/2026/schedule-2026.json";
 import lckPlayers from "../../data/lck/players.json";
-import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
-import { zoneDate } from "../../shared/zone";
+import { MS_PER_MINUTE } from "../../shared/time";
+import { weekStart } from "../../shared/zone";
 
 interface SimPlan {
   note?: string;
@@ -42,8 +42,6 @@ export const LCK_2026_SIM = season2026 as SeasonFile;
 /** Each 2026 series' scheduled start, as an instant, from data/lck/2026/schedule-2026.json (Leaguepedia's). */
 export const SIM_SCHEDULE: readonly number[] = schedule2026.series.map((s) => Date.parse(s.start));
 
-/** The day an LCK week starts on, as JavaScript counts weekdays (0 is Sunday). */
-const MONDAY = 1;
 
 /** Stores the sim's season: its competition, settings, stages and gameweeks. Its games load
  *  through convex/feeds/load.ts's `loadOracleElixir`, fed `simRows`. The load's first step, so off the
@@ -67,23 +65,26 @@ export function simRows(plan: SimPlan, rows: readonly OeRow[]): OeRow[] {
 }
 
 /** The sim's season file: 2027's competition and settings with the plan's live settings and its buffs added, its stages,
- *  a gameweek for each week a game of a stage starts in, in `zone`'s calendar, its deadline before the
+ *  a gameweek for each week a game of a stage starts in, in the competition's calendar, its deadline before the
  *  week's first start in `schedule` (each series' scheduled start), and each split's first
  *  prices from its first gameweek and its line: Split 1's on `lastYear` alone, each later split's on
  *  the split before it and `lastYear` (Craig, 30 Nov 2026). */
 export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear: readonly OeGame[], schedule: readonly number[], base: SeasonFile = LCK_2027): SeasonFile {
-  const zone = base.competition.timeZone;
+  const { name, timeZone, weekStartsOn } = base.competition;
+  if (weekStartsOn === undefined) throw new Error(`The ${name} season file names no day its week starts on.`);
+  /** The date that starts `instant`'s week: a week's key. */
+  const weekOf = (instant: number) => weekStart(instant, timeZone, weekStartsOn);
   const weeks = new Map<number, SimPlan["stages"][number]>();
   for (const game of games) {
     const gameStage = stageOf(plan, game.teams[0].raw);
     if (gameStage === undefined) continue;
-    const week = weekStart(game.startedAt, zone);
+    const week = weekOf(game.startedAt);
     const held = weeks.get(week);
     if (held !== undefined && held !== gameStage) throw new Error(`The week of ${dayOf(week)} holds two stages.`);
     weeks.set(week, gameStage);
   }
   const firstScheduled = (week: number) => {
-    const first = Math.min(...schedule.filter((start) => weekStart(start, zone) === week));
+    const first = Math.min(...schedule.filter((start) => weekOf(start) === week));
     if (first === Infinity) throw new Error(`The week of ${dayOf(week)} has no scheduled series.`);
     return first;
   };
@@ -130,9 +131,3 @@ export function simIds(league: string): SimIds {
 /** A week's key as its date, for an error. */
 const dayOf = (week: number) => new Date(week).toISOString().slice(0, 10);
 
-/** The Monday that starts `instant`'s week in `zone`, as that date's UTC midnight: a week's key. */
-function weekStart(instant: number, zone: string): number {
-  const date = zoneDate(instant, zone);
-  const sinceMonday = (new Date(date).getUTCDay() - MONDAY + DAYS_PER_WEEK) % DAYS_PER_WEEK;
-  return date - sinceMonday * MS_PER_DAY;
-}

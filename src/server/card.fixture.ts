@@ -62,8 +62,8 @@ export const SCHEDULE: SeasonSchedule = {
   simNow: null,
 };
 
-export const stored = (seriesId: string, gameweek: number, opponent: string, points: number, won: number | null, champions: string[]): PickSeriesPoints => ({
-  gameweek, series: seriesId as PickSeriesPoints["series"], startedAt: SCHEDULE.series.find((one) => one.id === seriesId)!.startsAt, opponent, started: true, champions, points, won,
+export const stored = (seriesId: string, gameweek: number, opponent: string, points: number, won: number | null, champions: string[], more: Partial<PickSeriesPoints> = {}): PickSeriesPoints => ({
+  gameweek, series: seriesId as PickSeriesPoints["series"], startedAt: SCHEDULE.series.find((one) => one.id === seriesId)!.startsAt, opponent, started: true, champions, points, won, ...more,
 });
 
 /** This week: T1 v DK being played, Faker 1–0 up with a game in. */

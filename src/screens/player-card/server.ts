@@ -1,8 +1,8 @@
 // The server's reads as the player card (#891): his own figures for any priced player, never another's card.
-// Pure, so it is tested without a deployment. The server keeps no past seasons, legal name, photo, K/D/A by
-// series, results by champion or the week's transfers, so the card leaves them out.
+// Pure, so it is tested without a deployment. The server keeps no past seasons, legal name, photo or the week's
+// transfers, so the card leaves them out.
 import { pickKey, type Pick as SquadPick } from "../../../convex/squads/squad";
-import { NONE } from "../../parts";
+import { NONE, sum } from "../../parts";
 import { rankedAmong } from "../../rift";
 import { comingRowsOf, headOf, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, weekRowsOf } from "../../server/card";
 import { clockOf } from "../../server/games";
@@ -52,11 +52,20 @@ function thisWeekOf({ week, schedule, pick, zone }: CardReads, captain?: Captain
   };
 }
 
-/** Each champion he has played and his games on it; none before his first series is counted. */
+/** Each champion he has played, his games on it, and his results and average points over every one of them, dropped
+ *  games too (spec/12, Champions); those only while every series of his is stored with each game's figures (#1021).
+ *  None before his first series is counted. */
 function championsOf({ stored }: CardReads): ChampionRow[] | undefined {
-  const games = new Map<string, number>();
-  for (const champion of stored.flatMap((series) => series.champions)) games.set(champion, (games.get(champion) ?? 0) + 1);
-  return games.size > 0 ? [...games].map(([champion, count]) => ({ champion, games: count })) : undefined;
+  const games = stored.flatMap((series) => series.champions.map((champion, at) => ({ champion, points: series.gamePoints?.[at], won: series.gamesWon?.[at] })));
+  if (games.length === 0) return undefined;
+  const scored = games.every((game) => game.points !== undefined && game.won !== undefined);
+  const byChampion = new Map<string, typeof games>();
+  for (const game of games) byChampion.set(game.champion, [...(byChampion.get(game.champion) ?? []), game]);
+  return [...byChampion].map(([champion, his]) => ({
+    champion,
+    games: his.length,
+    ...(scored && { scored: { wins: his.filter((game) => game.won).length, losses: his.filter((game) => !game.won).length, average: sum(his.map((game) => game.points ?? 0)) / his.length } }),
+  }));
 }
 
 export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCardData {

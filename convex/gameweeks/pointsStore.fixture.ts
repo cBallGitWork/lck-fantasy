@@ -59,14 +59,29 @@ export const settleAll = (t: TestConvex<typeof schema>) =>
 
 /** BRION v KRX again, the same games `later` than the first series, loaded as the file would send them and settled;
  *  its games up to `games` alone for a file read part-way through it, and from `from` for the rest played another day. */
-export async function loadSecondSeries(t: TestConvex<typeof schema>, later: number, games = OE_FIXTURE_GAMES.length, from = 0): Promise<void> {
-  const loaded = new Set(OE_FIXTURE_GAMES.slice(from, games).map((game) => game.gameId));
-  const rows = OE_FIXTURE_ROWS.filter((row) => loaded.has(row.gameid!)).map((row) => ({
-    ...row,
-    gameid: `${row.gameid}-second`,
-    teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!,
-    date: new Date(Date.parse(`${row.date}Z`) + later).toISOString().slice(0, 19).replace("T", " "),
-  }));
+export const loadSecondSeries = (t: TestConvex<typeof schema>, later: number, games = OE_FIXTURE_GAMES.length, from = 0): Promise<void> =>
+  loadCopies(t, "second", OE_FIXTURE_GAMES.slice(from, games).map((_, i) => ({ game: from + i, later })));
+
+/** A copy of the fixture's game `game` (0 for its game 1, which BRION won; KRX won the other two), `later` than it,
+ *  numbered `number` in its series, else as the fixture numbers it. */
+export interface GameCopy {
+  game: number;
+  later: number;
+  number?: number;
+}
+
+/** BRION v KRX, `copies` of the fixture's games loaded as the file would send them and settled, their ids marked
+ *  `name`: a series of any score. */
+export async function loadCopies(t: TestConvex<typeof schema>, name: string, copies: readonly GameCopy[]): Promise<void> {
+  const rows = copies.flatMap(({ game, later, number }) =>
+    OE_FIXTURE_ROWS.filter((row) => row.gameid === OE_FIXTURE_GAMES[game]!.gameId).map((row) => ({
+      ...row,
+      gameid: number === undefined ? `${row.gameid}-${name}` : `${row.gameid}-${name}-${number}`,
+      game: number === undefined ? row.game! : String(number),
+      teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!,
+      date: new Date(Date.parse(`${row.date}Z`) + later).toISOString().slice(0, 19).replace("T", " "),
+    })),
+  );
   await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
   await settleAll(t);
 }

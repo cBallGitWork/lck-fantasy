@@ -7,7 +7,7 @@ import { isSeriesOver, pairKey, SAME_MATCH_DAY_MS, sameMatchDay, type PageResult
 import { competitionByName, findSeason } from "../world/season";
 import { zoneYear } from "../../shared/zone";
 import { teamCodesOf } from "../world/teams";
-import { listsSeries, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
+import { atOwnLength, listsSeries, sameSeriesWindow, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import { sum } from "../../shared/sum";
 import { endOf } from "./gameweek";
 
@@ -54,21 +54,31 @@ export async function listedInWeek(
   codes: ReadonlyMap<Id<"teams">, string>,
 ): Promise<{ listings: ListedInWeek[]; inWeek: ListedInWeek[] }> {
   const listings = await listingsOfWeek(ctx, week, next);
-  return { listings, inWeek: await notEarlierWeeks(ctx, listings.filter(({ startedAt }) => startedAt < endOf(next)), week.deadline, codes) };
+  return { listings, inWeek: await notEarlierWeeks(ctx, week, listings, listings.filter(({ startedAt }) => startedAt < endOf(next)), codes) };
 }
 
-/** `inWeek` but for those listings a series stored in the week before `deadline` is listed by. */
-async function notEarlierWeeks(ctx: QueryCtx, inWeek: ListedInWeek[], deadline: number, codes: ReadonlyMap<Id<"teams">, string>): Promise<ListedInWeek[]> {
+/** `inWeek` but for those listings a series stored in the week before `deadline` is listed by, each judged at
+ *  its own listing's length (`atOwnLength`, #1267): `listings` and the week's before hold its own. */
+async function notEarlierWeeks(
+  ctx: QueryCtx,
+  { season, deadline }: Pick<Doc<"gameweeks">, "season" | "deadline">,
+  listings: readonly ListedInWeek[],
+  inWeek: ListedInWeek[],
+  codes: ReadonlyMap<Id<"teams">, string>,
+): Promise<ListedInWeek[]> {
   if (inWeek.length === 0) return inWeek;
+  const from = deadline - SERIES_MOVES_WITHIN_MS;
   const before = await ctx.db
     .query("series")
-    .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline - SERIES_MOVES_WITHIN_MS).lt("startedAt", deadline))
+    .withIndex("by_startedAt", (q) => q.gte("startedAt", from).lt("startedAt", deadline))
     .collect();
   const earlier = before.flatMap(({ teams, startedAt, endedAt, score }) => {
     const [one, other] = teams.map((team) => codes.get(team));
     return one && other && startedAt !== undefined ? [{ teams: [one, other], startedAt, endedAt, score }] : [];
   });
-  return inWeek.filter((listing) => !earlier.some((stored) => listsSeries(stored, listing)));
+  if (earlier.length === 0) return inWeek;
+  const own = [...(await listedBetween(ctx, season, sameSeriesWindow(from).from, deadline)), ...listings];
+  return inWeek.filter((listing) => !earlier.some((stored) => listsSeries(stored, atOwnLength(own, stored, listing))));
 }
 
 /** A stored series' listing: the league page's series of its pair on its match day, or else one on a later

@@ -40,7 +40,7 @@ export const RIFT_SLOT_OF = { top: "top", jungle: "jng", mid: "mid", bot: "bot",
 export const riftMins = (minPerRole: SquadSettings["minPerRole"]): Record<RoleKey, number> =>
   Object.fromEntries(Object.entries(minPerRole).map(([role, min]) => [RIFT_SLOT_OF[role as keyof typeof minPerRole], min])) as Record<RoleKey, number>;
 
-/** The first role the players hold fewer of than its minimum, and how many more it needs; all of them, past what each role has. */
+/** The first role the players hold fewer of than its minimum, and how many more players every short role needs in all. */
 export function roleShortfall(roles: readonly (PersonRole | undefined)[], mins: Record<RoleKey, number>): { first: RoleKey | undefined; total: number } {
   const short = ROLE_KEYS.map((role) => [role, Math.max(0, mins[role] - roles.filter((held) => held === role).length)] as const).filter(([, n]) => n > 0);
   return { first: short[0]?.[0], total: sum(short.map(([, n]) => n)) };

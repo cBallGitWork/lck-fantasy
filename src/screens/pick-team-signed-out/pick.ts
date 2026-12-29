@@ -128,11 +128,14 @@ export function add(squad: Squad, player: GuestPlayer, settings: SquadSettings):
   const cap = settings.teamCap;
   if (cap !== null && (picksPerTeam(allPicks(squad)).get(pick.teamId) ?? 0) >= cap) return { refused: teamFull(cap, pick.teamId) };
   const filled = (slot: StarterSlot) => emptyIn(squad, settings, slot) <= 0;
+  const news = `${player.name} ${WORDS.added}`;
+  if (pick.role === "coach") {
+    return filled("coach") ? { refused: WORDS.oneCoach } : { squad: { ...squad, starters: [...squad.starters, { slot: "coach", pick }] }, news };
+  }
   const into = (next: Squad): Picked => {
     const why = roleBlock(next, settings);
-    return why ? { refused: why } : { squad: next, news: `${player.name} ${WORDS.added}` };
+    return why ? { refused: why } : { squad: next, news };
   };
-  if (pick.role === "coach") return filled("coach") ? { refused: WORDS.oneCoach } : into({ ...squad, starters: [...squad.starters, { slot: "coach", pick }] });
   const slot = [pick.role as PlayerRole, "flex" as const].find((s) => !filled(s));
   if (slot) return into({ ...squad, starters: [...squad.starters, { slot, pick }] });
   if (squad.bench.length < settings.benchSize) return into({ ...squad, bench: [...squad.bench, pick] });

@@ -86,19 +86,26 @@ interface SettingsProps {
  * it opens from the top bar's Settings key, and is the word Settings over the Account part alone (Craig, 29 Dec 2026).
  */
 export function SettingsPage(props: SettingsProps) {
-  const { tab, onTab, saved, draft, changed, onReset, onSave, refused, noTeam } = props;
-  if (noTeam) {
-    return (
-      <PageFrame screen="settings" account={null} accountOn flush footMore={WORDS.privacyEmail}>
-        <header className="settings__head">
-          <h1 className="settings__title">{WORDS.title}</h1>
-        </header>
-        <div className="settings__work">
-          <AccountTab {...props} />
-        </div>
-      </PageFrame>
-    );
-  }
+  return props.noTeam ? <AccountOnlyPage {...props} /> : <TabbedPage {...props} />;
+}
+
+/** Signed in with no team: the word Settings over the Account part, with no tabs and no save bar. */
+function AccountOnlyPage(props: SettingsProps) {
+  return (
+    <PageFrame screen="settings" account={null} accountOn flush footMore={WORDS.privacyEmail}>
+      <header className="settings__head">
+        <h1 className="settings__title">{WORDS.title}</h1>
+      </header>
+      <div className="settings__work">
+        <AccountTab {...props} />
+      </div>
+    </PageFrame>
+  );
+}
+
+/** A manager's Settings: the four tabs, and the save bar while anything is unsaved. */
+function TabbedPage(props: SettingsProps) {
+  const { tab, onTab, saved, draft, changed, onReset, onSave, refused } = props;
   const dirty = dirtyTabs(changed);
   // A tab holding an unsaved change carries a dot after its word (What binds 3).
   const tabLabel = (t: SettingsTab) => (

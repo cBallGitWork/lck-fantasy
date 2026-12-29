@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Empty, money, PlayerName, pointsOrNone, Table } from "../../parts";
+import { Empty, money, orNone, PlayerName, pointsOrNone, Table } from "../../parts";
 import { searchGroups } from "./rules";
 import type { ComparePlayer, SearchRow } from "./fixtures";
 import { findA, moreRoles, noneFound, ROLE_PLURAL } from "./words";
@@ -54,7 +54,7 @@ export function PickSecond({
             onRow={(row) => (canPick(row.id) ? () => onPick(row.id) : undefined)}
             columns={[
               { key: "name", className: "compare__result-name", cell: (row) => <PlayerName team={row.team} id={row.id} name={row.name} className="compare__result-player" classes={{ name: "compare__result-handle" }} /> },
-              { key: "price", className: "compare__result-price num", cell: (row) => money(row.priceM) },
+              { key: "price", className: "compare__result-price num", cell: (row) => orNone(row.priceM, money) },
               { key: "points", className: "compare__result-points num", cell: (row) => pointsOrNone(row.points) },
             ]}
           />

@@ -94,17 +94,19 @@ export async function eraseEntry(ctx: MutationCtx, entry: Doc<"entries">): Promi
 }
 
 /** The whole account erased: every team, then the person's follows, blocks and cheers, write limits, manager and
- *  sign-in (Convex Auth's user, its accounts, sessions and their tokens), so it is signed out everywhere. */
-export async function eraseAccount(ctx: MutationCtx, manager: Doc<"managers">): Promise<void> {
-  for (const entry of await entriesOf(ctx, manager)) await eraseEntry(ctx, entry);
-  await clearFollowing(ctx, manager._id);
-  const { account } = manager;
+ *  sign-in (Convex Auth's user, its accounts, sessions and their tokens), so it is signed out everywhere. An account
+ *  that never saved a team has no manager, and loses its limits and sign-in alone (#1170). */
+export async function eraseAccount(ctx: MutationCtx, account: string, manager: Doc<"managers"> | null): Promise<void> {
+  if (manager !== null) {
+    for (const entry of await entriesOf(ctx, manager)) await eraseEntry(ctx, entry);
+    await clearFollowing(ctx, manager._id);
+    await ctx.db.delete(manager._id);
+  }
   const rows = [
     ...(await ctx.db.query("accountWrites").withIndex("by_account", (q) => q.eq("account", account)).collect()),
     ...(await ctx.db.query("wrongCodes").withIndex("by_account", (q) => q.eq("account", account)).collect()),
   ];
   for (const { _id } of rows) await ctx.db.delete(_id);
-  await ctx.db.delete(manager._id);
   const user = ctx.db.normalizeId("users", account);
   if (user === null) return;
   for (const way of await ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", user)).collect()) {

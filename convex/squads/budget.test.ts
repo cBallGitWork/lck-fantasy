@@ -87,8 +87,12 @@ describe("bankAfterTransfers", () => {
     expect(bankAfterTransfers(0, [{ out: ktCoach, in: coach("t1") }], prices, byPick([[ktCoach, m(6)]]))).toBe(m(-1));
   });
 
-  test("a swap with an unpriced pick throws rather than treat him as free", () => {
-    expect(() => bankAfterTransfers(0, [{ out: chovy, in: ktCoach }], new Map(), byPick([[chovy, m(6)]]))).toThrow("No current price for player:chovy.");
+  test("a swap buying an unpriced pick throws rather than treat him as free", () => {
+    expect(() => bankAfterTransfers(0, [{ out: chovy, in: ktCoach }], byPick([[chovy, m(6)]]), byPick([[chovy, m(6)]]))).toThrow("No current price for coach:kt.");
+  });
+
+  test("a pick out the prices no longer have, as when the season file drops him, sells at what was paid (#1191)", () => {
+    expect(bankAfterTransfers(0, [{ out: chovy, in: ktCoach }], byPick([[ktCoach, m(5)]]), byPick([[chovy, m(6)]]))).toBe(m(1));
   });
 
   test("a pick out with no buying price throws rather than guess one", () => {

@@ -19,7 +19,8 @@ export function DeleteSheet({
   onDownload,
 }: {
   deleting?: Deleting;
-  team: string;
+  /** This region's team; null for someone signed in with none, whose sheet lists their sign-in alone (#1170). */
+  team: string | null;
   /** The manager's team in the other region, if they have one. */
   otherTeam?: string;
   /** This region's name, as the team key reads it: `LCK`. */
@@ -27,14 +28,15 @@ export function DeleteSheet({
   rows: DeleteRow[];
   onBack: () => void;
   onDelete: () => void;
-  onDownload: () => void;
+  /** Left out with no team, as there is no data to keep a copy of. */
+  onDownload?: () => void;
 }) {
   const teamOnly = deleting === "team" && otherTeam !== undefined;
-  const goes = teamOnly || otherTeam === undefined ? [team] : [team, otherTeam];
+  const goes = team === null ? [] : teamOnly || otherTeam === undefined ? [team] : [team, otherTeam];
   return (
     <Modal kind="sheet" title={teamOnly ? deleteTeamTitle(region) : WORDS.deleteTitle} onClose={onBack}>
       <p className="settings__lead">
-        {erased(goes)}
+        {goes.length === 0 ? WORDS.accountErased : erased(goes)}
         {teamOnly && ` ${stays(otherTeam)}`}
       </p>
       <ul className="settings__list">
@@ -46,11 +48,16 @@ export function DeleteSheet({
         ))}
       </ul>
       <p className="settings__warn quiet">
-        {WORDS.backups}{" "}
-        <button type="button" className="settings__inline-key key-bare" onClick={onDownload}>
-          {WORDS.download}
-        </button>{" "}
-        {WORDS.keepCopy}
+        {WORDS.backups}
+        {onDownload !== undefined && (
+          <>
+            {" "}
+            <button type="button" className="settings__inline-key key-bare" onClick={onDownload}>
+              {WORDS.download}
+            </button>{" "}
+            {WORDS.keepCopy}
+          </>
+        )}
       </p>
       <div className="settings__sheet-keys">
         <button type="button" className="settings__text-key key-bare" onClick={onBack}>

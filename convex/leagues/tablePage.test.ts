@@ -195,6 +195,15 @@ describe("a table of thousands loads, Convex's limits on (#762)", () => {
     }
   });
 
+  test("a private league of 200, yours 14th: page 1 asked in full is 1st to 50th, the cut's gap and all (#1211)", { timeout: 600_000 }, async () => {
+    const { t, leagues } = await crowd(200, 200);
+    await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.pub });
+    const as14th = signedInAs(t, "account-13");
+    const ranks = async (full?: boolean) => (await as14th.query(tablePage, { ...LCK, league: leagues.pub, page: 1, full }))!.runs.map((run) => run.map((row) => row.rank));
+    expect(await ranks()).toEqual([[1, 2, 3, 4, 5], [12, 13, 14, 15, 16]]);
+    expect(await ranks(true)).toEqual([Array.from({ length: 50 }, (_, i) => i + 1)]);
+  });
+
   test("Points of 2,000: your Overall rank with both tier gaps, read from the rows at the tier lines", { timeout: 600_000 }, async () => {
     const { t, season, leagues } = await crowd(2_000, 0);
     await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.overall });

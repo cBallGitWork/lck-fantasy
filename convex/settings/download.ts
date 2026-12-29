@@ -11,12 +11,18 @@ import { teamCodesOf } from "../world/teams";
 type Codes = ReadonlyMap<Id<"teams">, string>;
 
 /** A team's code among its competition's, or its stored name for one the competition doesn't list. */
-const codeOf = async (ctx: QueryCtx, codes: Codes, team: Id<"teams">) => codes.get(team) ?? (await ctx.db.get(team))?.name ?? null;
+async function codeOf(ctx: QueryCtx, codes: Codes, team: Id<"teams">): Promise<string> {
+  const code = codes.get(team) ?? (await ctx.db.get(team))?.name;
+  if (code === undefined) throw new Error(`Team ${team} isn't stored.`);
+  return code;
+}
 
-/** Another manager, as Following names them: by their teams. */
+/** Another manager, as Following names them: by their teams. Delete account erases a follow both ways, so one whose
+ *  manager is gone is a broken store. */
 async function namedBy(ctx: QueryCtx, manager: Id<"managers">): Promise<string[]> {
   const row = await ctx.db.get(manager);
-  return row === null ? [] : (await entriesOf(ctx, row)).map((entry) => entry.teamName);
+  if (row === null) throw new Error(`Manager ${manager}, in a follow, isn't stored.`);
+  return (await entriesOf(ctx, row)).map((entry) => entry.teamName);
 }
 
 /** A league as the manager sees it in the region: its kind and what names it, and for a private one its code, first

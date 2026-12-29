@@ -527,4 +527,9 @@ describe("the listed series a week still waits for", () => {
     expect(unplayed([threeGames], [played("T1", "GEN")])).toEqual([threeGames]);
     expect(unplayed([threeGames], [{ teams: ["T1", "GEN"], score: [2, 1] }])).toEqual([]);
   });
+
+  test("one stored level in games isn't all in, though the page has it stopped at 1-1 (#1152)", () => {
+    const stoppedLevel = listed(["T1", "GEN"]);
+    expect(unplayed([stoppedLevel], [{ teams: ["T1", "GEN"], score: [1, 1] }])).toEqual([stoppedLevel]);
+  });
 });

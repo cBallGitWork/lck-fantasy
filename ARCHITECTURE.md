@@ -33,6 +33,7 @@ product's set, because it is proven on these services.
 | Convex's React client | the live queries that carry live points to the browser |
 | Convex Auth | Google and Discord sign-in inside Convex (#42); each provider opens once its keys are set on the deployment |
 | Vitest with `convex-test` | game rules test as plain functions, and Convex functions run in memory, with no deployment |
+| happy-dom | a browser page in a test, for the few that must mount a screen with its effects running, which a server render never runs (#1252); lighter than jsdom; dev only |
 | TypeScript, ESLint | strict types and lint, both in `npm run verify` |
 | Papa Parse | reads Oracle's Elixir's daily CSV, quoted fields included, with errors reported, not skipped (#36) |
 | Playwright | drives Chrome for Forge's QA panel walk tool (`scripts/qa-walk.mjs`); dev only |

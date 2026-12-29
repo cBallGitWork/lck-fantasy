@@ -68,9 +68,12 @@ test("a signed-in manager skips the chooser and goes on to the region they last 
   expect(await site.htmlAt("/", signedIn)).not.toContain("chooser__half");
 });
 
-test("the region a manager lands on: the one they last played, else the first with their team, else the site's first", async () => {
+test("the region a manager lands on: the one they last played where they have a team, else the first with their team, else the site's first", async () => {
   const { landingRegion, keptRegion, VIEW_KEYS } = await siteAt("/");
   expect(landingRegion("lec", ["lck", "lec"])).toBe("lec");
+  // A shared browser kept the LCK for another account, whose only team is in the LEC.
+  expect(landingRegion("lck", ["lec"])).toBe("lec");
+  expect(landingRegion("lec", [])).toBe("lec");
   expect(landingRegion(null, ["lec"])).toBe("lec");
   expect(landingRegion(null, ["lck", "lec"])).toBe("lck");
   expect(landingRegion(null, [])).toBe("lck");

@@ -16,7 +16,7 @@ import { settledGameweeksOf, withSettings } from "../world/gameweekSettings";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
 import { isFinalSeries, isSeriesOver } from "../world/series";
 import { teamCodesOf } from "../world/teams";
-import { deadlinePassed, gameweeksOf } from "./gameweek";
+import { deadlinePassed, gameweeksOf, latestPassed } from "./gameweek";
 import { entryWeek, seriesInGameweek } from "./pointsStore";
 import { pickSeriesPoints, scoringRulesOf, type ManagerWeek, type ScoringRules } from "./weekPoints";
 
@@ -173,7 +173,7 @@ export interface PlayingWeek {
 
 async function playingWeek(ctx: QueryCtx, season: Doc<"seasons">, at: number): Promise<PlayingWeek | null> {
   const gameweeks = await gameweeksOf(ctx, season._id);
-  const row = gameweeks.filter((one) => deadlinePassed(one.deadline, at)).at(-1) ?? gameweeks[0];
+  const row = latestPassed(gameweeks, at) ?? gameweeks[0];
   if (row === undefined) return null;
   const { bestGames } = scoringRulesOf((await withSettings(ctx, season, row)).runsUnder.settings).series;
   return { gameweek: row.number, split: row.split, rules: { bestGames } };

@@ -6,6 +6,7 @@ import { isSim, now } from "../admin/clock";
 import { teamsByCode } from "../signIn/frontDoor";
 import { lastFinal } from "./gameweek";
 import { transferWeek } from "../squads/storedWeek";
+import { stagesToLoad } from "./gameweek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -24,7 +25,7 @@ export interface BetweenSplits {
   teams: { id: Id<"teams">; code: string }[];
 }
 
-/** Null until a split's last gameweek is final, so once its last series is, and again from the next split's first final
+/** Null until a split's last gameweek is final, so once its last series is, while a stage of it has no weeks stored, and again from the next split's first final
  *  week. The break itself ends when the next transfers open: the page's clock says when, as a read here isn't run again for time passing. */
 export const betweenSplits = query({
   args: seasonArgs,
@@ -36,7 +37,7 @@ export const betweenSplits = query({
     const last = lastFinal(gameweeks);
     if (last === undefined) return null;
     const after = gameweeks.find((one) => one.number === last.number + 1);
-    if (after?.split === last.split) return null;
+    if (after?.split === last.split || stagesToLoad(season, gameweeks, last).length > 0) return null;
     const nameOf = (split: number) => season.splits.find((one) => one.number === split)?.name ?? competition.name;
     return {
       simNow: isSim() ? await now(ctx) : null,

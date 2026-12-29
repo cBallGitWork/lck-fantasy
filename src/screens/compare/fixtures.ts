@@ -45,7 +45,8 @@ export interface ComparePlayer {
   games: number;
   /** Season points, his rank and how many he is ranked among (`2nd of 10 mids`); no points or rank before his first game. */
   season: { points: number | null; rank: number | null; among: number };
-  priceM: number;
+  /** None for one never priced (#1201). */
+  priceM: number | null;
   /** His price's last move in m, up or down, if it has moved. */
   moveM?: number;
   /** None before the first deadline. */
@@ -149,7 +150,8 @@ export interface SearchRow {
   name: string;
   team: string;
   role: PersonRole;
-  priceM: number;
+  /** None for one never priced (#1201). */
+  priceM: number | null;
   /** None before his first game. */
   points: number | null;
 }

@@ -11,7 +11,7 @@ import type { Doc } from "../_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { refuse } from "../refusal";
-import { deadlinePassed, openGameweek, splitStart } from "../gameweeks/gameweek";
+import { deadlinePassed, openGameweek, splitStart, stagesToLoad } from "../gameweeks/gameweek";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { settledGameweeksOf } from "../world/gameweekSettings";
@@ -151,11 +151,12 @@ export function refuseOnMarket(sent: readonly Pick[], prices: Prices, roster: Ro
   if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
 }
 
-/** Refused unless each pick sold has his roster's team and role, or, off sale, as when the season file
- *  has dropped him, the team and role his squad holds him with: a held pick can always be sold (#1191). */
-function refuseOffSaleOut(outs: readonly Pick[], squad: Squad, roster: Roster) {
+/** Refused unless each pick sold has the team and role his squad holds him with, his team the roster's
+ *  now: a held pick can always be sold, one the season file has dropped (#1191) or given a new role
+ *  since he was bought (#1193). */
+function refuseUnheldOut(outs: readonly Pick[], squad: Squad) {
   const held = new Map(allPicks(squad).map((pick) => [pickKey(pick), pick]));
-  const [forged] = offRoster(outs, new Map([...held, ...roster]));
+  const [forged] = offRoster(outs, held);
   if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
 }
 
@@ -182,7 +183,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: 
   if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
   refuseLocked(window, at);
   refuseOnMarket(args.transfers.map((t) => t.in), prices, roster);
-  refuseOffSaleOut(args.transfers.map((t) => t.out), stored.squad, roster);
+  refuseUnheldOut(args.transfers.map((t) => t.out), stored.squad);
   const problems = transferProblems(stored.squad, args.transfers, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "transfers", problems });
   const bank = entry.bank === null || limitless ? entry.bank : bankAfterTransfers(entry.bank, args.transfers, prices, stored.buyPrices);
@@ -341,7 +342,7 @@ export async function playBuffFor(ctx: MutationCtx, saver: Saver, args: WeekArgs
  *  passed. The players on sale and their prices are the front door's list (convex/signIn/frontDoor.ts),
  *  which is for this same gameweek. With `locked`, once every deadline stored has passed it is the last
  *  gameweek's, its team locked, until its last series finishes (spec/03, Between the splits): the next
- *  split's gameweeks may not be out yet. Null then too for a manager with no team that split. */
+ *  split's gameweeks may not be out yet. Past it too while a stage of its split has no weeks stored (#1198). Null then too for a manager with no team that split. */
 export const myWeek = query({
   args: { ...seasonArgs, locked: v.optional(v.boolean()) },
   handler: async (ctx, { locked = false, ...args }) => {
@@ -358,7 +359,7 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
   const gameweeks = await settledGameweeksOf(ctx, season);
   const open = openGameweek(gameweeks, at);
   const last = gameweeks.at(-1);
-  const gameweek = open ?? (locked && last?.state !== "final" ? last : undefined);
+  const gameweek = open ?? (locked && last !== undefined && (last.state !== "final" || stagesToLoad(season, gameweeks, last).length > 0) ? last : undefined);
   if (gameweek === undefined) return null;
   const team = await storedWeek(ctx, entry._id, gameweeks, gameweek.number);
   if (open === undefined && team === null) return null;

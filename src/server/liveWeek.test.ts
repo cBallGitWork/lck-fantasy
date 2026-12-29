@@ -5,7 +5,7 @@ import type { LiveGame, WeekSeries } from "../../convex/gameweeks/liveWeek";
 import type { PlayedGame, PlayedWeekSeries } from "../../convex/gameweeks/myPoints";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { SCHEDULE } from "../testing/serverWeek";
-import { shownWeek, teamSeries, type ShownWeek } from "./liveWeek";
+import { seriesAt, shownWeek, teamSeries, type ShownWeek } from "./liveWeek";
 
 const T0 = Date.UTC(2027, 0, 13, 8);
 const BEST = 2;
@@ -117,6 +117,14 @@ describe("once its games are stored", () => {
     const all = week([{ ...stored(["T1", "GEN", "GEN"], [5, 4, 3]), endedAt: later + 2 * MS_PER_HOUR }], live, [moved]);
     expect(all.series).toMatchObject([{ id: "s1", score: [1, 2] }]);
     expect(faker(all)!.games.map(({ points }) => points)).toEqual([5, 4, 3]);
+  });
+
+  test("a link to the day a series was moved to opens its stored series, once the page's listing is dropped (#1199)", () => {
+    const friday = T0 + 2 * MS_PER_DAY;
+    const all = week([{ ...stored(["T1", "GEN", "GEN"], [5, 4, 3]), endedAt: friday + 2 * MS_PER_HOUR }], [], [listed({ startsAt: friday, over: true, wins: [2, 1] })]);
+    expect(all.toCome).toEqual([]);
+    expect(seriesAt(all, ["T1", "GEN"], friday)).toMatchObject({ id: "s1", score: [1, 2] });
+    expect(seriesAt(all, ["T1", "GEN"], T0)).toMatchObject({ id: "s1" });
   });
 
   test("the same two teams days apart are two series", () => {

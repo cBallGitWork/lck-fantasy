@@ -28,7 +28,8 @@ export interface CardFacts {
   news?: string;
   /** `field` is who his place is among: `10 mids`, `10 coaches`. Points are none before his first game. */
   season: { points: number | null; place: Place; field: string; games: number; lines: SeasonLine[] };
-  priceM: number;
+  /** None for one never priced (#1201). */
+  priceM: number | null;
   /** The last move, in m. */
   priceMove: number;
   /** None before the first deadline. */

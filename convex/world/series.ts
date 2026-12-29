@@ -1,6 +1,6 @@
 // Series from games, and when a series turns final (spec/11, Final). Oracle's Elixir has no series
 // id, so a series is a pair of teams' games from game 1 on.
-import { listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
+import { isCutShort, listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 /** Two game 1s of a pair starting closer than this are on one match day, even one past midnight. In
@@ -103,11 +103,12 @@ export function forfeitSeries(winner: string, loser: string, winnerGames: number
   return { teamIds: [winner, loser], games: [], score: [winnerGames, 0], endedAt: at };
 }
 
-/** A series as lolesports.com's league page lists it: whether it is over there, and how many of its games
- *  have been won by then. */
+/** A series as lolesports.com's league page lists it: whether it is over there, how many of its games
+ *  have been won by then, and how many games it is the best of, unset where the page leaves it out. */
 export interface PageResult {
   over: boolean;
   gamesWon: number;
+  bestOf?: number;
 }
 
 /** A stored series, and the league page's listing of it, null for one the page never listed. */
@@ -122,12 +123,13 @@ export interface StoredResult {
  *  won't load. A forfeit is, as an admin entered it. Level in games, one isn't, whatever the league page
  *  says: a row stopped on hours alone keeps the wins it was last read with (#1152). Otherwise one the page
  *  lists is once the page has it over and every game won there is stored: a 1-0 stored against 1-2 there
- *  isn't. One the page never listed (the sim's, or a season loaded from files alone) is. */
+ *  isn't, nor is one short of a win at the page's length, a 1-0 in a best of 3 on a row stopped on hours
+ *  (#1194). One the page never listed (the sim's, or a season loaded from files alone) is. */
 export function isSeriesOver({ score, forfeitAt, listed }: StoredResult): boolean {
   if (forfeitAt !== undefined) return true;
   const [one = 0, other = 0] = score;
   if (one === other) return false;
-  return listed === null || (listed.over && one + other >= listed.gamesWon);
+  return listed === null || (listed.over && one + other >= listed.gamesWon && !isCutShort(score, listed.bestOf));
 }
 
 /** Whether a series is final at `now`: over (`isSeriesOver`), and the season's `finalAfterHours` after it

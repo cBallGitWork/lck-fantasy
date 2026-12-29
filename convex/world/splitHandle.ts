@@ -5,13 +5,16 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { deadlinePassed, gameweeksOf, type SplitWeek } from "../gameweeks/gameweek";
-import { priceRowsOf } from "./season";
 
 /** The player handles a season prices in `split`, of its `gameweeks`, as each split starts from a
  *  fresh set of prices (spec/02, Price moves). */
 export async function splitHandles(ctx: QueryCtx, season: Id<"seasons">, gameweeks: readonly SplitWeek[], split: number): Promise<Set<string>> {
-  const inSplit = new Set(gameweeks.flatMap((gameweek) => (gameweek.split === split ? [gameweek.number] : [])));
-  const rows = (await priceRowsOf(ctx, season)).filter((row) => inSplit.has(row.fromGameweek));
+  const inSplit = gameweeks.flatMap((gameweek) => (gameweek.split === split ? [gameweek.number] : []));
+  if (inSplit.length === 0) return new Set();
+  const rows = await ctx.db
+    .query("prices")
+    .withIndex("by_season", (q) => q.eq("season", season).gte("fromGameweek", Math.min(...inSplit)).lte("fromGameweek", Math.max(...inSplit)))
+    .collect();
   return new Set(rows.flatMap(({ handle }) => (handle === undefined ? [] : [handle])));
 }
 

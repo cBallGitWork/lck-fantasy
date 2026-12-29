@@ -73,4 +73,4 @@ export const invites = internalQuery({
 /** The invite `account` signed up with, if any. */
 const inviteOf = (ctx: MutationCtx, account: string) => ctx.db.query("invites").withIndex("by_account", (q) => q.eq("used.account", account)).first();
 
-const inviteByCode =(ctx: MutationCtx, code: string) => ctx.db.query("invites").withIndex("by_code", (q) => q.eq("code", code)).unique();
+const inviteByCode = (ctx: MutationCtx, code: string) => ctx.db.query("invites").withIndex("by_code", (q) => q.eq("code", code)).unique();

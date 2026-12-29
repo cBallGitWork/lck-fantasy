@@ -26,7 +26,7 @@ export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "list
   const at = ({ teams, startsAt }: ScheduleSeries | (typeof listed)[number]) => ({ teams, startedAt: startsAt });
   const lists = (one: ScheduleSeries, listing: (typeof listed)[number]) => (one.listedAs === undefined ? isSame(at(one), at(listing)) : one.listedAs === listing.id);
   const stored = series.map((one): Row => ({ ...one, bestOf: lengthOf(listed.find((other) => lists(one, other))?.bestOf, one.score) }));
-  const pageOnly = listed.filter((one) => !series.some((other) => lists(other, one))).map(({ wins, over, ...one }): Row => ({ ...one, score: pageScore({ wins, over }) }));
+  const pageOnly = listed.filter((one) => !series.some((other) => lists(other, one))).map(({ wins, over, ...one }): Row => ({ ...one, score: pageScore({ wins, over, bestOf: one.bestOf }) }));
   return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
 }
 

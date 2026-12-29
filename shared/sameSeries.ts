@@ -55,8 +55,10 @@ export const listsSeries = (stored: StoredSeries & { endedAt?: number }, listed:
 export const listingFor = <Listed extends ListedSeries>(listed: readonly Listed[], stored: StoredSeries & { endedAt?: number }): Listed | undefined =>
   listed.find((one) => isSame(stored, one)) ?? listed.find((one) => listsSeries(stored, one));
 
-/** The score of a series the league page has over, which counts before its stats are stored; null until it is over, or while it is level in games. */
-export function pageScore({ wins, over }: { wins?: readonly number[]; over: boolean }): [number, number] | null {
+/** The score of a series the league page has over, which counts before its stats are stored; null until it is
+ *  over, while it is level in games, or while neither side has the wins its length needs: a row stopped on
+ *  hours at 1-0 in a best of 3 (#1194). */
+export function pageScore({ wins, over, bestOf }: { wins?: readonly number[]; over: boolean; bestOf?: number }): [number, number] | null {
   const [one, other] = wins ?? [];
-  return over && one !== undefined && other !== undefined && one !== other ? [one, other] : null;
+  return over && one !== undefined && other !== undefined && one !== other && !isCutShort([one, other], bestOf) ? [one, other] : null;
 }

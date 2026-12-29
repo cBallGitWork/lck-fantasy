@@ -89,7 +89,7 @@ export const seriesPlace = query({
     const pageRows = namedListings(onPage);
     const counted = new Set(stored.filter((one) => one.over || one.isHeld).map((one) => listingFor(pageRows, one)));
     const unstored = pageRows.flatMap((one): Played[] => {
-      const score = one.startsAt >= from && pageScore({ wins: one.wins, over: one.state === "stopped" });
+      const score = one.startsAt >= from && pageScore({ wins: one.wins, over: one.state === "stopped", bestOf: one.bestOf });
       return score && !counted.has(one) ? [{ teams: one.teams, score }] : [];
     });
     const played = [...stored.filter(({ over }) => over), ...unstored];

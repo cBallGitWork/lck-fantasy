@@ -100,7 +100,8 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     expect(listed).not.toContain("Faker");
 
     await patchGameweek(t, seasonId, 2, { deadline: Date.now() + 7 * MS_PER_DAY });
-    expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual({ rule: "offRoster", pickId: "Faker" });
+    // Only Split 2's prices count, so he isn't on sale (#1237).
+    expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual({ rule: "unpriced", pickId: "Faker" });
     await saveSplitTeam(2, swapped("Faker", bdd));
     expect((await read(1))!.squad).toEqual(SQUAD);
     // Gone, his price no longer moves.

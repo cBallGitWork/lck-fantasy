@@ -5,7 +5,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { api } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import type { SeasonFile } from "../world/season";
-import { LCK, TWO_SPLITS } from "../world/season.fixture";
+import { LCK, MADE_UP_2027, TWO_SPLITS } from "../world/season.fixture";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { SaveRefusal } from "./store";
@@ -15,9 +15,10 @@ const at = (ms: number) => new Date(ms).toISOString();
 /** data/lck's 2027 window: Split 2's transfers open 14 days before its first deadline. */
 const REOPEN_DAYS = 14;
 
-/** Split 1's last deadline gone, `lastAgo` ms ago, and Split 2's first `ahead` ms from now, then a week on. */
+/** Split 1's last deadline gone, `lastAgo` ms ago, and Split 2's first `ahead` ms from now, then a week on;
+ *  gameweek 2 priced afresh, as a new split is (spec/02, Price moves). */
 function lastDays(lastAgo: number, ahead: number, splits: [number, number] = [1, 2]): SeasonFile {
-  const data = season();
+  const data = season(MADE_UP_2027.prices[0]!.picks);
   const now = Date.now();
   return {
     ...data,

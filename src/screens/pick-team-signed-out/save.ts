@@ -11,6 +11,7 @@ import { CHECK_SQUAD, NEW_TEAM_REFUSED, notSavedTill, overAtToday, SAVE_FAILED, 
 /** What a refusal says; `zone` is the manager's, for when to try again. */
 export function refusedLine(refusal: SaveRefusal | WriteRefusal, zone: string): string {
   if (refusal.rule === "tooManyWrites") return tryAgainAt(momentIn(refusal.retryAt, zone));
+  if (refusal.rule === "transfersLocked") return notSavedTill(momentIn(refusal.opensAt, zone, { date: true, dayName: false }));
   if (refusal.rule === "signUp") {
     const over = overBudgetBy(refusal.problems);
     if (over !== null) return overAtToday(formatWon(over));

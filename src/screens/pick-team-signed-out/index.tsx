@@ -22,7 +22,7 @@ import { keptSquad } from "./keptSquad";
 import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
-import { SAVE_NOT_LIVE, WORDS } from "./words";
+import { pickingOpens, SAVE_NOT_LIVE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
 
@@ -65,13 +65,13 @@ function useGuest() {
  *  (spec/10), as both read the same open week; no budget under Limitless. */
 const newTeamRules = (rules: FrontDoorProps["rules"], { rules: { squad, raise } }: ServerWeek): FrontDoorProps["rules"] => ({ ...rules, squad, budget: raise === null ? null : rules.budget });
 
-/** The page while the players load, or with none to pick once the season's deadlines have all gone. */
-function Shut({ loading }: { loading: boolean }) {
+/** The page while the players load, or with none to pick once the season's deadlines have all gone, or till the next split's picking opens, `opens`. */
+function Shut({ loading, opens }: { loading: boolean; opens?: string }) {
   useFocusOnceLoaded();
   return (
     <PageFrame screen="pick-team-signed-out" account={null}>
       <Head />
-      {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={WORDS.shutLine} />}
+      {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={opens === undefined ? WORDS.shutLine : pickingOpens(opens)} />}
     </PageFrame>
   );
 }
@@ -135,6 +135,8 @@ function ServerFrontDoor() {
     return <FrontDoorBreak {...{ over, next }} favouriteTeams={teams.map(({ id, code }) => teamOption(id, code))} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
   }
   if (read === null) return <Shut loading={false} />;
+  // In a split's last days the next one's first week is the one still open, but nobody can pick for it till its transfers open (Craig, 29 Dec 2026).
+  if (read.opensAt !== null) return <Shut loading={false} opens={momentIn(read.opensAt, browserZone(), { date: true, dayName: false })} />;
   // The list's first sort is set from its points, so it waits for them.
   if (schedule === undefined || stats === undefined) return <Shut loading />;
 

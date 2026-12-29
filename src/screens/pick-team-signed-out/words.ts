@@ -1,6 +1,6 @@
 // The front door's words, named once. Every word a player reads on this screen lives here.
 
-import { FIGHTING, HEADS } from "../../parts";
+import { BREAK_WORDS, FIGHTING, HEADS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { LIST_WORDS, SQUAD_WORDS } from "../../rift";
 import { opensOn } from "../transfers/words";
@@ -99,6 +99,8 @@ export const NEW_TEAM_REFUSED = {
 } as const;
 /** `Not saved. Transfers open 7 Jul 8:45am.`: between the splits. */
 export const notSavedTill = (when: string) => `Not saved. ${opensOn(when)}.`;
+/** `Picking opens 15 Jul 8:45am`: under Sign-up is shut in a split's last days, before the next split's picking opens. */
+export const pickingOpens = (when: string) => `${BREAK_WORDS.pickingOpens} ${when}`;
 export const CHECK_SQUAD = "Not saved. Check your squad and try again.";
 
 /** Why the server refused Save team, by its rule (convex/signIn/store.ts). The squad stays kept, unless

@@ -3,13 +3,13 @@
 // the rest; Save team is offered once all nine are picked, within the team cap and the budget.
 import { autoFill, NoLegalFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
-import { allPicks, pickKey, picksPerTeam, squadProblems, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
+import { allPicks, pickKey, picksPerTeam, PLAYER_ROLES, squadProblems, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import type { FrontDoorPick } from "../../../convex/signIn/frontDoor";
 import { formatWon, teamFull } from "../../parts";
 import { headsById } from "../../server/card";
 import { pageId } from "../../server/week";
-import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
+import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, riftMins, roleShort, roleShortfall, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
 import { WORDS, toPick } from "./words";
 
 /** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. Points
@@ -109,20 +109,33 @@ export const unpicked = (squad: Squad, players: readonly GuestPlayer[]) => playe
 
 export type Picked = { squad: Squad; news: string } | { refused: string };
 
+const emptyIn = (squad: Squad, settings: SquadSettings, slot: StarterSlot) => settings.starterSlots[slot] - squad.starters.filter((s) => s.slot === slot).length;
+
+/** Why the squad can no longer reach a role's minimum (spec/01, The squad), or nothing: each empty role slot
+ *  will hold its own role, so a role still short needs more than the empty Flex and bench places can take. */
+function roleBlock(squad: Squad, settings: SquadSettings): string | undefined {
+  const mins = riftMins(settings.minPerRole);
+  const coming = PLAYER_ROLES.flatMap((role) => Array<PersonRole>(Math.max(0, emptyIn(squad, settings, role))).fill(RIFT_SLOT_OF[role]));
+  const short = roleShortfall([...allPicks(squad).map((pick) => RIFT_SLOT_OF[pick.role]), ...coming], mins);
+  const open = emptyIn(squad, settings, "flex") + settings.benchSize - squad.bench.length;
+  return short.first && short.total > open ? roleShort(short.first, mins[short.first]) : undefined;
+}
+
 /** A `+`: the player goes to his role's slot, else the Flex, else the bench; refused, saying why,
- *  past the team cap or with no place he fits (front door picture: as Transfers). */
+ *  past the team cap, with no place he fits, or where a role could then never reach its minimum (front door picture: as Transfers). */
 export function add(squad: Squad, player: GuestPlayer, settings: SquadSettings): Picked {
   const pick = pickOf(player);
   const cap = settings.teamCap;
   if (cap !== null && (picksPerTeam(allPicks(squad)).get(pick.teamId) ?? 0) >= cap) return { refused: teamFull(cap, pick.teamId) };
-  const filled = (slot: StarterSlot) => squad.starters.filter((s) => s.slot === slot).length >= settings.starterSlots[slot];
-  const news = `${player.name} ${WORDS.added}`;
-  if (pick.role === "coach") {
-    return filled("coach") ? { refused: WORDS.oneCoach } : { squad: { ...squad, starters: [...squad.starters, { slot: "coach", pick }] }, news };
-  }
+  const filled = (slot: StarterSlot) => emptyIn(squad, settings, slot) <= 0;
+  const into = (next: Squad): Picked => {
+    const why = roleBlock(next, settings);
+    return why ? { refused: why } : { squad: next, news: `${player.name} ${WORDS.added}` };
+  };
+  if (pick.role === "coach") return filled("coach") ? { refused: WORDS.oneCoach } : into({ ...squad, starters: [...squad.starters, { slot: "coach", pick }] });
   const slot = [pick.role as PlayerRole, "flex" as const].find((s) => !filled(s));
-  if (slot) return { squad: { ...squad, starters: [...squad.starters, { slot, pick }] }, news };
-  if (squad.bench.length < settings.benchSize) return { squad: { ...squad, bench: [...squad.bench, pick] }, news };
+  if (slot) return into({ ...squad, starters: [...squad.starters, { slot, pick }] });
+  if (squad.bench.length < settings.benchSize) return into({ ...squad, bench: [...squad.bench, pick] });
   return { refused: WORDS.noRoom };
 }
 
@@ -164,6 +177,8 @@ export function mostFromATeam(squad: Squad): { team: string | null; most: number
 export function saveBlock(squad: Squad, players: readonly GuestPlayer[], rules: FrontDoorRules): string | undefined {
   const overCap = squadProblems(squad, rules.squad).find((problem) => problem.rule === "overTeamCap");
   if (overCap) return teamFull(overCap.cap, overCap.teamId);
+  const roleShortNow = roleBlock(squad, rules.squad);
+  if (roleShortNow) return roleShortNow;
   const left = leftToPick(squad, rules.squad);
   if (left > 0) return toPick(left);
   const [over] = budgetProblems(squad, pricesOf(players), rules.budget);

@@ -35,6 +35,9 @@ export const ROLE_PLURAL: Record<PersonRole, string> = {
   coach: "Coaches",
 };
 
+/** Why a pick would leave a role under the season's minimum: `You'd have no Top` with a minimum of one, `Min 2 Mids` past it (spec/01, The squad). */
+export const roleShort = (role: RoleKey, min: number) => (min === 1 ? `You'd have no ${ROLE_NAME[role]}` : `Min ${min} ${ROLE_PLURAL[role]}`);
+
 /** `10 mids`: who a season rank is among. */
 export const rankedAmong = (n: number, role: PersonRole) => `${n} ${ROLE_PLURAL[role].toLowerCase()}`;
 

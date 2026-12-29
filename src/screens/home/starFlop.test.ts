@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import { defaultStream, STREAMS, withLive, type Stream } from "../../fixtures/streams";
 import { HOME_IDLE, WEEK3_FIELD } from "./fixtures";
 import { starAndFlop, type WeekPlayer } from "./starFlop";
-import { VIEW_KEYS } from "../../parts";
+import { REGION_KEY } from "../../../shared/region";
+import { streamKeyOf } from "../../parts";
 import { keptStorage } from "../../testing/storage";
 import { keepStream, keptStream, streamToPlay } from "./stream";
 
@@ -95,6 +96,28 @@ describe("the stream that plays as a series starts (spec/12, Live)", () => {
     expect(keptStream(STREAMS, storage)).toBe("lck-en-twitch");
     keepStream("lck-ko-youtube", storage);
     expect(keptStream(STREAMS, storage)).toBe("lck-ko-youtube");
-    expect(keptStream(STREAMS, keptStorage({ [VIEW_KEYS.stream]: "retired" }))).toBe("lck-en-twitch");
+    expect(keptStream(STREAMS, keptStorage({ [streamKeyOf(REGION_KEY)]: "retired" }))).toBe("lck-en-twitch");
+  });
+
+  test("each region keeps its own pick: one in the LCK and one in the LEC are both still there (spec/12, Live)", () => {
+    const storage = keptStorage();
+    const lck = withLive(
+      [
+        { id: "lck-en-twitch", name: "LCK", language: "English", lang: "en", platform: "Twitch", channel: "lck", official: true },
+        { id: "lck-ko-youtube", name: "LCK", language: "한국어", lang: "ko", platform: "YouTube", channel: "UC2", official: true },
+      ],
+      true,
+    );
+    const lec = withLive(
+      [
+        { id: "lec-en-twitch", name: "LEC", language: "English", lang: "en", platform: "Twitch", channel: "lec", official: true },
+        { id: "caedrel", name: "Caedrel", language: "English", lang: "en", platform: "Twitch", channel: "caedrel", official: false },
+      ],
+      true,
+    );
+    keepStream("lck-ko-youtube", storage, "lck");
+    keepStream("caedrel", storage, "lec");
+    expect(keptStream(lck, storage, "lck")).toBe("lck-ko-youtube");
+    expect(keptStream(lec, storage, "lec")).toBe("caedrel");
   });
 });

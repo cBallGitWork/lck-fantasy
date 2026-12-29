@@ -81,7 +81,7 @@ export { browserZone, IN_A_LINE, knownZones, countdownFigures, countdownFiguresI
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
-export { browserStorage, rememberedView, rememberView, VIEW_KEYS } from "./util/rememberedView";
+export { browserStorage, rememberedView, rememberView, streamKeyOf, VIEW_KEYS } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
 export { QuietKey, QuietMark } from "./controls/QuietKey";
 export { Backdrop } from "./frame/Backdrop";

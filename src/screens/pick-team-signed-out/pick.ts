@@ -175,6 +175,10 @@ export function mostFromATeam(squad: Squad): { team: string | null; most: number
   return { team, most };
 }
 
+/** Whether the nine fitted as he landed back from Save team's sign-in: settled on the first draw signing up, then kept,
+ *  so a squad fixed later waits for Save team (spec/09: sign-up is asked on Save, once the squad is valid). Null until he lands. */
+export const fittedOnLanding = (fitted: boolean | null, signingUp: boolean, fits: boolean): boolean | null => fitted ?? (signingUp ? fits : null);
+
 /** Why Save team is off, for the bar: `Max 2 from T1` once a kept player's move put it over the cap, places
  *  still empty or not (spec/01, The coach; Craig, 23 Dec 2026), `5 to pick`, or `0.3m over` after the money sign (spec/09); none when it can save. */
 export function saveBlock(squad: Squad, players: readonly GuestPlayer[], rules: FrontDoorRules): string | undefined {

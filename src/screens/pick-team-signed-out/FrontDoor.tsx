@@ -37,6 +37,7 @@ import {
   bankOf,
   EMPTY_SQUAD,
   filterFor,
+  fittedOnLanding,
   holders,
   leftToPick,
   listKey,
@@ -221,6 +222,8 @@ export function FrontDoor(props: FrontDoorProps) {
   const [refused, setRefused] = useState<{ key: string; text: string } | null>(null);
   /** The sheet opened or closed here; null until one is, as Save team's step 2 opens by itself back from its sign-in. */
   const [opened, setStep] = useState<Sheet | null>(props.initialStep ?? (!discordUnfinished(signIn) ? null : leftToPick(squad, rules.squad) === 0 ? 1 : "logIn"));
+  /** Whether the nine fitted the moment he landed back signing up; null until he does. */
+  const [fitted, setFitted] = useState<boolean | null>(null);
   const [answers, setAnswers] = useState<SignUpAnswers>({
     teamName: "",
     favouriteTeam: props.favouriteTeams.find((team) => team.value === props.initialFavourite)?.value ?? null,
@@ -289,7 +292,10 @@ export function FrontDoor(props: FrontDoorProps) {
   const left = leftToPick(squad, rules.squad);
   const bank = bankOf(squad, players, rules.budget);
   const block = saveBlock(squad, players, rules);
-  const step = opened ?? (props.signingUp && block === undefined ? (secondTeam ? "second" : 2) : 0);
+  // Back from Save team's sign-in, step 2 opens by itself only if the nine fitted as he landed; else Save team opens it (spec/09).
+  const fits = fittedOnLanding(fitted, props.signingUp === true, block === undefined);
+  if (fits !== fitted) setFitted(fits);
+  const step = opened ?? (fits === true && block === undefined ? (secondTeam ? "second" : 2) : 0);
   const cap = mostFromATeam(squad);
   const busy = joined || (newTeam !== undefined && saving);
   // All nine in and still not a team to save, as over the budget: a warning, under the money or in a phone's bar.

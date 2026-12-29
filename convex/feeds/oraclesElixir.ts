@@ -210,6 +210,9 @@ function flag(row: OeRow, column: string): boolean {
 /** The start of the game a row is of, in ms since the epoch. */
 export const rowStart = (row: OeRow): number => utc(text(row, "date"));
 
+/** An instant as the file writes a row's `date`, in UTC: `2026-04-27 10:19:42`. */
+export const oeDate = (at: number): string => new Date(at).toISOString().slice(0, 19).replace("T", " ");
+
 function utc(date: string): number {
   const ms = Date.parse(`${date.replace(" ", "T")}Z`);
   if (Number.isNaN(ms)) throw new Error(`Unreadable date "${date}".`);

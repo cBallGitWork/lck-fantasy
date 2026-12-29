@@ -22,6 +22,8 @@ import type * as admin_seasonCheck from "../admin/seasonCheck.js";
 import type * as admin_seasonReport from "../admin/seasonReport.js";
 import type * as admin_sim from "../admin/sim.js";
 import type * as admin_simLoad from "../admin/simLoad.js";
+import type * as admin_simTrouble from "../admin/simTrouble.js";
+import type * as admin_simTroubleTables from "../admin/simTroubleTables.js";
 import type * as admin_spark from "../admin/spark.js";
 import type * as admin_teamNames from "../admin/teamNames.js";
 import type * as admin_testManagerDeadline from "../admin/testManagerDeadline.js";
@@ -174,6 +176,8 @@ declare const fullApi: ApiFromModules<{
   "admin/seasonReport": typeof admin_seasonReport;
   "admin/sim": typeof admin_sim;
   "admin/simLoad": typeof admin_simLoad;
+  "admin/simTrouble": typeof admin_simTrouble;
+  "admin/simTroubleTables": typeof admin_simTroubleTables;
   "admin/spark": typeof admin_spark;
   "admin/teamNames": typeof admin_teamNames;
   "admin/testManagerDeadline": typeof admin_testManagerDeadline;

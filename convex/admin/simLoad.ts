@@ -1,7 +1,7 @@
 // What loads a season into a deployment, as a list of steps: the 2026 sim's, and a real one's (#893).
 // The sim's snapshot (#624): the season, Oracle's Elixir's rows a match day at a time, each game's Leaguepedia
-// page, the clock set just before gameweek 1's deadline, and an alert for any game no series holds, dated by
-// that clock. One list of steps for each, run by its script in scripts/ and in memory by its test, so both
+// page, as the run's feed trouble first sends them, that trouble for its presses to throw (simTrouble.ts), the
+// clock set just before gameweek 1's deadline, and an alert for any game no series holds, dated by that clock. One list of steps for each, run by its script in scripts/ and in memory by its test, so both
 // load it the same way. The data files stay out of convex/: the caller reads them and passes them in.
 import type { FunctionReference } from "convex/server";
 import { internal } from "../_generated/api";
@@ -11,6 +11,7 @@ import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { addTo } from "../../shared/addTo";
 import type { SeasonFile } from "../world/season";
 import { runStart } from "./clock";
+import { withTrouble } from "./simTrouble";
 
 /** One internal mutation to run, with its arguments and what it loads, for the script's progress. */
 export type LoadStep = { label: string; fn: FunctionReference<"mutation", "internal">; args: Record<string, unknown> };
@@ -19,11 +20,17 @@ export type LoadStep = { label: string; fn: FunctionReference<"mutation", "inter
  *  key, in order. Throws on a sim game with no page, so a short snapshot is never loaded silently. */
 export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, unknown>): LoadStep[] {
   const played = simRows(SIM_PLAN, rows);
+  for (const { gameId } of oeGames(played, SIM_PLAN.league)) {
+    const key = leaguepediaGameKey(gameId);
+    if (!pages.has(key)) throw new Error(`No Leaguepedia page ${key} in the snapshot.`);
+  }
+  // The file and pages as the run's feed trouble first sends them (simTrouble.ts).
+  const sent = withTrouble(SIM_PLAN.feedTrouble, played, pages);
   const days = new Map<string, OeRow[]>();
-  for (const row of played) {
+  for (const row of sent.rows) {
     addTo(days, row.date!.slice(0, 10), row);
   }
-  const games = oeGames(played, SIM_PLAN.league);
+  const games = oeGames(sent.rows, SIM_PLAN.league).filter(({ gameId }) => sent.pages.has(leaguepediaGameKey(gameId)));
   return [
     { label: "season", fn: internal.world.simSeason.loadSimSeason, args: {} },
     ...[...days].map(([day, dayRows]) => ({
@@ -33,9 +40,9 @@ export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, 
     })),
     ...games.map(({ gameId }) => {
       const key = leaguepediaGameKey(gameId);
-      if (!pages.has(key)) throw new Error(`No Leaguepedia page ${key} in the snapshot.`);
-      return { label: `Leaguepedia ${key}`, fn: internal.feeds.load.loadLeaguepedia, args: { gameId, key, payload: pages.get(key), league: SIM_PLAN.league } };
+      return { label: `Leaguepedia ${key}`, fn: internal.feeds.load.loadLeaguepedia, args: { gameId, key, payload: sent.pages.get(key), league: SIM_PLAN.league } };
     }),
+    { label: "feed trouble", fn: internal.admin.simTrouble.storeTroubles, args: { troubles: sent.troubles } },
     { label: "clock", fn: internal.admin.clock.startSimClock, args: { at: runStart(LCK_2026_SIM.gameweeks.map((gameweek) => Date.parse(gameweek.deadline))) } },
     { label: "games in no series", fn: internal.feeds.settled.alertUnplacedGames, args: { competition: SIM_PLAN.league, year: SIM_PLAN.year } },
   ];

@@ -10,10 +10,10 @@ import type { Pick } from "../squads/squad";
 import { isKnockout } from "../squads/weekRules";
 import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
 import { isSeriesOver } from "../world/series";
-import { isSame, pageScore } from "../../shared/sameSeries";
+import { listingFor, pageScore } from "../../shared/sameSeries";
 import { nationalityOf, teamCodesOf } from "../world/teams";
 import { gameweeksOf, openGameweek } from "./gameweek";
-import { listedOf, listingOf } from "./listedSeries";
+import { listedOf, listingOf, namedListings } from "./listedSeries";
 
 /** A stage of the season, or a whole split where its season has none yet, and its first deadline. */
 export interface ScheduleStage {
@@ -29,10 +29,12 @@ export interface ScheduleSeries {
   startsAt: number;
   teams: [string, string];
   score: [number, number] | null;
+  /** A stored one's listing on the league page, by its match id, though on a later day it was played over or moved to (#1171). */
+  listedAs?: string;
 }
 
 /** A series as lolesports.com's league page lists it, its two teams known. */
-export interface ListedSeries extends Omit<ScheduleSeries, "score"> {
+export interface ListedSeries extends Omit<ScheduleSeries, "score" | "listedAs"> {
   wins?: number[];
   bestOf?: number;
   over: boolean;
@@ -81,6 +83,7 @@ export const seasonSchedule = query({
     const held = await replayingSeries(ctx);
     const onPage = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season._id).gte("startsAt", from)).collect();
     const pageResults = onPage.map(listedOf);
+    const pageRows = namedListings(onPage);
     const rows = await ctx.db.query("series").withIndex("by_startedAt", (q) => q.gte("startedAt", from)).collect();
     const series = rows.flatMap((row): ScheduleSeries[] => {
       const [first, second] = row.teams.map((team) => codes.get(team));
@@ -91,11 +94,12 @@ export const seasonSchedule = query({
       const over = row.endedAt <= at && !isHeld && isSeriesOver({ ...row, listed: listingOf(pageResults, { teams: [first, second], startedAt: startsAt, endedAt: row.endedAt, score: row.score }) });
       // One the league page has over counts at once with the page's score, though its stats aren't all stored yet,
       // as on the Series page, once it has started; a sim replay still being played stays hidden.
-      const page = isHeld ? undefined : onPage.find((one) => one.teams && one.startsAt <= at && isSame({ teams: one.teams, startedAt: one.startsAt }, { teams: [first, second], startedAt: startsAt }));
+      const listing = listingFor(pageRows, { teams: [first, second], startedAt: startsAt, endedAt: row.endedAt, score: row.score });
+      const page = isHeld || !listing || listing.startsAt > at ? undefined : listing;
       // The page's wins, in its own teams' order, turned to the stored one.
       const wins = page?.teams?.[0] === first ? page.wins : page?.wins && [...page.wins].reverse();
       const score = over ? (row.score as [number, number]) : pageScore({ wins, over: page?.state === "stopped", bestOf: page?.bestOf });
-      return [{ id: row._id, gameweek: week.number, startsAt, teams: [first, second], score }];
+      return [{ id: row._id, gameweek: week.number, startsAt, teams: [first, second], score, ...(listing && { listedAs: listing.matchId }) }];
     });
     const listed = onPage.flatMap(({ matchId, teams, startsAt, wins, bestOf, state }): ListedSeries[] => {
       const [first, second] = teams ?? [];

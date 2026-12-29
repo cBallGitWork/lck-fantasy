@@ -27,6 +27,9 @@ export const listedOf = ({ teams, startsAt, bestOf, state, wins = [] }: Doc<"sch
   gamesWon: sum(wins),
 });
 
+/** The league page's rows with both teams known, each with its start as `listingFor` reads it. */
+export const namedListings = (rows: readonly Doc<"scheduledSeries">[]) => rows.flatMap((one) => (one.teams ? [{ ...one, teams: one.teams, startedAt: one.startsAt }] : []));
+
 /** The series the league page lists in a season, by their scheduled starts from `from` up to `until`. */
 async function listedBetween(ctx: QueryCtx, season: Id<"seasons">, from: number, until: number): Promise<ListedInWeek[]> {
   const rows = await ctx.db

@@ -7,6 +7,7 @@ import { clearEntry } from "../admin/wipe";
 import { clearFollowing, followsOf } from "../following/page";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { myLeague } from "../leagues/page";
+import { freeInvite } from "../signIn/invites";
 import { keepTablesSoon, leagueOf, membersOf, membershipsOf } from "../leagues/rows";
 import { entriesOf } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
@@ -93,7 +94,7 @@ export async function eraseEntry(ctx: MutationCtx, entry: Doc<"entries">): Promi
   for (const league of kept) await keepTablesSoon(ctx, league);
 }
 
-/** The whole account erased: every team, then the person's follows, blocks and cheers, write limits, manager and
+/** The whole account erased: every team, then the person's follows, blocks and cheers, write limits, invite, manager and
  *  sign-in (Convex Auth's user, its accounts, sessions and their tokens), so it is signed out everywhere. An account
  *  that never saved a team has no manager, and loses its limits and sign-in alone (#1170). */
 export async function eraseAccount(ctx: MutationCtx, account: string, manager: Doc<"managers"> | null): Promise<void> {
@@ -107,6 +108,7 @@ export async function eraseAccount(ctx: MutationCtx, account: string, manager: D
     ...(await ctx.db.query("wrongCodes").withIndex("by_account", (q) => q.eq("account", account)).collect()),
   ];
   for (const { _id } of rows) await ctx.db.delete(_id);
+  await freeInvite(ctx, account);
   const user = ctx.db.normalizeId("users", account);
   if (user === null) return;
   for (const way of await ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", user)).collect()) {

@@ -82,6 +82,16 @@ describe("the reads as the page's shapes", () => {
     expect(rows.map(({ id, score, bestOf }) => [id, score, bestOf])).toEqual([["a", [2, 0], 5], ["m2", [0, 2], 3], ["m3", null, 3]]);
   });
 
+  test("a series moved to a later day is one row on its stored start, counted once in the table (#1199)", () => {
+    const friday = WED + 2 * MS_PER_DAY;
+    const rows = rowsOf({
+      series: [{ ...row("s", 1, WED, ["T1", "GEN"], [1, 2]), listedAs: "m1" }],
+      listed: [{ id: "m1", gameweek: 1, startsAt: friday, teams: ["T1", "GEN"], wins: [1, 2], bestOf: 3, over: true }],
+    });
+    expect(rows.map(({ id, startsAt, score, bestOf }) => [id, startsAt, score, bestOf])).toEqual([["s", WED, [1, 2], 3]]);
+    expect(standingsOf(rows).map(({ team, won, lost, setsWon, setsLost }) => [team, won, lost, setsWon, setsLost])).toEqual([["GEN", 1, 0, 2, 1], ["T1", 0, 1, 1, 2]]);
+  });
+
   test("a week's length shows only where its series agree, and its days as a range", () => {
     const five = { ...SERIES[1]!, score: [2, 3] as [number, number] };
     expect(hub({ series: [SERIES[0]!, five] }).stages[0]!.results[0]).not.toHaveProperty("bestOf");

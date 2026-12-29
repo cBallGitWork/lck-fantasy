@@ -81,6 +81,21 @@ describe("a series' link", () => {
     expect(await placeOf(t, "over")).toMatchObject({ teams: ["T1", "GEN"], records: [[1, 0], [0, 1]] });
   });
 
+  test("a series the league page moved to a later day counts once, and the later day's link opens it (#1199)", async () => {
+    const { t, season, series } = await world();
+    const friday = START + 48 * MS_PER_HOUR;
+    await t.run(async (ctx) => {
+      const { score, endedAt } = (await ctx.db.get(series))!;
+      await ctx.db.patch(series, { endedAt: Math.max(endedAt, friday + 2 * MS_PER_HOUR) });
+      // BRION lost it: the page's wins in its own teams' order.
+      const wins = [Math.min(...score), Math.max(...score)];
+      await ctx.db.insert("scheduledSeries", { season, matchId: "m1", teams: ["BRO", "KRX"], startsAt: friday, wins, bestOf: 3, games: [], started: [], state: "stopped" });
+    });
+    const records = (place: Awaited<ReturnType<typeof placeOf>>) => Object.fromEntries(place!.teams.map((team, i) => [team, place!.records[i]]));
+    expect(records(await placeOf(t, series))).toEqual({ BRO: [0, 1], KRX: [1, 0] });
+    expect(records(await placeOf(t, "m1"))).toEqual({ BRO: [0, 1], KRX: [1, 0] });
+  });
+
   test("on the sim, one its clock hasn't reached is in no record yet", async () => {
     const { t } = await world();
     vi.stubEnv(SIM_SETTING, "true");

@@ -5,6 +5,8 @@ import { regionAt, siteFrom } from "../../shared/region";
 import { ROUTES } from "../testing/routes";
 
 const BOTH = siteFrom("lck,lec", "");
+/** A test that loads and draws every page: about 1.5 s alone, past vitest's 5 s on a loaded CI runner (#1369). */
+const EVERY_PAGE_MS = 30_000;
 
 beforeEach(() => void vi.resetModules());
 afterEach(() => void vi.unstubAllGlobals());
@@ -170,7 +172,7 @@ test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (s
   expect(await site.htmlAt("/lec/help")).toContain("real LEC players, from Europe&#x27;s League of Legends league");
   const { joinedCheer } = await import("../screens/pick-team-signed-out/words");
   expect(joinedCheer("Baron Steal EU ")).toBe("Baron Steal EU is in. FIGHTING!");
-});
+}, EVERY_PAGE_MS);
 
 test("in the LEC a team's full name is the LEC's: Series, the sign-up sheet and Settings name Fnatic, never a code or an LCK team", async () => {
   const site = await siteAt("/lec/settings", "lck,lec");

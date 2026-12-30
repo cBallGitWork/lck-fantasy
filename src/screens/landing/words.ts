@@ -3,6 +3,7 @@
 import { HEADS, LEAGUE_NAME } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import type { RegionKey } from "../../../shared/region";
+import { WORDS as FRONT_DOOR_WORDS } from "../pick-team-signed-out/words";
 
 /** The region's league as the sentence names it. */
 const LEAGUE_OF: Record<RegionKey, string> = { lck: "Korea’s LCK", lec: "Europe’s LEC" };
@@ -27,6 +28,8 @@ export const WORDS = {
   overall: LEAGUE_NAME.overall,
   fullRules: "Full rules",
   nextDeadline: "Next deadline",
+  /** In the key's place, over why (#1224): the front door's words. */
+  shut: FRONT_DOOR_WORDS.shut,
 } as const;
 
 /** `Run your own LCK team`. */

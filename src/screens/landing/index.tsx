@@ -7,11 +7,12 @@ import { useBetweenSplits } from "../../server/betweenSplits";
 import { useClock } from "../../server/useClock";
 import { WEEK } from "../pick-team-signed-out/fixtures";
 import { useLogIn } from "../pick-team-signed-out/useLogIn";
+import { SHUT_LINE } from "../pick-team-signed-out/words";
 import { Landing, type LandingProps } from "./Landing";
 
 type Shown = Omit<LandingProps, "onLogIn">;
 
-const PICKING: Shown = { deadline: WEEK.deadline, between: null };
+const PICKING: Shown = { deadline: WEEK.deadline, between: null, shut: null };
 
 /** The pictures' states with no server, each opened at Home's address by `?state=` in dev (src/app/devStates.ts). */
 const DEV: Record<string, Shown> = {
@@ -39,8 +40,10 @@ function ServerLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {
   const zone = browserZone();
   const between = useBetweenSplits(zone) ?? null;
   const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
+  // Why sign-up is shut, once nothing is left to pick for: the key goes only then, never while either read loads (#1224).
+  const shut = useQuery(api.signIn.frontDoor.signUpShut, REGION_SEASON);
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, useClock(read?.simNow ?? null));
-  return <Landing between={between} deadline={read ? { local: momentIn(read.deadline, zone), countdown: due.countdown } : null} onLogIn={onLogIn} />;
+  return <Landing between={between} shut={read === null && shut ? SHUT_LINE[shut] : null} deadline={read ? { local: momentIn(read.deadline, zone), countdown: due.countdown } : null} onLogIn={onLogIn} />;
 }
 
 function MadeUpLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {

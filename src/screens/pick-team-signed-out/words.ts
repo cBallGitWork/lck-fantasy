@@ -1,5 +1,6 @@
 // The front door's words, named once. Every word a player reads on this screen lives here.
 
+import type { SignUpShut } from "../../../convex/signIn/frontDoor";
 import { BREAK_WORDS, FIGHTING, HEADS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { LIST_WORDS, SQUAD_WORDS } from "../../rift";
@@ -38,9 +39,8 @@ export const WORDS = {
   pickATeam: "Pick a team",
   /** While the server's players are on their way. */
   loading: "Loading players",
-  /** Once every deadline this season has passed, or before the season is loaded. */
+  /** Once every stored deadline has passed, or before the season is loaded. */
   shut: "Sign-up is shut",
-  shutLine: "It opens again before the next season.",
   noPassword: "No password is stored.",
   yourTeam: "Your team",
   teamName: "Team name",
@@ -101,7 +101,13 @@ export const NEW_TEAM_REFUSED = {
 export const notSavedTill = (when: string) => `Not saved. ${opensOn(when)}.`;
 /** `Picking opens 15 Jul 8:45am`: under Sign-up is shut in a split's last days, before the next split's picking opens. */
 export const pickingOpens = (when: string) => `${BREAK_WORDS.pickingOpens} ${when}`;
-export const CHECK_SQUAD = "Not saved. Check your squad and try again.";
+/** Under Sign-up is shut, by why it is (convex/signIn/frontDoor.ts, `SignUpShut`; #1224): weeks still to come, a split or a
+ *  stage's, or the season over. The landing page says it too, in its key's place. */
+export const SHUT_LINE: Record<SignUpShut, string> = {
+  weeks: "It opens again once the next weeks are added.",
+  season: "It opens again before the next season.",
+};
+export const CHECK_SQUAD ="Not saved. Check your squad and try again.";
 
 /** Why the server refused Save team, by its rule (convex/signIn/store.ts). The squad stays kept, unless
  *  the account already has a team: then the page takes it to Pick Team (spec/09, Signing in again). */

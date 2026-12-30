@@ -22,7 +22,7 @@ import { keptSquad } from "./keptSquad";
 import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
-import { pickingOpens, SAVE_NOT_LIVE, WORDS } from "./words";
+import { pickingOpens, SAVE_NOT_LIVE, SHUT_LINE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
 
@@ -59,13 +59,13 @@ function useGuest() {
  *  (spec/10), as both read the same open week; no budget under Limitless. */
 const newTeamRules = (rules: FrontDoorProps["rules"], { rules: { squad, raise } }: ServerWeek): FrontDoorProps["rules"] => ({ ...rules, squad, budget: raise === null ? null : rules.budget });
 
-/** The page while the players load, or with none to pick once the season's deadlines have all gone, or till the next split's picking opens, `opens`. */
-function Shut({ loading, opens }: { loading: boolean; opens?: string }) {
+/** The page while the players load, or with none to pick, its `line` saying till when: more weeks, the next season, or the next split's picking opening. */
+function Shut({ loading, line }: { loading: boolean; line?: string }) {
   useFocusOnceLoaded();
   return (
     <PageFrame screen="pick-team-signed-out" account={null}>
       <Head />
-      {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={opens === undefined ? WORDS.shutLine : pickingOpens(opens)} />}
+      {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={line} />}
     </PageFrame>
   );
 }
@@ -95,6 +95,8 @@ function ServerFrontDoor() {
   const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // Once Save team is pressed, the account's new team is the cheer's to announce, not hasTeam's.
   const [saving, setSaving] = useState(false);
+  // With every stored deadline gone: whether more weeks are still to come, or the season is over (#1224).
+  const shut = useQuery(api.signIn.frontDoor.signUpShut, read === null ? REGION_SEASON : "skip");
   const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, read ? { ...REGION_SEASON, gameweek: read.gameweek } : "skip");
   const hasTeam = useQuery(api.signIn.store.hasTeam, guest.signIn.signedIn && !saving ? REGION_SEASON : "skip");
   const saveNewTeam = useMutation(api.signIn.store.saveNewTeam);
@@ -131,9 +133,9 @@ function ServerFrontDoor() {
     const { over, next, teams } = between;
     return <FrontDoorBreak {...{ over, next }} favouriteTeams={teams.map(({ id, code }) => teamOption(id, code))} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
   }
-  if (read === null) return <Shut loading={false} />;
+  if (read === null) return shut ? <Shut loading={false} line={SHUT_LINE[shut]} /> : <Shut loading />;
   // In a split's last days the next one's first week is the one still open, but nobody can pick for it till its transfers open (Craig, 29 Dec 2026).
-  if (shutTill !== null) return <Shut loading={false} opens={momentIn(shutTill, browserZone(), IN_A_LINE)} />;
+  if (shutTill !== null) return <Shut loading={false} line={pickingOpens(momentIn(shutTill, browserZone(), IN_A_LINE))} />;
   // The list's first sort is set from its points, so it waits for them.
   if (schedule === undefined || stats === undefined) return <Shut loading />;
 

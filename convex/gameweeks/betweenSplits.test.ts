@@ -10,10 +10,10 @@ const FIRST_DEADLINE = Date.parse("2027-07-21T07:45:00Z");
 
 /** `world` with its gameweeks up to `final` final, and those from `opens` on in Split 2; none past `opens` where its dates aren't out.
  *  With `stagesStored`, only the stages with weeks stored are left, so Split 1 has none still to load. */
-async function broken({ final, opens, dated = true, stagesStored = false }: { final: number; opens: number; dated?: boolean; stagesStored?: boolean }) {
+async function broken({ final, opens, dated = true, stagesStored = false, closedTest = false }: { final: number; opens: number; dated?: boolean; stagesStored?: boolean; closedTest?: boolean }) {
   const { t, season } = await world();
   await t.run(async (ctx) => {
-    await ctx.db.patch(season, { splits: [{ number: 1, name: "Split 1" }, { number: 2, name: "Split 2" }] });
+    await ctx.db.patch(season, { splits: [{ number: 1, name: "Split 1", ...(closedTest && { closedTest }) }, { number: 2, name: "Split 2" }] });
     for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) {
       if (row.number >= opens && !dated) await ctx.db.delete(row._id);
       else await ctx.db.patch(row._id, { state: row.number <= final ? "final" : "toCome", ...(row.number >= opens && { split: 2, deadline: FIRST_DEADLINE + (row.number - opens) * 7 * MS_PER_DAY }) });
@@ -28,6 +28,10 @@ describe("the break between two splits", () => {
     const read = await broken({ final: 2, opens: 3 });
     expect(read).toMatchObject({ simNow: null, split: 1, name: "Split 1", gameweek: 2, next: { split: 2, name: "Split 2", deadline: FIRST_DEADLINE, opensAt: FIRST_DEADLINE - 14 * MS_PER_DAY } });
     expect(read!.teams.map(({ code }) => code)).toContain("T1");
+  });
+
+  test("none after a closed test: the next split starts the season, open from launch (#1214)", async () => {
+    expect(await broken({ final: 2, opens: 3, closedTest: true })).toBeNull();
   });
 
   test("not while the split's last gameweek is still being played, nor part-way through a split", async () => {

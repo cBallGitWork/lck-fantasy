@@ -150,7 +150,9 @@ describe("the sim's clock (#398)", () => {
       const season = (await ctx.db.query("seasons").first())!;
       const { settings } = season;
       const second = (await ctx.db.query("gameweeks").collect()).find((gameweek) => gameweek.number === 2)!;
-      await ctx.db.patch(season._id, { settings: { ...settings, transfers: { ...settings.transfers, reopenDays: 6 } } });
+      // Split 1 played in full, not a closed test, whose next split would open from launch (#1214).
+      const splits = season.splits.map((split) => ({ ...split, closedTest: false }));
+      await ctx.db.patch(season._id, { splits, settings: { ...settings, transfers: { ...settings.transfers, reopenDays: 6 } } });
       await ctx.db.patch(second._id, { split: 2 });
       await dropKeptSettings(ctx, season._id);
     });

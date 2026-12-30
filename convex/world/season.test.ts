@@ -236,9 +236,11 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
   });
 
   test("a player new to the season is priced in a later split's first week until its window opens (spec/02, Price moves; spec/03)", async () => {
-    /** The file with Split 1's first week, gameweek 5, on its own fresh prices; Poby is new in them when `withPoby`. */
-    const withSplit2 = (withPoby: boolean) => {
+    /** The file with Split 1's first week, gameweek 5, on its own fresh prices; Poby is new in them when `withPoby`.
+     *  The LCK Cup is a closed test only when `closedTest`. */
+    const withSplit2 = (withPoby: boolean, closedTest = false) => {
       const data = structuredClone(LCK_2027);
+      data.splits = data.splits.map((split) => (split.number === 1 ? { ...split, closedTest } : split));
       data.gameweeks.push({ number: 5, split: 2, deadline: "2027-03-03T07:45:00Z", state: "toCome" });
       const picks = structuredClone(first);
       if (withPoby) picks.push({ team: "T1", role: "mid", handle: "Poby", won: 6_000_000 });
@@ -255,6 +257,14 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
     const later = withSplit2(true);
     later.prices[1]!.picks.push({ team: "T1", role: "mid", handle: "Clozer", won: 5_000_000 });
     await expect(t.mutation(season.loadSeason, { data: later })).rejects.toThrow(`${playerKey("Clozer")} is new from gameweek 5, whose transfers have opened`);
+
+    // After a closed test Split 1 opens the season, so a newcomer is priced until its deadline, 3 Mar (#1214).
+    const tested = (await loaded(withSplit2(false, true))).t;
+    const afterTest = withSplit2(true, true);
+    await tested.mutation(season.loadSeason, { data: afterTest });
+    vi.setSystemTime(Date.UTC(2027, 2, 4));
+    afterTest.prices[1]!.picks.push({ team: "T1", role: "mid", handle: "Clozer", won: 5_000_000 });
+    await expect(tested.mutation(season.loadSeason, { data: afterTest })).rejects.toThrow(`${playerKey("Clozer")} is new from gameweek 5, whose transfers have opened`);
   });
 });
 

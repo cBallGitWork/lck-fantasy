@@ -12,7 +12,7 @@ import { useWeekFigures } from "../../server/weekFigures";
 import { withLive } from "../../fixtures/streams";
 import { useStreamList } from "../../server/streams";
 import { LiveDown, LiveIdle, LiveNow } from "./Live";
-import { lastBug, liveBug, nextSeries, onStage, panelOf } from "./server";
+import { lastBug, liveBug, nextSeries, nextToCome, onStage, panelOf } from "./server";
 import type { Panel, Picker, PickerOf } from "./types";
 import { WORDS } from "./words";
 
@@ -37,10 +37,10 @@ export function ServerLive({ pickerOf }: { pickerOf: PickerOf }) {
 
 /** Nothing live: the countdown to the next series, which may be the next gameweek's. */
 function Waiting({ mine, week, games, panel, picker }: { mine: MyPoints; week: PlayingWeek; games: ShownWeek; panel: Panel | null; picker: Picker }) {
-  const [inWeek] = games.toCome;
-  const after = useQuery(api.gameweeks.liveWeek.weekSchedule, inWeek ? "skip" : { ...REGION_SEASON, gameweek: week.gameweek + 1 });
-  const next = inWeek ?? (after && shownWeek({ final: false, series: [] }, [], after, week.rules.bestGames).toCome[0]);
   const now = useClock(mine.simNow);
+  const inWeek = nextToCome(games, now());
+  const after = useQuery(api.gameweeks.liveWeek.weekSchedule, inWeek ? "skip" : { ...REGION_SEASON, gameweek: week.gameweek + 1 });
+  const next = inWeek ?? (after && nextToCome(shownWeek({ final: false, series: [] }, [], after, week.rules.bestGames), now()));
   useTicks(next?.startsAt, now);
   const zone = browserZone();
   const last = onStage(games);

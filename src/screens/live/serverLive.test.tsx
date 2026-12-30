@@ -147,6 +147,14 @@ describe("the page", () => {
     expect(await page()).toContain(`${WORDS.lastSeries} · Thursday · Best of 3`);
   });
 
+  test("#1217: one called off on the day is never counted down to, its start gone: the next is the one with a start still ahead", async () => {
+    const calledOff: WeekSeries = { id: "m9", teams: ["BRO", "NS"], startsAt: FRIDAY - 3 * 60 * MS_PER_MINUTE, wins: undefined, bestOf: 3, over: true, games: [] };
+    server.schedule = { 3: [calledOff, { ...LISTED, wins: undefined }] };
+    const html = await page();
+    expectInOrder(html, ["Next", "Friday", "GEN", "DK", "1h30m"]);
+    expect(html).not.toContain("BRO");
+  });
+
   test("the week's series all played: the next gameweek's first", async () => {
     server.schedule = { 4: [LISTED] };
     expectInOrder(await page(), ["Next", "Friday", "Best of 3", "GEN", "DK"]);

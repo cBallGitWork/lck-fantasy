@@ -9,7 +9,7 @@ import { bestGames } from "../../convex/scoring/series";
 import { coachKey } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
-import { isSame, listsSeries } from "../../shared/sameSeries";
+import { isSame, listsSeries, pageScore } from "../../shared/sameSeries";
 import { momentIn, type SlotSeries } from "../parts";
 
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
@@ -106,9 +106,12 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
   }
   for (const { id, teams, startsAt, wins, bestOf, over } of schedule) {
     if (!known(teams) || read.some((one) => one.id === id) || series.some((one) => isSame(one, { teams, startedAt: startsAt }))) continue;
-    // Over with no reading and nothing stored yet: its score alone, until its stats land.
-    if (over && wins !== undefined && storedAs({ teams, startedAt: startsAt, bestOf }) === -1) series.push({ id: id as ShownSeries["id"], startedAt: startsAt, teams, score: [wins[0]!, wins[1]!], state: "notFinal", bestOf, picks: [] });
-    else if (!over) toCome.push({ id, startsAt, teams, bestOf });
+    if (over && storedAs({ teams, startedAt: startsAt, bestOf }) !== -1) continue;
+    // Over with no reading and nothing stored yet: its score alone, until its stats land. One over with no score,
+    // a row stopped on hours or called off on the day, is still to play (#1217).
+    const score = pageScore({ wins, over, bestOf });
+    if (score !== null) series.push({ id: id as ShownSeries["id"], startedAt: startsAt, teams, score, state: "notFinal", bestOf, picks: [] });
+    else toCome.push({ id, startsAt, teams, bestOf });
   }
   return { final: played.final, series: series.sort((a, b) => a.startedAt - b.startedAt), toCome: toCome.sort((a, b) => a.startsAt - b.startsAt) };
 }

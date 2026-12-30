@@ -69,6 +69,8 @@ export const scheduledSeries = defineTable({
   teams: v.optional(seriesTeams),
   /** Its scheduled start, in ms since the epoch. */
   startsAt: v.number(),
+  /** The start it was first listed at, which gives its own week when it moves (#1301); missing on a row stored before it was kept. */
+  listedAt: v.optional(v.number()),
   ...seriesScore,
   games: v.array(scheduledGame),
   state: literals(SCHEDULED_SERIES_STATES),

@@ -26,27 +26,30 @@ const isRegion = (key: string): key is RegionKey => Object.hasOwn(SEASONS, key);
 /** The season a site opens with no setting. */
 const LIVE_YEAR = 2027;
 
-/** What a site opens: its regions, the first where bare flol.gg goes, and the season they play. */
-export type Site = { regions: readonly [RegionKey, ...RegionKey[]]; year: number };
+/** What a site opens: its regions, the first where bare flol.gg goes, and the year of the season each plays. */
+export type Site = { regions: readonly [RegionKey, ...RegionKey[]]; years: Partial<Record<RegionKey, number>> };
 
 /**
  * A site from its two settings (ARCHITECTURE.md, Deploys): `FLOL_REGIONS`, the regions it opens (`lec`, or `lck,lec`), and
- * `FLOL_YEAR`, its season. Unset, it opens the LCK's 2027. A region or a season with no data stops the build, never a page.
+ * `FLOL_YEAR`, their season. A region may name its own (`lck:2026,lec:2027`), as staging's simulated LCK has no LEC beside it.
+ * Unset, it opens the LCK's 2027. A region or a season with no data stops the build, never a page.
  */
 export function siteFrom(regions: string | undefined, year: string | undefined): Site {
-  const keys = (regions || "lck").split(",").map((key) => key.trim());
-  const [first, ...rest] = keys.map((key) => {
+  const years: Site["years"] = {};
+  const [first, ...rest] = (regions || "lck").split(",").map((entry) => {
+    const [key = "", own] = entry.split(":").map((part) => part.trim());
     if (!isRegion(key)) throw new Error(`FLOL_REGIONS names no region "${key}": it takes ${Object.keys(SEASONS).join(" and ")}, split by commas.`);
-    seasonOf(key, Number(year || LIVE_YEAR));
+    years[key] = Number(own ?? (year || LIVE_YEAR));
+    seasonOf(key, years[key]);
     return key;
   });
-  return { regions: [first as RegionKey, ...rest], year: Number(year || LIVE_YEAR) };
+  return { regions: [first as RegionKey, ...rest], years };
 }
 
 /** A region's season of a year; none is an error, never another year's. */
-function seasonOf(key: RegionKey, year: number): SeasonFile {
+function seasonOf(key: RegionKey, year = LIVE_YEAR): SeasonFile {
   const season = (SEASONS[key] as Record<number, SeasonFile>)[year];
-  if (!season) throw new Error(`There is no ${key.toUpperCase()} season for FLOL_YEAR ${year}.`);
+  if (!season) throw new Error(`There is no ${key.toUpperCase()} season for ${year} (FLOL_REGIONS, FLOL_YEAR).`);
   return season;
 }
 
@@ -74,7 +77,7 @@ const site = siteFrom(
 /** The page's address in a browser; the server and most tests have none. */
 const address = (globalThis as { location?: { pathname?: string } }).location?.pathname;
 const { region, closed } = regionAt(address ?? "", site);
-const { file, data: season } = seasonOf(region, site.year);
+const { file, data: season } = seasonOf(region, site.years[region]);
 
 /** The region's key, as its data folder and its address name it: `lck`. */
 export const REGION_KEY = region;
@@ -114,13 +117,13 @@ export const REGION = regionOf(season);
 /** Every region this site opens, in its order, each with its name and address (the top bar's switcher), its season as
  *  the server's calls name it and its Overall's tier cut-offs (a two-region profile's halves). */
 export const SITE_REGIONS = site.regions.map((key) => {
-  const { data } = seasonOf(key, site.year);
+  const { data } = seasonOf(key, site.years[key]);
   const { name, address: home } = regionOf(data);
   return { key, name, address: home, season: { competition: name, year: data.year }, tierCutoffs: data.settings.tierCutoffs as readonly TierCutoff[] };
 });
 
 /** A region's season as this site plays it, as data/<region>/ holds it: the chooser names each region's weeks from it. */
-export const siteSeasonOf = (key: RegionKey) => seasonOf(key, site.year).data;
+export const siteSeasonOf = (key: RegionKey) => seasonOf(key, site.years[key]).data;
 
 /** The page is bare flol.gg's chooser (spec/16): it is in no region, and its links load each region's own pages. */
 export const AT_CHOOSER = address !== undefined && choosesAt(address, site);

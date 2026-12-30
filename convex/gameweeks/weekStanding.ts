@@ -4,6 +4,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
+import { seasonEnded } from "../leagues/seasonFinishes";
 import { requireSeasonById } from "../world/season";
 import { isFinalSeries } from "../world/series";
 import { teamCodesOf } from "../world/teams";
@@ -47,7 +48,7 @@ export async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: We
   const movesLater = stagesToLoad(season, gameweeks, row).length > 0;
   // No series can still fall in a week whose window has closed with none known, as when every one was moved out (#1314).
   const empty = allKnown && series.length === 0 && waiting.length === 0 && deadlinePassed(endOf(next), at) && !movesLater;
-  return { season, competition, row, next, at, counted, last: allKnown && counted.length > 0 && waiting.length === 0, empty, waiting, movesLater };
+  return { season, competition, row, next, at, counted, last: allKnown && counted.length > 0 && waiting.length === 0, empty, waiting, movesLater, seasonOver: seasonEnded(competition, season, gameweeks) };
 }
 
 /** Whether two storings count the same series at the same versions, in any order. */

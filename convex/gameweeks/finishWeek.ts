@@ -1,9 +1,9 @@
 // The job that finishes gameweeks (spec/10, Gameweeks; spec/11, Final; #758), run by the live site's timer
 // and by the sim's presses. A gameweek is live from its deadline. Each time one of its series turns final,
 // or a final one is corrected, every entry's points are stored again, and ranks move; once its last is, the
-// points are stored with the auto-subs made and the gameweek is final; the season's last keeps every manager's
-// final rank and tier first (spec/08, Overall tiers), and Split 1's last keeps Overall's Legend and Rise. What the points count is kept on the
-// gameweek (`counted`), so a run with nothing new reads a few small rows and stores nothing.
+// points are stored with the auto-subs made and the gameweek is final; the season's last keeps every manager's final rank and tier first
+// (spec/08, Overall tiers), and Split 1's last keeps Overall's Legend and Rise, each kept again as an earlier week settles after it (#1315).
+// What the points count is kept on the gameweek (`counted`), so a run with nothing new reads a few small rows and stores nothing.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
@@ -171,7 +171,7 @@ export const tablesKept = internalMutation({
 export const startWeek = internalMutation({
   args: weekArgs,
   handler: async (ctx, week): Promise<Step | null> => {
-    const { row, next, at, counted, last, empty, waiting, competition, season, movesLater } = await standing(ctx, week);
+    const { row, next, at, counted, last, empty, waiting, competition, season, movesLater, seasonOver } = await standing(ctx, week);
     if (!isOpen(row, at)) return row.tablesDue === true ? "tables" : null;
     if (row.state === "toCome") await ctx.db.patch(row._id, { state: "live" });
     const name = `${competition.name} ${season.year} gameweek ${row.number}`;
@@ -188,7 +188,7 @@ export const startWeek = internalMutation({
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
     if (!movesLater && !deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
-    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null && !movesLater && isLastSplit(competition, season, row.split) };
+    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && ((next === null && !movesLater && isLastSplit(competition, season, row.split)) || seasonOver) };
     if ((await figuresOf(ctx, week)) === null) return "figures";
     // A week with no series is no gameweek (spec/16): final with no points, so the tables and History pass over it.
     if (empty) {

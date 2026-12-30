@@ -19,7 +19,7 @@ import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad, type S
 import { transferWeek, writeWeek } from "../squads/storedWeek";
 import { transfersOpen } from "../squads/transfers";
 import { weekBudget, weekRules } from "../squads/weekRules";
-import { admit, type InviteRefusal } from "./invites";
+import { admit, isInviteOnly, type InviteRefusal } from "./invites";
 import { firstCaptain, signUpProblems, type SignUpProblem } from "./signUp";
 import { countWrite } from "./writeLimits";
 
@@ -88,7 +88,7 @@ async function openSeason(ctx: MutationCtx, account: string, manager: Doc<"manag
   const { season } = await requireSeason(ctx, args.competition, args.year);
   await countWrite(ctx, account, "newTeams", season.settings.writeLimits, at);
   if ((await entryIn(ctx, manager, season._id)) !== null) throw refuseSave({ rule: "hasTeam" });
-  if (season.settings.signUpOpen === false) {
+  if (isInviteOnly(season)) {
     const turnedAway = await admit(ctx, account, args.invite, at);
     if (turnedAway !== null) throw refuseSave(turnedAway);
   }

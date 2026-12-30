@@ -11,6 +11,10 @@ import inviteData from "../../data/invites.json";
 /** How many invites Craig can make, across every region: data/invites.json, which he raises. */
 export const INVITE_CAP: number = inviteData.cap;
 
+/** Whether only an invited account signs up to `season`, as in a closed test: its `signUpOpen` is false. Save team
+ *  admits by it, and the front door reads it, so a visitor with no invite isn't shown picking (spec/09, #1352). */
+export const isInviteOnly = (season: { settings: { signUpOpen?: boolean } }): boolean => season.settings.signUpOpen === false;
+
 /** Why a closed test turns a sign-up away: no invite, a code that isn't one, or one someone else
  *  signed up with. */
 export type InviteRefusal = { rule: "closed" } | { rule: "noInvite"; code: string } | { rule: "inviteUsed" };

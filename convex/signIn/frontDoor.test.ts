@@ -80,6 +80,15 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     expect(await t.query(frontDoor, LCK)).toBeNull();
     expect(await t.query(frontDoor, { ...LCK, year: 2030 })).toBeNull();
   });
+
+  test("it says when sign-up is by invite only, as in a closed test, so a visitor with no invite isn't shown picking (#1352)", async () => {
+    const signUpOpen = async (open: boolean) => {
+      const data = season();
+      return (await (await world({ ...data, settings: { ...data.settings, signUpOpen: open } })).t.query(frontDoor, LCK))?.inviteOnly;
+    };
+    expect(await signUpOpen(true)).toBe(false);
+    expect(await signUpOpen(false)).toBe(true);
+  });
 });
 
 describe("why sign-up is shut, once every stored deadline has passed (#1224)", () => {

@@ -75,6 +75,29 @@ test("one who has left has no series to come, no rows this week but his own, and
   expect(keys(false)).toContain(WORDS.transferIn);
 });
 
+test("in his split's last week, past its deadline, one the next split doesn't price keeps that week's series to come and none of the next split's (#1279)", async () => {
+  const { t, seasonId, pass } = await world(season([1, 2, 2]));
+  await t.run(async (ctx) => {
+    for (const row of await ctx.db.query("prices").collect()) if (row.handle === "Faker" && row.fromGameweek === 2) await ctx.db.delete(row._id);
+    await ctx.db.insert("weekStats", { season: seasonId, gameweek: 1, managers: 1, picks: [{ key: "player:Faker", owners: 1, games: 2, series: 1, points: POINTS, lines: {} }] });
+  });
+  await pass(1);
+  const stats = (await t.query(api.gameweeks.weekStats.seasonStats, LCK))!;
+  const faker = pickAt(stats, "faker", false)!;
+  expect(faker).toMatchObject({ teamId: "T1", left: true });
+  const now = Date.now();
+  const day = MS_PER_DAY;
+  const final = { id: "t1-hle-1", gameweek: 1, startsAt: now + day, teams: ["T1", "HLE"] as [string, string] };
+  const split2 = { id: "t1-gen-2", gameweek: 2, startsAt: now + 7 * day, teams: ["T1", "GEN"] as [string, string] };
+  const schedule = { split: 1, gameweek: 1, deadline: null, nextDeadline: null, stages: [], series: [{ ...final, score: null }, { ...split2, score: null }], listed: [], simNow: null };
+  const week: ShownWeek = { final: false, series: [], toCome: [final] };
+  const zone = "UTC";
+
+  expect(comingRowsOf({ schedule, week, pick: faker, now }, zone).map(({ id }) => id)).toEqual([final.id]);
+  expect(weekRowsOf(week, 1, faker, zone).rows.map(({ id }) => id)).toEqual([final.id]);
+  expect(weekRowsOf({ ...week, toCome: [split2] }, 2, faker, zone).rows).toEqual([]);
+});
+
 test("a signing with a counted week and never a price has his card and his week's points, at no price, and stays off sale (#1201)", async () => {
   const { t, season: seasonId, entry } = await stored();
   await t.run(async (ctx) => {
@@ -94,4 +117,15 @@ test("a signing with a counted week and never a price has his card and his week'
   const week1 = statsRowsOf(stats, { tab: PLAYERS, span: "week-1" }, new Set());
   expect(week1.find((row) => row.id === "lazyfeel")).toMatchObject({ priceM: null, points: scored });
   expect((await t.query(api.signIn.frontDoor.frontDoor, LCK))!.picks.map((pick) => pick.id)).not.toContain("LazyFeel");
+
+  // Not a leaver: KRX's series to come are his (#1279), still with no Buy; Faker, who has left, has none.
+  const now = Date.now();
+  const coming = { id: "krx-t1-2", gameweek: 2, startsAt: now + MS_PER_DAY, teams: ["KRX", "T1"] as [string, string] };
+  const schedule = { split: 1, gameweek: 2, deadline: null, nextDeadline: null, stages: [], series: [{ ...coming, score: null }], listed: [], simNow: null };
+  const week: ShownWeek = { final: false, series: [], toCome: [coming] };
+  expect(comingRowsOf({ schedule, week, pick: card!, now }, "UTC").map(({ id }) => id)).toEqual([coming.id]);
+  expect(weekRowsOf(week, 2, card!, "UTC").rows.map(({ id }) => id)).toEqual([coming.id]);
+  expect(plain(html(createElement(PlayerCardPage, { card: CARD_FROM_POINTS, id: "lazyfeel", mine: false, left: card!.left === true })))).not.toContain(WORDS.transferIn);
+  const leaver = { ...card!, id: "Faker", teamId: "T1", won: 1 };
+  expect(comingRowsOf({ schedule, week, pick: leaver, now }, "UTC")).toEqual([]);
 });

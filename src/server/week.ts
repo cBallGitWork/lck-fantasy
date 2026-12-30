@@ -12,9 +12,12 @@ import { BENCH_SLOTS, RIFT_SLOT_OF, type SquadSlot } from "../rift";
 
 /** A manager's open week. */
 export type ServerWeek = NonNullable<FunctionReturnType<typeof api.squads.weekStore.myWeek>>;
+/** When shut transfers or picking open, by the page's clock `at`: null once that has passed, though the server's last
+ *  answer, read before then, still has them shut (a query doesn't run again as time passes). */
+export const stillShutTill = (opensAt: number | null, at: number): number | null => (opensAt !== null && at < opensAt ? opensAt : null);
 /** Whether the manager must pick a new team before anything else: none is saved for this split and its transfers have
- *  opened, or it is a week he has already missed one for, the hour it loads included (spec/03). */
-export const needsNewTeam = ({ startsAnew, transfers: { opensAt, opensSplit } }: ServerWeek) => startsAnew && (opensAt === null || !opensSplit);
+ *  opened by the page's clock `at`, or it is a week he has already missed one for, the hour it loads included (spec/03). */
+export const needsNewTeam = ({ startsAnew, transfers: { opensAt, opensSplit } }: ServerWeek, at: number) => startsAnew && (stillShutTill(opensAt, at) === null || !opensSplit);
 /** The players on sale this week with their prices and names, and an LEC player's nationality (convex/signIn/frontDoor.ts). */
 export type OnSale = readonly (Pick & { won: number; name: string; nationality?: string })[];
 /** Why a save, a confirm or an undo was refused, by its rule. */

@@ -5,6 +5,7 @@ import type { EffectCallback } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
 import { REGION_SEASON } from "../../shared/region";
+import { MS_PER_MINUTE } from "../../shared/time";
 import { GUEST_SQUAD_KEY, INVITE_KEY, keepGuestSquad, keepInviteCode } from "../screens/pick-team-signed-out/guestSquad";
 import { COMPETITION_ID } from "../screens/pick-team-signed-out/fixtures";
 import { WEEK } from "../testing/serverWeek";
@@ -68,9 +69,18 @@ test("with a new split's team still to pick, its picking open, the squad started
 });
 
 test("a new split whose picking hasn't opened yet drops it, as the pick-a-team page wants no new team yet", () => {
-  server.week = { ...WEEK, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensAt: Date.UTC(2027, 0, 14), opensSplit: true } };
+  const opensAt = Date.UTC(2027, 0, 14);
+  // By the sim's clock, so the test holds whatever the day it runs (#1212).
+  server.week = { ...WEEK, simNow: opensAt - MS_PER_MINUTE, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensAt, opensSplit: true } };
   openOnPoints(true);
   expect(browser.getItem(GUEST_SQUAD_KEY)).toBeNull();
+});
+
+test("#1212: once that picking has opened by the page's clock, the squad is kept, though the server's answer, read before, says shut", () => {
+  const opensAt = Date.UTC(2027, 0, 14);
+  server.week = { ...WEEK, simNow: opensAt, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensAt, opensSplit: true } };
+  openOnPoints(true);
+  expect(browser.getItem(GUEST_SQUAD_KEY)).not.toBeNull();
 });
 
 test("until the week has loaded, nothing is dropped", () => {

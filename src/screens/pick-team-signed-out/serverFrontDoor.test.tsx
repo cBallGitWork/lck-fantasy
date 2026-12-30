@@ -183,6 +183,34 @@ describe("between the splits", () => {
     expect(out).not.toMatch(/Auto-fill|Save team|before the next season/);
   });
 
+  // #1212: the page left open as picking opens, its reads all from before then, turns by its own clock, not on a reload.
+  const openAt = (now: number, signedIn: boolean) => {
+    server.between = { ...BETWEEN, simNow: now };
+    server.frontDoor = { ...reads(PLAYERS), simNow: now, opensAt: OPENS };
+    effects.length = 0;
+    const opened = open(signedIn);
+    afterRender();
+    return { out: plain(opened.markup), navigate: opened.navigate };
+  };
+
+  test("a newcomer signed in with no team gets the pitch and Save team as picking opens; a minute earlier, still shut", () => {
+    server.hasTeam = false;
+    expect(openAt(OPENS, true).out).toContain("Save team");
+    expect(openAt(OPENS, true).out).not.toContain("Sign-up is shut");
+    expect(openAt(OPENS - MS_PER_MINUTE, true).out).not.toContain("Save team");
+  });
+
+  test("a manager whose team the split wiped is kept here to pick its new one as transfers open; a minute earlier, sent to Pick Team's break", () => {
+    server.hasTeam = true;
+    server.week = { ...WEEK, gameweek: 12, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensAt: OPENS, opensSplit: true } };
+    const opened = openAt(OPENS, true);
+    expect(opened.navigate).not.toHaveBeenCalled();
+    expectInOrder(opened.out, ["Pick your squad", "Auto-fill"]);
+    const before = openAt(OPENS - MS_PER_MINUTE, true);
+    expect(before.navigate).toHaveBeenCalledWith({ to: PATHS.pickTeam });
+    expect(before.out).not.toContain("Auto-fill");
+  });
+
   test("it works with no dates out, when there is nobody on sale to read", () => {
     server.between = { ...BETWEEN, next: null };
     server.frontDoor = null;

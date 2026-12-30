@@ -15,6 +15,7 @@ import { pastSeasonsOf, type PastSeason } from "../leagues/seasonFinishes";
 import { entryIn } from "../signIn/store";
 import { pickKey, type Pick, type StarterSlot } from "../squads/squad";
 import { bankAtDeadline, buffPlaysOf, storedWeek, teamFrom, transfersAt, transfersIn } from "../squads/storedWeek";
+import { weekRules } from "../squads/weekRules";
 import { settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
 import { findSeason, pickName, pickOfPrice, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -161,9 +162,12 @@ export const weekCheers = query({
   },
 });
 
+/** A week's History row. Its bank and value add the week's stage raise, as Transfers does: the stored bank is
+ *  measured against the season's budget, so a knockout week's spent raise would read as missing (spec/10, Knockouts). */
 async function historyOf(ctx: QueryCtx, { season }: Found, gameweeks: readonly SettledGameweek[], entry: Doc<"entries">, week: SettledGameweek, made: ProfileTransfers): Promise<ProfileWeek> {
   const row = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", week.number)).unique();
   const hasTeam = (await teamFrom(ctx, entry._id, gameweeks, week.number)) !== null;
+  const raised = (won: number | null) => (won === null ? null : won + (weekRules(week).raise ?? 0));
   return {
     gameweek: week.number,
     final: week.state === "final",
@@ -173,8 +177,8 @@ async function historyOf(ctx: QueryCtx, { season }: Found, gameweeks: readonly S
     move: row?.rankMove ?? null,
     transfers: made.swaps.length,
     hit: made.hits * week.runsUnder.settings.transfers.hitPoints,
-    bank: hasTeam ? await bankAtDeadline(ctx, season, gameweeks, entry, week.number) : null,
-    value: hasTeam ? (row?.teamValue ?? null) : null,
+    bank: hasTeam ? raised(await bankAtDeadline(ctx, season, gameweeks, entry, week.number)) : null,
+    value: hasTeam ? raised(row?.teamValue ?? null) : null,
     buff: made.buff,
   };
 }

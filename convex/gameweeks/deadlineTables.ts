@@ -3,10 +3,7 @@
 // their row names a pick by schema.ts's `pricedPick`.
 import { defineTable } from "convex/server";
 import { v } from "convex/values";
-import { literals } from "../helpers";
-import { TIER_NAMES } from "../leagues/tiers";
-
-export const tierName = literals(TIER_NAMES);
+import { tierName } from "../world/seasonSettings";
 
 /** The tier each entry held at a gameweek's deadline, kept as it was when the tier later moves:
  *  Unranked until gameweek 1 is final (spec/08). */

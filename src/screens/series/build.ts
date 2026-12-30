@@ -8,9 +8,9 @@ import { sum } from "../../../shared/sum";
 import { gameWon } from "./games";
 import { isBench, ROLE_KEYS, type RoleKey } from "../../rift";
 import type { CoachCell, GameCell, Person, PlayedSeries, PlayerLine, Roster, SeriesWhen } from "./types";
-import { bestOfGames } from "./words";
+import { bestOfWords } from "../../parts";
 
-const FORMAT = bestOfGames(BEST_OF);
+const FORMAT = bestOfWords(BEST_OF);
 /** Where VOD links go until #36 fetches each game's own (spec/12). */
 export const VOD = "https://lolesports.com/vods";
 

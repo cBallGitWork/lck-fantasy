@@ -5,7 +5,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
-import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
+import { gameweeksOf, latestPassed } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { entryIn, signedInAccount } from "../signIn/store";
 import { findSeason, requireSeason, seasonArgs } from "../world/season";
@@ -18,7 +18,7 @@ import { between, me, type FollowManager } from "./page";
 import { lineSettingsOf, receiverOf, type FoundSeason } from "./receiver";
 
 /** Why a cheer was refused: a rule of cheers.ts, nobody signed in, no team here, no such manager here, or no gameweek under way. */
-export type CheerRefusal = CheerProblem | { rule: "signedOut" | "noTeam" | "noManager" | "noGameweek" };
+type CheerRefusal = CheerProblem | { rule: "signedOut" | "noTeam" | "noManager" | "noGameweek" };
 
 const refuseCheer = refuse<CheerRefusal>;
 
@@ -45,7 +45,7 @@ export async function receivedIn(ctx: QueryCtx, to: Id<"managers">, season: Id<"
 /** The gameweek a cheer parks for; null before the season's first deadline. */
 async function currentGameweek(ctx: QueryCtx, season: Id<"seasons">): Promise<number | null> {
   const at = await now(ctx);
-  return (await gameweeksOf(ctx, season)).filter((one) => deadlinePassed(one.deadline, at)).at(-1)?.number ?? null;
+  return latestPassed(await gameweeksOf(ctx, season), at)?.number ?? null;
 }
 
 /** Everyone `from` has cheered or jeered in a gameweek. */

@@ -29,8 +29,10 @@ and later another league are rows, not code.
 | `players` | a person | handle (Faker, his first name, which picks name), his latest name once renamed, real name, country, the feed's ids |
 | `contracts` | a player at a team for a spell | player, team, role, from, to, starter or substitute |
 | `series` | one Bo3 or Bo5 | stage, the two teams, scheduled start (UTC), state (to come, live, final), score in games, winner; its start, a forfeit's as an admin entered it, with no game; how many times its stats have been stored |
-| `games` | one game in a series | series, game number, sides (blue, red), length in seconds, winner, patch |
+| `games` | one game in a series | series, game number, sides (blue, red), length in seconds, winner, patch, its Leaguepedia page's key, a fingerprint of its stored rows |
+| `gamePages` | a game's Leaguepedia match data, as it sent it | game, page; apart from its game, so a game's read stays small |
 | `gameLineups` | who played a game | game, player, team, role, champion |
+| `streams` | a stream of a competition's series, for Live's and Home's pickers | competition, its place in the pickers, name, language, platform (Twitch, YouTube), channel, official or a co-streamer |
 
 Notes:
 
@@ -52,7 +54,7 @@ Notes:
 
 | Table | One row is | Key fields |
 |---|---|---|
-| `gameweeks` | one round of the fantasy game | season, number, split, deadline (UTC), the season file's deadline once the league has moved it, first and last series, state (to come, live, final), whether every entry's points are in, and which series, each at which storing, those points count |
+| `gameweeks` | one round of the fantasy game | season, number, split, deadline (UTC), the season file's deadline once the league has moved it, first and last series, state (to come, live, final), whether every entry's points are in, and which series, each at which storing, those points count; whether an admin topped up free transfers for it |
 | `gameweekSettings` | the settings one gameweek runs under | season, gameweek, the settings and stages (kept from its deadline); apart from its row, so the deadline job reads small rows |
 
 - A gameweek is a list of series, not a date range worked out in code. An admin can move a
@@ -73,7 +75,7 @@ Notes:
 | `liveFrames` | the latest live reading for a game in play | the feed's game id, season, state (polling, finished, down), read at, the reading so far for each player |
 | `scheduledSeries` | a series from lolesports.com's league page, stored before it starts | season, its id there, its two teams' codes (none until settled), scheduled start, the games each side has won and how many it is the best of, its games' feed ids, state (to come, reading, stopped) |
 | `scoringRules` | one toggle of the scoring | season, stat, role, the rule (per N, threshold, bonus), points, on or off |
-| `seriesPoints` | one player's points for one series | series, player, points, the breakdown line by line, provisional or final |
+| `seriesPoints` | one player's or coach's points for one final series, for his card | season, gameweek, pick, series, when it started, the other team, whether he started it, the champion he played in each game, points; kept with `weekStats` |
 
 - **Raw stats are kept, points are worked out.** A rule change re-scores every series from
   `gameStats`, and the breakdown shows a manager where each point came from.
@@ -88,7 +90,7 @@ Notes:
 
 | Table | One row is | Key fields |
 |---|---|---|
-| `managers` | a signed-in person | account, name, country, when the Terms were agreed |
+| `managers` | a signed-in person | account, country, when the Terms were agreed, the time zone and emails picked in Settings; a test manager's made-up name, a real manager's never kept |
 | `entries` | a manager's team in one season | manager, season, team name, hangul banner, favourite team, first gameweek, bank |
 | `picks` | an entry's squad for one gameweek | entry, gameweek, player (a team for the coach slot), slot (role, flex, coach, bench order), Captain (no vice-captain), buy price |
 | `limitlessPicks` | an entry's squad for its Limitless week alone, beside its `picks`, which are back at the next deadline | as `picks` |
@@ -96,16 +98,20 @@ Notes:
 | `buffPlays` | a buff used | entry, gameweek, buff |
 | `prices` | a player's price over time | player, season, from gameweek, price in won, academy or not, set by a price move or an admin, and whether an admin moved his team on a weekly move's row |
 | `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline, and once final its overall rank and its move, its rank in the week alone, and whether its score was among the week's highest or lowest; the auto-subs made come later |
-| `leagues` | a mini-league | name, kind (overall, country, supporter, private, Legend, Rise), join code |
+| `leagues` | a mini-league | season, kind (overall, country, supporter, private); a private one's name, join code, maker and the gameweek it scores from |
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
+| `leagueTableBuilds` | a league's table on one tab as last worked out | season, league, tab (the season, a split, Legend or Rise), the build its rows carry, when its points were read, the latest gameweek it counts, how many it ranks and the league's members |
+| `leagueRows` | one manager's row in a table's build | season, league, tab, build, entry, rank, places moved, the last counted week's points, the total, and on Legend and Rise the split's points |
+| `overallGroups` | an entry's Overall group in Split 2 | season, entry, Legend or Rise; kept as Split 1's last gameweek turns final, and one with none is Rise |
 | `follows` | a manager following another, or asking to | follower, followed (managers, so in both regions), accepted or waiting |
 | `blocks` | a manager stopped from following another | blocker, blocked |
 | `cheers` | a cheer or jeer sent | season, gameweek, from, to (managers), kind, line, its text as filled in when sent |
 | `cheerLines` | a preset line | id, kind, text, trigger, weight, approved or waiting; shared by every region |
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline; none while Unranked | season, gameweek, entry, tier |
 | `seasonFinishes` | an entry's final place in a season that has ended | season, entry, manager, final Overall rank, tier and division; kept as the season's last gameweek turns final |
-| `weekFigures` | a gameweek's figures over every manager | season, gameweek, how many score in it, the Average, the average Captain, the Highest and whose (none before anyone has scored), and each pick's points, managers counting and weight with multipliers; counted at the deadline, then with each storing of points |
+| `weekFigures` | a gameweek's figures over every manager | season, gameweek, how many score in it, the Average, the average Captain, the Highest and whose and the Perfect score (none before anyone has scored), and each pick's points, managers counting and weight with multipliers; counted at the deadline, then with each storing of points |
 | `weekStats` | a gameweek's counts for Stats | season, gameweek, how many managers, and each pick's owners, games, series, points and each line's count, its final series alone; stored with `weekFigures` |
+| `weekPicks` | one pick's counts in a gameweek, for Home's All managers | season, gameweek, pick, managers with him as Captain (saved, under Limitless, as second Captain), bought and sold; added to as each save is made, a week with no rows yet stands as the latest earlier one of its split, its Captains alone carried |
 | `tierPicks` | Overall's Captains and buffs by tier for a gameweek, read by Stats' Captains tab | season, gameweek, the ten rows |
 | `priceMoves` | a gameweek's price move, run once after its deadline | season, gameweek, when, how many prices moved |
 | `accountWrites` | one write an account made, inside its limit's window | account, kind (saves, transfers, leagues, new teams), when; older rows are deleted as it goes |

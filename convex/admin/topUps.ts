@@ -4,7 +4,7 @@
 // gameweek is the next whose deadline is to come, as a passed one's transfers are settled.
 import { v } from "convex/values";
 import { mutation, query } from "../_generated/server";
-import { deadlinePassed, findGameweek, gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, findGameweek, gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { requireAdmin } from "./access";
 import { now } from "./clock";
 import { playedSeason } from "./seasonReport";
@@ -28,7 +28,7 @@ export const topUps = query({
     if (season === undefined) return { season: null, next: null, toppedUp: [] };
     const gameweeks = await gameweeksOf(ctx, season._id);
     const at = await now(ctx);
-    const next = gameweeks.find((gameweek) => !deadlinePassed(gameweek.deadline, at));
+    const next = openGameweek(gameweeks, at);
     return {
       season: `${competition} ${season.year}`,
       next: next === undefined ? null : { gameweek: next.number, deadline: next.deadline, toppedUp: next.toppedUp === true },

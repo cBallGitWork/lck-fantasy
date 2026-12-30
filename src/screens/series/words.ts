@@ -67,9 +67,6 @@ export const wonBy = (code: string) => `${code} won`;
 /** `Faker ×2`: a name on an event he earned more than once. */
 export const countOf = (count: number) => `×${count}`;
 
-/** `Best of 3`: the series' format, over the score. */
-export const bestOfGames = (games: number) => `Best of ${games}`;
-
 /** Over the score: the format where the league listed it, its split or competition, the week: `Best of 3 · LCK Cup · Week 3`. */
 export const whatLine = (format: string | undefined, competition: string, week: number) => [format, competition, weekName(week)].filter(Boolean).join(DOT);
 

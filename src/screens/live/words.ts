@@ -29,9 +29,6 @@ export const WORDS = {
 /** `Game 2`: the game being played. */
 export const gameOf = (game: number) => `Game ${game}`;
 
-/** `Best of 3`: a series' length, in the head and in the stream's place. */
-export const bestOfLong = (games: number) => `Best of ${games}`;
-
 /** `17 × 1.5`: the Captain's sum, under his figure. */
 export const captainSum = (before: number, by: number) => `${pointsOf(before)} × ${by}`;
 

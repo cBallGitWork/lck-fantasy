@@ -7,7 +7,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { weekOfSeason, type SeasonSplits } from "../../shared/weekNames";
-import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
+import { bookNext, entryGameweekOf, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "../gameweeks/pointsStore";
 import { scoreWeek, type WeekScore } from "../gameweeks/weekPoints";
@@ -106,10 +106,7 @@ export const checkGameweek = internalMutation({
     let checked = 0;
     for (const { entry, week } of stored.weeks.values()) {
       if ((await ctx.db.get(entry.manager))?.testStyle === undefined) continue;
-      const row = await ctx.db
-        .query("entryGameweeks")
-        .withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", gameweek))
-        .unique();
+      const row = await entryGameweekOf(ctx, entry._id, gameweek);
       const games = squadGames(week.squad, stored.games);
       const app = { ...scoreWeek(week, games, stored.rules, weekFinal), total: row?.points ?? null };
       found.push(...weekMismatches(week.manager, gameweek, app, rederiveWeek(week, games, stored.rules, weekFinal)));

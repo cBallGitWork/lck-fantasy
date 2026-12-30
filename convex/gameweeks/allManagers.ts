@@ -9,7 +9,7 @@ import { findSeason, latestRows, marketAt, pickName, pickOfPrice, priceRowsOf, s
 import { top } from "../leagues/tierPicks";
 import { weekPicksOf, type WeekPick } from "../squads/weekPicks";
 import { sum } from "../../shared/sum";
-import { deadlinePassed, gameweeksOf, openGameweek, splitStart } from "./gameweek";
+import { gameweeksOf, lastFinal, latestPassed, openGameweek, splitStart } from "./gameweek";
 import { FLOP_POOL_SIZE, pickStarAndFlop } from "./starAndFlop";
 import { unpricedPick } from "./unpricedPick";
 import { figuresOf } from "./weekFigures";
@@ -56,10 +56,10 @@ export const allManagers = query({
     if (found === null) return null;
     const at = await now(ctx);
     const gameweeks = await gameweeksOf(ctx, found.season._id);
-    const lastFinal = gameweeks.filter((one) => one.state === "final").at(-1);
-    const shown = [gameweeks.filter((one) => deadlinePassed(one.deadline, at)).at(-1), openGameweek(gameweeks, at)].flatMap((one) => one ?? []);
+    const final = lastFinal(gameweeks);
+    const shown = [latestPassed(gameweeks, at), openGameweek(gameweeks, at)].flatMap((one) => one ?? []);
     return {
-      starFlop: lastFinal ? await starFlopOf(ctx, args, lastFinal) : null,
+      starFlop: final ? await starFlopOf(ctx, args, final) : null,
       managers: await Promise.all(shown.map((gameweek) => managersOf(ctx, args, gameweeks, gameweek))),
     };
   },
@@ -82,7 +82,7 @@ export const pickTransfers = query({
     const at = await now(ctx);
     const gameweeks = await gameweeksOf(ctx, found.season._id);
     const open = openGameweek(gameweeks, at);
-    if (open === undefined || !gameweeks.some((one) => deadlinePassed(one.deadline, at))) return null;
+    if (open === undefined || latestPassed(gameweeks, at) === undefined) return null;
     const row = await ctx.db
       .query("weekPicks")
       .withIndex("by_gameweek", (q) => q.eq("season", found.season._id).eq("gameweek", open.number).eq("key", key))

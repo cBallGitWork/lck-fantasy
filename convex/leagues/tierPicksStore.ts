@@ -9,8 +9,8 @@ import { now } from "../admin/clock";
 import { captainsOf as captainIds } from "../squads/carry";
 import type { Pick } from "../squads/squad";
 import { playedBuff, requireWiped, storedWeek } from "../squads/storedWeek";
-import { tierName } from "../gameweeks/deadlineTables";
-import { deadlinePassed, gameweekIn, gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
+import { tierName } from "../world/seasonSettings";
+import { deadlinePassed, gameweekIn, gameweekOf, gameweeksOf, lastFinal } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE, everyPage } from "../gameweeks/pointsStore";
 import { tierPicksRow } from "../schema";
 import { entryOf, signedInAccount } from "../signIn/store";
@@ -80,7 +80,7 @@ export const countNeeds = internalQuery({
     const { settings } = (await ctx.db.get(season))!;
     return {
       through: before.filter((one) => one.pointsIn === true).at(-1)?.number ?? null,
-      lastFinal: before.filter((one) => one.state === "final").at(-1)?.number ?? null,
+      lastFinal: lastFinal(before)?.number ?? null,
       prices: [...(await pricesAt(ctx, season, gameweek))],
       effects: settings.buffs.map(({ name, effect }) => [name, effect]),
     };

@@ -86,9 +86,6 @@ export const VIEWS = ["Rift view", "Card view"] as const;
 /** The second view's key beside `Rift view` on Pick Team and Points: the starters as a row of slots. */
 export const SLOTS_VIEW = "Slots view";
 
-/** A Flex's team on his lineup card, the role he plays after it: `DK · Top`. */
-export const teamPlays = (team: string, role: RoleKey) => `${team} · ${ROLE_NAME[role]}`;
-
 /** `Bench 1`: a bench place's name, where it is empty. */
 export const benchName = (order: number) => `${HEADS.bench} ${order}`;
 

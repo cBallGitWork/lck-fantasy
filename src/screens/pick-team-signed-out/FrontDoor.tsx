@@ -7,8 +7,8 @@ import {
   Crest,
   cx,
   DEADLINE,
+  CountdownFigures,
   EmptySlot,
-  countdownFiguresIn,
   formatWon,
   MainAction,
   NO_SIGN_IN,
@@ -128,7 +128,6 @@ export interface FrontDoorProps {
  * and the countdown keep the width under the name. The page's name alone while the players load.
  */
 export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorProps["deadline"] }) {
-  const figures = countdownFiguresIn(deadline?.countdown ?? "");
   return (
     <header className="pick-team-signed-out__head">
       <div className="pick-team-signed-out__name">
@@ -144,17 +143,7 @@ export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorPr
               <Time local={deadline.local} sans />
             </b>
           </p>
-          {figures.length > 0 && (
-            <p className={cx("pick-team-signed-out__count num", figures.length > 2 && "pick-team-signed-out__count--long")}>
-              <span className="unseen">{deadline.countdown}</span>
-              {figures.map(({ n, unit }) => (
-                <span key={unit} aria-hidden="true">
-                  {n}
-                  <small>{unit}</small>
-                </span>
-              ))}
-            </p>
-          )}
+          <CountdownFigures words={deadline.countdown ?? ""} className="pick-team-signed-out__count" />
         </div>
       )}
     </header>

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Backdrop, Crest, cx, DOT, GoLink, NONE, pointsOf, score as scoreText, TAG_WORD } from "../../parts";
+import { Backdrop, bestOfWords, Crest, cx, DOT, GoLink, NONE, pointsOf, score as scoreText, TAG_WORD } from "../../parts";
 import { managerWeekGo, SCREEN_NAME } from "../../paths";
 import type { FinalBug, LiveBug, WeekTotal } from "./types";
-import { bestOfLong, gameOf, WORDS } from "./words";
+import { gameOf, WORDS } from "./words";
 
 /** The live mark (plate.md, Rules 19): a dark chip, a dot and `Live`; `small` on the live game in a player's row. */
 export function LiveMark({ small = false }: { small?: boolean }) {
@@ -27,7 +27,7 @@ function Scorebug({ home, away, score }: { home: string; away: string; score: re
   );
 }
 
-const lengthOf = (bestOf?: number) => (bestOf === undefined ? [] : [bestOfLong(bestOf)]);
+const lengthOf = (bestOf?: number) => (bestOf === undefined ? [] : [bestOfWords(bestOf)]);
 
 /** The series being played, in the head: the scorebug, then the live mark, the game and the length. */
 export function BugNow({ bug }: { bug: LiveBug }) {

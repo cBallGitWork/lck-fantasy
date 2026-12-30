@@ -1,8 +1,8 @@
-import { CountdownFigures, countdownText, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
+import { bestOfWords, CountdownFigures, countdownText, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
 import { channelOf, streamLabel, type Stream } from "../../fixtures/streams";
 import { StreamEmbed } from "../home/StreamEmbed";
 import type { LiveBug, NextSeries, Picker } from "./types";
-import { bestOfLong, gameOf, streamOf, WORDS } from "./words";
+import { gameOf, streamOf, WORDS } from "./words";
 
 /** The chips the picture draws before `More ▾`. */
 const CHIP_ROWS = 6;
@@ -48,7 +48,7 @@ export function NextScreen({ next }: { next?: NextSeries }) {
     <div className="live__screen">
       {next && (
         <>
-          <span className="live__label">{[WORDS.next, next.day, next.stage, next.bestOf !== undefined && bestOfLong(next.bestOf)].filter(Boolean).join(DOT)}</span>
+          <span className="live__label">{[WORDS.next, next.day, next.stage, next.bestOf !== undefined && bestOfWords(next.bestOf)].filter(Boolean).join(DOT)}</span>
           <Versus home={next.home} away={next.away} />
           <span className="live__label">
             <Time local={next.local} sans />

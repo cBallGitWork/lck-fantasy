@@ -36,6 +36,9 @@ const DEV: Record<string, { squad?: typeof PART_SQUAD; aheadOpen?: true; newTeam
   "break-no-dates": { between: { over: SPLIT_OVER, next: null } },
 };
 
+/** The address's search with a card's Buy taken out, once the page has read it (#1286). */
+export const withoutBuy = (now: Record<string, unknown>) => Object.fromEntries(Object.entries(now).filter(([key]) => key !== BUY_SEARCH));
+
 /** What both front doors share: the visitor's country, the kept squad and favourite team, each kept again as it changes, and
  *  who a card's Buy came back for. */
 function useGuest() {
@@ -43,9 +46,10 @@ function useGuest() {
   const dev = state?.squad;
   // A card's Buy, opened from this page's list, comes back here for him (#1203).
   const buying = useRouterState({ select: (s): unknown => (s.location.search as Record<string, unknown>)[BUY_SEARCH] });
+  const navigate = useNavigate();
   return {
     ...(state?.aheadOpen && { aheadOpen: true }),
-    ...(typeof buying === "string" && { buying }),
+    ...(typeof buying === "string" && { buying, onBought: () => void navigate({ to: ".", search: withoutBuy, replace: true, resetScroll: false }) }),
     // The part-picked picture has the Jungle's slot in play.
     ...(dev && { initialInPlay: "jng" as const }),
     signIn: useSignIn(),

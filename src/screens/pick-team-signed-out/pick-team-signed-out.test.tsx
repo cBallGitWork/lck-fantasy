@@ -237,6 +237,14 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(cssRule(table, ".player-table > .player-table__rows")).toMatch(/height: 0;\s*min-height: 100%;\s*overflow-y: auto;/);
   });
 
+  test("a row brought into view, as back from a card's Buy on a phone, stands clear of the pinned Save team bar, as the squad's rows do (#1286)", () => {
+    const table = cssFile(import.meta.dirname, "../../rift/PlayerTable.css");
+    const squadRow = cssRule(cssFile(import.meta.dirname, "../../rift/SquadTable.css"), ".squad-table__row");
+    const margin = /scroll-margin-bottom: calc\(var\(--m-save-bar\) \+ var\(--m-target-phone\) \+ var\(--s-4\)\);/;
+    expect(squadRow).toMatch(margin);
+    expect(cssRule(table, ".player-table__row")).toMatch(margin);
+  });
+
   test("no row is greyed, a full team's players included (What binds 11)", () => {
     const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
     const keria = markup.slice(markup.indexOf(">Keria<") - 400, markup.indexOf('aria-label="Pick Keria"') + 40);

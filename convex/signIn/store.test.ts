@@ -1,13 +1,13 @@
 import { describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../shared/money";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { MS_PER_DAY } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { refusal } from "../refusal.setup";
 import type { SaveRefusal } from "./store";
 import { ACCOUNT, AGREED_VERSION, SQUAD, THREE_FROM_T1, inKnockouts, player, season, store, stored, world } from "./store.setup";
-import { LCK } from "../world/season.fixture";
+import { LCK, openToAll } from "../world/season.fixture";
 import { storeTeam } from "../world/teams.fixture";
 
 describe("Save team makes the entry (spec/09, Signing up)", () => {
@@ -263,6 +263,17 @@ describe("the account is the sign-in's, never the call's (SQ-809, spec/09-onboar
     expect(await refusal<SaveRefusal>(t.mutation(store.saveNewTeam, { ...team, country: "United Kingdom", agreedVersion: AGREED_VERSION }))).toEqual({ rule: "signedOut" });
     expect(await refusal<SaveRefusal>(t.mutation(store.saveSecondTeam, team))).toEqual({ rule: "signedOut" });
     expect(await refusal<SaveRefusal>(t.query(store.hasTeam, LCK))).toEqual({ rule: "signedOut" });
+    expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
+  });
+
+  test("an account deleted on another device can't save a team on a sign-in it still holds, open to all (#1269)", async () => {
+    const { t, t1, save, as } = await world(openToAll(season()));
+    const sam = await t.run((ctx) => ctx.db.insert("users", { email: "sam@gmail.com" }));
+    await save({ account: sam, teamName: "Sam's Nine" });
+    await as(sam).mutation(api.settings.page.deleteAccount, {});
+    expect(await refusal<SaveRefusal>(save({ account: sam, teamName: "Sam's Nine II" }))).toEqual({ rule: "signedOut" });
+    const team = { ...LCK, squad: SQUAD, teamName: "Sam's Nine II", favouriteTeam: t1 };
+    expect(await refusal<SaveRefusal>(as(sam).mutation(store.saveSecondTeam, team))).toEqual({ rule: "signedOut" });
     expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
   });
 });

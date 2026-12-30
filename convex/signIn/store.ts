@@ -55,7 +55,7 @@ export const saveNewTeam = mutation({
     agreedVersion: v.string(),
   },
   handler: async (ctx, args) => {
-    const account = await requireSignedIn(ctx);
+    const account = await requireLiveAccount(ctx);
     const manager = await managerOf(ctx, account);
     const { season, open, at } = await openSeason(ctx, account, manager, args);
     return storeNewTeam(ctx, season, open, at, manager, { ...args, account, favouriteTeam: args.favouriteTeam as Id<"teams"> });
@@ -70,7 +70,7 @@ export const saveNewTeam = mutation({
 export const saveSecondTeam = mutation({
   args: teamArgs,
   handler: async (ctx, args) => {
-    const account = await requireSignedIn(ctx);
+    const account = await requireLiveAccount(ctx);
     const manager = await managerOf(ctx, account);
     if (manager === null) throw refuseSave({ rule: "noManager" });
     const { season, open } = await openSeason(ctx, account, manager, args);
@@ -246,6 +246,24 @@ export const signedInAccount = (ctx: QueryCtx): Promise<string | null> => getAut
 /** The signed-in account; refused as `signedOut` when nobody is signed in. Every page's calls share it. */
 export async function requireSignedIn(ctx: QueryCtx): Promise<string> {
   const account = await signedInAccount(ctx);
+  if (account === null) throw refuseSave({ rule: "signedOut" });
+  return account;
+}
+
+/** The signed-in account, null when nobody is signed in and when its user is gone: after Delete account, a token
+ *  handed out before it still lasts out its hour (convex/auth.ts), on another device too (#1269). An account that
+ *  isn't a user's id, as tests' made-up ones are, is taken as it is. */
+export async function liveAccount(ctx: QueryCtx): Promise<string | null> {
+  const account = await signedInAccount(ctx);
+  const user = account === null ? null : ctx.db.normalizeId("users", account);
+  return user !== null && (await ctx.db.get(user)) === null ? null : account;
+}
+
+/** The live account for Save team, so a deleted account's open device can't store a team nobody can log in to;
+ *  refused as `signedOut` without one. The reads every page runs keep `requireSignedIn`: a deleted account has no
+ *  manager, so they answer no team, never throw, before its sign-out lands. */
+async function requireLiveAccount(ctx: QueryCtx): Promise<string> {
+  const account = await liveAccount(ctx);
   if (account === null) throw refuseSave({ rule: "signedOut" });
   return account;
 }

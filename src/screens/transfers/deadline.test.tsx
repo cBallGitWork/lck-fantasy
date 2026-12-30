@@ -20,6 +20,12 @@ test("passed, the plan clears, the sheet closes, Confirm locks and the countdown
   expect(html(<TransfersPage {...props} />)).toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
 });
 
+test("passed with no next week stored, Confirm says the deadline passed, as Pick Team does (#1077)", () => {
+  const out = text(<TransfersPage {...TRANSFERS_PICTURE} nextDeadline={null} now={() => deadline + MS_PER_MINUTE} />);
+  expect(out).toContain(WORDS.passed);
+  expect(out).not.toContain(WORDS.loading);
+});
+
 test("before it, the plan stands and the countdown runs to this week's", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} reviewing now={() => deadline - MS_PER_MINUTE} />);
   expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.deadline.local}`, "0h 1m", WORDS.notConfirmed, planned]);

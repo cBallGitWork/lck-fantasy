@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DOT, firstClick, FootPlayer, formatWon, ArrowLink, NONE, OutlinedKey, orNone, pct, PriceMove, QuietMark, WON_PER_M } from "../../parts";
+import { DOT, firstClick, FootPlayer, formatWon, ArrowLink, NONE, OutlinedKey, orNone, pct, PriceMove, QuietMark, wonToM } from "../../parts";
 import { cardGo } from "../../paths";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import type { ListPlayer, SquadPlayer } from "./plan";
@@ -66,7 +66,7 @@ export function TransferCard({ facts, series, thisWeek, ...props }: CardProps & 
         )}
         <Figure label={bought ? WORDS.priceNow : WORDS.price} className="transfers__card-price">
           {formatWon(bought?.nowWon ?? priceWon)}
-          {move !== undefined && <PriceMove money={move / WON_PER_M} asMoney className="transfers__card-move" />}
+          {move !== undefined && <PriceMove money={wonToM(move)} asMoney className="transfers__card-move" />}
         </Figure>
         {props.does === "sell" && <Figure label={WORDS.owned}>{orNone(stats?.ownedPct ?? null, pct)}</Figure>}
         <Figure label={WORDS.next3}>{nextLine(next3, thisWeek)}</Figure>

@@ -9,13 +9,13 @@ import { now } from "../admin/clock";
 import { captainsOf as captainIds } from "../squads/carry";
 import type { Pick } from "../squads/squad";
 import { playedBuff, requireWiped, storedWeek } from "../squads/storedWeek";
-import { tierName } from "../gameweeks/deadlineTables";
-import { deadlinePassed, gameweekIn, gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
+import { tierName } from "../world/seasonSettings";
+import { deadlinePassed, gameweekIn, gameweekOf, gameweeksOf, lastFinal } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE, everyPage } from "../gameweeks/pointsStore";
 import { tierPicksRow } from "../schema";
 import { entryOf, signedInAccount } from "../signIn/store";
 import type { BuffEffect } from "../squads/buffs";
-import { findSeason, pickName, pickOfPrice, pricedPickOf, pricesAt, seasonArgs } from "../world/season";
+import { findSeason, marketAt, pickName, pickOfPrice, pricedPickKey, pricedPickOf, pricesAt, seasonArgs } from "../world/season";
 import type { FinishersPage } from "./seasonFinishes";
 import { leagueTable } from "./tables";
 import { TIER_PICKS_FROM_GAMEWEEK, tierPicks, type DeadlinePicks } from "./tierPicks";
@@ -80,7 +80,7 @@ export const countNeeds = internalQuery({
     const { settings } = (await ctx.db.get(season))!;
     return {
       through: before.filter((one) => one.pointsIn === true).at(-1)?.number ?? null,
-      lastFinal: before.filter((one) => one.state === "final").at(-1)?.number ?? null,
+      lastFinal: lastFinal(before)?.number ?? null,
       prices: [...(await pricesAt(ctx, season, gameweek))],
       effects: settings.buffs.map(({ name, effect }) => [name, effect]),
     };
@@ -138,7 +138,15 @@ export const tierPicksOf = query({
     const account = await signedInAccount(ctx);
     const reader = account === null ? null : await entryOf(ctx, account, season);
     const mine = reader === null ? null : await tierOf(ctx, season, gameweek, reader._id);
-    const rows = await Promise.all(count.rows.map(async (row) => ({ ...row, captain: row.captain && { ...row.captain, name: await pickName(ctx, { competition, year }, pickOfPrice(row.captain)) } })));
+    // Each Captain on the counted gameweek's roster, as the Captain column puts him (`weekCaptains`), so one moved
+    // since he was saved shows his team that week; one the split didn't price keeps the team he was saved with.
+    const { roster } = await marketAt(ctx, season, gameweek);
+    const rows = await Promise.all(
+      count.rows.map(async ({ captain, ...row }) => ({
+        ...row,
+        captain: captain && { ...captain, team: roster.get(pricedPickKey(captain))?.teamId ?? captain.team, name: await pickName(ctx, { competition, year }, pickOfPrice(captain)) },
+      })),
+    );
     return { gameweek, rows, mine: mine === null || mine.tier === "unranked" ? null : mine.tier };
   },
 });

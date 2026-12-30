@@ -34,6 +34,14 @@ test("signed in, the app asks whether the account is an admin; for a visitor it 
   }
 });
 
+test("signed in, the app asks for the zone picked in Settings, for every page's times; for a visitor it never does", () => {
+  for (const [signedIn, asked] of [[true, {}], [false, "skip"]] as const) {
+    server.signedIn = signedIn;
+    renderToStaticMarkup(appTree(convexClient("https://example.convex.cloud")));
+    expect(server.asked["signIn/store:myTimeZone"]).toEqual(asked);
+  }
+});
+
 test("a visitor's team is never asked for", () => {
   server.signedIn = false;
   renderToStaticMarkup(appTree(convexClient("https://example.convex.cloud")));

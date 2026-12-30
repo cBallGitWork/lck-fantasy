@@ -30,7 +30,7 @@ export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { refusalLine, savedOrRefused, type SaveOutcome } from "./util/saveOutcome";
 export { ownOf } from "./util/ownOf";
-export { keepTried, NO_SIGN_IN, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, useSignIn, type SignIn, type TabStorage } from "./util/signIn";
+export { keepTried, NO_SIGN_IN, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, useSignIn, useZone, type SignIn, type TabStorage } from "./util/signIn";
 export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
@@ -76,7 +76,7 @@ export {
   signed,
   type Score,
 } from "./text/figures";
-export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
+export { money, mToWon, wonToM, formatWon, WON_PER_M } from "./text/money";
 export { browserZone, IN_A_LINE, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
@@ -138,7 +138,6 @@ export {
   COACH_SERIES_LINES,
   PLAYER_LINES,
   CARD_WORDS,
-  CHEER_KEY,
   CHEER_LABEL,
   CHEER_KINDS,
   CHEER_WORD,

@@ -3,10 +3,9 @@
 import type { SeasonSchedule } from "../../convex/gameweeks/seasonSchedule";
 import type { PickSeriesPoints, SeasonStats, StatsPick } from "../../convex/gameweeks/weekStats";
 import { pickKey, type Pick } from "../../convex/squads/squad";
-import { WON_PER_M } from "../../shared/money";
 import { kdaText, type Kda } from "../fixtures/games";
 import { REGION_SEASON, SEASON_DATA } from "../../shared/region";
-import { COACH_LINES, COACH_SERIES_LINES, momentIn, PLAYER_LINES, sum, type Score, type SeasonLine } from "../parts";
+import { COACH_LINES, COACH_SERIES_LINES, momentIn, PLAYER_LINES, sum, wonToM, type Score, type SeasonLine } from "../parts";
 import { RIFT_SLOT_OF, type PersonRole } from "../rift";
 import { rowsOf } from "../screens/lck-hub/server";
 import { seriesAt, type ShownGame, type ShownPick, type ShownSeries, type ShownWeek } from "./liveWeek";
@@ -14,13 +13,6 @@ import { pageId, splitName, type ServerWeek } from "./week";
 
 /** The games of a series that count, as the season's data holds it (spec/05). */
 export const BEST_GAMES = SEASON_DATA.settings.scoring.series.bestGames;
-
-/** Won as m; none for none, as one never priced has (#1201). */
-function inM(won: number): number;
-function inM(won: number | null): number | null;
-function inM(won: number | null): number | null {
-  return won === null ? null : won / WON_PER_M;
-}
 
 /** The pick an address names: a player by his handle, `faker`; a coach by his team's code, `t1`. A card's address is
  *  for one or the other; Compare's (`coach` left out) for either, a player first. */
@@ -99,8 +91,8 @@ export function headsOf(stats: SeasonStats): (pick: StatsPick) => CardHead {
       name: pick.name,
       team: pick.teamId,
       role: RIFT_SLOT_OF[pick.role],
-      priceM: inM(pick.won),
-      moveM: inM(pick.move),
+      priceM: wonToM(pick.won),
+      moveM: wonToM(pick.move),
       ownedPct: ownedPctOf(pick),
       ownedPlace: placeAmong(field, pick, ownedPctOf),
       season: { ...season, points: points(pick), place: placeAmong(field, pick, points), field: field.length },
@@ -141,7 +133,7 @@ export function teammatesOf(stats: SeasonStats, team: string) {
     .filter((pick): pick is StatsPick & { won: number } => pick.teamId === team && pick.role !== "coach" && pick.left !== true && pick.won !== null)
     .map((pick) => {
       const season = seasons.get(pickKey(pick));
-      return { key: pickKey(pick), id: pageId(pick), role: RIFT_SLOT_OF[pick.role], name: pick.name, priceM: inM(pick.won), points: season && season.games > 0 ? season.points : null, ownedPct: ownedPctOf(pick) };
+      return { key: pickKey(pick), id: pageId(pick), role: RIFT_SLOT_OF[pick.role], name: pick.name, priceM: wonToM(pick.won), points: season && season.games > 0 ? season.points : null, ownedPct: ownedPctOf(pick) };
     });
 }
 
@@ -217,7 +209,7 @@ export function playedRowsOf(
     const team = listed.teams.find((code) => code !== one.opponent)!;
     const score = scoreFor(listed.teams, listed.score, team);
     const kda = storedKda(one, pick);
-    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? (one.started ? sum(score) : 0) : one.champions.length, priceM: inM(one.won), points: one.points, ...(kda && { kda: kdaOver([kda]) }) }];
+    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? (one.started ? sum(score) : 0) : one.champions.length, priceM: wonToM(one.won), points: one.points, ...(kda && { kda: kdaOver([kda]) }) }];
   });
   const open = (week?.series ?? []).flatMap((one): PlayedRow[] => {
     const side = sideOf(one, pick, schedule.gameweek);
@@ -228,7 +220,7 @@ export function playedRowsOf(
     const kdas = (his?.games ?? []).flatMap((game) => (game.player ? [game.player.kda] : []));
     return [{
       id: one.id, week: schedule.gameweek, day: dayOf(one.startedAt, zone), opponent: otherOf(one.teams, team), score,
-      games: coach && !forfeit ? sum(score) : (his?.games.length ?? 0), priceM: inM(wonIn(pick, schedule.gameweek)), points: his?.points ?? 0, ...(kdas.length > 0 && { kda: kdaOver(kdas) }), ...(one.state === "live" && { live: true }),
+      games: coach && !forfeit ? sum(score) : (his?.games.length ?? 0), priceM: wonToM(wonIn(pick, schedule.gameweek)), points: his?.points ?? 0, ...(kdas.length > 0 && { kda: kdaOver(kdas) }), ...(one.state === "live" && { live: true }),
     }];
   });
   return [...rows, ...open];

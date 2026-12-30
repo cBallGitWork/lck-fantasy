@@ -5,7 +5,7 @@ import { api } from "../../convex/_generated/api";
 import type { WeekSeries } from "../../convex/gameweeks/liveWeek";
 import type { SeasonStats } from "../../convex/gameweeks/weekStats";
 import { REGION_SEASON } from "../../shared/region";
-import { browserZone, LoadingPage, SeasonOver } from "../parts";
+import { LoadingPage, SeasonOver, useZone } from "../parts";
 import { PATHS } from "../paths";
 import { BreakWeek } from "./BreakWeek";
 import { useBetweenSplits } from "./betweenSplits";
@@ -36,7 +36,8 @@ const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
  * split's last deadline, with the next split's weeks not out yet, it is the locked team until the last series finishes. Loading until all are read, and the season's end once there is no such week.
  */
 export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; children: (read: MyWeekRead) => ReactNode }) {
-  const between = useBetweenSplits(browserZone());
+  const zone = useZone();
+  const between = useBetweenSplits(zone);
   const open = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
   const locked = useQuery(api.squads.weekStore.myWeek, open === null ? { ...REGION_SEASON, locked: true } : "skip");
   const week = open ?? locked;
@@ -56,5 +57,5 @@ export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; chi
   if (week === null) return <SeasonOver page={page} />;
   if (needsNewTeam(week, now())) return <Navigate to={PATHS.createTeam} replace />;
   if (schedule === undefined || stats === undefined) return <LoadingPage page={page} />;
-  return children({ week, market: market ?? NOTHING_ON_SALE, schedule, stats, now, zone: browserZone() });
+  return children({ week, market: market ?? NOTHING_ON_SALE, schedule, stats, now, zone });
 }

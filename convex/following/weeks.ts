@@ -8,12 +8,12 @@ import { deadlinePassed } from "../gameweeks/gameweek";
 import type { ManagerWeek as ScoredWeek, ScoringRules } from "../gameweeks/weekPoints";
 import { scoringRulesOf } from "../gameweeks/weekPoints";
 import { entryWeek } from "../gameweeks/pointsStore";
-import { entryIn, managerOf, signedInAccount } from "../signIn/store";
+import { entryIn } from "../signIn/store";
 import { allPicks, onRoster, pickKey, type Pick as SquadPick } from "../squads/squad";
 import { playedBuff, transfersIn } from "../squads/storedWeek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
 import { findSeason, marketAt, pickName, pickOfPrice, seasonArgs } from "../world/season";
-import { followsOf } from "./page";
+import { followsOf, me } from "./page";
 
 /** A followed manager's gameweek: his squad, Captains and buff at the deadline, his hits, and each transfer in the order made. */
 export interface FollowedWeek extends Pick<ScoredWeek, "squad" | "armband" | "buff" | "hits"> {
@@ -42,10 +42,9 @@ export interface FollowedGameweek {
 export const followedWeeks = query({
   args: { ...seasonArgs, gameweek: v.optional(v.number()) },
   handler: async (ctx, { competition: name, year, gameweek }): Promise<FollowedGameweek | null> => {
-    const account = await signedInAccount(ctx);
-    const me = account === null ? null : await managerOf(ctx, account);
+    const mine = await me(ctx);
     const found = await findSeason(ctx, name, year);
-    if (me === null || found === null) return null;
+    if (mine === null || found === null) return null;
     const { season, competition } = found;
     const at = await now(ctx);
     const gameweeks = await settledGameweeksOf(ctx, season);
@@ -56,7 +55,7 @@ export const followedWeeks = query({
     const { settings } = row.runsUnder;
     const { roster } = await marketAt(ctx, season._id, row.number);
 
-    const followed = (await followsOf(ctx, me._id)).filter((follow) => follow.accepted);
+    const followed = (await followsOf(ctx, mine._id)).filter((follow) => follow.accepted);
     const weeks = await Promise.all(
       followed.map(async (follow): Promise<FollowedWeek | null> => {
         const entry = await entryIn(ctx, await ctx.db.get(follow.followed), season._id);

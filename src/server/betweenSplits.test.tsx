@@ -131,7 +131,8 @@ describe.each([PATHS.pickTeam, PATHS.transfers])("%s once every deadline stored 
   test("its Save, or Review and confirm, is off, as nothing can change", async () => {
     Object.assign(server, LOCKED_WEEK);
     const out = await htmlAt(path, { ...NO_SIGN_IN, signedIn: true });
-    expect(out).toContain(path === PATHS.pickTeam ? PICK_TEAM.locked : TRANSFERS.loading);
+    expect(out).toContain(path === PATHS.pickTeam ? PICK_TEAM.locked : TRANSFERS.passed);
+    expect(out).not.toContain(TRANSFERS.loading);
     const keys = out.match(/<button[^>]*main-action__key[^>]*>/g) ?? [];
     expect(keys).toHaveLength(1);
     expect(keys[0]).toContain('disabled=""');

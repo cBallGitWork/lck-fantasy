@@ -8,6 +8,8 @@ Global, supporter and private leagues, and their tables.
 - `tierPicks.ts`: Overall's Captains and buffs by tier: each tier's most picked Captain and buff from the managers' picks at a deadline (spec/08).
 - `tierPicksStore.ts`: `keepTierPicks`, that count stored once after a gameweek's deadline by the job that finishes gameweeks, a page of managers a run, with the tier each manager held then (`deadlineTiers`, `tierPicks`); and `tierPicksOf`, its ten rows and the reader's own tier, for the Leagues page.
 - `seasonFinishes.ts`: each manager's final Overall rank and tier, kept as the last gameweek of a season's last split turns final (`seasonFinishes`), and a manager's past seasons read from them (spec/08).
+- `overallGroups.ts`: Legend and Rise kept as Split 1's last gameweek turns final, the top half of its Overall table Legend, so a manager's group is fixed for Split 2; one who joins in Split 2 is Rise (spec/08; #884). Its table is `groupsTable.ts`.
+- `leagueTables.ts`: the leagues' tables, held apart from schema.ts: leagues, their members and removals, and each tab's kept table and rows.
 - `store.ts`: the three leagues every manager joins, stored, and a change of favourite team or country.
 - `privateLeagues.ts`: private leagues stored: made, joined, renamed, left and deleted, each run by its `page.ts` call.
 - `acting.ts`: who a league action is for, the write it counts, and why it is refused.

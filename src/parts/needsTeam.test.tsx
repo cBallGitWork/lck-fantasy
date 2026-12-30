@@ -54,12 +54,9 @@ describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live])
     expect(server.asked).toEqual([REGION_SEASON]);
   });
 
-  test("with a team, it shows; Home, Points and Live, which read the server, wait for his own", async () => {
+  test("with a team, it waits for his own off the server, never sending him away", async () => {
     server.hasTeam = true;
-    const out = await htmlAt(path, SIGNED_IN);
-    if (path === PATHS.home || path.startsWith(PATHS.points) || path === PATHS.live) return expectLoading(out);
-    expect(out).toContain(HOME_LIVE.team);
-    expect(out).not.toContain("data-sent-to");
+    expectLoading(await htmlAt(path, SIGNED_IN));
   });
 
   test("until sign-in is known, it shows the loading bars, not the made-up team (plate.md, States)", async () => {

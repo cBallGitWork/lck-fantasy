@@ -44,6 +44,8 @@ export const rankedAmong = (n: number, role: PersonRole) => `${n} ${ROLE_PLURAL[
 /** The words more than one of the squad's screens shows. */
 export const SQUAD_WORDS = {
   save: "Save team",
+  /** Why the squad can't change once the week's deadline passes: Pick Team's Save, and Transfers' Review and confirm when no next week is stored. */
+  locked: "Deadline passed",
   fullCard: "Full card",
   last3: "Last 3",
   next3: "Next 3",
@@ -83,9 +85,6 @@ export const VIEWS = ["Rift view", "Card view"] as const;
 
 /** The second view's key beside `Rift view` on Pick Team and Points: the starters as a row of slots. */
 export const SLOTS_VIEW = "Slots view";
-
-/** A Flex's team on his lineup card, the role he plays after it: `DK · Top`. */
-export const teamPlays = (team: string, role: RoleKey) => `${team} · ${ROLE_NAME[role]}`;
 
 /** `Bench 1`: a bench place's name, where it is empty. */
 export const benchName = (order: number) => `${HEADS.bench} ${order}`;

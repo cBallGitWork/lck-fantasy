@@ -57,6 +57,7 @@ What shows a fact: tags, tables, lists, crests, states.
 
 - `Tag.tsx`: a tag: plain, `Live` filled, `Not final` dashed (filled as a `chip`); `LiveTag`, `NotFinalTag` and `FinalTag` (Final or Not final) say the states one way everywhere; `LiveMark` is Points' live mark, a dot and `Live` on the dark chip, or `bare` after a figure; `chip` is the state under a head figure, small capitals, filled (Series' and the profile's heads, Following's weeks).
 - `Deadline.tsx`: `Deadline Wed 7:45am` in your time, and the countdown.
+- `CountdownFigures.tsx`: a countdown drawn large, one way everywhere: each figure with its unit small after it (`3d 19h 35m`), the words for a reader alone.
 - `Time.tsx`: your time alone, with no zone (`Sat 10:00pm`); the head over a column of them (`YOUR_TIME`).
 - `Yours.tsx`: says a player is yours to a screen reader; what shows it is `.yours` (base.css) or a table's `selected` row: a left bar and a lifted ground, never a dot.
 - `Logo.tsx`: Flol's logo, fixed artwork, in the page's ink: 24 high, 17 on a phone (the top bar; `approved/logo/`).
@@ -129,6 +130,8 @@ Helpers with no look of their own.
 - `usePhone.ts`: whether the window is a phone's (`useWrapped`: 1240 or under, its columns wrapped), for what CSS can't say (a section shut to its band, Following's Requests).
 - `selectable.ts`: makes a tile or card a key: click, Enter or Space.
 - `byFileName.ts`: a folder of drawings keyed by file name (`T1`): the crests, kits and flags.
+- `addressTab.ts`: `useAddressTab`, a page's tab kept in the address; a stale or hand-typed one opens the tab the page opens on.
+- `saveOutcome.ts`: a save on the server as a page hears of it: saved, or the line saying why not; any failure but a refusal is logged and said.
 - `weeks.ts`: a week in the address (`/points/2`, `/price-changes/3`), and the rows that open a week in a table (`weekStarts`).
 - `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team's two; Transfers has one view and keeps none).
 - `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).

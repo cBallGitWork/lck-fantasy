@@ -5,7 +5,7 @@ import type { SeasonSchedule } from "../../convex/gameweeks/seasonSchedule";
 import type { PickSeriesPoints, SeasonStats, StatsPick } from "../../convex/gameweeks/weekStats";
 import { pickKey } from "../../convex/squads/squad";
 import { REGION_SEASON } from "../../shared/region";
-import { browserZone, useSignIn } from "../parts";
+import { useSignIn, useZone } from "../parts";
 import { BEST_GAMES, pickAt } from "./card";
 import type { ShownWeek } from "./liveWeek";
 import { useClock } from "./useClock";
@@ -49,8 +49,9 @@ export function useCardReads(id: string, coach?: boolean): CardRead {
   const account = useQuery(api.signIn.store.myTeamName, mineArgs) ?? null;
   const news = useNewsList();
   const now = useClock(schedule?.simNow ?? null);
+  const zone = useZone();
   if (stats === null || schedule === null || (stats !== undefined && pick === undefined)) return { account, state: "none" };
   if (stats === undefined || schedule === undefined || pick === undefined || stored === undefined || transfers === undefined || week === undefined || news === undefined || (signedIn && mine === undefined)) return { account, state: "loading" };
   // Null is a season not stored, which `stats` has already answered as `none`; the two reads can only differ for a moment.
-  return { account, state: "found", stats, pick, stored: stored ?? [], schedule, week, mine: mine ?? null, news, transfers, now: now(), zone: browserZone() };
+  return { account, state: "found", stats, pick, stored: stored ?? [], schedule, week, mine: mine ?? null, news, transfers, now: now(), zone };
 }

@@ -96,6 +96,30 @@ describe("a series' link", () => {
     expect(records(await placeOf(t, "m1"))).toEqual({ BRO: [0, 1], KRX: [1, 0] });
   });
 
+  test("a 1-0 halted on Wednesday and listed again for Friday is in no record on Thursday (#1264)", async () => {
+    const { t, season, series } = await world();
+    const friday = START + 48 * MS_PER_HOUR;
+    await t.run(async (ctx) => {
+      const { score } = (await ctx.db.get(series))!;
+      await ctx.db.patch(series, { score: score.map((won) => (won === Math.max(...score) ? 1 : 0)), endedAt: START + MS_PER_HOUR });
+      await ctx.db.insert("scheduledSeries", { season, matchId: "m1", teams: ["BRO", "KRX"], startsAt: friday, bestOf: 3, games: [], started: [], state: "toCome" });
+    });
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: START + 24 * MS_PER_HOUR });
+    expect((await placeOf(t, series))!.records).toEqual([[0, 0], [0, 0]]);
+  });
+
+  test("a league page result that starts after now counts in no record, though its listing is read (#1264)", async () => {
+    const { t, season, series } = await world();
+    await t.run((ctx) =>
+      ctx.db.insert("scheduledSeries", { season, matchId: "later", teams: ["T1", "GEN"], startsAt: START + 48 * MS_PER_HOUR, wins: [2, 0], bestOf: 3, games: [], started: [], state: "stopped" }),
+    );
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: START + 24 * MS_PER_HOUR });
+    expect(await placeOf(t, "later")).toMatchObject({ teams: ["T1", "GEN"], records: [[0, 0], [0, 0]] });
+    expect((await placeOf(t, series))!.records.flat().sort()).toEqual([0, 0, 1, 1]);
+  });
+
   // Issue 1194's Done: a series with a game stored stays in game 1's week.
   test("the link of a series stored 1-0, the rest listed again past the next deadline, opens game 1's week and its series (#1261)", async () => {
     const { t, season, series } = await world();
@@ -106,6 +130,20 @@ describe("a series' link", () => {
       await ctx.db.insert("scheduledSeries", { season, matchId: "own", teams: ["T1", "GEN"], startsAt: rest, bestOf: 3, games: [], started: [], state: "toCome" });
     });
     expect(await placeOf(t, "rest")).toMatchObject({ gameweek: 1, startsAt: START });
+    expect(await placeOf(t, "own")).toMatchObject({ gameweek: 2, startsAt: rest });
+  });
+
+  // Issue 1194's Done: a series with a game read stays in game 1's week, though nothing of it is stored.
+  test("the link of a series 1-0 on the page with nothing stored, its game 1 kept, opens game 1's week (#1270)", async () => {
+    const { t, season } = await world();
+    const rest = START + 48 * MS_PER_HOUR;
+    const gameOne = START + MS_PER_HOUR;
+    const listed = { season, startsAt: rest, bestOf: 3, games: [], started: [], state: "toCome" as const };
+    await t.run(async (ctx) => {
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "kept", teams: ["T1", "HLE"], wins: [1, 0], playedFrom: gameOne });
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "own", teams: ["T1", "GEN"] });
+    });
+    expect(await placeOf(t, "kept")).toMatchObject({ gameweek: 1, startsAt: gameOne });
     expect(await placeOf(t, "own")).toMatchObject({ gameweek: 2, startsAt: rest });
   });
 

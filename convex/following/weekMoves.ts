@@ -6,6 +6,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type ActionCtx } from "../_generated/server";
+import { entryGameweekOf } from "../gameweeks/entryGameweeks";
 import { ENTRIES_PER_PAGE, everyPage } from "../gameweeks/pointsStore";
 import { scoreBandValue } from "../schema";
 import type { FinishersPage } from "../leagues/seasonFinishes";
@@ -25,7 +26,7 @@ export const storeMoves = internalMutation({
   args: { gameweek: v.number(), moves: v.array(moveArg) },
   handler: async (ctx, { gameweek, moves }): Promise<null> => {
     for (const { entry, ...kept } of moves) {
-      const row = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).unique();
+      const row = await entryGameweekOf(ctx, entry, gameweek);
       if (row !== null) await ctx.db.patch(row._id, kept);
     }
     return null;

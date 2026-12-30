@@ -4,7 +4,7 @@
 // name him by his new one.
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
-import { deadlinePassed, gameweeksOf, type SplitWeek } from "../gameweeks/gameweek";
+import { gameweeksOf, latestPassed, type SplitWeek } from "../gameweeks/gameweek";
 import { playerKey } from "../squads/squad";
 
 /** The player handles a season prices in `split`, of its `gameweeks`, as each split starts from a
@@ -23,7 +23,7 @@ export async function splitHandles(ctx: QueryCtx, season: Id<"seasons">, gamewee
  *  else its first. */
 export async function splitHandlesAt(ctx: QueryCtx, season: Id<"seasons">, at: number): Promise<Set<string>> {
   const gameweeks = (await gameweeksOf(ctx, season)).sort((a, b) => a.number - b.number);
-  const current = gameweeks.filter((gameweek) => deadlinePassed(gameweek.deadline, at)).at(-1) ?? gameweeks[0];
+  const current = latestPassed(gameweeks, at) ?? gameweeks[0];
   return current === undefined ? new Set() : splitHandles(ctx, season, gameweeks, current.split);
 }
 

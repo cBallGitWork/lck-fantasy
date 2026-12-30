@@ -33,7 +33,7 @@ vi.mock("convex/react", async (actual) => ({
   useQueries: (queries: object) => Object.fromEntries(Object.keys(queries).map((id) => [id, TABLES[id]])),
   useMutation: () => async () => null,
 }));
-vi.mock("../../parts", async (actual) => ({ ...(await actual<typeof import("../../parts")>()), browserZone: () => "Europe/London" }));
+vi.mock("../../parts", async (actual) => ({ ...(await actual<typeof import("../../parts")>()), useZone: () => "Europe/London" }));
 
 const row = (entry: string, rank: number): StandingsRow => ({ entry: entry as Id<"entries">, rank, total: 100, mine: false, move: 2, teamName: entry, manager: null, country: "KR", week: 0, hasTier: true, chase: null });
 /** A season table as a rank reads it: the manager's row alone, out of `size`. */
@@ -86,6 +86,13 @@ describe("the reads as the page's data", () => {
     expect(loading.points).toBe(20);
     expect(loading.team).toBeUndefined();
     expect(loading.cheers).toBeUndefined();
+  });
+
+  test("a series he played for a team other than his pick's, as after a late move, has its opponent and score from the team he played for (#1076)", () => {
+    // Saved as HLE, he played T1's 2–1 win over HLE: the opponent is HLE and the result a win, not T1 and a loss.
+    const starters = MY_WEEK.squad.starters.map((one) => (one.slot === "mid" ? { ...one, pick: { ...one.pick, teamId: "HLE" } } : one));
+    const shown = read({ week: { ...MY_WEEK, squad: { ...MY_WEEK.squad, starters } } }).weeks[0]!;
+    expect(shown.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed", opponent: "HLE", result: "W 2–1" }]);
   });
 
   test("a series still to come is his fixture with no result, not Didn't play", () => {

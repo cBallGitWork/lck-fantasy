@@ -11,6 +11,7 @@ The real world, for every region: competitions, seasons, stages, teams, players,
 - `season.fixture.ts`: test-only: the 2027 season file on the made-up prices the screens and tests share (`src/fixtures/prices.json`), and `LCK`, how a call names it.
 - `teams.ts`: a team code's stored row, and each stored team's code, through data/<region>/teams.json's Oracle's Elixir ids; `storeTeams`, a season's teams stored before any game; and a player's nationality, from the region's rosters.
 - `series.ts`: games grouped into series, and whether a series is final (spec/11, Final).
+- `streams.ts`: a competition's streams, admin data: the region's official broadcasts in each language and the approved co-streamers, on Twitch or YouTube, each live while a series of the region is (spec/12, Live; #1030). Its table is `streamTables.ts`.
 - `world.fixture.ts`: test times: an hour, and spec/11's 3 hours to final. Test-only files carry two dots in their name, so Convex never deploys them: `*.fixture.ts` for test data.
 - `teams.fixture.ts`: test-only: a made-up LEC's teams beside the LCK's, swapped in for `teams.ts`'s codes until the LEC's teams are data (#376), and `storeTeam`, a team stored by its code.
 

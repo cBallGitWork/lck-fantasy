@@ -5,7 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import type { FollowRefusal } from "../../../convex/following/page";
 import type { ManagerRegion } from "../../../convex/profile/regions";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, Loading, NoSuchPage, PageFrame, savedOrRefused, useFocusOnceLoaded, useSignIn, useToast } from "../../parts";
+import { Loading, NoSuchPage, PageFrame, savedOrRefused, useFocusOnceLoaded, useSignIn, useToast, useZone } from "../../parts";
 import { PATHS } from "../../paths";
 import { useLeagueRanks } from "../../server/leagues";
 import { useShownWeek } from "../../server/useShownWeek";
@@ -27,6 +27,7 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
   const { signedIn, teamName = null } = useSignIn();
   const navigate = useNavigate();
   const { toast, say } = useToast();
+  const zone = useZone();
 
   const who = { ...REGION_SEASON, manager: managerId };
   const profile = useQuery(api.profile.page.managerProfile, who);
@@ -65,7 +66,7 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
     sending.current = false;
     if ("refused" in answer) say(answer.refused);
   };
-  const data = dataOf({ profile, follow: state ?? "follow", shown, week, games, figures, cheers, tableOf, regions, zone: browserZone() });
+  const data = dataOf({ profile, follow: state ?? "follow", shown, week, games, figures, cheers, tableOf, regions, zone });
   return (
     <>
       <ProfilePage data={data} account={teamName} weekNo={shown} onFollow={(next) => void onFollow(next)} signedOut={!signedIn} />

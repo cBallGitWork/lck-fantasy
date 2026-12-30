@@ -2,6 +2,7 @@
 // the two actions. The app fills it from Convex Auth (src/app/app.tsx); without Convex, as in tests,
 // nobody is signed in and nothing is open.
 import { createContext, useContext } from "react";
+import { browserZone, shownZone } from "../text/time";
 
 /** A provider by Convex Auth's id: `google`, `discord`. */
 export interface SignIn {
@@ -19,6 +20,9 @@ export interface SignIn {
    *  and without Convex. True opens the top bar's Settings key, as there is no team name to carry the account menu
    *  (spec/16; #1170, #1243). */
   noTeam?: boolean;
+  /** The zone the signed-in manager picked in Settings; null where they kept the browser's, left out until read,
+   *  signed out and without Convex. Read through `useZone`. */
+  timeZone?: string | null;
   /** The signed-in account is an admin, so the top bar links to the admin section; left out until read. */
   admin?: boolean;
   /** The provider this tab left for and came back from with no sign-in, as Discord sends back an account whose email isn't
@@ -75,3 +79,10 @@ const SignInContext = createContext<SignIn>(NO_SIGN_IN);
 export const SignInProvider = SignInContext.Provider;
 
 export const useSignIn = () => useContext(SignInContext);
+
+/** The zone every page shows times in: the one the manager saved in Settings, else the browser's; a saved zone that
+ *  no longer exists shows UTC (spec/12, Settings). */
+export function useZone(): string {
+  const { timeZone } = useSignIn();
+  return timeZone ? shownZone(timeZone) : browserZone();
+}

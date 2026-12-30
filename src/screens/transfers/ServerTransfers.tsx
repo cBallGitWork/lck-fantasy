@@ -2,7 +2,7 @@ import { useMutation } from "convex/react";
 import type { FunctionArgs } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone } from "../../parts";
+import { useZone } from "../../parts";
 import { CardSeries } from "../../server/CardSeries";
 import { useLogInToSave, type Saves } from "../../server/logInToSave";
 import { MyWeek } from "../../server/MyWeek";
@@ -15,10 +15,10 @@ type Store = typeof api.squads.weekStore;
 /** Each of Transfers' saves, by what it does. */
 type Runs = { confirm: (args: FunctionArgs<Store["confirmTransfers"]>) => Promise<unknown>; undo: (args: FunctionArgs<Store["undoTransfers"]>) => Promise<unknown>; play: (args: FunctionArgs<Store["playBuff"]>) => Promise<unknown> };
 
-/** Transfers' saves, a confirm, its Undo and a buff, as a log-in waits for them. */
-export const transfersSaves = (runs: Runs): Saves<Asking> => ({
+/** Transfers' saves, a confirm, its Undo and a buff, as a log-in waits for them; a refusal's times show in `zone`. */
+export const transfersSaves = (runs: Runs, zone: string): Saves<Asking> => ({
   run: (kind, args) => (runs[kind] as (args: unknown) => Promise<unknown>)(args),
-  lineOf: (refusal, kind) => refusedLine(refusal, kind, browserZone()),
+  lineOf: (refusal, kind) => refusedLine(refusal, kind, zone),
   failed: (kind) => FAILED[kind],
   done: (kind) => DONE[kind],
 });
@@ -32,7 +32,7 @@ export function ServerTransfers({ asked }: { asked: Asked }) {
   const confirm = useMutation(api.squads.weekStore.confirmTransfers);
   const undo = useMutation(api.squads.weekStore.undoTransfers);
   const play = useMutation(api.squads.weekStore.playBuff);
-  const { save, kept, logIn } = useLogInToSave("transfers", transfersSaves({ confirm, undo, play }));
+  const { save, kept, logIn } = useLogInToSave("transfers", transfersSaves({ confirm, undo, play }, useZone()));
   return (
     <>
       <MyWeek page="transfers">

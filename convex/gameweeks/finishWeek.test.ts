@@ -531,6 +531,45 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect((await row(2)).state).toBe("final");
   });
 
+  test("a 1-0 on the page with nothing stored, moved past the next deadline, keeps game 1's week waiting; the next week goes final on its own series (#1270)", async () => {
+    const { t, season, ace, wednesdayEnds, sundayEnds, row, points, runAt, over, alerts } = await live();
+    const sundayStart = OE_GAME_1.startedAt + TO_SUNDAY;
+    /** The rest of Sunday's series, moved to gameweek 2's Friday. */
+    const toFriday = TO_SUNDAY + 5 * MS_PER_DAY;
+    const fridayStart = OE_GAME_1.startedAt + toFriday;
+    /** Gameweek 2's own series, a forfeit two days after the Friday. */
+    const forfeitAt = fridayStart + 2 * MS_PER_DAY;
+    await t.run(async (ctx) => {
+      await ctx.db.patch(season, { year: 2025 });
+      const t1 = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", lckOeId("T1"))).unique())!._id;
+      await ctx.db.insert("series", { forfeitAt, startedAt: forfeitAt, teams: [t1, await storeTeam(ctx, "GEN")], score: [2, 0], endedAt: forfeitAt, settledStatsIn: true, waiting: [] });
+      await ctx.db.insert("scheduledSeries", { season, matchId: "forfeit", teams: ["T1", "GEN"], startsAt: forfeitAt, games: [], state: "stopped", wins: [2, 0], started: [] });
+      await ctx.db.insert("priceMoves", { season, gameweek: 2, at: DEADLINE + 7 * MS_PER_DAY, moved: null });
+    });
+    const page = (startsAt: number, wins: number[], isOver = false) =>
+      t.mutation(internal.feeds.schedule.storeSchedule, { ...LCK, year: 2025, series: [{ matchId: "sunday", teams: ["KRX", "BRO"], startsAt, wins, bestOf: 3, over: isOver, games: [] }] });
+    await over("wednesday");
+    await page(sundayStart, [1, 0]);
+    await page(fridayStart, [1, 0]);
+    expect(fridayStart).toBeGreaterThan((await row(2)).deadline);
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS + MS_PER_HOUR);
+    expect(await points(ace)).toBe(40);
+    expect((await row()).state).toBe("live");
+
+    // Monday's file brings game 1; Friday's games 2 and 3 come after.
+    await loadSecondSeries(t, TO_SUNDAY, 1);
+    await loadSecondSeries(t, toFriday, OE_FIXTURE_GAMES.length, 1);
+    await page(fridayStart, [1, 2], true);
+    const stored = await t.run(async (ctx) => (await ctx.db.query("series").collect()).filter((one) => one.forfeitAt === undefined));
+    expect(stored.map(({ score }) => score)).toEqual([[1, 2], [1, 2]]);
+    await runAt(wednesdayEnds + toFriday + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(88);
+    expect((await row()).state).toBe("final");
+    await runAt(forfeitAt + SPEC_FINAL_AFTER_MS);
+    expect((await row(2)).state).toBe("final");
+    expect((await alerts()).map(({ kind }) => kind)).toEqual([]);
+  });
+
   describe("a best of 3 over on its own listing, then a best of 5 of the same pair 6 days 22 hours on in the next week (#1267)", () => {
     /** The rematch's start, from Sunday's: under the week a halted series may be listed again within. */
     const TO_REMATCH = 6 * MS_PER_DAY + 22 * MS_PER_HOUR;

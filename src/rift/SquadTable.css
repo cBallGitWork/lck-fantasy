@@ -74,6 +74,28 @@
   background: var(--bar);
   box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--frame);
 }
+/* Bought and not confirmed: the whole row stands out from the rest, as his swap does in the foot. */
+.squad-table__row--fresh {
+  --ink: var(--frame-ink);
+  --on-ink: var(--frame);
+  --quiet: var(--frame-ink);
+  --bar-edge: var(--keyline);
+  background: var(--frame);
+  color: var(--ink);
+}
+/* Two bought side by side stay two rows. */
+.squad-table__row--fresh + .squad-table__row--fresh {
+  box-shadow: inset 0 var(--m-rule) 0 var(--keyline);
+}
+/* Tapped, his frame is the ink: the plain one is his own ground. */
+.squad-table__row--fresh.squad-table__row--shown {
+  box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--ink);
+}
+.squad-table__row--fresh .squad-table__chip {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
 .squad-table__place {
   display: flex;
   align-items: center;

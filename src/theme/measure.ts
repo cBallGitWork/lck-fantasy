@@ -640,6 +640,8 @@ export const measure = {
   phoneNarrow: 344,
   playerRow: 45,
   playerRowPhone: 54,
+  /** A desk no wider than this has room for one swap fewer on the foot's one line (Foot.tsx). */
+  transfersSnug: 1439,
   /** The most the swaps take over the foot before they scroll. */
   transfersTray: 360,
   /** The list's columns at their narrowest: price, points, owned and the week's opponents; Team beside the search;

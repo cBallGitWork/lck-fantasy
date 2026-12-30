@@ -2,7 +2,7 @@
 
 import { BACK, DOT, HEADS, plural } from "../../parts";
 import { PRODUCT, SCREEN_NAME } from "../../paths";
-import { LIST_WORDS, SORT_WORDS, SQUAD_WORDS } from "../../rift";
+import { LIST_WORDS, ROLE_NAME, SORT_WORDS, SQUAD_WORDS, type PersonRole } from "../../rift";
 
 export const WORDS = {
   title: SCREEN_NAME.transfers,
@@ -157,11 +157,14 @@ export const DONE = { confirm: WORDS.confirmed, undo: WORDS.undone, play: "Buff 
 /** `for Zeus`: under a player being bought, who he replaces. */
 export const inFor = (name: string) => `for ${name}`;
 
-/** What the Flex and the bench take, on the main key. */
-export const ANY_PLAYER = "player";
+/** What an empty slot takes, on the main key and its `+`: the role the squad needs there, or any player. */
+export const needed = (role: PersonRole | undefined) => (role ? ROLE_NAME[role] : "player");
 
 /** `Choose a Jungle`: the next thing to do, on the main key. */
 export const chooseA = (what: string) => `Choose a ${what} ›`;
+
+/** `Up to ₩17.0m`: what is left for the one player still to buy, beside `Choose`. */
+export const upTo = (money: string) => `Up to ${money}`;
 
 /** `Choose 2 players`: the main key while more than one is to buy. */
 export const chooseSome = (n: number) => `Choose ${plural(n, "player")} ›`;

@@ -110,6 +110,7 @@ export function HeldRow({
   rated,
   chip,
   shown = false,
+  fresh = false,
   onShow,
   removeLabel,
   onRemove,
@@ -130,6 +131,8 @@ export function HeldRow({
   chip?: string;
   /** Tapped: the row is framed. */
   shown?: boolean;
+  /** Just bought and not confirmed: the whole row stands on ink. */
+  fresh?: boolean;
   onShow?: () => void;
   /** `Sell Zeus`, `Remove Zeus`: the `×`, for a reader. */
   removeLabel: string;
@@ -149,7 +152,7 @@ export function HeldRow({
     </>
   );
   return (
-    <li id={id} className={cx("squad-table__row", shown && "squad-table__row--shown")}>
+    <li id={id} className={cx("squad-table__row", shown && "squad-table__row--shown", fresh && "squad-table__row--fresh")}>
       {onShow ? (
         <button type="button" className="squad-table__cells key-bare" aria-expanded={shown} onClick={onShow}>
           {cells}

@@ -8,6 +8,7 @@ import {
   changedFields,
   keepTheme,
   keptTheme,
+  rebased,
   TABS,
   type Account,
   type DeleteRow,
@@ -112,6 +113,14 @@ export function Settings({
   const [saved, setSaved] = useState(() => savedAtStart ?? savedHere());
   const announce = useAnnounce();
   const [draft, setDraft] = useState(draftAtStart ?? saved);
+  /** The saved settings as last given. When the server's change under the open page, as from another device or an
+   *  admin, the page takes them and the draft takes each one not edited here, so Save sends back only edits (#1293). */
+  const [given, setGiven] = useState(savedAtStart);
+  if (savedAtStart !== undefined && given !== undefined && changedFields(given, savedAtStart).length > 0) {
+    setGiven(savedAtStart);
+    setSaved(savedAtStart);
+    setDraft(rebased(saved, savedAtStart, draft));
+  }
   const [zone] = useState(() => zoneAtStart ?? browserZone());
   const [deleting, setDeleting] = useState(deletingAtStart);
   const [signingOut, setSigningOut] = useState(signingOutAtStart);

@@ -1,6 +1,6 @@
 // Series from games, and when a series turns final (spec/11, Final). Oracle's Elixir has no series
 // id, so a series is a pair of teams' games from game 1 on.
-import { atOwnLength, isCutShort, listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
+import { atOwnLength, isCutShort, isSame, listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 /** Two game 1s of a pair starting closer than this are on one match day, even one past midnight. In
@@ -44,7 +44,9 @@ export function pairKey(teamIds: readonly [string, string]): string {
  *  returned in `unplaced`, for an admin to see, rather than stop the rest of the day's games loading:
  *  so a later day's lone game never rewrites the pair's last series, whose week may be final. Only a series
  *  `listings` has cut short, at its own listing's length where it has one (`atOwnLength`, #1267), takes its
- *  next game on a later day, within a week: the league page lists them as one, moved there (#1171). */
+ *  next game on a later day, within a week: the league page lists them as one, moved there (#1171). A replay on
+ *  a later day, game 1's too, takes its game's place only where the page lists the series on the replay's day and
+ *  not on game 1's, moved there, cut short without the game it replaces (#1330). */
 export function groupSeries<G extends SeriesGame>(games: readonly G[], listings: readonly SeriesListing[] = []): { series: Series<G>[]; unplaced: G[] } {
   const open = new Map<string, G[]>();
   const all: G[][] = [];
@@ -54,18 +56,28 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[], listings:
     const stored = { teams: first.teamIds, startedAt: first.startedAt, score: scoreOf(first.teamIds, current) };
     return game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS && listings.some((listed) => listsCutShort(stored, atOwnLength(listings, stored, listed)));
   };
+  const isReplayListedOn = (current: readonly G[], game: G) => {
+    const first = current[0]!;
+    const stored = { teams: first.teamIds, startedAt: first.startedAt, score: scoreOf(first.teamIds, current.slice(0, -1)) };
+    return (
+      game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS &&
+      !listings.some((listed) => isSame(stored, listed)) &&
+      listings.some((listed) => sameMatchDay(listed.startedAt, game.startedAt) && listsCutShort(stored, listed))
+    );
+  };
   for (const game of [...games].sort((a, b) => a.startedAt - b.startedAt)) {
     const key = pairKey(game.teamIds);
     const current = open.get(key);
     const last = current?.at(-1);
     const onItsDay = current !== undefined && sameMatchDay(game.startedAt, current[0]!.startedAt);
-    if (game.gameNumber === 1 && !(onItsDay && last?.gameNumber === 1)) {
+    const isReplay = last?.gameNumber === game.gameNumber && (onItsDay || isReplayListedOn(current!, game));
+    if (game.gameNumber === 1 && !isReplay) {
       const fresh = [game];
       open.set(key, fresh);
       all.push(fresh);
     } else if (last?.gameNumber === game.gameNumber - 1 && (onItsDay || isListedOn(current!, game))) {
       current!.push(game);
-    } else if (onItsDay && last?.gameNumber === game.gameNumber) {
+    } else if (isReplay) {
       // The same game again: the first was remade, and only the replay counts (spec/15, Feed trouble).
       unplaced.push(current!.pop()!);
       current!.push(game);
@@ -78,6 +90,17 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[], listings:
     return { teamIds, games: seriesGames, score: scoreOf(teamIds, seriesGames), endedAt: gameEnd(seriesGames.at(-1)!) };
   });
   return { series, unplaced };
+}
+
+/** The games a pair's grouping without listings leaves in doubt, whose listings `groupSeries` needs: those
+ *  unplaced, and a game 1 within a week of a lone game 1, which may be its replay another day (#1330); with the
+ *  game 1 of each series a week or less before them, so its own listing is read too. None where none is in doubt. */
+export function listingsNeeded<G extends SeriesGame>({ series, unplaced }: { series: readonly Series<G>[]; unplaced: readonly G[] }): G[] {
+  const firsts = series.map((s) => s.games[0]!);
+  const withinAWeek = (before: G, game: G) => game.startedAt > before.startedAt && game.startedAt - before.startedAt < SERIES_MOVES_WITHIN_MS;
+  const afterLone = firsts.filter((first, i) => i > 0 && series[i - 1]!.games.length === 1 && withinAWeek(firsts[i - 1]!, first));
+  const doubted = [...unplaced, ...afterLone];
+  return doubted.length === 0 ? [] : [...doubted, ...firsts.filter((first) => doubted.some((game) => withinAWeek(first, game)))];
 }
 
 /** A pair's series as the league page lists it, for `groupSeries`: its teams as its games name them, its

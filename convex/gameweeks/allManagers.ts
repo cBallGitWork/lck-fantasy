@@ -65,12 +65,18 @@ export const allManagers = query({
   },
 });
 
+/** One pick's transfers in and out for a gameweek. */
+export interface PickTransfers {
+  in: number;
+  out: number;
+}
+
 /** One pick's transfers in and out for the week whose deadline is next, as his card shows them (spec/12, The player card:
  *  Header): his own row alone, so nobody else's transfer reloads an open card. 0 each where the week has no row of his
  *  yet, as after each deadline; null before the season's first deadline, after its last, or before it is loaded. */
 export const pickTransfers = query({
   args: { ...seasonArgs, key: v.string() },
-  handler: async (ctx, { competition, year, key }): Promise<{ in: number; out: number } | null> => {
+  handler: async (ctx, { competition, year, key }): Promise<PickTransfers | null> => {
     const found = await findSeason(ctx, competition, year);
     if (found === null) return null;
     const at = await now(ctx);

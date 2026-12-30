@@ -1,5 +1,6 @@
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
+import type { PickTransfers } from "../../convex/gameweeks/allManagers";
 import type { SeasonSchedule } from "../../convex/gameweeks/seasonSchedule";
 import type { PickSeriesPoints, SeasonStats, StatsPick } from "../../convex/gameweeks/weekStats";
 import { pickKey } from "../../convex/squads/squad";
@@ -25,7 +26,7 @@ export interface CardReads {
   /** The region's news, his among it where an admin has written some. */
   news: readonly StoredNews[];
   /** His transfers in and out for the week whose deadline is next; null before the season's first deadline (spec/12). */
-  transfers: { in: number; out: number } | null;
+  transfers: PickTransfers | null;
   now: number;
   zone: string;
 }

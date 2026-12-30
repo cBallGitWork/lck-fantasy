@@ -160,6 +160,20 @@ describe("the server's week as the page's", () => {
     expect(read(withTransfers({ unlimited: true, confirms })).confirms.map((c) => c.hit)).toEqual([0, 0]);
   });
 
+  test("Flol's fix at the deadline is a Confirmed row of `Flol:` moves at no cost, with no Undo and out of the week's count (spec/03)", () => {
+    const flol = { at: Date.parse("2027-01-18T10:00:00Z"), transfers: [{ out: faker, in: bdd }] };
+    const shown = read(withTransfers({ confirms: [{ confirm: 1, ...made("2027-01-19T21:10:00Z", [siwoo, kingen]) }], flol }));
+    expect(shown.confirms.map((c) => [c.id, c.hit, c.flol])).toEqual([["1", 0, undefined], ["flol", 0, true]]);
+    const listed = (confirms: typeof shown.confirms) => text(<Confirmed confirms={confirms} hitPoints={6} open onOpen={() => {}} onUndo={() => {}} />);
+    const out = listed(shown.confirms);
+    expectInOrder(out, ["Confirmed 1 transfer · No cost", "Kingen", "Undo", `${WORDS.byFlol}T1 Faker→KT Bidi`, "No cost"]);
+    expect(out.match(/Undo/g)).toHaveLength(1);
+    // Flol's alone: nothing of the manager's to undo or count.
+    const alone = listed(read(withTransfers({ flol })).confirms);
+    expect(alone).toContain("Confirmed 0 transfers · No cost");
+    expect(alone).not.toContain("Undo");
+  });
+
   test("a player with no figures yet comes after those with some, whatever the sort", () => {
     const some = data.players.map((p) => (p.id === "kingen" ? { ...p, stats: { points: -3, ownedPct: 1 } } : p));
     expect(listRows(data.squad, EMPTY_PLAN, some, { ...NO_FILTERS, sort: "points" }).map((p) => p.id)).toEqual(["kingen", "showmaker"]);

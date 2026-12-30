@@ -5,7 +5,7 @@ import type { Id } from "../_generated/dataModel";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { storedWeek } from "../squads/storedWeek";
 import { LCK_2027 } from "../world/season";
-import { MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_WEEK } from "../../shared/time";
 import { SIM_SETTING } from "./clock";
 import { testManagerAccount } from "./testManagerRoll";
 import { add, world, type World } from "./testManagerStore.setup";
@@ -141,6 +141,29 @@ describe("test managers' private leagues, made and played through the Leagues pa
     const { accounts, alerts } = await leagueNow(t);
     expect(accounts).toContain(testManagerAccount(row.lateJoiner!));
     expect(alerts).toEqual([{ kind: "leagueCaseMissed", names: [testManagerAccount(row.removed!)] }]);
+  }, 120_000);
+
+  test("the season loaded again with a week added makes no league twice, and its new last week raises no missed case (#1226)", async () => {
+    const { t, season } = await signedUp();
+    for (let gameweek = 2; gameweek <= lateJoinGameweek; gameweek++) await playTo(t, season, gameweek);
+    const leagues = () =>
+      t.run(async (ctx) => ({
+        leagues: await ctx.db.query("leagues").collect(),
+        memberships: await ctx.db.query("leagueEntries").collect(),
+        rows: await ctx.db.query("testManagerLeagues").collect(),
+      }));
+    const before = await leagues();
+    const last = LCK_2027.gameweeks.at(-1)!;
+    const added = { ...last, number: last.number + 1, deadline: new Date(deadlineOf(last.number) + MS_PER_WEEK).toISOString(), state: "toCome" as const };
+    await t.mutation(internal.world.season.loadSeason, { data: { ...LCK_2027, gameweeks: [...LCK_2027.gameweeks, added] } });
+    await add(t, MANAGERS);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await leagues()).toEqual(before);
+
+    await t.mutation(internal.admin.clock.startSimClock, { at: Date.parse(added.deadline) - MS_PER_HOUR });
+    await t.mutation(internal.admin.testManagerDeadline.playTestManagers, { season });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await leagueNow(t)).alerts.filter(({ kind }) => kind === "leagueCaseMissed")).toEqual([]);
   }, 120_000);
 
   test("the twin signs up with his source's team and makes his every choice, so the two tie (spec/08, Tables)", async () => {

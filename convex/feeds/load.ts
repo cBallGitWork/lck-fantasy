@@ -17,6 +17,7 @@ import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
 import { oeGames, oeSeriesGame, rowSent, rowsFingerprint, sides, type OeGame, type OeRow, type OeTeamGame } from "./oraclesElixir";
 import { sentOf, storedOeGame } from "./storedRows";
+import { liveGoldLeads } from "./liveGold";
 
 /** Oracle's Elixir's rows for one league (the file's `league`, such as "LCK"). Returns the games
  *  stored, those out of sequence, which wait unplaced for an admin, and those left as they stood. */
@@ -130,6 +131,7 @@ async function storeGame(ctx: MutationCtx, league: string, game: OeGame, existin
   }
   await ctx.db.insert("gameRows", { game: gameId, rows });
   const teams = new Map([[blueSide.teamId, blue.team], [redSide.teamId, red.team]]);
+  const liveLeads = await liveGoldLeads(ctx, league, game);
   for (const p of game.players) {
     const player = await playerRow(ctx, league, p.playerId, p.playerName, game.startedAt);
     await ctx.db.insert("gameLineups", { game: gameId, player, team: teams.get(p.teamId)!, role: p.role, champion: p.champion });
@@ -140,7 +142,7 @@ async function storeGame(ctx: MutationCtx, league: string, game: OeGame, existin
       kills: p.kills,
       deaths: p.deaths,
       assists: p.assists,
-      goldLeadAt: p.goldLeadAt,
+      goldLeadAt: p.goldLeadAt ?? liveLeads.get(p.playerId) ?? null,
       firstBlood: p.firstBlood,
       biggestMultikill: p.biggestMultikill,
     });

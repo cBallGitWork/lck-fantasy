@@ -102,7 +102,7 @@ describe("a series put back to the days before the next week's deadline", () => 
 
 describe("movedDeadlines: a series put back from Friday to the next week's Monday", () => {
   const weeks = [3, 4].map((number) => ({ number, deadline: Date.parse(LCK_2027.gameweeks.find((one) => one.number === number)!.deadline) }));
-  const putBack = [{ matchId: "a", from: FRIDAY, to: MONDAY }];
+  const putBack = [{ matchId: "a", listedAt: FRIDAY, from: FRIDAY, to: MONDAY }];
   const starts = [{ matchId: "a", startsAt: MONDAY }, { matchId: "b", startsAt: FIRST }];
   const at = FRIDAY - MS_PER_DAY;
 
@@ -118,8 +118,8 @@ describe("movedDeadlines: a series put back from Friday to the next week's Monda
 
   test("a whole night put back opens the next week with both, whatever the order of the moves", () => {
     const night = [
-      { matchId: "a", from: FRIDAY, to: MONDAY },
-      { matchId: "c", from: FRIDAY + LATER, to: MONDAY + LATER },
+      { matchId: "a", listedAt: FRIDAY, from: FRIDAY, to: MONDAY },
+      { matchId: "c", listedAt: FRIDAY + LATER, from: FRIDAY + LATER, to: MONDAY + LATER },
     ];
     const both = [...starts, { matchId: "c", startsAt: MONDAY + LATER }];
     for (const moves of [night, [...night].reverse()]) {

@@ -43,6 +43,8 @@ export interface ToCome {
   startsAt: number;
   teams: [string, string];
   bestOf?: number;
+  /** Its listing is over with no score: called off, or its hours are up (#1217). */
+  over?: true;
 }
 
 export interface ShownWeek {
@@ -111,7 +113,7 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
     // a row stopped on hours or called off on the day, is still to play (#1217).
     const score = pageScore({ wins, over, bestOf });
     if (score !== null) series.push({ id: id as ShownSeries["id"], startedAt: startsAt, teams, score, state: "notFinal", bestOf, picks: [] });
-    else toCome.push({ id, startsAt, teams, bestOf });
+    else toCome.push({ id, startsAt, teams, bestOf, ...(over && { over: true as const }) });
   }
   return { final: played.final, series: series.sort((a, b) => a.startedAt - b.startedAt), toCome: toCome.sort((a, b) => a.startsAt - b.startsAt) };
 }

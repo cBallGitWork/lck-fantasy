@@ -5,7 +5,8 @@
 import { count } from "../../shared/figures";
 import { formatMoney } from "../../shared/money";
 import { sum } from "../../shared/sum";
-import { isOneOf, PLACEHOLDER_PATTERN, PLACEHOLDERS, type Placeholder, type CheerKind, type CheerLine, type Trigger } from "./lines";
+import type { Id } from "../_generated/dataModel";
+import { isOneOf, PLACEHOLDER_PATTERN, PLACEHOLDERS, placeholdersIn, type Placeholder, type CheerKind, type CheerLine, type Trigger } from "./lines";
 
 export interface LineSettings {
   /** A Captain on this many or fewer for the week, after the multiplier, blanked: 2. */
@@ -46,10 +47,16 @@ export interface ReceiverWeek {
   benchPoints: number;
 }
 
-/** The private leagues the receiver tops or props up, by name: those shared with the sender. */
+/** A private league a line can name. */
+export interface NamedLeague {
+  id: Id<"leagues">;
+  name: string;
+}
+
+/** The private leagues the receiver tops or props up: those shared with the sender. */
 export interface LeagueStanding {
-  topOf: string[];
-  bottomOf: string[];
+  topOf: NamedLeague[];
+  bottomOf: NamedLeague[];
 }
 
 export interface Receiver {
@@ -131,7 +138,7 @@ function placeholderValue(
     case "team":
       return receiver.team;
     case "league":
-      return (line.trigger === "bottom_of_league" ? receiver.leagues.bottomOf : receiver.leagues.topOf)[0];
+      return namedLeague(line, receiver)?.name;
     case "captainPts":
       return week?.captain ? String(week.captain.points) : undefined;
     case "captain":
@@ -156,13 +163,19 @@ function placeholderValue(
   }
 }
 
-/** A line with the receiver's numbers in, or undefined when one of its placeholders has no value. */
-export function fillLine(line: CheerLine, receiver: Receiver, settings: LineSettings): string | undefined {
+/** The private league a line's `{league}` names for this receiver: the first they top or prop up, by its trigger. */
+export function namedLeague(line: CheerLine, receiver: Receiver): NamedLeague | undefined {
+  return (line.trigger === "bottom_of_league" ? receiver.leagues.bottomOf : receiver.leagues.topOf)[0];
+}
+
+/** A line with the receiver's numbers in, or undefined when one of its placeholders has no value. A placeholder in
+ *  `kept` must have a value but stays as written, for a stored cheer to fill in when it is read (`NAMES_FILLED_ON_READ`). */
+export function fillLine(line: CheerLine, receiver: Receiver, settings: LineSettings, kept: readonly Placeholder[] = []): string | undefined {
   let missing = false;
-  const text = line.text.replace(PLACEHOLDER_PATTERN, (_, name: string) => {
+  const text = line.text.replace(PLACEHOLDER_PATTERN, (written, name: string) => {
     const value = isOneOf(PLACEHOLDERS, name) ? placeholderValue(name, line, receiver, settings) : undefined;
     if (value === undefined) missing = true;
-    return value ?? "";
+    return value !== undefined && isOneOf(kept, name) ? written : (value ?? "");
   });
   return missing ? undefined : text;
 }
@@ -184,4 +197,25 @@ export function linesThatFit(
     const text = fillLine(line, receiver, settings);
     return text === undefined ? [] : [{ line, text }];
   });
+}
+
+/** The names a stored cheer keeps as placeholders and fills in when read, so a team or league renamed since, an admin's
+ *  reset of an offensive one too, reads as it is now (spec/09, Team names; spec/08; #1228). */
+export const NAMES_FILLED_ON_READ = ["team", "league"] as const satisfies readonly Placeholder[];
+type NameFilledOnRead = (typeof NAMES_FILLED_ON_READ)[number];
+
+const namesIn = (text: string) => placeholdersIn(text).filter((name) => isOneOf(NAMES_FILLED_ON_READ, name));
+
+/** A stored cheer's text with its names in as they are now. Undefined when a name has no value, and for a cheer stored
+ *  before it kept its names (its line's `template` names one, `stored` holds none): its text may hold one since reset. */
+export function fillNames(stored: string, template: string, names: Partial<Record<NameFilledOnRead, string>>): string | undefined {
+  if (namesIn(template).length > 0 && namesIn(stored).length === 0) return undefined;
+  let missing = false;
+  const text = stored.replace(PLACEHOLDER_PATTERN, (written, name: string) => {
+    if (!isOneOf(NAMES_FILLED_ON_READ, name)) return written;
+    const value = names[name];
+    if (value === undefined) missing = true;
+    return value ?? "";
+  });
+  return missing ? undefined : text;
 }

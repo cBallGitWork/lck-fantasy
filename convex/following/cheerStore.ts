@@ -11,7 +11,7 @@ import { entryIn, signedInAccount } from "../signIn/store";
 import { findSeason, requireSeason, seasonArgs } from "../world/season";
 import { cheerKind } from "./cheerTables";
 import { cheerToSend, type CheerProblem } from "./cheers";
-import { linesThatFit } from "./fit";
+import { fillNames, linesThatFit } from "./fit";
 import { storedLines } from "./lineStore";
 import { CHEER_KINDS, type CheerKind } from "./lines";
 import { between, me, type FollowManager } from "./page";
@@ -25,10 +25,21 @@ const refuseCheer = refuse<CheerRefusal>;
 /** The most cheers and jeers a page lists, the newest: any number of followers may send one. */
 const RECEIVED_SHOWN = 100;
 
-/** The cheers and jeers a manager was sent on a gameweek, the newest first, and whether more were sent than it holds. */
+/** The cheers and jeers a manager was sent on a gameweek, the newest first, each `text` with its names in as they are now
+ *  (`fillNames`), and whether more were sent than it holds. One whose names can't be filled in isn't shown. */
 export async function receivedIn(ctx: QueryCtx, to: Id<"managers">, season: Id<"seasons">, gameweek: number): Promise<{ rows: Doc<"cheers">[]; more: boolean }> {
   const rows = await ctx.db.query("cheers").withIndex("by_to", (q) => q.eq("to", to).eq("season", season).eq("gameweek", gameweek)).order("desc").take(RECEIVED_SHOWN + 1);
-  return { rows: rows.slice(0, RECEIVED_SHOWN), more: rows.length > RECEIVED_SHOWN };
+  const team = (await entryIn(ctx, await ctx.db.get(to), season))?.teamName;
+  const templates = new Map((await storedLines(ctx)).map((line) => [line.id, line.text]));
+  const shown = await Promise.all(rows.slice(0, RECEIVED_SHOWN).map(async (row) => {
+    const named = row.league && (await ctx.db.get(row.league));
+    const league = named?.kind === "private" ? named.name : undefined;
+    // A line is never removed, so one not stored names nothing.
+    const text = fillNames(row.text, templates.get(row.line) ?? "", { team, league });
+    if (text === undefined) console.warn(`Cheer ${row._id} names a team or league that is gone, or was stored before it kept its names, so it isn't shown.`);
+    return text === undefined ? [] : [{ ...row, text }];
+  }));
+  return { rows: shown.flat(), more: rows.length > RECEIVED_SHOWN };
 }
 
 /** The gameweek a cheer parks for; null before the season's first deadline. */
@@ -119,8 +130,8 @@ export async function sendFrom(ctx: MutationCtx, found: FoundSeason, from: Sende
 
   const wanted = { from: from.manager._id, to: entry.manager, kind, lineId: line, gameweek };
   const sent = await sentBy(ctx, from.manager._id, season._id, gameweek);
-  const { text } = cheerToSend(sent, await between(ctx, from.manager._id, entry.manager), wanted, await storedLines(ctx), await receiverOf(ctx, found, from.entry, entry), settings);
-  await ctx.db.insert("cheers", { season: season._id, gameweek, from: from.manager._id, to: entry.manager, kind, line, text });
+  const { text, league } = cheerToSend(sent, await between(ctx, from.manager._id, entry.manager), wanted, await storedLines(ctx), await receiverOf(ctx, found, from.entry, entry), settings);
+  await ctx.db.insert("cheers", { season: season._id, gameweek, from: from.manager._id, to: entry.manager, kind, line, text, league });
   return null;
 }
 

@@ -1,21 +1,22 @@
 import type { ReactNode } from "react";
-import { BenchStrip, EmptySlot, firstClick, formatWon, pointsOf, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
-import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, PhoneWeeks, RatedWeeks, ROLE_NAME, slotWords, type SquadSlot, type WeeksAhead } from "../../rift";
+import { BenchStrip, cx, EmptySlot, firstClick, formatWon, pointsOf, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
+import { BENCH_SLOTS, keyFor, LINEUP_ORDER, PhoneWeeks, RatedWeeks, ROLE_NAME, slotWords, type SquadSlot, type WeeksAhead } from "../../rift";
 import { slotId, type SquadProps } from "./squadSlot";
-import { benchPlace, buyA, inFor, WORDS } from "./words";
+import { benchPlace, buyA, inFor, needed, WORDS } from "./words";
 
 /** A sold player's slot (spec/12; Craig, 17 and 18 Nov 2026): dashed and empty, one big `+`, who is going, and `Put back`. */
-function SoldSlot({ slot, benchOrder, holders, onFill, onBack, inPlay }: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
+function SoldSlot({ slot, benchOrder, holders, onFill, onBack, inPlay, needsOf }: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
   const { player: p } = holders[slot];
   const role = ROLE_NAME[p.role];
+  const needs = needsOf(slot);
   return (
     <EmptySlot
       icon={slotWords(slot, p.role).icon}
       role={benchOrder !== undefined ? benchPlace(benchOrder) : slot === "flex" ? ROLE_NAME.flex : role}
-      takes={slot === "flex" || isBench(slot) ? WORDS.anyRole : role}
+      takes={needs ? ROLE_NAME[needs] : WORDS.anyRole}
       benchOrder={benchOrder}
       inPlay={inPlay === slot}
-      sold={{ id: p.id, team: p.team, name: p.name, tag: WORDS.selling, back: WORDS.putBack, backLabel: keyFor(WORDS.putBack, p.name), onBack: firstClick(() => onBack(slot)), fillLabel: buyA(role) }}
+      sold={{ id: p.id, team: p.team, name: p.name, tag: WORDS.selling, back: WORDS.putBack, backLabel: keyFor(WORDS.putBack, p.name), onBack: firstClick(() => onBack(slot)), fillLabel: buyA(needed(needs)) }}
       onSelect={() => onFill(slot)}
     />
   );
@@ -32,7 +33,7 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number; ahead?
   const buying = isNew(holder);
   const points = p.stats?.points ?? null;
   return (
-    <div className="transfers__slot" id={slotId(slot)}>
+    <div className={cx("transfers__slot", buying && "transfers__slot--fresh", buying && tapped === p.id && "transfers__slot--fresh-tapped")} id={slotId(slot)}>
       {holder.empty ? (
         <SoldSlot {...props} />
       ) : (

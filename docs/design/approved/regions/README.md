@@ -24,7 +24,7 @@ The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol
 | `1440-profile-lec.png` | The same profile on the LEC tab (`?v=lec`) |
 | `1440-profile-one.png` | A manager who plays the LCK only (`?v=one`) |
 
-**Changed since:** the chooser's line under LCK reads `Korea`, as the LEC's reads `Europe`, not the picture's `LoL 챔피언스 코리아`: no hangul on any screen (spec/13, Hangul; Craig, 23 Dec 2026). A series' length reads `Best of 3`, not `Bo3` (spec/12; plate.md, Words). Issue #1065.
+**Changed since:** the chooser's line under LCK reads `Korea`, as the LEC's reads `Europe`, not the picture's `LoL 챔피언스 코리아`: no hangul on any screen (spec/13, Hangul; Craig, 23 Dec 2026). A series' length reads `Best of 3`, not `Bo3` (spec/12; plate.md, Words). Issue #1065. The LCK's filled key is orange, as the LEC's, not the picture's gold (Craig, 30 Dec 2026).
 
 ## The profile top
 
@@ -50,7 +50,7 @@ OGN's Champions Korea star and the EU LCS shield, for the badges. The LEC broadc
 
 ## Controls
 
-- `Pick an LCK team`, `Pick an LEC team`: open that region's squad picker. Both stay filled, gold and orange.
+- `Pick an LCK team`, `Pick an LEC team`: open that region's squad picker. Both stay filled, in the same orange.
 - A team's crest on the chooser: no action.
 - `All series ›`: opens that region's Schedule.
 - A profile's region half: switches the page to that region, its look and address.

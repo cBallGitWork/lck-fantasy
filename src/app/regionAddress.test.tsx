@@ -71,7 +71,7 @@ test("in the LEC every link, money, season and server call is the LEC's, in its 
   expect(site.REGION_SEASON).toEqual({ competition: "LEC", year: 2027 });
   const home = await site.htmlAt("/lec");
   expect(home).toContain('data-screen="home"');
-  expect(home).toContain("--act:#FF5A1F;");
+  expect(home).toContain("--band:#0B1238;");
   // A link is an `<a>`: a shirt's drawing carries an address too, and is none.
   const links = [...home.matchAll(/<a [^>]*href="(\/[^"]*)"/g)].map(([, href]) => href);
   expect(links).toContain("/lec");

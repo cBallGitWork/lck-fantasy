@@ -91,7 +91,7 @@ describe("a player renamed since his birthday was filed (spec/11-live-points.md:
     const sold: Plan = { sold: { mid: null }, replacing: "mid" };
     const page = (plan: Plan) => html(<TransfersPage {...TRANSFERS_PICTURE} squad={squad} players={players} confirms={[]} initialPlan={plan} />);
     const phone = (plan: Plan) =>
-      html(<PhoneSquad title="" week="" holders={holdersOf(squad, plan)} fixtures={{}} tapped={null} isNew={() => false} onShow={noop} onSell={noop} onFill={noop} onBack={noop} cardOf={() => null} inPlay={null} warned={null} outName={() => ""} />);
+      html(<PhoneSquad title="" week="" holders={holdersOf(squad, plan)} fixtures={{}} tapped={null} isNew={() => false} onShow={noop} onSell={noop} onFill={noop} onBack={noop} cardOf={() => null} inPlay={null} warned={null} outName={() => ""} needsOf={() => undefined} />);
 
     test.each([
       ["his row", page(EMPTY_PLAN)],

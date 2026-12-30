@@ -1,5 +1,6 @@
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { hitPts, NONE, OutlinedKey, Panel, PlayerName, ShutPanel, sum, usePhone } from "../../parts";
+import { RoleIcon, type PersonRole } from "../../rift";
 import { newestFirst, ownConfirms, type Confirm, type Moved } from "./confirm";
 import { confirmedCost, costFor, WORDS } from "./words";
 
@@ -9,29 +10,29 @@ export const costWords = (hit: number, hitPoints: number) => (hit > 0 ? costFor(
 /** The hit alone, `−6 pts`, or `No cost`. */
 export const costLabel = (hit: number) => (hit > 0 ? hitPts(hit) : WORDS.free);
 
-/** A side of a transfer's line, his price after his name where the line gives it. */
-type Side = Pick<Moved, "id" | "team" | "name"> & { price?: string };
+/** A side of a transfer's line, his role before his name and his price after it where the line gives them. */
+type Side = Pick<Moved, "id" | "team" | "name"> & { role?: PersonRole; price?: string };
 
-/** `small`: a step smaller, on the foot's one line. */
-export function SideName({ side, small = false }: { side: Side; small?: boolean }) {
-  const size = small ? "transfers__small-name" : undefined;
+/** One side of a transfer: his role, his team bar, code and name, then his price. */
+export function SideName({ side }: { side: Side }) {
   return (
     <span className="transfers__move-side">
-      <PlayerName team={side.team} id={side.id} name={side.name} className={size} classes={{ name: size }} />
+      {side.role && <RoleIcon role={side.role} solid className="transfers__role" />}
+      <PlayerName team={side.team} id={side.id} name={side.name} />
       {side.price !== undefined && <b className="transfers__move-price num">{side.price}</b>}
     </span>
   );
 }
 
-/** One transfer in a line: who went out, an arrow, who came in, each team bar, code and name; until he is picked, the key to `choose` him. */
-export function MoveLine({ out, into, choose = NONE, small }: { out: Side; into: Side | null; choose?: ReactNode; small?: boolean }) {
+/** One transfer in a line: who went out, an arrow, who came in, each team bar, code and name. */
+export function MoveLine({ out, into }: { out: Side; into: Side | null }) {
   return (
     <span className="transfers__move">
-      <SideName side={out} small={small} />
+      <SideName side={out} />
       <span className="transfers__arrow" role="img" aria-label={WORDS.for}>
         →
       </span>
-      {into ? <SideName side={into} small={small} /> : <span>{choose}</span>}
+      {into ? <SideName side={into} /> : NONE}
     </span>
   );
 }

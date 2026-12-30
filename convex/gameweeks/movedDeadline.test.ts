@@ -30,6 +30,13 @@ describe("a week's deadline follows its first series", () => {
     expect(await deadlineOf(t, 4)).toBe(DEADLINE - 2 * MS_PER_HOUR);
   });
 
+  test("a first series moved earlier twice takes the deadline with it both times", async () => {
+    const t = await loaded();
+    await moveFirst(t, FIRST - 2 * MS_PER_HOUR);
+    await moveFirst(t, FIRST - 3 * MS_PER_HOUR);
+    expect(await deadlineOf(t, 4)).toBe(DEADLINE - 3 * MS_PER_HOUR);
+  });
+
   test("a first series moved later takes the deadline to 15 minutes before the week's new first", async () => {
     const t = await loaded();
     await moveFirst(t, SECOND + MS_PER_HOUR);

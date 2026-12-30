@@ -11,7 +11,7 @@ import { refusal } from "../refusal.setup";
 import schema from "../schema";
 import { lastTeam, startLimitless } from "../squads/storedWeek";
 import { modules, signedInAs } from "../test.setup";
-import type { SeasonFile } from "../world/season";
+import { requireSeason, type SeasonFile } from "../world/season";
 import { LCK_2026_SIM, SIM_PLAN } from "../world/simSeason";
 import { asAdmin } from "./access.setup";
 import { runStart, SIM_SETTING } from "./clock";
@@ -121,6 +121,26 @@ describe("wiping January's test on the live site (#742)", () => {
     for (const table of ["entries", "picks", "leagues", "leagueEntries", "follows", "blocks"]) expect([table, last[table]]).toEqual([table, undefined]);
     // The test managers are gone; the real one keeps their account, to pick a new team.
     expect(await t.run(async (ctx) => (await ctx.db.query("managers").collect()).map((manager) => manager._id))).toEqual([maker._id]);
+    expect(await failedJobs(t)).toEqual([]);
+  }, 120_000);
+
+  test("a week past its deadline and not final refuses the wipe, which changes nothing; once it's final the wipe runs and the five-minute job has no week to score (#1328)", async () => {
+    const { t } = await january();
+    const weekOne = () => t.run(async (ctx) => gameweekOf(ctx, (await requireSeason(ctx, LCK, YEAR)).season._id, 1));
+    const { _id: gameweek, deadline } = await weekOne();
+    vi.setSystemTime(deadline + 1);
+    await t.run((ctx) => ctx.db.patch(gameweek, { state: "live" }));
+    const before = await held(t);
+
+    await expect(wipe(t, LCK)).rejects.toThrow("Gameweek 1 is live");
+    expect(await held(t)).toEqual(before);
+
+    await t.run((ctx) => ctx.db.patch(gameweek, { state: "final" }));
+    await wipe(t, LCK);
+    const { season } = await weekOne();
+    const open = await t.query(internal.gameweeks.finishWeek.openWeeks, {});
+    expect(open.filter((week) => week.season === season)).toEqual([]);
+    expect((await held(t)).weekStats).toBeUndefined();
     expect(await failedJobs(t)).toEqual([]);
   }, 120_000);
 

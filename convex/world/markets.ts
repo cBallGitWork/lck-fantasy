@@ -12,6 +12,7 @@ import { academyOf, onSaleRows, pickOfPrice, pricedPickKey, pricedPickOf, priceR
  *  with none sells at what was paid. And its academy players on sale, by `pickKey` (spec/02). */
 export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster; academy: ReadonlySet<string> }> {
   const stored = await marketRow(ctx, season, gameweek);
+  if (stored === null) console.error(`Gameweek ${gameweek} has no stored market, so the season's price history is read: run world/markets:storeAllMarkets.`);
   const onSale = stored === null ? [...onSaleRows(await priceRowsOf(ctx, season), await gameweeksOf(ctx, season), gameweek)] : stored.picks.map((pick) => [pricedPickKey(pick), pick] as const);
   return {
     prices: new Map(onSale.map(([key, row]) => [key, row.won])),

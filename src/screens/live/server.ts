@@ -27,6 +27,9 @@ const bugOf = (series: ShownSeries, week: StageWeek) => ({ home: series.teams[0]
 export const liveBug = (series: ShownSeries, game: number, week: StageWeek): LiveBug => ({ ...bugOf(series, week), game });
 export const lastBug = (series: ShownSeries, week: StageWeek, zone: string): FinalBug => ({ ...bugOf(series, week), day: longDay(series.startedAt, zone), final: series.state === "final" });
 
+/** The week's next series to count down to at `now`: one called off on the day is still to play, but its start has gone (#1217). */
+export const nextToCome = ({ toCome }: Pick<ShownWeek, "toCome">, now: number): ToCome | undefined => toCome.find((one) => one.startsAt > now);
+
 /** The next series with the time left to it at `now`; `week` is unset for one in a later gameweek. */
 export function nextSeries(one: ToCome, week: StageWeek | undefined, zone: string, now: number): NextSeries {
   return {

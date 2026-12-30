@@ -47,10 +47,16 @@ export const WORDS = {
   teamAndSquad: "Team and squad",
   pointsAndHistory: "Points and history",
   follows: "Following and followers",
+  /** The one row for someone signed in with no team (Craig, 29 Dec 2026, #1170). */
+  signInAndEmail: "Your sign-in and email",
+  /** The sheet's sentence for them, with no team to name. */
+  accountErased: "Your account is deleted at once. You can't undo this.",
   /** A private league with nobody else in it, deleted with its maker's team (spec/12, Settings). */
   leagueGoes: "Deleted. Nobody else is in it.",
   /** When a delete fails: nothing is deleted. */
   deleteFailed: "Couldn't delete. Try again.",
+  /** When Download my data fails: no file is saved. */
+  downloadFailed: "Couldn't download. Try again.",
 } as const;
 
 export const TAB_NAMES: Record<SettingsTab, string> = {

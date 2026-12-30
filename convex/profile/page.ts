@@ -15,6 +15,7 @@ import { pastSeasonsOf, type PastSeason } from "../leagues/seasonFinishes";
 import { entryIn } from "../signIn/store";
 import { pickKey, type Pick, type StarterSlot } from "../squads/squad";
 import { bankAtDeadline, buffPlaysOf, storedWeek, teamFrom, transfersAt, transfersIn } from "../squads/storedWeek";
+import { weekRules } from "../squads/weekRules";
 import { settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
 import { findSeason, pickName, pickOfPrice, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -124,7 +125,7 @@ export const managerProfile = query({
       weeks: await Promise.all(passed.map((week, i) => historyOf(ctx, found, gameweeks, entry, week, made[i]!))),
       transfers: made.filter((week) => week.swaps.length > 0),
       buffsLeft: (latest ?? gameweeks[0])?.runsUnder.settings.buffs.map((buff) => buff.name).filter((name) => !playedInSplit.has(name)) ?? [],
-      pastSeasons: await pastSeasonsOf(ctx, manager._id),
+      pastSeasons: await pastSeasonsOf(ctx, manager._id, found.competition._id),
     };
   },
 });
@@ -138,25 +139,35 @@ export const managerWeek = query({
   },
 });
 
-/** The cheers and jeers parked on a manager's gameweek, the newest first, each with its sender's team (spec/14). */
+/** A gameweek's cheers and jeers on a profile: the newest first, each with its sender's team. */
+export interface ProfileCheers {
+  list: { kind: CheerKind; text: string; from: string }[];
+  /** More were sent than `list` holds. */
+  more: boolean;
+}
+
+/** The cheers and jeers parked on a manager's gameweek (spec/14). */
 export const weekCheers = query({
   args: { ...profileArgs, gameweek: v.number() },
-  handler: async (ctx, { gameweek, ...args }): Promise<{ kind: CheerKind; text: string; from: string }[]> => {
+  handler: async (ctx, { gameweek, ...args }): Promise<ProfileCheers> => {
     const named = await namedIn(ctx, args);
-    if (named === null) return [];
+    if (named === null) return { list: [], more: false };
     const season = named.found.season._id;
-    const rows = await receivedIn(ctx, named.manager._id, season, gameweek);
+    const { rows, more } = await receivedIn(ctx, named.manager._id, season, gameweek);
     const cheers = await Promise.all(rows.map(async ({ kind, text, from }) => {
       const sender = await entryIn(ctx, await ctx.db.get(from), season);
       return sender === null ? [] : [{ kind, text, from: sender.teamName }];
     }));
-    return cheers.flat();
+    return { list: cheers.flat(), more };
   },
 });
 
+/** A week's History row. Its bank and value add the week's stage raise, as Transfers does: the stored bank is
+ *  measured against the season's budget, so a knockout week's spent raise would read as missing (spec/10, Knockouts). */
 async function historyOf(ctx: QueryCtx, { season }: Found, gameweeks: readonly SettledGameweek[], entry: Doc<"entries">, week: SettledGameweek, made: ProfileTransfers): Promise<ProfileWeek> {
   const row = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", week.number)).unique();
   const hasTeam = (await teamFrom(ctx, entry._id, gameweeks, week.number)) !== null;
+  const raised = (won: number | null) => (won === null ? null : won + (weekRules(week).raise ?? 0));
   return {
     gameweek: week.number,
     final: week.state === "final",
@@ -166,8 +177,8 @@ async function historyOf(ctx: QueryCtx, { season }: Found, gameweeks: readonly S
     move: row?.rankMove ?? null,
     transfers: made.swaps.length,
     hit: made.hits * week.runsUnder.settings.transfers.hitPoints,
-    bank: hasTeam ? await bankAtDeadline(ctx, season, gameweeks, entry, week.number) : null,
-    value: hasTeam ? (row?.teamValue ?? null) : null,
+    bank: hasTeam ? raised(await bankAtDeadline(ctx, season, gameweeks, entry, week.number)) : null,
+    value: hasTeam ? raised(row?.teamValue ?? null) : null,
     buff: made.buff,
   };
 }

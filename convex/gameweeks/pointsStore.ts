@@ -11,15 +11,17 @@ import { internalAction, internalQuery, type QueryCtx } from "../_generated/serv
 import { now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
 import { storedSeriesGames, type StoredPickSeries } from "../stats/storedSeries";
+import type { Prices } from "../squads/budget";
 import { captainTakes, isLimitless, type PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, savedWeek, storedWeek, transfersAt } from "../squads/storedWeek";
 import { settledGameweekOf, settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
 import { pricedPickOf, requireSeasonById } from "../world/season";
 import { isFinalSeries, type PageResult } from "../world/series";
+import { splitHandles } from "../world/splitHandle";
 import { teamCodesOf } from "../world/teams";
-import { deadlinePassed, endOf, gameweekIn, nextGameweek } from "./gameweek";
-import { listedInWeek, listingOf } from "./listedSeries";
+import { deadlinePassed, endOf, gameweekIn, gameweeksOf } from "./gameweek";
+import { listingOf, listingsOfWeek } from "./listedSeries";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreLineup, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
@@ -57,8 +59,9 @@ interface PlayedSeries {
 
 /** Each pick's games in the series a gameweek has played so far, provisional ones too, with the league page's
  *  listing of each, which says whether it is over. One the sim's clock hasn't reached isn't played yet. The
- *  week's games are read once. */
-export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, next: Doc<"gameweeks"> | null, codes: ReadonlyMap<Id<"teams">, string>): Promise<PlayedSeries[]> {
+ *  week's games are read once. `gameweeks` is its season's, which say where its week and split end. */
+export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, gameweeks: readonly Doc<"gameweeks">[], codes: ReadonlyMap<Id<"teams">, string>): Promise<PlayedSeries[]> {
+  const next = gameweeks.find((one) => one.number === gameweek.number + 1) ?? null;
   const at = await now(ctx);
   if (!deadlinePassed(gameweek.deadline, at)) return [];
   // A game starting at `at` is played, as the sim's press counts it.
@@ -67,14 +70,15 @@ export async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">
     .withIndex("by_startedAt", (q) => q.gte("startedAt", gameweek.deadline).lt("startedAt", Math.min(endOf(next), at + 1)))
     .collect();
   const played = (await weekSeries(ctx, gameweek, next, codes)).filter((row) => row.startedAt <= at);
-  const listed = await listedInWeek(ctx, gameweek, next);
+  const priced = await splitHandles(ctx, gameweek.season, gameweeks, gameweek.split);
+  const listed = await listingsOfWeek(ctx, gameweek, next);
   return Promise.all(
     played.map(async (row) => ({
       id: row._id,
       row,
       startedAt: row.startedAt,
       listed: listingOf(listed, { ...row, teams: row.teams.map((team) => codes.get(team)) }),
-      picks: await storedSeriesGames(ctx, row, codes, games.filter((game) => game.series === row._id)),
+      picks: await storedSeriesGames(ctx, row, codes, priced, games.filter((game) => game.series === row._id)),
     })),
   );
 }
@@ -85,6 +89,8 @@ export interface ScoringEntry {
   week: ManagerWeek;
   /** The squad he owns, for ownership and his team's value: the week's own, but the saved one under Limitless (spec/06). */
   owned: Squad;
+  /** What was paid for each of `owned`, his value with no price left (#1191). */
+  ownedPaid: Prices;
   regularTransfers: number;
 }
 
@@ -106,8 +112,8 @@ export async function entryWeek(
   const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };
   const { hits, regular } = await transfersAt(ctx, gameweeks, entry, gameweek, zone);
   const week = { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
-  const owned = isLimitless(held) ? (await savedWeek(ctx, entry._id, gameweeks, gameweek))!.squad : stored.squad;
-  return { entry, week, owned, regularTransfers: regular };
+  const owned = isLimitless(held) ? (await savedWeek(ctx, entry._id, gameweeks, gameweek))! : stored;
+  return { entry, week, owned: owned.squad, ownedPaid: owned.buyPrices, regularTransfers: regular };
 }
 
 /** Managers read in one query. Each one's week reads his picks, his buff and his transfers, a few
@@ -139,7 +145,7 @@ export async function storedWeekSeries(ctx: QueryCtx, seasonId: Id<"seasons">, g
   const { settings } = row.runsUnder;
   const rules = scoringRulesOf(settings);
   const at = await now(ctx);
-  const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
+  const played = await seriesInGameweek(ctx, row, gameweeks, codes);
   const replaying = await replayingSeries(ctx);
   const series = played.map((one) => ({ ...one, isFinal: !replaying.has(one.id) && isFinalSeries({ ...one.row, listed: one.listed }, season.settings.settled, at) }));
   const games = new Map<string, PickSeries[]>();
@@ -165,7 +171,7 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
   const row = await settledGameweekOf(ctx, season, gameweek);
   const rules = scoringRulesOf(row.runsUnder.settings);
   const points = new Map<string, number[]>();
-  for (const { picks } of await seriesInGameweek(ctx, row, await nextGameweek(ctx, row), codes)) {
+  for (const { picks } of await seriesInGameweek(ctx, row, await gameweeksOf(ctx, season._id), codes)) {
     for (const [key, played] of picks) addTo(points, key, pickSeriesPoints(played, rules).points);
   }
   return points;

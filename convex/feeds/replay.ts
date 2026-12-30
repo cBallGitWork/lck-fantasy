@@ -5,12 +5,14 @@
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internalQuery, type MutationCtx } from "../_generated/server";
+import { dropsFeed } from "../admin/simTrouble";
 import { competitionByName, findSeason } from "../world/season";
 import { zoneYear } from "../../shared/zone";
 import { teamCodesOf } from "../world/teams";
 import { liveRow, startWatching } from "./live";
 import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveWindow";
-import { gameByOeId, storedOeGame } from "./load";
+import { gameByOeId } from "./load";
+import { storedOeGame } from "./storedRows";
 import { num, sides, type OeGame, type OePlayerGame, type OeTeamGame } from "./oraclesElixir";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 
@@ -43,9 +45,19 @@ export const replayRead = internalQuery({
     if (live.replaySeconds === undefined) throw new Error(`The ${season.year} season has no replaySeconds: only the sim's replays.`);
     const reads = Math.max(1, Math.round(live.replaySeconds / live.pollSeconds));
     const { oe } = await storedOeGame(ctx, game);
-    return nextReplayWindow(replayWindow(oe, season.settings.scoring.player.goldLeadAt.atMinutes), row.reading?.lastFrameAt ?? 0, reads);
+    const window = replayWindow(oe, season.settings.scoring.player.goldLeadAt.atMinutes);
+    const after = row.reading?.lastFrameAt ?? 0;
+    if ((await dropsFeed(ctx, esportsGameId)) && after >= halfway(window)) throw new Error(DROPPED);
+    return nextReplayWindow(window, after, reads);
   },
 });
+
+/** What a read of a replay whose feed drops says, from halfway through its game (spec/15, Feed trouble): the
+ *  game is down, with an alert, and scores from its settled stats; the series' next game is read again. */
+export const DROPPED = "the feed dropped halfway through the game, as the sim's feed trouble has it";
+
+/** The moment of the frame halfway through a replay. */
+const halfway = ({ frames }: LiveWindow): number => Date.parse(frames[Math.floor(frames.length / 2)]!.rfc460Timestamp);
 
 /** Next day's replays: every game of the competition's among `played`, the day's games, one after
  *  another, each `replaySeconds` after the last (spec/15, The clock). A game is the

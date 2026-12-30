@@ -29,7 +29,7 @@ const notConnected = (action: string) => () => console.warn(`Settings: ${action}
 /** Without Convex, a save is kept until a reload. */
 const savedHereOnly = async (): Promise<SaveOutcome> => ({ saved: true });
 
-/** Saves the manager's data as a JSON file at once; until #42 it holds settings and account only. */
+/** Saves the manager's data as a JSON file at once. */
 function saveJson(data: unknown) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   const link = document.createElement("a");
@@ -59,10 +59,12 @@ export function Settings({
   region = REGION.name,
   otherTeam,
   signingOut: signingOutAtStart = false,
+  noTeam = false,
   onSave = savedHereOnly,
   onSignOut = notConnected("Sign out"),
   onDeleteAccount = notConnected("Delete account"),
   onDeleteTeam = notConnected("Delete team"),
+  dataOf,
 }: {
   saved?: SettingsValues;
   draft?: SettingsValues;
@@ -88,6 +90,9 @@ export function Settings({
   otherTeam?: string;
   /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
   signingOut?: boolean;
+  /** Signed in with no team: the Account part alone, with no tabs, no save bar and nothing to download, and a Delete
+   *  sheet listing the sign-in alone (Craig, 29 Dec 2026, #1170). */
+  noTeam?: boolean;
   /** Saved, or the line saying why not. */
   onSave?: (values: SettingsValues) => Promise<SaveOutcome>;
   /** Rejects when it fails: the page then says so and keeps what isn't saved. */
@@ -95,6 +100,9 @@ export function Settings({
   /** Each rejects when it fails: the page then says so, and nothing is deleted. */
   onDeleteAccount?: () => void | Promise<void>;
   onDeleteTeam?: () => void | Promise<void>;
+  /** What Download my data saves: the server's six parts (spec/12). Left out without Convex, where the file holds the
+   *  made-up settings and account. Rejects when it fails: the page then says so and saves no file. */
+  dataOf?: () => Promise<unknown>;
 }) {
   const [tab, setTab] = useAddressTab<SettingsTab>(TABS, firstTab);
   const [saved, setSaved] = useState(() => savedAtStart ?? savedHere());
@@ -107,6 +115,8 @@ export function Settings({
   const [signOutsFailed, setSignOutsFailed] = useState(0);
   /** Deletes that failed, while the toast says so; 0 shows none. */
   const [deletesFailed, setDeletesFailed] = useState(0);
+  /** Downloads that failed, while the toast says so; 0 shows none. */
+  const [downloadsFailed, setDownloadsFailed] = useState(0);
   /** A delete is on its way: another press sends nothing. */
   const removing = useRef(false);
   /** Why the last save was refused, said until the draft it was for changes. */
@@ -115,7 +125,14 @@ export function Settings({
   const saving = useRef(false);
   const changed = changedFields(saved, draft);
   const unsaved = changed.length > 0;
-  const download = () => saveJson({ settings: saved, account });
+  const download = async () => {
+    try {
+      saveJson(dataOf === undefined ? { settings: saved, account } : await dataOf());
+    } catch (error) {
+      console.error("Download my data failed:", error);
+      setDownloadsFailed((failed) => failed + 1);
+    }
+  };
   const save = async () => {
     if (!canSave(changed, draft) || saving.current) return;
     saving.current = true;
@@ -177,27 +194,29 @@ export function Settings({
         zones={zones}
         countries={countries}
         onSignOut={unsaved ? () => setSigningOut(true) : () => void signOut()}
-        onDownload={download}
+        {...(!noTeam && { onDownload: () => void download() })}
         onDelete={setDeleting}
         region={region}
+        noTeam={noTeam}
         {...(otherTeam !== undefined ? { otherTeam } : {})}
       />
       {deleting && (
         <DeleteSheet
           deleting={deleting}
-          team={saved.teamName}
+          team={noTeam ? null : saved.teamName}
           {...(otherTeam !== undefined ? { otherTeam } : {})}
           region={region}
-          rows={deleteRows}
+          rows={noTeam ? [{ what: WORDS.signInAndEmail }] : deleteRows}
           onBack={() => setDeleting(null)}
           onDelete={() => void remove(deleting === "team" ? onDeleteTeam : onDeleteAccount)}
-          onDownload={download}
+          {...(!noTeam && { onDownload: () => void download() })}
         />
       )}
       {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={() => void signOut()} />}
       <LeaveGuard unsaved={unsaved} letGo={letGo} />
       {signOutsFailed > 0 && <Toast message={WORDS.signOutFailed} n={signOutsFailed} onDone={() => setSignOutsFailed(0)} />}
       {deletesFailed > 0 && <Toast message={WORDS.deleteFailed} n={deletesFailed} onDone={() => setDeletesFailed(0)} />}
+      {downloadsFailed > 0 && <Toast message={WORDS.downloadFailed} n={downloadsFailed} onDone={() => setDownloadsFailed(0)} />}
     </>
   );
 }

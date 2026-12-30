@@ -2,8 +2,9 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { alerts } from "./admin/alertTables";
+import { simTroubles } from "./admin/simTroubleTables";
 import { testManagerLeagues, testManagerWeeks } from "./admin/testManagerTables";
-import { gamePages, games, rawRow } from "./feeds/gameTables";
+import { gamePages, gameRows, games, gameStats } from "./feeds/gameTables";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { cheerLines, cheers } from "./following/cheerTables";
 import { SCORE_BANDS } from "./following/fit";
@@ -149,6 +150,7 @@ export default defineSchema({
   }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]).index("by_startedAt", ["startedAt"]).index("by_endedAt", ["endedAt"]),
   games,
   gamePages,
+  gameRows,
   gameLineups: defineTable({
     game: v.id("games"),
     player: v.id("players"),
@@ -156,25 +158,8 @@ export default defineSchema({
     role: playerRole,
     champion: v.string(),
   }).index("by_game", ["game"]),
-
   // Stats (convex/stats): each player's, as the feeds sent them.
-  gameStats: defineTable({
-    game: v.id("games"),
-    player: v.id("players"),
-    participantId: v.number(),
-    kills: v.number(),
-    deaths: v.number(),
-    assists: v.number(),
-    goldLeadAt: v.union(v.number(), v.null()),
-    firstBlood: v.boolean(),
-    biggestMultikill: v.number(),
-    /** Leaguepedia's, unset until its match data is in. */
-    soloKills: v.optional(v.number()),
-    steals: v.optional(v.number()),
-    raw: rawRow,
-  })
-    .index("by_game", ["game"])
-    .index("by_player", ["player"]),
+  gameStats,
   // Live (convex/feeds/liveTables.ts): games in play and the series to read.
   liveFrames,
   scheduledSeries,
@@ -197,6 +182,7 @@ export default defineSchema({
   })
     .index("by_manager", ["manager", "season"])
     .index("by_season", ["season"])
+    .index("by_firstGameweek", ["season", "firstGameweek"])
     // An admin's search for a team (convex/admin/teamNames.ts).
     .searchIndex("search_teamName", { searchField: "teamName", filterFields: ["season"] }),
   /** An entry's squad for one gameweek (docs/data-model.md, `picks`). */
@@ -293,10 +279,10 @@ export default defineSchema({
   cheerLines, // convex/following/cheerTables.ts
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10),
-  // and its test managers' weeks and private leagues.
+  // its test managers' weeks and private leagues, and the feed trouble a run throws.
   // `playing` is when a press's jobs last moved on, in real time, and unset once they are done.
   simClock: defineTable({ now: v.number(), playing: v.optional(v.number()) }),
-  testManagerWeeks, testManagerLeagues, // convex/admin/testManagerTables.ts
+  testManagerWeeks, testManagerLeagues, simTroubles, // convex/admin/testManagerTables.ts and simTroubleTables.ts
 
   alerts, // convex/admin/alertTables.ts
   streams, // convex/world/streamTables.ts

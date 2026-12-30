@@ -62,6 +62,9 @@ export function guestPlayersOf(picks: readonly FrontDoorPick[], stats: SeasonSta
   });
 }
 
+/** The listed player a card's id names, as the list's rows open their cards: `chovy`, a coach `t1`. */
+export const listedAs = (players: readonly GuestPlayer[], id: string | undefined) => (id === undefined ? undefined : players.find((p) => pageId(pickOf(p)) === id));
+
 /** A listed player's own key, among everyone the list holds. */
 export const listKey = ({ role, team, name }: GuestPlayer) => `${role}:${team}:${name}`;
 

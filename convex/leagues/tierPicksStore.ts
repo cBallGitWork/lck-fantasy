@@ -35,7 +35,8 @@ interface CountNeeds {
 
 /** A gameweek's Captains and buffs by tier counted once its deadline has passed, a page of managers a run, as
  *  part of the job that finishes gameweeks (convex/gameweeks/finishWeek.ts): each manager's tier from the Overall
- *  season table as it stood then, then the ten rows. Nothing for gameweek 1, or one already counted. */
+ *  season table as it stood then, then the ten rows. Nothing for gameweek 1, the first week any manager plays, or
+ *  one already counted. */
 export async function keepTierPicks(ctx: ActionCtx, week: Week): Promise<void> {
   const needs: CountNeeds | null = await ctx.runQuery(internal.leagues.tierPicksStore.countNeeds, week);
   if (needs === null) return;
@@ -70,6 +71,8 @@ export const countNeeds = internalQuery({
   args: weekArgs,
   handler: async (ctx, { season, gameweek }): Promise<CountNeeds | null> => {
     if (gameweek < TIER_PICKS_FROM_GAMEWEEK || (await countOf(ctx, season, gameweek)) !== null) return null;
+    // The first week anyone plays, whatever its number (a split after wiped weeks): nobody holds a tier yet (#1202).
+    if (!(await anyPlayedBefore(ctx, season, gameweek))) return null;
     const gameweeks = await gameweeksOf(ctx, season);
     const { deadline } = gameweekIn(gameweeks, season, gameweek);
     if (!deadlinePassed(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its picks can still change.`);
@@ -145,6 +148,13 @@ const tierOf = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number, entry: I
     .query("deadlineTiers")
     .withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek).eq("entry", entry))
     .unique();
+
+/** Whether any manager of the season scored a gameweek before `gameweek`. */
+const anyPlayedBefore = async (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
+  (await ctx.db
+    .query("entries")
+    .withIndex("by_firstGameweek", (q) => q.eq("season", season).lt("firstGameweek", gameweek))
+    .first()) !== null;
 
 const countOf = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
   ctx.db

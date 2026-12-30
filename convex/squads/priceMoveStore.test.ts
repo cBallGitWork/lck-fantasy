@@ -6,7 +6,7 @@ import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fix
 import { newEntry, world, type T } from "../leagues/store.setup";
 import { ENTRIES_PER_PAGE, gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import type * as PointsStore from "../gameweeks/pointsStore";
-import { patchGameweek } from "../gameweeks/gameweek.setup";
+import { onlyStagesStored, patchGameweek } from "../gameweeks/gameweek.setup";
 import { MADE_UP_2027 } from "../world/season.fixture";
 import { fullStrengthLine, m } from "./squads.fixture";
 import { latestPicks } from "./storedWeek";
@@ -193,6 +193,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     const { t, lck } = await season(1, ["Chovy"]);
     expect(await move(t, lck, 1)).toEqual({ moved: null });
     await patchGameweek(t, lck, 4, { deadline: Date.now() - MS_PER_HOUR });
+    await onlyStagesStored(t, lck);
     expect(await move(t, lck, 4)).toEqual({ moved: null });
     expect((await storedFrom(t, lck, 2)).size).toBe(0);
   });

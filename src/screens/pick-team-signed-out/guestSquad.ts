@@ -5,7 +5,7 @@
 // and a closed test's invite, so Save team sends its code after the trip to Google or Discord (spec/10).
 import { PLAYER_ROLES, STARTER_SLOTS, type Pick, type Squad, type SquadPick } from "../../../convex/squads/squad";
 import { REGION } from "../../../shared/region";
-import { browserStorage, type TabStorage } from "../../parts";
+import { browserStorage, tabStorage, type TabStorage } from "../../parts";
 import { leagueJoinGo, PATHS, type Go } from "../../paths";
 
 /** The browser storage key the guest's squad is kept under, one a region, so an LEC squad never replaces an LCK one. */
@@ -128,6 +128,16 @@ export function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
     console.error("A guest's squad, favourite team, league link or invite can't be kept in this browser:", error);
     return otherwise;
   }
+}
+
+/** The account has a team: its guest squad, favourite team, invite and wait for a sign-in have done their work (spec/09, Signing in again). */
+export function forgetKept(): void {
+  keepSigningUp(tabStorage(), false);
+  withStorage((storage) => {
+    forgetGuestSquad(storage);
+    forgetGuestTeam(storage);
+    forgetInviteCode(storage);
+  }, undefined);
 }
 
 const isObject =(value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;

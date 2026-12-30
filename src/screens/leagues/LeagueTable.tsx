@@ -27,6 +27,8 @@ export interface TableProps {
   page: number;
   onPage: (page: number) => void;
   onFindMe: () => void;
+  /** Opens page 1 whole, by its `⋯`, where the server can read it so (#1211). */
+  onWholePage?: () => void;
 }
 
 /** What a member, or the maker, can do to a private league. */
@@ -100,6 +102,7 @@ export function TableBody({
   page,
   onPage,
   onFindMe,
+  onWholePage,
   tiered = false,
   removing,
   offTable = [],
@@ -115,7 +118,7 @@ export function TableBody({
   }
   return (
     <>
-      <Standings table={table} week={league.week} deadlinePassed={league.deadlinePassed} tiered={tiered} removing={removing} />
+      <Standings table={table} week={league.week} deadlinePassed={league.deadlinePassed} tiered={tiered} removing={removing} onWhole={onWholePage} />
       {off}
       {table.pages > 1 && <Pager pages={table.pages} page={page} onPage={onPage} onFindMe={onFindMe} />}
     </>

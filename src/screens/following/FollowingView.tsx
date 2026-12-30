@@ -4,7 +4,7 @@ import type { FollowingData, Manager, ReceivedCheer } from "./feed";
 import { Week } from "./feedRows";
 import type { ListKind } from "./Lists";
 import { Who } from "./Who";
-import { named, ofCap, WORDS } from "./words";
+import { cheersCount, named, ofCap, WORDS } from "./words";
 import "./following.css";
 
 interface FollowingActions {
@@ -35,7 +35,7 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
       <div className="following__work">
         <aside className="following__side">
           <Requests requests={data.requests} onAccept={act.onAccept} onDecline={act.onDecline} />
-          <Received cheers={data.cheers} week={data.week} />
+          <Received cheers={data.cheers} more={data.moreCheers} week={data.week} />
         </aside>
         <div className="following__feed">
           {data.following.length === 0 ? <Empty title={WORDS.followNoOne} /> : data.feed.map((week) => <Week key={week.week} week={week} data={data} onCheer={act.onCheer} />)}
@@ -60,7 +60,7 @@ function Counts({ data, onList }: { data: FollowingData; onList?: (kind: ListKin
 }
 
 /** A side head's count, beside its name. */
-const Count = ({ n }: { n: number }) => <span className="following__note">{n}</span>;
+const Count = ({ n }: { n: number | string }) => <span className="following__note">{n}</span>;
 
 /** The small arrow of a row or count that opens. */
 const Opens = () => (
@@ -114,10 +114,10 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
 }
 
 /** Cheers and jeers with its count and the week (What binds 9): each a plain row, `Cheer` or `Jeer`, the line, then its sender. */
-function Received({ cheers, week }: { cheers: ReceivedCheer[]; week?: number }) {
+function Received({ cheers, more = false, week }: { cheers: ReceivedCheer[]; more?: boolean; week?: number }) {
   return (
     <section className="following__received">
-      <SectionHead band note={<Count n={cheers.length} />}>
+      <SectionHead band note={<Count n={cheersCount(cheers.length, more)} />}>
         {CHEERS_RECEIVED}
       </SectionHead>
       {week !== undefined && <Strip className="following__strip">{weekName(week)}</Strip>}

@@ -7,7 +7,7 @@ import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import type { StoredNews } from "../../../convex/world/news";
 import { freesTransfers } from "../../../convex/squads/buffs";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
-import { momentIn, refusalLine, WON_PER_M } from "../../parts";
+import { IN_A_LINE, momentIn, refusalLine, WON_PER_M } from "../../parts";
 import { BENCH_SLOTS, isBench, rankedAmong, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
 import { buffsOf } from "../../server/buffs";
 import { headsById, type CardHead } from "../../server/card";
@@ -16,7 +16,7 @@ import { flagIn } from "../../server/news";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { PickPlayer, PickSeries, PickStats, PickTeamData } from "./fixtures";
 import type { PickTeam } from "./model";
-import { SAVE_FAILED, SAVE_REFUSED, savesTill } from "./words";
+import { notSavedTill, SAVE_FAILED, SAVE_REFUSED, savesTill } from "./words";
 
 /** What Save sends beside the season and the week. */
 type SentTeam = Omit<FunctionArgs<typeof api.squads.weekStore.saveTeam>, "competition" | "year" | "gameweek">;
@@ -88,6 +88,7 @@ export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats, news
     return { id, name, team: pick.teamId, role, priceM: price / WON_PER_M, stats: statsOf(head), ...(head && head.moveM !== 0 && { priceMove: head.moveM }), ...(flagged && { news: flagged }) };
   });
   const { account, deadline, nextDeadline } = weekFacts(week, zone);
+  const shutTill = shutTillOf(week);
   return {
     account,
     deadline,
@@ -97,9 +98,16 @@ export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats, news
     series: seriesOf(schedule, zone),
     buffs: week.buffs.filter((buff) => !freesTransfers(buff)).map(({ name, effect, playedIn }) => ({ name, does: doesOf(name), here: effect, ...(playedIn !== null && { playedWeek: playedIn }) })),
     onTransfers: buffsOf(week) ?? [],
+    ...(shutTill !== null && { shutTill: momentIn(shutTill, zone, IN_A_LINE) }),
   };
 }
 
+/** When a wiped team's next split opens its transfers, while they are still shut; null otherwise (spec/03, Between the splits). */
+const shutTillOf = ({ startsAnew, transfers: { opensAt, opensSplit } }: ServerWeek): number | null => (startsAnew && opensSplit ? opensAt : null);
+
 /** Why the server refused a save, in the manager's zone. */
-export const refusedLine = (refusal: Refusal, zone: string) =>
-  refusal.rule === "tooManyWrites" ? savesTill(momentIn(refusal.retryAt, zone)) : refusalLine(refusal, SAVE_REFUSED, SAVE_FAILED);
+export function refusedLine(refusal: Refusal, zone: string): string {
+  if (refusal.rule === "tooManyWrites") return savesTill(momentIn(refusal.retryAt, zone));
+  if (refusal.rule === "transfersLocked") return notSavedTill(momentIn(refusal.opensAt, zone, IN_A_LINE));
+  return refusalLine(refusal, SAVE_REFUSED, SAVE_FAILED);
+}

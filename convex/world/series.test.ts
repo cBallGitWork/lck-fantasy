@@ -94,6 +94,13 @@ describe("groupSeries", () => {
       const weekOn = { ...two!, gameId: "week-on", startedAt: one!.startedAt + 8 * 24 * MS_PER_HOUR };
       expect(groupSeries([one!, weekOn], [listing(one!.startedAt)]).unplaced.map((g) => g.gameId)).toEqual(["week-on"]);
     });
+
+    test("a 2-0 over on its own best of 3 takes no lone game 3 from a best of 5 of the pair days later (#1267)", () => {
+      const twoNil = [one!, { ...two!, winnerId: one!.winnerId }];
+      const bestOf5 = { ...three!, gameId: "bo5-3", startedAt: three!.startedAt + 6 * 24 * MS_PER_HOUR };
+      const listings = [listing(one!.startedAt), listing(bestOf5.startedAt, 5)];
+      expect(groupSeries([...twoNil, bestOf5], listings).unplaced.map((g) => g.gameId)).toEqual(["bo5-3"]);
+    });
   });
 
   test("a one-game series, then the pair's next one the following day, are two series", () => {
@@ -136,6 +143,13 @@ describe("isSeriesOver (#1050)", () => {
 
   test("level in games isn't over, though the page has it stopped: a row stopped on hours keeps its 1-1 (#1152)", () => {
     expect(isSeriesOver({ score: [1, 1], listed: { over: true, gamesWon: 2 } })).toBe(false);
+  });
+
+  test("one short of a win at the page's length isn't over, though a row stopped on hours has it over (#1194)", () => {
+    expect(isSeriesOver({ score: [1, 0], listed: { over: true, gamesWon: 1, bestOf: 3 } })).toBe(false);
+    expect(isSeriesOver({ score: [2, 1], listed: { over: true, gamesWon: 3, bestOf: 5 } })).toBe(false);
+    expect(isSeriesOver({ score: [2, 0], listed: { over: true, gamesWon: 2, bestOf: 3 } })).toBe(true);
+    expect(isSeriesOver({ score: [1, 0], forfeitAt: 1, listed: { over: true, gamesWon: 1, bestOf: 3 } })).toBe(true);
   });
 
   test("one the page never listed falls back to its score: level in games, it isn't over", () => {

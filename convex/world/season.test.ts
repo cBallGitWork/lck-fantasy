@@ -4,10 +4,10 @@ import { internal } from "../_generated/api";
 import schema from "../schema";
 import { scoringRulesOf } from "../gameweeks/weekPoints";
 import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/scoring.fixture";
-import type { SquadSettings } from "../squads/squad";
+import { playerKey, type SquadSettings } from "../squads/squad";
 import type { TransferSettings } from "../squads/transfers";
 import { modules } from "../test.setup";
-import { LCK_2027, type SeasonFile } from "./season";
+import { LCK_2027, marketAt, requireSeason, type SeasonFile } from "./season";
 import { LCK } from "./season.fixture";
 
 const season = internal.world.season;
@@ -233,6 +233,38 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
     for (const open of [1, 2]) await expect(t.mutation(season.loadSeason, { data: signed(open) })).rejects.toThrow("whose transfers have opened");
     await t.mutation(season.loadSeason, { data: signed(3) });
     expect((await read())!.prices).toContainEqual({ team: "T1", role: "mid", handle: "Poby", fromGameweek: 3, won: 6_000_000 });
+  });
+
+  test("a player new to the season is priced in a later split's first week until its window opens (spec/02, Price moves; spec/03)", async () => {
+    /** The file with Split 1's first week, gameweek 5, on its own fresh prices; Poby is new in them when `withPoby`.
+     *  The LCK Cup is a closed test only when `closedTest`. */
+    const withSplit2 = (withPoby: boolean, closedTest = false) => {
+      const data = structuredClone(LCK_2027);
+      data.splits = data.splits.map((split) => (split.number === 1 ? { ...split, closedTest } : split));
+      data.gameweeks.push({ number: 5, split: 2, deadline: "2027-03-03T07:45:00Z", state: "toCome" });
+      const picks = structuredClone(first);
+      if (withPoby) picks.push({ team: "T1", role: "mid", handle: "Poby", won: 6_000_000 });
+      data.prices.push({ fromGameweek: 5, picks });
+      return data;
+    };
+    const { t } = await loaded(withSplit2(false));
+    // The LCK Cup all played; Split 1's transfers open 14 days before its first deadline, on 17 Feb.
+    vi.useFakeTimers({ now: Date.UTC(2027, 1, 1) });
+    await t.mutation(season.loadSeason, { data: withSplit2(true) });
+    const poby = await t.run(async (ctx) => (await marketAt(ctx, (await requireSeason(ctx, LCK.competition, LCK.year)).season._id, 5)).prices.get(playerKey("Poby")));
+    expect(poby).toBe(6_000_000);
+    vi.setSystemTime(Date.UTC(2027, 1, 18));
+    const later = withSplit2(true);
+    later.prices[1]!.picks.push({ team: "T1", role: "mid", handle: "Clozer", won: 5_000_000 });
+    await expect(t.mutation(season.loadSeason, { data: later })).rejects.toThrow(`${playerKey("Clozer")} is new from gameweek 5, whose transfers have opened`);
+
+    // After a closed test Split 1 opens the season, so a newcomer is priced until its deadline, 3 Mar (#1214).
+    const tested = (await loaded(withSplit2(false, true))).t;
+    const afterTest = withSplit2(true, true);
+    await tested.mutation(season.loadSeason, { data: afterTest });
+    vi.setSystemTime(Date.UTC(2027, 2, 4));
+    afterTest.prices[1]!.picks.push({ team: "T1", role: "mid", handle: "Clozer", won: 5_000_000 });
+    await expect(tested.mutation(season.loadSeason, { data: afterTest })).rejects.toThrow(`${playerKey("Clozer")} is new from gameweek 5, whose transfers have opened`);
   });
 });
 

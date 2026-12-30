@@ -60,7 +60,7 @@ export function FullCard<T extends string>({
           id={card.id}
           name={card.name}
           role={role}
-          price={money(card.priceM)}
+          price={orNone(card.priceM, money)}
           move={move ? { up: move > 0, amount: money(Math.abs(move)) } : undefined}
           full={{ legalName: card.legalName, nationality: card.nationality }}
         />

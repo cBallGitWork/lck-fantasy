@@ -2,7 +2,7 @@
 // two teams' records. Its games are the week's (`playedGames`, `liveGames`, `weekSchedule`), read as Points
 // reads them. Open to a visitor, as the page is.
 import { v } from "convex/values";
-import { isSame, pageScore } from "../../shared/sameSeries";
+import { listingFor, pageScore } from "../../shared/sameSeries";
 import type { Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
@@ -12,7 +12,7 @@ import { findSeason, seasonArgs } from "../world/season";
 import { isSeriesOver, SAME_MATCH_DAY_MS } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
-import { listedOf, listingOf } from "./listedSeries";
+import { listedOf, listingOf, namedListings } from "./listedSeries";
 import { scoringRulesOf } from "./weekPoints";
 
 /** Series won and lost so far in the split. */
@@ -82,12 +82,15 @@ export const seriesPlace = query({
       const teams = one.teams.map((team) => codes.get(team) ?? null);
       const startedAt = one.startedAt ?? one.endedAt;
       const isHeld = held.has(one._id);
-      return { teams, score: one.score, startedAt, isHeld, over: !isHeld && isSeriesOver({ ...one, listed: listingOf(listed, { ...one, teams, startedAt }) }) };
+      return { teams, score: one.score, startedAt, endedAt: one.endedAt, isHeld, over: !isHeld && isSeriesOver({ ...one, listed: listingOf(listed, { ...one, teams, startedAt }) }) };
     });
-    // A series the league page has over counts at once, as on Schedule, though its stats aren't all stored yet.
-    const unstored = onPage.flatMap(({ teams, startsAt, wins, state }): Played[] => {
-      const score = startsAt >= from && pageScore({ wins, over: state === "stopped" });
-      return teams && score && !stored.some((one) => (one.over || one.isHeld) && isSame(one, { teams, startedAt: startsAt })) ? [{ teams, score }] : [];
+    // A series the league page has over counts at once, as on Schedule, though its stats aren't all stored yet;
+    // one stored is its listing's, though on a later day it was played over or moved to (#1171).
+    const pageRows = namedListings(onPage);
+    const counted = new Set(stored.filter((one) => one.over || one.isHeld).map((one) => listingFor(pageRows, one)));
+    const unstored = pageRows.flatMap((one): Played[] => {
+      const score = one.startsAt >= from && pageScore({ wins: one.wins, over: one.state === "stopped", bestOf: one.bestOf });
+      return score && !counted.has(one) ? [{ teams: one.teams, score }] : [];
     });
     const played = [...stored.filter(({ over }) => over), ...unstored];
     return {

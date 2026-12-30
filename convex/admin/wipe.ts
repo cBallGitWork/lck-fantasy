@@ -69,11 +69,13 @@ const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
 /** What the sim's load and presses stored: a sim site holds no games but the sim's. */
 const simSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   async () => clearRows(ctx, await ctx.db.query("liveFrames").take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("simTroubles").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("scheduledSeries").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameStats").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameLineups").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("series").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gamePages").take(GAMES_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("gameRows").take(GAMES_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("games").take(GAMES_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),

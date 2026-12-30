@@ -1,6 +1,6 @@
 // Series from games, and when a series turns final (spec/11, Final). Oracle's Elixir has no series
 // id, so a series is a pair of teams' games from game 1 on.
-import { listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
+import { atOwnLength, isCutShort, listsCutShort, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 /** Two game 1s of a pair starting closer than this are on one match day, even one past midnight. In
@@ -43,8 +43,8 @@ export function pairKey(teamIds: readonly [string, string]): string {
  *  or a game out of sequence (the file has game 2 but no game 1, as DK v Gen.G on 1 Aug 2026), is
  *  returned in `unplaced`, for an admin to see, rather than stop the rest of the day's games loading:
  *  so a later day's lone game never rewrites the pair's last series, whose week may be final. Only a series
- *  `listings` has cut short takes its next game on a later day, within a week: the league page lists them
- *  as one, moved there (#1171). */
+ *  `listings` has cut short, at its own listing's length where it has one (`atOwnLength`, #1267), takes its
+ *  next game on a later day, within a week: the league page lists them as one, moved there (#1171). */
 export function groupSeries<G extends SeriesGame>(games: readonly G[], listings: readonly SeriesListing[] = []): { series: Series<G>[]; unplaced: G[] } {
   const open = new Map<string, G[]>();
   const all: G[][] = [];
@@ -52,7 +52,7 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[], listings:
   const isListedOn = (current: readonly G[], game: G) => {
     const first = current[0]!;
     const stored = { teams: first.teamIds, startedAt: first.startedAt, score: scoreOf(first.teamIds, current) };
-    return game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS && listings.some((listed) => listsCutShort(stored, listed));
+    return game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS && listings.some((listed) => listsCutShort(stored, atOwnLength(listings, stored, listed)));
   };
   for (const game of [...games].sort((a, b) => a.startedAt - b.startedAt)) {
     const key = pairKey(game.teamIds);
@@ -103,11 +103,12 @@ export function forfeitSeries(winner: string, loser: string, winnerGames: number
   return { teamIds: [winner, loser], games: [], score: [winnerGames, 0], endedAt: at };
 }
 
-/** A series as lolesports.com's league page lists it: whether it is over there, and how many of its games
- *  have been won by then. */
+/** A series as lolesports.com's league page lists it: whether it is over there, how many of its games
+ *  have been won by then, and how many games it is the best of, unset where the page leaves it out. */
 export interface PageResult {
   over: boolean;
   gamesWon: number;
+  bestOf?: number;
 }
 
 /** A stored series, and the league page's listing of it, null for one the page never listed. */
@@ -122,12 +123,13 @@ export interface StoredResult {
  *  won't load. A forfeit is, as an admin entered it. Level in games, one isn't, whatever the league page
  *  says: a row stopped on hours alone keeps the wins it was last read with (#1152). Otherwise one the page
  *  lists is once the page has it over and every game won there is stored: a 1-0 stored against 1-2 there
- *  isn't. One the page never listed (the sim's, or a season loaded from files alone) is. */
+ *  isn't, nor is one short of a win at the page's length, a 1-0 in a best of 3 on a row stopped on hours
+ *  (#1194). One the page never listed (the sim's, or a season loaded from files alone) is. */
 export function isSeriesOver({ score, forfeitAt, listed }: StoredResult): boolean {
   if (forfeitAt !== undefined) return true;
   const [one = 0, other = 0] = score;
   if (one === other) return false;
-  return listed === null || (listed.over && one + other >= listed.gamesWon);
+  return listed === null || (listed.over && one + other >= listed.gamesWon && !isCutShort(score, listed.bestOf));
 }
 
 /** Whether a series is final at `now`: over (`isSeriesOver`), and the season's `finalAfterHours` after it

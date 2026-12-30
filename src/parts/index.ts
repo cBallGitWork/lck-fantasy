@@ -77,11 +77,11 @@ export {
   type Score,
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
-export { browserZone, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
+export { browserZone, IN_A_LINE, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
-export { browserStorage, rememberedView, rememberView, VIEW_KEYS } from "./util/rememberedView";
+export { browserStorage, rememberedView, rememberView, streamKeyOf, VIEW_KEYS } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
 export { QuietKey, QuietMark } from "./controls/QuietKey";
 export { Backdrop } from "./frame/Backdrop";

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { refusal } from "../refusal.setup";
+import { signedInAs } from "../test.setup";
 import { LEC_2027, as, entryOf, keepAllTables, kinds, make, onPage, passDeadlines, secondEntry, storeWeek, world, type T } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
 import { storeTeam } from "../world/teams.fixture";
@@ -118,6 +119,32 @@ describe("Delete account (spec/12, Settings)", () => {
       const read = (await asSam.query(api.leagues.tablePage.leagueTablePage, { ...SEASON, league: league._id }))!;
       expect(read.rows).toMatchObject([{ entry: sam, rank: 2, chase: { kind: "chasing", points: 20, rank: 1 } }]);
     }
+  });
+
+  test("for an account that never saved a team, erases its sign-in and limits (#1170)", async () => {
+    const { t } = await craigsWorld();
+    const user = await t.run(async (ctx) => {
+      const userId = await ctx.db.insert("users", { email: "jo@gmail.com" });
+      await ctx.db.insert("authAccounts", { userId, provider: "google", providerAccountId: "jo" });
+      await ctx.db.insert("authSessions", { userId, expirationTime: Date.now() + 60_000 });
+      await ctx.db.insert("wrongCodes", { account: userId, at: Date.now() });
+      return userId;
+    });
+    const jo = signedInAs(t, user);
+    expect(await jo.query(page.mySignIn, {})).toEqual({ email: "jo@gmail.com", provider: "google", teamElsewhere: false });
+    await jo.mutation(page.deleteAccount, {});
+    const left = await t.run(async (ctx) => ({
+      user: await ctx.db.get(user),
+      ways: await ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", user)).collect(),
+      sessions: await ctx.db.query("authSessions").withIndex("userId", (q) => q.eq("userId", user)).collect(),
+      codes: await ctx.db.query("wrongCodes").withIndex("by_account", (q) => q.eq("account", user)).collect(),
+    }));
+    expect(left).toEqual({ user: null, ways: [], sessions: [], codes: [] });
+  });
+
+  test("an account with a team says so, so its Settings never shows the no-team sheet (#1170)", async () => {
+    const { t, craig } = await craigsWorld();
+    expect(await (await as(t, craig)).query(page.mySignIn, {})).toMatchObject({ teamElsewhere: true });
   });
 
   test("signed out, deletes nothing", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { entryWeek } from "./leagues.fixture";
-import { chaseTag, firstPageRanks, groupedSplits, leagueTable, legendAndRise, legendRiseTable, overallSplits, ownGroup, rankMovement, type FirstPageCut, type LeagueMember } from "./tables";
+import { chaseTag, firstPageRanks, groupedSplits, groupingSplit, leagueTable, legendAndRise, legendRiseTable, overallSplits, ownGroup, rankMovement, type FirstPageCut, type LeagueMember } from "./tables";
 
 // Fixture calendar: Split 1 is gameweeks 1–4 (Road to MSI is gameweek 4), Split 2 is 5–6.
 const SEASON = { first: 1, last: 6 };
@@ -181,6 +181,16 @@ describe("overallSplits", () => {
     expect(groupedSplits({ splits, settings: {} })).toEqual({ from: 1, grouped: 2 });
     expect(groupedSplits({ splits: [{ number: 1 }], settings: {} })).toBeNull();
     expect(groupedSplits({ splits, settings: { overallSplits: false } })).toBeNull();
+  });
+
+  test("Split 1 makes the groups where the season's split count has another to follow it, named yet or not (#1196)", () => {
+    const cupAndSplit1 = [{ number: 1, closedTest: true }, { number: 2 }];
+    expect(groupingSplit({ splits: cupAndSplit1, settings: {} }, 3)).toBe(2);
+    expect(groupingSplit({ splits: [...cupAndSplit1, { number: 3 }], settings: {} }, undefined)).toBe(2);
+    expect(groupingSplit({ splits: cupAndSplit1, settings: {} }, 2)).toBeNull();
+    expect(groupingSplit({ splits: cupAndSplit1, settings: {} }, undefined)).toBeNull();
+    expect(groupingSplit({ splits: [{ number: 1, closedTest: true }], settings: {} }, 3)).toBeNull();
+    expect(groupingSplit({ splits: cupAndSplit1, settings: { overallSplits: false } }, 3)).toBeNull();
   });
 });
 

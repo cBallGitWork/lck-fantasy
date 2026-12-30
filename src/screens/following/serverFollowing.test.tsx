@@ -58,7 +58,7 @@ const gameweek = (managers: FollowedWeek[], more: Partial<FollowedGameweek> = {}
   names: [{ key: "player:Zeus", name: "Zeus" }, { key: "player:Bdd", name: "Bidi" }, { key: "coach:T1", name: "Tom" }],
   rules: { captainMultiplier: 1.5, hitPoints: 6, bestGames: 2 }, ...more,
 });
-const cheers = (more: Partial<WeekCheers> = {}): WeekCheers => ({ gameweek: 3, open: true, received: [], sent: [], ...more });
+const cheers = (more: Partial<WeekCheers> = {}): WeekCheers => ({ gameweek: 3, open: true, received: [], more: false, sent: [], ...more });
 const LINES: OfferedLine[] = [
   { id: "c13", kind: "cheer", text: "WE BELIEVE." },
   { id: "p26", kind: "jeer", text: "EXPLAIN YOURSELF." },
@@ -125,6 +125,16 @@ describe("cheers and jeers on the server (spec/14)", () => {
     expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(1);
   });
 
+  test("#1175: with more sent than the list holds, its head reads 100+; with 100 sent, a plain 100", async () => {
+    const received = Array.from({ length: 100 }, (_, i) => ({ id: `c${i}` as Id<"cheers">, kind: "jeer" as const, text: `JEER ${i}`, from: ELLA }));
+    server.cheers = cheers({ received, more: true });
+    expect(plain(await htmlAt("/following", signedIn))).toContain("Cheers and jeers100+");
+    server.cheers = cheers({ received });
+    const out = plain(await htmlAt("/following", signedIn));
+    expect(out).toContain("Cheers and jeers100");
+    expect(out).not.toContain("100+");
+  });
+
   test("one sent greys the key and says which went", async () => {
     server.cheers = cheers({ sent: [{ entry: MINJI.entry, kind: "jeer" }] });
     const out = plain(await htmlAt("/following", signedIn));
@@ -179,6 +189,13 @@ describe("a gameweek of the feed", () => {
     });
     // Both Captains take its ×2, not the season's ×1.5.
     expect(items[0]).toMatchObject({ points: 36, players: [{ name: "Zeus", points: 14, captain: { before: 7, by: 2 } }, { name: "Faker", points: 18, captain: { before: 9, by: 2 } }, { name: "Tom", points: 4 }] });
+  });
+
+  test("#1213: the points so far take the Captain's ×1.5 once on his week: 5 and 5 make 15, though each row shows 7", () => {
+    const fives = { ...shown, series: shown.series.map((one) => ({ ...one, picks: [{ key: "player:Faker", team: "T1", points: 5, games: [] }] })) };
+    const data = dataOf(LISTS, [{ followed: gameweek([minjis()]), games: fives }], cheers(), "UTC");
+    expect(data.feed[0]!.items.filter((item) => item.kind === "series")).toMatchObject([{ points: 7 }, { points: 7 }]);
+    expect(data.receivers.minji).toEqual({ pointsSoFar: 15, lines: [] });
   });
 
   test("a series still being played has no row, and its points move no swap yet", () => {

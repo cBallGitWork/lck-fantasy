@@ -13,14 +13,17 @@ import { Settings } from "./index";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { accountOf, deleteRowsOf, refusedLine, savedOf, sentOf, zonesWith, type MySettings } from "./server";
 import { BROWSER, type Deleting } from "./settings";
-import { SAVE_FAILED, WORDS } from "./words";
+import { SAVE_FAILED, TAB_NAMES, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true, teamElsewhere: false }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
-    return getFunctionName(query).endsWith(":hasTeam") ? true : server.mine;
+    const name = getFunctionName(query);
+    if (name.endsWith(":hasTeam")) return server.hasTeam;
+    if (name.endsWith(":mySignIn")) return { email: "jo@gmail.com", provider: "google", teamElsewhere: server.teamElsewhere };
+    return server.hasTeam ? server.mine : null;
   },
   useMutation: () => async () => null,
 }));
@@ -33,13 +36,14 @@ vi.mock("./SettingsForm", async (actual) => {
 });
 
 /** What the page hands its save bar: Save as pressed. */
-const page = vi.hoisted(() => ({ onSave: (): void => {} }));
+const page = vi.hoisted(() => ({ onSave: (): void => {}, onDownload: undefined as (() => void) | undefined }));
 vi.mock("./SettingsPage", async (actual) => {
   const real = await actual<typeof import("./SettingsPage")>();
   return {
     ...real,
     SettingsPage: (props: Parameters<typeof real.SettingsPage>[0]) => {
       page.onSave = props.onSave;
+      page.onDownload = props.onDownload;
       return <real.SettingsPage {...props} />;
     },
   };
@@ -81,7 +85,47 @@ beforeEach(() => {
   storage = keptStorage();
   stubStorage(storage as Storage);
   server.mine = MINE;
+  server.hasTeam = true;
+  server.teamElsewhere = false;
   sheet.open = undefined;
+});
+
+describe("signed in with no team (Craig, 29 Dec 2026, #1170)", () => {
+  const jo = { ...NO_SIGN_IN, signedIn: true, teamName: null, noTeam: true };
+
+  test("Settings is the Account part alone: the sign-in's email, Sign out and Delete account, with no tabs or download", async () => {
+    server.hasTeam = false;
+    const out = plain(await htmlAt(PATHS.settings, jo));
+    expectInOrder(out, ["Settings", "jo@gmail.com", "from Google", WORDS.signOut, WORDS.public, WORDS.deleteAccount]);
+    for (const gone of ["Log in", WORDS.favouriteTeam, WORDS.timeZone, TAB_NAMES.Display, TAB_NAMES.Emails, WORDS.download, "Baron Steal"]) expect(out).not.toContain(gone);
+  });
+
+  test("the top bar's Settings key opens it, where the team name would sit", async () => {
+    server.hasTeam = false;
+    const out = await htmlAt(PATHS.stats, jo);
+    expect(out).toMatch(/<a[^>]*class="top-bar__me"[^>]*href="\/settings"[^>]*>Settings<\/a>/);
+    expect(plain(out)).not.toContain("Log in");
+  });
+
+  test("its Delete sheet lists the sign-in and email alone, and the backups line", async () => {
+    server.hasTeam = false;
+    sheet.open = "account";
+    const out = plain(await htmlAt(PATHS.settings, jo));
+    expectInOrder(out, [WORDS.deleteTitle, WORDS.accountErased, WORDS.signInAndEmail, WORDS.backups, WORDS.back, WORDS.deleteAccount]);
+    for (const gone of [WORDS.teamAndSquad, WORDS.follows, WORDS.keepCopy]) expect(out).not.toContain(gone);
+  });
+
+  test("with a team in another region, Settings here sends them to pick a team, never a sheet that hides it", async () => {
+    server.hasTeam = false;
+    server.teamElsewhere = true;
+    const out = plain(await htmlAt(PATHS.settings, { ...jo, noTeam: false }));
+    for (const gone of ["jo@gmail.com", WORDS.deleteAccount, WORDS.signInAndEmail]) expect(out).not.toContain(gone);
+  });
+
+  test("with a team in another region, the top bar has no Settings key", async () => {
+    const out = await htmlAt(PATHS.stats, { ...jo, noTeam: false });
+    expect(out).not.toMatch(/class="top-bar__me"[^>]*href="\/settings"/);
+  });
 });
 
 describe("the page on a deployment", () => {
@@ -183,6 +227,36 @@ describe("Save", () => {
     page.onSave();
     page.onSave();
     await vi.waitFor(() => expect(sends).toBe(1));
+  });
+});
+
+describe("Download my data (spec/12, Your data)", () => {
+  /** The file a press saves, read back, or null when none was. */
+  async function pressDownload(dataOf: () => Promise<unknown>): Promise<unknown> {
+    const files: Blob[] = [];
+    const link = { href: "", download: "", click: vi.fn() };
+    vi.stubGlobal("document", { createElement: () => link });
+    const made = vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => (files.push(blob as Blob), "blob:flol"));
+    const revoked = vi.spyOn(URL, "revokeObjectURL").mockImplementation(noop);
+    html(<Settings saved={SAVED} browserZone={BROWSER_ZONE} dataOf={dataOf} />);
+    page.onDownload!();
+    await new Promise((done) => setTimeout(done, 0));
+    made.mockRestore();
+    revoked.mockRestore();
+    vi.unstubAllGlobals();
+    return files[0] === undefined ? null : JSON.parse(await files[0].text());
+  }
+
+  test("saves the server's six parts as the file, not the page's settings", async () => {
+    const data = { team: [{ name: "Sam's Nine" }], squads: [], transfers: [], leagues: [], follows: { following: [], followers: [] }, settings: { country: "South Korea" } };
+    expect(await pressDownload(async () => data)).toEqual(data);
+  });
+
+  test("a failed read saves no file, and is logged", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(noop);
+    expect(await pressDownload(() => Promise.reject(new Error("offline")))).toBeNull();
+    expect(logged).toHaveBeenCalledWith("Download my data failed:", expect.any(Error));
+    logged.mockRestore();
   });
 });
 

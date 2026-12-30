@@ -5,36 +5,26 @@ import { api } from "../../../convex/_generated/api";
 import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, tabStorage, weekName, type SaveOutcome } from "../../parts";
-import { PATHS } from "../../paths";
+import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, tabStorage, weekName, type SaveOutcome } from "../../parts";
+import { BUY_SEARCH, PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
-import { useClock } from "../../server/useClock";
-import { needsNewTeam, type ServerWeek } from "../../server/week";
+import { useClock, useTicks } from "../../server/useClock";
+import { needsNewTeam, stillShutTill, type ServerWeek } from "../../server/week";
 import { COUNTRIES, countryOfZone } from "../../../shared/countries";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, Head, type FrontDoorProps, type SavedTeam, type SecondTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
-import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
+import { forgetKept, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
 import { keptSquad } from "./keptSquad";
 import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
-import { SAVE_NOT_LIVE, WORDS } from "./words";
+import { pickingOpens, SAVE_NOT_LIVE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
-
-/** The account has a team: its guest squad, favourite team, invite and wait for a sign-in have done their work. */
-const forgetKept = () => {
-  keepSigningUp(tabStorage(), false);
-  withStorage((storage) => {
-    forgetGuestSquad(storage);
-    forgetGuestTeam(storage);
-    forgetInviteCode(storage);
-  }, undefined);
-};
 
 /** The pictures' states, each opened by `?state=` in dev: a squad part-picked, and the page between the splits. */
 const DEV: Record<string, { squad?: typeof PART_SQUAD; newTeam?: true; between?: Pick<FrontDoorBreakProps, "over" | "next"> }> = {
@@ -44,10 +34,14 @@ const DEV: Record<string, { squad?: typeof PART_SQUAD; newTeam?: true; between?:
   "break-no-dates": { between: { over: SPLIT_OVER, next: null } },
 };
 
-/** What both front doors share: the visitor's country, the kept squad and favourite team, each kept again as it changes. */
+/** What both front doors share: the visitor's country, the kept squad and favourite team, each kept again as it changes, and
+ *  who a card's Buy came back for. */
 function useGuest() {
   const dev = useDevState(DEV)?.squad;
+  // A card's Buy, opened from this page's list, comes back here for him (#1203).
+  const buying = useRouterState({ select: (s): unknown => (s.location.search as Record<string, unknown>)[BUY_SEARCH] });
   return {
+    ...(typeof buying === "string" && { buying }),
     // The part-picked picture has the Jungle's slot in play.
     ...(dev && { initialInPlay: "jng" as const }),
     signIn: useSignIn(),
@@ -65,13 +59,13 @@ function useGuest() {
  *  (spec/10), as both read the same open week; no budget under Limitless. */
 const newTeamRules = (rules: FrontDoorProps["rules"], { rules: { squad, raise } }: ServerWeek): FrontDoorProps["rules"] => ({ ...rules, squad, budget: raise === null ? null : rules.budget });
 
-/** The page while the players load, or with none to pick once the season's deadlines have all gone. */
-function Shut({ loading }: { loading: boolean }) {
+/** The page while the players load, or with none to pick once the season's deadlines have all gone, or till the next split's picking opens, `opens`. */
+function Shut({ loading, opens }: { loading: boolean; opens?: string }) {
   useFocusOnceLoaded();
   return (
     <PageFrame screen="pick-team-signed-out" account={null}>
       <Head />
-      {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={WORDS.shutLine} />}
+      {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={opens === undefined ? WORDS.shutLine : pickingOpens(opens)} />}
     </PageFrame>
   );
 }
@@ -112,7 +106,12 @@ function ServerFrontDoor() {
   const week = useQuery(api.squads.weekStore.myWeek, hasTeam === true ? REGION_SEASON : "skip");
   const saveSplitTeam = useMutation(api.squads.splitBreakStore.saveSplitTeam);
   const [renewing, setRenewing] = useState<ServerWeek | null>(null);
-  const anew = renewing ?? (week && needsNewTeam(week) ? week : null);
+  // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown),
+  // and whether picking has opened, by the same clock: the server's answer, read before then, still says shut (#1212).
+  const now = useClock(read?.simNow ?? null);
+  const shutTill = read ? stillShutTill(read.opensAt, now()) : null;
+  useTicks(shutTill ?? undefined, now);
+  const anew = renewing ?? (week && needsNewTeam(week, now()) ? week : null);
   const leaving = hasTeam === true && week !== undefined && anew === null;
   useEffect(() => {
     if (!leaving) return;
@@ -122,8 +121,6 @@ function ServerFrontDoor() {
 
   const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
   const players = useMemo(() => (read ? guestPlayersOf(read.picks, stats ?? null) : []), [read, stats]);
-  // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown).
-  const now = useClock(read?.simNow ?? null);
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
   // Signed in, Save team waits to know which sheet it opens.
   const asking = guest.signIn.signedIn && !saving && playsElsewhere === undefined;
@@ -135,6 +132,8 @@ function ServerFrontDoor() {
     return <FrontDoorBreak {...{ over, next }} favouriteTeams={teams.map(({ id, code }) => teamOption(id, code))} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
   }
   if (read === null) return <Shut loading={false} />;
+  // In a split's last days the next one's first week is the one still open, but nobody can pick for it till its transfers open (Craig, 29 Dec 2026).
+  if (shutTill !== null) return <Shut loading={false} opens={momentIn(shutTill, browserZone(), IN_A_LINE)} />;
   // The list's first sort is set from its points, so it waits for them.
   if (schedule === undefined || stats === undefined) return <Shut loading />;
 

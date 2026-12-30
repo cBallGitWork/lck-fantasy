@@ -10,8 +10,9 @@ import { followFirstReads, seriesStarts } from "../gameweeks/movedDeadline";
 import { requireOeGoldMark } from "../feeds/oraclesElixir";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
 import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
-import { keepSettings, keptSettings, type RanUnder } from "./gameweekSettings";
+import { keepSettings, keptSettings, settledGameweeksOf, type RanUnder } from "./gameweekSettings";
 import type { Prices } from "../squads/budget";
+import { transferWeek } from "../squads/storedWeek";
 import { pickKey, type Pick, type Roster } from "../squads/squad";
 import { headCoachOf } from "./teams";
 import season2027 from "../../data/lck/season-2027.json";
@@ -200,17 +201,25 @@ const laterState = (stored: GameweekState, file: GameweekState): GameweekState =
  * deadline's move or an admin's player move, are never the file's, except that before the season opens
  * a player the file has dropped goes, moved or not. An admin's player move stands (Craig, 23 Dec 2026):
  * the file still sets his price, never his team, for the rest of that split. A player new to a stored season
- * is on sale from the next transfer window, never from a gameweek whose window has opened.
+ * is on sale from the next transfer window, never from a gameweek whose window has opened (`transferWeek`):
+ * a later split's first week takes him until its window opens, `reopenDays` before its first deadline.
  */
 async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: SeasonFile) {
   const stored = await priceRowsOf(ctx, season);
   const rowKey = (row: PriceRow) => `${row.fromGameweek} ${pricedPickKey(row)}`;
   const byRow = new Map(stored.map((row) => [rowKey(row), row]));
   const priced = new Set(stored.map(pricedPickKey));
-  const gameweeks = await gameweeksOf(ctx, season);
+  const gameweeks = await settledGameweeksOf(ctx, (await requireSeasonById(ctx, season, "A price load")).season);
   // Read only on a reload: a sim's season is first loaded before its clock starts.
   const at = stored.length === 0 ? Number.NEGATIVE_INFINITY : await now(ctx);
   const played = (gameweek: number) => gameweeks.some((one) => one.number === gameweek && deadlinePassed(one.deadline, at));
+  /** Whether `gameweek`'s transfers have opened; the season's first week's are open from sign-up, so it counts from its deadline. */
+  const windowOpened = (gameweek: number) => {
+    const week = gameweeks.find((one) => one.number === gameweek);
+    if (week === undefined) return false;
+    const { opensAt, deadline } = transferWeek(gameweeks, week, null, data.competition.timeZone);
+    return deadlinePassed(opensAt === Number.NEGATIVE_INFINITY ? deadline : opensAt, at);
+  };
   const splitOf = new Map(gameweeks.map((gameweek) => [gameweek.number, gameweek.split]));
   const movedByAdmin = stored.filter((row) => row.setBy === "admin").sort((a, b) => b.fromGameweek - a.fromGameweek);
   /** The team an admin last moved the pick to by that gameweek, in its split. */
@@ -232,7 +241,7 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
         await ctx.db.patch(held._id, { academy: undefined, weeklyMove: undefined, ...row, setBy: held.setBy === "admin" ? "admin" : undefined });
         continue;
       }
-      if (stored.length > 0 && !priced.has(key) && (played(fromGameweek - 1) || played(fromGameweek))) {
+      if (stored.length > 0 && !priced.has(key) && windowOpened(fromGameweek)) {
         throw new Error(`${key} is new from gameweek ${fromGameweek}, whose transfers have opened: price him from the next gameweek.`);
       }
       await ctx.db.insert("prices", { season, ...row });
@@ -327,14 +336,13 @@ export async function pricesAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: n
 export const onSaleRows = <Row extends PriceRow>(rows: readonly Row[], gameweeks: readonly SplitWeek[], gameweek: number): Map<string, Row> =>
   latestRows(rows, gameweek, splitStart(gameweeks, gameweek));
 
-/** A season's prices for `gameweek`, every pick's from its latest row up to it, so an earlier split's
- *  squad is still priced; its roster, the picks on sale (`onSaleRows`); and its academy players on sale,
- *  by `pickKey` (spec/02). */
+/** A season's market for `gameweek`: the picks on sale (`onSaleRows`) as its prices and its roster, so
+ *  only its split's prices count, never an earlier split's (spec/02, Price moves; #1237): a held pick
+ *  with none sells at what was paid. And its academy players on sale, by `pickKey` (spec/02). */
 export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster; academy: ReadonlySet<string> }> {
-  const rows = await priceRowsOf(ctx, season);
-  const onSale = [...onSaleRows(rows, await gameweeksOf(ctx, season), gameweek)];
+  const onSale = [...onSaleRows(await priceRowsOf(ctx, season), await gameweeksOf(ctx, season), gameweek)];
   return {
-    prices: pricesFor(rows, gameweek),
+    prices: new Map(onSale.map(([key, row]) => [key, row.won])),
     roster: new Map(onSale.map(([key, row]) => [key, pickOfPrice(row)])),
     academy: new Set(onSale.flatMap(([key, row]) => (row.academy === true ? [key] : []))),
   };

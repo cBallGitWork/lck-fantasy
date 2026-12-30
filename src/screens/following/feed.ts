@@ -109,6 +109,8 @@ export interface FollowingData {
   feed: FeedWeek[];
   requests: Manager[];
   cheers: ReceivedCheer[];
+  /** More were sent than `cheers` holds, the newest. */
+  moreCheers?: boolean;
   following: Manager[];
   followers: Manager[];
   /** The managers you've blocked, each with Unblock (spec/14: a block can be undone). */

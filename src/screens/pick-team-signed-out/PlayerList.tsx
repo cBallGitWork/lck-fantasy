@@ -10,7 +10,7 @@ export const factsOf = (player: GuestPlayer): ListFacts => ({ ...player, key: li
 
 /**
  * The list to pick from (approved/front-door/, What binds 10, 11 and 17): the shared table, Transfers' own. A row opens his
- * card; no row is greyed: a refused `+` says why under him.
+ * card, named as opened from here so its Buy comes back (#1203); no row is greyed: a refused `+` says why under him.
  */
 export function PlayerList({
   week,
@@ -19,6 +19,7 @@ export function PlayerList({
   teams,
   filters,
   refused,
+  shown = null,
   onFilters,
   onPick,
 }: {
@@ -30,6 +31,8 @@ export function PlayerList({
   filters: ListFilters;
   /** Why a `+` was refused, on the row it was pressed on. */
   refused: { key: string; text: string } | null;
+  /** The player a card's Buy came back for, by his list key: his row is framed. */
+  shown?: string | null;
   onFilters: (filters: ListFilters) => void;
   onPick: (player: GuestPlayer) => void;
 }) {
@@ -47,11 +50,12 @@ export function PlayerList({
       addWord={WORDS.pick}
       onAdd={onPick}
       opener={(p, className, inside) => (
-        <GoLink go={cardGo(pageId(pickOf(p)), p.role === "coach")} className={className}>
+        <GoLink go={cardGo(pageId(pickOf(p)), p.role === "coach", "createTeam")} className={className}>
           {inside}
         </GoLink>
       )}
       warnings={(p) => ({ tried: refused?.key === listKey(p) ? refused.text : undefined })}
+      shown={shown}
     />
   );
 }

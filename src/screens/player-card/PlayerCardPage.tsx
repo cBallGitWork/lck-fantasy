@@ -1,19 +1,19 @@
 import { useNavigate } from "@tanstack/react-router";
 import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
 import { Flag, Modal, PageFrame, PlayerName, useBackToOpener } from "../../parts";
-import { compareGo, pickTeamCaptaining, pickTeamSwapping, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
+import { buyingFrom, compareGo, pickTeamCaptaining, pickTeamSwapping, transfersSelling, type CardFrom } from "../../paths";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
 import { CARD_FROM_PICK_TEAM, MARK_AT_PICK_TEAM } from "./fixtures";
 import { PlayerCard } from "./PlayerCard";
 
 /** Where the keys go: Make Captain to Pick Team with him Captain and unsaved (Craig, 28 Dec 2026, on #766), Swap with bench
  *  to Pick Team with him tapped, Sell to Transfers with him sold (spec/12), Buy to Transfers on his role with him picked
- *  (Craig, 1 Dec 2026, on #585). */
-export const cardKeysGo = (id: string) => ({
+ *  (Craig, 1 Dec 2026, on #585), or from Pick your squad back there with him shown (#1203). */
+export const cardKeysGo = (id: string, from?: CardFrom) => ({
   captain: pickTeamCaptaining(id),
   swap: pickTeamSwapping(id),
   transferOut: transfersSelling(id),
-  transferIn: transfersBuying(id),
+  transferIn: buyingFrom(id, from),
 });
 
 /** Whether the made-up squad's nine hold him, by id. */
@@ -30,13 +30,15 @@ export function PlayerCardPage({
   account = SIGNED_IN,
   mine = inMadeUpSquad(id),
   starter = true,
+  left = false,
 }: {
   card?: PlayerCardData;
   initialTab?: CardTab;
   /** The player the address names: `faker`. */
   id?: string;
-  /** From Pick Team the card carries its keys; from Points only Compare (spec/12-pages.md:317); from any other page Sell for one
-   *  of your nine, Buy for anyone else (Craig, 1 Dec 2026, on #585). */
+  /** From Pick Team the card carries its keys; from Points only Compare (spec/12-pages.md:317); from Pick your squad Buy, as its
+   *  list holds only those not yet picked (#1203); from any other page Sell for one of your nine, Buy for anyone else (Craig,
+   *  1 Dec 2026, on #585). */
   openedFrom?: CardFrom;
   /** The armband as the card opens; null for a player who isn't your Captain. */
   initialMark?: CardMark | null;
@@ -46,12 +48,18 @@ export function PlayerCardPage({
   mine?: boolean;
   /** In his starting five, so he can be Captain (spec/04). */
   starter?: boolean;
+  /** Off sale, as he has left (#1157): no Buy, as there is nobody to buy (#1200). */
+  left?: boolean;
 }) {
   const back = useBackToOpener();
   const navigate = useNavigate();
-  const goes = cardKeysGo(id);
+  const goes = cardKeysGo(id, openedFrom);
+  // From Pick your squad he is never one of your nine: a new split's nine is picked there, whoever the last one held.
+  const sells = openedFrom === undefined && mine;
   const transfer =
-    openedFrom === undefined ? { mine, onTransfer: () => void navigate({ href: mine ? goes.transferOut : goes.transferIn }) } : undefined;
+    (openedFrom === undefined || openedFrom === "createTeam") && (sells || !left)
+      ? { mine: sells, onTransfer: () => void navigate({ href: sells ? goes.transferOut : goes.transferIn }) }
+      : undefined;
   const actions =
     openedFrom === "pickTeam"
       ? {

@@ -10,6 +10,14 @@ import { gameweekOf } from "./gameweek";
 export const patchGameweek = (t: TestConvex<typeof schema>, season: Id<"seasons">, number: number, fields: Partial<WithoutSystemFields<Doc<"gameweeks">>>) =>
   t.run(async (ctx) => ctx.db.patch((await gameweekOf(ctx, season, number))._id, fields));
 
+/** `season`'s stages cut to those with a gameweek stored, so its last stored week ends its split (#1198). */
+export const onlyStagesStored = (t: TestConvex<typeof schema>, season: Id<"seasons">) =>
+  t.run(async (ctx) => {
+    const stored = new Set((await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()).map((one) => `${one.split}:${one.stage}`));
+    const { stages = [] } = (await ctx.db.get(season))!;
+    await ctx.db.patch(season, { stages: stages.filter((stage) => stored.has(`${stage.split}:${stage.name}`)) });
+  });
+
 /** Every settings row `season`'s gameweeks keep removed, so each runs under its season's, as one stored before #533 did. */
 export async function dropKeptSettings(ctx: MutationCtx, season: Id<"seasons">) {
   for (const row of await ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season)).collect()) await ctx.db.delete(row._id);

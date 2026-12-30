@@ -51,10 +51,10 @@ function confirmsOf({ transfers, buff, buffs }: ServerWeek, names: ReadonlyMap<s
   });
 }
 
-/** Why the week's transfers are shut, if they are: next week loading, or the break before a split (spec/03). Once a split's have opened, a new team is picked on Pick your squad first. */
+/** Why the week's transfers are shut, if they are, until they open by the page's clock: next week loading, or the break before a split (spec/03). Once a split's have opened, a new team is picked on Pick your squad first. */
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {
   if (opensAt === null) return undefined;
-  return startsAnew ? { until: null, why: opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) } : { until: opensAt, why: WORDS.loading };
+  return { until: opensAt, why: startsAnew ? opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) : WORDS.loading };
 }
 
 /**

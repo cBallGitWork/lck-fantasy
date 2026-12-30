@@ -10,16 +10,19 @@ import { ENTRIES_PER_PAGE, everyPage } from "../gameweeks/pointsStore";
 import { requireSeasonById } from "../world/season";
 import { overallGroup } from "./groupsTable";
 import type { FinishersPage } from "./seasonFinishes";
-import { groupedSplits, inLegend, leagueTable, type OverallGroup } from "./tables";
+import { splitCountOf } from "../../shared/region";
+import { groupingSplit, inLegend, leagueTable, type OverallGroup } from "./tables";
 
-/** The split whose table makes the groups when `gameweek` is its last and the season's Overall splits; else null. */
+/** The split whose table makes the groups when `gameweek` is its last, the season's Overall splits and another split follows,
+ *  named yet or not; else null. */
 export const groupsDue = internalQuery({
   args: { season: v.id("seasons"), gameweek: v.number() },
   handler: async (ctx, { season: seasonId, gameweek }): Promise<number | null> => {
-    const splits = groupedSplits((await requireSeasonById(ctx, seasonId, "Overall's groups")).season);
-    if (splits === null) return null;
-    const last = (await gameweeksOf(ctx, seasonId)).filter((week) => week.split === splits.from).at(-1);
-    return last?.number === gameweek ? splits.from : null;
+    const { season, competition } = await requireSeasonById(ctx, seasonId, "Overall's groups");
+    const from = groupingSplit(season, splitCountOf(competition.name, season.year));
+    if (from === null) return null;
+    const last = (await gameweeksOf(ctx, seasonId)).filter((week) => week.split === from).at(-1);
+    return last?.number === gameweek ? from : null;
   },
 });
 

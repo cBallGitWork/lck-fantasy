@@ -72,6 +72,9 @@ export interface PickTeamData {
   buffs: readonly PickBuffInfo[];
   /** Remake and Limitless, played on Transfers: shown here all the same, with where each stands (Craig, 28 Dec 2026). */
   onTransfers: readonly TransferBuff[];
+  /** While a split's last week is played, the next split's wiped team is locked till its transfers open, this day:
+   *  nothing changes and Save is off (spec/03, Between the splits). */
+  shutTill?: string;
 }
 
 

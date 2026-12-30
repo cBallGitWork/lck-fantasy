@@ -37,7 +37,7 @@ const loadPage = (t: Test, gameId: string, payload: unknown = leaguepediaPage(ga
 /** Everything stored, with each row's ids swapped for the feed's, to compare across loads. */
 function snapshot(t: Test) {
   return t.run(async (ctx) => {
-    const all = async <T extends "teams" | "players" | "series" | "games" | "gameLineups" | "gameStats">(table: T) =>
+    const all = async <T extends "teams" | "players" | "series" | "games" | "gameLineups" | "gameStats" | "gameRows">(table: T) =>
       ctx.db.query(table).collect();
     const teams = await all("teams");
     const players = await all("players");
@@ -52,8 +52,9 @@ function snapshot(t: Test) {
       series: series.map((s) => ({ ...s, _id: 0, _creationTime: 0, firstGame: gameOe(s.firstGame), teams: s.teams.map(teamOe) })),
       games: games.map((g) => ({
         oeId: g.oeId, gameNumber: g.gameNumber, winner: teamOe(g.winner), blue: { ...g.blue, team: teamOe(g.blue.team) },
-        red: { ...g.red, team: teamOe(g.red.team) }, matchDataKey: g.matchDataKey, inSeries: g.series !== undefined,
+        red: { ...g.red, team: teamOe(g.red.team) }, sent: g.sent, matchDataKey: g.matchDataKey, inSeries: g.series !== undefined,
       })),
+      rows: (await all("gameRows")).map((r) => ({ game: gameOe(r.game), rows: r.rows })),
       lineups: (await all("gameLineups")).map((l) => ({ game: gameOe(l.game), player: playerOe(l.player), team: teamOe(l.team), role: l.role, champion: l.champion })),
       stats: (await all("gameStats")).map((s) => ({ ...s, _id: 0, _creationTime: 0, game: gameOe(s.game), player: playerOe(s.player) })),
     };
@@ -63,12 +64,15 @@ function snapshot(t: Test) {
 /** How many of the one stored series' games each pick has, by `pickKey`, read as Points reads them. */
 const seriesGames = (t: Test) =>
   t.run(async (ctx) => {
-    const picks = await storedSeriesGames(ctx, (await ctx.db.query("series").unique())!, await teamCodesOf(ctx, OE_FIXTURE_LEAGUE));
+    const picks = await storedSeriesGames(ctx, (await ctx.db.query("series").unique())!, await teamCodesOf(ctx, OE_FIXTURE_LEAGUE), new Set());
     return Object.fromEntries([...picks].map(([key, played]) => [key, played.games.length]));
   });
 
 const statsOf = (snap: Awaited<ReturnType<typeof snapshot>>, gameId: string, playerName: string) =>
   snap.stats.find((s) => s.game === gameId && s.player === gameOnePlayer(playerName).playerId)!;
+
+/** A game's Oracle's Elixir rows as kept, in their own table (#1205). */
+const rowsOf = (snap: Awaited<ReturnType<typeof snapshot>>, gameId: string) => snap.rows.filter((r) => r.game === gameId).map((r) => r.rows);
 
 /** Each game's players' solo kills and steals as stored, where either isn't 0. */
 const extrasStored = (snap: Awaited<ReturnType<typeof snapshot>>) =>
@@ -93,16 +97,25 @@ describe("loadOracleElixir", () => {
     const clozer = OE_2025_BRION_DRX.clozer;
     expect(statsOf(snap, GAME_IDS[0]!, "Clozer")).toMatchObject({
       kills: clozer.kills, deaths: clozer.deaths, assists: clozer.assists, goldLeadAt: clozer.goldLeadAt,
-      firstBlood: clozer.firstBlood, biggestMultikill: clozer.biggestMultikill, raw: gameOnePlayer("Clozer").raw,
+      firstBlood: clozer.firstBlood, biggestMultikill: clozer.biggestMultikill,
     });
+    expect(statsOf(snap, GAME_IDS[0]!, "Clozer")).not.toHaveProperty("raw");
     expect(statsOf(snap, GAME_IDS[0]!, "Clozer").soloKills).toBeUndefined();
+    // The source's rows are each game's one row in a table of their own, so reading its stats stays small.
+    const [rows, ...more] = rowsOf(snap, GAME_IDS[0]!);
+    expect(more).toEqual([]);
+    expect(rows).toContainEqual(gameOnePlayer("Clozer").raw);
+    expect(rows).toHaveLength(OE_FIXTURE_ROWS.filter((row) => row.gameid === GAME_IDS[0]).length);
   });
 
   test("the coach's lines are held for both sides of each game", async () => {
     const snap = await snapshot(await loaded());
     const game1 = snap.games.find((g) => g.oeId === GAME_IDS[0])!;
     const { won, firstTower, drakes, barons, elders } = OE_2025_BRION_DRX.brion;
-    expect(game1.blue).toEqual({ team: BRION, won, firstTower, drakes, barons, elders, raw: OE_GAME_1.teams[0].raw });
+    expect(game1.blue).toEqual({ team: BRION, won, firstTower, drakes, barons, elders });
+    expect(rowsOf(snap, GAME_IDS[0]!)[0]).toContainEqual(OE_GAME_1.teams[0].raw);
+    const { date, league, year } = OE_GAME_1.teams[0].raw;
+    expect(game1.sent).toEqual({ date, league, year });
     expect(game1.red).toMatchObject({ team: DRX, won: false, drakes: 0, barons: 0, elders: 0 });
     expect(game1.winner).toBe(BRION);
   });
@@ -346,7 +359,8 @@ describe("re-running a load", () => {
     const rows = OE_FIXTURE_ROWS.map((row) => (row === clozer.raw ? { ...row, kills: "5" } : row));
     await loadRows(t, rows);
     const snap = await snapshot(t);
-    expect(statsOf(snap, GAME_IDS[0]!, "Clozer")).toMatchObject({ kills: 5, raw: { kills: "5" } });
+    expect(statsOf(snap, GAME_IDS[0]!, "Clozer")).toMatchObject({ kills: 5 });
+    expect(rowsOf(snap, GAME_IDS[0]!)).toEqual([expect.arrayContaining([{ ...clozer.raw, kills: "5" }])]);
     expect(snap.stats).toHaveLength(30);
     expect(snap.series).toHaveLength(1);
   });

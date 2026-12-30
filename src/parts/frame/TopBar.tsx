@@ -75,7 +75,8 @@ function More({ pages, active, seriesLive }: { pages: readonly TopBarItem[]; act
 /**
  * The same on every screen (plate.md, Parts): Flol, the eight pages and Rules with the one you are on bold and
  * underlined (Live's dot only while a series is live, UI-012), the region switcher, then the account
- * menu. A visitor (`account` null) gets Stats, Schedule and Rules, then `Log in ›`. An admin has Admin after them. On a window narrower than
+ * menu. A visitor (`account` null) gets Stats, Schedule and Rules, then `Log in ›`; someone signed in with no team gets
+ * the same pages, then a Settings key (#1170). An admin has Admin after them. On a window narrower than
  * the one row the pages take a row of their own under it, and on a phone that row is four pages
  * and More, which opens the rest over the page. A visitor's few pages need no More. Nothing slides (plate.md, The phone).
  */
@@ -84,6 +85,7 @@ export function TopBar({
   account,
   accountMenu,
   accountOn = false,
+  noTeam = false,
   admin = false,
   seriesLive = false,
   onLogIn,
@@ -100,6 +102,8 @@ export function TopBar({
   accountMenu?: MenuItem[];
   /** The page opens from the account menu (Settings): the team's name carries the rule, as the page you are on does. */
   accountOn?: boolean;
+  /** Signed in with no team: no name, and a Settings key where it would sit (#1170). */
+  noTeam?: boolean;
 }) {
   const shared: readonly TopBarItem[] = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
   const items: readonly TopBarItem[] = admin ? [...shared, ADMIN_ITEM] : shared;
@@ -126,7 +130,11 @@ export function TopBar({
       </div>
       <span className="top-bar__space" />
       <RegionSwitch />
-      {account === null && onLogIn !== undefined ? (
+      {account === null && noTeam ? (
+        <GoLink className={cx("top-bar__me", accountOn && "top-bar__me--on")} go={{ to: PATHS.settings }} current={accountOn}>
+          {SCREEN_NAME.settings}
+        </GoLink>
+      ) : account === null && onLogIn !== undefined ? (
         <button type="button" className="top-bar__me top-bar__me--key" onClick={onLogIn}>
           {LOG_IN}
         </button>

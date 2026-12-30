@@ -38,12 +38,19 @@ const blockRow = (ctx: QueryCtx, blocker: Id<"managers">, blocked: Id<"managers"
 /** Everyone `follower` follows or has asked to. */
 export const followsOf = (ctx: QueryCtx, follower: Id<"managers">) => ctx.db.query("follows").withIndex("by_follower", (q) => q.eq("follower", follower)).collect();
 
-/** What the rules need of two managers: all `mine` follows, which the cap counts, and what stands between them. */
+/** The manager's newest team in any region; null once they have none, as after the launch wipe. */
+const newestEntry = (ctx: QueryCtx, id: Id<"managers">) => ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", id)).order("desc").first();
+
+/** What the rules need of two managers: the follows of `mine` the Following page can show, which the cap counts, and
+ *  what stands between them. A follow of a manager left with no team stays stored, so it comes back if they return,
+ *  but is left out, as the page leaves it off: nobody can see or unfollow it, so it uses up no place. */
 export async function between(ctx: QueryCtx, mine: Id<"managers">, theirs: Id<"managers">): Promise<{ follows: Doc<"follows">[]; blocks: Doc<"blocks">[] }> {
   const back = mine === theirs ? null : await followRow(ctx, theirs, mine);
   const blocks = await Promise.all([blockRow(ctx, mine, theirs), blockRow(ctx, theirs, mine)]);
+  const own = await followsOf(ctx, mine);
+  const shown = await Promise.all(own.map(async (row) => row.followed === theirs || (await newestEntry(ctx, row.followed)) !== null));
   return {
-    follows: [...(await followsOf(ctx, mine)), ...(back === null ? [] : [back])],
+    follows: [...own.filter((_, i) => shown[i]), ...(back === null ? [] : [back])],
     blocks: blocks.filter((row) => row !== null),
   };
 }
@@ -159,7 +166,7 @@ export const myFollowing = query({
 /** A manager by their team in the season, or by their newest where they play only another region's; null with none left. */
 async function nameIn(ctx: QueryCtx, id: Id<"managers">, season: Id<"seasons">): Promise<FollowManager | null> {
   const here = await entryIn(ctx, await ctx.db.get(id), season);
-  const entry = here ?? (await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", id)).order("desc").first());
+  const entry = here ?? (await newestEntry(ctx, id));
   return entry && { entry: entry._id, team: entry.teamName };
 }
 

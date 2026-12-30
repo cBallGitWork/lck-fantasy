@@ -2,7 +2,7 @@ import { Loading, NoSuchPage, PageFrame } from "../../parts";
 import { PATHS, SCREEN_NAME, type CardFrom } from "../../paths";
 import { placeIn } from "../../server/card";
 import { useCardReads } from "../../server/useCard";
-import { CoachCardPage } from "./CoachCardPage";
+import { CoachCardPage, litFor } from "./CoachCardPage";
 import { coachCardOf } from "./server";
 import { WORDS } from "./words";
 
@@ -13,7 +13,7 @@ export function ServerCoachCard({ id, from, onClose, onGo }: { id: string; from?
   if (read.state === "none") return <NoSuchPage screen="coach-card" account={read.account} title={WORDS.noSuchCoach} go={{ to: PATHS.stats }} word={SCREEN_NAME.stats} />;
   if (read.state === "loading") {
     return (
-      <PageFrame screen="coach-card" active={from} account={read.account}>
+      <PageFrame screen="coach-card" active={litFor(from)} account={read.account}>
         <Loading />
       </PageFrame>
     );

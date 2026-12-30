@@ -5,7 +5,7 @@ import type { LiveGame, WeekSeries } from "../../convex/gameweeks/liveWeek";
 import type { PlayedGame, PlayedWeekSeries } from "../../convex/gameweeks/myPoints";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { SCHEDULE } from "../testing/serverWeek";
-import { shownWeek, teamSeries, type ShownWeek } from "./liveWeek";
+import { seriesAt, shownWeek, teamSeries, type ShownWeek } from "./liveWeek";
 
 const T0 = Date.UTC(2027, 0, 13, 8);
 const BEST = 2;
@@ -59,6 +59,13 @@ describe("a series read from the feed", () => {
     expect(over.series[0]).toMatchObject({ state: "notFinal", score: [0, 2] });
     expect(over.series[0]!.live).toBeUndefined();
     expect(faker(over)).toMatchObject({ points: 3, games: [{ won: true }] });
+  });
+
+  test("a game whose feed died is over once a later one is read: the later one is live, the dead one's points stand", () => {
+    const now = week([], [game("x1", "finished", reading(2, true)), game("x2", "down", reading(9, false)), game("x3", "polling", reading(4, false))], [listed({ wins: [1, 1] })]);
+    expect(now.series[0]).toMatchObject({ score: [1, 1], state: "live", live: { game: 3, down: false } });
+    expect(faker(now)).toMatchObject({ points: 13, games: [{ game: 1, counted: false }, { game: 2, counted: true, won: null }, { game: 3, counted: true, live: true }] });
+    expect(faker(now)!.games.filter((one) => one.live).map((one) => one.game)).toEqual([3]);
   });
 
   test("a game an admin pasted in is its two teams' series, its games in the order they started", () => {
@@ -119,6 +126,14 @@ describe("once its games are stored", () => {
     expect(faker(all)!.games.map(({ points }) => points)).toEqual([5, 4, 3]);
   });
 
+  test("a link to the day a series was moved to opens its stored series, once the page's listing is dropped (#1199)", () => {
+    const friday = T0 + 2 * MS_PER_DAY;
+    const all = week([{ ...stored(["T1", "GEN", "GEN"], [5, 4, 3]), endedAt: friday + 2 * MS_PER_HOUR }], [], [listed({ startsAt: friday, over: true, wins: [2, 1] })]);
+    expect(all.toCome).toEqual([]);
+    expect(seriesAt(all, ["T1", "GEN"], friday)).toMatchObject({ id: "s1", score: [1, 2] });
+    expect(seriesAt(all, ["T1", "GEN"], T0)).toMatchObject({ id: "s1" });
+  });
+
   test("the same two teams days apart are two series", () => {
     expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
   });
@@ -130,6 +145,20 @@ describe("series with no game read", () => {
     const all = week([], [], [listed({ id: "a", startsAt: later }), listed({ id: "b", startsAt: later, teams: ["DK", null] }), listed({ id: "c", over: true, wins: [2, 1] })]);
     expect(all.toCome).toEqual([{ id: "a", startsAt: later, teams: ["GEN", "T1"], bestOf: 3 }]);
     expect(all.series).toMatchObject([{ id: "c", score: [2, 1], state: "notFinal", picks: [] }]);
+  });
+
+  test("one over with no score, stopped on hours or called off on the day, is still to play, never a played 0-0 (#1217)", () => {
+    const at = (id: string, hours: number, wins?: number[]) => listed({ id, startsAt: T0 + hours * MS_PER_HOUR, over: true, wins });
+    const all = week([], [], [at("level", 0, [0, 0]), at("halfway", 0.5, [1, 1]), at("unsaid", 1), at("played", 1.5, [2, 1])]);
+    expect(all.series).toMatchObject([{ id: "played", score: [2, 1], state: "notFinal" }]);
+    expect(all.toCome.map(({ id }) => id)).toEqual(["level", "halfway", "unsaid"]);
+  });
+
+  test("a stored series halted at 1-0 and listed over with no score days on is neither added nor still to come (#1217)", () => {
+    const halted = { ...stored(["T1"], [7]), final: false };
+    const all = week([halted], [], [listed({ startsAt: T0 + 2 * MS_PER_DAY, over: true, wins: undefined })]);
+    expect(all.series).toMatchObject([{ id: "s1" }]);
+    expect(all.toCome).toEqual([]);
   });
 });
 

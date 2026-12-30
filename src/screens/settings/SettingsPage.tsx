@@ -68,10 +68,13 @@ interface SettingsProps {
   zones: string[];
   countries: readonly string[];
   onSignOut: () => void;
-  onDownload: () => void;
+  /** Left out with no team, which has nothing to download. */
+  onDownload?: () => void;
   onDelete: (deleting: Deleting) => void;
   /** This region's name, as the team key reads it: `LCK`. */
   region: string;
+  /** Signed in with no team: the Account part alone, with no tabs and no save bar (#1170). */
+  noTeam?: boolean;
   /** The manager's team in the other region: Account then offers deleting this region's team alone (spec/12). */
   otherTeam?: string;
 }
@@ -79,9 +82,29 @@ interface SettingsProps {
 /**
  * Settings (docs/design/approved/settings/): the word Settings over a rule the window's width, the four tabs, the chosen
  * tab's fields as ruled rows, then the foot; while anything is unsaved, the save bar pinned to the window's foot. It
- * opens from the team's name in the top bar, which carries the rule and shows the saved name.
+ * opens from the team's name in the top bar, which carries the rule and shows the saved name. Signed in with no team,
+ * it opens from the top bar's Settings key, and is the word Settings over the Account part alone (Craig, 29 Dec 2026).
  */
 export function SettingsPage(props: SettingsProps) {
+  return props.noTeam ? <AccountOnlyPage {...props} /> : <TabbedPage {...props} />;
+}
+
+/** Signed in with no team: the word Settings over the Account part, with no tabs and no save bar. */
+function AccountOnlyPage(props: SettingsProps) {
+  return (
+    <PageFrame screen="settings" account={null} accountOn flush footMore={WORDS.privacyEmail}>
+      <header className="settings__head">
+        <h1 className="settings__title">{WORDS.title}</h1>
+      </header>
+      <div className="settings__work">
+        <AccountTab {...props} />
+      </div>
+    </PageFrame>
+  );
+}
+
+/** A manager's Settings: the four tabs, and the save bar while anything is unsaved. */
+function TabbedPage(props: SettingsProps) {
   const { tab, onTab, saved, draft, changed, onReset, onSave, refused } = props;
   const dirty = dirtyTabs(changed);
   // A tab holding an unsaved change carries a dot after its word (What binds 3).
@@ -229,9 +252,11 @@ function AccountTab({ account, onSignOut, onDownload, onDelete, region, otherTea
         <Row label={WORDS.public}>
           <p className="settings__public">{WORDS.publicList}</p>
         </Row>
-        <Row label={WORDS.yourData}>
-          <OutlinedKey onClick={onDownload}>{WORDS.download}</OutlinedKey>
-        </Row>
+        {onDownload !== undefined && (
+          <Row label={WORDS.yourData}>
+            <OutlinedKey onClick={onDownload}>{WORDS.download}</OutlinedKey>
+          </Row>
+        )}
       </section>
       <div className="settings__danger">
         <span className="settings__acts">

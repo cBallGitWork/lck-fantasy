@@ -7,6 +7,8 @@ import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { BRO_SQUAD, fourTransfers, T1_SQUAD, world as played } from "../gameweeks/pointsStore.fixture";
 import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
+import { KNOCKOUT_RAISE } from "../signIn/store.setup";
+import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY } from "../../shared/time";
 
 const { managerProfile, managerWeek, weekCheers } = api.profile.page;
@@ -52,6 +54,27 @@ describe("a manager's page (spec/12, Manager profile)", () => {
     expect(first).toMatchObject({ gameweek: 1, points: 52, rank: 7, weekRank: 3, move: 2, value: 90_000_000, transfers: 0, hit: 0, buff: null });
     expect(second).toMatchObject({ gameweek: 2, points: null, rank: null, weekRank: null, move: null, value: null, transfers: 4 });
     expect(second!.hit).toBeGreaterThan(0);
+  });
+
+  test("History: a knockout week's bank and value add its stage's ₩10m raise, as Transfers does; a regular week's don't (spec/10, Knockouts)", async () => {
+    const { t, season, ace, profile, store } = await world();
+    await store(ace, 1, { teamValue: 100 * WON_PER_M });
+    const [secondBefore, regular] = (await profile(ace))!.weeks;
+    // Ace spent the stage's raise: a bank of -₩6m at gameweek 1's deadline, measured against the season's ₩100m.
+    const shift = -6 * WON_PER_M - regular!.bank!;
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.get(season))!;
+      await ctx.db.patch(ace, { bank: (await ctx.db.get(ace))!.bank! + shift });
+      const stages = [...(row.stages ?? []), { name: "Playoffs", split: 1, teamCap: 3, budget: row.settings.budget! + KNOCKOUT_RAISE, unlimitedTransfers: false }];
+      await ctx.db.patch(season, { stages });
+      for (const kept of await ctx.db.query("gameweekSettings").collect()) await ctx.db.patch(kept._id, { stages });
+      const first = (await ctx.db.query("gameweeks").collect()).find((one) => one.number === 1)!;
+      await ctx.db.patch(first._id, { stage: "Playoffs", ranUnder: undefined });
+    });
+    const [second, first] = (await profile(ace))!.weeks;
+    expect(first).toMatchObject({ gameweek: 1, bank: 4 * WON_PER_M, value: 110 * WON_PER_M });
+    expect(regular).toMatchObject({ gameweek: 1, value: 100 * WON_PER_M });
+    expect(second).toMatchObject({ gameweek: 2, bank: secondBefore!.bank! + shift, value: null });
   });
 
   test("Transfers: each week's swaps in the slot the player in took, his role where he isn't starting, and what they gained", async () => {
@@ -100,7 +123,7 @@ describe("a manager's page (spec/12, Manager profile)", () => {
     for (const address of ["nobody", "%3Cscript%3E", season, ace]) {
       expect(await profile(address)).toBeNull();
       expect(await week(address, 1)).toBeNull();
-      expect(await t.query(weekCheers, { ...LCK, manager: address, gameweek: 1 })).toEqual([]);
+      expect(await t.query(weekCheers, { ...LCK, manager: address, gameweek: 1 })).toEqual({ list: [], more: false });
     }
   });
 
@@ -119,5 +142,17 @@ test("spec/14: a week's cheers and jeers, the newest first, each from its sender
     for (const [gameweek, kind, text] of [[1, "cheer", "NICE"], [2, "cheer", "GOOD"], [2, "jeer", "BAD"]] as const) await ctx.db.insert("cheers", { season, gameweek, from, to, kind, line: "c01", text });
   });
   const cheers = await t.query(weekCheers, { ...LCK, manager: ace, gameweek: 2 });
-  expect(cheers).toEqual([{ kind: "jeer", text: "BAD", from: "Bo" }, { kind: "cheer", text: "GOOD", from: "Bo" }]);
+  expect(cheers).toEqual({ list: [{ kind: "jeer", text: "BAD", from: "Bo" }, { kind: "cheer", text: "GOOD", from: "Bo" }], more: false });
+});
+
+test.each([[100, false], [101, true]])("#1175: with %i cheers and jeers sent, the newest 100 show, and more than shown is %s", async (sent, more) => {
+  const { t, season, ace, bo } = await world();
+  await t.run(async (ctx) => {
+    const [to, from] = [(await ctx.db.get(ace))!.manager, (await ctx.db.get(bo))!.manager];
+    for (let i = 0; i < sent; i++) await ctx.db.insert("cheers", { season, gameweek: 2, from, to, kind: "jeer", line: "c01", text: `JEER ${i}` });
+  });
+  const cheers = await t.query(weekCheers, { ...LCK, manager: ace, gameweek: 2 });
+  expect(cheers.list).toHaveLength(100);
+  expect(cheers.list[0]!.text).toBe(`JEER ${sent - 1}`);
+  expect(cheers.more).toBe(more);
 });

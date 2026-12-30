@@ -1,8 +1,9 @@
 // The edges some test managers also test (spec/15, Test managers), each through a manager's own saves,
 // so no rule is skipped: the late panicker's week saved in the deadline's last minutes, the
 // rule-breaker's tries, each of which must be refused, and the social one's follows, cheers, jeers and
-// league joins. Gone quiet and the buff spammer need no saves of their own (testManagerDeadline.ts,
-// testManagers.ts). Which test manager tests which edge is testManagerRoll.ts's `edgeOf`.
+// league joins. Every test manager, whatever his edge, accepts the requests waiting for him (#1215).
+// Gone quiet and the buff spammer need no saves of their own (testManagerDeadline.ts, testManagers.ts).
+// Which test manager tests which edge is testManagerRoll.ts's `edgeOf`.
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
@@ -124,9 +125,54 @@ export interface Social {
   random: () => number;
 }
 
-/** A social test manager's week: he accepts every request waiting for him, asks to follow the social test
- *  managers nearest him he hasn't yet, cheers or jeers one he follows, and in his first weeks joins one more
- *  of the test managers' private leagues. A step the rules refuse is an alert, and the rest carry on. */
+/** A test manager's tries in `gameweek`: one the rules refuse goes on `alerts`, and the rest carry on. */
+function trier(
+  manager: Doc<"managers">,
+  gameweek: number,
+  season: Id<"seasons">,
+  alerts: NewAlert[],
+) {
+  return async (what: string, run: () => Promise<unknown>) => {
+    const refused = await refusedRule(run);
+    if (refused !== null)
+      alerts.push({
+        kind: "testManagerRefused",
+        message: `${manager.name}'s ${what} in gameweek ${gameweek} was refused: ${refused}`,
+        names: [manager.account],
+        season,
+      });
+  };
+}
+
+/** Every test manager, one gone quiet too, accepts the requests waiting for him as his week is made, so a
+ *  tester who asks to follow one follows him by the next week (spec/14, Following; #1215). A request from a
+ *  manager with no entry in this season waits. A refused accept is an alert, and the rest carry on. */
+export async function acceptRequests(
+  ctx: MutationCtx,
+  manager: Doc<"managers">,
+  gameweek: number,
+  season: Id<"seasons">,
+): Promise<NewAlert[]> {
+  const alerts: NewAlert[] = [];
+  const tryTo = trier(manager, gameweek, season, alerts);
+  const waiting = await ctx.db
+    .query("follows")
+    .withIndex("by_followed", (q) => q.eq("followed", manager._id))
+    .collect();
+  for (const request of waiting.filter((row) => !row.accepted)) {
+    const theirs = await entryIn(ctx, await ctx.db.get(request.follower), season);
+    if (theirs !== null)
+      await tryTo("accepting a follow", () =>
+        stepFor(ctx, manager._id, theirs._id, acceptFollow),
+      );
+  }
+  return alerts;
+}
+
+/** A social test manager's week, once he has accepted the requests waiting for him (`acceptRequests`): he
+ *  asks to follow the social test managers nearest him he hasn't yet, cheers or jeers one he follows, and in
+ *  his first weeks joins one more of the test managers' private leagues. A step the rules refuse is an alert,
+ *  and the rest carry on. */
 export async function beSocial(
   ctx: MutationCtx,
   social: Social,
@@ -137,28 +183,7 @@ export async function beSocial(
   const entryOfManager = async (id: Id<"managers">) =>
     entryIn(ctx, await ctx.db.get(id), season._id);
   const alerts: NewAlert[] = [];
-  const tryTo = async (what: string, run: () => Promise<unknown>) => {
-    const refused = await refusedRule(run);
-    if (refused !== null)
-      alerts.push({
-        kind: "testManagerRefused",
-        message: `${manager.name}'s ${what} in gameweek ${gameweek} was refused: ${refused}`,
-        names: [manager.account],
-        season: season._id,
-      });
-  };
-
-  const waiting = await ctx.db
-    .query("follows")
-    .withIndex("by_followed", (q) => q.eq("followed", manager._id))
-    .collect();
-  for (const request of waiting.filter((row) => !row.accepted)) {
-    const theirs = await entryOfManager(request.follower);
-    if (theirs !== null)
-      await tryTo("accepting a follow", () =>
-        stepFor(ctx, manager._id, theirs._id, acceptFollow),
-      );
-  }
+  const tryTo = trier(manager, gameweek, season._id, alerts);
 
   const asked = new Set(
     (await followsOf(ctx, manager._id)).map((row) => row.followed),

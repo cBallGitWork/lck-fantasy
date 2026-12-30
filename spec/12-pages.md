@@ -498,6 +498,10 @@ Grilled 13 Nov 2026.
   The team name is capped at 20 characters, as FPL's name is. A character
   is what the eye sees: an emoji or a flag is 1 (Craig, 8 Dec 2026). A name of only spaces is
   empty, so Save goes off, as at sign-up (Craig, 8 Dec 2026).
+- Signed in with no team, a `Settings` key sits where the team name would, and opens Settings
+  as the Account tab alone, with no other tabs and no save bar: the email and provider, Sign out,
+  Delete account, the public-data line and the foot links. Its Delete sheet lists only `Your
+  sign-in and email`, with the line about backups clearing within 30 days (Craig, 29 Dec 2026).
 - Emails, both opt-in and off by default: a deadline reminder 24 hours before, and a weekly recap
   once the gameweek is final (points, rank moves in each league, best player, any jeer). No
   marketing. Off by default because Resend's free plan sends 100 emails a day.

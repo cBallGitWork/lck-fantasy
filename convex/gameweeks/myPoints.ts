@@ -111,7 +111,7 @@ export const playedGames = query({
     const rules = scoringRulesOf((await withSettings(ctx, season, row)).runsUnder.settings);
     const codes = await teamCodesOf(ctx, competition.name);
     const final = row.state === "final";
-    const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
+    const played = await seriesInGameweek(ctx, row, gameweeks, codes);
     const series = played.map(({ id, row: stored, startedAt, listed, picks }): PlayedWeekSeries => {
       const teams = stored.teams.map((team) => codes.get(team)!) as [string, string];
       const result = { ...stored, listed };

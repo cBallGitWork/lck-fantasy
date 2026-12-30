@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { LCK_2027, LEC_2027, type SeasonFile } from "../world/season";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { refusal } from "../refusal.setup";
+import { signedInAs } from "../test.setup";
 import { INVITE_CAP } from "./invites";
 import type { SaveRefusal } from "./store";
 import { season, stored, world } from "./store.setup";
@@ -62,6 +63,18 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
     const { t, save } = await world(closed());
     const { code } = await t.mutation(invites.makeInvite, { for: "Sam" });
     await save({ invite: code });
+    expect(await refusal<SaveRefusal>(save({ invite: code, account: "jo" }))).toEqual({ rule: "inviteUsed" });
+  });
+
+  test("Delete account frees its invite: the same person gets back in on a new account, and a second still can't (#1180)", async () => {
+    const { t, save, hasTeam } = await world(closed());
+    const { code } = await t.mutation(invites.makeInvite, { for: "Sam from Discord" });
+    await save({ account: "sam", invite: code });
+    await signedInAs(t, "sam").mutation(api.settings.page.deleteAccount, {});
+    const [invite] = await t.run((ctx) => ctx.db.query("invites").collect());
+    expect(invite!.used).toBeUndefined();
+    await save({ account: "sam-again", invite: code });
+    expect(await hasTeam(LCK, "sam-again")).toBe(true);
     expect(await refusal<SaveRefusal>(save({ invite: code, account: "jo" }))).toEqual({ rule: "inviteUsed" });
   });
 

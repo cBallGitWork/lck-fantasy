@@ -44,14 +44,29 @@ export const listsCutShort = (stored: StoredSeries, listed: ListedSeries): boole
   listed.startedAt - stored.startedAt < SERIES_MOVES_WITHIN_MS &&
   isCutShort(stored.score, listed.bestOf);
 
+/** `listed` with the length of the stored series' own listing, the one in `listings` on its game 1's match day,
+ *  where it has one with a length: a series is cut short or over at its own length, so a 2-1 in a best of 3
+ *  claims no best of 5 of the same pair days later (#1267). */
+export const atOwnLength = <Listed extends ListedSeries>(listings: readonly ListedSeries[], stored: StoredSeries, listed: Listed): Listed => {
+  const own = listings.find((one) => isSame(stored, one))?.bestOf;
+  return own === undefined ? listed : { ...listed, bestOf: own };
+};
+
 /** Whether the league page's listing is a stored series', however many days it was played over: listed from
  *  its game 1's match day to its last game's, or one cut short (`listsCutShort`, #1171). */
 export const listsSeries = (stored: StoredSeries & { endedAt?: number }, listed: ListedSeries): boolean =>
   listsCutShort(stored, listed) ||
   (samePair(stored.teams, listed.teams) && listed.startedAt > stored.startedAt - SAME_SERIES_MS && listed.startedAt < (stored.endedAt ?? stored.startedAt) + SAME_SERIES_MS);
 
-/** The score of a series the league page has over, which counts before its stats are stored; null until it is over, or while it is level in games. */
-export function pageScore({ wins, over }: { wins?: readonly number[]; over: boolean }): [number, number] | null {
+/** A stored series' listing on the league page: the one starting about then, else one on a later day it was
+ *  played over or moved to (`listsSeries`, #1171). */
+export const listingFor = <Listed extends ListedSeries>(listed: readonly Listed[], stored: StoredSeries & { endedAt?: number }): Listed | undefined =>
+  listed.find((one) => isSame(stored, one)) ?? listed.find((one) => listsSeries(stored, one));
+
+/** The score of a series the league page has over, which counts before its stats are stored; null until it is
+ *  over, while it is level in games, or while neither side has the wins its length needs: a row stopped on
+ *  hours at 1-0 in a best of 3 (#1194). */
+export function pageScore({ wins, over, bestOf }: { wins?: readonly number[]; over: boolean; bestOf?: number }): [number, number] | null {
   const [one, other] = wins ?? [];
-  return over && one !== undefined && other !== undefined && one !== other ? [one, other] : null;
+  return over && one !== undefined && other !== undefined && one !== other && !isCutShort([one, other], bestOf) ? [one, other] : null;
 }

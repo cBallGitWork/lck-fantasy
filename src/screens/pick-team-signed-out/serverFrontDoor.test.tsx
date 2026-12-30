@@ -15,7 +15,7 @@ import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import type { FrontDoorProps } from "./FrontDoor";
 import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, isSigningUp, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
-import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
+import { autoFilled, EMPTY_SQUAD, pickOf, removeAt, stillListed, unpicked, type GuestPlayer } from "./pick";
 import { overAtToday, SAVE_REFUSED, WORDS } from "./words";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 
@@ -67,6 +67,7 @@ const reads = (players: readonly GuestPlayer[]) => ({
   split: "Split 1",
   gameweek: 4,
   deadline: Date.UTC(2027, 0, 20, 7, 45),
+  opensAt: null as number | null,
   rules: RULES,
   nameMax: NAME_MAX,
   picks: players.map((p) => ({ ...pickOf(p), won: p.priceWon, name: p.name })),
@@ -172,6 +173,42 @@ describe("between the splits", () => {
     expectInOrder(plain(markup), ["Split 1 is over", "Picking opens", momentIn(OPENS, browserZone(), { date: true, dayName: false }), "9d", "Your team", "T1", "GEN", "LCK 2027 Split 2", "First deadline", "Squad", "Bench"]);
     expect(plain(markup)).not.toMatch(/Pick your squad|Auto-fill|Save team|Transfers open/);
     expect(markup.match(/squad-table__row--shut/g)).toHaveLength(9);
+  });
+
+  // Craig, 29 Dec 2026 (#1061): in a split's last days the next split's first week is the one open, but its picking isn't.
+  test("before the break, in a split's last days, sign-up is shut till the next split's picking opens", () => {
+    server.frontDoor = { ...reads(PLAYERS), opensAt: OPENS };
+    const out = plain(open().markup);
+    expectInOrder(out, ["Sign-up is shut", `Picking opens ${momentIn(OPENS, browserZone(), { date: true, dayName: false })}`]);
+    expect(out).not.toMatch(/Auto-fill|Save team|before the next season/);
+  });
+
+  // #1212: the page left open as picking opens, its reads all from before then, turns by its own clock, not on a reload.
+  const openAt = (now: number, signedIn: boolean) => {
+    server.between = { ...BETWEEN, simNow: now };
+    server.frontDoor = { ...reads(PLAYERS), simNow: now, opensAt: OPENS };
+    effects.length = 0;
+    const opened = open(signedIn);
+    afterRender();
+    return { out: plain(opened.markup), navigate: opened.navigate };
+  };
+
+  test("a newcomer signed in with no team gets the pitch and Save team as picking opens; a minute earlier, still shut", () => {
+    server.hasTeam = false;
+    expect(openAt(OPENS, true).out).toContain("Save team");
+    expect(openAt(OPENS, true).out).not.toContain("Sign-up is shut");
+    expect(openAt(OPENS - MS_PER_MINUTE, true).out).not.toContain("Save team");
+  });
+
+  test("a manager whose team the split wiped is kept here to pick its new one as transfers open; a minute earlier, sent to Pick Team's break", () => {
+    server.hasTeam = true;
+    server.week = { ...WEEK, gameweek: 12, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensAt: OPENS, opensSplit: true } };
+    const opened = openAt(OPENS, true);
+    expect(opened.navigate).not.toHaveBeenCalled();
+    expectInOrder(opened.out, ["Pick your squad", "Auto-fill"]);
+    const before = openAt(OPENS - MS_PER_MINUTE, true);
+    expect(before.navigate).toHaveBeenCalledWith({ to: PATHS.pickTeam });
+    expect(before.out).not.toContain("Auto-fill");
   });
 
   test("it works with no dates out, when there is nobody on sale to read", () => {
@@ -324,6 +361,53 @@ describe("logging in with a guest squad kept (spec/09, Signing in again)", () =>
     expect(plain(markup)).toContain("Picked 9 / 9");
     expect(readGuestSquad(browser, COMPETITION_ID)).toEqual({ kept: "squad", squad: FULL });
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+// #1203: Buy on a card opened from this page's list comes back here for anyone with no team to transfer him into.
+describe("back from a card's Buy (spec/12, The player card, Buttons, by where it opened)", () => {
+  const ANEW = { ...WEEK, gameweek: 12, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, unlimited: true, opensSplit: true } };
+  const WHO = {
+    "signed out": () => open(false, routerAt(at)),
+    "signed in with no team": () => ((server.hasTeam = false), open(true, routerAt(at))),
+    "owing a new split's nine": () => ((server.hasTeam = true), (server.week = ANEW), open(true, routerAt(at))),
+  };
+  let at = "";
+  /** A row's own markup: his name's link to its `</li>`. */
+  const rowOf = (markup: string, id: string) => markup.split("<li ").find((row) => row.includes(`href="/${id}?`))!;
+
+  describe.each([
+    { slot: "mid", role: "Mid", card: "player" },
+    { slot: "coach", role: "Coach", card: "coach" },
+  ] as const)("for a $card with his place empty", ({ slot, role, card }) => {
+    const kept = removeAt(FULL, slot);
+    const him = unpicked(kept, PLAYERS).find((p) => p.role === slot)!;
+    const id = `${card}/${pickOf(him).id.toLowerCase()}`;
+    beforeEach(() => {
+      keepGuestSquad(browser, COMPETITION_ID, kept);
+      at = `${PATHS.createTeam}?buy=${pickOf(him).id.toLowerCase()}`;
+    });
+
+    test.each(Object.keys(WHO) as (keyof typeof WHO)[])("%s: the list is on his role with his row framed, the kept squad untouched", (who) => {
+      const { markup, navigate } = WHO[who]();
+      afterRender();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(markup).toMatch(new RegExp(`role-strip__cell--on" aria-pressed="true">(?:(?!</button>).)*</svg>${role}<`));
+      expect(rowOf(markup, id)).toMatch(/^class="player-table__row player-table__row--shown"/);
+      expect(markup.match(/player-table__row--shown/g)).toHaveLength(1);
+      expect(plain(markup)).toContain("Picked 8 / 9");
+      expect(readGuestSquad(browser, COMPETITION_ID)).toEqual({ kept: "squad", squad: kept });
+    });
+  });
+
+  test("one already picked, or named by nobody, frames no row and leaves the list on every role", () => {
+    const picked = PLAYERS.find((p) => !unpicked(FULL, PLAYERS).includes(p))!;
+    for (const buying of [pickOf(picked).id.toLowerCase(), "nobody"]) {
+      at = `${PATHS.createTeam}?buy=${buying}`;
+      const { markup } = open(false, routerAt(at));
+      expect(markup).not.toContain("player-table__row--shown");
+      expect(markup).toMatch(/role-strip__cell--on" aria-pressed="true">All roles</);
+    }
   });
 });
 

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { SIM_SETTING } from "../admin/clock";
-import { patchGameweek } from "../gameweeks/gameweek.setup";
+import { onlyStagesStored, patchGameweek } from "../gameweeks/gameweek.setup";
 import { refusal } from "../refusal.setup";
 import { autoFill } from "../signIn/autoFill";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
@@ -129,6 +129,9 @@ describe("a split's last week, the next split's gameweeks not stored yet (spec/0
     await patchGameweek(t, seasonId, 3, { state: "live" });
     expect(await me.query(week.myWeek, LOCKED)).toMatchObject({ gameweek: 3, squad: SWAPPED });
     await patchGameweek(t, seasonId, 3, { state: "final" });
+    // A stage of the split with no weeks stored yet, such as the play-offs, keeps it locked once final (#1198).
+    expect(await me.query(week.myWeek, LOCKED)).toMatchObject({ gameweek: 3, squad: SWAPPED });
+    await onlyStagesStored(t, seasonId);
     expect(await me.query(week.myWeek, LOCKED)).toBeNull();
   });
 

@@ -1,56 +1,18 @@
 import { convexTest } from "convex-test";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { api, internal } from "../_generated/api";
+import { describe, expect, test, vi } from "vitest";
+import { internal } from "../_generated/api";
 import { SIM_SETTING } from "../admin/clock";
 import schema from "../schema";
-import { modules, noNetwork, pendingJobs } from "../test.setup";
-import { LCK_2027 } from "../world/season";
+import { modules, pendingJobs } from "../test.setup";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
+import { MS_PER_DAY } from "../../shared/time";
 import { LCK } from "../world/season.fixture";
 import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
-import type { LiveWindow } from "./liveWindow";
-import { MS_PER_MINUTE } from "../../shared/time";
+import { alerts, at, FEED_404, GAME, LIVE, liveGame, onMatchDay, read, T0, watched, type Test } from "./liveRead.fixture";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
-const GAME = start.esportsGameId;
-const LIVE = LCK_2027.settings.live;
-/** 25 Oct 2026, 21:00 UTC: 06:00 on the 26th in KST, so the whole test is one match day. */
-const T0 = Date.UTC(2026, 9, 25, 21, 0);
-/** Reads start a second after the game is watched: convex-test moves a frozen clock on a
- *  millisecond for each write, so reads exactly at T0 would land a little late. */
-const at = (minutes: number) => T0 + 1000 + minutes * MS_PER_MINUTE;
-const FEED_404 = "the feed answered 404";
 
-beforeEach(() => {
-  vi.useFakeTimers();
-  vi.setSystemTime(T0);
-  // Tests never reach the network: a booked read or email that ran would fail here.
-  vi.stubGlobal("fetch", noNetwork);
-});
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
-});
-
-async function watched(...games: string[]) {
-  const t = convexTest(schema, modules);
-  await t.mutation(internal.world.season.loadSeason, {});
-  for (const esportsGameId of games) await t.mutation(internal.feeds.live.watchLiveGame, { ...LCK, esportsGameId });
-  return t;
-}
-
-type Test = Awaited<ReturnType<typeof watched>>;
-
-/** One read of the feed, `minutes` into the reads: a window, or a failure. */
-async function read(t: Test, minutes: number, got: LiveWindow | { error: string }, esportsGameId = GAME) {
-  vi.setSystemTime(at(minutes));
-  const sent = "error" in got ? { window: null, error: got.error } : { window: got };
-  await t.mutation(internal.feeds.live.storeLiveRead, { esportsGameId, ...sent });
-}
-
-const liveGame = (t: Test) => t.query(api.stats.live.liveGame, { esportsGameId: GAME });
-/** The alerts stored, the newest first, as the admin's list shows them. */
-const alerts = (t: Test) => t.run((ctx) => ctx.db.query("alerts").order("desc").collect());
+onMatchDay();
 
 describe("reading a live game", () => {
   test("pasting a game id starts reading its feed at once", async () => {
@@ -233,6 +195,29 @@ describe("matching live players to the handles their picks use", () => {
     await t.run((ctx) => ctx.db.insert("players", { handle: "Chovy", oeId: "oe-chovy" }));
     const { window, feedId } = named("GEN Chovy");
     await read(t, 0, window);
+    await read(t, 1, named("GEN ChovyNew", feedId, "other").window, "other");
+    expect(await handleOf(t, "other")).toBe("Chovy");
+    expect(await unknownAlerts(t)).toEqual([]);
+  });
+
+  // #1192: renamed between splits, the new split prices him by his new name.
+  test("renamed between splits, a stored player takes the name his split prices him by, and keeps his own where it prices that", async () => {
+    const t = await watched(GAME, "other");
+    const { window, feedId } = named("GEN ChovyNew");
+    const season = await t.run(async (ctx) => {
+      await ctx.db.insert("players", { handle: "Chovy", oeId: feedId });
+      return (await ctx.db.query("seasons").first())!._id;
+    });
+    // Gameweek 2 opens split 2 before the game, and prices him as ChovyNew alone.
+    await patchGameweek(t, season, 1, { deadline: T0 - 2 * MS_PER_DAY });
+    await patchGameweek(t, season, 2, { deadline: T0 - MS_PER_DAY, split: 2 });
+    await t.run((ctx) => ctx.db.insert("prices", { season, fromGameweek: 2, team: "GEN", role: "mid", handle: "ChovyNew", won: 20_000_000 }));
+    await read(t, 0, window);
+    expect(await handleOf(t)).toBe("ChovyNew");
+    // Had split 2 priced him by his old name, he keeps it.
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("prices").collect()) if (row.handle === "ChovyNew") await ctx.db.patch(row._id, { handle: "Chovy" });
+    });
     await read(t, 1, named("GEN ChovyNew", feedId, "other").window, "other");
     expect(await handleOf(t, "other")).toBe("Chovy");
     expect(await unknownAlerts(t)).toEqual([]);

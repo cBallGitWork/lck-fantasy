@@ -100,7 +100,8 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     expect(listed).not.toContain("Faker");
 
     await patchGameweek(t, seasonId, 2, { deadline: Date.now() + 7 * MS_PER_DAY });
-    expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual({ rule: "offRoster", pickId: "Faker" });
+    // Only Split 2's prices count, so he isn't on sale (#1237).
+    expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual({ rule: "unpriced", pickId: "Faker" });
     await saveSplitTeam(2, swapped("Faker", bdd));
     expect((await read(1))!.squad).toEqual(SQUAD);
     // Gone, his price no longer moves.
@@ -183,7 +184,7 @@ describe("a manager with no Split 2 team at its first deadline (spec/03; Craig, 
     await deadline();
     await saveSplitTeam(3, SQUAD);
     await pass(3);
-    const { managers, picks } = await t.query(internal.squads.priceMoveStore.demandPage, { season: seasonId, gameweek: 3, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
+    const { managers, picks } = await t.query(internal.squads.priceDemand.demandPage, { season: seasonId, gameweek: 3, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
     expect(managers).toBe(1);
     expect(picks).toHaveLength(allPicks(SQUAD).length);
     expect(picks.every((pick) => pick.owners === 1 && pick.netTransfers === 0)).toBe(true);

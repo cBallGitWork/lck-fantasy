@@ -28,20 +28,23 @@ type TeamPage = keyof typeof TEAM_PAGES;
 interface NeedsTeamProps {
   page: TeamPage;
   children: ReactNode;
+  /** What the page shows someone signed in with no team, in place of sending them to pick one (Settings' Account part, #1170). */
+  noTeam?: ReactNode;
 }
 
 /** A page only a manager with a team has: one with none is sent to pick one (spec/12: Home, Craig, 8 Dec 2026;
- *  Points and Live, 23 Dec 2026; Following, which follows nobody without one; Pick Team and Transfers, which have no team to show; Settings, which has no team to set). A visitor never opens one: the router shows him the landing page or the signed-out window. Without Convex there is nobody to ask about, so the page shows its made-up data. */
+ *  Points and Live, 23 Dec 2026; Following, which follows nobody without one; Pick Team and Transfers, which have no team to show), or shown
+ *  its `noTeam` (Settings, which has the account's Sign out and Delete account, Craig, 29 Dec 2026). A visitor never opens one: the router shows him the landing page or the signed-out window. Without Convex there is nobody to ask about, so the page shows its made-up data. */
 export function NeedsTeam(props: NeedsTeamProps) {
   if (!import.meta.env.VITE_CONVEX_URL) return props.children;
   return <AskedForTeam {...props} />;
 }
 
 /** The page once the sign-in and the server have both answered; until then it loads. */
-function AskedForTeam({ page, children }: NeedsTeamProps) {
+function AskedForTeam({ page, children, noTeam }: NeedsTeamProps) {
   const { signedIn } = useSignIn();
   const hasTeam = useQuery(api.signIn.store.hasTeam, signedIn ? REGION_SEASON : "skip");
-  if (hasTeam === false) return <Navigate to={PATHS.createTeam} replace />;
+  if (hasTeam === false) return noTeam ?? <Navigate to={PATHS.createTeam} replace />;
   if (hasTeam === undefined) return <LoadingPage page={page} />;
   return children;
 }

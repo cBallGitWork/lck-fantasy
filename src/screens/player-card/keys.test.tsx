@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { WORDS } from "./words";
+import { cardFrom } from "../../paths";
 import { cardKeysGo } from ".";
 
 // The card's keys: which it shows, by where it opened and whose card it is, and where each goes.
@@ -79,6 +80,26 @@ describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)",
     expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Mid</);
     expect(markup).toContain('href="/player/chovy"');
     expect(markup).not.toContain('aria-label="Restore');
+  });
+
+  test("from Stats, a manager with a team still goes to Transfers", () => {
+    expect(cardKeysGo("chovy", cardFrom({ from: "stats" })).transferIn).toBe("/transfers?buy=chovy");
+  });
+
+  test("from Pick your squad: Buy, never Sell, even for one the last split's nine held (#1203)", async () => {
+    for (const path of ["/player/chovy?from=createTeam", "/player/faker?from=createTeam"]) {
+      const markup = acts(await htmlAt(path));
+      expectInOrder(plain(markup), [WORDS.transferIn, "Compare ›"]);
+      for (const key of PICK_TEAM_ONLY) expect(plain(markup), path).not.toContain(key);
+    }
+  });
+
+  test("from Pick your squad, Buy goes back there on his role with his row framed (#1203)", async () => {
+    const back = cardKeysGo("chovy", "createTeam").transferIn;
+    expect(back).toBe("/create-team?buy=chovy");
+    const markup = await htmlAt(back);
+    expect(markup).toMatch(/role-strip__cell--on" aria-pressed="true">(?:(?!<\/button>).)*<\/svg>Mid</);
+    expect(markup).toMatch(/player-table__row--shown"><a class="player-table__who" href="\/player\/chovy\?from=createTeam"/);
   });
 
   test("a player already in your nine opens Transfers as it always does", async () => {

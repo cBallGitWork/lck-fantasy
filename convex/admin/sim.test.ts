@@ -2,6 +2,8 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
+import { gameByOeId } from "../feeds/load";
 import { storeTeam } from "../world/teams.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import schema from "../schema";
@@ -19,6 +21,7 @@ import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
 import { oeGames } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { simLoadSteps } from "./simLoad";
+import { REMADE_ID } from "./simTrouble";
 import { LIMITLESS } from "../world/season.fixture";
 import { isFinalSeries } from "../world/series";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
@@ -49,6 +52,12 @@ const GAMES = [
   { startedAt: kst(3, 17), gameNumber: 1 },
 ];
 
+/** Every stored player's stats but game `oeId`'s. */
+async function statsBut(ctx: QueryCtx, oeId: string) {
+  const left = await gameByOeId(ctx, oeId);
+  return (await ctx.db.query("gameStats").collect()).filter((row) => row.game !== left?._id);
+}
+
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.useRealTimers();
@@ -61,7 +70,7 @@ async function setUp({ startClock = true, games = GAMES } = {}) {
   await t.mutation(internal.world.season.loadSeason, { data: SEASON });
   await t.run(async (ctx) => {
     const teams: Id<"teams">[] = [await storeTeam(ctx, "T1"), await storeTeam(ctx, "GEN", "Gen.G")];
-    const line = (team: Id<"teams">, won: boolean) => ({ team, won, firstTower: won, drakes: 0, barons: 0, elders: 0, raw: {} });
+    const line = (team: Id<"teams">, won: boolean) => ({ team, won, firstTower: won, drakes: 0, barons: 0, elders: 0 });
     let series: Id<"series">;
     for (const [i, { startedAt, gameNumber }] of games.entries()) {
       const game = await ctx.db.insert("games", {
@@ -372,10 +381,11 @@ describe("the 2026 sim on its snapshot (#577)", () => {
       await asAdmin(t).mutation(sim.playToEnd, await press(t, SIM_PLAN.league));
       await t.finishAllScheduledFunctions(vi.runAllTimers, MAX_RUNS);
 
-      const { now, series, stats, gameweeks, points, figures, checks, transfers, buffPlays, splitTwoTeams, limitlessWeeks, playedWeeks, alerts } = await t.run(async (ctx) => ({
+      const { now, series, stats, gameweeks, points, figures, checks, transfers, buffPlays, splitTwoTeams, limitlessWeeks, playedWeeks, alerts, unthrown } = await t.run(async (ctx) => ({
         now: (await ctx.db.query("simClock").unique())!.now,
         series: await ctx.db.query("series").collect(),
-        stats: await ctx.db.query("gameStats").collect(),
+        // A game in a series: the feed trouble's remade game has no Leaguepedia page.
+        stats: await statsBut(ctx, `${SIM_PLAN.feedTrouble.remade.game}${REMADE_ID}`),
         gameweeks: await ctx.db.query("gameweeks").collect(),
         points: await ctx.db.query("entryGameweeks").collect(),
         figures: await ctx.db.query("weekFigures").collect(),
@@ -387,6 +397,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         playedWeeks: (await ctx.db.query("testManagerWeeks").collect()).map((row) => row.gameweek),
         alerts: (await ctx.db.query("alerts").collect()).map(({ kind, names }) => ({ kind, names })),
         checks: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.name === "admin/seasonCheck:checkGameweek"),
+        unthrown: (await ctx.db.query("simTroubles").collect()).filter((one) => one.at !== undefined && one.thrown !== true).map((one) => one.label),
       }));
       expect(series.length).toBe(simGames.filter((g) => g.gameNumber === 1).length);
       expect(series.filter((s) => !isFinalSeries({ ...s, listed: null }, LCK_2026_SIM.settings.settled, now)).map((s) => s.waiting)).toEqual([]);
@@ -410,9 +421,13 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         expect(stats.reduce((sum, row) => sum + row[field]!, 0)).toBe(fromPages(field));
       }
 
-      // One alert the season through: DK v Gen.G on 1 August 2026 has a game 2 and no game 1, so it scores
-      // for nobody (spec/11, Live; #768). No test manager was refused, and no point differs.
-      expect(alerts).toEqual([{ kind: "unplacedGame", names: ["LOLTMNT02_444730"] }]);
+      // Two alerts the season through, each a game that scores for nobody (spec/11, Live): the feed trouble's
+      // remade game (simTrouble.ts), and DK v Gen.G on 1 August 2026's game 2, with no game 1 (#768). Play to
+      // end replays nothing, so no feed drops. No test manager was refused, and no point differs.
+      expect(alerts).toEqual([
+        { kind: "unplacedGame", names: [`${SIM_PLAN.feedTrouble.remade.game}${REMADE_ID}`] },
+        { kind: "unplacedGame", names: ["LOLTMNT02_444730"] },
+      ]);
 
       // Test managers play every week on the way (#768): transfers past gameweek 1, some with hits, buffs in
       // both splits, and a Split 2 team each. A week is in `playedWeeks` only if made before its deadline.
@@ -427,6 +442,8 @@ describe("the 2026 sim on its snapshot (#577)", () => {
       expect(limitlessWeeks.sort()).toEqual(limitless.map((play) => `${play.entry} ${play.gameweek}`).sort());
       expect(new Set(transfers.filter((row) => row.limitless).map((row) => `${row.entry} ${row.gameweek}`))).toEqual(new Set(limitlessWeeks));
       expect(playedWeeks).toEqual(gameweeks.map((gameweek) => gameweek.number).filter((number) => number > 1));
+      // Play to end throws the feed trouble too, a player move waiting for its step's price moves (simTrouble.ts).
+      expect(unthrown).toEqual([]);
 
       // Each gameweek's stored points are checked against the backtest's, with no mismatch, and the
       // report runs on the sim's season (spec/10, The road to launch, step 1).

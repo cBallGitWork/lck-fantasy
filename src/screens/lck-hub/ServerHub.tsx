@@ -21,8 +21,8 @@ export function ServerHub() {
   const { signedIn } = useSignIn();
   const read = useQuery(api.gameweeks.seasonSchedule.seasonSchedule, REGION_SEASON);
   const rosters = useQuery(api.gameweeks.seasonSchedule.teamRosters, REGION_SEASON);
-  const lineup = useLineup(signedIn);
   const now = useClock(read?.simNow ?? null);
+  const lineup = useLineup(signedIn, now);
   const data = useMemo(() => read && rosters && lineup && hubOf(read, rosters, now(), browserZone(), lineup.lineup, lineup.doubtsIn), [read, rosters, lineup, now]);
   const account = lineup?.teamName ?? null;
   if (data === undefined || lineup === undefined) return <Bare account={account} />;
@@ -32,7 +32,7 @@ export function ServerHub() {
 
 /** The signed-in manager's team name, Home's lineup (`lineupOf`) and its Not starting warnings (`doubtsOf`), read as Home reads
  *  them; none for a visitor or a manager with no team here. Undefined while loading. */
-function useLineup(signedIn: boolean): { teamName: string | null; lineup: ReturnType<typeof lineupOf>; doubtsIn?: Parameters<typeof hubOf>[5] } | undefined {
+function useLineup(signedIn: boolean, now: () => number): { teamName: string | null; lineup: ReturnType<typeof lineupOf>; doubtsIn?: Parameters<typeof hubOf>[5] } | undefined {
   const args = signedIn ? REGION_SEASON : "skip";
   const mine = useQuery(api.gameweeks.myPoints.myWeekPoints, args);
   const games = useShownWeek(mine?.week);
@@ -51,6 +51,7 @@ function useLineup(signedIn: boolean): { teamName: string | null; lineup: Return
     onSale,
     ...(open?.startsAnew && { kept: keptSquad() }),
     between,
+    now: now(),
   });
   return { teamName: mine.teamName, lineup, doubtsIn: (gameweek, toCome) => doubtsOf(open?.gameweek === gameweek ? open : null, toCome, { onSale, news, zone: browserZone() }) };
 }

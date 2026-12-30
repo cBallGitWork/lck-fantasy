@@ -37,6 +37,8 @@ const FACTS: HomeReads["facts"] = {
   deadlines: [{ split: 1, gameweek: 4, at: DEADLINE }, { split: 1, gameweek: 5, at: DEADLINE + 7 * MS_PER_DAY }, { split: 2, gameweek: 6, at: DEADLINE + 30 * MS_PER_DAY }],
   starFlop: { gameweek: 2, stars: [{ key: "player:Kiin", name: "Kiin", team: "GEN", points: 15, effectiveOwnership: 0.081 }], flops: [{ key: "player:Faker", name: "Faker", team: "T1", points: 2, effectiveOwnership: 0.62 }] },
 };
+/** The page has these from two reads: his own, clock and all, and the one every Home shares. */
+const { starFlop, managers, ...OWN_FACTS } = FACTS;
 const league = (id: string, more: object) => ({ id: id as Id<"leagues">, size: 3, ...more }) as MyLeague;
 const LEAGUES = [league("o", { kind: "overall" }), league("t", { kind: "team", team: "T1" }), league("p", { kind: "private", name: "Pub League", code: "X", startGameweek: 1, maker: false })];
 const row = (rank: number, mine = false): StandingsRow => ({ entry: `e${rank}` as Id<"entries">, rank, total: 0, mine, move: mine ? 1 : null, teamName: `Team ${rank}`, manager: null, country: "GB", week: 40, hasTier: true, chase: null });
@@ -186,7 +188,7 @@ describe("the page", () => {
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
     Object.assign(server, {
-      reads: { betweenSplits: null, homeFacts: FACTS, allManagers: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null, streamList: STORED_STREAMS, newsList: [] },
+      reads: { betweenSplits: null, homeFacts: OWN_FACTS, allManagers: { starFlop, managers }, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES }, myFollowing: { followCap: 50, following: [], waiting: [], requests: [], followers: [], blocked: [] }, followedWeeks: null, myCheers: null, streamList: STORED_STREAMS, newsList: [] },
       live: [],
       schedule: { 4: [NEXT_WEEK] },
     });

@@ -2,7 +2,7 @@ import { ConvexAuthProvider, useAuthActions, type TokenStorage } from "@convex-d
 import { RouterProvider } from "@tanstack/react-router";
 import { useConvexAuth, useQueries, useQuery, type ConvexReactClient } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { AT_CHOOSER, REGION_KEY, REGION_SEASON, SITE_REGIONS } from "../../shared/region";
 import { BirthdayClock, browserStorage, keepTried, rememberView, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
@@ -60,8 +60,9 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   );
 }
 
-/** Each region's hasTeam, built once: useQueries wants the same object every draw (#575). */
+/** Each region's hasTeam and week (null with no team there), built once: useQueries wants the same object every draw (#575). */
 const HAS_TEAM_EVERYWHERE = Object.fromEntries(SITE_REGIONS.map(({ key, season }) => [key, { query: api.signIn.store.hasTeam, args: season }]));
+const WEEK_EVERYWHERE = Object.fromEntries(SITE_REGIONS.map(({ key, season }) => [key, { query: api.squads.weekStore.myWeek, args: season }]));
 
 type MyWeek = FunctionReturnType<typeof api.squads.weekStore.myWeek>;
 
@@ -73,15 +74,10 @@ type MyWeek = FunctionReturnType<typeof api.squads.weekStore.myWeek>;
  */
 function DropKept({ onDone }: { onDone: () => void }) {
   const teams = useQueries(HAS_TEAM_EVERYWHERE);
+  const weeks = useQueries(WEEK_EVERYWHERE);
   const withTeam = SITE_REGIONS.filter(({ key }) => teams[key] === true);
-  const teamKeys = withTeam.map(({ key }) => key).join();
-  const weekQueries = useMemo(
-    () => Object.fromEntries(SITE_REGIONS.filter(({ key }) => teamKeys.split(",").includes(key)).map(({ key, season }) => [key, { query: api.squads.weekStore.myWeek, args: season }])),
-    [teamKeys],
-  );
-  const weeks = useQueries(weekQueries);
   const failed = [...Object.values(teams), ...Object.values(weeks)].find((read): read is Error => read instanceof Error);
-  const read = SITE_REGIONS.every(({ key }) => teams[key] !== undefined) && withTeam.every(({ key }) => weeks[key] !== undefined);
+  const read = SITE_REGIONS.every(({ key }) => teams[key] !== undefined && weeks[key] !== undefined);
   const done = useRef(false);
   useEffect(() => {
     if (done.current || !(read || failed)) return;

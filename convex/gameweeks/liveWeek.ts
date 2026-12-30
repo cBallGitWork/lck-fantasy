@@ -100,7 +100,8 @@ export const weekSchedule = query({
       const codes = await teamCodesOf(ctx, name);
       const games = await ctx.db.query("games").withIndex("by_startedAt", (q) => q.gte("startedAt", Math.max(week.from, at + 1)).lt("startedAt", week.end)).collect();
       return games
-        .filter((game) => game.gameNumber === 1 && codes.has(game.blue.team) && codes.has(game.red.team))
+        // A remade game 1 is in no series (`groupSeries` drops it), so only its replay is listed.
+        .filter((game) => game.gameNumber === 1 && game.series !== undefined && codes.has(game.blue.team) && codes.has(game.red.team))
         .map((game) => ({ id: game.oeId, teams: [codes.get(game.blue.team)!, codes.get(game.red.team)!], startsAt: game.startedAt, over: false, games: [] }));
     }
     const rows = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", week.season._id).gte("startsAt", week.from).lt("startsAt", week.end)).collect();

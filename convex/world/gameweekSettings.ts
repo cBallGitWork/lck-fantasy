@@ -5,7 +5,7 @@
 import type { Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
 import type { ranUnder } from "./seasonSettings";
 
 /** A gameweek's settings and stages. */
@@ -15,11 +15,15 @@ export type RanUnder = Infer<typeof ranUnder>;
  *  played for real (`firstPlayedSplit`), and whether the season's sign-up is open now (`signUpOpen`; missing is open). */
 export type SettledGameweek = Doc<"gameweeks"> & { runsUnder: RanUnder; firstPlayedSplit: boolean; signUpOpen: boolean };
 
-/** A season's gameweeks in number order, each with its settings: two reads, whatever their number. */
-export async function settledGameweeksOf(ctx: QueryCtx, season: Doc<"seasons">): Promise<SettledGameweek[]> {
-  const rows = await ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season._id)).collect();
+/** A season's gameweeks in number order, each with its settings: two reads, whatever their number. Given `at`, a
+ *  page's moment, it reads only the kept settings of the weeks whose deadline has passed by then: a week before its
+ *  deadline runs under its season's, as a season's load keeps them for every week still open (`upsertGameweeks`; #1205). */
+export async function settledGameweeksOf(ctx: QueryCtx, season: Doc<"seasons">, at?: number): Promise<SettledGameweek[]> {
+  const gameweeks = await gameweeksOf(ctx, season._id);
+  const through = at === undefined ? Number.POSITIVE_INFINITY : Math.max(Number.NEGATIVE_INFINITY, ...gameweeks.filter((one) => deadlinePassed(one.deadline, at)).map((one) => one.number));
+  const rows = through === Number.NEGATIVE_INFINITY ? [] : await ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season._id).lte("gameweek", through)).collect();
   const kept = new Map(rows.map((row) => [row.gameweek, ranUnderOf(row)]));
-  return (await gameweeksOf(ctx, season._id)).map((gameweek) => settle(season, gameweek, kept.get(gameweek.number)));
+  return gameweeks.map((gameweek) => settle(season, gameweek, kept.get(gameweek.number)));
 }
 
 /** A season's gameweek by its number with its settings; one that isn't stored is a broken call, said so. */

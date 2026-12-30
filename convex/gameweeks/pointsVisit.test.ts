@@ -75,7 +75,8 @@ describe("a visit to Points", () => {
       for (const { _id, rows } of await ctx.db.query("gameRows").collect()) await ctx.db.patch(_id, { rows: [...rows, ...rows] });
     });
     expect(await visit(w)).toBe(before);
-    // Most of the rest is the season's prices and every week's settings, read whole (#1205's second part).
-    expect(before).toBeLessThan(250_000);
+    // The week's market is one row and only past weeks' settings are read (#1205), so most of the rest is the
+    // week's stats and lineup rows, about 120 KB for its 21 games, through playedGames. #1205 hoped for about 150 KB.
+    expect(before).toBeLessThan(200_000);
   }, 120_000);
 });

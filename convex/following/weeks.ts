@@ -48,7 +48,7 @@ export const followedWeeks = query({
     if (mine === null || found === null) return null;
     const { season, competition } = found;
     const at = await now(ctx);
-    const gameweeks = await settledGameweeksOf(ctx, season);
+    const gameweeks = await settledGameweeksOf(ctx, season, at);
     const passed = gameweeks.filter((one) => deadlinePassed(one.deadline, at));
     const latest = passed.at(-1);
     const row = gameweek === undefined ? latest : passed.find((one) => one.number === gameweek);

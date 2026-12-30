@@ -1,7 +1,7 @@
 // All managers' counts kept as the week goes (spec/12, Home; #1019): each save's Captains and transfers added to its
 // gameweek's rows, a squad nobody changed carried over, and All managers read from them.
 import { describe, expect, test, vi } from "vitest";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { clearEntry } from "../admin/wipe";
@@ -10,7 +10,7 @@ import { MS_PER_DAY } from "../../shared/time";
 import { clozer, scout, SQUAD } from "../signIn/store.setup";
 import { LCK, withLimitless } from "../world/season.fixture";
 import { weekPicksOf } from "./weekPicks";
-import { season, world as weekWorld } from "./weekStore.setup";
+import { season, week, world as weekWorld } from "./weekStore.setup";
 
 const world = () => weekWorld(withLimitless(season([1, 1, 1, 2])));
 type World = Awaited<ReturnType<typeof world>>;
@@ -76,6 +76,25 @@ describe("the counts", () => {
     await w.confirm(1, [clozer, scout]);
     await w.t.run((ctx) => clearEntry(ctx, w.entry));
     expect(await counts(w, 1)).toEqual({});
+  });
+
+  test("a team that goes with no week open stays in the passed week's counts and is left out of its split's next week, loaded later (#1329)", async () => {
+    const full = withLimitless(season([1, 1, 1, 2]));
+    // Only gameweek 1 loaded, and once its deadline passes no week is open.
+    const w = await weekWorld({ ...full, gameweeks: full.gameweeks.slice(0, 1) });
+    const { entry: bob } = await w.save({ account: "bob" });
+    await w.save({ account: "cat" });
+    await w.as("cat").mutation(week.saveLineup, { ...LCK, gameweek: 1, squad: SQUAD, captain: "Ruler" });
+    await w.pass(1);
+    await w.t.run((ctx) => clearEntry(ctx, w.entry));
+    await w.t.run((ctx) => clearEntry(ctx, bob));
+    // The split's next weeks loaded later, gameweek 2 open.
+    await w.t.mutation(internal.world.season.loadSeason, { data: full });
+    expect(await counts(w, 1)).toEqual({ "player:Faker": { saved: 2, gone: 2 }, "player:Ruler": { saved: 1 } });
+    expect(await counts(w, 2)).toEqual({ "player:Ruler": { saved: 1 } });
+    const [one, two] = (await facts(w))!.managers;
+    expect(one).toMatchObject({ gameweek: 1, managers: 3, captained: { key: "player:Faker", count: 2 } });
+    expect(two).toMatchObject({ gameweek: 2, managers: 1, captained: { key: "player:Ruler", count: 1 } });
   });
 });
 

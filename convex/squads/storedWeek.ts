@@ -154,14 +154,16 @@ export function buffRules(
 }
 
 /** The week stored as the entry's for `gameweek`, in place of any already there: over its Limitless squad
- *  once that has started, so the saved one is never touched, else over its picks. All managers' counts follow it. */
-export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, week: StoredWeek) {
+ *  once that has started, so the saved one is never touched, else over its picks; with `saved`, over its picks
+ *  always, as Flol's fix of the squad that comes back (capFixStore.ts). All managers' counts follow it. */
+export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, week: StoredWeek, saved = false) {
   const limitless = await limitlessPicks(ctx, entry, gameweek);
   const before = await standingSquads(ctx, entry, gameweek, limitless);
-  const old = limitless.length > 0 ? limitless : await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
+  const intoLimitless = limitless.length > 0 && !saved;
+  const old = intoLimitless ? limitless : await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
   for (const row of old) await ctx.db.delete(row._id);
-  for (const row of rowsOf(entry, gameweek, week)) await ctx.db.insert(limitless.length > 0 ? "limitlessPicks" : "picks", row);
-  await addToWeekPicks(ctx, before.week, squadsChange(before.squads, limitless.length > 0 ? { ...before.squads, limitless: week } : { saved: week, limitless: null }));
+  for (const row of rowsOf(entry, gameweek, week)) await ctx.db.insert(intoLimitless ? "limitlessPicks" : "picks", row);
+  await addToWeekPicks(ctx, before.week, squadsChange(before.squads, intoLimitless ? { ...before.squads, limitless: week } : { ...before.squads, saved: week }));
 }
 
 /** An entry's Limitless squad for `gameweek` started from the one it has, `writeWeek` writing there from now on (spec/06). */
@@ -256,7 +258,7 @@ export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: numbe
 const kept = (rows: readonly Doc<"transfers">[]) => rows.filter((row) => row.limitless !== true);
 
 /** An entry's bank as it stood at `gameweek`'s deadline (spec/08, Tables; Craig, 23 Dec 2026), null
- *  with the budget off. Only a confirm, its Undo and a later split's start change a bank, so it is the
+ *  with the budget off. Only a confirm, its Undo, Flol's fix and a later split's start change a bank, so it is the
  *  bank now less what the later confirms made. Once the entry has a team for a later split its bank
  *  has started again from that split's budget: it is then the split's own budget, less what the week's
  *  picks were bought at, plus what each sale since the split's start made on its buying price. A budget
@@ -268,14 +270,16 @@ export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, game
   if (!savedLater) {
     if (entry.bank === null) return null;
     const later = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gt("gameweek", gameweek)).collect();
-    return entry.bank - sum(kept(later).map((row) => row.outPrice - row.inPrice));
+    const fixedLater = await ctx.db.query("capFixes").withIndex("by_entry", (q) => q.eq("entry", entry._id).gt("gameweek", gameweek)).collect();
+    return entry.bank - sum([...kept(later), ...fixedLater].map((row) => row.outPrice - row.inPrice));
   }
   const first = (await teamFrom(ctx, entry._id, gameweeks, gameweek))!;
   const { budget } = gameweekIn(gameweeks, season._id, first).runsUnder.settings;
   if (budget === null) return null;
   const picks = (await latestPicks(ctx, entry._id, gameweek, first))!;
   const made = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", first).lte("gameweek", gameweek)).collect();
-  return budget - sum(picks.map((pick) => pick.buyPrice)) + sum(kept(made).map((row) => row.outPrice - row.outBuyPrice));
+  const fixed = await ctx.db.query("capFixes").withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", first).lte("gameweek", gameweek)).collect();
+  return budget - sum(picks.map((pick) => pick.buyPrice)) + sum([...kept(made), ...fixed].map((row) => row.outPrice - row.outBuyPrice));
 }
 
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and

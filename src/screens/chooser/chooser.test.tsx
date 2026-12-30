@@ -35,9 +35,9 @@ test("a visitor at bare flol.gg sees the two regions side by side: badge, week a
   expect(lck).toContain('<a class="main-action__key main-action__key--link chooser__key" href="/lck">Pick an LCK team</a>');
   expect(lec).toContain('href="/lec">Pick an LEC team</a>');
   expect(site.plain(lec)).toContain("Europe");
-  // Each half in its own league's colours: the LEC's orange where you act.
-  expect(lec).toContain("--act:#FF5A1F");
-  expect(lck).not.toContain("--act:#FF5A1F");
+  // Each half in its own league's colours: the LCK's violet band, the LEC's navy one.
+  expect(lck).toContain("--band:#4338A8");
+  expect(lec).toContain("--band:#0B1238");
   expect(lck.match(/class="chooser__team"/g)).toHaveLength(10);
   expect(lec.match(/class="chooser__team"/g)).toHaveLength(10);
   expect(lec).toContain('alt="G2 crest"');

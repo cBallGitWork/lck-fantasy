@@ -35,21 +35,28 @@ const factsOf = ({ moveM }: CardHead): CardFacts => (moveM === 0 ? {} : { priceM
 
 /**
  * The week's confirms as Confirmed lists them, each with the hit its own transfers took: the free ones go to
- * the first made, and none to one made under Limitless, which leaves those before it as they were (spec/06). `names` is
- * each pick's name on screen.
+ * the first made, and none to one made under Limitless, which leaves those before it as they were (spec/06); and Flol's
+ * fix at the deadline before, at no cost (spec/03). `names` is each pick's name on screen.
  */
 function confirmsOf({ transfers, buff, buffs }: ServerWeek, names: ReadonlyMap<string, string>, zone: string): Confirm[] {
-  const { confirms, hits, hitPoints } = transfers;
+  const { confirms, hits, hitPoints, flol } = transfers;
   const who = (pick: Pick) => ({ id: pageId(pick), name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId });
   const limitlessOn = isLimitless(buffs.find((one) => one.name === buff));
   let free = sum(confirms.map((one) => (one.limitless ? 0 : one.transfers.length))) - hits;
-  return confirms.map(({ confirm, at, limitless, transfers: made }) => {
+  const moved = (made: readonly { out: Pick; in: Pick }[]) => made.map((m) => ({ out: who(m.out), in: who(m.in) }));
+  const own = confirms.map(({ confirm, at, limitless, transfers: made }): Confirm => {
     const paid = limitless ? 0 : Math.max(0, made.length - free);
     if (!limitless) free = Math.max(0, free - made.length);
     const when = new Date(at).toISOString();
-    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: who(m.out), in: who(m.in) })), hit: paid * hitPoints, ...(limitlessOn && !limitless && { keeps: true as const }) };
+    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: moved(made), hit: paid * hitPoints, ...(limitlessOn && !limitless && { keeps: true as const }) };
   });
+  if (flol === null) return own;
+  const fixedAt = new Date(flol.at).toISOString();
+  return [...own, { id: FLOL_FIX, at: fixedAt, ...timeIn(fixedAt, zone), moves: moved(flol.transfers), hit: 0, flol: true }];
 }
+
+/** Flol's fix's id among the week's confirms, whose own are numbers. */
+const FLOL_FIX = "flol";
 
 /** Why the week's transfers are shut, if they are, until they open by the page's clock: next week loading, or the break before a split (spec/03). Once a split's have opened, a new team is picked on Pick your squad first. */
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {

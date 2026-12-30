@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { removed } from "../../testing/plans";
-import { PICTURE_PLAN, PLAYERS, SQUAD } from "./fixtures";
+import { PICTURE_PLAN, PLAYERS, RULES, SQUAD } from "./fixtures";
 import { listRows, NO_FILTERS, roleFilterFor } from "./list";
 import type { ListFilters } from "../../rift";
-import { EMPTY_PLAN, type Plan } from "./plan";
+import { EMPTY_PLAN, roleNeeded, type Plan } from "./plan";
 
+const MINS = RULES.minPerRole;
 const names = (plan: Plan, filters: Partial<ListFilters> = {}) => listRows(SQUAD, plan, PLAYERS, { ...NO_FILTERS, ...filters }).map((p) => p.name);
 
 describe("the list", () => {
@@ -22,11 +23,22 @@ describe("the list", () => {
   });
 
   test("the list opens on the sold player's role, whatever slot he stood in, and on All roles before any sale (What binds 9)", () => {
-    expect(roleFilterFor(SQUAD, removed("top"))).toBe("top");
-    expect(roleFilterFor(SQUAD, removed("flex"))).toBe("top");
-    expect(roleFilterFor(SQUAD, removed("bench1"))).toBe("mid");
-    expect(roleFilterFor(SQUAD, removed("coach"))).toBe("coach");
-    expect(roleFilterFor(SQUAD, EMPTY_PLAN)).toBeNull();
+    expect(roleFilterFor(SQUAD, removed("top"), MINS)).toBe("top");
+    expect(roleFilterFor(SQUAD, removed("flex"), MINS)).toBe("top");
+    expect(roleFilterFor(SQUAD, removed("bench1"), MINS)).toBe("mid");
+    expect(roleFilterFor(SQUAD, removed("coach"), MINS)).toBe("coach");
+    expect(roleFilterFor(SQUAD, EMPTY_PLAN, MINS)).toBeNull();
+  });
+
+  test("it opens on the role the squad is left without, where that is not the sold player's own (spec/03, Roles in a transfer)", () => {
+    // Zeus out for a mid, as Siwoo in the Flex is a Top; now Siwoo goes too, and only a Top will do.
+    const mid = PLAYERS.find((p) => p.role === "mid")!;
+    expect(roleNeeded(SQUAD, { sold: { top: null }, replacing: "top" }, "top", MINS)).toBeUndefined();
+    const plan: Plan = { sold: { top: mid, flex: null }, replacing: "flex" };
+    expect(roleNeeded(SQUAD, plan, "flex", MINS)).toBe("top");
+    // Two short, each slot asks for its own; two open with one short, neither has to be it.
+    expect(roleNeeded(SQUAD, { sold: { bot: null, sup: null }, replacing: "sup" }, "sup", MINS)).toBe("sup");
+    expect(roleNeeded(SQUAD, { sold: { top: null, flex: null }, replacing: "flex" }, "flex", MINS)).toBeUndefined();
   });
 
   test("a role chip, the search, the team filter and the sort each narrow or reorder it", () => {

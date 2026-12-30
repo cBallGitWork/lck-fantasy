@@ -98,7 +98,7 @@ export { inertOutside, returnTo, type InertNode } from "./frame/pageFocus";
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
-export { usePhone, useWrapped } from "./util/usePhone";
+export { usePhone, useSnug, useWrapped } from "./util/usePhone";
 export { useOnline, watchServer } from "./util/online";
 export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";

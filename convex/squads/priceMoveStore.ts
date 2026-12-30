@@ -18,9 +18,10 @@ import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, latestPassed, ne
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { academyOf, onSaleRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
-import { moveSettingsOut } from "../world/gameweekSettings";
+import { moveSettingsOut, settledGameweeksOf } from "../world/gameweekSettings";
 import { keyNow, renamedKeysAt } from "../world/splitHandle";
 import { teamCodesOf } from "../world/teams";
+import { capDropTo, fixSquadsAt } from "./capFixStore";
 import { deadlineArgs, demandArg, demandOf, type Deadline, type Demand } from "./priceDemand";
 import { nextPrices, type PriceWeek } from "./prices";
 
@@ -133,11 +134,14 @@ async function moveAt(ctx: ActionCtx, deadline: Deadline, next: Infer<typeof nex
     form = await formOf(ctx, deadline, needs.moves);
     demand = await demandOf(ctx, deadline);
   }
+  // After the demand is read, so Flol's moves count for no price (spec/03, The cap dropping inside a split).
+  if (needs.capFix) await fixSquadsAt(ctx, deadline);
   return ctx.runMutation(internal.squads.priceMoveStore.storeMove, { ...deadline, form, demand, next });
 }
 
-/** The picks a deadline moves and how many weeks their form reads; null at one that moves none. */
-type MoveNeeds = { moves: { keys: string[]; formWeeks: number; renamed: [string, string][] } | null };
+/** The picks a deadline moves and how many weeks their form reads, null at one that moves none; and whether the
+ *  team cap drops at it, so Flol fixes the squads still over it first (capFixStore.ts). */
+type MoveNeeds = { moves: { keys: string[]; formWeeks: number; renamed: [string, string][] } | null; capFix: boolean };
 
 /** What the move at a deadline needs read; null when it has run already. */
 export const moveNeeds = internalQuery({
@@ -146,9 +150,11 @@ export const moveNeeds = internalQuery({
     const start = await moveStart(ctx, deadline);
     if (start === null) return null;
     const { market } = start;
-    if (market === null) return { moves: null };
+    const { season } = await requireSeasonById(ctx, deadline.season, `Gameweek ${deadline.gameweek}'s move`);
+    const capFix = capDropTo(await settledGameweeksOf(ctx, season), deadline.gameweek) !== null;
+    if (market === null) return { moves: null, capFix };
     const renamed = await renamedKeysAt(ctx, deadline.season, await gameweeksOf(ctx, deadline.season), deadline.gameweek);
-    return { moves: { keys: [...market.rows.keys()], formWeeks: market.season.settings.prices.formWeeks, renamed: [...renamed] } };
+    return { moves: { keys: [...market.rows.keys()], formWeeks: market.season.settings.prices.formWeeks, renamed: [...renamed] }, capFix };
   },
 });
 

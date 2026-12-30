@@ -210,6 +210,10 @@ export default defineSchema({
     /** Made in the Limitless week's squad: no money moved, and it counts for no hit, bank or tie-break (spec/06). */
     limitless: v.optional(v.literal(true)),
   }).index("by_entry", ["entry", "gameweek", "confirm"]),
+  /** One of Flol's sales and its buy at a gameweek's deadline, to its squad (spec/03, The cap dropping inside a split; squads/capFixStore.ts),
+   *  prices as `transfers` holds them. No transfer: no hit, price move or tie-break counts it. */
+  capFixes: defineTable({ entry: v.id("entries"), gameweek: v.number(), out: v.object(pricedPick), in: v.object(pricedPick), outPrice: v.number(), inPrice: v.number(), outBuyPrice: v.number() })
+    .index("by_entry", ["entry", "gameweek"]),
   /** An entry's points for a gameweek as last scored (docs/data-model.md, `entryGameweeks`; #622): its
    *  total after hits, the points its hits took off, and whether its gameweek was live or final then.
    *  Written a page of entries at a time by convex/gameweeks/entryGameweeks.ts; a re-score overwrites. */

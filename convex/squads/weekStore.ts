@@ -23,6 +23,7 @@ import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblem
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
 import { buffPlaysOf, buffRules, lastTeam, passArmband, playedBuff, requireWiped, startLimitless, storedWeek, teamFrom, transfersAt, transferWeek, transfersIn, writeWeek } from "./storedWeek";
 import { rulesUnder } from "./weekRules";
+import { fixesShown } from "./capFixStore";
 import { transfersOpen, type TransferGameweek } from "./transfers";
 import { addToWeekPicks, transfersChange, type PicksWeek } from "./weekPicks";
 
@@ -432,6 +433,9 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
           transfers: rows.map((row) => ({ out: pickOfPrice(row.out), in: pickOfPrice(row.in), outPrice: row.outPrice, inPrice: row.inPrice })),
         };
       }),
+      /** Flol's fix at the deadline just passed, of a squad over the cap as it dropped (spec/03): its moves and
+       *  that deadline; null with none. No transfers: they count for nothing. */
+      flol: await fixesShown(ctx, entry._id, gameweeks, gameweek, at),
     },
   };
 }

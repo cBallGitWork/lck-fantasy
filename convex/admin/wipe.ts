@@ -137,10 +137,11 @@ export async function clearEntry(ctx: MutationCtx, entry: Id<"entries">) {
   const picks = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const limitless = await ctx.db.query("limitlessPicks").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const transfers = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
+  const fixes = await ctx.db.query("capFixes").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const plays = await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const weeks = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const finishes = await ctx.db.query("seasonFinishes").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const groups = await ctx.db.query("overallGroups").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
-  await clearRows(ctx, [...picks, ...limitless, ...transfers, ...plays, ...weeks, ...finishes, ...groups]);
+  await clearRows(ctx, [...picks, ...limitless, ...transfers, ...fixes, ...plays, ...weeks, ...finishes, ...groups]);
   await ctx.db.delete(entry);
 }

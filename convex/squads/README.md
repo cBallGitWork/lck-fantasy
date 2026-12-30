@@ -8,7 +8,7 @@ A manager's entry: picks, lineup, Captain, bench, auto-subs, transfers, buffs, p
 - `carry.ts`: the Captain, and each slot's points with the multiplier (spec/04).
 - `transfers.ts`: free transfers, their bank, hits, each confirmed transfer counted, unlimited and locked windows, top-ups (spec/03).
 - `squadAfterTransfers.ts`: any role for any role while the squad keeps one of each, and Flol arranging it by role after (spec/03).
-- `splitBreak.ts`: a new split's bank, and Flol's fix of a squad over the cap when a knockout stage ends inside a split, which no deadline runs yet (spec/03).
+- `splitBreak.ts`: a new split's bank, and Flol's fix of a squad over the cap when a knockout stage ends inside a split (spec/03), run at that deadline by `capFixStore.ts`.
 - `splitBreakStore.ts`: Split 2 starting on an empty pitch, its new team saved by the signed-in manager in its first week or, missed, any after it (spec/03).
 - `prices.ts`: first prices from the approved formula, and each deadline's move: transfers, then form, then low ownership, one move at most, ₩0.1m to ₩0.3m, above the floor (spec/02).
 - `priceMoveStore.ts`: the move run at each deadline, from stored squads' transfers and owners and form from stored games on the split's stored line, its new prices stored from the next gameweek, each run kept in `priceMoves`, form read a week and managers a page at a time; on the real site a cron runs it straight after each deadline, and an admin alert says when it can't; the sim's presses run it at each deadline they pass (spec/02).

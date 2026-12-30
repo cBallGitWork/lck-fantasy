@@ -27,6 +27,7 @@ export const readSchedules = internalAction({
           const response = await fetchOk(page, "the page", PAGE_TIMEOUT_MS);
           const series = readSchedulePage(await response.text(), leagueSlug);
           await ctx.runMutation(internal.feeds.schedule.storeSchedule, { competition, year, series });
+          await ctx.runMutation(internal.feeds.schedule.scheduleRead, { page });
         } catch (e) {
           await ctx.runMutation(internal.feeds.schedule.scheduleUnread, { competition, year, page, error: errorText(e) });
         }

@@ -132,6 +132,7 @@ import type * as signIn_writeLimits from "../signIn/writeLimits.js";
 import type * as squads_autoSubs from "../squads/autoSubs.js";
 import type * as squads_budget from "../squads/budget.js";
 import type * as squads_buffs from "../squads/buffs.js";
+import type * as squads_capFixStore from "../squads/capFixStore.js";
 import type * as squads_carry from "../squads/carry.js";
 import type * as squads_priceChanges from "../squads/priceChanges.js";
 import type * as squads_priceDemand from "../squads/priceDemand.js";
@@ -291,6 +292,7 @@ declare const fullApi: ApiFromModules<{
   "squads/autoSubs": typeof squads_autoSubs;
   "squads/budget": typeof squads_budget;
   "squads/buffs": typeof squads_buffs;
+  "squads/capFixStore": typeof squads_capFixStore;
   "squads/carry": typeof squads_carry;
   "squads/priceChanges": typeof squads_priceChanges;
   "squads/priceDemand": typeof squads_priceDemand;

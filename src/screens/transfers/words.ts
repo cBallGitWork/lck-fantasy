@@ -1,7 +1,7 @@
 // Transfers' words, named once. Every word a player reads on this screen lives here.
 
 import { BACK, DOT, HEADS, plural } from "../../parts";
-import { SCREEN_NAME } from "../../paths";
+import { PRODUCT, SCREEN_NAME } from "../../paths";
 import { LIST_WORDS, ROLE_NAME, SORT_WORDS, SQUAD_WORDS, type PersonRole } from "../../rift";
 
 export const WORDS = {
@@ -49,6 +49,8 @@ export const WORDS = {
   passed: SQUAD_WORDS.locked,
   /** The week's confirms, their band. */
   confirmedHead: "Confirmed",
+  /** Before each move Flol made at the deadline to fix a squad left over the cap when it dropped: `Flol: Peyz → Envyy` (spec/03). */
+  byFlol: `${PRODUCT}:`,
   /** Once a confirm goes through. */
   confirmed: "Transfers confirmed",
   /** No empty slot he fits. */

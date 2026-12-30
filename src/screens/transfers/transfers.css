@@ -315,6 +315,16 @@
 .transfers__arrow {
   font-weight: var(--w-heavy);
 }
+/* One of Flol's moves at the deadline, `Flol:` before it (spec/03). */
+.transfers__flol-move {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.transfers__by {
+  font-weight: var(--w-heavy);
+}
 
 /* Confirmed (What binds 13): a row a confirm: who for whom, when, the cost and what it is for, and Undo on the newest. */
 .transfers__confirm {

@@ -175,7 +175,10 @@ describe("when Confirm is off", () => {
 
   test("between the splits it says when they open (spec/03)", () => {
     const opensAt = Date.UTC(2027, 6, 7, 7, 45);
-    expect(block({ startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) }, opensAt - MS_PER_HOUR)).toBe("Transfers open 7 Jul 8:45am");
+    const anew = { startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) };
+    expect(block(anew, opensAt - MS_PER_HOUR)).toBe("Transfers open 7 Jul 8:45am");
+    // Until then only, by the page's clock, though the server's answer read before still says shut (#1212).
+    expect(block(anew, opensAt)).toBe("");
   });
 });
 

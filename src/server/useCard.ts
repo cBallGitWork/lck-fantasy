@@ -9,13 +9,14 @@ import { useSignIn, useZone } from "../parts";
 import { BEST_GAMES, pickAt } from "./card";
 import type { ShownWeek } from "./liveWeek";
 import { useClock } from "./useClock";
+import { useMyWeek } from "./useMyWeek";
 import { useShownWeek } from "./useShownWeek";
 import type { StoredNews } from "../../convex/world/news";
 import { useNewsList } from "./news";
 import type { ServerWeek } from "./week";
 
 /** Everything a card reads: the season's stats and his row in them, his series, the schedule, this week's games, and
- *  the signed-in manager's open week, null signed out or with no team. */
+ *  the signed-in manager's week as Pick Team shows it (useMyWeek), null signed out or with no team. */
 export interface CardReads {
   stats: SeasonStats;
   pick: StatsPick;
@@ -45,7 +46,7 @@ export function useCardReads(id: string, coach?: boolean): CardRead {
   const stored = useQuery(api.gameweeks.weekStats.seasonSeries, pickArgs);
   const transfers = useQuery(api.gameweeks.allManagers.pickTransfers, pickArgs);
   const week = useShownWeek(schedule && { gameweek: schedule.gameweek, rules: { bestGames: BEST_GAMES } });
-  const mine = useQuery(api.squads.weekStore.myWeek, mineArgs);
+  const mine = useMyWeek(mineArgs).week;
   const account = useQuery(api.signIn.store.myTeamName, mineArgs) ?? null;
   const news = useNewsList();
   const now = useClock(schedule?.simNow ?? null);

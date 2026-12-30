@@ -7,8 +7,22 @@ import { html, htmlAt, noop, plain } from "../testing/render";
 import { PlayerCard } from "../screens/player-card/PlayerCard";
 import { playerCardOf } from "../screens/player-card/server";
 import { FAKER, reads, STATS } from "../server/card.fixture";
-import { RiftBenchRow } from "../rift";
-import { BenchRow, BirthdayBanner, Cake, PlayerName, RowPlayer, ShortCard, StarterSlot, WarningBar } from ".";
+import { HeldRow, RiftBenchRow, SoldRow } from "../rift";
+import { COUNTRIES } from "../../shared/countries";
+import { Teams } from "../screens/lck-hub/TeamsTab";
+import { MADE_UP } from "../screens/pick-team-signed-out";
+import { PART_SQUAD, PLAYERS as GUEST_PLAYERS } from "../screens/pick-team-signed-out/fixtures";
+import { FrontDoor } from "../screens/pick-team-signed-out/FrontDoor";
+import { Name } from "../screens/series/Board";
+import { confirmTransfers } from "../screens/transfers/confirm";
+import { Confirmed, MoveLine } from "../screens/transfers/Confirmed";
+import { ConfirmSheet } from "../screens/transfers/ConfirmSheet";
+import { PICTURE_PLAN, RULES, SQUAD, TRANSFERS_PICTURE } from "../screens/transfers/fixtures";
+import { holdersOf, lineupIds } from "../screens/transfers/lineup";
+import { PhoneSquad } from "../screens/transfers/PhoneSquad";
+import { EMPTY_PLAN, type Plan } from "../screens/transfers/plan";
+import { TransfersPage } from "../screens/transfers/TransfersPage";
+import { BenchRow, BirthdayBanner, Cake, EmptySlot, PlayerName, RowPlayer, ShortCard, StarterSlot, WarningBar } from ".";
 import { birthdayBanner, WORDS } from "./words";
 
 // Faker's birthday in the gameweek now: the season's data has nobody's in its Week 3.
@@ -57,6 +71,52 @@ describe("a player renamed since his birthday was filed (spec/11-live-points.md:
     ["the short card", <ShortCard {...who} role="Mid" price="₩18.5m" rows={[]} last={{ label: "Last 3 series", series: [] }}>{null}</ShortCard>],
   ])("has the cake by his new name on %s", (_, part) => {
     expect(caked(html(part))).toEqual(["Fakerino"]);
+  });
+
+  test.each([
+    ["the squad's row", <HeldRow slot="mid" player={{ ...who, role: "mid", priceWon: 0 }} points={null} series={[]} removeLabel="" onRemove={noop} />],
+    ["the squad's sold row", <SoldRow slot="mid" player={{ ...who, role: "mid" }} chip="" inPlay={false} fillLabel="" onFill={noop} back="" backLabel="" onBack={noop} />],
+    ["a sold slot", <EmptySlot role="Mid" takes="Mid" sold={{ ...who, backLabel: "", onBack: noop, fillLabel: "", tag: "", back: "" }} />],
+    ["a transfer's line", <MoveLine out={who} into={{ ...who, id: "chovy", name: "ChovyNew" }} />],
+    ["the LCK hub's roster", <Teams chosen="T1" teams={[{ team: "T1", lck: { name: "T1", league: "LCK", members: [{ ...who, role: "mid" }] } }]} />],
+    ["Series' board", <Name person={who} team="T1" />],
+  ])("has the cake by his new name on %s", (_, part) => {
+    expect(caked(html(part))).toEqual(["Fakerino"]);
+  });
+
+  describe("on Transfers", () => {
+    const renamed = <P extends { id: string; name: string }>(p: P): P => (p.id === "faker" ? { ...p, name: "Fakerino" } : p);
+    const squad = SQUAD.map(renamed);
+    const players = TRANSFERS_PICTURE.players.map(renamed);
+    const sold: Plan = { sold: { mid: null }, replacing: "mid" };
+    const page = (plan: Plan) => html(<TransfersPage {...TRANSFERS_PICTURE} squad={squad} players={players} confirms={[]} initialPlan={plan} />);
+    const phone = (plan: Plan) =>
+      html(<PhoneSquad title="" holders={holdersOf(squad, plan)} fixtures={{}} tapped={null} isNew={() => false} onShow={noop} onSell={noop} onFill={noop} onBack={noop} cardOf={() => null} inPlay={null} warned={null} outName={() => ""} />);
+
+    test.each([
+      ["his row", page(EMPTY_PLAN)],
+      ["his sold row and the list's Replacing", page(sold)],
+      ["his slot on a phone", phone(EMPTY_PLAN)],
+      ["his sold slot on a phone", phone(sold)],
+    ])("has the cake by his new name on %s", (_, out) => {
+      expect(caked(out).length).toBeGreaterThan(0);
+      expect(new Set(caked(out))).toEqual(new Set(["Fakerino"]));
+    });
+
+    test("has it in a confirm's line, as one is made and in the confirm sheet", () => {
+      const faker = squad.find((p) => p.id === "faker")!;
+      const after = confirmTransfers(squad, players, RULES, [{ out: "faker", in: "chovy" }], lineupIds(squad, PICTURE_PLAN));
+      const sheet = <ConfirmSheet transfers={[{ out: faker, in: players.find((p) => p.id === "chovy")! }]} cost="" freeUsed={1} bankFrom={null} bankTo={null} deadline={{ local: "" }} onBack={noop} onConfirm={noop} />;
+      for (const out of [html(<Confirmed confirms={[{ id: "1", at: "", local: "", moves: after.moves, hit: 0 }]} hitPoints={4} open onOpen={noop} onUndo={noop} />), html(sheet)]) {
+        expect(caked(out)).toEqual(["Fakerino"]);
+      }
+    });
+  });
+
+  test("has the cake by his new name in the front door's squad", () => {
+    const players = GUEST_PLAYERS.map((p) => (p.name === "Faker" ? { ...p, id: "Faker", name: "Fakerino" } : p));
+    const out = html(<FrontDoor {...MADE_UP} players={players} countries={COUNTRIES} country="United Kingdom" initialSquad={PART_SQUAD} />);
+    expect(caked(out)).toEqual(["Fakerino"]);
   });
 
   test("has the cake and the banner on his card, both by his new name; another's id gives neither", () => {

@@ -1,9 +1,9 @@
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
-import { pickKey, type Pick } from "../../../convex/squads/squad";
 import { REGION_SEASON } from "../../../shared/region";
 import { Loading, PageFrame, useSignIn, useZone } from "../../parts";
+import { heldKeys } from "../../server/card";
 import { useClock } from "../../server/useClock";
 import { weekFacts, type ServerWeek } from "../../server/week";
 import { captainsOf, spansOf, statsRowsOf } from "./server";
@@ -32,8 +32,7 @@ export function ServerStats() {
       </PageFrame>
     );
   }
-  return <Listed account={account} season={season ?? NOBODY} squad={new Set(week?.sells.map((pick) => pickKey(pick as Pick)))} due={week ? dueOf(week, now, zone) : undefined} />;
-}
+  return <Listed account={account} season={season ?? NOBODY} squad={heldKeys(week ?? null)} due={week ? dueOf(week, now, zone) : undefined} />;}
 
 /** The head's deadline, from the week a manager's squad is read with; a visitor's head is the page's name alone. */
 function dueOf(week: ServerWeek, now: () => number, zone: string): StatsDeadline {

@@ -10,6 +10,8 @@ import { PlayerName } from "./PlayerName";
 
 /** Who was sold out of a slot (Transfers), and the two keys his slot has: `↺` puts him back, `+` fills it. */
 export interface SoldFrom {
+  /** His id, which his cake goes by (`Cake`). */
+  id?: string;
   team: string;
   name: string;
   /** `Restore Siwoo`, for a screen reader. */
@@ -89,7 +91,7 @@ export function EmptySlot({
       {sold && (
         <>
           <span className="empty-slot__out">
-            <PlayerName team={sold.team} name={sold.name} />
+            <PlayerName team={sold.team} id={sold.id} name={sold.name} />
           </span>
           <OutlinedKey quiet label={sold.backLabel} onClick={sold.onBack} className="empty-slot__back">
             <QuietMark mark="back" /> {sold.back}

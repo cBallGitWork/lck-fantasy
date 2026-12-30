@@ -2,6 +2,8 @@
 // their points, every pick's points and counts, and how they moved. No game is read.
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
+import { entryGameweekOf } from "../gameweeks/entryGameweeks";
+import { lastFinal } from "../gameweeks/gameweek";
 import { entryWeek } from "../gameweeks/pointsStore";
 import { figuresOf } from "../gameweeks/weekFigures";
 import { scoringRulesOf, weekLineup } from "../gameweeks/weekPoints";
@@ -35,7 +37,7 @@ export function lineSettingsOf({ settings }: Doc<"seasons">): LineSettings | nul
  *  they had no team for, and in one whose figures aren't stored. */
 export async function receiverOf(ctx: QueryCtx, found: FoundSeason, sender: Doc<"entries">, entry: Doc<"entries">): Promise<Receiver> {
   const gameweeks = await settledGameweeksOf(ctx, found.season);
-  const last = gameweeks.filter((one) => one.state === "final").at(-1);
+  const last = lastFinal(gameweeks);
   const week = last === undefined ? null : await weekOf(ctx, found, gameweeks, entry, last);
   const leagues = week === null ? { topOf: [], bottomOf: [] } : await sharedPlaces(ctx, sender, entry, last!.number);
   return { team: entry.teamName, currency: found.competition.currency, week, leagues };
@@ -45,7 +47,7 @@ async function weekOf(ctx: QueryCtx, { season, competition }: FoundSeason, gamew
   if (entry.firstGameweek > gameweek) return null;
   const { settings } = runsUnder;
   const scoring = await entryWeek(ctx, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
-  const stored = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", gameweek)).unique();
+  const stored = await entryGameweekOf(ctx, entry._id, gameweek);
   const figures = await figuresOf(ctx, { season: season._id, gameweek });
   const counts = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", gameweek)).unique();
   if (scoring === null || stored === null || figures === null || counts === null) return null;

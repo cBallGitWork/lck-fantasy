@@ -3,9 +3,8 @@
 import type { FollowRefusal } from "../../../convex/following/page";
 import type { ManagerProfile, ProfileCheers, ProfileSwap, ProfileTransfers } from "../../../convex/profile/page";
 import type { ManagerRegion } from "../../../convex/profile/regions";
-import { WON_PER_M } from "../../../shared/money";
 import type { TeamCode } from "../../fixtures/week3";
-import { momentIn, refusalLine, seriesResult } from "../../parts";
+import { momentIn, refusalLine, seriesResult, wonToM } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF, type SquadSlot } from "../../rift";
 import { leagueName, rowOf, tierOf } from "../../server/leagues";
 import type { ShownWeek } from "../../server/liveWeek";
@@ -35,7 +34,7 @@ export interface ProfileReads {
 /** Why Follow didn't go through. A block isn't said: it reads as any failure. */
 export const refusedLine = (refusal: FollowRefusal) => (refusal.rule === "followCap" ? followCapped(refusal.cap) : refusalLine(refusal, {}, WORDS.followFailed));
 
-const inM = (won: number | null) => (won === null ? undefined : won / WON_PER_M);
+const inM = (won: number | null) => (won === null ? undefined : wonToM(won));
 
 export function dataOf(reads: ProfileReads): Omit<ProfileData, "currentWeek"> {
   const { profile, follow, tableOf, regions, zone } = reads;
@@ -82,7 +81,8 @@ function weekOf({ gameweek, points, final, buff }: ManagerProfile["weeks"][numbe
 }
 
 function pickOf({ pick, id, name, captain, points, before, by, played, autoSub }: MyPick & { autoSub?: true }, slot: SquadSlot, games: ShownWeek, zone: string): ProfilePick {
-  const from = (at: number, [first, second]: readonly [string, string]): PickSeries => ({ day: momentIn(at, zone, { time: false }), opponent: (first === pick.teamId ? second : first) as TeamCode });
+  // A played series is told from the team he played it for, which a late move can make other than the pick's.
+  const from = (at: number, [first, second]: readonly [string, string], team = pick.teamId): PickSeries => ({ day: momentIn(at, zone, { time: false }), opponent: (first === team ? second : first) as TeamCode });
   return {
     slot,
     id,
@@ -93,9 +93,9 @@ function pickOf({ pick, id, name, captain, points, before, by, played, autoSub }
     ...(autoSub && { autoSub }),
     ...(captain && by !== undefined && before !== undefined && { own: before, by }),
     series: [
-      ...played.map(({ series }) => {
-        const [won, lost] = series.teams[0] === pick.teamId ? series.score : [series.score[1], series.score[0]];
-        return { ...from(series.startedAt, series.teams), result: seriesResult([won, lost], series.state === "live") };
+      ...played.map(({ series, pick: his }) => {
+        const [won, lost] = series.teams[0] === his.team ? series.score : [series.score[1], series.score[0]];
+        return { ...from(series.startedAt, series.teams, his.team), result: seriesResult([won, lost], series.state === "live") };
       }),
       ...games.toCome.filter(({ teams }) => teams.includes(pick.teamId)).map(({ startsAt, teams }) => from(startsAt, teams)),
     ],
@@ -124,7 +124,7 @@ function historyOf({ weeks }: ManagerProfile, now: { rank: number; move: number 
   return oldestFirst.reverse();
 }
 
-const swapPick = ({ pick, name, won }: ProfileSwap["in"]) => ({ id: pageId(pick), name, team: pick.teamId as TeamCode, priceM: won / WON_PER_M });
+const swapPick = ({ pick, name, won }: ProfileSwap["in"]) => ({ id: pageId(pick), name, team: pick.teamId as TeamCode, priceM: wonToM(won) });
 
 const transferOf = ({ slot, out, in: into, gained }: ProfileSwap): Transfer => ({ slot: RIFT_SLOT_OF[slot], out: swapPick(out), in: swapPick(into), gained: gained ?? undefined });
 

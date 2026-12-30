@@ -4,7 +4,7 @@ import type { ListPlayer, Move } from "./plan";
 import { WORDS } from "./words";
 
 /** A player with his price. */
-const priced = (p: ListPlayer) => ({ team: p.team, name: p.name, price: formatWon(p.priceWon) });
+const priced = (p: ListPlayer) => ({ id: p.id, team: p.team, name: p.name, price: formatWon(p.priceWon) });
 
 /**
  * The confirm sheet (approved/transfers/, What binds 16): in a heavy

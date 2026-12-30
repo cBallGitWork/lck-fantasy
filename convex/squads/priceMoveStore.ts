@@ -14,7 +14,7 @@ import { testManagersDue } from "../admin/testManagerDeadline";
 import { errorText } from "../helpers";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { alertStagesToLoad } from "../gameweeks/stagesToLoadAlert";
-import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek, stagesToLoad } from "../gameweeks/gameweek";
+import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, latestPassed, nextGameweek, stagesToLoad } from "../gameweeks/gameweek";
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { academyOf, onSaleRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
@@ -72,7 +72,7 @@ export async function bookDueMoves(ctx: MutationCtx) {
     const gameweeks = await gameweeksOf(ctx, season._id);
     await moveSettingsOut(ctx, gameweeks);
     await alertStagesToLoad(ctx, season, gameweeks, at);
-    const due = gameweeks.filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
+    const due = latestPassed(gameweeks, at);
     if (due === undefined || stagesToLoad(season, gameweeks, due).length > 0) continue;
     if ((await moveRun(ctx, season._id, due.number)) === null) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
     else if (await testManagersDue(ctx, season._id, gameweeks, at)) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id });

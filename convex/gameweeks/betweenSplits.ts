@@ -4,6 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import { query } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { teamsByCode } from "../signIn/frontDoor";
+import { lastFinal } from "./gameweek";
 import { transferWeek } from "../squads/storedWeek";
 import { stagesToLoad } from "./gameweek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
@@ -33,7 +34,7 @@ export const betweenSplits = query({
     if (found === null) return null;
     const { season, competition } = found;
     const gameweeks = await settledGameweeksOf(ctx, season);
-    const last = gameweeks.filter((one) => one.state === "final").at(-1);
+    const last = lastFinal(gameweeks);
     if (last === undefined) return null;
     const after = gameweeks.find((one) => one.number === last.number + 1);
     if (after?.split === last.split || after?.firstPlayedSplit === true || stagesToLoad(season, gameweeks, last).length > 0) return null;

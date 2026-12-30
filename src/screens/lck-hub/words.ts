@@ -47,9 +47,6 @@ export const STANDINGS_HEADS = {
   last5: "Last 5",
 } as const;
 
-/** A week's series length, written out and said once in the week's line: `Best of 3` (spec/12). */
-export const bestOfLine = (games: number) => `Best of ${games}`;
-
 /** A stage not yet started, with its first day from the competition's data: `Starts 10 Mar`. */
 export const starts = (day: string) => `Starts ${day}`;
 

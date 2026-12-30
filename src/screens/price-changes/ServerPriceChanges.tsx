@@ -2,9 +2,9 @@ import { useQuery } from "convex/react";
 import { useMemo } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { PriceChanges } from "../../../convex/squads/priceChanges";
-import { pickKey, type Pick } from "../../../convex/squads/squad";
 import { REGION_SEASON } from "../../../shared/region";
 import { Loading, PageFrame, useSignIn, useZone } from "../../parts";
+import { heldKeys } from "../../server/card";
 import { PriceWeeks } from "./PriceWeeks";
 import { priceWeeksOf } from "./server";
 
@@ -22,7 +22,7 @@ export function ServerPriceChanges() {
   const account = team?.teamName ?? null;
   const zone = useZone();
   const weeks = useMemo(
-    () => (read === undefined ? undefined : priceWeeksOf(read ?? NO_MOVES, new Set(week?.sells.map((pick) => pickKey(pick as Pick))), zone)),
+    () => (read === undefined ? undefined : priceWeeksOf(read ?? NO_MOVES, heldKeys(week ?? null), zone)),
     [read, week, zone],
   );
   if (weeks === undefined || (signedIn && (team === undefined || week === undefined))) {

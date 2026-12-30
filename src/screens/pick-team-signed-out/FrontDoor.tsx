@@ -7,8 +7,8 @@ import {
   Crest,
   cx,
   DEADLINE,
+  CountdownFigures,
   EmptySlot,
-  countdownFiguresIn,
   formatWon,
   MainAction,
   NO_SIGN_IN,
@@ -30,6 +30,7 @@ import {
   type SlotSeries,
 } from "../../parts";
 import { benchName, BENCH_SLOTS, EmptyRow, firstSort, HeldRow, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, SquadTable, type ListFilters, type SquadSlot } from "../../rift";
+import { pageId } from "../../server/week";
 import { PlayerList } from "./PlayerList";
 import {
   add,
@@ -43,6 +44,7 @@ import {
   listKey,
   listedAs,
   mostFromATeam,
+  pickOf,
   removeAt,
   saveBlock,
   possible,
@@ -128,7 +130,6 @@ export interface FrontDoorProps {
  * and the countdown keep the width under the name. The page's name alone while the players load.
  */
 export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorProps["deadline"] }) {
-  const figures = countdownFiguresIn(deadline?.countdown ?? "");
   return (
     <header className="pick-team-signed-out__head">
       <div className="pick-team-signed-out__name">
@@ -144,17 +145,7 @@ export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorPr
               <Time local={deadline.local} sans />
             </b>
           </p>
-          {figures.length > 0 && (
-            <p className={cx("pick-team-signed-out__count num", figures.length > 2 && "pick-team-signed-out__count--long")}>
-              <span className="unseen">{deadline.countdown}</span>
-              {figures.map(({ n, unit }) => (
-                <span key={unit} aria-hidden="true">
-                  {n}
-                  <small>{unit}</small>
-                </span>
-              ))}
-            </p>
-          )}
+          <CountdownFigures words={deadline.countdown ?? ""} className="pick-team-signed-out__count" />
         </div>
       )}
     </header>
@@ -325,7 +316,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const rowOf = (slot: SquadSlot, benchOrder?: number) => {
     const p = held[slot];
     if (!p) return <EmptyRow key={slot} slot={slot} benchOrder={benchOrder} inPlay={inPlay === slot} onSelect={() => play(slot)} />;
-    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={p} points={p.points} series={props.series[p.team] ?? []} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
+    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={{ ...p, id: pageId(pickOf(p)) }} points={p.points} series={props.series[p.team] ?? []} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
   };
   /** The same on a phone: picked, his slot with his price and the `×` that takes him out; empty, the dashed slot that puts it in play. */
   const slotOf = (slot: SquadSlot, benchOrder?: number) => {

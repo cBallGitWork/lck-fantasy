@@ -40,7 +40,7 @@ const factsOf = ({ moveM }: CardHead): CardFacts => (moveM === 0 ? {} : { priceM
  */
 function confirmsOf({ transfers, buff, buffs }: ServerWeek, names: ReadonlyMap<string, string>, zone: string): Confirm[] {
   const { confirms, hits, hitPoints } = transfers;
-  const who = (pick: Pick) => ({ name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId });
+  const who = (pick: Pick) => ({ id: pageId(pick), name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId });
   const limitlessOn = isLimitless(buffs.find((one) => one.name === buff));
   let free = sum(confirms.map((one) => (one.limitless ? 0 : one.transfers.length))) - hits;
   return confirms.map(({ confirm, at, limitless, transfers: made }) => {

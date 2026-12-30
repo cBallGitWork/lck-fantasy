@@ -88,6 +88,13 @@ describe("the reads as the page's data", () => {
     expect(loading.cheers).toBeUndefined();
   });
 
+  test("a series he played for a team other than his pick's, as after a late move, has its opponent and score from the team he played for (#1076)", () => {
+    // Saved as HLE, he played T1's 2–1 win over HLE: the opponent is HLE and the result a win, not T1 and a loss.
+    const starters = MY_WEEK.squad.starters.map((one) => (one.slot === "mid" ? { ...one, pick: { ...one.pick, teamId: "HLE" } } : one));
+    const shown = read({ week: { ...MY_WEEK, squad: { ...MY_WEEK.squad, starters } } }).weeks[0]!;
+    expect(shown.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed", opponent: "HLE", result: "W 2–1" }]);
+  });
+
   test("a series still to come is his fixture with no result, not Didn't play", () => {
     const coming = shownWeek({ final: false, series: [] }, [], [{ id: "s9", startsAt: WEDNESDAY, teams: ["T1", "GEN"], over: false } as never], 2);
     expect(read({ games: coming }).weeks[0]!.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed", opponent: "GEN" }]);

@@ -76,7 +76,7 @@ export {
   signed,
   type Score,
 } from "./text/figures";
-export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
+export { money, mToWon, wonToM, formatWon, WON_PER_M } from "./text/money";
 export { browserZone, IN_A_LINE, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
@@ -138,7 +138,6 @@ export {
   COACH_SERIES_LINES,
   PLAYER_LINES,
   CARD_WORDS,
-  CHEER_KEY,
   CHEER_LABEL,
   CHEER_KINDS,
   CHEER_WORD,

@@ -10,14 +10,14 @@ export const costWords = (hit: number, hitPoints: number) => (hit > 0 ? costFor(
 export const costLabel = (hit: number) => (hit > 0 ? hitPts(hit) : WORDS.free);
 
 /** A side of a transfer's line, his price after his name where the line gives it. */
-type Side = Pick<Moved, "team" | "name"> & { price?: string };
+type Side = Pick<Moved, "id" | "team" | "name"> & { price?: string };
 
 /** `small`: a step smaller, on the foot's one line. */
 export function SideName({ side, small = false }: { side: Side; small?: boolean }) {
   const size = small ? "transfers__small-name" : undefined;
   return (
     <span className="transfers__move-side">
-      <PlayerName team={side.team} name={side.name} className={size} classes={{ name: size }} />
+      <PlayerName team={side.team} id={side.id} name={side.name} className={size} classes={{ name: size }} />
       {side.price !== undefined && <b className="transfers__move-price num">{side.price}</b>}
     </span>
   );

@@ -30,6 +30,7 @@ import {
   type SlotSeries,
 } from "../../parts";
 import { benchName, BENCH_SLOTS, EmptyRow, firstSort, HeldRow, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, SquadTable, type ListFilters, type SquadSlot } from "../../rift";
+import { pageId } from "../../server/week";
 import { PlayerList } from "./PlayerList";
 import {
   add,
@@ -43,6 +44,7 @@ import {
   listKey,
   listedAs,
   mostFromATeam,
+  pickOf,
   removeAt,
   saveBlock,
   possible,
@@ -325,7 +327,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const rowOf = (slot: SquadSlot, benchOrder?: number) => {
     const p = held[slot];
     if (!p) return <EmptyRow key={slot} slot={slot} benchOrder={benchOrder} inPlay={inPlay === slot} onSelect={() => play(slot)} />;
-    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={p} points={p.points} series={props.series[p.team] ?? []} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
+    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={{ ...p, id: pageId(pickOf(p)) }} points={p.points} series={props.series[p.team] ?? []} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
   };
   /** The same on a phone: picked, his slot with his price and the `×` that takes him out; empty, the dashed slot that puts it in play. */
   const slotOf = (slot: SquadSlot, benchOrder?: number) => {

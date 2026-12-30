@@ -162,6 +162,34 @@ describe("once its games are stored", () => {
     }
   });
 
+  test("stored part-way and listed over with more games, it shows the page's score, Not final, its stored points standing (#1331)", () => {
+    const part = stored(["GEN", "GEN"], [7, 6]);
+    const notFinal = { ...part, final: false, picks: part.picks.map((pick) => ({ ...pick, coachResult: undefined })) };
+    const bestOf5 = (teams: [string, string], wins: number[]) => listed({ teams, bestOf: 5, over: true, wins });
+    for (const listing of [bestOf5(["T1", "GEN"], [3, 2]), bestOf5(["GEN", "T1"], [2, 3])]) {
+      const shown = week([notFinal], [], [listing]);
+      expect(shown.series).toEqual([expect.objectContaining({ id: "s1", teams: ["T1", "GEN"], score: [3, 2], state: "notFinal" })]);
+      expect(faker(shown)!.games.map(({ points }) => points)).toEqual([7, 6]);
+    }
+    // Stored in full, the stored score shows.
+    const all = stored(["GEN", "GEN", "T1", "T1", "T1"], [1, 2, 3, 4, 5]);
+    expect(week([all], [], [bestOf5(["GEN", "T1"], [2, 3])]).series[0]).toMatchObject({ score: [3, 2], state: "final" });
+  });
+
+  test("a best of 3 rematch later that week is its own series while the pair's first is still loading a game (#1331)", () => {
+    const friday = T0 + 2 * MS_PER_DAY;
+    const halfStored = { ...stored(["T1"], [7]), final: false };
+    const own = listed({ over: true, wins: [1, 2] });
+    const rematch = listed({ id: "m2", startsAt: friday, games: [1, 2, 3].map((number) => ({ id: `y${number}`, number })) });
+    const fakerIn = (one: ShownWeek["series"][number]) => one.picks.find((pick) => pick.key === "player:Faker");
+    const game1 = week([halfStored], [game("y1", "polling", reading(4, false, friday))], [own, rematch]);
+    expect(game1.series).toMatchObject([{ id: "s1", score: [2, 1], state: "notFinal" }, { id: "m2", startedAt: friday, state: "live", live: { game: 1 } }]);
+    expect(fakerIn(game1.series[1]!)).toMatchObject({ points: 4, games: [{ game: 1, live: true }] });
+    const game2 = week([halfStored], [game("y1", "finished", reading(4, true, friday)), game("y2", "polling", reading(3, false, friday))], [own, { ...rematch, wins: [0, 1] }]);
+    expect(fakerIn(game2.series[0]!)!.games.map(({ game: number }) => number)).toEqual([1]);
+    expect(fakerIn(game2.series[1]!)).toMatchObject({ points: 7, games: [{ game: 1 }, { game: 2, live: true }] });
+  });
+
   test("the same two teams days apart are two series", () => {
     expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
   });

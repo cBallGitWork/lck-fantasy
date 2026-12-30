@@ -9,7 +9,7 @@ import { bestGames } from "../../convex/scoring/series";
 import { coachKey } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
-import { atOwnLength, isSame, listsSeries, pageScore } from "../../shared/sameSeries";
+import { isSame, listsSeries, pageScore } from "../../shared/sameSeries";
 import { momentIn, type SlotSeries } from "../parts";
 
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
@@ -86,22 +86,23 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
   const series: ShownSeries[] = [];
   const toCome: ToCome[] = [];
   const stored = new Set(played.series.flatMap((one) => [...gameNumbers(one).keys()]));
-  const listedLength = (one: { teams: readonly string[]; startedAt: number }) => schedule.find((other) => isSame(one, { teams: other.teams, startedAt: other.startsAt }))?.bestOf;
+  const ownListing = (one: { teams: readonly string[]; startedAt: number }) => schedule.find((other) => isSame(one, { teams: other.teams, startedAt: other.startsAt }));
   for (const one of played.series) {
     const replayed = replayedSeries(one, live, best);
     // A stored series keeps the league page's length, or, once it is surely over (it or its week final), its score's.
     if ("score" in replayed) {
       const over = replayed.state === "final" || (played.final && replayed.state !== "live");
-      series.push({ ...replayed, bestOf: lengthOf(listedLength(replayed), over ? replayed.score : null) });
+      const listed = ownListing(replayed);
+      series.push(withPageScore({ ...replayed, bestOf: lengthOf(listed?.bestOf, over ? replayed.score : null) }, listed));
     }
-    else toCome.push({ ...replayed, bestOf: listedLength({ ...replayed, startedAt: replayed.startsAt }) });
+    else toCome.push({ ...replayed, bestOf: ownListing({ ...replayed, startedAt: replayed.startsAt })?.bestOf });
   }
-  // A series played over days, or cut short and moved to a later one, is read there, its stored games standing (#1171);
-  // cut short at its own listing's length, so a 2-1 in a best of 3 claims no best of 5 of the pair days later (#1278).
-  const listings = schedule.map(({ teams, startsAt, bestOf }) => ({ teams, startedAt: startsAt, bestOf }));
+  // A series played over days, or cut short and moved to a later one, is read there, its stored games standing (#1171).
+  // Only one whose listing has moved away can: one still listed on its own match day claims no other listing of the
+  // pair that week, a best of 5 (#1278) or a best of 3 rematch while its own games are still loading (#1331).
   const storedAs = (listed: { teams: readonly string[]; startedAt: number; bestOf?: number }) => {
     const at = series.findIndex((one) => isSame(one, listed));
-    return at === -1 ? series.findIndex((one) => listsSeries(one, atOwnLength(listings, one, listed))) : at;
+    return at === -1 ? series.findIndex((one) => ownListing(one) === undefined && listsSeries(one, listed)) : at;
   };
   /** A stored series joined to a listing on a later day, keeping its length where it has none. */
   const joined = (held: ShownSeries, listed: { startedAt: number; bestOf?: number }): ShownSeries =>
@@ -117,7 +118,7 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
     if (!known(teams) || read.some((one) => one.id === id) || series.some((one) => isSame(one, { teams, startedAt: startsAt }))) continue;
     const held = over ? storedAs({ teams, startedAt: startsAt, bestOf }) : -1;
     if (held !== -1) {
-      series[held] = joined(series[held]!, { startedAt: startsAt, bestOf });
+      series[held] = withPageScore(joined(series[held]!, { startedAt: startsAt, bestOf }), { teams, wins, over, bestOf });
       continue;
     }
     // Over with no reading and nothing stored yet: its score alone, until its stats land. One over with no score,
@@ -142,6 +143,16 @@ export { isSame };
 
 /** Each game of a stored series by its id, with its number: its coaches played them all. */
 const gameNumbers = ({ picks }: PlayedWeekSeries) => new Map(picks.flatMap((pick) => pick.games.map((game) => [game.id, game.game] as const)));
+
+/** A stored series the league page has over and won in more games than are stored shows the page's score, as
+ *  Schedule does (#1150): its stored games' points stand and it is Not final until the rest load. A sim replay
+ *  under way keeps its result hidden (#1331). */
+function withPageScore(held: ShownSeries, listed: Pick<WeekSeries, "teams" | "wins" | "over" | "bestOf"> | undefined): ShownSeries {
+  const page = listed === undefined || held.state === "live" ? null : pageScore(listed);
+  if (page === null || sum(page) <= sum(held.score)) return held;
+  const winsOf = (team: string) => page[listed!.teams.indexOf(team)] ?? 0;
+  return { ...held, score: [winsOf(held.teams[0]), winsOf(held.teams[1])], state: "notFinal" };
+}
 
 /** A stored series as it is; or, while the sim replays it, only the games replayed so far, the one being
  *  replayed at its reading, and still to come before the first. */

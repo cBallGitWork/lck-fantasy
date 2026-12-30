@@ -2,6 +2,8 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
+import { gameByOeId } from "../feeds/load";
 import { storeTeam } from "../world/teams.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import schema from "../schema";
@@ -50,6 +52,12 @@ const GAMES = [
   { startedAt: kst(3, 17), gameNumber: 1 },
 ];
 
+/** Every stored player's stats but game `oeId`'s. */
+async function statsBut(ctx: QueryCtx, oeId: string) {
+  const left = await gameByOeId(ctx, oeId);
+  return (await ctx.db.query("gameStats").collect()).filter((row) => row.game !== left?._id);
+}
+
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.useRealTimers();
@@ -62,7 +70,7 @@ async function setUp({ startClock = true, games = GAMES } = {}) {
   await t.mutation(internal.world.season.loadSeason, { data: SEASON });
   await t.run(async (ctx) => {
     const teams: Id<"teams">[] = [await storeTeam(ctx, "T1"), await storeTeam(ctx, "GEN", "Gen.G")];
-    const line = (team: Id<"teams">, won: boolean) => ({ team, won, firstTower: won, drakes: 0, barons: 0, elders: 0, raw: {} });
+    const line = (team: Id<"teams">, won: boolean) => ({ team, won, firstTower: won, drakes: 0, barons: 0, elders: 0 });
     let series: Id<"series">;
     for (const [i, { startedAt, gameNumber }] of games.entries()) {
       const game = await ctx.db.insert("games", {
@@ -377,7 +385,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         now: (await ctx.db.query("simClock").unique())!.now,
         series: await ctx.db.query("series").collect(),
         // A game in a series: the feed trouble's remade game has no Leaguepedia page.
-        stats: (await ctx.db.query("gameStats").collect()).filter((row) => row.raw.gameid !== `${SIM_PLAN.feedTrouble.remade.game}${REMADE_ID}`),
+        stats: await statsBut(ctx, `${SIM_PLAN.feedTrouble.remade.game}${REMADE_ID}`),
         gameweeks: await ctx.db.query("gameweeks").collect(),
         points: await ctx.db.query("entryGameweeks").collect(),
         figures: await ctx.db.query("weekFigures").collect(),

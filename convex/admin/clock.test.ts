@@ -51,7 +51,7 @@ async function sim() {
   const series = await t.run(async (ctx) => {
     const ids: Id<"series">[] = [];
     for (const [i, startedAt] of GAME_STARTS.entries()) {
-      const line = (team: Id<"teams">, won: boolean) => ({ team, won, firstTower: won, drakes: 0, barons: 0, elders: 0, raw: {} });
+      const line = (team: Id<"teams">, won: boolean) => ({ team, won, firstTower: won, drakes: 0, barons: 0, elders: 0 });
       const game = await ctx.db.insert("games", {
         oeId: `game-${i}`,
         pair: teams.join("|"),

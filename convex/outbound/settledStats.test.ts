@@ -4,7 +4,8 @@ import { api, internal } from "../_generated/api";
 import { asAdmin } from "../admin/access.setup";
 import { SIM_SETTING } from "../admin/clock";
 import { LEAGUEPEDIA_PAGES } from "../feeds/fixtures/leaguepedia.fixture";
-import { OE_FIXTURE_GAMES, OE_FIXTURE_ROWS, OE_FIXTURE_TEXT } from "../feeds/fixtures/oe.fixture";
+import { gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_ROWS, OE_FIXTURE_TEXT } from "../feeds/fixtures/oe.fixture";
+import { gameByOeId } from "../feeds/load";
 import { rowsFingerprint, type OeRow } from "../feeds/oraclesElixir";
 import schema from "../schema";
 import { bytesReadBy, modules, noNetwork } from "../test.setup";
@@ -103,7 +104,12 @@ const withoutGame1 = (in2027: (row: OeRow) => boolean) =>
 const CORRECTED_KILLS = 9;
 const correctedFile = () => fileWith("kills", `${CORRECTED_KILLS}`, (row) => row.gameid === GAME_1 && row.playername === "Clozer");
 /** Clozer's stored kills in game 1. */
-const clozerKills = async (t: Test) => (await gameStats(t)).find((row) => row.raw.gameid === GAME_1 && row.raw.playername === "Clozer")!.kills;
+const clozerKills = (t: Test) =>
+  t.run(async (ctx) => {
+    const game = (await gameByOeId(ctx, GAME_1!))!;
+    const stats = await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", game._id)).collect();
+    return stats.find((row) => row.participantId === gameOnePlayer("Clozer").participantId)!.kills;
+  });
 
 /** Games stored as many as a split's season holds by its end. */
 const STORED_GAMES = 125;

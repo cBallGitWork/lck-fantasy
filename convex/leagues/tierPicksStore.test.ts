@@ -85,6 +85,19 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(kept[0]!.rows.flatMap(({ captain }) => captain ?? [])[0]).toEqual({ team: "GEN", role: "mid", handle: "Chovy", share: 100 });
   });
 
+  test("a Captain moved team with his squad not saved since shows each counted week's team: the old before the move, the new from it (#1076)", async () => {
+    const { t, ace, bea, count } = await twoManagers();
+    await pick(t, ace, 2, "Chovy");
+    await pick(t, bea, 2, "Faker");
+    await t.run(async (ctx) => {
+      const { season, role, handle, won } = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Faker")!;
+      await ctx.db.insert("prices", { season, fromGameweek: 3, team: "GEN", role, handle, won, setBy: "admin" });
+    });
+    for (const gameweek of [2, 3]) await count(gameweek, ace, bea);
+    const teams = async (gameweek: number) => (await panel(t, gameweek))!.rows.flatMap(({ captain }) => (captain === null ? [] : [`${captain.handle} ${captain.team}`]));
+    expect([await teams(2), await teams(3)]).toEqual([["Chovy GEN", "Faker T1"], ["Chovy GEN", "Faker GEN"]]);
+  });
+
   test("tiers are cut from ranked managers alone: two in their first gameweek leave 1st of two in Gold, and hold none", async () => {
     const { t, t1, lck } = await world();
     await patchSettings(t, lck, { tierCutoffs: SHARES_ALONE });

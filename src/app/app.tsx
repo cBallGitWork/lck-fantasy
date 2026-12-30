@@ -37,9 +37,8 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hasTeam === true && !AT_CHOOSER) rememberView(VIEW_KEYS.region, REGION_KEY);
   }, [hasTeam]);
-  // No team here: whether the account has none anywhere, for the top bar's Settings key (#1170).
-  const noTeamRead = useQuery(api.settings.page.mySignIn, isAuthenticated && hasTeam === false ? {} : "skip");
-  const noTeam = hasTeam === true ? false : noTeamRead ? !noTeamRead.teamElsewhere : undefined;
+  // No team in this region, whatever it has elsewhere: the top bar's Settings key (spec/16; #1170, #1243).
+  const noTeam = hasTeam === undefined ? undefined : !hasTeam;
   const teamName = useQuery(api.signIn.store.myTeamName, isAuthenticated ? REGION_SEASON : "skip") ?? null;
   const admin = useQuery(api.admin.access.amAdmin, isAuthenticated ? {} : "skip") ?? false;
   const actions = useAuthActions();

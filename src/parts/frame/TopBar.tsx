@@ -102,7 +102,7 @@ export function TopBar({
   accountMenu?: MenuItem[];
   /** The page opens from the account menu (Settings): the team's name carries the rule, as the page you are on does. */
   accountOn?: boolean;
-  /** Signed in with no team: no name, and a Settings key where it would sit (#1170). */
+  /** Signed in with no team in this region: no name, and a Settings key where it would sit (#1170). */
   noTeam?: boolean;
 }) {
   const shared: readonly TopBarItem[] = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;

@@ -3,7 +3,7 @@ import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { SIM_SETTING } from "../admin/clock";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
-import { patchGameweek } from "../gameweeks/gameweek.setup";
+import { onlyStagesStored, patchGameweek } from "../gameweeks/gameweek.setup";
 import { BRO_SQUAD, fourTransfers, T1_SQUAD, world as played } from "../gameweeks/pointsStore.fixture";
 import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
@@ -104,6 +104,34 @@ describe("a manager's page (spec/12, Manager profile)", () => {
     const read = (await profile(ace))!;
     expect(read.buffsLeft).not.toContain("Double Captain");
     expect(read.weeks.at(-1)).toMatchObject({ gameweek: 1, buff: "Double Captain" });
+  });
+
+  test("once a split's last gameweek is final its unplayed buffs are lost, so none is left; a week earlier they still are (spec/06, How many, and when)", async () => {
+    const { t, season, ace, profile } = await world();
+    const remakeLeft = async () => (await profile(ace))!.buffsLeft.includes("Remake");
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) if (row.number >= 3) await ctx.db.patch(row._id, { split: 2 });
+    });
+    await patchGameweek(t, season, 1, { state: "final" });
+    await patchGameweek(t, season, 2, { state: "toCome" });
+    expect(await remakeLeft()).toBe(true);
+    await patchGameweek(t, season, 2, { state: "final" });
+    expect((await profile(ace))!.buffsLeft).toEqual([]);
+  });
+
+  test("a final week isn't a split's end while its play-offs have no weeks stored: its buffs are still left (#1198)", async () => {
+    const { t, season, ace, profile } = await world();
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) if (row.number >= 3) await ctx.db.delete(row._id);
+    });
+    await onlyStagesStored(t, season);
+    await patchGameweek(t, season, 2, { state: "final" });
+    expect((await profile(ace))!.buffsLeft).toEqual([]);
+    await t.run(async (ctx) => {
+      const { stages = [] } = (await ctx.db.get(season))!;
+      await ctx.db.patch(season, { stages: [...stages, { name: "Playoffs", split: 1, teamCap: 3, budget: null, unlimitedTransfers: false }] });
+    });
+    expect((await profile(ace))!.buffsLeft).toContain("Remake");
   });
 
   test("before the team's first deadline the page has no weeks", async () => {

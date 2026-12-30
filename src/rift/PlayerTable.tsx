@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cx, Empty, firstClick, Flag, formatWon, HEADS, Hint, HINTS, NewsStrip, NONE, Opponents, orNone, pct, PickerKey, PlayerName, pointsOrNone, QuietKey, RatedWeek, SectionHead, ShirtTile, Warning } from "../parts";
 import type { ListFacts, ListFilters, ListSort } from "./playerList";
 import { RoleIcon } from "./RoleIcon";
@@ -52,6 +52,17 @@ export const PlayerFigures = ({ facts, series, ahead, alone = false }: { facts: 
 export interface RowWarnings {
   tried?: string;
   known?: string;
+}
+
+/** A list newly filtered starts at its first row. A desk's rows scroll in their own box, so nothing else moves; on a phone the
+ *  page or the sheet scrolls, and a short list would be left behind the search and roles pinned over it. */
+function toFirstRow(table: HTMLElement) {
+  const part = (name: string) => table.querySelector<HTMLElement>(`.player-table__${name}`)!;
+  part("rows").scrollTop = 0;
+  const pin = part("pin");
+  if (getComputedStyle(pin).position !== "sticky") return;
+  const behind = pin.getBoundingClientRect().bottom - part("tools").getBoundingClientRect().top;
+  if (behind > 0) (table.closest(".side-over--open") ?? window).scrollBy(0, -behind);
 }
 
 /**
@@ -117,6 +128,10 @@ export function PlayerTable<P>({
   shown?: string | null;
   under?: (player: P) => ReactNode;
 }) {
+  const table = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (table.current) toFirstRow(table.current);
+  }, [filters.role, filters.team, filters.search]);
   // An LEC list leads each player's row with his flag; a coach has none and keeps the flags' gap (spec/16, Flags).
   const flags = rows.some((player) => factsOf(player).nationality !== undefined);
   const groups = PERSON_ROLES.map((role) => ({ role, rows: rows.filter((player) => factsOf(player).role === role) })).filter((group) => group.rows.length > 0);
@@ -155,7 +170,7 @@ export function PlayerTable<P>({
     );
   };
   return (
-    <section className={cx("player-table", ahead && "player-table--ahead", ahead?.weeks.length === 1 && "player-table--two", tool !== undefined && "player-table--tooled")} aria-labelledby={id}>
+    <section ref={table} className={cx("player-table", ahead && "player-table--ahead", ahead?.weeks.length === 1 && "player-table--two", tool !== undefined && "player-table--tooled")} aria-labelledby={id}>
       <SectionHead band id={id} className={cx("player-table__title", titleClass)}>
         {title}
       </SectionHead>

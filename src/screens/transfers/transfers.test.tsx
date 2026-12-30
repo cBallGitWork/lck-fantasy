@@ -11,8 +11,8 @@ import { Buffs } from "./Buffs";
 import { LIMITLESS, PICTURE_PLAN, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
 import { confirmTransfers } from "./confirm";
-import { NO_FILTERS } from "./list";
-import { EMPTY_PLAN, moves, type Plan, type SquadPlayer } from "./plan";
+import { listRows, NO_FILTERS } from "./list";
+import { add, EMPTY_PLAN, moves, remove, type Plan, type SquadPlayer } from "./plan";
 import { PlayerList } from "./PlayerList";
 import { Squad } from "./Squad";
 import { Foot } from "./Foot";
@@ -251,6 +251,26 @@ describe("a tap shows a player's card (What binds 14; Controls)", () => {
   });
 });
 
+test("Reset with someone sold puts the list back on All roles, as Put back does (What binds 11)", () => {
+  const role = (steps: Step[]) => {
+    let last: string | null | undefined;
+    html(<Stepped draw={() => { const drawn = TransfersPage({ ...TRANSFERS_PICTURE, initialPlan: EMPTY_PLAN }); last = given(drawn, PlayerList).filters.role; return drawn; }} steps={steps} />);
+    return last;
+  };
+  const sell: Step = (drawn) => given(drawn, Squad).onSell("jng");
+  const reset: Step = (drawn) => given(given(drawn, Foot).reset, "button").onClick!({} as never);
+  expect(role([sell])).toBe("jng");
+  expect(role([sell, reset])).toBeNull();
+});
+
+test("each empty place in the foot has the icon of the role only it can take, and `+` where any will do, however many are empty (What binds 6)", () => {
+  const plate = (page: string, name: string) => page.match(/<li class="transfers__swap.*?<\/li>/gs)!.find((li) => li.includes(`>${name}<`))!;
+  const page = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={{ sold: { coach: null, flex: null }, replacing: "flex" }} />);
+  const mark = (name: string) => plate(page, name).match(/transfers__swap-shirt--none">(.*?)<\/span>/s)![1];
+  expect(mark("kkOma")).toContain("role-icon");
+  expect(mark("Siwoo")).not.toContain("role-icon");
+});
+
 describe("four of one role fit (the Rift's tiles ran off the page)", () => {
   // Zeus at Top, Kingen in the Flex, and two more tops on the bench.
   const squad = TRANSFERS_PICTURE.squad.map((p) => (p.slot === "bench1" ? { ...named("PerfecT"), slot: p.slot } : p.slot === "bench2" ? { ...named("DuDu"), slot: p.slot } : p.slot === "flex" ? { ...named("Kingen"), slot: p.slot } : p));
@@ -342,9 +362,10 @@ describe("before any change", () => {
     expect(page).toContain("transfers__reset--idle");
   });
 
-  test("the list shows every player under All roles, coaches included", () => {
+  test("the list shows every player under All roles, coaches included, and your own nine left out", () => {
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?All roles/);
-    for (const p of TRANSFERS_PICTURE.players) expect(page).toContain(`aria-label="Buy ${p.name}"`);
+    const yours = new Set(TRANSFERS_PICTURE.squad.map((p) => p.id));
+    for (const p of TRANSFERS_PICTURE.players) expect(page.includes(`aria-label="Buy ${p.name}"`), p.name).toBe(!yours.has(p.id));
   });
 
   test("with no confirm made, nothing stands under the squad, and the foot says No changes", () => {
@@ -356,6 +377,13 @@ describe("before any change", () => {
 describe("once Siwoo → Kingen is confirmed (#215)", () => {
   const { squad, players, rules, confirms } = TRANSFERS_PICTURE;
   const after = confirmTransfers(squad, players, rules, [{ out: named("Siwoo").id, in: named("Kingen").id }], lineupIds(squad, PICTURE_PLAN));
+  test("Siwoo is in the list again, his news with him, to be bought back as a new transfer (spec/03)", () => {
+    const listedOf = (of: SquadPlayer[]) => listRows(of, EMPTY_PLAN, players, NO_FILTERS).find((p) => p.name === "Siwoo");
+    expect(listedOf(squad)).toBeUndefined();
+    const siwoo = listedOf(after.squad)!;
+    expect(siwoo.news).toEqual(named("Siwoo").news);
+    expect(add(after.squad, remove(after.squad, EMPTY_PLAN, "flex").plan, siwoo, after.rules).refused).toBeFalsy();
+  });
   const confirm = { id: "c3", at: "2027-01-19T22:00:00Z", local: "Tue 10:00pm", moves: after.moves, hit: after.hit };
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} squad={after.squad} rules={after.rules} confirms={[confirm, ...confirms]} initialPlan={EMPTY_PLAN} />);
 

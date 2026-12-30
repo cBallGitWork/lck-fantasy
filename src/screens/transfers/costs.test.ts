@@ -29,9 +29,9 @@ describe("the head's figures", () => {
     expect([pendingHit(rules, 3), freeLeft(rules, 0), freeUsed(rules, 3)]).toEqual([12, 1, 1]);
   });
 
-  test("in an unlimited week 3 transfers show Unlimited and cost 0, the free ones kept (spec/03, Knockouts; TR-408)", () => {
+  test("in an unlimited week 3 transfers show Unlimited, use none and cost 0, the free ones kept (spec/03, Knockouts; TR-408)", () => {
     const rules = { ...RULES, freeTransfers: 1, unlimited: true };
-    expect([freeShown(rules, freeLeft(rules, 3)), freeShown(rules, freeUsed(rules, 3)), pendingHit(rules, 3)]).toEqual(["Unlimited", "Unlimited", 0]);
+    expect([freeShown(rules, freeLeft(rules, 3)), freeUsed(rules, 3), pendingHit(rules, 3)]).toEqual(["Unlimited", 0, 0]);
     expect(freeLeft(rules, 3)).toBe(1);
   });
 

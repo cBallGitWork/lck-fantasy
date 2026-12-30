@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html, noop, text } from "../../testing/render";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { accept, block, decline, removeFollower, sendCheer, unblock, unfollow } from "./feed";
+import { accept, block, cancelRequest, decline, removeFollower, sendCheer, unblock, unfollow } from "./feed";
 import { FOLLOWING } from "./fixtures";
 import { FollowingPage } from ".";
 import { FollowingView } from "./FollowingView";
@@ -51,6 +51,12 @@ describe("the controls", () => {
     expect(after.following.map((m) => m.id)).toEqual(["minji", "dan"]);
     expect(after.feed.flatMap((w) => w.items).some((i) => i.manager.id === "jae")).toBe(false);
     expect(text(view(after))).toContain("Following 2 of 50 ›");
+  });
+
+  test("Cancel takes a waiting request off the Following list's Requested", () => {
+    const asked = { ...FOLLOWING, waiting: [{ id: "ella", team: "Ella's Elders" }] };
+    expect(after(text(<FollowingPage data={asked} initialList="following" />), "3 of 50")).toContain("RequestedElla's EldersCancel");
+    expect(cancelRequest(asked, "ella").waiting).toEqual([]);
   });
 
   test("Remove takes a follower off the list; Block moves them to the blocked, and Unblock takes them off it", () => {

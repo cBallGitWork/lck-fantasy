@@ -8,7 +8,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
-import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
+import { closeOpenAlerts, hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { followFirstReads, followMovedSeries, type MovedSeries, type SeriesStart } from "../gameweeks/movedDeadline";
@@ -170,6 +170,15 @@ export const scheduleUnread = internalMutation({
     if (await hasOpenAlert(ctx, "feedDown", [page])) return;
     const message = `The ${competition} schedule page couldn't be read (${error}), so no new game's live feed starts on its own. Paste a game's id in to read it.`;
     await raiseAlert(ctx, { kind: "feedDown", message, names: [page], season: found.season._id }, found.competition);
+  },
+});
+
+/** The league page was read: its open alert is closed, so the page's next outage is a new row. The
+ *  day's one email (alerts.ts) still keeps a page that comes and goes from flooding the admin (#1292). */
+export const scheduleRead = internalMutation({
+  args: { page: v.string() },
+  handler: async (ctx, { page }) => {
+    await closeOpenAlerts(ctx, "feedDown", [page]);
   },
 });
 

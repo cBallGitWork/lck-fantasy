@@ -25,7 +25,7 @@ describe("Help beyond the usual week (#1223)", () => {
 
   test("a late joiner is Unranked until their own first week is final (spec/08, Ranks)", () => {
     const ranks = page("ranks");
-    expect(ranks).toContain("You're Unranked until your own first week's points are final, so a late joiner stays Unranked until their first week is.");
+    expect(ranks).toContain("You're Unranked until your first week's points are final: Week 1, or your own first week if you join late.");
     expect(ranks).not.toContain("Everyone is Unranked");
   });
 

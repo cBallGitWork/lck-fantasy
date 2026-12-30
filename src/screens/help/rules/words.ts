@@ -245,7 +245,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Your place in Overall is shown as a League of Legends tier, from Iron at the bottom to Challenger at the top. Only Overall has tiers.",
-              "You're Unranked until your own first week's points are final, so a late joiner stays Unranked until their first week is. After that, your tier can change whenever a series is confirmed.",
+              "You're Unranked until your first week's points are final: Week 1, or your own first week if you join late. After that, your tier can change whenever a series is confirmed.",
               "Iron to Diamond each have four divisions, IV up to I, and I is the best, as in League.",
             ],
           },

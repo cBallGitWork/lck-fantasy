@@ -29,13 +29,19 @@ export function landingRegion(kept: RegionKey | null, withTeam: readonly RegionK
 }
 
 /**
+ * Whether each region holds this account's team: the kept region may be another account's, on a shared browser. Made once,
+ * as the site's regions never change: `useQueries` resubscribes whenever its object is a new one, so a new one per draw
+ * loops until React gives up (#575, #1252).
+ */
+const HAS_TEAM_QUERIES = Object.fromEntries(SITE_REGIONS.map(({ key, season }) => [key, { query: api.signIn.store.hasTeam, args: season }]));
+
+/**
  * Sends a signed-in manager on to their region, loading its page. A read that fails is thrown, for the page's error. A read
  * still undefined is a Convex query not yet answered: Convex retries it while the connection is down, as on every page.
  */
 function ToLastRegion() {
   const kept = keptRegion();
-  // Whether each region holds this account's team: the kept region may be another account's, on a shared browser.
-  const reads = useQueries(Object.fromEntries(SITE_REGIONS.map(({ key, season }) => [key, { query: api.signIn.store.hasTeam, args: season }])));
+  const reads = useQueries(HAS_TEAM_QUERIES);
   const failed = Object.values(reads).find((read): read is Error => read instanceof Error);
   if (failed) throw failed;
   const read = SITE_REGIONS.every(({ key }) => reads[key] !== undefined);

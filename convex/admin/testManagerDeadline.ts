@@ -26,6 +26,7 @@ import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
 import { settledGameweeksOf, type SettledGameweek, withSettings } from "../world/gameweekSettings";
 import { marketAt, requireSeasonById } from "../world/season";
+import { keyNow, renamedKeysAt } from "../world/splitHandle";
 import { teamCodesOf } from "../world/teams";
 import type { NewAlert } from "./alertKinds";
 import { raiseAlerts } from "./alerts";
@@ -73,7 +74,7 @@ export const playTestManagers = internalMutation({
     if (args.cursor === undefined) await ctx.db.insert("testManagerWeeks", { season: season._id, gameweek: gameweek.number });
 
     const codes = await teamCodesOf(ctx, competition.name);
-    const form = args.form ?? (await formBefore(ctx, season, gameweek, codes));
+    const form = args.form ?? (await formBefore(ctx, season, gameweeks, gameweek, codes));
     const page = await ctx.db
       .query("entries")
       .withIndex("by_season", (q) => q.eq("season", season._id))
@@ -132,12 +133,17 @@ async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: 
   return transfersOpen(transferWeek(gameweeks, open, null, zone), at) ? open : undefined;
 }
 
-/** Each pick's points over the season's form weeks before `gameweek` (spec/02, Price moves), by `pickKey`. */
-async function formBefore(ctx: QueryCtx, season: Doc<"seasons">, gameweek: SettledGameweek, codes: ReadonlyMap<Id<"teams">, string>) {
+/** Each pick's points over the season's form weeks before `gameweek` (spec/02, Price moves), by `pickKey`: a renamed
+ *  player's weeks under his old handle are his (#1241). */
+async function formBefore(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly SettledGameweek[], gameweek: SettledGameweek, codes: ReadonlyMap<Id<"teams">, string>) {
   const { formWeeks } = gameweek.runsUnder.settings.prices;
+  const renamed = await renamedKeysAt(ctx, season._id, gameweeks, gameweek.number);
   const points = new Map<string, number>();
   for (let week = gameweek.number - 1; week >= Math.max(1, gameweek.number - formWeeks); week--) {
-    for (const [key, series] of await gameweekSeriesPoints(ctx, season, codes, week)) points.set(key, (points.get(key) ?? 0) + sum(series));
+    for (const [held, series] of await gameweekSeriesPoints(ctx, season, codes, week)) {
+      const key = keyNow(renamed, held);
+      points.set(key, (points.get(key) ?? 0) + sum(series));
+    }
   }
   return [...points].map(([key, total]) => ({ key, points: total }));
 }

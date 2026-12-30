@@ -1,7 +1,10 @@
 // A gameweek's live games and series to come, as the server reads them (spec/11, Live; #515).
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SIM_SETTING } from "../admin/clock";
+import { REMADE_ID } from "../admin/simTrouble";
+import type { WithoutSystemFields } from "convex/server";
 import { api, internal } from "../_generated/api";
+import type { Doc } from "../_generated/dataModel";
 import { LIVE_WINDOWS } from "../feeds/fixtures/live.fixture";
 import { readWindow, type LiveWindow } from "../feeds/liveWindow";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
@@ -86,6 +89,26 @@ describe("the week's schedule", () => {
     ]);
   });
 
+  // spec/10, Gameweeks: a series counts in the week it is played; issue 1194's Done: one with a game stored stays in game 1's week.
+  test("a series stored 1-0, the rest listed again past the next deadline, is game 1's week's, its games read there too (#1261)", async () => {
+    const all = await world();
+    const { t, season, series } = all;
+    const rest = SINCE + 2 * 24 * MS_PER_HOUR;
+    await t.run(async (ctx) => {
+      await ctx.db.patch(series, { score: [1, 0] });
+      const row = { season, startsAt: rest, bestOf: 3, state: "reading" as const, started: [] };
+      await ctx.db.insert("scheduledSeries", { ...row, matchId: "rest", teams: ["BRO", "KRX"], games: [{ esportsGameId: "x2", number: 2 }, { esportsGameId: "x3", number: 3 }] });
+      await ctx.db.insert("scheduledSeries", { ...row, matchId: "own", teams: ["T1", "GEN"], games: [{ esportsGameId: "y1", number: 1 }] });
+    });
+    for (const [id, state] of [["x2", "finished"], ["x3", "polling"], ["y1", "polling"]] as const) await frame(all, id, state, readingOf(start), rest);
+    const schedule = async (gameweek: number) => (await t.query(weekSchedule, { ...LCK, gameweek })).map(({ id }) => id);
+    const ids = async (finished: boolean, gameweek: number) => (await games(t, finished, gameweek)).map(({ id }) => id);
+    expect(await schedule(2)).toEqual(["own"]);
+    expect([await ids(true, 2), await ids(false, 2)]).toEqual([[], ["y1"]]);
+    expect(await schedule(1)).toEqual(["rest"]);
+    expect([await ids(true, 1), await ids(false, 1)]).toEqual([["x2"], ["x3"]]);
+  });
+
   test("the sim's are its stored games its clock hasn't reached, with no result told", async () => {
     const { t } = await world();
     const week = () => t.query(weekSchedule, { ...LCK, gameweek: 1 });
@@ -96,5 +119,22 @@ describe("the week's schedule", () => {
     expect(series).toEqual({ id: OE_GAME_1.gameId, teams: expect.arrayContaining(["BRO", "KRX"]), startsAt: SINCE, over: false, games: [] });
     await t.mutation(internal.admin.clock.startSimClock, { at: SINCE });
     expect(await week()).toEqual([]);
+  });
+
+  // #1253: a remade game 1 is stored as a game of its own, in no series; only its replay is listed.
+  test("a remade game 1 stored earlier that day lists its pair once, at the replay's start", async () => {
+    const { t } = await world();
+    const remadeAt = SINCE - MS_PER_HOUR / 2;
+    await t.run(async (ctx) => {
+      const game: Partial<Doc<"games">> = { ...(await ctx.db.query("games").withIndex("by_startedAt", (q) => q.eq("startedAt", SINCE)).first())! };
+      expect(game.series).toBeDefined();
+      delete game._id;
+      delete game._creationTime;
+      delete game.series;
+      await ctx.db.insert("games", { ...(game as WithoutSystemFields<Doc<"games">>), oeId: `${game.oeId}${REMADE_ID}`, startedAt: remadeAt });
+    });
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: remadeAt - 1 });
+    expect(await t.query(weekSchedule, { ...LCK, gameweek: 1 })).toEqual([expect.objectContaining({ id: OE_GAME_1.gameId, startsAt: SINCE })]);
   });
 });

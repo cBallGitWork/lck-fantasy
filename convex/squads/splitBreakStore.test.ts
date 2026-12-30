@@ -12,6 +12,7 @@ import { SQUAD, clozer, faker, kingen, player, scout, zeus } from "../signIn/sto
 import { allPicks, type Pick, type Squad } from "./squad";
 import { fullStrengthLine, m } from "./squads.fixture";
 import { season, won, world } from "./weekStore.setup";
+import { storeMarkets } from "../world/markets";
 
 const BUDGET = MADE_UP_2027.settings.budget!;
 const bdd = player("Bdd", "KT", "mid");
@@ -91,6 +92,7 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     await t.run(async (ctx) => {
       for (const row of await ctx.db.query("prices").collect()) if (row.handle === "Faker" && row.fromGameweek === 2) await ctx.db.delete(row._id);
       await ctx.db.patch(seasonId, { priceLines: [fullStrengthLine(2)] });
+      await storeMarkets(ctx, seasonId);
     });
     // The break, before the window opens: the Split 1 team, Faker in it, reads without an error.
     await patchGameweek(t, seasonId, 2, { deadline: Date.now() + 20 * MS_PER_DAY });

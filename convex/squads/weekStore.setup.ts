@@ -12,6 +12,7 @@ import { settledGameweeksOf } from "../world/gameweekSettings";
 import { world as signUpWorld } from "../signIn/store.setup";
 import { pricedPickKey, pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
 import { LCK, MADE_UP_2027, TWO_SPLITS } from "../world/season.fixture";
+import { storeMarkets } from "../world/markets";
 import type { Pick, Squad } from "./squad";
 import { storedWeek, transfersAt } from "./storedWeek";
 
@@ -54,6 +55,8 @@ export async function world(data = season()) {
     t,
     t1,
     seasonId,
+    as,
+    save,
     me,
     entry,
     confirm: (gameweek: number, ...transfers: [Pick, Pick][]) =>
@@ -76,6 +79,7 @@ export async function world(data = season()) {
         const held = rows.find((row) => row.fromGameweek === fromGameweek && pricedPickKey(row) === key);
         if (held === undefined) await ctx.db.insert("prices", { season: seasonId, fromGameweek, ...pricedPickOf(pick), won: money });
         else await ctx.db.patch(held._id, { won: money });
+        await storeMarkets(ctx, seasonId, fromGameweek);
       }),
     /** Moves gameweek `number`'s deadline `ago` into the past, the week after loaded by default, and
      *  every earlier one an hour apart before it. */

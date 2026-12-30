@@ -26,14 +26,15 @@ const refuseCheer = refuse<CheerRefusal>;
 const RECEIVED_SHOWN = 100;
 
 /** The cheers and jeers a manager was sent on a gameweek, the newest first, each `text` with its names in as they are now
- *  (`fillNames`), and whether more were sent than it holds. One whose names can't be filled in isn't shown. */
+ *  (`fillNames`), a deleted league by its last name, and whether more were sent than it holds. One whose names can't be
+ *  filled in isn't shown. */
 export async function receivedIn(ctx: QueryCtx, to: Id<"managers">, season: Id<"seasons">, gameweek: number): Promise<{ rows: Doc<"cheers">[]; more: boolean }> {
   const rows = await ctx.db.query("cheers").withIndex("by_to", (q) => q.eq("to", to).eq("season", season).eq("gameweek", gameweek)).order("desc").take(RECEIVED_SHOWN + 1);
   const team = (await entryIn(ctx, await ctx.db.get(to), season))?.teamName;
   const templates = new Map((await storedLines(ctx)).map((line) => [line.id, line.text]));
   const shown = await Promise.all(rows.slice(0, RECEIVED_SHOWN).map(async (row) => {
     const named = row.league && (await ctx.db.get(row.league));
-    const league = named?.kind === "private" ? named.name : undefined;
+    const league = named?.kind === "private" ? named.name : row.leagueName;
     // A line is never removed, so one not stored names nothing.
     const text = fillNames(row.text, templates.get(row.line) ?? "", { team, league });
     if (text === undefined) console.warn(`Cheer ${row._id} names a team or league that is gone, or was stored before it kept its names, so it isn't shown.`);

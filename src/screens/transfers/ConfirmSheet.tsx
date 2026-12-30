@@ -25,8 +25,8 @@ export function ConfirmSheet({
   transfers: (Move & { in: ListPlayer })[];
   /** `−6 pts · 1 extra transfer`, or `No cost`. */
   cost: string;
-  /** The count, or `Unlimited`. */
-  freeUsed: number | string;
+  /** How many free ones these use: none in an unlimited week. */
+  freeUsed: number;
   /** Both null with no budget. */
   bankFrom: number | null;
   bankTo: number | null;

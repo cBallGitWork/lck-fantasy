@@ -6,6 +6,7 @@ Tests that cross features, such as the signed-out pick to sign-up path and the p
 - `pricesBacktest.test.ts`: the price formula over the LCK's 2026: first prices against Craig's squads, then the season replayed through each deadline's move (spec/02).
 - `narrowWindows.test.ts`: the app in a browser (Playwright's, or the machine's Chrome) on the dev server: Pick Team's Rift view at 320 and 390 with no sideways scroll and every key 44 each way, Pick Team at 200% zoom on a 1440 desk with nothing overlapping, every page's top bar inside 320 and 720, and no route wider than the window at 390, 900 and 1024.
 - `browser.test.ts`: what only a browser shows, on the dev server: a trailing slash opens the page, a first visit puts focus on its h1 with no `No such page` in the tab, and a page whose script fails keeps the top bar and Try again; Enter joins or creates a league; a deleted league's address goes to your leagues; Copy link and Copy code copy; deleting a league and picking in Compare never lose focus; Settings' banner preview keeps its height.
+- `transfersScroll.test.ts`: where Transfers' windows scroll to, on the dev server: a phone's list starts at its first player opened, filtered or searched; what a press leads to stands clear of the foot; a desk's page stays put; a deadline passing puts the list back on All roles; the made-up week's own confirm is the newest, and undone.
 - `homeMore.test.ts`: Home's More, a series live, is the 14px its picture draws, on the dev server.
 - `stylesOrder.test.ts`: the base styles load before every part's, on the dev server and in a production build, and a screen's own after the Rift's.
 - `voice.test.ts`: no words file uses a word from the Broadcast voice's Never table (`.claude/agents/broadcast.md`), an em dash in a sentence, a `!` but 화이팅's, or a US spelling.
@@ -19,5 +20,5 @@ Tests that cross features, such as the signed-out pick to sign-up path and the p
 - `support/oeLec.ts`: the LEC's 2025 and 2026 rows from `data/lec`, which its first prices run on, kept out of `convex/`.
 - `support/loadingPage.tsx`: a page that loads before it draws, in the app's own frame, where `browser.test.ts` sees where focus goes.
 - `support/files.ts`: every file under a folder, for the checks that read the source.
-- `support/browser.ts`: the app on its dev server and a browser to open it in, for `browser.test.ts` and `narrowWindows.test.ts`.
+- `support/browser.ts`: the app on its dev server and a browser to open it in, for the tests on the dev server.
 - `support/wordsFiles.ts`: every `words.ts` under `src/`, its shown strings read through the TypeScript AST, and a whole-word matcher.

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { T1_SQUAD, world } from "../gameweeks/pointsStore.fixture";
 import { signedInAs } from "../test.setup";
 import { keepMoves } from "./weekMoves";
@@ -8,6 +9,7 @@ import { keepMoves } from "./weekMoves";
 async function stored(points: Record<string, [number | null, number]>) {
   const w = await world();
   const { t, season } = w;
+  for (const number of [1, 2]) await patchGameweek(t, season, number, { pointsIn: true });
   for (const [name, [first, second]] of Object.entries(points)) {
     const entry = await w.entry(name, T1_SQUAD, first === null ? 2 : 1);
     await signedInAs(t, name).mutation(internal.leagues.store.enterAutoLeagues, { entry });

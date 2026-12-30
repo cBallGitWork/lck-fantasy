@@ -13,7 +13,8 @@ import { captainsOf, lineupPoints, multiplied } from "../squads/carry";
 import { allPicks, pickKey, playerKey, type Pick } from "../squads/squad";
 import { transfersIn } from "../squads/storedWeek";
 import { settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
-import { marketAt, pickName } from "../world/season";
+import { pickName } from "../world/season";
+import { marketAt } from "../world/markets";
 import { sum } from "../../shared/sum";
 import type { LineSettings, LeagueStanding, Receiver, ReceiverWeek } from "./fit";
 

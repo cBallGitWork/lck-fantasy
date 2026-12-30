@@ -19,6 +19,7 @@ import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { academyOf, onSaleRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
 import { moveSettingsOut, settledGameweeksOf } from "../world/gameweekSettings";
+import { storeMarkets } from "../world/markets";
 import { keyNow, renamedKeysAt } from "../world/splitHandle";
 import { teamCodesOf } from "../world/teams";
 import { capDropTo, fixSquadsAt } from "./capFixStore";
@@ -226,6 +227,7 @@ async function storePrices(ctx: MutationCtx, gameweek: number, { season, rows, p
     await ctx.db.insert("prices", { season: season._id, fromGameweek: gameweek + 1, ...pricedPickOf(pickOfPrice(row)), won, ...academyOf(row), setBy: "move" });
     moved++;
   }
+  await storeMarkets(ctx, season._id, gameweek + 1);
   return moved;
 }
 

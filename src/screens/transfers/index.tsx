@@ -1,3 +1,4 @@
+import { MS_PER_MINUTE } from "../../../shared/time";
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { ALREADY_UNLIMITED, buffOn, NeedsTeam, squadBack, timeIn, useDevState, useZone, type TransferBuff } from "../../parts";
@@ -14,7 +15,7 @@ import { opening, type Asked } from "./opening";
 import { moves, outOf, type SquadPlayer, type TransferRules } from "./plan";
 import { ServerTransfers } from "./ServerTransfers";
 import { TransfersPage, type Shut, type TransfersPageProps } from "./TransfersPage";
-import { WORDS } from "./words";
+import { NOT_DONE, REFUSED_WHY, WORDS } from "./words";
 
 /**
  * Transfers (docs/design/approved/transfers/): the manager's own squad from the server, for anyone with one, and
@@ -49,10 +50,11 @@ const DONE = confirmTransfers(
   [{ out: outOf(PICTURE_WEEK.squad, "flex").id, in: KINGEN.id }],
   lineupIds(PICTURE_WEEK.squad, PICTURE_PLAN),
 );
+const JUST_NOW = "just-now";
 const DONE_WEEK: Week = {
   squad: DONE.squad,
   rules: DONE.rules,
-  confirms: [{ id: "just-now", at: "2027-01-19T21:20:00Z", local: "Tue 9:20pm", moves: DONE.moves, hit: DONE.hit }, ...PICTURE_WEEK.confirms],
+  confirms: [{ id: JUST_NOW, at: "2027-01-19T21:20:00Z", local: "Tue 9:20pm", moves: DONE.moves, hit: DONE.hit }, ...PICTURE_WEEK.confirms],
 };
 
 type MadeUpBuff = Omit<TransferBuff, "state">;
@@ -67,6 +69,8 @@ interface DevOpening {
   buffs?: readonly MadeUpBuff[];
   /** The buff already played, by name. */
   played?: string;
+  /** The week before each confirm it opens with that can be undone, by the confirm's id. */
+  before?: Record<string, Week>;
   /** Between the splits (approved/between-splits/). */
   between?: true;
 }
@@ -78,7 +82,7 @@ const DEV: Record<string, DevOpening> = {
   sold: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN } },
   bought: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN } },
   confirm: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN, reviewing: true } },
-  confirmed: { week: DONE_WEEK, page: { justDone: { title: WORDS.confirmed, moves: moves(PICTURE_WEEK.squad, PICTURE_PLAN), cost: costWords(DONE.hit, PICTURE_WEEK.rules.hitPoints) } } },
+  confirmed: { week: DONE_WEEK, before: { [JUST_NOW]: PICTURE_WEEK }, page: { justDone: { title: WORDS.confirmed, moves: moves(PICTURE_WEEK.squad, PICTURE_PLAN), cost: costWords(DONE.hit, PICTURE_WEEK.rules.hitPoints) } } },
   "ask-remake": { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN, asking: REMAKE.name } },
   remake: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN }, played: REMAKE.name },
   "ask-limitless": { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN, asking: LIMITLESS.name }, buffs: BOTH },
@@ -110,11 +114,12 @@ function MadeUpTransfers({ asked }: { asked: Asked }) {
   });
   const [played, setPlayed] = useState(dev?.played);
   /** The week before each confirm made here, by its id. */
-  const [before, setBefore] = useState<Record<string, Week>>({});
+  const [before, setBefore] = useState(dev?.before ?? {});
 
   const onConfirm: TransfersPageProps["onConfirm"] = async (transfers, lineup) => {
     const after = confirmTransfers(week.squad, TRANSFERS_NOW.players, week.rules, transfers, lineup);
-    const at = new Date().toISOString();
+    // The preview's clock, or just past the picture's own confirms, which are dated after it: the newest is the one just made.
+    const at = new Date(Math.max(previewNow(), ...week.confirms.map((c) => Date.parse(c.at) + MS_PER_MINUTE))).toISOString();
     const confirm: Confirm = { id: `c${week.confirms.length + 1}`, at, ...timeIn(at, zone), moves: after.moves, hit: after.hit };
     setBefore({ ...before, [confirm.id]: week });
     setWeek({ squad: after.squad, rules: after.rules, confirms: [confirm, ...week.confirms] });
@@ -122,8 +127,10 @@ function MadeUpTransfers({ asked }: { asked: Asked }) {
   };
   const onUndo: TransfersPageProps["onUndo"] = async (id) => {
     const prior = before[id];
+    // The confirms the made-up week starts with have no week kept from before them.
+    if (!prior) return { refused: `${NOT_DONE.undo} ${REFUSED_WHY.notLatestConfirm}` };
     // Remake frees the confirms before it too; one undone under Limitless goes back to a week it was already on in.
-    if (prior) setWeek(played === REMAKE.name ? remade(prior) : prior);
+    setWeek(played === REMAKE.name ? remade(prior) : prior);
     return { saved: true };
   };
   const onPlayBuff: TransfersPageProps["onPlayBuff"] = async (name) => {

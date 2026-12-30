@@ -6,6 +6,7 @@ import { signedInAs } from "../test.setup";
 import { LCK, TWO_SPLITS } from "../world/season.fixture";
 import type { Standings } from "./standings";
 import { LEC_2027, as, entryOf, finalUpTo, make, newEntry, passDeadlines, store, storeWeek, tableOf, world, type T } from "./store.setup";
+import { storeMarkets } from "../world/markets";
 
 const page = api.leagues.page;
 
@@ -119,6 +120,7 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
       await t.run(async (ctx) => {
         const { season, role, handle, won } = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Faker")!;
         await ctx.db.insert("prices", { season, fromGameweek: 3, team: "GEN", role, handle, won, setBy: "admin" });
+        await storeMarkets(ctx, season);
       });
       expect((await read())![1]).toEqual({ entry: sam, captains: [{ team: "GEN", id: "Faker", name: "Faker" }] });
       // Renamed, he shows under his new name, his id still the handle he was picked by (#1078).

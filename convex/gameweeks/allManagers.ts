@@ -5,7 +5,8 @@ import { v } from "convex/values";
 import { query, type QueryCtx } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 import { now } from "../admin/clock";
-import { findSeason, latestRows, marketAt, pickName, pickOfPrice, priceRowsOf, seasonArgs } from "../world/season";
+import { findSeason, latestRows, pickName, pickOfPrice, priceRowsOf, seasonArgs } from "../world/season";
+import { marketAt } from "../world/markets";
 import { top } from "../leagues/tierPicks";
 import { weekPicksOf, type WeekPick } from "../squads/weekPicks";
 import { sum } from "../../shared/sum";
@@ -13,6 +14,7 @@ import { gameweeksOf, lastFinal, latestPassed, openGameweek, splitStart } from "
 import { FLOP_POOL_SIZE, pickStarAndFlop } from "./starAndFlop";
 import { unpricedPick } from "./unpricedPick";
 import { figuresOf } from "./weekFigures";
+import { firstPlayedSplit } from "../world/gameweekSettings";
 
 /** A star or flop: his key, the name screens show, his team, his points and effective ownership (0.5 is 50%). */
 export interface NamedPick {
@@ -73,7 +75,9 @@ export interface PickTransfers {
 
 /** One pick's transfers in and out for the week whose deadline is next, as his card shows them (spec/12, The player card:
  *  Header): his own row alone, so nobody else's transfer reloads an open card. 0 each where the week has no row of his
- *  yet, as after each deadline; null before the season's first deadline, after its last, or before it is loaded. */
+ *  yet, as after each deadline; null before the season's first deadline, after its last, or before it is loaded. The
+ *  season starts with its first split not played as a closed test (#1214), so while that split is open a test's
+ *  passed deadlines don't count: nothing shows until one of its own has passed, as with Owned (#1317). */
 export const pickTransfers = query({
   args: { ...seasonArgs, key: v.string() },
   handler: async (ctx, { competition, year, key }): Promise<PickTransfers | null> => {
@@ -82,7 +86,10 @@ export const pickTransfers = query({
     const at = await now(ctx);
     const gameweeks = await gameweeksOf(ctx, found.season._id);
     const open = openGameweek(gameweeks, at);
-    if (open === undefined || latestPassed(gameweeks, at) === undefined) return null;
+    if (open === undefined) return null;
+    const first = firstPlayedSplit(found.season.splits);
+    const counted = open.split === first ? gameweeks.filter(({ split }) => split === first) : gameweeks;
+    if (latestPassed(counted, at) === undefined) return null;
     const row = await ctx.db
       .query("weekPicks")
       .withIndex("by_gameweek", (q) => q.eq("season", found.season._id).eq("gameweek", open.number).eq("key", key))

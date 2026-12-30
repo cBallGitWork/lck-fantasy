@@ -8,6 +8,7 @@ import { MS_PER_DAY } from "../../shared/time";
 import { patchGameweek } from "./gameweek.setup";
 import { BRO_SQUAD, loadSecondSeries, SQUAD_PRICE, T1_SQUAD, world } from "./pointsStore.fixture";
 import { addStats } from "./weekStats";
+import { storeMarkets } from "../world/markets";
 
 /** `world` with two managers, one on BRION and one on T1. */
 async function managed() {
@@ -129,7 +130,11 @@ describe("a season's stats", () => {
 
   test("a price's move is its last weekly one, and none after a price set another way", async () => {
     const { t, season, pick } = await managed();
-    const price = (fromGameweek: number, won: number, setBy?: "move") => t.run((ctx) => ctx.db.insert("prices", { season, fromGameweek, team: "BRO", role: "mid", handle: "Clozer", won, setBy }));
+    const price = (fromGameweek: number, won: number, setBy?: "move") =>
+      t.run(async (ctx) => {
+        await ctx.db.insert("prices", { season, fromGameweek, team: "BRO", role: "mid", handle: "Clozer", won, setBy });
+        await storeMarkets(ctx, season);
+      });
     await price(2, SQUAD_PRICE - 200_000, "move");
     const { number } = (await t.run((ctx) => ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).order("desc").first()))!;
     // Every deadline passed: the last gameweek's prices are the ones shown.

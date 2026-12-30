@@ -66,7 +66,7 @@ export function Foot({
   idle,
   tapped,
   reset,
-  needs,
+  needsOf,
   onChoose,
   onDrop,
   children,
@@ -82,8 +82,8 @@ export function Foot({
   /** A phone's row for a tapped player, in the foot's place. */
   tapped?: ReactNode;
   reset: ReactNode;
-  /** The role the one slot still to fill has to take, if only one will do. */
-  needs?: PersonRole;
+  /** The role a slot still to fill has to take, if only one will do. */
+  needsOf: (slot: SquadSlot) => PersonRole | undefined;
   onChoose: (slot: SquadSlot) => void;
   /** One swap undone: who came in goes, who went is back. */
   onDrop: (slot: SquadSlot) => void;
@@ -109,7 +109,7 @@ export function Foot({
         <Swap
           key={m.out.slot}
           move={m}
-          needs={needs}
+          needs={m.in === null ? needsOf(m.out.slot) : undefined}
           left={left}
           onChoose={() => {
             setOpen(undefined);

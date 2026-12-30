@@ -25,6 +25,12 @@ describe("the short sheet asks only for a team name and a favourite team (spec/1
     expect(out).not.toMatch(/\d of 2/);
   });
 
+  test("the lock line names only the favourite team, as the name can change in Settings (spec/09, Settings; #1223)", () => {
+    const out = plain(sheet());
+    expect(out).toContain("You can't change your favourite team after your first deadline, Sat 4:45pm.");
+    expect(out).not.toContain("change these");
+  });
+
   test("the favourite team has no default, and its teams are alphabetical", () => {
     const markup = sheet();
     expect(markup).toContain(WORDS.chooseTeam);

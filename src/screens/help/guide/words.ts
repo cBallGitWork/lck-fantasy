@@ -1,7 +1,7 @@
 // Help's guide, every word of it: the intro, the pages the Help menu steps through, and the
 // glossary (spec/12, Help).
 import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
-import { plural } from "../../../parts";
+import { plural, TAG_WORD } from "../../../parts";
 import { REGION, SEASON_DATA, SPLIT_COUNT } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
 import { BANK_CAP, BENCH, BUDGET, CAPTAIN_PICK, FREE_PER_WEEK, OVERALL_CUT, STARTERS } from "../facts";
@@ -41,12 +41,12 @@ export const GUIDE: readonly Item[] = [
       { p: `A Flol week is one ${REGION.name} week. Week 1, Week 2 and so on.` },
       {
         facts: [
-          ["Series", "Most teams play one or two. A series is two teams playing best of 3 games, or best of 5 in the playoffs. Home shows each one in your own time."],
+          ["Series", "Most teams play one or two. A series is two teams playing best of 3 or best of 5 games. Home shows each one in your own time."],
           ["Deadline", `${DEADLINE_RULE} Save your changes by then. Home shows it in your own time.`],
-          ["Points", "Go up live during the games, and are final about 3 hours after each series"],
+          ["Points", `Go up live during the games, and are final about 3 hours after each series ends, or once the final stats are in, which can be the next day. Until then they read ${TAG_WORD.notFinal}.`],
         ],
       },
-      { p: "In the playoffs, a team might play no series in a week, or several." },
+      { p: "Some weeks a team plays no series, and not only in the playoffs. In the playoffs a team might also play several." },
     ],
   },
   {
@@ -155,7 +155,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
   {
     group: "The week",
     terms: [
-      ["Week", `One ${REGION.name} week. Most teams play one or two series in it, and your players score for what they do in them.`],
+      ["Week", `One ${REGION.name} week. Most teams play one or two series in it, some none, and your players score for what they do in them.`],
       ["Deadline", `${DEADLINE_RULE} Make your changes before it.`],
       ["Series", `Two ${REGION.name} teams playing best of 3 or best of 5 games.`],
       ["Split", `One of the ${REGION.name} season's ${SPLIT_COUNT} parts. Buffs reset each split.`],

@@ -9,7 +9,7 @@ import { bestGames } from "../../convex/scoring/series";
 import { coachKey } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
-import { isSame, listsSeries, pageScore } from "../../shared/sameSeries";
+import { atOwnLength, isSame, listsSeries, pageScore } from "../../shared/sameSeries";
 import { momentIn, type SlotSeries } from "../parts";
 
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
@@ -96,10 +96,12 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
     }
     else toCome.push({ ...replayed, bestOf: listedLength({ ...replayed, startedAt: replayed.startsAt }) });
   }
-  // A series played over days, or cut short and moved to a later one, is read there, its stored games standing (#1171).
+  // A series played over days, or cut short and moved to a later one, is read there, its stored games standing (#1171);
+  // cut short at its own listing's length, so a 2-1 in a best of 3 claims no best of 5 of the pair days later (#1278).
+  const listings = schedule.map(({ teams, startsAt, bestOf }) => ({ teams, startedAt: startsAt, bestOf }));
   const storedAs = (listed: { teams: readonly string[]; startedAt: number; bestOf?: number }) => {
     const at = series.findIndex((one) => isSame(one, listed));
-    return at === -1 ? series.findIndex((one) => listsSeries(one, listed)) : at;
+    return at === -1 ? series.findIndex((one) => listsSeries(one, atOwnLength(listings, one, listed))) : at;
   };
   /** A stored series joined to a listing on a later day, keeping its length where it has none. */
   const joined = (held: ShownSeries, listed: { startedAt: number; bestOf?: number }): ShownSeries =>

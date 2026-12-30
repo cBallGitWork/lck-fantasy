@@ -145,6 +145,23 @@ describe("once its games are stored", () => {
     expect(seriesAt(unread, ["T1", "GEN"], friday)).toMatchObject({ id: "s1", bestOf: 3 });
   });
 
+  test("a best of 5 two days after the pair's stored best of 3, in the same week, is its own series, live and over (#1278)", () => {
+    const sunday = T0 + 2 * MS_PER_DAY;
+    const rematch = (more: Partial<WeekSeries>) => listed({ id: "m2", startsAt: sunday, bestOf: 5, games: [1, 2, 3, 4, 5].map((number) => ({ id: `y${number}`, number })), ...more });
+    const fakerIn = (one: ShownWeek["series"][number]) => one.picks.find((pick) => pick.key === "player:Faker");
+    for (const won of [["T1", "GEN", "T1"], ["T1", "T1"]] as ("T1" | "GEN")[][]) {
+      const old = stored(won, won.map(() => 7));
+      const own = listed({ over: true, wins: [old.score[1]!, old.score[0]!] });
+      const live = week([old], [game("y1", "finished", reading(5, true, sunday)), game("y2", "polling", reading(4, false, sunday))], [own, rematch({ wins: [0, 1] })]);
+      expect(live.series).toMatchObject([{ id: "s1", score: old.score, state: "final" }, { id: "m2", startedAt: sunday, state: "live", live: { game: 2 }, bestOf: 5 }]);
+      expect(fakerIn(live.series[0]!)!.games.map(({ points }) => points)).toEqual(won.map(() => 7));
+      expect(fakerIn(live.series[1]!)).toMatchObject({ points: 9, games: [{ game: 1, points: 5 }, { game: 2, points: 4, live: true }] });
+      expect(seriesAt(live, ["T1", "GEN"], sunday)).toMatchObject({ id: "m2" });
+      const over = week([old], [], [own, rematch({ over: true, wins: [1, 3] })]);
+      expect(over.series).toMatchObject([{ id: "s1", score: old.score }, { id: "m2", score: [1, 3], state: "notFinal", bestOf: 5 }]);
+    }
+  });
+
   test("the same two teams days apart are two series", () => {
     expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
   });

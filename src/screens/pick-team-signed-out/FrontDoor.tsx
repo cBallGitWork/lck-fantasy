@@ -109,6 +109,9 @@ export interface FrontDoorProps {
   /** The player a card's Buy came back for, by his card's id (`chovy`, a coach `t1`): the list opens on his role with his row
    *  framed and brought into view (#1203). Nobody, where he is picked already or not listed. */
   buying?: string;
+  /** Once `buying` is read, the host takes it out of the address, so a later card's ✕, stepping back here, brings back neither
+   *  his role nor his frame (#1286). */
+  onBought?: () => void;
   /** Opens on a sheet, in dev and tests. */
   initialStep?: Sheet;
   /** Back signed in from Save team's sign-in: opens on step 2 by itself, if the squad can still be saved (spec/09, Signing up). */
@@ -292,6 +295,10 @@ export function FrontDoor(props: FrontDoorProps) {
   useEffect(() => {
     if (wanted) list.current?.querySelector(".player-table__row--shown")?.scrollIntoView?.({ block: "nearest" });
   }, [wanted]);
+  const { buying, onBought } = props;
+  useEffect(() => {
+    if (buying !== undefined) onBought?.();
+  }, [buying, onBought]);
   /** An empty slot's tap puts it in play: the list shows its role, brought into the window where it stands under the squad. */
   const play = (slot: SquadSlot) => {
     setTapped(slot);

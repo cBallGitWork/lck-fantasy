@@ -186,7 +186,10 @@ function readSeries(live: readonly LiveGame[], schedule: readonly WeekSeries[]):
 /** A read series over its stored games, if any are in: a stored game stands, and the rest are read. */
 function laidOver(held: ShownSeries | null, read: ReadSeries, best: number): ShownSeries {
   const inStore = new Set(held?.picks.flatMap((pick) => pick.games.map((game) => game.game)));
-  const games = read.games.filter((game) => !inStore.has(game.number));
+  // A game with a later one read or stored is over, even if its own feed died before its last frame (#1219).
+  const latest = Math.max(...inStore, ...read.games.map((game) => game.number));
+  const games = read.games.filter((game) => !inStore.has(game.number))
+    .map((game) => (game.number < latest && !game.reading.finished ? { ...game, reading: { ...game.reading, finished: true } } : game));
   if (held !== null && games.length === 0) return held;
   const teams = held?.teams ?? read.teams;
   const winsOf = (team: string) => read.wins?.[read.teams.indexOf(team)] ?? held?.score[held.teams.indexOf(team)] ?? 0;

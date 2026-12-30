@@ -19,7 +19,7 @@ export const WORDS = {
   reset: "Reset",
   save: SQUAD_WORDS.save,
   /** Save's reason once the week's deadline passes on the open page (spec/12). */
-  locked: "Deadline passed",
+  locked: SQUAD_WORDS.locked,
   /** The save bar's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   buffs: "Buffs",

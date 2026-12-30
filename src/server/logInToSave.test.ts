@@ -3,9 +3,9 @@
 // opens, then sent once the page is signed in again, the server saying whether the deadline has passed.
 import { ConvexError } from "convex/values";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { pickTeamSaves } from "../screens/pick-team/ServerPickTeam";
+import { pickTeamSaves as pickTeamSavesIn } from "../screens/pick-team/ServerPickTeam";
 import { SAVE_REFUSED } from "../screens/pick-team/words";
-import { transfersSaves } from "../screens/transfers/ServerTransfers";
+import { transfersSaves as transfersSavesIn } from "../screens/transfers/ServerTransfers";
 import { DONE, NOT_DONE, REFUSED_WHY, WORDS as TRANSFERS_WORDS } from "../screens/transfers/words";
 import { SAVED_NEWS, type TabStorage } from "../parts";
 import { keptStorage } from "../testing/storage";
@@ -19,6 +19,9 @@ const refusing = (rule: string) => async () => {
 const ARGS = { competition: "lck", year: 2027, gameweek: 4, captain: "Zeus" };
 const LCK_PICK_TEAM: SaveHome = { region: "lck", page: "pickTeam" };
 const LCK_TRANSFERS: SaveHome = { region: "lck", page: "transfers" };
+/** Each page's saves, their refusals' times in Seoul. */
+const pickTeamSaves = (saveTeam: Parameters<typeof pickTeamSavesIn>[0]) => pickTeamSavesIn(saveTeam, "Asia/Seoul");
+const transfersSaves = (runs: Parameters<typeof transfersSavesIn>[0]) => transfersSavesIn(runs, "Asia/Seoul");
 /** The first look since the tab came back signed in from Log in. */
 const finishBack = <Kind extends string>(storage: TabStorage, home: SaveHome, saves: Saves<Kind>) => finishKeptSave(storage, home, saves, true);
 

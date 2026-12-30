@@ -1,6 +1,6 @@
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { ALREADY_UNLIMITED, browserZone, buffOn, NeedsTeam, squadBack, timeIn, useDevState, type TransferBuff } from "../../parts";
+import { ALREADY_UNLIMITED, buffOn, NeedsTeam, squadBack, timeIn, useDevState, useZone, type TransferBuff } from "../../parts";
 import { BUY_SEARCH, SELL_SEARCH } from "../../paths";
 import { BREAK } from "../../fixtures/break";
 import { REMAKE } from "../../fixtures/week3";
@@ -101,6 +101,7 @@ const playedOn = (name: string, week: Week) => (name === LIMITLESS.name ? limitl
  */
 function MadeUpTransfers({ asked }: { asked: Asked }) {
   const dev = useDevState(DEV);
+  const zone = useZone();
   const [week, setWeek] = useState<Week>(() => {
     const start = dev?.week ?? { squad: TRANSFERS_NOW.squad, rules: TRANSFERS_NOW.rules, confirms: TRANSFERS_NOW.confirms };
     return dev?.played ? playedOn(dev.played, start) : start;
@@ -112,7 +113,7 @@ function MadeUpTransfers({ asked }: { asked: Asked }) {
   const onConfirm: TransfersPageProps["onConfirm"] = async (transfers, lineup) => {
     const after = confirmTransfers(week.squad, TRANSFERS_NOW.players, week.rules, transfers, lineup);
     const at = new Date().toISOString();
-    const confirm: Confirm = { id: `c${week.confirms.length + 1}`, at, ...timeIn(at, browserZone()), moves: after.moves, hit: after.hit };
+    const confirm: Confirm = { id: `c${week.confirms.length + 1}`, at, ...timeIn(at, zone), moves: after.moves, hit: after.hit };
     setBefore({ ...before, [confirm.id]: week });
     setWeek({ squad: after.squad, rules: after.rules, confirms: [confirm, ...week.confirms] });
     return { saved: true };

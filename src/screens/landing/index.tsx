@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
-import { browserZone, momentIn, useDeadline, useDevState, useSignIn } from "../../parts";
+import { momentIn, useDeadline, useDevState, useSignIn, useZone } from "../../parts";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { useClock } from "../../server/useClock";
 import { WEEK } from "../pick-team-signed-out/fixtures";
@@ -37,7 +37,7 @@ export function LandingScreen() {
 }
 
 function ServerLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {
-  const zone = browserZone();
+  const zone = useZone();
   const between = useBetweenSplits(zone) ?? null;
   const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // Why sign-up is shut, once nothing is left to pick for: the key goes only then, never while either read loads (#1224).

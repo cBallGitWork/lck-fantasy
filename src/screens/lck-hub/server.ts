@@ -21,11 +21,16 @@ type Row = ScheduleSeries & { bestOf?: number };
 const FORM = 5;
 
 /** Every series once, in order of start: a stored one, with its length from the league page where it is listed there,
- *  though on a later day (#1171), and those the page alone has, one that is over with the page's score. */
+ *  though on a later day (#1171), on that day until it is over (#1262), and those the page alone has, one that is
+ *  over with the page's score. A moved one keeps its id and its week. */
 export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "listed">): Row[] {
   const at = ({ teams, startsAt }: ScheduleSeries | (typeof listed)[number]) => ({ teams, startedAt: startsAt });
   const lists = (one: ScheduleSeries, listing: (typeof listed)[number]) => (one.listedAs === undefined ? isSame(at(one), at(listing)) : one.listedAs === listing.id);
-  const stored = series.map((one): Row => ({ ...one, bestOf: lengthOf(listed.find((other) => lists(one, other))?.bestOf, one.score) }));
+  const stored = series.map((one): Row => {
+    const listing = listed.find((other) => lists(one, other));
+    const moved = one.score === null && listing !== undefined && listing.startsAt > one.startsAt;
+    return { ...one, ...(moved && { startsAt: listing.startsAt }), bestOf: lengthOf(listing?.bestOf, one.score) };
+  });
   const pageOnly = listed.filter((one) => !series.some((other) => lists(other, one))).map(({ wins, over, ...one }): Row => ({ ...one, score: pageScore({ wins, over, bestOf: one.bestOf }) }));
   return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
 }

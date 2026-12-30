@@ -42,6 +42,8 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   const noTeam = hasTeam === undefined ? undefined : !hasTeam;
   const teamName = useQuery(api.signIn.store.myTeamName, isAuthenticated ? REGION_SEASON : "skip") ?? null;
   const admin = useQuery(api.admin.access.amAdmin, isAuthenticated ? {} : "skip") ?? false;
+  // The zone picked in Settings, read once for every page's times (spec/12, Settings).
+  const timeZone = useQuery(api.signIn.store.myTimeZone, isAuthenticated ? {} : "skip");
   const actions = useAuthActions();
   const [unfinished, setUnfinished] = useState(() => (typeof window === "undefined" ? null : unfinishedSignIn(tabStorage(), window.location.search)));
   const [backFromSignIn] = useState(() => typeof window !== "undefined" && signedInBack(window.location.search));
@@ -52,7 +54,7 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   };
   const signedOut = !isLoading && !isAuthenticated;
   return (
-    <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, ...(noTeam !== undefined && { noTeam }), admin, unfinished, forgetUnfinished: () => setUnfinished(null), backFromSignIn, droppingKept, signIn, signOut: actions.signOut }}>
+    <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, ...(noTeam !== undefined && { noTeam }), ...(timeZone !== undefined && { timeZone }), admin, unfinished, forgetUnfinished: () => setUnfinished(null), backFromSignIn, droppingKept, signIn, signOut: actions.signOut }}>
       {droppingKept && isAuthenticated && <DropKept onDone={() => setDroppingKept(false)} />}
       {children}
     </SignInProvider>

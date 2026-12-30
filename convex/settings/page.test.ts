@@ -38,6 +38,17 @@ describe("Settings' Save (spec/12, Settings)", () => {
     expect(await settings(t, craig)).toMatchObject({ timeZone: null });
   });
 
+  test("the zone saved is the one every page reads, and none is the browser's", async () => {
+    const { t, t1 } = await world();
+    const craig = await entryOf(t, "Faker Fan", "United Kingdom", t1);
+    const zone = async () => (await as(t, craig)).query(api.signIn.store.myTimeZone, {});
+    expect(await zone()).toBeNull();
+    await save(t, craig, { timeZone: "Asia/Seoul" });
+    expect(await zone()).toBe("Asia/Seoul");
+    await save(t, craig);
+    expect(await zone()).toBeNull();
+  });
+
   test("a favourite team and country changed move their leagues, and are refused once locked", async () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "United Kingdom", t1);

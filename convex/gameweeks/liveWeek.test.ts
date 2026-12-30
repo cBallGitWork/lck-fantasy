@@ -2,7 +2,9 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SIM_SETTING } from "../admin/clock";
 import { REMADE_ID } from "../admin/simTrouble";
+import type { WithoutSystemFields } from "convex/server";
 import { api, internal } from "../_generated/api";
+import type { Doc } from "../_generated/dataModel";
 import { LIVE_WINDOWS } from "../feeds/fixtures/live.fixture";
 import { readWindow, type LiveWindow } from "../feeds/liveWindow";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
@@ -104,9 +106,12 @@ describe("the week's schedule", () => {
     const { t } = await world();
     const remadeAt = SINCE - MS_PER_HOUR / 2;
     await t.run(async (ctx) => {
-      const { _id, _creationTime, series, ...game } = (await ctx.db.query("games").withIndex("by_startedAt", (q) => q.eq("startedAt", SINCE)).first())!;
-      expect(series).toBeDefined();
-      await ctx.db.insert("games", { ...game, oeId: `${game.oeId}${REMADE_ID}`, startedAt: remadeAt });
+      const game: Partial<Doc<"games">> = { ...(await ctx.db.query("games").withIndex("by_startedAt", (q) => q.eq("startedAt", SINCE)).first())! };
+      expect(game.series).toBeDefined();
+      delete game._id;
+      delete game._creationTime;
+      delete game.series;
+      await ctx.db.insert("games", { ...(game as WithoutSystemFields<Doc<"games">>), oeId: `${game.oeId}${REMADE_ID}`, startedAt: remadeAt });
     });
     vi.stubEnv(SIM_SETTING, "true");
     await t.mutation(internal.admin.clock.startSimClock, { at: remadeAt - 1 });

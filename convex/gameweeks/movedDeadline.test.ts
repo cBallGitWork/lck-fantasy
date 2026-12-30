@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import { LCK_2027, LEC_2027, type SeasonFile } from "../world/season";
 import { earlierFirsts, movedDeadlines } from "./movedDeadline";
-import { BEFORE, DEADLINE, deadlineOf, fakeClock, FIRST, LCK_WEEK, list, MINUTES, SECOND, series, type Test, unlisted } from "./movedDeadline.fixture";
+import { BEFORE, DEADLINE, deadlineOf, fakeClock, FIRST, LCK_WEEK, list, MINUTES, SECOND, series, seriesOfTeam, type Test, unlisted } from "./movedDeadline.fixture";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import LEC_SCHEDULE from "../../data/lec/schedule-2027.json";
 
@@ -30,6 +30,13 @@ describe("a week's deadline follows its first series", () => {
     expect(await deadlineOf(t, 4)).toBe(DEADLINE - 2 * MS_PER_HOUR);
   });
 
+  test("a first series moved earlier twice takes the deadline with it both times", async () => {
+    const t = await loaded();
+    await moveFirst(t, FIRST - 2 * MS_PER_HOUR);
+    await moveFirst(t, FIRST - 3 * MS_PER_HOUR);
+    expect(await deadlineOf(t, 4)).toBe(DEADLINE - 3 * MS_PER_HOUR);
+  });
+
   test("a first series moved later takes the deadline to 15 minutes before the week's new first", async () => {
     const t = await loaded();
     await moveFirst(t, SECOND + MS_PER_HOUR);
@@ -53,6 +60,55 @@ describe("a week's deadline follows its first series", () => {
     const t = await loaded();
     await list(t, series("a", FIRST), series("b", SECOND + MS_PER_HOUR));
     expect(await deadlineOf(t, 4)).toBe(DEADLINE);
+  });
+});
+
+describe("a series moved and then moved back, or two swapping slots, leave each week as it was (#1209)", () => {
+  const WEEK_3 = Date.parse(LCK_2027.gameweeks.find((one) => one.number === 3)!.deadline);
+  /** Week 3's opener, Wednesday 13 January, and its last series, Sunday 17 January 19:00 KST. */
+  const OPENER = WEEK_3 + BEFORE;
+  const SUNDAY = Date.UTC(2027, 0, 17, 10);
+  const MONDAY = Date.UTC(2027, 0, 18, 8);
+  const week3 = (opener = OPENER, last = SUNDAY) => [
+    { ...series("o", opener), teams: ["HLE", "KT"] },
+    series("m", OPENER + 2 * MS_PER_DAY),
+    { ...series("s", last), teams: ["DK", "BRO"] },
+  ];
+  const week4 = (first = FIRST) => [{ ...series("x", first), teams: ["NS", "BFX"] }, series("y", SECOND)];
+
+  /** The season with weeks 3 and 4 listed, the clock the day before week 3's deadline. */
+  async function listed() {
+    vi.setSystemTime(WEEK_3 - MS_PER_DAY);
+    const t = await unlisted();
+    await list(t, ...week3(), ...week4());
+    return t;
+  }
+  const deadlines = async (t: Test) => [await deadlineOf(t, 3), await deadlineOf(t, 4)];
+
+  test("week 3's last series put back to Monday opens week 4, and restored to Sunday counts in week 3 again", async () => {
+    const t = await listed();
+    await list(t, ...week3(OPENER, MONDAY), ...week4());
+    expect(await deadlines(t)).toEqual([WEEK_3, MONDAY - BEFORE]);
+    await list(t, ...week3(), ...week4());
+    expect(await deadlines(t)).toEqual([WEEK_3, DEADLINE]);
+    expect((await seriesOfTeam(t, "DK")).get(3)).toBe(1);
+  });
+
+  test("week 3's opener put back to Monday and restored to Wednesday opens week 3 again", async () => {
+    const t = await listed();
+    await list(t, ...week3(MONDAY), ...week4());
+    expect(await deadlines(t)).toEqual([OPENER + 2 * MS_PER_DAY - BEFORE, MONDAY - BEFORE]);
+    await list(t, ...week3(), ...week4());
+    expect(await deadlines(t)).toEqual([WEEK_3, DEADLINE]);
+    expect((await seriesOfTeam(t, "HLE")).get(3)).toBe(1);
+  });
+
+  test("Sunday's last slot swapped with Wednesday's opener in one read leaves both deadlines", async () => {
+    const t = await listed();
+    await list(t, ...week3(OPENER, FIRST), ...week4(SUNDAY));
+    expect(await deadlines(t)).toEqual([WEEK_3, DEADLINE]);
+    const [dkIn, nsIn] = [await seriesOfTeam(t, "DK"), await seriesOfTeam(t, "NS")];
+    expect([dkIn.get(3), dkIn.get(4), nsIn.get(3), nsIn.get(4)]).toEqual([0, 1, 1, 0]);
   });
 });
 

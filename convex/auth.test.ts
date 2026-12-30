@@ -1,9 +1,12 @@
 // The sign-ins' setup: Discord's sender is expected, or its sign-in fails at the last step (8 Dec 2026), and a Discord
-// account with no verified email is turned away.
+// account with no verified email is turned away, and a sign-in lasts until Sign out.
 import type { DiscordProfile } from "@auth/core/providers/discord";
-import { describe, expect, test } from "vitest";
+import { generateKeyPairSync } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { convexTest } from "convex-test";
+import { MS_PER_DAY } from "../shared/time";
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { DISCORD_ISSUER, discordProfile, PROVIDERS, UNVERIFIED_DISCORD } from "./auth";
 import schema from "./schema";
 import { modules } from "./test.setup";
@@ -62,5 +65,63 @@ describe("a Discord account's email", () => {
   test("the sign-in uses that check", () => {
     const discord = PROVIDERS.find((provider) => typeof provider !== "function" && provider.id === "discord");
     expect(JSON.stringify(Object.entries(discord!).map(([key, value]) => (value === discordProfile ? "checked" : key)))).toContain("checked");
+  });
+});
+
+// spec/09-onboarding.md (Signing in again): "A manager stays signed in on that device until they sign out, as in FPL" (#1291).
+describe("how long a sign-in lasts", () => {
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-21T07:00:00Z"));
+    vi.stubEnv("JWT_PRIVATE_KEY", privateKey.export({ type: "pkcs8", format: "pem" }).toString());
+    vi.stubEnv("CONVEX_SITE_URL", "https://flol.example.com");
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  /** What Convex Auth's store returns for a renewal; its declared type is the union of every step's. */
+  type Tokens = { token: string; refreshToken: string } | null;
+
+  /** Minji, signed in on her phone: her account, her sign-in and the token its next renewal sends. */
+  async function signedIn() {
+    const t = convexTest(schema, modules);
+    const userId = await t.run((ctx) => ctx.db.insert("users", { email: "minji@example.com" }));
+    const signIn = (await t.mutation(internal.auth.store, { args: { type: "signIn", userId, generateTokens: true } })) as {
+      userId: Id<"users">;
+      sessionId: Id<"authSessions">;
+      tokens: Tokens;
+    };
+    return { t, userId, sessionId: signIn.sessionId, refreshToken: signIn.tokens!.refreshToken };
+  }
+
+  /** The browser renews the sign-in `days` on: new tokens, or null once it has ended. */
+  async function renewAfter(t: ReturnType<typeof convexTest>, refreshToken: string, days: number) {
+    vi.setSystemTime(Date.now() + days * MS_PER_DAY);
+    return (await t.mutation(internal.auth.store, { args: { type: "refreshSession", refreshToken } })) as Tokens;
+  }
+
+  test("one renewed every few days lasts past 30 days, to a year", async () => {
+    const minji = await signedIn();
+    let refreshToken = minji.refreshToken;
+    for (let day = 0; day < 365; day += 5) {
+      const renewed = await renewAfter(minji.t, refreshToken, 5);
+      expect(renewed).not.toBeNull();
+      refreshToken = renewed!.refreshToken;
+    }
+  });
+
+  test("one left unused for 60 days still renews", async () => {
+    const { t, refreshToken } = await signedIn();
+    expect(await renewAfter(t, refreshToken, 60)).not.toBeNull();
+  });
+
+  test("Sign out ends it", async () => {
+    const { t, userId, sessionId, refreshToken } = await signedIn();
+    await t.withIdentity({ subject: `${userId}|${sessionId}` }).mutation(internal.auth.store, { args: { type: "signOut" } });
+    expect(await renewAfter(t, refreshToken, 1)).toBeNull();
   });
 });

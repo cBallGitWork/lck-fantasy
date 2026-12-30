@@ -191,6 +191,13 @@ describe("a gameweek of the feed", () => {
     expect(items[0]).toMatchObject({ points: 36, players: [{ name: "Zeus", points: 14, captain: { before: 7, by: 2 } }, { name: "Faker", points: 18, captain: { before: 9, by: 2 } }, { name: "Tom", points: 4 }] });
   });
 
+  test("#1213: the points so far take the Captain's ×1.5 once on his week: 5 and 5 make 15, though each row shows 7", () => {
+    const fives = { ...shown, series: shown.series.map((one) => ({ ...one, picks: [{ key: "player:Faker", team: "T1", points: 5, games: [] }] })) };
+    const data = dataOf(LISTS, [{ followed: gameweek([minjis()]), games: fives }], cheers(), "UTC");
+    expect(data.feed[0]!.items.filter((item) => item.kind === "series")).toMatchObject([{ points: 7 }, { points: 7 }]);
+    expect(data.receivers.minji).toEqual({ pointsSoFar: 15, lines: [] });
+  });
+
   test("a series still being played has no row, and its points move no swap yet", () => {
     const [first, second] = shown.series;
     const live = { ...shown, series: [{ ...first!, state: "live" as const }, second!] };

@@ -31,6 +31,12 @@ function lastDays(lastAgo: number, ahead: number, splits: [number, number] = [1,
   };
 }
 
+/** Split 1 played as a closed test, a day over, and Split 2's first deadline 21 days off (spec/10, The road to launch). */
+function afterTest(): SeasonFile {
+  const data = lastDays(MS_PER_DAY, 21 * MS_PER_DAY);
+  return { ...data, splits: [{ ...TWO_SPLITS[0]!, closedTest: true }, TWO_SPLITS[1]!] };
+}
+
 describe("Save team for a later split waits for its transfers (spec/03, Between the splits)", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -52,6 +58,19 @@ describe("Save team for a later split waits for its transfers (spec/03, Between 
     vi.setSystemTime(opensAt);
     expect(await as().query(api.signIn.frontDoor.frontDoor, LCK)).toMatchObject({ gameweek: 2, opensAt: null });
     expect(await save()).toMatchObject({ firstGameweek: 2 });
+  });
+
+  test("after a closed test, Split 2 starts the season: 21 days before its first deadline the front door is open and a sign-up saves (#1214)", async () => {
+    const { as, save } = await world(afterTest());
+    expect(await as().query(api.signIn.frontDoor.frontDoor, LCK)).toMatchObject({ gameweek: 2, opensAt: null });
+    expect(await save()).toMatchObject({ firstGameweek: 2 });
+  });
+
+  test("after a closed test, before launch opens sign-up, the front door is open but Save team still asks for an invite (#1214)", async () => {
+    const data = afterTest();
+    const { as, save } = await world({ ...data, settings: { ...data.settings, signUpOpen: false } });
+    expect(await as().query(api.signIn.frontDoor.frontDoor, LCK)).toMatchObject({ gameweek: 2, opensAt: null });
+    expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "closed" });
   });
 
   test("mid-split, the hour after a deadline included, a joiner still saves for the next week (spec/09, Joining late)", async () => {

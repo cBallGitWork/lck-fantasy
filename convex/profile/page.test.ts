@@ -3,10 +3,12 @@ import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { SIM_SETTING } from "../admin/clock";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
-import { patchGameweek } from "../gameweeks/gameweek.setup";
+import { onlyStagesStored, patchGameweek } from "../gameweeks/gameweek.setup";
 import { BRO_SQUAD, fourTransfers, T1_SQUAD, world as played } from "../gameweeks/pointsStore.fixture";
 import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
+import { KNOCKOUT_RAISE } from "../signIn/store.setup";
+import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY } from "../../shared/time";
 
 const { managerProfile, managerWeek, weekCheers } = api.profile.page;
@@ -54,6 +56,27 @@ describe("a manager's page (spec/12, Manager profile)", () => {
     expect(second!.hit).toBeGreaterThan(0);
   });
 
+  test("History: a knockout week's bank and value add its stage's ₩10m raise, as Transfers does; a regular week's don't (spec/10, Knockouts)", async () => {
+    const { t, season, ace, profile, store } = await world();
+    await store(ace, 1, { teamValue: 100 * WON_PER_M });
+    const [secondBefore, regular] = (await profile(ace))!.weeks;
+    // Ace spent the stage's raise: a bank of -₩6m at gameweek 1's deadline, measured against the season's ₩100m.
+    const shift = -6 * WON_PER_M - regular!.bank!;
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.get(season))!;
+      await ctx.db.patch(ace, { bank: (await ctx.db.get(ace))!.bank! + shift });
+      const stages = [...(row.stages ?? []), { name: "Playoffs", split: 1, teamCap: 3, budget: row.settings.budget! + KNOCKOUT_RAISE, unlimitedTransfers: false }];
+      await ctx.db.patch(season, { stages });
+      for (const kept of await ctx.db.query("gameweekSettings").collect()) await ctx.db.patch(kept._id, { stages });
+      const first = (await ctx.db.query("gameweeks").collect()).find((one) => one.number === 1)!;
+      await ctx.db.patch(first._id, { stage: "Playoffs", ranUnder: undefined });
+    });
+    const [second, first] = (await profile(ace))!.weeks;
+    expect(first).toMatchObject({ gameweek: 1, bank: 4 * WON_PER_M, value: 110 * WON_PER_M });
+    expect(regular).toMatchObject({ gameweek: 1, value: 100 * WON_PER_M });
+    expect(second).toMatchObject({ gameweek: 2, bank: secondBefore!.bank! + shift, value: null });
+  });
+
   test("Transfers: each week's swaps in the slot the player in took, his role where he isn't starting, and what they gained", async () => {
     const { t, season, ace, profile } = await world();
     await t.run((ctx) => ctx.db.insert("weekFigures", { season, gameweek: 2, managers: 1, average: 0, captain: 0, highest: null, picks: [{ key: "player:Zeus", counting: 0, weight: 0, points: 9 }, { key: "player:Rich", counting: 0, weight: 0, points: 4 }] }));
@@ -81,6 +104,34 @@ describe("a manager's page (spec/12, Manager profile)", () => {
     const read = (await profile(ace))!;
     expect(read.buffsLeft).not.toContain("Double Captain");
     expect(read.weeks.at(-1)).toMatchObject({ gameweek: 1, buff: "Double Captain" });
+  });
+
+  test("once a split's last gameweek is final its unplayed buffs are lost, so none is left; a week earlier they still are (spec/06, How many, and when)", async () => {
+    const { t, season, ace, profile } = await world();
+    const remakeLeft = async () => (await profile(ace))!.buffsLeft.includes("Remake");
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) if (row.number >= 3) await ctx.db.patch(row._id, { split: 2 });
+    });
+    await patchGameweek(t, season, 1, { state: "final" });
+    await patchGameweek(t, season, 2, { state: "toCome" });
+    expect(await remakeLeft()).toBe(true);
+    await patchGameweek(t, season, 2, { state: "final" });
+    expect((await profile(ace))!.buffsLeft).toEqual([]);
+  });
+
+  test("a final week isn't a split's end while its play-offs have no weeks stored: its buffs are still left (#1198)", async () => {
+    const { t, season, ace, profile } = await world();
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) if (row.number >= 3) await ctx.db.delete(row._id);
+    });
+    await onlyStagesStored(t, season);
+    await patchGameweek(t, season, 2, { state: "final" });
+    expect((await profile(ace))!.buffsLeft).toEqual([]);
+    await t.run(async (ctx) => {
+      const { stages = [] } = (await ctx.db.get(season))!;
+      await ctx.db.patch(season, { stages: [...stages, { name: "Playoffs", split: 1, teamCap: 3, budget: null, unlimitedTransfers: false }] });
+    });
+    expect((await profile(ace))!.buffsLeft).toContain("Remake");
   });
 
   test("before the team's first deadline the page has no weeks", async () => {

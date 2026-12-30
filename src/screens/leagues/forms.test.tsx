@@ -1,14 +1,15 @@
 // @vitest-environment node
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { firstClick } from "../../parts";
+import { firstClick, MainAction } from "../../parts";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
-import { Stepped } from "../../testing/steps";
+import { given, Stepped } from "../../testing/steps";
 import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import { ELSEWHERE } from "./otherLeagues";
 import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type OpenForm } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
+import type { ScoringWeek } from "./types";
 import { useSheet } from "./useSheet";
 import { joinPausedTill, otherRegionCode, WORDS } from "./words";
 
@@ -34,6 +35,16 @@ describe("each sheet holds its picture's content in order", () => {
       "Week 4 · 20 Jan",
       "Week 5 · 27 Jan",
     ]);
+  });
+
+  test("spec/08: a sheet left open as a week passes sends the week its box shows, the list's first (#1216)", () => {
+    const onCreate = vi.fn(resolves);
+    const [passed, next, later] = SCORING_WEEKS as [ScoringWeek, ScoringWeek, ScoringWeek];
+    let draws = 0;
+    const sheet = () => CreateSheet({ weeks: draws++ === 0 ? [passed, next] : [next, later], nameMax: LEAGUE_NAME_MAX, privates: TWO_OF_CAP, initialName: NEW_LEAGUE.name, onCreate, onClose: noop });
+    const page = html(<Stepped draw={sheet} steps={[noop, (drawn) => given(drawn, MainAction).onClick?.()]} />);
+    expect(page).toContain(`<option value="${next.week}" selected="">`);
+    expect(onCreate).toHaveBeenCalledWith(NEW_LEAGUE.name, next.week);
   });
 
   test("create.html: Create waits for a name", () => {

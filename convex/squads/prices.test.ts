@@ -59,6 +59,17 @@ describe("first prices (spec/02, The formula)", () => {
     expect(priceOf(prices, "coach:team9")).toBe(S.coachTop);
   });
 
+  test("coaches are spaced under the coaches' top, never over it: the next best is taken down instead (The formula, 6 and 7)", () => {
+    const { picks, teamShares } = market();
+    const coachPoints = [6, 5.95, 2];
+    const coaches = coachPoints.map((points, i) => ({ key: `coach:team${i}`, role: "coach" as const, teamId: `team${i}`, seasonPoints: [Array<number>(12).fill(points)], played: 12 }));
+    for (const settings of [S, BEFORE]) {
+      const { prices } = firstPrices([...picks.filter((p) => p.role !== "coach"), ...coaches], teamShares, settings);
+      expect(coaches.map((c) => priceOf(prices, c.key))).toEqual([m(16.5), m(16), m(6)]);
+      expect(Math.max(...prices.filter((p) => p.key.startsWith("coach:")).map((p) => p.won!))).toBeLessThanOrEqual(settings.coachTop);
+    }
+  });
+
   test("a price set by hand stands, and at the top or over it every formula price is a step under it, gap or no gap", () => {
     const { picks, teamShares } = market();
     // team9's top laner matches its mid, so on the formula alone he would cost the top too.

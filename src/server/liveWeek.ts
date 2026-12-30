@@ -9,7 +9,7 @@ import { bestGames } from "../../convex/scoring/series";
 import { coachKey } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
-import { isSame, listsSeries } from "../../shared/sameSeries";
+import { isSame, listsSeries, pageScore } from "../../shared/sameSeries";
 import { momentIn, type SlotSeries } from "../parts";
 
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
@@ -106,9 +106,12 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
   }
   for (const { id, teams, startsAt, wins, bestOf, over } of schedule) {
     if (!known(teams) || read.some((one) => one.id === id) || series.some((one) => isSame(one, { teams, startedAt: startsAt }))) continue;
-    // Over with no reading and nothing stored yet: its score alone, until its stats land.
-    if (over && wins !== undefined && storedAs({ teams, startedAt: startsAt, bestOf }) === -1) series.push({ id: id as ShownSeries["id"], startedAt: startsAt, teams, score: [wins[0]!, wins[1]!], state: "notFinal", bestOf, picks: [] });
-    else if (!over) toCome.push({ id, startsAt, teams, bestOf });
+    if (over && storedAs({ teams, startedAt: startsAt, bestOf }) !== -1) continue;
+    // Over with no reading and nothing stored yet: its score alone, until its stats land. One over with no score,
+    // a row stopped on hours or called off on the day, is still to play (#1217).
+    const score = pageScore({ wins, over, bestOf });
+    if (score !== null) series.push({ id: id as ShownSeries["id"], startedAt: startsAt, teams, score, state: "notFinal", bestOf, picks: [] });
+    else toCome.push({ id, startsAt, teams, bestOf });
   }
   return { final: played.final, series: series.sort((a, b) => a.startedAt - b.startedAt), toCome: toCome.sort((a, b) => a.startsAt - b.startsAt) };
 }
@@ -183,7 +186,10 @@ function readSeries(live: readonly LiveGame[], schedule: readonly WeekSeries[]):
 /** A read series over its stored games, if any are in: a stored game stands, and the rest are read. */
 function laidOver(held: ShownSeries | null, read: ReadSeries, best: number): ShownSeries {
   const inStore = new Set(held?.picks.flatMap((pick) => pick.games.map((game) => game.game)));
-  const games = read.games.filter((game) => !inStore.has(game.number));
+  // A game with a later one read or stored is over, even if its own feed died before its last frame (#1219).
+  const latest = Math.max(...inStore, ...read.games.map((game) => game.number));
+  const games = read.games.filter((game) => !inStore.has(game.number))
+    .map((game) => (game.number < latest && !game.reading.finished ? { ...game, reading: { ...game.reading, finished: true } } : game));
   if (held !== null && games.length === 0) return held;
   const teams = held?.teams ?? read.teams;
   const winsOf = (team: string) => read.wins?.[read.teams.indexOf(team)] ?? held?.score[held.teams.indexOf(team)] ?? 0;

@@ -6,6 +6,7 @@ import { v, type Infer } from "convex/values";
 import { PLAYER_ROLES, type PlayerRole } from "../squads/squad";
 import { literals } from "../helpers";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
+import { championName } from "./champions";
 
 interface FeedParticipant {
   participantId: number;
@@ -152,7 +153,7 @@ function emptyReading(window: LiveWindow): LiveReading {
       const role = FEED_ROLES[p.role];
       if (role === undefined) throw new Error(`Unknown live feed role "${p.role}".`);
       return {
-        participantId: p.participantId, esportsPlayerId: p.esportsPlayerId, name: p.summonerName, champion: p.championId,
+        participantId: p.participantId, esportsPlayerId: p.esportsPlayerId, name: p.summonerName, champion: championName(p.championId),
         teamId: team.esportsTeamId, role, kills: 0, deaths: 0, assists: 0, totalGold: 0, goldAt: null, firstBlood: false, killTimes: [],
       };
     }),

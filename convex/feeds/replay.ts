@@ -11,7 +11,8 @@ import { zoneYear } from "../../shared/zone";
 import { teamCodesOf } from "../world/teams";
 import { liveRow, startWatching } from "./live";
 import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveWindow";
-import { gameByOeId, storedOeGame } from "./load";
+import { gameByOeId } from "./load";
+import { storedOeGame } from "./storedRows";
 import { num, sides, type OeGame, type OePlayerGame, type OeTeamGame } from "./oraclesElixir";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 

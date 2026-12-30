@@ -61,6 +61,13 @@ describe("a series read from the feed", () => {
     expect(faker(over)).toMatchObject({ points: 3, games: [{ won: true }] });
   });
 
+  test("a game whose feed died is over once a later one is read: the later one is live, the dead one's points stand", () => {
+    const now = week([], [game("x1", "finished", reading(2, true)), game("x2", "down", reading(9, false)), game("x3", "polling", reading(4, false))], [listed({ wins: [1, 1] })]);
+    expect(now.series[0]).toMatchObject({ score: [1, 1], state: "live", live: { game: 3, down: false } });
+    expect(faker(now)).toMatchObject({ points: 13, games: [{ game: 1, counted: false }, { game: 2, counted: true, won: null }, { game: 3, counted: true, live: true }] });
+    expect(faker(now)!.games.filter((one) => one.live).map((one) => one.game)).toEqual([3]);
+  });
+
   test("a game an admin pasted in is its two teams' series, its games in the order they started", () => {
     const pasted = week([], [game("p2", "polling", reading(1, false, T0 + MS_PER_HOUR)), game("p1", "finished", reading(5, true))]);
     expect(pasted.series).toMatchObject([{ teams: ["GEN", "T1"], state: "live", live: { game: 2 } }]);
@@ -138,6 +145,20 @@ describe("series with no game read", () => {
     const all = week([], [], [listed({ id: "a", startsAt: later }), listed({ id: "b", startsAt: later, teams: ["DK", null] }), listed({ id: "c", over: true, wins: [2, 1] })]);
     expect(all.toCome).toEqual([{ id: "a", startsAt: later, teams: ["GEN", "T1"], bestOf: 3 }]);
     expect(all.series).toMatchObject([{ id: "c", score: [2, 1], state: "notFinal", picks: [] }]);
+  });
+
+  test("one over with no score, stopped on hours or called off on the day, is still to play, never a played 0-0 (#1217)", () => {
+    const at = (id: string, hours: number, wins?: number[]) => listed({ id, startsAt: T0 + hours * MS_PER_HOUR, over: true, wins });
+    const all = week([], [], [at("level", 0, [0, 0]), at("halfway", 0.5, [1, 1]), at("unsaid", 1), at("played", 1.5, [2, 1])]);
+    expect(all.series).toMatchObject([{ id: "played", score: [2, 1], state: "notFinal" }]);
+    expect(all.toCome.map(({ id }) => id)).toEqual(["level", "halfway", "unsaid"]);
+  });
+
+  test("a stored series halted at 1-0 and listed over with no score days on is neither added nor still to come (#1217)", () => {
+    const halted = { ...stored(["T1"], [7]), final: false };
+    const all = week([halted], [], [listed({ startsAt: T0 + 2 * MS_PER_DAY, over: true, wins: undefined })]);
+    expect(all.series).toMatchObject([{ id: "s1" }]);
+    expect(all.toCome).toEqual([]);
   });
 });
 

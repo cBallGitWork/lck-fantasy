@@ -49,11 +49,12 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   // once: the kept invite is every region's, so not on every signed-in load. A new split's team still to pick keeps the squad started for it.
   const keptChecked = useRef(false);
   const week = useQuery(api.squads.weekStore.myWeek, backFromSignIn && hasTeam === true ? REGION_SEASON : "skip");
+  const now = useClock(week?.simNow ?? null);
   useEffect(() => {
     if (keptChecked.current || week === undefined) return;
     keptChecked.current = true;
-    if (!(week && needsNewTeam(week))) forgetKept();
-  }, [week]);
+    if (!(week && needsNewTeam(week, now()))) forgetKept();
+  }, [week, now]);
   const signIn = async (provider: string) => {
     keepTried(tabStorage(), provider);
     await actions.signIn(provider, { redirectTo: here() });

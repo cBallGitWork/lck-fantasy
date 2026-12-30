@@ -24,13 +24,15 @@ not endorse or sponsor this project. Player photos are the LCK's.
 - Your favourite team and country can't be changed after your first deadline.
 
 **Points.** Points come from the series' own data. Live points are provisional, and a series is
-final about three hours after it ends. We correct mistakes when we find them, and ranks follow.
+final about three hours after it ends, or once the final stats are in, which can be the next
+day. We correct mistakes when we find them, and ranks follow.
 
 **The rules.** Prices, points and buffs are set for each competition and are on the Help page.
 We may change them between competitions, and say so before we do.
 
-**The beta.** Split 1 of 2027 is a test. Things may break or change, and the game is offered
-as it is, with no promise that it will always be available.
+**The beta.** January 2027's two closed tests, the LEC's Winter split and the LCK Cup, are
+tests. Their teams, leagues and ranks are cleared before the spring launch. Things may break or
+change, and the game is offered as it is, with no promise that it will always be available.
 
 **Ending.** You can delete your account at any time in Settings. We may close an account that
 cheats, abuses others or breaks these terms.

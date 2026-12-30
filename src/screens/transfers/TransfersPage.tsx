@@ -239,8 +239,9 @@ export function TransfersPage(props: TransfersPageProps) {
     setConfirmsOpen(true);
     setLeadTo({ id: CONFIRMED_ID });
   };
+  /** A buff gone through is the next step: the just-confirmed block goes with it; a refused one leaves it. */
   const playBuff = async (name: string) => {
-    await send(props.onPlayBuff?.(name) ?? DONE);
+    if (await send(props.onPlayBuff?.(name) ?? DONE)) setJust(null);
     setAsking(null);
   };
   /** Not past the deadline: next week starts clean. */

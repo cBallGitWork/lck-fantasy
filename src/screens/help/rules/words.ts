@@ -2,7 +2,7 @@
 // Rules (spec/12, Help).
 import { BUFFS, captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { SALE_UNIT, sellingPrice } from "../../../../convex/squads/budget";
-import { formatWon, MINUS, plural, signed } from "../../../parts";
+import { formatWon, MINUS, plural, signed, TAG_WORD } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
 import { REGION } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
@@ -100,6 +100,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             facts: [
               ["Before a split starts", "Free and unlimited"],
+              ["Joining mid-split", `Free and unlimited until your first deadline, then ${plural(FREE_PER_WEEK, "free transfer")} the week after`],
               ["Its second week", plural(FREE_AFTER_UNLIMITED, "free transfer")],
               ["Every week after", `${plural(FREE_PER_WEEK, "free transfer")}; unused ones carry over, up to ${BANK_CAP}`],
               ["Each extra transfer", `${MINUS}${HIT_POINTS} points off that week's score`],
@@ -194,7 +195,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "live",
         title: "Live and final points",
-        blocks: [{ list: ["Points go up live while a game is played, for the things the live feed shows: kills, deaths, assists, gold and more. They're marked Live until confirmed.", "A series' points are final about 3 hours after it ends, and the league tables move then.", "If the live feed is down, there are no live points, but final points still arrive."] }],
+        blocks: [{ list: ["Points go up live while a game is played, for the things the live feed shows: kills, deaths, assists, gold and more. They're marked Live until confirmed.", `A series' points are final about 3 hours after it ends, or once the final stats are in, which can be the next day. Until then they read ${TAG_WORD.notFinal}. The league tables move once they're final.`, "If the live feed is down, there are no live points, but final points still arrive."] }],
       },
     ],
   },
@@ -204,7 +205,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "leagues",
         title: "Leagues you're in",
-        blocks: [{ list: [`When you join, you're put in three leagues: Overall, which is everyone; one for the country you picked when you signed up; and one for fans of your favourite ${REGION.name} team.`, "You can change your favourite team or country until your first week's deadline."] }],
+        blocks: [{ list: [`When you join, you're put in three leagues: Overall, which is everyone; one for the country you picked when you signed up; and one for fans of your favourite ${REGION.name} team.`, `You can change your favourite team until your ${REGION.name} team's first deadline. Your country is one for both regions, and locks at your first deadline in either.`] }],
       },
       {
         id: "tables",
@@ -244,7 +245,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Your place in Overall is shown as a League of Legends tier, from Iron at the bottom to Challenger at the top. Only Overall has tiers.",
-              "Everyone is Unranked until the first week's points are final. After that, your tier can change whenever a series is confirmed.",
+              "You're Unranked until your first week's points are final: Week 1, or your own first week if you join late. After that, your tier can change whenever a series is confirmed.",
               "Iron to Diamond each have four divisions, IV up to I, and I is the best, as in League.",
             ],
           },

@@ -27,6 +27,7 @@ export function PlayerCardPage({
   id = playerId(card.name),
   openedFrom,
   initialMark = MARK_AT_PICK_TEAM,
+  second = false,
   account = SIGNED_IN,
   mine = inMadeUpSquad(id),
   starter = true,
@@ -42,6 +43,8 @@ export function PlayerCardPage({
   openedFrom?: CardFrom;
   /** The armband as the card opens; null for a player who isn't your Captain. */
   initialMark?: CardMark | null;
+  /** Double Captain's second Captain, as the armband saved him (spec/04). */
+  second?: boolean;
   /** The top bar's team name; null signed out. */
   account?: string | null;
   /** In the manager's nine. */
@@ -65,6 +68,7 @@ export function PlayerCardPage({
       ? {
           starter,
           mark: initialMark ?? undefined,
+          second,
           onMark: () => void navigate({ href: goes.captain }),
           onSwap: () => void navigate({ href: goes.swap }),
           onTransferOut: () => void navigate({ href: goes.transferOut }),

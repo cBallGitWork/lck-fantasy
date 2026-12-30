@@ -191,6 +191,17 @@ describe("sending (spec/14, Cheers and jeers)", () => {
     expect((await profile(jun)).list.map((one) => one.text)).toEqual(["TOP OF Pub. YOUR MINI-LEAGUE RIVALS ARE GUTTED."]);
   });
 
+  test("a cheer naming a league its maker then deletes still shows, by the name an admin gave it (#1334)", async () => {
+    const { t, jun, minji, send, cheersOf } = await world();
+    await send("Minji", jun, "c06", "cheer");
+    const office = (await t.run((ctx) => ctx.db.query("leagues").collect())).find((league) => league.kind === "private")!;
+    await asAdmin(t).mutation(api.admin.teamNames.renameLeague, { league: office._id, name: "Pub" });
+    await signedInAs(t, "Jun").mutation(api.leagues.page.deleteLeague, { ...LCK, league: office._id });
+    const shown = ["TOP OF Pub. YOUR MINI-LEAGUE RIVALS ARE GUTTED."];
+    expect((await cheersOf("Jun"))!.received.map((one) => one.text)).toEqual(shown);
+    expect((await t.query(api.profile.page.weekCheers, { ...LCK, manager: jun, gameweek: 2 })).list.map((one) => one.text)).toEqual(shown);
+  });
+
   test("a cheer naming a team, stored before it kept its names, isn't shown, and it is logged (#1228)", async () => {
     const { t, season, jun, minji, cheersOf } = await world();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

@@ -147,13 +147,15 @@ export function unplayed(listed: readonly ListedInWeek[], stored: readonly { tea
 /** The latest game 1 start the league page kept for `teams`' series (`playedFrom`, #1270) in the week before `before`,
  *  else undefined: a later game of a halted series counts in that week, with no game 1 stored yet (#1271). */
 export async function keptGameOne(ctx: QueryCtx, league: string, teams: readonly [Id<"teams">, Id<"teams">], before: number): Promise<number | undefined> {
+  // A data gap below leaves the game judged by its own start, so it says so rather than pass unseen (PHILOSOPHY).
+  const gap = (what: string) => (console.warn(`A later game at ${new Date(before).toISOString()} has ${what}, so it is frozen by its own week, not game 1's.`), undefined);
   const zone = (await competitionByName(ctx, league))?.timeZone;
-  if (zone === undefined) return undefined;
+  if (zone === undefined) return gap(`no competition ${league}`);
   const found = await findSeason(ctx, league, zoneYear(before, zone));
-  if (found === null) return undefined;
+  if (found === null) return gap(`no ${league} season`);
   const codes = await teamCodesOf(ctx, league);
   const [one, other] = teams.map((team) => codes.get(team));
-  if (one === undefined || other === undefined) return undefined;
+  if (one === undefined || other === undefined) return gap(`a team with no ${league} code`);
   const pair = pairKey([one, other]);
   const rows = await ctx.db
     .query("scheduledSeries")

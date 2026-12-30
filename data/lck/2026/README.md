@@ -30,8 +30,9 @@ CONVEX_DEPLOY_KEY='prod:perfect-otter-50|...' npm run sim:load -- perfect-otter-
 `scripts/load-sim.mjs` runs the steps `convex/admin/simLoad.ts` lists: the season, the rows a match day at a time
 through `convex/feeds/load.ts`'s `loadOracleElixir`, every page through `loadLeaguepedia`, and the clock set just
 before gameweek 1's deadline. The deployment needs `FLOL_SIM=true`; load it after a Wipe on the
-admin's Sim page, then press Start there. `convex/admin/sim.test.ts` runs
-the same steps in memory, and after Play to end every series is final (#577).
+admin's Sim page, then press Start there. `convex/admin/sim2026.test.ts` runs
+the same steps in memory, and after Play to end every series is final (#577); its test managers' final points
+and ranks are saved in `tests/support/sim2026-final.json` (#388).
 
 - `sim-plan.json`: the sim's stages (Rounds 1-2 and Road to MSI in Split 1, Legend and Rise and the playoffs in
   Split 2; the Cup left out), each with its settings and the file's split and playoffs columns it reads from, the

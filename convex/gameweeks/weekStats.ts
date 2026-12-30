@@ -206,8 +206,8 @@ export type StatsPick = ListedPick & {
   form: number;
   /** The share of managers who held him at the last deadline, 0 to 1; null before the first. */
   owned: number | null;
-  /** His team in each gameweek played but not final yet, where he has moved since: `teamId` is his team in the
-   *  gameweek being picked for. */
+  /** His team in each gameweek played but not final yet, where he has moved since or, priced in it, has left
+   *  after it: `teamId` is his team in the gameweek being picked for. */
   playedFor?: { gameweek: number; team: string }[];
   /** His price in won in each gameweek played but not final yet, where it has moved since: `won` is his price in the
    *  gameweek being picked for. */
@@ -249,8 +249,10 @@ export const seasonStats = query({
       picks: picks.map((pick) => {
         const key = pickKey(pick);
         const playedFor = playing.flatMap(({ number, rows }) => {
-          const team = rows.get(key)?.team ?? pick.teamId;
-          return team === pick.teamId ? [] : [{ gameweek: number, team }];
+          // One who has left keeps the team a week still being played prices him on, so its series stay his (#1279).
+          const row = rows.get(key);
+          const team = row?.team ?? pick.teamId;
+          return team === pick.teamId && (pick.left !== true || row === undefined) ? [] : [{ gameweek: number, team }];
         });
         const pricedFor = playing.flatMap(({ number, rows }) => {
           const won = rows.get(key)?.won ?? pick.won;

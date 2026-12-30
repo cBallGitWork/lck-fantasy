@@ -31,6 +31,7 @@ export function ServerFollowing() {
       onAccept={asked(accept)}
       onDecline={asked(drop)}
       onUnfollow={asked(unfollow)}
+      onCancel={asked(unfollow)}
       onRemove={asked(drop)}
       onBlock={asked(block)}
       onUnblock={asked(unblock)}

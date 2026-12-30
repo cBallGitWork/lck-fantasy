@@ -41,6 +41,7 @@ export function dataOf(lists: MyFollowing, weeks: readonly FollowedGames[], chee
     cheers: (cheers?.received ?? []).map(({ id, kind, text, from }) => ({ id, kind, text, from: { id: from.entry, team: from.team } })),
     moreCheers: cheers?.more ?? false,
     following: managersOf(lists.following),
+    waiting: managersOf(lists.waiting),
     followers: managersOf(lists.followers),
     blocked: managersOf(lists.blocked),
     followCap: lists.followCap,

@@ -97,6 +97,7 @@ describe("Following on the server", () => {
 
   test("before the first deadline: the lists, and no feed", async () => {
     server.weeks = { latest: null };
+    server.cheers = null;
     const out = plain(await htmlAt("/following", { ...NO_SIGN_IN, signedIn: true, teamName: "Sam's Nine" }));
     expectInOrder(out, ["Following 2 of 50 ›", "Requests1", "No cheers or jeers this week"]);
     expect(out).not.toContain("Week");
@@ -123,6 +124,16 @@ describe("cheers and jeers on the server (spec/14)", () => {
     const out = plain(await htmlAt("/following", signedIn));
     expectInOrder(out, ["Cheers and jeers1", "Week 3", "Jeer EXPLAIN YOURSELF. Ella's Elders", "Week 3", "24 pts", "Cheer / Jeer ›", "Week 2", "24 pts"]);
     expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(1);
+  });
+
+  test("#1229: the strip over them is the cheers' own week, with nobody followed or only the week before in the feed", async () => {
+    const jeered = [{ id: "x" as Id<"cheers">, kind: "jeer" as const, text: "EXPLAIN YOURSELF.", from: DAN }];
+    server.lists = { ...LISTS, following: [] };
+    server.weeks = { latest: gameweek([]) };
+    server.cheers = cheers({ received: jeered });
+    expectInOrder(plain(await htmlAt("/following", signedIn)), ["Cheers and jeers1", "Week 3", "Jeer EXPLAIN YOURSELF. Dan's Den"]);
+    const data = dataOf(LISTS, [{ followed: gameweek([minjis()], { gameweek: 9 }), games: shown }], cheers({ gameweek: 10, received: jeered }), "UTC");
+    expect(data.week).toBe(10);
   });
 
   test("#1175: with more sent than the list holds, its head reads 100+; with 100 sent, a plain 100", async () => {

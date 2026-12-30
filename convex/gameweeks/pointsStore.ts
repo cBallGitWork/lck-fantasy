@@ -10,14 +10,14 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalQuery, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
-import { storedSeriesGames, type StoredPickSeries } from "../stats/storedSeries";
+import { resultOnceOver, storedSeriesGames, type StoredPickSeries } from "../stats/storedSeries";
 import type { Prices } from "../squads/budget";
 import { captainTakes, isLimitless, type PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, savedWeek, storedWeek, transfersAt } from "../squads/storedWeek";
 import { settledGameweekOf, settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
 import { pricedPickOf, requireSeasonById } from "../world/season";
-import { isFinalSeries, type PageResult } from "../world/series";
+import { hasResult, isFinalSeries, type PageResult } from "../world/series";
 import { splitHandles } from "../world/splitHandle";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, endOf, gameweekIn, gameweeksOf } from "./gameweek";
@@ -166,13 +166,13 @@ export async function everyPage<R extends Pick<PaginationResult<unknown>, "conti
 }
 
 /** Each pick's points in each series of a gameweek, by `pickKey`, scored by the table it ran under
- *  (spec/10): what price form reads (spec/02, Price moves). A pick with none played no series. */
+ *  (spec/10): what price form reads (spec/02, Price moves), a coach's win or loss once it `hasResult`. A pick with none played no series. */
 export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">, codes: ReadonlyMap<Id<"teams">, string>, gameweek: number): Promise<Map<string, number[]>> {
   const row = await settledGameweekOf(ctx, season, gameweek);
   const rules = scoringRulesOf(row.runsUnder.settings);
   const points = new Map<string, number[]>();
-  for (const { picks } of await seriesInGameweek(ctx, row, await gameweeksOf(ctx, season._id), codes)) {
-    for (const [key, played] of picks) addTo(points, key, pickSeriesPoints(played, rules).points);
+  for (const { row: stored, listed, picks } of await seriesInGameweek(ctx, row, await gameweeksOf(ctx, season._id), codes)) {
+    for (const [key, played] of picks) addTo(points, key, pickSeriesPoints(resultOnceOver(played, hasResult({ ...stored, listed }, row.state === "final")), rules).points);
   }
   return points;
 }

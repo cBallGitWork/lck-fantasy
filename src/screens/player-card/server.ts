@@ -1,6 +1,7 @@
 // The server's reads as the player card (#891): his own figures for any priced player, never another's card.
-// Pure, so it is tested without a deployment. The server keeps no past seasons, legal name, photo or the week's
-// transfers, so the card leaves them out.
+// Pure, so it is tested without a deployment. The server keeps no past seasons, legal name or photo, so the card
+// leaves them out.
+import type { Armband } from "../../../convex/squads/carry";
 import { pickKey, type Pick as SquadPick } from "../../../convex/squads/squad";
 import { NONE, sum } from "../../parts";
 import { rankedAmong } from "../../rift";
@@ -29,6 +30,13 @@ export function captainWeekOf(week: MyWeek, games: ShownWeek, figures: WeekFigur
   if (!mine?.captain || mine.by === undefined || mine.points === undefined) return undefined;
   return { by: mine.by, points: mine.points, average: figures?.captain ?? null };
 }
+
+/** Which armband the card's player wears in the team you pick next, by id in lower case: the Captain's C, or Double
+ *  Captain's second (spec/04, both wear C); neither for anyone else, or with no team. */
+export const armbandOf = (armband: Armband | undefined, id: string) => ({
+  captain: armband?.captain.toLowerCase() === id,
+  second: armband?.secondCaptain?.toLowerCase() === id,
+});
 
 /** This week's series of his team's, each game with its champion, K/D/A and points. */
 function thisWeekOf({ week, schedule, pick, zone }: CardReads, captain?: CaptainWeek): CardWeek {
@@ -69,7 +77,7 @@ function championsOf({ stored }: CardReads): ChampionRow[] | undefined {
 }
 
 export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCardData {
-  const { stats, schedule, pick, news, zone } = reads;
+  const { stats, schedule, pick, news, transfers, zone } = reads;
   const head = headOf(stats, pick);
   if (head.role === "coach") throw new Error(`${pickKey(pick)} is a coach, whose card is the coach card.`);
   const played = playedRowsOf({ ...reads, coach: false }, zone);
@@ -93,6 +101,7 @@ export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCar
     priceMove: head.moveM,
     ownedPct: head.ownedPct,
     ownedPlace: head.ownedPlace,
+    ...(transfers && { transfers }),
     past: played.slice(-STRIP),
     next: coming.slice(0, STRIP),
     thisWeek: thisWeekOf(reads, captain),

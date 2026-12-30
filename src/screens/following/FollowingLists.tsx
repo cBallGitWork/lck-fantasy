@@ -18,7 +18,7 @@ interface FollowingListsProps extends ListActions {
 }
 
 /** The Following page with its head's two lists and Block's confirm, each key passed on: `initialList` opens a list, `initialBlocking` Block's confirm on that follower. */
-export function FollowingLists({ data, account, onAccept, onDecline, onCheer = () => {}, onUnfollow, onRemove, onBlock, onUnblock, sheet, initialList = null, initialBlocking = null }: FollowingListsProps) {
+export function FollowingLists({ data, account, onAccept, onDecline, onCheer = () => {}, onUnfollow, onCancel, onRemove, onBlock, onUnblock, sheet, initialList = null, initialBlocking = null }: FollowingListsProps) {
   const [list, setList] = useState<ListKind | null>(initialList);
   const [blocking, setBlocking] = useState<string | null>(initialBlocking);
   const blocked = blocking && data.followers.find((m) => m.id === blocking);
@@ -27,7 +27,7 @@ export function FollowingLists({ data, account, onAccept, onDecline, onCheer = (
       <FollowingView data={data} account={account} onCheer={onCheer} onAccept={onAccept} onDecline={onDecline} onList={setList} />
       {sheet}
       {/* Block's confirm stands in the list's place while it asks; Back returns to the list. */}
-      {list && !blocked && <ListSheet kind={list} data={data} onUnfollow={onUnfollow} onRemove={onRemove} onBlock={setBlocking} onUnblock={onUnblock} onClose={() => setList(null)} />}
+      {list && !blocked && <ListSheet kind={list} data={data} onUnfollow={onUnfollow} onCancel={onCancel} onRemove={onRemove} onBlock={setBlocking} onUnblock={onUnblock} onClose={() => setList(null)} />}
       {blocked && (
         <BlockSheet
           follower={blocked}

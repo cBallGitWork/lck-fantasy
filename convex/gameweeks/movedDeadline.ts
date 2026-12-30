@@ -9,9 +9,10 @@ import { deadlinePassed, gameweeksOf } from "./gameweek";
 import { MS_PER_MINUTE } from "../../shared/time";
 import { weekStart, zoneDate } from "../../shared/zone";
 
-/** A series the schedule page moved: its id and its start before and after. */
+/** A series the schedule page moved: its id, the start it was first listed at, and its start before and after. */
 export interface MovedSeries {
   matchId: string;
+  listedAt: number;
   from: number;
   to: number;
 }
@@ -26,8 +27,9 @@ export interface SeriesStart {
 export type WeekCalendar = Pick<Doc<"competitions">, "timeZone" | "weekStartsOn">;
 
 /** Each gameweek whose deadline the moves change, with its new deadline, in the order they were changed.
- *  A series stays in its own week, the one the season file's deadlines (`movedFrom` once moved) put its
- *  old start in, but where it moves into another's window, so the week's points follow it (spec/10,
+ *  A series stays in its own week, the one the season file's deadlines (`movedFrom` once moved) put the
+ *  start it was first listed at in, one listed on a week's opening day before its deadline that week's as
+ *  `earlierFirsts` takes it, so one moved twice, or moved far and back, keeps its week (#1301), but where it moves into another's window, so the week's points follow it (spec/10,
  *  Gameweeks: a series counts in the gameweek it is played), and one moved back is its own week's again.
  *  One moved earlier than its week's deadline still opens that week while its new deadline falls after
  *  every series of the week before, those moved in the same read judged at their old start too, so a
@@ -51,25 +53,29 @@ export function movedDeadlines(
   const indexIn = (ends: readonly number[], startsAt: number) => ends.filter((deadline) => deadline <= startsAt).length - 1;
   /** The index of the week whose window holds `startsAt`, by the deadlines as they stand; -1 before the first. */
   const weekAt = (startsAt: number) => indexIn(deadlines.map(({ deadline }) => deadline), startsAt);
-  /** The index of the week the season file's deadlines put `startsAt` in: a moved series' own week. */
-  const ownWeekAt = (startsAt: number) => indexIn(fileDeadlines, startsAt);
-  /** The index of the later week a series moved from `from` is put back into, or -1: `to` is before that
-   *  week's deadline but in the calendar week it opens in, by the competition's own clock. */
-  const putBackTo = (from: number, to: number) => {
+  /** The index of the week the season file's deadlines put a first listed start in, or whose opening day
+   *  it is on: a moved series' own week. */
+  const ownWeekAt = (listedAt: number) => {
+    const day = zoneDate(listedAt, timeZone);
+    return fileDeadlines.filter((deadline) => deadline <= listedAt || openingDay(deadline, beforeMs, timeZone) === day).length - 1;
+  };
+  /** The index of the later week a series first listed at `listedAt` is put back into, or -1: `to` is
+   *  before that week's deadline but in the calendar week it opens in, by the competition's own clock. */
+  const putBackTo = (listedAt: number, to: number) => {
     const week = weekAt(to) + 1;
     const next = deadlines[week];
-    const own = ownWeekAt(from);
+    const own = ownWeekAt(listedAt);
     if (own < 0 || week <= own || next === undefined || weekStartsOn === undefined) return -1;
     return weekStart(to, timeZone, weekStartsOn) === weekStart(next.deadline + beforeMs, timeZone, weekStartsOn) ? week : -1;
   };
   const changed = new Map<number, number>();
-  for (const { matchId, from, to } of moves) {
+  for (const { matchId, listedAt, from, to } of moves) {
     const others = starts.filter((one) => one.matchId !== matchId);
     const startsIn = (week: number) => others.filter(({ startsAt }) => weekAt(startsAt) === week).map(({ startsAt }) => startsAt);
-    const was = ownWeekAt(from);
-    const into = putBackTo(from, to);
+    const was = ownWeekAt(listedAt);
+    const into = putBackTo(listedAt, to);
     // The rest of a night put back with it is judged with it, so the order of the moves makes no difference.
-    const putBackWith = new Set(moves.filter((one) => one.matchId !== matchId && into >= 0 && putBackTo(one.from, one.to) === into).map((one) => one.matchId));
+    const putBackWith = new Set(moves.filter((one) => one.matchId !== matchId && into >= 0 && putBackTo(one.listedAt, one.to) === into).map((one) => one.matchId));
     // The others moved in this read count at their old start too, so two series swapping slots move nothing.
     const oldStarts = moves.filter((one) => one.matchId !== matchId && !putBackWith.has(one.matchId)).map((one) => one.from);
     /** Whether `to`, its new deadline after the rest of the week before `week` but those put back with it, opens `week`. */
@@ -118,13 +124,16 @@ export function earlierFirsts(
 ): { number: number; deadline: number }[] {
   const beforeMs = minutesBefore * MS_PER_MINUTE;
   return gameweeks.flatMap(({ number, deadline }) => {
-    const opens = zoneDate(deadline + beforeMs, timeZone);
+    const opens = openingDay(deadline, beforeMs, timeZone);
     const first = Math.min(...starts.filter(({ startsAt }) => zoneDate(startsAt, timeZone) === opens).map(({ startsAt }) => startsAt));
     // Never before now, so a deadline already passed stays too.
     const earlier = Math.max(first - beforeMs, at);
     return earlier < deadline ? [{ number, deadline: earlier }] : [];
   });
 }
+
+/** The day a week with `deadline` opens, its first series `beforeMs` after it, by the competition's own clock. */
+const openingDay = (deadline: number, beforeMs: number, timeZone: string) => zoneDate(deadline + beforeMs, timeZone);
 
 /** The newly listed series' earlier deadlines stored on `gameweeks`. A season with no
  *  `deadlineMinutesBefore` keeps its deadlines. */

@@ -84,7 +84,7 @@ export const storeSchedule = internalMutation({
       const row = await seriesRow(ctx, matchId);
       if (row === null) {
         if (over || at >= startsAt + stopAfterMs) continue;
-        await ctx.db.insert("scheduledSeries", { season: season._id, matchId, teams: await ourTeams(listed), startsAt, wins, bestOf, games, state: "toCome", started: [] });
+        await ctx.db.insert("scheduledSeries", { season: season._id, matchId, teams: await ourTeams(listed), startsAt, listedAt: startsAt, wins, bestOf, games, state: "toCome", started: [] });
         await book(ctx, matchId, startsAt, startsAt + stopAfterMs);
         firstReads.push({ matchId, startsAt });
         continue;
@@ -103,7 +103,7 @@ export const storeSchedule = internalMutation({
         const teams = await ourTeams(listed);
         await ctx.db.patch(row._id, { teams, wins, bestOf, games, startsAt, state: "toCome", started: [] });
         await book(ctx, matchId, from, startsAt + stopAfterMs);
-        moves.push({ matchId, teams, from: row.startsAt, to: startsAt, played });
+        moves.push({ matchId, teams, listedAt: row.listedAt ?? row.startsAt, from: row.startsAt, to: startsAt, played });
         continue;
       }
       if (row.state === "stopped") continue;
@@ -111,7 +111,7 @@ export const storeSchedule = internalMutation({
       await ctx.db.patch(row._id, { teams, wins, bestOf, games, startsAt });
       if (moved) {
         await bookStop(ctx, matchId, startsAt + stopAfterMs);
-        moves.push({ matchId, teams, from: row.startsAt, to: startsAt, played });
+        moves.push({ matchId, teams, listedAt: row.listedAt ?? row.startsAt, from: row.startsAt, to: startsAt, played });
       }
       if (row.state === "reading") await watchGames(ctx, { ...row, games });
     }

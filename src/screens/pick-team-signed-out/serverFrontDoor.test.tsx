@@ -16,17 +16,17 @@ import type { FrontDoorProps } from "./FrontDoor";
 import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, isSigningUp, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, removeAt, stillListed, unpicked, type GuestPlayer } from "./pick";
-import { overAtToday, SAVE_REFUSED, WORDS } from "./words";
+import { overAtToday, SAVE_REFUSED, SHUT_LINE, WORDS } from "./words";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 
-const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, stats: null as unknown, hasTeam: undefined as boolean | undefined, plays: false as boolean | undefined, save: vi.fn(), saveSecond: vi.fn(), saveSplit: vi.fn() }));
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, shut: null as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, stats: null as unknown, hasTeam: undefined as boolean | undefined, plays: false as boolean | undefined, save: vi.fn(), saveSecond: vi.fn(), saveSplit: vi.fn() }));
 const MUTATIONS = { saveSplitTeam: () => server.saveSplit, saveSecondTeam: () => server.saveSecond };
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    const answers: Record<string, unknown> = { hasTeam: server.hasTeam, playsAnotherRegion: server.plays, betweenSplits: server.between, myWeek: server.week, weekSchedule: server.schedule, seasonStats: server.stats };
+    const answers: Record<string, unknown> = { hasTeam: server.hasTeam, playsAnotherRegion: server.plays, betweenSplits: server.between, signUpShut: server.shut, myWeek: server.week, weekSchedule: server.schedule, seasonStats: server.stats };
     const answer = Object.entries(answers).find(([read]) => name.endsWith(`:${read}`));
     return answer ? answer[1] : server.frontDoor;
   },
@@ -89,6 +89,7 @@ beforeEach(() => {
   server.plays = false;
   server.saveSecond.mockReset().mockResolvedValue(null);
   server.between = null;
+  server.shut = null;
   server.stats = null;
   server.week = WEEK;
   server.saveSplit.mockReset().mockResolvedValue({ bank: 0, captain: "Faker" });
@@ -181,6 +182,19 @@ describe("between the splits", () => {
     const out = plain(open().markup);
     expectInOrder(out, ["Sign-up is shut", `Picking opens ${momentIn(OPENS, browserZone(), { date: true, dayName: false })}`]);
     expect(out).not.toMatch(/Auto-fill|Save team|before the next season/);
+  });
+
+  // #1224: a three-split season with only split 1 stored, its last deadline passed and that week not final, so no break yet.
+  test("with every stored deadline passed and more weeks to come, sign-up is shut till they are out, not till next season", () => {
+    server.frontDoor = null;
+    server.shut = "weeks";
+    const out = plain(open().markup);
+    expectInOrder(out, ["Sign-up is shut", SHUT_LINE.weeks]);
+    expect(out).not.toMatch(/next season|Auto-fill|Save team/);
+    server.shut = "season";
+    expectInOrder(plain(open().markup), ["Sign-up is shut", SHUT_LINE.season]);
+    server.shut = undefined;
+    expect(open().markup).toContain(`aria-label="${WORDS.loading}"`);
   });
 
   // #1212: the page left open as picking opens, its reads all from before then, turns by its own clock, not on a reload.

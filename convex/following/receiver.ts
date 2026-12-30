@@ -103,7 +103,7 @@ async function weekOf(ctx: QueryCtx, { season, competition }: FoundSeason, gamew
   }
 }
 
-/** The private leagues both are in where `entry` is first or last on the table after `gameweek`, by name. */
+/** The private leagues both are in where `entry` is first or last on the table after `gameweek`. */
 export async function sharedPlaces(ctx: QueryCtx, sender: Doc<"entries">, entry: Doc<"entries">, gameweek: number): Promise<LeagueStanding> {
   const theirs = new Set<Id<"leagues">>((await membershipsOf(ctx, entry._id)).map((row) => row.league));
   const shared = (await membershipsOf(ctx, sender._id)).filter((row) => theirs.has(row.league));
@@ -113,8 +113,9 @@ export async function sharedPlaces(ctx: QueryCtx, sender: Doc<"entries">, entry:
     const built = await builtTable(ctx, league._id, SEASON_TAB);
     const place = built === null ? null : await placeAfter(ctx, built, entry._id, gameweek);
     if (place === null || place.size < 2) continue;
-    if (place.rank === 1) places.topOf.push(league.name);
-    if (place.rank === place.size) places.bottomOf.push(league.name);
+    const named = { id: league._id, name: league.name };
+    if (place.rank === 1) places.topOf.push(named);
+    if (place.rank === place.size) places.bottomOf.push(named);
   }
   return places;
 }

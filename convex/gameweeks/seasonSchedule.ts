@@ -141,9 +141,12 @@ export async function shownPick(ctx: QueryCtx, names: { competition: string; yea
 /** `academy` marks an academy player (spec/02); `nationality` an LEC player's, for his flag (`shownPick`). */
 export type RosterPick = Pick & { won: number; name: string; nationality?: string; academy?: true };
 
+/** The gameweek `pricedRoster` prices: the open one, or the last once every deadline has passed. */
+export const rosterGameweek = <T extends Doc<"gameweeks">>(gameweeks: readonly T[], at: number): T | undefined => openGameweek(gameweeks, at) ?? gameweeks.at(-1);
+
 /** Everyone in the game at the open gameweek's prices, or the last's once every deadline has passed, and which it is. */
 export async function pricedRoster(ctx: QueryCtx, names: { competition: string; year: number }, season: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number): Promise<{ gameweek: number; picks: RosterPick[] }> {
-  const gameweek = openGameweek(gameweeks, at) ?? gameweeks.at(-1);
+  const gameweek = rosterGameweek(gameweeks, at);
   if (gameweek === undefined) return { gameweek: 0, picks: [] };
   const { prices, roster, academy } = await marketAt(ctx, season, gameweek.number);
   const picks = await Promise.all(

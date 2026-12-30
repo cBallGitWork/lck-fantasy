@@ -67,8 +67,12 @@ async function teamData(ctx: QueryCtx, entry: Doc<"entries">) {
     ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
     ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
   ]);
+  const pickWeeks = byWeek(picks);
   const limitlessWeeks = byWeek(limitless);
   const buffWeeks = byWeek(buffs);
+  // A week can hold a Limitless squad or a buff with no saved squad (Limitless writes limitlessPicks alone), so every
+  // week any of the three holds is a squad's week.
+  const squadWeeks = [...new Set([...pickWeeks.keys(), ...limitlessWeeks.keys(), ...buffWeeks.keys()])].sort((a, b) => a - b);
   const leagues = await Promise.all((await membershipsOf(ctx, entry._id)).map((row) => leagueOf(ctx, row)));
   return {
     team: {
@@ -79,10 +83,10 @@ async function teamData(ctx: QueryCtx, entry: Doc<"entries">) {
       bank: entry.bank,
       weeks: weeks.map(({ gameweek, points, hitPoints, state }) => ({ gameweek, points, hitPoints, state })),
     },
-    squads: [...byWeek(picks)].map(([gameweek, squad]) => ({
+    squads: squadWeeks.map((gameweek) => ({
       ...where,
       gameweek,
-      picks: squad.map(pickOf),
+      ...(pickWeeks.has(gameweek) && { picks: pickWeeks.get(gameweek)!.map(pickOf) }),
       ...(limitlessWeeks.has(gameweek) && { limitlessPicks: limitlessWeeks.get(gameweek)!.map(pickOf) }),
       buffs: (buffWeeks.get(gameweek) ?? []).map((play) => play.buff),
     })),

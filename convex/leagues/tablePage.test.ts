@@ -221,8 +221,9 @@ describe("a table of thousands loads, Convex's limits on (#762)", () => {
     await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.pub });
     const places = (sender: number, receiver: number) =>
       t.run(async (ctx) => sharedPlaces(ctx, (await ctx.db.get(entries[sender]!))!, (await ctx.db.get(entries[receiver]!))!, 1));
-    expect(await places(1_000, 0)).toEqual({ topOf: ["Everyone's League"], bottomOf: [] });
-    expect(await places(0, 1_999)).toEqual({ topOf: [], bottomOf: ["Everyone's League"] });
+    const named = { id: leagues.pub, name: "Everyone's League" };
+    expect(await places(1_000, 0)).toEqual({ topOf: [named], bottomOf: [] });
+    expect(await places(0, 1_999)).toEqual({ topOf: [], bottomOf: [named] });
     expect(await places(0, 1_000)).toEqual({ topOf: [], bottomOf: [] });
   });
 

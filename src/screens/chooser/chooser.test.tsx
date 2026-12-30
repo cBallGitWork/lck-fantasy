@@ -68,6 +68,13 @@ test("a signed-in manager skips the chooser and goes on to the region they last 
   expect(await site.htmlAt("/", signedIn)).not.toContain("chooser__half");
 });
 
+test("#1242: back from a log-in here, the manager waits on Loading until the kept guest squads are dropped", async () => {
+  const site = await siteAt("/");
+  const out = await site.htmlAt("/", { ...site.NO_SIGN_IN, signedIn: true, backFromSignIn: true, droppingKept: true });
+  expect(out).toContain('class="state-loading"');
+  expect(out).not.toContain("chooser__half");
+});
+
 test("the region a manager lands on: the one they last played where they have a team, else the first with their team, else the site's first", async () => {
   const { landingRegion, keptRegion, VIEW_KEYS } = await siteAt("/");
   expect(landingRegion("lec", ["lck", "lec"])).toBe("lec");

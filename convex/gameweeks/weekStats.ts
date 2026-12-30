@@ -14,7 +14,8 @@ import { gameweeksOf, splitStart } from "./gameweek";
 import { linePointsOf } from "./linePoints";
 import { storedWeekSeries } from "./pointsStore";
 import { leftPicks, type ListedPick } from "./leftPicks";
-import { pricedRoster } from "./seasonSchedule";
+import { pricedRoster, rosterGameweek } from "./seasonSchedule";
+import { keyNow, renamedKeysAt } from "../world/splitHandle";
 import type { PickStats, SeriesPoint } from "./weekStatsTable";
 import { pickSeriesPoints, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
 
@@ -182,10 +183,16 @@ export const seasonSeries = query({
   handler: async (ctx, { competition, year, key }): Promise<PickSeriesPoints[] | null> => {
     const found = await findSeason(ctx, competition, year);
     if (found === null) return null;
-    const rows = await ctx.db.query("seriesPoints").withIndex("by_pick", (q) => q.eq("season", found.season._id).eq("key", key)).collect();
-    const prices = (await priceRowsOf(ctx, found.season._id)).filter((row) => pricedPickKey(row) === key);
-    return rows.map(({ gameweek, series, startedAt, opponent, started, champions, points, gamePoints, gamesWon, kda }) => ({
-      gameweek, series, startedAt, opponent, started, champions, points, won: pricesFor(prices, gameweek).get(key) ?? null,
+    const season = found.season._id;
+    const gameweeks = await gameweeksOf(ctx, season);
+    const renamed = await renamedKeysAt(ctx, season, gameweeks, rosterGameweek(gameweeks, await now(ctx))?.number ?? 0);
+    // A renamed player's series under his old handle are his too (#1241).
+    const keys = new Set([key, ...[...renamed].flatMap(([old, current]) => (current === key ? [old] : []))]);
+    const held = await Promise.all([...keys].map((one) => ctx.db.query("seriesPoints").withIndex("by_pick", (q) => q.eq("season", season).eq("key", one)).collect()));
+    const rows = held.flat().sort((a, b) => a.startedAt - b.startedAt);
+    const prices = (await priceRowsOf(ctx, season)).filter((row) => keys.has(pricedPickKey(row)));
+    return rows.map(({ key: heldAs, gameweek, series, startedAt, opponent, started, champions, points, gamePoints, gamesWon, kda }) => ({
+      gameweek, series, startedAt, opponent, started, champions, points, won: pricesFor(prices, gameweek).get(heldAs) ?? null,
       ...(gamePoints !== undefined && { gamePoints }), ...(gamesWon !== undefined && { gamesWon }), ...(kda !== undefined && { kda }),
     }));
   },
@@ -222,7 +229,12 @@ export const seasonStats = query({
     const { season } = found;
     const gameweeks = await gameweeksOf(ctx, season._id);
     const { gameweek, picks: onSale } = await pricedRoster(ctx, args, season._id, gameweeks, await now(ctx));
-    const rows = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season._id)).collect();
+    // A renamed player's weeks under his old handle read as the name he is on sale by now (#1241).
+    const renamed = await renamedKeysAt(ctx, season._id, gameweeks, gameweek);
+    const rows = (await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season._id)).collect()).map((row) => ({
+      ...row,
+      picks: row.picks.map((pick) => ({ ...pick, key: keyNow(renamed, pick.key) })),
+    }));
     const ownedOf = ownedShares(rows.at(-1));
     const prices = await priceRowsOf(ctx, season._id);
     const picks: ListedPick[] = [...onSale, ...(await leftPicks(ctx, args, season._id, onSale, rows, prices, gameweek))];

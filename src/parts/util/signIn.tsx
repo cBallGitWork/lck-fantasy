@@ -15,8 +15,9 @@ export interface SignIn {
   /** The signed-in manager's team name, for every page's top bar; null until read, or with no team. Left out
    *  without Convex, where a page names its made-up team. */
   teamName?: string | null;
-  /** The signed-in account has no team in any region; left out until read, signed out and without Convex. True opens
-   *  the top bar's Settings key, as there is no team name to carry the account menu (#1170). */
+  /** The signed-in account has no team in this region, whatever it has in another; left out until read, signed out
+   *  and without Convex. True opens the top bar's Settings key, as there is no team name to carry the account menu
+   *  (spec/16; #1170, #1243). */
   noTeam?: boolean;
   /** The signed-in account is an admin, so the top bar links to the admin section; left out until read. */
   admin?: boolean;
@@ -27,6 +28,8 @@ export interface SignIn {
   forgetUnfinished?: () => void;
   /** This page load came back from a provider signed in, so a save kept for the log-in may go through; left out where it didn't. */
   backFromSignIn?: boolean;
+  /** Back from a sign-in, every region's kept guest squad is still being checked, so the chooser waits before going on; left out where it isn't. */
+  droppingKept?: boolean;
   /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. */
   signIn: (provider: string) => Promise<void>;
   /** Rejects when it fails, for the screen to say. */

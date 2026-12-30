@@ -19,6 +19,7 @@ import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { academyOf, onSaleRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
 import { moveSettingsOut } from "../world/gameweekSettings";
+import { keyNow, renamedKeysAt } from "../world/splitHandle";
 import { teamCodesOf } from "../world/teams";
 import { deadlineArgs, demandArg, demandOf, type Deadline, type Demand } from "./priceDemand";
 import { nextPrices, type PriceWeek } from "./prices";
@@ -136,7 +137,7 @@ async function moveAt(ctx: ActionCtx, deadline: Deadline, next: Infer<typeof nex
 }
 
 /** The picks a deadline moves and how many weeks their form reads; null at one that moves none. */
-type MoveNeeds = { moves: { keys: string[]; formWeeks: number } | null };
+type MoveNeeds = { moves: { keys: string[]; formWeeks: number; renamed: [string, string][] } | null };
 
 /** What the move at a deadline needs read; null when it has run already. */
 export const moveNeeds = internalQuery({
@@ -145,7 +146,9 @@ export const moveNeeds = internalQuery({
     const start = await moveStart(ctx, deadline);
     if (start === null) return null;
     const { market } = start;
-    return { moves: market && { keys: [...market.rows.keys()], formWeeks: market.season.settings.prices.formWeeks } };
+    if (market === null) return { moves: null };
+    const renamed = await renamedKeysAt(ctx, deadline.season, await gameweeksOf(ctx, deadline.season), deadline.gameweek);
+    return { moves: { keys: [...market.rows.keys()], formWeeks: market.season.settings.prices.formWeeks, renamed: [...renamed] } };
   },
 });
 
@@ -221,12 +224,13 @@ async function storePrices(ctx: MutationCtx, gameweek: number, { season, rows, p
 }
 
 /** Each of `keys`' form, read from the week before `gameweek` back until each has his last
- *  `formWeeks` or the season's first. */
-async function formOf(ctx: ActionCtx, { season, gameweek }: Deadline, { keys, formWeeks }: NonNullable<MoveNeeds["moves"]>): Promise<Form> {
+ *  `formWeeks` or the season's first; a renamed player's weeks under his old handle are his (`renamed`, #1241). */
+async function formOf(ctx: ActionCtx, { season, gameweek }: Deadline, { keys, formWeeks, renamed }: NonNullable<MoveNeeds["moves"]>): Promise<Form> {
   const form = new Map(keys.map((key) => [key, { key, weekSeriesPoints: [] as number[][], playedLastWeek: false }]));
+  const renamedTo = new Map(renamed);
   for (let week = gameweek - 1; week >= 1; week--) {
     for (const { key, series } of await ctx.runQuery(internal.squads.priceMoveStore.weekForm, { season, gameweek: week })) {
-      const pick = form.get(key);
+      const pick = form.get(keyNow(renamedTo, key));
       if (pick === undefined) continue;
       if (pick.weekSeriesPoints.length < formWeeks) pick.weekSeriesPoints.unshift(series);
       if (week === gameweek - 1) pick.playedLastWeek = true;

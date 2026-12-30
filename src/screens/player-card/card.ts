@@ -91,6 +91,8 @@ export interface CardActions {
   /** In the starting five: only a starter can be Captain (spec/04), so a bench player's card has no Captain key. */
   starter: boolean;
   mark: CardMark;
+  /** Double Captain's second Captain: he wears C too (spec/04), and Make Captain swaps the two (spec/06). */
+  second?: boolean;
   onMark: (mark: Mark) => void;
   onSwap: () => void;
   onTransferOut: () => void;

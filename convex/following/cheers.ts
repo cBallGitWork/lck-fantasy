@@ -1,7 +1,7 @@
 // Cheers (spec/14-following.md, Cheers and jeers): a manager sends a cheer or jeer to anyone they
 // follow, one per manager followed per gameweek, and it parks on the receiver's profile for the
 // gameweek with the sender's name.
-import { linesThatFit, type LineSettings, type Receiver } from "./fit";
+import { fillLine, linesThatFit, namedLeague, NAMES_FILLED_ON_READ, type LineSettings, type NamedLeague, type Receiver } from "./fit";
 import { followedBy, type Follows } from "./follows";
 import type { CheerKind, CheerLine } from "./lines";
 import { refuse, refuseFirst } from "../refusal";
@@ -13,8 +13,10 @@ export interface Cheer {
   to: string;
   gameweek: number;
   lineId: string;
-  /** The line as filled in when sent, so it reads the same all week. */
+  /** The line as filled in when sent, so it reads the same all week, but for the names filled in when read (`fillNames`). */
   text: string;
+  /** The private league its line names, filled in when read. */
+  league: NamedLeague["id"] | undefined;
 }
 
 export type CheerProblem =
@@ -52,5 +54,6 @@ export function cheerToSend(
   const fitting = linesThatFit(lines, send.kind, receiver, settings).find((one) => one.line.id === send.lineId);
   if (!fitting) throw refuse<CheerProblem>({ rule: "lineDoesNotFit", lineId: send.lineId });
   const { from, to, kind, lineId, gameweek } = send;
-  return { kind, from, to, gameweek, lineId, text: fitting.text };
+  const text = fillLine(fitting.line, receiver, settings, NAMES_FILLED_ON_READ)!;
+  return { kind, from, to, gameweek, lineId, text, league: namedLeague(fitting.line, receiver)?.id };
 }

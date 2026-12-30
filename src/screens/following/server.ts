@@ -35,12 +35,14 @@ export function dataOf(lists: MyFollowing, weeks: readonly FollowedGames[], chee
   const scored = weeks.map((week) => feedWeek(week, cheers !== null && cheers.open && cheers.gameweek === week.followed.gameweek, zone));
   const feed = scored.map(({ week }) => week);
   return {
-    week: weeks[0]?.followed.gameweek,
+    // The cheers' own week, as a feed week drops out when nobody you follow has a team in it (#1229).
+    week: cheers?.gameweek ?? weeks[0]?.followed.gameweek,
     feed: feed.filter(({ items }) => items.length > 0),
     requests: managersOf(lists.requests),
     cheers: (cheers?.received ?? []).map(({ id, kind, text, from }) => ({ id, kind, text, from: { id: from.entry, team: from.team } })),
     moreCheers: cheers?.more ?? false,
     following: managersOf(lists.following),
+    waiting: managersOf(lists.waiting),
     followers: managersOf(lists.followers),
     blocked: managersOf(lists.blocked),
     followCap: lists.followCap,

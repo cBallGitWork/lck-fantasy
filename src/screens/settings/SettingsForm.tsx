@@ -60,6 +60,7 @@ export function Settings({
   otherTeam,
   signingOut: signingOutAtStart = false,
   noTeam = false,
+  elsewhere,
   onSave = savedHereOnly,
   onSignOut = notConnected("Sign out"),
   onDeleteAccount = notConnected("Delete account"),
@@ -90,9 +91,12 @@ export function Settings({
   otherTeam?: string;
   /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
   signingOut?: boolean;
-  /** Signed in with no team: the Account part alone, with no tabs, no save bar and nothing to download, and a Delete
-   *  sheet listing the sign-in alone (Craig, 29 Dec 2026, #1170). */
+  /** Signed in with no team here: the Account part alone, with no tabs and no save bar; with no team anywhere, nothing
+   *  to download and a Delete sheet listing the sign-in alone (Craig, 29 Dec 2026, #1170). */
   noTeam?: boolean;
+  /** With `noTeam`, the account's teams in other regions: Download my data shows, and the Delete sheet names them
+   *  and lists `deleteRows`, as Delete account erases them too (#1243). */
+  elsewhere?: readonly string[];
   /** Saved, or the line saying why not. */
   onSave?: (values: SettingsValues) => Promise<SaveOutcome>;
   /** Rejects when it fails: the page then says so and keeps what isn't saved. */
@@ -125,6 +129,8 @@ export function Settings({
   const saving = useRef(false);
   const changed = changedFields(saved, draft);
   const unsaved = changed.length > 0;
+  /** No team anywhere: nothing to download, and the sign-in alone to delete. */
+  const nothing = noTeam && elsewhere === undefined;
   const download = async () => {
     try {
       saveJson(dataOf === undefined ? { settings: saved, account } : await dataOf());
@@ -194,7 +200,7 @@ export function Settings({
         zones={zones}
         countries={countries}
         onSignOut={unsaved ? () => setSigningOut(true) : () => void signOut()}
-        {...(!noTeam && { onDownload: () => void download() })}
+        {...(!nothing && { onDownload: () => void download() })}
         onDelete={setDeleting}
         region={region}
         noTeam={noTeam}
@@ -205,11 +211,12 @@ export function Settings({
           deleting={deleting}
           team={noTeam ? null : saved.teamName}
           {...(otherTeam !== undefined ? { otherTeam } : {})}
+          {...(noTeam && elsewhere !== undefined && { elsewhere })}
           region={region}
-          rows={noTeam ? [{ what: WORDS.signInAndEmail }] : deleteRows}
+          rows={nothing ? [{ what: WORDS.signInAndEmail }] : deleteRows}
           onBack={() => setDeleting(null)}
           onDelete={() => void remove(deleting === "team" ? onDeleteTeam : onDeleteAccount)}
-          {...(!noTeam && { onDownload: () => void download() })}
+          {...(!nothing && { onDownload: () => void download() })}
         />
       )}
       {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={() => void signOut()} />}

@@ -112,6 +112,8 @@ export interface FollowingData {
   /** More were sent than `cheers` holds, the newest. */
   moreCheers?: boolean;
   following: Manager[];
+  /** The managers you've asked to follow who haven't answered, each with Cancel: they count towards `followCap` (spec/14). */
+  waiting: Manager[];
   followers: Manager[];
   /** The managers you've blocked, each with Unblock (spec/14: a block can be undone). */
   blocked: Manager[];
@@ -177,6 +179,9 @@ export function unfollow(data: FollowingData, id: string): FollowingData {
   const feed = data.feed.map((w) => ({ ...w, items: w.items.filter((i) => i.manager.id !== id) })).filter((w) => w.items.length > 0);
   return { ...data, following: without(data.following, id), feed };
 }
+
+/** Cancel takes a request you sent, still waiting, off the list. */
+export const cancelRequest = (data: FollowingData, id: string): FollowingData => ({ ...data, waiting: without(data.waiting, id) });
 
 /** Remove takes a follower off the list. */
 export const removeFollower = (data: FollowingData, id: string): FollowingData => ({ ...data, followers: without(data.followers, id) });

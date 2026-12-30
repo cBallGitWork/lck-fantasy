@@ -11,15 +11,16 @@ import { PATHS } from "../../paths";
 import { DAY_AND_THREE_HOURS, expectDaysIn, expectInOrder, html, htmlAt, plain } from "../../testing/render";
 import { exampleOf } from "./example";
 import { Landing } from "./Landing";
+import { SHUT_LINE } from "../pick-team-signed-out/words";
 import { WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown }));
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, shut: undefined as unknown, between: null as unknown }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":betweenSplits") ? server.between : name.endsWith(":hasTeam") ? false : name.endsWith(":frontDoor") ? server.frontDoor : undefined;
+    return name.endsWith(":betweenSplits") ? server.between : name.endsWith(":hasTeam") ? false : name.endsWith(":frontDoor") ? server.frontDoor : name.endsWith(":signUpShut") ? server.shut : undefined;
   },
   useQueries: () => ({}),
   useMutation: () => async () => null,
@@ -83,7 +84,7 @@ test("a dropped game is said, not only struck out", async () => {
 });
 
 test("a deadline 27 hours away reads with its days (#548)", () => {
-  expectDaysIn(html(<Landing deadline={{ local: "Wed 7:45am", countdown: countdownText(DAY_AND_THREE_HOURS) }} between={null} onLogIn={() => {}} />));
+  expectDaysIn(html(<Landing deadline={{ local: "Wed 7:45am", countdown: countdownText(DAY_AND_THREE_HOURS) }} between={null} shut={null} onLogIn={() => {}} />));
 });
 
 test("between the splits it says when picking opens and the next split's first deadline, with no key", async () => {
@@ -106,6 +107,7 @@ describe("on a deployment", () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     vi.stubEnv("VITE_CONVEX_URL", "https://flol.example");
     server.frontDoor = undefined;
+    server.shut = undefined;
     server.between = null;
   });
   afterEach(() => {
@@ -123,6 +125,23 @@ describe("on a deployment", () => {
     const deadline = NOW + 2 * MS_PER_DAY;
     server.frontDoor = { simNow: null, split: 1, gameweek: 2, deadline, teams: [] };
     expectInOrder(plain(await htmlAt(PATHS.home, VISITOR)), [WORDS.nextDeadline, momentIn(deadline, browserZone()), "2d"]);
+  });
+
+  // #1224: a three-split season with only split 1 stored, its last deadline passed and that week not final, so no break yet.
+  test("with nothing to pick for, Pick your squad goes and sign-up is shut in its place; never while a read loads", async () => {
+    server.frontDoor = null;
+    server.shut = "weeks";
+    const markup = await htmlAt(PATHS.home, VISITOR);
+    const shown = plain(markup);
+    expect(markup.match(FRONT_DOOR_LINK)).toBeNull();
+    expect(markup).not.toContain("landing__foot");
+    expectInOrder(shown, [WORDS.shut, SHUT_LINE.weeks]);
+    expect(shown).not.toMatch(/next season|Join any week/);
+    server.shut = undefined;
+    expect((await htmlAt(PATHS.home, VISITOR)).match(FRONT_DOOR_LINK)).toHaveLength(2);
+    server.frontDoor = undefined;
+    server.shut = "weeks";
+    expect((await htmlAt(PATHS.home, VISITOR)).match(FRONT_DOOR_LINK)).toHaveLength(2);
   });
 
   test("a visitor who opens the front door between the splits is sent back to it; a signed-in manager with no team isn't", async () => {

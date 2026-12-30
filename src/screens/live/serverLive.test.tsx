@@ -155,6 +155,14 @@ describe("the page", () => {
     expect(html).not.toContain("BRO");
   });
 
+  test("#1302: one simply late, 10 minutes past its start with no reading, is still the next series, at 0 minutes, ahead of a later one", async () => {
+    const late: WeekSeries = { id: "m8", teams: ["BRO", "NS"], startsAt: FRIDAY - 100 * MS_PER_MINUTE, wins: undefined, bestOf: 3, over: false, games: [] };
+    server.schedule = { 3: [late, { ...LISTED, wins: undefined }] };
+    const html = await page();
+    expectInOrder(html, ["Next", "BRO", "NS", "0m"]);
+    expect(html).not.toContain("1h30m");
+  });
+
   test("the week's series all played: the next gameweek's first", async () => {
     server.schedule = { 4: [LISTED] };
     expectInOrder(await page(), ["Next", "Friday", "Best of 3", "GEN", "DK"]);

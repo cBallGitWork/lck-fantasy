@@ -221,7 +221,7 @@ describe("movedDeadlines", () => {
 
   test("a new deadline already gone is now, so no save is undone", () => {
     const at = 7 * MS_PER_DAY - 5 * MS_PER_MINUTE;
-    const moved = [{ matchId: "a", from: week2First, to: 7 * MS_PER_DAY }];
+    const moved = [{ matchId: "a", listedAt: week2First, from: week2First, to: 7 * MS_PER_DAY }];
     expect(movedDeadlines(gameweeks, [{ matchId: "a", startsAt: 7 * MS_PER_DAY }], moved, MINUTES, LCK_WEEK, at)).toEqual([{ number: 2, deadline: at }]);
   });
 
@@ -231,7 +231,7 @@ describe("movedDeadlines", () => {
       { matchId: "a", startsAt: 4 * MS_PER_DAY },
       { matchId: "b", startsAt: 8 * MS_PER_DAY },
     ];
-    const moved = [{ matchId: "a", from: week2First, to: 4 * MS_PER_DAY }];
+    const moved = [{ matchId: "a", listedAt: week2First, from: week2First, to: 4 * MS_PER_DAY }];
     expect(movedDeadlines(gameweeks, starts, moved, MINUTES, LCK_WEEK, MS_PER_DAY)).toEqual([{ number: 2, deadline: 8 * MS_PER_DAY - BEFORE }]);
   });
 
@@ -241,7 +241,7 @@ describe("movedDeadlines", () => {
       { matchId: "b", startsAt: 9 * MS_PER_DAY },
       { matchId: "c", startsAt: 14 * MS_PER_DAY + 2 * MS_PER_HOUR },
     ];
-    const moved = [{ matchId: "a", from: week2First, to: 14 * MS_PER_DAY + MS_PER_HOUR }];
+    const moved = [{ matchId: "a", listedAt: week2First, from: week2First, to: 14 * MS_PER_DAY + MS_PER_HOUR }];
     starts[0]!.startsAt = moved[0]!.to;
     expect(movedDeadlines(gameweeks, starts, moved, MINUTES, LCK_WEEK, MS_PER_DAY)).toEqual([
       { number: 2, deadline: 9 * MS_PER_DAY - BEFORE },
@@ -250,7 +250,7 @@ describe("movedDeadlines", () => {
   });
 
   test("a week left with no series keeps its deadline, and the week it moves to opens with it", () => {
-    const moved = [{ matchId: "a", from: week2First, to: 15 * MS_PER_DAY }];
+    const moved = [{ matchId: "a", listedAt: week2First, from: week2First, to: 15 * MS_PER_DAY }];
     const changed = movedDeadlines(gameweeks, [{ matchId: "a", startsAt: 15 * MS_PER_DAY }], moved, MINUTES, LCK_WEEK, MS_PER_DAY);
     expect(changed).toEqual([{ number: 3, deadline: 15 * MS_PER_DAY - BEFORE }]);
   });

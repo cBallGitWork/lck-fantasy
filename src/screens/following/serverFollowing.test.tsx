@@ -8,7 +8,7 @@ import type { FollowedGameweek, FollowedWeek } from "../../../convex/following/w
 import { DOT, NO_SIGN_IN } from "../../parts";
 import { MS_PER_DAY } from "../../../shared/time";
 import { GAMES, WEDNESDAY } from "../../testing/playedWeek";
-import { expectInOrder, html, htmlAt, plain } from "../../testing/render";
+import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { bdd, canyon, faker, WEEK } from "../../testing/serverWeek";
 import { given, Stepped, type Step } from "../../testing/steps";
 import { shownWeek } from "../../server/liveWeek";
@@ -17,7 +17,7 @@ import { FollowingLists } from "./FollowingLists";
 import { ServerFollowing } from "./ServerFollowing";
 import { dataOf, type MyFollowing } from "./server";
 
-const server = vi.hoisted(() => ({ lists: undefined as unknown, weeks: {} as Record<string, unknown>, games: {} as Record<string, unknown>, asked: [] as unknown[], cheers: null as unknown, lines: undefined as unknown, sent: [] as unknown[] }));
+const server = vi.hoisted(() => ({ lists: undefined as unknown, weeks: {} as Record<string, unknown>, games: {} as Record<string, unknown>, asked: [] as unknown[], cheers: null as unknown, lines: undefined as unknown, sent: [] as unknown[], called: [] as string[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: "skip" | { gameweek?: number }) => {
@@ -36,6 +36,7 @@ vi.mock("convex/react", async (actual) => ({
   },
   useMutation: (mutation: FunctionReference<"mutation">) => async (args: unknown) => {
     if (getFunctionName(mutation).endsWith(":send")) server.sent.push(args);
+    else server.called.push(`${getFunctionName(mutation).split(":")[1]} ${(args as { entry: string }).entry}`);
     return null;
   },
 }));
@@ -75,6 +76,7 @@ beforeEach(() => {
   server.cheers = cheers({ open: false });
   server.lines = LINES;
   server.sent = [];
+  server.called = [];
 });
 
 describe("Following on the server", () => {
@@ -97,6 +99,7 @@ describe("Following on the server", () => {
 
   test("before the first deadline: the lists, and no feed", async () => {
     server.weeks = { latest: null };
+    server.cheers = null;
     const out = plain(await htmlAt("/following", { ...NO_SIGN_IN, signedIn: true, teamName: "Sam's Nine" }));
     expectInOrder(out, ["Following 2 of 50 ›", "Requests1", "No cheers or jeers this week"]);
     expect(out).not.toContain("Week");
@@ -111,6 +114,22 @@ describe("Following on the server", () => {
   test("who you've blocked is the server's, by their team, for the Followers list's Unblock", () => {
     expect(dataOf({ ...LISTS, blocked: [ELLA] }, [], null, "UTC").blocked).toEqual([{ id: "ella", team: "Ella's Elders" }]);
   });
+
+  test("#1227: the opened Following list names a follow and a request still waiting; Cancel on the request stops it", () => {
+    const lists = { ...LISTS, following: [MINJI], waiting: [ELLA] };
+    const data = dataOf(lists, [], null, "UTC");
+    expect(data.waiting).toEqual([{ id: "ella", team: "Ella's Elders" }]);
+    const page = <FollowingLists data={data} account="Sam's Nine" onAccept={noop} onDecline={noop} onUnfollow={noop} onCancel={noop} onRemove={noop} onBlock={noop} onUnblock={noop} initialList="following" />;
+    // From the opened list's own count on: the page under it lists Ella's request to you too.
+    const out = plain(html(page));
+    expectInOrder(out.slice(out.lastIndexOf("1 of 50")), ["1 of 50", "Minji's Mains", "Unfollow", "Requested", "Ella's Elders", "Cancel"]);
+    expect(html(page)).toContain('aria-label="Cancel Ella&#x27;s Elders"');
+
+    server.lists = lists;
+    const cancel: Step = (page) => given(page, FollowingLists).onCancel("ella");
+    html(<Stepped draw={ServerFollowing} steps={[cancel]} />);
+    expect(server.called).toEqual(["stopFollowing ella"]);
+  });
 });
 
 describe("cheers and jeers on the server (spec/14)", () => {
@@ -123,6 +142,16 @@ describe("cheers and jeers on the server (spec/14)", () => {
     const out = plain(await htmlAt("/following", signedIn));
     expectInOrder(out, ["Cheers and jeers1", "Week 3", "Jeer EXPLAIN YOURSELF. Ella's Elders", "Week 3", "24 pts", "Cheer / Jeer ›", "Week 2", "24 pts"]);
     expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(1);
+  });
+
+  test("#1229: the strip over them is the cheers' own week, with nobody followed or only the week before in the feed", async () => {
+    const jeered = [{ id: "x" as Id<"cheers">, kind: "jeer" as const, text: "EXPLAIN YOURSELF.", from: DAN }];
+    server.lists = { ...LISTS, following: [] };
+    server.weeks = { latest: gameweek([]) };
+    server.cheers = cheers({ received: jeered });
+    expectInOrder(plain(await htmlAt("/following", signedIn)), ["Cheers and jeers1", "Week 3", "Jeer EXPLAIN YOURSELF. Dan's Den"]);
+    const data = dataOf(LISTS, [{ followed: gameweek([minjis()], { gameweek: 9 }), games: shown }], cheers({ gameweek: 10, received: jeered }), "UTC");
+    expect(data.week).toBe(10);
   });
 
   test("#1175: with more sent than the list holds, its head reads 100+; with 100 sent, a plain 100", async () => {

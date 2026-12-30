@@ -110,18 +110,29 @@ export const deleteTeam = mutation({
 });
 
 /** The signed-in account's email and provider, for Settings with no team in the season: its Account part alone
- *  (#1170), unless `teamElsewhere`, a team in another season, whose Delete account would erase it too. Null when
- *  nobody is signed in. */
+ *  (#1170). `elsewhere` is null with no team anywhere; else the account's teams, newest first, which Delete account
+ *  would erase too, and what the Delete sheet lists for the newest (./deleting.ts) (#1243). Null when nobody is
+ *  signed in. */
 export const mySignIn = query({
   args: {},
   handler: async (ctx) => {
     const account = await signedInAccount(ctx);
     if (account === null) return null;
     const manager = await managerOf(ctx, account);
-    const teamElsewhere = manager !== null && (await entriesOf(ctx, manager)).length > 0;
-    return { ...(await signInOf(ctx, account)), teamElsewhere };
+    return { ...(await signInOf(ctx, account)), elsewhere: manager === null ? null : await elsewhereOf(ctx, manager) };
   },
 });
+
+/** The manager's teams, newest first, and the Delete sheet's rows for the newest; null with none. */
+async function elsewhereOf(ctx: QueryCtx, manager: Doc<"managers">) {
+  const entries = [...(await entriesOf(ctx, manager))].sort((a, b) => b._creationTime - a._creationTime);
+  const newest = entries[0];
+  if (newest === undefined) return null;
+  const season = await ctx.db.get(newest.season);
+  const competition = season === null ? null : await ctx.db.get(season.competition);
+  if (competition === null) throw new Error(`Entry ${newest._id}'s season or its competition isn't stored.`);
+  return { teams: entries.map((row) => row.teamName), deleting: await deleteRowsOf(ctx, newest, manager, competition.name) };
+}
 
 /** Download my data: the signed-in manager's six parts, every region's teams in them (./download.ts). Null when
  *  nobody is signed in or they have never signed up. */

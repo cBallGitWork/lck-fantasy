@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../shared/money";
+import { splitCountOf } from "../../shared/region";
 import { MS_PER_DAY } from "../../shared/time";
 import lckTeams from "../../data/lck/teams.json";
 import { SIM_SETTING } from "../admin/clock";
@@ -78,5 +79,33 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     const { t } = await world(season([], Date.now() - 30 * MS_PER_DAY));
     expect(await t.query(frontDoor, LCK)).toBeNull();
     expect(await t.query(frontDoor, { ...LCK, year: 2030 })).toBeNull();
+  });
+});
+
+describe("why sign-up is shut, once every stored deadline has passed (#1224)", () => {
+  const signUpShut = api.signIn.frontDoor.signUpShut;
+  const passed = season([], Date.now() - 30 * MS_PER_DAY);
+
+  test("while a deadline is still to come it is open", async () => {
+    const { t } = await world();
+    expect(await t.query(signUpShut, LCK)).toBeNull();
+  });
+
+  test("a three-split season with only split 1 stored, its last week not final, has weeks still to come", async () => {
+    const { t } = await world({ ...passed, stages: [] });
+    expect(splitCountOf(LCK.competition, LCK.year)).toBe(3);
+    expect(await t.query(signUpShut, LCK)).toBe("weeks");
+  });
+
+  test("the last split with a stage still to load has weeks still to come (spec/10: the LEC's playoff weeks are added later)", async () => {
+    const stage = { name: "Playoffs", split: 3, teamCap: 2, budget: passed.settings.budget, unlimitedTransfers: false };
+    const { t } = await world({ ...passed, stages: [stage], gameweeks: passed.gameweeks.map((gameweek) => ({ ...gameweek, split: 3 })) });
+    expect(await t.query(signUpShut, LCK)).toBe("weeks");
+  });
+
+  test("once the last split's weeks have all passed, or before the season is stored, it is shut for the season", async () => {
+    const { t } = await world({ ...passed, stages: [], gameweeks: passed.gameweeks.map((gameweek) => ({ ...gameweek, split: 3 })) });
+    expect(await t.query(signUpShut, LCK)).toBe("season");
+    expect(await t.query(signUpShut, { ...LCK, year: 2030 })).toBe("season");
   });
 });

@@ -94,3 +94,9 @@ export const markNews = (name: string, mark: Mark) => `${name} is your ${MARK_NA
 
 /** A mark's key on a card: `✓ Captain` while he has it, `Make Captain` until then. */
 export const markKey = (mark: Mark, on: boolean) => (on ? `✓ ${MARK_NAME[mark]}` : `Make ${MARK_NAME[mark]}`);
+
+/** Double Captain's second Captain (spec/04). */
+export const SECOND_CAPTAIN = "2nd Captain";
+
+/** The second Captain on a starter's card while Double Captain is on: `2nd Captain` as his state, `Make 2nd Captain` the key on the rest. */
+export const secondCaptainKey = (on: boolean) => (on ? SECOND_CAPTAIN : `Make ${SECOND_CAPTAIN}`);

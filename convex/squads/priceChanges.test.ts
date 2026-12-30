@@ -52,3 +52,53 @@ describe("the season's price changes", () => {
     expect(byKey.get(pricedPickKey(riser!))!.name).toBeTruthy();
   });
 });
+
+describe("after a closed test (spec/12, Price changes; #1332)", () => {
+  /** The LCK Cup, a closed test, is gameweeks 1 and 2, Split 1 gameweeks 3 and 4; with `closedTest` false the Cup is
+   *  played for real, a split before Split 1 as Split 1 is before Split 2. Gameweek 1's deadline moved Week 2's prices. */
+  async function cupThenSplit(closedTest: boolean) {
+    const { t, lck } = await world();
+    await t.run(async (ctx) => {
+      const stored = (await ctx.db.get(lck))!;
+      await ctx.db.patch(lck, { splits: stored.splits.map((split) => (split.number === 1 ? { ...split, closedTest } : split)) });
+      for (const gameweek of await ctx.db.query("gameweeks").collect()) {
+        if (gameweek.number >= 3) await ctx.db.patch(gameweek._id, { split: 2 });
+      }
+    });
+    await ran(t, lck, 1, 1_000, 1);
+    await price(t, lck, riser!, 2, riser!.won + m(0.5));
+    return { t, lck };
+  }
+  /** Split 1's first move, at gameweek 3's deadline, setting Week 4's prices. */
+  async function firstSplitMove(t: T, lck: Id<"seasons">) {
+    await passDeadlines(t, 3);
+    await ran(t, lck, 3, 3_000, 1);
+    await price(t, lck, faller!, 4, faller!.won - m(0.1));
+  }
+  const weekNumbers = async (t: T) => (await read(t))!.weeks.map(({ gameweek }) => gameweek);
+
+  test("testers see the test's moves while it is on", async () => {
+    const { t } = await cupThenSplit(true);
+    await passDeadlines(t, 1);
+    expect(await weekNumbers(t)).toEqual([2]);
+  });
+
+  test("once the split after it is open, none until its first move, then only its own; no stored price is deleted", async () => {
+    const { t, lck } = await cupThenSplit(true);
+    await passDeadlines(t, 2);
+    await ran(t, lck, 2, 2_000, 0);
+    expect(await read(t)).toEqual({ current: 3, weeks: [] });
+    await firstSplitMove(t, lck);
+    expect(await weekNumbers(t)).toEqual([4]);
+    const kept = await t.run((ctx) => ctx.db.query("prices").collect());
+    expect(kept.some((row) => row.fromGameweek === 2 && pricedPickKey(row) === pricedPickKey(riser!))).toBe(true);
+  });
+
+  test("a split after one played for real opens on that split's last moves", async () => {
+    const { t, lck } = await cupThenSplit(false);
+    await passDeadlines(t, 2);
+    expect(await weekNumbers(t)).toEqual([2]);
+    await firstSplitMove(t, lck);
+    expect(await weekNumbers(t)).toEqual([2, 4]);
+  });
+});

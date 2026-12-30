@@ -89,7 +89,7 @@ export const WORDS = {
     leagueCaseMissed: "Test league case never ran",
     unknownLivePlayer: "Live player not known",
     ruleBreakAllowed: "Rule break let through",
-    noGoldFigures: "No gold in stats",
+    noGoldFigures: "No gold in stats file",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",

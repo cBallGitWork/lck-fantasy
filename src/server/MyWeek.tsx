@@ -10,6 +10,7 @@ import { PATHS } from "../paths";
 import { BreakWeek } from "./BreakWeek";
 import { useBetweenSplits } from "./betweenSplits";
 import { useClock, useTicks } from "./useClock";
+import { useMyWeek } from "./useMyWeek";
 import { needsNewTeam, type OnSale, type ServerWeek } from "./week";
 
 /** What a squad page is drawn from on the server. */
@@ -38,9 +39,7 @@ const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
 export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; children: (read: MyWeekRead) => ReactNode }) {
   const zone = useZone();
   const between = useBetweenSplits(zone);
-  const open = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
-  const locked = useQuery(api.squads.weekStore.myWeek, open === null ? { ...REGION_SEASON, locked: true } : "skip");
-  const week = open ?? locked;
+  const { week, locked } = useMyWeek(REGION_SEASON);
   const onSale = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // With every deadline passed nobody is on sale, so a locked week's names and prices are the teams' own.
   const rosters = useQuery(api.gameweeks.seasonSchedule.teamRosters, locked ? REGION_SEASON : "skip");

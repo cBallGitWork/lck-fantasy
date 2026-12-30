@@ -249,7 +249,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const now = props.now?.();
   const shut = props.shut && (props.shut.until === null || now === undefined || now < props.shut.until) ? props.shut.why : undefined;
   /** Confirm is locked, whatever is planned. */
-  const locked = deadline.passed ? WORDS.loading : shut;
+  const locked = deadline.passed ? (props.nextDeadline === null ? WORDS.passed : WORDS.loading) : shut;
   const block = locked ?? reviewBlock(squad, plan, rules);
   const withSeries = props.withSeries ?? ((_, draw) => draw(undefined));
   const cardOf = (p: ListPlayer) => withSeries(p, (series) => <TransferCard player={p} facts={props.cards[p.id]} series={series} thisWeek={fixtures[p.team]?.length ?? 0} {...cardKey(p)} />);

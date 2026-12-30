@@ -218,10 +218,13 @@ function rowsOf(entry: Id<"entries">, gameweek: number, { squad, armband, buyPri
  *  price move run in them, or `reopenDays` calendar days before a later split's first deadline, at
  *  the same clock time in the competition's `zone` even across a clock change (Craig, 9 Dec 2026), so
  *  the break is locked, except after a closed test, whose next split opens from launch as the season's
- *  first week does (spec/10, The road to launch), once sign-up is: till then it keeps the break's date (#1303); unlimited before a split's first deadline, in an
- *  unlimited stage, and until the first deadline of the entry's team in the split, saved first for
- *  `team` (`teamFrom`; null for none yet): a late joiner's (spec/09), or one who missed the split's first week (spec/03). Remake and Limitless are the entry's, so `transfersAt` adds it; a top-up is the gameweek's,
- *  an admin's (convex/admin/topUps.ts). */
+ *  first week does (spec/10, The road to launch), once sign-up is. Till then it keeps the break's
+ *  date (#1303).
+ *  Unlimited before a split's first deadline, in an unlimited stage, and until the first deadline of
+ *  the entry's team in the split, saved first for `team` (`teamFrom`; null for none yet): a late
+ *  joiner's (spec/09), or one who missed the split's first week (spec/03). Remake and Limitless are
+ *  the entry's, so `transfersAt` adds it; a top-up is the gameweek's, an admin's
+ *  (convex/admin/topUps.ts). */
 export function transferWeek(
   gameweeks: readonly Doc<"gameweeks">[],
   gameweek: SettledGameweek,

@@ -153,7 +153,10 @@ describe("the server's week as the page's", () => {
     // Two free: the first confirm's one, and one of the second's two.
     const paid = read(withTransfers({ freeLeft: 0, hits: 1, hit: 6, confirms }));
     expect(paid.confirms.map((c) => [c.id, c.local, c.hit])).toEqual([["1", "Mon 6:02pm", 0], ["2", "Tue 9:10pm", 6]]);
-    expect(paid.confirms[1]!.moves).toEqual([{ out: { name: "Faker", team: "T1" }, in: { name: "ShowMaker", team: "DK" } }, { out: { name: "Bidi", team: "KT" }, in: { name: "Faker", team: "T1" } }]);
+    expect(paid.confirms[1]!.moves).toEqual([
+      { out: { id: "faker", name: "Faker", team: "T1" }, in: { id: "showmaker", name: "ShowMaker", team: "DK" } },
+      { out: { id: "bdd", name: "Bidi", team: "KT" }, in: { id: "faker", name: "Faker", team: "T1" } },
+    ]);
     expect(read(withTransfers({ unlimited: true, confirms })).confirms.map((c) => c.hit)).toEqual([0, 0]);
   });
 

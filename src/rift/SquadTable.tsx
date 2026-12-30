@@ -55,7 +55,8 @@ export function HeldRow({
   children,
 }: RowSlot & {
   id?: string;
-  player: { team: string; name: string; role: PersonRole; priceWon: number };
+  /** His `id` is the one his cake goes by (`Cake`), not the row's. */
+  player: { id?: string; team: string; name: string; role: PersonRole; priceWon: number };
   /** His season points; none before his first game. */
   points: number | null | undefined;
   series: readonly { day: string; opponent: string }[];
@@ -70,13 +71,13 @@ export function HeldRow({
   warned?: string;
   children?: ReactNode;
 }) {
-  const { team, name } = player;
+  const { id: who, team, name } = player;
   const cells = (
     <>
       <Place slot={slot} benchOrder={benchOrder} plays={player.role} />
       <ShirtTile team={team} size="row" className="squad-table__shirt" />
       <span className="squad-table__person">
-        <PlayerName team={team} name={name} className="squad-table__name" classes={{ bar: "squad-table__bar", name: "squad-table__nick" }} />
+        <PlayerName team={team} id={who} name={name} className="squad-table__name" classes={{ bar: "squad-table__bar", name: "squad-table__nick" }} />
         {chip && <b className="squad-table__chip">{chip}</b>}
       </span>
       <b className="num">{formatWon(player.priceWon)}</b>
@@ -119,7 +120,8 @@ export function SoldRow({
   warned,
 }: RowSlot & {
   id?: string;
-  player: { team: string; name: string; role: PersonRole };
+  /** His `id` is the one his cake goes by (`Cake`), not the row's. */
+  player: { id?: string; team: string; name: string; role: PersonRole };
   chip: string;
   /** The list is filling it: framed. */
   inPlay: boolean;
@@ -137,7 +139,7 @@ export function SoldRow({
       <Place slot={slot} benchOrder={benchOrder} plays={player.role} />
       <QuietKey mark="plus" className="squad-table__fill" label={fillLabel} onClick={onFill} />
       <span className="squad-table__person">
-        <PlayerName team={player.team} name={player.name} />
+        <PlayerName team={player.team} id={player.id} name={player.name} />
         <b className="squad-table__chip">{chip}</b>
       </span>
       <OutlinedKey quiet className="squad-table__back" label={backLabel} onClick={firstClick(onBack)}>

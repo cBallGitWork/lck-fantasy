@@ -34,7 +34,7 @@ function RosterTable({ team, roster }: { team: string; roster: Roster }) {
             cell: (m) => (
               <GoLink className="lck-hub__person" go={cardGo(m.id, m.role === "coach")}>
                 <b className="hover-line">{m.name}</b>
-                <Cake name={m.name} />
+                <Cake id={m.id} name={m.name} />
               </GoLink>
             ),
           },

@@ -1,6 +1,5 @@
 // The server's reads as the coach card (#891): any priced coach's own figures, by his team's code. Pure, so it is
-// tested without a deployment. The server keeps no past seasons, legal name or the week's transfers, so the card
-// leaves them out; the series lines' points are their count by their value.
+// tested without a deployment. The server keeps no past seasons or legal name, so the card leaves them out; the series lines' points are their count by their value.
 import { PERSON_ROLES } from "../../rift";
 import { coachSeriesLoss, coachSeriesWin, comingRowsOf, headOf, heldKeys, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";
 import { clockOf, wordsOf } from "../../server/games";
@@ -41,7 +40,7 @@ function rosterOf({ stats, pick, mine }: CardReads): RosterRow[] {
 }
 
 export function coachCardOf(reads: CardReads): CoachCardData {
-  const { stats, schedule, pick, news, zone } = reads;
+  const { stats, schedule, pick, news, transfers, zone } = reads;
   const head = headOf(stats, pick);
   const played = playedRowsOf({ ...reads, coach: true }, zone);
   const coming = comingRowsOf(reads, zone);
@@ -54,6 +53,7 @@ export function coachCardOf(reads: CardReads): CoachCardData {
     priceMove: head.moveM,
     ownedPct: head.ownedPct,
     ownedPlace: head.ownedPlace,
+    ...(transfers && { transfers }),
     season: {
       points: head.season.points,
       place: head.season.place,

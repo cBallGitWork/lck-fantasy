@@ -79,5 +79,5 @@ export const WEEK: ShownWeek = {
 };
 
 export const reads = (over: Partial<CardReads>): CardReads => ({
-  stats: STATS, pick: FAKER, stored: [], schedule: SCHEDULE, week: WEEK, mine: null, news: [], now: START + 337 * HOUR, zone: ZONE, ...over,
+  stats: STATS, pick: FAKER, stored: [], schedule: SCHEDULE, week: WEEK, mine: null, news: [], transfers: null, now: START + 337 * HOUR, zone: ZONE, ...over,
 });

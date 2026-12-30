@@ -24,6 +24,8 @@ export interface CardReads {
   mine: ServerWeek | null;
   /** The region's news, his among it where an admin has written some. */
   news: readonly StoredNews[];
+  /** His transfers in and out for the week whose deadline is next; null before the season's first deadline (spec/12). */
+  transfers: { in: number; out: number } | null;
   now: number;
   zone: string;
 }
@@ -38,14 +40,16 @@ export function useCardReads(id: string, coach?: boolean): CardRead {
   const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
   const schedule = useQuery(api.gameweeks.seasonSchedule.seasonSchedule, REGION_SEASON);
   const pick = stats ? pickAt(stats, id, coach) : undefined;
-  const stored = useQuery(api.gameweeks.weekStats.seasonSeries, pick ? { ...REGION_SEASON, key: pickKey(pick) } : "skip");
+  const pickArgs = pick ? { ...REGION_SEASON, key: pickKey(pick) } : "skip";
+  const stored = useQuery(api.gameweeks.weekStats.seasonSeries, pickArgs);
+  const transfers = useQuery(api.gameweeks.allManagers.pickTransfers, pickArgs);
   const week = useShownWeek(schedule && { gameweek: schedule.gameweek, rules: { bestGames: BEST_GAMES } });
   const mine = useQuery(api.squads.weekStore.myWeek, mineArgs);
   const account = useQuery(api.signIn.store.myTeamName, mineArgs) ?? null;
   const news = useNewsList();
   const now = useClock(schedule?.simNow ?? null);
   if (stats === null || schedule === null || (stats !== undefined && pick === undefined)) return { account, state: "none" };
-  if (stats === undefined || schedule === undefined || pick === undefined || stored === undefined || week === undefined || news === undefined || (signedIn && mine === undefined)) return { account, state: "loading" };
+  if (stats === undefined || schedule === undefined || pick === undefined || stored === undefined || transfers === undefined || week === undefined || news === undefined || (signedIn && mine === undefined)) return { account, state: "loading" };
   // Null is a season not stored, which `stats` has already answered as `none`; the two reads can only differ for a moment.
-  return { account, state: "found", stats, pick, stored: stored ?? [], schedule, week, mine: mine ?? null, news, now: now(), zone: browserZone() };
+  return { account, state: "found", stats, pick, stored: stored ?? [], schedule, week, mine: mine ?? null, news, transfers, now: now(), zone: browserZone() };
 }

@@ -18,6 +18,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":seasonStats")) return server.stats;
     if (name.endsWith(":seasonSchedule")) return SCHEDULE;
     if (name.endsWith(":newsList")) return [];
+    if (name.endsWith(":pickTransfers")) return null;
     return name.endsWith(":seasonSeries") ? server.series[args.key] : undefined;
   },
 }));

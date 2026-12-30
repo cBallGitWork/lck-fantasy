@@ -52,6 +52,17 @@ export function stagesToLoad(
   return stages.filter((stage) => stage.split === split && !loaded.has(stage.name)).map((stage) => stage.name);
 }
 
+/** Whether `gameweek`'s split has ended with it: it is final, the next stored week is in another split or there is
+ *  none, and no stage of its split is still to load (#1221). A buff left unplayed then is lost (spec/06, How many, and when). */
+export function splitEnded(
+  season: Pick<Doc<"seasons">, "stages">,
+  gameweeks: readonly Pick<Doc<"gameweeks">, "number" | "split" | "stage">[],
+  gameweek: SplitWeek & Pick<Doc<"gameweeks">, "state">,
+): boolean {
+  const after = gameweeks.find((one) => one.number === gameweek.number + 1);
+  return gameweek.state === "final" && after?.split !== gameweek.split && stagesToLoad(season, gameweeks, gameweek).length === 0;
+}
+
 /** When a gameweek ends, from the one after it: at that one's deadline, or never for the season's last. */
 export const endOf = (next: Pick<Doc<"gameweeks">, "deadline"> | null | undefined): number => next?.deadline ?? Number.POSITIVE_INFINITY;
 

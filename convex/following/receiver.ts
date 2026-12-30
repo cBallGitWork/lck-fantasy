@@ -7,7 +7,7 @@ import { figuresOf } from "../gameweeks/weekFigures";
 import { scoringRulesOf, weekLineup } from "../gameweeks/weekPoints";
 import { builtTable, keptRow, membershipsOf } from "../leagues/rows";
 import { SEASON_TAB } from "../leagues/tabs";
-import { captainsOf, lineupPoints } from "../squads/carry";
+import { captainsOf, lineupPoints, multiplied } from "../squads/carry";
 import { allPicks, pickKey, playerKey, type Pick } from "../squads/squad";
 import { transfersIn } from "../squads/storedWeek";
 import { settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
@@ -92,9 +92,9 @@ async function weekOf(ctx: QueryCtx, { season, competition }: FoundSeason, gamew
         const key = playerKey(id);
         const by = multipliers.get(key) ?? 1;
         const series = await ctx.db.query("seriesPoints").withIndex("by_pick", (q) => q.eq("season", season._id).eq("key", key)).collect();
-        const best = Math.max(0, ...series.filter((one) => one.gameweek === gameweek).map((one) => one.points * by));
+        const best = Math.max(0, ...series.filter((one) => one.gameweek === gameweek).map((one) => multiplied(one.points, by)));
         const pick = allPicks(week.squad).find((one) => pickKey(one) === key)!;
-        return { name: await name(pick), points: (pointsOf.get(key) ?? 0) * by, bestSeries: best };
+        return { name: await name(pick), points: multiplied(pointsOf.get(key) ?? 0, by), bestSeries: best };
       }),
     );
     return captains.sort((a, b) => b.points - a.points)[0]!;

@@ -5,6 +5,7 @@ import { asAdmin } from "../admin/access.setup";
 import { BRO_SQUAD, T1_SQUAD, world as played, type Row } from "../gameweeks/pointsStore.fixture";
 import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { refusal } from "../refusal.setup";
+import { multiplied } from "../squads/carry";
 import { signedInAs } from "../test.setup";
 import { findSeason } from "../world/season";
 import { LCK } from "../world/season.fixture";
@@ -95,8 +96,22 @@ describe("the lines that fit a manager's last final week (spec/14, Lines)", () =
     expect(week.starters.map((one) => one.name)).not.toContain("Doran");
     expect(week.benchPoints).toBe(pointsOf("player:Sponge"));
     // One series, so its points are his week's.
-    const clozer = pointsOf("player:Clozer") * 1.5;
+    const clozer = multiplied(pointsOf("player:Clozer"), 1.5);
     expect(week.captain).toEqual({ name: "Clozer", points: clozer, bestSeries: Math.max(0, clozer) });
+  });
+
+  // Minji's Captain is Clozer, on BRION's one series of the week; his week and series are set to `points`.
+  test.each([
+    [19, "c01", "28 FROM Clozer. WELL PLAYED."],
+    [-3, "p01", "MANAGEMENT MUST EXPLAIN THE ARMBAND. -4 PTS."],
+  ])("a Captain on %i quotes his points as Points does, rounded towards zero (spec/05, The Captain)", async (points, id, text) => {
+    const { t, minji, linesFor } = await world({ minjis: BRO_SQUAD });
+    await t.run(async (ctx) => {
+      const figures = (await ctx.db.query("weekFigures").collect()).find((one) => one.gameweek === 1)!;
+      await ctx.db.patch(figures._id, { picks: figures.picks.map((one) => (one.key === "player:Clozer" ? { ...one, points } : one)) });
+      for (const row of await ctx.db.query("seriesPoints").collect()) if (row.key === "player:Clozer" && row.gameweek === 1) await ctx.db.patch(row._id, { points });
+    });
+    expect((await linesFor("Jun", minji)).get(id)).toBe(text);
   });
 
   test("before their first week is final, only any-week lines", async () => {

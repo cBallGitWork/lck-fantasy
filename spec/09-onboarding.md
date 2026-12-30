@@ -25,6 +25,9 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
   deadline. Its crests are only the league's teams; the favourite team is chosen when picking opens.
   The picture is `docs/design/approved/landing/` (Craig, 25 Dec 2026, over the same day's page of
   empty slots, which only a signed-in manager with no team in the region still sees).
+- In a split's last week, its last deadline passed and the next split's dates not out yet, a manager
+  with no team that split sees the break's empty squad on Pick Team and Transfers, with nothing to
+  press, until the next split has dates (Craig, 30 Dec 2026: "The empty squad").
 - While sign-up is by invite only, in January's closed tests ([spec/10](10-season-and-gameweeks.md#the-road-to-launch)),
   a visitor with no invite sees `Opens in spring` in place of `Pick your squad`, so nobody builds a
   squad only to be turned away. Log in stays, and an invite link still opens picking (Craig, 30 Dec

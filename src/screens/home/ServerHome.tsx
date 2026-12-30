@@ -5,7 +5,7 @@ import { REGION_SEASON } from "../../../shared/region";
 import { withLive } from "../../fixtures/streams";
 import { useNewsList } from "../../server/news";
 import { useStreamList } from "../../server/streams";
-import { browserZone, LoadingPage } from "../../parts";
+import { LoadingPage, useZone } from "../../parts";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { useLeagueRanks, useSplitStanding } from "../../server/leagues";
 import { useClock, useTicks } from "../../server/useClock";
@@ -36,7 +36,8 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
   const leagues = useQuery(api.leagues.page.myLeagues, REGION_SEASON);
   const tableOf = useLeagueRanks(leagues?.leagues);
   const overallSplit = useSplitStanding(leagues?.leagues, tableOf);
-  const between = useBetweenSplits(browserZone());
+  const zone = useZone();
+  const between = useBetweenSplits(zone);
   const following = useServerFollowing({ before: false });
   const picker = useServerCheers();
   const streams = useStreamList();
@@ -66,7 +67,7 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
       news,
       pickedStream: keptStream(withLive(streams, true)),
       now: now(),
-      zone: browserZone(),
+      zone,
     }),
     { sent: following.sent, onCheer: picker.open, sheet: picker.sheetOn(following) },
   );

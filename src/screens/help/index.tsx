@@ -2,7 +2,7 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../../../convex/_generated/api";
-import { browserZone } from "../../parts";
+import { useZone } from "../../parts";
 import { PATHS, RULES_HASH } from "../../paths";
 import { REGION_SEASON, SEASON_DATA as season, TIER_CUTOFFS } from "../../../shared/region";
 import type { HelpData } from "./facts";
@@ -31,6 +31,7 @@ function ServerHelp() {
 function Help({ deadlines }: Pick<HelpData, "deadlines">) {
   const hash = useRouterState({ select: (s) => s.location.hash });
   const navigate = useNavigate();
+  const zone = useZone();
   useEffect(() => {
     const target = hash ? document.getElementById(hash) : null;
     if (target) target.scrollIntoView();
@@ -39,7 +40,7 @@ function Help({ deadlines }: Pick<HelpData, "deadlines">) {
   return (
     <HelpPage
       hash={hash}
-      data={{ ...HELP_DATA, deadlines, zone: browserZone() }}
+      data={{ ...HELP_DATA, deadlines, zone }}
       onTab={(tab) => void navigate({ to: PATHS.help, hash: tab === "Rules" ? RULES_HASH : "" })}
       onPick={(id) => void navigate({ to: PATHS.help, hash: id })}
     />

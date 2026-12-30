@@ -2,7 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, LoadingPage, NoSuchPage, weekName } from "../../parts";
+import { LoadingPage, NoSuchPage, useZone, weekName } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { keepView, keptView } from "../../rift";
 import { useLeagueRanks, useSplitStanding } from "../../server/leagues";
@@ -31,12 +31,13 @@ export function ServerPoints() {
   const leagues = useQuery(api.leagues.page.myLeagues, REGION_SEASON)?.leagues;
   const tableOf = useLeagueRanks(leagues);
   const overallSplit = useSplitStanding(leagues, tableOf);
+  const zone = useZone();
 
   if (!mine) return <LoadingPage page="points" />;
   if (!mine.weeks) return <NoSuchPage screen="points" active="points" account={mine.teamName} title={WORDS.noPoints} go={{ to: PATHS.pickTeam }} word={SCREEN_NAME.pickTeam} />;
   if (!week) return <NoSuchPage screen="points" active="points" account={mine.teamName} title={WORDS.noWeek} go={{ to: PATHS.points }} word={weekName(mine.weeks.latest)} />;
   if (!games || figures === undefined || perfectRules === undefined || market === undefined) return <LoadingPage page="points" />;
-  const data = { ...dataOf({ mine, week, weeks: mine.weeks, games, figures, perfectRules, nameOf: namesFrom(week, market?.picks ?? []), zone: browserZone() }), ...leaguesOf(leagues ?? [], tableOf), overallSplit };
+  const data = { ...dataOf({ mine, week, weeks: mine.weeks, games, figures, perfectRules, nameOf: namesFrom(week, market?.picks ?? []), zone }), ...leaguesOf(leagues ?? [], tableOf), overallSplit };
   // Keyed by week, so stepping to another week closes the open player's week.
   return <PointsPage key={week.gameweek} data={data} view={keptView()} onView={keepView} />;
 }

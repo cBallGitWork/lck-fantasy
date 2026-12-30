@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, Empty, Loading, ownOf, Toast, useAddressTab, useSignIn } from "../../parts";
+import { Empty, Loading, ownOf, Toast, useAddressTab, useSignIn, useZone } from "../../parts";
 import { leagueGo, PATHS, TAB_SEARCH } from "../../paths";
 import { leagueName, useLeagueRanks, useSplitStanding } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
@@ -37,7 +37,7 @@ export function ServerLeagues() {
   const params = useParams({ strict: false });
   const navigate = useNavigate();
   const { signedIn, signedOut, teamName } = useSignIn();
-  const zone = browserZone();
+  const zone = useZone();
   const read = useQuery(api.leagues.page.myLeagues, signedIn ? REGION_SEASON : "skip");
   const mine = read?.leagues ?? [];
   const leagueId: string | undefined = params.leagueId ?? mine.find((league) => league.kind === "overall")?.id;

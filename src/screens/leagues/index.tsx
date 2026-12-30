@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { browserZone, Empty, Toast, useAddressTab, useDevState } from "../../parts";
+import { Empty, Toast, useAddressTab, useDevState, useZone } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
 import {
   BAD_CODE,
@@ -96,6 +96,7 @@ export function LeaguesScreen() {
 function MadeUpLeagues() {
   const params = useParams({ strict: false });
   const navigate = useNavigate();
+  const zone = useZone();
   const dev = useDevState<DevLeagues>({
     admin: { mode: "admin" },
     rename: { mode: "renaming" },
@@ -157,7 +158,7 @@ function MadeUpLeagues() {
   const join = (codeOrLink: string) => {
     const outcome = joinOutcome(mine, JOINABLE, REMOVED_FROM, ELSEWHERE, codeOrLink);
     if (outcome.kind === "refused") {
-      setJoinError(joinLine(outcome.refused, browserZone()));
+      setJoinError(joinLine(outcome.refused, zone));
       return false;
     }
     setJoinError(undefined);

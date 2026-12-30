@@ -42,7 +42,7 @@ vi.mock("convex/react", async (actual) => ({
 }));
 vi.mock("../../parts", async (actual) => ({
   ...(await actual<typeof import("../../parts")>()),
-  browserZone: () => "Europe/London",
+  useZone: () => "Europe/London",
 }));
 
 beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));

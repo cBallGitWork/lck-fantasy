@@ -11,6 +11,7 @@ import { ENTRIES_PER_PAGE, everyPage } from "../gameweeks/pointsStore";
 import { scoreBandValue } from "../schema";
 import type { FinishersPage } from "../leagues/seasonFinishes";
 import { leagueTable, rankMovement } from "../leagues/tables";
+import { latestStored } from "../leagues/tabs";
 import { bandCuts, scoreBand } from "./fit";
 
 type Week = { season: Id<"seasons">; gameweek: number };
@@ -33,18 +34,20 @@ export const storeMoves = internalMutation({
   },
 });
 
-/** Every manager's ranks, move and band kept, from Overall's season table after the gameweek and the one before it. A
+/** Every manager's ranks, move and band kept, from Overall's season table after the gameweek and after the one stored before it. A
  *  season stored before it held the band's share keeps no band. */
 export async function keepMoves(ctx: ActionCtx, { season, gameweek }: Week): Promise<void> {
   const share: number | null = await ctx.runQuery(internal.following.weekMoves.bandShare, { season });
   const pages = await everyPage((paginationOpts): Promise<FinishersPage> => ctx.runQuery(internal.leagues.seasonFinishes.finishersPage, { season, through: gameweek, paginationOpts }));
-  const { range } = pages[0]!;
+  const { range, gameweeks } = pages[0]!;
   const finishers = new Map(pages.flatMap((page) => page.finishers).map((one) => [one.member.entryId, one]));
   if (finishers.size === 0) return;
   const all = [...finishers.values()];
   const table = leagueTable(all.map((one) => one.member), range, range.first, gameweek);
-  const ranked = all.filter((one) => one.firstGameweek < gameweek).map((one) => one.member);
-  const places = rankMovement(gameweek > range.first ? leagueTable(ranked, range, range.first, gameweek - 1) : [], table);
+  // Against the latest gameweek with points stored: a week whose every series was moved out has none (#1314).
+  const previous = latestStored(gameweeks, gameweek - 1);
+  const ranked = all.filter((one) => previous !== null && one.firstGameweek <= previous).map((one) => one.member);
+  const places = rankMovement(previous === null ? [] : leagueTable(ranked, range, range.first, previous), table);
   const weekRanks = new Map(leagueTable(all.map((one) => one.member), { first: gameweek, last: gameweek }, gameweek, gameweek).map((row) => [row.entryId, row.rank]));
   const cuts = share === null ? null : bandCuts(table.map((row) => row.gameweekPoints), share);
   // A first week has no move, so no arrow.

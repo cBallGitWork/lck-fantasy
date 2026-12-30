@@ -702,6 +702,65 @@ describe("the live site's timer finishes a week (#758)", () => {
     });
   });
 
+  describe("a week left with no series holds up nothing after it (spec/16: a week with no series is no gameweek; #1314)", () => {
+    /** An entry's points row in `gameweek`: its points and History's rank and move. */
+    const kept = (t: Awaited<ReturnType<typeof live>>["t"], entry: Id<"entries">, gameweek: number) =>
+      t.run(async (ctx) => {
+        const one = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).unique();
+        return one === null ? null : { points: one.points, rank: one.rank, rankMove: one.rankMove };
+      });
+    const priceMoved = (t: Awaited<ReturnType<typeof live>>["t"], season: Id<"seasons">, gameweek: number, at: number) =>
+      t.run((ctx) => ctx.db.insert("priceMoves", { season, gameweek, at, moved: null }));
+
+    test("week 2's series all moved into week 3: week 3's tables and History ranks are kept, and week 2 turns final with no alert", async () => {
+      const { t, season, ace, bea, wednesdayEnds, row, overall, alerts, runAt } = await live({ listed: false });
+      for (const gameweek of [2, 3]) await priceMoved(t, season, gameweek, DEADLINE + (gameweek - 1) * 7 * MS_PER_DAY);
+      await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+      await runAt(DEADLINE + 7 * MS_PER_DAY);
+      expect((await row()).state).toBe("final");
+      expect((await row(2)).state).toBe("live");
+      const week1 = (await kept(t, ace, 1))!.points;
+
+      // Sunday's series, moved two weeks on into week 3.
+      const toWeek3 = TO_SUNDAY + 14 * MS_PER_DAY;
+      await loadSecondSeries(t, toWeek3);
+      await runAt(wednesdayEnds + toWeek3 + SPEC_FINAL_AFTER_MS);
+      expect((await row(2)).state).toBe("final");
+      expect((await row(2)).pointsIn).toBeUndefined();
+      expect(await kept(t, ace, 2)).toBeNull();
+      const week3 = (await kept(t, ace, 3))!.points;
+      expect(week3).toBeGreaterThan(0);
+      expect(await overall()).toMatchObject({ week: 3, rows: [{ teamName: "Ace", total: week1 + week3 }, { teamName: "Bea", total: 0 }] });
+
+      await runAt(DEADLINE + 21 * MS_PER_DAY);
+      expect((await row(3)).state).toBe("final");
+      expect(await kept(t, ace, 3)).toMatchObject({ rank: 1, rankMove: 0 });
+      expect(await kept(t, bea, 3)).toMatchObject({ rank: 2, rankMove: 0 });
+      expect(await alerts()).toEqual([]);
+    });
+
+    test("week 1 left with no series: week 2's tables and History ranks are kept while it is live, and it then turns final with no alert", async () => {
+      const { t, season, ace, bea, sundayEnds, row, overall, alerts, loadSunday, runAt, over } = await live();
+      // Week 2 starts before the Wednesday series, so both are in it and week 1 has none.
+      await patchGameweek(t, season, 2, { deadline: DEADLINE + 30 * MS_PER_MINUTE });
+      await priceMoved(t, season, 2, DEADLINE + 30 * MS_PER_MINUTE);
+      await loadSunday();
+      await over("wednesday");
+      await over("sunday");
+      await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+      expect((await row()).state).toBe("live");
+      expect((await row(2)).state).toBe("final");
+      expect(await overall()).toMatchObject({ week: 2, rows: [{ teamName: "Ace", total: 88 }, { teamName: "Bea", total: 0 }] });
+      expect(await kept(t, ace, 2)).toEqual({ points: 88, rank: 1, rankMove: 0 });
+      expect(await kept(t, bea, 2)).toEqual({ points: 0, rank: 2, rankMove: 0 });
+
+      await runAt(DEADLINE + 7 * MS_PER_DAY);
+      expect((await row()).state).toBe("final");
+      expect(await kept(t, ace, 1)).toBeNull();
+      expect(await alerts()).toEqual([]);
+    });
+  });
+
   test("a week the page never listed waits out its week, in case a series is still to come", async () => {
     const { wednesdayEnds, row, runAt } = await live({ listed: false });
     await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);

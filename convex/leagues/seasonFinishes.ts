@@ -12,6 +12,7 @@ import { seasonFinish } from "../schema";
 import { requireSeasonById } from "../world/season";
 import { memberOf } from "./standings";
 import { leagueTable, type LeagueMember } from "./tables";
+import type { TabGameweek } from "./tabs";
 import { finalTiers, type RankedTier, type TierCutoff } from "./tiers";
 import { splitCountOf } from "../../shared/region";
 
@@ -27,6 +28,8 @@ interface Finisher {
 export interface FinishersPage {
   finishers: Finisher[];
   range: { first: number; last: number };
+  /** The gameweeks it ran over, as a table counts them. */
+  gameweeks: TabGameweek[];
   cutoffs: TierCutoff[];
   continueCursor: string;
   isDone: boolean;
@@ -40,7 +43,7 @@ export const finishersPage = internalQuery({
     const weeks = (await gameweeksOf(ctx, seasonId)).filter((gameweek) => gameweek.number <= through && (split === undefined || gameweek.split === split));
     if (weeks.length === 0) throw new Error(`Season ${seasonId} has no split ${split}.`);
     const range = { first: weeks[0]!.number, last: weeks.at(-1)!.number };
-    const base = { range, cutoffs: season.settings.tierCutoffs };
+    const base = { range, gameweeks: weeks.map(({ number, split, pointsIn }) => ({ number, split, pointsIn })), cutoffs: season.settings.tierCutoffs };
     const overall = await ctx.db.query("leagues").withIndex("by_kind", (q) => q.eq("season", seasonId).eq("kind", "overall")).first();
     if (overall === null) return { ...base, finishers: [], continueCursor: "", isDone: true };
     const page = await ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", overall._id)).paginate(paginationOpts);

@@ -60,7 +60,7 @@ export interface TabMember extends LeagueMember {
 export interface TabRow {
   entryId: string;
   rank: number;
-  /** Places gained (+) or lost since the table a gameweek earlier; null for one not on it. */
+  /** Places gained (+) or lost since the table at the gameweek stored before; null for one not on it. */
   move: number | null;
   /** Points in the gameweek counted last. */
   week: number;
@@ -70,9 +70,9 @@ export interface TabRow {
 
 /**
  * A league's table on `tab`, counted from `start` (a private league's first gameweek) up to the latest gameweek stored,
- * `upTo`, null before there is one to count, and `before` the size of the table a gameweek earlier. Ranked on total points and the tie chain (`leagueTable`); a late joiner's
- * row starts with their first gameweek (Craig, 23 Dec 2026). Movement is against the same table a gameweek earlier,
- * which held only those whose first gameweek was before `upTo`. Legend's and Rise's rank `legend`'s or the rest on
+ * `upTo`, null before there is one to count, and `before` the size of the table at the gameweek stored before it. Ranked on total points and the tie chain (`leagueTable`); a late joiner's
+ * row starts with their first gameweek (Craig, 23 Dec 2026). Movement is against the same table at the latest gameweek
+ * stored before `upTo`, which held only those whose first gameweek was by then. Legend's and Rise's rank `legend`'s or the rest on
  * season points, Split 1's included, with the split's beside them (spec/08, Legend and Rise).
  */
 export function tabTable(members: readonly TabMember[], gameweeks: readonly TabGameweek[], tab: Tab, start: number, legend: ReadonlySet<string>): { upTo: number | null; rows: TabRow[]; before: number } {
@@ -88,7 +88,9 @@ export function tabTable(members: readonly TabMember[], gameweeks: readonly TabG
   const tableTo = (counted: readonly LeagueMember[], to: number): (TableRow & { splitTotal?: number })[] =>
     tab.group === undefined ? leagueTable(counted, range, from, to) : legendRiseTable(counted, seasonRange, range, to);
   const table = tableTo(ranked, upTo);
-  const before = upTo > from ? tableTo(ranked.filter((member) => member.firstGameweek < upTo), upTo - 1) : [];
+  // A week with no points stored, as one whose every series was moved out, is passed over (#1314).
+  const previous = latestStored(gameweeks, upTo - 1);
+  const before = previous !== null && previous >= from ? tableTo(ranked.filter((member) => member.firstGameweek <= previous), previous) : [];
   const moves = rankMovement(before, table);
   return {
     upTo,

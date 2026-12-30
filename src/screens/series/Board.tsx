@@ -17,17 +17,26 @@ export type End = "home" | "away";
 const NAME_PIECES = { bar: "series__nm-bar", team: "series__nm-team", name: "series__nm-name" };
 
 /**
- * A name (What binds 9): his team's bar and code, then his name, the link that opens his card, with no role icon. Yours
- * stands on the yours fill; there is no dot. `children` stand beside the link, never in it: what a narrow window sets
- * with his name (Player stats).
+ * A name (What binds 9): his team's bar and code, then his name, the link that opens his card, with no role icon; plain,
+ * no link, while he has no card (#1280). Yours stands on the yours fill; there is no dot. `children` stand beside the
+ * link, never in it: what a narrow window sets with his name (Player stats).
  */
 export function Name({ person, team, coach = false, children }: { person: Person; team: string; coach?: boolean; children?: ReactNode }) {
+  const name = (
+    <>
+      <PlayerName team={team} id={person.id} name={person.name} className="series__nm" classes={NAME_PIECES} />
+      {person.mine && <Yours />}
+    </>
+  );
   return (
     <span className={cx("series__pl", person.mine && "series__pl--mine")}>
-      <GoLink go={cardGo(person.id, coach)} className="hit-target series__chip">
-        <PlayerName team={team} id={person.id} name={person.name} className="series__nm" classes={NAME_PIECES} />
-        {person.mine && <Yours />}
-      </GoLink>
+      {person.noCard ? (
+        <span className="series__chip">{name}</span>
+      ) : (
+        <GoLink go={cardGo(person.id, coach)} className="hit-target series__chip">
+          {name}
+        </GoLink>
+      )}
       {children}
     </span>
   );

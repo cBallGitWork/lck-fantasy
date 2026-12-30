@@ -92,6 +92,15 @@ describe("the reads as the page's shapes", () => {
     expect(standingsOf(rows).map(({ team, won, lost, setsWon, setsLost }) => [team, won, lost, setsWon, setsLost])).toEqual([["GEN", 1, 0, 2, 1], ["T1", 0, 1, 1, 2]]);
   });
 
+  test("a series halted and moved to a later day is one row on that day until it is over, keeping its id and week (#1262)", () => {
+    const friday = WED + 2 * MS_PER_DAY;
+    const halted = { ...row("s", 1, WED, ["T1", "GEN"], null), listedAs: "m1" };
+    const listing: ListedSeries = { id: "m1", gameweek: 2, startsAt: friday, teams: ["T1", "GEN"], bestOf: 3, over: false };
+    expect(rowsOf({ series: [halted], listed: [listing] }).map(({ id, gameweek, startsAt, score }) => [id, gameweek, startsAt, score])).toEqual([["s", 1, friday, null]]);
+    const fixtures = hub({ series: [halted], listed: [listing] }).stages[0]!.fixtures;
+    expect(fixtures.flatMap(({ series }) => series.map(({ id, day }) => [id, day]))).toEqual([["s", "Fri"]]);
+  });
+
   test("a week's length shows only where its series agree, and its days as a range", () => {
     const five = { ...SERIES[1]!, score: [2, 3] as [number, number] };
     expect(hub({ series: [SERIES[0]!, five] }).stages[0]!.results[0]).not.toHaveProperty("bestOf");
@@ -164,7 +173,7 @@ vi.mock("convex/react", async (actual) => ({
 vi.mock("../../parts", async (actual) => ({
   ...(await actual<typeof import("../../parts")>()),
   useSignIn: () => ({ ...NO_SIGN_IN, signedIn: server.signedIn }),
-  browserZone: () => LONDON,
+  useZone: () => LONDON,
 }));
 
 describe("the page", () => {

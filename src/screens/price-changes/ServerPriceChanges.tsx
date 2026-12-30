@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { PriceChanges } from "../../../convex/squads/priceChanges";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, Loading, PageFrame, useSignIn } from "../../parts";
+import { Loading, PageFrame, useSignIn, useZone } from "../../parts";
 import { heldKeys } from "../../server/card";
 import { PriceWeeks } from "./PriceWeeks";
 import { priceWeeksOf } from "./server";
@@ -20,9 +20,10 @@ export function ServerPriceChanges() {
   const team = useQuery(api.gameweeks.myPoints.myWeekPoints, mine);
   const week = useQuery(api.squads.weekStore.myWeek, mine);
   const account = team?.teamName ?? null;
+  const zone = useZone();
   const weeks = useMemo(
-    () => (read === undefined ? undefined : priceWeeksOf(read ?? NO_MOVES, heldKeys(week ?? null), browserZone())),
-    [read, week],
+    () => (read === undefined ? undefined : priceWeeksOf(read ?? NO_MOVES, heldKeys(week ?? null), zone)),
+    [read, week, zone],
   );
   if (weeks === undefined || (signedIn && (team === undefined || week === undefined))) {
     return (

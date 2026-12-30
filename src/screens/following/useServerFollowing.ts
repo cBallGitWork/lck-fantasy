@@ -1,7 +1,7 @@
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone } from "../../parts";
+import { useZone } from "../../parts";
 import { useShownWeek } from "../../server/useShownWeek";
 import type { FollowingData } from "./feed";
 import { dataOf, type FollowedGames } from "./server";
@@ -21,6 +21,7 @@ export function useServerFollowing({ before: withBefore }: { before: boolean }):
   // With nobody followed in a week, its games aren't read.
   const latestGames = useShownWeek(latest?.managers.length ? latest : null);
   const beforeGames = useShownWeek(before?.managers.length ? before : null);
+  const zone = useZone();
 
   const read = [
     { followed: latest, games: latestGames },
@@ -29,5 +30,5 @@ export function useServerFollowing({ before: withBefore }: { before: boolean }):
   const loading = read.some(({ followed, games }) => followed && followed.managers.length > 0 && games === undefined);
   if (!lists || latest === undefined || cheers === undefined || loading) return undefined;
   const weeks = read.filter((week): week is FollowedGames => Boolean(week.followed && week.games));
-  return dataOf(lists, weeks, cheers, browserZone());
+  return dataOf(lists, weeks, cheers, zone);
 }

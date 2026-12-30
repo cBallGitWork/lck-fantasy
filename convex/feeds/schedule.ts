@@ -54,7 +54,7 @@ export const schedulesToRead = internalQuery({
  *  is stored only while it is still to be read, and booked to start and to stop; one the page now says
  *  is over stops; one moved is booked again (`readFrom`), or read on until its new start's hours are up,
  *  and takes its week's deadline with it where it moves the week's first series, unless a game of it is
- *  played, as it then stays in game 1's week (#1194); as does one new to it
+ *  played, as it then stays in game 1's week (#1194), whose start it keeps (`playedFrom`, #1270); as does one new to it
  *  that starts before its week's first was due (movedDeadline.ts), and any Not starting flag set against it. */
 export const storeSchedule = internalMutation({
   args: {
@@ -96,19 +96,20 @@ export const storeSchedule = internalMutation({
       }
       const moved = startsAt !== row.startsAt;
       const from = moved ? readFrom(row, startsAt, at, stopAfterMs, lastReadsMs) : null;
-      const played = moved && (await hasPlayed(ctx, row, wins, codes));
+      const played = moved && (row.playedFrom !== undefined || (await hasPlayed(ctx, row, wins, codes)));
+      const kept = played ? { playedFrom: row.playedFrom ?? row.startsAt } : {};
       // A booking left at the old time does nothing.
       if (from !== null) {
         if (row.state === "reading") await stop(ctx, row);
         const teams = await ourTeams(listed);
-        await ctx.db.patch(row._id, { teams, wins, bestOf, games, startsAt, state: "toCome", started: [] });
+        await ctx.db.patch(row._id, { teams, wins, bestOf, games, startsAt, ...kept, state: "toCome", started: [] });
         await book(ctx, matchId, from, startsAt + stopAfterMs);
         moves.push({ matchId, teams, listedAt: row.listedAt ?? row.startsAt, from: row.startsAt, to: startsAt, played });
         continue;
       }
       if (row.state === "stopped") continue;
       const teams = await ourTeams(listed);
-      await ctx.db.patch(row._id, { teams, wins, bestOf, games, startsAt });
+      await ctx.db.patch(row._id, { teams, wins, bestOf, games, startsAt, ...kept });
       if (moved) {
         await bookStop(ctx, matchId, startsAt + stopAfterMs);
         moves.push({ matchId, teams, listedAt: row.listedAt ?? row.startsAt, from: row.startsAt, to: startsAt, played });

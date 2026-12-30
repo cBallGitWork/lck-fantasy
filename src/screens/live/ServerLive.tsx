@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { PlayingWeek } from "../../../convex/gameweeks/myPoints";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, LoadingPage, NoSuchPage } from "../../parts";
+import { LoadingPage, NoSuchPage, useZone } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { shownWeek, type ShownWeek } from "../../server/liveWeek";
 import type { MyPoints } from "../../server/myPoints";
@@ -25,10 +25,11 @@ export function ServerLive({ pickerOf }: { pickerOf: PickerOf }) {
   const games = useShownWeek(week);
   const figures = useWeekFigures(mine?.week);
   const streams = useStreamList();
+  const zone = useZone();
   if (!mine) return <LoadingPage page="live" />;
   if (!week) return <NoSuchPage screen="live" active="live" account={mine.teamName} title={WORDS.noPoints} go={{ to: PATHS.pickTeam }} word={SCREEN_NAME.pickTeam} />;
   if (!games || (mine.week && figures === undefined) || !streams) return <LoadingPage page="live" />;
-  const panel = mine.week && panelOf(mine.week, games, figures ?? null, browserZone());
+  const panel = mine.week && panelOf(mine.week, games, figures ?? null, zone);
   const stage = onStage(games);
   if (!stage?.live) return <Waiting mine={mine} week={week} games={games} panel={panel} picker={pickerOf(withLive(streams, false))} />;
   const Page = stage.live.down ? LiveDown : LiveNow;
@@ -42,7 +43,7 @@ function Waiting({ mine, week, games, panel, picker }: { mine: MyPoints; week: P
   const after = useQuery(api.gameweeks.liveWeek.weekSchedule, inWeek ? "skip" : { ...REGION_SEASON, gameweek: week.gameweek + 1 });
   const next = inWeek ?? (after && nextToCome(shownWeek({ final: false, series: [] }, [], after, week.rules.bestGames), now()));
   useTicks(next?.startsAt, now);
-  const zone = browserZone();
+  const zone = useZone();
   const last = onStage(games);
   return <LiveIdle account={mine.teamName} next={next && nextSeries(next, inWeek && week, zone, now())} last={last && lastBug(last, week, zone)} panel={panel} picker={picker} />;
 }

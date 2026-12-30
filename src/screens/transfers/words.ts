@@ -45,6 +45,8 @@ export const WORDS = {
   overBudget: "Over budget",
   /** Just after a deadline, while next week loads and prices move. */
   loading: "Next week loading",
+  /** Past the deadline with no next week stored: Pick Team's words. */
+  passed: SQUAD_WORDS.locked,
   /** The week's confirms, their band. */
   confirmedHead: "Confirmed",
   /** Once a confirm goes through. */

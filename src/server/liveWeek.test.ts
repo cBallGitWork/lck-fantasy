@@ -134,6 +134,17 @@ describe("once its games are stored", () => {
     expect(seriesAt(all, ["T1", "GEN"], T0)).toMatchObject({ id: "s1" });
   });
 
+  test("a link to the day a 1-0 resumed opens its stored series once the page has it over at 1-2, before its games are stored (#1262)", () => {
+    const friday = T0 + 2 * MS_PER_DAY;
+    const halted = { ...stored(["T1"], [5]), final: false };
+    const moved = listed({ startsAt: friday, over: true, wins: [2, 1] });
+    const read = week([halted], [game("x2", "finished", reading(4, true, friday)), game("x3", "finished", reading(3, true, friday))], [moved]);
+    expect(seriesAt(read, ["T1", "GEN"], friday)).toMatchObject({ id: "s1", score: [1, 2] });
+    const unread = week([halted], [], [moved]);
+    expect(unread.toCome).toEqual([]);
+    expect(seriesAt(unread, ["T1", "GEN"], friday)).toMatchObject({ id: "s1", bestOf: 3 });
+  });
+
   test("the same two teams days apart are two series", () => {
     expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
   });

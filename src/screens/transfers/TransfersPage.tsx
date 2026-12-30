@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, ArrowLink, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, usePhone, useWrapped, type DeadlineAt, type SaveOutcome, type TransferBuff } from "../../parts";
 import { PATHS } from "../../paths";
-import { isBench, ROLE_NAME, type SquadSlot, type ListFilters } from "../../rift";
+import { isBench, ROLE_NAME, type SquadSlot } from "../../rift";
 import { Buffs } from "./Buffs";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
@@ -20,6 +20,7 @@ import { Squad } from "./Squad";
 import { slotId } from "./squadSlot";
 import { TransferCard, TransferFoot, type CardKey } from "./TransferCard";
 import "./transfers.css";
+import { useFilters } from "./useFilters";
 import { ANY_PLAYER, chooseA, chooseSome, confirmedCost, nextCosts, overBy, reviewThese, WORDS } from "./words";
 
 /** Why Confirm is off, and until when, in ms: null until the page's data says otherwise. */
@@ -135,7 +136,8 @@ export function TransfersPage(props: TransfersPageProps) {
   }, [leadTo]);
   /** The tapped player: his row is framed and his card open under it. */
   const [tapped, setTapped] = useState<string | null>(picked?.id ?? null);
-  const [filters, setFilters] = useState<ListFilters>(() => firstFilters(props.players, picked?.role ?? roleFilterFor(squad, plan)));
+  /** The list as it opens: on the picked player's role, else the sold one's. A confirm puts it back on All roles. */
+  const [filters, setFilters] = useFilters(firstFilters(props.players, picked?.role ?? roleFilterFor(squad, props.initialPlan ?? EMPTY_PLAN)), props.teams);
   const [sending, setSending] = useState(false);
   const [asking, setAsking] = useState<string | null>(props.asking ?? null);
   const { toast, say } = useToast();
@@ -249,7 +251,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const now = props.now?.();
   const shut = props.shut && (props.shut.until === null || now === undefined || now < props.shut.until) ? props.shut.why : undefined;
   /** Confirm is locked, whatever is planned. */
-  const locked = deadline.passed ? WORDS.loading : shut;
+  const locked = deadline.passed ? (props.nextDeadline === null ? WORDS.passed : WORDS.loading) : shut;
   const block = locked ?? reviewBlock(squad, plan, rules);
   const withSeries = props.withSeries ?? ((_, draw) => draw(undefined));
   const cardOf = (p: ListPlayer) => withSeries(p, (series) => <TransferCard player={p} facts={props.cards[p.id]} series={series} thisWeek={fixtures[p.team]?.length ?? 0} {...cardKey(p)} />);

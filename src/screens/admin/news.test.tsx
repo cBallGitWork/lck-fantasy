@@ -50,6 +50,17 @@ describe("the News tab", () => {
     expect(sent).toEqual([{ pick: FAKER, line: "Benched for the Wednesday series", flag: { teams: ["HLE", "T1"], startsAt: HLE_T1 } }]);
   });
 
+  test("a series halted before now and moved to a later day is offered on that day (#1262)", () => {
+    const [halted, resumes] = [START + 320 * HOUR, START + 370 * HOUR];
+    const schedule = {
+      ...NOW_SCHEDULE,
+      series: [...SCHEDULE.series, { id: "s5", gameweek: 3, startsAt: halted, teams: ["T1", "GEN"] as [string, string], score: null, listedAs: "m5" }],
+      listed: [...SCHEDULE.listed, { id: "m5", gameweek: 3, startsAt: resumes, teams: ["T1", "GEN"] as [string, string], bestOf: 3, over: false }],
+    };
+    const out = text(<Stepped draw={draw({ schedule })} steps={[choose(JOBS.player, "player:Faker"), choose(WORDS.newsFlag, String(resumes))]} />);
+    expect(out).toContain(WORDS.notStartingFor("Thu 28 Jan 6:00pm T1 v GEN"));
+  });
+
   test("picking someone with news fills the form with it, so Save keeps his flag", () => {
     const sent: NewNews[] = [];
     const onSetNews = (news: NewNews) => {

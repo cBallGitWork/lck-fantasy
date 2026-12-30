@@ -11,9 +11,9 @@ import type { ranUnder } from "./seasonSettings";
 /** A gameweek's settings and stages. */
 export type RanUnder = Infer<typeof ranUnder>;
 
-/** A gameweek row with the settings it runs under joined on, and whether its split is the season's first
- *  played for real (`firstPlayedSplit`). */
-export type SettledGameweek = Doc<"gameweeks"> & { runsUnder: RanUnder; firstPlayedSplit: boolean };
+/** A gameweek row with the settings it runs under joined on, whether its split is the season's first
+ *  played for real (`firstPlayedSplit`), and whether the season's sign-up is open now (`signUpOpen`; missing is open). */
+export type SettledGameweek = Doc<"gameweeks"> & { runsUnder: RanUnder; firstPlayedSplit: boolean; signUpOpen: boolean };
 
 /** A season's gameweeks in number order, each with its settings: two reads, whatever their number. */
 export async function settledGameweeksOf(ctx: QueryCtx, season: Doc<"seasons">): Promise<SettledGameweek[]> {
@@ -37,6 +37,7 @@ const settle = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">, kept: RanUnd
   ...gameweek,
   runsUnder: kept ?? gameweek.ranUnder ?? { settings: season.settings, stages: season.stages },
   firstPlayedSplit: gameweek.split === firstPlayedSplit(season.splits),
+  signUpOpen: season.settings.signUpOpen !== false,
 });
 
 /** The season's first split not played as a closed test (spec/10, The road to launch): the LCK Cup and the

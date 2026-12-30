@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import {
   BankFigure,
@@ -41,6 +41,7 @@ import {
   holders,
   leftToPick,
   listKey,
+  listedAs,
   mostFromATeam,
   removeAt,
   saveBlock,
@@ -98,6 +99,9 @@ export interface FrontDoorProps {
   random?: () => number;
   /** Opens with this empty slot in play, as the part-picked picture has the Jungle's. */
   initialInPlay?: SquadSlot;
+  /** The player a card's Buy came back for, by his card's id (`chovy`, a coach `t1`): the list opens on his role with his row
+   *  framed and brought into view (#1203). Nobody, where he is picked already or not listed. */
+  buying?: string;
   /** Opens on a sheet, in dev and tests. */
   initialStep?: Sheet;
   /** Back signed in from Save team's sign-in: opens on step 2 by itself, if the squad can still be saved (spec/09, Signing up). */
@@ -200,8 +204,11 @@ export function FrontDoor(props: FrontDoorProps) {
   const [picked, setPicked] = useState(() => possible(props.initialSquad, players, rules.squad));
   const squad = stillListed(picked, players);
   const [tapped, setTapped] = useState<SquadSlot | null>(props.initialInPlay ?? null);
+  const [wanted] = useState(() => listedAs(unpicked(squad, players), props.buying));
+  /** The player a card's Buy came back for, framed until the squad changes. */
+  const [shown, setShown] = useState(wanted ? listKey(wanted) : null);
   const [filters, setFilters] = useState<ListFilters>({
-    role: props.initialInPlay ? filterFor(props.initialInPlay) : null,
+    role: wanted ? wanted.role : props.initialInPlay ? filterFor(props.initialInPlay) : null,
     search: "",
     team: null,
     sort: firstSort(players.map((p) => p.points)),
@@ -259,6 +266,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const change = (next: Squad) => {
     setPicked(next);
     setRefused(null);
+    setShown(null);
     props.onSquad?.(next);
   };
   const pick = (player: GuestPlayer) => {
@@ -269,6 +277,10 @@ export function FrontDoor(props: FrontDoorProps) {
   };
   /** The player list, under the nine in a window with one column. */
   const list = useRef<HTMLDivElement>(null);
+  // Back from his card's Buy, his row is brought into view: on a phone the list stands under the bench.
+  useEffect(() => {
+    if (wanted) list.current?.querySelector(".player-table__row--shown")?.scrollIntoView?.({ block: "nearest" });
+  }, [wanted]);
   /** An empty slot's tap puts it in play: the list shows its role, brought into the window where it stands under the squad. */
   const play = (slot: SquadSlot) => {
     setTapped(slot);
@@ -394,7 +406,7 @@ export function FrontDoor(props: FrontDoorProps) {
           )}
         </div>
         <div className="pick-team-signed-out__side" ref={list}>
-          <PlayerList week={props.week} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} onFilters={setFilters} onPick={pick} />
+          <PlayerList week={props.week} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} shown={shown} onFilters={setFilters} onPick={pick} />
         </div>
       </div>
       {phone && (

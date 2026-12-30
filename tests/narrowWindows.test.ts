@@ -9,6 +9,7 @@ import type { Page } from "@playwright/test";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { DEV_STATES } from "../src/app/devStates";
 import { PATHS } from "../src/paths";
+import { pageKeys } from "../src/screens/leagues/Pager";
 import { measure } from "../src/theme";
 import { overflows, START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
@@ -315,6 +316,40 @@ test("AC-917: on a phone Points fits 320, every Remove key and row arrow is on t
   await redrawn(door);
   expect((await boxOf(door, ".pick-team-signed-out__side")).top).toBeLessThan(IPHONE.height / 2);
   await door.close();
+}, 60_000);
+
+/** A long table's pages, Overall's in January being 14 or so: from its middle the pager has seven keys and Find me (#1240). */
+const LONG_TABLE = 20;
+
+test("AC-917: on a phone every key under a long table is on the page and 44 to tap, from its middle pages and its first", async () => {
+  const faults: string[] = [];
+  for (const width of [360, 375, IPHONE.width]) {
+    const page = await open(stateUrl("leagues", "overall"), { width, height: IPHONE.height });
+    for (const shown of [9, 4, 1]) {
+      // The pager drawn as on page `shown` of a long table, from the keys it draws on the page it opened on.
+      const boxes = await page.locator(".leagues__pager").evaluate((pager, keys) => {
+        const [number, gap] = [pager.querySelector("button.leagues__page"), pager.querySelector(".leagues__page--gap")];
+        const findMe = pager.lastElementChild;
+        if (!number || !gap || !findMe) throw new Error("the pager has no page key, gap or Find me");
+        pager.replaceChildren(
+          ...keys.map((key) => {
+            const drawn = (key === "gap" ? gap : number).cloneNode(true) as Element;
+            if (key !== "gap") drawn.textContent = String(key);
+            return drawn;
+          }),
+          findMe,
+        );
+        return [...pager.children].map((key) => ({ name: key.textContent, ...key.getBoundingClientRect().toJSON() }) as DOMRect & { name: string });
+      }, pageKeys(LONG_TABLE, shown));
+      for (const box of boxes) {
+        const at = `${box.name} on page ${shown} at ${width}`;
+        if (box.left < 0 || box.right > width) faults.push(`${at}: off the page`);
+        if (Math.min(box.width, box.height) < measure.targetPhone) faults.push(`${at}: ${Math.round(box.width)}×${Math.round(box.height)}`);
+      }
+    }
+    await page.close();
+  }
+  expect(faults).toEqual([]);
 }, 60_000);
 
 test("AC-919: on a phone Standings and a manager's History and Transfers fit, with no table to scroll sideways and no column over another", async () => {

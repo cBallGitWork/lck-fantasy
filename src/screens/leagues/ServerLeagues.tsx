@@ -190,7 +190,8 @@ export function ServerLeagues() {
     };
     return (
       <>
-        <LeagueTable key={leagueId} league={league} nameMax={LEAGUE_NAME_MAX} actions={actions} picked={form?.kind === "remove" ? form.managerId : undefined} offTable={offTableListOf(offTable.results)} onRemoving={(on) => setRemovingIn(on ? leagueId : undefined)} {...table} />
+        {/* Remove a manager asks for page 1 whole, so the table goes to Loading and back: it opens again still removing (#1240). */}
+        <LeagueTable key={leagueId} startMode={removingIn === leagueId ? "removing" : undefined} league={league} nameMax={LEAGUE_NAME_MAX} actions={actions} picked={form?.kind === "remove" ? form.managerId : undefined} offTable={offTableListOf(offTable.results)} onRemoving={(on) => setRemovingIn(on ? leagueId : undefined)} {...table} />
         {form?.kind === "delete" && summary && league.kind === "private" && (
           <DeleteSheet name={league.name} size={summary.size} scoringFrom={league.scoringFrom} onDelete={() => void drop(form.id, deleteLeague)} onClose={close} />
         )}

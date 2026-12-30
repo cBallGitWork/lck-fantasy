@@ -1,5 +1,5 @@
 // All managers' counts kept as the week goes (spec/12, Home; #1019): each save's Captains and transfers added to its
-// gameweek's rows, a squad nobody changed carried over, and Home's facts read from them.
+// gameweek's rows, a squad nobody changed carried over, and All managers read from them.
 import { describe, expect, test, vi } from "vitest";
 import { api } from "../_generated/api";
 
@@ -20,7 +20,8 @@ const counts = ({ t, seasonId }: World, gameweek: number) =>
     const shown = rows.map(({ key, ...row }) => [key, Object.fromEntries(Object.entries(row).filter(([, n]) => n !== 0))] as const);
     return Object.fromEntries(shown.filter(([, row]) => Object.keys(row).length > 0));
   });
-const facts = ({ me }: World) => me.query(api.gameweeks.homeFacts.homeFacts, LCK);
+/** All managers as Home reads it, with no sign-in. */
+const facts = ({ t }: World) => t.query(api.gameweeks.allManagers.allManagers, LCK);
 
 describe("the counts", () => {
   test("a new team counts its Captain; a confirm its transfers, and its Undo takes them off again", async () => {
@@ -76,7 +77,7 @@ describe("the counts", () => {
   });
 });
 
-describe("Home's facts", () => {
+describe("All managers", () => {
   test("the most captained as a count of managers, and the most bought and sold, for the last deadline's week and the open one", async () => {
     const w = await world();
     expect((await facts(w))!.managers).toEqual([{ gameweek: 1, managers: 1, captained: { key: "player:Faker", name: "Faker", team: "T1", count: 1 }, bought: null, sold: null }]);

@@ -172,6 +172,11 @@
   }
 }
 @media (max-width: 600px) {
+  /* Seven keys of 44 fit a 360 phone's 336 a step apart; Find me, or any key past them, wraps under them (#1240). */
+  .leagues__pager {
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-1);
+  }
   .leagues__page {
     display: inline-flex;
     align-items: center;

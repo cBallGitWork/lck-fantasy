@@ -3,7 +3,7 @@
 // Pick Team and Transfers show in it (docs/design/approved/between-splits/).
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
-import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { NO_SIGN_IN, SEASON_OVER } from "../parts";
 import { PATHS } from "../paths";
 import { WORDS as PICK_TEAM } from "../screens/pick-team/words";
@@ -41,6 +41,13 @@ vi.mock("convex/react", async (actual) => ({
   useMutation: () => async () => null,
 }));
 
+// A static render never moves on, so where the page sends him is drawn instead.
+vi.mock("@tanstack/react-router", async (actual) => ({
+  ...(await actual<typeof import("@tanstack/react-router")>()),
+  Navigate: ({ to, replace }: { to: string; replace?: boolean }) => <i data-sent-to={to} data-replace={replace} />,
+}));
+const TO_PICK_YOUR_SQUAD = `data-sent-to="${PATHS.createTeam}" data-replace="true"`;
+
 beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
 afterAll(() => vi.unstubAllEnvs());
 beforeEach(() => {
@@ -71,10 +78,31 @@ describe("a new split's team (spec/03; Craig, 25 Dec 2026)", () => {
   const anew = (transfers: Partial<typeof WEEK.transfers>, startsAnew = true) => ({ ...WEEK, startsAnew, transfers: { ...WEEK.transfers, ...transfers } });
 
   test("is picked first once transfers open, and in the hour after a missed deadline; not while the break shuts them", () => {
-    expect(needsNewTeam(anew({ opensSplit: true }))).toBe(true);
-    expect(needsNewTeam(anew({ opensAt: OPENS }))).toBe(true);
-    expect(needsNewTeam(anew({ opensAt: OPENS, opensSplit: true }))).toBe(false);
-    expect(needsNewTeam(anew({ opensSplit: true }, false))).toBe(false);
+    const before = OPENS - MS_PER_MINUTE;
+    expect(needsNewTeam(anew({ opensSplit: true }), before)).toBe(true);
+    expect(needsNewTeam(anew({ opensAt: OPENS }), before)).toBe(true);
+    expect(needsNewTeam(anew({ opensAt: OPENS, opensSplit: true }), before)).toBe(false);
+    expect(needsNewTeam(anew({ opensSplit: true }, false), before)).toBe(false);
+  });
+
+  // #1212: the server's answer, read before transfers open, still says shut; the page's clock says they have.
+  test("by the page's clock, from the minute transfers open, though the server's last answer still has them shut", () => {
+    expect(needsNewTeam(anew({ opensAt: OPENS, opensSplit: true }), OPENS)).toBe(true);
+    expect(needsNewTeam(anew({ opensAt: OPENS, opensSplit: true }, false), OPENS)).toBe(false);
+  });
+
+  test.each([PATHS.pickTeam, PATHS.transfers])("%s left open on the break goes to Pick your squad as transfers open, not the wiped team (#1212)", async (path) => {
+    const at = (now: number) => {
+      server.between = { ...READ, simNow: now };
+      server.week = { ...anew({ opensAt: OPENS, opensSplit: true }), simNow: now };
+      return htmlAt(path, { ...NO_SIGN_IN, signedIn: true });
+    };
+    const opened = await at(OPENS);
+    expect(opened).toContain(TO_PICK_YOUR_SQUAD);
+    expect(plain(opened)).not.toMatch(/Zeus|Ruler|Split 1 is over|Transfers open/);
+    const before = await at(OPENS - MS_PER_MINUTE);
+    expect(plain(before)).toContain("Split 1 is over");
+    expect(before).not.toContain(TO_PICK_YOUR_SQUAD);
   });
 
   test.each([PATHS.pickTeam, PATHS.transfers])("%s never shows the wiped team while it is still to pick", async (path) => {

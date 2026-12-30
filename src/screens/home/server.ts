@@ -101,7 +101,7 @@ function deadlineOf(reads: HomeReads): HomeDeadline | null {
     local: momentIn(week.deadline, zone),
     countdown: countdownOf(Math.max(0, Math.ceil((week.deadline - now) / MS_PER_MINUTE))),
     freeTransfers: week.transfers.unlimited ? null : week.transfers.freeLeft,
-    ...(needsNewTeam(week) && { needsTeam: true as const }),
+    ...(needsNewTeam(week, now) && { needsTeam: true as const }),
     ...(buff && { buff }),
     doubts: doubtsOf(week, toComeOf(open.schedule), reads),
     next: nextDeadlines(calendar, current).map(({ split, week: number, at }) => ({ week: number, ...(split !== current.split && { split }), local: momentIn(at, zone, { date: true }) })),
@@ -165,8 +165,8 @@ function squadLineup(squad: Squad, armband: Armband | null, buff: PlayedBuff | u
 
 /** The whole squad waiting on Pick your squad for a new split's Save team, as today's list has it; none part-picked. Its
  *  Captain is given on saving. */
-function waitingOf({ kept, onSale }: LineupReads, week: ServerWeek): Squad | null {
-  if (kept === undefined || !needsNewTeam(week)) return null;
+function waitingOf({ kept, onSale, now }: LineupReads, week: ServerWeek): Squad | null {
+  if (kept === undefined || !needsNewTeam(week, now)) return null;
   const players = onSale.map(guestPlayerOf);
   const squad = stillListed(possible(kept, players, week.rules.squad), players);
   return leftToPick(squad, week.rules.squad) === 0 ? squad : null;
@@ -231,7 +231,7 @@ function managersOn(reads: HomeReads, mine: ReadonlySet<string>): ManagersWeek[]
 }
 
 /** What Home's lineup is drawn from. */
-export type LineupReads = Pick<HomeReads, "played" | "open" | "onSale" | "kept" | "between">;
+export type LineupReads = Pick<HomeReads, "played" | "open" | "onSale" | "kept" | "between" | "now">;
 
 /** Home shows the week being played until it is final, or with none open to pick for; else the week being picked for. */
 const showsPlayed = ({ played, open }: Pick<HomeReads, "played" | "open">): boolean => played !== null && (!played.games.final || open === null);

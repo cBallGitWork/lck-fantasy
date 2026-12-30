@@ -9,8 +9,8 @@ import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, useDeadlin
 import { BUY_SEARCH, PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
-import { useClock } from "../../server/useClock";
-import { needsNewTeam, type ServerWeek } from "../../server/week";
+import { useClock, useTicks } from "../../server/useClock";
+import { needsNewTeam, stillShutTill, type ServerWeek } from "../../server/week";
 import { COUNTRIES, countryOfZone } from "../../../shared/countries";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
@@ -106,7 +106,12 @@ function ServerFrontDoor() {
   const week = useQuery(api.squads.weekStore.myWeek, hasTeam === true ? REGION_SEASON : "skip");
   const saveSplitTeam = useMutation(api.squads.splitBreakStore.saveSplitTeam);
   const [renewing, setRenewing] = useState<ServerWeek | null>(null);
-  const anew = renewing ?? (week && needsNewTeam(week) ? week : null);
+  // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown),
+  // and whether picking has opened, by the same clock: the server's answer, read before then, still says shut (#1212).
+  const now = useClock(read?.simNow ?? null);
+  const shutTill = read ? stillShutTill(read.opensAt, now()) : null;
+  useTicks(shutTill ?? undefined, now);
+  const anew = renewing ?? (week && needsNewTeam(week, now()) ? week : null);
   const leaving = hasTeam === true && week !== undefined && anew === null;
   useEffect(() => {
     if (!leaving) return;
@@ -116,8 +121,6 @@ function ServerFrontDoor() {
 
   const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
   const players = useMemo(() => (read ? guestPlayersOf(read.picks, stats ?? null) : []), [read, stats]);
-  // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown).
-  const now = useClock(read?.simNow ?? null);
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
   // Signed in, Save team waits to know which sheet it opens.
   const asking = guest.signIn.signedIn && !saving && playsElsewhere === undefined;
@@ -130,7 +133,7 @@ function ServerFrontDoor() {
   }
   if (read === null) return <Shut loading={false} />;
   // In a split's last days the next one's first week is the one still open, but nobody can pick for it till its transfers open (Craig, 29 Dec 2026).
-  if (read.opensAt !== null) return <Shut loading={false} opens={momentIn(read.opensAt, browserZone(), IN_A_LINE)} />;
+  if (shutTill !== null) return <Shut loading={false} opens={momentIn(shutTill, browserZone(), IN_A_LINE)} />;
   // The list's first sort is set from its points, so it waits for them.
   if (schedule === undefined || stats === undefined) return <Shut loading />;
 

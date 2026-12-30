@@ -9,7 +9,7 @@ import { browserZone, LoadingPage, SeasonOver } from "../parts";
 import { PATHS } from "../paths";
 import { BreakWeek } from "./BreakWeek";
 import { useBetweenSplits } from "./betweenSplits";
-import { useClock } from "./useClock";
+import { useClock, useTicks } from "./useClock";
 import { needsNewTeam, type OnSale, type ServerWeek } from "./week";
 
 /** What a squad page is drawn from on the server. */
@@ -48,11 +48,13 @@ export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; chi
   const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
   const simNow = week?.simNow ?? null;
   const now = useClock(simNow);
+  // Drawn again as shut transfers open, for a page left open on them.
+  useTicks(week?.transfers.opensAt ?? undefined, now);
   if (between === undefined) return <LoadingPage page={page} />;
   if (between !== null) return <BreakWeek page={page} between={between} />;
   if (week === undefined || market === undefined) return <LoadingPage page={page} />;
   if (week === null) return <SeasonOver page={page} />;
-  if (needsNewTeam(week)) return <Navigate to={PATHS.createTeam} replace />;
+  if (needsNewTeam(week, now())) return <Navigate to={PATHS.createTeam} replace />;
   if (schedule === undefined || stats === undefined) return <LoadingPage page={page} />;
   return children({ week, market: market ?? NOTHING_ON_SALE, schedule, stats, now, zone: browserZone() });
 }

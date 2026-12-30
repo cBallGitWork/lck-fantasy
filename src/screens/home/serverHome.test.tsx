@@ -158,7 +158,7 @@ describe("the shapes", () => {
   });
 
   test("the lineup Schedule marks is Home's: none while a series is live, between the splits, or with no week at all", () => {
-    const reads = { played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE };
+    const reads = { played: played(), open: { week: WEEK, schedule: [NEXT_WEEK] }, onSale: ON_SALE, now: DEADLINE - 90 * MS_PER_MINUTE };
     expect(lineupOf(reads)).toMatchObject({ lineupWeek: 3, lineup: idle().lineup });
     expect(lineupOf({ ...reads, played: played([], [], true) })).toMatchObject({ lineupWeek: 4 });
     for (const none of [{ played: played([reading], [LISTED]) }, { between: { gameweek: 3, over: "Split 1", next: null, teams: [] } }, { played: null, open: null }]) expect(lineupOf({ ...reads, ...none })).toBeNull();
@@ -243,6 +243,22 @@ describe("the page", () => {
     expect(await keysIn()).toEqual(["Pick your squad", "Pick your squad"]);
     server.reads.myWeek = { ...WEEK, split: 2 };
     expect(await keysIn()).toEqual(["Pick Team", "Transfers", "Pick Team", "Transfers"]);
+  });
+
+  test("#1212: left open on the break, as transfers open it is Pick your squad alone, though the server's last answer still has them shut", async () => {
+    const opensAt = DEADLINE + 16 * MS_PER_DAY;
+    const at = (now: number) => {
+      server.reads.betweenSplits = { simNow: now, split: 1, name: "Split 1", gameweek: 3, next: { split: 2, name: "Split 2", opensAt, deadline: opensAt + 14 * MS_PER_DAY }, teams: [] };
+      Object.assign(server.reads, { homeFacts: { ...FACTS, simNow: now }, playedGames: { ...GAMES, final: true }, myWeek: { ...WEEK, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, opensAt, opensSplit: true } } });
+      return markup();
+    };
+    const keys = (out: string) => [...out.matchAll(/<button[^>]*>(Pick your squad|Pick Team|Transfers)<\/button>/g)].map(([, word]) => word);
+    const opened = await at(opensAt);
+    expect(keys(opened)).toEqual(["Pick your squad", "Pick your squad"]);
+    expect(plain(opened)).not.toContain("Split 1 is over");
+    const before = await at(opensAt - MS_PER_MINUTE);
+    expect(plain(before)).toContain("Split 1 is over");
+    expect(keys(before)).toEqual([]);
   });
 
   test("between the splits: when transfers open, the next split's first deadlines, the season's points and the last week", async () => {

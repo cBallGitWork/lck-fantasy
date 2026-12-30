@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { SAMPLE_MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
+import { BirthdayClock } from "../../parts";
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { aboveFooter, expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
@@ -270,7 +271,12 @@ describe("live (drawn before the reskin, 1440-live.png)", () => {
 });
 
 describe("before it starts (drawn before the reskin, 1440-next.png)", () => {
-  const view = <SeriesNext series={SERIES_VIEWS.next.series} account={account} />;
+  /** The series's own day, 20 Jan 2027, so no birthday cake lands on its rosters by the real date. */
+  const view = (
+    <BirthdayClock.Provider value={() => Date.UTC(2027, 0, 20)}>
+      <SeriesNext series={SERIES_VIEWS.next.series} account={account} />
+    </BirthdayClock.Provider>
+  );
   const out = html(view);
 
   test("shows v for the score, what and when, Watch ›, then both rosters, and no tabs, games or You", () => {

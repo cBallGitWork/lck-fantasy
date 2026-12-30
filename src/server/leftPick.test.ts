@@ -8,6 +8,7 @@ import { T1_SQUAD, world as stored } from "../../convex/gameweeks/pointsStore.fi
 import { season, world } from "../../convex/squads/weekStore.setup";
 import { playerKey } from "../../convex/squads/squad";
 import { priceRowsOf } from "../../convex/world/season";
+import { storeMarkets } from "../../convex/world/markets";
 import { LCK } from "../../convex/world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
 import { PLAYERS } from "../screens/stats/stats";
@@ -26,6 +27,7 @@ test("a Split 1 player with a counted week and no Split 2 price still has his ca
   const split1Won = await t.run(async (ctx) => {
     const rows = (await ctx.db.query("prices").collect()).filter((row) => row.handle === "Faker");
     for (const row of rows) if (row.fromGameweek === 2) await ctx.db.delete(row._id);
+    await storeMarkets(ctx, seasonId);
     await ctx.db.insert("weekStats", { season: seasonId, gameweek: 1, managers: 1, picks: [{ key: "player:Faker", owners: 1, games: 2, series: 1, points: POINTS, lines: {} }] });
     return rows.find((row) => row.fromGameweek === 1)!.won;
   });
@@ -46,6 +48,7 @@ test("one who has left has no series to come, no rows this week but his own, and
   const { t, seasonId, pass } = await world(season([1, 2, 2]));
   await t.run(async (ctx) => {
     for (const row of await ctx.db.query("prices").collect()) if (row.handle === "Faker" && row.fromGameweek === 2) await ctx.db.delete(row._id);
+    await storeMarkets(ctx, seasonId);
     await ctx.db.insert("weekStats", { season: seasonId, gameweek: 1, managers: 1, picks: [{ key: "player:Faker", owners: 1, games: 2, series: 1, points: POINTS, lines: {} }] });
   });
   await pass(1);
@@ -79,6 +82,7 @@ test("in his split's last week, past its deadline, one the next split doesn't pr
   const { t, seasonId, pass } = await world(season([1, 2, 2]));
   await t.run(async (ctx) => {
     for (const row of await ctx.db.query("prices").collect()) if (row.handle === "Faker" && row.fromGameweek === 2) await ctx.db.delete(row._id);
+    await storeMarkets(ctx, seasonId);
     await ctx.db.insert("weekStats", { season: seasonId, gameweek: 1, managers: 1, picks: [{ key: "player:Faker", owners: 1, games: 2, series: 1, points: POINTS, lines: {} }] });
   });
   await pass(1);
@@ -102,6 +106,7 @@ test("a signing with a counted week and never a price has his card and his week'
   const { t, season: seasonId, entry } = await stored();
   await t.run(async (ctx) => {
     for (const row of await priceRowsOf(ctx, seasonId)) if (row.handle === "LazyFeel") await ctx.db.delete(row._id);
+    await storeMarkets(ctx, seasonId);
   });
   await entry("Bea", T1_SQUAD);
   const { tally } = await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: seasonId, gameweek: 1, cursor: null });

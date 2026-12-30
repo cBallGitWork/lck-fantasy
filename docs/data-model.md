@@ -98,6 +98,7 @@ Notes:
 | `capFixes` | one player out, one in, by Flol's fix of a squad over the team cap at the deadline it drops inside a split (spec/03) | entry, gameweek, out, in, prices, the out player's buy price; never a transfer, so no hit, price move or tie-break counts it, and Transfers shows it |
 | `buffPlays` | a buff used | entry, gameweek, buff |
 | `prices` | a player's price over time | player, season, from gameweek, price in won, academy or not, set by a price move or an admin, and whether an admin moved his team on a weekly move's row |
+| `markets` | a gameweek's market: the players on sale in it | season, gameweek, each pick's price and academy mark; written from `prices` in the step that changes them, so a page reads one row, not the season's price history |
 | `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline, and once final its overall rank and its move, its rank in the week alone, and whether its score was among the week's highest or lowest; the auto-subs made come later |
 | `leagues` | a mini-league | season, kind (overall, country, supporter, private); a private one's name, join code, maker and the gameweek it scores from |
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |

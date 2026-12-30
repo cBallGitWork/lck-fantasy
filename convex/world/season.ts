@@ -13,8 +13,9 @@ import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import { keepSettings, keptSettings, settledGameweeksOf, type RanUnder } from "./gameweekSettings";
 import type { Prices } from "../squads/budget";
 import { transferWeek } from "../squads/storedWeek";
-import { pickKey, type Pick, type Roster } from "../squads/squad";
+import { pickKey, type Pick } from "../squads/squad";
 import { headCoachOf } from "./teams";
+import { storeMarkets } from "./markets";
 import season2027 from "../../data/lck/season-2027.json";
 import lecSeason2027 from "../../data/lec/season-2027.json";
 
@@ -58,6 +59,7 @@ export async function storeSeason(ctx: MutationCtx, data: SeasonFile): Promise<I
   const { season, before } = await upsertSeason(ctx, competition, data);
   await upsertGameweeks(ctx, season, data, before);
   await upsertPrices(ctx, season, data);
+  await storeMarkets(ctx, season);
   return season;
 }
 
@@ -268,7 +270,7 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
 export const isWeeklyMove = ({ setBy, weeklyMove }: { setBy?: string; weeklyMove?: boolean }): boolean => setBy === "move" || weeklyMove === true;
 
 /** A price row's academy mark, carried to a row stored from it. */
-export const academyOf = (row: { academy?: boolean }) => (row.academy === true ? { academy: true } : {});
+export const academyOf = (row: { academy?: boolean }) => (row.academy === true ? { academy: true as const } : {});
 
 type PricedPick = { team: string; role: Pick["role"]; handle?: string };
 
@@ -335,18 +337,6 @@ export async function pricesAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: n
  *  didn't has left. */
 export const onSaleRows = <Row extends PriceRow>(rows: readonly Row[], gameweeks: readonly SplitWeek[], gameweek: number): Map<string, Row> =>
   latestRows(rows, gameweek, splitStart(gameweeks, gameweek));
-
-/** A season's market for `gameweek`: the picks on sale (`onSaleRows`) as its prices and its roster, so
- *  only its split's prices count, never an earlier split's (spec/02, Price moves; #1237): a held pick
- *  with none sells at what was paid. And its academy players on sale, by `pickKey` (spec/02). */
-export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster; academy: ReadonlySet<string> }> {
-  const onSale = [...onSaleRows(await priceRowsOf(ctx, season), await gameweeksOf(ctx, season), gameweek)];
-  return {
-    prices: new Map(onSale.map(([key, row]) => [key, row.won])),
-    roster: new Map(onSale.map(([key, row]) => [key, pickOfPrice(row)])),
-    academy: new Set(onSale.flatMap(([key, row]) => (row.academy === true ? [key] : []))),
-  };
-}
 
 /** An ISO 8601 time with its zone as ms since the epoch; throws on one that isn't. */
 function utcMs(iso: string): number {

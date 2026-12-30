@@ -7,7 +7,8 @@ import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scori
 import { playerKey, type SquadSettings } from "../squads/squad";
 import type { TransferSettings } from "../squads/transfers";
 import { modules } from "../test.setup";
-import { LCK_2027, marketAt, requireSeason, type SeasonFile } from "./season";
+import { LCK_2027, requireSeason, type SeasonFile } from "./season";
+import { marketAt } from "./markets";
 import { LCK, openToAll } from "./season.fixture";
 
 const season = internal.world.season;

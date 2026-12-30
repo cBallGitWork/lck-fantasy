@@ -127,6 +127,10 @@ export default defineSchema({
   gameweekSettings,
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number(), ...priceRowFlags }).index("by_season", ["season", "fromGameweek"]),
+  /** A gameweek's market as one row: each pick on sale in it, its split's only (`onSaleRows`), at its price, with
+   *  its academy mark. Kept in the step that writes `prices` (`storeMarkets`), so a page reads one row, never the season's history (#1205). */
+  markets: defineTable({ season: v.id("seasons"), gameweek: v.number(), picks: v.array(v.object({ ...pricedPick, won: v.number(), academy: v.optional(v.literal(true)) })) })
+    .index("by_gameweek", ["season", "gameweek"]),
   teams: defineTable({ name: v.string(), oeId: v.string() }).index("by_oeId", ["oeId"]),
   /** Known by Oracle's Elixir's id; picks name him by `handle`, his first name, and screens show `name`, his latest, once renamed (Craig, 8 Dec 2026, #685). `nationality` is his country, for his flag; unset until known (spec/16, Flags). `feedId` is the live feed's id for him, kept once a live game matched him by name, so a rename there still finds him (#1049). */
   players: defineTable({ handle: v.string(), oeId: v.string(), name: v.optional(v.string()), nationality: v.optional(v.string()), feedId: v.optional(v.string()) }).index("by_oeId", ["oeId"]).index("by_handle", ["handle"]).index("by_name", ["name"]).index("by_feedId", ["feedId"]),

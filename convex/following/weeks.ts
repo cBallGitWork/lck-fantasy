@@ -12,7 +12,8 @@ import { entryIn } from "../signIn/store";
 import { allPicks, onRoster, pickKey, type Pick as SquadPick } from "../squads/squad";
 import { playedBuff, transfersIn } from "../squads/storedWeek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
-import { findSeason, marketAt, pickName, pickOfPrice, seasonArgs } from "../world/season";
+import { findSeason, pickName, pickOfPrice, seasonArgs } from "../world/season";
+import { marketAt } from "../world/markets";
 import { followsOf, me } from "./page";
 
 /** A followed manager's gameweek: his squad, Captains and buff at the deadline, his hits, and each transfer in the order made. */
@@ -47,7 +48,7 @@ export const followedWeeks = query({
     if (mine === null || found === null) return null;
     const { season, competition } = found;
     const at = await now(ctx);
-    const gameweeks = await settledGameweeksOf(ctx, season);
+    const gameweeks = await settledGameweeksOf(ctx, season, at);
     const passed = gameweeks.filter((one) => deadlinePassed(one.deadline, at));
     const latest = passed.at(-1);
     const row = gameweek === undefined ? latest : passed.find((one) => one.number === gameweek);

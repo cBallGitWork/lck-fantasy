@@ -33,14 +33,15 @@ export const betweenSplits = query({
     const found = await findSeason(ctx, args.competition, args.year);
     if (found === null) return null;
     const { season, competition } = found;
-    const gameweeks = await settledGameweeksOf(ctx, season);
+    const at = await now(ctx);
+    const gameweeks = await settledGameweeksOf(ctx, season, at);
     const last = lastFinal(gameweeks);
     if (last === undefined) return null;
     const after = gameweeks.find((one) => one.number === last.number + 1);
     if (after?.split === last.split || after?.firstPlayedSplit === true || stagesToLoad(season, gameweeks, last).length > 0) return null;
     const nameOf = (split: number) => season.splits.find((one) => one.number === split)?.name ?? competition.name;
     return {
-      simNow: isSim() ? await now(ctx) : null,
+      simNow: isSim() ? at : null,
       split: last.split,
       name: nameOf(last.split),
       gameweek: last.number,

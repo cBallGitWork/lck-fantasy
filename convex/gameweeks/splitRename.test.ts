@@ -12,6 +12,7 @@ import { nextPrices } from "../squads/prices";
 import type * as Prices from "../squads/prices";
 import { sum } from "../../shared/sum";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { storeMarkets } from "../world/markets";
 
 // Each price move's weeks read, to see the form it is given.
 vi.mock("../squads/prices", async (real) => {
@@ -31,7 +32,10 @@ async function renamedInSplit2(handle: string) {
   const w = await world();
   await patchGameweek(w.t, w.season, 1, { deadline: OE_GAME_1.startedAt - MS_PER_DAY });
   await patchGameweek(w.t, w.season, 2, { deadline: OE_GAME_1.startedAt - MS_PER_HOUR, split: 2, state: "live" });
-  await w.t.run((ctx) => ctx.db.insert("prices", { season: w.season, fromGameweek: 2, team: "BRO", role: "mid", handle, won: SQUAD_PRICE }));
+  await w.t.run(async (ctx) => {
+    await ctx.db.insert("prices", { season: w.season, fromGameweek: 2, team: "BRO", role: "mid", handle, won: SQUAD_PRICE });
+    await storeMarkets(ctx, w.season);
+  });
   const renamed = OE_FIXTURE_ROWS.map((row) => (row.playername === "Clozer" ? { ...row, playername: "ClozerNew" } : row));
   await w.t.mutation(internal.feeds.load.loadOracleElixir, { rows: renamed, league: OE_FIXTURE_LEAGUE });
   await settleAll(w.t);
@@ -51,6 +55,7 @@ async function playedBothSplits(third: number) {
     }
     await ctx.db.patch(season, { priceLines: [fullStrengthLine(2)] });
     await ctx.db.insert("prices", { season, fromGameweek: 2, team: "BRO", role: "mid", handle: "ClozerNew", won: SQUAD_PRICE });
+    await storeMarkets(ctx, season);
   });
   await patchGameweek(t, season, 3, { deadline: third });
   await onlyStagesStored(t, season);

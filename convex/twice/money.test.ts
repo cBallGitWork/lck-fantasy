@@ -776,7 +776,7 @@ describe("a manager's weeks through the real saves", () => {
           limitless: kind === "limitless",
         });
       }
-      const page = await db.query(internal.squads.priceMoveStore.demandPage, { season: seasonId, gameweek: 2, paginationOpts: { cursor: null, numItems: 1000 } });
+      const page = await db.query(internal.squads.priceDemand.demandPage, { season: seasonId, gameweek: 2, paginationOpts: { cursor: null, numItems: 1000 } });
       const read = new Map(page.picks.map((p) => [p.key, p]));
       for (const p of market.picks) {
         const a = ref.countDemand(pickKey(p), all);

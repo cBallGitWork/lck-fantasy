@@ -309,12 +309,17 @@ interface Move { id: string; to: number }
 /** `moves` through the site's own code, one schedule read after another: the week it counts each series in and every
  *  week's deadline after them. */
 function siteAfter(region: RegionWeeks, reads: Move[][], at: number) {
-  let { series, gameweeks } = region;
+  let { series } = region;
+  // `movedFrom` as the store keeps it: the season file's deadline, once a move has changed it.
+  let gameweeks: (RegionWeeks["gameweeks"][number] & { movedFrom?: number })[] = region.gameweeks;
   for (const moves of reads) {
     const before = new Map(series.map((one) => [one.id, one.start]));
     series = series.map((one) => ({ ...one, start: moves.find(({ id }) => id === one.id)?.to ?? one.start }));
     const changed = movedDeadlines(gameweeks, series.map(({ id, start }) => ({ matchId: id, startsAt: start })), moves.map(({ id, to }) => ({ matchId: id, from: before.get(id)!, to })), MINUTES_BEFORE, region, at);
-    gameweeks = gameweeks.map((week) => ({ ...week, deadline: changed.find((one) => one.number === week.number)?.deadline ?? week.deadline }));
+    gameweeks = gameweeks.map((week) => {
+      const moved = changed.find((one) => one.number === week.number);
+      return moved === undefined ? week : { ...week, deadline: moved.deadline, movedFrom: week.movedFrom ?? week.deadline };
+    });
   }
   return { series, weeks: series.map(({ start }) => windowOf(gameweeks, start)), deadlines: gameweeks.map(({ deadline }) => iso(deadline)) };
 }
@@ -595,7 +600,7 @@ describe("moved series the site counts in the wrong week", () => {
         const weeks = (await ctx.db.query("gameweeks").collect()).sort((a, b) => a.number - b.number);
         const listed = await ctx.db.query("scheduledSeries").collect();
         const week = async (id: string) => {
-          for (const [i, one] of weeks.entries()) if ((await listedInWeek(ctx, one, weeks[i + 1] ?? null)).some(({ startedAt }) => startedAt === listed.find((row) => row.matchId === id)!.startsAt)) return one.number;
+          for (const [i, one] of weeks.entries()) if ((await listedInWeek(ctx, one, weeks[i + 1] ?? null, new Map())).inWeek.some(({ startedAt }) => startedAt === listed.find((row) => row.matchId === id)!.startsAt)) return one.number;
           return null;
         };
         return { deadlines: weeks.slice(2).map(({ deadline }) => iso(deadline)), week2: await week(WEEK_2), sundayLate: await week(SUNDAY_LATE), opener: await week(OPENER) };
@@ -610,6 +615,9 @@ describe("moved series the site counts in the wrong week", () => {
     });
     test("week 3's Sunday late series is put back to Monday, then to Sunday again: as it was", async () => {
       expect(await read({ [SUNDAY_LATE]: SUNDAY + MS_PER_DAY }, {})).toEqual(ASIS);
+    });
+    test("week 3's Sunday late series is put back past week 4's opener, to Wednesday noon, then to Sunday again: as it was", async () => {
+      expect(await read({ [SUNDAY_LATE]: WED_4 + 2 * LATE }, {})).toEqual(ASIS);
     });
     test("week 2's Sunday late series is put back eight days, to week 4's Monday: it opens week 4", async () => {
       expect(await read({ [WEEK_2]: Date.parse("2027-01-18T10:00Z") })).toEqual({ ...ASIS, deadlines: [ASIS.deadlines[0], "2027-01-18T09:45"], week2: 4 });

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
-import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, ArrowLink, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, usePhone, useWrapped, type DeadlineAt, type SaveOutcome, type TransferBuff } from "../../parts";
+import { cx, DeadlineHead, hitPts, formatWon, LeaveGuard, ArrowLink, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, usePhone, useWrapped, type DeadlineAt, type SaveOutcome, type TransferBuff } from "../../parts";
 import { PATHS } from "../../paths";
 import { FixturesKey, type SquadSlot, type WeeksAhead } from "../../rift";
 import { Buffs } from "./Buffs";
@@ -21,7 +21,7 @@ import { slotId } from "./squadSlot";
 import { TransferCard, TransferFoot, type CardKey } from "./TransferCard";
 import "./transfers.css";
 import { useFilters } from "./useFilters";
-import { chooseA, chooseSome, confirmedCost, needed, nextCosts, overBy, reviewThese, WORDS } from "./words";
+import { chooseA, chooseSome, needed, nextCosts, overBy, reviewThese, toConfirmed, WORDS } from "./words";
 
 /** Why Confirm is off, and until when, in ms: null until the page's data says otherwise. */
 export interface Shut {
@@ -389,9 +389,7 @@ export function TransfersPage(props: TransfersPageProps) {
               locked
             ) : block === WORDS.noChanges && own.length > 0 ? (
               <button type="button" className="transfers__so-far key-bare hover-line" onClick={showConfirmed}>
-                {WORDS.confirmedHead}
-                {DOT}
-                {confirmedCost(sum(own.map((c) => c.moves.length)), costLabel(weekHit))} ›
+                {toConfirmed(sum(own.map((c) => c.moves.length)), costLabel(weekHit))}
               </button>
             ) : (
               block

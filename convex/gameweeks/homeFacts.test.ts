@@ -1,13 +1,17 @@
-// What Home alone reads (spec/12, Home; #817).
+// What Home alone reads (spec/12, Home; #817): the manager's own facts, and All managers' read every manager shares (#1204).
 import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
+import type { TableNames } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
 import { MS_PER_DAY } from "../../shared/time";
 import { coachKey, playerKey } from "../squads/squad";
 import { pricedPickKey, priceRowsOf } from "../world/season";
 import { LCK } from "../world/season.fixture";
+import { ownFacts } from "./homeFacts";
 import { BRO_SQUAD, T1_SQUAD, world } from "./pointsStore.fixture";
 
 const homeFacts = api.gameweeks.homeFacts.homeFacts;
+const allManagers = api.gameweeks.allManagers.allManagers;
 
 /** `world` with two managers, one on BRION and one on T1, gameweek 1's points stored and only the first `final` weeks final. */
 async function managed(final: number) {
@@ -29,19 +33,62 @@ async function managed(final: number) {
   return { ...w, account, at, read };
 }
 
+/** `ctx` with every table it queries noted. */
+function noted(ctx: QueryCtx) {
+  const tables = new Set<TableNames>();
+  const db = new Proxy(ctx.db, {
+    get(target, prop) {
+      if (prop === "query") {
+        return (table: TableNames) => {
+          tables.add(table);
+          return target.query(table);
+        };
+      }
+      const value = Reflect.get(target, prop) as unknown;
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  return { ctx: { ...ctx, db } as QueryCtx, tables };
+}
+
 describe("Home's own facts", () => {
   test("the team's name, no banner, and every deadline still to come", async () => {
     const { account, at, read } = await managed(0);
     const facts = (await read())!;
-    expect(facts).toMatchObject({ teamName: account, simNow: null, starFlop: null });
-    expect(facts).not.toHaveProperty("banner");
+    expect(facts).toEqual({ teamName: account, simNow: null, deadlines: expect.any(Array) });
     expect(facts.deadlines[0]).toEqual({ split: 1, gameweek: 2, at: at + MS_PER_DAY });
     expect(facts.deadlines.map((one) => one.gameweek)).not.toContain(1);
   });
 
+  test("they read no week's counts and no prices, so another manager's save leaves every Home's own read be", async () => {
+    const { t, account } = await managed(1);
+    const tables = await t.run(async (real) => {
+      const { ctx, tables } = noted(real);
+      expect(await ownFacts(ctx, account, LCK)).not.toBeNull();
+      return [...tables];
+    });
+    expect(tables).toContain("gameweeks");
+    expect(tables).not.toContain("weekPicks");
+    expect(tables).not.toContain("prices");
+  });
+
+  test("nobody without a team has any", async () => {
+    const { t } = await managed(0);
+    const other = await t.run((ctx) => ctx.db.insert("users", {}));
+    expect(await t.withIdentity({ subject: `${other}|session` }).query(homeFacts, LCK)).toBeNull();
+    await expect(t.query(homeFacts, LCK)).rejects.toThrow();
+  });
+});
+
+describe("All managers", () => {
+  test("read with no sign-in: no star and flop before a week is final", async () => {
+    const { t } = await managed(0);
+    expect((await t.query(allManagers, LCK))!.starFlop).toBeNull();
+  });
+
   test("the last final gameweek's star and flop, named, with points and ownership from its stored figures", async () => {
-    const { t, read } = await managed(1);
-    const { starFlop } = (await read())!;
+    const { t } = await managed(1);
+    const { starFlop } = (await t.query(allManagers, LCK))!;
     const figures = (await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 }))!;
     const worth = ({ points, effectiveOwnership }: { points: number; effectiveOwnership: number }) => points * (1 - effectiveOwnership);
     expect(starFlop!.gameweek).toBe(1);
@@ -55,7 +102,7 @@ describe("Home's own facts", () => {
   });
 
   test("a star with no price that week is still named, with the team he played for: a player signed mid-split, or a coach (spec/02)", async () => {
-    const { t, season, read } = await managed(1);
+    const { t, season } = await managed(1);
     const unpriced = [playerKey("LazyFeel"), coachKey("KRX")];
     await t.run(async (ctx) => {
       for (const row of await priceRowsOf(ctx, season)) if (unpriced.includes(pricedPickKey(row))) await ctx.db.delete(row._id);
@@ -68,16 +115,14 @@ describe("Home's own facts", () => {
         const row = (await ctx.db.query("weekFigures").first())!;
         await ctx.db.patch(row._id, { picks: row.picks.map((pick) => ({ ...pick, points: pick.key === key ? 40 : 1 })) });
       });
-      return (await read())!.starFlop!.stars;
+      return (await t.query(allManagers, LCK))!.starFlop!.stars;
     };
     expect(await starred(unpriced[0]!)).toEqual([{ key: "player:LazyFeel", name: "Lazy", team: "KRX", points: 40, effectiveOwnership: 0 }]);
     expect(await starred(unpriced[1]!)).toEqual([{ key: "coach:KRX", name: "KRX", team: "KRX", points: 40, effectiveOwnership: 0 }]);
   });
 
-  test("nobody without a team has any", async () => {
+  test("none before the season is loaded", async () => {
     const { t } = await managed(0);
-    const other = await t.run((ctx) => ctx.db.insert("users", {}));
-    expect(await t.withIdentity({ subject: `${other}|session` }).query(homeFacts, LCK)).toBeNull();
-    await expect(t.query(homeFacts, LCK)).rejects.toThrow();
+    expect(await t.query(allManagers, { ...LCK, year: LCK.year + 100 })).toBeNull();
   });
 });

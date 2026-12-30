@@ -38,7 +38,7 @@ describe("a held player the season file drops (#1191)", () => {
     expect(mine.sells.find((pick) => pick.id === "Faker")).toMatchObject({ won: won("Faker"), paid: won("Faker") });
     // Captain, he has no price row left to name his team by, so All managers leaves him out.
     await w.lineup(1, SQUAD, "Faker");
-    const home = (await w.me.query(api.gameweeks.homeFacts.homeFacts, LCK))!;
+    const home = (await w.t.query(api.gameweeks.allManagers.allManagers, LCK))!;
     expect(home.managers).toEqual([{ gameweek: 1, managers: 1, captained: null, bought: null, sold: null }]);
 
     // Still held at the deadline: the week's points store, final, his value what was paid.

@@ -1,7 +1,7 @@
 // Home's All managers from the server's kept counts (spec/12, Home; approved/home/, What binds 7): the most captained as a
 // share of managers, the most bought and sold for the coming week as counts.
 import { expect, test } from "vitest";
-import type { HomeFacts, WeekManagers } from "../../../convex/gameweeks/homeFacts";
+import type { WeekManagers } from "../../../convex/gameweeks/allManagers";
 import { shownWeek } from "../../server/liveWeek";
 import { FIGURES, GAMES, MY_WEEK } from "../../testing/playedWeek";
 import { DEADLINE, ON_SALE, WEEK } from "../../testing/serverWeek";
@@ -12,7 +12,7 @@ const counted = (key: string, count: number) => ({ key, name: key.split(":")[1]!
 /** Week 3, being played: 400 managers, 152 of them captaining Chovy. Week 4, being picked for so far. */
 const WEEK3: WeekManagers = { gameweek: 3, managers: 400, captained: counted("player:Chovy", 152), bought: counted("player:Oner", 9), sold: null };
 const WEEK4: WeekManagers = { gameweek: 4, managers: 402, captained: counted("player:Ruler", 101), bought: counted("player:Kiin", 36_750), sold: counted("player:Zeka", 28_930) };
-const FACTS: HomeFacts = { teamName: "Sam's Nine", simNow: null, deadlines: [], starFlop: null, managers: [WEEK3, WEEK4] };
+const FACTS: HomeReads["facts"] = { teamName: "Sam's Nine", simNow: null, deadlines: [], starFlop: null, managers: [WEEK3, WEEK4] };
 
 const home = (more: Partial<HomeReads> = {}, final = false) =>
   homeOf({

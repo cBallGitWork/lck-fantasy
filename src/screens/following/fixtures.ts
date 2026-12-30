@@ -135,6 +135,7 @@ export const FOLLOWING: FollowingData = {
     { id: "t2", kind: "jeer", text: "This jeer was funded by your −6.", from: DAN },
   ],
   following: [MINJI, DAN, JAE],
+  waiting: [],
   followers: [MINJI, DAN, TOM, SAM, PRIYA],
   blocked: [],
   sent: { dan: "cheer" },
@@ -164,7 +165,7 @@ export const FOLLOWING: FollowingData = {
 };
 
 /** A manager new to Following: no one followed, no requests, nothing received, no one following. */
-export const FOLLOWING_EMPTY: FollowingData = { ...FOLLOWING, feed: [], requests: [], cheers: [], following: [], followers: [], blocked: [], sent: {}, receivers: {} };
+export const FOLLOWING_EMPTY: FollowingData = { ...FOLLOWING, feed: [], requests: [], cheers: [], following: [], waiting: [], followers: [], blocked: [], sent: {}, receivers: {} };
 
 /** The cheer picker as drawn (approved/following/, Drawn before the reskin): opened from Deft Tomorrow's row, Jeer picked. */
 export const PICKER_AS_DRAWN = { managerId: JAE.id, kind: "jeer", lineId: "p01" } as const;

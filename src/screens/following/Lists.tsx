@@ -8,6 +8,8 @@ export type ListKind = "following" | "followers";
 
 export interface ListActions {
   onUnfollow: (managerId: string) => void;
+  /** Cancel on a request you sent that is still waiting. */
+  onCancel: (managerId: string) => void;
   onRemove: (managerId: string) => void;
   onBlock: (managerId: string) => void;
   onUnblock: (managerId: string) => void;
@@ -25,10 +27,11 @@ function Person({ manager, children }: { manager: Manager; children: React.React
 
 /**
  * An opened list (approved/following/, Not drawn; its facts are following.html's): Unfollow on a manager you follow;
- * Remove and Block on a follower, Block last and apart. Following says how many you may follow. Under the followers,
- * once you've blocked anyone, who you've blocked, each with Unblock (spec/14: a block can be undone).
+ * Remove and Block on a follower, Block last and apart. Following says how many you may follow. Under those you follow,
+ * once you've asked anyone who hasn't answered, those requests, each with Cancel (spec/14: they count towards the cap).
+ * Under the followers, once you've blocked anyone, who you've blocked, each with Unblock (spec/14: a block can be undone).
  */
-export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onUnblock, onClose }: { kind: ListKind; data: FollowingData; onClose: () => void } & ListActions) {
+export function ListSheet({ kind, data, onUnfollow, onCancel, onRemove, onBlock, onUnblock, onClose }: { kind: ListKind; data: FollowingData; onClose: () => void } & ListActions) {
   if (kind === "following") {
     return (
       <Modal kind="sheet" title={WORDS.following} onClose={onClose}>
@@ -43,6 +46,18 @@ export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onUnblock
             </OutlinedKey>
           </Person>
         ))}
+        {data.waiting.length > 0 && (
+          <section aria-label={WORDS.requested}>
+            <h3 className="following__list-part">{WORDS.requested}</h3>
+            {data.waiting.map((m) => (
+              <Person key={m.id} manager={m}>
+                <OutlinedKey small sends className="following__list-key" label={named(WORDS.cancel, m.team)} onClick={() => onCancel(m.id)}>
+                  {WORDS.cancel}
+                </OutlinedKey>
+              </Person>
+            ))}
+          </section>
+        )}
       </Modal>
     );
   }

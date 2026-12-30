@@ -14,6 +14,8 @@ export const WORDS = {
   noCheers: "No cheers or jeers this week",
   followers: "Followers",
   unfollow: "Unfollow",
+  /** The Following list's part for the requests you sent that are still waiting, each with Cancel (spec/14). */
+  requested: "Requested",
   remove: "Remove",
   block: "Block",
   /** The Followers list's part for the managers you've blocked. */

@@ -35,6 +35,7 @@ export function SquadList({ title, after, week, ahead, holders, fixtures, tapped
         rated={ahead && <RatedWeeks team={p.team} series={fixtures} ahead={ahead} />}
         chip={isNew(holder) ? `${WORDS.buying} ${inFor(outName(slot))}` : undefined}
         shown={shown}
+        fresh={isNew(holder)}
         onShow={() => onShow(holder)}
         removeLabel={keyFor(WORDS.sell, p.name)}
         onRemove={() => onSell(slot)}

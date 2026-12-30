@@ -184,6 +184,13 @@ export function TransfersPage(props: TransfersPageProps) {
     setChoosing(false);
     show(slot);
   };
+  /** One swap dropped from the foot: who came in goes out and who left is back in his place, in one step. */
+  const drop = (slot: SquadSlot) => {
+    const step = restore(squad, remove(squad, plan, slot).plan, slot, rules);
+    if (!take(step.refused ? { ...step, plan } : step, outOf(squad, slot).id, slot)) return;
+    setChoosing(false);
+    show(slot);
+  };
   const buy = (p: ListPlayer) => {
     const into = plan.replacing;
     if (!take(add(squad, plan, p, rules), p.id)) return;
@@ -375,6 +382,7 @@ export function TransfersPage(props: TransfersPageProps) {
           }
           tapped={tappedCard && <TransferFoot {...tappedCard} />}
           onChoose={fill}
+          onDrop={drop}
           reset={
             <button type="button" className={cx("transfers__reset key-bare hover-line", all.length === 0 && "transfers__reset--idle")} onClick={reset}>
               {WORDS.reset}

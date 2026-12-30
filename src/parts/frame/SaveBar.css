@@ -63,7 +63,6 @@
 .save-bar--lists .save-bar__apart {
   padding-left: var(--s-4);
 }
-.save-bar__waiting,
 .save-bar__tray {
   --ink: var(--band-ink);
   --on-ink: var(--band);
@@ -78,8 +77,7 @@
   align-self: stretch;
   gap: var(--s-4);
   min-width: 0;
-  margin: var(--s-3) 0;
-  padding: 0 var(--s-4);
+  margin: var(--s-2) 0;
 }
 .save-bar__tray {
   border-top: var(--m-rule-heavy) solid var(--ink);

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BenchStrip, EmptySlot, firstClick, formatWon, pointsOf, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
+import { BenchStrip, cx, EmptySlot, firstClick, formatWon, pointsOf, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
 import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, PhoneWeeks, RatedWeeks, ROLE_NAME, slotWords, type SquadSlot, type WeeksAhead } from "../../rift";
 import { slotId, type SquadProps } from "./squadSlot";
 import { benchPlace, buyA, inFor, WORDS } from "./words";
@@ -32,7 +32,7 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number; ahead?
   const buying = isNew(holder);
   const points = p.stats?.points ?? null;
   return (
-    <div className="transfers__slot" id={slotId(slot)}>
+    <div className={cx("transfers__slot", buying && "transfers__slot--fresh")} id={slotId(slot)}>
       {holder.empty ? (
         <SoldSlot {...props} />
       ) : (

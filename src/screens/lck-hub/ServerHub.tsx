@@ -32,7 +32,7 @@ export function ServerHub() {
 
 /** The signed-in manager's team name, Home's lineup (`lineupOf`) and its Not starting warnings (`doubtsOf`), read as Home reads
  *  them; none for a visitor or a manager with no team here. Undefined while loading. */
-function useLineup(signedIn: boolean, now: () => number):{ teamName: string | null; lineup: ReturnType<typeof lineupOf>; doubtsIn?: Parameters<typeof hubOf>[5] } | undefined {
+function useLineup(signedIn: boolean, now: () => number): { teamName: string | null; lineup: ReturnType<typeof lineupOf>; doubtsIn?: Parameters<typeof hubOf>[5] } | undefined {
   const args = signedIn ? REGION_SEASON : "skip";
   const mine = useQuery(api.gameweeks.myPoints.myWeekPoints, args);
   const games = useShownWeek(mine?.week);

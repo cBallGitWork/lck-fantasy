@@ -16,6 +16,8 @@ import { TeamBar } from "./TeamBar";
 export interface SlotSeries {
   day: string;
   opponent: string;
+  /** How it ended, on a phone's row: `W 2–0`, or its time to come. */
+  end?: ReactNode;
 }
 
 /** Where a slot stands after a tap (approved/pick-team/, What binds 5): the tapped one, one he can swap with, or one lowered a step. */
@@ -41,8 +43,8 @@ const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
  * is `brief` too: a phone's row with his season points, and who he is bought for in his role's place; a desk has its own list.
  *
  * Points' slot is the short one with `total` (approved/points/, What binds 3, 6 and 13): his week's total in the
- * display face under his name, in place of his series, and at the row's right end on the bench and on a phone; `under`
- * is the line under it (`v HLE, GEN`); `note` is a line under his name (`Didn't play`). With `opens` it is a row that
+ * display face under his name, in place of his series, and at the row's right end on the bench and on a phone; his
+ * series are the line under it, each with how it ended; `note` is a line under his name (`Didn't play`). With `opens` it is a row that
  * opens on a phone: a small arrow ends it, right while closed and down while open, and there its frame is drawn only
  * while open, left open at the foot for what the page opens under it. It says it is open or closed, never pressed:
  * a desk frames the player whose week shows before any tap.
@@ -67,7 +69,8 @@ export function StarterSlot({
   state,
   onSelect,
   total,
-  under,
+  corner,
+  weeks,
   note,
   opens,
 }: {
@@ -104,8 +107,10 @@ export function StarterSlot({
   onSelect?: () => void;
   /** His week's total, as the page writes it, in place of his series: `14`, or `7, v GEN`. */
   total?: ReactNode;
-  /** The line under his total: his week's opponents. */
-  under?: ReactNode;
+  /** On a phone's row, at the end of the role's line: `Live`, a Captain's sum. */
+  corner?: ReactNode;
+  /** The next weeks in his series' place, on a phone's row. */
+  weeks?: ReactNode;
   /** A line under his name: `Didn't play`. */
   note?: string;
   /** On a phone the row opens what the page puts under it: closed, or open. */
@@ -124,6 +129,7 @@ export function StarterSlot({
         note !== undefined && "starter-slot--noted",
         action !== undefined && "starter-slot--acts",
         brief && "starter-slot--brief",
+        weeks !== undefined && "starter-slot--ahead",
         opens && `starter-slot--${opens}`,
       )}
       {...selectable(onSelect, state === "tapped")}
@@ -167,12 +173,15 @@ export function StarterSlot({
       </div>
       {note !== undefined && <p className="starter-slot__note">{note}</p>}
       {pts !== undefined && <p className="starter-slot__pts">{pts}</p>}
-      {total === undefined && (
+      {corner && <div className="starter-slot__corner">{corner}</div>}
+      {weeks !== undefined && <div className="starter-slot__weeks">{weeks}</div>}
+      {weeks === undefined && (total === undefined || series.length > 0) && (
         <ul className="starter-slot__series">
-          {series.map(({ day, opponent }) => (
-            <li key={`${day} ${opponent}`}>
+          {series.map(({ day, opponent, end }, i) => (
+            <li key={i}>
               <span className="starter-slot__day">{day}</span> <span className="starter-slot__versus">{VERSUS}</span> <Crest team={opponent} size="crestCell" />
-              <span>{opponent}</span>
+              <span className="starter-slot__opponent">{opponent}</span>
+              {end !== undefined && <span className="starter-slot__end"> {end}</span>}
             </li>
           ))}
         </ul>
@@ -180,7 +189,6 @@ export function StarterSlot({
       {total !== undefined && (
         <div className="starter-slot__sum">
           <div className="starter-slot__total">{total}</div>
-          {under !== undefined && <p className="starter-slot__under">{under}</p>}
           {opens && (
             <svg className="starter-slot__arrow" viewBox="0 0 16 16" aria-hidden="true">
               <path d={opens === "open" ? ARROW.down : ARROW.right} />

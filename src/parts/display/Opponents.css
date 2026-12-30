@@ -1,0 +1,80 @@
+/* A week's opponents in a row of players: a line a series, its day, the other side, how it ended. */
+.opponents {
+  display: grid;
+  row-gap: var(--m-rule-bold);
+  align-content: center;
+  font-size: var(--size-label);
+  line-height: var(--lh-tight);
+  text-align: left;
+  white-space: nowrap;
+}
+.opponents b {
+  font-weight: var(--w-bold);
+}
+.opponents__series {
+  display: grid;
+  grid-template-columns: 2.2em minmax(3.2em, max-content) auto;
+  justify-content: start;
+  column-gap: var(--s-1);
+  align-items: center;
+}
+.opponents__day {
+  color: var(--quiet);
+  font-weight: var(--w-semi);
+}
+.opponents__end {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding-left: var(--s-2);
+}
+.opponents__dot {
+  display: none;
+}
+/* The next weeks: a column a week, its two series one under the other. */
+.rated-week {
+  display: grid;
+  row-gap: var(--m-rule-bold);
+  align-content: center;
+}
+.rated-week__one {
+  display: grid;
+  grid-template-columns: minmax(2.2em, max-content) var(--m-difficulty);
+  align-items: center;
+  justify-content: start;
+  column-gap: var(--s-1);
+  font-size: var(--size-label);
+  line-height: var(--lh-tight);
+  text-align: left;
+}
+/* Fills alone, never an outline: a frame means tapped. */
+.difficulty {
+  display: grid;
+  place-items: center;
+  width: var(--m-difficulty);
+  height: var(--m-difficulty);
+  font-size: var(--size-small);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+}
+.difficulty--3 {
+  background: var(--strip);
+}
+.difficulty--4 {
+  position: relative;
+  isolation: isolate;
+  font-weight: var(--w-heavy);
+}
+.difficulty--4::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  opacity: var(--opacity-rated);
+}
+.difficulty--5 {
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: var(--w-black);
+}

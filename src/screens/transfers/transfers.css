@@ -160,6 +160,10 @@
   letter-spacing: 0;
   text-transform: none;
 }
+/* On the squad's band it stands by the title, clear of the heads at the right. */
+.transfers__squad .transfers__band-key {
+  margin-left: var(--s-4);
+}
 /* Who is going, over the list, in a row's own figures so the two can be weighed. */
 .transfers__leaving {
   display: grid;
@@ -174,6 +178,12 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--s-1) var(--s-2);
   min-width: 0;
+}
+.transfers__leaving-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
 }
 .transfers__leaving-who > b {
   font-weight: var(--w-heavy);

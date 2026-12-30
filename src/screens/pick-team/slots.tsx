@@ -1,5 +1,5 @@
-import { BenchStrip, captainHint, DOT, Hint, HINTS, money, lineupTitle, SlotRow, StarterSlot, type SlotState } from "../../parts";
-import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
+import { BenchStrip, CaptainMark, captainHint, DOT, Hint, HINTS, money, lineupTitle, NewsStrip, pointsOf, pointsOrNone, SlotRow, StarterSlot, type SlotState, weekName } from "../../parts";
+import { BENCH_SLOTS, isBench, LINEUP_ORDER, LIST_WORDS, ROLE_NAME, RoleIcon, SquadTable, WeekRow, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { captainMultiplier, isCaptain, seriesLines, slotState, type ViewProps } from "./format";
 
@@ -8,6 +8,7 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
   const { data, state, dispatch } = props;
   const p = data.players[state.draft.slots[slot]] as PickPlayer;
   const flex = slot === "flex";
+  const season = p.stats?.season ?? null;
   return (
     <StarterSlot
       short
@@ -30,7 +31,9 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
       captainLine={captainHint(captainMultiplier(state))}
       news={p.news}
       series={seriesLines(data.series, p.team)}
+      brief
       figures={{ price: money(p.priceM) }}
+      pts={season === null ? undefined : `${pointsOf(season)} ${LIST_WORDS.pts}`}
       benchOrder={benchOrder}
       state={stateOf(p.id)}
       onSelect={() => dispatch({ type: "select", id: p.id })}
@@ -50,7 +53,7 @@ export function Starters(props: ViewProps) {
   );
 }
 
-/** The two on the bench, in order: Slots view's, and Rift view's on a phone. */
+/** The two on the bench, in order: List view's, and Rift view's on a phone. */
 export function BenchSlots(props: ViewProps) {
   const stateOf = slotState(props);
   return BENCH_SLOTS.map((slot, i) => <Slot key={slot} {...props} slot={slot} benchOrder={i + 1} stateOf={stateOf} />);
@@ -62,3 +65,37 @@ export const Bench = (props: ViewProps) => (
     <BenchSlots {...props} />
   </BenchStrip>
 );
+
+/** List view: the nine a row each, the seven then the bench in order, as Transfers and Points draw them. */
+export function Squad(props: ViewProps) {
+  const { data, state, dispatch } = props;
+  const stateOf = slotState(props);
+  const row = (slot: SquadSlot, benchOrder?: number) => {
+    const p = data.players[state.draft.slots[slot]] as PickPlayer;
+    return (
+      <WeekRow
+        key={slot}
+        slot={slot}
+        benchOrder={benchOrder}
+        player={p}
+        aside={
+          <>
+            {benchOrder === undefined && isCaptain(state, p.id) && <Hint onKey line={captainHint(captainMultiplier(state))}><CaptainMark size="fact" /></Hint>}
+            {p.news && <NewsStrip news={p.news} className="squad-table__news" />}
+          </>
+        }
+        series={seriesLines(data.series, p.team)}
+        price={money(p.priceM)}
+        points={pointsOrNone(p.stats?.season)}
+        state={stateOf(p.id)}
+        onTap={() => dispatch({ type: "select", id: p.id })}
+      />
+    );
+  };
+  return (
+    <SquadTable title={lineupTitle(data.weekNumber)} weeks={[weekName(data.weekNumber)]} ends="price">
+      {LINEUP_ORDER.map((slot) => row(slot))}
+      {BENCH_SLOTS.map((slot, i) => row(slot, i + 1))}
+    </SquadTable>
+  );
+}

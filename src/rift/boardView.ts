@@ -1,18 +1,18 @@
 // The two ways a week's squad is drawn, and the one choice Pick Team and Points share (spec/12; Craig, 24 and 25 Dec 2026).
 
 import { rememberedView, rememberView, VIEW_KEYS } from "../parts";
-import { SLOTS_VIEW, VIEWS } from "./words";
+import { LIST_VIEW, VIEWS } from "./words";
 
-/** Rift view: the seven on the Rift. Slots view: the seven in one row. */
+/** Rift view: the seven on the Rift. List view: the nine a row each. */
 export type BoardView = "rift" | "slots";
 
 /**
  * The views, Rift view first, each with the name it is kept under:
- * the slots took Card view's place, so whoever last chose Card view lands on them.
+ * the list took Card view's place, so whoever last chose Card view lands on it.
  */
 export const BOARD_VIEWS = [
   { value: "rift", label: VIEWS[0], kept: VIEWS[0] },
-  { value: "slots", label: SLOTS_VIEW, kept: VIEWS[1] },
+  { value: "slots", label: LIST_VIEW, kept: VIEWS[1] },
 ] as const;
 
 type Storage = Parameters<typeof rememberedView>[2];

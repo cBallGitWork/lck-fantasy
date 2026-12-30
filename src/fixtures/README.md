@@ -4,6 +4,7 @@ Made-up data the screens are built on until the backend wires real data.
 
 Only data two or more screens share lives here. A screen's own made-up data goes in its folder (`src/screens/<name>/fixtures.ts`), so screens built side by side never edit the same file.
 
+- `ahead.ts`: the two weeks past Week 4 and how hard each team is, for `Fixtures` on Transfers and Pick your squad.
 - `week3.ts`: the Split 1 Week 3 the approved pictures share. It re-exports the files below, so a screen imports the week from one place. The preview is one moment (`NOW` in `weeks.ts`: Week 3's Saturday, T1 v DK game 2 live); every page tells it, and `src/screens/story.test.ts` checks that pages naming the same figure agree.
 - `competition.ts`: the teams, the season, the split the pictures show and its title (`SEASON`, `COMPETITION`, `COMPETITION_TITLE`), the competition's values (the Captain's multiplier, counted games, series length, team cap, hit, buffs), how a series and the Captain score (`seriesPoints`, `captained`), the sample manager Baron Steal FC, and a card's id (`playerId`).
 - `weeks.ts`: Weeks 1 and 2 final, Week 3's series final and at the preview's moment (worked from the final ones), Week 4's fixtures, both deadlines, Week 4's free transfers, a day's two series times, and the preview's moment (`NOW`), from which every countdown is worked (`countdown`).

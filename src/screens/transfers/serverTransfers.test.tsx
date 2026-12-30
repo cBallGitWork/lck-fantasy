@@ -77,12 +77,12 @@ describe("the page", () => {
     expect(out).not.toMatch(/\d%|kkOma/);
   });
 
-  test("who each player plays shows in his row by day, and in the list, a dash where his team has none", async () => {
+  test("who each player plays shows by day, the same in his row and in the list, a dash where his team has none", async () => {
     const out = await page();
-    expect(out).toMatch(/T1 Faker₩[\d.]+m\d+ pts\w{3} KT\w{3} HLE/);
-    expect(out).toMatch(/DK Siwoo₩[\d.]+m(\d+|—) pts(?!\w{3} [A-Z])/);
+    expect(out).toMatch(/T1 Faker\w{3} v KT · \w{3} v HLE₩[\d.]+m\d+ pts/);
+    expect(out).toMatch(/DK Siwoo—₩[\d.]+m(\d+|—) pts/);
     const list = out.slice(out.indexOf("SortPoints"));
-    expect(list).toMatch(/NS Kingen ₩6\.5m — — v BFX/);
+    expect(list).toMatch(/NS Kingen ₩6\.5m — — \w{3} v BFX/);
     expect(list).toMatch(/DK ShowMaker ₩20\.0m — — —/);
   });
 

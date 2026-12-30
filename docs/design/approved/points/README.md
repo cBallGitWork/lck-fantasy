@@ -1,10 +1,12 @@
 # Points
 
-Your gameweek: what each of your players scored. Reached from **Points** in the top bar; each week has its own address (`/points/2`). Two views of the lineup, Rift view and Slots view. Laid out as Pick Team: a one-row head; at the left the lineup, the week's series and Your week; at the right the tapped player's week, then Leagues.
+Your gameweek: what each of your players scored. Reached from **Points** in the top bar; each week has its own address (`/points/2`). Two views of the lineup, Rift view and List view. Laid out as Pick Team: a one-row head; at the left the lineup, the week's series and Your week; at the right the tapped player's week, then Leagues.
 
 **Contents:** [Drawn before the calmer page](#drawn-before-the-calmer-page) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 
 **Approved:** Craig, 26 Dec 2026, "Yes, build it", after his "im not a huge fan of the points one, feels noisier": the page calmer and laid out as Pick Team. Two things left the page: the count of starters played, live and to play, and what Captains averaged, which is on the Captain's full card.
+
+**Changed by Craig, 30 Dec 2026**, "Build it as pictured": one row of players on every page. List view at 1440 is a row a player, as Pick Team's and Transfers', his week with each series' score beside the points it gave (rules 3, 4, 6 and 25). On a phone the rows say each series' score too. A rule or a picture that says otherwise gives way to it.
 
 The pictures are of the built page, on one made-up season: Week 2, final, except `live` and `bench-none`, which are Week 3 in play. Week 2's made-up games have no champions, K/D/A or scoring lines; `live` shows a game in full. In the LEC they show the same made-up LCK teams in the LEC's palette. They bind layout, content and order; [plate.md](../../plate.md) how it is drawn.
 
@@ -20,7 +22,8 @@ Calls from before it that still hold:
 |---|---|
 | `1440.png`, `390.png` | Rift view, the LCK: a final week, opened on the Captain's week |
 | `1440-lec.png`, `390-lec.png` | The same in the LEC's palette |
-| `1440-slots.png`, `390-slots.png` | Slots view, the LCK; on a phone with the Captain's row open |
+| `1440-list.png`, `1440-list-lec.png`, `390-list.png` | List view, 30 Dec 2026: a week in play, the Captain's week at the side; a phone's rows, all closed |
+| `1440-slots.png`, `390-slots.png` | The slots before it, the LCK; on a phone with the Captain's row open |
 | `1440-slots-lec.png`, `390-slots-lec.png` | The same in the LEC's palette |
 
 Rift view's other states, each `1440-rift-<state>.png` and `390-rift-<state>.png`:
@@ -55,30 +58,30 @@ Kept because other pages' mock-ups open them; none is this page's layout now.
 
 ## What binds
 
-Rules 3, 4, 6, 13 and 14 are Slots view; 18 to 22 are Rift view; 23 to 30 a week's other states. The rest are both.
+Rules 3, 4, 6, 13 and 14 are List view; 18 to 22 are Rift view; 23 to 30 a week's other states. The rest are both.
 
 1. **Head, one row**, as Pick Team's: `Points`; the week between ‹ and ›, its competition small over it (`Split 1`, `Week 3`), each key off where there is no week that way; the view switch. At the right Average, Highest › and Perfect score, each word over its figure; then the week's total, bare (`94`), on the region's backdrop, with `Final` or `Not final` on a chip beside it. Perfect score is the most a team could have scored that week ([spec/12](../../../../spec/12-pages.md), Perfect score); it is not a link.
 2. **Under a heavy rule, two columns.** Left: the lineup, the week's series, Your week. Right, past a thin rule: the tapped player's week, then Leagues. The lineup starts at Pick Team's height.
-3. **A slot** and the row of seven are the lineup every page has ([plate.md](../../plate.md), Parts, The lineup). The figure is the week's total alone (Craig, 27 Nov 2026: no series row), his week's opponents under it, played or to come (`v HLE, GEN`), or a dash with none (Craig, 24 Dec 2026). With a series still to come it is the total so far, then that opponent: `7, v GEN`. The Captain's slot shows his result, never the working.
-4. **The tapped slot** is framed and stays in line. A tap only chooses whose week to read. Before any tap the page shows the Captain's.
+3. **A row**, at 1440, is the shared one ([../transfers/](../transfers/README.md), 2): the role; the shirt; the team's bar, code and name, the Captain's C or an auto-sub's mark beside it; the week's series, a line each with how it ended, `Wed v HLE W 2–1`, or its time to come; then the week's total in the display face. The Captain's sum stands small before his total, `17 × 1.5`, then `25`. The band has the live game, not column heads.
+4. **The tapped row** is framed and stays in line. A tap only chooses whose week to read. Before any tap the page shows the Captain's.
 5. **The player's week**, in both views at the right:
    - Head: the shirt on the team's colour; the team's bar, code and name, the crest and role under them; his total at the right, all on a band (Craig, 28 Dec 2026). The games under it stand on the page's own ground, on a phone too.
    - The line under it: for the Captain the C, `Captain` and the working once, `17 × 1.5`; then Full card ›, for everyone.
    - Then a series a block. Its head is a strip: day, the opponent's crest, `v HLE ›`, the result in plain ink (`W 2–1`), its points at the right. A game is two lines: `G1`, `W` or `L` on a square, the champion, kills, deaths and assists as `6/1/9`, its points; then the lines that scored (`Gold lead · Solo`). A dropped game is in quiet ink. Nothing is boxed, and no result is green or red.
    - The coach has no champion and no K/D/A; each of his series ends with `Series win +3` or `Series loss −1`.
    - What Captains averaged is on the Captain's [full card](../player-card/README.md), under This week, not here (Craig, 26 Dec 2026).
-6. **Bench**, one thin row straight under the slots: `Bench`, then each player with his order, role, shirt, team and name; his points at the row's end in quiet ink because they don't count; with no games `Didn't play` under his name and a dash where the figure goes.
+6. **Bench**, on its strip straight under the seven: the same rows, each with his order by his role (`1 · Mid`); his points in quiet ink because they don't count; with no games `Didn't play` where his week goes and a dash for the figure.
 7. **Sections end where their lists end;** no row stretches to level the two columns.
 8. **Your week**, last in the left column (Craig, 16 Nov 2026; Stars and Killers, 27 Nov 2026: "Approve as recommended"): Stars, the Flop and Killers side by side, each group's mark and word on a strip with `Pts` and `Owned`, over its rows. Spec/12's sums pick each three, and the three are listed by points, highest first (Craig, 27 Nov 2026: "looks cleaner"). Each player has his team's bar and code. No dot here: Stars and the Flop are always yours, Killers never.
 9. **The week's series**, under the lineup, titled with its week: a column a day, as on Pick Team, all five on one line. Each series is mirrored about its result: code, crest, result, crest, code. The loser's code is quiet.
 10. **Leagues**, under the player's week; All leagues › on its band. First Overall: the tier's crest, `Overall` and the tier over the rank as a plain number and its move on a chip; both tier gaps under it, `≈6 pts to Diamond IV` and `≈5 pts clear of Emerald II`, the number alone in bold. From the season's second split, your rank in the split being played is a line of its own there (Craig, 24 Dec 2026). Then each league with your rank and its move, a row 58 high.
 11. **Foot:** Riot's notice at the left; Help, Privacy, Terms at the right.
-12. **On a phone (390) the head is short**, in both views, so the lineup starts high: `Points` with the total and its chip at the right; the week with its two keys, `Rift | Slots` at the right; Average, Highest and Perfect score in one row; the live game, if there is one.
-13. **On a phone the lineup is rows**, as every page's: the shirt on its colour with the C, the role's icon, the role over the team's code and name, the week's total and opponents at the right, then a small arrow, › when closed and down when open.
-14. **On a phone a player's week opens under his own row** in Slots view, the row and the week inside one frame. The page arrives with every row closed. Inside: `Captain` and `17 × 1.5` on one line; each series' head row is the tap to its Series page and ends in ›; a game is two lines; Full card is a row 44 high across the foot.
+12. **On a phone (390) the head is short**, in both views, so the lineup starts high: `Points` with the total and its chip at the right; the week with its two keys, `Rift | List` at the right; Average, Highest and Perfect score in one row; the live game, if there is one.
+13. **On a phone the lineup is rows**, as every page's: the shirt on its colour with the C, the role's icon, the role over the team's code and name, the week's total at the right, then a small arrow, › when closed and down when open. Under the name his series run on, each with how it ended; the Captain's sum and `Live` end the role's line.
+14. **On a phone a player's week opens under his own row** in List view, the row and the week inside one frame. The page arrives with every row closed. Inside: `Captain` and `17 × 1.5` on one line; each series' head row is the tap to its Series page and ends in ›; a game is two lines; Full card is a row 44 high across the foot.
 15. **On a phone the rest follows in one column:** Bench, Leagues, the week's series and Your week, both shut, a tap on the band opening each; then the foot. Nothing is pinned, and the page has no filled key at any width.
 16. **In the LEC** the quiet figures inside the player's week keep the full navy and lean on weight alone: a paler navy on that tint falls under 4.5:1.
-17. **The view switch**, `Rift view | Slots view`, stands beside the week; on a phone it is `Rift | Slots`. It is Pick Team's switch.
+17. **The view switch**, `Rift view | List view`, stands beside the week; on a phone it is `Rift | List`. It is Pick Team's switch.
 18. **The Rift** is Pick Team's own drawing (`../pick-team/map.js`), the same in both regions and never restyled or stretched, 620 square at 1440 with no stage behind it, under the lineup's band. The seven starters stand at Pick Team's places. No bench on it.
 19. **A Rift tile at 1440**, a quarter of the Rift wide, top to bottom: the shirt on his team's colour, his role's icon on a dark plate on its left corner with no word, the Captain's C on its right; the team's code over his name, with no colour bar; the week's total on the pale foot, his week's opponents under it. His name is 20 and his opponents 15; every size on the tile is a share of the Rift, so they grow and shrink with it (Craig, 26 Dec 2026). The tapped tile is lifted and framed; nobody is lowered.
 20. **Beside the Rift at 1440:** Bench on its band, a row a player.
@@ -86,7 +89,7 @@ Rules 3, 4, 6, 13 and 14 are Slots view; 18 to 22 are Rift view; 23 to 30 a week
 22. **On a phone the Rift runs edge to edge.** A tile is the shirt on a faint dark panel, the code and name, and the total; Flex and Coach add their icon. His name is 14 and his total 18; a name too long for one line stands under the code, and the shirt gives up the room. No opponents and no role names. Straight under the Rift: the tapped player's week, a row a series, shut, a tap opening its games; Full card; then Bench.
 23. **A won game is a solid square, a lost one an outline**, in both views, in ink.
 24. **A week in play:** `Not final` by the total, and the live game on the lineup's band: the live mark, `T1 v DK, game 2`, Watch ›. On a phone it is the head's last line, the mark a chip.
-25. **A live tile** has a dot and `Live` after his total: in line at 1440, at the foot's right end on a phone. One with a series to come reads `8, v GEN`; on a phone his total alone.
+25. **In List view a live series** has its score so far, then the live mark. **A live tile** has a dot and `Live` after his total: in line at 1440, at the foot's right end on a phone. One with a series to come reads `8, v GEN`; on a phone his total alone.
 26. **A live series** has the live mark before its score (`1–0`); its live game has a dot and `Live` where `W` or `L` goes, and its clock after the champion. In the week's series a live one has the mark under its score, one to come its time in place of a result.
 27. **Any player but the Captain** has Full card › alone on the line under his head.
 28. **A bench player tapped** has his row framed. While his points don't count, every figure of his is in quiet ink. With no games his week is his head alone, `Didn't play` and a dash, and Full card ›.
@@ -99,8 +102,8 @@ None.
 
 ## Controls
 
-- **Rift view, Slots view**: switch the lineup; the last choice is remembered (spec/12).
-- **A Rift tile, a slot or a bench row**: shows his week at the right; on a phone under the Rift, or under his own row in Slots view.
+- **Rift view, List view**: switch the lineup; the last choice is remembered (spec/12).
+- **A Rift tile or a row**: shows his week at the right; on a phone under the Rift, or under his own row in List view.
 - **`v HLE ›`** on a series (on a phone the series' whole head row): its Series page. **Full card ›**: the player card.
 - **‹ ›**: the week before or after (`/points/2`).
 - **Watch ›**: Live.
@@ -110,8 +113,7 @@ None.
 ## Not drawn
 
 - Week 1 (‹ off); a week before anyone has scored (Average as a dash); a week with no Flop row.
-- Slots view in the states rules 24 to 30 draw: the same facts, in its own lineup.
-- A phone's Slots view with every row closed, as the page arrives.
+- List view in the states rules 24 to 30 draw: the same facts, in its own lineup.
 - The widths between a phone and 1240 (rule 21).
 
 ## Placeholders

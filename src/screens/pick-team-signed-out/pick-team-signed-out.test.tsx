@@ -152,7 +152,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
   test("the part-picked picture: Reset beside Auto-fill, the team at the cap with its bar and crest, each pick's price, points, series and ×, the picked not in the list", () => {
     const page = <FrontDoor {...props} initialSquad={PART_SQUAD} />;
     const out = text(page);
-    expectInOrder(out, ["Picked 4 / 9", "Budget ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "Save team", "Top", "HLE Zeus", "₩14.0m", "44 pts", "Wed DK", "Sat NS", "Jungle", "T1 Faker", "GEN Ruler", "T1 kkOma", "₩7.0m"]);
+    expectInOrder(out, ["Picked 4 / 9", "Budget ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "Save team", "Top", "HLE Zeus", "Wed v DK", "Sat v NS", "₩14.0m", "44 pts", "Jungle", "T1 Faker", "GEN Ruler", "T1 kkOma", "₩7.0m"]);
     const markup = html(page);
     expect(markup).toMatch(/pick-team-signed-out__cap-team"><i class="team-bar[^>]*><\/i><span class="pick-team-signed-out__cap-crest"><img class="crest" [^>]*alt="T1 crest"/);
     expect(markup.match(/<button type="button" class="quiet-key quiet-key--row" aria-label="Remove [^"]+"/g)).toHaveLength(4);
@@ -212,7 +212,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const all = html(<FrontDoor {...props} />);
     const side = all.slice(all.indexOf('<div class="pick-team-signed-out__side"'), all.indexOf("</section>", all.indexOf("pick-team-signed-out__side")));
     expectInOrder(side, [">Players<", 'placeholder="Search a player"', "role-strip", "player-table__tools", "player-table__heads", "player-table__rows"]);
-    expectInOrder(plain(side), ["Player", "Price", "Points", "Owned", "Week 4", "Top", "Mid", "GEN Chovy ₩17.5m 61 pts", "41% owned v BRO, T1"]);
+    expectInOrder(plain(side), ["Player", "Week 4", "Price", "Points", "Owned", "Top", "Mid", "GEN Chovy ₩17.5m 61 pts", "41% owned Thu v BRO · Sat v T1"]);
     expect(side.match(/class="player-table__row"/g)).toHaveLength(PLAYERS.length);
     expect(side.match(/class="player-table__role"/g)).toHaveLength(6);
     expect(side).toContain('<button type="button" class="quiet-key quiet-key--row" aria-label="Pick Chovy"');

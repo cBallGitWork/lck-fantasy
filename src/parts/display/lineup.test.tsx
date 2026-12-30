@@ -119,9 +119,9 @@ describe("a starter's slot", () => {
       '<span class="starter-slot__name">Faker</span>',
       '<span class="starter-slot__day">Wed</span> <span class="starter-slot__versus">v</span> <img class="crest" src="',
       'alt="KT crest"',
-      "<span>KT</span>",
+      '<span class="starter-slot__opponent">KT</span>',
       '<span class="starter-slot__day">Sun</span>',
-      "<span>GEN</span>",
+      '<span class="starter-slot__opponent">GEN</span>',
     ]);
     expect(html(faker).match(/<li>/g)).toHaveLength(2);
     expect(text(siwoo)).toContain("Flex · Top");

@@ -1,4 +1,5 @@
 // A list of players to pick from: what a row shows, what it filters and sorts by. Transfers' and the front door's alike.
+import type { PlayerNews } from "../parts";
 import type { PersonRole } from "./roles";
 import { highestFirst } from "./sort";
 import type { SortKey } from "./words";
@@ -25,6 +26,8 @@ export interface ListFacts {
   priceWon: number;
   points: number | null;
   ownedPct: number | null;
+  /** An admin's flag on him, while it stands (spec/12, News). */
+  news?: PlayerNews;
   /** An LEC player's country, for his flag; none for a coach or an LCK player (spec/16, Flags). */
   nationality?: string;
 }

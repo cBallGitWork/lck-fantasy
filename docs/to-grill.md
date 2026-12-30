@@ -28,8 +28,8 @@ are where a picture and the spec still disagree and Craig hasn't said which hold
 
 ## Open from the foundations work (11 Nov 2026)
 
-- Fixture difficulty's look: how a 1 to 5 rating is drawn, and whether the plate allows a tinted
-  cell (spec/12, 9 Dec 2026). A `/design` round.
+- Fixture difficulty on the player card's Fixtures and as the LCK hub's grid: a `/design` round each (spec/12). Its
+  look is settled on Transfers (30 Dec 2026).
 - How the front door's row of crests sits before the pick (spec/09). A `/design` round; sign-up
   now carries the front door's pick (9 Dec 2026).
 

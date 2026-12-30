@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { firstClick, formatWon, OutlinedKey, PlayerName, QuietMark, Warning } from "../../parts";
-import { PlayerFigures, PlayerTable, type ListFilters, type SquadSlot } from "../../rift";
+import { firstClick, formatWon, NewsStrip, OutlinedKey, PlayerName, QuietMark, Warning } from "../../parts";
+import { PlayerFigures, PlayerTable, type ListFilters, type SquadSlot, type WeeksAhead } from "../../rift";
 import { factsOf, listRows } from "./list";
 import { inSlot, outOf, type Fixture, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 import { Bank } from "./Money";
@@ -16,6 +16,8 @@ export const SEARCH_ID = "transfers-search";
  */
 export function PlayerList({
   week,
+  ahead,
+  tool,
   squad,
   players,
   fixtures,
@@ -39,6 +41,8 @@ export function PlayerList({
 }: {
   /** `Week 4`: the head of the week's opponents. */
   week: string;
+  ahead?: WeeksAhead;
+  tool?: ReactNode;
   squad: SquadPlayer[];
   players: ListPlayer[];
   fixtures: Record<string, Fixture[]>;
@@ -85,9 +89,12 @@ export function PlayerList({
           {slot && out && (
             <div className="transfers__leaving">
               <span className="transfers__leaving-who">
-                <PlayerName team={out.team} id={out.id} name={out.name} />
+                <span className="transfers__leaving-name">
+                  <PlayerName team={out.team} id={out.id} name={out.name} />
+                  {out.news && <NewsStrip news={out.news} className="player-table__news" />}
+                </span>
                 <b className="num">{formatWon(out.priceWon)}</b>
-                <PlayerFigures alone facts={factsOf(out)} series={fixtures} />
+                <PlayerFigures alone facts={factsOf(out)} series={fixtures} ahead={ahead} />
               </span>
               <OutlinedKey quiet className="transfers__put-back" onClick={firstClick(() => onBack(slot))}>
                 <QuietMark mark="back" /> {WORDS.putBack}
@@ -115,6 +122,8 @@ export function PlayerList({
         </>
       }
       week={week}
+      ahead={ahead}
+      tool={tool}
       rows={listRows(squad, plan, players, filters)}
       factsOf={factsOf}
       series={fixtures}

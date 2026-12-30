@@ -73,6 +73,8 @@ interface DevOpening {
 
 /** The pictures' states (docs/design/approved/transfers/README.md), each opened by `?state=` in dev. */
 const DEV: Record<string, DevOpening> = {
+  ahead: { page: { aheadOpen: true } },
+  "ahead-sold": { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN, aheadOpen: true } },
   sold: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN } },
   bought: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN } },
   confirm: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN, reviewing: true } },

@@ -32,7 +32,7 @@ export function DeadlineHead({
   /** `9h 45m`; empty once the last deadline has passed. */
   countdown: string;
   wide?: boolean;
-  /** The page's views (Pick Team's Rift view and Slots view), after the week; on a narrower window a row of their own. */
+  /** The page's views (Pick Team's Rift view and List view), after the week; on a narrower window a row of their own. */
   views?: ReactNode;
   /** What else stands on the name's line: a link on (`Price changes ›`). */
   children?: ReactNode;

@@ -7,7 +7,7 @@ import { seriesPointsIn, weekPointsOf } from "../../fixtures/players";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type TeamCode } from "../../fixtures/week3";
 import { overallTierOf } from "../../fixtures/myLeagues";
-import { result, type CheerKind, type Standing } from "../../parts";
+import { seriesResult, type CheerKind, type Standing } from "../../parts";
 import type { Tier } from "../../../convex/leagues/tiers";
 import { isBench, type Mark, type RoleKey, type SlotKey, type SquadSlot } from "../../rift";
 import type { RegionHalf } from "./regions";
@@ -43,6 +43,8 @@ export interface PickSeries {
   opponent: TeamCode;
   /** How it ended for his team, `W 2–0`, or its score while it is live; none for one still to come. */
   result?: string;
+  /** It is being played now. */
+  live?: boolean;
 }
 
 /** A role a pick can play from the bench: any but Flex, which is a slot. */
@@ -167,7 +169,7 @@ const player = (name: string, team: TeamCode): ProfilePlayer => ({ id: playerId(
 function seriesLine(team: TeamCode, id: string): PickSeries {
   const s = seriesById(WEEK3_SERIES_AT_POINTS, id);
   const side = playedFromSide(s, team);
-  return { day: s.day, opponent: side.opponent, result: result(side.score) };
+  return { day: s.day, opponent: side.opponent, result: seriesResult(side.score, s.state === "live"), ...(s.state === "live" && { live: true }) };
 }
 
 /** Her Week 3 nine, each with his points so far and his series, as every page gives them. */

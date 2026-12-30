@@ -15,6 +15,7 @@ import {
   NONE,
   OutlinedKey,
   PageFrame,
+  pointsOf,
   QuietKey,
   SaveBar,
   SlotRow,
@@ -29,7 +30,7 @@ import {
   type SignIn,
   type SlotSeries,
 } from "../../parts";
-import { benchName, BENCH_SLOTS, EmptyRow, firstSort, HeldRow, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, SquadTable, type ListFilters, type SquadSlot } from "../../rift";
+import { benchName, BENCH_SLOTS, EmptyRow, firstSort, FixturesKey, HeldRow, isBench, keyFor, LINEUP_ORDER, LIST_WORDS, PhoneWeeks, RatedWeeks, ROLE_NAME, RoleIcon, SquadTable, type ListFilters, type SquadSlot, type WeeksAhead } from "../../rift";
 import { pageId } from "../../server/week";
 import { PlayerList } from "./PlayerList";
 import {
@@ -78,6 +79,10 @@ export interface FrontDoorProps {
   rules: FrontDoorRules;
   /** Each team's series this week, in the order they are played; a team with none is absent. */
   series: Record<string, readonly SlotSeries[]>;
+  /** The next weeks past this one, as Transfers' (spec/12, Fixture difficulty). */
+  ahead?: WeeksAhead;
+  /** Opens on them. */
+  aheadOpen?: boolean;
   /** The teams the Team filter offers. */
   teams: string[];
   /** The teams Your team and step 2 offer as the favourite. */
@@ -208,6 +213,10 @@ export function FrontDoor(props: FrontDoorProps) {
   const wrapped = useWrapped();
   const [picked, setPicked] = useState(() => possible(props.initialSquad, players, rules.squad));
   const squad = stillListed(picked, players);
+  const [looksAhead, setLooksAhead] = useState(props.aheadOpen ?? false);
+  const ahead = looksAhead ? props.ahead : undefined;
+  const fixturesKey = props.ahead && <FixturesKey week={props.week} ahead={props.ahead} open={looksAhead} onOpen={setLooksAhead} />;
+  const ratedOf = (team: string) => ahead && <RatedWeeks team={team} series={props.series} ahead={ahead} />;
   const [tapped, setTapped] = useState<SquadSlot | null>(props.initialInPlay ?? null);
   const [wanted] = useState(() => listedAs(unpicked(squad, players), props.buying));
   /** The player a card's Buy came back for, framed until the squad changes. */
@@ -323,7 +332,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const rowOf = (slot: SquadSlot, benchOrder?: number) => {
     const p = held[slot];
     if (!p) return <EmptyRow key={slot} slot={slot} benchOrder={benchOrder} inPlay={inPlay === slot} onSelect={() => play(slot)} />;
-    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={{ ...p, id: pageId(pickOf(p)) }} points={p.points} series={props.series[p.team] ?? []} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
+    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={{ ...p, id: pageId(pickOf(p)) }} points={p.points} series={props.series[p.team] ?? []} news={p.news} rated={ratedOf(p.team)} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
   };
   /** The same on a phone: picked, his slot with his price and the `×` that takes him out; empty, the dashed slot that puts it in play. */
   const slotOf = (slot: SquadSlot, benchOrder?: number) => {
@@ -350,6 +359,10 @@ export function FrontDoor(props: FrontDoorProps) {
         role={ROLE_NAME[isBench(slot) ? p.role : (slot as keyof typeof ROLE_NAME)]}
         team={p.team}
         name={p.name}
+        brief
+        news={p.news}
+        weeks={ratedOf(p.team)}
+        pts={p.points === null ? undefined : `${pointsOf(p.points)} ${LIST_WORDS.pts}`}
         series={props.series[p.team] ?? []}
         figures={{ price: formatWon(p.priceWon) }}
         action={<QuietKey mark="cross" size="slot" label={keyFor(WORDS.remove, p.name)} onClick={() => change(removeAt(squad, slot))} />}
@@ -403,19 +416,20 @@ export function FrontDoor(props: FrontDoorProps) {
           {phone ? (
             <>
               <SlotRow title={lineup} className="pick-team-signed-out__lineup">
+                <PhoneWeeks week={props.week} ahead={ahead} tool={fixturesKey} />
                 {LINEUP_ORDER.map((slot) => slotOf(slot))}
               </SlotRow>
               <BenchStrip>{BENCH_SLOTS.map((slot, i) => slotOf(slot, i + 1))}</BenchStrip>
             </>
           ) : (
-            <SquadTable title={lineup} className="pick-team-signed-out__lineup">
+            <SquadTable title={lineup} weeks={[props.week, ...(ahead?.weeks.map(({ head }) => head) ?? [])]} className="pick-team-signed-out__lineup">
               {LINEUP_ORDER.map((slot) => rowOf(slot))}
               {BENCH_SLOTS.map((slot, i) => rowOf(slot, i + 1))}
             </SquadTable>
           )}
         </div>
         <div className="pick-team-signed-out__side" ref={list}>
-          <PlayerList week={props.week} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} shown={shown} onFilters={setFilters} onPick={pick} />
+          <PlayerList week={props.week} ahead={ahead} tool={fixturesKey} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} shown={shown} onFilters={setFilters} onPick={pick} />
         </div>
       </div>
       {phone && (

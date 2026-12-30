@@ -2,6 +2,7 @@
 // Siwoo sold (the picture's moment, `SOLD_PLAN`) or sold and Kingen bought into the Flex at −6 (`PICTURE_PLAN`). Built on the shared made-up week
 // (src/fixtures/week3.ts); the list's players and the week's confirms are the picture's own.
 
+import { AHEAD } from "../../fixtures/ahead";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   BUFF_DOES,
@@ -55,12 +56,13 @@ export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p, i) => ({
   stats: { points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
   bought: boughtAt(p.priceM, i),
   mark: p.mark,
+  ...(p.name === "Siwoo" && { news: { flag: "Not starting", note: "Wed" } }),
 }));
 
 /** A player in Stats' list: his Week 3 is every page's. */
 function listed(name: string): ListPlayer {
   const { role, team, priceM, points, ownedPct } = statsOf(name);
-  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct } };
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct }, ...(name === "Lucid" && { news: { flag: "Not starting", note: "Fri" } }) };
 }
 
 /** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */
@@ -156,6 +158,7 @@ export const TRANSFERS_PICTURE: TransfersPageProps = {
   rules: RULES,
   confirms: CONFIRMS,
   fixtures: FIXTURES,
+  ahead: AHEAD,
   teams: TEAMS_PLAYING,
   initialPlan: PICTURE_PLAN,
   buffs: [{ ...REMAKE, state: { kind: "available" } }],

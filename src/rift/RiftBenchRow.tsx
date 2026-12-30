@@ -7,7 +7,7 @@ import { ROLE_NAME } from "./words";
 import "./RiftBenchRow.css";
 
 /**
- * A bench player's row beside the Rift, or under it in a narrow window; on a phone he is a `StarterSlot`, a row as Slots view's (approved/points/, What binds 20 and 28;
+ * A bench player's row beside the Rift, or under it in a narrow window; on a phone he is a `StarterSlot`, a row as List view's (approved/points/, What binds 20 and 28;
  * approved/pick-team/, What binds 23): his order, shirt, role and name, the page's `note` under them and what stands
  * at the row's `end`. A key: `state` frames it, frames it with the swap mark, or lowers it a step, as a slot's.
  */

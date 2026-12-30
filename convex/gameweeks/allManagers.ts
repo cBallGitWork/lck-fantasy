@@ -82,7 +82,7 @@ export const pickTransfers = query({
     const at = await now(ctx);
     const gameweeks = await gameweeksOf(ctx, found.season._id);
     const open = openGameweek(gameweeks, at);
-    if (open === undefined || !gameweeks.some((one) => deadlinePassed(one.deadline, at))) return null;
+    if (open === undefined || latestPassed(gameweeks, at) === undefined) return null;
     const row = await ctx.db
       .query("weekPicks")
       .withIndex("by_gameweek", (q) => q.eq("season", found.season._id).eq("gameweek", open.number).eq("key", key))

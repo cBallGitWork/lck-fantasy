@@ -63,6 +63,25 @@ describe("Download my data (spec/12, Settings, Your data)", () => {
     expect(JSON.stringify(data)).not.toMatch(/"_id"|"entry"|"manager"/);
   });
 
+  test("holds a week with a Limitless squad or a buff and no saved squad (#1239)", async () => {
+    const { t, t1 } = await world();
+    const minji = await entryOf(t, "Minji's Nine", "South Korea", t1);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("picks", { entry: minji, gameweek: 2, slot: "top", ...ZEUS, captain: true, buyPrice: 9 });
+      await ctx.db.insert("limitlessPicks", { entry: minji, gameweek: 3, slot: "top", ...DORAN, captain: true, buyPrice: 7 });
+      await ctx.db.insert("buffPlays", { entry: minji, gameweek: 3, buff: "Limitless" });
+      await ctx.db.insert("buffPlays", { entry: minji, gameweek: 4, buff: "Remake" });
+    });
+
+    const data = (await (await as(t, minji)).query(page.myData, {}))!;
+    const lck = { region: LCK_2027.competition.name, year: LCK_2027.year };
+    expect(data.squads).toEqual([
+      { ...lck, gameweek: 2, picks: [{ slot: "top", ...ZEUS, captain: true, buyPrice: 9 }], buffs: [] },
+      { ...lck, gameweek: 3, limitlessPicks: [{ slot: "top", ...DORAN, captain: true, buyPrice: 7 }], buffs: ["Limitless"] },
+      { ...lck, gameweek: 4, buffs: ["Remake"] },
+    ]);
+  });
+
   test("is nothing for someone signed out or never signed up", async () => {
     const { t } = await world();
     expect(await t.query(page.myData, {})).toBeNull();

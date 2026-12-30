@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { convexTest } from "convex-test";
 import { MS_PER_DAY } from "../shared/time";
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { DISCORD_ISSUER, discordProfile, PROVIDERS, UNVERIFIED_DISCORD } from "./auth";
 import schema from "./schema";
 import { modules } from "./test.setup";
@@ -82,18 +83,25 @@ describe("how long a sign-in lasts", () => {
     vi.unstubAllEnvs();
   });
 
+  /** What Convex Auth's store returns for a renewal; its declared type is the union of every step's. */
+  type Tokens = { token: string; refreshToken: string } | null;
+
   /** Minji, signed in on her phone: her account, her sign-in and the token its next renewal sends. */
   async function signedIn() {
     const t = convexTest(schema, modules);
     const userId = await t.run((ctx) => ctx.db.insert("users", { email: "minji@example.com" }));
-    const signIn = await t.mutation(internal.auth.store, { args: { type: "signIn", userId, generateTokens: true } });
+    const signIn = (await t.mutation(internal.auth.store, { args: { type: "signIn", userId, generateTokens: true } })) as {
+      userId: Id<"users">;
+      sessionId: Id<"authSessions">;
+      tokens: Tokens;
+    };
     return { t, userId, sessionId: signIn.sessionId, refreshToken: signIn.tokens!.refreshToken };
   }
 
   /** The browser renews the sign-in `days` on: new tokens, or null once it has ended. */
   async function renewAfter(t: ReturnType<typeof convexTest>, refreshToken: string, days: number) {
     vi.setSystemTime(Date.now() + days * MS_PER_DAY);
-    return t.mutation(internal.auth.store, { args: { type: "refreshSession", refreshToken } });
+    return (await t.mutation(internal.auth.store, { args: { type: "refreshSession", refreshToken } })) as Tokens;
   }
 
   test("one renewed every few days lasts past 30 days, to a year", async () => {

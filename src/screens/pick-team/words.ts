@@ -2,7 +2,7 @@
 
 import { CARD_WORDS, HEADS, askBuff, plural, SAVED_NEWS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import { SQUAD_WORDS } from "../../rift";
+import { SECOND_CAPTAIN, SQUAD_WORDS } from "../../rift";
 
 /** Save's reason and a refusal while the next split's transfers are shut: `Transfers open 15 Jul 8:45am`, as Transfers says it. */
 export { notSavedTill } from "../pick-team-signed-out/words";
@@ -29,12 +29,6 @@ export const WORDS = {
   last3: CARD_WORDS.last3,
   fullCard: SQUAD_WORDS.fullCard,
 } as const;
-
-/** Double Captain's second Captain (spec/04). */
-const SECOND_CAPTAIN = "2nd Captain";
-
-/** The second Captain on a starter's card while Double Captain is on: `2nd Captain` as his state, `Make 2nd Captain` the key on the rest. */
-export const secondCaptainKey = (on: boolean) => (on ? SECOND_CAPTAIN : `Make ${SECOND_CAPTAIN}`);
 
 /** What the live region says when the second C lands or moves: `Ruler is your 2nd Captain`. */
 export const secondCaptainNews = (name: string) => `${name} is your ${SECOND_CAPTAIN}`;

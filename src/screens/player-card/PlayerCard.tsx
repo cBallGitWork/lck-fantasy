@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CaptainState, CardFixtures, CardHistory, Empty, FullCard, OutlinedKey, SwapIcon } from "../../parts";
 import type { Go } from "../../paths";
-import { markKey, ROLE_NAME } from "../../rift";
+import { markKey, ROLE_NAME, secondCaptainKey } from "../../rift";
 import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
 import { Champions } from "./Champions";
 import { ThisWeek } from "./ThisWeek";
@@ -64,7 +64,8 @@ export function PlayerCard({
   );
 }
 
-/** Captain as a state, never a key, on your Captain (Make Captain's key on any other starter), then Swap with bench and Sell, quiet keys. */
+/** Captain as a state, never a key, on your Captain (Make Captain's key on any other starter, and beside 2nd Captain's
+ *  state on Double Captain's second, as on Pick Team's card), then Swap with bench and Sell, quiet keys. */
 function PickTeamKeys({ actions }: { actions: CardActions }) {
   return (
     <>
@@ -77,6 +78,7 @@ function PickTeamKeys({ actions }: { actions: CardActions }) {
           </OutlinedKey>
         )
       )}
+      {actions.second && <CaptainState className="full-card__state" word={secondCaptainKey(true)} />}
       <OutlinedKey quiet onClick={actions.onSwap}>
         <SwapIcon />
         <span>

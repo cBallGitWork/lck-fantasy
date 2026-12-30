@@ -43,6 +43,8 @@ export {
   ROLE_NAME,
   ROLE_PLURAL,
   roleShort,
+  SECOND_CAPTAIN,
+  secondCaptainKey,
   SLOTS_VIEW,
   SORT_CHOICES,
   SORT_WORDS,

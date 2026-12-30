@@ -361,6 +361,14 @@ describe("the act row, opened from Pick Team (What binds 4)", () => {
     expect(markup).not.toContain("captain-state");
   });
 
+  test("Double Captain's second wears C as 2nd Captain, beside Make Captain, which swaps the two (spec/04, spec/06; #1222)", () => {
+    const markup = html(<FromPickTeam initialMark={null} second />);
+    expect(markup).toMatch(/<span class="captain-state full-card__state"><span class="captain-mark captain-mark--state" aria-hidden="true">C<\/span>2nd Captain<\/span>/);
+    expectInOrder(text(<FromPickTeam initialMark={null} second />), ["Make Captain", "2nd Captain", "Swap with bench", "Sell"]);
+    expect(text(<FromPickTeam />)).not.toContain("2nd Captain");
+    expect(text(<FromPickTeam initialMark={null} />)).not.toContain("2nd Captain");
+  });
+
   test("a bench player's card has no Captain key: only a starter can be Captain (spec/04)", () => {
     const out = text(<FromPickTeam starter={false} initialMark={null} />).split("This week")[0]!;
     expectInOrder(out, ["Swap with bench", "Sell", "Compare ›"]);

@@ -7,7 +7,7 @@ import { placeIn } from "../../server/card";
 import { useCardReads } from "../../server/useCard";
 import { useWeekFigures } from "../../server/weekFigures";
 import { PlayerCardPage } from "./PlayerCardPage";
-import { captainWeekOf, playerCardOf } from "./server";
+import { armbandOf, captainWeekOf, playerCardOf } from "./server";
 import { WORDS } from "./words";
 
 /** The player card on the server (#891): any priced player's own, open to a visitor; an id naming nobody says so. */
@@ -26,7 +26,7 @@ export function ServerPlayerCard({ id, openedFrom }: { id: string; openedFrom?: 
     );
   }
   const { mine, starter } = placeIn(read.mine, read.pick);
-  const captain = read.mine?.armband.captain.toLowerCase() === id;
+  const { captain, second } = armbandOf(read.mine?.armband, id);
   const captainWeek = played ? captainWeekOf(played, read.week, figures ?? null, read.pick) : undefined;
-  return <PlayerCardPage card={playerCardOf(read, captainWeek)} id={id} openedFrom={openedFrom} account={read.account} mine={mine} starter={starter} left={read.pick.left === true} initialMark={captain ? "C" : null} />;
+  return <PlayerCardPage card={playerCardOf(read, captainWeek)} id={id} openedFrom={openedFrom} account={read.account} mine={mine} starter={starter} left={read.pick.left === true} initialMark={captain ? "C" : null} second={second} />;
 }

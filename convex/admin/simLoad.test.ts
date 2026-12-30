@@ -1,5 +1,5 @@
 import { convexTest } from "convex-test";
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import schema from "../schema";
 import { modules } from "../test.setup";
@@ -58,6 +58,41 @@ describe("a real season loaded onto a site (#893)", () => {
     expect(() => seasonLoadSteps(LCK_2027)).toThrow("marked made up, and gameweeks 1, 2, 3 aren't still to come");
     const finished = { ...LEC_2027, gameweeks: LEC_2027.gameweeks.map((week, i) => (i === 0 ? { ...week, state: "final" as const } : week)) };
     expect(() => seasonLoadSteps(finished)).toThrow("gameweeks 1 aren't still to come");
+  });
+
+  describe("after Winter's closed test, Spring is the public game (spec/15, Where; #1327)", () => {
+    /** The LEC's file with Spring's first week added after Winter's, its sign-up shut or open. */
+    const withSpring = (signUpOpen: boolean): typeof LEC_2027 => ({
+      ...LEC_2027,
+      splits: [...LEC_2027.splits, { number: 2, name: "Spring" }],
+      stages: [...LEC_2027.stages, { ...LEC_2027.stages[0]!, split: 2 }],
+      gameweeks: [...LEC_2027.gameweeks, { number: LEC_2027.gameweeks.length + 1, split: 2, deadline: "2027-04-10T15:45:00Z", state: "toCome", stage: LEC_2027.stages[0]!.name }],
+      settings: { ...LEC_2027.settings, signUpOpen },
+    });
+    beforeEach(() => {
+      // The week after the wipe: Winter's deadlines gone, Spring's first still to come.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(Date.parse("2027-03-16T12:00:00Z"));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("loaded with sign-up shut, then again with it open, no test manager signs up, and the load says why", async () => {
+      const t = convexTest(schema, modules);
+      const answers = [];
+      for (const signUpOpen of [false, true]) {
+        for (const { fn, args } of seasonLoadSteps(withSpring(signUpOpen)).steps) answers.push(await t.mutation(fn, args));
+      }
+      expect(await t.run((ctx) => ctx.db.query("entries").collect())).toEqual([]);
+      expect(answers).toContainEqual(expect.objectContaining({ added: 0, note: "no test managers in the LEC: the week open now isn't in a closed test" }));
+    }, 60_000);
+  });
+
+  test("a season file with no closed test split gets no test managers, sign-up shut or not", () => {
+    const shut = { ...LEC_2027, splits: [{ number: 1, name: "Winter" }] };
+    expect(seasonLoadSteps(shut).steps.map(({ fn }) => fn)).not.toContain(internal.admin.testManagerStore.addTestManagers);
+    expect(seasonLoadSteps(shut).about[2]).toBe("no test managers: none of its splits is a closed test");
   });
 
   test("a season open to everyone gets no test managers: they never play the public game (spec/15, Where)", () => {

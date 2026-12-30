@@ -142,6 +142,25 @@ describe("Delete account (spec/12, Settings)", () => {
     expect(left).toEqual({ user: null, ways: [], sessions: [], codes: [] });
   });
 
+  test("straight after, the same sign-in reads as no account, and every page's own reads as no team, never an error (#1269)", async () => {
+    const { t } = await craigsWorld();
+    const user = await t.run(async (ctx) => {
+      const userId = await ctx.db.insert("users", { email: "jo@gmail.com" });
+      await ctx.db.insert("authAccounts", { userId, provider: "google", providerAccountId: "jo" });
+      return userId;
+    });
+    const jo = signedInAs(t, user);
+    await jo.mutation(page.deleteAccount, {});
+    expect(await jo.query(page.mySignIn, {})).toBeNull();
+    const store = api.signIn.store;
+    expect(await jo.query(store.hasTeam, SEASON)).toBe(false);
+    expect(await jo.query(store.myTeamName, SEASON)).toBeNull();
+    expect(await jo.query(store.playsAnotherRegion, SEASON)).toBe(false);
+    expect(await jo.query(api.gameweeks.homeFacts.homeFacts, SEASON)).toBeNull();
+    expect(await jo.query(api.gameweeks.myPoints.myWeekPoints, SEASON)).toBeNull();
+    expect(await jo.query(api.squads.weekStore.myWeek, SEASON)).toBeNull();
+  });
+
   test("an account with a team names it and what its Delete sheet lists, for a region where it has none (#1243)", async () => {
     const { t, craig } = await craigsWorld();
     const { elsewhere } = (await (await as(t, craig)).query(page.mySignIn, {}))!;

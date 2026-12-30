@@ -7,6 +7,7 @@ import { modules, noNetwork } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
 import type { ScheduledSeries } from "../feeds/schedulePage";
+import { inFinalGameweek } from "./gameweek";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 
 export const MINUTES = LCK_2027.settings.deadlineMinutesBefore!;
@@ -58,6 +59,13 @@ export const list = (t: Test, ...listed: ScheduledSeries[]) => t.mutation(intern
 
 export const deadlineOf = async (t: Test, number: number) =>
   (await t.run((ctx) => ctx.db.query("gameweeks").collect())).find((one) => one.number === number)!.deadline;
+
+/** Whether a game started at `at` falls in a final LCK gameweek, so the loader refuses it (convex/feeds/keptGames.ts). */
+export const inFinalWeek = (t: Test, at: number) =>
+  t.run(async (ctx) => {
+    const competition = await ctx.db.query("competitions").withIndex("by_name", (q) => q.eq("name", LCK_WEEK.name)).unique();
+    return (await inFinalGameweek(ctx, competition!._id))(at);
+  });
 
 /** Each gameweek's listed series with `team` in it, by number, counted in its window from its deadline to the next's. */
 export async function seriesOfTeam(t: Test, team: string): Promise<Map<number, number>> {

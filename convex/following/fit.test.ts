@@ -1,7 +1,8 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
 import draftLines from "../../data/cheer-lines.json";
-import { bandCuts, fillLine, linesThatFit, scoreBand, type Receiver, type ReceiverWeek } from "./fit";
+import type { Id } from "../_generated/dataModel";
+import { bandCuts, fillLine, fillNames, linesThatFit, NAMES_FILLED_ON_READ, scoreBand, type Receiver, type ReceiverWeek } from "./fit";
 import { LINE_SETTINGS } from "./following.fixture";
 import { LCK_2027, LEC_2027 } from "../world/season";
 import { addLine, approveLine, type CheerLine, type NewLine } from "./lines";
@@ -12,6 +13,8 @@ const waiting = (draftLines as NewLine[]).reduce(addLine, [] as CheerLine[]);
 const draft: CheerLine[] = (() => {
   return waiting.reduce((lines, line) => approveLine(lines, line.id), waiting);
 })();
+
+const OFFICE = { id: "office" as Id<"leagues">, name: "Office" };
 
 /** A middling week that fits no trigger but "any". */
 const quiet: ReceiverWeek = {
@@ -58,8 +61,8 @@ describe("lines that fit the receiver's week (spec/14, Lines)", () => {
       [{ hits: 6 }, {}, "jeer", "p05"],
       [{ rankMove: -12_000 }, {}, "jeer", "p08"],
       [{ rankMove: 12_000 }, {}, "cheer", "c03"],
-      [{}, { bottomOf: ["Office"] }, "jeer", "p11"],
-      [{}, { topOf: ["Office"] }, "cheer", "c06"],
+      [{}, { bottomOf: [OFFICE] }, "jeer", "p11"],
+      [{}, { topOf: [OFFICE] }, "cheer", "c06"],
       [{ benchPoints: 18 }, {}, "jeer", "p13"],
       [{ transfers: 0 }, {}, "jeer", "p15"],
       [{ buffPlayed: true, points: 40 }, {}, "jeer", "p18"],
@@ -81,8 +84,8 @@ describe("lines that fit the receiver's week (spec/14, Lines)", () => {
   test("no shared league, no league lines; before a final week, only any-week lines, top of a league or not (AC-124)", () => {
     expect(fitIds("cheer", receiver({ rankMove: 5 })).filter((id) => ["c06", "c07"].includes(id))).toEqual([]);
     expect(fitIds("jeer", receiver(null))).toEqual(anyJeer);
-    expect(fitIds("jeer", receiver(null, { bottomOf: ["Office"] }))).toEqual(anyJeer);
-    expect(fitIds("cheer", receiver(null, { topOf: ["Office"] }))).toEqual(fitIds("cheer", receiver(null)));
+    expect(fitIds("jeer", receiver(null, { bottomOf: [OFFICE] }))).toEqual(anyJeer);
+    expect(fitIds("cheer", receiver(null, { topOf: [OFFICE] }))).toEqual(fitIds("cheer", receiver(null)));
   });
 
   test("an unapproved line never fits", () => {
@@ -123,11 +126,25 @@ describe("a line fills in the receiver's own numbers (spec/14, Lines)", () => {
   test("hits, rank moves, leagues, the Captain and the team", () => {
     expect(fillLine(line("p05"), receiver({ hits: 12 }), LINE_SETTINGS)).toBe("THIS TRUCK WAS FUNDED BY YOUR -12.");
     expect(fillLine(line("p08"), receiver({ rankMove: -12_345 }), LINE_SETTINGS)).toBe("RED ARROW, 12,345. TAKE RESPONSIBILITY.");
-    expect(fillLine(line("p11"), receiver({}, { bottomOf: ["Office"] }), LINE_SETTINGS)).toBe("LAST IN Office. PAST GLORY IS ALL WE HAVE LEFT.");
+    expect(fillLine(line("p11"), receiver({}, { bottomOf: [OFFICE] }), LINE_SETTINGS)).toBe("LAST IN Office. PAST GLORY IS ALL WE HAVE LEFT.");
     expect(fillLine(line("c01"), receiver({ captain: { name: "Faker", points: 30, bestSeries: 21 } }), LINE_SETTINGS)).toBe(
       "30 FROM Faker. WELL PLAYED.",
     );
     expect(fillLine(line("c11"), receiver({ points: 88 }), LINE_SETTINGS)).toBe("88 POINTS. A COFFEE TRUCK FOR Minji FC.");
+  });
+
+  test("a stored line keeps its team and league to fill in when read, as they are named then (#1228)", () => {
+    const stored = fillLine(line("c11"), receiver({ points: 88 }), LINE_SETTINGS, NAMES_FILLED_ON_READ)!;
+    expect(stored).toBe("88 POINTS. A COFFEE TRUCK FOR {team}.");
+    expect(fillNames(stored, line("c11").text, { team: "Team 48213" })).toBe("88 POINTS. A COFFEE TRUCK FOR Team 48213.");
+    const last = fillLine(line("p11"), receiver({}, { bottomOf: [OFFICE] }), LINE_SETTINGS, NAMES_FILLED_ON_READ)!;
+    expect(fillNames(last, line("p11").text, { league: "Pub" })).toBe("LAST IN Pub. PAST GLORY IS ALL WE HAVE LEFT.");
+    // A name kept must still have a value when sent.
+    expect(fillLine(line("p11"), receiver({}), LINE_SETTINGS, NAMES_FILLED_ON_READ)).toBeUndefined();
+    // A name that is gone, and one stored before it kept its names, show nothing; a line naming neither reads as stored.
+    expect(fillNames(last, line("p11").text, {})).toBeUndefined();
+    expect(fillNames("88 POINTS. A COFFEE TRUCK FOR Minji FC.", line("c11").text, { team: "Team 48213" })).toBeUndefined();
+    expect(fillNames("RED ARROW, 12,345. TAKE RESPONSIBILITY.", line("p08").text, {})).toBe("RED ARROW, 12,345. TAKE RESPONSIBILITY.");
   });
 
   test("a line whose numbers the week lacks doesn't fill", () => {

@@ -177,6 +177,32 @@ describe("sending (spec/14, Cheers and jeers)", () => {
     expect(await refusal(send("Jun", minji, "p26"))).toEqual({ rule: "lineDoesNotFit", lineId: "p26" });
   });
 
+  test("a team name an admin resets and a league an admin renames are gone from the cheers already sent (#1228)", async () => {
+    const { t, jun, minji, send, cheersOf } = await world();
+    await send("Jun", minji, "c16", "cheer");
+    await send("Minji", jun, "c06", "cheer");
+    const team = await asAdmin(t).mutation(api.admin.teamNames.resetTeamName, { entry: minji });
+    const office = (await t.run((ctx) => ctx.db.query("leagues").collect())).find((league) => league.kind === "private")!;
+    await asAdmin(t).mutation(api.admin.teamNames.renameLeague, { league: office._id, name: "Pub" });
+    const profile = (entry: Id<"entries">) => t.query(api.profile.page.weekCheers, { ...LCK, manager: entry, gameweek: 2 });
+    expect((await cheersOf("Minji"))!.received.map((one) => one.text)).toEqual([`${team}: A DIFFERENTIAL IN A TEMPLATE WORLD.`]);
+    expect((await profile(minji)).list.map((one) => one.text)).toEqual([`${team}: A DIFFERENTIAL IN A TEMPLATE WORLD.`]);
+    expect((await cheersOf("Jun"))!.received.map((one) => one.text)).toEqual(["TOP OF Pub. YOUR MINI-LEAGUE RIVALS ARE GUTTED."]);
+    expect((await profile(jun)).list.map((one) => one.text)).toEqual(["TOP OF Pub. YOUR MINI-LEAGUE RIVALS ARE GUTTED."]);
+  });
+
+  test("a cheer naming a team, stored before it kept its names, isn't shown, and it is logged (#1228)", async () => {
+    const { t, season, jun, minji, cheersOf } = await world();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await t.run(async (ctx) => {
+      const [from, to] = [(await ctx.db.get(jun))!.manager, (await ctx.db.get(minji))!.manager];
+      await ctx.db.insert("cheers", { season, gameweek: 2, from, to, kind: "cheer", line: "c16", text: "Minji: A DIFFERENTIAL IN A TEMPLATE WORLD." });
+    });
+    expect((await cheersOf("Minji"))!.received).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("stored before it kept its names"));
+    warn.mockRestore();
+  });
+
   test("a manager who leaves takes theirs, sent and received, with them", async () => {
     const { t, jun, minji, send } = await world();
     await send("Jun", minji, "p01");

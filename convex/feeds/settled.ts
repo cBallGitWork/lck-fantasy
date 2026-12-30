@@ -15,7 +15,8 @@ import { requireSeason, seasonArgs } from "../world/season";
 import { driveFileId } from "../../shared/driveFile";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { nextMidnight, zoneDate } from "../../shared/zone";
-import { gameByOeId, gameFacts, keptGames, type GameFacts } from "./load";
+import { judgedStored, keptGames } from "./keptGames";
+import { gameByOeId, gameFacts, type GameFacts } from "./load";
 import { sentOf } from "./storedRows";
 
 /** The cron runs hourly, so a season counts as due this much before its hours are up: a run a few
@@ -111,7 +112,7 @@ export const gamesToLoad = internalQuery({
       const game = await gameByOeId(ctx, gameId);
       if (game !== null) stored[gameId] = gameFacts(game);
       if (game === null || !game.complete) toLoad.push(gameId);
-      else if (complete && !(isKept(game) && date === sentOf(game).date) && fingerprint !== game.rowsFingerprint) toLoad.push(gameId);
+      else if (complete && fingerprint !== game.rowsFingerprint && !(date === sentOf(game).date && (await isKept(judgedStored(game))))) toLoad.push(gameId);
     }
     return { toLoad, stored };
   },

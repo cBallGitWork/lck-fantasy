@@ -1,8 +1,8 @@
 // Storing what the feeds send (ARCHITECTURE.md, Data): Oracle's Elixir's rows into teams, players,
 // games, lineups and stats, grouped into series, and Leaguepedia's match data joined to them. Each
 // load can be run again: it replaces what the same game held, so an admin can re-run a day. A game
-// in a final gameweek, or that a corrected date would move into one, is kept as it stood, and one new
-// to a final gameweek isn't stored: nothing the file sends moves a final week (Craig, 8 Dec 2026; #758).
+// whose series counts in a final gameweek, or that a corrected date would move into one, is kept as it
+// stood, and one new to it isn't stored (convex/feeds/keptGames.ts).
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
@@ -12,20 +12,11 @@ import { gameEnd, groupSeries, pairKey } from "../world/series";
 import { pairListings } from "../gameweeks/listedSeries";
 import { competitionByName, findSeason, shownName } from "../world/season";
 import { nationalityOf, showsFlags } from "../world/teams";
-import { inFinalGameweek } from "../gameweeks/gameweek";
+import { judgedOe, judgedStored, keptGames } from "./keptGames";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
 import { oeGames, oeSeriesGame, rowSent, rowsFingerprint, sides, type OeGame, type OeRow, type OeTeamGame } from "./oraclesElixir";
 import { sentOf, storedOeGame } from "./storedRows";
-
-/** Whether a game, stored or new to the file, is left as it stands: it was played in one of `league`'s final gameweeks, or
- *  its corrected start, when one is given, is in one. */
-export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: { startedAt: number }, corrected?: number) => boolean> {
-  const competition = await competitionByName(ctx, league);
-  if (competition === null) return () => false;
-  const inFinal = await inFinalGameweek(ctx, competition._id);
-  return (game, corrected = game.startedAt) => inFinal(game.startedAt) || inFinal(corrected);
-}
 
 /** Oracle's Elixir's rows for one league (the file's `league`, such as "LCK"). Returns the games
  *  stored, those out of sequence, which wait unplaced for an admin, and those left as they stood. */
@@ -45,7 +36,7 @@ export async function loadOeRows(ctx: MutationCtx, rows: readonly OeRow[], leagu
   const stored: Record<string, GameFacts> = {};
   for (const game of games) {
     const existing = await gameByOeId(ctx, game.gameId);
-    if (isKept(existing ?? game, game.startedAt)) {
+    if (await isKept(existing === null ? await judgedOe(ctx, game) : judgedStored(existing), game.startedAt)) {
       kept.push(game.gameId);
       if (existing !== null) stored[game.gameId] = gameFacts(existing);
       if (game.startedAt !== existing?.startedAt) await alertFinalWeek(ctx, league, existing, game);
@@ -78,7 +69,7 @@ async function alertFinalWeek(ctx: MutationCtx, league: string, existing: Doc<"g
   const season = (await findSeason(ctx, league, Number((stored ?? sent).year)))?.season._id;
   const message =
     stored === null
-      ? `${league}: Oracle's Elixir's file has a new game ${game.gameId}, played ${sent.date} (UTC). That is in a final gameweek, so the game isn't stored and scores for nobody.`
+      ? `${league}: Oracle's Elixir's file has a new game ${game.gameId}, played ${sent.date} (UTC). Its series counts in a final gameweek, so the game isn't stored and scores for nobody.`
       : `${league}: Oracle's Elixir's file moved game ${game.gameId} from ${stored.date} to ${sent.date} (UTC). ` +
         `One of those dates is in a final gameweek, so the game is kept as it was.`;
   await raiseAlertOnce(ctx, { kind: "fetchFailed", message, names: [game.gameId], season }, home, "ever");
@@ -95,7 +86,7 @@ export const loadLeaguepedia = internalMutation({
 export async function loadPage(ctx: MutationCtx, { gameId, key, payload, league }: { gameId: string; key: string; payload: unknown; league: string }) {
   const game = await gameByOeId(ctx, gameId);
   if (game === null) throw new Error(`No game ${gameId}: load Oracle's Elixir's rows first.`);
-  if ((await keptGames(ctx, league))(game)) return { kept: true };
+  if (await (await keptGames(ctx, league))(judgedStored(game))) return { kept: true };
   await joinMatchData(ctx, game, payload);
   const page = await pageRow(ctx, game._id);
   if (page === null) await ctx.db.insert("gamePages", { game: game._id, page: payload });

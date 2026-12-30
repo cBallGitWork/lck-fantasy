@@ -4,6 +4,8 @@ import type { Id } from "../_generated/dataModel";
 import { asAdmin } from "../admin/access.setup";
 import { SIM_SETTING } from "../admin/clock";
 import { DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { leaguepediaPage } from "../feeds/fixtures/leaguepedia.fixture";
+import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { keepFinishes, pastSeasonsOf } from "../leagues/seasonFinishes";
 import { signedInAs } from "../test.setup";
 import { LCK, TWO_SPLITS } from "../world/season.fixture";
@@ -529,6 +531,84 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect((await row()).state).toBe("final");
     await runAt(forfeitAt + SPEC_FINAL_AFTER_MS);
     expect((await row(2)).state).toBe("final");
+  });
+
+  describe("a 1-0 halted in gameweek 1, finished in gameweek 2, whose last stats come after gameweek 2 is final (#1271)", () => {
+    /** Games 2 and 3 of Sunday's series, moved on into gameweek 2. */
+    const toNextWeek = TO_SUNDAY + 4 * MS_PER_DAY;
+    /** Gameweek 2's own series, a forfeit a day after them, the last it waits for. */
+    const forfeitAt = OE_GAME_1.startedAt + toNextWeek + MS_PER_DAY;
+    const copyId = (game: number) => `${OE_FIXTURE_GAMES[game]!.gameId}-second`;
+
+    /** Sunday's game 1 stored, its listing moved on and over at 1-2, and gameweek 2 final on its forfeit. */
+    async function halted(beforeFinal: (w: Awaited<ReturnType<typeof live>>) => Promise<void>) {
+      const w = await live();
+      const { t, season, row, runAt, over } = w;
+      const sunday = (patch: { startsAt?: number; wins: number[]; state: "toCome" | "stopped" }) =>
+        t.run(async (ctx) => {
+          const listing = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;
+          await ctx.db.patch(listing._id, { bestOf: 3, ...patch });
+        });
+      await t.run(async (ctx) => {
+        await ctx.db.patch(season, { year: 2025 });
+        const t1 = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", lckOeId("T1"))).unique())!._id;
+        await ctx.db.insert("series", { forfeitAt, startedAt: forfeitAt, teams: [t1, await storeTeam(ctx, "GEN")], score: [2, 0], endedAt: forfeitAt, settledStatsIn: true, waiting: [] });
+        await ctx.db.insert("scheduledSeries", { season, matchId: "forfeit", teams: ["T1", "GEN"], startsAt: forfeitAt, games: [], state: "stopped", wins: [2, 0], started: [] });
+        await ctx.db.insert("priceMoves", { season, gameweek: 2, at: DEADLINE + 7 * MS_PER_DAY, moved: null });
+      });
+      await over("wednesday");
+      await loadSecondSeries(t, TO_SUNDAY, 1);
+      await sunday({ startsAt: OE_GAME_1.startedAt + toNextWeek, wins: [1, 0], state: "toCome" });
+      await beforeFinal(w);
+      await sunday({ wins: [1, 2], state: "stopped" });
+      await runAt(forfeitAt + SPEC_FINAL_AFTER_MS);
+      expect((await row(2)).state).toBe("final");
+      expect((await row()).state).toBe("live");
+      const weekTwo = () => t.run(async (ctx) => (await ctx.db.query("entryGameweeks").collect()).filter((one) => one.gameweek === 2).map(({ entry, points }) => ({ entry, points })));
+      return { ...w, weekTwo, finalPoints: await weekTwo() };
+    }
+
+    const page = (t: Awaited<ReturnType<typeof live>>["t"], game: number) =>
+      t.mutation(internal.feeds.load.loadLeaguepedia, { gameId: copyId(game), key: leaguepediaGameKey(copyId(game)), payload: leaguepediaPage(OE_FIXTURE_GAMES[game]!.gameId), league: OE_FIXTURE_LEAGUE });
+
+    test("game 3's page is kept, gameweek 1 goes final with the full series, and gameweek 2's points don't move", async () => {
+      const { t, ace, row, points, runAt, weekTwo, finalPoints } = await halted(async ({ t }) => {
+        await loadSecondSeries(t, toNextWeek, OE_FIXTURE_GAMES.length, 1);
+        for (const game of [0, 1]) expect(await page(t, game)).toEqual({ kept: false });
+      });
+      expect(await t.run(async (ctx) => (await ctx.db.query("series").collect()).find((one) => one.forfeitAt === undefined && one.settledStatsIn === false)?.score)).toEqual([1, 2]);
+      expect(await page(t, 2)).toEqual({ kept: false });
+      await runAt(forfeitAt + SPEC_FINAL_AFTER_MS + MS_PER_HOUR);
+      // The file's 88, and 2 more from the pages' steal and solo kills.
+      expect(await points(ace)).toBe(90);
+      expect((await row()).state).toBe("final");
+      expect(finalPoints).not.toEqual([]);
+      expect(await weekTwo()).toEqual(finalPoints);
+    });
+
+    test("games 2 and 3 arriving then are stored in game 1's series, and gameweek 1 goes final with it", async () => {
+      const { t, ace, row, points, runAt, alerts, weekTwo, finalPoints } = await halted(async () => {});
+      await loadSecondSeries(t, toNextWeek, OE_FIXTURE_GAMES.length, 1);
+      expect(await t.run(async (ctx) => (await ctx.db.query("series").collect()).filter((one) => one.forfeitAt === undefined).map(({ score }) => score))).toEqual([[1, 2], [1, 2]]);
+      await runAt(forfeitAt + SPEC_FINAL_AFTER_MS + MS_PER_HOUR);
+      expect(await points(ace)).toBe(88);
+      expect((await row()).state).toBe("final");
+      expect(await weekTwo()).toEqual(finalPoints);
+      expect((await alerts()).map(({ kind }) => kind)).not.toContain("fetchFailed");
+    });
+
+    test("with no game 1 stored, games 2 and 3 count by the game 1 the page kept: refused once its week is final, though theirs is open", async () => {
+      const { t, season, alerts } = await live();
+      await t.run((ctx) => ctx.db.patch(season, { year: 2025 }));
+      const page = (startsAt: number) =>
+        t.mutation(internal.feeds.schedule.storeSchedule, { ...LCK, year: 2025, series: [{ matchId: "sunday", teams: ["KRX", "BRO"], startsAt, wins: [1, 0], bestOf: 3, over: false, games: [] }] });
+      await page(OE_GAME_1.startedAt + TO_SUNDAY);
+      await page(OE_GAME_1.startedAt + toNextWeek);
+      await patchGameweek(t, season, 1, { state: "final" });
+      await loadSecondSeries(t, toNextWeek, OE_FIXTURE_GAMES.length, 1);
+      expect(await t.run(async (ctx) => (await ctx.db.query("games").collect()).filter((one) => one.oeId.endsWith("-second")))).toEqual([]);
+      expect((await alerts()).filter(({ kind }) => kind === "fetchFailed")).toHaveLength(2);
+    });
   });
 
   test("a 1-0 on the page with nothing stored, moved past the next deadline, keeps game 1's week waiting; the next week goes final on its own series (#1270)", async () => {

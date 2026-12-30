@@ -143,10 +143,11 @@ const dayOf = (at: number, zone: string) => momentIn(at, zone, { time: false });
 /** A series' score with `team`'s games first. */
 const scoreFor = (teams: readonly string[], score: readonly [number, number], team: string): Score => (teams[0] === team ? [score[0], score[1]] : [score[1], score[0]]);
 
-/** His team in a gameweek: the one he played it for, where he has moved since; none for one who has left, as his last
- *  team's series aren't his (#1200). */
+/** His team in a gameweek: the one he played it for, where he has moved since or left after it; none for one who has
+ *  left, as his last team's series aren't his (#1200). A signing never priced (`won` null) hasn't left: his team's
+ *  series are his (#1279). */
 const teamIn = (pick: StatsPick, gameweek: number): string | undefined =>
-  pick.playedFor?.find((one) => one.gameweek === gameweek)?.team ?? (pick.left === true ? undefined : pick.teamId);
+  pick.playedFor?.find((one) => one.gameweek === gameweek)?.team ?? (pick.left === true && pick.won !== null ? undefined : pick.teamId);
 
 /** His price in a gameweek: the one it held, where it has moved since. */
 const wonIn = (pick: StatsPick, gameweek: number) => pick.pricedFor?.find((one) => one.gameweek === gameweek)?.won ?? pick.won;

@@ -5,6 +5,7 @@ import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { MS_PER_HOUR } from "../../../shared/time";
 import { knownZones, NO_SIGN_IN, VIEW_KEYS } from "../../parts";
+import { WORDS as PARTS_WORDS } from "../../parts/words";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
@@ -15,14 +16,15 @@ import { accountOf, deleteRowsOf, refusedLine, savedOf, sentOf, zonesWith, type 
 import { BROWSER, type Deleting } from "./settings";
 import { SAVE_FAILED, TAB_NAMES, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true, elsewhere: null as unknown }));
+// `gone`: the account deleted, its sign-in not yet gone from this browser (#1269).
+const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true, elsewhere: null as unknown, gone: false }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
     if (name.endsWith(":hasTeam")) return server.hasTeam;
-    if (name.endsWith(":mySignIn")) return { email: "jo@gmail.com", provider: "google", elsewhere: server.elsewhere };
+    if (name.endsWith(":mySignIn")) return server.gone ? null : { email: "jo@gmail.com", provider: "google", elsewhere: server.elsewhere };
     return server.hasTeam ? server.mine : null;
   },
   useMutation: () => async () => null,
@@ -87,6 +89,7 @@ beforeEach(() => {
   server.mine = MINE;
   server.hasTeam = true;
   server.elsewhere = null;
+  server.gone = false;
   sheet.open = undefined;
 });
 
@@ -115,6 +118,13 @@ describe("signed in with no team (Craig, 29 Dec 2026, #1170)", () => {
     for (const gone of [WORDS.teamAndSquad, WORDS.follows, WORDS.keepCopy]) expect(out).not.toContain(gone);
   });
 
+  test("once Delete account goes through, it loads until the sign-out lands, never an error (#1269)", async () => {
+    server.hasTeam = false;
+    server.gone = true;
+    const out = await htmlAt(PATHS.settings, jo);
+    expect(out).toContain(`aria-label="${PARTS_WORDS.loading}"`);
+    expect(plain(out)).not.toContain(WORDS.deleteAccount);
+  });
 });
 
 describe("signed in with a team in another region only (spec/16, #1243)", () => {

@@ -28,18 +28,20 @@ const placesOf = (t: T, sender: Id<"entries">, receiver: Id<"entries">) =>
 
 describe("top and bottom of a shared private league after the last final gameweek", () => {
   test("first and last on the table counted to it", async () => {
-    const { t, craig, sam, jo } = await pub();
-    expect(await placesOf(t, sam, craig)).toEqual({ topOf: [LEAGUE], bottomOf: [] });
-    expect(await placesOf(t, sam, jo)).toEqual({ topOf: [], bottomOf: [LEAGUE] });
+    const { t, craig, sam, jo, league } = await pub();
+    const named = { id: league, name: LEAGUE };
+    expect(await placesOf(t, sam, craig)).toEqual({ topOf: [named], bottomOf: [] });
+    expect(await placesOf(t, sam, jo)).toEqual({ topOf: [], bottomOf: [named] });
     expect(await placesOf(t, craig, sam)).toEqual({ topOf: [], bottomOf: [] });
   });
 
   test("while the next week's points come in, still as the table stood after the final one", async () => {
-    const { t, craig, sam, jo, keep } = await pub();
+    const { t, craig, sam, jo, league, keep } = await pub();
     for (const [entry, points] of [[craig, 0], [sam, 0], [jo, 100]] as const) await storeWeek(t, entry, 2, points);
     await keep();
-    expect(await placesOf(t, sam, craig)).toEqual({ topOf: [LEAGUE], bottomOf: [] });
-    expect(await placesOf(t, sam, jo)).toEqual({ topOf: [], bottomOf: [LEAGUE] });
+    const named = { id: league, name: LEAGUE };
+    expect(await placesOf(t, sam, craig)).toEqual({ topOf: [named], bottomOf: [] });
+    expect(await placesOf(t, sam, jo)).toEqual({ topOf: [], bottomOf: [named] });
   });
 
   test("a table kept before it held its size a week earlier names no place until it is kept again", async () => {

@@ -23,6 +23,8 @@ export interface SeriesReads {
   /** The week's figures, null before its deadline's are in. */
   figures: WeekFigures | null;
   zone: string;
+  /** Whether his card finds him: not an unpriced signing until his first series is final (#1280). */
+  hasCard: (pick: Pick) => boolean;
 }
 
 const roleKey = (role: PlayerRole) => RIFT_SLOT_OF[role];
@@ -30,7 +32,7 @@ const roleKey = (role: PlayerRole) => RIFT_SLOT_OF[role];
 type PersonOf = (pick: Pick & { name?: string }) => Person;
 
 /** Marks your own, with everyone's effective ownership and, with a team, your stake in him: what he counts for you, 0 when he doesn't. */
-function describer({ mine, week, figures }: SeriesReads): PersonOf {
+function describer({ mine, week, figures, hasCard }: SeriesReads): PersonOf {
   const held = new Set(mine ? allPicks(mine.squad).map(pickKey) : []);
   const ownedOf = ownershipIn(figures);
   const scoring = mine && scoringLineup(mine, week);
@@ -40,6 +42,7 @@ function describer({ mine, week, figures }: SeriesReads): PersonOf {
     return {
       id: pageId(pick),
       name: pick.name ?? pick.id,
+      ...(!hasCard(pick) && { noCard: true }),
       ...(held.has(key) && { mine: true }),
       ...(ownedOf && { eoPct: wholePct(ownedOf(key)) }),
       ...(stakes && { stake: stakes.get(key) ?? 0 }),

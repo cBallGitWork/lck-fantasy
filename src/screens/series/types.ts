@@ -27,6 +27,8 @@ export interface Person {
   /** His card's id (`/player/$playerId`, `/coach/$coachId`). */
   id: string;
   name: string;
+  /** No card yet: an unpriced signing before his first series is final, so his name is no link (#1280). */
+  noCard?: true;
   /** One of your players: the dot after his name. */
   mine?: boolean;
   /** His effective ownership for the week, in per cent: `40` for 40% (Craig, 9 Dec 2026). Unset before the week's deadline. */

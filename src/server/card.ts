@@ -21,6 +21,9 @@ export function pickAt(stats: SeasonStats, id: string, coach?: boolean): StatsPi
   return stats.picks.find((pick) => (pick.role === "coach") === coach && pageId(pick) === id);
 }
 
+/** Whether a pick's card finds him, as `pickAt` does: never with no season stored (#1280). */
+export const cardFinds = (stats: SeasonStats | null) => (pick: Pick) => stats !== null && pickAt(stats, pageId(pick), pick.role === "coach") !== undefined;
+
 /** A pick's season over the weeks stored: his points, games, series and a coach's series won, and each line's count
  *  and points; the points none while a week of his is stored without them. */
 interface PickSeason {

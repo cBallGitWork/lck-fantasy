@@ -10,6 +10,7 @@ import { gameweeksOf, openGameweek, stagesToLoad } from "../gameweeks/gameweek";
 import { shownPick } from "../gameweeks/seasonSchedule";
 import { isLastSplit } from "../leagues/seasonFinishes";
 import { findSeason, seasonArgs } from "../world/season";
+import { isInviteOnly } from "./invites";
 import { signUpMarket } from "./store";
 
 /** One pick the list offers, at its price in won, under the name screens show, with an LEC player's nationality (`shownPick`). */
@@ -38,6 +39,8 @@ export const frontDoor = query({
       deadline: gameweek.deadline,
       /** When picking opens, while the next split's transfers are still shut: Pick your squad is shut till then. */
       opensAt: market.opensAt,
+      /** Sign-up is by invite only, as in a closed test: Save team turns away an account with no invite (convex/signIn/store.ts). */
+      inviteOnly: isInviteOnly(season),
       rules: { squad: market.squadSettings, budget: market.budget, autoFillGap: settings.autoFillGap },
       nameMax: settings.teamNameMaxLength,
       picks,

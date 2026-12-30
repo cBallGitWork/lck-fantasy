@@ -30,6 +30,8 @@ export const WORDS = {
   nextDeadline: "Next deadline",
   /** In the key's place, over why (#1224): the front door's words. */
   shut: FRONT_DOOR_WORDS.shut,
+  /** In the key's place while sign-up is by invite only and the visitor holds none (Craig, 30 Dec 2026). */
+  inviteOnly: "Opens in spring",
 } as const;
 
 /** `Run your own LCK team`. */

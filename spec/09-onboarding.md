@@ -25,6 +25,10 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
   deadline. Its crests are only the league's teams; the favourite team is chosen when picking opens.
   The picture is `docs/design/approved/landing/` (Craig, 25 Dec 2026, over the same day's page of
   empty slots, which only a signed-in manager with no team in the region still sees).
+- While sign-up is by invite only, in January's closed tests ([spec/10](10-season-and-gameweeks.md#the-road-to-launch)),
+  a visitor with no invite sees `Opens in spring` in place of `Pick your squad`, so nobody builds a
+  squad only to be turned away. Log in stays, and an invite link still opens picking (Craig, 30 Dec
+  2026: "Opens in spring").
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and
   FPL have. It picks at random, different each press, but spends close to the budget, so it
   suggests a half-decent team (Craig, 17 Nov 2026).

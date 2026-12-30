@@ -11,7 +11,7 @@ import { countActing, type LeagueRefusal } from "../leagues/acting";
 import { canChangeFavouriteTeam } from "../leagues/membership";
 import { entriesOf, firstDeadlineOf, firstDeadlineOfAll, moveCountry, moveFavouriteTeam } from "../leagues/store";
 import { refuse } from "../refusal";
-import { entryOf, managerOf, signedInAccount } from "../signIn/store";
+import { entryOf, liveAccount, managerOf, signedInAccount } from "../signIn/store";
 import type { WriteRefusal } from "../signIn/writeLimits";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -112,11 +112,11 @@ export const deleteTeam = mutation({
 /** The signed-in account's email and provider, for Settings with no team in the season: its Account part alone
  *  (#1170). `elsewhere` is null with no team anywhere; else the account's teams, newest first, which Delete account
  *  would erase too, and what the Delete sheet lists for the newest (./deleting.ts) (#1243). Null when nobody is
- *  signed in. */
+ *  signed in, and once the account is deleted, so the page loads until its sign-out lands (#1269). */
 export const mySignIn = query({
   args: {},
   handler: async (ctx) => {
-    const account = await signedInAccount(ctx);
+    const account = await liveAccount(ctx);
     if (account === null) return null;
     const manager = await managerOf(ctx, account);
     return { ...(await signInOf(ctx, account)), elsewhere: manager === null ? null : await elsewhereOf(ctx, manager) };

@@ -405,7 +405,7 @@ describe("back from a card's Buy (spec/12, The player card, Buttons, by where it
     test.each(Object.keys(WHO) as (keyof typeof WHO)[])("%s: the list is on his role with his row framed, the kept squad untouched", (who) => {
       const { markup, navigate } = WHO[who]();
       afterRender();
-      expect(navigate).not.toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledTimes(1);
       expect(markup).toMatch(new RegExp(`role-strip__cell--on" aria-pressed="true">(?:(?!</button>).)*</svg>${role}<`));
       expect(rowOf(markup, id)).toMatch(/^class="player-table__row player-table__row--shown"/);
       expect(markup.match(/player-table__row--shown/g)).toHaveLength(1);
@@ -422,6 +422,24 @@ describe("back from a card's Buy (spec/12, The player card, Buttons, by where it
       expect(markup).not.toContain("player-table__row--shown");
       expect(markup).toMatch(/role-strip__cell--on" aria-pressed="true">All roles</);
     }
+  });
+
+  // #1286: a later card's ✕ steps back to this page's place in history, which must no longer hold the Buy.
+  test("his Buy is used once: the address drops it in place, unscrolled, so a later card's ✕ comes back to no frame and every role", () => {
+    const kept = removeAt(FULL, "mid");
+    const him = unpicked(kept, PLAYERS).find((p) => p.role === "mid")!;
+    keepGuestSquad(browser, COMPETITION_ID, kept);
+    const { navigate } = open(false, routerAt(`${PATHS.createTeam}?buy=${pickOf(him).id.toLowerCase()}`));
+    afterRender();
+    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ to: ".", replace: true, resetScroll: false }));
+    const [{ search }] = navigate.mock.calls[0] as [{ search: (now: Record<string, unknown>) => Record<string, unknown> }];
+    expect(search({ buy: "chovy", state: "part" })).toEqual({ state: "part" });
+    // Back on the address it left, his place still empty.
+    const { markup, navigate: again } = open(false, routerAt(PATHS.createTeam));
+    afterRender();
+    expect(again).not.toHaveBeenCalled();
+    expect(markup).not.toContain("player-table__row--shown");
+    expect(markup).toMatch(/role-strip__cell--on" aria-pressed="true">All roles</);
   });
 });
 

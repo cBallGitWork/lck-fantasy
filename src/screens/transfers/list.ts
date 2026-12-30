@@ -1,6 +1,7 @@
 // The list of who to buy: who is on it, its first sort, and the role it opens on.
 
-import { firstSort, listed, SQUAD_SLOTS, type ListFacts, type ListFilters, type PersonRole } from "../../rift";
+import { TRANSFERS_SEARCH } from "../../paths";
+import { firstSort, listed, PERSON_ROLES, SORT_CHOICES, SQUAD_SLOTS, type ListFacts, type ListFilters, type PersonRole } from "../../rift";
 import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 
 /** A player as the list shows him: a figure he has none of yet is null. */
@@ -23,6 +24,36 @@ export const firstFilters = (players: readonly ListPlayer[], role: PersonRole | 
 
 /** The role the list opens on: the sold player's once someone is sold, All roles before (approved/transfers/, What binds 9). */
 export const roleFilterFor = (squad: SquadPlayer[], plan: Plan): PersonRole | null => (plan.replacing ? outOf(squad, plan.replacing).role : null);
+
+/** All roles or all teams in the address: written out where the list opens on one, as `?buy=chovy` opens it on Mid. */
+export const ALL_IN_SEARCH = "all";
+
+/** The filters as the address's search (`TRANSFERS_SEARCH`): only what differs from `opensOn`, so a bare `/transfers` stays bare. */
+export function filtersSearch(filters: ListFilters, opensOn: ListFilters): Record<string, string> {
+  const changed = (Object.keys(TRANSFERS_SEARCH) as (keyof ListFilters)[]).filter((key) => filters[key] !== opensOn[key]);
+  return Object.fromEntries(changed.map((key) => [TRANSFERS_SEARCH[key], filters[key] ?? ALL_IN_SEARCH]));
+}
+
+/**
+ * The filters as an address's search left them: each value the list has, else as it opens (`opensOn`). A stale or
+ * hand-typed value opens that filter's default, unlogged, as Stats' (`statsFromSearch`): the address is the manager's.
+ */
+export function filtersFromSearch(search: Record<string, unknown>, opensOn: ListFilters, teams: readonly string[]): ListFilters {
+  // The router reads `?find=12` as a number and `?team=T1` as a string.
+  const read = (key: keyof ListFilters) => {
+    const value = search[TRANSFERS_SEARCH[key]];
+    return typeof value === "number" || typeof value === "string" ? String(value) : undefined;
+  };
+  /** One of `values`, or null for all, else as the list opens. */
+  const among = <K extends "role" | "team">(values: readonly NonNullable<ListFilters[K]>[], key: K): ListFilters[K] =>
+    read(key) === ALL_IN_SEARCH ? null : (values.find((v) => v === read(key)) ?? opensOn[key]);
+  return {
+    role: among(PERSON_ROLES, "role"),
+    team: among(teams, "team"),
+    search: read("search") ?? opensOn.search,
+    sort: SORT_CHOICES.find((c) => c.value === read("sort"))?.value ?? opensOn.sort,
+  };
+}
 
 /** The list: everyone not standing in the squad who matches the filters. None is greyed: a buy that can't be made is refused when tried, with why (Craig, 16 Nov 2026). */
 export function listRows(squad: SquadPlayer[], plan: Plan, players: ListPlayer[], filters: ListFilters): ListPlayer[] {

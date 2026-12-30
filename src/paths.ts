@@ -215,6 +215,9 @@ export const STATS_SEARCH = {
   page: "page",
 } as const;
 
+/** The search keys Transfers keeps its list's filters under, beside `sell` and `buy`: `/transfers?sell=coach&role=all&find=ke` (spec/12, The pages). */
+export const TRANSFERS_SEARCH = { role: "role", team: "team", search: "find", sort: "sort" } as const;
+
 /** The search key Compare keeps its second player under: `/compare/faker?with=zeus` (spec/12, The pages). */
 export const COMPARE_WITH_SEARCH = "with";
 

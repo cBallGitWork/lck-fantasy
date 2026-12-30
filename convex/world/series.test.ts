@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { BRION, DRX, OE_SERIES_GAMES as games } from "../feeds/fixtures/oe.fixture";
 import { SPEC_FINAL, SPEC_FINAL_AFTER_MS } from "./world.fixture";
-import { forfeitSeries, groupSeries, isFinalSeries, isSeriesOver } from "./series";
+import { forfeitSeries, groupSeries, isFinalSeries, isSeriesOver, listingsNeeded } from "./series";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 
 describe("groupSeries", () => {
@@ -101,6 +101,52 @@ describe("groupSeries", () => {
       const listings = [listing(one!.startedAt), listing(bestOf5.startedAt, 5)];
       expect(groupSeries([...twoNil, bestOf5], listings).unplaced.map((g) => g.gameId)).toEqual(["bo5-3"]);
     });
+  });
+
+  describe("a game halted, abandoned and replayed another day, the league page's listing moved there (#1330, spec/11, Final)", () => {
+    const [one, two, three] = games;
+    const day = 24 * MS_PER_HOUR;
+    const listing = { teams: [BRION, DRX], startedAt: two!.startedAt + day, bestOf: 3 };
+    const thursday = [{ ...two!, startedAt: two!.startedAt + day }, { ...three!, startedAt: three!.startedAt + day }];
+    const abandoned = (winnerId: string) => ({ ...two!, gameId: "abandoned", winnerId });
+    const ids = (grouped: ReturnType<typeof groupSeries>) => ({ series: grouped.series.map((s) => s.games.map((g) => g.gameId)), unplaced: grouped.unplaced.map((g) => g.gameId) });
+    const asPlayed = [[one!.gameId, two!.gameId, three!.gameId]];
+
+    test("(a, b) the replayed game 2 takes the abandoned one's place, whoever led it: one 1-2 series, only the abandoned game unplaced", () => {
+      for (const leader of [BRION, DRX]) {
+        const grouped = groupSeries([one!, abandoned(leader), ...thursday], [listing]);
+        expect(ids(grouped)).toEqual({ series: asPlayed, unplaced: ["abandoned"] });
+        expect(grouped.series[0]!.score).toEqual([1, 2]);
+      }
+    });
+
+    test("(c) game 2 remade again on the resumed day: only its last replay counts", () => {
+      const remade = { ...thursday[0]!, gameId: "remade", startedAt: thursday[0]!.startedAt - MS_PER_HOUR / 2, lengthSeconds: 180 };
+      const grouped = groupSeries([one!, abandoned(BRION), remade, ...thursday], [listing]);
+      expect(ids(grouped)).toEqual({ series: asPlayed, unplaced: ["abandoned", "remade"] });
+      expect(grouped.series[0]!.score).toEqual([1, 2]);
+    });
+
+    test("(d) game 1 abandoned and replayed the next day: one series, not a 1-0 and a 0-2", () => {
+      const nextDay = games.map((g) => ({ ...g, startedAt: g.startedAt + day }));
+      const firstAbandoned = { ...one!, gameId: "abandoned", winnerId: DRX };
+      const grouped = groupSeries([firstAbandoned, ...nextDay], [{ ...listing, startedAt: nextDay[0]!.startedAt }]);
+      expect(ids(grouped)).toEqual({ series: asPlayed, unplaced: ["abandoned"] });
+      expect(grouped.series[0]!.score).toEqual([1, 2]);
+    });
+
+    test("with no listing moved there, or the series still listed on its game 1's day, nothing is replaced", () => {
+      for (const listings of [[], [{ ...listing, startedAt: one!.startedAt }, listing]]) {
+        expect(ids(groupSeries([one!, abandoned(BRION), ...thursday], listings)).unplaced).toEqual([two!.gameId, three!.gameId]);
+      }
+    });
+  });
+
+  test("listingsNeeded asks for none where nothing is in doubt, and for a game 1 a day after a lone game 1 with that game 1 (#1330)", () => {
+    const [one] = games;
+    expect(listingsNeeded(groupSeries(games))).toEqual([]);
+    const nextDay = { ...one!, gameId: "next-day", startedAt: one!.startedAt + 20 * MS_PER_HOUR };
+    expect(listingsNeeded(groupSeries([one!, nextDay])).map((g) => g.gameId)).toEqual(["next-day", one!.gameId]);
   });
 
   test("a one-game series, then the pair's next one the following day, are two series", () => {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { expectInOrder, html } from "../../testing/render";
+import { expectInOrder, html, plain } from "../../testing/render";
 import { LegalScreen } from "./index";
 import { blocks, runs } from "./legal";
 
@@ -15,6 +15,13 @@ describe("Privacy and Terms, docs/legal/'s text as a plain page", () => {
   test("both name the two leagues, the LCK and the LEC (#1018)", () => {
     expect(html(<LegalScreen page="privacy" />)).toContain("Flol is a free fantasy game for the LCK and the LEC,");
     expect(html(<LegalScreen page="terms" />)).toContain("Flol is a free fantasy game for the LCK and the LEC.");
+  });
+
+  test("Terms name January's two closed tests, cleared before spring, and a series' points can wait for the final stats (spec/10; spec/11, Final; #1223)", () => {
+    const out = plain(html(<LegalScreen page="terms" />));
+    expect(out).toContain("January 2027's two closed tests, the LEC's Winter split and the LCK Cup, are tests. Their teams, leagues and ranks are cleared before the spring launch.");
+    expect(out).not.toContain("Split 1 of 2027 is a test");
+    expect(out).toContain("final about three hours after it ends, or once the final stats are in, which can be the next day.");
   });
 
   test("Terms links its Privacy page", () => {

@@ -59,7 +59,7 @@ leagues and tables, on the same rules and the same pages.
   (with Auto-fill), press Save, and a short sheet asks only for a team name and a favourite team.
   Sign-in, country and the 16-or-over tick are already on the account. They join late as in FPL.
 - The sheet is the first sign-up sheet's on the region's colours: team name, favourite team (no
-  default) and `You can't change these after your first deadline, <deadline>.` A late joiner's favourite team can change until
+  default) and `You can't change your favourite team after your first deadline, <deadline>.` A late joiner's favourite team can change until
   their first gameweek starts, as in FPL (Craig, 30 Nov 2026).
 - On Save team, one cheer with no hangul: `Baron Steal EU is in. FIGHTING!` (the team's own name),
   then the region's Pick Team with the saved team (Craig, 30 Nov 2026). `FIGHTING!` stays,

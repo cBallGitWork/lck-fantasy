@@ -139,6 +139,20 @@ describe("series with no game read", () => {
     expect(all.toCome).toEqual([{ id: "a", startsAt: later, teams: ["GEN", "T1"], bestOf: 3 }]);
     expect(all.series).toMatchObject([{ id: "c", score: [2, 1], state: "notFinal", picks: [] }]);
   });
+
+  test("one over with no score, stopped on hours or called off on the day, is still to play, never a played 0-0 (#1217)", () => {
+    const at = (id: string, hours: number, wins?: number[]) => listed({ id, startsAt: T0 + hours * MS_PER_HOUR, over: true, wins });
+    const all = week([], [], [at("level", 0, [0, 0]), at("halfway", 0.5, [1, 1]), at("unsaid", 1), at("played", 1.5, [2, 1])]);
+    expect(all.series).toMatchObject([{ id: "played", score: [2, 1], state: "notFinal" }]);
+    expect(all.toCome.map(({ id }) => id)).toEqual(["level", "halfway", "unsaid"]);
+  });
+
+  test("a stored series halted at 1-0 and listed over with no score days on is neither added nor still to come (#1217)", () => {
+    const halted = { ...stored(["T1"], [7]), final: false };
+    const all = week([halted], [], [listed({ startsAt: T0 + 2 * MS_PER_DAY, over: true, wins: undefined })]);
+    expect(all.series).toMatchObject([{ id: "s1" }]);
+    expect(all.toCome).toEqual([]);
+  });
 });
 
 describe("the sim's replay (spec/15, The replay)", () => {

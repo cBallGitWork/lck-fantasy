@@ -16,7 +16,7 @@ const OE_COMPLETE = "complete";
 /** The file's multikill columns, biggest first, with the size each counts. */
 const MULTIKILL_COLUMNS: [string, number][] = [["pentakills", 5], ["quadrakills", 4], ["triplekills", 3], ["doublekills", 2]];
 /** The minute the file reads each lane's gold lead at, for final points. */
-const OE_GOLD_MINUTES = 15;
+export const OE_GOLD_MINUTES = 15;
 const OE_GOLD_COLUMN = `golddiffat${OE_GOLD_MINUTES}`;
 
 /** A season's gold mark, refused unless it is the file's: live points read gold at the mark, final

@@ -133,6 +133,20 @@ describe("a series' link", () => {
     expect(await placeOf(t, "own")).toMatchObject({ gameweek: 2, startsAt: rest });
   });
 
+  // Issue 1194's Done: a series with a game read stays in game 1's week, though nothing of it is stored.
+  test("the link of a series 1-0 on the page with nothing stored, its game 1 kept, opens game 1's week (#1270)", async () => {
+    const { t, season } = await world();
+    const rest = START + 48 * MS_PER_HOUR;
+    const gameOne = START + MS_PER_HOUR;
+    const listed = { season, startsAt: rest, bestOf: 3, games: [], started: [], state: "toCome" as const };
+    await t.run(async (ctx) => {
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "kept", teams: ["T1", "HLE"], wins: [1, 0], playedFrom: gameOne });
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "own", teams: ["T1", "GEN"] });
+    });
+    expect(await placeOf(t, "kept")).toMatchObject({ gameweek: 1, startsAt: gameOne });
+    expect(await placeOf(t, "own")).toMatchObject({ gameweek: 2, startsAt: rest });
+  });
+
   test("on the sim, one its clock hasn't reached is in no record yet", async () => {
     const { t } = await world();
     vi.stubEnv(SIM_SETTING, "true");

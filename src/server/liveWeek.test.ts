@@ -61,6 +61,13 @@ describe("a series read from the feed", () => {
     expect(faker(over)).toMatchObject({ points: 3, games: [{ won: true }] });
   });
 
+  test("a game whose feed died is over once a later one is read: the later one is live, the dead one's points stand", () => {
+    const now = week([], [game("x1", "finished", reading(2, true)), game("x2", "down", reading(9, false)), game("x3", "polling", reading(4, false))], [listed({ wins: [1, 1] })]);
+    expect(now.series[0]).toMatchObject({ score: [1, 1], state: "live", live: { game: 3, down: false } });
+    expect(faker(now)).toMatchObject({ points: 13, games: [{ game: 1, counted: false }, { game: 2, counted: true, won: null }, { game: 3, counted: true, live: true }] });
+    expect(faker(now)!.games.filter((one) => one.live).map((one) => one.game)).toEqual([3]);
+  });
+
   test("a game an admin pasted in is its two teams' series, its games in the order they started", () => {
     const pasted = week([], [game("p2", "polling", reading(1, false, T0 + MS_PER_HOUR)), game("p1", "finished", reading(5, true))]);
     expect(pasted.series).toMatchObject([{ teams: ["GEN", "T1"], state: "live", live: { game: 2 } }]);

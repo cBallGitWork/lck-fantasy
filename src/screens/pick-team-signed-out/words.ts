@@ -104,7 +104,7 @@ export const pickingOpens = (when: string) => `${BREAK_WORDS.pickingOpens} ${whe
 /** Under Sign-up is shut, by why it is (convex/signIn/frontDoor.ts, `SignUpShut`; #1224): weeks still to come, a split or a
  *  stage's, or the season over. The landing page says it too, in its key's place. */
 export const SHUT_LINE: Record<SignUpShut, string> = {
-  weeks: "It opens again once the next weeks are out.",
+  weeks: "It opens again once the next weeks are added.",
   season: "It opens again before the next season.",
 };
 export const CHECK_SQUAD ="Not saved. Check your squad and try again.";

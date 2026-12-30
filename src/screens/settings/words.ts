@@ -46,7 +46,7 @@ export const WORDS = {
   /** The Delete sheet's rows. */
   teamAndSquad: "Team and squad",
   pointsAndHistory: "Points and history",
-  follows: "Follows",
+  follows: "Following and followers",
   /** The one row for someone signed in with no team (Craig, 29 Dec 2026, #1170). */
   signInAndEmail: "Your sign-in and email",
   /** The sheet's sentence for them, with no team to name. */

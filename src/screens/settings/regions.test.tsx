@@ -43,7 +43,7 @@ describe("a manager with a team in both regions", () => {
       "Back",
       "Delete LCK team",
     ]);
-    expect(out).not.toContain("Follows");
+    expect(out).not.toContain("Following and followers");
     expect(out).not.toContain("Delete account");
   });
 
@@ -52,7 +52,7 @@ describe("a manager with a team in both regions", () => {
     expectInOrder(out, [
       "Delete account?",
       "Baron Steal FC and Baron Steal EU are deleted at once. You can't undo this.",
-      "Follows",
+      "Following and followers",
       "Delete account",
     ]);
     expect(out).not.toContain("stay");

@@ -256,7 +256,7 @@ test("the Delete sheet lists what goes, then Back and Delete account", () => {
     "Team and squad",
     "Points and historyWeeks 1–3 · 187 pts",
     "Ranks in 5 leaguesOverall, United Kingdom, T1, 2 private",
-    "Follows12 following · 9 followers",
+    "Following and followers12 following · 9 followers",
     "Pub LeagueHaru's Tower Divers becomes admin",
     "Backups are deleted within 30 days. Download my data first to keep a copy.",
     "Back",

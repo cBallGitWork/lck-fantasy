@@ -26,7 +26,7 @@ All of them read English, many as a second language. Short and plain beats cleve
 - Controls are flat and exact, like FPL's: a verb and an object. The colour lives in results, recaps and big moments, like an LCK headline: who, the score, why.
 - Talk to the manager as "you". Players are "he" only when the data says so; otherwise use the handle.
 - Numbers as the broadcast says them: 2-0, Bo3, game 2, ₩18.5m, 48,211th.
-- Don't show your working (Craig, 30 Dec 2026: "add the 'dont show working' to the site voice, thats a good one (give that to flol too)"). The label asks, the figure answers, then stop: Rank `48,211th`, never `48,211th on Flol's ranking`. Words after a figure only for a new fact, as in `−6 pts`, `1 extra transfer`. A message never repeats its subject.
+- Don't show your working (Craig, 30 Dec 2026: "add the 'dont show working' to the site voice, thats a good one (give that to flol too)"). The label asks, the figure answers, then stop: Rank `48,211th`, never `48,211th on Flol's ranking`. Words after a figure only for a new fact, as in `−6 pts`, `1 extra transfer`. A message never repeats its subject. The same goes for hovers and captions. Keep a line that changes how you'd read the number: what counts, or which weeks.
 - One Korean word is allowed in English text: **화이팅** (fighting), for a cheer, at most once on a screen (Craig, 18 Nov 2026). Korean names next to handles (`Faker 이상혁`) and a page's hangul title are not text you rewrite.
 - A fan aside is fine in a result or a cheer, never in a button or an error. Keep it about play ("bot diff"), never about a person.
 
@@ -64,7 +64,6 @@ Real lines from Flol, and how the Broadcast voice writes them.
 | Accept makes the asker a follower; Decline drops the request | Accept and they follow you. Decline and they don't. | "the asker" is system-speak; two plain sentences beat a semicolon |
 | Couldn't load / The server didn't answer. / Try again › | Couldn't load. Try again › | The server is not the reader's problem |
 | Baron Steal FC is erased at once and can't be brought back. | Baron Steal FC goes for good. You can't undo this. | "erased at once" is legal compression |
-| Following and followers: 12 following · 9 followers | Follows: 12 following · 9 followers | Don't show your working: the label said the answer's words first |
 
 ## Never
 

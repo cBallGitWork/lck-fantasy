@@ -25,7 +25,7 @@ export function Name({ person, team, coach = false, children }: { person: Person
   return (
     <span className={cx("series__pl", person.mine && "series__pl--mine")}>
       <GoLink go={cardGo(person.id, coach)} className="hit-target series__chip">
-        <PlayerName team={team} name={person.name} className="series__nm" classes={NAME_PIECES} />
+        <PlayerName team={team} id={person.id} name={person.name} className="series__nm" classes={NAME_PIECES} />
         {person.mine && <Yours />}
       </GoLink>
       {children}

@@ -29,9 +29,14 @@ export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRul
 
 /** A player in a confirm's line: his name and the team he was with. */
 export interface Moved {
+  /** His page id, which his cake goes by (`Cake`). */
+  id: string;
   name: string;
   team: string;
 }
+
+/** Him as a confirm's line names him. */
+const movedOf = ({ id, name, team }: Moved): Moved => ({ id, name, team });
 
 /** One confirm this week: when, who went out and came in, and its hit (0 is free). */
 export interface Confirm {
@@ -88,7 +93,7 @@ export function confirmTransfers(
       return p.mark || !passed.has(slot) ? p : { ...p, mark: passed.get(slot) };
     }),
     rules: { ...rules, freeTransfers: freeLeft(rules, pairs.length), bank: bankAfter(pairs, rules.bank) },
-    moves: pairs.map((m) => ({ out: { name: m.out.name, team: m.out.team }, in: { name: m.in.name, team: m.in.team } })),
+    moves: pairs.map((m) => ({ out: movedOf(m.out), in: movedOf(m.in) })),
     hit: pendingHit(rules, pairs.length),
   };
 }

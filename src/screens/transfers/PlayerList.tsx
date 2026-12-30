@@ -85,7 +85,7 @@ export function PlayerList({
           {slot && out && (
             <div className="transfers__leaving">
               <span className="transfers__leaving-who">
-                <PlayerName team={out.team} name={out.name} />
+                <PlayerName team={out.team} id={out.id} name={out.name} />
                 <b className="num">{formatWon(out.priceWon)}</b>
                 <PlayerFigures alone facts={factsOf(out)} series={fixtures} />
               </span>

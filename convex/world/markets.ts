@@ -33,7 +33,7 @@ export async function storeMarkets(ctx: MutationCtx, season: Id<"seasons">, from
     const market = { season, gameweek: number, picks: [...onSaleRows(rows, gameweeks, number).values()].map((row) => ({ ...pricedPickOf(pickOfPrice(row)), won: row.won, ...academyOf(row) })) };
     const held = await marketRow(ctx, season, number);
     if (held === null) await ctx.db.insert("markets", market);
-    else await ctx.db.replace(held._id, market);
+    else if (JSON.stringify(held.picks) !== JSON.stringify(market.picks)) await ctx.db.replace(held._id, market);
   }
 }
 

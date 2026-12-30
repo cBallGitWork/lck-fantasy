@@ -1,9 +1,9 @@
 // The job that finishes gameweeks (spec/10, Gameweeks; spec/11, Final; #758), run by the live site's timer
 // and by the sim's presses. A gameweek is live from its deadline. Each time one of its series turns final,
 // or a final one is corrected, every entry's points are stored again, and ranks move; once its last is, the
-// points are stored with the auto-subs made and the gameweek is final; the season's last keeps every manager's
-// final rank and tier first (spec/08, Overall tiers), and Split 1's last keeps Overall's Legend and Rise. What the points count is kept on the
-// gameweek (`counted`), so a run with nothing new reads a few small rows and stores nothing.
+// points are stored with the auto-subs made and the gameweek is final; the season's last keeps every manager's final rank and tier first
+// (spec/08, Overall tiers), and Split 1's last keeps Overall's Legend and Rise, each kept again as an earlier week settles after it (#1315).
+// What the points count is kept on the gameweek (`counted`), so a run with nothing new reads a few small rows and stores nothing.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -14,7 +14,7 @@ import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
 import { keepMoves } from "../following/weekMoves";
 import { keepGroups } from "../leagues/overallGroups";
-import { isLastSplit, keepFinishes } from "../leagues/seasonFinishes";
+import { isLastSplit, keepFinishes, seasonEnded } from "../leagues/seasonFinishes";
 import { keepTables } from "../leagues/tableStore";
 import { keepTierPicks } from "../leagues/tierPicksStore";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
@@ -180,7 +180,7 @@ export const tablesKept = internalMutation({
 export const startWeek = internalMutation({
   args: weekArgs,
   handler: async (ctx, week): Promise<Step | null> => {
-    const { row, next, at, counted, last, waiting, competition, season, movesLater } = await standing(ctx, week);
+    const { row, next, at, counted, last, waiting, competition, season, movesLater, seasonOver } = await standing(ctx, week);
     if (!isOpen(row, at)) return row.tablesDue === true ? "tables" : null;
     if (row.state === "toCome") await ctx.db.patch(row._id, { state: "live" });
     const name = `${competition.name} ${season.year} gameweek ${row.number}`;
@@ -197,7 +197,7 @@ export const startWeek = internalMutation({
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
     if (!movesLater && !deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
-    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null && !movesLater && isLastSplit(competition, season, row.split) };
+    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && ((next === null && !movesLater && isLastSplit(competition, season, row.split)) || seasonOver) };
     if ((await figuresOf(ctx, week)) === null) return "figures";
     if (row.tablesDue === true) return "tables";
     return (await stillReplaying(ctx)) ? "replays" : null;
@@ -290,7 +290,7 @@ async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   // The sim holds its whole season's series, those still to come with them; the live site knows of one to come only from the league page.
   const allKnown = isSim() || listed.length > 0 || at >= row.deadline + WEEK_MS;
   const counted: Counted = series.filter((one) => one.isFinal).map(({ _id, version = 0 }) => ({ series: _id, version }));
-  return { season, competition, row, next, at, counted, last: allKnown && counted.length > 0 && waiting.length === 0, waiting, movesLater: stagesToLoad(season, gameweeks, row).length > 0 };
+  return { season, competition, row, next, at, counted, last: allKnown && counted.length > 0 && waiting.length === 0, waiting, movesLater: stagesToLoad(season, gameweeks, row).length > 0, seasonOver: seasonEnded(competition, season, gameweeks) };
 }
 
 /** Whether two storings count the same series at the same versions, in any order. */

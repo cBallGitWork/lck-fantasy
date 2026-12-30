@@ -203,13 +203,17 @@ async function keepLeagues(ctx: ActionCtx, season: Id<"seasons">, { builtAt, nee
 }
 
 /** Every league's tables that count `gameweek`, just stored: the season's and its split's, Legend's and Rise's in the
- *  grouped split. A table never kept yet, as a league made since, is kept too. */
+ *  grouped split, and theirs too for an earlier split's week once the grouped split has points in, as they count season
+ *  points and the groups may have been kept again with it (#1315). A table never kept yet, as a league made since, is kept too. */
 export async function keepTables(ctx: ActionCtx, season: Id<"seasons">, gameweek: number): Promise<void> {
   const started = await startKeeping(ctx, season);
   const leagues = (await everyPage((paginationOpts) => ctx.runQuery(internal.leagues.tableStore.leaguesPage, { season, paginationOpts }))).flatMap((page) => page.leagues);
   const members = (await everyPage((paginationOpts) => ctx.runQuery(internal.leagues.tableStore.membersPage, { season, paginationOpts }))).flatMap((page) => page.members);
-  const split = started.needs.gameweeks.find((one) => one.number === gameweek)?.split;
-  await keepLeagues(ctx, season, started, leagues, members, (league, tab) => tab.split === undefined || tab.split === split || !league.built.includes(tab.key));
+  const { gameweeks } = started.needs;
+  const split = gameweeks.find((one) => one.number === gameweek)?.split;
+  const countsEarlier = (tab: Tab) =>
+    tab.group !== undefined && split !== undefined && split < tab.split! && gameweeks.some((one) => one.split === tab.split && one.pointsIn === true);
+  await keepLeagues(ctx, season, started, leagues, members, (league, tab) => tab.split === undefined || tab.split === split || countsEarlier(tab) || !league.built.includes(tab.key));
 }
 
 /** One league's every table kept again: booked when a manager joins, leaves or is removed from a private league, or

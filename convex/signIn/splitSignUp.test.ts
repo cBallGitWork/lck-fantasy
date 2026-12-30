@@ -54,6 +54,20 @@ describe("Save team for a later split waits for its transfers (spec/03, Between 
     expect(await save()).toMatchObject({ firstGameweek: 2 });
   });
 
+  test("after a closed test, Split 2 starts the season: 21 days before its first deadline the front door is open and a sign-up saves (#1214)", async () => {
+    const data = lastDays(MS_PER_DAY, 21 * MS_PER_DAY);
+    const { as, save } = await world({ ...data, splits: [{ ...TWO_SPLITS[0]!, closedTest: true }, TWO_SPLITS[1]!] });
+    expect(await as().query(api.signIn.frontDoor.frontDoor, LCK)).toMatchObject({ gameweek: 2, opensAt: null });
+    expect(await save()).toMatchObject({ firstGameweek: 2 });
+  });
+
+  test("after a closed test, before launch opens sign-up, the front door is open but Save team still asks for an invite (#1214)", async () => {
+    const data = lastDays(MS_PER_DAY, 21 * MS_PER_DAY);
+    const { as, save } = await world({ ...data, splits: [{ ...TWO_SPLITS[0]!, closedTest: true }, TWO_SPLITS[1]!], settings: { ...data.settings, signUpOpen: false } });
+    expect(await as().query(api.signIn.frontDoor.frontDoor, LCK)).toMatchObject({ gameweek: 2, opensAt: null });
+    expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "closed" });
+  });
+
   test("mid-split, the hour after a deadline included, a joiner still saves for the next week (spec/09, Joining late)", async () => {
     const { save } = await world(lastDays(MS_PER_HOUR / 2, 7 * MS_PER_DAY, [1, 1]));
     expect(await save()).toMatchObject({ firstGameweek: 2 });

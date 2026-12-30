@@ -11,8 +11,9 @@ import type { ranUnder } from "./seasonSettings";
 /** A gameweek's settings and stages. */
 export type RanUnder = Infer<typeof ranUnder>;
 
-/** A gameweek row with the settings it runs under joined on. */
-export type SettledGameweek = Doc<"gameweeks"> & { runsUnder: RanUnder };
+/** A gameweek row with the settings it runs under joined on, and whether its split is the season's first
+ *  played for real (`firstPlayedSplit`). */
+export type SettledGameweek = Doc<"gameweeks"> & { runsUnder: RanUnder; firstPlayedSplit: boolean };
 
 /** A season's gameweeks in number order, each with its settings: two reads, whatever their number. */
 export async function settledGameweeksOf(ctx: QueryCtx, season: Doc<"seasons">): Promise<SettledGameweek[]> {
@@ -35,7 +36,14 @@ export async function withSettings(ctx: QueryCtx, season: Doc<"seasons">, gamewe
 const settle = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">, kept: RanUnder | undefined): SettledGameweek => ({
   ...gameweek,
   runsUnder: kept ?? gameweek.ranUnder ?? { settings: season.settings, stages: season.stages },
+  firstPlayedSplit: gameweek.split === firstPlayedSplit(season.splits),
 });
+
+/** The season's first split not played as a closed test (spec/10, The road to launch): the LCK Cup and the
+ *  LEC's Winter are tests, so the split after either starts the season, open from launch (#1214). Infinity
+ *  when every split is a test. */
+export const firstPlayedSplit = (splits: Doc<"seasons">["splits"]): number =>
+  Math.min(...splits.filter((split) => split.closedTest !== true).map((split) => split.number));
 
 const ranUnderOf = (row: Doc<"gameweekSettings">): RanUnder => ({ settings: row.settings, stages: row.stages });
 

@@ -54,7 +54,7 @@ describe("the cap drop", () => {
 });
 
 describe("Flol's fix", () => {
-  test("TR-433: three from T1 at the drop: Faker, the dearest, goes for the cheapest mid within the cap, who takes the C", async () => {
+  test("TR-1308: three from T1 at the drop: Faker, the dearest, goes for the cheapest mid within the cap, who takes the C", async () => {
     const w = await weekWorld(capDrops());
     // KT's coach for T1's: Oner, Faker and T1's coach, three from T1, fine in Road to MSI.
     await w.confirm(1, [kt, t1Coach]);
@@ -79,7 +79,7 @@ describe("Flol's fix", () => {
     expect(demand.picks.filter((pick) => pick.netTransfers !== 0)).toEqual([]);
   });
 
-  test("TR-109: the bank below zero once the raise goes: the dearest pick left is sold until it isn't", async () => {
+  test("TR-107: the bank below zero once the raise goes: the dearest pick left is sold until it isn't", async () => {
     const w = await weekWorld(capDrops());
     // ₩6m in the bank, ₩8m spent: −₩2m, within Road to MSI's ₩10m raise, and no team over 2.
     await w.confirm(1, [clozer, scout], [hype, deokdam], [clear, kingen]);

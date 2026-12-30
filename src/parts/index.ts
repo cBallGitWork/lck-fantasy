@@ -132,7 +132,7 @@ export {
   BUFF_KEYS,
   buffOn,
   squadBack,
-  captainHint,
+  captainHint, captainSum,
   CARD_EMPTY_TAB,
   COACH_LINES,
   COACH_SERIES_LINES,
@@ -186,6 +186,7 @@ export { CaptainMark, CaptainState } from "./display/CaptainMark";
 export { FigureRow } from "./display/FigureRow";
 export { ListRow } from "./display/ListRow";
 export { NewsStrip, type PlayerNews } from "./display/NewsStrip";
+export { Difficulty, Opponents, RatedWeek, type OpponentSeries } from "./display/Opponents";
 export { OverallLine } from "./display/OverallLine";
 export { PlayerName } from "./display/PlayerName";
 export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/SeriesMirror";

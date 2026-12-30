@@ -21,12 +21,15 @@ const SERIES = ["Week 4 series", "Wed", "HLE8:00amDK", "T110:30amKT", "Thu", "GE
 
 const FAKER_CARD = ["T1 Faker", "Mid", "₩18.5m", "₩0.5m", "Among 10 mids", "Owned46%1st", "Season552nd", "Last 3 series", "BFX11", "HLE12", "DK5", "CCaptain", "Full card ›"];
 
-/** How many slots wear each state after a tap. */
+/** How many of List view's rows wear each state after a tap. */
 const slotStates = (markup: string) => ({
-  tapped: markup.match(/starter-slot--tapped/g)?.length ?? 0,
-  swap: markup.match(/starter-slot--swap/g)?.length ?? 0,
-  lowered: markup.match(/starter-slot--lowered/g)?.length ?? 0,
+  tapped: markup.match(/squad-table__row--shown/g)?.length ?? 0,
+  swap: markup.match(/squad-table__row--swap/g)?.length ?? 0,
+  lowered: markup.match(/squad-table__row--lowered/g)?.length ?? 0,
 });
+
+/** One player's row in List view. */
+const rowOf = (markup: string, name: string) => markup.split('<li class="squad-table__row').slice(1).map((row) => row.split("</li>")[0]!).find((row) => row.includes(`squad-table__nick">${name}<`))!;
 
 /** Rift view's squad alone: the band, the Rift and its bench. */
 const riftSquad = (markup: string) => markup.slice(markup.indexOf('class="pick-team__squad"'), markup.indexOf("pick-team__series"));
@@ -50,7 +53,7 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
     "Pick Team",
     "Week 4",
     "Rift view",
-    "Slots view",
+    "List view",
     "Deadline Wed 7:45am",
     "3d 19h 35m",
     "Week 4 lineup",
@@ -76,7 +79,7 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
   expect(markup.match(/class="rift-map"/g)).toHaveLength(1);
   expect(markup.match(/class="week-rift__key key-bare"/g)).toHaveLength(7);
   expect(markup.match(/class="rift-bench-row key-bare/g)).toHaveLength(2);
-  expect(markup).not.toMatch(/starter-slot|slot-row__slots|class="lineup/);
+  expect(markup).not.toMatch(/starter-slot|squad-table|slot-row__slots|class="lineup/);
   // Faker tapped: Bdd, the bench mid, carries the swap mark; the Flex plays Top, so doesn't; he, the other five starters and Cuzz are lowered.
   expect(tileStates(markup)).toEqual({ tapped: 1, swap: 1, lowered: 7 });
   expect(riftTile(markup, "Faker")).toMatch(/week-rift__tile--tapped.*aria-pressed="true"/);
@@ -112,8 +115,8 @@ test("both views keep the new page round the squad: the head, the tapped player'
 
 test("the switch is the plate's filter, Rift view first; a key sets the view and keeps the tapped player, the draft and Saved", () => {
   const rift = html(view(PICK_TEAM_STATES.pick));
-  expect(rift).toContain('<span class="view-toggle view-toggle--filled" role="group" aria-label="View"><button type="button" class="view-toggle__key view-toggle__key--on" aria-pressed="true">Rift view</button><button type="button" class="view-toggle__key" aria-pressed="false">Slots view</button></span>');
-  expect(chosenView(html(view(PICK_TEAM_STATES.slots)))).toBe("Slots view");
+  expect(rift).toContain('<span class="view-toggle view-toggle--filled" role="group" aria-label="View"><button type="button" class="view-toggle__key view-toggle__key--on" aria-pressed="true">Rift view</button><button type="button" class="view-toggle__key" aria-pressed="false">List view</button></span>');
+  expect(chosenView(html(view(PICK_TEAM_STATES.slots)))).toBe("List view");
   const changed = run(PICK_TEAM_STATES.pick, { type: "makeCaptain", id: "ruler" });
   const switched = run(changed, { type: "view", view: "slots" });
   expect([switched.view, switched.selected, switched.draft]).toEqual(["slots", "faker", changed.draft]);
@@ -125,7 +128,7 @@ test("the switch is the plate's filter, Rift view first; a key sets the view and
   expect(pickNews({ type: "view", view: "slots" }, changed, switched, (id) => playerOf(id).name)).toBeUndefined();
 });
 
-test("Rift view: a swap, the bench's order and the Captain work as in Slots view, tile by tile", () => {
+test("Rift view: a swap, the bench's order and the Captain work as in List view, tile by tile", () => {
   // Canyon, then Cuzz: Cuzz stands in the jungle, Canyon second on the bench.
   const swapped = run(RIFT_NONE_TAPPED, { type: "select", id: "canyon" }, { type: "select", id: "cuzz" });
   expectInOrder(text(view(swapped)), ["JungleKT Cuzzv T1, DK", "Bench", "1 Mid KT Bdd", "2 Jungle GEN Canyon v BRO, T1", "1 change"]);
@@ -162,27 +165,26 @@ test("a phone's Rift: his news and the Flex's role on the tile, and Not starting
   expect(cssRule(phone, ".week-rift__swap")).toContain("top: calc(var(--share-week-tile-box-phone) * 100cqw - var(--m-swap-mark));");
 });
 
-test("Slots view, Faker tapped, no changes: the picture's content in its order (approved/pick-team/1440.png)", () => {
+test("List view, Faker tapped, no changes: the picture's content in its order (approved/pick-team/1440.png)", () => {
   const out = text(view(PICK_TEAM_STATES.slots));
   expectInOrder(out, [
     "Pick Team",
     "Week 4",
     "Rift view",
-    "Slots view",
+    "List view",
     "Deadline Wed 7:45am",
     "3d 19h 35m",
-    "TopHLE ZeusWed v DKSat v NS₩14.0m",
-    "JungleGEN CanyonThu v BROSat v T1₩15.5m",
-    "MidCT1 FakerWed v KTSat v GEN₩18.5m",
-    "BotGEN RulerThu v BROSat v T1₩16.0m",
-    "SupportHLE DelightWed v DKSat v NS₩10.0m",
-    "Flex · Top",
-    "Not starting Wed",
-    "DK SiwooWed v HLEFri v KT₩11.5m",
-    "CoachT1 kkOmaWed v KTSat v GEN₩7.0m",
+    "Week 4 lineupWeek 4PricePoints",
+    "TopHLE ZeusWed v DK · Sat v NS₩14.0m44",
+    "JungleGEN CanyonThu v BRO · Sat v T1₩15.5m43",
+    "MidT1 FakerCWed v KT · Sat v GEN₩18.5m55",
+    "BotGEN RulerThu v BRO · Sat v T1₩16.0m45",
+    "SupportHLE DelightWed v DK · Sat v NS₩10.0m27",
+    "Flex · TopDK SiwooNot starting WedWed v HLE · Fri v KT₩11.5m27",
+    "CoachT1 kkOmaWed v KT · Sat v GEN₩7.0m34",
     "Bench",
-    "1 · MidKT BddWed v T1Fri v DK₩5.0m",
-    "2 · JungleKT CuzzWed v T1Fri v DK₩4.0m",
+    "1 · MidKT BddWed v T1 · Fri v DK₩5.0m22",
+    "2 · JungleKT CuzzWed v T1 · Fri v DK₩4.0m29",
     ...SERIES,
     ...FAKER_CARD,
     ...BUFFS,
@@ -192,26 +194,29 @@ test("Slots view, Faker tapped, no changes: the picture's content in its order (
   ]);
   const markup = html(view(PICK_TEAM_STATES.slots));
   expect(markup).toContain('data-screen="pick-team"');
-  // Slots view: seven starters in a row and two on the bench, every one the short slot, and no Rift, tile or lineup card; Card view is gone.
-  expect(markup.match(/class="starter-slot starter-slot--short/g)).toHaveLength(9);
-  expect(markup.match(/starter-slot--bench/g)).toHaveLength(2);
+  // List view: the nine a row each, the row Transfers and Points draw, and no Rift, tile or lineup card; Card view is gone.
+  expect(markup.match(/class="squad-table__row/g)).toHaveLength(9);
+  expect(markup.split('class="squad-table__bench"')[1]!.match(/class="squad-table__row/g)).toHaveLength(2);
   expect(markup).not.toMatch(/rift-map|week-rift|class="pcard|class="lineup|Card view/);
   // No hangul beside the page's name, and the week as the head says it, never the split's line.
   expect(out).not.toMatch(/[\uAC00-\uD7A3]/);
   expect(out).not.toContain("Split 1");
-  // One C, on the Captain's tile, said Captain.
-  expect(markup.match(/class="captain-mark captain-mark--short" role="img" aria-label="Captain">C/g)).toHaveLength(1);
+  // One C, beside the Captain's name, said Captain.
+  expect(markup.match(/class="captain-mark captain-mark--fact" role="img" aria-label="Captain">C/g)).toHaveLength(1);
+  expect(rowOf(markup, "Faker")).toContain("captain-mark--fact");
   // Faker tapped: he alone is framed and pressed; Bdd, the bench mid, carries the swap mark; the Flex plays Top, so
   // he, the other five starters and Cuzz are lowered a step.
   expect(slotStates(markup)).toEqual({ tapped: 1, swap: 1, lowered: 7 });
-  // Pressed: his slot, and the chosen view's key.
+  // Pressed: his row, and the chosen view's key.
   expect(markup.match(/aria-pressed="true"/g)).toHaveLength(2);
-  expect(markup).toMatch(/starter-slot--bench starter-slot--swap(?:(?!class="starter-slot ).)*Bdd(?:(?!class="starter-slot ).)*aria-label="Can swap"/);
+  expect(rowOf(markup, "Bdd")).toMatch(/^[^>]*squad-table__row--swap.*aria-label="Can swap"/);
   expect(markup.match(/aria-label="Can swap"/g)).toHaveLength(1);
-  // His news: across his tile's foot on a desk, a tag on his role's line on a phone; the same words, each width hiding the other.
-  expect(markup.match(/class="news-strip starter-slot__(strip|tag)"/g)).toHaveLength(2);
-  // Each slot has his team's bar beside its code and no crest of his own; the other side's stand on his series.
-  expect(markup).not.toMatch(/starter-slot__who">(?:(?!starter-slot__names).)*crest"/);
+  // His news is once, by his name.
+  expect(markup.match(/class="news-strip squad-table__news"/g)).toHaveLength(1);
+  expect(rowOf(markup, "Siwoo")).toContain("news-strip");
+  // Each row has his team's bar beside its code, and no crest.
+  expect(rowOf(markup, "Zeus")).toContain("team-bar--wide");
+  expect(rowOf(markup, "Zeus")).not.toContain('class="crest');
   // Nothing to save: Save is off, and Reset stands grey.
   expect(markup).toMatch(/main-action__key[^"]*"[^>]*disabled/);
   expect(markup).toContain('class="pick-team__reset key-bare hover-line pick-team__reset--idle"');
@@ -311,7 +316,7 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, 
     "Save team",
     "Reset",
   ]);
-  // The buff's row says it is on, so the bar gives only the count; his series are on his slot, not his card.
+  // The buff's row says it is on, so the bar gives only the count; his series are on his row, not his card.
   expect(out).toContain("1 changeSave team");
   // Remake says why it is off; the bar says nothing of the buff.
   expect(out.match(/Double Captain on/g)).toHaveLength(1);
@@ -319,7 +324,7 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, 
   expect(out).not.toContain("Bo3");
   const markup = html(view(SLOTS_SWAP));
   expect(slotStates(markup)).toEqual({ tapped: 1, swap: 3, lowered: 5 });
-  expect(markup.match(/starter-slot--bench starter-slot--swap/g)).toHaveLength(2);
+  for (const name of ["Zeus", "Bdd", "Cuzz"]) expect(rowOf(markup, name)).toMatch(/^[^>]*squad-table__row--swap/);
   expect(markup.match(/aria-label="Can swap"/g)).toHaveLength(3);
   expect(markup).toContain("buff-card--on");
   expect(markup).not.toContain('aria-label="Play ');
@@ -360,7 +365,7 @@ test("Zeus and the Flex swap places, the C staying with Zeus: the swap and the C
   const s = run(NONE_TAPPED, { type: "makeCaptain", id: "zeus" }, { type: "select", id: "zeus" }, { type: "select", id: "siwoo" });
   expect([s.draft.slots.top, s.draft.slots.flex, s.draft.captain]).toEqual(["siwoo", "zeus", "zeus"]);
   expect(changeCount(s.saved, s.draft)).toBe(2);
-  expect(text(view({ ...s, selected: undefined }))).toContain("Flex · TopCHLE ZeusWed v DKSat v NS");
+  expect(text(view({ ...s, selected: undefined }))).toContain("Flex · TopHLE ZeusCWed v DK · Sat v NS");
 });
 
 test("a new Captain who also takes the old one's place with no bench between them counts twice, in either order; put back, none", () => {
@@ -412,8 +417,8 @@ test("Make Captain moves the one C, never to the coach; the old Captain is left 
   const s = run(PICK_TEAM_STATES.slots, { type: "makeCaptain", id: "ruler" });
   expect(s.draft).toEqual({ ...SAVED_TEAM, captain: "ruler" });
   expect(changeCount(s.saved, s.draft)).toBe(1);
-  expect(html(view(s)).match(/class="captain-mark captain-mark--short"/g)).toHaveLength(1);
-  expect(html(view(s))).toMatch(/starter-slot__role-name">Bot<(?:(?!class="starter-slot ).)*captain-mark--short/);
+  expect(html(view(s)).match(/class="captain-mark captain-mark--fact"/g)).toHaveLength(1);
+  expect(rowOf(html(view(s)), "Ruler")).toContain("captain-mark--fact");
   expect(text(view({ ...s, selected: "ruler" }))).toContain("CCaptainFull card ›");
   // Every other starter's card has the key in the state's place.
   expect(html(view(s))).toContain('<button type="button" class="outlined-key key-outlined pick-team__key">Make Captain</button>');
@@ -492,9 +497,9 @@ test("arriving from a card's Swap with bench, the player is tapped and those he 
   expect(await htmlAt(pickTeamSwapping("nobody"))).toBe(await htmlAt(PATHS.pickTeam));
   stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   const zeus = await htmlAt(pickTeamSwapping("zeus"));
-  expect(zeus).toMatch(/starter-slot--tapped(?:(?!class="starter-slot ).)*Zeus/);
+  expect(rowOf(zeus, "Zeus")).toMatch(/^[^>]*squad-table__row--shown/);
   expect(slotStates(zeus)).toEqual({ tapped: 1, swap: 1, lowered: 7 });
-  expect(zeus).toMatch(/starter-slot--swap(?:(?!class="starter-slot ).)*Siwoo/);
+  expect(rowOf(zeus, "Siwoo")).toMatch(/^[^>]*squad-table__row--swap/);
   expect(await htmlAt(pickTeamSwapping("nobody"))).toBe(await htmlAt(PATHS.pickTeam));
 });
 
@@ -511,12 +516,12 @@ test("Pick Team opens on Rift view the first time, then on the view the browser 
   const first = await htmlAt(PATHS.pickTeam);
   expect(chosenView(first)).toBe("Rift view");
   expect(first).toContain('class="rift-map"');
-  expect(first).not.toContain('class="slot-row__slots"');
-  // Slots view took Card view's place and its kept value: whoever last chose Card view, here or on Points, lands on the slots.
+  expect(first).not.toContain('class="squad-table ');
+  // List view took Card view's place and its kept value: whoever last chose Card view, here or on Points, lands on the list.
   stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   const slots = await htmlAt(PATHS.pickTeam);
-  expect(chosenView(slots)).toBe("Slots view");
-  expect(slots).toContain('class="slot-row__slots"');
+  expect(chosenView(slots)).toBe("List view");
+  expect(slots).toContain('class="squad-table ');
   expect(slots).not.toMatch(/rift-map|class="lineup/);
   stubStorage(keptStorage({ [VIEW_KEYS.board]: "Rift view" }));
   expect(await htmlAt(PATHS.pickTeam)).toBe(first);
@@ -529,14 +534,14 @@ test("Pick Team opens on Rift view the first time, then on the view the browser 
 test("the view chosen on Pick Team is remembered (spec/12), and Points opens on it too", async () => {
   const storage = keptStorage();
   expect(keptView(storage)).toBe("rift");
-  // Slots view chosen here: kept as Card view, whose place the slots took.
+  // List view chosen here: kept as Card view, whose place the list took.
   keepView("slots", storage);
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Card view");
   expect(keptView(storage)).toBe("slots");
   expect(rememberedView(VIEW_KEYS.board, ["Rift view", "Card view"], storage)).toBe("Card view");
   stubStorage(storage);
-  expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("Slots view");
-  expect(chosenView(await htmlAt(PATHS.points))).toBe("Slots view");
+  expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("List view");
+  expect(chosenView(await htmlAt(PATHS.points))).toBe("List view");
   // Rift view chosen here again: it opens on the Rift.
   keepView("rift", storage);
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Rift view");

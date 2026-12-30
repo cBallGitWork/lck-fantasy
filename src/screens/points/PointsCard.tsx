@@ -97,7 +97,7 @@ export function PlayerWeek({ player }: { player: ShownPlayer }) {
   );
 }
 
-/** His week under his own row, on a phone in Slots view (What binds 14): the Captain's line, each series, Full card. */
+/** His week under his own row, on a phone in List view (What binds 14): the Captain's line, each series, Full card. */
 export function RowWeek({ player }: { player: ShownPlayer }) {
   const coach = player.role === "coach";
   return (

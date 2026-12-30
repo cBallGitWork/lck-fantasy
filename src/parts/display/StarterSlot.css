@@ -497,7 +497,6 @@
   line-height: var(--lh-tight);
 }
 
-
 /* The phone's short player rows (What binds 15 and 16): the role's icon, the shirt's tile with the C, then three
    lines (role; code and name; his series on one line) and his price at the right. A bench row is the same,
    its role's line the order then the role. The frame is drawn inside the row, so it takes nothing from its
@@ -603,7 +602,12 @@
   }
   .starter-slot--short .starter-slot__series > li > :last-child {
     margin-left: 0;
+  }
+  .starter-slot--short .starter-slot__series .starter-slot__opponent {
     font-weight: var(--w-heavy);
+  }
+  .starter-slot__series .starter-slot__end {
+    font-weight: var(--w-semi);
   }
   .starter-slot--short .starter-slot__day {
     width: auto;
@@ -716,11 +720,6 @@
   letter-spacing: var(--track-head);
   white-space: nowrap;
 }
-.starter-slot__under {
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-  line-height: var(--lh-snug);
-}
 .starter-slot__note {
   margin: var(--s-1) var(--s-3) 0;
   font-size: var(--size-sub);
@@ -795,16 +794,12 @@
     padding-left: var(--s-2);
     font-size: var(--size-head);
   }
-  .starter-slot--short .starter-slot__under,
   .starter-slot--short .starter-slot__note {
     grid-area: series;
     align-self: start;
     margin: 0 0 var(--s-1) var(--s-2);
     font-size: var(--size-label);
     line-height: var(--lh-snug);
-  }
-  .starter-slot--short .starter-slot__under {
-    justify-self: end;
   }
   .starter-slot--short.starter-slot--totalled .starter-slot__who {
     grid-area: who;
@@ -854,11 +849,12 @@
 }
 @media (max-width: 600px) {
   .starter-slot--brief.starter-slot--short .starter-slot__pts {
-    grid-area: role;
-    align-self: end;
+    grid-area: 3 / 3 / 4 / 5;
+    align-self: start;
     justify-self: end;
-    margin: 0 calc(var(--m-target-phone) + var(--s-2)) var(--s-1) 0;
+    margin: 0;
     font-size: var(--size-label);
+    line-height: var(--lh-snug);
   }
   /* The icon says his role, so who he is for takes its line. */
   .starter-slot--brief.starter-slot--noted .starter-slot__role-name {
@@ -875,5 +871,48 @@
   .starter-slot--short .starter-slot__going {
     padding: 0;
     font-size: var(--size-small);
+  }
+}
+/* Every phone's row the same: the role's line, its end his news, `Live` or a Captain's sum; his name, the page's figure across
+   from it; his series, his season points across from them, clear of the row's own key. */
+.starter-slot__corner {
+  display: none;
+}
+@media (max-width: 600px) {
+  .starter-slot--brief.starter-slot--acts :is(.starter-slot__pts, .starter-slot__tag) {
+    margin-right: calc(var(--m-target-phone) + var(--s-2));
+  }
+  .starter-slot--brief:not(.starter-slot--acts) .starter-slot__figures {
+    grid-row: 2;
+  }
+  .starter-slot__corner {
+    display: flex;
+    grid-area: 1 / 3 / 2 / 5;
+    align-items: center;
+    align-self: end;
+    justify-self: end;
+    gap: var(--s-2);
+    padding-bottom: var(--s-1);
+    font-size: var(--size-small);
+    font-weight: var(--w-semi);
+    line-height: var(--lh-tight);
+  }
+  /* The next weeks take a line of their own under all three, a column a week; his points stand where his series did. */
+  .starter-slot--short.starter-slot--ahead.starter-slot--ahead {
+    grid-template-rows: auto auto auto auto;
+    padding-block: var(--s-1);
+  }
+  .starter-slot--ahead .starter-slot__weeks {
+    display: grid;
+    grid-area: 4 / 3 / 5 / 5;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: var(--s-1) 0 var(--s-1) var(--s-2);
+  }
+  .starter-slot--brief.starter-slot--short.starter-slot--ahead .starter-slot__pts {
+    justify-self: start;
+    margin: 0 0 0 var(--s-2);
+  }
+  .starter-slot--ahead.starter-slot--acts .starter-slot__figures {
+    grid-row: 1 / 4;
   }
 }

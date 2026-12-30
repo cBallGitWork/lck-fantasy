@@ -1,6 +1,7 @@
 // The front door's rules (spec/09, Picking as a guest): a guest picks nine into an empty squad, each
 // pick to his own role's slot, then the Flex, then the bench, within the team cap; Auto-fill fills
 // the rest; Save team is offered once all nine are picked, within the team cap and the budget.
+import type { PlayerNews } from "../../parts";
 import { autoFill, NoLegalFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
 import { allPicks, pickKey, picksPerTeam, PLAYER_ROLES, squadProblems, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
@@ -23,6 +24,8 @@ export interface GuestPlayer {
   priceWon: number;
   points: number | null;
   ownedPct: number | null;
+  /** An admin's flag on him, while it stands (spec/12, News). */
+  news?: PlayerNews;
   /** An LEC player's country, for his flag (spec/16, Flags). */
   nationality?: string;
 }

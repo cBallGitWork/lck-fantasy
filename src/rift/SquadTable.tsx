@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { benchPlays, CARD_WORDS, Crest, cx, emptySaid, firstClick, formatWon, HEADS, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, Warning } from "../parts";
+import { benchPlays, cx, DOT, emptySaid, firstClick, formatWon, GoLink, HEADS, Hint, HINTS, NewsStrip, Opponents, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, SwapMark, Warning, type OpponentSeries, type PlayerNews, type SlotState } from "../parts";
+import type { Go } from "../paths";
 import { RoleIcon } from "./RoleIcon";
 import { isBench, type PersonRole, type SquadSlot } from "./roles";
 import { slotWords } from "./slotWords";
@@ -18,25 +19,84 @@ function Place({ slot, benchOrder, plays }: RowSlot & { plays: PersonRole }) {
   return (
     <span className="squad-table__place">
       {icon}
-      <span>{benchOrder === undefined ? role : benchPlays(benchOrder, role)}</span>
+      {slot === "flex" ? (
+        <span>
+          <Hint onKey line={HINTS.flex}>
+            {ROLE_NAME.flex}
+          </Hint>
+          {DOT}
+          {ROLE_NAME[plays]}
+        </span>
+      ) : (
+        <span>{benchOrder === undefined ? role : benchPlays(benchOrder, role)}</span>
+      )}
     </span>
   );
 }
 
-/** A team's week: each series its day, the other side's crest and code. The day is for a reader alone where the squad is narrow. */
-const Series = ({ series }: { series: readonly { day: string; opponent: string }[] }) => (
-  <span className="squad-table__series">
-    {series.map(({ day, opponent }) => (
-      <span key={`${day} ${opponent}`} className="squad-table__one-series">
-        <span className="squad-table__day">{day}</span>{" "}
-        <span aria-hidden="true">
-          <Crest team={opponent} size="crestCell" />
-        </span>
-        <b>{opponent}</b>
+/** Who he is, the same at the head of every row: his place, his shirt, his team and name, and what is said beside it. */
+const Who = ({ slot, benchOrder, player, aside, chip }: RowSlot & { player: { id?: string; team: string; name: string; role: PersonRole }; aside?: ReactNode; chip?: string }) => (
+  <>
+    <Place slot={slot} benchOrder={benchOrder} plays={player.role} />
+    <ShirtTile team={player.team} size="row" className="squad-table__shirt" />
+    <span className="squad-table__person">
+      <span className="squad-table__said">
+        <PlayerName team={player.team} id={player.id} name={player.name} className="squad-table__name" classes={{ bar: "squad-table__bar", name: "squad-table__nick" }} />
+        {aside}
       </span>
-    ))}
-  </span>
+      {chip && <b className="squad-table__chip">{chip}</b>}
+    </span>
+  </>
 );
+
+/**
+ * One of the nine on Pick Team and Points, the whole row one key: who he is, his week, each series with its day and once
+ * played its score, then the page's `end`, his price or his points. `state` frames him, frames him with the swap mark, or lowers him a step.
+ */
+export function WeekRow({ slot, benchOrder, player, aside, series, note, price, points, end, state, open, onTap, go }: RowSlot & {
+  /** His `id` is the one his cake goes by (`Cake`). */
+  player: { id?: string; team: string; name: string; role: PersonRole };
+  /** Beside his name: the Captain's C, his news. */
+  aside?: ReactNode;
+  series: readonly OpponentSeries[];
+  /** In his week's place: `Didn't play`. */
+  note?: string;
+  /** Pick Team's two figures, Transfers' own columns. */
+  price?: string;
+  points?: string;
+  /** Points' one: the week's total. */
+  end?: ReactNode;
+  state?: SlotState;
+  /** Points': whether a tap has opened his week, said in place of pressed, as a desk shows the Captain's before any tap. */
+  open?: boolean;
+  /** What a tap does here, or `go`, the page it opens. */
+  onTap?: () => void;
+  go?: Go;
+}) {
+  const cells = (
+    <>
+      <Who slot={slot} benchOrder={benchOrder} player={player} aside={aside} />
+      {note !== undefined ? <span className="squad-table__note">{note}</span> : <Opponents series={series} className="squad-table__week" />}
+      {price !== undefined && <b className="squad-table__figure num">{price}</b>}
+      {points !== undefined && <b className="squad-table__figure num">{points}</b>}
+      {end !== undefined && <span className="squad-table__end num">{end}</span>}
+      <span className="squad-table__swap">{state === "swap" && <SwapMark />}</span>
+    </>
+  );
+  return (
+    <li className={cx("squad-table__row squad-table__row--week", state === "tapped" && "squad-table__row--shown", state === "swap" && "squad-table__row--swap", state === "lowered" && "squad-table__row--lowered")}>
+      {go ? (
+        <GoLink go={go} className="squad-table__cells squad-table__cells--link">
+          {cells}
+        </GoLink>
+      ) : (
+        <button type="button" className="squad-table__cells key-bare" aria-pressed={open === undefined ? state === "tapped" : undefined} aria-expanded={open} onClick={onTap}>
+          {cells}
+        </button>
+      )}
+    </li>
+  );
+}
 
 /** One of the nine: his place, shirt, team and name, price, points and the week's series; then `×`. With `onShow` the row is one key that opens his card, drawn in it as `children`. */
 export function HeldRow({
@@ -45,7 +105,9 @@ export function HeldRow({
   benchOrder,
   player,
   points,
+  news,
   series,
+  rated,
   chip,
   shown = false,
   onShow,
@@ -59,7 +121,11 @@ export function HeldRow({
   player: { id?: string; team: string; name: string; role: PersonRole; priceWon: number };
   /** His season points; none before his first game. */
   points: number | null | undefined;
-  series: readonly { day: string; opponent: string }[];
+  series: readonly OpponentSeries[];
+  /** Beside his name, or under it where the column is narrow. */
+  news?: PlayerNews;
+  /** The next weeks in its place, each opponent with how hard he is. */
+  rated?: ReactNode;
   /** What is happening to him: `Buying for Canyon`. */
   chip?: string;
   /** Tapped: the row is framed. */
@@ -71,21 +137,15 @@ export function HeldRow({
   warned?: string;
   children?: ReactNode;
 }) {
-  const { id: who, team, name } = player;
   const cells = (
     <>
-      <Place slot={slot} benchOrder={benchOrder} plays={player.role} />
-      <ShirtTile team={team} size="row" className="squad-table__shirt" />
-      <span className="squad-table__person">
-        <PlayerName team={team} id={who} name={name} className="squad-table__name" classes={{ bar: "squad-table__bar", name: "squad-table__nick" }} />
-        {chip && <b className="squad-table__chip">{chip}</b>}
-      </span>
+      <Who slot={slot} benchOrder={benchOrder} player={player} aside={news && <NewsStrip news={news} className="squad-table__news" />} chip={chip} />
+      {rated ?? <Opponents series={series} className="squad-table__week" />}
       <b className="num">{formatWon(player.priceWon)}</b>
       <b className="num">
         {pointsOrNone(points)}
         <span className="squad-table__unit"> {LIST_WORDS.pts}</span>
       </b>
-      <Series series={series} />
     </>
   );
   return (
@@ -185,16 +245,21 @@ export function EmptyRow({ slot, benchOrder, inPlay = false, onSelect }: RowSlot
  * heads, then a row a player in the player list's own order, price, points and the week, so the two compare; the bench
  * the same under its strip. Its children are the seven rows, then the bench's two. `bare`: no heads, with nobody in it.
  */
-export function SquadTable({ title, after, bare = false, className, children: [starters, bench] }: { title: string; after?: ReactNode; bare?: boolean; className?: string; children: [starters: ReactNode, bench: ReactNode] }) {
+export function SquadTable({ title, after, bare = false, ends, weeks = [], className, children: [starters, bench] }: { title: string; after?: ReactNode; bare?: boolean; ends?: "price" | "points"; weeks?: readonly string[]; className?: string; children: [starters: ReactNode, bench: ReactNode] }) {
+  const ahead = weeks.length > 1;
   return (
-    <section className={cx("squad-table", className)} aria-label={title}>
+    <section className={cx("squad-table", ends && `squad-table--week squad-table--${ends}`, ahead && "squad-table--ahead", weeks.length === 2 && "squad-table--two", className)} aria-label={title}>
       <SectionHead band className="squad-table__title">
         {title}
         {!bare && (
-          <span className="squad-table__heads" aria-hidden="true">
+          <span className="squad-table__heads" aria-hidden={!ahead}>
+            {weeks.map((week) => (
+              <span key={week} className="squad-table__head-week">
+                {ahead ? <Hint line={HINTS.difficulty}>{week}</Hint> : week}
+              </span>
+            ))}
             <span>{HEADS.price}</span>
             <span>{SORT_WORDS.points}</span>
-            <span>{CARD_WORDS.fixtures}</span>
           </span>
         )}
         {after}

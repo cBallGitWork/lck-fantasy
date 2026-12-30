@@ -21,13 +21,6 @@
 .points__slot--tapped .points__off {
   color: var(--off-on-bar);
 }
-/* After a slot's total, the series still to come (`7, v GEN`). */
-.points__next {
-  font-family: var(--font-sans);
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-  letter-spacing: 0;
-}
 /* The small arrow that ends a row that goes somewhere: the phone's alone. */
 .points__arrow {
   display: none;

@@ -20,6 +20,8 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Changed, 28 Dec 2026** ([#1023](https://github.com/cBallGitWork/lck-fantasy/issues/1023)): the money's first figure reads `Budget`, the shared word every other page uses, over the squad, in the foot, in the list and on the confirm sheet. A rule below or a picture that says `Bank` means it. The pictures are from before it.
 
+**Changed by Craig, 30 Dec 2026**, "Build it as pictured": one row of players on every page. Both sides of Transfers have the same columns in the same order, name, week, price, points, and say who a player faces the same way, a line a series, `Wed v DK`. `Not starting` stands by his name. `Fixtures` puts the next three weeks side by side, each opponent with how hard he is, on both sides at once. The rules below are changed with it, and the `rows` and `ahead` pictures are the built page. A rule or a picture that says otherwise gives way to it.
+
 Earlier approvals: first drawn 13 to 16 Nov 2026; redrawn in Pick Team's look and approved 26 Nov 2026 ("Yes, save it"); Remake and Limitless added 23 Dec 2026 ("Yes to all, ship it", [#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)).
 
 ## Files
@@ -43,6 +45,10 @@ The pictures are shot from the built page. `page.html` is the drawing before 26 
 | `1440-yours.png` | Faker, one of yours, tapped: his card open under his row, with `Sells for`, `Paid` and `Price now`; the list on All roles |
 | `1920.png` | The same on a big screen |
 | `390-yours.png` | Faker tapped on a phone: `Sells` and `Paid` in the foot |
+| `1440-rows.png`, `1440-rows-lec.png`, `390-rows.png` | The shared row, 30 Dec 2026: the squad and the list in one order, `Not starting` by the name |
+| `1440-ahead.png`, `1440-ahead-lec.png` | `Fixtures` on the next three weeks: a column a week on both sides, each opponent with how hard he is |
+| `1440-ahead-full.png` | The same with nobody sold |
+| `390-ahead.png`, `390-ahead-list.png` | The same on a phone: the lineup, then the list over the page |
 
 ## Drawn before the reskin
 
@@ -70,15 +76,15 @@ Also drawn there, not shot: `?s=sold` and `?s=confirm`, `transfers.html` (Siwoo 
 
 ## What binds
 
-1. **The squad**, on a desk, is a list on its band (`Week 4 lineup`), with no Rift: the seven starters, then the bench's two under a `Bench` strip, a row 44 high each. The band has the columns' heads: Price, Points, Fixtures, in the player list's own order, so the two compare. The nine are all in sight at 1440 by 900 with a card open. On a phone it is Home's rows ([plate.md](../../plate.md), Parts, The lineup).
-2. **A row**: the role's icon and name (`Flex · Top`; the bench `1 · Mid`, its order first); the shirt on its team's colour; the team's bar and code; the name; his price; his season points; both of the week's series, each its day, crest and code; then `×` on a quiet key. No Captain's C and no news. Where the squad has less room the series lose their days, so the names keep their size, and a name too long for its column goes under his team's code.
+1. **The squad**, on a desk, is a list on its band (`Week 4 lineup`), with no Rift: the seven starters, then the bench's two under a `Bench` strip, a row 44 high each. The band has the columns' heads: the week (`Week 4`), Price, Points, in the player list's own order, so the two compare. The nine are all in sight at 1440 by 900 with a card open. On a phone it is Home's rows ([plate.md](../../plate.md), Parts, The lineup).
+2. **A row**: the role's icon and name (`Flex · Top`; the bench `1 · Mid`, its order first); the shirt on its team's colour; the team's bar and code; the name, with `Not starting` and its day on the dark plate beside it, or under it where the column is narrow; the week's series, a line each, `Wed v DK`, with no crest; his price; his season points; then `×` on a quiet key. No Captain's C. A name too long for its column goes under his team's code. A phone's row runs the series on one line.
 3. **A sold player's row** is empty and dashed, the page's one dashed line (spec/12): `+` where his shirt was, his team bar, code and name, `Selling` on the band's colour, and `Put back` as a key with its word. The one being filled is framed. On a phone his slot has one big `+` with `Selling` on a strip under it.
 4. **A player bought and not confirmed** has `Buying for Canyon` on the band's colour under his name; on a phone `Buying` is a strip across his shirt's foot, and `for Canyon` stands in his role's place.
 5. **The money** sits over the squad as three big figures: Bank, Free transfers, `Cost to confirm` (`Cost` on a phone): what the changes waiting will cost, never what the week has already cost, which stands on Confirmed. All ink; the bank is red on the flat chip while over the budget.
 6. **The foot of the window** is one line at 1440: the page's one filled key, the swaps, then Reset. The key says the next thing to do: `Choose a Jungle ›` (`Choose a player ›` for the Flex and the bench), `Choose 2 players ›`, then `Review 3 transfers ›`. The swaps stand on a band headed `Not confirmed`, each who goes → who comes, or `Choose`. Past three swaps, and on a window 1240 wide or narrower, the band is a line of its own over the key, `Not confirmed · 3` with the bank and any cost, and a tap opens the swaps. Over the budget the warning stands beside the key, which is off; on a phone it takes the key's place.
 7. **With nothing waiting** the key is off, and beside it is `No changes`, or once the week has a confirm, `Confirmed · 3 transfers · −6 pts`, which leads to the week's confirms.
 8. **Warnings** are yellow words after the triangle on the dark plate ([plate.md](../../plate.md), Colour), said where the manager is looking: a refused `+` on that player's row, a refused `Put back` on his row, or in the list where it was pressed there. Good news never looks like one. One goes when the manager moves on.
-9. **The player list**, the right column, nearly half the page, and all that is past the squad's 960 on a big screen; its rows scroll beside the squad, down to the foot, with Confirmed's band in sight under both. Its title, `Replacing` or `Players`. While someone is sold, he stands first with his price, points, owned and opponents and his own `Put back`. Then `No free transfers left. The next buy costs −6 pts`, when it would; the search and Team on one line; the role filter in words; then a table: Player, Price, Points, Owned and the week (`Week 4`) (the picture's Form column is gone, the columns closing up: Craig, 27 Dec 2026), each figure's head a key that sorts by it, the sort's underlined; a ruled row a player: shirt, team bar, code, name, his figures and both of the week's opponents, with `+` at the row's end. Under All roles each role's icon and name heads its own rows and stays under the heads while they pass. The shirt goes on a narrower laptop, and a name too long for its column goes under the code. In the LEC each player's nationality flag stands before his name, a coach's row keeping its gap (spec/16, Flags; approved/regions/flags-transfers.html).
+9. **The player list**, the right column, nearly half the page, and all that is past the squad's 960 on a big screen; its rows scroll beside the squad, down to the foot, with Confirmed's band in sight under both. Its title, `Replacing` or `Players`. While someone is sold, he stands first with his price, points, owned and opponents and his own `Put back`. Then `No free transfers left. The next buy costs −6 pts`, when it would; the search and Team on one line; the role filter in words; then a table: Player, the week (`Week 4`), Price, Points and Owned (the picture's Form column is gone, the columns closing up: Craig, 27 Dec 2026), each figure's head a key that sorts by it, the sort's underlined; a ruled row a player: shirt, team bar, code, name and his news, the week's opponents by day as the squad's, his figures, with `+` at the row's end. Under All roles each role's icon and name heads its own rows and stays under the heads while they pass. The shirt goes on a narrower laptop, and a name too long for its column goes under the code. In the LEC each player's nationality flag stands before his name, a coach's row keeping its gap (spec/16, Flags; approved/regions/flags-transfers.html).
 10. **A player who can't be bought** says so before he is tried, and only while a slot is open: a small warning on his row (`Max 2 from T1`), and the triangle before a price over the bank. No row is greyed and every `+` is live; your own players are left out.
 11. **The list opens on the sold player's role** once someone is sold, and on All roles before. A buy moves it to the next slot to fill.
 12. **Just confirmed**, a block over the money until the next step: `Transfers confirmed`, the cost and what it is for, each swap, Undo and a cross. The foot goes while it shows. After an Undo it says `Transfers undone`.
@@ -93,7 +99,9 @@ Also drawn there, not shot: `?s=sold` and `?s=confirm`, `transfers.html` (Siwoo 
 21. **Play asks first**: what the buff does, what happens to a −6 already confirmed, and `You can't undo this`; Back or Play. Limitless says when the old squad is back.
 22. **With a buff on**: Free transfers `Unlimited`, Cost `0`, and no −6 warning; under Limitless the Bank is `No limit`, and the transfers confirmed before it have no Undo, as they are in the squad that comes back.
 23. **The phone (390), in order**: the top bar and its row of pages; the head; just confirmed, when it is; the money as a strip of three; the buffs; the seven starters and the bench as short rows; Confirmed; the foot. `All players ›` on the lineup's band opens the list without selling.
-24. **The phone's list stands over the whole page**, and `×` opens it: its band with Close, pinned; the player going, Bank, Free and Cost; the search and the role filter, pinned too; then Sort and Team, and the rows with no table: each two lines, team bar, code, name and price over points, owned and both opponents, `+` 44 high. A buy, `Put back` or Close leads back to the squad, and Escape closes it. A window too narrow for the list beside the squad (1240 and under) does the same.
+24. **The phone's list stands over the whole page**, and `×` opens it: its band with Close, pinned; the player going, Bank, Free and Cost; the search and the role filter, pinned too; then Sort and Team, and the rows with no table: each two lines, team bar, code, name and price over points, owned and the week's opponents by day, `+` 44 high. A buy, `Put back` or Close leads back to the squad, and Escape closes it. A window too narrow for the list beside the squad (1240 and under) does the same.
+25. **`Fixtures`**, beside Sort and Team: this week (`Week 4`), or `Next 3 weeks`. One choice for both sides and, on a phone, over the lineup too. With the next weeks open each side has a column a week, `Week 4`, `Week 5`, `Week 6`, under its head, each opponent's code with how hard he is. In a split's last weeks it shows the weeks left, and with none left there is no `Fixtures`.
+26. **How hard an opponent is**, 1 to 5, is its number on a fill that grows with it: 1 and 2 bare, 3 on the strip's colour, 4 a mid fill, 5 solid, so the hard weeks stand out. Never an outline, a frame being a tap, and never green or red. The week's head says what the numbers are, as its hover. An opponent with no rating yet has none.
 
 ## Spec lines owed
 
@@ -113,6 +121,7 @@ None. The spec was changed to match this picture on 24, 25 and 26 Dec 2026 (spec
 - **Undo**: undoes the latest confirm, until the deadline (spec/03); it also clears unconfirmed changes.
 - **Play** on a buff: opens its sheet. **Back** closes it, **Play** there puts the buff on for the week.
 - **All roles and the role names, Search a player, Team**: narrow the list. **A column's head**, or Sort on a phone, orders it, highest first.
+- **Fixtures**: this week's opponents, or the next weeks' with how hard each is, on both sides. Transfers opens on this week.
 - **Help, Privacy, Terms**: in the foot.
 
 ## Not drawn
@@ -133,6 +142,7 @@ None. The spec was changed to match this picture on 24, 25 and 26 Dec 2026 (spec
 | Remake | [#750](https://github.com/cBallGitWork/lck-fantasy/issues/750), [#752](https://github.com/cBallGitWork/lck-fantasy/issues/752) |
 | Limitless | [#753](https://github.com/cBallGitWork/lck-fantasy/issues/753), [#754](https://github.com/cBallGitWork/lck-fantasy/issues/754) |
 | Squad shape, coach, team cap | [#13](https://github.com/cBallGitWork/lck-fantasy/issues/13) |
+| The next weeks and how hard each opponent is | [#1133](https://github.com/cBallGitWork/lck-fantasy/issues/1133) |
 | Ownership, next series, the card's season lines | [#36](https://github.com/cBallGitWork/lck-fantasy/issues/36) |
 
 ## For the build

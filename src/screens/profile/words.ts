@@ -1,5 +1,5 @@
 // Profile's words, named once. Every word a player reads on this screen lives here.
-import { CHEERS_RECEIVED, DOT, HEADS, plural, pointsOf, weekName } from "../../parts";
+import { CHEERS_RECEIVED, DOT, HEADS, plural, weekName } from "../../parts";
 import { WORDS as FOLLOWING } from "../following/words";
 import { WORDS as TRANSFERS } from "../transfers/words";
 import type { FollowState } from "./fixtures";
@@ -70,9 +70,6 @@ export const WORDS = {
 
 /** `Loading Week 3's team`: what a reader hears while her team is on its way. */
 export const weekTeam = (week: number) => `Loading ${weekName(week)}'s team`;
-
-/** `17 × 1.5`: a Captain's own points and his multiplier, once, beside his points. */
-export const captainSum = (own: number, times: number) => `${pointsOf(own)} × ${times}`;
 
 /** The arrow that ends a row that opens, on a phone. */
 export const ROW_ARROW = "›";

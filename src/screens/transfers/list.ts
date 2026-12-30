@@ -5,7 +5,7 @@ import { firstSort, listed, PERSON_ROLES, SORT_CHOICES, SQUAD_SLOTS, type ListFa
 import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 
 /** A player as the list shows him: a figure he has none of yet is null. */
-export const factsOf = ({ id, name, team, role, priceWon, stats, nationality }: ListPlayer): ListFacts => ({
+export const factsOf = ({ id, name, team, role, priceWon, stats, news, nationality }: ListPlayer): ListFacts => ({
   key: id,
   name,
   team,
@@ -13,6 +13,7 @@ export const factsOf = ({ id, name, team, role, priceWon, stats, nationality }: 
   priceWon,
   points: stats?.points ?? null,
   ownedPct: stats?.ownedPct ?? null,
+  ...(news !== undefined && { news }),
   ...(nationality !== undefined && { nationality }),
 });
 

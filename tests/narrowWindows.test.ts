@@ -1,6 +1,6 @@
 // @vitest-environment node
 // The app in a real browser at a phone's widths and at 200% zoom on a 1440 desk (720 wide), which only a
-// browser can lay out: Pick Team's two views, Rift view and Slots view, whose phone picture is
+// browser can lay out: Pick Team's two views, Rift view and List view, whose phone picture is
 // approved/pick-team/390.png (Rift view's is 390-rift.png), and every approved
 // state's top bar inside 320 (plate.md, The phone and Accessibility). The player card, the coach card and
 // Transfers from a phone up to the narrow step, where their side column sits under the main and Transfers' list
@@ -16,9 +16,9 @@ import { overflows, START_TIMEOUT, startApp, type RunningApp } from "./support/b
 /** The phone widths the regression pack runs (SQ-821), and 200% zoom on a 1440 desk. */
 const PHONES = [320, 390] as const;
 const ZOOMED = { width: 1440 / 2, height: 900 / 2 };
-/** Pick Team's states: `pick` and `swap` open Rift view, `slots` Slots view. */
+/** Pick Team's states: `pick` and `swap` open Rift view, `slots` List view. */
 const PICK_TEAM = DEV_STATES.filter((s) => s.page === "pick-team");
-const SLOTS_VIEW = "slots";
+const LIST_VIEW = "slots";
 /** Each page's first approved state, for the top bar. */
 const PAGES = DEV_STATES.filter((s, i) => DEV_STATES.findIndex((t) => t.page === s.page) === i);
 
@@ -83,12 +83,12 @@ async function makeBotCaptain(page: Page) {
   await page.getByRole("button", { name: "Make Captain" }).filter({ visible: true }).click();
 }
 
-test("Pick Team's Rift view and Slots view at 320 and 390: no sideways scroll, every key, tile and link at least 44 each way, and on the Rift no tile over another and a Bot Captain's C inside his tile", async () => {
-  expect(PICK_TEAM.map((s) => s.state)).toEqual(["pick", SLOTS_VIEW, "swap"]);
+test("Pick Team's Rift view and List view at 320 and 390: no sideways scroll, every key, tile and link at least 44 each way, and on the Rift no tile over another and a Bot Captain's C inside his tile", async () => {
+  expect(PICK_TEAM.map((s) => s.state)).toEqual(["pick", LIST_VIEW, "swap"]);
   for (const width of PHONES) {
     for (const state of PICK_TEAM) {
       const page = await open(state.url, { width, height: 844 });
-      const rift = state.state !== SLOTS_VIEW;
+      const rift = state.state !== LIST_VIEW;
       // Each state opens the view it names.
       expect(await page.locator(rift ? ".pick-team__rift .rift-map" : ".pick-team__work .slot-row__slots").count(), `${state.state} at ${width}`).toBe(1);
       expect(await page.locator(rift ? ".pick-team__work .slot-row__slots" : ".pick-team__rift").count(), `${state.state} at ${width}`).toBe(0);
@@ -118,16 +118,16 @@ test("Pick Team's Rift view and Slots view at 320 and 390: no sideways scroll, e
   }
 }, 180_000);
 
-test("Pick Team's Rift view and Slots view at 200% zoom: one column, nothing over anything else, no sideways scroll", async () => {
+test("Pick Team's Rift view and List view at 200% zoom: one column, nothing over anything else, no sideways scroll", async () => {
   for (const state of PICK_TEAM) {
     const page = await open(state.url, ZOOMED);
     expect(await pageWidth(page), state.state).toBe(ZOOMED.width);
-    // The head, the squad (the Rift and its bench, or the starters and theirs), the tapped player's card, the buffs
-    // and the week's series each stand clear of the others, and so does each of the nine tiles or slots.
-    const rift = state.state !== SLOTS_VIEW;
+    // The head, the squad (the Rift and its bench, or the list of nine), the tapped player's card, the buffs
+    // and the week's series each stand clear of the others, and so does each of the nine tiles or rows.
+    const rift = state.state !== LIST_VIEW;
     const groups = rift
       ? [[".deadline-head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work :is(.week-rift__tile, .rift-bench-row)"]]
-      : [[".deadline-head", ".pick-team__work .slot-row__slots", ".pick-team__work .slot-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
+      : [[".deadline-head", ".pick-team__work .squad-table", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .squad-table__row"]];
     for (const selectors of groups) {
       const boxes = await page.evaluate((list) => {
         const found = list.length === 1 ? [...document.querySelectorAll(list[0] ?? "")] : list.map((s) => document.querySelector(s));
@@ -209,10 +209,10 @@ const lineupRows = (page: Page) =>
   });
 
 test("on a phone the bench is the starters' own row: its shirts in their column, its rows as tall, on Home, Pick Team, Points and Transfers", async () => {
-  const pages = [["home", "/lck?state=idle"], ["pick-team", PICK_TEAM.find((s) => s.state === SLOTS_VIEW)?.url ?? ""], ["points", "/lck/points"], ["transfers", "/lck/transfers"]] as const;
+  const pages = [["home", "/lck?state=idle"], ["pick-team", PICK_TEAM.find((s) => s.state === LIST_VIEW)?.url ?? ""], ["points", "/lck/points"], ["transfers", "/lck/transfers"]] as const;
   for (const [name, url] of pages) {
     const page = await open(url, { width: 390, height: 844 });
-    if (name === "points") await page.getByRole("button", { name: /^Slots/ }).click();
+    if (name === "points") await page.getByRole("button", { name: /^List/ }).click();
     await page.locator(":is(.home__bench, .slot-bench) .starter-slot").first().waitFor();
     const { starters, bench } = await lineupRows(page);
     expect([starters.length, bench.length], name).toEqual([7, 2]);

@@ -3,6 +3,7 @@
 // so the page's every control is tested without a browser. The rules themselves are built in
 // convex/squads/; this is only what the page shows while the manager is still choosing.
 
+import type { PlayerNews } from "../../parts";
 import { teamFull } from "../../parts";
 import { roleShort, roleShortfall, SQUAD_SLOTS, type Mark, type PersonRole, type RoleKey, type SquadSlot } from "../../rift";
 import { added, removed, restored, WORDS } from "./words";
@@ -29,6 +30,8 @@ export interface ListPlayer {
   role: PersonRole;
   priceWon: number;
   stats: PlayerFigures | null;
+  /** An admin's flag on him, `Not starting` `Wed`, while it stands (spec/12, News). */
+  news?: PlayerNews;
   /** An LEC player's country, for his flag (spec/16, Flags). */
   nationality?: string;
 }

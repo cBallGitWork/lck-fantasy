@@ -6,7 +6,7 @@ import { PICK_TEAM_STATES } from "./fixtures";
 import { NONE_TAPPED, view } from "./pick-team.setup";
 
 // Pick Team's words and their hovers (spec/12, Words).
-test("Pick Team's C and Flex carry their hover's line, whoever is tapped, in Rift view and in Slots view", () => {
+test("Pick Team's C and Flex carry their hover's line, whoever is tapped, in Rift view and in List view", () => {
   for (const state of [PICK_TEAM_STATES.pick, PICK_TEAM_STATES.swap, NONE_TAPPED]) {
     const out = hovers(html(view(state)));
     expect(out).toContainEqual(["C", `Scores ×${state.draft.buff === "doubleCaptain" ? DOUBLE_CAPTAIN_MULTIPLIER : CAPTAIN_MULTIPLIER} this week`]);

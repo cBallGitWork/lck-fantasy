@@ -145,10 +145,15 @@ From Home ([approved/home/](approved/home/README.md)):
 - **The lineup** (Craig, 26 Dec 2026), the same on every page: `Week 4 lineup` on a band; the seven in
   one row of equal columns, a rule between two, no gap before Flex and Coach; the team's bar beside its
   code over the name, with no crest of his own; then, straight under, the bench's one strip, its name and
-  its two players. Transfers and Pick your squad, with a player list beside the squad, are a list on a
-  desk, a row a player in the player list's columns (Craig, 26 and 28 Dec 2026). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip, its
+  its two players. Home alone has this row on a desk; every other page has
+  the player row, below (Craig, 26, 28 and 30 Dec 2026). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip, its
   two the starters' own row with their order by the role, `1 · Mid`, in Rift view too (Craig, 28 Dec 2026). Beside a
   card the slots are smaller, and each page keeps its own facts under the name.
+- **The player row** (Craig, 30 Dec 2026), the same wherever players are listed to pick, set or read a team: role icon
+  and role; the shirt on its team's colour; the team's bar, code and name, his news or the C beside it; the week, a
+  line a series (`Wed v DK W 2–0`), the day in plain weight and the code in bold, no crest; then price, then points. 44 high.
+- **How hard an opponent is** (Craig, 30 Dec 2026): the number 1 to 5 in a small square, its fill growing with
+  it: 1 and 2 bare, 3 the strip's colour, 4 a mid fill of ink, 5 solid ink. Never an outline, never green or red.
 - **The bench row.**
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
   column, edge to edge on a phone, with 28 to 44 of air above it; its count, week or link stands on it.
@@ -240,12 +245,12 @@ The numbers are the ones the pages' notes cite.
     keys sit on the quiet tint.
 25. A series result is plain words in ink (`W 2–1`), with no chip.
 26. One list to pick players from, on Transfers and the front door: a table at the right at desktop width, on the
-    role of the slot in play, its heads sorting it; the roles in words; the team's code at the name's size; both of the
-    week's series; remove under the shirt, never on its corner.
+    role of the slot in play, its heads sorting it; the roles in words; the team's code at the name's size; the
+    week's series by day; remove under the shirt, never on its corner.
 27. One played week, on Points and a manager's profile: points in display type under the name, the
     head figure bare with Average and Highest beside it, and on Points Perfect score, uncounted figures
-    quiet. Points' tile shows the total, never a series' points (spec/12, Craig, 27 Nov 2026); the profile keeps each
-    series under the name, as its approved picture.
+    quiet. Points' tile shows the total, never a series' points (spec/12, Craig, 27 Nov 2026); in their lists each
+    series stands with how it ended, a row a player.
 28. The foot is Riot's notice with Help, Privacy, Terms at its right, on every page. A whole-screen
     sheet on a phone pins its top row (name, Close). The save bar is Pick Team's; Transfers'
     says the next step and lists the swaps not confirmed. A row of your

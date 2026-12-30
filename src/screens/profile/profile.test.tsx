@@ -14,6 +14,9 @@ const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
   <Profile data={data} account={SAMPLE_MANAGER.team} initialTab={tab} weekNo={week} />
 );
 
+/** One player's row in her team. */
+const rowOf = (markup: string, name: string) => markup.split('<li class="squad-table__row').slice(1).map((row) => row.split("</li>")[0]!).find((row) => row.includes(`squad-table__nick">${name}<`))!;
+
 /** The profile with its Week 3 changed. */
 const withWeek3 = (change: (week: PointsWeek) => PointsWeek): ProfileData => ({ ...PROFILE, weeks: PROFILE.weeks.map((week) => (week.week === 3 ? change(week) : week)) });
 
@@ -34,16 +37,16 @@ describe("Points", () => {
   test("shows the head, the tabs, her seven starters in role order with their points and series, the bench, the week's cheers and jeers, then her leagues", () => {
     expectInOrder(out, [
       ...HEAD,
-      "Top", "GEN", "Kiin", "14", "Wed v KT W 2–0", "Sat v HLE W 2–1",
-      "Jungle", "Canyon", "14",
-      "Mid", "Chovy", "22",
-      "Bot", "Ruler", "28", "14 × 2",
-      "Support", "T1", "Keria", "14", "7 × 2", "Wed v HLE W 2–1", "Sat v DK W 1–0",
-      "Flex · Top", "NS", "Kingen", "8", "Thu v DK L 0–2", "Fri v KRX L 0–2",
-      "Coach", "kkOma", "10",
+      "Top", "GEN Kiin", "Wed v KT W 2–0 · Sat v HLE W 2–1", "14",
+      "Jungle", "GEN Canyon", "14",
+      "Mid", "GEN Chovy", "22",
+      "Bot", "GEN Ruler", "14 × 2", "28",
+      "Support", "T1 Keria", "Wed v HLE W 2–1 · Sat v DK 1–0Live", "7 × 2", "14",
+      "Flex · Top", "NS Kingen", "Thu v DK L 0–2 · Fri v KRX L 0–2", "8",
+      "Coach", "T1 kkOma", "10",
       "Bench",
-      "1 · Mid", "KT", "Bdd", "Didn't play", "—",
-      "2 · Jungle", "Cuzz", "Wed v GEN L 0–2", "Fri v BFX W 2–1", "9",
+      "1 · Mid", "KT Bdd", "Didn't play", "—",
+      "2 · Jungle", "KT Cuzz", "Wed v GEN L 0–2 · Fri v BFX W 2–1", "9",
       "Cheers and jeers", "2", "Week 3",
       "Jeer", "The template was right there, mate.", "Peanut Butter Gank",
       "Cheer", "This coffee is Keria-tier support.", "Deft Tomorrow",
@@ -59,59 +62,53 @@ describe("Points", () => {
     expect(markup).toContain('<button type="button" class="week-arrow key-off" aria-label="Next week" disabled="">›</button>');
   });
 
-  test("her team is seven slots then the bench's two, each a link, and no table", () => {
+  test("her team is Points' own nine rows, the bench's two under theirs, each a link to his card", () => {
     const markup = html(page("Points"));
-    expect(markup.match(/class="profile__slot"/g)).toHaveLength(7);
-    expect(markup.match(/class="profile__sub"/g)).toHaveLength(2);
-    expect(markup).not.toContain("<table");
-    expect(markup).toContain('<div class="profile__cell"><a class="profile__slot" href="/player/kingen"');
+    expect(markup.match(/class="squad-table__row/g)).toHaveLength(9);
+    expect(markup.match(/class="squad-table__cells squad-table__cells--link"/g)).toHaveLength(9);
+    expect(markup.split('class="squad-table__bench"')[1]!.match(/class="squad-table__row/g)).toHaveLength(2);
+    expect(rowOf(markup, "Kingen")).toContain('href="/player/kingen"');
   });
 
-  test("a slot draws the shirt on its team's tile, the team's bar, its code over the name; the C is on both Captains' tiles under Double Captain, and there is no V", () => {
+  test("a row draws the shirt on its team's tile, the team's bar, its code and the name; the C is by both Captains' names under Double Captain, and there is no V", () => {
     const markup = html(page("Points"));
-    expect(markup).toMatch(/<span class="shirt-tile shirt-tile--slot[^"]* profile__tile"[^>]*><img class="shirt-tile__shirt"[^>]*><\/span><span class="profile__who-line"><i class="team-bar team-bar--wide profile__bar"[^>]*><\/i><span class="profile__code">GEN<\/span> <span class="profile__pname">Kiin/);
-    expect(markup.match(/class="captain-mark captain-mark--tile profile__c"/g)).toHaveLength(2);
-    const captains = markup.split('class="profile__slot"').filter((slot) => slot.includes('profile__c" role="img" aria-label="Captain">C</span>'));
-    expect(captains).toHaveLength(2);
-    expect(captains[0]).toContain('<span class="profile__pname">Ruler');
+    expect(rowOf(markup, "Kiin")).toMatch(/class="shirt-tile shirt-tile--row squad-table__shirt".*class="team-bar team-bar--wide squad-table__bar".*<span class="player-name__team">GEN<\/span>/);
+    expect(markup.match(/class="captain-mark captain-mark--fact" role="img" aria-label="Captain">C</g)).toHaveLength(2);
+    for (const name of ["Ruler", "Keria"]) expect(rowOf(markup, name)).toContain("captain-mark--fact");
     expect(plain(markup)).not.toMatch(/\bV\b/);
   });
 
   test("the Captain's points are after his multiplier, with the sum once beside them: ×1.5, or ×2 under Double Captain", () => {
-    expect(out.match(/ × [\d.]+/g)).toEqual([` × ${DOUBLE_CAPTAIN_MULTIPLIER}`, ` × ${DOUBLE_CAPTAIN_MULTIPLIER}`]);
-    expect(html(page("Points"))).toContain(`<b class="profile__pts num">28</b><span class="profile__sum num">14 × ${DOUBLE_CAPTAIN_MULTIPLIER}</span>`);
+    expect(out.match(/ × /g)).toHaveLength(2);
+    expect(html(page("Points"))).toContain(`<span class="squad-table__sum">14 × ${DOUBLE_CAPTAIN_MULTIPLIER}</span><span class="num">28</span>`);
     const plainWeek = text(page("Points", withWeek3((week) => ({ ...week, buff: undefined }))));
     expect(plainWeek).toContain(`14 × ${CAPTAIN_MULTIPLIER}`);
   });
-  test("a series is read from the player's side with the other side's crest; a result is plain words, never green or red", () => {
-    const markup = html(page("Points"));
-    expect(markup).toMatch(/<span class="profile__opp-day">Wed<\/span> <span class="profile__opp-v">v<\/span> <span class="profile__opp-crest"><img class="crest"[^>]*alt="KT crest"[^>]*><\/span><b>KT<\/b> <span class="profile__opp-result num">W 2–0<\/span>/);
-    expect(markup).not.toMatch(/profile__opp[^>]*(rank-up|rank-down|rise|fall)/);
-  });
 
-  test("two series on one line have the dot between them in the page's words, a bench player's and a starter's alike", () => {
-    expect(out).toContain("Wed v GEN L 0–2 · Fri v BFX W 2–1");
-    expect(plain(html(page("Points")))).toContain("Wed v KT W 2–0 · Sat v HLE W 2–1");
-    expect(html(page("Points"))).toContain('</span><span class="profile__opp-dot"> · </span><span class="profile__opp-line">');
+  test("a series is read from the player's side: its day, the other side, how it ended in plain words, never green or red; one still being played says Live", () => {
+    const markup = html(page("Points"));
+    expect(plain(rowOf(markup, "Kiin"))).toContain("Wed v KT W 2–0 · Sat v HLE W 2–1");
+    expect(rowOf(markup, "Keria")).toContain('<span class="num">1–0</span><span class="live-mark live-mark--bare">Live</span>');
+    expect(markup.split('class="squad-table ')[1]!.split("</section>")[0]).not.toMatch(/rank-up|rank-down|rise|fall/);
   });
 
   test("a bench pick is drawn in the role it carries: a benched coach opens the coach card, and one with no role is an error", () => {
     const benched = (plays: "coach" | undefined) =>
       withWeek3((week) => ({ ...week, team: week.team?.map((pick) => (pick.slot === "bench1" ? { ...pick, plays } : pick)) }));
     const markup = html(page("Points", benched("coach")));
-    expect(markup).toContain('<a class="profile__sub" href="/coach/bdd"');
+    expect(rowOf(markup, "Bdd")).toContain('href="/coach/bdd"');
     expect(plain(markup)).toContain("1 · Coach");
-    expect(() => html(page("Points", benched(undefined)))).toThrow("Bdd is on the bench with no role");
+    expect(() => html(page("Points", benched(undefined)))).toThrow("Bdd is on bench1 with no role");
   });
 
   test("a bench player with no games reads Didn't play, and a dash said as No points", () => {
-    expect(html(page("Points"))).toMatch(/Didn(&#x27;|')t play<\/span><\/span><span class="profile__pts profile__pts--none" role="img" aria-label="No points">—<\/span>/);
+    expect(rowOf(html(page("Points")), "Bdd")).toMatch(/Didn(&#x27;|')t play<\/span><span class="squad-table__end num"><span role="img" aria-label="No points">—<\/span>/);
   });
 
   test("the bench's points are quiet unless the week's buff made the bench count, by the buff's effect in the season's data", () => {
     expect(buffEffect("Double Captain")).toBe("doubleCaptain");
     // None of the season's buffs makes it count: Bench Boost was dropped (spec/06), its effect kept unused.
-    for (const buff of ["Remake", "Double Captain", undefined] as const) expect(html(page("Points", withWeek3((week) => ({ ...week, buff }))))).toContain('class="profile__bench"');
+    for (const buff of ["Remake", "Double Captain", undefined] as const) expect(html(page("Points", withWeek3((week) => ({ ...week, buff }))))).toContain('<span class="num profile__off">9</span>');
   });
 
   test("the Captain's multiplier is scoring's: the season's Double Captain multiplier under that effect, the Captain's under any other buff or none", () => {

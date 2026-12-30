@@ -83,8 +83,8 @@ export const keyFor = (key: string, name: string) => `${key} ${name}`;
 /** The two ways a squad is drawn: the Rift view first. */
 export const VIEWS = ["Rift view", "Card view"] as const;
 
-/** The second view's key beside `Rift view` on Pick Team and Points: the starters as a row of slots. */
-export const SLOTS_VIEW = "Slots view";
+/** The second view's key beside `Rift view` on Pick Team and Points: the nine a row each. */
+export const LIST_VIEW = "List view";
 
 /** `Bench 1`: a bench place's name, where it is empty. */
 export const benchName = (order: number) => `${HEADS.bench} ${order}`;
@@ -102,3 +102,6 @@ export const SECOND_CAPTAIN = "2nd Captain";
 
 /** The second Captain on a starter's card while Double Captain is on: `2nd Captain` as his state, `Make 2nd Captain` the key on the rest. */
 export const secondCaptainKey = (on: boolean) => (on ? SECOND_CAPTAIN : `Make ${SECOND_CAPTAIN}`);
+
+/** The choice of weeks the opponents show: `Week 4`, or `Next 3 weeks`. */
+export const FIXTURES_WORDS = { name: "Fixtures", next: (weeks: number) => `Next ${weeks} weeks` } as const;

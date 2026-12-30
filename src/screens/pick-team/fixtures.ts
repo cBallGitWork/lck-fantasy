@@ -147,7 +147,7 @@ export const SAVED_TEAM: PickTeam = {
 export const PICK_TEAM_STATES: Record<"pick" | "slots" | "swap", PickState> = {
   /** Rift view, as a first visit opens: Faker tapped (Bdd lit to swap with him), no changes. */
   pick: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "rift", selected: "faker" },
-  /** 1440.png: Slots view, Faker tapped (Bdd framed to swap with him), no changes. */
+  /** 1440-list.png: List view, Faker tapped (Bdd framed to swap with him), no changes. */
   slots: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "slots", selected: "faker" },
   /** Mid-swap in Rift view: Siwoo, the Flex, tapped (Zeus and both bench players lit), Double Captain on and unsaved, its second C landed on Ruler. */
   swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "doubleCaptain", secondCaptain: "ruler" }, landed: "ruler", view: "rift", selected: "siwoo" },

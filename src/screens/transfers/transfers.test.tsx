@@ -57,18 +57,18 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
     expect(between(page, "transfers__money", "transfers__squad")).not.toMatch(/rise|fall|transfers__over/);
   });
 
-  test("the seven starters by slot, then the bench's two in order; under the columns' heads, in the player list's order: each its role, team and name, price, season points, the week's series by day, and ×", () => {
+  test("the seven starters by slot, then the bench's two in order; under the columns' heads, in the player list's order: each its role, team and name, the week's series by day, price, season points, and ×", () => {
     expectInOrder(out, [
-      "PricePointsFixtures",
-      "TopHLE Zeus₩14.0m44 ptsWed DKSat NS",
+      "Week 4PricePoints",
+      "TopHLE ZeusWed v DK · Sat v NS₩14.0m44 pts",
       "JungleGEN Canyon",
       "MidT1 Faker",
       "BotGEN Ruler",
       "SupportHLE Delight",
-      "Flex · TopNS KingenBuying for Siwoo₩6.5m24 ptsThu DNSSat HLE",
+      "Flex · TopNS KingenBuying for SiwooThu v DNS · Sat v HLE₩6.5m24 pts",
       "CoachT1 kkOma",
       "Bench",
-      "1 · MidKT Bdd₩5.0m22 ptsWed T1Fri DK",
+      "1 · MidKT BddWed v T1 · Fri v DK₩5.0m22 pts",
       "2 · JungleKT Cuzz",
       "Players",
     ]);
@@ -83,14 +83,14 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, owned, both opponents and +; no form (Craig, 27 Dec 2026)", () => {
-    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerPricePointsOwnedWeek 4", "Top", "KT PerfecT ₩7.0m 27 pts 3% owned v T1, DK", "Jungle", "Mid", "GEN Chovy"]);
+    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerWeek 4PricePointsOwned", "Top", "KT PerfecT ₩7.0m 27 pts 3% owned Wed v T1 · Fri v DK", "Jungle", "Mid", "GEN Chovy"]);
     expect(page).toContain('placeholder="Search a player"');
   });
 
   test("your own players are left out of the list, and nothing there carries a price arrow", () => {
     expect(page).not.toContain('aria-label="Buy Kingen"');
     expect(page).not.toContain('aria-label="Buy Zeus"');
-    expect(between(page, '"player-table"', "transfers__under")).not.toMatch(/class="(rise|fall)"/);
+    expect(between(page, 'class="player-table ', "transfers__under")).not.toMatch(/class="(rise|fall)"/);
   });
 
   test("no card is open before a tap; the player just bought, tapped, has his price and its last move with nothing paid yet, his owned and next 3, the week after's past a dot", () => {
@@ -128,7 +128,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
     expect(page.match(/squad-table__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a Top"');
     expect(page).toContain('aria-label="Put back Siwoo"');
-    expectInOrder(out, ["Replacing", "DK Siwoo₩11.5m27 pts 12% owned", "Put back", "All roles"]);
+    expectInOrder(out, ["Replacing", "DK SiwooNot starting Wed₩11.5m27 pts 12% owned", "Put back", "All roles"]);
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Top</);
     expect(page).not.toContain('aria-label="Buy Chovy"');
   });
@@ -151,7 +151,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
     const poor = html(<TransfersPage {...TRANSFERS_PICTURE} rules={{ ...TRANSFERS_PICTURE.rules, bank: mToWon(-5.2) }} initialPlan={SOLD_PLAN} />);
     expect(poor).toMatch(/Kingen(?:(?!<\/li>).)*warning--figure(?:(?!<\/li>).)*₩6\.5m/s);
     expect(poor).not.toMatch(/DuDu(?:(?!<\/li>).)*warning--figure/s);
-    expect(html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={EMPTY_PLAN} />)).not.toContain('class="warning');
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={EMPTY_PLAN} />)).not.toMatch(/class="warning[ "]/);
   });
 
   test("his row is framed as the one being filled; no other is, and no card is open", () => {

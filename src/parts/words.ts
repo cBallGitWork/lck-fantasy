@@ -1,6 +1,7 @@
 // The shared parts' words, named once. Every word a player reads in a part lives here; a figure's
 // format (`2–1`, `Bo3`, `G2`) stays in text/figures.ts.
 
+import { pointsOf } from "./text/figures";
 import type { Tier, TierName } from "../../convex/leagues/tiers";
 import { KOREAN, REGION, SEASON_DATA } from "../../shared/region";
 import {
@@ -230,15 +231,22 @@ export const PHOTO_CREDIT = "Photo: LCK";
 /** The state tags' words. */
 export const TAG_WORD = { live: "Live", final: "Final", notFinal: "Not final" } as const;
 
+/** What the number by an opponent is, for a reader (spec/12, Fixture difficulty). */
+export const DIFFICULTY = "difficulty";
+
 /** The hovers' lines that are words alone (spec/12, Words); C's and the buffs' are read from the competition. */
 export const HINTS = {
   killer: "Top scorer you don't own",
   flex: "Any role",
   tier: "Overall rank as a LoL tier",
+  difficulty: "Difficulty: 1 easy, 5 hard",
 } as const;
 
 /** C's hover, the multiplier from the competition's data: `Scores ×1.5 this week`. */
 export const captainHint = (multiplier: number) => `Scores ×${multiplier} this week`;
+
+/** A Captain's points before his multiplier, and it: `17 × 1.5`. */
+export const captainSum = (own: number, times: number) => `${pointsOf(own)} × ${times}`;
 
 /** A move's way in words, as a screen reader says it: `up`, `down`. */
 export const moveWay = (up: boolean) => (up ? "up" : "down");

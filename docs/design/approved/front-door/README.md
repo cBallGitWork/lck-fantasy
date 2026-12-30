@@ -12,6 +12,8 @@ The signed-out pick-a-team page. Reached from `Pick your squad` on the [landing 
 
 **Changed by Craig, 28 Dec 2026**, "Yes", to building the squad as a list after seeing it drawn beside the row: on a desk the squad is Transfers' list, one part on both pages, and so is the empty squad between the splits. A phone keeps its rows. Four reviewers, an FPL player and an LCK fan among them, all chose the list. Rules 1, 6, 7, 8 and 9 are changed with it.
 
+**Changed by Craig, 30 Dec 2026**, "Build it as pictured": one row of players on every page. The squad and the list are Transfers' two sides, changed with it: the week before the price, who a player faces by day, `Not starting` by his name, and `Fixtures` with the next three weeks ([../transfers/](../transfers/README.md), 25 and 26). Rules 6, 7, 10 and 11 are changed with it. A rule or a picture that says otherwise gives way to it.
+
 History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewers and Craig's five calls of 16 Nov; on 30 Nov 2026 he had the favourite team asked first, which this picture draws.
 
 ## Files
@@ -24,6 +26,8 @@ History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewer
 | `1440-first.png`, `1440-first-lec.png`, `page.html?s=first` | The first visit: Your team asked, `0 / 9`, the whole budget, every slot empty, the list on All roles, `9 to pick` |
 | `390-first.png`, `390-first-lec.png` | The first visit on a phone |
 | `1440-list.png`, `1440-list-first.png`, `1280-list.png`, `390-list.png` | The built page, squad and players both as lists: part-way at 1440 with the Jungle in play, the first visit, all nine picked on a laptop, and the player list on a phone |
+| `1440-rows.png`, `390-rows.png` | The shared row, 30 Dec 2026, part-way |
+| `1440-ahead.png` | `Fixtures` on the next three weeks, both sides |
 
 ## Drawn before the reskin
 
@@ -48,12 +52,12 @@ Their facts hold; their look and layout are this picture's when the state is bui
 3. **The head**: `Pick your squad` and the competition's week; at the right, on the region's backdrop, the deadline's day and time and the countdown.
 4. **The money**, a row of big figures: Picked (`4 / 9`), Bank, and Team cap (Craig, 16 Nov 2026): the most from one team against the cap, with that team's bar, crest and code; `0 / 2` with no team before the first pick. The coach counts (spec/01).
 5. **Reset sits beside Auto-fill** at the end of that row, both outlined, Reset from the first pick (Craig, 16 Nov 2026).
-6. **The squad is a list** on its band (`Week 4 lineup`), a row 44 high each: the seven in role order, then the bench's two under a `Bench` strip. The band has the columns' heads, Price, Points and Fixtures, in the player list's order (Craig, 28 Dec 2026). On a phone it is Home's rows. The bench is places `1` and `2` (Craig, 16 Nov 2026: Flex plus a Bench of 1 and 2, as Pick Team).
-7. **A picked row** is Transfers' ([../transfers/](../transfers/), 2): the role icon and role (`Flex · Mid`; the bench `1 · Top`); the shirt on his team's colour; the team's bar and code; his name; price; season points; both of the week's series, each its day, crest and code; and `×` on a quiet key. Where the squad is narrow the series lose their days. A tap on the row does nothing.
+6. **The squad is a list** on its band (`Week 4 lineup`), a row 44 high each: the seven in role order, then the bench's two under a `Bench` strip. The band has the columns' heads, the week, Price and Points, in the player list's order (Craig, 28 Dec 2026). On a phone it is Home's rows. The bench is places `1` and `2` (Craig, 16 Nov 2026: Flex plus a Bench of 1 and 2, as Pick Team).
+7. **A picked row** is Transfers' ([../transfers/](../transfers/), 2): the role icon and role (`Flex · Mid`; the bench `1 · Top`); the shirt on his team's colour; the team's bar and code; his name and his news; the week's series, a line each, `Wed v DK`; price; season points; and `×` on a quiet key. A tap on the row does nothing.
 8. **An empty row** is one key: the role icon and role (`Bench 1` with no icon), `+` on the dashed place the shirt goes, then `Any role` for the Flex and the bench. A row is one height, picked or empty.
 9. **The row in play** is framed, the frame inside its own width, and the list shows its role; in a window with one column the page goes down to the list. Nothing else on the page is framed.
-10. **The player list** is Transfers' ([../transfers/](../transfers/), 9 to 11): `Players` on a band; the search and Team; the roles in words (All roles, the five roles, Coach), the chosen one underlined; then a table whose heads, Price, Points and Owned, each sort it (no Form: Craig, 27 Dec 2026).
-11. **A row**: his shirt where the list is wide enough, the team's bar and code, the name, then a column each for price, points, owned and both of the week's opponents (`v BRO, T1`); `+` on a quiet key. On All roles the rows stand by role, its icon and name over them. No row is greyed, a full team's players included.
+10. **The player list** is Transfers' ([../transfers/](../transfers/), 9 to 11): `Players` on a band; the search, `Fixtures` and Team; the roles in words (All roles, the five roles, Coach), the chosen one underlined; then a table whose heads, Price, Points and Owned, each sort it (no Form: Craig, 27 Dec 2026).
+11. **A row**: his shirt where the list is wide enough, the team's bar and code, the name and his news, then a column each for the week's opponents by day, price, points and owned; `+` on a quiet key. On All roles the rows stand by role, its icon and name over them. No row is greyed, a full team's players included.
 12. **Save team**, the page's one filled key, stands beside Auto-fill at the end of the money row, off until all nine are picked; over the budget or the cap, the reason stands before it. The pictures have it in a bar at the foot of the window, which Craig couldn't find on a big one (26 Dec 2026: "way out of view"); only a phone keeps that bar, with how many are left (`5 to pick`).
 13. **The first visit**: `Your team` first in the left column, one filled strip of the region's ten crests with their codes, none chosen. `0 / 9`, the whole budget, `0 / 2`; every slot dashed; Auto-fill alone; the list on All roles, ten rows.
 14. **The foot**: Riot's notice at the left; Help, Privacy, Terms at the right.

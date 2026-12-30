@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import { GoLink, type SlotSeries } from "../../parts";
 import { cardGo } from "../../paths";
-import { listed, PlayerTable, type ListFacts, type ListFilters } from "../../rift";
+import { listed, PlayerTable, type ListFacts, type ListFilters, type WeeksAhead } from "../../rift";
 import { pageId } from "../../server/week";
 import { listKey, pickOf, type GuestPlayer } from "./pick";
 import { WORDS } from "./words";
@@ -14,6 +15,8 @@ export const factsOf = (player: GuestPlayer): ListFacts => ({ ...player, key: li
  */
 export function PlayerList({
   week,
+  ahead,
+  tool,
   players,
   series,
   teams,
@@ -25,6 +28,8 @@ export function PlayerList({
 }: {
   /** `Week 4`: the head of the week's opponents. */
   week: string;
+  ahead?: WeeksAhead;
+  tool?: ReactNode;
   players: GuestPlayer[];
   series: Record<string, readonly SlotSeries[]>;
   teams: string[];
@@ -41,6 +46,8 @@ export function PlayerList({
       id="pick-team-signed-out-players"
       title={WORDS.players}
       week={week}
+      ahead={ahead}
+      tool={tool}
       rows={listed(players, filters, factsOf)}
       factsOf={factsOf}
       series={series}

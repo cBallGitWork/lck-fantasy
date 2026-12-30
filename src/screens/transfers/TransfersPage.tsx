@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, ArrowLink, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, usePhone, useWrapped, type DeadlineAt, type SaveOutcome, type TransferBuff } from "../../parts";
 import { PATHS } from "../../paths";
-import { isBench, ROLE_NAME, type SquadSlot } from "../../rift";
+import { FixturesKey, isBench, ROLE_NAME, type SquadSlot, type WeeksAhead } from "../../rift";
 import { Buffs } from "./Buffs";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
@@ -50,6 +50,10 @@ export interface TransfersPageProps {
   confirms: Confirm[];
   /** Each team's opponents this week. */
   fixtures: Record<string, Fixture[]>;
+  /** The next weeks past this one, and how hard each opponent is, 1 to 5: the list shows them beside this week's. */
+  ahead?: WeeksAhead;
+  /** Opens on the next weeks. */
+  aheadOpen?: boolean;
   /** The teams the Team filter offers. */
   teams: string[];
   /** Each person's card figures, by id. */
@@ -100,6 +104,9 @@ function bringIn(id: string) {
 export function TransfersPage(props: TransfersPageProps) {
   const { squad, rules, fixtures } = props;
   const announce = useAnnounce();
+  const [looksAhead, setLooksAhead] = useState(props.aheadOpen ?? false);
+  const ahead = looksAhead ? props.ahead : undefined;
+  const fixturesKey = props.ahead && <FixturesKey week={props.week} ahead={props.ahead} open={looksAhead} onOpen={setLooksAhead} />;
   const deadline = useDeadline(props.deadline, props.nextDeadline, props.now);
   /**
    * Each plan is kept for the deadline it was made before: one made before a deadline that has since
@@ -303,6 +310,9 @@ export function TransfersPage(props: TransfersPageProps) {
             )}
           </div>
           <Squad
+            week={props.week}
+            ahead={ahead}
+            tool={fixturesKey}
             {...squadProps}
             title={`${props.week} lineup`}
             after={
@@ -315,6 +325,8 @@ export function TransfersPage(props: TransfersPageProps) {
         <SideOver open={choosing} label={WORDS.players} onClose={close} className="transfers__side">
           <PlayerList
             {...props}
+            ahead={ahead}
+            tool={fixturesKey}
             plan={plan}
             filters={filters}
             warned={warning}

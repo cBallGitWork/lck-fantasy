@@ -32,25 +32,25 @@ test("on a phone the band and the bench's name run past the page's own sides, wh
   expect(cssRule(phone, ".slot-row__slots,\n  .slot-bench")).toContain("display: block;");
 });
 
-// Transfers' and Pick your squad's are the list beside their players on a desk (Craig, 26 and 28 Dec 2026).
-test.each(["/?state=idle", "/pick-team?state=slots"])("%s draws its lineup with the shared row", async (path) => {
-  const out = await htmlAt(path);
+// The squad is a list on a desk on every page but Home (Craig, 26, 28 and 30 Dec 2026).
+test("Home draws its lineup with the shared row", async () => {
+  const out = await htmlAt("/?state=idle");
   expect(out.match(/class="slot-row[ "]/g)).toHaveLength(1);
   const row = out.slice(out.indexOf('class="slot-row__slots"'));
   expect(row.indexOf("starter-slot")).toBeGreaterThan(-1);
 });
 
-test.each(["/transfers", "/create-team"])("%s draws its squad with the shared list", async (path) => {
+test.each(["/transfers", "/create-team", "/pick-team?state=slots", "/manager/minji"])("%s draws its squad with the shared list", async (path) => {
   const out = await htmlAt(path);
   expect(out.match(/class="squad-table[ "]/g)).toHaveLength(1);
   expect(out.match(/class="squad-table__row/g)).toHaveLength(9);
   expect(out).not.toContain('class="slot-row');
 });
 
-test("no page lays out a row of slots of its own but the profile, whose slots are links (Help's is a drawing of the places)", () => {
+test("no page lays out a row of slots of its own (Help's is a drawing of the places)", () => {
   const screens = join(import.meta.dirname, "../../screens");
   const own = readdirSync(screens, { recursive: true, encoding: "utf8" })
     .filter((path) => path.endsWith(".css"))
     .filter((path) => /__slots\b/.test(readFileSync(join(screens, path), "utf8")));
-  expect(own.sort()).toEqual([join("help", "help.css"), join("profile", "profile.css")]);
+  expect(own.sort()).toEqual([join("help", "help.css")]);
 });

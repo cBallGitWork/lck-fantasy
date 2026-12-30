@@ -1,0 +1,16 @@
+.phone-weeks {
+  padding: var(--s-2) 0;
+}
+.phone-weeks:empty {
+  display: none;
+}
+.phone-weeks__heads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  min-height: var(--m-row);
+  padding-left: calc(var(--m-slot-tile-short-phone) + var(--m-slot-icon-short) + var(--s-2));
+  background: var(--strip);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+}

@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
+import { AHEAD } from "../../fixtures/ahead";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
 import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, useZone, tabStorage, weekName, type SaveOutcome } from "../../parts";
@@ -27,8 +28,9 @@ import { pickingOpens, SAVE_NOT_LIVE, SHUT_LINE, WORDS } from "./words";
 export { SignedOutPage } from "./SignedOutWindow";
 
 /** The pictures' states, each opened by `?state=` in dev: a squad part-picked, and the page between the splits. */
-const DEV: Record<string, { squad?: typeof PART_SQUAD; newTeam?: true; between?: Pick<FrontDoorBreakProps, "over" | "next"> }> = {
+const DEV: Record<string, { squad?: typeof PART_SQUAD; aheadOpen?: true; newTeam?: true; between?: Pick<FrontDoorBreakProps, "over" | "next"> }> = {
   part: { squad: PART_SQUAD },
+  "part-ahead": { squad: PART_SQUAD, aheadOpen: true },
   break: { between: { over: SPLIT_OVER, next: NEXT_SPLIT } },
   "new-team": { newTeam: true },
   "break-no-dates": { between: { over: SPLIT_OVER, next: null } },
@@ -37,10 +39,12 @@ const DEV: Record<string, { squad?: typeof PART_SQUAD; newTeam?: true; between?:
 /** What both front doors share: the visitor's country, the kept squad and favourite team, each kept again as it changes, and
  *  who a card's Buy came back for. */
 function useGuest() {
-  const dev = useDevState(DEV)?.squad;
+  const state = useDevState(DEV);
+  const dev = state?.squad;
   // A card's Buy, opened from this page's list, comes back here for him (#1203).
   const buying = useRouterState({ select: (s): unknown => (s.location.search as Record<string, unknown>)[BUY_SEARCH] });
   return {
+    ...(state?.aheadOpen && { aheadOpen: true }),
     ...(typeof buying === "string" && { buying }),
     // The part-picked picture has the Jungle's slot in play.
     ...(dev && { initialInPlay: "jng" as const }),
@@ -190,6 +194,7 @@ export const MADE_UP: Omit<FrontDoorProps, "countries" | "country" | "initialSqu
   players: PLAYERS,
   rules: RULES,
   series: SERIES,
+  ahead: AHEAD,
   teams: TEAMS,
   favouriteTeams: MADE_UP_TEAMS,
   nameMax: NAME_MAX,

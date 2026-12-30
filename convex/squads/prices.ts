@@ -230,7 +230,9 @@ export function firstPrices(
   const ceiling = ceilingOf(players, settings);
   if (settings.gap === undefined) for (const r of players) won.set(r.pick.key, Math.min(won.get(r.pick.key)!, ceiling));
   else spaceStars(players, won, settings, settings.gap.high);
-  for (const role of new Set(priced.map((r) => r.pick.role))) spaceStarters(priced.filter((r) => r.pick.role === role), won, settings, settings.gap?.low ?? ceiling);
+  // Coaches are spaced under their own top (The formula, 7), players under theirs.
+  const topOf = (role: Role) => (role === "coach" ? Math.min(settings.coachTop, settings.gap?.low ?? Infinity) : (settings.gap?.low ?? ceiling));
+  for (const role of new Set(priced.map((r) => r.pick.role))) spaceStarters(priced.filter((r) => r.pick.role === role), won, settings, topOf(role));
 
   const prices = rows.map((r) => ({
     key: r.pick.key,

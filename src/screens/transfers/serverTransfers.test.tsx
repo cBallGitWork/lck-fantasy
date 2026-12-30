@@ -77,12 +77,12 @@ describe("the page", () => {
     expect(out).not.toMatch(/\d%|kkOma/);
   });
 
-  test("who each player plays shows in his row by day, and in the list, a dash where his team has none", async () => {
+  test("who each player plays shows by day, the same in his row and in the list, a dash where his team has none", async () => {
     const out = await page();
-    expect(out).toMatch(/T1 Faker₩[\d.]+m\d+ pts\w{3} KT\w{3} HLE/);
-    expect(out).toMatch(/DK Siwoo₩[\d.]+m(\d+|—) pts(?!\w{3} [A-Z])/);
+    expect(out).toMatch(/T1 Faker\w{3} v KT · \w{3} v HLE₩[\d.]+m\d+ pts/);
+    expect(out).toMatch(/DK Siwoo—₩[\d.]+m(\d+|—) pts/);
     const list = out.slice(out.indexOf("SortPoints"));
-    expect(list).toMatch(/NS Kingen ₩6\.5m — — v BFX/);
+    expect(list).toMatch(/NS Kingen ₩6\.5m — — \w{3} v BFX/);
     expect(list).toMatch(/DK ShowMaker ₩20\.0m — — —/);
   });
 
@@ -158,6 +158,20 @@ describe("the server's week as the page's", () => {
       { out: { id: "bdd", name: "Bidi", team: "KT" }, in: { id: "faker", name: "Faker", team: "T1" } },
     ]);
     expect(read(withTransfers({ unlimited: true, confirms })).confirms.map((c) => c.hit)).toEqual([0, 0]);
+  });
+
+  test("Flol's fix at the deadline is a Confirmed row of `Flol:` moves at no cost, with no Undo and out of the week's count (spec/03)", () => {
+    const flol = { at: Date.parse("2027-01-18T10:00:00Z"), transfers: [{ out: faker, in: bdd }] };
+    const shown = read(withTransfers({ confirms: [{ confirm: 1, ...made("2027-01-19T21:10:00Z", [siwoo, kingen]) }], flol }));
+    expect(shown.confirms.map((c) => [c.id, c.hit, c.flol])).toEqual([["1", 0, undefined], ["flol", 0, true]]);
+    const listed = (confirms: typeof shown.confirms) => text(<Confirmed confirms={confirms} hitPoints={6} open onOpen={() => {}} onUndo={() => {}} />);
+    const out = listed(shown.confirms);
+    expectInOrder(out, ["Confirmed 1 transfer · No cost", "Kingen", "Undo", `${WORDS.byFlol}T1 Faker→KT Bidi`, "No cost"]);
+    expect(out.match(/Undo/g)).toHaveLength(1);
+    // Flol's alone: nothing of the manager's to undo or count.
+    const alone = listed(read(withTransfers({ flol })).confirms);
+    expect(alone).toContain("Confirmed 0 transfers · No cost");
+    expect(alone).not.toContain("Undo");
   });
 
   test("a player with no figures yet comes after those with some, whatever the sort", () => {

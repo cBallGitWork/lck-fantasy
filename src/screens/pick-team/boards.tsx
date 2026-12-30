@@ -5,7 +5,7 @@ import { captainMultiplier, fixtureLine, isCaptain, slotState, type ViewProps } 
 import { BenchSlots } from "./slots";
 import { WORDS } from "./words";
 
-/** The bench on its band, a row a player: his order, shirt, role, name and the week's opponents (What binds 23); on a phone Slots view's rows. */
+/** The bench on its band, a row a player: his order, shirt, role, name and the week's opponents (What binds 23); on a phone List view's rows. */
 function RiftBench(props: ViewProps) {
   const { data, state, dispatch } = props;
   const stateOf = slotState(props);

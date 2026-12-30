@@ -98,7 +98,7 @@ export { inertOutside, returnTo, type InertNode } from "./frame/pageFocus";
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
-export { usePhone, useWrapped } from "./util/usePhone";
+export { usePhone, useSnug, useWrapped } from "./util/usePhone";
 export { useOnline, watchServer } from "./util/online";
 export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
@@ -132,7 +132,7 @@ export {
   BUFF_KEYS,
   buffOn,
   squadBack,
-  captainHint,
+  captainHint, captainSum,
   CARD_EMPTY_TAB,
   COACH_LINES,
   COACH_SERIES_LINES,
@@ -186,6 +186,7 @@ export { CaptainMark, CaptainState } from "./display/CaptainMark";
 export { FigureRow } from "./display/FigureRow";
 export { ListRow } from "./display/ListRow";
 export { NewsStrip, type PlayerNews } from "./display/NewsStrip";
+export { Difficulty, Opponents, RatedWeek, type OpponentSeries } from "./display/Opponents";
 export { OverallLine } from "./display/OverallLine";
 export { PlayerName } from "./display/PlayerName";
 export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/SeriesMirror";

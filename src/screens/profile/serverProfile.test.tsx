@@ -100,6 +100,14 @@ describe("the reads as the page's data", () => {
     expect(read({ games: coming }).weeks[0]!.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed", opponent: "GEN" }]);
   });
 
+  test("a series being played has its score so far and is marked live; a finished one isn't", () => {
+    const playing = { ...games, series: games.series.map((one) => ({ ...one, state: "live" as const })) };
+    const of = (read: ProfileReads["games"]) => dataOf({ profile: PROFILE, follow: "follow", shown: 3, week: MY_WEEK, games: read, figures: FIGURES, cheers: undefined, tableOf: (id) => TABLES[id], zone: "Europe/London" }).weeks[0]!.team!.find((one) => one.slot === "mid")!.series[0]!;
+    expect(of(playing)).toMatchObject({ opponent: "HLE", live: true });
+    expect(of(playing).result).toMatch(/^\d–\d$/);
+    expect(of(games)).not.toHaveProperty("live");
+  });
+
   test("a week with no points stored yet has none, nor a total: a dash, never 0", () => {
     const unscored = read({ profile: { ...PROFILE, weeks: [week(3, { final: false, points: null }), week(2)] }, week: undefined });
     expect(unscored.weeks[0]).not.toHaveProperty("points");

@@ -236,6 +236,21 @@ describe("transfers (spec/03)", () => {
     expect(await refusal(confirm(3, [clozer, scout]))).toEqual({ rule: "notOpen", gameweek: 3 });
   });
 
+  test("a confirm buying a player already held, as a kept one sent after another device's, is refused and saves nothing (#1316)", async () => {
+    const { t, entry, confirm, read, bank, pass } = await world();
+    await pass(1);
+    await confirm(2, [hype, scout]);
+    const transfers = () => t.run(async (ctx) => weekTransfers(ctx, (await ctx.db.get(entry))!, 2));
+    const [before, bankBefore, transfersBefore] = [await read(2), await bank(), await transfers()];
+    expect(await refusal(confirm(2, [faker, scout]))).toEqual({
+      rule: "transfers",
+      problems: [{ rule: "pickedTwice", pickId: "Scout" }],
+    });
+    expect(await read(2)).toEqual(before);
+    expect(await bank()).toBe(bankBefore);
+    expect(await transfers()).toEqual(transfersBefore);
+  });
+
   test("a pick's team and role are his roster's, never the call's (spec/01-squad-and-slots.md:54)", async () => {
     const { confirm, read, lineup } = await world();
     // Faker sent as Gen.G's would slip past the cap of 2 from T1, with Oner and Keria in.

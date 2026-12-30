@@ -39,7 +39,7 @@ export const WEEK: ServerWeek = {
   bank: 500_000,
   sells: NINE.map((pick) => ({ ...pick, won: 9_000_000, paid: 7_500_000 })),
   rules: { squad: SEASON_DATA.settings.squad, raise: 0 },
-  transfers: { opensAt: null, opensSplit: false, unlimited: false, freeLeft: 1, hitPoints: 6, hits: 0, hit: 0, confirms: [] },
+  transfers: { opensAt: null, opensSplit: false, unlimited: false, freeLeft: 1, hitPoints: 6, hits: 0, hit: 0, confirms: [], flol: null },
 };
 const series = (id: string, teams: WeekSeries["teams"], hoursAfterDeadline: number): WeekSeries => ({ id, teams, startsAt: DEADLINE + hoursAfterDeadline * MS_PER_HOUR, over: false, games: [] });
 /** Week 4's series out of order: T1 play twice, KT, HLE and NS once, GEN against a side not known yet, and DK not at all. */

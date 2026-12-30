@@ -3,6 +3,7 @@
 // so the page's every control is tested without a browser. The rules themselves are built in
 // convex/squads/; this is only what the page shows while the manager is still choosing.
 
+import type { PlayerNews } from "../../parts";
 import { teamFull } from "../../parts";
 import { roleShort, roleShortfall, SQUAD_SLOTS, type Mark, type PersonRole, type RoleKey, type SquadSlot } from "../../rift";
 import { added, removed, restored, WORDS } from "./words";
@@ -29,6 +30,8 @@ export interface ListPlayer {
   role: PersonRole;
   priceWon: number;
   stats: PlayerFigures | null;
+  /** An admin's flag on him, `Not starting` `Wed`, while it stands (spec/12, News). */
+  news?: PlayerNews;
   /** An LEC player's country, for his flag (spec/16, Flags). */
   nationality?: string;
 }
@@ -138,10 +141,30 @@ function refusal(squad: SquadPlayer[], plan: Plan, slot: SquadSlot, player: List
   return short.first && short.total > stillOpen ? roleShort(short.first, rules.minPerRole[short.first]) : undefined;
 }
 
+/**
+ * The role an empty slot has to be filled with, or none where any player will do: the coach's a coach; any other the role
+ * the rest of the nine leave under its minimum, past what the other empty slots can still fill (spec/03, Roles in a
+ * transfer). Zeus sold with Siwoo in the Flex needs no Top. Where more than one role is short, his own comes first.
+ */
+export function roleNeeded(squad: SquadPlayer[], plan: Plan, slot: SquadSlot, minPerRole: TransferRules["minPerRole"]): PersonRole | undefined {
+  if (slot === "coach") return "coach";
+  const held = SQUAD_SLOTS.filter((s) => s !== slot).map((s) => inSlot(squad, plan, s)?.role);
+  const short = roleShortfall(held, minPerRole);
+  if (short.total <= emptyList(plan).filter((s) => s !== slot && s !== "coach").length) return undefined;
+  const own = outOf(squad, slot).role;
+  return own !== "coach" && held.filter((role) => role === own).length < minPerRole[own] ? own : short.first;
+}
+
 /** An empty slot's ↺: its sold player back, refused as a buy is, with why. With nobody bought he always can be: the squad is then only as it was. */
 export function restore(squad: SquadPlayer[], plan: Plan, slot: SquadSlot, rules: TransferRules): Step {
   const why = transfersMade(squad, plan) > 0 ? refusal(squad, plan, slot, outOf(squad, slot), rules) : undefined;
   return why ? { plan, toast: why, refused: true } : backIn(squad, plan, slot);
+}
+
+/** A whole swap undone in one step: who came in goes out and who left is back. The slot being filled stays the one being filled. */
+export function undoSwap(squad: SquadPlayer[], plan: Plan, slot: SquadSlot, rules: TransferRules): Step {
+  const step = restore(squad, { ...plan, sold: { ...plan.sold, [slot]: null } }, slot, rules);
+  return step.refused ? { ...step, plan } : step;
 }
 
 /** No empty slot he fits: sell a player, or the coach, first (spec/12, Before anyone is sold). */

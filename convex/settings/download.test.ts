@@ -26,6 +26,7 @@ describe("Download my data (spec/12, Settings, Your data)", () => {
       await ctx.db.insert("picks", { entry: craig, gameweek: 1, slot: "bench", benchOrder: 1, ...DORAN, captain: false, buyPrice: 7 });
       await ctx.db.insert("buffPlays", { entry: craig, gameweek: 1, buff: "Baron" });
       await ctx.db.insert("transfers", { entry: craig, gameweek: 2, confirm: 1, out: DORAN, in: ZEUS, outPrice: 7, inPrice: 9, outBuyPrice: 7 });
+      await ctx.db.insert("capFixes", { entry: craig, gameweek: 3, out: ZEUS, in: DORAN, outPrice: 9, inPrice: 7, outBuyPrice: 9 });
       await ctx.db.insert("follows", { follower: mine.manager, followed: theirs.manager, accepted: true });
       await ctx.db.insert("follows", { follower: theirs.manager, followed: mine.manager, accepted: false });
     });
@@ -53,7 +54,10 @@ describe("Download my data (spec/12, Settings, Your data)", () => {
         buffs: ["Baron"],
       },
     ]);
-    expect(data.transfers).toEqual([{ ...lck, gameweek: 2, confirm: 1, out: DORAN, in: ZEUS, outPrice: 7, inPrice: 9 }]);
+    expect(data.transfers).toEqual([
+      { ...lck, gameweek: 2, confirm: 1, out: DORAN, in: ZEUS, outPrice: 7, inPrice: 9 },
+      { ...lck, gameweek: 3, out: ZEUS, in: DORAN, outPrice: 9, inPrice: 7, flol: true },
+    ]);
     expect(data.leagues).toContainEqual({ ...lck, kind: "private", name: "Pub League", code, startGameweek: expect.any(Number), made: true });
     expect(data.leagues).toContainEqual({ ...lck, kind: "country", country: "United Kingdom" });
     expect(data.leagues).toContainEqual({ ...lck, kind: "team", team: "T1" });

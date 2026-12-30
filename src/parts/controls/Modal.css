@@ -23,7 +23,9 @@
   width: var(--m-modal-sheet);
   padding: var(--s-5) var(--s-6) var(--s-6);
 }
+/* Transfers' confirm: two players and their prices to a line. */
 .modal__box--strong {
+  width: calc(var(--m-modal-sheet) + 2 * var(--s-7));
   background:
     linear-gradient(var(--bar), var(--bar)),
     var(--ground) fixed;

@@ -18,8 +18,8 @@ from memory.
 
 ## The look
 
-> One design in two palettes. The LCK: a violet-black ground, white ink, dawn peach only where you
-> act. The LEC: a blue-to-teal ground, navy ink, orange only where you act. A wide display face for
+> One design in two palettes. The LCK: a violet-black ground, white ink, orange only where you
+> act. The LEC: a blue-to-teal ground, navy ink, the same orange where you act. A wide display face for
 > the page's one head figure, its titles and its players' names. A team's colour at full strength:
 > a shirt on a tile of it, a bar of it before a player's name. Square corners, thin rules, no card
 > round a section, and no hangul in the interface.
@@ -87,7 +87,7 @@ this table.
 | `--strip` | pale sky at 14% | navy at 11% | the strip a group inside a section stands on: a day, a week, a table's head, Series' totals |
 | `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
 | `--rule` | pale sky at 28% | navy at 30% | thin rules |
-| `--act` | #FFA584 | #FF5A1F | where you act: the one filled key, the rule under a link |
+| `--act` | #FF5A1F | #FF5A1F | where you act: the one filled key, the rule under a link |
 | `--act-ink` | #1B1730 | #0B1238 | the words on the filled key |
 | `--plate` | #353058 | #0B1238 | the dark plate: the warning's bar, a tile's strip |
 | `--plate-ink`, `--plate-quiet` | #FFFFFF, #DEE1F3 | #FFFFFF, #C9D5EC | words on the plate, and its quieter words |
@@ -114,7 +114,8 @@ Pale sky is #DEE1F3, navy #0B1238.
 - The act colour is spent only where you act. A page has one filled key.
 - Green and red are a rise and a fall and nothing else, in both regions, always on the flat chip so
   they keep their contrast (Craig, 23 Dec 2026). Add, remove, sell and the bank are ink.
-- In the LEC, white is the ground of a rise or fall chip and nothing else.
+- In the LEC, white is the ground of a rise or fall chip, and of a swap waiting on Transfers: who was bought, and
+  the swap's plate in the foot, stand on `--frame` in both regions until confirmed (Craig, 30 Dec 2026).
 - Yellow is the warning's and gold the Captain's. The warning is dark with yellow words, never a
   yellow block: yellow is two LEC teams' colour.
 - A team's colour is used at full strength, never as a wash: a shirt's tile and a player's bar.
@@ -145,10 +146,15 @@ From Home ([approved/home/](approved/home/README.md)):
 - **The lineup** (Craig, 26 Dec 2026), the same on every page: `Week 4 lineup` on a band; the seven in
   one row of equal columns, a rule between two, no gap before Flex and Coach; the team's bar beside its
   code over the name, with no crest of his own; then, straight under, the bench's one strip, its name and
-  its two players. Transfers and Pick your squad, with a player list beside the squad, are a list on a
-  desk, a row a player in the player list's columns (Craig, 26 and 28 Dec 2026). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip, its
+  its two players. Home alone has this row on a desk; every other page has
+  the player row, below (Craig, 26, 28 and 30 Dec 2026). On a phone rows, the shirt first, then the role's icon, and `Bench` on a strip, its
   two the starters' own row with their order by the role, `1 · Mid`, in Rift view too (Craig, 28 Dec 2026). Beside a
   card the slots are smaller, and each page keeps its own facts under the name.
+- **The player row** (Craig, 30 Dec 2026), the same wherever players are listed to pick, set or read a team: role icon
+  and role; the shirt on its team's colour; the team's bar, code and name, his news or the C beside it; the week, a
+  line a series (`Wed v DK W 2–0`), the day in plain weight and the code in bold, no crest; then price, then points. 44 high.
+- **How hard an opponent is** (Craig, 30 Dec 2026): the number 1 to 5 in a small square, its fill growing with
+  it: 1 and 2 bare, 3 the strip's colour, 4 a mid fill of ink, 5 solid ink. Never an outline, never green or red.
 - **The bench row.**
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
   column, edge to edge on a phone, with 28 to 44 of air above it; its count, week or link stands on it.
@@ -236,19 +242,19 @@ The numbers are the ones the pages' notes cite.
     Flol refuses says why as a warning on that player's row (spec/12, Craig, 26 Dec 2026).
 23. A frame means tapped and nothing else is framed: not a counted game, not a locked choice, not an
     add key.
-24. In the LEC, white is the ground of a rise or fall chip and nothing else; small tiles, squares and
+24. In the LEC, white is the ground of a rise or fall chip and of a swap waiting on Transfers; small tiles, squares and
     keys sit on the quiet tint.
 25. A series result is plain words in ink (`W 2–1`), with no chip.
 26. One list to pick players from, on Transfers and the front door: a table at the right at desktop width, on the
-    role of the slot in play, its heads sorting it; the roles in words; the team's code at the name's size; both of the
-    week's series; remove under the shirt, never on its corner.
+    role of the slot in play, its heads sorting it; the roles in words; the team's code at the name's size; the
+    week's series by day; remove under the shirt, never on its corner.
 27. One played week, on Points and a manager's profile: points in display type under the name, the
     head figure bare with Average and Highest beside it, and on Points Perfect score, uncounted figures
-    quiet. Points' tile shows the total, never a series' points (spec/12, Craig, 27 Nov 2026); the profile keeps each
-    series under the name, as its approved picture.
+    quiet. Points' tile shows the total, never a series' points (spec/12, Craig, 27 Nov 2026); in their lists each
+    series stands with how it ended, a row a player.
 28. The foot is Riot's notice with Help, Privacy, Terms at its right, on every page. A whole-screen
     sheet on a phone pins its top row (name, Close). The save bar is Pick Team's; Transfers'
-    says the next step and lists the swaps not confirmed. A row of your
+    says the next step and lists the swaps not confirmed, each on a plate with its own undo. A row of your
     leagues is 58 high.
 
 ## States
@@ -365,7 +371,8 @@ Settled by his approval of the pictures, 24 Dec 2026 ("All pages are right"):
 1. Yours is a left bar and a lifted row, or the lit chip; never a dot.
 2. The phone's pages are one row at the top, not bottom tabs.
 3. A league's top three keep their gold, silver and bronze tiles.
-4. The LEC's act colour is orange.
+4. The LEC's act colour is orange, and since 30 Dec 2026 the LCK's is the same one: its pale peach was
+   "light pink for save button? nah" (Craig). Pictures from before then show the peach.
 5. The live mark is a dark chip.
 
 Craig, 25 Dec 2026, after the page read as constant text: a section's head on a solid band and a group

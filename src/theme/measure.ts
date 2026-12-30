@@ -536,14 +536,8 @@ export const measure = {
   profileCrest: 76,
   profileTabs: 68,
   profileTabsPhone: 46,
-  profileRole: 36,
   profileTile: 110,
   profileShirt: 104,
-  profilePoints: 40,
-  profileSeries: 27,
-  profileDay: 31,
-  profileBench: 64,
-  profileBenchHead: 150,
   profileCheer: 87,
   profileCheerKind: 62,
   profileLeague: 58,
@@ -646,6 +640,8 @@ export const measure = {
   phoneNarrow: 344,
   playerRow: 45,
   playerRowPhone: 54,
+  /** A desk no wider than this has room for one swap fewer on the foot's one line (Foot.tsx). */
+  transfersSnug: 1439,
   /** The most the swaps take over the foot before they scroll. */
   transfersTray: 360,
   /** The list's columns at their narrowest: price, points, owned and the week's opponents; Team beside the search;
@@ -653,8 +649,9 @@ export const measure = {
   listColPrice: 67,
   listColPoints: 48,
   listColOwned: 48,
-  listColWeek: 76,
+  listColWeek: 88,
   listTeam: 160,
+  listFixtures: 172,
   listShirts: 560,
   /** The squad at its widest, the list taking the rest. */
   transfersStage: 960,
@@ -668,11 +665,15 @@ export const measure = {
   squadPlaceWide: 136,
   squadPrice: 68,
   squadPoints: 44,
-  squadWeek: 204,
-  squadWeekClose: 124,
   squadClose: 676,
   squadBench: 28,
   squadTight: 590,
+  /** How hard an opponent is, its box, and a week's column of them (spec/12, Fixture difficulty). */
+  difficulty: 18,
+  listColRated: 58,
+  /** The squad's row on Points: his week with its scores; his total, a Captain's sum before it. */
+  rowScores: 190,
+  rowTotal: 128,
   /** The tapped player's card: its line of figures. */
   transfersFigures: 47,
   /** A buff as one key beside the money, and the most its words take before they run to a second line. */

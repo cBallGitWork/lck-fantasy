@@ -6,7 +6,7 @@ import "./points.css";
 import { PlayerWeek } from "./PointsCard";
 import { RiftBoard } from "./PointsRift";
 import { Leagues, WeekSeries, YourWeek } from "./PointsSide";
-import { Bench, Lineup } from "./PointsTeam";
+import { Bench, Lineup, Squad } from "./PointsTeam";
 import type { PointsData } from "./types";
 import { hitLines, liveGame, shortView, WORDS } from "./words";
 
@@ -57,7 +57,7 @@ function Figures({ data }: { data: PointsData }) {
   );
 }
 
-/** `Rift view | Slots view`, Pick Team's switch; `Rift | Slots` on a phone (What binds 17). */
+/** `Rift view | List view`, Pick Team's switch; `Rift | List` on a phone (What binds 17). */
 function Views({ view, onChoose }: { view: BoardView; onChoose: (view: BoardView) => void }) {
   const phone = usePhone();
   const options = BOARD_VIEWS.map(({ value, label }) => ({ value, label: phone ? shortView(label) : label }));
@@ -81,7 +81,7 @@ const LiveGame = ({ live, band = false }: { live: NonNullable<PointsData["live"]
  * Points (docs/design/approved/points/), Pick Team's shape: a one-row head with the week's total; at the left the lineup,
  * on the Rift with the bench beside it or as a row of seven slots with the bench under it, then the week's series and
  * Your week; at the right the tapped player's week, the Captain's before any tap, then Leagues with your Overall. On a
- * phone his week is straight under the Rift, or under his own row in Slots view, where every row arrives closed. A week
+ * phone his week is straight under the Rift, or under his own row in List view, where every row arrives closed. A week
  * with no team saved for its split scored zero: the slots stand empty (spec/03).
  */
 export function PointsPage({
@@ -134,7 +134,7 @@ export function PointsPage({
         <div className="points__stage">
           <div className="points__lineup">
             {squad.length === 0 ? (
-              <EmptySquad title={title} />
+              <EmptySquad list title={title} />
             ) : rift ? (
               <>
                 {!phone && (
@@ -144,6 +144,8 @@ export function PointsPage({
                 )}
                 <RiftBoard starters={data.starters} bench={data.bench} tapped={shown?.name} onTap={setOpen} />
               </>
+            ) : !phone ? (
+              <Squad title={title} after={onBand} starters={data.starters} bench={data.bench} {...team} />
             ) : (
               <>
                 <Lineup title={title} after={onBand} starters={data.starters} {...team} />

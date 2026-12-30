@@ -23,7 +23,7 @@ export function PickTeamScreen() {
   );
 }
 
-/** Without Convex: the made-up team, a save lasting until a reload, its clock the preview's, running on. `?state=slots` opens Slots view and `swap` mid-swap, `break` and `break-no-dates` between the splits, in dev. */
+/** Without Convex: the made-up team, a save lasting until a reload, its clock the preview's, running on. `?state=slots` opens List view and `swap` mid-swap, `break` and `break-no-dates` between the splits, in dev. */
 function MadeUpPickTeam({ asked }: { asked: Asked }) {
   const { pick, slots, swap } = PICK_TEAM_STATES;
   const dev = useDevState<typeof slots | typeof swap | BreakPageData>({ slots, swap, break: BREAK, "break-no-dates": BREAK_NO_DATES });

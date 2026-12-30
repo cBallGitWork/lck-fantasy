@@ -23,8 +23,9 @@ function filedSeries(region, year) {
   return existsSync(file) ? json(file).series.map(({ teams, start }) => ({ teams, startsAt: Date.parse(start) })) : [];
 }
 
-const { regions, year } = siteFrom(process.env.FLOL_REGIONS, process.env.FLOL_YEAR);
+const { regions, years } = siteFrom(process.env.FLOL_REGIONS, process.env.FLOL_YEAR);
 for (const region of regions) {
+  const year = years[region];
   const { competition, settings } = json(dataFile(`${region}/season-${year}.json`));
   const { leagueSlug } = settings.live;
   const page = await fetchOk(LEAGUE_PAGE + encodeURIComponent(leagueSlug), `${competition.name}'s schedule page`, PAGE_TIMEOUT_MS);

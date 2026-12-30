@@ -57,15 +57,53 @@
 .player-table__tools > :first-child {
   display: none;
 }
+/* With a picker of the page's own beside Team. */
+.player-table--tooled {
+  grid-template-columns: minmax(0, 1fr) calc(var(--m-list-fixtures) + var(--s-2) + var(--m-list-team));
+}
+.player-table--tooled > .player-table__tools {
+  grid-template-columns: var(--m-list-fixtures) var(--m-list-team);
+  gap: var(--s-2);
+}
 /* The table's heads and its rows share their columns; the shirt goes where the list is too narrow for it and a long name. */
 .player-table__heads,
 .player-table__who {
   display: grid;
   grid-template-columns:
-    clamp(0rem, calc((100% - var(--m-list-shirts) + var(--s-7)) * 999), var(--m-target-phone)) minmax(0, 4fr) minmax(var(--m-list-col-price), 1fr) minmax(var(--m-list-col-points), 0.8fr)
-    minmax(var(--m-list-col-owned), 0.8fr) minmax(var(--m-list-col-week), 1.1fr);
+    clamp(0rem, calc((100% - var(--m-list-shirts) + var(--s-7)) * 999), var(--m-target-phone)) minmax(0, 4fr) minmax(var(--m-list-col-week), 1.1fr) minmax(var(--m-list-col-price), 1fr)
+    minmax(var(--m-list-col-points), 0.8fr) minmax(var(--m-list-col-owned), 0.8fr);
   align-items: center;
   column-gap: var(--s-1);
+}
+/* With the weeks ahead: a column a week. */
+.player-table--ahead .player-table__heads,
+.player-table--ahead .player-table__who {
+  grid-template-columns:
+    clamp(0rem, calc((100% - var(--m-list-shirts) + var(--s-7)) * 999), var(--m-target-phone)) minmax(0, 1fr) repeat(3, var(--m-list-col-rated))
+    var(--m-list-col-price) var(--m-list-col-points) var(--m-list-col-owned);
+}
+/* In a split's last weeks, with one more to come. */
+.player-table--two .player-table__heads,
+.player-table--two .player-table__who {
+  grid-template-columns:
+    clamp(0rem, calc((100% - var(--m-list-shirts) + var(--s-7)) * 999), var(--m-target-phone)) minmax(0, 1fr) repeat(2, var(--m-list-col-rated))
+    var(--m-list-col-price) var(--m-list-col-points) var(--m-list-col-owned);
+}
+/* What he plays stands next to his name, as on the squad's rows; his figures after it. */
+.player-table__who > :is(.player-table__shirt, .player-table__named) {
+  order: -1;
+}
+.player-table__who > .player-table__figures:not(.player-table__figures--alone) > :is(.opponents, .rated-week) {
+  order: 0;
+}
+.player-table__who > .player-table__price {
+  order: 1;
+}
+.player-table__who > .player-table__figures > span:not(.opponents, .rated-week) {
+  order: 2;
+}
+.player-table--ahead .rated-week {
+  padding-left: var(--s-2);
 }
 /* The heads stand on the strip, each a key that sorts; the sort's is under an ink rule. */
 .player-table__heads {
@@ -159,6 +197,17 @@
   text-align: right;
   text-decoration: none;
 }
+/* His news beside his name, or under it where the column is narrow. */
+.player-table__named:has(.player-table__news) {
+  flex-wrap: wrap;
+  gap: var(--m-rule-bold) var(--s-2);
+  padding: var(--m-rule-bold) 0;
+}
+.player-table__news {
+  gap: var(--s-1);
+  padding: var(--m-rule-bold) var(--s-1);
+  font-size: var(--size-small);
+}
 /* His flag, in the LEC, then his name: the flags line up, a coach's blank keeping their gap (spec/16, Flags). */
 .player-table__named {
   display: flex;
@@ -174,7 +223,7 @@
 .player-table__name {
   position: relative;
   flex-wrap: wrap;
-  row-gap: 0;
+  gap: 0 var(--s-1);
   min-width: 0;
   padding-left: calc(var(--s-3) + var(--m-rule-heavy));
 }
@@ -219,6 +268,24 @@
 .player-table__figures--alone .player-table__unit {
   position: static;
   clip-path: none;
+}
+/* With the weeks ahead they stand after his figures, spaced as the list's columns. */
+.player-table__figures--alone:has(.rated-week) {
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, var(--m-list-col-rated));
+  align-items: center;
+}
+.player-table--two .player-table__figures--alone:has(.rated-week) {
+  grid-template-columns: auto minmax(0, 1fr) repeat(2, var(--m-list-col-rated));
+}
+.player-table__figures--alone:has(.rated-week) .rated-week {
+  margin-left: calc(-1 * var(--s-1));
+}
+/* On a line of their own, and on a phone, his series run on, a dot between. */
+.player-table__figures--alone .opponents {
+  display: block;
+}
+.player-table__figures--alone .opponents :is(.opponents__series, .opponents__dot) {
+  display: inline;
 }
 .player-table__warned {
   grid-column: 1 / -1;
@@ -309,11 +376,19 @@
     clip-path: none;
   }
   .player-table__figures > .player-table__against {
+    display: block;
     padding-left: 0;
     font-size: inherit;
   }
+  .player-table__against :is(.opponents__series, .opponents__dot) {
+    display: inline;
+  }
   .player-table__against b {
     font-weight: var(--w-heavy);
+  }
+  .player-table__who > :is(.player-table__named, .player-table__price),
+  .player-table__who > .player-table__figures > :nth-child(n):nth-child(n) {
+    order: 0;
   }
   .player-table__figures {
     display: grid;
@@ -323,5 +398,48 @@
     font-weight: var(--w-semi);
     line-height: var(--lh-tight);
     padding-left: clamp(0rem, calc((100vw - var(--m-phone-narrow)) * 999), var(--s-3));
+  }
+  .player-table--tooled > .player-table__tools {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 0.8fr);
+  }
+  /* The next weeks stand under his name, a column a week, their heads over them. */
+  .player-table.player-table--ahead .player-table__heads {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: none;
+    padding: 0 calc(var(--m-target-phone) + var(--s-3)) 0 var(--s-3);
+  }
+  .player-table--ahead .player-table__heads > :not(.player-table__head-week) {
+    display: none;
+  }
+  .player-table--ahead .player-table__head-week {
+    padding-left: 0;
+  }
+  .player-table--ahead .player-table__list {
+    margin-top: 0;
+  }
+  .player-table.player-table--ahead .player-table__who {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--s-2) 0;
+  }
+  .player-table--ahead .player-table__who > .player-table__figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2) 0;
+  }
+  .player-table--ahead .player-table__who > .player-table__figures > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  .player-table--ahead .rated-week {
+    padding-left: 0;
+  }
+  .player-table .player-table__figures--alone:has(.rated-week) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2) 0;
+  }
+  .player-table__figures--alone:has(.rated-week) .rated-week {
+    margin-left: 0;
+  }
+  .player-table__figures--alone:has(.rated-week) > :nth-child(2) {
+    grid-column: 2 / -1;
   }
 }

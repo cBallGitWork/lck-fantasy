@@ -1,7 +1,7 @@
 // What the squad's row on a desk and its slot on a phone share.
 
 import type { ReactNode } from "react";
-import type { SquadSlot } from "../../rift";
+import type { PersonRole, SquadSlot } from "../../rift";
 import type { SlotHolder } from "./lineup";
 import type { Fixture } from "./plan";
 
@@ -17,6 +17,8 @@ export interface SquadProps {
   onSell: (slot: SquadSlot) => void;
   onFill: (slot: SquadSlot) => void;
   onBack: (slot: SquadSlot) => void;
+  /** The role an empty slot has to take: none where any player will do. */
+  needsOf: (slot: SquadSlot) => PersonRole | undefined;
   /** His card, for a desk's row to open. */
   cardOf: (holder: SlotHolder) => ReactNode;
   /** The slot the list is filling. */

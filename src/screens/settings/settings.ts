@@ -69,6 +69,13 @@ export function changedFields(saved: SettingsValues, draft: SettingsValues): (ke
   return (Object.keys(FIELD_TABS) as (keyof SettingsValues)[]).filter((key) => saved[key] !== draft[key]);
 }
 
+/** The draft once the saved settings change under an open page, as from another device or an admin: each setting not
+ *  edited here takes the new value, and each edited keeps its edit (spec/12: every open page shows the latest save). */
+export const rebased = (saved: SettingsValues, next: SettingsValues, draft: SettingsValues): SettingsValues => ({
+  ...next,
+  ...Object.fromEntries(changedFields(saved, draft).map((key) => [key, draft[key]])),
+});
+
 /** The tabs holding an unsaved change, which captain a dot. */
 export function dirtyTabs(changed: (keyof SettingsValues)[]): Set<SettingsTab> {
   return new Set(changed.map((key) => FIELD_TABS[key]));

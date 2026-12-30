@@ -49,10 +49,15 @@ export interface Confirm {
   hit: number;
   /** Made before Limitless was played, in the squad that comes back: it has no Undo while Limitless is on (spec/06). */
   keeps?: true;
+  /** Flol's fix at the deadline, of a squad over the cap as it dropped (spec/03): no transfers, so no Undo and no count. */
+  flol?: true;
 }
 
 /** The week's confirms newest first by when each was made, whatever order they came in (approved/transfers/, What binds 5). */
 export const newestFirst = (confirms: Confirm[]) => [...confirms].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+
+/** The manager's own confirms, Flol's fix left out: the week's transfers, and what Undo can take back. */
+export const ownConfirms = (confirms: Confirm[]) => confirms.filter((c) => !c.flol);
 
 /** The week after a confirm: the nine as arranged, the bank and free transfers left, and the line Confirmed lists. */
 interface AfterConfirm {

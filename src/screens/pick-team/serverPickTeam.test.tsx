@@ -65,7 +65,7 @@ describe("the page", () => {
   test("shows the saved team, its week, its deadline on the server's clock, who each plays, the week's series and no made-up figure", async () => {
     const out = await page();
     // A first visit opens Rift view (spec/12): each starter on his tile, the bench beside the Rift.
-    expectInOrder(out, ["Pick Team", "Week 4", "Rift view", "Slots view", "2d 0h 0m", "Zeusv T1", "Bidi", "Cuzz", "Week 4 series", "Wed", "KT", "T1", "Double Captain", "Played Week 2", "No changes", "Save team"]);
+    expectInOrder(out, ["Pick Team", "Week 4", "Rift view", "List view", "2d 0h 0m", "Zeusv T1", "Bidi", "Cuzz", "Week 4 series", "Wed", "KT", "T1", "Double Captain", "Played Week 2", "No changes", "Save team"]);
     expect(out).toContain("Sam's Nine");
     expect(out).not.toContain("kkOma");
     expect(out).not.toContain("Split 1");

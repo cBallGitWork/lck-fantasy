@@ -7,29 +7,29 @@ import { PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
 import { changeCount, type PickState } from "./model";
 import { NONE_TAPPED, run, SLOTS_SWAP, view } from "./pick-team.setup";
 
-/** Each of the nine slots' state after a tap, in the page's order: the seven starters, then the bench. */
-const slots = (state: PickState) => (html(view(state)).match(/class="starter-slot starter-slot--short[^"]*"/g) ?? []).map((slot) => slot.match(/starter-slot--(tapped|swap|lowered)/)?.[1]);
+/** Each of the nine rows' state after a tap, in the page's order: the seven starters, then the bench. */
+const slots = (state: PickState) => (html(view(state)).match(/class="squad-table__row [^"]*"/g) ?? []).map((row) => row.match(/squad-table__row--(shown|swap|lowered)/)?.[1]);
 
 test("a swap can start from the bench: tap Bdd, then Faker framed with the swap mark, and they trade places (spec/01)", () => {
   const tapped = run(NONE_TAPPED, { type: "select", id: "bdd" });
-  expect(html(view(tapped))).toMatch(/starter-slot--swap(?:(?!class="starter-slot ).)*Faker(?:(?!class="starter-slot ).)*aria-label="Can swap"/);
+  expect(html(view(tapped))).toMatch(/squad-table__row--swap(?:(?!<\/li>).)*Faker(?:(?!<\/li>).)*aria-label="Can swap"/);
   const s = run(tapped, { type: "select", id: "faker" });
   expect([s.draft.slots.mid, s.draft.slots.bench1, s.draft.captain, s.selected]).toEqual(["bdd", "faker", "bdd", undefined]);
   expect(changeCount(s.saved, s.draft)).toBe(1);
 });
 
-test("mid-swap, slot by slot (What binds 5): the tapped slot framed, those he can swap with framed with the swap mark, the rest lowered", () => {
+test("mid-swap, row by row (What binds 5): the tapped row framed, those he can swap with framed with the swap mark, the rest lowered", () => {
   // Faker tapped: Bdd, the bench Mid, the one he can swap with (spec/01).
-  expect(slots(PICK_TEAM_STATES.slots)).toEqual(["lowered", "lowered", "tapped", "lowered", "lowered", "lowered", "lowered", "swap", "lowered"]);
+  expect(slots(PICK_TEAM_STATES.slots)).toEqual(["lowered", "lowered", "shown", "lowered", "lowered", "lowered", "lowered", "swap", "lowered"]);
   // A bench player tapped frames the other, and the two swap order (spec/01); Canyon, the starter of his role, and the Flex too.
-  expect(slots({ ...PICK_TEAM_STATES.slots, selected: "cuzz" })).toEqual(["lowered", "swap", "lowered", "lowered", "lowered", "swap", "lowered", "swap", "tapped"]);
-  // A frame means tapped or can swap, nothing else: with nobody tapped no slot wears a state.
+  expect(slots({ ...PICK_TEAM_STATES.slots, selected: "cuzz" })).toEqual(["lowered", "swap", "lowered", "lowered", "lowered", "swap", "lowered", "swap", "shown"]);
+  // A frame means tapped or can swap, nothing else: with nobody tapped no row wears a state.
   expect(slots(NONE_TAPPED)).toEqual(Array(9).fill(undefined));
 });
 
 test("mid-swap: Siwoo, the Flex, tapped; Zeus and both bench players carry the swap mark; Double Captain unsaved counts", () => {
   const out = html(view(SLOTS_SWAP));
-  expect(slots(SLOTS_SWAP)).toEqual(["swap", "lowered", "lowered", "lowered", "lowered", "tapped", "lowered", "swap", "swap"]);
+  expect(slots(SLOTS_SWAP)).toEqual(["swap", "lowered", "lowered", "lowered", "lowered", "shown", "lowered", "swap", "swap"]);
   expect(out.match(/aria-label="Can swap"/g)).toHaveLength(3);
   expectInOrder(text(view(SLOTS_SWAP)), ["1 change", "Save team", "Reset"]);
   expect(out).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);

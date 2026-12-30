@@ -64,7 +64,7 @@ const font: League["font"] = {
   display: '"Unbounded Variable", Unbounded, sans-serif',
 };
 
-/** The LCK: a violet-black ground, white ink, dawn peach only where you act (plate.md, The look;
+/** The LCK: a violet-black ground, white ink, orange only where you act (plate.md, The look;
  *  docs/design/approved/home/page.html). */
 const lck: League = {
   color: {
@@ -95,7 +95,7 @@ const lck: League = {
     /** Thin rules. */
     rule: "rgba(222, 225, 243, 0.28)",
     /** Where you act: the one filled key, the rule under a link. */
-    act: "#FFA584",
+    act: "#FF5A1F",
     /** The words on the filled key; dark words on any bright mark. */
     actInk: "#1B1730",
     /** The dark plate: the warning's bar, a tile's strip. */

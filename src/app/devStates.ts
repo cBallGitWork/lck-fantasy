@@ -70,15 +70,16 @@ export const DEV_STATES: readonly DevState[] = [
   ]),
   ...page("pick-team", [
     { state: "pick", go: { to: PATHS.pickTeam }, picture: "1440-rift.png" },
-    { state: "slots", go: { to: PATHS.pickTeam }, param: true, picture: "1440.png" },
+    { state: "slots", go: { to: PATHS.pickTeam }, param: true, picture: "1440-list.png" },
     { state: "swap", go: { to: PATHS.pickTeam }, param: true, picture: "1440-rift-swap.png" },
   ]),
   ...page("front-door", [
     { state: "front", go: { to: PATHS.createTeam }, picture: "1440-first.png" },
-    { state: "part", go: { to: PATHS.createTeam }, param: true, picture: "1440.png" },
+    { state: "part", go: { to: PATHS.createTeam }, param: true, picture: "1440-rows.png" },
+    { state: "part-ahead", go: { to: PATHS.createTeam }, param: true, picture: "1440-ahead.png" },
   ]),
   ...page("transfers", [
-    { state: "transfers", go: { to: PATHS.transfers } },
+    { state: "transfers", go: { to: PATHS.transfers }, picture: "1440-rows.png" },
     { state: "sold", go: { to: PATHS.transfers }, param: true, picture: "1440-sold.png" },
     { state: "bought", go: { to: PATHS.transfers }, param: true, picture: "1440.png" },
     { state: "confirm", go: { to: PATHS.transfers }, param: true, picture: "1440-confirm.png" },
@@ -88,6 +89,8 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "ask-limitless", go: { to: PATHS.transfers }, param: true },
     { state: "limitless", go: { to: PATHS.transfers }, param: true },
     { state: "limitless-confirm", go: { to: PATHS.transfers }, param: true },
+    { state: "ahead", go: { to: PATHS.transfers }, param: true, picture: "1440-ahead-full.png" },
+    { state: "ahead-sold", go: { to: PATHS.transfers }, param: true, picture: "1440-ahead.png" },
   ]),
   ...page("between-splits", [
     { state: "break", go: { to: PATHS.pickTeam }, param: true },

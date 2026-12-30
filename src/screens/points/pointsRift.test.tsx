@@ -95,7 +95,7 @@ test("an auto-sub stands in the slot he fills and the starter he replaced takes 
   const bench = out.split('class="points__bench-cells"')[1]!.split("points__series-panel")[0]!;
   expect(bench).not.toContain(on);
   expect(plain(`<i>${bench}`)).toMatch(new RegExp(`${off} Didn't play —`));
-  // Slots view marks the same two.
+  // List view marks the same two.
   expect(html(<PointsPage view="slots" data={data} />).match(/aria-label="Auto-sub"/g)).toHaveLength(2);
 });
 
@@ -106,11 +106,11 @@ test("under Double Captain both Captains wear the C and the working is × 2; a t
   expect(rift(stateOf("three")).match(/class="points__series"/g)).toHaveLength(3);
 });
 
-test("a points hit is beside the total, under Final, and a week with no team saved keeps its empty slots in either view", () => {
+test("a points hit is beside the total, under Final, and a week with no team saved keeps its empty rows in either view", () => {
   expectInOrder(text(<PointsPage data={stateOf("hit")} />), ["Highest", "Final", "−6 pts 1 extra transfer", "Week 2 lineup"]);
   for (const view of ["rift", "slots"] as const) {
     const out = html(<PointsPage view={view} data={stateOf("missed")} />);
-    expect(out.match(/empty-slot--shut/g)).toHaveLength(9);
+    expect(out.match(/squad-table__row--shut/g)).toHaveLength(9);
     expect(out).not.toContain("rift-map");
   }
 });

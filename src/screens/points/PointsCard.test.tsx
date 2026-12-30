@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { expectInOrder, html, plain, text } from "../../testing/render";
+import { expectInOrder, html, plain } from "../../testing/render";
 import { POINTS_FIXTURE } from "./fixtures";
 import { PointsPage } from "./PointsPage";
 
@@ -37,12 +37,11 @@ test("a coach's lost series ends with Series loss −1, and the live one with no
   expect(out.match(/Series (win|loss)/g)).toHaveLength(1);
 });
 
-test("both bench rows are keys, the one who didn't play too, each the short slot laid on its side with its order", () => {
-  const bench = html(<PointsPage view="slots" data={POINTS_FIXTURE} />).split('class="slot-bench"')[1]!.split("points__series-panel")[0]!;
-  expect(bench.match(/role="button"/g)).toHaveLength(2);
-  expect(bench.match(/starter-slot--bench/g)).toHaveLength(2);
-  expect(bench.match(/starter-slot--noted/g)).toHaveLength(1);
-  expectInOrder(plain(bench), ["Bench", "1 · MidKT BddDidn't play—", "2 · JungleKT Cuzz9"]);
+test("both bench rows are keys, the one who didn't play too, each the starters' row with his order", () => {
+  const bench = html(<PointsPage view="slots" data={POINTS_FIXTURE} />).split('class="squad-table__bench"')[1]!.split("points__series-panel")[0]!;
+  expect(bench.match(/class="squad-table__cells key-bare"/g)).toHaveLength(2);
+  expect(bench.match(/class="squad-table__note"/g)).toHaveLength(1);
+  expectInOrder(plain(`<i ${bench}`), ["Bench", "1 · MidKT BddDidn't play—", "2 · JungleKT CuzzWed v GEN L 0–2 · Fri v BFX W 2–19"]);
 });
 
 test("a bench player's points are quiet on his row and in his week, where they don't count with no auto-sub; every game of his is quiet too", () => {
@@ -50,10 +49,9 @@ test("a bench player's points are quiet on his row and in his week, where they d
   const body = week(cuzz);
   expect(plain(body)).toContain("KT Cuzz Jungle9Full card ›Wedv GEN › L 0–21G1");
   expect(body).toContain('<b class="points__sum-total num points__off">9</b>');
-  // At the page's side the whole week is quiet; his row's on a phone quiets each game.
+  // At the page's side the whole week is quiet; pointsPhone.test.tsx has his row's on a phone, which quiets each game.
   expect(cuzz).toContain("points__card--side points__card--off");
-  expect(cuzz.split("points__card--row")[1]!.split("points__card--side")[0]!.match(/points__game--dropped/g)).toHaveLength(5);
-  expect(cuzz.split('class="slot-bench"')[1]).toContain('<span class="points__off num">9</span>');
+  expect(cuzz.split('class="squad-table__bench"')[1]).toContain('<span class="points__off num">9</span>');
 });
 
 test("a bench player with no games (1440-bench.png): his head, Didn't play and a dash, Full card, and no series", () => {
@@ -61,6 +59,4 @@ test("a bench player with no games (1440-bench.png): his head, Didn't play and a
   expectInOrder(plain(body), ["KT Bdd Mid", "Didn't play", "—", "Full card ›"]);
   expect(plain(body)).not.toMatch(/Game|v [A-Z]+/);
   expect(body).not.toContain("points__series");
-  // On a phone his row opens on Full card alone.
-  expect(text(<PointsPage view="slots" data={POINTS_FIXTURE} open="Bdd" />)).toContain("1 · MidKT BddDidn't play—Full card2 · Jungle");
 });

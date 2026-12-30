@@ -1,5 +1,5 @@
 import { useReducer, useState, type ReactNode } from "react";
-import { cx, DeadlineHead, FoldPanel, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { cx, DeadlineHead, FoldPanel, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, usePhone, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
 import { BOARD_VIEWS } from "../../rift";
 import { RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -7,7 +7,7 @@ import type { PickPlayer, PickStats, PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
 import { canSave, changeCount, pickNews, pickReducer, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PlayerCard, PlayerFoot } from "./PlayerCard";
-import { Bench, Starters } from "./slots";
+import { Bench, Squad, Starters } from "./slots";
 import { changes as changesWord, opensOn, WORDS } from "./words";
 import "./pick-team.css";
 
@@ -17,8 +17,8 @@ type WithSeries = (player: PickPlayer, draw: (last3: PickStats["last3"]) => Reac
 /**
  * Pick Team, drawn from its state (docs/design/approved/pick-team/): the page's name with the week, the two views,
  * the deadline and its countdown on the region's backdrop; under a heavy rule the squad, in Rift view the seven
- * starters on the Rift with the bench beside it, laid out as Points, in Slots view the seven in one row with the bench as two thin
- * rows; under either the week's series a column a day; at the right the tapped player's short card and the two
+ * starters on the Rift with the bench beside it, laid out as Points, in List view the nine a row each, the bench's two under their
+ * strip; under either the week's series a column a day; at the right the tapped player's short card and the two
  * buffs; and the save bar pinned to the window's foot. On a phone the slots are short rows and the tapped player
  * has a row in the foot. Once the week's deadline has passed, `locked`, Save is off; till a new split's transfers open, `shutTill`, it says when.
  */
@@ -26,6 +26,7 @@ export function PickTeamView({ data, state, dispatch, locked = false, refused, w
   const selected = state.selected ? data.players[state.selected] : undefined;
   const props = { data, state, dispatch };
   const rift = state.view === "rift";
+  const phone = usePhone();
   return (
     <PageFrame screen="pick-team" active="pickTeam" account={data.account}>
       <DeadlineHead
@@ -39,6 +40,10 @@ export function PickTeamView({ data, state, dispatch, locked = false, refused, w
         <div className="pick-team__stage">
           {rift ? (
             <RiftBoard {...props} />
+          ) : !phone ? (
+            <div className="pick-team__lineup">
+              <Squad {...props} />
+            </div>
           ) : (
             <div className="pick-team__lineup">
               <Starters {...props} />

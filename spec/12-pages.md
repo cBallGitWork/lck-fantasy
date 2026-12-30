@@ -31,7 +31,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   points. Ranks show how far they moved, overall and in each league.
   - In a week with a points hit, a small line beside the total says what it cost and for how many
     transfers: `−6 pts`, `1 extra transfer` (Craig, 24 Dec 2026). A week with no hit has no line.
-  - Rift view and Slots view, with Pick Team's switch between them (Craig, 25 Dec 2026): the first visit
+  - Rift view and List view, with Pick Team's switch between them (Craig, 25 Dec 2026): the first visit
     opens on Rift view, then each manager's last choice is remembered.
   - On a phone the week's series starts shut, as on Home and Pick Team; a tap opens it (Craig, 25 Dec 2026).
     So does Your week (Craig, 26 Dec 2026).
@@ -103,8 +103,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - **Fixture difficulty**, as FPL's (Craig, 9 Dec 2026): each team's series is rated 1 (easy) to 5
   (hard) by its opponent's strength, a rating an admin sets per split, held as data. Series length
   doesn't change it: a Bo5 still scores its best 2 games. It shows on the player card's Fixtures,
-  beside each player's next 3 weeks in Transfers' list, and as a grid on the LCK hub's Fixtures
-  tab. How a rating is drawn waits for its `/design` round.
+  beside each player's next 3 weeks on Transfers and Pick your squad, in the squad and the list alike, and as a grid
+  on the LCK hub's Fixtures tab. A `Fixtures` choice there swaps this week for the next 3; a split's last weeks show
+  only the weeks left. A rating is its number, the hard ones on the brightest fill (Craig, 30 Dec 2026;
+  `docs/design/approved/transfers/`, 25 and 26). The card and the hub's grid wait for their own pictures.
 - **LCK hub**: the LCK's own fixtures, standings and team rosters. There is no separate Fixtures
   page.
   - Its link in the top bar reads as its league: `LCK` in the LCK, `LEC` in the LEC (Craig,
@@ -331,16 +333,20 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 Grilled 14 Nov 2026.
 
-- Pick Team has Rift view and Slots view, with a switch between them (Craig, 24 Dec 2026). The first
+- Pick Team has Rift view and List view, with a switch between them (Craig, 24 Dec 2026). The first
   visit opens on Rift view; after that each manager's last choice is remembered (Craig, 16 Nov 2026,
   the view `/grill`), kept in the browser, so per device. Its Rift view is laid out as Points', each
   starter with the week's opponents where the points will be (Craig, 26 Dec 2026).
 - On a phone the tapped player's row stays at the foot over Save once there is a change, so he can be
   made Captain before saving (Craig, 26 Dec 2026).
 - Transfers has one view, the squad with the player list beside it: no Rift and no switch (Craig,
-  24 Dec 2026). At desktop width the squad is a list, a row a player: role, shirt, team and name, price,
-  season points and each of the week's series by day (Craig, 26 Dec 2026). Pick your squad's is the same
-  list (Craig, 28 Dec 2026). Every other page keeps the row of slots, and a phone its rows.
+  24 Dec 2026). At desktop width the squad is a list, a row a player: role, shirt, team and name,
+  each of the week's series by day, price and season points (Craig, 26 and 30 Dec 2026). Pick your squad's is the same
+  list (Craig, 28 Dec 2026). So is List view on Pick Team and
+  Points, and the team on a manager's page; Home keeps the row of slots, and a phone its rows (Craig, 30 Dec 2026).
+- **One row of players**, the same on every one of those lists (Craig, 30 Dec 2026): role, shirt, team and name, the
+  week, then the page's figures, price before points. The week is a line a series, `Wed v DK`, and once played
+  how it ended, `Wed v DK W 2–0`. `Not starting` stands by his name on Pick Team, Transfers and Pick your squad.
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.
 - Pick Team's bar counts the changes not yet saved: each swap is one, a new Captain one, a buff
@@ -358,7 +364,9 @@ Grilled 14 Nov 2026.
 - Transfers always shows every swap not confirmed yet, who goes and who comes, and its one filled key says the
   next thing to do: choose a player, or review the transfers. With no free transfers left it says what the next
   buy costs before it is made. A confirm says so on the page, with each swap, the cost and Undo (Craig, 26 Dec 2026).
-- On a phone, selling a player on Transfers opens the list over the page, on his role (Craig, 26 Dec 2026).
+  Each waiting swap stands out at the foot with its own undo, and so does the bought player in the lineup
+  (Craig, 30 Dec 2026).
+- On a phone, selling a player on Transfers opens the list over the page, on the same role (Craig, 26 Dec 2026).
 - On Transfers at desktop width the tapped player's card opens under his row, in the squad or the list,
   not over the page: his price and its last move, owned and next 3 series, Full card › for the rest, and
   the one key to sell or buy him. No card is open before a tap (Craig, 26 Dec 2026; no form, 27 Dec 2026).
@@ -373,8 +381,8 @@ Grilled 14 Nov 2026.
 - A sold player's place is a dashed empty one with his role and `+`, as the front door's, his name, and
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
-  player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, and
-  your own players are left out of it (Craig, 26 Nov 2026, approving the picture).
+  player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, or on the role
+  the squad would be left without if that is another, and your own players are left out of it (Craig, 26 Nov 2026, approving the picture).
 - The list's role chips are All roles, the five roles, then Coach, so coaches can be browsed
   without selling yours first (Craig, 18 Nov 2026). The first team's list has the same (Craig, 23 Dec 2026).
 - Each player in a list shows ▲ or ▼ for his last price move (prices move weekly at the

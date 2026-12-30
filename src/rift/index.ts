@@ -7,8 +7,8 @@ export { RiftMap } from "./RiftMap";
 export { WeekRift, type PlannedStarter, type WeekStarter } from "./WeekRift";
 export { RoleIcon } from "./RoleIcon";
 export { RoleStrip } from "./RoleStrip";
-export { PlayerFigures, PlayerTable } from "./PlayerTable";
-export { EmptyRow, HeldRow, SoldRow, SquadTable } from "./SquadTable";
+export { PlayerFigures, PlayerTable, RatedWeeks, type WeeksAhead } from "./PlayerTable";
+export { EmptyRow, HeldRow, SoldRow, SquadTable, WeekRow } from "./SquadTable";
 export { slotWords } from "./slotWords";
 export { listed, type ListFacts, type ListFilters, type ListSort } from "./playerList";
 export {
@@ -45,7 +45,7 @@ export {
   roleShort,
   SECOND_CAPTAIN,
   secondCaptainKey,
-  SLOTS_VIEW,
+  LIST_VIEW,
   SORT_CHOICES,
   SORT_WORDS,
   SQUAD_WORDS,
@@ -53,3 +53,5 @@ export {
   type SortKey,
 } from "./words";
 export { firstSort, highestFirst } from "./sort";
+export { FixturesKey } from "./FixturesKey";
+export { PhoneWeeks } from "./PhoneWeeks";

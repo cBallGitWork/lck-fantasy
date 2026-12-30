@@ -1,21 +1,22 @@
 import type { ReactNode } from "react";
-import { BenchStrip, EmptySlot, firstClick, formatWon, pointsOf, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
-import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, slotWords, type SquadSlot } from "../../rift";
+import { BenchStrip, cx, EmptySlot, firstClick, formatWon, pointsOf, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
+import { BENCH_SLOTS, keyFor, LINEUP_ORDER, PhoneWeeks, RatedWeeks, ROLE_NAME, slotWords, type SquadSlot, type WeeksAhead } from "../../rift";
 import { slotId, type SquadProps } from "./squadSlot";
-import { benchPlace, buyA, inFor, WORDS } from "./words";
+import { benchPlace, buyA, inFor, needed, WORDS } from "./words";
 
 /** A sold player's slot (spec/12; Craig, 17 and 18 Nov 2026): dashed and empty, one big `+`, who is going, and `Put back`. */
-function SoldSlot({ slot, benchOrder, holders, onFill, onBack, inPlay }: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
+function SoldSlot({ slot, benchOrder, holders, onFill, onBack, inPlay, needsOf }: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
   const { player: p } = holders[slot];
   const role = ROLE_NAME[p.role];
+  const needs = needsOf(slot);
   return (
     <EmptySlot
       icon={slotWords(slot, p.role).icon}
       role={benchOrder !== undefined ? benchPlace(benchOrder) : slot === "flex" ? ROLE_NAME.flex : role}
-      takes={slot === "flex" || isBench(slot) ? WORDS.anyRole : role}
+      takes={needs ? ROLE_NAME[needs] : WORDS.anyRole}
       benchOrder={benchOrder}
       inPlay={inPlay === slot}
-      sold={{ id: p.id, team: p.team, name: p.name, tag: WORDS.selling, back: WORDS.putBack, backLabel: keyFor(WORDS.putBack, p.name), onBack: firstClick(() => onBack(slot)), fillLabel: buyA(role) }}
+      sold={{ id: p.id, team: p.team, name: p.name, tag: WORDS.selling, back: WORDS.putBack, backLabel: keyFor(WORDS.putBack, p.name), onBack: firstClick(() => onBack(slot)), fillLabel: buyA(needed(needs)) }}
       onSelect={() => onFill(slot)}
     />
   );
@@ -25,14 +26,14 @@ function SoldSlot({ slot, benchOrder, holders, onFill, onBack, inPlay }: SquadPr
  * One of the nine (approved/transfers/, What binds 2 to 4): empty and dashed while he is going; `Buying` on one coming
  * in, with who he is for. The slot the list is filling is framed. A warning about a slot is said on it.
  */
-function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
-  const { slot, benchOrder, holders, fixtures, tapped, isNew, onShow, onSell, warned, outName } = props;
+function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number; ahead?: WeeksAhead }) {
+  const { slot, benchOrder, ahead, holders, fixtures, tapped, isNew, onShow, onSell, warned, outName } = props;
   const holder = holders[slot];
   const p = holder.player;
   const buying = isNew(holder);
   const points = p.stats?.points ?? null;
   return (
-    <div className="transfers__slot" id={slotId(slot)}>
+    <div className={cx("transfers__slot", buying && "transfers__slot--fresh", buying && tapped === p.id && "transfers__slot--fresh-tapped")} id={slotId(slot)}>
       {holder.empty ? (
         <SoldSlot {...props} />
       ) : (
@@ -43,7 +44,9 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
           team={p.team}
           id={p.id}
           name={p.name}
+          news={p.news}
           series={fixtures[p.team] ?? []}
+          weeks={ahead && <RatedWeeks team={p.team} series={fixtures} ahead={ahead} />}
           pts={points === null ? undefined : `${pointsOf(points)} ${WORDS.pts}`}
           note={buying ? inFor(outName(slot)) : undefined}
           tag={buying ? WORDS.buying : undefined}
@@ -60,10 +63,11 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
 }
 
 /** The squad on a phone: the seven starters, then the bench, as Home draws them. */
-export function PhoneSquad({ title, after, ...props }: SquadProps & { title: string; after?: ReactNode }) {
+export function PhoneSquad({ title, after, tool, week, ...props }: SquadProps & { title: string; week: string; ahead?: WeeksAhead; tool?: ReactNode; after?: ReactNode }) {
   return (
     <>
       <SlotRow title={title} after={after}>
+        <PhoneWeeks week={week} ahead={props.ahead} tool={tool} />
         {LINEUP_ORDER.map((slot) => (
           <Slot key={slot} {...props} slot={slot} />
         ))}

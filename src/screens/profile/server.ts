@@ -95,7 +95,8 @@ function pickOf({ pick, id, name, captain, points, before, by, played, autoSub }
     series: [
       ...played.map(({ series, pick: his }) => {
         const [won, lost] = series.teams[0] === his.team ? series.score : [series.score[1], series.score[0]];
-        return { ...from(series.startedAt, series.teams, his.team), result: seriesResult([won, lost], series.state === "live") };
+        const live = series.state === "live";
+        return { ...from(series.startedAt, series.teams, his.team), result: seriesResult([won, lost], live), ...(live && { live }) };
       }),
       ...games.toCome.filter(({ teams }) => teams.includes(pick.teamId)).map(({ startsAt, teams }) => from(startsAt, teams)),
     ],

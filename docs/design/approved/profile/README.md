@@ -8,6 +8,8 @@ Any manager's public page, with three tabs: Points, History, Transfers. Reached 
 
 **Changed by Craig, 26 Dec 2026**, "the home one looks great", "lets make that consistent": the lineup and its bench are Home's on every page ([plate.md](../../plate.md), Parts, The lineup). A rule below that says otherwise about the row, the gap before Flex, a slot's crest, the bench or a phone's rows gives way to it. The pictures are from before it.
 
+**Changed by Craig, 30 Dec 2026**, "Build it as pictured": one row of players on every page. The week's team is Points' own nine rows, on a desk and on a phone, each a link to the player's card (rules 6 to 8, 17 and 18). A rule or a picture that says otherwise gives way to it.
+
 **Earlier:** approved 14 Nov 2026 (three tabs, private leagues shown, a History row opens that week), redrawn to plate.md on 15 Nov; on 16 Nov the series were turned to read from the player's side and the tier crest lost its division.
 
 **Contents:** [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
@@ -18,6 +20,7 @@ Any manager's public page, with three tabs: Points, History, Transfers. Reached 
 | `1440-lec.png`, `page.html?r=lec` | The same page in the LEC's palette: Lena Brandt's Week 3 |
 | `390.png`, `page.html` | The LCK on a phone: the starters and bench as rows, Follow pinned to the foot of the screen |
 | `390-lec.png`, `page.html?r=lec` | The LEC on a phone |
+| `1440-rows.png`, `1440-rows-lec.png`, `390-rows.png` | The shared row, 30 Dec 2026, shot from the built page: a week in play, Double Captain |
 
 ## Drawn before the reskin
 
@@ -47,9 +50,9 @@ At 1440:
 3. **Head, right** is Points' head. The week between two outlined keys, `‹ WEEK 3 ›`, the later key grey at the latest week; the buff played that week beside the week's name, as its icon and `Limitless`. Under it the week's total, bare, on the region's backdrop, with `Final` on a filled chip under it; Average at its left and Highest › at its right.
 4. **Follow** is the page's one filled key, under the week's figures and as wide as them.
 5. **Tabs:** `POINTS`, `HISTORY`, `TRANSFERS` in display capitals under the head's rule, the open one underlined.
-6. **The week's team** is Points' row of seven slots in role order, with a small gap before Flex and Coach. A slot, top to bottom: the role's icon and name (`FLEX · TOP` says the role the Flex plays); the shirt on a tile of its team's colour, the Captain's C on the tile's corner and nothing else; the team's bar, crest and code; the name; the week's points in the display face, with no box; then a line a series read from the player's side, `Wed v KT W 2–0`, with the opponent's crest. Nobody is tapped or lowered.
-7. **The Captain's points** are after his ×1.5, with the sum once beside them: `25`, then `17 × 1.5`. There is no vice-captain.
-8. **Bench:** one thin row under the slots: `BENCH`, then each player in order with his number, role, shirt, team and name, his series on one line under his name (`Wed v GEN L 0–2 · Fri v BFX W 2–1`) and his points at the end, quiet because they don't count. With no games: `Didn't play`, and a dash where the figure goes. The Bench ends inside the first screen.
+6. **The week's team** is Points' rows ([../points/](../points/README.md), 3 and 6) on their band: the seven in role order (`FLEX · TOP` says the role the Flex plays), the shirt, the team's bar, code and name with the Captain's C beside it, a line a series read from the player's side, `Wed v KT W 2–0`, with `Live` after one in play, then the week's points in the display face. Nobody is tapped or lowered.
+7. **The Captain's points** are after his ×1.5, with the sum once, small before them: `17 × 1.5`, then `25`. There is no vice-captain.
+8. **Bench:** the same rows on their strip, numbered by the role (`1 · Mid`), the points quiet because they don't count. With no games: `Didn't play`, and a dash where the figure goes.
 9. **Cheers and jeers**, under the bench, two thirds of the width: its head with the count beside it and the week at the far end. Each is a plain row: `JEER` or `CHEER` as its label, the line in bold, the sender under it as the team's name in bold. No panel, no truck, no credit.
 10. **Leagues**, beside it: the manager's other leagues (country, supporters, private), each a row 58 high: name, rank as a plain number, move on its chip. Private leagues show (Craig, 14 Nov 2026).
 11. **Colour:** a series result is plain words in ink. Green and red are a rank's rise and fall and nothing else, in both regions.
@@ -61,7 +64,7 @@ At 390:
 14. **Head, in this order:** the team's name; the week row with its two keys at the screen's edges, each 44 high; the total at the full width on its backdrop, Average and Highest either side, the whole Highest cell a tap; then the Overall line.
 15. **Follow is pinned** in a bar at the foot of the screen, and leaves the head.
 16. **Tabs:** one row 46 high.
-17. **The slots become rows 56 high:** the role's icon in the gutter, the shirt on its colour with the C, the role, team then name, the points at the right beside the name, then the arrow. His series are one line under the name, without crests, and run on under the points: `Wed v KT W 2–0 · Sat v HLE W 2–1`. The Captain's sum ends the role's line, by his points.
+17. **On a phone the rows are Points' phone rows:** the shirt on its colour with the C, the role's icon, the role over the team and name, the points at the right, then the arrow; his series on one line under the name, `Wed v KT W 2–0 · Sat v HLE W 2–1`. The Captain's sum and `Live` end the role's line.
 18. **The bench** is its own block under a strong rule and `BENCH`: the same rows, numbered in the role's line (`1 · MID`).
 19. **Cheers and jeers, then Leagues,** stack under the bench at the full width. A league row ends in the arrow.
 20. **Foot:** Help, Privacy, Terms, each 44 high, over Riot's notice.

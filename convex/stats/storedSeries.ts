@@ -23,6 +23,10 @@ export type StoredPickSeries =
   | { games: (PlayerGameStats & InSeries & { champion: string })[] }
   | { games: (TeamGameStats & InSeries)[]; wonSeries: boolean | null };
 
+/** A coach's series has no win or loss while it isn't over (`isSeriesOver`): stored 1-0 part-way through a best of 3, neither
+ *  has happened (spec/05). Points and price form both read it. */
+export const resultOnceOver = (one: StoredPickSeries, over: boolean): StoredPickSeries => ("wonSeries" in one && !over ? { ...one, wonSeries: null } : one);
+
 /** A player's stored game. Solo kills and steals come with Leaguepedia's match data; until it is in
  *  they score 0. */
 function playerGame(game: Doc<"games">, stats: Doc<"gameStats">, lineup: Doc<"gameLineups">): PlayerGameStats {

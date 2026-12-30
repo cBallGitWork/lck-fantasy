@@ -132,6 +132,9 @@ export function isSeriesOver({ score, forfeitAt, listed }: StoredResult): boolea
   return listed === null || (listed.over && one + other >= listed.gamesWon && !isCutShort(score, listed.bestOf));
 }
 
+/** Whether a gameweek's series has its result, as Points and price form read it: over (`isSeriesOver`), or its week is final. */
+export const hasResult = (series: StoredResult, weekFinal: boolean): boolean => weekFinal || isSeriesOver(series);
+
 /** Whether a series is final at `now`: over (`isSeriesOver`), and the season's `finalAfterHours` after it
  *  ended, once its settled stats are in; until then it is provisional (spec/11, Final). In a season stored
  *  before the hours were kept, none is. */

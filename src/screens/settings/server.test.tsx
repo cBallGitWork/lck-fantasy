@@ -15,14 +15,14 @@ import { accountOf, deleteRowsOf, refusedLine, savedOf, sentOf, zonesWith, type 
 import { BROWSER, type Deleting } from "./settings";
 import { SAVE_FAILED, TAB_NAMES, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true, teamElsewhere: false }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true, elsewhere: null as unknown }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
     if (name.endsWith(":hasTeam")) return server.hasTeam;
-    if (name.endsWith(":mySignIn")) return { email: "jo@gmail.com", provider: "google", teamElsewhere: server.teamElsewhere };
+    if (name.endsWith(":mySignIn")) return { email: "jo@gmail.com", provider: "google", elsewhere: server.elsewhere };
     return server.hasTeam ? server.mine : null;
   },
   useMutation: () => async () => null,
@@ -86,7 +86,7 @@ beforeEach(() => {
   stubStorage(storage as Storage);
   server.mine = MINE;
   server.hasTeam = true;
-  server.teamElsewhere = false;
+  server.elsewhere = null;
   sheet.open = undefined;
 });
 
@@ -115,16 +115,32 @@ describe("signed in with no team (Craig, 29 Dec 2026, #1170)", () => {
     for (const gone of [WORDS.teamAndSquad, WORDS.follows, WORDS.keepCopy]) expect(out).not.toContain(gone);
   });
 
-  test("with a team in another region, Settings here sends them to pick a team, never a sheet that hides it", async () => {
+});
+
+describe("signed in with a team in another region only (spec/16, #1243)", () => {
+  const sam = { ...NO_SIGN_IN, signedIn: true, teamName: null, noTeam: true };
+  beforeEach(() => {
     server.hasTeam = false;
-    server.teamElsewhere = true;
-    const out = plain(await htmlAt(PATHS.settings, { ...jo, noTeam: false }));
-    for (const gone of ["jo@gmail.com", WORDS.deleteAccount, WORDS.signInAndEmail]) expect(out).not.toContain(gone);
+    server.elsewhere = { teams: ["Sam's EU Nine"], deleting: MINE.deleting };
   });
 
-  test("with a team in another region, the top bar has no Settings key", async () => {
-    const out = await htmlAt(PATHS.stats, { ...jo, noTeam: false });
-    expect(out).not.toMatch(/class="top-bar__me"[^>]*href="\/settings"/);
+  test("the top bar has the Settings key and no Log in", async () => {
+    const out = await htmlAt(PATHS.stats, sam);
+    expect(out).toMatch(/<a[^>]*class="top-bar__me"[^>]*href="\/settings"[^>]*>Settings<\/a>/);
+    expect(plain(out)).not.toContain("Log in");
+  });
+
+  test("Settings is the Account part alone, with Download my data and no Delete team", async () => {
+    const out = plain(await htmlAt(PATHS.settings, sam));
+    expectInOrder(out, ["Settings", "jo@gmail.com", WORDS.signOut, WORDS.download, WORDS.deleteAccount]);
+    for (const gone of ["Log in", WORDS.favouriteTeam, TAB_NAMES.Display, "Delete LCK team"]) expect(out).not.toContain(gone);
+  });
+
+  test("its Delete sheet names the other region's team and lists its leagues, never the sign-in alone", async () => {
+    sheet.open = "account";
+    const out = plain(await htmlAt(PATHS.settings, sam));
+    expectInOrder(out, [WORDS.deleteTitle, "Sam's EU Nine is deleted at once.", WORDS.teamAndSquad, "Ranks in 4 leagues", "Nine Lives", WORDS.backups, WORDS.keepCopy]);
+    for (const gone of [WORDS.signInAndEmail, WORDS.accountErased]) expect(out).not.toContain(gone);
   });
 });
 

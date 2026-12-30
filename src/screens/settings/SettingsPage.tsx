@@ -68,7 +68,7 @@ interface SettingsProps {
   zones: string[];
   countries: readonly string[];
   onSignOut: () => void;
-  /** Left out with no team, which has nothing to download. */
+  /** Left out with no team anywhere, which has nothing to download. */
   onDownload?: () => void;
   onDelete: (deleting: Deleting) => void;
   /** This region's name, as the team key reads it: `LCK`. */

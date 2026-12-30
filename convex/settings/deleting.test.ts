@@ -131,7 +131,7 @@ describe("Delete account (spec/12, Settings)", () => {
       return userId;
     });
     const jo = signedInAs(t, user);
-    expect(await jo.query(page.mySignIn, {})).toEqual({ email: "jo@gmail.com", provider: "google", teamElsewhere: false });
+    expect(await jo.query(page.mySignIn, {})).toEqual({ email: "jo@gmail.com", provider: "google", elsewhere: null });
     await jo.mutation(page.deleteAccount, {});
     const left = await t.run(async (ctx) => ({
       user: await ctx.db.get(user),
@@ -142,9 +142,11 @@ describe("Delete account (spec/12, Settings)", () => {
     expect(left).toEqual({ user: null, ways: [], sessions: [], codes: [] });
   });
 
-  test("an account with a team says so, so its Settings never shows the no-team sheet (#1170)", async () => {
+  test("an account with a team names it and what its Delete sheet lists, for a region where it has none (#1243)", async () => {
     const { t, craig } = await craigsWorld();
-    expect(await (await as(t, craig)).query(page.mySignIn, {})).toMatchObject({ teamElsewhere: true });
+    const { elsewhere } = (await (await as(t, craig)).query(page.mySignIn, {}))!;
+    expect(elsewhere).toMatchObject({ teams: ["Faker Fan"], deleting: { weeks: { from: 1, to: 1, points: 40 }, following: 1, made: [{ name: "Pub League" }, { name: "Solo" }] } });
+    expect(elsewhere!.deleting.leagues.map((league) => league.kind)).toEqual(["overall", "country", "team", "private", "private"]);
   });
 
   test("signed out, deletes nothing", async () => {

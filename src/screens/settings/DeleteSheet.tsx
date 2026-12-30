@@ -12,6 +12,7 @@ export function DeleteSheet({
   deleting = "account",
   team,
   otherTeam,
+  elsewhere = [],
   region,
   rows,
   onBack,
@@ -23,16 +24,18 @@ export function DeleteSheet({
   team: string | null;
   /** The manager's team in the other region, if they have one. */
   otherTeam?: string;
+  /** With no team here, the account's teams in other regions, which Delete account erases too (#1243). */
+  elsewhere?: readonly string[];
   /** This region's name, as the team key reads it: `LCK`. */
   region: string;
   rows: DeleteRow[];
   onBack: () => void;
   onDelete: () => void;
-  /** Left out with no team, as there is no data to keep a copy of. */
+  /** Left out with no team anywhere, as there is no data to keep a copy of. */
   onDownload?: () => void;
 }) {
   const teamOnly = deleting === "team" && otherTeam !== undefined;
-  const goes = team === null ? [] : teamOnly || otherTeam === undefined ? [team] : [team, otherTeam];
+  const goes = team === null ? elsewhere : teamOnly || otherTeam === undefined ? [team] : [team, otherTeam];
   return (
     <Modal kind="sheet" title={teamOnly ? deleteTeamTitle(region) : WORDS.deleteTitle} onClose={onBack}>
       <p className="settings__lead">

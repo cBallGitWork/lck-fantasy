@@ -50,8 +50,9 @@ rules are pure functions; Convex functions run in memory under `convex-test`.
 Staging is the Vercel project `flol-staging`, deploying `main` only with `npx convex deploy --cmd
 'npm run build'`: the pages build against the deployment `perfect-otter-50`, then the Convex
 functions go up to it. Settings, by name only: on Vercel `CONVEX_DEPLOY_KEY` (the deploy sets `VITE_CONVEX_URL`
-for the build), `FLOL_REGIONS`, the regions the site opens (`lec`, or `lck,lec`; unset, the LCK), and `FLOL_YEAR`, its
-season (2026 is the simulated one; unset, 2027), both read as the pages are built; on the Convex deployment `ADMIN_ACCOUNTS`, the admins' account ids (comma separated; /admin shows a signed-in
+for the build), `FLOL_REGIONS`, the regions the site opens (`lec`, or `lck,lec`; unset, the LCK), each with its own season's
+year where they differ (`lck:2026,lec:2027`), and `FLOL_YEAR`, the season of any that names none (2026 is the LCK's simulated
+one; unset, 2027), both read as the pages are built; on the Convex deployment `ADMIN_ACCOUNTS`, the admins' account ids (comma separated; /admin shows a signed-in
 account its id), and sign-in's
 `SITE_URL`, `JWT_PRIVATE_KEY`, `JWKS` and each provider's `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
 `AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET`. `vercel.json` sends every address to the app, so a

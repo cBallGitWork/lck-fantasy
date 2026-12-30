@@ -26,19 +26,26 @@ async function siteAt(path: string, regions = "", year = "") {
 
 describe("a site's settings", () => {
   test("none set opens the LCK's 2027", () => {
-    expect(siteFrom(undefined, undefined)).toEqual({ regions: ["lck"], year: 2027 });
-    expect(siteFrom("", "")).toEqual({ regions: ["lck"], year: 2027 });
+    expect(siteFrom(undefined, undefined)).toEqual({ regions: ["lck"], years: { lck: 2027 } });
+    expect(siteFrom("", "")).toEqual({ regions: ["lck"], years: { lck: 2027 } });
   });
 
   test("they open the LEC alone, both regions, or the simulated 2026", () => {
-    expect(siteFrom("lec", "")).toEqual({ regions: ["lec"], year: 2027 });
+    expect(siteFrom("lec", "")).toEqual({ regions: ["lec"], years: { lec: 2027 } });
     expect(BOTH.regions).toEqual(["lck", "lec"]);
-    expect(siteFrom("lck", "2026")).toEqual({ regions: ["lck"], year: 2026 });
+    expect(siteFrom("lck", "2026")).toEqual({ regions: ["lck"], years: { lck: 2026 } });
+  });
+
+  test("a region may name its own year; one that names none plays the site's", () => {
+    expect(siteFrom("lck:2026, lec:2027", "")).toEqual({ regions: ["lck", "lec"], years: { lck: 2026, lec: 2027 } });
+    expect(siteFrom("lck,lec:2027", "2026")).toEqual({ regions: ["lck", "lec"], years: { lck: 2026, lec: 2027 } });
   });
 
   test("a region or a season with no data stops the build", () => {
+    expect(() => siteFrom("lck:2026,lec:2026", "")).toThrow("There is no LEC season for 2026");
+    expect(() => siteFrom("lck:", "")).toThrow("There is no LCK season for 0");
     expect(() => siteFrom("lpl", "")).toThrow('FLOL_REGIONS names no region "lpl"');
-    expect(() => siteFrom("lck,lec", "2026")).toThrow("There is no LEC season for FLOL_YEAR 2026");
+    expect(() => siteFrom("lck,lec", "2026")).toThrow("There is no LEC season for 2026");
   });
 });
 
@@ -48,6 +55,15 @@ test("an address opens the region it names, else the site's first; one the site 
   expect(regionAt("/", BOTH)).toEqual({ region: "lck" });
   expect(regionAt("/points", siteFrom("lec", ""))).toEqual({ region: "lec" });
   expect(regionAt("/lck/points", siteFrom("lec", ""))).toEqual({ region: "lec", closed: "lck" });
+});
+
+test("staging's two regions each show their own year, the LCK its simulated one", async () => {
+  const YEARS = "lck:2026,lec:2027";
+  const lec = await siteAt("/lec", YEARS);
+  expect(lec.REGION_SEASON).toEqual({ competition: "LEC", year: 2027 });
+  expect(lec.SITE_REGIONS.map(({ season }) => season)).toEqual([{ competition: "LCK", year: 2026 }, { competition: "LEC", year: 2027 }]);
+  vi.resetModules();
+  expect((await siteAt("/lck", YEARS)).REGION_SEASON).toEqual({ competition: "LCK", year: 2026 });
 });
 
 test("in the LEC every link, money, season and server call is the LEC's, in its colours", async () => {

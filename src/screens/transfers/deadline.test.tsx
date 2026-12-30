@@ -9,7 +9,7 @@ import { TransfersPage } from "./TransfersPage";
 import { WORDS } from "./words";
 
 const deadline = Date.parse(TRANSFERS_PICTURE.deadline.at);
-const planned = "DK Siwoo→NS Kingen";
+const planned = "OutDK Siwoo₩11.5mInNS Kingen₩6.5m";
 
 test("passed, the plan clears, the sheet closes, Confirm locks and the countdown is next week's", () => {
   const props = { ...TRANSFERS_PICTURE, reviewing: true, now: () => deadline + MS_PER_MINUTE };

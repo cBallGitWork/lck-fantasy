@@ -301,6 +301,12 @@
   align-items: center;
   gap: var(--s-2);
 }
+/* A role beside a name in a line, no taller than the name. */
+.transfers__move-side .transfers__role,
+.transfers__swap-side .transfers__role {
+  width: var(--s-4);
+  height: var(--s-4);
+}
 .transfers__move-price {
   margin-right: var(--s-1);
   font-weight: var(--w-heavy);
@@ -387,23 +393,43 @@
   --ink: var(--frame-ink);
   --on-ink: var(--frame);
   --quiet: var(--frame-ink);
+  --bar-edge: var(--keyline);
   display: flex;
-  flex: 0 1 calc(5 * var(--s-8) + var(--s-5));
+  flex: 0 1 calc(5 * var(--s-8) + var(--s-7));
   align-items: center;
   gap: var(--s-2);
   min-width: 0;
-  --bar-edge: var(--keyline);
   background: var(--frame);
   color: var(--ink);
 }
+/* Opened over the row each is its full width, as many to a line as fit. */
+.transfers__tray .transfers__swaps {
+  flex-wrap: wrap;
+}
+.transfers__tray .transfers__swap {
+  flex-shrink: 0;
+  max-width: 100%;
+}
 /* On a phone the bought one's row, as a desk's. */
-.transfers__slot--fresh .starter-slot {
+.transfers__slot--fresh {
   --ink: var(--frame-ink);
   --on-ink: var(--frame);
   --quiet: var(--frame-ink);
   --bar-edge: var(--keyline);
   background: var(--frame);
   color: var(--ink);
+}
+/* Tapped, his frame is the ink: the plain one is his own ground. */
+.transfers__slot--fresh-tapped {
+  position: relative;
+}
+.transfers__slot--fresh-tapped::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: var(--m-rule-bold) solid var(--ink);
+  pointer-events: none;
 }
 .transfers__swap-shirt {
   flex: none;
@@ -419,19 +445,28 @@
 .transfers__swap-said {
   display: grid;
   flex: 1;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-1) var(--s-2);
   min-width: 0;
+}
+.transfers__swap--open .transfers__swap-said {
+  row-gap: 0;
 }
 .transfers__swap-side {
   display: contents;
   font-size: var(--size-small);
   white-space: nowrap;
 }
-.transfers__swap-side .player-name,
-.transfers__swap-side .player-name * {
+/* A step smaller than a name in a row, code and name alike. */
+.transfers__swap-side .transfers__swap-who,
+.transfers__swap-side .transfers__swap-name {
+  min-width: 0;
   font-size: var(--size-sub);
+}
+.transfers__swap-side .transfers__swap-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .transfers__swap-side--in {
   font-weight: var(--w-heavy);
@@ -443,22 +478,34 @@
 .transfers__swap-price {
   text-align: right;
 }
-/* Three on the one line have room for the names alone. */
+/* No room for all of it on the one line: the names stay and the prices go. */
 .transfers__swaps--full .transfers__swap-price {
   display: none;
 }
 .transfers__swaps--full .transfers__swap-said {
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, 1fr);
 }
-.transfers__swap .transfers__choose {
-  justify-self: start;
+.transfers__swaps--full .transfers__swap,
+.transfers__swaps--full .transfers__swap-said,
+.transfers__swaps--full .transfers__swap-who {
+  column-gap: var(--s-1);
+}
+.transfers__swap-choose {
+  display: flex;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: var(--s-2);
 }
 .transfers__swap-undo {
   align-self: stretch;
   height: auto;
 }
+/* Inside the plate, whose ink it is: past its edge it would sink in the bar. */
+.transfers__swap-undo:focus-visible {
+  outline-offset: calc(-1 * var(--m-rule-heavy));
+}
 .transfers__choose {
-  min-height: var(--s-6);
+  min-height: var(--s-5);
   padding: 0 var(--s-2);
   background: none;
   border: var(--m-rule-heavy) dashed currentColor;
@@ -712,6 +759,15 @@
   .transfers__swap {
     flex: none;
   }
+  .transfers__choose {
+    min-height: var(--s-6);
+  }
+  .transfers__swap--open {
+    padding: var(--s-1) 0;
+  }
+  .transfers__swap--open .transfers__swap-shirt {
+    margin: calc(-1 * var(--s-1)) 0;
+  }
   .transfers__done-close {
     position: absolute;
     top: 0;
@@ -743,7 +799,9 @@
   }
   .transfers__sheet-moves .transfers__move-side {
     display: flex;
-    justify-content: space-between;
+  }
+  .transfers__sheet-moves .transfers__move-price {
+    margin-left: auto;
   }
   /* Flush with the window's foot, on the sheet's own ground, so no row shows through it. */
   .transfers__sheet-keys {

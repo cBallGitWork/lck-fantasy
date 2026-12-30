@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { BENCH_SLOTS, HeldRow, keyFor, LINEUP_ORDER, RatedWeeks, ROLE_NAME, SoldRow, SquadTable, type SquadSlot, type WeeksAhead } from "../../rift";
+import { BENCH_SLOTS, HeldRow, keyFor, LINEUP_ORDER, RatedWeeks, SoldRow, SquadTable, type SquadSlot, type WeeksAhead } from "../../rift";
 import { slotId, type SquadProps } from "./squadSlot";
-import { buyA, inFor, WORDS } from "./words";
+import { buyA, inFor, needed, WORDS } from "./words";
 
 /** The squad on a desk (approved/transfers/, What binds 1 to 4): each a row, one sold his dashed row, one just bought saying who he is for, a tapped one's card under him. */
-export function SquadList({ title, after, week, ahead, holders, fixtures, tapped, isNew, onShow, onSell, onFill, onBack, cardOf, inPlay, warned, outName }: SquadProps & { title: string; after?: ReactNode; week: string; ahead?: WeeksAhead }) {
+export function SquadList({ title, after, week, ahead, holders, fixtures, tapped, isNew, onShow, onSell, onFill, onBack, cardOf, inPlay, warned, outName, needsOf }: SquadProps & { title: string; after?: ReactNode; week: string; ahead?: WeeksAhead }) {
   const row = (slot: SquadSlot, benchOrder?: number) => {
     const holder = holders[slot];
     const p = holder.player;
@@ -16,7 +16,7 @@ export function SquadList({ title, after, week, ahead, holders, fixtures, tapped
           {...at}
           chip={WORDS.selling}
           inPlay={inPlay === slot}
-          fillLabel={buyA(ROLE_NAME[p.role])}
+          fillLabel={buyA(needed(needsOf(slot)))}
           onFill={() => onFill(slot)}
           back={WORDS.putBack}
           backLabel={keyFor(WORDS.putBack, p.name)}

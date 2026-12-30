@@ -364,7 +364,9 @@ Grilled 14 Nov 2026.
 - Transfers always shows every swap not confirmed yet, who goes and who comes, and its one filled key says the
   next thing to do: choose a player, or review the transfers. With no free transfers left it says what the next
   buy costs before it is made. A confirm says so on the page, with each swap, the cost and Undo (Craig, 26 Dec 2026).
-- On a phone, selling a player on Transfers opens the list over the page, on his role (Craig, 26 Dec 2026).
+  Each waiting swap stands out at the foot with its own undo, and so does the bought player in the lineup
+  (Craig, 30 Dec 2026).
+- On a phone, selling a player on Transfers opens the list over the page, on the same role (Craig, 26 Dec 2026).
 - On Transfers at desktop width the tapped player's card opens under his row, in the squad or the list,
   not over the page: his price and its last move, owned and next 3 series, Full card › for the rest, and
   the one key to sell or buy him. No card is open before a tap (Craig, 26 Dec 2026; no form, 27 Dec 2026).
@@ -379,8 +381,8 @@ Grilled 14 Nov 2026.
 - A sold player's place is a dashed empty one with his role and `+`, as the front door's, his name, and
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
-  player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, and
-  your own players are left out of it (Craig, 26 Nov 2026, approving the picture).
+  player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, or on the role
+  the squad would be left without if that is another, and your own players are left out of it (Craig, 26 Nov 2026, approving the picture).
 - The list's role chips are All roles, the five roles, then Coach, so coaches can be browsed
   without selling yours first (Craig, 18 Nov 2026). The first team's list has the same (Craig, 23 Dec 2026).
 - Each player in a list shows ▲ or ▼ for his last price move (prices move weekly at the

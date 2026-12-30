@@ -6,10 +6,15 @@ import { reviewBlock } from "./confirm";
 import { bankNow, pendingHit } from "./costs";
 import { PICTURE_PLAN, RULES, SQUAD } from "./fixtures";
 import { arrange } from "./lineup";
-import { add, EMPTY_PLAN, emptySlots, moves, remove, restore, slotHolding, transfersMade, type Plan } from "./plan";
+import { add, EMPTY_PLAN, emptySlots, moves, remove, restore, slotHolding, transfersMade, undoSwap, type Plan } from "./plan";
 import type { SquadSlot } from "../../rift";
 
 describe("removing and restoring", () => {
+  test("a swap undone puts its sold player back in one step, and leaves the slot being filled", () => {
+    const plan: Plan = { sold: { flex: named("Kingen"), bot: null, sup: null }, replacing: "sup" };
+    expect(undoSwap(SQUAD, plan, "flex", RULES)).toEqual({ plan: { sold: { bot: null, sup: null }, replacing: "sup" }, toast: "Siwoo restored" });
+  });
+
   test("removing a player empties his slot, makes it the one the list fills, and says so", () => {
     expect(remove(SQUAD, EMPTY_PLAN, "flex")).toEqual({ plan: { sold: { flex: null }, replacing: "flex" }, toast: "Siwoo removed" });
   });

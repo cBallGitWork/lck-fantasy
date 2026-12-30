@@ -97,6 +97,10 @@
 .page-frame:has(.save-bar__tray, .save-bar__refused) + .page-frame__foot {
   margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone));
 }
+/* And of what a tray holds open over the row. */
+.page-frame:has(.save-bar__tray > :first-child:not([hidden])) + .page-frame__foot {
+  margin-bottom: calc(var(--m-save-bar) + 4 * var(--m-target-phone));
+}
 @media (max-width: 1240px) {
   .save-bar__row,
   .save-bar__tray {

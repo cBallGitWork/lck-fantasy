@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, ArrowLink, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, usePhone, useWrapped, type DeadlineAt, type SaveOutcome, type TransferBuff } from "../../parts";
 import { PATHS } from "../../paths";
-import { FixturesKey, isBench, ROLE_NAME, type SquadSlot, type WeeksAhead } from "../../rift";
+import { FixturesKey, type SquadSlot, type WeeksAhead } from "../../rift";
 import { Buffs } from "./Buffs";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
@@ -10,7 +10,7 @@ import { newestFirst, reviewBlock, type Confirm } from "./confirm";
 import { bankNow, freeLeft, freeShown, freeUsed, pendingHit } from "./costs";
 import { holdersOf, lineupIds, type SlotHolder } from "./lineup";
 import { firstFilters, roleFilterFor } from "./list";
-import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, slotHolding, type ListPlayer, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
+import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, roleNeeded, slotHolding, undoSwap, type ListPlayer, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
 import type { Fixture } from "./plan";
 import { Foot } from "./Foot";
 import { JustDone, type JustDoneFacts } from "./JustDone";
@@ -21,7 +21,7 @@ import { slotId } from "./squadSlot";
 import { TransferCard, TransferFoot, type CardKey } from "./TransferCard";
 import "./transfers.css";
 import { useFilters } from "./useFilters";
-import { ANY_PLAYER, chooseA, chooseSome, confirmedCost, nextCosts, overBy, reviewThese, WORDS } from "./words";
+import { chooseA, chooseSome, confirmedCost, needed, nextCosts, overBy, reviewThese, WORDS } from "./words";
 
 /** Why Confirm is off, and until when, in ms: null until the page's data says otherwise. */
 export interface Shut {
@@ -144,7 +144,7 @@ export function TransfersPage(props: TransfersPageProps) {
   /** The tapped player: his row is framed and his card open under it. */
   const [tapped, setTapped] = useState<string | null>(picked?.id ?? null);
   /** The list as it opens: on the picked player's role, else the sold one's. A confirm puts it back on All roles. */
-  const [filters, setFilters] = useFilters(firstFilters(props.players, picked?.role ?? roleFilterFor(squad, props.initialPlan ?? EMPTY_PLAN)), props.teams);
+  const [filters, setFilters] = useFilters(firstFilters(props.players, picked?.role ?? roleFilterFor(squad, props.initialPlan ?? EMPTY_PLAN, rules.minPerRole)), props.teams);
   const [sending, setSending] = useState(false);
   const [asking, setAsking] = useState<string | null>(props.asking ?? null);
   const { toast, say } = useToast();
@@ -168,7 +168,8 @@ export function TransfersPage(props: TransfersPageProps) {
     if (step.plan === plan) return false;
     setJust(null);
     announce(step.toast);
-    if (step.plan.replacing !== plan.replacing) setFilters({ ...filters, search: "", role: roleFilterFor(squad, step.plan) });
+    const role = roleFilterFor(squad, step.plan, rules.minPerRole);
+    if (step.plan.replacing !== plan.replacing || role !== roleFilterFor(squad, plan, rules.minPerRole)) setFilters({ ...filters, search: "", role });
     setPlan(step.plan);
     setTapped(null);
     return true;
@@ -184,10 +185,9 @@ export function TransfersPage(props: TransfersPageProps) {
     setChoosing(false);
     show(slot);
   };
-  /** One swap dropped from the foot: who came in goes out and who left is back in his place, in one step. */
+  /** One swap dropped from the foot. His row is brought into view either way: it says why where the rules refuse it. */
   const drop = (slot: SquadSlot) => {
-    const step = restore(squad, remove(squad, plan, slot).plan, slot, rules);
-    if (!take(step.refused ? { ...step, plan } : step, outOf(squad, slot).id, slot)) return;
+    take(undoSwap(squad, plan, slot, rules), outOf(squad, slot).id, slot);
     setChoosing(false);
     show(slot);
   };
@@ -208,7 +208,7 @@ export function TransfersPage(props: TransfersPageProps) {
     const next = { ...plan, replacing: slot };
     setPlan(next);
     setWarned(null);
-    setFilters({ ...filters, search: "", role: roleFilterFor(squad, next) });
+    setFilters({ ...filters, search: "", role: roleFilterFor(squad, next, rules.minPerRole) });
     setChoosing(true);
     if (!wrapped) setLeadTo({ id: SEARCH_ID });
   };
@@ -242,7 +242,7 @@ export function TransfersPage(props: TransfersPageProps) {
     reset();
     setLeadTo(null);
     announce(WORDS.confirmed);
-    setFilters(firstFilters(props.players, roleFilterFor(squad, EMPTY_PLAN)));
+    setFilters(firstFilters(props.players, roleFilterFor(squad, EMPTY_PLAN, rules.minPerRole)));
     setJust({ title: WORDS.confirmed, moves: done, cost: costs });
   };
   /** Undo clears the changes not confirmed yet too (spec/03). */
@@ -286,8 +286,9 @@ export function TransfersPage(props: TransfersPageProps) {
   const weekHit = sum(props.confirms.map((c) => c.hit));
   const free = freeShown(rules, freeLeft(rules, made));
   const cost = hit > 0 ? hitPts(hit) : undefined;
-  /** What the main key asks for: the slot's role, or any player where any will do. */
-  const wanted = (slot: SquadSlot) => (slot === "flex" || isBench(slot) ? ANY_PLAYER : ROLE_NAME[outOf(squad, slot).role]);
+  /** The role an empty slot has to take: none where any player will do. */
+  const needsOf = (slot: SquadSlot) => roleNeeded(squad, plan, slot, rules.minPerRole);
+  const needs = next !== undefined && empty.length === 1 ? needsOf(next) : undefined;
   /** The tapped player's row in a phone's foot, in his card's place. */
   const tappedCard = card ? { player: card, ...cardKey(card) } : undefined;
 
@@ -321,6 +322,7 @@ export function TransfersPage(props: TransfersPageProps) {
             ahead={ahead}
             tool={fixturesKey}
             {...squadProps}
+            needsOf={needsOf}
             title={`${props.week} lineup`}
             after={
               <button type="button" className="transfers__band-key key-bare" onClick={() => setChoosing(true)}>
@@ -381,6 +383,7 @@ export function TransfersPage(props: TransfersPageProps) {
             )
           }
           tapped={tappedCard && <TransferFoot {...tappedCard} />}
+          needs={needs}
           onChoose={fill}
           onDrop={drop}
           reset={
@@ -391,7 +394,7 @@ export function TransfersPage(props: TransfersPageProps) {
         >
           {next ? (
             <MainAction wide tall onClick={() => fill(next)}>
-              {empty.length > 1 ? chooseSome(empty.length) : chooseA(wanted(next))}
+              {empty.length > 1 ? chooseSome(empty.length) : chooseA(needed(needs))}
             </MainAction>
           ) : (
             <MainAction wide tall disabledReason={block === undefined ? undefined : ""} onClick={() => setReviewing(true)}>

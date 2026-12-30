@@ -181,12 +181,15 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
   };
   /** New Year's Day 2027: the file's gameweek 1 deadline has passed, and gameweek 2's transfers are open. */
   const playGameweek1 = () => vi.useFakeTimers({ now: Date.UTC(2027, 0, 1) });
+  /** 1 Dec 2026: before the file's gameweek 1 deadline, so the season hasn't opened. */
+  const beforeOpening = () => vi.useFakeTimers({ now: Date.UTC(2026, 11, 1) });
 
   afterEach(() => {
     vi.useRealTimers();
   });
 
   test("reloaded before the season opens, a price row the file no longer has is removed", async () => {
+    beforeOpening();
     const { t, read } = await loaded();
     await t.mutation(season.loadSeason, { data: withoutFaker() });
     const got = (await read())!;

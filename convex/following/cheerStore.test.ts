@@ -192,7 +192,7 @@ describe("sending (spec/14, Cheers and jeers)", () => {
   });
 
   test("a cheer naming a league its maker then deletes still shows, by the name an admin gave it (#1334)", async () => {
-    const { t, jun, minji, send, cheersOf } = await world();
+    const { t, jun, send, cheersOf } = await world();
     await send("Minji", jun, "c06", "cheer");
     const office = (await t.run((ctx) => ctx.db.query("leagues").collect())).find((league) => league.kind === "private")!;
     await asAdmin(t).mutation(api.admin.teamNames.renameLeague, { league: office._id, name: "Pub" });

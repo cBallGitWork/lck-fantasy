@@ -76,7 +76,8 @@ export function ChooserScreen() {
   const signIn = useSignIn();
   const logIn = useLogIn(signIn);
   const convex = Boolean(import.meta.env.VITE_CONVEX_URL);
-  if (signIn.signedIn) return <ToLastRegion />;
+  // Back from a log-in here, the kept guest squads are dropped first: the region's page wouldn't know it came back from one.
+  if (signIn.signedIn) return signIn.droppingKept ? <Loading /> : <ToLastRegion />;
   // Until the sign-in has loaded, nothing: a manager would see the chooser flash before going on.
   if (convex && !signIn.signedOut) return null;
   return (

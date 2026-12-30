@@ -8,8 +8,12 @@ import { REGION } from "../../../shared/region";
 import { browserStorage, tabStorage, type TabStorage } from "../../parts";
 import { leagueJoinGo, PATHS, type Go } from "../../paths";
 
+/** A region's own keys, by its name (`LCK`): its guest squad's and favourite team's in the browser, its wait for a sign-in in the tab. */
+export const keysOf = (region: string) => ({ squad: `flol.guestSquad.${region}`, team: `flol.guestTeam.${region}`, signingUp: `flol.signingUp.${region}` });
+const KEYS = keysOf(REGION.name);
+
 /** The browser storage key the guest's squad is kept under, one a region, so an LEC squad never replaces an LCK one. */
-export const GUEST_SQUAD_KEY = `flol.guestSquad.${REGION.name}`;
+export const GUEST_SQUAD_KEY = KEYS.squad;
 
 /** What is kept: the squad, part-picked or whole, and the competition it was picked for. */
 interface KeptSquad {
@@ -55,7 +59,7 @@ type CodeStorage = { getItem: Storage["getItem"]; setItem: Storage["setItem"]; r
 
 /** The browser storage key the guest's favourite team is kept under, one a region: the front door asks it first, and
  *  sign-up starts on it after the trip to Google or Discord (spec/09, Signing up). */
-export const GUEST_TEAM_KEY = `flol.guestTeam.${REGION.name}`;
+export const GUEST_TEAM_KEY = KEYS.team;
 
 /** Keep the favourite team picked, by its option's value. */
 export function keepGuestTeam(storage: CodeStorage, team: string): void {
@@ -71,7 +75,7 @@ export function forgetGuestTeam(storage: CodeStorage): void {
 }
 
 /** The tab's storage key saying Save team is waiting for its sign-in, one a region. */
-export const SIGNING_UP_KEY = `flol.signingUp.${REGION.name}`;
+export const SIGNING_UP_KEY = KEYS.signingUp;
 
 /** As the tab leaves for Google or Discord: whether it is Save team that sent it, so the page opens on step 2 when it is back
  *  signed in (spec/09, Signing up), and not after Log in, which stays on the page (Signing in again). */
@@ -130,13 +134,15 @@ export function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
   }
 }
 
-/** The account has a team: its guest squad, favourite team, invite and wait for a sign-in have done their work (spec/09, Signing in again). */
-export function forgetKept(): void {
-  keepSigningUp(tabStorage(), false);
+/** The account has a team in `region` (the page's, unless named): its guest squad, favourite team and wait for a sign-in there
+ *  have done their work, and the invite too unless `invite` is false, as another region's new team may still want it (spec/09, Signing in again). */
+export function forgetKept(region: string = REGION.name, invite = true): void {
+  const keys = keysOf(region);
+  tabStorage()?.removeItem(keys.signingUp);
   withStorage((storage) => {
-    forgetGuestSquad(storage);
-    forgetGuestTeam(storage);
-    forgetInviteCode(storage);
+    storage.removeItem(keys.squad);
+    storage.removeItem(keys.team);
+    if (invite) forgetInviteCode(storage);
   }, undefined);
 }
 

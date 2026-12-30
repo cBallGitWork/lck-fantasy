@@ -27,7 +27,7 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     });
     expect(read?.nameMax).toBeGreaterThan(0);
     expect(read?.picks).toContainEqual({ id: "Faker", teamId: "T1", role: "mid", won: 24_800_000, name: "Faker" });
-    expect(read?.picks).toContainEqual({ id: "KT", teamId: "KT", role: "coach", won: 5_500_000, name: "KT" });
+    expect(read?.picks).toContainEqual({ id: "KT", teamId: "KT", role: "coach", won: 5_500_000, name: "Score" });
   });
 
   test("the sim's clock goes with its deadline, for the page to count down by; the real site gives none", async () => {
@@ -44,6 +44,8 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     const coach = (picks?: { role: string; id: string; name: string }[]) => picks?.find((pick) => pick.role === "coach" && pick.id === "KT")?.name;
     expect(coach((await t.query(frontDoor, { ...LCK, year: 2026 }))?.picks)).toBe("Score");
     expect(lckTeams.teams.filter((team) => !team.coaches["2026"])).toEqual([]);
+    const later = await world({ ...season(), year: 2028 });
+    expect(coach((await later.t.query(frontDoor, { ...LCK, year: 2028 }))?.picks)).toBe("KT");
   });
 
   test("the team cap is the first gameweek's stage's, so a knockout joiner may pick three from one team (spec/10, Knockouts)", async () => {

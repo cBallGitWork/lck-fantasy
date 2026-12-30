@@ -7,6 +7,9 @@ import type { SeriesPlace } from "../../../convex/gameweeks/seriesPage";
 import { MS_PER_DAY } from "../../../shared/time";
 import { LINE } from "../../fixtures/games";
 import { NO_SIGN_IN } from "../../parts";
+import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
+import { cardFinds } from "../../server/card";
+import { pick as statsPick } from "../../server/card.fixture";
 import { seriesAt, shownWeek, type PlayedGames } from "../../server/liveWeek";
 import type { OnSale } from "../../server/week";
 import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWeek";
@@ -28,7 +31,7 @@ const ON_SALE: OnSale = [
 ];
 const read = (place: SeriesPlace, games: PlayedGames = GAMES, live: LiveGame[] = [], schedule: WeekSeries[] = [], more: Partial<SeriesReads> = {}) => {
   const week = shownWeek(games, live, schedule, 2);
-  return viewOf(seriesAt(week, place.teams, place.startsAt)!, { place, week, mine: MY_WEEK, figures: null, onSale: ON_SALE, zone: "Europe/London", ...more });
+  return viewOf(seriesAt(week, place.teams, place.startsAt)!, { place, week, mine: MY_WEEK, figures: null, onSale: ON_SALE, zone: "Europe/London", hasCard: () => true, ...more });
 };
 const played = (view: ReturnType<typeof read>) => view.series as PlayedSeries;
 
@@ -97,9 +100,11 @@ describe("beside every other manager (spec/12, Series page; #758)", () => {
   });
 });
 
-const reading = (id: string, finished: boolean): LiveGame => ({
+type LivePicks = NonNullable<LiveGame["reading"]>["picks"];
+const CANYON_LIVE: LivePicks = [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }];
+const reading = (id: string, finished: boolean, picks: LivePicks = CANYON_LIVE): LiveGame => ({
   id, state: finished ? "finished" : "polling",
-  reading: { startedAt: FRIDAY, lengthSeconds: 860, finished, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
+  reading: { startedAt: FRIDAY, lengthSeconds: 860, finished, teams: ["GEN", "DK"], picks },
 });
 
 test("live: the game in play by its clock, one over with its winner once known", () => {
@@ -108,6 +113,21 @@ test("live: the game in play by its clock, one over with its winner once known",
   expect(played(view)).toMatchObject({ when: { format: "Best of 3" }, score: [1, 0], games: [{ winner: "GEN" }, { clock: "14:20" }], line: { you: 6 } });
   const unsaid = read(GEN_DK, GAMES, [reading("x1", true)], [{ ...LISTED, wins: undefined }]);
   expect(played(unsaid).games).toEqual([{ winner: null, length: "14:20" }]);
+});
+
+/** Stats' season with everyone on sale and T1's, and no one else: a signing with no final series has no card. */
+const STATS: SeasonStats = {
+  picks: [...ON_SALE.map(({ id, teamId, role }) => statsPick(id, teamId, role)), statsPick("Faker", "T1", "mid"), statsPick("T1", "T1", "coach"), statsPick("HLE", "HLE", "coach")],
+  weeks: [],
+};
+
+test("an unpriced signing in a series not yet final has no card, so his name is no link (#1280)", () => {
+  const debut = reading("x2", false, [{ key: "player:Rookie", team: "DK", points: 2, lines: [], player: { role: "bot", champion: "Jinx", kda: [2, 0, 1], multikill: 0 } }]);
+  const { home, away } = played(read(GEN_DK, GAMES, [reading("x1", true), debut], [LISTED], { hasCard: cardFinds(STATS) }));
+  expect(away.players.find(({ name }) => name === "Rookie")).toMatchObject({ id: "rookie", noCard: true });
+  expect(home.players.find(({ name }) => name === "Canyon")).not.toHaveProperty("noCard");
+  // No season stored: nobody's card finds him.
+  expect(cardFinds(null)({ id: "Canyon", teamId: "GEN", role: "jungle" })).toBe(false);
 });
 
 test("to come: both rosters off the week's list, yours marked", () => {
@@ -122,7 +142,7 @@ test("to come: both rosters off the week's list, yours marked", () => {
   });
 });
 
-const server = vi.hoisted(() => ({ place: undefined as unknown, figures: null as unknown, asked: [] as string[] }));
+const server = vi.hoisted(() => ({ place: undefined as unknown, figures: null as unknown, stats: undefined as unknown, asked: [] as string[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
@@ -136,6 +156,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":liveGames")) return [];
     if (name.endsWith(":weekSchedule")) return [LISTED];
     if (name.endsWith(":myWeekPoints")) return MINE;
+    if (name.endsWith(":seasonStats")) return server.stats;
     return undefined;
   },
 }));
@@ -143,7 +164,7 @@ vi.mock("convex/react", async (actual) => ({
 describe("the page", () => {
   beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
   afterAll(() => vi.unstubAllEnvs());
-  beforeEach(() => Object.assign(server, { place: PLACE, figures: null, asked: [] }));
+  beforeEach(() => Object.assign(server, { place: PLACE, figures: null, stats: STATS, asked: [] }));
   const page = async (signedIn = true) => plain(await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn, signedOut: !signedIn }));
 
   test("your line beside the series, with no Average or effective ownership before the week's figures are in", async () => {
@@ -173,5 +194,18 @@ describe("the page", () => {
     expectInOrder(await page(), [WORDS.noSuchSeries, WORDS.hub]);
     server.place = undefined;
     expect(await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn: true })).toContain("state-loading__bar");
+    // Loading until Stats' season answers who has a card (#1280).
+    Object.assign(server, { place: PLACE, stats: undefined });
+    expect(await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn: true })).toContain("state-loading__bar");
+  });
+
+  test("a name links to his card only where his card finds him (#1280)", async () => {
+    const linked = await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn: true });
+    expect(linked).toContain('href="/player/faker"');
+    server.stats = { ...STATS, picks: STATS.picks.filter(({ id }) => id !== "Faker") };
+    const unlinked = await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn: true });
+    expect(unlinked).not.toContain('href="/player/faker"');
+    expect(plain(unlinked)).toContain("Faker");
+    expect(unlinked).toContain('href="/coach/t1"');
   });
 });

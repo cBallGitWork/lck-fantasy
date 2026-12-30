@@ -4,6 +4,7 @@
 import Discord, { type DiscordProfile } from "@auth/core/providers/discord";
 import Google from "@auth/core/providers/google";
 import { convexAuth } from "@convex-dev/auth/server";
+import { MS_PER_DAY } from "../shared/time";
 
 /**
  * Discord names itself as the sender (`iss`) when it sends a manager back, and the sign-in library
@@ -30,12 +31,21 @@ export function discordProfile(profile: DiscordProfile, tokens: Parameters<NonNu
 export const PROVIDERS = [Google, Discord({ issuer: DISCORD_ISSUER, profile: discordProfile })];
 
 /**
+ * How long a sign-in lasts, and how long it may sit unused: a manager stays signed in on that device until they
+ * sign out (spec/09, Signing in again), so both are ten years, where Convex Auth would end each at 30 days.
+ * A sign-in made before this keeps its 30-day end, so ends once more (#1291).
+ */
+export const SESSION_TOTAL_MS = 10 * 365 * MS_PER_DAY;
+export const SESSION_INACTIVE_MS = SESSION_TOTAL_MS;
+
+/**
  * Google and Discord also send the person's name and picture, which Convex Auth would keep. Flol keeps the
  * email and account id alone (docs/legal/privacy.md; Craig, 24 Dec 2026), so both are cleared in the same
  * transaction that saves them, and from an account saved before this at its next sign-in.
  */
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: PROVIDERS,
+  session: { totalDurationMs: SESSION_TOTAL_MS, inactiveDurationMs: SESSION_INACTIVE_MS },
   callbacks: {
     afterUserCreatedOrUpdated: (ctx, { userId }) => ctx.db.patch(userId, { name: undefined, image: undefined }),
   },

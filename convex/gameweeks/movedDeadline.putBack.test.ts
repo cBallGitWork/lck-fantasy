@@ -68,6 +68,21 @@ describe("a series put back to the days before the next week's deadline", () => 
     });
   });
 
+  test("one put back over a week, from week 2's Sunday to Monday 18 January, opens week 4, not week 3 (#1209)", async () => {
+    const week2Sunday = Date.UTC(2027, 0, 10, 10);
+    const lateMonday = Date.UTC(2027, 0, 18, 10);
+    vi.setSystemTime(week2Sunday - MS_PER_DAY);
+    const t = await unlisted();
+    const hle = (startsAt: number) => ({ ...series("a", startsAt), teams: ["HLE", "KT"] });
+    const rest = [series("w3", FRIDAY), series("x", FIRST), { ...series("y", SECOND), teams: ["HLE", "DK"] }];
+    await list(t, hle(week2Sunday), ...rest);
+    const week3 = await deadlineOf(t, 3);
+    await list(t, hle(lateMonday), ...rest);
+    expect([await deadlineOf(t, 3), await deadlineOf(t, 4)]).toEqual([week3, lateMonday - BEFORE]);
+    const hleIn = await seriesOfTeam(t, "HLE");
+    expect([hleIn.get(2), hleIn.get(3), hleIn.get(4)]).toEqual([0, 0, 2]);
+  });
+
   test("an LEC one put back from Friday to Monday stays in its week, which began the Friday", async () => {
     const lec = { competition: LEC_2027.competition.name, year: LEC_2027.year };
     const deadlines = LEC_2027.gameweeks.slice(0, 2).map(({ deadline }) => Date.parse(deadline));

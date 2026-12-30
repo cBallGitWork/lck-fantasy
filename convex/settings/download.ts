@@ -60,10 +60,11 @@ async function teamData(ctx: QueryCtx, entry: Doc<"entries">) {
   if (competition === null) throw new Error(`Season ${season._id}'s competition ${season.competition} isn't stored.`);
   const codes = await teamCodesOf(ctx, competition.name);
   const where = { region: competition.name, year: season.year };
-  const [picks, limitless, transfers, buffs, weeks] = await Promise.all([
+  const [picks, limitless, transfers, fixes, buffs, weeks] = await Promise.all([
     ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
     ctx.db.query("limitlessPicks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
     ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
+    ctx.db.query("capFixes").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
     ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
     ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
   ]);
@@ -100,6 +101,9 @@ async function teamData(ctx: QueryCtx, entry: Doc<"entries">) {
       inPrice,
       ...(inLimitless && { limitless: true }),
     })),
+    // Flol's fix at a cap drop (spec/03) changed the squad and bank as a transfer does, so it is a transfer here too,
+    // marked as Flol's and with no confirm: the manager made none.
+    fixes: fixes.map(({ gameweek, out, in: bought, outPrice, inPrice }) => ({ ...where, gameweek, out, in: bought, outPrice, inPrice, flol: true as const })),
     leagues: await Promise.all(leagues.map(async (league) => ({ ...where, ...(await leagueRow(ctx, league, entry._id, codes)) }))),
   };
 }
@@ -114,7 +118,7 @@ export async function dataOf(ctx: QueryCtx, manager: Doc<"managers">, signIn: { 
   return {
     team: teams.map((one) => one.team),
     squads: teams.flatMap((one) => one.squads),
-    transfers: teams.flatMap((one) => one.transfers),
+    transfers: teams.flatMap((one) => [...one.transfers, ...one.fixes]),
     leagues: teams.flatMap((one) => one.leagues),
     follows: {
       following: await Promise.all((await followsOf(ctx, manager._id)).map(async (row) => ({ teams: await namedBy(ctx, row.followed), accepted: row.accepted }))),

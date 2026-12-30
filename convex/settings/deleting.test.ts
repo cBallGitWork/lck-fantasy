@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import type { MutationCtx } from "../_generated/server";
 import { refusal } from "../refusal.setup";
 import { signedInAs } from "../test.setup";
 import { LEC_2027, as, entryOf, keepAllTables, kinds, make, onPage, passDeadlines, secondEntry, storeWeek, world, type T } from "../leagues/store.setup";
@@ -27,6 +28,13 @@ async function craigsWorld() {
     await ctx.db.insert("follows", { follower: mine!.manager, followed: theirs!.manager, accepted: true });
   });
   return { t, t1, craig, sam, haru, pub };
+}
+
+/** Jo's account, signed in with Google, as Convex Auth stores it, with no team. */
+async function joByGoogle(ctx: MutationCtx): Promise<Id<"users">> {
+  const userId = await ctx.db.insert("users", { email: "jo@gmail.com" });
+  await ctx.db.insert("authAccounts", { userId, provider: "google", providerAccountId: "jo" });
+  return userId;
 }
 
 const managerOf = (t: T, entry: Id<"entries">) => t.run(async (ctx) => (await ctx.db.get(entry))!.manager);
@@ -124,8 +132,7 @@ describe("Delete account (spec/12, Settings)", () => {
   test("for an account that never saved a team, erases its sign-in and limits (#1170)", async () => {
     const { t } = await craigsWorld();
     const user = await t.run(async (ctx) => {
-      const userId = await ctx.db.insert("users", { email: "jo@gmail.com" });
-      await ctx.db.insert("authAccounts", { userId, provider: "google", providerAccountId: "jo" });
+      const userId = await joByGoogle(ctx);
       await ctx.db.insert("authSessions", { userId, expirationTime: Date.now() + 60_000 });
       await ctx.db.insert("wrongCodes", { account: userId, at: Date.now() });
       return userId;
@@ -144,12 +151,7 @@ describe("Delete account (spec/12, Settings)", () => {
 
   test("straight after, the same sign-in reads as no account, and every page's own reads as no team, never an error (#1269)", async () => {
     const { t } = await craigsWorld();
-    const user = await t.run(async (ctx) => {
-      const userId = await ctx.db.insert("users", { email: "jo@gmail.com" });
-      await ctx.db.insert("authAccounts", { userId, provider: "google", providerAccountId: "jo" });
-      return userId;
-    });
-    const jo = signedInAs(t, user);
+    const jo = signedInAs(t, await t.run(joByGoogle));
     await jo.mutation(page.deleteAccount, {});
     expect(await jo.query(page.mySignIn, {})).toBeNull();
     const store = api.signIn.store;

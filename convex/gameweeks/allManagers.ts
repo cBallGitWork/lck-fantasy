@@ -1,5 +1,7 @@
 // What Home shows of every manager (spec/12, Home; #1204): All managers' counts and the last final gameweek's star and flop.
 // Its own read, with no sign-in, so every open Home shares one run of it, and a save to the open week re-runs only this.
+// A card's transfers in and out are one pick's row of the same counts (spec/12, The player card).
+import { v } from "convex/values";
 import { query, type QueryCtx } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 import { now } from "../admin/clock";
@@ -60,6 +62,32 @@ export const allManagers = query({
       starFlop: lastFinal ? await starFlopOf(ctx, args, lastFinal) : null,
       managers: await Promise.all(shown.map((gameweek) => managersOf(ctx, args, gameweeks, gameweek))),
     };
+  },
+});
+
+/** One pick's transfers in and out for a gameweek. */
+export interface PickTransfers {
+  in: number;
+  out: number;
+}
+
+/** One pick's transfers in and out for the week whose deadline is next, as his card shows them (spec/12, The player card:
+ *  Header): his own row alone, so nobody else's transfer reloads an open card. 0 each where the week has no row of his
+ *  yet, as after each deadline; null before the season's first deadline, after its last, or before it is loaded. */
+export const pickTransfers = query({
+  args: { ...seasonArgs, key: v.string() },
+  handler: async (ctx, { competition, year, key }): Promise<PickTransfers | null> => {
+    const found = await findSeason(ctx, competition, year);
+    if (found === null) return null;
+    const at = await now(ctx);
+    const gameweeks = await gameweeksOf(ctx, found.season._id);
+    const open = openGameweek(gameweeks, at);
+    if (open === undefined || !gameweeks.some((one) => deadlinePassed(one.deadline, at))) return null;
+    const row = await ctx.db
+      .query("weekPicks")
+      .withIndex("by_gameweek", (q) => q.eq("season", found.season._id).eq("gameweek", open.number).eq("key", key))
+      .unique();
+    return { in: row?.bought ?? 0, out: row?.sold ?? 0 };
   },
 });
 

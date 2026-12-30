@@ -77,6 +77,37 @@ describe("the counts", () => {
   });
 });
 
+describe("a card's transfers this week (spec/12, The player card: Header)", () => {
+  const transfers = ({ t }: World, key: string) => t.query(api.gameweeks.allManagers.pickTransfers, { ...LCK, key });
+
+  test("none before the season's first deadline, though a team is saved", async () => {
+    const w = await world();
+    await w.confirm(1, [clozer, scout]);
+    expect(await transfers(w, "player:Scout")).toBeNull();
+  });
+
+  test("the week whose deadline is next: an undone one isn't counted, and each deadline starts again at 0", async () => {
+    const w = await world();
+    await w.pass(1);
+    expect(await transfers(w, "player:Scout")).toEqual({ in: 0, out: 0 });
+    await w.confirm(2, [clozer, scout]);
+    await w.undo(2, 1);
+    await w.confirm(2, [clozer, scout]);
+    expect(await transfers(w, "player:Scout")).toEqual({ in: 1, out: 0 });
+    expect(await transfers(w, "player:Clozer")).toEqual({ in: 0, out: 1 });
+    await w.pass(2);
+    expect(await transfers(w, "player:Scout")).toEqual({ in: 0, out: 0 });
+  });
+
+  test("a Limitless week's transfers count (spec/06)", async () => {
+    const w = await world();
+    await w.pass(1);
+    await w.buff(2, "Limitless");
+    await w.confirm(2, [clozer, scout]);
+    expect(await transfers(w, "player:Scout")).toEqual({ in: 1, out: 0 });
+  });
+});
+
 describe("All managers", () => {
   test("the most captained as a count of managers, and the most bought and sold, for the last deadline's week and the open one", async () => {
     const w = await world();

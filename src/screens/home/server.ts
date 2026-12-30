@@ -1,6 +1,7 @@
 // The server's reads as Home's shapes (spec/12, Home; #817): the manager's own week as Points scores it, the open
 // week as Pick Team reads it, and what Home alone reads. Pure, so it is tested without a deployment.
-import type { HomeFacts, NamedPick, WeekManagers } from "../../../convex/gameweeks/homeFacts";
+import type { AllManagers, NamedPick, WeekManagers } from "../../../convex/gameweeks/allManagers";
+import type { HomeFacts } from "../../../convex/gameweeks/homeFacts";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { MyLeague } from "../../../convex/leagues/page";
 import type { TablePage } from "../../../convex/leagues/tablePage";
@@ -30,7 +31,7 @@ import type { Doubt, HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeI
 /** What Home is drawn from. `played` is the team's latest week past its deadline, none before its first; `open` the
  *  week being picked for, none once the season's last deadline has passed. */
 export interface HomeReads {
-  facts: HomeFacts;
+  facts: HomeFacts & AllManagers;
   played: { week: MyWeek; games: ShownWeek; figures: WeekFigures | null } | null;
   /** With no `played`, the region's week being played, for its live series (#1059). */
   playing?: { gameweek: number; games: ShownWeek } | null;

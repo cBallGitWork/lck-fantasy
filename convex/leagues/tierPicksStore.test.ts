@@ -130,6 +130,24 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(await panel(t, undefined)).toBeNull();
   });
 
+  test("none for the first week anyone plays, whatever its number: weeks 1 and 2 wiped, everyone starting in week 3 (#1202)", async () => {
+    const { t, lck, ace, bea } = await twoManagers();
+    for (const gameweek of [1, 2]) await patchGameweek(t, lck, gameweek, { state: "final", pointsIn: false });
+    for (const gameweek of [3, 4]) await patchGameweek(t, lck, gameweek, { deadline: Date.now() - MS_PER_HOUR });
+    for (const entry of [ace, bea]) await t.run((ctx) => ctx.db.patch(entry, { firstGameweek: 3 }));
+    await pick(t, ace, 3, "Chovy");
+    await pick(t, bea, 3, "Faker");
+    await keep(t, lck, 3);
+    expect(await panel(t, 3)).toBeNull();
+    expect(await panel(t, undefined)).toBeNull();
+    await finishBefore(t, lck, 4, [ace, bea]);
+    await keep(t, lck, 4);
+    const read = await panel(t, undefined, ace);
+    expect(read?.gameweek).toBe(4);
+    expect(read?.rows).toHaveLength(10);
+    expect(read?.mine).toBe("gold");
+  });
+
   test("a deadline yet to pass can't be counted, and a second count changes nothing", async () => {
     const { t, lck, ace, bea, count } = await twoManagers();
     await pick(t, ace, 2, "Chovy");

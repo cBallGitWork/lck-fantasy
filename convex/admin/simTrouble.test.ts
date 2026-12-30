@@ -105,6 +105,7 @@ test("five weeks of Next day with every trouble thrown: each lands, and points a
     const game = (oeId: string) => ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", oeId)).unique();
     const corrected = (await game(PLAN.corrected.game))!;
     const moved = (await game(PLAN.moved.game))!;
+    const correctedPlayer = (await ctx.db.query("players").collect()).find((player) => player.handle === PLAN.corrected.player);
     return {
       troubles: await ctx.db.query("simTroubles").collect(),
       alerts: (await ctx.db.query("alerts").collect()).map(({ kind, names, message }) => ({ kind, names, message })),
@@ -113,7 +114,7 @@ test("five weeks of Next day with every trouble thrown: each lands, and points a
       gameweeks: await ctx.db.query("gameweeks").collect(),
       points: await ctx.db.query("entryGameweeks").collect(),
       overall: (await ctx.db.query("leagues").collect()).find((league) => league.kind === "overall")!._id,
-      assists: (await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", corrected._id)).collect()).map((row) => row.raw.playername === PLAN.corrected.player && row.assists),
+      assists: (await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", corrected._id)).collect()).map((row) => row.player === correctedPlayer?._id && row.assists),
       late: (await game(PLAN.lateStats.game))!,
       lateSeries: await ctx.db.get((await game(PLAN.lateStats.game))!.series!),
       moved,

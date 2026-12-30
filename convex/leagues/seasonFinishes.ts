@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type ActionCtx, type QueryCtx } from "../_generated/server";
-import { gameweeksOf } from "../gameweeks/gameweek";
+import { gameweeksOf, stagesToLoad } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE, everyPage } from "../gameweeks/pointsStore";
 import { seasonFinish } from "../schema";
 import { requireSeasonById } from "../world/season";
@@ -80,6 +80,12 @@ export async function keepFinishes(ctx: ActionCtx, season: Id<"seasons">): Promi
 
 /** Whether a season ends with `split`: its last, those whose dates aren't out counted. */
 export const isLastSplit = (competition: Doc<"competitions">, { year, splits }: Doc<"seasons">, split: number): boolean => split >= (splitCountOf(competition.name, year) ?? splits.length);
+
+/** Whether a season has ended: its last stored gameweek is final, in its last split, with no stage of it still to load. */
+export function seasonEnded(competition: Doc<"competitions">, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[]): boolean {
+  const last = gameweeks.at(-1);
+  return last?.state === "final" && stagesToLoad(season, gameweeks, last).length === 0 && isLastSplit(competition, season, last.split);
+}
 
 /** A season that has ended, as a profile's Past seasons lists it (spec/08): `LCK 2027`, Diamond II, 2,104th. */
 export interface PastSeason {

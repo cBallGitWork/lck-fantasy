@@ -96,6 +96,30 @@ describe("a series' link", () => {
     expect(records(await placeOf(t, "m1"))).toEqual({ BRO: [0, 1], KRX: [1, 0] });
   });
 
+  test("a 1-0 halted on Wednesday and listed again for Friday is in no record on Thursday (#1264)", async () => {
+    const { t, season, series } = await world();
+    const friday = START + 48 * MS_PER_HOUR;
+    await t.run(async (ctx) => {
+      const { score } = (await ctx.db.get(series))!;
+      await ctx.db.patch(series, { score: score.map((won) => (won === Math.max(...score) ? 1 : 0)), endedAt: START + MS_PER_HOUR });
+      await ctx.db.insert("scheduledSeries", { season, matchId: "m1", teams: ["BRO", "KRX"], startsAt: friday, bestOf: 3, games: [], started: [], state: "toCome" });
+    });
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: START + 24 * MS_PER_HOUR });
+    expect((await placeOf(t, series))!.records).toEqual([[0, 0], [0, 0]]);
+  });
+
+  test("a league page result that starts after now counts in no record, though its listing is read (#1264)", async () => {
+    const { t, season, series } = await world();
+    await t.run((ctx) =>
+      ctx.db.insert("scheduledSeries", { season, matchId: "later", teams: ["T1", "GEN"], startsAt: START + 48 * MS_PER_HOUR, wins: [2, 0], bestOf: 3, games: [], started: [], state: "stopped" }),
+    );
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: START + 24 * MS_PER_HOUR });
+    expect(await placeOf(t, "later")).toMatchObject({ teams: ["T1", "GEN"], records: [[0, 0], [0, 0]] });
+    expect((await placeOf(t, series))!.records.flat().sort()).toEqual([0, 0, 1, 1]);
+  });
+
   test("on the sim, one its clock hasn't reached is in no record yet", async () => {
     const { t } = await world();
     vi.stubEnv(SIM_SETTING, "true");

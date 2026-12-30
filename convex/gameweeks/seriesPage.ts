@@ -2,7 +2,7 @@
 // two teams' records. Its games are the week's (`playedGames`, `liveGames`, `weekSchedule`), read as Points
 // reads them. Open to a visitor, as the page is.
 import { v } from "convex/values";
-import { listingFor, pageScore } from "../../shared/sameSeries";
+import { listingFor, pageScore, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import type { Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
@@ -75,8 +75,12 @@ export const seriesPlace = query({
     const until = Math.min(await now(ctx), next);
     const ended = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", until)).collect();
     const held = await replayingSeries(ctx);
-    // A series' listing starts on its match day, so up to that long before the split's first series.
-    const onPage = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", found.season._id).gte("startsAt", from - SAME_MATCH_DAY_MS).lte("startsAt", until)).collect();
+    // A series' listing starts on its match day, so up to that long before the split's first series, and one
+    // halted part-way may be listed again up to `SERIES_MOVES_WITHIN_MS` later (#1264).
+    const onPage = await ctx.db
+      .query("scheduledSeries")
+      .withIndex("by_season", (q) => q.eq("season", found.season._id).gte("startsAt", from - SAME_MATCH_DAY_MS).lte("startsAt", until + SERIES_MOVES_WITHIN_MS))
+      .collect();
     const listed = onPage.map(listedOf);
     const stored = ended.map((one) => {
       const teams = one.teams.map((team) => codes.get(team) ?? null);
@@ -89,7 +93,7 @@ export const seriesPlace = query({
     const pageRows = namedListings(onPage);
     const counted = new Set(stored.filter((one) => one.over || one.isHeld).map((one) => listingFor(pageRows, one)));
     const unstored = pageRows.flatMap((one): Played[] => {
-      const score = one.startsAt >= from && pageScore({ wins: one.wins, over: one.state === "stopped", bestOf: one.bestOf });
+      const score = one.startsAt >= from && one.startsAt <= until && pageScore({ wins: one.wins, over: one.state === "stopped", bestOf: one.bestOf });
       return score && !counted.has(one) ? [{ teams: one.teams, score }] : [];
     });
     const played = [...stored.filter(({ over }) => over), ...unstored];

@@ -51,14 +51,20 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[], listings:
   const open = new Map<string, G[]>();
   const all: G[][] = [];
   const unplaced: G[] = [];
+  /** A pair's open series as stored, scored on `counted` of its games. */
+  const storedOf = (current: readonly G[], counted: readonly G[]) => {
+    const first = current[0]!;
+    return { teams: first.teamIds, startedAt: first.startedAt, score: scoreOf(first.teamIds, counted) };
+  };
   const isListedOn = (current: readonly G[], game: G) => {
     const first = current[0]!;
-    const stored = { teams: first.teamIds, startedAt: first.startedAt, score: scoreOf(first.teamIds, current) };
+    const stored = storedOf(current, current);
     return game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS && listings.some((listed) => listsCutShort(stored, atOwnLength(listings, stored, listed)));
   };
   const isReplayListedOn = (current: readonly G[], game: G) => {
     const first = current[0]!;
-    const stored = { teams: first.teamIds, startedAt: first.startedAt, score: scoreOf(first.teamIds, current.slice(0, -1)) };
+    // Judged without the game it replaces: an abandoned game 2 that made it 2-0 leaves it cut short.
+    const stored = storedOf(current, current.slice(0, -1));
     return (
       game.startedAt - first.startedAt < SERIES_MOVES_WITHIN_MS &&
       !listings.some((listed) => isSame(stored, listed)) &&

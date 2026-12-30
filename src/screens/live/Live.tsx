@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLink, DOT, Empty, PageFrame, pointsOf, score as scoreText, useAnnounceChange } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { BugFinal, BugNow, LiveHead } from "./Head";
-import { PointsPanel } from "./Panel";
+import { PointsPanel } from "./PointsPanel";
 import { NextScreen, playingOf, Screen, StreamPicker } from "./Stage";
 import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, Panel, Picker, WeekTotal } from "./types";
 import { WORDS } from "./words";

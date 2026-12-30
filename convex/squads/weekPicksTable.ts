@@ -18,4 +18,7 @@ export const weekPicks = defineTable({
   /** Transfers in and out for the gameweek, an Undo taking its own back off (spec/03). */
   bought: v.number(),
   sold: v.number(),
+  /** Teams deleted while no week was open that had him as their saved Captain: this week keeps them, the week it carries
+   *  into leaves them out (#1329). None on a row from before. */
+  gone: v.optional(v.number()),
 }).index("by_gameweek", ["season", "gameweek", "key"]);

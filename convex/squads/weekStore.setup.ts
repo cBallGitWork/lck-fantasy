@@ -55,6 +55,8 @@ export async function world(data = season()) {
     t,
     t1,
     seasonId,
+    as,
+    save,
     me,
     entry,
     confirm: (gameweek: number, ...transfers: [Pick, Pick][]) =>

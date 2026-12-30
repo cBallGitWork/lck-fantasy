@@ -10,8 +10,8 @@ import type { Doc, Id, TableNames } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { clearFollowing } from "../following/page";
 import { isOpen } from "../gameweeks/finishWeek";
-import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
-import { forgetWeekPicks } from "../squads/storedWeek";
+import { gameweeksOf, latestPassed, openGameweek } from "../gameweeks/gameweek";
+import { forgetCarriedPicks, forgetWeekPicks } from "../squads/storedWeek";
 import { deleteLeague } from "../leagues/privateLeagues";
 import { membershipsOf } from "../leagues/rows";
 import { requireSeason, seasonArgs } from "../world/season";
@@ -134,11 +134,16 @@ async function clearLeagues(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
   return leagues.length;
 }
 
-/** An entry gone with everything it made, and its part of the open gameweek's All managers counts; a week whose deadline has passed keeps them. */
+/** An entry gone with everything it made, and its part of the open gameweek's All managers counts; a week whose deadline
+ *  has passed keeps them. With no week open, the last passed week carries them on without it (#1329). */
 export async function clearEntry(ctx: MutationCtx, entry: Id<"entries">) {
   const held = await ctx.db.get(entry);
-  const open = held && openGameweek(await gameweeksOf(ctx, held.season), await now(ctx));
+  const gameweeks = held ? await gameweeksOf(ctx, held.season) : [];
+  const at = await now(ctx);
+  const open = openGameweek(gameweeks, at);
+  const passed = latestPassed(gameweeks, at);
   if (open) await forgetWeekPicks(ctx, entry, open.number);
+  else if (passed) await forgetCarriedPicks(ctx, entry, passed.number);
   const memberships = await membershipsOf(ctx, entry);
   for (const membership of memberships) {
     const league = await ctx.db.get(membership.league);

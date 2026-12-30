@@ -8,14 +8,14 @@ import type { Armband } from "./carry";
 import { pickKey, type Squad } from "./squad";
 
 /** What a row counts. */
-type Count = "saved" | "limitless" | "second" | "bought" | "sold";
-const COUNTS: readonly Count[] = ["saved", "limitless", "second", "bought", "sold"];
+type Count = "saved" | "limitless" | "second" | "bought" | "sold" | "gone";
+const COUNTS: readonly Count[] = ["saved", "limitless", "second", "bought", "sold", "gone"];
 
 /** What a change adds to some picks' counts, by `pickKey`. */
 export type PicksChange = Map<string, Partial<Record<Count, number>>>;
 
 /** A pick's counts in a gameweek. */
-export type WeekPick = Pick<Doc<"weekPicks">, "key" | Count>;
+export type WeekPick = Required<Pick<Doc<"weekPicks">, "key" | Count>>;
 
 /** Where a gameweek is: its season, its number and its split's first gameweek. */
 export interface PicksWeek {
@@ -28,13 +28,16 @@ const rowsOf = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
   ctx.db.query("weekPicks").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).collect();
 
 /** A gameweek's counts as they stand: its own rows once something in it changed; else the saved Captains of the latest
- *  earlier week of its split that has rows, carried as nobody has changed them since. None in a split nobody has saved in. */
+ *  earlier week of its split that has rows, less its teams gone since, carried as nobody has changed them since. None in
+ *  a split nobody has saved in. */
 export async function weekPicksOf(ctx: QueryCtx, { season, gameweek, splitStart }: PicksWeek): Promise<WeekPick[]> {
   for (let week = gameweek; week >= splitStart; week--) {
     const rows = await rowsOf(ctx, season, week);
     if (rows.length === 0) continue;
-    if (week === gameweek) return rows.map(({ key, saved, limitless, second, bought, sold }) => ({ key, saved, limitless, second, bought, sold }));
-    return rows.filter(({ saved }) => saved !== 0).map(({ key, saved }) => ({ key, saved, limitless: 0, second: 0, bought: 0, sold: 0 }));
+    if (week === gameweek) return rows.map(({ key, saved, limitless, second, bought, sold, gone = 0 }) => ({ key, saved, limitless, second, bought, sold, gone }));
+    return rows
+      .map(({ key, saved, gone = 0 }) => ({ key, saved: saved - gone, limitless: 0, second: 0, bought: 0, sold: 0, gone: 0 }))
+      .filter(({ saved }) => saved !== 0);
   }
   return [];
 }
@@ -88,6 +91,14 @@ function countsOf({ saved, limitless }: StandingSquads, times: number, change: P
   const playing = limitless ?? saved;
   const second = playing.armband.secondCaptain;
   if (second !== undefined) add(captainKey(playing.squad, second), "second", 1);
+}
+
+/** A team deleted while no week is open, marked gone on its saved Captain in the week whose deadline passed last, so
+ *  that week keeps its counts and the next week of its split starts without it (#1329). */
+export function goneChange({ saved }: StandingSquads): PicksChange {
+  const change: PicksChange = new Map();
+  if (saved !== null) addTo(change, captainKey(saved.squad, saved.armband.captain), "gone", 1);
+  return change;
 }
 
 /** What a save changed in the counts: what the squads add after it, less what they added before. */

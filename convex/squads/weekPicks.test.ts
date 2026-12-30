@@ -10,7 +10,7 @@ import { MS_PER_DAY } from "../../shared/time";
 import { clozer, scout, SQUAD } from "../signIn/store.setup";
 import { LCK, withLimitless } from "../world/season.fixture";
 import { weekPicksOf } from "./weekPicks";
-import { season, world as weekWorld } from "./weekStore.setup";
+import { season, week, world as weekWorld } from "./weekStore.setup";
 
 const world = () => weekWorld(withLimitless(season([1, 1, 1, 2])));
 type World = Awaited<ReturnType<typeof world>>;
@@ -76,6 +76,30 @@ describe("the counts", () => {
     await w.confirm(1, [clozer, scout]);
     await w.t.run((ctx) => clearEntry(ctx, w.entry));
     expect(await counts(w, 1)).toEqual({});
+  });
+
+  test("a team that goes with no week open stays in the passed week's counts and is left out of its split's next week, loaded later (#1329)", async () => {
+    const w = await world();
+    const { entry: bob } = await w.save({ account: "bob" });
+    await w.save({ account: "cat" });
+    await w.as("cat").mutation(week.saveLineup, { ...LCK, gameweek: 1, squad: SQUAD, captain: "Ruler" });
+    // Gameweeks 2 to 4 not loaded yet, and 1's deadline passed: no week is open.
+    const later = await w.t.run(async (ctx) => {
+      const rows = (await ctx.db.query("gameweeks").collect()).filter(({ number }) => number > 1);
+      for (const row of rows) await ctx.db.delete(row._id);
+      return rows.map(({ _id, _creationTime, ...row }) => row);
+    });
+    await w.pass(1);
+    await w.t.run((ctx) => clearEntry(ctx, w.entry));
+    await w.t.run((ctx) => clearEntry(ctx, bob));
+    await w.t.run(async (ctx) => {
+      for (const row of later) await ctx.db.insert("gameweeks", { ...row, deadline: row.number === 2 ? Date.now() + MS_PER_DAY : row.deadline });
+    });
+    expect(await counts(w, 1)).toEqual({ "player:Faker": { saved: 2, gone: 2 }, "player:Ruler": { saved: 1 } });
+    expect(await counts(w, 2)).toEqual({ "player:Ruler": { saved: 1 } });
+    const [one, two] = (await facts(w))!.managers;
+    expect(one).toMatchObject({ gameweek: 1, managers: 3, captained: { key: "player:Faker", count: 2 } });
+    expect(two).toMatchObject({ gameweek: 2, managers: 1, captained: { key: "player:Ruler", count: 1 } });
   });
 });
 

@@ -364,6 +364,25 @@ describe("reading the league page", () => {
     expect(alert!.message).toContain("The LCK schedule page couldn't be read (the page answered 503)");
   });
 
+  // #1292: a good read closes the page's alert, so its next outage is told of again.
+  test("a page read again closes its alert, so the next outage raises a new one", async () => {
+    const t = await loaded();
+    const down = () => vi.stubGlobal("fetch", () => Promise.resolve(new Response("", { status: 503 })));
+    down();
+    await t.action(internal.outbound.schedulePage.readSchedules, {});
+    vi.stubGlobal("fetch", () => Promise.resolve(new Response(pageOf(lyonGenToCome(leagueSlug)))));
+    await t.action(internal.outbound.schedulePage.readSchedules, {});
+    down();
+    await t.action(internal.outbound.schedulePage.readSchedules, {});
+    const [first, second, ...more] = (await alerts(t)).filter(({ kind }) => kind === "feedDown");
+    expect(more).toEqual([]);
+    expect([first, second].map((alert) => alert!.names)).toEqual([[LEAGUE_PAGE + leagueSlug], [LEAGUE_PAGE + leagueSlug]]);
+    expect(first!.closedAt).toBeDefined();
+    expect(second!.closedAt).toBeUndefined();
+    // The day's one email is the first's: the second is a row only.
+    expect(second!.email).toBeUndefined();
+  });
+
   test("the sim reads no page", async () => {
     vi.stubEnv(SIM_SETTING, "true");
     const t = await loaded();

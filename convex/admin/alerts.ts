@@ -83,6 +83,15 @@ export async function hasOpenAlert(ctx: QueryCtx, kind: AlertKind, names: readon
   return (await openAlerts(ctx)).some((alert) => alert.kind === kind && sameNames(alert.names, names));
 }
 
+/** Closes each open alert of `kind` naming `names`, as the fault it tells of is gone: the next time it
+ *  is met is a new row. */
+export async function closeOpenAlerts(ctx: MutationCtx, kind: AlertKind, names: readonly string[]): Promise<void> {
+  const at = await now(ctx);
+  for (const alert of await openAlerts(ctx)) {
+    if (alert.kind === kind && sameNames(alert.names, names)) await ctx.db.patch(alert._id, { closedAt: at });
+  }
+}
+
 /** Stores an alert unless one of its kind naming the same already stands: raised this region's match
  *  day when `scope` is "matchDay", or ever when "ever". Returns whether it raised one. */
 export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, home: AlertHome, scope: "matchDay" | "ever"): Promise<boolean> {

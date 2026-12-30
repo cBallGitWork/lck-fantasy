@@ -89,7 +89,7 @@ const ZONE = "Europe/London";
 const madeAt = (at: string) => ({ at, ...timeIn(at, ZONE) });
 
 /** A player in a confirm's line, with the team Stats lists him at. */
-const moved = (name: string): Moved => ({ name, team: statsOf(name).team });
+const moved = (name: string): Moved => ({ id: playerId(name), name, team: statsOf(name).team });
 
 /** The week's confirms, newest first: Tuesday 9:10pm and Monday 6:02pm in London. */
 export const CONFIRMS: Confirm[] = [

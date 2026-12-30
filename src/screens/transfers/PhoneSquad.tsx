@@ -15,7 +15,7 @@ function SoldSlot({ slot, benchOrder, holders, onFill, onBack, inPlay }: SquadPr
       takes={slot === "flex" || isBench(slot) ? WORDS.anyRole : role}
       benchOrder={benchOrder}
       inPlay={inPlay === slot}
-      sold={{ team: p.team, name: p.name, tag: WORDS.selling, back: WORDS.putBack, backLabel: keyFor(WORDS.putBack, p.name), onBack: firstClick(() => onBack(slot)), fillLabel: buyA(role) }}
+      sold={{ id: p.id, team: p.team, name: p.name, tag: WORDS.selling, back: WORDS.putBack, backLabel: keyFor(WORDS.putBack, p.name), onBack: firstClick(() => onBack(slot)), fillLabel: buyA(role) }}
       onSelect={() => onFill(slot)}
     />
   );
@@ -41,6 +41,7 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
           brief
           {...slotWords(slot, p.role)}
           team={p.team}
+          id={p.id}
           name={p.name}
           series={fixtures[p.team] ?? []}
           pts={points === null ? undefined : `${pointsOf(points)} ${WORDS.pts}`}

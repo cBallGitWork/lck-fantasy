@@ -4,7 +4,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
-import { deadlinePassed } from "../gameweeks/gameweek";
+import { deadlinePassed, splitEnded } from "../gameweeks/gameweek";
 import { entryPoints, type MyWeek } from "../gameweeks/myPoints";
 import { figuresOf } from "../gameweeks/weekFigures";
 import { receivedIn } from "../following/cheerStore";
@@ -84,7 +84,7 @@ export interface ManagerProfile {
   weeks: ProfileWeek[];
   /** Newest first, the weeks with any. */
   transfers: ProfileTransfers[];
-  /** Of the split being played, those not played by its latest deadline. */
+  /** Of the split being played, those not played by its latest deadline; none once it has ended. */
   buffsLeft: string[];
   pastSeasons: PastSeason[];
 }
@@ -117,6 +117,8 @@ export const managerProfile = query({
     const made = await Promise.all(passed.map((week) => transfersOf(ctx, found, gameweeks, entry, week, plays.get(week.number) ?? null)));
     const latest = passed[0];
     const playedInSplit = new Set(passed.filter((one) => one.split === latest?.split).map((one) => plays.get(one.number)));
+    // A split's unplayed buffs are lost once it ends, so none is left in the break before the next one's first deadline.
+    const ended = latest !== undefined && splitEnded(found.season, gameweeks, latest);
     return {
       entry: entry._id,
       team: entry.teamName,
@@ -124,7 +126,7 @@ export const managerProfile = query({
       leagues: await leaguesOf(ctx, found, entry),
       weeks: await Promise.all(passed.map((week, i) => historyOf(ctx, found, gameweeks, entry, week, made[i]!))),
       transfers: made.filter((week) => week.swaps.length > 0),
-      buffsLeft: (latest ?? gameweeks[0])?.runsUnder.settings.buffs.map((buff) => buff.name).filter((name) => !playedInSplit.has(name)) ?? [],
+      buffsLeft: ended ? [] : (latest ?? gameweeks[0])?.runsUnder.settings.buffs.map((buff) => buff.name).filter((name) => !playedInSplit.has(name)) ?? [],
       pastSeasons: await pastSeasonsOf(ctx, manager._id, found.competition._id),
     };
   },

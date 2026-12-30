@@ -5,12 +5,14 @@ import type { api } from "../../../convex/_generated/api";
 import { feed, type FeedItem as RuleItem, type SeriesPick } from "../../../convex/following/feed";
 import type { WeekCheers } from "../../../convex/following/cheerStore";
 import type { FollowedGameweek } from "../../../convex/following/weeks";
+import { lineupPoints } from "../../../convex/squads/carry";
 import { pickKey, PLAYER_ROLES, type Pick as SquadPick } from "../../../convex/squads/squad";
 import { SEASON_DATA } from "../../../shared/region";
+import { sum } from "../../../shared/sum";
 import { momentIn } from "../../parts";
 import type { TeamCode } from "../../fixtures/week3";
 import type { ShownWeek } from "../../server/liveWeek";
-import { scoringLineup } from "../../server/myPoints";
+import { scoringLineup, weekPointsIn } from "../../server/myPoints";
 import { idOfKey } from "../../server/week";
 import type { FeedItem, FeedWeek, FollowingData, Manager, SeriesPlayer } from "./feed";
 
@@ -30,7 +32,8 @@ const roleOrder = ({ role }: SquadPick) => (role === "coach" ? PLAYER_ROLES.leng
 /** The page's data; `weeks` newest first. Only the newest's rows can be cheered (spec/14), and none before a line is approved;
  *  `cheers` is null before the first deadline. */
 export function dataOf(lists: MyFollowing, weeks: readonly FollowedGames[], cheers: WeekCheers | null, zone: string): FollowingData {
-  const feed = weeks.map((week) => feedWeek(week, cheers !== null && cheers.open && cheers.gameweek === week.followed.gameweek, zone));
+  const scored = weeks.map((week) => feedWeek(week, cheers !== null && cheers.open && cheers.gameweek === week.followed.gameweek, zone));
+  const feed = scored.map(({ week }) => week);
   return {
     week: weeks[0]?.followed.gameweek,
     feed: feed.filter(({ items }) => items.length > 0),
@@ -43,22 +46,20 @@ export function dataOf(lists: MyFollowing, weeks: readonly FollowedGames[], chee
     followCap: lists.followCap,
     captainMultiplier: SEASON_DATA.settings.carryMultiplier,
     sent: Object.fromEntries((cheers?.sent ?? []).map(({ entry, kind }) => [entry, kind])),
-    receivers: receiversOf(feed.find(({ cheerable }) => cheerable)),
+    receivers: receiversOf(scored.find(({ week }) => week.cheerable)),
   };
 }
 
-/** Each manager's points so far in the week you can cheer, their rows' added up; the picker reads its lines itself. */
-function receiversOf(week: FeedWeek | undefined): FollowingData["receivers"] {
-  const receivers: FollowingData["receivers"] = {};
-  for (const item of week?.items ?? []) {
-    const { pointsSoFar } = receivers[item.manager.id] ?? { pointsSoFar: 0 };
-    receivers[item.manager.id] = { pointsSoFar: pointsSoFar + (item.kind === "series" ? item.points : 0), lines: [] };
-  }
-  return receivers;
+/** Each manager in the week you can cheer with their points so far; the picker reads its lines itself. */
+function receiversOf(scored: { week: FeedWeek; soFar: ReadonlyMap<string, number> } | undefined): FollowingData["receivers"] {
+  if (scored === undefined) return {};
+  const { week, soFar } = scored;
+  return Object.fromEntries(week.items.map(({ manager }) => [manager.id, { pointsSoFar: soFar.get(manager.id) ?? 0, lines: [] }]));
 }
 
-/** A gameweek of the feed: the series over so far, a live one not yet, then the moves at its deadline. */
-function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: string): FeedWeek {
+/** A gameweek of the feed: the series over so far, a live one not yet, then the moves at its deadline; and each manager's
+ *  points so far, scored as Points scores the week, each pick's series added up before any multiplier (spec/05, The Captain). */
+function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: string): { week: FeedWeek; soFar: Map<string, number> } {
   const { managers, names, rules, deadline, gameweek } = followed;
   const over = new Map(games.series.filter((one) => one.state !== "live").map((one) => [one.id as string, one]));
   const series = [...over].map(([id, one]) => ({ id, finishedAt: one.endedAt ?? one.startedAt, points: new Map(one.picks.map(({ key, points }) => [key, points])) }));
@@ -104,11 +105,14 @@ function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: 
       ...(played.endedAt !== undefined && { ended: { local: momentIn(played.endedAt, zone) } }),
     };
   };
-  return {
+  const overPoints = weekPointsIn({ ...games, series: [...over.values()] });
+  const soFar = new Map(weeks.map(({ managerId, lineup, multipliers }) => [managerId, sum(lineupPoints(lineup, overPoints, multipliers).map(({ points }) => points))]));
+  const week: FeedWeek = {
     week: gameweek,
     notFinal: !games.final,
     deadline: { local: momentIn(deadline, zone, { date: true, dayName: false }) },
     cheerable,
     items: feed({ deadline, series }, weeks, SEASON_DATA.settings).map(itemOf),
   };
+  return { week, soFar };
 }

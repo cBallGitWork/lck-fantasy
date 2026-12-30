@@ -43,6 +43,7 @@ export function ServerHome({ children }: { children: (data: HomeData, cheering: 
   const news = useNewsList();
   const now = useClock(facts?.simNow ?? null);
   useTicks(open?.deadline, now);
+  useTicks(open?.transfers.opensAt ?? undefined, now);
 
   if (!facts || !mine || open === undefined || market === undefined || leagues === undefined || between === undefined || !following || !streams || !news) return <LoadingPage page="home" />;
   if (open !== null && schedule === undefined) return <LoadingPage page="home" />;

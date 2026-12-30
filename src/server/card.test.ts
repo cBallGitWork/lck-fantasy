@@ -192,6 +192,23 @@ describe("a card around a series' start and end", () => {
     expect(playing.past.at(-1)).toMatchObject({ id: "s5", live: true });
   });
 
+  test("halted at 1-0 and moved two days on, it is in Next 3 on the day it resumes (#1262)", () => {
+    const [halted, resumes] = [START + 320 * HOUR, START + 370 * HOUR];
+    const schedule = {
+      ...SCHEDULE,
+      series: [...SCHEDULE.series, { ...series("s5", 3, halted, ["T1", "GEN"], null), listedAs: "m5" }],
+      listed: [...SCHEDULE.listed, { id: "m5", gameweek: 3, startsAt: resumes, teams: ["T1", "GEN"] as [string, string], bestOf: 3, over: false }],
+    };
+    const week: ShownWeek = {
+      ...WEEK,
+      series: [{ ...WEEK.series[0]!, id: "s5" as ShownWeek["series"][number]["id"], teams: ["T1", "GEN"], startedAt: halted, state: "notFinal", picks: [] }, ...WEEK.series],
+      toCome: [{ id: "m5", startsAt: resumes, teams: ["T1", "GEN"], bestOf: 3 }],
+    };
+    const card = playerCardOf(reads({ schedule, week, now: START + 341 * HOUR }));
+    expect(card.next.map(({ id, opponent }) => [id, opponent])).toEqual([["s5", "GEN"], ["s4", "HLE"]]);
+    expect(card.next[0]).toMatchObject({ day: "Thu" });
+  });
+
   test("the coach's series row waits for his stored result, then is in his points (spec/05)", () => {
     const coach = (week: ShownWeek) => coachCardOf(reads({ pick: T1_COACH, week })).week!;
     const games = [2, 3].map((game, i) => ({ ...WEEK.series[0]!.picks[0]!.games[0]!, game, points: [2, 3][i]!, player: undefined }));

@@ -31,6 +31,8 @@ export interface ShownSeries extends Pick<PlayedWeekSeries, "id" | "startedAt" |
   state: "final" | "notFinal" | "live";
   /** When it ended, once it is stored. */
   endedAt?: number;
+  /** A stored one's listing on a later day it was played over or moved to, by its start: a link to that day finds it (#1262). */
+  listedAt?: number;
   bestOf?: number;
   /** While it is live, the game being played or up next, and whether its feed is down. */
   live?: { game: number; down: boolean };
@@ -99,16 +101,23 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
     const at = series.findIndex((one) => isSame(one, listed));
     return at === -1 ? series.findIndex((one) => listsSeries(one, listed)) : at;
   };
+  /** A stored series joined to a listing on a later day, keeping its length where it has none. */
+  const joined = (held: ShownSeries, listed: { startedAt: number; bestOf?: number }): ShownSeries =>
+    isSame(held, { teams: held.teams, startedAt: listed.startedAt }) ? held : { ...held, listedAt: listed.startedAt, bestOf: held.bestOf ?? listed.bestOf };
   const read = readSeries(live.filter((game) => !stored.has(game.id)), schedule);
   for (const one of read) {
     const at = storedAs(one);
     const laid = laidOver(at === -1 ? null : series[at]!, one, best);
     if (at === -1) series.push(laid);
-    else series[at] = laid;
+    else series[at] = joined(laid, one);
   }
   for (const { id, teams, startsAt, wins, bestOf, over } of schedule) {
     if (!known(teams) || read.some((one) => one.id === id) || series.some((one) => isSame(one, { teams, startedAt: startsAt }))) continue;
-    if (over && storedAs({ teams, startedAt: startsAt, bestOf }) !== -1) continue;
+    const held = over ? storedAs({ teams, startedAt: startsAt, bestOf }) : -1;
+    if (held !== -1) {
+      series[held] = joined(series[held]!, { startedAt: startsAt, bestOf });
+      continue;
+    }
     // Over with no reading and nothing stored yet: its score alone, until its stats land. One over with no score,
     // a row stopped on hours or called off on the day, is still to play (#1217).
     const score = pageScore({ wins, over, bestOf });
@@ -119,9 +128,11 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
 }
 
 /** The week's series of these two teams that starts about then, or else the stored one a listing then is, played
- *  over days or moved there (#1171): its id changes once its games are stored. */
+ *  over days or moved there, by the listing it was joined to or else by its games (#1171, #1262): its id changes
+ *  once its games are stored. */
 export const seriesAt = ({ series, toCome }: ShownWeek, teams: [string, string], startsAt: number): ShownSeries | ToCome | undefined =>
   series.find((one) => isSame(one, { teams, startedAt: startsAt })) ??
+  series.find((one) => one.listedAt !== undefined && isSame({ teams: one.teams, startedAt: one.listedAt }, { teams, startedAt: startsAt })) ??
   toCome.find((one) => isSame({ ...one, startedAt: one.startsAt }, { teams, startedAt: startsAt })) ??
   series.find((one) => listsSeries(one, { teams, startedAt: startsAt, bestOf: one.bestOf }));
 

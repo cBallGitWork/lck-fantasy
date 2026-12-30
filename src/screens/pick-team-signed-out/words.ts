@@ -1,6 +1,6 @@
 // The front door's words, named once. Every word a player reads on this screen lives here.
 
-import type { SignUpShut } from "../../../convex/signIn/frontDoor";
+import type { SignUpShut } from "../../../convex/signIn/shut";
 import { BREAK_WORDS, FIGHTING, HEADS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { LIST_WORDS, SQUAD_WORDS } from "../../rift";
@@ -114,6 +114,7 @@ export const CHECK_SQUAD ="Not saved. Check your squad and try again.";
 export const SAVE_REFUSED = {
   signedOut: "Not saved. Sign in first. Your squad is kept in this browser.",
   seasonOver: "Not saved. The season's last deadline has passed.",
+  weeksToCome: "Not saved. Sign-up is shut until the next weeks are added.",
   hasTeam: "Not saved. This account already has a team.",
   noManager: "Not saved. Sign up first. Your squad is kept in this browser.",
   closed: "Not saved. Sign-up is by invite only. Got one? Open its link.",

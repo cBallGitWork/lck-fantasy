@@ -33,7 +33,7 @@ vi.mock("convex/react", async (actual) => ({
   useQueries: (queries: object) => Object.fromEntries(Object.keys(queries).map((id) => [id, TABLES[id]])),
   useMutation: () => async () => null,
 }));
-vi.mock("../../parts", async (actual) => ({ ...(await actual<typeof import("../../parts")>()), browserZone: () => "Europe/London" }));
+vi.mock("../../parts", async (actual) => ({ ...(await actual<typeof import("../../parts")>()), useZone: () => "Europe/London" }));
 
 const row = (entry: string, rank: number): StandingsRow => ({ entry: entry as Id<"entries">, rank, total: 100, mine: false, move: 2, teamName: entry, manager: null, country: "KR", week: 0, hasTier: true, chase: null });
 /** A season table as a rank reads it: the manager's row alone, out of `size`. */

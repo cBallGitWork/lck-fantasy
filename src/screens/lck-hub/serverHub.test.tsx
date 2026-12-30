@@ -164,7 +164,7 @@ vi.mock("convex/react", async (actual) => ({
 vi.mock("../../parts", async (actual) => ({
   ...(await actual<typeof import("../../parts")>()),
   useSignIn: () => ({ ...NO_SIGN_IN, signedIn: server.signedIn }),
-  browserZone: () => LONDON,
+  useZone: () => LONDON,
 }));
 
 describe("the page", () => {

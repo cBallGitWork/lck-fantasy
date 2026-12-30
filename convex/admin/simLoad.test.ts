@@ -62,11 +62,12 @@ describe("a real season loaded onto a site (#893)", () => {
 
   describe("after Winter's closed test, Spring is the public game (spec/15, Where; #1327)", () => {
     /** The LEC's file with Spring's first week added after Winter's, its sign-up shut or open. */
+    const stages = LEC_2027.stages!;
     const withSpring = (signUpOpen: boolean): typeof LEC_2027 => ({
       ...LEC_2027,
       splits: [...LEC_2027.splits, { number: 2, name: "Spring" }],
-      stages: [...LEC_2027.stages, { ...LEC_2027.stages[0]!, split: 2 }],
-      gameweeks: [...LEC_2027.gameweeks, { number: LEC_2027.gameweeks.length + 1, split: 2, deadline: "2027-04-10T15:45:00Z", state: "toCome", stage: LEC_2027.stages[0]!.name }],
+      stages: [...stages, { ...stages[0]!, split: 2 }],
+      gameweeks: [...LEC_2027.gameweeks, { number: LEC_2027.gameweeks.length + 1, split: 2, deadline: "2027-04-10T15:45:00Z", state: "toCome", stage: stages[0]!.name }],
       settings: { ...LEC_2027.settings, signUpOpen },
     });
     beforeEach(() => {

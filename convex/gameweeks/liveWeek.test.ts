@@ -86,6 +86,26 @@ describe("the week's schedule", () => {
     ]);
   });
 
+  // spec/10, Gameweeks: a series counts in the week it is played; issue 1194's Done: one with a game stored stays in game 1's week.
+  test("a series stored 1-0, the rest listed again past the next deadline, is game 1's week's, its games read there too (#1261)", async () => {
+    const all = await world();
+    const { t, season, series } = all;
+    const rest = SINCE + 2 * 24 * MS_PER_HOUR;
+    await t.run(async (ctx) => {
+      await ctx.db.patch(series, { score: [1, 0] });
+      const row = { season, startsAt: rest, bestOf: 3, state: "reading" as const, started: [] };
+      await ctx.db.insert("scheduledSeries", { ...row, matchId: "rest", teams: ["BRO", "KRX"], games: [{ esportsGameId: "x2", number: 2 }, { esportsGameId: "x3", number: 3 }] });
+      await ctx.db.insert("scheduledSeries", { ...row, matchId: "own", teams: ["T1", "GEN"], games: [{ esportsGameId: "y1", number: 1 }] });
+    });
+    for (const [id, state] of [["x2", "finished"], ["x3", "polling"], ["y1", "polling"]] as const) await frame(all, id, state, readingOf(start), rest);
+    const schedule = async (gameweek: number) => (await t.query(weekSchedule, { ...LCK, gameweek })).map(({ id }) => id);
+    const ids = async (finished: boolean, gameweek: number) => (await games(t, finished, gameweek)).map(({ id }) => id);
+    expect(await schedule(2)).toEqual(["own"]);
+    expect([await ids(true, 2), await ids(false, 2)]).toEqual([[], ["y1"]]);
+    expect(await schedule(1)).toEqual(["rest"]);
+    expect([await ids(true, 1), await ids(false, 1)]).toEqual([["x2"], ["x3"]]);
+  });
+
   test("the sim's are its stored games its clock hasn't reached, with no result told", async () => {
     const { t } = await world();
     const week = () => t.query(weekSchedule, { ...LCK, gameweek: 1 });

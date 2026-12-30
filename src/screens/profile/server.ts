@@ -82,7 +82,8 @@ function weekOf({ gameweek, points, final, buff }: ManagerProfile["weeks"][numbe
 }
 
 function pickOf({ pick, id, name, captain, points, before, by, played, autoSub }: MyPick & { autoSub?: true }, slot: SquadSlot, games: ShownWeek, zone: string): ProfilePick {
-  const from = (at: number, [first, second]: readonly [string, string]): PickSeries => ({ day: momentIn(at, zone, { time: false }), opponent: (first === pick.teamId ? second : first) as TeamCode });
+  // A played series is told from the team he played it for, which a late move can make other than the pick's.
+  const from = (at: number, [first, second]: readonly [string, string], team = pick.teamId): PickSeries => ({ day: momentIn(at, zone, { time: false }), opponent: (first === team ? second : first) as TeamCode });
   return {
     slot,
     id,
@@ -93,9 +94,9 @@ function pickOf({ pick, id, name, captain, points, before, by, played, autoSub }
     ...(autoSub && { autoSub }),
     ...(captain && by !== undefined && before !== undefined && { own: before, by }),
     series: [
-      ...played.map(({ series }) => {
-        const [won, lost] = series.teams[0] === pick.teamId ? series.score : [series.score[1], series.score[0]];
-        return { ...from(series.startedAt, series.teams), result: seriesResult([won, lost], series.state === "live") };
+      ...played.map(({ series, pick: his }) => {
+        const [won, lost] = series.teams[0] === his.team ? series.score : [series.score[1], series.score[0]];
+        return { ...from(series.startedAt, series.teams, his.team), result: seriesResult([won, lost], series.state === "live") };
       }),
       ...games.toCome.filter(({ teams }) => teams.includes(pick.teamId)).map(({ startsAt, teams }) => from(startsAt, teams)),
     ],

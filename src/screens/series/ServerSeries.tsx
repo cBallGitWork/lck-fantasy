@@ -1,7 +1,7 @@
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, Loading, NoSuchPage, PageFrame, useSignIn } from "../../parts";
+import { Loading, NoSuchPage, PageFrame, useSignIn, useZone } from "../../parts";
 import { PATHS } from "../../paths";
 import { seriesAt } from "../../server/liveWeek";
 import { useShownWeek } from "../../server/useShownWeek";
@@ -14,6 +14,7 @@ import { WORDS } from "./words";
  *  who has no points of their own in it. */
 export function ServerSeries({ id }: { id: string }) {
   const { signedIn } = useSignIn();
+  const zone = useZone();
   const place = useQuery(api.gameweeks.seriesPage.seriesPlace, { ...REGION_SEASON, series: id });
   const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   const team = useQuery(api.gameweeks.myPoints.myWeekPoints, signedIn && place ? { ...REGION_SEASON, gameweek: place.gameweek } : "skip");
@@ -30,5 +31,5 @@ export function ServerSeries({ id }: { id: string }) {
   }
   const series = place && week && figures !== undefined && seriesAt(week, place.teams, place.startsAt);
   if (!series) return <NoSuchPage screen="series" active="hub" account={account} title={WORDS.noSuchSeries} go={{ to: PATHS.hub }} word={WORDS.hub} />;
-  return <SeriesPage view={viewOf(series, { place, week, figures, mine: team?.week ?? null, onSale: market?.picks ?? [], zone: browserZone() })} account={account} />;
+  return <SeriesPage view={viewOf(series, { place, week, figures, mine: team?.week ?? null, onSale: market?.picks ?? [], zone })} account={account} />;
 }

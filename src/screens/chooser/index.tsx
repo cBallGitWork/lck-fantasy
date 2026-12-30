@@ -2,7 +2,7 @@ import { useQueries, useQuery } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../../../convex/_generated/api";
 import { SITE_REGIONS, siteSeasonOf, type RegionKey } from "../../../shared/region";
-import { browserZone, Loading, momentIn, rememberedView, useDeadline, useSignIn, VIEW_KEYS, weekName } from "../../parts";
+import { Loading, momentIn, rememberedView, useDeadline, useSignIn, useZone, VIEW_KEYS, weekName } from "../../parts";
 import { useClock } from "../../server/useClock";
 import { useLogIn } from "../pick-team-signed-out/useLogIn";
 import { Chooser, type SiteRegion, type WeekRead } from "./Chooser";
@@ -49,7 +49,7 @@ function ToLastRegion() {
 
 /** A region's week from the server: the week a new team is picked for, its deadline counting down, and its series. */
 function useServerWeek({ key, season }: SiteRegion): WeekRead {
-  const zone = browserZone();
+  const zone = useZone();
   const read = useQuery(api.signIn.frontDoor.frontDoor, season);
   const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, read ? { ...season, gameweek: read.gameweek } : "skip");
   const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, useClock(read?.simNow ?? null));

@@ -9,7 +9,7 @@ import type { Played, SimState } from "../../../convex/admin/sim";
 import type { TopUps } from "../../../convex/admin/topUps";
 import type { CheerLine } from "../../../convex/following/lines";
 import type { StoredStream } from "../../../convex/world/streams";
-import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
+import { Empty, type SignIn, useSignIn, useZone } from "../../parts";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
 import { useJobs } from "./jobs";
@@ -64,6 +64,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   const setNews = useMutation(api.world.news.setNews);
   const clearNews = useMutation(api.world.news.clearNews);
   const jobs = useJobs();
+  const zone = useZone();
   const sim = reads.sim as Read<SimState>;
   const refused = refusalOf(sim);
   useEffect(() => {
@@ -90,7 +91,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       onStart={(managers) => start({ managers })}
       onWipe={() => wipe({})}
       onClose={(alert) => closeAlert({ alert: alert as Id<"alerts"> })}
-      zone={browserZone()}
+      zone={zone}
       jobs={jobs}
       newsDesk={{
         rosters: reads.rosters as NewsReads["rosters"],

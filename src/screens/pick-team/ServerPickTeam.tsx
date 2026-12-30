@@ -2,7 +2,7 @@ import { useMutation } from "convex/react";
 import type { FunctionArgs } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, LoadingPage } from "../../parts";
+import { LoadingPage, useZone } from "../../parts";
 import { CardSeries } from "../../server/CardSeries";
 import { useLogInToSave, type Saves } from "../../server/logInToSave";
 import { MyWeek } from "../../server/MyWeek";
@@ -15,10 +15,10 @@ import { SAVE_FAILED, WORDS } from "./words";
 
 type SaveTeamArgs = FunctionArgs<typeof api.squads.weekStore.saveTeam>;
 
-/** Pick Team's one save, `saveTeam`, as a log-in waits for it. */
-export const pickTeamSaves = (saveTeam: (args: SaveTeamArgs) => Promise<unknown>): Saves<"save"> => ({
+/** Pick Team's one save, `saveTeam`, as a log-in waits for it; a refusal's times show in `zone`. */
+export const pickTeamSaves = (saveTeam: (args: SaveTeamArgs) => Promise<unknown>, zone: string): Saves<"save"> => ({
   run: (_, args) => saveTeam(args as SaveTeamArgs),
-  lineOf: (refusal) => refusedLine(refusal, browserZone()),
+  lineOf: (refusal) => refusedLine(refusal, zone),
   failed: () => SAVE_FAILED,
   done: () => WORDS.saved,
 });
@@ -29,7 +29,7 @@ export const pickTeamSaves = (saveTeam: (args: SaveTeamArgs) => Promise<unknown>
  * Captain, unsaved, if he is in the squad. A save made as the sign-in runs out opens Log in, and goes through once it is back (spec/12).
  */
 export function ServerPickTeam({ view, asked = {}, onView }: { view: PickView; asked?: Asked; onView: (view: PickView) => void }) {
-  const { save, kept, logIn } = useLogInToSave("pickTeam", pickTeamSaves(useMutation(api.squads.weekStore.saveTeam)));
+  const { save, kept, logIn } = useLogInToSave("pickTeam", pickTeamSaves(useMutation(api.squads.weekStore.saveTeam), useZone()));
   const news = useNewsList();
   return (
     <>

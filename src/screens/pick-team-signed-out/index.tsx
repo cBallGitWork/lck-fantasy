@@ -5,7 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, tabStorage, weekName, type SaveOutcome } from "../../parts";
+import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, useZone, tabStorage, weekName, type SaveOutcome } from "../../parts";
 import { BUY_SEARCH, PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
@@ -91,7 +91,8 @@ function ServerFrontDoor() {
   useEffect(() => {
     if (linkedInvite) withStorage((storage) => keepInviteCode(storage, linkedInvite), undefined);
   }, [linkedInvite]);
-  const between = useBetweenSplits(browserZone());
+  const zone = useZone();
+  const between = useBetweenSplits(zone);
   const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // Once Save team is pressed, the account's new team is the cheer's to announce, not hasTeam's.
   const [saving, setSaving] = useState(false);
@@ -135,7 +136,7 @@ function ServerFrontDoor() {
   }
   if (read === null) return shut ? <Shut loading={false} line={SHUT_LINE[shut]} /> : <Shut loading />;
   // In a split's last days the next one's first week is the one still open, but nobody can pick for it till its transfers open (Craig, 29 Dec 2026).
-  if (shutTill !== null) return <Shut loading={false} line={pickingOpens(momentIn(shutTill, browserZone(), IN_A_LINE))} />;
+  if (shutTill !== null) return <Shut loading={false} line={pickingOpens(momentIn(shutTill, zone, IN_A_LINE))} />;
   // The list's first sort is set from its points, so it waits for them.
   if (schedule === undefined || stats === undefined) return <Shut loading />;
 
@@ -143,7 +144,7 @@ function ServerFrontDoor() {
   const signUp = async (send: (invite: { invite?: string }) => Promise<unknown>): Promise<SaveOutcome> => {
     setSaving(true);
     const invite = linkedInvite ?? withStorage(readInviteCode, undefined);
-    const outcome = await savedOrRefused(() => send(invite ? { invite } : {}), browserZone());
+    const outcome = await savedOrRefused(() => send(invite ? { invite } : {}), zone);
     if ("saved" in outcome) forgetKept();
     else setSaving(false);
     return outcome;
@@ -153,7 +154,7 @@ function ServerFrontDoor() {
   const onSecondSave = (team: SecondTeam) => signUp((invite) => saveSecondTeam({ ...REGION_SEASON, ...team, ...invite }));
   const saveNew = async (open: ServerWeek, squad: SavedTeam["squad"]): Promise<SaveOutcome> => {
     setRenewing(open);
-    const outcome = await newTeamOrRefused(() => saveSplitTeam({ ...REGION_SEASON, gameweek: open.gameweek, squad }), browserZone());
+    const outcome = await newTeamOrRefused(() => saveSplitTeam({ ...REGION_SEASON, gameweek: open.gameweek, squad }), zone);
     if ("saved" in outcome) forgetKept();
     else setRenewing(null);
     return outcome;
@@ -165,12 +166,12 @@ function ServerFrontDoor() {
       {...(playsElsewhere === true && !anew && { secondTeam: { region: REGION.name, onSave: onSecondSave } })}
       players={players}
       rules={anew ? newTeamRules(read.rules, anew) : read.rules}
-      series={teamSeries(schedule, browserZone())}
+      series={teamSeries(schedule, zone)}
       teams={[...new Set(players.map((p) => p.team))].sort()}
       favouriteTeams={read.teams.map(({ id, code }) => teamOption(id, code))}
       competition={read.split ?? REGION.name}
       week={weekName(read.gameweek)}
-      deadline={{ local: momentIn(read.deadline, browserZone()), countdown: due.countdown }}
+      deadline={{ local: momentIn(read.deadline, zone), countdown: due.countdown }}
       nameMax={read.nameMax}
       // Back signed in from Save team's sign-in, once the account is known to have no team.
       signingUp={hasTeam === false && guest.signIn.backFromSignIn === true && isSigningUp(tabStorage())}

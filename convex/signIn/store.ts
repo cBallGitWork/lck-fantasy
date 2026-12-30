@@ -239,6 +239,13 @@ export const myTeamName = query({
   },
 });
 
+/** The zone the signed-in manager picked in Settings, which every page shows times in (spec/12, Settings); null
+ *  where they kept the browser's, or have never signed up. */
+export const myTimeZone = query({
+  args: {},
+  handler: async (ctx): Promise<string | null> => (await managerOf(ctx, await requireSignedIn(ctx)))?.timeZone ?? null,
+});
+
 /** The signed-in account (spec/09-onboarding.md:23), read from the sign-in and never from an argument;
  *  null when nobody is signed in. It is Convex Auth's user id (convex/auth.ts). */
 export const signedInAccount = (ctx: QueryCtx): Promise<string | null> => getAuthUserId(ctx);

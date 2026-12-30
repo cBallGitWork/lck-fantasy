@@ -5,7 +5,7 @@ import { Bank } from "./Money";
 import type { Move } from "./plan";
 import { upTo, WORDS } from "./words";
 
-/** The most swaps the desk's foot has room to list on its one line; past them, or on a narrower window, they open over it. */
+/** The most swaps the desk's foot has room to list on its one line, with no warning and on a full desk (`fit`); past them they open over it. */
 const FIT = 3;
 
 /** The most that stand open over the row in a narrower window, before they shut to their count. */

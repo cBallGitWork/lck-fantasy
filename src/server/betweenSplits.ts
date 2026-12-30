@@ -26,9 +26,10 @@ export const breakOf = ({ name, gameweek, next, teams }: BetweenSplits, countdow
   return { over: name, gameweek, teams, next: next && { number: next.split, split: next.name, opens: when(next.opensAt), countdown, firstDeadline: when(next.deadline) } };
 };
 
-/** The break as it stands, counting down; null outside one, undefined while it loads. It ends on an open page as transfers open. */
-export function useBetweenSplits(zone: string): ShownBreak | null | undefined {
-  const read = useQuery(api.gameweeks.betweenSplits.betweenSplits, REGION_SEASON);
+/** The break as it stands, counting down; null outside one, undefined while it loads. It ends on an open page as transfers open.
+ *  With `lastDays`, a split's last days, as the break's page shows them to a manager with no team that split; nothing read with `null`. */
+export function useBetweenSplits(zone: string, which: "betweenSplits" | "lastDays" | null = "betweenSplits"): ShownBreak | null | undefined {
+  const read = useQuery(api.gameweeks.betweenSplits[which ?? "betweenSplits"], which === null ? "skip" : REGION_SEASON);
   const now = useClock(read?.simNow ?? null);
   const { countdown } = useDeadline({ at: new Date(read?.next?.opensAt ?? 0).toISOString(), local: "", countdown: "" }, null, now);
   if (!read) return read;

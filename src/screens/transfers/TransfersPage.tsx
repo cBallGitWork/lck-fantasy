@@ -6,7 +6,7 @@ import { Buffs } from "./Buffs";
 import type { CardFacts, CardSeriesFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed, costLabel, costWords } from "./Confirmed";
-import { newestFirst, reviewBlock, type Confirm } from "./confirm";
+import { newestFirst, ownConfirms, reviewBlock, type Confirm } from "./confirm";
 import { bankNow, freeLeft, freeShown, freeUsed, pendingHit } from "./costs";
 import { holdersOf, lineupIds, type SlotHolder } from "./lineup";
 import { firstFilters, roleFilterFor } from "./list";
@@ -275,8 +275,9 @@ export function TransfersPage(props: TransfersPageProps) {
     const step = add(squad, plan, p, rules);
     return step.refused ? step.toast : undefined;
   };
-  const latest = newestFirst(props.confirms)[0];
-  const weekHit = sum(props.confirms.map((c) => c.hit));
+  const own = ownConfirms(props.confirms);
+  const latest = newestFirst(own)[0];
+  const weekHit = sum(own.map((c) => c.hit));
   const free = freeShown(rules, freeLeft(rules, made));
   const cost = hit > 0 ? hitPts(hit) : undefined;
   /** What the main key asks for: the slot's role, or any player where any will do. */
@@ -363,11 +364,11 @@ export function TransfersPage(props: TransfersPageProps) {
           idle={
             all.length > 0 ? (
               locked
-            ) : block === WORDS.noChanges && props.confirms.length > 0 ? (
+            ) : block === WORDS.noChanges && own.length > 0 ? (
               <button type="button" className="transfers__so-far key-bare hover-line" onClick={showConfirmed}>
                 {WORDS.confirmedHead}
                 {DOT}
-                {confirmedCost(sum(props.confirms.map((c) => c.moves.length)), costLabel(weekHit))}
+                {confirmedCost(sum(own.map((c) => c.moves.length)), costLabel(weekHit))}
               </button>
             ) : (
               block

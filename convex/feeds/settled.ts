@@ -16,6 +16,7 @@ import { driveFileId } from "../../shared/driveFile";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { nextMidnight, zoneDate } from "../../shared/zone";
 import { gameByOeId, gameFacts, keptGames, type GameFacts } from "./load";
+import { sentOf } from "./storedRows";
 
 /** The cron runs hourly, so a season counts as due this much before its hours are up: a run a few
  *  seconds early still fetches. */
@@ -110,7 +111,7 @@ export const gamesToLoad = internalQuery({
       const game = await gameByOeId(ctx, gameId);
       if (game !== null) stored[gameId] = gameFacts(game);
       if (game === null || !game.complete) toLoad.push(gameId);
-      else if (complete && !(isKept(game) && date === game.blue.raw.date) && fingerprint !== game.rowsFingerprint) toLoad.push(gameId);
+      else if (complete && !(isKept(game) && date === sentOf(game).date) && fingerprint !== game.rowsFingerprint) toLoad.push(gameId);
     }
     return { toLoad, stored };
   },
@@ -123,8 +124,10 @@ export const alertUnplacedGames = internalMutation({
   args: seasonArgs,
   handler: async (ctx, { competition: name, year }) => {
     const { competition, season } = await requireSeason(ctx, name, year);
-    for await (const { oeId, blue } of ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", undefined))) {
-      if (blue.raw.league !== name || blue.raw.year !== String(year)) continue;
+    for await (const game of ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", undefined))) {
+      const { oeId } = game;
+      const sent = sentOf(game);
+      if (sent.league !== name || sent.year !== String(year)) continue;
       const message = `${name} ${year}: game ${oeId} couldn't be placed in a series, so it scores for nobody: a remade game, or one whose earlier games are missing.`;
       await raiseAlertOnce(ctx, { kind: "unplacedGame", message, names: [oeId], season: season._id }, competition, "ever");
     }

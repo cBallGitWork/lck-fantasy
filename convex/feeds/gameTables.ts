@@ -1,5 +1,5 @@
 // The stored games (ARCHITECTURE.md, Data), held apart from schema.ts: each game as Oracle's Elixir sent
-// it, and its Leaguepedia page in a table of its own, so reading a game stays small (#785).
+// it, with its rows and its Leaguepedia page each in a table of its own, so reading a game stays small (#785, #1205).
 import { defineTable } from "convex/server";
 import { v } from "convex/values";
 
@@ -14,8 +14,12 @@ const teamLine = v.object({
   drakes: v.number(),
   barons: v.number(),
   elders: v.number(),
-  raw: rawRow,
+  /** Where the side's row was kept before #1205, until convex/feeds/moveRows.ts moves it to `gameRows`. */
+  raw: v.optional(rawRow),
 });
+
+/** What the stats job checks of a game's rows, as the file wrote them: its date, league and year. */
+const sentFields = v.object({ date: v.string(), league: v.string(), year: v.string() });
 
 export const games = defineTable({
   oeId: v.string(),
@@ -32,6 +36,8 @@ export const games = defineTable({
   winner: v.id("teams"),
   blue: teamLine,
   red: teamLine,
+  /** Unset on a game stored before #1205 until convex/feeds/moveRows.ts moves its rows (convex/feeds/load.ts, `sentOf`). */
+  sent: v.optional(sentFields),
   /** The key of Leaguepedia's page, once its match data is in; the page itself is in `gamePages`. */
   matchDataKey: v.optional(v.string()),
   /** Oracle's Elixir's rows as stored, as a short fingerprint (convex/feeds/oraclesElixir.ts,
@@ -45,6 +51,30 @@ export const games = defineTable({
   .index("by_pair", ["pair"])
   .index("by_series", ["series"])
   .index("by_startedAt", ["startedAt"]);
+
+/** A game's Oracle's Elixir rows, its players' and its sides', as the file sent them: about 31 KB, so it is read only
+ *  to load, settle or replay the game (#1205). */
+export const gameRows = defineTable({ game: v.id("games"), rows: v.array(rawRow) }).index("by_game", ["game"]);
+
+/** Each player's stats in a game (convex/stats), as the feeds sent them. */
+export const gameStats = defineTable({
+  game: v.id("games"),
+  player: v.id("players"),
+  participantId: v.number(),
+  kills: v.number(),
+  deaths: v.number(),
+  assists: v.number(),
+  goldLeadAt: v.union(v.number(), v.null()),
+  firstBlood: v.boolean(),
+  biggestMultikill: v.number(),
+  /** Leaguepedia's, unset until its match data is in. */
+  soloKills: v.optional(v.number()),
+  steals: v.optional(v.number()),
+  /** Where the player's row was kept before #1205, until convex/feeds/moveRows.ts moves it to `gameRows`. */
+  raw: v.optional(rawRow),
+})
+  .index("by_game", ["game"])
+  .index("by_player", ["player"]);
 
 /** A game's Leaguepedia match data, as it sent it: about 150 KB, so it is read only to settle its series. */
 export const gamePages = defineTable({ game: v.id("games"), page: v.any() }).index("by_game", ["game"]);

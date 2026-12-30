@@ -13,7 +13,7 @@ import type { Armband } from "./carry";
 import { pickKey, startingPlayers, STARTER_SLOTS, type Squad } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
 import { weekRules } from "./weekRules";
-import { addToWeekPicks, squadsChange, transfersChange, type PicksWeek, type StandingSquads } from "./weekPicks";
+import { addToWeekPicks, goneChange, squadsChange, transfersChange, type PicksWeek, type StandingSquads } from "./weekPicks";
 import { sum } from "../../shared/sum";
 import { MS_PER_MINUTE } from "../../shared/time";
 import { daysBefore } from "../../shared/zone";
@@ -178,6 +178,13 @@ export async function forgetWeekPicks(ctx: MutationCtx, entry: Id<"entries">, ga
   const before = await standingSquads(ctx, entry, gameweek, await limitlessPicks(ctx, entry, gameweek));
   await addToWeekPicks(ctx, before.week, squadsChange(before.squads, { saved: null, limitless: null }));
   await addToWeekPicks(ctx, before.week, transfersChange((await transfersIn(ctx, entry, gameweek)).map((row) => ({ out: pricedPickKey(row.out), in: pricedPickKey(row.in) })), -1));
+}
+
+/** An entry marked gone from `gameweek`, the last week past its deadline with none open after it: that week's counts stay
+ *  as they were, and the next week of its split, once loaded, leaves the entry out (convex/admin/wipe.ts; #1329). */
+export async function forgetCarriedPicks(ctx: MutationCtx, entry: Id<"entries">, gameweek: number) {
+  const before = await standingSquads(ctx, entry, gameweek, []);
+  await addToWeekPicks(ctx, before.week, goneChange(before.squads));
 }
 
 /** An entry's squads standing for `gameweek`, as All managers counts them, with where the gameweek is; `limitless` its Limitless rows. */

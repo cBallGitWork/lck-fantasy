@@ -17,7 +17,7 @@ describe("the list", () => {
   });
 
   test("with no one sold, coaches can be browsed under the Coach chip (spec/12, The list's role chips)", () => {
-    const coaches = PLAYERS.filter((p) => p.role === "coach").map((p) => p.name);
+    const coaches = PLAYERS.filter((p) => p.role === "coach" && !SQUAD.some((s) => s.id === p.id)).map((p) => p.name);
     expect(coaches.length).toBeGreaterThan(0);
     expect(names(EMPTY_PLAN, { role: "coach" }).sort()).toEqual([...coaches].sort());
   });

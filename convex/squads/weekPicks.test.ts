@@ -1,7 +1,7 @@
 // All managers' counts kept as the week goes (spec/12, Home; #1019): each save's Captains and transfers added to its
 // gameweek's rows, a squad nobody changed carried over, and All managers read from them.
 import { describe, expect, test, vi } from "vitest";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { clearEntry } from "../admin/wipe";
@@ -79,22 +79,17 @@ describe("the counts", () => {
   });
 
   test("a team that goes with no week open stays in the passed week's counts and is left out of its split's next week, loaded later (#1329)", async () => {
-    const w = await world();
+    const full = withLimitless(season([1, 1, 1, 2]));
+    // Only gameweek 1 loaded, and once its deadline passes no week is open.
+    const w = await weekWorld({ ...full, gameweeks: full.gameweeks.slice(0, 1) });
     const { entry: bob } = await w.save({ account: "bob" });
     await w.save({ account: "cat" });
     await w.as("cat").mutation(week.saveLineup, { ...LCK, gameweek: 1, squad: SQUAD, captain: "Ruler" });
-    // Gameweeks 2 to 4 not loaded yet, and 1's deadline passed: no week is open.
-    const later = await w.t.run(async (ctx) => {
-      const rows = (await ctx.db.query("gameweeks").collect()).filter(({ number }) => number > 1);
-      for (const row of rows) await ctx.db.delete(row._id);
-      return rows.map(({ _id, _creationTime, ...row }) => row);
-    });
     await w.pass(1);
     await w.t.run((ctx) => clearEntry(ctx, w.entry));
     await w.t.run((ctx) => clearEntry(ctx, bob));
-    await w.t.run(async (ctx) => {
-      for (const row of later) await ctx.db.insert("gameweeks", { ...row, deadline: row.number === 2 ? Date.now() + MS_PER_DAY : row.deadline });
-    });
+    // The split's next weeks loaded later, gameweek 2 open.
+    await w.t.mutation(internal.world.season.loadSeason, { data: full });
     expect(await counts(w, 1)).toEqual({ "player:Faker": { saved: 2, gone: 2 }, "player:Ruler": { saved: 1 } });
     expect(await counts(w, 2)).toEqual({ "player:Ruler": { saved: 1 } });
     const [one, two] = (await facts(w))!.managers;

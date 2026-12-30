@@ -8,7 +8,7 @@ import { playerKey, type SquadSettings } from "../squads/squad";
 import type { TransferSettings } from "../squads/transfers";
 import { modules } from "../test.setup";
 import { LCK_2027, marketAt, requireSeason, type SeasonFile } from "./season";
-import { LCK } from "./season.fixture";
+import { LCK, openToAll } from "./season.fixture";
 
 const season = internal.world.season;
 
@@ -261,9 +261,9 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
     later.prices[1]!.picks.push({ team: "T1", role: "mid", handle: "Clozer", won: 5_000_000 });
     await expect(t.mutation(season.loadSeason, { data: later })).rejects.toThrow(`${playerKey("Clozer")} is new from gameweek 5, whose transfers have opened`);
 
-    // After a closed test Split 1 opens the season, so a newcomer is priced until its deadline, 3 Mar (#1214).
-    const tested = (await loaded(withSplit2(false, true))).t;
-    const afterTest = withSplit2(true, true);
+    // After a closed test, once launch opens sign-up, Split 1 opens the season, so a newcomer is priced until its deadline, 3 Mar (#1214, #1303).
+    const tested = (await loaded(openToAll(withSplit2(false, true)))).t;
+    const afterTest = openToAll(withSplit2(true, true));
     await tested.mutation(season.loadSeason, { data: afterTest });
     vi.setSystemTime(Date.UTC(2027, 2, 4));
     afterTest.prices[1]!.picks.push({ team: "T1", role: "mid", handle: "Clozer", won: 5_000_000 });

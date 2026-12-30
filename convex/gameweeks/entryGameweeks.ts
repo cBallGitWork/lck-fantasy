@@ -10,7 +10,7 @@ import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated
 import { markPlaying } from "../admin/clock";
 import { heldPrices, teamValue, type Prices } from "../squads/budget";
 import { bankAtDeadline } from "../squads/storedWeek";
-import { marketAt } from "../world/season";
+import { marketAt } from "../world/markets";
 import { gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
 import { ENTRIES_PER_PAGE, storedGameweek, type ScoringEntry } from "./pointsStore";

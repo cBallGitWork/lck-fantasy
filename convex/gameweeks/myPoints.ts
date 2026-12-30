@@ -13,7 +13,8 @@ import { allPicks, coachKey, onRoster, pickKey, type PlayerRole, type Squad } fr
 import { requireWiped } from "../squads/storedWeek";
 import { resultOnceOver, type StoredPickSeries } from "../stats/storedSeries";
 import { settledGameweeksOf, withSettings } from "../world/gameweekSettings";
-import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
+import { findSeason, pickName, seasonArgs } from "../world/season";
+import { marketAt } from "../world/markets";
 import { hasResult, isFinalSeries } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, gameweeksOf, latestPassed } from "./gameweek";

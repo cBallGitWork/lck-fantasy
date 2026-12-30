@@ -10,6 +10,7 @@ import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { pickKey, type Pick } from "../squads/squad";
 import { LCK_2027, pickOfPrice, priceRowsOf } from "../world/season";
 import { withBenchBoost } from "../world/season.fixture";
+import { storeMarkets } from "../world/markets";
 import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { patchGameweek } from "./gameweek.setup";
@@ -98,6 +99,7 @@ export async function world() {
     }));
     for (const row of await priceRowsOf(ctx, season)) if (picks.has(pickKey(pickOfPrice(row)))) await ctx.db.delete(row._id);
     for (const priced of picks.values()) await ctx.db.insert("prices", { season, fromGameweek: 1, ...priced, won: SQUAD_PRICE });
+    await storeMarkets(ctx, season);
   });
   await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: OE_FIXTURE_LEAGUE });
   await settleAll(t);

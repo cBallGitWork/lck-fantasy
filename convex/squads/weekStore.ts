@@ -15,7 +15,8 @@ import { deadlinePassed, openGameweek, splitStart, stagesToLoad } from "../gamew
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { settledGameweeksOf } from "../world/gameweekSettings";
-import { findSeason, marketAt, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
+import { findSeason, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
+import { marketAt } from "../world/markets";
 import { bankAfterTransfers, heldPrices, priceOf, priciestStarter, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, freesTransfers, isLimitless, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";

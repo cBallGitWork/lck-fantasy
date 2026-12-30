@@ -7,6 +7,7 @@ import { as, entryOf, newEntry, patchSettings, world, type T } from "./store.set
 import { keepTierPicks } from "./tierPicksStore";
 import { LCK } from "../world/season.fixture";
 import { MS_PER_HOUR } from "../../shared/time";
+import { storeMarkets } from "../world/markets";
 
 /** A Captain on GEN's or T1's mid, and the buff played, for an entry's gameweek. */
 const pick = (t: T, entry: Id<"entries">, gameweek: number, captain: "Chovy" | "Faker", buff?: string) =>
@@ -92,6 +93,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await t.run(async (ctx) => {
       const { season, role, handle, won } = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Faker")!;
       await ctx.db.insert("prices", { season, fromGameweek: 3, team: "GEN", role, handle, won, setBy: "admin" });
+      await storeMarkets(ctx, season);
     });
     for (const gameweek of [2, 3]) await count(gameweek, ace, bea);
     const teams = async (gameweek: number) => (await panel(t, gameweek))!.rows.flatMap(({ captain }) => (captain === null ? [] : [`${captain.handle} ${captain.team}`]));

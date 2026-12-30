@@ -12,7 +12,8 @@ import { entryIn } from "../signIn/store";
 import { allPicks, onRoster, pickKey, type Pick as SquadPick } from "../squads/squad";
 import { playedBuff, transfersIn } from "../squads/storedWeek";
 import { settledGameweeksOf } from "../world/gameweekSettings";
-import { findSeason, marketAt, pickName, pickOfPrice, seasonArgs } from "../world/season";
+import { findSeason, pickName, pickOfPrice, seasonArgs } from "../world/season";
+import { marketAt } from "../world/markets";
 import { followsOf, me } from "./page";
 
 /** A followed manager's gameweek: his squad, Captains and buff at the deadline, his hits, and each transfer in the order made. */

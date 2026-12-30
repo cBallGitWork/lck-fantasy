@@ -9,6 +9,7 @@ import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLE
 import { ELSEWHERE } from "./otherLeagues";
 import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type OpenForm } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
+import type { ScoringWeek } from "./types";
 import { useSheet } from "./useSheet";
 import { joinPausedTill, otherRegionCode, WORDS } from "./words";
 
@@ -38,7 +39,7 @@ describe("each sheet holds its picture's content in order", () => {
 
   test("spec/08: a sheet left open as a week passes sends the week its box shows, the list's first (#1216)", () => {
     const onCreate = vi.fn(resolves);
-    const [passed, next, later] = SCORING_WEEKS;
+    const [passed, next, later] = SCORING_WEEKS as [ScoringWeek, ScoringWeek, ScoringWeek];
     let draws = 0;
     const sheet = () => CreateSheet({ weeks: draws++ === 0 ? [passed, next] : [next, later], nameMax: LEAGUE_NAME_MAX, privates: TWO_OF_CAP, initialName: NEW_LEAGUE.name, onCreate, onClose: noop });
     const page = html(<Stepped draw={sheet} steps={[noop, (drawn) => given(drawn, MainAction).onClick?.()]} />);

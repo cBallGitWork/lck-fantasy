@@ -93,8 +93,13 @@ interface ActingTestManager {
   name: string;
 }
 
-/** One league made by its maker, counting from the gameweek open now, and joined by its founders. */
+/** One league made by its maker, counting from the gameweek open now, and joined by its founders:
+ *  none when the season already holds his, so a second load makes no league twice while one that
+ *  stopped part-way makes the rest. A league and its row are stored in one step, so a row means the
+ *  whole league. Matched by maker, not name: names repeat in turn, while a maker makes only one. */
 async function makeLeague(ctx: MutationCtx, { season, competition }: { season: Doc<"seasons">; competition: Doc<"competitions"> }, league: TestManagerLeague) {
+  const held = await ctx.db.query("testManagerLeagues").withIndex("by_maker", (q) => q.eq("season", season._id).eq("maker", league.maker)).first();
+  if (held !== null) return;
   const alerts: NewAlert[] = [];
   const [start] = startGameweekChoices(await gameweeksOf(ctx, season._id), await now(ctx));
   if (start === undefined) throw new Error(`Every ${competition.name} ${season.year} deadline has passed: test managers can't make leagues.`);

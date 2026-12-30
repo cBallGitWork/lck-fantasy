@@ -13,4 +13,6 @@ export const testManagerLeagues = defineTable({
   lateJoiner: v.optional(v.number()),
   removed: v.optional(v.number()),
   twin: v.optional(v.object({ source: v.number(), copy: v.number() })),
-}).index("by_season", ["season"]);
+})
+  .index("by_season", ["season"])
+  .index("by_maker", ["season", "maker"]);

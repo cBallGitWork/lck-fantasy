@@ -1,11 +1,12 @@
 // Legend and Rise (spec/08): Overall's two groups in Split 2. The top half of Split 1's Overall table is kept as
-// Legend and the rest as Rise as Split 1's last gameweek turns final (convex/gameweeks/finishWeek.ts), so a
-// manager's group is fixed for Split 2. One who joins in Split 2 has none kept, so is Rise.
+// Legend and the rest as Rise as Split 1's last gameweek turns final (convex/gameweeks/finishWeek.ts), and again as an
+// earlier one settles late, so a manager's group is fixed for Split 2 from its first deadline. One who joins in Split 2 has none kept, so is Rise.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type ActionCtx, type QueryCtx } from "../_generated/server";
-import { gameweeksOf } from "../gameweeks/gameweek";
+import { now } from "../admin/clock";
+import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE, everyPage } from "../gameweeks/pointsStore";
 import { requireSeasonById } from "../world/season";
 import { overallGroup } from "./groupsTable";
@@ -13,16 +14,22 @@ import type { FinishersPage } from "./seasonFinishes";
 import { splitCountOf } from "../../shared/region";
 import { groupingSplit, inLegend, leagueTable, type OverallGroup } from "./tables";
 
-/** The split whose table makes the groups when `gameweek` is its last, the season's Overall splits and another split follows,
- *  named yet or not; else null. */
+/** The split whose table makes the groups as `gameweek` turns final, the season's Overall splits and another split follows,
+ *  named yet or not; else null. They are made as its last gameweek does, and made again as an earlier one settles late,
+ *  until the next split's first deadline fixes them (#1315). */
 export const groupsDue = internalQuery({
   args: { season: v.id("seasons"), gameweek: v.number() },
   handler: async (ctx, { season: seasonId, gameweek }): Promise<number | null> => {
     const { season, competition } = await requireSeasonById(ctx, seasonId, "Overall's groups");
     const from = groupingSplit(season, splitCountOf(competition.name, season.year));
     if (from === null) return null;
-    const last = (await gameweeksOf(ctx, seasonId)).filter((week) => week.split === from).at(-1);
-    return last?.number === gameweek ? from : null;
+    const weeks = await gameweeksOf(ctx, seasonId);
+    const own = weeks.filter((week) => week.split === from);
+    const last = own.at(-1);
+    if (last?.number === gameweek) return from;
+    if (last?.state !== "final" || !own.some((week) => week.number === gameweek)) return null;
+    const next = weeks.find((week) => week.split > from);
+    return next === undefined || !deadlinePassed(next.deadline, await now(ctx)) ? from : null;
   },
 });
 
@@ -39,7 +46,7 @@ export const storeGroups = internalMutation({
   },
 });
 
-/** Overall's groups kept, where `gameweek`'s final storing ends Split 1: Split 1's whole Overall table as its last week's points stand. */
+/** Overall's groups kept, where `gameweek`'s final storing settles Split 1 (`groupsDue`): Split 1's whole Overall table as its points stand. */
 export async function keepGroups(ctx: ActionCtx, { season, gameweek }: { season: Id<"seasons">; gameweek: number }): Promise<void> {
   const split = await ctx.runQuery(internal.leagues.overallGroups.groupsDue, { season, gameweek });
   if (split === null) return;

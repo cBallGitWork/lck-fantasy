@@ -287,6 +287,27 @@ describe("the live site's timer finishes a week (#758)", () => {
       expect(await past(ace)).toEqual([]);
     });
 
+    test("an earlier week settling after the season's last keeps every final rank and tier again, from the table as it now stands (#1315)", async () => {
+      const { t, season, ace, bea, row, finishes, endWeek, loadLater, alerts } = await lastWeek();
+      await loadLater();
+      await patchGameweek(t, season, 2, { state: "final", pointsIn: true });
+      // Gameweek 2 final with no one scoring, and the finishes it kept, gameweek 1's points not in.
+      const stale = [{ entry: bea, rank: 1, tier: { tier: "challenger", division: null } }, { entry: ace, rank: 2, tier: { tier: "grandmaster", division: null } }] as const;
+      await t.run(async (ctx) => {
+        for (const one of stale) {
+          await ctx.db.insert("entryGameweeks", { season, entry: one.entry, gameweek: 2, points: 0, hitPoints: 0, state: "final" });
+          await ctx.db.insert("seasonFinishes", { season, manager: (await ctx.db.get(one.entry))!.manager, ...one });
+        }
+      });
+      await endWeek();
+      expect(await alerts()).toEqual([]);
+      expect((await row()).state).toBe("final");
+      expect(await finishes()).toEqual([
+        { entry: bea, rank: 2, tier: { tier: "grandmaster", division: null } },
+        { entry: ace, rank: 1, tier: { tier: "challenger", division: null } },
+      ]);
+    });
+
     test("a keeping that fails leaves the week open with one alert, and the next run keeps them", async () => {
       const { t, season, ace, sundayEnds, row, finishes, endWeek, runAt, alerts } = await lastWeek();
       const { settings } = await t.run(async (ctx) => (await ctx.db.get(season))!);

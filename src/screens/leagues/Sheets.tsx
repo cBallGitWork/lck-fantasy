@@ -63,7 +63,9 @@ export function CreateSheet({
   onClose: () => void;
 }) {
   const [name, setName] = useState(initialName);
-  const [week, setWeek] = useState(weeks[0].week);
+  const [picked, setWeek] = useState(weeks[0].week);
+  // The list moves on while the sheet is open, as a deadline passes: a week dropped from it gives way to its first, as the box shows (#1216).
+  const week = weeks.some((w) => w.week === picked) ? picked : weeks[0].week;
   const weekId = useId();
   const createOnce = useActsOnce(onCreate);
   const create = () => void createOnce(name.trim(), week);

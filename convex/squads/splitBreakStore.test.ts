@@ -125,6 +125,24 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual(locked);
     expect(await refusal(confirm(2, [clozer, scout]))).toEqual(locked);
   });
+
+  test("after a closed test, a tester picks for the next split only once launch opens sign-up (spec/10, The road to launch; #1303)", async () => {
+    const data = season([1, 2, 2]);
+    const { t, seasonId, saveSplitTeam, myWeek } = await split2({ ...data, splits: [{ ...data.splits[0]!, closedTest: true }, data.splits[1]!] });
+    // Split 2's first deadline is 21 days off; its weeks are stored while the test's sign-up is still shut.
+    const deadline = Date.now() + 21 * MS_PER_DAY;
+    await patchGameweek(t, seasonId, 2, { deadline });
+    const signUp = (signUpOpen: boolean) => t.run(async (ctx) => ctx.db.patch(seasonId, { settings: { ...(await ctx.db.get(seasonId))!.settings, signUpOpen } }));
+    await signUp(false);
+    const opensAt = deadline - 14 * MS_PER_DAY;
+    expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual({ rule: "transfersLocked", opensAt });
+    // Pick Team keeps his locked nine, shut, rather than sending him to Pick your squad.
+    expect(await myWeek()).toMatchObject({ gameweek: 2, startsAnew: true, squad: SQUAD, transfers: { opensAt, opensSplit: true } });
+
+    await signUp(true);
+    expect(await myWeek()).toMatchObject({ gameweek: 2, transfers: { opensAt: null } });
+    expect(await saveSplitTeam(2, SQUAD)).toMatchObject({ bank: BUDGET - m(94) });
+  });
 });
 
 describe("a manager with no Split 2 team at its first deadline (spec/03; Craig, 24 Dec 2026)", () => {

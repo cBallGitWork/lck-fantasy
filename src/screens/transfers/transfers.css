@@ -83,10 +83,6 @@
   margin-top: var(--s-2);
 }
 
-/* A phone's slot comes into the window clear of the foot. */
-.transfers__slot {
-  scroll-margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone) + var(--s-4));
-}
 .transfers__slot-warned {
   padding: var(--s-2);
   font-size: var(--size-sub);
@@ -207,12 +203,10 @@
   justify-self: start;
   margin-bottom: var(--s-2);
 }
-/* Under the squad and the list, the page's width (What binds 13): the week's confirms, brought into the window clear of
-   the foot. */
+/* Under the squad and the list, the page's width (What binds 13): the week's confirms. */
 .transfers__under {
   flex: 1 1 100%;
   min-width: 0;
-  scroll-margin-bottom: calc(var(--m-save-bar) + var(--s-5));
 }
 /* The work area's own gap stands over it. */
 .transfers__confirms {
@@ -461,7 +455,7 @@
   min-width: 0;
 }
 .transfers__swap--open .transfers__swap-said {
-  row-gap: 0;
+  padding: var(--s-1) 0;
 }
 .transfers__swap-side {
   display: contents;
@@ -771,12 +765,6 @@
   }
   .transfers__choose {
     min-height: var(--s-6);
-  }
-  .transfers__swap--open {
-    padding: var(--s-1) 0;
-  }
-  .transfers__swap--open .transfers__swap-shirt {
-    margin: calc(-1 * var(--s-1)) 0;
   }
   .transfers__done-close {
     position: absolute;

@@ -1,14 +1,16 @@
 // All managers' counts kept as the week goes (spec/12, Home; #1019): each save's Captains and transfers added to its
 // gameweek's rows, a squad nobody changed carried over, and All managers read from them.
 import { describe, expect, test, vi } from "vitest";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { clearEntry } from "../admin/wipe";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
+import { MS_PER_DAY } from "../../shared/time";
 import { clozer, scout, SQUAD } from "../signIn/store.setup";
 import { LCK, withLimitless } from "../world/season.fixture";
 import { weekPicksOf } from "./weekPicks";
-import { season, world as weekWorld } from "./weekStore.setup";
+import { season, week, world as weekWorld } from "./weekStore.setup";
 
 const world = () => weekWorld(withLimitless(season([1, 1, 1, 2])));
 type World = Awaited<ReturnType<typeof world>>;
@@ -75,6 +77,25 @@ describe("the counts", () => {
     await w.t.run((ctx) => clearEntry(ctx, w.entry));
     expect(await counts(w, 1)).toEqual({});
   });
+
+  test("a team that goes with no week open stays in the passed week's counts and is left out of its split's next week, loaded later (#1329)", async () => {
+    const full = withLimitless(season([1, 1, 1, 2]));
+    // Only gameweek 1 loaded, and once its deadline passes no week is open.
+    const w = await weekWorld({ ...full, gameweeks: full.gameweeks.slice(0, 1) });
+    const { entry: bob } = await w.save({ account: "bob" });
+    await w.save({ account: "cat" });
+    await w.as("cat").mutation(week.saveLineup, { ...LCK, gameweek: 1, squad: SQUAD, captain: "Ruler" });
+    await w.pass(1);
+    await w.t.run((ctx) => clearEntry(ctx, w.entry));
+    await w.t.run((ctx) => clearEntry(ctx, bob));
+    // The split's next weeks loaded later, gameweek 2 open.
+    await w.t.mutation(internal.world.season.loadSeason, { data: full });
+    expect(await counts(w, 1)).toEqual({ "player:Faker": { saved: 2, gone: 2 }, "player:Ruler": { saved: 1 } });
+    expect(await counts(w, 2)).toEqual({ "player:Ruler": { saved: 1 } });
+    const [one, two] = (await facts(w))!.managers;
+    expect(one).toMatchObject({ gameweek: 1, managers: 3, captained: { key: "player:Faker", count: 2 } });
+    expect(two).toMatchObject({ gameweek: 2, managers: 1, captained: { key: "player:Ruler", count: 1 } });
+  });
 });
 
 describe("a card's transfers this week (spec/12, The player card: Header)", () => {
@@ -97,6 +118,44 @@ describe("a card's transfers this week (spec/12, The player card: Header)", () =
     expect(await transfers(w, "player:Clozer")).toEqual({ in: 0, out: 1 });
     await w.pass(2);
     expect(await transfers(w, "player:Scout")).toEqual({ in: 0, out: 0 });
+  });
+
+  describe("after a closed test, the season starts with the next split (spec/10, The road to launch; #1214, #1317)", () => {
+    /** Split 1 is gameweeks 1 to 3, Split 2 gameweeks 4 and 5; Split 1 a closed test when `closedTest`. */
+    const twoSplits = async (closedTest: boolean) => {
+      const data = season([1, 1, 1, 2, 2]);
+      return weekWorld(closedTest ? { ...data, splits: [{ ...data.splits[0]!, closedTest }, data.splits[1]!] } : data);
+    };
+    /** Split 1's deadlines passed, and Split 2's first a day off, its window open. */
+    const testOver = async (w: World) => {
+      await w.pass(3);
+      await patchGameweek(w.t, w.seasonId, 4, { deadline: Date.now() + MS_PER_DAY });
+    };
+
+    test("the test's deadlines don't count: none until Split 2's first has passed, though a team is changed", async () => {
+      const w = await twoSplits(true);
+      await testOver(w);
+      expect(await transfers(w, "player:Scout")).toBeNull();
+      await w.saveSplitTeam(4, SQUAD);
+      await w.confirm(4, [clozer, scout]);
+      expect(await transfers(w, "player:Scout")).toBeNull();
+      await w.pass(4);
+      expect(await transfers(w, "player:Scout")).toEqual({ in: 0, out: 0 });
+    });
+
+    test("in the test itself they show from its own first deadline", async () => {
+      const w = await twoSplits(true);
+      await w.pass(1);
+      expect(await transfers(w, "player:Scout")).toEqual({ in: 0, out: 0 });
+      await w.confirm(2, [clozer, scout]);
+      expect(await transfers(w, "player:Scout")).toEqual({ in: 1, out: 0 });
+    });
+
+    test("a split after one played for real shows them from its start", async () => {
+      const w = await twoSplits(false);
+      await testOver(w);
+      expect(await transfers(w, "player:Scout")).toEqual({ in: 0, out: 0 });
+    });
   });
 
   test("a Limitless week's transfers count (spec/06)", async () => {

@@ -8,7 +8,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { rawRow } from "./gameTables";
 import { raiseAlertOnce } from "../admin/alerts";
-import { gameEnd, groupSeries, pairKey } from "../world/series";
+import { gameEnd, groupSeries, listingsNeeded, pairKey } from "../world/series";
 import { pairListings } from "../gameweeks/listedSeries";
 import { competitionByName, findSeason, shownName } from "../world/season";
 import { nationalityOf, showsFlags } from "../world/teams";
@@ -234,15 +234,16 @@ async function joinMatchData(ctx: MutationCtx, game: Doc<"games">, payload: unkn
 
 /** A pair's games grouped into series again, after a load. Only a game whose series changed is written,
  *  and only a series that is new, gained or lost a game, or holds one of `loaded` is settled again, so
- *  a load's cost stays inside Convex's limits as the pair's seasons add up. A game left out on a later day is
- *  grouped again with the league page's listings of the pair before it, which may list it as its series'
- *  (#1171). Returns the games left unplaced. */
+ *  a load's cost stays inside Convex's limits as the pair's seasons add up. A game left out on a later day, or a
+ *  game 1 that may replay one, is grouped again with the league page's listings of the pair before it, which may
+ *  list it as its series' (#1171, #1330). Returns the games left unplaced. */
 async function regroupPair(ctx: MutationCtx, league: string, pair: string, loaded: ReadonlySet<Id<"games">>): Promise<string[]> {
   const games = await ctx.db.query("games").withIndex("by_pair", (q) => q.eq("pair", pair)).collect();
   const before = new Set(games.flatMap((g) => (g.series === undefined ? [] : [g.series])));
   const seriesGames = games.map((g) => ({ ...g, gameId: g._id, teamIds: [g.blue.team, g.red.team] as const, winnerId: g.winner }));
   const grouped = groupSeries(seriesGames);
-  const { series, unplaced } = grouped.unplaced.length === 0 ? grouped : groupSeries(seriesGames, await pairListings(ctx, league, grouped.unplaced));
+  const doubted = listingsNeeded(grouped);
+  const { series, unplaced } = doubted.length === 0 ? grouped : groupSeries(seriesGames, await pairListings(ctx, league, doubted));
   for (const s of series) {
     const { _id: firstGame, startedAt, blue, red } = s.games[0]!;
     const fields = { firstGame, startedAt, teams: [blue.team, red.team], score: s.score, endedAt: s.endedAt };

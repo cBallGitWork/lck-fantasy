@@ -93,12 +93,7 @@ export function squadProblems(squad: Squad, settings: SquadSettings): SquadProbl
 
   const picks = allPicks(squad);
   problems.push(...roleShortfalls(picks, settings));
-  const seen = new Set<string>();
-  for (const pick of picks) {
-    const key = pickKey(pick);
-    if (seen.has(key)) problems.push({ rule: "pickedTwice", pickId: pick.id });
-    seen.add(key);
-  }
+  problems.push(...pickedTwice(picks));
 
   if (settings.teamCap !== null) {
     for (const [teamId, actual] of picksPerTeam(picks)) {
@@ -106,6 +101,17 @@ export function squadProblems(squad: Squad, settings: SquadSettings): SquadProbl
     }
   }
   return problems;
+}
+
+/** Each pick held a second time among the picks. */
+export function pickedTwice(picks: readonly Pick[]): SquadProblem[] {
+  const seen = new Set<string>();
+  return picks.flatMap((pick) => {
+    const key = pickKey(pick);
+    if (seen.has(key)) return [{ rule: "pickedTwice" as const, pickId: pick.id }];
+    seen.add(key);
+    return [];
+  });
 }
 
 /** Each role the picks hold fewer of than the minimum: one of each role, past that roles are free

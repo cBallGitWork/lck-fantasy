@@ -519,6 +519,25 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect((await row()).state).toBe("final");
   });
 
+  test("a game 2 halted and abandoned with BRION ahead, its listing moved two days on and games 2 and 3 played there: one 1-2 series, the week final (#1330)", async () => {
+    const { t, season, ace, sundayEnds, row, points, runAt, over } = await live();
+    const toFriday = TO_SUNDAY - 2 * MS_PER_DAY;
+    await t.run(async (ctx) => {
+      await ctx.db.patch(season, { year: 2025 });
+      const sunday = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", "sunday")).unique())!;
+      await ctx.db.patch(sunday._id, { bestOf: 3, wins: [1, 2], state: "stopped" });
+    });
+    await over("wednesday");
+    // Friday's game 1, then a game 2 the file has as BRION's: a copy of game 1, numbered 2, an hour on.
+    await loadCopies(t, "second", [{ game: 0, later: toFriday }, { game: 0, later: toFriday + MS_PER_HOUR, number: 2 }]);
+    await loadSecondSeries(t, TO_SUNDAY, OE_FIXTURE_GAMES.length, 1);
+    const stored = await t.run((ctx) => ctx.db.query("series").collect());
+    expect(stored.map(({ score }) => score)).toEqual([[1, 2], [1, 2]]);
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(88);
+    expect((await row()).state).toBe("final");
+  });
+
   test("a 1-0 stopped on hours, then listed again past the next deadline and finished there, counts in game 1's week; the next week doesn't wait for it (#1194)", async () => {
     const { t, season, ace, wednesdayEnds, sundayEnds, row, points, runAt, over } = await live();
     /** Sunday's listing moved on into gameweek 2, games 2 and 3 played there. */

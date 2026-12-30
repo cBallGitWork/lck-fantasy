@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Transfer } from "./budget";
 import {
-  bdd, canyon, chovy, coach, doran, faker, ktCoach, lucid, oner, peyz, player, REGULAR_SETTINGS, ruler, showmaker, validSquad, withStarter, zeus,
+  bdd, canyon, chovy, coach, doran, faker, gumayusi, keria, ktCoach, lucid, oner, peyz, player, REGULAR_SETTINGS, ruler, showmaker, validSquad, withStarter, zeus,
 } from "./squads.fixture";
 import { arrangeByRole, transferProblems } from "./squadAfterTransfers";
 import type { Squad, StarterSlot } from "./squad";
@@ -178,6 +178,28 @@ describe("a transfer of any role for any role", () => {
     expect(transferProblems(validSquad(), [{ out: showmaker, in: faker }], REGULAR_SETTINGS)).toEqual([
       { rule: "notInSquad", pickId: "showmaker" },
     ]);
+  });
+
+  describe("buying a player already held and not sold is refused as picked twice, from any seat (#1316)", () => {
+    // validSquad: Zeus top, Oner jungle, Chovy mid, Gumayusi bot, Keria support, Ruler flex; bench BDD, Lucid.
+    test.each([
+      ["top", zeus, keria],
+      ["jungle", oner, keria],
+      ["mid", chovy, keria],
+      ["bot", gumayusi, keria],
+      ["support", keria, gumayusi],
+      ["flex", ruler, keria],
+      ["bench", bdd, keria],
+    ] as const)("sold from %s", (_seat, out, pickIn) => {
+      expect(transferProblems(validSquad(), [{ out, in: pickIn }], REGULAR_SETTINGS)).toEqual([
+        { rule: "pickedTwice", pickId: pickIn.id },
+      ]);
+    });
+
+    test("a player sold and bought back in the same confirm is not picked twice", () => {
+      expect(transferProblems(validSquad(), [{ out: chovy, in: chovy }], REGULAR_SETTINGS)).toEqual([]);
+      expect(transferProblems(validSquad(), [{ out: chovy, in: showmaker }, { out: bdd, in: chovy }], REGULAR_SETTINGS)).toEqual([]);
+    });
   });
 
   test("the team cap still holds after the squad is arranged", () => {

@@ -33,10 +33,10 @@ export type WeekCalendar = Pick<Doc<"competitions">, "timeZone" | "weekStartsOn"
  *  Gameweeks: a series counts in the gameweek it is played), and one moved back is its own week's again.
  *  One moved earlier than its week's deadline still opens that week while its new deadline falls after
  *  every series of the week before, those moved in the same read judged at their old start too, so a
- *  swap of slots moves no deadline; one moved further is the week before's. One put back to a day in the
- *  calendar week a later week opens in, before its deadline, opens that week while its new deadline falls
- *  after every other series of the week before but those put back with it (spec/10: HLE v KT put back to
- *  week 4's Monday counts in week 4); with no `weekStartsOn` it stays. A week left with no series keeps
+ *  swap of slots moves no deadline, but for those moving into that week with it; one moved further is
+ *  the week before's. One put back, or brought forward, to a day in the calendar week another week opens
+ *  in, before its deadline, opens that week on the same terms (spec/10: HLE v KT put back to week 4's
+ *  Monday counts in week 4); with no `weekStartsOn` it stays. A week left with no series keeps
  *  its deadline, and a new deadline already gone is now, so no save is undone. */
 export function movedDeadlines(
   gameweeks: readonly Pick<Doc<"gameweeks">, "number" | "deadline" | "movedFrom">[],
@@ -59,13 +59,14 @@ export function movedDeadlines(
     const day = zoneDate(listedAt, timeZone);
     return fileDeadlines.filter((deadline) => deadline <= listedAt || openingDay(deadline, beforeMs, timeZone) === day).length - 1;
   };
-  /** The index of the later week a series first listed at `listedAt` is put back into, or -1: `to` is
-   *  before that week's deadline but in the calendar week it opens in, by the competition's own clock. */
-  const putBackTo = (listedAt: number, to: number) => {
+  /** The index of another week than its own a series first listed at `listedAt` moves into, or -1: `to`
+   *  is before that week's deadline but in the calendar week it opens in, by the competition's own clock.
+   *  Put back from an earlier week, or brought forward from a later one (#1313). */
+  const movedInto = (listedAt: number, to: number) => {
     const week = weekAt(to) + 1;
     const next = deadlines[week];
     const own = ownWeekAt(listedAt);
-    if (own < 0 || week <= own || next === undefined || weekStartsOn === undefined) return -1;
+    if (own < 0 || week === own || next === undefined || weekStartsOn === undefined) return -1;
     return weekStart(to, timeZone, weekStartsOn) === weekStart(next.deadline + beforeMs, timeZone, weekStartsOn) ? week : -1;
   };
   const changed = new Map<number, number>();
@@ -73,20 +74,22 @@ export function movedDeadlines(
     const others = starts.filter((one) => one.matchId !== matchId);
     const startsIn = (week: number) => others.filter(({ startsAt }) => weekAt(startsAt) === week).map(({ startsAt }) => startsAt);
     const was = ownWeekAt(listedAt);
-    const into = putBackTo(listedAt, to);
-    // The rest of a night put back with it is judged with it, so the order of the moves makes no difference.
-    const putBackWith = new Set(moves.filter((one) => one.matchId !== matchId && into >= 0 && putBackTo(one.listedAt, one.to) === into).map((one) => one.matchId));
-    // The others moved in this read count at their old start too, so two series swapping slots move nothing.
-    const oldStarts = moves.filter((one) => one.matchId !== matchId && !putBackWith.has(one.matchId)).map((one) => one.from);
-    /** Whether `to`, its new deadline after the rest of the week before `week` but those put back with it, opens `week`. */
+    const into = movedInto(listedAt, to);
+    const moved = moves.filter((one) => one.matchId !== matchId);
+    /** Whether `to`, its new deadline after the rest of the week before `week`, opens `week`. Those moved in
+     *  this read that are `week`'s own, or move into it, are judged with it, so the order of the moves makes
+     *  no difference (#1313); the other moves count at their old start too, so two series swapping slots
+     *  move nothing (#1209). */
     const opens = (week: number) => {
-      const rest = [...others.filter((one) => !putBackWith.has(one.matchId)).map(({ startsAt }) => startsAt), ...oldStarts].filter((startsAt) => weekAt(startsAt) === week - 1);
+      const joins = new Set(moved.filter((one) => ownWeekAt(one.listedAt) === week || movedInto(one.listedAt, one.to) === week).map((one) => one.matchId));
+      const oldStarts = moved.filter((one) => !joins.has(one.matchId)).map((one) => one.from);
+      const rest = [...others.filter((one) => !joins.has(one.matchId)).map(({ startsAt }) => startsAt), ...oldStarts].filter((startsAt) => weekAt(startsAt) === week - 1);
       return week === 0 || Math.max(deadlines[week - 1]!.deadline, ...rest) < to - beforeMs;
     };
     const next = deadlines[was + 1];
-    const putBack = into >= 0 && opens(into);
-    const stays = !putBack && was >= 0 && to < (next?.deadline ?? Number.POSITIVE_INFINITY) && (to >= deadlines[was]!.deadline || opens(was));
-    const now = putBack ? into : stays ? was : weekAt(to);
+    const goes = into >= 0 && opens(into);
+    const stays = !goes && was >= 0 && to < (next?.deadline ?? Number.POSITIVE_INFINITY) && (to >= deadlines[was]!.deadline || opens(was));
+    const now = goes ? into : stays ? was : weekAt(to);
     // The week it counted in until now, by the deadlines as they stand, and the week it counts in now, in order.
     for (const week of [...new Set([weekAt(from), now])].sort((a, b) => a - b)) {
       if (week < 0 || deadlinePassed(deadlines[week]!.deadline, at)) continue;

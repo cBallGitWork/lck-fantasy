@@ -66,10 +66,11 @@ describe("Save team for a later split waits for its transfers (spec/03, Between 
     expect(await save()).toMatchObject({ firstGameweek: 2 });
   });
 
-  test("after a closed test, before launch opens sign-up, the front door is open but Save team still asks for an invite (#1214)", async () => {
+  test("after a closed test, before launch opens sign-up, picking is shut till the break's date and Save team still asks for an invite (#1214, #1303)", async () => {
     const data = afterTest();
     const { as, save } = await world({ ...data, settings: { ...data.settings, signUpOpen: false } });
-    expect(await as().query(api.signIn.frontDoor.frontDoor, LCK)).toMatchObject({ gameweek: 2, opensAt: null });
+    const deadline = Date.parse(data.gameweeks[1]!.deadline);
+    expect(await as().query(api.signIn.frontDoor.frontDoor, LCK)).toMatchObject({ gameweek: 2, opensAt: deadline - REOPEN_DAYS * MS_PER_DAY });
     expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "closed" });
   });
 

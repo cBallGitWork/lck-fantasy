@@ -3,7 +3,7 @@
 // squad by role itself, as FPL does.
 import type { Transfer } from "./budget";
 import {
-  allPicks, fitsSlot, pickKey, pickKeysOf, roleShortfalls, squadProblems,
+  allPicks, fitsSlot, pickedTwice, pickKey, pickKeysOf, roleShortfalls, squadProblems,
   type AnySlot, type Pick, type Squad, type SquadProblem, type SquadSettings, type StarterSlot,
 } from "./squad";
 
@@ -27,6 +27,9 @@ export function transferProblems(squad: Squad, transfers: readonly Transfer[], s
 
   const sold = new Set(transfers.map((transfer) => pickKey(transfer.out)));
   const picksAfter = [...allPicks(squad).filter((pick) => !sold.has(pickKey(pick))), ...transfers.map((transfer) => transfer.in)];
+  // A pick in already held and not sold, before the arranging: no two seats can take him (#1316).
+  const twice = pickedTwice(picksAfter);
+  if (twice.length > 0) return twice;
   const shortfalls = roleShortfalls(picksAfter, settings);
   if (shortfalls.length > 0) return shortfalls;
   return squadProblems(arrangeByRole(squad, transfers), settings);

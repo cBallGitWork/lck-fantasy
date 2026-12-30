@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { cx, DeadlineHead, DOT, hitPts, formatWon, LeaveGuard, ArrowLink, MainAction, PageFrame, SideOver, sum, useAnnounce, useDeadline, useToast, usePhone, useWrapped, type DeadlineAt, type SaveOutcome, type TransferBuff } from "../../parts";
 import { PATHS } from "../../paths";
 import { FixturesKey, type SquadSlot, type WeeksAhead } from "../../rift";
@@ -85,11 +85,13 @@ export interface TransfersPageProps {
 /** The confirms' id, so the foot can lead to them. */
 const CONFIRMED_ID = "transfers-confirmed";
 
-/** What a press leads to: brought into the window, and given focus where the key pressed has gone. */
+/** What a press leads to: brought into the window, clear of the foot as tall as it stands now, and given focus where the key pressed has gone. */
 function bringIn(id: string) {
   const at = document.getElementById(id);
   const key = at?.matches("input") ? at : at?.querySelector<HTMLElement>("button, [tabindex]");
   key?.focus({ preventScroll: true });
+  const foot = document.querySelector<HTMLElement>(".save-bar");
+  if (at && foot) at.style.scrollMarginBottom = `calc(${foot.offsetHeight}px + var(--s-3))`;
   at?.scrollIntoView({ block: "nearest" });
 }
 
@@ -220,11 +222,23 @@ export function TransfersPage(props: TransfersPageProps) {
     if (own && inSlot(squad, plan, own) === null) return { does: "putBack", onKey: () => putBack(own) };
     return { does: "buy", onKey: () => buy(p) };
   };
-  const reset = () => {
+  /** With nobody sold any more, the list is back on every role. */
+  const showEveryRole = () => setFilters({ ...filters, search: "", role: roleFilterFor(squad, EMPTY_PLAN, rules.minPerRole) });
+  /** The deadline, or a confirm from another page, cleared the plan while the list was filling a place. */
+  const cutShort = planned.for !== madeFor && planned.plan.replacing !== null;
+  const onCutShort = useEffectEvent(showEveryRole);
+  useEffect(() => {
+    if (cutShort) onCutShort();
+  }, [cutShort]);
+  const clear = () => {
     setPlan(EMPTY_PLAN);
     setWarned(null);
     setChoosing(false);
     setTapped(null);
+  };
+  const reset = () => {
+    if (all.length > 0) showEveryRole();
+    clear();
   };
   /** A confirm, an Undo or a buff on its way, one at a time: whether it was done, and if not why, said. */
   const send = async (answer: Promise<SaveOutcome>) => {
@@ -239,7 +253,7 @@ export function TransfersPage(props: TransfersPageProps) {
     const confirmed = await send(props.onConfirm?.(sent, lineupIds(squad, plan)) ?? DONE);
     setReviewing(false);
     if (!confirmed) return;
-    reset();
+    clear();
     setLeadTo(null);
     announce(WORDS.confirmed);
     setFilters(firstFilters(props.players, roleFilterFor(squad, EMPTY_PLAN, rules.minPerRole)));
@@ -377,14 +391,14 @@ export function TransfersPage(props: TransfersPageProps) {
               <button type="button" className="transfers__so-far key-bare hover-line" onClick={showConfirmed}>
                 {WORDS.confirmedHead}
                 {DOT}
-                {confirmedCost(sum(own.map((c) => c.moves.length)), costLabel(weekHit))}
+                {confirmedCost(sum(own.map((c) => c.moves.length)), costLabel(weekHit))} ›
               </button>
             ) : (
               block
             )
           }
           tapped={tappedCard && <TransferFoot {...tappedCard} />}
-          needs={needs}
+          needsOf={needsOf}
           onChoose={fill}
           onDrop={drop}
           reset={
@@ -410,7 +424,7 @@ export function TransfersPage(props: TransfersPageProps) {
         <ConfirmSheet
           transfers={done}
           cost={costs}
-          freeUsed={freeShown(rules, freeUsed(rules, made))}
+          freeUsed={freeUsed(rules, made)}
           bankFrom={rules.bank}
           bankTo={bank}
           deadline={props.deadline}

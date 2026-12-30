@@ -45,6 +45,10 @@ const FIXTURES: Record<string, Fixture[]> = Object.fromEntries(
 const RISES = [0, 1, 3, 0, 2, 3, 1, 0, 0];
 const boughtAt = (sellsM: number, i: number) => ({ paidWon: mToWon(sellsM - RISES[i]! / 10), nowWon: mToWon(sellsM + RISES[i]! / 10) });
 
+/** The players in the news, made up: wherever one of them is listed. */
+const NEWS: Record<string, ListPlayer["news"]> = { Siwoo: { flag: "Not starting", note: "Wed" }, Lucid: { flag: "Not starting", note: "Fri" } };
+const newsOf = (name: string) => NEWS[name] && { news: NEWS[name] };
+
 /** Baron Steal FC before this week's unconfirmed changes (pick.html's squad and prices); owned %, season and Week 3 as Stats and Points give them. */
 export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p, i) => ({
   slot: p.slot,
@@ -56,16 +60,17 @@ export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p, i) => ({
   stats: { points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
   bought: boughtAt(p.priceM, i),
   mark: p.mark,
-  ...(p.name === "Siwoo" && { news: { flag: "Not starting", note: "Wed" } }),
+  ...newsOf(p.name),
 }));
 
 /** A player in Stats' list: his Week 3 is every page's. */
 function listed(name: string): ListPlayer {
   const { role, team, priceM, points, ownedPct } = statsOf(name);
-  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct }, ...(name === "Lucid" && { news: { flag: "Not starting", note: "Fri" } }) };
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct }, ...newsOf(name) };
 }
 
-/** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */
+/** The picture's list (Stats' figures where Stats lists him), Stats' coaches so the Coach can be sold too, and the nine,
+ *  whom the page leaves out while they are in the squad and offers again once their sale is confirmed. */
 export const PLAYERS: ListPlayer[] = [
   listed("Chovy"),
   listed("Keria"),
@@ -82,6 +87,7 @@ export const PLAYERS: ListPlayer[] = [
   listed("Clozer"),
   listed("Pollu"),
   ...STATS_PLAYERS.filter((p) => p.role === "coach" && !SQUAD.some((s) => s.name === p.name)).map((p) => listed(p.name)),
+  ...SQUAD.map((p) => ({ ...listed(p.name), priceWon: p.bought?.nowWon ?? p.priceWon })),
 ];
 
 /** The picture's zone, London, where the confirms' times are read. */

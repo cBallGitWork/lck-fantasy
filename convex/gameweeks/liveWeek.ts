@@ -13,6 +13,7 @@ import { withSettings } from "../world/gameweekSettings";
 import { findSeason, seasonArgs } from "../world/season";
 import { codesByOeId, teamCodesOf } from "../world/teams";
 import { endOf, gameweeksOf } from "./gameweek";
+import { shownInWeek } from "./listedSeries";
 import { scoredLines, type PlayedGame } from "./myPoints";
 import { scoringRulesOf, type ScoringRules } from "./weekPoints";
 
@@ -29,27 +30,38 @@ export interface LiveGame {
 
 const weekArgs = { ...seasonArgs, gameweek: v.number() };
 
-/** The week's season, its competition, its settings' table, and when it starts and ends. */
+/** The week's season, its competition, its settings' table, when it starts and ends, and its row and the next's. */
 async function weekOf(ctx: QueryCtx, name: string, year: number, number: number) {
   const found = await findSeason(ctx, name, year);
   if (found === null) return null;
   const gameweeks = await gameweeksOf(ctx, found.season._id);
   const row = gameweeks.find((one) => one.number === number);
   if (row === undefined) return null;
-  const end = endOf(gameweeks.find((one) => one.number === number + 1) ?? null);
-  return { ...found, rules: scoringRulesOf((await withSettings(ctx, found.season, row)).runsUnder.settings), from: row.deadline, end };
+  const next = gameweeks.find((one) => one.number === number + 1) ?? null;
+  return { ...found, row, next, rules: scoringRulesOf((await withSettings(ctx, found.season, row)).runsUnder.settings), from: row.deadline, end: endOf(next) };
 }
 
 /** The gameweek's games with a feed: those over, or those still being read, a feed that went down included.
- *  Asked apart, so each minute's reading reads only the games in play again. */
+ *  Asked apart, so each minute's reading reads only the games in play again. A game read in a later week, of a
+ *  series stored before it, is game 1's week's, by its listing's games (`shownInWeek`, #1261). */
 export const liveGames = query({
   args: { ...weekArgs, finished: v.boolean() },
   handler: async (ctx, { competition: name, year, gameweek, finished }): Promise<LiveGame[]> => {
     const week = await weekOf(ctx, name, year, gameweek);
     if (week === null) return [];
+    const states: LiveGame["state"][] = finished ? ["finished"] : ["polling", "down"];
     const inState = (state: LiveGame["state"]) =>
       ctx.db.query("liveFrames").withIndex("by_season_state", (q) => q.eq("season", week.season._id).eq("state", state).gte("since", week.from).lt("since", week.end)).collect();
-    const rows = finished ? await inState("finished") : [...(await inState("polling")), ...(await inState("down"))];
+    const { shown, left } = await shownInWeek(ctx, week.row, week.next, await teamCodesOf(ctx, name));
+    const gamesOf = (rows: readonly { games: { esportsGameId: string }[] }[]) => rows.flatMap(({ games }) => games.map((game) => game.esportsGameId));
+    const leftIds = new Set(gamesOf(left));
+    const gained = await Promise.all(
+      gamesOf(shown.filter(({ startsAt }) => startsAt >= week.end)).map((id) => ctx.db.query("liveFrames").withIndex("by_esportsGameId", (q) => q.eq("esportsGameId", id)).collect()),
+    );
+    const rows = [
+      ...(await Promise.all(states.map(inState))).flat().filter(({ esportsGameId }) => !leftIds.has(esportsGameId)),
+      ...gained.flat().filter((one) => one.season === week.season._id && states.includes(one.state)),
+    ];
     const codes = codesByOeId(name);
     return rows.map(({ esportsGameId: id, state, reading }) => ({ id, state, reading: reading === null ? null : scoredReading(reading, codes, week.rules) }));
   },
@@ -88,7 +100,7 @@ export interface WeekSeries {
   games: { id: string; number: number }[];
 }
 
-/** The gameweek's series as lolesports.com's league page lists them. The sim reads no page: its own are its
+/** The gameweek's series as lolesports.com's league page lists them, each in game 1's week (`shownInWeek`, #1261). The sim reads no page: its own are its
  *  season's stored games its clock hasn't reached, of which only the teams and the start are told. */
 export const weekSchedule = query({
   args: weekArgs,
@@ -104,8 +116,8 @@ export const weekSchedule = query({
         .filter((game) => game.gameNumber === 1 && game.series !== undefined && codes.has(game.blue.team) && codes.has(game.red.team))
         .map((game) => ({ id: game.oeId, teams: [codes.get(game.blue.team)!, codes.get(game.red.team)!], startsAt: game.startedAt, over: false, games: [] }));
     }
-    const rows = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", week.season._id).gte("startsAt", week.from).lt("startsAt", week.end)).collect();
-    return rows.map(({ matchId, teams, startsAt, wins, bestOf, state, games }) => ({
+    const { shown } = await shownInWeek(ctx, week.row, week.next, await teamCodesOf(ctx, name));
+    return shown.map(({ matchId, teams, startsAt, wins, bestOf, state, games }) => ({
       id: matchId, teams: teams ?? [null, null], startsAt, wins, bestOf, over: state === "stopped", games: games.map((game) => ({ id: game.esportsGameId, number: game.number })),
     }));
   },

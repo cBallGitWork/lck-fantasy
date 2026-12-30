@@ -12,7 +12,7 @@ import { findSeason, seasonArgs } from "../world/season";
 import { isSeriesOver, SAME_MATCH_DAY_MS } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
-import { listedOf, listingOf, namedListings } from "./listedSeries";
+import { earlierStart, listedOf, listingOf, namedListings } from "./listedSeries";
 import { scoringRulesOf } from "./weekPoints";
 
 /** Series won and lost so far in the split. */
@@ -39,7 +39,11 @@ async function startOf(ctx: QueryCtx, id: string, codes: Codes): Promise<{ teams
     return startsAt === undefined ? null : { teams: series.teams.map((team) => codes.get(team)), startsAt };
   }
   const listed = await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", id)).unique();
-  if (listed) return { teams: listed.teams ?? [], startsAt: listed.startsAt };
+  if (listed) {
+    // A listing of a series stored in an earlier week is that series' rest, so its link opens there (#1261).
+    const week = (await gameweeksOf(ctx, listed.season)).filter((one) => one.deadline <= listed.startsAt).at(-1);
+    return { teams: listed.teams ?? [], startsAt: (week && (await earlierStart(ctx, week, codes, listed))) ?? listed.startsAt };
+  }
   const game = await ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", id)).unique();
   return game && { teams: [codes.get(game.blue.team), codes.get(game.red.team)], startsAt: game.startedAt };
 }

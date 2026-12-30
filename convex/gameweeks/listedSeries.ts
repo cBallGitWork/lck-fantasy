@@ -30,56 +30,73 @@ export const listedOf = ({ teams, startsAt, bestOf, state, wins = [] }: Doc<"sch
 /** The league page's rows with both teams known, each with its start as `listingFor` reads it. */
 export const namedListings = (rows: readonly Doc<"scheduledSeries">[]) => rows.flatMap((one) => (one.teams ? [{ ...one, teams: one.teams, startedAt: one.startsAt }] : []));
 
-/** The series the league page lists in a season, by their scheduled starts from `from` up to `until`. */
-async function listedBetween(ctx: QueryCtx, season: Id<"seasons">, from: number, until: number): Promise<ListedInWeek[]> {
-  const rows = await ctx.db
+type Row = Doc<"scheduledSeries">;
+type Week = Pick<Doc<"gameweeks">, "season" | "deadline">;
+type Next = Pick<Doc<"gameweeks">, "deadline"> | null;
+type Codes = ReadonlyMap<Id<"teams">, string>;
+
+/** The league page's rows in a season, by their scheduled starts from `from` up to `until`. */
+const rowsBetween = (ctx: QueryCtx, season: Id<"seasons">, from: number, until: number): Promise<Row[]> =>
+  ctx.db
     .query("scheduledSeries")
     .withIndex("by_season", (q) => q.eq("season", season).gte("startsAt", from).lt("startsAt", until))
     .collect();
-  return rows.map(listedOf);
-}
 
-/** The listings a gameweek's stored series are looked up in (`listingOf`): the week's, and those up to
+/** The rows a gameweek's stored series are looked up in (`listingOf`): the week's, and those up to
  *  `SERIES_MOVES_WITHIN_MS` after it, as a series halted part-way may be listed again in the next week (#1194). */
-export const listingsOfWeek = (ctx: QueryCtx, { season, deadline }: Pick<Doc<"gameweeks">, "season" | "deadline">, next: Pick<Doc<"gameweeks">, "deadline"> | null) =>
-  listedBetween(ctx, season, deadline, endOf(next) + SERIES_MOVES_WITHIN_MS);
+const rowsOfWeek = (ctx: QueryCtx, { season, deadline }: Week, next: Next) => rowsBetween(ctx, season, deadline, endOf(next) + SERIES_MOVES_WITHIN_MS);
 
-/** A gameweek's `listings` (`listingsOfWeek`), and the series the league page lists in it by their
- *  scheduled starts (`inWeek`): but for one a series stored in an earlier week is listed by (`listsSeries`),
- *  which stays in game 1's week, wherever the page has moved the rest of it (#1194). */
-export async function listedInWeek(
-  ctx: QueryCtx,
-  week: Pick<Doc<"gameweeks">, "season" | "deadline">,
-  next: Pick<Doc<"gameweeks">, "deadline"> | null,
-  codes: ReadonlyMap<Id<"teams">, string>,
-): Promise<{ listings: ListedInWeek[]; inWeek: ListedInWeek[] }> {
-  const listings = await listingsOfWeek(ctx, week, next);
-  return { listings, inWeek: await notEarlierWeeks(ctx, week, listings, listings.filter(({ startedAt }) => startedAt < endOf(next)), codes) };
-}
+/** `rowsOfWeek` as `ListedInWeek`s. */
+export const listingsOfWeek = async (ctx: QueryCtx, week: Week, next: Next) => (await rowsOfWeek(ctx, week, next)).map(listedOf);
 
-/** `inWeek` but for those listings a series stored in the week before `deadline` is listed by, each judged at
- *  its own listing's length (`atOwnLength`, #1267): `listings` and the week's before hold its own. */
-async function notEarlierWeeks(
-  ctx: QueryCtx,
-  { season, deadline }: Pick<Doc<"gameweeks">, "season" | "deadline">,
-  listings: readonly ListedInWeek[],
-  inWeek: ListedInWeek[],
-  codes: ReadonlyMap<Id<"teams">, string>,
-): Promise<ListedInWeek[]> {
-  if (inWeek.length === 0) return inWeek;
-  const from = deadline - SERIES_MOVES_WITHIN_MS;
+/** For a league page row, the start of the series stored from `from` up to `until` it is listed by (`listsSeries`),
+ *  judged at its own listing's length (`atOwnLength`, #1267), else undefined: that series' rest, which stays in game
+ *  1's week wherever the page has moved it (#1194). Its own listing is one from its match day up to `until`, or in `later`. */
+async function storedListedBy(ctx: QueryCtx, season: Id<"seasons">, codes: Codes, from: number, until: number, later: readonly Row[]): Promise<(row: Row) => number | undefined> {
   const before = await ctx.db
     .query("series")
-    .withIndex("by_startedAt", (q) => q.gte("startedAt", from).lt("startedAt", deadline))
+    .withIndex("by_startedAt", (q) => q.gte("startedAt", from).lt("startedAt", until))
     .collect();
-  const earlier = before.flatMap(({ teams, startedAt, endedAt, score }) => {
+  const stored = before.flatMap(({ teams, startedAt, endedAt, score }) => {
     const [one, other] = teams.map((team) => codes.get(team));
     return one && other && startedAt !== undefined ? [{ teams: [one, other], startedAt, endedAt, score }] : [];
   });
-  if (earlier.length === 0) return inWeek;
-  const own = [...(await listedBetween(ctx, season, sameSeriesWindow(from).from, deadline)), ...listings];
-  return inWeek.filter((listing) => !earlier.some((stored) => listsSeries(stored, atOwnLength(own, stored, listing))));
+  if (stored.length === 0) return () => undefined;
+  const own = [...(await rowsBetween(ctx, season, sameSeriesWindow(from).from, until)), ...later].map(listedOf);
+  return (row) => stored.find((one) => listsSeries(one, atOwnLength(own, one, listedOf(row))))?.startedAt;
 }
+
+/** A gameweek's rows (`rowsOfWeek`); `inWeek`, those the league page lists in it by their scheduled starts but for one
+ *  a series stored in an earlier week is listed by; and `gained`, those after it a series stored in it is listed by. */
+async function weekRows(ctx: QueryCtx, week: Week, next: Next, codes: Codes) {
+  const { season, deadline } = week;
+  const end = endOf(next);
+  const rows = await rowsOfWeek(ctx, week, next);
+  const own = rows.filter(({ startsAt }) => startsAt < end);
+  const after = rows.filter(({ startsAt }) => startsAt >= end);
+  const earlier = own.length === 0 ? () => undefined : await storedListedBy(ctx, season, codes, deadline - SERIES_MOVES_WITHIN_MS, deadline, rows);
+  const ours = after.length === 0 ? () => undefined : await storedListedBy(ctx, season, codes, deadline, end, rows);
+  return { rows, inWeek: own.filter((row) => earlier(row) === undefined), gained: after.filter((row) => ours(row) !== undefined) };
+}
+
+/** A gameweek's `listings` (`listingsOfWeek`), and the series the league page lists in it (`inWeek`, `weekRows`). */
+export async function listedInWeek(ctx: QueryCtx, week: Week, next: Next, codes: Codes): Promise<{ listings: ListedInWeek[]; inWeek: ListedInWeek[] }> {
+  const { rows, inWeek } = await weekRows(ctx, week, next, codes);
+  return { listings: rows.map(listedOf), inWeek: inWeek.map(listedOf) };
+}
+
+/** The rows a gameweek's schedule and live games show, as a series counts in game 1's week (#1261): `shown`, its own
+ *  (`inWeek`) and those it gained; and `left`, those listed in it that are an earlier week's series. */
+export async function shownInWeek(ctx: QueryCtx, week: Week, next: Next, codes: Codes): Promise<{ shown: Row[]; left: Row[] }> {
+  const { rows, inWeek, gained } = await weekRows(ctx, week, next, codes);
+  const end = endOf(next);
+  return { shown: [...inWeek, ...gained], left: rows.filter((row) => row.startsAt < end && !inWeek.includes(row)) };
+}
+
+/** The start of the series stored in an earlier week than `week` that a row listed in it is (`weekRows`), else
+ *  undefined: the row's link opens that series' week. */
+export const earlierStart = async (ctx: QueryCtx, { season, deadline }: Week, codes: Codes, row: Row) =>
+  (await storedListedBy(ctx, season, codes, deadline - SERIES_MOVES_WITHIN_MS, deadline, [row]))(row);
 
 /** A stored series' listing: the league page's series of its pair on its match day, or else one on a later
  *  day it was played over or moved to (`listsSeries`, #1171); null for one the page never listed. */

@@ -12,6 +12,8 @@ import { DAY_AND_THREE_HOURS, expectDaysIn, expectInOrder, html, htmlAt, plain }
 import { exampleOf } from "./example";
 import { Landing } from "./Landing";
 import { SHUT_LINE } from "../pick-team-signed-out/words";
+import { INVITE_KEY } from "../pick-team-signed-out/guestSquad";
+import { keptStorage, stubStorage } from "../../testing/storage";
 import { WORDS } from "./words";
 
 const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, shut: undefined as unknown, between: null as unknown }));
@@ -84,7 +86,7 @@ test("a dropped game is said, not only struck out", async () => {
 });
 
 test("a deadline 27 hours away reads with its days (#548)", () => {
-  expectDaysIn(html(<Landing deadline={{ local: "Wed 7:45am", countdown: countdownText(DAY_AND_THREE_HOURS) }} between={null} shut={null} onLogIn={() => {}} />));
+  expectDaysIn(html(<Landing deadline={{ local: "Wed 7:45am", countdown: countdownText(DAY_AND_THREE_HOURS) }} between={null} shut={null} inviteOnly={false} onLogIn={() => {}} />));
 });
 
 test("between the splits it says when picking opens and the next split's first deadline, with no key", async () => {
@@ -142,6 +144,44 @@ describe("on a deployment", () => {
     server.frontDoor = undefined;
     server.shut = "weeks";
     expect((await htmlAt(PATHS.home, VISITOR)).match(FRONT_DOOR_LINK)).toHaveLength(2);
+  });
+
+  describe("while sign-up is by invite only, as in January's closed tests (spec/09; #1352)", () => {
+    const OPENS = "Opens in spring";
+    beforeEach(() => {
+      server.frontDoor = { simNow: null, split: 1, gameweek: 2, deadline: NOW + 2 * MS_PER_DAY, teams: [], inviteOnly: true };
+      server.shut = null;
+    });
+
+    test("a visitor with no invite sees Opens in spring in the key's place, with Log in still there and no foot strip", async () => {
+      const markup = await htmlAt(PATHS.home, VISITOR);
+      const shown = plain(markup);
+      expect(markup.match(FRONT_DOOR_LINK)).toBeNull();
+      expect(markup).toContain(`landing__over">${OPENS}</b>`);
+      expect(markup).not.toContain("landing__foot");
+      expect(shown).toContain("Log in");
+      expect(shown).not.toContain(WORDS.start);
+    });
+
+    test("a visitor who has opened an invite link keeps the key to picking", async () => {
+      stubStorage(keptStorage({ [INVITE_KEY]: "GANK-4TQ1" }));
+      const markup = await htmlAt(PATHS.home, VISITOR);
+      expect(markup.match(FRONT_DOOR_LINK)).toHaveLength(2);
+      expect(plain(markup)).not.toContain(OPENS);
+    });
+
+    test("once the test is over the break shows, and once sign-up opens to all the key is back", async () => {
+      server.frontDoor = null;
+      server.between = { split: 1, name: "LCK Cup", gameweek: 11, next: null, teams: [], simNow: null };
+      const shown = plain(await htmlAt(PATHS.home, VISITOR));
+      expect(shown).toContain("LCK Cup is over");
+      expect(shown).not.toContain(OPENS);
+      server.between = null;
+      server.frontDoor = { simNow: null, split: 2, gameweek: 12, deadline: NOW + 2 * MS_PER_DAY, teams: [], inviteOnly: false };
+      const markup = await htmlAt(PATHS.home, VISITOR);
+      expect(markup.match(FRONT_DOOR_LINK)).toHaveLength(2);
+      expect(plain(markup)).not.toContain(OPENS);
+    });
   });
 
   test("a visitor who opens the front door between the splits is sent back to it; a signed-in manager with no team isn't", async () => {

@@ -11,7 +11,7 @@ import { DEV_STATES } from "../src/app/devStates";
 import { PATHS } from "../src/paths";
 import { pageKeys } from "../src/screens/leagues/Pager";
 import { measure } from "../src/theme";
-import { overflows, START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
+import { overflows, pageDrawn, START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The phone widths the regression pack runs (SQ-821), and 200% zoom on a 1440 desk. */
 const PHONES = [320, 390] as const;
@@ -38,7 +38,7 @@ const redrawn = (page: Page) => page.evaluate(() => new Promise<void>((done) => 
 async function open(url: string, viewport: { width: number; height: number }): Promise<Page> {
   const page = await app.browser.newPage({ viewport });
   await page.goto(app.base + url, { waitUntil: "networkidle" });
-  await page.locator(".top-bar").waitFor();
+  await pageDrawn(page, 30_000);
   return page;
 }
 
@@ -240,7 +240,7 @@ test("no page scrolls sideways: every route and approved state at 390, each page
       let drawn = false;
       for (let tries = 0; tries < 2 && !drawn; tries++) {
         await page.goto(app.base + state.url, { waitUntil: "load" });
-        drawn = await page.locator(".top-bar").waitFor({ timeout: 15_000 }).then(() => true, () => false);
+        drawn = await pageDrawn(page, 15_000).then(() => true, () => false);
       }
       if (!drawn) {
         wide.push(`${state.page}/${state.state} at ${width}: no top bar`);
@@ -377,6 +377,7 @@ test("every page's top bar fits 320 and 200% zoom", async () => {
     const page = await app.browser.newPage({ viewport });
     for (const state of PAGES) {
       await page.goto(app.base + state.url, { waitUntil: "networkidle" });
+      await pageDrawn(page, 30_000);
       const bar = await page.locator(".top-bar").evaluate((e) => e.scrollWidth);
       if (bar > viewport.width) wide.push(`${state.page}/${state.state} at ${viewport.width}: ${bar}`);
     }

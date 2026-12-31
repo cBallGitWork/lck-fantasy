@@ -55,7 +55,8 @@ export function AppFrame({ title, path, children }: { title: string; path: strin
   }, []);
   useEffect(() => {
     const remember = (e: MouseEvent) => {
-      const followed = openerOf(e.target, window.location.pathname);
+      // The page shown, not the address: that is already the next page's while this one is held for it.
+      const followed = openerOf(e.target, shown.current);
       if (followed) opener.current = followed;
     };
     document.addEventListener("click", remember, true);

@@ -19,10 +19,14 @@ export interface RunningApp {
 /**
  * Starts the dev server on a free port, and a browser; whatever has started is closed again if the rest fails. `regions` is
  * the site's FLOL_REGIONS (`lck,lec`, where bare flol.gg is the chooser); unset, the site tests run on, the LCK alone.
+ * `convexUrl` is the deployment it reads (`slowConvex` answers for one); unset, the made-up data.
  */
-export async function startApp(regions?: string): Promise<RunningApp> {
-  const define = regions === undefined ? {} : { define: { __FLOL_REGIONS__: JSON.stringify(regions) } };
-  const server = await createServer({ logLevel: "silent", server: { port: 0, strictPort: false }, ...define });
+export async function startApp(regions?: string, convexUrl?: string): Promise<RunningApp> {
+  const define = {
+    ...(regions !== undefined && { __FLOL_REGIONS__: JSON.stringify(regions) }),
+    ...(convexUrl !== undefined && { "import.meta.env.VITE_CONVEX_URL": JSON.stringify(convexUrl) }),
+  };
+  const server = await createServer({ logLevel: "silent", server: { port: 0, strictPort: false }, define });
   try {
     await server.listen();
     const base = server.resolvedUrls?.local[0]?.replace(/\/$/, "") ?? "";
@@ -41,6 +45,12 @@ export async function startApp(regions?: string): Promise<RunningApp> {
     await server.close();
     throw error;
   }
+}
+
+/** Waits for the page itself: a first visit opens on its loading layout, with a top bar and a title of its own. */
+export async function pageDrawn(page: Page, timeout: number): Promise<void> {
+  await page.locator(".top-bar").waitFor({ timeout });
+  await page.locator(".state-loading").waitFor({ timeout, state: "detached" });
 }
 
 /** What overflows a page too wide for its window first: an element past the window's right whose parent isn't. Null when it fits. */

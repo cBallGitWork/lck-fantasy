@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Loading, NoSuchPage, PageFrame, useBackToOpener } from "../../parts";
+import { Loading, LoadingPage, NoSuchPage, PageFrame, useBackToOpener } from "../../parts";
 import { cardGo, PATHS, SCREEN_NAME } from "../../paths";
 import { useCardReads } from "../../server/useCard";
 import { CompareSheet } from "./Head";
@@ -20,13 +20,7 @@ export function ServerCompare({ id, secondId, onPick }: { id: string; secondId?:
   const rows = useMemo(() => (stats ? searchRowsOf(stats) : []), [stats]);
   const back = useBackToOpener(cardGo(id, first.state === "found" && first.pick.role === "coach"));
   if (first.state === "none") return <NoSuchPage screen="compare" account={first.account} title={WORDS.noSuchPlayer} go={{ to: PATHS.stats }} word={SCREEN_NAME.stats} />;
-  if (first.state === "loading") {
-    return (
-      <PageFrame screen="compare" account={first.account}>
-        <Loading />
-      </PageFrame>
-    );
-  }
+  if (first.state === "loading") return <LoadingPage page="compare" account={first.account} />;
   const left = comparePlayerOf(first);
   const named = other.state === "found" ? comparePlayerOf(other) : null;
   const right = !changing && named && canFace(left, named) ? named : null;

@@ -1,5 +1,6 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
+import { usePageLocation } from "../../parts";
 import { PATHS, TRANSFERS_SEARCH } from "../../paths";
 import type { ListFilters } from "../../rift";
 import { filtersFromSearch, filtersSearch } from "./list";
@@ -13,7 +14,7 @@ const FILTER_KEYS: readonly string[] = Object.values(TRANSFERS_SEARCH);
  */
 export function useFilters(opensOn: ListFilters, teams: readonly string[]): [ListFilters, (filters: ListFilters) => void] {
   const onPage = useRouterState({ select: (s) => s.matches.some((m) => m.fullPath === PATHS.transfers) });
-  const search: Record<string, unknown> = useRouterState({ select: (s) => s.location.search });
+  const search = usePageLocation((at) => at.search);
   const navigate = useNavigate();
   const [held, setHeld] = useState(opensOn);
   if (!onPage) return [held, setHeld];

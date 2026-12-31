@@ -91,10 +91,16 @@ export const PRODUCT = "Flol";
 /** A path's parts: `/points/2/` gives `["points", "2"]`. */
 export const partsOf = (path: string) => path.split("/").filter(Boolean);
 
-/** Every screen's path as parts, the fewest `$params` first, so `/leagues/join/x` is never read as a league. */
-const SHAPES = Object.values(PATHS)
-  .map(partsOf)
-  .sort((a, b) => a.filter((p) => p.startsWith("$")).length - b.filter((p) => p.startsWith("$")).length);
+const paramsIn = (shape: readonly string[]) => shape.filter((p) => p.startsWith("$")).length;
+
+/** Every screen and its path as parts, the fewest `$params` first, so `/leagues/join/x` is never read as a league. */
+const SHAPES = (Object.keys(PATHS) as ScreenKey[]).map((key) => ({ key, shape: partsOf(PATHS[key]) })).sort((a, b) => paramsIn(a.shape) - paramsIn(b.shape));
+
+/** The screen whose path these parts fit, whatever its capitals. */
+const shapeOf = (parts: readonly string[]) => SHAPES.find(({ shape }) => shape.length === parts.length && shape.every((p, i) => p.startsWith("$") || p === parts[i]?.toLowerCase()));
+
+/** The screen at an address; none where it is no page's. */
+export const screenAt = (path: string): ScreenKey | undefined => shapeOf(partsOf(path))?.key;
 
 /**
  * A page's one address (spec/12, The pages; Craig, 9 Dec 2026): a typed one with a trailing slash, capitals or a week's
@@ -103,9 +109,9 @@ const SHAPES = Object.values(PATHS)
  */
 export function canonicalPath(path: string): string {
   const parts = partsOf(path);
-  const shape = SHAPES.find((s) => s.length === parts.length && s.every((p, i) => p.startsWith("$") || p === parts[i]?.toLowerCase()));
-  if (!shape) return path;
-  const fixed = shape.map((p, i) => {
+  const found = shapeOf(parts);
+  if (!found) return path;
+  const fixed = found.shape.map((p, i) => {
     const typed = parts[i] ?? "";
     if (p === "$week" && /^\d+$/.test(typed)) return String(Number(typed));
     return p.startsWith("$") ? typed : p;

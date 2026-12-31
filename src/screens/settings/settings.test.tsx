@@ -55,7 +55,7 @@ describe("Settings, each tab as its picture draws it", () => {
     const out = settingsOn("Team");
     expect(out).toContain('data-screen="settings"');
     expectInOrder(out, [
-      "Baron Steal FC ▾",
+      '<span class="top-bar__name">Baron Steal FC</span> <span aria-hidden="true">▾</span>',
       '<h1 class="settings__title">Settings</h1>',
       'aria-selected="true"',
       DOTTED("Team"),
@@ -90,7 +90,7 @@ describe("Settings, each tab as its picture draws it", () => {
 
   test("the top bar shows the saved name while another is typed, and the name carries the rule: no page of the eight is on", () => {
     const out = settingsOn("Team");
-    expect(out).toMatch(/class="[^"]*top-bar__me--on[^"]*"[^>]*>Baron Steal FC ▾</);
+    expect(out).toMatch(/class="[^"]*top-bar__me--on[^"]*"[^>]*><span class="top-bar__name">Baron Steal FC<\/span> <span aria-hidden="true">▾</);
     expect(out).not.toContain("top-bar__item--on");
     expect(text(<Settings firstTab="Team" {...PICTURE} />)).not.toContain("Baron Steal Club");
   });
@@ -232,7 +232,7 @@ describe("Settings, each tab as its picture draws it", () => {
     for (const teamName of ["", "   "]) {
       const out = settingsOn("Team", { draft: { ...DRAFT, teamName } });
       expect(out.match(saveKey)?.[1]).toBe(' disabled=""');
-      expect(out).toContain("Baron Steal FC ▾");
+      expect(out).toContain('<span class="top-bar__name">Baron Steal FC</span>');
     }
   });
 

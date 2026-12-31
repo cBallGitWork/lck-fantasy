@@ -3,11 +3,11 @@
 // final, T1 v DK live. Her team's points are every page's (src/fixtures/players.ts). Not roster data.
 
 import { MANAGERS, MINJI_EARLIER_WEEKS, MINJI_WEEK3, MINJI_WEEK3_HITS, MINJI_WEEK3_TEAM, TOP_MANAGER, weekPickPoints } from "../../fixtures/managers";
-import { seriesPointsIn, weekPointsOf } from "../../fixtures/players";
+import { SERIES_BY_WEEK, seriesPointsIn, weekPointsOf } from "../../fixtures/players";
 import { playedFromSide, seriesById } from "../../fixtures/series";
-import { figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type TeamCode } from "../../fixtures/week3";
-import { overallTierOf } from "../../fixtures/myLeagues";
-import { seriesResult, type CheerKind, type Standing } from "../../parts";
+import { figuresOf, HIT_POINTS, MY_EARLIER_WEEKS, MY_WEEK3, playerId, POINTS_SQUAD, rawWeekOf, SAMPLE_MANAGER, squadIn, statsOf, WEEK1_PLAYED, WEEK2_PLAYED, WEEK3_SERIES_AT_POINTS, weekOf, type PointsPick, type Series, type TeamCode } from "../../fixtures/week3";
+import { MY_LEAGUES, MY_OVERALL, overallTierOf } from "../../fixtures/myLeagues";
+import { seriesResult, sum, type CheerKind, type Standing } from "../../parts";
 import type { Tier } from "../../../convex/leagues/tiers";
 import { isBench, type Mark, type RoleKey, type SlotKey, type SquadSlot } from "../../rift";
 import type { RegionHalf } from "./regions";
@@ -166,8 +166,8 @@ export interface ProfileData {
 const player = (name: string, team: TeamCode): ProfilePlayer => ({ id: playerId(name), name, team });
 
 /** A series from his team's side: its day, who it was against, how it ended (the slot already names his team). */
-function seriesLine(team: TeamCode, id: string): PickSeries {
-  const s = seriesById(WEEK3_SERIES_AT_POINTS, id);
+function seriesLine(team: TeamCode, id: string, week: readonly Series[] = WEEK3_SERIES_AT_POINTS): PickSeries {
+  const s = seriesById(week, id);
   const side = playedFromSide(s, team);
   return { day: s.day, opponent: side.opponent, result: seriesResult(side.score, s.state === "live"), ...(s.state === "live" && { live: true }) };
 }
@@ -294,5 +294,40 @@ export const TOP_PROFILE: ProfileData = {
   leagues: [{ id: OVERALL_LEAGUE, name: "Overall", ...TOP_OVERALL }],
 };
 
+/** Your own page, as My profile opens it: no Follow, and Home's, Points' and Leagues' figures. */
+const MY_WEEKS = [...MY_EARLIER_WEEKS, MY_WEEK3.liveTotal].map((points, i) => ({ week: i + 1, points }));
+const { rank, move, tier } = MY_OVERALL;
+
+/** Each week's nine, as Points shows them. */
+const MY_TEAMS = [squadIn(WEEK1_PLAYED), squadIn(WEEK2_PLAYED), POINTS_SQUAD];
+
+/** One of the nine in a week, `before` him in the squad: the first on the bench is `bench1`. */
+function myPick(pick: PointsPick, week: number, before: readonly PointsPick[]): ProfilePick {
+  const { name, team, role, mark, series } = pick;
+  const slot = pick.slot === "bench" ? (before.some((p) => p.slot === "bench") ? "bench2" : "bench1") : pick.slot;
+  return {
+    slot,
+    ...player(name, team),
+    ...((isBench(slot) || slot === "flex") && { plays: role }),
+    ...(mark && { mark, own: rawWeekOf(pick) }),
+    ...(series.length > 0 && { points: weekOf(pick) }),
+    series: series.map((s) => seriesLine(team, s.id, SERIES_BY_WEEK[week - 1])),
+  };
+}
+
+export const MY_PROFILE: ProfileData = {
+  manager: { id: SAMPLE_MANAGER.id, team: SAMPLE_MANAGER.team, country: SAMPLE_MANAGER.country, favouriteTeam: "T1", follow: "self", overall: { rank, move, tier } },
+  currentWeek: MY_WEEKS.length,
+  weeks: MY_WEEKS.map(({ week, points }) => {
+    const { average, highest } = figuresOf(week);
+    return { week, points, average, highest, highestBy: TOP_MANAGER.id, final: week < MY_WEEKS.length, team: MY_TEAMS[week - 1]?.map((pick, i, squad) => myPick(pick, week, squad.slice(0, i))), cheers: [] };
+  }),
+  history: MY_WEEKS.map(({ week, points }) => ({ week, points, total: sum(MY_WEEKS.slice(0, week).map((w) => w.points)) })).reverse(),
+  buffsLeft: ["Remake"],
+  pastSeasons: [],
+  transfers: [],
+  leagues: [{ id: OVERALL_LEAGUE, name: "Overall", rank, move }, ...MY_LEAGUES.map((league) => ({ id: league.id, name: league.name, rank: league.rank, move: league.move }))],
+};
+
 /** Each made-up profile by manager id; any other id opens Minji's, the picture's, until the backend feeds them. */
-export const PROFILES: Readonly<Record<string, ProfileData>> = { [MANAGERS.minji.id]: PROFILE, [TOP_MANAGER.id]: TOP_PROFILE };
+export const PROFILES: Readonly<Record<string, ProfileData>> = { [MANAGERS.minji.id]: PROFILE, [TOP_MANAGER.id]: TOP_PROFILE, [SAMPLE_MANAGER.id]: MY_PROFILE };

@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { against, Crest, cx, DOT, gameNo, GoLink, LiveMark, NONE, outcome, pointsOf, seriesResult, signed, Time, usePhone } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, LiveMark, NONE, pointsOf, ResultSquare, SeriesOutcome, signed, Time, usePhone } from "../../parts";
 import { seriesGo } from "../../paths";
 import "./PointsSeries.css";
 import type { PointsGame, PointsSeries } from "./types";
@@ -14,7 +14,7 @@ export const Arrow = ({ opens = false }: { opens?: boolean }) => (
 
 /**
  * What a series' head says (What binds 5 and 14): day, the opponent's crest, `v HLE ›`, the result
- * in plain ink (`W 2–1`), its points at the right. Live, the mark and the score so far; still to come, its time and a dash.
+ * (`W 2–1`, the W or L on its square, the score in plain ink), its points at the right. Live, the mark and the score so far; still to come, its time and a dash.
  */
 function SeriesFacts({ s, opens }: { s: PointsSeries; opens?: boolean }) {
   return (
@@ -33,7 +33,7 @@ function SeriesFacts({ s, opens }: { s: PointsSeries; opens?: boolean }) {
         </span>
       ) : (
         <span className="points__series-result num">
-          {s.state === "live" && <LiveMark />} {seriesResult(s.score, s.state === "live")}
+          {s.state === "live" && <LiveMark />} <SeriesOutcome s={s.score} live={s.state === "live"} />
         </span>
       )}
       <b className="points__series-points num">{s.state === "next" ? NONE : pointsOf(s.points)}</b>
@@ -49,7 +49,7 @@ const SeriesHead = ({ s }: { s: PointsSeries }) => (
   </GoLink>
 );
 
-/** A game: `G1`, `W` or `L` on a quiet square, the champion, `8/1/7` (a coach has neither), the lines that scored, its points. A dropped game is in quiet ink. */
+/** A game: `G1`, `W` or `L` on its square, the champion, `8/1/7` (a coach has neither), the lines that scored, its points. A dropped game is in quiet ink, all but its square. */
 function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: boolean }) {
   return (
     <div className={cx("points__game", coach && "points__game--coach", !(counts && g.counted) && "points__game--dropped")}>
@@ -58,8 +58,10 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
         <span className="points__game-live">
           <LiveMark bare />
         </span>
+      ) : g.won === null ? (
+        <span />
       ) : (
-        <span className={cx("points__game-result", g.won === true && "points__game-result--won")}>{g.won !== null && outcome(g.won)}</span>
+        <ResultSquare won={g.won} />
       )}
       {!coach && (
         <>

@@ -33,6 +33,10 @@
     min-height: var(--m-target-phone);
   }
 }
+/* The page you are on, as Settings is in the account menu. */
+.menu__item[aria-current="page"] {
+  font-weight: var(--w-heavy);
+}
 .menu__item--off {
   color: var(--quiet);
   cursor: default;

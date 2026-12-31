@@ -137,13 +137,20 @@ describe("logging in (spec/09, Signing in again)", () => {
     expect(await hasTeam(LCK, "sam")).toBe(false);
   });
 
-  test("the top bar's name is the account's own team's, and null with no team or no season stored", async () => {
+  test("the top bar's name and My profile's entry are the account's own team's, and null with no team or no season stored", async () => {
     const { as, save } = await world();
     expect(await as().query(store.myTeam, LCK)).toBeNull();
-    await save({ teamName: "TSM" });
-    expect(await as().query(store.myTeam, LCK)).toEqual({ name: "TSM", raiseDue: false });
+    const { entry } = await save({ teamName: "TSM" });
+    expect(await as().query(store.myTeam, LCK)).toEqual({ entry, teamName: "TSM", raiseDue: false });
     expect(await as("sam").query(store.myTeam, LCK)).toBeNull();
     expect(await as().query(store.myTeam, { ...LCK, year: 1999 })).toBeNull();
+  });
+
+  test("a tab open since before myTeam still reads its team's name", async () => {
+    const { as, save } = await world();
+    expect(await as().query(store.myTeamName, LCK)).toBeNull();
+    await save({ teamName: "TSM" });
+    expect(await as().query(store.myTeamName, LCK)).toBe("TSM");
   });
 
   test("with no season stored, as after the sim's Wipe, an account has no team rather than an error on every page", async () => {
@@ -198,6 +205,15 @@ describe("the short sheet starts a second region (spec/16, One account, two regi
     expect(entries).toHaveLength(2);
     expect(entries[1]).toMatchObject({ _id: entry, manager: managers[0]!._id, teamName: "Caps Lock", favouriteTeam: g2, firstGameweek: 2 });
     expect(await hasTeam(LEC)).toBe(true);
+  });
+
+  test("My profile's entry is each region's own: the LEC's in the LEC, never the LCK's, and none before a team there", async () => {
+    const { as, save, saveLec } = await twoRegions();
+    const lck = await save();
+    expect(await as().query(store.myTeam, LEC)).toBeNull();
+    const lec = await saveLec();
+    expect((await as().query(store.myTeam, LEC))?.entry).toBe(lec.entry);
+    expect((await as().query(store.myTeam, LCK))?.entry).toBe(lck.entry);
   });
 
   test("the LEC team is in the LEC's Overall, the account's country's league and its favourite team's (spec/16)", async () => {

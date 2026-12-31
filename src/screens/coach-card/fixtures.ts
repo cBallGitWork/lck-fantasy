@@ -103,8 +103,8 @@ if (!LIVE) throw new Error("Week 3 at Points has no live T1 series");
 const PAST: StripPast[] = [
   ...last3(KKOMA_SEASON)
     .slice(1)
-    .map(({ id, week, day, opponent, points }) => ({ id, week, day, opponent, points })),
-  { id: LIVE.id, week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, points: LIVE.points, live: true },
+    .map(({ id, week, day, opponent, score, points }) => ({ id, week, day, opponent, score, points })),
+  { id: LIVE.id, week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, score: LIVE.score, points: LIVE.points, live: true },
 ];
 
 /** History at Points' moment: T1 v DK live, its points so far, in place of its final row. */

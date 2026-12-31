@@ -5,7 +5,8 @@ import type { FunctionReturnType } from "convex/server";
 import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { AT_CHOOSER, REGION_KEY, REGION_SEASON, SITE_REGIONS } from "../../shared/region";
-import { BirthdayClock, browserStorage, keepTried, rememberView, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
+import { SAMPLE_MANAGER } from "../fixtures/sampleManager";
+import { BirthdayClock, browserStorage, keepTried, NO_SIGN_IN, rememberView, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
 import { forgetKept } from "../screens/pick-team-signed-out/guestSquad";
 import { useClock } from "../server/useClock";
 import { needsNewTeam } from "../server/week";
@@ -40,7 +41,8 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   }, [hasTeam]);
   // No team in this region, whatever it has elsewhere: the top bar's Settings key (spec/16; #1170, #1243).
   const noTeam = hasTeam === undefined ? undefined : !hasTeam;
-  const team = useQuery(api.signIn.store.myTeam, isAuthenticated ? REGION_SEASON : "skip");
+  // The name and the entry in one read: the top bar's name, My profile under it, and whether the playoffs pop-up is due.
+  const team = useQuery(api.signIn.store.myTeam, isAuthenticated ? REGION_SEASON : "skip") ?? null;
   const admin = useQuery(api.admin.access.amAdmin, isAuthenticated ? {} : "skip") ?? false;
   // The zone picked in Settings, read once for every page's times (spec/12, Settings).
   const timeZone = useQuery(api.signIn.store.myTimeZone, isAuthenticated ? {} : "skip");
@@ -54,7 +56,7 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   };
   const signedOut = !isLoading && !isAuthenticated;
   return (
-    <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName: team?.name ?? null, ...(team?.raiseDue && { raiseDue: true }), ...(noTeam !== undefined && { noTeam }), ...(timeZone !== undefined && { timeZone }), admin, unfinished, forgetUnfinished: () => setUnfinished(null), backFromSignIn, droppingKept, signIn, signOut: actions.signOut }}>
+    <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName: team?.teamName ?? null, managerId: team?.entry ?? null, ...(team?.raiseDue && { raiseDue: true }), ...(noTeam !== undefined && { noTeam }), ...(timeZone !== undefined && { timeZone }), admin, unfinished, forgetUnfinished: () => setUnfinished(null), backFromSignIn, droppingKept, signIn, signOut: actions.signOut }}>
       {droppingKept && isAuthenticated && <DropKept onDone={() => setDroppingKept(false)} />}
       {children}
     </SignInProvider>
@@ -113,6 +115,9 @@ function signInStorage(): TokenStorage {
   );
 }
 
+/** No server: the pages' made-up manager, whose own page My profile opens. */
+const MADE_UP_SIGN_IN = { ...NO_SIGN_IN, managerId: SAMPLE_MANAGER.id };
+
 /** The app, inside Convex and its sign-in when it has a client. */
 export function appTree(client: ConvexReactClient | null) {
   const app = <RouterProvider router={router} />;
@@ -125,7 +130,7 @@ export function appTree(client: ConvexReactClient | null) {
           </ConvexSignIn>
         </ConvexAuthProvider>
       ) : (
-        app
+        <SignInProvider value={MADE_UP_SIGN_IN}>{app}</SignInProvider>
       )}
     </StrictMode>
   );

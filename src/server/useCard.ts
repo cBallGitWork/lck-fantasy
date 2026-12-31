@@ -47,7 +47,7 @@ export function useCardReads(id: string, coach?: boolean): CardRead {
   const transfers = useQuery(api.gameweeks.allManagers.pickTransfers, pickArgs);
   const week = useShownWeek(schedule && { gameweek: schedule.gameweek, rules: { bestGames: BEST_GAMES } });
   const mine = useMyWeek(mineArgs).week;
-  const account = useQuery(api.signIn.store.myTeam, mineArgs)?.name ?? null;
+  const account = useQuery(api.signIn.store.myTeam, mineArgs)?.teamName ?? null;
   const news = useNewsList();
   const now = useClock(schedule?.simNow ?? null);
   const zone = useZone();

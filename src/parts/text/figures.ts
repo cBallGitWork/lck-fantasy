@@ -45,8 +45,14 @@ export const score = ([a, b]: Score) => `${a}${EN_DASH}${b}`;
 /** `W` or `L`. */
 export const outcome = (won: boolean) => (won ? "W" : "L");
 
+/** Whether the first side won a series; none while it is level. */
+export const wonBy = (s: Score) => (s[0] === s[1] ? undefined : s[0] > s[1]);
+
 /** A finished series from the first side: `W 2–1`, `L 1–2`; one level so far is its score alone, `1–1`. */
-export const result = (s: Score) => (s[0] === s[1] ? score(s) : `${outcome(s[0] > s[1])} ${score(s)}`);
+export function result(s: Score) {
+  const won = wonBy(s);
+  return won === undefined ? score(s) : `${outcome(won)} ${score(s)}`;
+}
 
 /** A series' score as a player's or coach's week shows it: `1–0` while live or level (no W or L yet), else `W 2–1`. */
 export const seriesResult = (s: Score, live: boolean) => (live ? score(s) : result(s));

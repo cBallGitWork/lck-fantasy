@@ -20,6 +20,8 @@ export const WORDS = {
   region: "Region",
   /** A phone's top bar: the key that opens the pages its one row doesn't hold. */
   morePages: "More",
+  /** The account menu's link to the manager's own page (Craig, 31 Dec 2026). */
+  myProfile: "My profile",
   /** The top bar's link to Help's Rules tab. */
   rules: "Rules",
   /** The deadline's word, before its time. */

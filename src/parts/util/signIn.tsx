@@ -16,6 +16,9 @@ export interface SignIn {
   /** The signed-in manager's team name, for every page's top bar; null until read, or with no team. Left out
    *  without Convex, where a page names its made-up team. */
   teamName?: string | null;
+  /** The signed-in manager's own page in this region, by its address' id: the account menu's My profile. Null until read, and
+   *  with no team here, which has no page; without Convex, the made-up manager's. */
+  managerId?: string | null;
   /** The signed-in manager is still to be told of the raised limits of the stage next or on (spec/12, The playoffs pop-up);
    *  left out until read, and where there is nothing to tell. */
   raiseDue?: boolean;

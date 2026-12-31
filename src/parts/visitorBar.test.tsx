@@ -3,7 +3,7 @@
 import { expect, test } from "vitest";
 import { SIGNED_IN } from "../fixtures/week3";
 import { PATHS } from "../paths";
-import { htmlAt } from "../testing/render";
+import { htmlAt, plain } from "../testing/render";
 import { NO_SIGN_IN, type SignIn } from "./index";
 import { LOG_IN } from "./words";
 
@@ -21,7 +21,7 @@ test.each(OPEN_TO_ALL)("%s", async (path) => {
 
 test.each(OPEN_TO_ALL)("%s names the signed-in manager's own team, never the made-up one", async (path) => {
   const mine = await barAt(path, { signedIn: true, teamName: "TSM" });
-  expect(mine).toContain("TSM ▾");
+  expect(plain(mine ?? "")).toContain("TSM ▾");
   expect(mine).not.toContain(SIGNED_IN);
   const unread = await barAt(path, { signedIn: true, teamName: null });
   expect(unread).not.toContain(SIGNED_IN);

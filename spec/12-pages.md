@@ -186,6 +186,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   ([spec/08](08-leagues.md#overall-tiers)). Its private leagues show too, as in FPL; a History row
   opens that week's team (Craig, 14 Nov 2026). Its layout is the approved picture
   (`docs/design/approved/profile/`).
+  - Your own opens from `My profile`, first in the menu under your team's name at the top right, above
+    Settings and Help, on a desk and on a phone ("i dont see any easy way to find my own profile page",
+    Craig, 31 Dec 2026). It is the page of the region you are in; with no team there, there is none.
   - History's Cost column shows the points a week's transfers took, such as −6 for one extra
     ([spec/03](03-transfers.md)), and — for none (Craig, 17 Nov 2026).
   - League ranks are plain numbers everywhere (1, 12, 1,234), as FPL (Craig, 17 Nov 2026).

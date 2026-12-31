@@ -82,7 +82,13 @@ describe("top bar", () => {
   test("opens the account menu when it has items", () => {
     const out = html(<TopBar account={SAMPLE_MANAGER.team} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
     expect(out).toContain('aria-expanded="false"');
-    expect(out).toContain("Baron Steal FC ▾");
+    expect(text(<TopBar account={SAMPLE_MANAGER.team} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />)).toContain("Baron Steal FC ▾");
+  });
+
+  test("a long team name is cut and its ▾ is not: they are two pieces, and the name alone gives way (Craig, 31 Dec 2026)", () => {
+    const out = html(<TopBar account="Fakerfaker plays top" />);
+    expect(out).toMatch(/<span class="top-bar__name">Fakerfaker plays top<\/span> <span aria-hidden="true">▾<\/span>/);
+    expect(cssRule(cssFile(import.meta.dirname, "frame/TopBar.css"), ".top-bar__name")).toContain("text-overflow: ellipsis;");
   });
 });
 

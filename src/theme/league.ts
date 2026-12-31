@@ -103,9 +103,9 @@ const lck: League = {
     /** Words on the plate, and its quieter words. */
     plateInk: "#FFFFFF",
     plateQuiet: "#DEE1F3",
-    /** The flat chip under a rise or a fall, so green and red keep their contrast. */
+    /** The flat chip under a rise or a fall, so green and red keep their contrast; and the letter on a win's or a loss's square. */
     chip: "#0E0B1D",
-    /** A rise and a fall, green and red in both regions (Craig, 23 Dec 2026), each with its ▲ or ▼. */
+    /** A rise and a fall, green and red in both regions (Craig, 23 Dec 2026), each with its ▲ or ▼; a win's and a loss's square (Craig, 31 Dec 2026). */
     up: "#3DD68C",
     down: "#FF5C61",
     /** Star's star. */
@@ -131,7 +131,7 @@ const lck: League = {
     /** The backdrop behind a page's head figure: the brush stroke's two tones. */
     motifA: "rgba(96, 82, 230, 0.62)",
     motifB: "rgba(222, 225, 243, 0.16)",
-    /** The quiet square: Series', under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12); Points', under a game's W or L and a group's mark (approved/points/). */
+    /** The quiet square: Series', under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12); Points', under a group's mark (approved/points/). */
     seriesSquare: "#0E0B1D",
     /** The band a section's head stands on, and its words. */
     band: "#4338A8",
@@ -172,7 +172,7 @@ const lec: League = {
     plate: "#0B1238",
     plateInk: "#FFFFFF",
     plateQuiet: "#C9D5EC",
-    /** White is the ground of a rise or a fall here and nothing else. */
+    /** White is the ground of a rise or a fall here, and the letter on a win's or a loss's square. */
     chip: "#FFFFFF",
     up: "#08733A",
     down: "#C2182B",

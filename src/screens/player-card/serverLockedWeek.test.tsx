@@ -32,7 +32,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":seasonSeries")) return [];
     if (name.endsWith(":newsList")) return [];
     if (name.endsWith(":pickTransfers")) return null;
-    if (name.endsWith(":myTeam")) return { name: "Sam", raiseDue: false };
+    if (name.endsWith(":myTeam")) return { entry: "e1", teamName: "Sam", raiseDue: false };
     return name.endsWith(":myWeekPoints") ? null : undefined;
   },
 }));

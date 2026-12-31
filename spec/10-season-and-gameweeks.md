@@ -112,6 +112,8 @@ each value held as a stage setting:
   knockout stage of both regions (Craig, 21 Dec 2026).
 - Transfers are the ordinary ones: 1 free a week, banked up to 3, each extra −6 (Craig, 21 Dec
   2026; they were unlimited) ([spec/03](03-transfers.md#knockouts)).
+- When these limits rise, each manager is told once, in a pop-up
+  ([spec/12](12-pages.md#the-playoffs-pop-up)) (Craig, 31 Dec 2026).
 - No bigger bench in the knockouts, and no free sale of a knocked-out team's players: transfers
   and Remake cover them (Craig, 21 Dec 2026).
 - Every series a player plays that week counts, each scoring its best 2 games

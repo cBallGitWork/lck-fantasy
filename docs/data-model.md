@@ -23,8 +23,8 @@ and later another league are rows, not code.
 | Table | One row is | Key fields |
 |---|---|---|
 | `competitions` | a league the game can run on | name (LCK), region, time zone (KST) |
-| `seasons` | one year of it | competition, year, settings, stages, each split's price line (from its first prices) |
-| `stages` | a block with one format | season, name (LCK Cup, Rounds 1–2, Road to MSI, Rounds 3–4, Play-In, Playoffs), format (round robin, double elimination), series length (Bo3, Bo5), Fearless Draft or not, start and end dates, which split of the game it counts in |
+| `seasons` | one year of it | competition, year, settings, stages, each split's price line (from its first prices), the stage with raised limits that is next or on (its split, name and first gameweek), kept as a gameweek turns final |
+| `stages` | a block with one format | season, name (LCK Cup, Rounds 1–2, Road to MSI, Rounds 3–4, Play-In, Playoffs), format (round robin, double elimination), series length (Bo3, Bo5), Fearless Draft or not, start and end dates, which split of the game it counts in, its team cap and budget, and who is in it, best seed first, once known (the sim's are sent only once the stage is next) |
 | `teams` | an LCK team | name, short code, crest |
 | `players` | a person | handle (Faker, his first name, which picks name), his latest name once renamed, real name, country, the feed's ids |
 | `contracts` | a player at a team for a spell | player, team, role, from, to, starter or substitute |
@@ -91,7 +91,7 @@ Notes:
 | Table | One row is | Key fields |
 |---|---|---|
 | `managers` | a signed-in person | account, country, when the Terms were agreed, the time zone and emails picked in Settings; a test manager's made-up name, a real manager's never kept |
-| `entries` | a manager's team in one season | manager, season, team name, hangul banner, favourite team, first gameweek, bank |
+| `entries` | a manager's team in one season | manager, season, team name, hangul banner, favourite team, first gameweek, bank, the last split whose raised limits its manager was told of |
 | `picks` | an entry's squad for one gameweek | entry, gameweek, player (a team for the coach slot), slot (role, flex, coach, bench order), Captain (no vice-captain), buy price |
 | `limitlessPicks` | an entry's squad for its Limitless week alone, beside its `picks`, which are back at the next deadline | as `picks` |
 | `transfers` | one player out, one in | entry, gameweek, which confirm, out, in, prices, the out player's buy price, the squad and armband just before the confirm (its Undo puts them back), made in a Limitless squad or not; free or a hit (−6) is worked out from the gameweek's rows, never stored |

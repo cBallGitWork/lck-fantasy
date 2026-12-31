@@ -354,6 +354,9 @@ export const CAPTAIN_MARK = { letter: "C", name: "Captain" } as const;
 /** The deadline's word where a page lays its time out itself (Pick Team's head). */
 export const DEADLINE = WORDS.deadline;
 
+/** The word for Help's Rules tab, on a key that goes there (the playoffs pop-up's). */
+export const RULES = WORDS.rules;
+
 /** The swap mark on a player the tapped one can swap with, for a screen reader. */
 export const SWAP_MARK = "Can swap";
 

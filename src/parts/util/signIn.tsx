@@ -16,6 +16,9 @@ export interface SignIn {
   /** The signed-in manager's team name, for every page's top bar; null until read, or with no team. Left out
    *  without Convex, where a page names its made-up team. */
   teamName?: string | null;
+  /** The signed-in manager is still to be told of the raised limits of the stage next or on (spec/12, The playoffs pop-up);
+   *  left out until read, and where there is nothing to tell. */
+  raiseDue?: boolean;
   /** The signed-in account has no team in this region, whatever it has in another; left out until read, signed out
    *  and without Convex. True opens the top bar's Settings key, as there is no team name to carry the account menu
    *  (spec/16; #1170, #1243). */

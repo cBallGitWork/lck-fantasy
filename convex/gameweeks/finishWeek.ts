@@ -25,6 +25,7 @@ import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 import { pressArg } from "./entryGameweeks";
 import { deadlinePassed, endOf, gameweekOf, gameweeksOf } from "./gameweek";
 import { everyPage } from "./pointsStore";
+import { keepRaisedStage } from "./raisedStage";
 import { addTallies, figuresOf, keepFigures, weekTally, type TallyPage } from "./weekFigures";
 import { sameSeries, standing, WEEK_MS, type Counted, type Week } from "./weekStanding";
 
@@ -193,6 +194,7 @@ export const startWeek = internalMutation({
     // A week with no series is no gameweek (spec/16): final with no points, so the tables and History pass over it.
     if (empty) {
       await ctx.db.patch(row._id, { state: "final", counted: [] });
+      await keepRaisedStage(ctx, season._id);
       return null;
     }
     if (row.tablesDue === true) return "tables";
@@ -215,6 +217,7 @@ export const endWeek = internalMutation({
     }
     const row = await gameweekOf(ctx, week.season, week.gameweek);
     await ctx.db.patch(row._id, { counted, pointsIn: true, tablesDue: true, ...(last && { state: "final" as const }) });
+    if (last) await keepRaisedStage(ctx, week.season);
     await keepFigures(ctx, week, tally, counted.length > 0);
     return done;
   },

@@ -156,7 +156,7 @@ describe("Delete account (spec/12, Settings)", () => {
     expect(await jo.query(page.mySignIn, {})).toBeNull();
     const store = api.signIn.store;
     expect(await jo.query(store.hasTeam, SEASON)).toBe(false);
-    expect(await jo.query(store.myTeamName, SEASON)).toBeNull();
+    expect(await jo.query(store.myTeam, SEASON)).toBeNull();
     expect(await jo.query(store.playsAnotherRegion, SEASON)).toBe(false);
     expect(await jo.query(api.gameweeks.homeFacts.homeFacts, SEASON)).toBeNull();
     expect(await jo.query(api.gameweeks.myPoints.myWeekPoints, SEASON)).toBeNull();

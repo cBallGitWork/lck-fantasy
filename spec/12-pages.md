@@ -1,6 +1,6 @@
 # Pages
 
-**Contents:** [The pages](#the-pages) · [Home](#home) · [Pick Team and Transfers](#pick-team-and-transfers) · [The player card](#the-player-card) · [Settings](#settings) · [The coach card](#the-coach-card) · [Buffs](#buffs) · [Words](#words)
+**Contents:** [The pages](#the-pages) · [Home](#home) · [Pick Team and Transfers](#pick-team-and-transfers) · [The player card](#the-player-card) · [Settings](#settings) · [The coach card](#the-coach-card) · [Buffs](#buffs) · [The playoffs pop-up](#the-playoffs-pop-up) · [Words](#words)
 
 Craig's answers only, from the `/grill` of 13 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
@@ -550,6 +550,19 @@ team's players and prices, replaces Champions.
 Double Captain confirms as FPL's Bench Boost does: it can be cancelled until the deadline.
 Remake and Limitless, as FPL's Wildcard and Free Hit, can't be cancelled once confirmed
 ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). Each has a Play key, which turns to Cancel while it is on this week (Craig, 19 Nov 2026).
+
+## The playoffs pop-up
+
+- When the last regular series of a split is final and a stage with a raised budget or team cap
+  comes next, a manager is told once, over whatever page they are on (Craig, 31 Dec 2026). It is
+  titled with that stage's name: `Playoffs`, `Road to MSI`, and `Play-In` in the LCK Cup, whose
+  playoffs keep the same limits and so get none.
+- It shows who is left in, the new budget and team cap beside the old, and the manager's own free
+  transfers, Remake and deadline. Until a stage's teams are known, it leaves them out.
+- Once a manager, a region and a split: closed on one device, it is closed on all.
+- Only for a manager with a team in that region before the stage began. Never for a visitor, and
+  never when limits fall.
+- It waits while another sheet is open or a change isn't saved.
 
 ## Words
 

@@ -10,6 +10,7 @@ import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
+import { isRaiseDue } from "../gameweeks/raisedStage";
 import { withSettings } from "../world/gameweekSettings";
 import { findSeason, requireSeason, requireSeasonById, seasonArgs } from "../world/season";
 import { marketAt } from "../world/markets";
@@ -233,13 +234,15 @@ export const playsAnotherRegion = query({
   },
 });
 
-/** The signed-in account's team name this season, for every page's top bar; null with no team, or no season stored. */
-export const myTeamName = query({
+/** The signed-in account's team this season, for every page: its name, for the top bar, and whether the manager is still to be
+ *  told of a stage's raised limits (`isRaiseDue`), known from the same rows; null with no team, or no season stored. */
+export const myTeam = query({
   args: seasonArgs,
-  handler: async (ctx, args): Promise<string | null> => {
+  handler: async (ctx, args): Promise<{ name: string; raiseDue: boolean } | null> => {
     const account = await requireSignedIn(ctx);
     const found = await findSeason(ctx, args.competition, args.year);
-    return found === null ? null : ((await entryOf(ctx, account, found.season._id))?.teamName ?? null);
+    const entry = found && (await entryOf(ctx, account, found.season._id));
+    return entry && { name: entry.teamName, raiseDue: isRaiseDue(found.season, entry) };
   },
 });
 

@@ -1,4 +1,5 @@
 import {
+  CatchBoundary,
   createRootRoute,
   createRoute,
   createRouter,
@@ -11,7 +12,7 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
-import { DEV_STATES_PATH, opensLanding } from "./devStates";
+import { DEV_STATES_PATH, opensLanding, opensPlayoffs } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { ErrorPage, RootErrorPage } from "./ErrorPage";
 import { AppFrame, leaveTrail, useSignIn } from "../parts";
@@ -52,6 +53,12 @@ export const LandingScreen = lazyRouteComponent(() => import("../screens/landing
 /** Bare flol.gg on a site of two regions: a visitor picks one, a manager goes on to theirs (spec/16). */
 export const ChooserScreen = lazyRouteComponent(() => import("../screens/chooser"), "ChooserScreen");
 
+/** The playoffs pop-up, over the page a manager is on; its script is fetched once there is something to tell (spec/12). */
+export const PlayoffsPopup = lazyRouteComponent(() => import("../screens/playoffs-popup"), "PlayoffsPopup") as AsyncRouteComponent<{ mayOpen: boolean }>;
+
+/** Pages the pop-up never opens over: a card or a form is a sheet over the page already, and the front door is for picking a first team. */
+const NO_POPUP: readonly (string | undefined)[] = [PATHS.playerCard, PATHS.coachCard, PATHS.compare, PATHS.leagueJoin, PATHS.createTeam, PATHS.invite];
+
 /** Compare's rule, fetched with Compare's script. */
 const toStatsWithNoPlayer = async (playerId: string | undefined) => (await import("../screens/compare")).toStatsWithNoPlayer(playerId);
 
@@ -69,8 +76,9 @@ function Root() {
   const matched = useRouterState({ select: (s) => s.matches.at(-1)?.pathname });
   const notFound = settled && partsOf(matched ?? "").length < partsOf(path).length;
   // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
-  const { signedOut } = useSignIn();
+  const { signedOut, raiseDue = false } = useSignIn();
   const landingInDev = useRouterState({ select: (s) => import.meta.env.DEV && opensLanding(s.location.search) });
+  const popupInDev = useRouterState({ select: (s) => import.meta.env.DEV && opensPlayoffs(s.location.search) });
   if (AT_CHOOSER && !notFound && routeId === PATHS.home) {
     return (
       <AppFrame title={PRODUCT} path={path}>
@@ -87,6 +95,14 @@ function Root() {
     <AppFrame title={notFound ? NOT_FOUND_TITLE : landing ? PRODUCT : pageTitle(routeId)} path={insideRegion(path)}>
       <ThemeStyle />
       {visitorPage ? <Suspense fallback={null}>{visitorPage}</Suspense> : <Outlet />}
+      {(raiseDue || popupInDev) && (
+        // News alone: failing, it is left out and said in the console, and the page under it stays.
+        <CatchBoundary getResetKey={() => path} errorComponent={() => null} onCatch={(error) => console.error("The playoffs pop-up couldn't open:", error)}>
+          <Suspense fallback={null}>
+            <PlayoffsPopup mayOpen={!notFound && !visitorPage && !NO_POPUP.includes(routeId)} />
+          </Suspense>
+        </CatchBoundary>
+      )}
     </AppFrame>
   );
 }

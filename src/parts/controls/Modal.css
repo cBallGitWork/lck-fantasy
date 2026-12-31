@@ -62,6 +62,26 @@
 .modal__box--wide {
   width: var(--m-compare-sheet);
 }
+/* A poster (approved/playoffs-popup/): in the middle of the window, its edge heavy all round. The auto margins centre it, and
+   give way in a window it is taller than, so its top can still be reached. */
+.modal--poster {
+  padding: var(--s-5) var(--s-4);
+}
+.modal__box--poster {
+  width: var(--m-modal-poster);
+  margin: auto;
+  border: var(--m-rule-heavy) solid var(--ink);
+}
+/* Focus starts on the box itself, so its mark lies on its edge. */
+.modal__box--poster:focus-visible {
+  outline-offset: calc(-1 * var(--m-rule-heavy));
+}
+.modal__box--poster .modal__close {
+  z-index: 2;
+  width: var(--m-target-phone);
+  height: var(--m-target-phone);
+  font-size: var(--size-lead);
+}
 .modal__top {
   position: absolute;
   top: var(--s-2);
@@ -87,6 +107,24 @@
   }
   .modal--full {
     padding: 0;
+  }
+  .modal--poster {
+    padding: 0;
+  }
+  .modal__box--poster {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    border: 0;
+  }
+  .modal__box--poster:focus-visible {
+    outline-color: transparent;
+  }
+  .modal__box--poster .modal__close {
+    right: var(--s-1);
+    top: var(--s-1);
   }
   .modal__box--full {
     display: flex;

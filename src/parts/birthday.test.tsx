@@ -113,10 +113,10 @@ describe("a player renamed since his birthday was filed (spec/11-live-points.md:
     });
   });
 
-  test("has the cake by his new name in the front door's squad", () => {
+  test("has the cake by his new name in the front door's squad and on his row in its list", () => {
     const players = GUEST_PLAYERS.map((p) => (p.name === "Faker" ? { ...p, id: "Faker", name: "Fakerino" } : p));
     const out = html(<FrontDoor {...MADE_UP} players={players} countries={COUNTRIES} country="United Kingdom" initialSquad={PART_SQUAD} />);
-    expect(caked(out)).toEqual(["Fakerino"]);
+    expect(caked(out)).toEqual(["Fakerino", "Fakerino"]);
   });
 
   test("has the cake and the banner on his card, both by his new name; another's id gives neither", () => {

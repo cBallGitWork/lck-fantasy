@@ -42,7 +42,7 @@ Keys, links, tabs, sheets and fields.
 - `GoLink.tsx`: a link inside Flol through the router, typed by `src/paths.ts` (`Go`).
 - `Menu.tsx`: a key that opens a list of links and actions (a league's Admin menu; the account menu once its items are settled); `fromLeft`, its list starts at the key's left (the front door's Sort).
 - `SideOver.tsx`: a page's right column; in a window with no room for it beside the page (1240 and under) not drawn until `open`, then over the page as a sheet is (Transfers' player list).
-- `Modal.tsx`: a sheet (544) over a dimmed page; ✕, Esc, focus kept inside. A sheet shows its title. `full` is the full player card's: a sheet 1184 wide at the page's top, the whole screen on a phone, its top row the `name` it is given (shown on a phone) and Close as a quiet key. `wide` is Compare's, 1280 wide; `act` is a key beside Close in the phone's top row.
+- `Modal.tsx`: a sheet (544) over a dimmed page; ✕, Esc, focus kept inside. A sheet shows its title. `full` is the full player card's: a sheet 1184 wide at the page's top, the whole screen on a phone, its top row the `name` it is given (shown on a phone) and Close as a quiet key. `wide` is Compare's, 1280 wide; `act` is a key beside Close in the phone's top row. `poster` is the playoffs pop-up's, 1040 wide in the middle of the window, its child drawing its title.
 - `Field.tsx`: a form field: label above, 40px, an error line under.
 - `Select.tsx`: a choice from a list, 40px, edged, with its words before a choice (`Choose a team`); `plainOptions`, options that are their own words.
 - `Toast.tsx`: a short message at the foot of the page that goes by itself after `TOAST_MS` (`Kingen added`, `Max 2 from T1`); `useToast`, a page's own.
@@ -88,7 +88,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `TierCrest.tsx`: Overall's tier crest, crest.js's winged drawing in its tier's colour, Unranked a grey ring, no text on it (spec/08; `approved/tier-crests/`); 24 wide, 48 on Home's head, or 64 (`large`) between the splits.
 - `TierTag.tsx`: a table's tier, its small crest and short name (spec/08), and the `Standing` and `SplitStanding` types.
 - `Move.tsx`: `PriceMove` (▲ 0.5, a page's class beside it; `asMoney` writes ▲ ₩0.5m) and `RankMove` (▲ 6,904, or a mid grey `—` when it held), the one rank move on every screen; no CSS of its own, base.css draws them.
-- `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a keyline round the shirt, pale where the tile is near black (`takesPaleKeyline`); `slot` a starter's, `row` the small one, `big` a row's a step bigger, `card` the short player card's square one, `played` a played week's, `face` a side of Compare's head; what it is given lies over it.
+- `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a keyline round the shirt, pale where the tile is near black (`takesPaleKeyline`); `slot` a starter's, `row` the small one, `big` a row's a step bigger, `card` the short player card's square one, `played` a played week's, `face` a side of Compare's head, `wall` and `three` the playoffs pop-up's; what it is given lies over it.
 - `CaptainMark.tsx`: the Captain's round gold C, said `Captain`: `tile` on a shirt tile, `short` on a short slot's, `fact` before a fact's word, `series` in the week's series, `state` beside the word; `unread` where words beside it say it. `CaptainState`: Captain as a state, the C then the word (`2nd Captain` with `word`), never a key.
 - `PlayerName.tsx`: a player in a line in the new look: his team's bar, the code, his name in the display face (`T1 Faker`), a cake in his birthday's week; `row` drops the bar in a phone's row; `phoneSmall` a step smaller on a phone.
 - `BankFigure.tsx`: what is left in the bank, red on the flat chip once over the budget (Transfers, Pick your squad).
@@ -122,7 +122,7 @@ The full card, a player's or a coach's (`docs/design/approved/player-card/`, `co
 
 How figures and money are written.
 
-- `money.ts`: money as the league's sign and m (spec/02): `formatWon` for an amount in won (`shared/money.ts`'s), `money` for a price held in m, `mToWon` between them.
+- `money.ts`: money as the league's sign and m (spec/02): `formatWon` for an amount in won (`shared/money.ts`'s), `formatWonShort` with no `.0` (the playoffs pop-up), `money` for a price held in m, `mToWon` between them.
 - `figures.ts`: counts (`shared/figures.ts`'s), places (`2nd`, `2nd of 10 mids`), signed points, `+in / −out`, scores (`2–1`, `W 2–1`, `seriesResult` for a week's series), per-game and one-decimal figures, per cents, `Bo3`, a game (`G2`), a series' title (`Wed · v HLE`) and absence (`—`), written one way everywhere.
 - `time.ts`: a moment in the manager's own zone, with its day, as `Time.tsx` draws it; a countdown in words (`3d 19h 35m`) and its figures back from them (`countdownFiguresIn`).
 
@@ -142,6 +142,7 @@ Helpers with no look of their own.
 - `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).
 - `trail.ts`: which page stood at each step of the visit, so Back passes over steps on the page itself.
 - `backToOpener.ts`: `useBackToOpener`, `‹ Back`'s and a card's or Compare's Close back to whichever page opened it; opened from a link, to the page named as `behind` (Compare's first player's card), else Stats.
+- `pageHeld.ts`: whether a sheet is open or a change isn't saved (`useHoldPage`, in `useDialog` and `LeaveGuard`), so what opens by itself waits (`useWhenPageFree`).
 - `ownOf.ts`: a record's value under a key an address gave, never a word every object holds (`constructor`): a series, a league, a dev state.
 - `firstClick.ts`: a key's click that acts once: a double click's second click is dropped, for keys that change under the pointer (Transfers' Sell and Buy, a buff's Play) and for a sheet's dim.
 - `online.ts`: `useOnline`, whether the browser has its connection: the offline line and the save keys read it.

@@ -35,7 +35,8 @@ the same steps in memory, and after Play to end every series is final (#577); it
 and ranks are saved in `tests/support/sim2026-final.json` (#388).
 
 - `sim-plan.json`: the sim's stages (Rounds 1-2 and Road to MSI in Split 1, Legend and Rise and the playoffs in
-  Split 2; the Cup left out), each with its settings and the file's split and playoffs columns it reads from, the
+  Split 2; the Cup left out), each with its settings, its teams best seed first for the two knockouts (from the results
+  in `oe-2026-lck.csv`; the playoffs' are the Play-In's too, as the stage holds both) and the file's split and playoffs columns it reads from, the
   deadline's 15 minutes, the replay's pace, and 0 hours from a series' end to final, so a press's day counts once its replays have played.
 - `season-2026.json`: the season the plan and the rows make, one gameweek per LCK week, and each split's first
   prices from the formula: Split 1's on 2025's rows (`data/lck/2025/`), Split 2's on 2026's Split 1 and 2025. Made by

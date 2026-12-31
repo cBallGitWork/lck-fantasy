@@ -1,6 +1,6 @@
 # Pages
 
-**Contents:** [The pages](#the-pages) · [Home](#home) · [Pick Team and Transfers](#pick-team-and-transfers) · [The player card](#the-player-card) · [Settings](#settings) · [The coach card](#the-coach-card) · [Buffs](#buffs) · [Words](#words)
+**Contents:** [The pages](#the-pages) · [Home](#home) · [Pick Team and Transfers](#pick-team-and-transfers) · [The player card](#the-player-card) · [Settings](#settings) · [The coach card](#the-coach-card) · [Buffs](#buffs) · [The playoffs pop-up](#the-playoffs-pop-up) · [Words](#words)
 
 Craig's answers only, from the `/grill` of 13 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
@@ -364,7 +364,7 @@ Grilled 14 Nov 2026.
 - Make Captain shows only on a starter, never on the bench or the coach, as FPL
   ([spec/04](04-captain.md)). Any starter can be made Captain, one not starting this week
   included, as FPL; his card says Not starting (Craig, 17 Nov 2026).
-- On Transfers no row is greyed: a buy or a `Put back` Flol refuses says why where it was pressed, on the
+- On Transfers no row but your own players' is greyed: a buy or a `Put back` Flol refuses says why where it was pressed, on the
   player's row or slot, and a player over the team cap says so on his row while a slot is open (Craig, 26 Dec 2026;
   it was the top of the list, 26 Nov 2026). Over the budget is allowed while choosing; the budget turns red, the
   page says by how much and the confirm is off, as FPL. So a full team is the only refusal a buy shows for money
@@ -391,7 +391,8 @@ Grilled 14 Nov 2026.
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
   player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, or on the role
-  the squad would be left without if that is another, and your own players are left out of it (Craig, 26 Nov 2026, approving the picture).
+  the squad would be left without if that is another, and the sold player stands over it, not in it (Craig, 26 Nov 2026, approving the picture). Your own
+  players stay in the list, greyed, with `×` to sell, as FPL; Pick your squad's list keeps the picked the same way (Craig, 31 Dec 2026).
 - The list's role chips are All roles, the five roles, then Coach, so coaches can be browsed
   without selling yours first (Craig, 18 Nov 2026). The first team's list has the same (Craig, 23 Dec 2026).
 - Each player in a list shows ▲ or ▼ for his last price move (prices move weekly at the
@@ -553,6 +554,19 @@ team's players and prices, replaces Champions.
 Double Captain confirms as FPL's Bench Boost does: it can be cancelled until the deadline.
 Remake and Limitless, as FPL's Wildcard and Free Hit, can't be cancelled once confirmed
 ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). Each has a Play key, which turns to Cancel while it is on this week (Craig, 19 Nov 2026).
+
+## The playoffs pop-up
+
+- When the last regular series of a split is final and a stage with a raised budget or team cap
+  comes next, a manager is told once, over whatever page they are on (Craig, 31 Dec 2026). It is
+  titled with that stage's name: `Playoffs`, `Road to MSI`, and `Play-In` in the LCK Cup, whose
+  playoffs keep the same limits and so get none.
+- It shows who is left in, the new budget and team cap beside the old, and the manager's own free
+  transfers, Remake and deadline. Until a stage's teams are known, it leaves them out.
+- Once a manager, a region and a split: closed on one device, it is closed on all.
+- Only for a manager with a team in that region before the stage began. Never for a visitor, and
+  never when limits fall.
+- It waits while another sheet is open or a change isn't saved.
 
 ## Words
 

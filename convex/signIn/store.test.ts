@@ -141,7 +141,7 @@ describe("logging in (spec/09, Signing in again)", () => {
     const { as, save } = await world();
     expect(await as().query(store.myTeam, LCK)).toBeNull();
     const { entry } = await save({ teamName: "TSM" });
-    expect(await as().query(store.myTeam, LCK)).toEqual({ entry, teamName: "TSM" });
+    expect(await as().query(store.myTeam, LCK)).toEqual({ entry, teamName: "TSM", raiseDue: false });
     expect(await as("sam").query(store.myTeam, LCK)).toBeNull();
     expect(await as().query(store.myTeam, { ...LCK, year: 1999 })).toBeNull();
   });

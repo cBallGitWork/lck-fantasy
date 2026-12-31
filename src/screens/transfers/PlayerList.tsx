@@ -1,18 +1,21 @@
 import type { ReactNode } from "react";
 import { firstClick, formatWon, NewsStrip, OutlinedKey, PlayerName, QuietMark, Warning } from "../../parts";
 import { PlayerFigures, PlayerTable, type ListFilters, type SquadSlot, type WeeksAhead } from "../../rift";
-import { factsOf, listRows } from "./list";
-import { inSlot, outOf, type Fixture, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
+import { factsOf, leaving, listRows } from "./list";
+import { slotHolding, type Fixture, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 import { Bank } from "./Money";
 import { REPLACING, WORDS } from "./words";
 
 /** The search field's id, so the page can lead to it. */
 export const SEARCH_ID = "transfers-search";
 
+/** The sold player over the list, his id, so the page can lead to his Put back. */
+export const LEAVING_ID = "transfers-leaving";
+
 /**
  * The player list, the right column (approved/transfers/, What binds 9 to 11 and 24): the shared table under `Replacing` or
  * `Players`. While someone is sold, him and his figures stand over it, so the two can be weighed, with his way back, and
- * what the next buy costs where it takes a hit. Your own are left out. A row opens his card under it.
+ * what the next buy costs where it takes a hit. Your own stand in their place, greyed, with `× Sell`. A row opens his card under it.
  */
 export function PlayerList({
   week,
@@ -38,6 +41,7 @@ export function PlayerList({
   onFilters,
   onShow,
   onBuy,
+  onSell,
 }: {
   /** `Week 4`: the head of the week's opponents. */
   week: string;
@@ -69,9 +73,11 @@ export function PlayerList({
   onFilters: (filters: ListFilters) => void;
   onShow: (player: ListPlayer) => void;
   onBuy: (player: ListPlayer) => void;
+  /** One of yours pressed out, from the slot he stands in. */
+  onSell: (slot: SquadSlot) => void;
 }) {
-  const slot = plan.replacing && inSlot(squad, plan, plan.replacing) === null ? plan.replacing : null;
-  const out = slot ? outOf(squad, slot) : undefined;
+  const out = leaving(squad, plan);
+  const holding = (p: ListPlayer) => slotHolding(squad, plan, p.id);
   return (
     <PlayerTable
       id="transfers-players"
@@ -86,8 +92,8 @@ export function PlayerList({
       }
       said={
         <>
-          {slot && out && (
-            <div className="transfers__leaving">
+          {out && (
+            <div className="transfers__leaving" id={LEAVING_ID}>
               <span className="transfers__leaving-who">
                 <span className="transfers__leaving-name">
                   <PlayerName team={out.team} id={out.id} name={out.name} />
@@ -96,7 +102,7 @@ export function PlayerList({
                 <b className="num">{formatWon(out.priceWon)}</b>
                 <PlayerFigures alone facts={factsOf(out)} series={fixtures} ahead={ahead} />
               </span>
-              <OutlinedKey quiet className="transfers__put-back" onClick={firstClick(() => onBack(slot))}>
+              <OutlinedKey quiet className="transfers__put-back" onClick={firstClick(() => onBack(out.slot))}>
                 <QuietMark mark="back" /> {WORDS.putBack}
               </OutlinedKey>
               {warned?.id === out.id && <Warning className="transfers__row-warned">{warned.text}</Warning>}
@@ -133,13 +139,21 @@ export function PlayerList({
       searchId={SEARCH_ID}
       addWord={WORDS.buy}
       onAdd={onBuy}
+      yours={{
+        has: (p) => holding(p) !== undefined,
+        word: WORDS.sell,
+        onRemove: (p) => {
+          const slot = holding(p);
+          if (slot) onSell(slot);
+        },
+      }}
       opener={(p, className, inside) => (
         <button type="button" className={`${className} key-bare`} aria-expanded={tapped === p.id} onClick={() => onShow(p)}>
           {inside}
         </button>
       )}
       warnings={(p) => ({ tried: warned?.id === p.id ? warned.text : undefined, known: refusedWhy(p) })}
-      dear={(p) => slot !== null && bank !== null && p.priceWon > bank}
+      dear={(p) => out !== undefined && bank !== null && p.priceWon > bank}
       shown={tapped}
       under={cardOf}
     />

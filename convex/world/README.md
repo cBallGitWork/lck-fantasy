@@ -10,6 +10,7 @@ The real world, for every region: competitions, seasons, stages, teams, players,
 - `simPrices.ts`: a sim split's first prices and line from the formula, on the split before and 2025 (spec/15, The replay).
 - `rosterPrices.ts`: a real season's first prices and line from the formula, on a rosters file and the two seasons before (spec/02, First prices); `scripts/first-prices.mjs` (`npm run prices:first`, or `-- lec` for the LEC) writes them into the region's season file.
 - `season.fixture.ts`: test-only: the 2027 season file on the made-up prices the screens and tests share (`src/fixtures/prices.json`), and `LCK`, how a call names it.
+- `stageTeams.ts`: a season file's list of a stage's teams checked before it is stored: the season's own, none twice.
 - `teams.ts`: a team code's stored row, and each stored team's code, through data/<region>/teams.json's Oracle's Elixir ids; `storeTeams`, a season's teams stored before any game; and a player's nationality, from the region's rosters.
 - `series.ts`: games grouped into series, and whether a series is final (spec/11, Final).
 - `streams.ts`: a competition's streams, admin data: the region's official broadcasts in each language and the approved co-streamers, on Twitch or YouTube, each live while a series of the region is (spec/12, Live; #1030). Its table is `streamTables.ts`.

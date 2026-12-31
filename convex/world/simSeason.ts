@@ -115,7 +115,7 @@ export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear:
     year: plan.year,
     splits: plan.splits,
     settings,
-    stages: plan.stages.map(({ name, split, teamCap, budget, unlimitedTransfers }) => ({ name, split, teamCap, budget, unlimitedTransfers })),
+    stages: plan.stages.map(({ name, split, teamCap, budget, unlimitedTransfers, teams }) => ({ name, split, teamCap, budget, unlimitedTransfers, ...(teams && { teams }) })),
     gameweeks,
     prices: priced.map(({ fromGameweek, picks }) => ({ fromGameweek, picks })),
     priceLines: priced.map(({ split, line, teamShares }) => ({ split, line, teamShares })),

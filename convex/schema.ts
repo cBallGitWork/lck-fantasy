@@ -22,7 +22,7 @@ import { weekPicks } from "./squads/weekPicksTable";
 import { news } from "./world/newsTables";
 import { streams } from "./world/streamTables";
 import { WEEKDAYS } from "../shared/zone";
-import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision, tierName } from "./world/seasonSettings";
+import { gameweekSettings, raisedStage, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision, tierName } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
@@ -95,6 +95,8 @@ export default defineSchema({
     settings: seasonSettings,
     /** Unset for a season with no stages yet, such as 2027's until its dates are out. */
     stages: v.optional(v.array(stage)),
+    /** The stage with raised limits next or on, kept as gameweeks turn final (convex/gameweeks/raisedStage.ts); unset when none is. */
+    raisedStage: v.optional(raisedStage),
     /** Made-up values, held until the real ones are known (spec/10). */
     madeUp: v.boolean(),
     /** Each split's price line, from its first prices; unset where prices were set by hand. */
@@ -183,6 +185,8 @@ export default defineSchema({
     firstGameweek: v.number(),
     /** In won: the budget less what the squad cost. Null for a season with no budget. */
     bank: v.union(v.number(), v.null()),
+    /** The last split whose raised limits it was told of, by number (spec/12, The playoffs pop-up); unset for none. */
+    raisedSeen: v.optional(v.number()),
   })
     .index("by_manager", ["manager", "season"])
     .index("by_season", ["season"])

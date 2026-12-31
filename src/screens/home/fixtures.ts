@@ -4,6 +4,7 @@
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { NEXT_SPLIT, SEASON_POINTS, SPLIT_OVER } from "../../fixtures/break";
+import { POPUP_STATES } from "../playoffs-popup/fixtures";
 import { FOLLOWED_WEEK3, MANAGERS, TOP_MANAGER } from "../../fixtures/managers";
 import { EVERYONE, weekPointsOf } from "../../fixtures/players";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
@@ -232,5 +233,8 @@ const HOME_NEW_TEAM: HomeIdleData = { ...HOME_IDLE, deadline: { ...HOME_IDLE.dea
 /** The same, with nine picked and not saved. */
 const HOME_WAITING: HomeIdleData = { ...HOME_NEW_TEAM, unsaved: true, lineup: HOME_IDLE.lineup.map((p) => ({ ...p, mark: undefined })), bench: HOME_IDLE.bench };
 
+/** The live Home under the playoffs pop-up, whichever of its states is open. */
+const UNDER_POPUP = Object.fromEntries(Object.keys(POPUP_STATES).map((state) => [state, HOME_LIVE]));
+
 /** Every state the pictures draw, by its dev name, with `new-team` and `waiting`. */
-export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, buff: HOME_BUFF, "buff-live": HOME_BUFF_LIVE, break: HOME_BREAK, "break-no-dates": HOME_BREAK_NO_DATES, "new-team": HOME_NEW_TEAM, waiting: HOME_WAITING };
+export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, buff: HOME_BUFF, "buff-live": HOME_BUFF_LIVE, break: HOME_BREAK, "break-no-dates": HOME_BREAK_NO_DATES, "new-team": HOME_NEW_TEAM, waiting: HOME_WAITING, ...UNDER_POPUP };

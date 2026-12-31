@@ -10,14 +10,21 @@ const MINS = RULES.minPerRole;
 const names = (plan: Plan, filters: Partial<ListFilters> = {}) => listRows(SQUAD, plan, PLAYERS, { ...NO_FILTERS, ...filters }).map((p) => p.name);
 
 describe("the list", () => {
-  test("everyone not in the squad, by points, none greyed", () => {
-    expect(names(PICTURE_PLAN).slice(0, 6)).toEqual(["Chovy", "Keria", "Oner", "ShowMaker", "Aiming", "Clozer"]);
-    expect(names(PICTURE_PLAN)).not.toContain("Kingen");
-    expect(names(EMPTY_PLAN)).toContain("Kingen");
+  test("everyone by points, your own in their place, the one just bought too (Craig, 31 Dec 2026)", () => {
+    expect(names(PICTURE_PLAN).slice(0, 6)).toEqual(["Chovy", "Faker", "Keria", "Ruler", "Zeus", "Oner"]);
+    for (const plan of [EMPTY_PLAN, PICTURE_PLAN]) expect(names(plan).sort()).toEqual(PLAYERS.map((p) => p.name).sort());
+  });
+
+  test("the sold player the list is replacing stands over it, so not in it too; another sold is in it, to be bought back", () => {
+    expect(names(removed("flex"))).not.toContain("Siwoo");
+    expect(names(removed("flex"))).toHaveLength(PLAYERS.length - 1);
+    const two = names(removed("flex", "mid"));
+    expect(two).not.toContain("Faker");
+    expect(two).toContain("Siwoo");
   });
 
   test("with no one sold, coaches can be browsed under the Coach chip (spec/12, The list's role chips)", () => {
-    const coaches = PLAYERS.filter((p) => p.role === "coach" && !SQUAD.some((s) => s.id === p.id)).map((p) => p.name);
+    const coaches = PLAYERS.filter((p) => p.role === "coach").map((p) => p.name);
     expect(coaches.length).toBeGreaterThan(0);
     expect(names(EMPTY_PLAN, { role: "coach" }).sort()).toEqual([...coaches].sort());
   });
@@ -42,9 +49,9 @@ describe("the list", () => {
   });
 
   test("a role chip, the search, the team filter and the sort each narrow or reorder it", () => {
-    expect(names(PICTURE_PLAN, { role: "sup" })).toEqual(["Keria", "Lehends", "Pollu"]);
+    expect(names(PICTURE_PLAN, { role: "sup" })).toEqual(["Keria", "Delight", "Lehends", "Pollu"]);
     expect(names(PICTURE_PLAN, { search: "cl" })).toEqual(["Clozer", "Clear"]);
     expect(names(PICTURE_PLAN, { team: "BRO" })).toEqual(["Clozer", "Pollu"]);
-    expect(names(PICTURE_PLAN, { sort: "price" }).slice(0, 2)).toEqual(["Chovy", "Oner"]);
+    expect(names(PICTURE_PLAN, { sort: "price" }).slice(0, 3)).toEqual(["Faker", "Chovy", "Ruler"]);
   });
 });

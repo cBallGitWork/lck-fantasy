@@ -54,6 +54,14 @@ export interface RowWarnings {
   known?: string;
 }
 
+/** Yours: the players already in the squad, their rows greyed with a `×` in the `+`'s place. */
+export interface ListYours<P> {
+  has: (player: P) => boolean;
+  /** `Sell`, `Remove`: the row's `×`, for a reader. */
+  word: string;
+  onRemove: (player: P) => void;
+}
+
 /** A list newly filtered starts at its first row. A desk's rows scroll in their own box, so nothing else moves; on a phone the
  *  page or the sheet scrolls, and a short list would be left behind the search and roles pinned over it. */
 function toFirstRow(table: HTMLElement) {
@@ -69,7 +77,8 @@ function toFirstRow(table: HTMLElement) {
  * The list a squad is picked from, Transfers' and the front door's (approved/transfers/, What binds 9 to 11 and 24;
  * approved/front-door/, 10 and 11): its title on the band; the search and Team; the role filter in words; then a table, a
  * ruled row a player, whose heads sort it. On a phone Sort is a menu beside Team, an icon stands over each role, and a row
- * is two lines. Under All roles the rows stand by role. No row is greyed: one who can't be picked says why on it.
+ * is two lines. Under All roles the rows stand by role. Yours stay in their place, greyed, with `×` to take them out, as
+ * FPL's (Craig, 31 Dec 2026); no other row is greyed: one who can't be picked says why on it.
  */
 export function PlayerTable<P>({
   id,
@@ -88,6 +97,7 @@ export function PlayerTable<P>({
   searchId,
   addWord,
   onAdd,
+  yours,
   opener,
   warnings,
   dear,
@@ -119,10 +129,12 @@ export function PlayerTable<P>({
   /** `Buy`, `Pick`: the row's `+`, for a reader. */
   addWord: string;
   onAdd: (player: P) => void;
+  yours: ListYours<P>;
   /** The key or link his row is, round what stands in it. */
   opener: (player: P, className: string, inside: ReactNode) => ReactNode;
+  /** Never asked of yours. */
   warnings: (player: P) => RowWarnings;
-  /** Whether he costs more than is left, so his price is a warning. */
+  /** Whether he costs more than is left, so his price is a warning; never asked of yours. */
   dear?: (player: P) => boolean;
   /** The tapped player, by his key: his row is framed and `under` is open below it. */
   shown?: string | null;
@@ -138,9 +150,10 @@ export function PlayerTable<P>({
   const row = (player: P) => {
     const facts = factsOf(player);
     const { key, id: pick = key, name, team, priceWon, news, nationality } = facts;
-    const { tried, known } = warnings(player);
+    const own = yours.has(player);
+    const { tried, known }: RowWarnings = own ? {} : warnings(player);
     return (
-      <li key={key} className={cx("player-table__row", shown === key && "player-table__row--shown")}>
+      <li key={key} className={cx("player-table__row", own && "player-table__row--yours", shown === key && "player-table__row--shown")}>
         {opener(
           player,
           "player-table__who",
@@ -151,11 +164,11 @@ export function PlayerTable<P>({
               <PlayerName team={team} id={pick} name={name} className="player-table__name" classes={{ bar: "player-table__bar" }} />
               {news && <NewsStrip news={news} className="player-table__news" />}
             </span>{" "}
-            <b className="player-table__price num">{dear?.(player) ? <Warning kind="figure">{formatWon(priceWon)}</Warning> : formatWon(priceWon)}</b>{" "}
+            <b className="player-table__price num">{!own && dear?.(player) ? <Warning kind="figure">{formatWon(priceWon)}</Warning> : formatWon(priceWon)}</b>{" "}
             <PlayerFigures facts={facts} series={series} ahead={ahead} />
           </>,
         )}
-        <QuietKey mark="plus" label={keyFor(addWord, name)} onClick={firstClick(() => onAdd(player))} />
+        <QuietKey mark={own ? "cross" : "plus"} label={keyFor(own ? yours.word : addWord, name)} onClick={firstClick(() => (own ? yours.onRemove : onAdd)(player))} />
         {tried !== undefined ? (
           <Warning className="player-table__warned">{tried}</Warning>
         ) : (

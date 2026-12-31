@@ -243,8 +243,9 @@ The numbers are the ones the pages' notes cite.
     series of Schedule's Week 4; a player's price, owned and season total are the same wherever
     he is shown.
 22. Green and red are a rise and a fall, and a win and a loss on the square of rule 25, and nothing else. Add, remove, sell and the bank are ink: an
-    ink `+` or `×` on the quiet key. In a list of players to pick no row is greyed or lowered: a pick
-    Flol refuses says why as a warning on that player's row (spec/12, Craig, 26 Dec 2026).
+    ink `+` or `×` on the quiet key. In a list of players to pick only your own are
+    lowered, each with `×` (spec/12, Craig, 31 Dec 2026): a pick Flol refuses says why as a warning on
+    that player's row (Craig, 26 Dec 2026).
 23. A frame means tapped and nothing else is framed: not a counted game, not a locked choice, not an
     add key.
 24. In the LEC, white is the ground of a rise or fall chip and of a swap waiting on Transfers; small tiles, squares and
@@ -280,6 +281,10 @@ in this look's parts when it is built.
   moves.
 - **Modal** (a card, a sheet): a dimmed page behind, a close key top right, Esc closes, focus stays
   inside. On a phone a whole-screen sheet pins its top row (name, Close).
+- **Poster** (news that opens by itself, such as [the playoffs pop-up](approved/playoffs-popup/)): a
+  modal 1,040 wide in the middle of the window, a heavy ink edge all round, its title in the largest
+  display size on the region's backdrop; the whole screen on a phone. It waits for an open sheet or a
+  change not saved.
 
 ## Words
 

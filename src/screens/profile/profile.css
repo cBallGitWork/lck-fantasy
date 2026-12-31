@@ -150,12 +150,6 @@
   font-size: var(--size-head);
 }
 
-/* Under the head: a heavy rule from edge to edge, the tabs, then the open tab. */
-.profile__body {
-  margin: 0 calc(var(--s-7) * -1);
-  padding: 0 var(--s-7);
-  border-top: var(--m-rule-bold) solid var(--ink);
-}
 /* The tabs' row: the Tabs part's display capitals fill it, and take their size from it. */
 .profile__tabs {
   height: var(--m-profile-tabs);
@@ -360,10 +354,6 @@
   .profile__follow {
     order: 5;
   }
-  .profile__body {
-    margin: 0 calc(var(--s-6) * -1);
-    padding: 0 var(--s-6);
-  }
 }
 
 /* A narrow window, as 200% zoom: a slot and a bench player are each a row; the columns stack. */
@@ -441,10 +431,6 @@
   }
   .profile__follow {
     display: none;
-  }
-  .profile__body {
-    margin: 0 calc(var(--s-4) * -1);
-    padding: 0 var(--s-4);
   }
   .profile__tabs {
     height: var(--m-profile-tabs-phone);

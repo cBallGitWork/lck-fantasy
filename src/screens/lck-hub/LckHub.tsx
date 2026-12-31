@@ -89,7 +89,7 @@ export function LckHub({
           </div>
           {data.deadline && <Countdown deadline={data.deadline} next={data.nextDeadline} now={now} />}
         </header>
-        <div className="lck-hub__work">
+        <div className="page-frame__body page-frame__body--flush lck-hub__work">
           <div className="lck-hub__main">
             <div className="lck-hub__bar">
               <div className="lck-hub__tabs">

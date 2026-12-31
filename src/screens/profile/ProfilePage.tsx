@@ -69,7 +69,7 @@ export function ProfilePage({
   return (
     <PageFrame screen="profile" account={account}>
       <ProfileHead manager={data.manager} week={onPoints} follow={follow} onFollow={pressFollow} onWeek={openWeek} hasPrev={week !== undefined && hasWeek(week.week - 1)} hasNext={week !== undefined && hasWeek(week.week + 1)} />
-      <div className="profile__body">
+      <div className="page-frame__body page-frame__body--flush">
         <div className="profile__tabs">
           <Tabs display id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
         </div>

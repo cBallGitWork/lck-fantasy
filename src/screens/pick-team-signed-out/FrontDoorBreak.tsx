@@ -37,7 +37,7 @@ export function FrontDoorBreak({ over, next, favouriteTeams, initialFavourite = 
   return (
     <PageFrame screen="pick-team-signed-out" account={null} onLogIn={logIn.open}>
       <DeadlineHead wide title={splitOver(over)} {...(next ? { label: BREAK_WORDS.pickingOpens, local: next.opens } : { label: REGION.season })} countdown={next?.countdown ?? ""} />
-      <div className="pick-team-signed-out__work">
+      <div className="page-frame__body pick-team-signed-out__work">
         <div className="pick-team-signed-out__stage">
           <YourTeam teams={favouriteTeams} chosen={chosen} onChoose={choose} />
           {next && (

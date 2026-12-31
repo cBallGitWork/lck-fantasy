@@ -52,19 +52,9 @@
   grid-template-columns: minmax(0, 1fr) var(--m-live-side);
   column-gap: var(--s-5);
   align-items: stretch;
-  margin: 0 calc(-1 * var(--s-7));
-  padding: var(--s-5) var(--s-7) 0;
-  border-top: var(--m-rule-bold) solid var(--ink);
 }
 .live__stage {
   min-width: 0;
-}
-/* A window narrower than the top bar's one row: the heavy rule still runs the page's width, 32 each side. */
-@media (max-width: 1240px) {
-  .live__work {
-    margin: 0 calc(-1 * var(--s-6));
-    padding: var(--s-5) var(--s-6) 0;
-  }
 }
 /* A narrow window, as 200% zoom, and the phone (What binds 13): one column in the phone's order. The head's two
    sides part: the name and the series, the stream, the picker, your week, your players. */

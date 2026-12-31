@@ -374,7 +374,7 @@ export function FrontDoor(props: FrontDoorProps) {
   return (
     <PageFrame wide screen="pick-team-signed-out" account={newTeam?.account ?? null} {...(!newTeam && { onLogIn: () => setStep("logIn") })}>
       <Head week={`${props.competition} ${props.week}`} deadline={props.deadline} />
-      <div className="pick-team-signed-out__work">
+      <div className="page-frame__body pick-team-signed-out__work">
         <div className="pick-team-signed-out__stage">
           {count === 0 && !newTeam && <YourTeam teams={props.favouriteTeams} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => answer({ favouriteTeam })} />}
           <div className="pick-team-signed-out__money">

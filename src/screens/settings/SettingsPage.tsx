@@ -96,7 +96,7 @@ function AccountOnlyPage(props: SettingsProps) {
       <header className="settings__head">
         <h1 className="settings__title">{WORDS.title}</h1>
       </header>
-      <div className="settings__work">
+      <div className="page-frame__body page-frame__body--flush">
         <AccountTab {...props} />
       </div>
     </PageFrame>
@@ -120,7 +120,7 @@ function TabbedPage(props: SettingsProps) {
       <header className="settings__head">
         <h1 className="settings__title">{WORDS.title}</h1>
       </header>
-      <div className="settings__work">
+      <div className="page-frame__body page-frame__body--flush">
         <div className="settings__tabs">
           <Tabs id={tabsId} label={WORDS.tabs} tabs={TABS} nameOf={tabLabel} chosen={tab} onChoose={onTab} display />
         </div>

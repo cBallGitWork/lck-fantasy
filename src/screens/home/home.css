@@ -395,15 +395,7 @@
 .home__columns--break {
   position: relative;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0 calc(var(--s-7) * -1);
-  padding: var(--s-5) var(--s-7) 0;
-  border-top: var(--m-rule-bold) solid var(--ink);
-}
-@media (max-width: 1240px) {
-  .home__columns--break {
-    margin: 0 calc(var(--s-6) * -1);
-    padding: var(--s-5) var(--s-6) 0;
-  }
+  margin-top: 0;
 }
 /* A block is a panel on a band. */
 .home__block {

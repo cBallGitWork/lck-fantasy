@@ -80,9 +80,6 @@
   grid-template-columns: minmax(0, 1fr) var(--m-schedule-news);
   column-gap: var(--s-8);
   align-items: start;
-  margin: 0 calc(var(--s-7) * -1);
-  padding: 0 var(--s-7);
-  border-top: var(--m-rule-bold) solid var(--ink);
 }
 .lck-hub__main,
 .lck-hub__news {
@@ -401,8 +398,6 @@
 @media (max-width: 1240px) {
   .lck-hub__work {
     display: block;
-    margin: 0 calc(var(--s-6) * -1);
-    padding: 0 var(--s-6);
   }
   .lck-hub__news {
     margin-top: var(--s-6);
@@ -498,10 +493,6 @@
   }
   .lck-hub__count--long small {
     font-size: var(--size-lead);
-  }
-  .lck-hub__work {
-    margin: 0 calc(var(--s-4) * -1);
-    padding: 0 var(--s-4);
   }
   /* Standings: with the phone's fewer columns the figures close up, and the last five take what theirs need. */
   .lck-hub__standings table {

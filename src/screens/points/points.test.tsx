@@ -72,7 +72,7 @@ test("the page shows no hangul, no manager's own name, no Rift, no side column a
 test("Overall is in Leagues, over your other leagues, with its tier's crest, the only one on the page, and not in the head", () => {
   const out = html(PICTURE);
   expect(out.match(/class="tier-crest /g)).toHaveLength(1);
-  expect(out.split('class="points__work"')[0]).not.toContain("overall-line");
+  expect(out.split(' points__work"')[0]).not.toContain("overall-line");
   expectInOrder(plain(out.split("points__leagues")[1]!), ["Leagues", "Overall", "United Kingdom"]);
   // Each league's row is Points' own, 58 high, as nothing here stretches a row (What binds 10).
   expect(out.match(/class="list-row points__league"/g)).toHaveLength(POINTS_FIXTURE.leagues.length);
@@ -84,7 +84,7 @@ test("the Captain's row alone is framed before any tap, and nobody is lowered; a
   expect(out.match(/squad-table__row--shown/g)).toHaveLength(1);
   // Shown on a desk, but his row is closed until a tap: a screen reader hears that it isn't open, and no row reads as pressed.
   expect(out).toMatch(/squad-table__row--shown"><button[^>]*aria-expanded="false"[^>]*>(?:(?!<\/li>).)*Faker/);
-  expect(out.split('class="points__work"')[1]).not.toContain("aria-pressed");
+  expect(out.split(' points__work"')[1]).not.toContain("aria-pressed");
   expect(out).not.toMatch(/squad-table__row--(lowered|swap)/);
   const zeus = html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Zeus" />);
   expect(zeus.match(/squad-table__row--shown/g)).toHaveLength(1);

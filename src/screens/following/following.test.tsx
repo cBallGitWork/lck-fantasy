@@ -53,7 +53,7 @@ describe("the page (approved/following/1440.png)", () => {
     expect(out).not.toContain("KST");
     expectInOrder(after(out, "Not final"), [
       "GEN 2–1 HLE",
-      "Ended Sat 10:20am",
+      "Ended Sat 16 Jan 10:20am",
       "Chovy Was Right There",
       "20 pts",
       "GEN Kiin 5",
@@ -61,7 +61,7 @@ describe("the page (approved/following/1440.png)", () => {
       "GEN Chovy 8",
       "Cheer / Jeer ›",
       "NS 0–2 KRX",
-      "Ended Fri 1:00pm",
+      "Ended Fri 15 Jan 1:00pm",
       "Deft Tomorrow",
       "9 pts",
       "KRX Rich 4",
@@ -75,7 +75,7 @@ describe("the page (approved/following/1440.png)", () => {
       "T1 Faker C 18 (12 × 1.5)",
       "T1 Keria 5",
       "Cheer sent",
-      "Deadline 13 Jan 7:45am",
+      "Deadline Wed 13 Jan 7:45am",
       "5 transfers",
       "Double Captain",
       "−18 pts hit",
@@ -94,7 +94,7 @@ describe("the page (approved/following/1440.png)", () => {
       "Cheer sent",
       "Week 2",
       "GEN 2–0 BRO",
-      "Ended Sun 12:30pm",
+      "Ended Sun 10 Jan 12:30pm",
       "Deft Tomorrow",
       "21 pts",
       "GEN Ruler C 21 (14 × 1.5)",
@@ -124,12 +124,12 @@ describe("the page (approved/following/1440.png)", () => {
   });
 
   test("a week's deadline is the Deadline part, a date and a time, said once", () => {
-    expectDeadlinePart(markup, "13 Jan 7:45am");
+    expectDeadlinePart(markup, "Wed 13 Jan 7:45am");
     expect(out.match(/Deadline/g)).toHaveLength(1);
   });
 
   test("a series' end time is words, in sans, as the picture's (plate.md, Type)", () => {
-    expect(markup).toContain('Ended <span class="time">Sat 10:20am</span>');
+    expect(markup).toContain('Ended <span class="time">Sat 16 Jan 10:20am</span>');
   });
 
   test("a series leads with crest, code, score, crest, code", () => {

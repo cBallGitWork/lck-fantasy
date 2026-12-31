@@ -81,10 +81,10 @@ describe("the page", () => {
 
   test("who each player plays shows by day, the same in his row and in the list, a dash where his team has none", async () => {
     const out = await page();
-    expect(out).toMatch(/T1 Faker\w{3} v KT · \w{3} v HLE₩[\d.]+m\d+ pts/);
+    expect(out).toMatch(/T1 Faker\d\d\/\d\d v KT · \d\d\/\d\d v HLE₩[\d.]+m\d+ pts/);
     expect(out).toMatch(/DK Siwoo—₩[\d.]+m(\d+|—) pts/);
     const list = out.slice(out.indexOf("SortPoints"));
-    expect(list).toMatch(/NS Kingen ₩6\.5m — — \w{3} v BFX/);
+    expect(list).toMatch(/NS Kingen ₩6\.5m — — \d\d\/\d\d v BFX/);
     expect(list).toMatch(/DK ShowMaker ₩20\.0m — — —/);
   });
 
@@ -130,11 +130,11 @@ describe("the server's week as the page's", () => {
 
   test("each team's opponents in the order played, on the manager's own days; none for a side not known yet", () => {
     expect(data.fixtures).toEqual({
-      KT: [{ opponent: "T1", day: "Wed" }],
-      T1: [{ opponent: "KT", day: "Wed" }, { opponent: "HLE", day: "Sat" }],
-      NS: [{ opponent: "BFX", day: "Thu" }],
-      BFX: [{ opponent: "NS", day: "Thu" }],
-      HLE: [{ opponent: "T1", day: "Sat" }],
+      KT: [{ opponent: "T1", day: "Wed 20 Jan" }],
+      T1: [{ opponent: "KT", day: "Wed 20 Jan" }, { opponent: "HLE", day: "Sat 23 Jan" }],
+      NS: [{ opponent: "BFX", day: "Thu 21 Jan" }],
+      BFX: [{ opponent: "NS", day: "Thu 21 Jan" }],
+      HLE: [{ opponent: "T1", day: "Sat 23 Jan" }],
     });
   });
 
@@ -154,7 +154,7 @@ describe("the server's week as the page's", () => {
     ];
     // Two free: the first confirm's one, and one of the second's two.
     const paid = read(withTransfers({ freeLeft: 0, hits: 1, hit: 6, confirms }));
-    expect(paid.confirms.map((c) => [c.id, c.local, c.hit])).toEqual([["1", "Mon 6:02pm", 0], ["2", "Tue 9:10pm", 6]]);
+    expect(paid.confirms.map((c) => [c.id, c.local, c.hit])).toEqual([["1", "Mon 18 Jan 6:02pm", 0], ["2", "Tue 19 Jan 9:10pm", 6]]);
     expect(paid.confirms[1]!.moves).toEqual([
       { out: { id: "faker", name: "Faker", team: "T1" }, in: { id: "showmaker", name: "ShowMaker", team: "DK" } },
       { out: { id: "bdd", name: "Bidi", team: "KT" }, in: { id: "faker", name: "Faker", team: "T1" } },
@@ -195,7 +195,7 @@ describe("when Confirm is off", () => {
   test("between the splits it says when they open (spec/03)", () => {
     const opensAt = Date.UTC(2027, 6, 7, 7, 45);
     const anew = { startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) };
-    expect(block(anew, opensAt - MS_PER_HOUR)).toBe("Transfers open 7 Jul 8:45am");
+    expect(block(anew, opensAt - MS_PER_HOUR)).toBe("Transfers open Wed 7 Jul 8:45am");
     // Until then only, by the page's clock, though the server's answer read before still says shut (#1212).
     expect(block(anew, opensAt)).toBe("");
   });
@@ -300,8 +300,8 @@ test("each refusal says what didn't happen and why; one with no words is logged 
     savedOrRefused<Refusal>(async () => Promise.reject(new ConvexError({ ...refusal })), (rule) => refusedLine(rule, did, ZONE), FAILED[did]);
   expect(await refuse({ rule: "overBudget", bank: -1 })).toEqual({ refused: "Not confirmed. You're over budget." });
   expect(await refuse({ rule: "nothingToUndo" }, "undo")).toEqual({ refused: "Not undone. Your transfers have changed." });
-  expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open 7 Jul 8:45am." });
-  expect(await refuse({ rule: "tooManyWrites", kind: "transfers", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not confirmed. Too many tries. Try again Thu 9:00am." });
+  expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open Wed 7 Jul 8:45am." });
+  expect(await refuse({ rule: "tooManyWrites", kind: "transfers", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not confirmed. Too many tries. Try again Thu 21 Jan 9:00am." });
   expect(await refuse({ rule: "transfers", problems: [{ rule: "overTeamCap", teamId: "T1", cap: 2, actual: 3 }] })).toEqual({ refused: "Not confirmed. Max 2 from T1." });
   expect(await refuse({ rule: "buff", problems: [{ rule: "alreadyUnlimited" }] }, "play")).toEqual({ refused: "Not played. You can't play that buff this week." });
   const logged = vi.spyOn(console, "error").mockImplementation(() => {});

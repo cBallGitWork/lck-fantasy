@@ -13,7 +13,7 @@ test("a phone's tile names no role but the Flex's and the Coach's, as icons; the
   expect(markup).not.toContain('class="week-rift__role"');
   const out = text(view(PICK_TEAM_STATES.pick));
   expect(out).toContain("Flex · Top");
-  expect(out).toMatch(/Not starting Wed/);
+  expect(out).toMatch(/Not starting Wed 20 Jan/);
   expect(out).toContain("T1 Fakerv KT, GEN");
 });
 
@@ -26,5 +26,5 @@ test("List view on a phone: the nine are the lineup's own slots, his news once a
   // Faker tapped: he alone is framed, Bdd carries the swap mark, the other seven are lowered.
   expect(["tapped", "swap", "lowered"].map((state) => markup.match(new RegExp(`starter-slot--${state}`, "g"))?.length)).toEqual([1, 1, 7]);
   expect(markup).toMatch(/starter-slot--bench starter-slot--swap(?:(?!class="starter-slot ).)*Bdd(?:(?!class="starter-slot ).)*aria-label="Can swap"/);
-  expectInOrder(text(view(PICK_TEAM_STATES.slots)), ["Top", "HLE Zeus", "Wed v DK", "Sat v NS", "₩14.0m", "Mid", "T1 Faker", "Flex · Top", "Not starting Wed", "DK Siwoo", "Bench", "1 · Mid", "KT Bdd", "2 · Jungle", "KT Cuzz"]);
+  expectInOrder(text(view(PICK_TEAM_STATES.slots)), ["Top", "HLE Zeus", "20/01 v DK", "23/01 v NS", "₩14.0m", "Mid", "T1 Faker", "Flex · Top", "Not starting 20/01", "DK Siwoo", "Bench", "1 · Mid", "KT Bdd", "2 · Jungle", "KT Cuzz"]);
 });

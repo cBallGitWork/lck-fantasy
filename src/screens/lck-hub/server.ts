@@ -9,7 +9,7 @@ import { recordOf } from "../../../shared/record";
 import { pageScore } from "../../../shared/sameSeries";
 import { academyOf } from "../../fixtures/competition";
 import type { Doubt, HomeIdleData } from "../home/types";
-import { deadlineIn, momentIn, weekOfSeason } from "../../parts";
+import { momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame, lengthOf } from "../../server/liveWeek";
 import { pageId, splitName } from "../../server/week";
@@ -37,15 +37,15 @@ export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "list
   return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
 }
 
-/** An instant's day and its date apart, in `zone`: `Wed`, `20 Jan`. */
-function dateIn(instant: number, zone: string): { day: string; date: string } {
-  const [day, ...date] = momentIn(instant, zone, { date: true, time: false }).split(" ");
-  return { day: day!, date: date.join(" ") };
-}
+/** An instant's day, in `zone`: `Wed 20 Jan`. */
+const dayIn = (instant: number, zone: string) => momentIn(instant, zone, { time: false });
+
+/** A day's date alone, as a week's span has it: `20 Jan`. */
+const dateOf = (day: string) => day.slice(day.indexOf(" ") + 1);
 
 const shown = ({ id, startsAt, teams: [home, away], score }: Row, zone: string): HubSeries => ({
   id,
-  ...dateIn(startsAt, zone),
+  day: dayIn(startsAt, zone),
   local: momentIn(startsAt, zone, { day: false }),
   home,
   away,
@@ -61,7 +61,7 @@ export function datesOf(first: string, last: string): string {
 
 /** A week, with those of its series one tab shows; its length only where all of its known ones agree. */
 function weekOf(gameweek: number, all: readonly Row[], zone: string, on: (row: Row) => boolean): HubWeek {
-  const days = all.map((row) => shown(row, zone).date);
+  const days = all.map((row) => dateOf(dayIn(row.startsAt, zone)));
   const lengths = new Set(all.flatMap(({ bestOf }) => bestOf ?? []));
   return {
     week: gameweek,
@@ -108,7 +108,7 @@ function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row
     results,
     thisWeek: 0,
     openResults: Math.max(0, results.length - 1),
-    ...(startsAt > now && { starts: dateIn(startsAt, zone).date }),
+    ...(startsAt > now && { starts: dayIn(startsAt, zone) }),
     groups: rows.length === 0 ? [] : [{ name, rows: standingsOf(rows) }],
     records: recordsOf(splitRows),
   };
@@ -162,11 +162,11 @@ export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone:
   const toCome = rows.filter((row) => row.gameweek === lineup?.lineupWeek && row.score === null);
   const yours = lineup && yoursOf(read.stages, lineup, doubtsIn(lineup.lineupWeek, toCome));
   const splitRowsOf = ({ split }: ScheduleStage) => rows.filter((row) => read.stages.some((one) => one.split === split && one.gameweeks.includes(row.gameweek)));
-  const deadlineOf = (at: number, from = now) => ({ local: deadlineIn(at, zone, from), at: new Date(at).toISOString() });
+  const deadlineOf = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
   return {
     title: `${splitName(read.split)} ${REGION_SEASON.year}`,
     deadline: read.deadline === null ? null : { ...deadlineOf(read.deadline), countdown: "" },
-    nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline, read.deadline ?? now),
+    nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline),
     openStage: Math.max(0, read.stages.findIndex(({ gameweeks }) => gameweeks.includes(read.gameweek))),
     stages: read.stages.map((stage) => stageOf(stage, rows, splitRowsOf(stage), now, zone)),
     teams: rosters.map((roster) => rosterOf(roster, held)),

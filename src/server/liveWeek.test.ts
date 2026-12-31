@@ -238,10 +238,10 @@ describe("the sim's replay (spec/15, The replay)", () => {
 
 test("each team's series in the order played, on the reader's own days; none for a side not known yet", () => {
   expect(teamSeries(SCHEDULE, "Europe/London")).toEqual({
-    KT: [{ opponent: "T1", day: "Wed" }],
-    T1: [{ opponent: "KT", day: "Wed" }, { opponent: "HLE", day: "Sat" }],
-    NS: [{ opponent: "BFX", day: "Thu" }],
-    BFX: [{ opponent: "NS", day: "Thu" }],
-    HLE: [{ opponent: "T1", day: "Sat" }],
+    KT: [{ opponent: "T1", day: "Wed 20 Jan" }],
+    T1: [{ opponent: "KT", day: "Wed 20 Jan" }, { opponent: "HLE", day: "Sat 23 Jan" }],
+    NS: [{ opponent: "BFX", day: "Thu 21 Jan" }],
+    BFX: [{ opponent: "NS", day: "Thu 21 Jan" }],
+    HLE: [{ opponent: "T1", day: "Sat 23 Jan" }],
   });
 });

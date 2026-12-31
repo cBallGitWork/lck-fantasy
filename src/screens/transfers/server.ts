@@ -61,7 +61,7 @@ const FLOL_FIX = "flol";
 /** Why the week's transfers are shut, if they are, until they open by the page's clock: next week loading, or the break before a split (spec/03). Once a split's have opened, a new team is picked on Pick your squad first. */
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {
   if (opensAt === null) return undefined;
-  return { until: opensAt, why: startsAnew ? opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) : WORDS.loading };
+  return { until: opensAt, why: startsAnew ? opensOn(momentIn(opensAt, zone)) : WORDS.loading };
 }
 
 /**
@@ -121,7 +121,7 @@ export function refusedLine(refusal: Refusal, did: Asking, zone: string): string
   const overCap = refusal.rule === "transfers" ? refusal.problems.find((problem) => problem.rule === "overTeamCap") : undefined;
   if (overCap) return said(`${teamFull(overCap.cap, overCap.teamId)}.`);
   if (refusal.rule === "tooManyWrites") return said(triesTill(momentIn(refusal.retryAt, zone)));
-  if (refusal.rule === "transfersLocked") return said(`${opensOn(momentIn(refusal.opensAt, zone, { date: true, dayName: false }))}.`);
+  if (refusal.rule === "transfersLocked") return said(`${opensOn(momentIn(refusal.opensAt, zone))}.`);
   const lines = Object.fromEntries(Object.entries(REFUSED_WHY).map(([rule, why]) => [rule, said(why)]));
   return refusalLine(refusal, lines, FAILED[did]);
 }

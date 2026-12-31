@@ -111,13 +111,13 @@ export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> & WithPanel = {
   next: {
     home: NEXT_SERIES.home,
     away: NEXT_SERIES.away,
-    day: "Sunday",
+    day: "Sunday 17 Jan",
     stage: STAGE,
     bestOf: BEST_OF,
     local: NEXT_SERIES.local,
     countdown: { days: 0, hours: 1, minutes: 20 },
   },
-  last: { ...bug(LAST_SERIES), day: "Saturday", final: true, bestOf: BEST_OF, stage: STAGE },
+  last: { ...bug(LAST_SERIES), day: "Saturday 16 Jan", final: true, bestOf: BEST_OF, stage: STAGE },
   panel: {
     week: { week: POINTS_WEEK.week, total: MY_WEEK3.finalTotal, average: WEEK3_FINAL.average, highest: { points: WEEK3_FINAL.highest, by: TOP_MANAGER }, notFinal: false },
     series: { home: LAST_SERIES.home, away: LAST_SERIES.away },

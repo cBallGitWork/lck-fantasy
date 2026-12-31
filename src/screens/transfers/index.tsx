@@ -54,7 +54,7 @@ const JUST_NOW = "just-now";
 const DONE_WEEK: Week = {
   squad: DONE.squad,
   rules: DONE.rules,
-  confirms: [{ id: JUST_NOW, at: "2027-01-19T21:20:00Z", local: "Tue 9:20pm", moves: DONE.moves, hit: DONE.hit }, ...PICTURE_WEEK.confirms],
+  confirms: [{ id: JUST_NOW, at: "2027-01-19T21:20:00Z", local: "Tue 19 Jan 9:20pm", moves: DONE.moves, hit: DONE.hit }, ...PICTURE_WEEK.confirms],
 };
 
 type MadeUpBuff = Omit<TransferBuff, "state">;

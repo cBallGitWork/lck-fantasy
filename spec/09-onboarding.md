@@ -70,7 +70,7 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
 - Country is filled in from where the visitor is; the favourite team is the one picked at the front
   door, changeable (Craig, 9 Dec 2026). Both can
   change until the manager's first gameweek starts, then are fixed (Craig, 15 Nov 2026). The
-  sheet says when: "Both lock when your first gameweek starts: Wed 7:45am."
+  sheet says when: "Both lock when your first gameweek starts: Wed 20 Jan 7:45am."
 - Where the visitor is comes from the browser's time zone, not its language (Craig, 9 Dec 2026).
   Example: a Korean speaker in London gets United Kingdom.
 - One tick: "I'm 16 or over and accept the Terms and Privacy", unticked. Save team stays off

@@ -212,8 +212,8 @@ The numbers are the ones the pages' notes cite.
 7. A shirt on a tile of its own colour has a pale edge.
 8. A league rank is a plain number in every list and table (2; 1,402; 48,211), as spec/12 (Craig, 17
    Nov 2026). An ordinal is only for a rank said on its own (a head figure, 16 pts to 1st, a player's
-   2nd among 10 mids). A time is a day and a time (Wed 7:45am); a dated line, and a deadline a week
-   or more off, is a date and a time, no day (14 Apr 7:45am). No time zone is shown.
+   2nd among 10 mids). A day always shows with its date, then the time (Wed 27 Jan 7:45am); a
+   player's row, for space, has the date alone in figures (27/01) (Craig, 31 Dec 2026). No time zone is shown.
 9. Square corners, thin rules, no card round every section. Sections end level across columns; no dead
    stretch under a column.
 10. The page fits its job in the first screen: at 1440 the thing you act on is above 900px; on a phone
@@ -385,7 +385,7 @@ Craig's calls on this look, 23 Dec 2026, each in the sections above:
 5. A rise is green and a fall is red, in both regions.
 6. No line saying what Flol is. No sponsors or ads.
 7. The region's badge sits in the switcher, not large on Home.
-8. No name set vertically. A dated line carries no day.
+8. No name set vertically. (That a dated line carries no day was replaced on 31 Dec 2026: rule 8 above.)
 
 Settled by his approval of the pictures, 24 Dec 2026 ("All pages are right"):
 

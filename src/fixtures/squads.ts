@@ -125,7 +125,7 @@ export const PICK_TEAM_SQUAD: PickTeamPick[] = ([
   { slot: "mid", name: "Faker", team: "T1", role: "mid", mark: "C" },
   { slot: "bot", name: "Ruler", team: "GEN", role: "bot" },
   { slot: "sup", name: "Delight", team: "HLE", role: "sup" },
-  { slot: "flex", name: "Siwoo", team: "DK", role: "top", news: "Not starting Wed" },
+  { slot: "flex", name: "Siwoo", team: "DK", role: "top", news: "Not starting Wed 20 Jan" },
   { slot: "coach", name: "kkOma", team: "T1", role: "coach" },
   { slot: "bench1", name: "Bdd", team: "KT", role: "mid" },
   { slot: "bench2", name: "Cuzz", team: "KT", role: "jng" },

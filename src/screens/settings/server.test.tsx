@@ -221,8 +221,8 @@ describe("the server's settings as the page's, and back", () => {
 describe("Save", () => {
   test("the write limit says when to try again, in the manager's zone (#650)", () => {
     const retryAt = Date.parse(DEADLINE_AT);
-    expect(refusedLine({ rule: "tooManyWrites", kind: "saves", retryAt }, "Europe/London")).toBe("Not saved. Too many saves. Try again Wed 7:45am.");
-    expect(refusedLine({ rule: "tooManyWrites", kind: "saves", retryAt: retryAt + MS_PER_HOUR }, "Asia/Seoul")).toBe("Not saved. Too many saves. Try again Wed 5:45pm.");
+    expect(refusedLine({ rule: "tooManyWrites", kind: "saves", retryAt }, "Europe/London")).toBe("Not saved. Too many saves. Try again Wed 20 Jan 7:45am.");
+    expect(refusedLine({ rule: "tooManyWrites", kind: "saves", retryAt: retryAt + MS_PER_HOUR }, "Asia/Seoul")).toBe("Not saved. Too many saves. Try again Wed 20 Jan 5:45pm.");
   });
 
   test("each refusal says why; one the page has no words for is logged and said as a failure", () => {
@@ -293,6 +293,6 @@ test("a refusal shows over the save bar, as Pick Team's (spec/12)", async () => 
     account: { email: "a@b.c", provider: "Google" as const }, locked: false, countryLocked: false, nameMax: 20, deadlineAt: DEADLINE_AT, reminderHours: 24, emailsSent: false,
     browserZone: BROWSER_ZONE, zones: knownZones(), countries: [], onSignOut: noop, onDownload: noop, onDelete: noop, region: "LCK",
   };
-  expectInOrder(plain(html(<SettingsPage {...props} refused="Not saved. Too many saves. Try again Wed 7:45am." />)), ["Not saved. Too many saves. Try again Wed 7:45am.", "1 change: team name", "Save"]);
+  expectInOrder(plain(html(<SettingsPage {...props} refused="Not saved. Too many saves. Try again Wed 20 Jan 7:45am." />)), ["Not saved. Too many saves. Try again Wed 20 Jan 7:45am.", "1 change: team name", "Save"]);
   expect(plain(html(<SettingsPage {...props} />))).not.toContain("Not saved");
 });

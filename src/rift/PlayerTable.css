@@ -377,12 +377,12 @@
     margin-top: var(--s-3);
     border-top: var(--m-rule) solid var(--rule);
   }
-  /* A row is two lines: the player and his price over his points, owned and the week's opponents. */
+  /* A row is three lines: the player and his price, his points and owned, then the week's opponents. */
   .player-table__row {
     grid-template-columns: minmax(0, 1fr) var(--m-target-phone);
     column-gap: var(--s-3);
   }
-  /* The narrowest phone closes the gaps, so a long name and both opponents keep their line. */
+  /* The narrowest phone closes the gaps, so a long name keeps its line. */
   .player-table__who {
     grid-template-columns: minmax(0, 1fr) auto;
     min-height: var(--m-player-row-phone);
@@ -398,6 +398,8 @@
   }
   .player-table__figures > .player-table__against {
     display: block;
+    /* A line of its own: two days with their dates don't fit beside his points and owned. */
+    grid-column: 1 / -1;
     padding-left: 0;
     font-size: inherit;
   }
@@ -418,6 +420,7 @@
     font-size: var(--size-sub);
     font-weight: var(--w-semi);
     line-height: var(--lh-tight);
+    row-gap: var(--s-1);
     padding-left: clamp(0rem, calc((100vw - var(--m-phone-narrow)) * 999), var(--s-3));
   }
   .player-table--tooled > .player-table__tools {

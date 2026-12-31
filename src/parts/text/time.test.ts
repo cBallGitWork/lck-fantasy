@@ -1,37 +1,38 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, deadlineIn, FALLBACK_ZONE, momentIn, shownZone } from "./time";
+import { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, dayInRow, FALLBACK_ZONE, momentIn, shownZone } from "./time";
 
 const LONDON = "Europe/London";
 
 describe("a moment reads am/pm, lower case, no space, no leading zero (Craig, 19 Nov 2026)", () => {
   test("morning, afternoon, noon and midnight", () => {
-    expect(momentIn("2027-01-20T07:45:00Z", LONDON)).toBe("Wed 7:45am");
-    expect(momentIn("2027-01-20T22:30:00Z", LONDON)).toBe("Wed 10:30pm");
-    expect(momentIn("2027-01-20T12:00:00Z", LONDON)).toBe("Wed 12:00pm");
-    expect(momentIn("2027-01-20T00:00:00Z", LONDON)).toBe("Wed 12:00am");
+    expect(momentIn("2027-01-20T07:45:00Z", LONDON)).toBe("Wed 20 Jan 7:45am");
+    expect(momentIn("2027-01-20T22:30:00Z", LONDON)).toBe("Wed 20 Jan 10:30pm");
+    expect(momentIn("2027-01-20T12:00:00Z", LONDON)).toBe("Wed 20 Jan 12:00pm");
+    expect(momentIn("2027-01-20T00:00:00Z", LONDON)).toBe("Wed 20 Jan 12:00am");
   });
 
-  test("with the date, and the date alone", () => {
-    expect(momentIn("2026-12-30T07:45:00Z", LONDON, { date: true })).toBe("Wed 30 Dec 7:45am");
-    expect(momentIn("2026-12-30T07:45:00Z", LONDON, { date: true, time: false })).toBe("Wed 30 Dec");
-    expect(momentIn("2026-12-30T07:45:00Z", LONDON, { date: true, dayName: false })).toBe("30 Dec 7:45am");
-    expect(momentIn("2026-12-30T07:45:00Z", LONDON, { date: true, time: false, dayName: false })).toBe("30 Dec");
+  test("a day never shows without its date (Craig, 31 Dec 2026)", () => {
+    expect(momentIn("2026-12-30T07:45:00Z", LONDON)).toBe("Wed 30 Dec 7:45am");
+    expect(momentIn("2026-12-30T07:45:00Z", LONDON, { time: false })).toBe("Wed 30 Dec");
+    expect(momentIn("2026-12-30T07:45:00Z", LONDON, { time: false, long: true })).toBe("Wednesday 30 Dec");
+    expect(momentIn("2026-12-30T07:45:00Z", LONDON, { day: false })).toBe("7:45am");
   });
-});
 
-test("a deadline a week or more off reads with its date, a nearer or passed one with its day", () => {
-  const at = Date.parse("2027-01-15T15:45:00Z");
-  expect(deadlineIn(at, LONDON, Date.parse("2027-01-08T15:45:00Z"))).toBe("15 Jan 3:45pm");
-  expect(deadlineIn(at, LONDON, Date.parse("2027-01-08T15:46:00Z"))).toBe("Fri 3:45pm");
-  expect(deadlineIn(at, LONDON, Date.parse("2027-01-15T16:00:00Z"))).toBe("Fri 3:45pm");
+  test("a player's row shows day and month in figures, every month, and leaves other words alone (Craig, 31 Dec 2026)", () => {
+    expect(dayInRow(momentIn("2027-01-20T07:45:00Z", LONDON, { time: false }))).toBe("20/01");
+    expect(dayInRow(momentIn("2027-02-03T07:45:00Z", LONDON, { time: false }))).toBe("03/02");
+    const months = Array.from({ length: 12 }, (_, m) => dayInRow(momentIn(Date.UTC(2027, m, 9, 12), LONDON, { time: false })));
+    expect(months).toEqual(["09/01", "09/02", "09/03", "09/04", "09/05", "09/06", "09/07", "09/08", "09/09", "09/10", "09/11", "09/12"]);
+    expect(dayInRow("until Fri")).toBe("until Fri");
+  });
 });
 
 describe("with no zone, or one that no longer exists, times show in UTC (spec/12, Craig, 9 Dec 2026)", () => {
   afterEach(() => vi.restoreAllMocks());
 
   test("a picked zone no browser knows shows UTC, and an empty one too", () => {
-    expect(momentIn("2027-01-20T07:45:00Z", "Mars/Olympus")).toBe("Wed 7:45am");
-    expect(momentIn("2027-01-20T07:45:00Z", "")).toBe("Wed 7:45am");
+    expect(momentIn("2027-01-20T07:45:00Z", "Mars/Olympus")).toBe("Wed 20 Jan 7:45am");
+    expect(momentIn("2027-01-20T07:45:00Z", "")).toBe("Wed 20 Jan 7:45am");
     expect(shownZone("Mars/Olympus")).toBe(FALLBACK_ZONE);
     expect(shownZone("Asia/Seoul")).toBe("Asia/Seoul");
   });

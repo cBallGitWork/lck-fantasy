@@ -267,10 +267,6 @@
 .series-mirror__record--away {
   text-align: left;
 }
-.series-mirror__date {
-  font-weight: var(--w-semi);
-  text-transform: none;
-}
 /* The records' heads stand on the first day's strip. */
 .series-mirror__heads {
   display: grid;
@@ -316,8 +312,5 @@
     position: static;
     height: var(--s-5);
     transform: none;
-  }
-  .series-mirror__date {
-    margin-left: auto;
   }
 }

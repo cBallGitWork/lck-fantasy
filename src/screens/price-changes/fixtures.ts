@@ -15,7 +15,7 @@ const move = (name: string, by: number): PriceMove => {
 /** Week 4's prices, set at the Week 3 deadline (page.html). */
 export const WEEK4_PRICES: PriceWeek = {
   week: 4,
-  set: { local: `${WEEK3_DEADLINE.date} ${WEEK3_DEADLINE.time}` },
+  set: { local: `${WEEK3_DEADLINE.day} ${WEEK3_DEADLINE.time}` },
   rises: [
     move("Faker", 0.2),
     move("Chovy", 0.2),

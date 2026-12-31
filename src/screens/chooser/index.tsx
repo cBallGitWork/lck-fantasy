@@ -2,7 +2,7 @@ import { useQueries, useQuery } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../../../convex/_generated/api";
 import { SITE_REGIONS, siteSeasonOf, type RegionKey } from "../../../shared/region";
-import { deadlineIn, Loading, momentIn, rememberedView, useDeadline, useSignIn, useZone, VIEW_KEYS, weekName } from "../../parts";
+import { Loading, momentIn, rememberedView, useDeadline, useSignIn, useZone, VIEW_KEYS, weekName } from "../../parts";
 import { useClock } from "../../server/useClock";
 import { useLogIn } from "../pick-team-signed-out/useLogIn";
 import { Chooser, type SiteRegion, type WeekRead } from "./Chooser";
@@ -64,7 +64,7 @@ function useServerWeek({ key, season }: SiteRegion): WeekRead {
   if (read === undefined || schedule === undefined) return undefined;
   return {
     week: weekOn(read.split, weekName(read.gameweek, siteSeasonOf(key))),
-    deadline: { local: deadlineIn(read.deadline, zone, now()), countdown: due.countdown },
+    deadline: { local: momentIn(read.deadline, zone), countdown: due.countdown },
     // A series missing a team is a knockout slot not yet filled: it shows once both teams are known.
     series: [...schedule]
       .sort((a, b) => a.startsAt - b.startsAt)

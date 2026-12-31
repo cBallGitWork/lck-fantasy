@@ -21,7 +21,7 @@ test("playing Double Captain puts the second C at once on the priciest starter w
   // Both wear C by their names.
   expect(html(view(PLAYED)).match(/class="captain-mark captain-mark--fact"/g)).toHaveLength(2);
   expect(text(view(PLAYED))).toContain("MidT1 FakerC");
-  expect(text(view(PLAYED))).toContain("BotGEN RulerCThu v BRO · Sat v T1");
+  expect(text(view(PLAYED))).toContain("BotGEN RulerC21/01 v BRO · 23/01 v T1");
   // Save is never blocked for it.
   expect(html(view(PLAYED))).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);
 });

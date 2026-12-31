@@ -12,7 +12,7 @@ const FINAL = POINTS_WEEKS.get(2)!;
 
 test("Rift view: the total by the page's name, Rift | List, the three figures, the Rift and the bench, Your week and the series shut, his week with each series shut and Full card, then Leagues with Overall", () => {
   const out = html(<PointsPage data={FINAL} />);
-  expectInOrder(plain(out), ["Points", "LCK Cup Week 2", "RiftList", "Average", "Highest", "Perfect score", "112", "HLE Zeus15", "Bench", "Week 2 series", "Your week", "T1 Faker Mid30", "CCaptain20 × 1.5", "Wedv DNS", "Friv BFX", "Full card", "Leagues", "Overall", "pts to"]);
+  expectInOrder(plain(out), ["Points", "LCK Cup Week 2", "RiftList", "Average", "Highest", "Perfect score", "112", "HLE Zeus15", "Bench", "Week 2 series", "Your week", "T1 Faker Mid30", "CCaptain20 × 1.5", "Wed 6 Janv DNS", "Fri 8 Janv BFX", "Full card", "Leagues", "Overall", "pts to"]);
   expect(out.match(/class="tier-crest /g)).toHaveLength(1);
   expect(out.match(/points__series-head--opens key-bare" aria-expanded="false"/g)).toHaveLength(2);
   expect(out.match(/class="fold__key key-bare" aria-expanded="false"/g)).toHaveLength(2);
@@ -68,12 +68,12 @@ test("a phone's rows arrive closed, each ending in its arrow; a tapped row is op
   expect(open.match(/points__card--row/g)).toHaveLength(1);
   expect(open.match(/points__card--side/g)).toHaveLength(1);
   // Under his own row, before the next slot: the Captain's line, each series, then Full card across the foot.
-  expectInOrder(plain(open.split("points__card--row")[1]!.split("points__card--side")[0]!), ["CCaptain17 × 1.5", "Wedv HLE", "Satv DK", "Full card", "Bot"]);
+  expectInOrder(plain(open.split("points__card--row")[1]!.split("points__card--side")[0]!), ["CCaptain17 × 1.5", "Wed 13 Janv HLE", "Sat 16 Janv DK", "Full card", "Bot"]);
 });
 
 test("a phone's row: his total, on his role's line the Captain's sum and Live, and each series of his week with how it ended", () => {
   const out = plain(html(PICTURE));
-  expectInOrder(out, ["Top", "HLE Zeus", "Wed", "T1", "L 1–2", "Sat", "GEN", "L 1–2", "Mid", "T1 Faker", "17 × 1.5", "Live", "Wed", "HLE", "W 2–1", "Sat", "DK", "1–0", "Bot"]);
+  expectInOrder(out, ["Top", "HLE Zeus", "13/01", "T1", "L 1–2", "16/01", "GEN", "L 1–2", "Mid", "T1 Faker", "17 × 1.5", "Live", "13/01", "HLE", "W 2–1", "16/01", "DK", "1–0", "Bot"]);
   // A bench player who didn't play opens on Full card alone, and one whose points don't count has every game quiet.
   expect(plain(html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Bdd" />))).toContain("KT BddDidn't play—Full card2 · Jungle");
   const cuzz = html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Cuzz" />);

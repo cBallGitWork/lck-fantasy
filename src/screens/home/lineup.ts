@@ -19,8 +19,8 @@ export const newsOf = (name: string, doubts: readonly Doubt[]) => {
   return doubt && { flag: doubt.flag, note: doubt.note };
 };
 
-/** A deadline's date and time with no day: `Wed 27 Jan 7:45am` is `27 Jan` and `7:45am` (approved/home/, What binds 1). */
+/** A deadline's day and its time apart: `Wed 27 Jan 7:45am` is `Wed 27 Jan` and `7:45am` (approved/home/, What binds 1). */
 export function dateAndTime(local: string): { date: string; time: string } {
-  const [, ...rest] = local.split(" ");
+  const rest = local.split(" ");
   return { date: rest.slice(0, -1).join(" "), time: rest.at(-1) ?? "" };
 }

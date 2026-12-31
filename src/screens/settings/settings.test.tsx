@@ -118,7 +118,7 @@ describe("Settings, each tab as its picture draws it", () => {
 
   test("Display: the browser's zone, the deadline in it alone, and the theme", () => {
     const out = settingsOn("Display");
-    expectInOrder(out, [DOTTED("Team"), 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 7:45am", "Theme"]);
+    expectInOrder(out, [DOTTED("Team"), 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 20 Jan 7:45am", "Theme"]);
     expect(out).not.toContain("KST");
     expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
     expect(out).toMatch(/aria-pressed="true">Device</);
@@ -150,7 +150,7 @@ describe("Settings, each tab as its picture draws it", () => {
   });
 
   test("Display's deadline is the Deadline part, as on Pick Team", () => {
-    expectDeadlinePart(settingsOn("Display"), "Wed 7:45am");
+    expectDeadlinePart(settingsOn("Display"), "Wed 20 Jan 7:45am");
   });
 
   test("Account: email and Sign out, what is public, Download my data, Delete account, then the save bar for another tab's change (spec/12: across all tabs)", () => {
@@ -278,8 +278,8 @@ describe("the rules", () => {
   });
 
   test("the deadline shows in the chosen zone, and only there", () => {
-    expect(timeIn(DEADLINE_AT, "Europe/London")).toEqual({ local: "Wed 7:45am" });
-    expect(timeIn(DEADLINE_AT, "America/New_York")).toEqual({ local: "Wed 2:45am" });
-    expect(timeIn(DEADLINE_AT, "Asia/Seoul")).toEqual({ local: "Wed 4:45pm" });
+    expect(timeIn(DEADLINE_AT, "Europe/London")).toEqual({ local: "Wed 20 Jan 7:45am" });
+    expect(timeIn(DEADLINE_AT, "America/New_York")).toEqual({ local: "Wed 20 Jan 2:45am" });
+    expect(timeIn(DEADLINE_AT, "Asia/Seoul")).toEqual({ local: "Wed 20 Jan 4:45pm" });
   });
 });

@@ -67,18 +67,18 @@ describe("the player card off the server (#891)", () => {
 
   test("the strip: his last series with this week's live one, then his team's next, its length where listed", () => {
     expect(card.past).toMatchObject([
-      { id: "s1", week: 1, day: "Wed", opponent: "KT", points: 12 },
-      { id: "s2", week: 2, day: "Wed", opponent: "GEN", points: 9 },
-      { id: "s3", week: 3, day: "Wed", opponent: "DK", points: 6, live: true },
+      { id: "s1", week: 1, day: "Wed 13 Jan", opponent: "KT", points: 12 },
+      { id: "s2", week: 2, day: "Wed 20 Jan", opponent: "GEN", points: 9 },
+      { id: "s3", week: 3, day: "Wed 27 Jan", opponent: "DK", points: 6, live: true },
     ]);
-    expect(card.next).toEqual([{ id: "s4", week: 4, day: "Wed", opponent: "HLE", bestOf: 5, local: "8:00am" }]);
+    expect(card.next).toEqual([{ id: "s4", week: 4, day: "Wed 3 Feb", opponent: "HLE", bestOf: 5, local: "8:00am" }]);
   });
 
   test("History: this week's live series tagged, then each stored, newest first, his games, the score his team's first and that week's price", () => {
     expect(card.history?.rows).toEqual([
-      { id: "s3", week: 3, day: "Wed", opponent: "DK", score: [1, 0], games: 1, kda: "4/1/6", priceM: 18.5, points: 6, live: true },
-      { id: "s2", week: 2, day: "Wed", opponent: "GEN", score: [1, 2], games: 3, priceM: 18.5, points: 9 },
-      { id: "s1", week: 1, day: "Wed", opponent: "KT", score: [2, 0], games: 2, priceM: 18, points: 12 },
+      { id: "s3", week: 3, day: "Wed 27 Jan", opponent: "DK", score: [1, 0], games: 1, kda: "4/1/6", priceM: 18.5, points: 6, live: true },
+      { id: "s2", week: 2, day: "Wed 20 Jan", opponent: "GEN", score: [1, 2], games: 3, priceM: 18.5, points: 9 },
+      { id: "s1", week: 1, day: "Wed 13 Jan", opponent: "KT", score: [2, 0], games: 2, priceM: 18, points: 12 },
     ]);
     expect(card.history?.pastSeasons).toEqual([]);
   });
@@ -105,7 +105,7 @@ describe("the player card off the server (#891)", () => {
     expect(card.thisWeek).toEqual({
       week: 3,
       total: 6,
-      series: [{ id: "s3", day: "Wed", opponent: "DK", score: [1, 0], state: "live", games: [{ game: 1, champion: "Azir", kda: "4/1/6", points: 6, counts: true, outcome: "W" }] }],
+      series: [{ id: "s3", day: "Wed 27 Jan", opponent: "DK", score: [1, 0], state: "live", games: [{ game: 1, champion: "Azir", kda: "4/1/6", points: 6, counts: true, outcome: "W" }] }],
     });
   });
 
@@ -211,7 +211,7 @@ describe("a card around a series' start and end", () => {
     };
     const card = playerCardOf(reads({ schedule, week, now: START + 341 * HOUR }));
     expect(card.next.map(({ id, opponent }) => [id, opponent])).toEqual([["s5", "GEN"], ["s4", "HLE"]]);
-    expect(card.next[0]).toMatchObject({ day: "Thu" });
+    expect(card.next[0]).toMatchObject({ day: "Thu 28 Jan" });
   });
 
   test("the coach's series row waits for his stored result, then is in his points (spec/05)", () => {

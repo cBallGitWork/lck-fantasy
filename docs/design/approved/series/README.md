@@ -42,7 +42,7 @@ The LEC's pictures stand its teams and 2027 players in for the LCK's made-up sea
 
 ## What binds
 
-1. **The head is the score.** In the centre, on the region's backdrop, each team's games won as the page's head figure (138), a dash between; the loser's figure and code drop to a light weight. Over it one line: the format (`Best of 3`), the competition, the week, then the date and time (yours), with no day. Under it the filled `Final` chip. At each outer edge the team's crest (150), with no square behind it, then its code (60), its name where that is more than the code, and its record as of when the page is opened. The back link sits top left.
+1. **The head is the score.** In the centre, on the region's backdrop, each team's games won as the page's head figure (138), a dash between; the loser's figure and code drop to a light weight. Over it one line: the format (`Best of 3`), the competition, the week, then the day, date and time (yours). Under it the filled `Final` chip. At each outer edge the team's crest (150), with no square behind it, then its code (60), its name where that is more than the code, and its record as of when the page is opened. The back link sits top left.
 2. **The rule under the head** is 5px, each team's colour on its own half, edge to edge.
 3. **A cell a game**, side by side in one 64px row, at the left: `Game 1`, the winner's crest (36, no square, no `T1 won`), the length (20) and `VOD ↗`. No Player of the Game.
 4. **You and Average** end that row, at 1440 only: `You` with its figure on the yours fill, then `Average` and its figure. You is your starters' and your coach's points from the series; no Captain's C and no ×1.5 on this page, so it adds up from the page. The phone has neither (Craig, 25 Dec 2026).

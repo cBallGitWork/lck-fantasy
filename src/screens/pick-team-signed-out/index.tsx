@@ -6,7 +6,7 @@ import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { AHEAD } from "../../fixtures/ahead";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, deadlineIn, Empty, IN_A_LINE, Loading, momentIn, PageFrame, Redirect, useDeadline, useDevState, useFocusOnceLoaded, usePageLocation, useSignIn, useZone, tabStorage, weekName, type SaveOutcome } from "../../parts";
+import { browserZone, Empty, Loading, momentIn, PageFrame, Redirect, useDeadline, useDevState, useFocusOnceLoaded, usePageLocation, useSignIn, useZone, tabStorage, weekName, type SaveOutcome } from "../../parts";
 import { BUY_SEARCH, PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
@@ -150,7 +150,7 @@ function ServerFrontDoor() {
     return guest.signIn.signedIn ? <Shut loading={false} line={WORDS.inviteOnly} /> : <Shut loading />;
   }
   // In a split's last days the next one's first week is the one still open, but nobody can pick for it till its transfers open (Craig, 29 Dec 2026).
-  if (shutTill !== null) return <Shut loading={false} line={pickingOpens(momentIn(shutTill, zone, IN_A_LINE))} />;
+  if (shutTill !== null) return <Shut loading={false} line={pickingOpens(momentIn(shutTill, zone))} />;
   // The list's first sort is set from its points, so it waits for them.
   if (schedule === undefined || stats === undefined) return <Shut loading />;
 
@@ -185,7 +185,7 @@ function ServerFrontDoor() {
       favouriteTeams={read.teams.map(({ id, code }) => teamOption(id, code))}
       competition={read.split ?? REGION.name}
       week={weekName(read.gameweek)}
-      deadline={{ local: deadlineIn(read.deadline, zone, now()), countdown: due.countdown }}
+      deadline={{ local: momentIn(read.deadline, zone), countdown: due.countdown }}
       nameMax={read.nameMax}
       // Back signed in from Save team's sign-in, once the account is known to have no team.
       signingUp={hasTeam === false && guest.signIn.backFromSignIn === true && isSigningUp(tabStorage())}

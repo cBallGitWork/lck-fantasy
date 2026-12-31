@@ -173,7 +173,7 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
     expect(refusedLine({ rule: "noInvite", code: "NOPE-NOPE" }, zone)).toBe("Not saved. That invite link doesn't work. Ask for a new one.");
     expect(refusedLine({ rule: "inviteUsed" }, zone)).toBe("Not saved. That invite link has been used. Ask for a new one.");
     expect(refusedLine({ rule: "signUp", problems: [{ rule: "teamNameTooLong", maxLength: 20 }] }, zone)).toBe("Not saved. Check your squad and answers, then try again.");
-    expect(refusedLine({ rule: "tooManyWrites", kind: "newTeams", retryAt: Date.parse("2027-01-21T09:00:00Z") }, zone)).toBe("Not saved. Too many new teams. Try again Thu 9:00am.");
+    expect(refusedLine({ rule: "tooManyWrites", kind: "newTeams", retryAt: Date.parse("2027-01-21T09:00:00Z") }, zone)).toBe("Not saved. Too many new teams. Try again Thu 21 Jan 9:00am.");
   });
 
   test("saved, refused by a rule, or failed: each said", async () => {
@@ -194,7 +194,7 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
 
 test("a new split's team refused says when transfers open, the week's state, or to check the squad (spec/03)", () => {
   const line = (refusal: Parameters<typeof newTeamRefusedLine>[0]) => newTeamRefusedLine(refusal, "Europe/London");
-  expect(line({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toBe("Not saved. Transfers open 7 Jul 8:45am.");
+  expect(line({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toBe("Not saved. Transfers open Wed 7 Jul 8:45am.");
   expect(line({ rule: "notOpen", gameweek: 13 })).toBe(NEW_TEAM_REFUSED.notOpen);
   expect(line({ rule: "unpriced", pickId: "Faker" })).toBe(CHECK_SQUAD);
 });

@@ -37,16 +37,16 @@ describe("Points", () => {
   test("shows the head, the tabs, her seven starters in role order with their points and series, the bench, the week's cheers and jeers, then her leagues", () => {
     expectInOrder(out, [
       ...HEAD,
-      "Top", "GEN Kiin", "Wed v KT W 2–0 · Sat v HLE W 2–1", "14",
+      "Top", "GEN Kiin", "13/01 v KT W 2–0 · 16/01 v HLE W 2–1", "14",
       "Jungle", "GEN Canyon", "14",
       "Mid", "GEN Chovy", "22",
       "Bot", "GEN Ruler", "14 × 2", "28",
-      "Support", "T1 Keria", "Wed v HLE W 2–1 · Sat v DK 1–0Live", "7 × 2", "14",
-      "Flex · Top", "NS Kingen", "Thu v DK L 0–2 · Fri v KRX L 0–2", "8",
+      "Support", "T1 Keria", "13/01 v HLE W 2–1 · 16/01 v DK 1–0Live", "7 × 2", "14",
+      "Flex · Top", "NS Kingen", "14/01 v DK L 0–2 · 15/01 v KRX L 0–2", "8",
       "Coach", "T1 kkOma", "10",
       "Bench",
       "1 · Mid", "KT Bdd", "Didn't play", "—",
-      "2 · Jungle", "KT Cuzz", "Wed v GEN L 0–2 · Fri v BFX W 2–1", "9",
+      "2 · Jungle", "KT Cuzz", "13/01 v GEN L 0–2 · 15/01 v BFX W 2–1", "9",
       "Cheers and jeers", "2", "Week 3",
       "Jeer", "The template was right there, mate.", "Peanut Butter Gank",
       "Cheer", "This coffee is Keria-tier support.", "Deft Tomorrow",
@@ -87,7 +87,7 @@ describe("Points", () => {
 
   test("a series is read from the player's side: its day, the other side, how it ended in plain words, never green or red; one still being played says Live", () => {
     const markup = html(page("Points"));
-    expect(plain(rowOf(markup, "Kiin"))).toContain("Wed v KT W 2–0 · Sat v HLE W 2–1");
+    expect(plain(rowOf(markup, "Kiin"))).toContain("13/01 v KT W 2–0 · 16/01 v HLE W 2–1");
     expect(rowOf(markup, "Keria")).toContain('<span class="num">1–0</span><span class="live-mark live-mark--bare">Live</span>');
     expect(markup.split('class="squad-table ')[1]!.split("</section>")[0]).not.toMatch(/rank-up|rank-down|rise|fall/);
   });
@@ -268,13 +268,13 @@ describe("Transfers", () => {
     expectInOrder(text(page("Transfers")), [
       ...HEAD_OFF_POINTS,
       "Slot", "Out", "In", "Pts gained",
-      "Week 3", "Tue 9:00am", "Double Captain · 3 hits",
+      "Week 3", "Tue 19 Jan 9:00am", "Double Captain · 3 hits",
       "Top", "T1 Doran ₩13.0m", "→", "GEN Kiin ₩13.5m", "+1",
       "Bot", "T1 Peyz ₩13.0m", "→", "GEN Ruler ₩16.0m", "+4",
       "Support", "NS Lehends ₩10.0m", "→", "T1 Keria ₩12.0m", "−1",
       "Flex", "DK Siwoo ₩11.0m", "→", "NS Kingen ₩6.0m", "−4",
       "Jungle", "NS Peanut ₩15.5m", "→", "GEN Canyon ₩15.5m", "+2",
-      "Week 2", "Mon 12:40pm", "1 free",
+      "Week 2", "Mon 11 Jan 12:40pm", "1 free",
       "Bot", "T1 Smash ₩6.0m", "→", "T1 Peyz ₩13.0m", "+6",
       ...LEAGUES,
     ]);

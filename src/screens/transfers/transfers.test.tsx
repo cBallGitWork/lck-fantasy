@@ -48,7 +48,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} />);
 
   test("the head: the page's name, the week, a link to Price changes (spec/12-pages.md:160; TR-070), then the deadline and its countdown", () => {
-    expectInOrder(out, ["Transfers", "Week 4", "Price changes ›", "Deadline Wed 7:45am", "3d 19h 35m"]);
+    expectInOrder(out, ["Transfers", "Week 4", "Price changes ›", "Deadline Wed 20 Jan 7:45am", "3d 19h 35m"]);
     expect(page).toMatch(new RegExp(`href="${PATHS.priceChanges}"[^>]*>Price changes`));
     expect(page).toContain("deadline-head--wide");
   });
@@ -67,15 +67,15 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   test("the seven starters by slot, then the bench's two in order; under the columns' heads, in the player list's order: each its role, team and name, the week's series by day, price, season points, and ×", () => {
     expectInOrder(out, [
       "Week 4PricePoints",
-      "TopHLE ZeusWed v DK · Sat v NS₩14.0m44 pts",
+      "TopHLE Zeus20/01 v DK · 23/01 v NS₩14.0m44 pts",
       "JungleGEN Canyon",
       "MidT1 Faker",
       "BotGEN Ruler",
       "SupportHLE Delight",
-      "Flex · TopNS KingenBuying for SiwooThu v DNS · Sat v HLE₩6.5m24 pts",
+      "Flex · TopNS KingenBuying for Siwoo21/01 v DNS · 23/01 v HLE₩6.5m24 pts",
       "CoachT1 kkOma",
       "Bench",
-      "1 · MidKT BddWed v T1 · Fri v DK₩5.0m22 pts",
+      "1 · MidKT Bdd20/01 v T1 · 22/01 v DK₩5.0m22 pts",
       "2 · JungleKT Cuzz",
       "Players",
     ]);
@@ -92,7 +92,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, owned, both opponents and +; no form (Craig, 27 Dec 2026)", () => {
-    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerWeek 4PricePointsOwned", "Top", "KT PerfecT ₩7.0m 27 pts 3% owned Wed v T1 · Fri v DK", "Jungle", "Mid", "GEN Chovy"]);
+    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerWeek 4PricePointsOwned", "Top", "KT PerfecT ₩7.0m 27 pts 3% owned 20/01 v T1 · 22/01 v DK", "Jungle", "Mid", "GEN Chovy"]);
     expect(page).toContain('placeholder="Search a player"');
   });
 
@@ -119,7 +119,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   });
 
   test("Confirmed is shut on its band, which says the week's transfers and cost; in it, newest first, each player with his team, when, the cost and what it is for, Undo on the newest only", () => {
-    expectInOrder(out, ["Confirmed 3 transfers · −6 pts", "GEN Kiin→HLE Zeus", "Tue 9:10pm", "−6 pts · 1 extra transfer", "Undo", "T1 Peyz→GEN Ruler", "NS Lehends→HLE Delight", "Mon 6:02pm", "No cost"]);
+    expectInOrder(out, ["Confirmed 3 transfers · −6 pts", "GEN Kiin→HLE Zeus", "Tue 19 Jan 9:10pm", "−6 pts · 1 extra transfer", "Undo", "T1 Peyz→GEN Ruler", "NS Lehends→HLE Delight", "Mon 18 Jan 6:02pm", "No cost"]);
     expect(page).toMatch(/class="fold__key key-bare" aria-expanded="false" aria-controls="([^"]+)".*<div id="\1" hidden="">/s);
     expect(out.match(/Undo/g)).toHaveLength(1);
   });
@@ -139,7 +139,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
     expect(page.match(/squad-table__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a player"');
     expect(page).toContain('aria-label="Put back Siwoo"');
-    expectInOrder(out, ["Replacing", "DK SiwooNot starting Wed₩11.5m27 pts 12% owned", "Put back", "All roles"]);
+    expectInOrder(out, ["Replacing", "DK SiwooNot starting 20/01₩11.5m27 pts 12% owned", "Put back", "All roles"]);
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Top</);
     expect(page).not.toContain('aria-label="Buy Chovy"');
   });
@@ -331,7 +331,7 @@ describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
       "Free transfers used0",
       "Cost−12 pts · 2 extra transfers",
       "Budget₩0.5m → ₩5.0m",
-      "Deadline Wed 7:45am",
+      "Deadline Wed 20 Jan 7:45am",
       "Back",
       "Confirm",
     ]);
@@ -346,7 +346,7 @@ describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
 
   test("its deadline is the Deadline part, and it stands off the page", () => {
     const out = html(<TransfersPage {...TRANSFERS_PICTURE} reviewing />);
-    expectDeadlinePart(out.slice(out.indexOf("transfers__sheet-deadline")), "Wed 7:45am");
+    expectDeadlinePart(out.slice(out.indexOf("transfers__sheet-deadline")), "Wed 20 Jan 7:45am");
     expect(out).toContain("modal__box--strong");
   });
 });
@@ -415,7 +415,7 @@ describe("once Siwoo → Kingen is confirmed (#215)", () => {
 
 test("confirms on different days list newest first, whatever order they come in, the latest with the only Undo", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} confirms={[...TRANSFERS_PICTURE.confirms].reverse()} />);
-  expectInOrder(out, ["Confirmed", "GEN Kiin→HLE Zeus", "Tue 9:10pm", "−6 pts · 1 extra transfer", "Undo", "T1 Peyz→GEN Ruler", "NS Lehends→HLE Delight", "Mon 6:02pm", "No cost"]);
+  expectInOrder(out, ["Confirmed", "GEN Kiin→HLE Zeus", "Tue 19 Jan 9:10pm", "−6 pts · 1 extra transfer", "Undo", "T1 Peyz→GEN Ruler", "NS Lehends→HLE Delight", "Mon 18 Jan 6:02pm", "No cost"]);
   expect(out.match(/Undo/g)).toHaveLength(1);
 });
 

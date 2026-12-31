@@ -32,10 +32,10 @@ function scored(list: readonly Series[], seriesId: string): Pick<SeriesItem, "ho
 
 const week3 = (seriesId: string) => scored(WEEK3_SERIES_AT_POINTS, seriesId);
 
-/** A dated line: a date and a time, no day (plate.md, Rules 8). */
-const DEADLINE = { local: `${WEEK3_DEADLINE.date} ${WEEK3_DEADLINE.time}` };
+/** A dated line: a day, its date and a time (plate.md, Rules 8). */
+const DEADLINE = { local: `${WEEK3_DEADLINE.day} ${WEEK3_DEADLINE.time}` };
 const WEEK2_GEN_BRO = scored(WEEK2_SERIES, "w2-wed-2");
-const WEEK2_ENDED = { local: "Sun 12:30pm" } as const;
+const WEEK2_ENDED = { local: "Sun 10 Jan 12:30pm" } as const;
 
 export const FOLLOWING: FollowingData = {
   week: 3,
@@ -55,7 +55,7 @@ export const FOLLOWING: FollowingData = {
           points: FOLLOWED_WEEK3.minji.points,
           ...week3(FOLLOWED_WEEK3.minji.seriesId),
           players: [played("Kiin", 5), played("Canyon", 7), played("Chovy", 8)],
-          ended: { local: "Sat 10:20am" },
+          ended: { local: "Sat 16 Jan 10:20am" },
         },
         {
           kind: "series",
@@ -64,7 +64,7 @@ export const FOLLOWING: FollowingData = {
           points: FOLLOWED_WEEK3.jae.points,
           ...week3(FOLLOWED_WEEK3.jae.seriesId),
           players: [played("Rich", 4), played("ucal", 2, {}), played("Lehends", 3)],
-          ended: { local: "Fri 1:00pm" },
+          ended: { local: "Fri 15 Jan 1:00pm" },
         },
         {
           kind: "series",
@@ -73,7 +73,7 @@ export const FOLLOWING: FollowingData = {
           points: FOLLOWED_WEEK3.dan.points,
           ...week3(FOLLOWED_WEEK3.dan.seriesId),
           players: [played("Oner", 11), played("Faker", 18, { before: 12 }), played("Keria", 5)],
-          ended: { local: "Wed 10:20am" },
+          ended: { local: "Wed 13 Jan 10:20am" },
         },
         {
           kind: "deadline",

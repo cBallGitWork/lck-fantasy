@@ -41,7 +41,7 @@ describe("a series over", () => {
     expect(view.state).toBe("final");
     expect(played(view)).toMatchObject({
       // Stored, its length worked from its score, 1–2 (#1065).
-      when: { competition: "LCK Cup", week: 3, day: "Wed", date: "13 Jan", local: "8:00am", format: "Best of 3" },
+      when: { competition: "LCK Cup", week: 3, day: "Wed 13 Jan", local: "8:00am", format: "Best of 3" },
       score: [1, 2],
       games: [{ winner: "T1", length: "30:00" }, { winner: "HLE" }, { winner: "T1" }],
       home: { code: "HLE", name: "Hanwha Life", record: "3–1" }, away: { code: "T1", record: "4–0" },
@@ -135,7 +135,7 @@ test("to come: both rosters off the week's list, yours marked", () => {
   expect(view).toMatchObject({
     state: "next",
     series: {
-      when: { format: "Best of 3", day: "Fri", local: "8:00am" },
+      when: { format: "Best of 3", day: "Fri 15 Jan", local: "8:00am" },
       home: { players: [{ name: "Canyon", role: "jng", mine: true }, { name: "Chobby", role: "mid" }], coach: { id: "gen", name: "Ryu" } },
       away: { players: [{ name: "Siwoo", role: "top", mine: true }] },
     },

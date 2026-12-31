@@ -331,6 +331,20 @@ describe("picking", () => {
   });
 });
 
+// The testers, 31 Dec 2026: one tap on Reset lost the whole squad.
+test("Reset leaves Undo in its place, which brings the squad back; another pick after it takes Undo away", () => {
+  const page = { ...props, initialSquad: PART_SQUAD };
+  const key = (name: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, OutlinedKey, (k) => k.children === name).onClick!({} as MouseEvent);
+  const after = (...steps: ReturnType<typeof key>[]) => plain(html(<Stepped draw={() => FrontDoor(page)} steps={steps} />));
+  const cleared = after(key(WORDS.reset));
+  expectInOrder(cleared, ["Picked 0 / 9", "Undo", "Auto-fill"]);
+  expect(cleared).not.toContain("Reset");
+  const back = after(key(WORDS.reset), key(WORDS.undo));
+  expectInOrder(back, ["Picked 4 / 9", "Reset", "Auto-fill"]);
+  expect(back).not.toContain("Undo");
+  expect(after(key(WORDS.reset), key(WORDS.autoFill))).not.toContain("Undo");
+});
+
 describe("Auto-fill (spec/09)", () => {
   test("fills the empty places with a valid squad under budget, keeping the guest's picks", () => {
     for (const seed of [1, 2, 3, 4, 5]) {
@@ -399,7 +413,7 @@ describe("the sign-up sheets", () => {
     html(<SignUpStepTwo answers={answers} onChange={noop} teams={MADE_UP.favouriteTeams} countries={COUNTRIES} nameMax={NAME_MAX} deadline={WEEK.deadline} onBack={noop} onSave={noop} onClose={noop} />);
 
   test("step 1 offers Google and Discord, and stores no password", () => {
-    expectInOrder(text(<SignUpStepOne onContinue={noop} onClose={noop} />), [
+    expectInOrder(text(<SignUpStepOne onContinue={async () => null} onClose={noop} />), [
       "Save your team",
       "1 of 2",
       "GContinue with Google",
@@ -444,7 +458,8 @@ describe("the sign-up sheets", () => {
 
   // Craig, 2 Dec 2026: until the four keys are set, Continue says sign-in isn't open yet and the squad stays kept.
   describe("Continue with Google or Discord", () => {
-    const signIn = (open: string[], fails = false) => {
+    const { signal: open } = new AbortController();
+    const signIn = (open: string[] | undefined, fails = false) => {
       const went: string[] = [];
       const go = async (provider: string) => {
         went.push(provider);
@@ -453,26 +468,38 @@ describe("the sign-up sheets", () => {
       return { went, signIn: { ...NO_SIGN_IN, open, signIn: go } };
     };
 
-    test("with no keys set, it signs in nowhere and says sign-in isn't open yet, the squad kept", async () => {
+    test("with no keys set, it signs in nowhere and says sign-in isn't open yet", async () => {
       const { went, signIn: none } = signIn([]);
-      expect(await continueSignIn("Google", none)).toBe("Sign-in isn't open yet. Your squad is kept in this browser.");
-      expect(await continueSignIn("Discord", none)).toBe(SIGN_IN_NOT_OPEN);
+      expect(await continueSignIn("Google", none, open)).toBe("Sign-in isn't open yet.");
+      expect(await continueSignIn("Discord", none, open)).toBe(SIGN_IN_NOT_OPEN);
       expect(went).toEqual([]);
     });
 
     test("an open provider leaves to sign in with it; the other still isn't open", async () => {
       const { went, signIn: google } = signIn(["google"]);
-      expect(await continueSignIn("Google", google)).toBeNull();
-      expect(await continueSignIn("Discord", google)).toBe(SIGN_IN_NOT_OPEN);
+      expect(await continueSignIn("Google", google, open)).toBeNull();
+      expect(await continueSignIn("Discord", google, open)).toBe(SIGN_IN_NOT_OPEN);
       expect(went).toEqual(["google"]);
     });
 
-    test("a sign-in that fails says so, never silently, the squad kept", async () => {
+    test("a sign-in that fails says so, never silently", async () => {
       const error = vi.spyOn(console, "error").mockImplementation(noop);
       const { went, signIn: failing } = signIn(["discord"], true);
-      expect(await continueSignIn("Discord", failing)).toBe("Couldn't sign in. Try again. Your squad is kept in this browser.");
+      expect(await continueSignIn("Discord", failing, open)).toBe("Couldn't log in. Try again.");
       expect(went).toEqual(["discord"]);
       expect(error).toHaveBeenCalledOnce();
+      error.mockRestore();
+    });
+
+    test("pressed before the page knows which are open, it tries, rather than say none is", async () => {
+      const { went, signIn: reading } = signIn(undefined);
+      expect(await continueSignIn("Google", reading, open)).toBeNull();
+      expect(went).toEqual(["google"]);
+    });
+
+    test("one that fails after its sheet is closed says nothing", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(noop);
+      expect(await continueSignIn("Google", signIn(["google"], true).signIn, AbortSignal.abort())).toBeNull();
       error.mockRestore();
     });
   });

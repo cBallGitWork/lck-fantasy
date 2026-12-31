@@ -13,7 +13,7 @@ import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { SCHEDULE, STATS, WEEK } from "../../testing/serverWeek";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import type { FrontDoorProps } from "./FrontDoor";
-import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, isSigningUp, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
+import { forgetInviteCode, GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, removeAt, stillListed, unpicked, type GuestPlayer } from "./pick";
 import { overAtToday, SAVE_REFUSED, SHUT_LINE, WORDS } from "./words";
@@ -109,6 +109,32 @@ function open(signedIn = false, router = routerAt(PATHS.createTeam), backFromSig
 }
 
 const SAVE_OFF = new RegExp(`disabled="">${WORDS.save}`);
+
+// Spec/09, Picking as a guest (Craig, 30 Dec 2026): by invite only, nobody builds a squad only to be turned away.
+describe("while sign-up is by invite only", () => {
+  beforeEach(() => {
+    server.frontDoor = { ...reads(PLAYERS), inviteOnly: true };
+    server.hasTeam = false;
+  });
+
+  test("signed in with no invite, the page says Opens in spring, with nobody to pick", () => {
+    const out = plain(open(true).markup);
+    expectInOrder(out, ["Pick your squad", "Sign-up is shut", "Opens in spring"]);
+    expect(out).not.toContain("Auto-fill");
+  });
+
+  test("signed out with no invite, there is nobody to pick either", () => {
+    expect(plain(open().markup)).not.toContain("Auto-fill");
+  });
+
+  test("an invite kept in this browser opens it, and so does a team in the other region", () => {
+    keepInviteCode(browser, "FLOL-1234");
+    expect(plain(open(true).markup)).toContain("Auto-fill");
+    forgetInviteCode(browser);
+    server.plays = true;
+    expect(plain(open(true).markup)).toContain("Auto-fill");
+  });
+});
 
 // Spec/03 (Craig, 24 and 25 Dec 2026): a new split wipes every team, and its manager picks the next one here, as at sign-up.
 describe("a new split's team", () => {

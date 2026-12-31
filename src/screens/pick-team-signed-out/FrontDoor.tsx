@@ -56,7 +56,7 @@ import {
   type FrontDoorRules,
   type GuestPlayer,
 } from "./pick";
-import { continueSignIn, discordUnfinished, firstSignUpStep, LogInSheet, SecondTeamSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
+import { continueSignIn, firstSignUpStep, LogInSheet, SecondTeamSheet, SignUpStepOne, SignUpStepTwo, unfinishedLine, type OnContinue, type SignUpAnswers, type TeamOption } from "./SignUp";
 import { joinedCheer, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
@@ -230,10 +230,12 @@ export function FrontDoor(props: FrontDoorProps) {
     sort: firstSort(players.map((p) => p.points)),
   });
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
+  /** The squad Reset has just emptied, for Undo; null once anything else is picked. */
+  const [cleared, setCleared] = useState<Squad | null>(null);
   // Why the last `+` was refused, said on his row until the squad changes.
   const [refused, setRefused] = useState<{ key: string; text: string } | null>(null);
   /** The sheet opened or closed here; null until one is, as Save team's step 2 opens by itself back from its sign-in. */
-  const [opened, setStep] = useState<Sheet | null>(props.initialStep ?? (!discordUnfinished(signIn) ? null : leftToPick(squad, rules.squad) === 0 ? 1 : "logIn"));
+  const [opened, setStep] = useState<Sheet | null>(props.initialStep ?? (unfinishedLine(signIn) === undefined ? null : leftToPick(squad, rules.squad) === 0 ? 1 : "logIn"));
   /** Whether the nine fitted the moment he landed back signing up; null until he does. */
   const [fitted, setFitted] = useState<boolean | null>(null);
   const [answers, setAnswers] = useState<SignUpAnswers>({
@@ -251,9 +253,11 @@ export function FrontDoor(props: FrontDoorProps) {
   }, [joined, onJoined]);
 
   const say = (message: string) => setToast({ message, n: (toast?.n ?? 0) + 1 });
-  const signInFor = (saving: boolean) => (chosen: Provider) => {
+  const signInFor = (saving: boolean): OnContinue => async (chosen, closed) => {
     props.onSigningUp?.(saving);
-    void continueSignIn(chosen, signIn).then((line) => line && say(line));
+    const line = await continueSignIn(chosen, signIn, closed);
+    if (line) say(line);
+    return line;
   };
   const closeSignUp = () => {
     props.onSigningUp?.(false);
@@ -281,9 +285,14 @@ export function FrontDoor(props: FrontDoorProps) {
   };
   const change = (next: Squad) => {
     setPicked(next);
+    setCleared(null);
     setRefused(null);
     setShown(null);
     props.onSquad?.(next);
+  };
+  const reset = () => {
+    change(EMPTY_SQUAD);
+    setCleared(squad);
   };
   const pick = (player: GuestPlayer) => {
     const done = add(squad, player, rules.squad, (held) => players.find((p) => pickKey(pickOf(p)) === pickKey(held))?.name ?? held.id);
@@ -404,8 +413,13 @@ export function FrontDoor(props: FrontDoorProps) {
             </Figure>
             <span className="pick-team-signed-out__keys">
               {count > 0 && (
-                <OutlinedKey tall onClick={() => change(EMPTY_SQUAD)}>
+                <OutlinedKey tall onClick={reset}>
                   {WORDS.reset}
+                </OutlinedKey>
+              )}
+              {cleared && (
+                <OutlinedKey tall onClick={() => change(cleared)}>
+                  {WORDS.undo}
                 </OutlinedKey>
               )}
               <OutlinedKey tall onClick={() => change(autoFilled(squad, players, rules, props.random))} disabledReason={left === 0 ? "" : undefined}>

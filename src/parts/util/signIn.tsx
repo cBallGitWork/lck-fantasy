@@ -6,8 +6,8 @@ import { browserZone, shownZone } from "../text/time";
 
 /** A provider by Convex Auth's id: `google`, `discord`. */
 export interface SignIn {
-  /** The providers whose keys are set on the deployment. */
-  open: readonly string[];
+  /** The providers whose keys are set on the deployment; undefined while they are being read. */
+  open: readonly string[] | undefined;
   /** Signed in on this device, until Sign out (spec/09, Signing in again). */
   signedIn: boolean;
   /** Known signed out: the sign-in is live, has loaded, and nobody is in, so a manager's own page opens the
@@ -40,8 +40,9 @@ export interface SignIn {
   backFromSignIn?: boolean;
   /** Back from a sign-in, every region's kept guest squad is still being checked, so the chooser waits before going on; left out where it isn't. */
   droppingKept?: boolean;
-  /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. */
-  signIn: (provider: string) => Promise<void>;
+  /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. Once `closed`
+   *  is aborted, as its sheet is shut, the browser stays where it is. */
+  signIn: (provider: string, closed?: AbortSignal) => Promise<void>;
   /** Rejects when it fails, for the screen to say. */
   signOut: () => Promise<void>;
 }
@@ -63,6 +64,19 @@ const TRIED_KEY = "flol.signInTried";
 
 /** Kept as the browser leaves for `provider`, for `unfinishedSignIn` when it is back. */
 export const keepTried = (storage: TabStorage | undefined, provider: string) => storage?.setItem(TRIED_KEY, provider);
+
+/** Forgets it: the sign-in was called off here, so there is nothing to say of it. */
+const forgetTried = (storage: TabStorage | undefined) => storage?.removeItem(TRIED_KEY);
+
+/** Once the browser has been sent on its way, keeps it here if the sheet that sent it is `closed`, before or after. */
+export function stayOnceClosed(closed: AbortSignal | undefined, storage: TabStorage | undefined, stop: () => void): void {
+  const stay = () => {
+    forgetTried(storage);
+    stop();
+  };
+  if (closed?.aborted) stay();
+  else closed?.addEventListener("abort", stay, { once: true });
+}
 
 /** The address a provider sends the tab back to once signed in: Convex Auth's code is in it until Convex Auth reads it. */
 export const signedInBack = (search: string) => new URLSearchParams(search).has("code");

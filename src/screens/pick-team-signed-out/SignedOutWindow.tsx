@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { MainAction, Modal, OutlinedKey, PageFrame, Toast, useSignIn } from "../../parts";
 import { PATHS } from "../../paths";
-import { continueSignIn, discordUnfinished, LogInSheet, type Provider } from "./SignUp";
+import { continueSignIn, LogInSheet, unfinishedLine, type OnContinue } from "./SignUp";
 import { WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
@@ -12,10 +12,14 @@ import "./pick-team-signed-out.css";
 export function SignedOutWindow({ onClose }: { onClose: () => void }) {
   const signIn = useSignIn();
   const navigate = useNavigate();
-  const [loggingIn, setLoggingIn] = useState(discordUnfinished(signIn));
+  const [loggingIn, setLoggingIn] = useState(unfinishedLine(signIn) !== undefined);
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
   const say = (message: string) => setToast({ message, n: (toast?.n ?? 0) + 1 });
-  const signInWith = (chosen: Provider) => void continueSignIn(chosen, signIn).then((line) => line && say(line));
+  const signInWith: OnContinue = async (chosen, closed) => {
+    const line = await continueSignIn(chosen, signIn, closed);
+    if (line) say(line);
+    return line;
+  };
   return (
     <>
       {loggingIn ? (

@@ -21,16 +21,18 @@ export function deployKeyOf(deployment, usage) {
 /** A TypeScript module through Vite, as the tests read it. */
 export const load = async (path) => (await runnerImport(path, { configFile: false, logLevel: "error" })).module;
 
-/** Runs each step's mutation on `deployment` in turn, saying each as it is done; stops at the first that fails. */
+/** Runs each step's mutation on `deployment` in turn, saying each as it is done, with the `note` its answer
+ *  gives, such as test managers left out (#1327); stops at the first that fails. */
 export async function runSteps(deployment, key, steps) {
   const client = new ConvexHttpClient(`https://${deployment}.convex.cloud`);
   client.setAdminAuth(key);
   for (const [i, step] of steps.entries()) {
+    let answer;
     try {
-      await client.mutation(step.fn, step.args);
+      answer = await client.mutation(step.fn, step.args);
     } catch (error) {
       throw new Error(`Step ${i + 1} of ${steps.length}, ${step.label}: ${error.message || `no answer from ${client.url}`}`, { cause: error });
     }
-    console.log(`${i + 1} of ${steps.length}: ${step.label}`);
+    console.log(`${i + 1} of ${steps.length}: ${step.label}${typeof answer?.note === "string" ? `: ${answer.note}` : ""}`);
   }
 }

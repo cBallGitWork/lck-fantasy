@@ -10,8 +10,8 @@ import type { FrontDoorPick } from "../../../convex/signIn/frontDoor";
 import { formatWon, teamFull } from "../../parts";
 import { headsById } from "../../server/card";
 import { pageId } from "../../server/week";
-import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, riftMins, roleShort, roleShortfall, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
-import { WORDS, toPick } from "./words";
+import { BENCH_SLOTS, isBench, LINEUP_ORDER, RIFT_SLOT_OF, ROLE_NAME, riftMins, roleShort, roleShortfall, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
+import { addedFor, onlyLeft, WORDS, toPick } from "./words";
 
 /** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. Points
  *  are null before his first game, Owned % before the first deadline (spec/09; Craig, 24 Dec 2026). */
@@ -128,9 +128,21 @@ function roleBlock(squad: Squad, settings: SquadSettings): string | undefined {
   return short.first && short.total > open ? roleShort(short.first, mins[short.first]) : undefined;
 }
 
-/** A `+`: the player goes to his role's slot, else the Flex, else the bench; refused, saying why,
- *  past the team cap, with no place he fits, or where a role could then never reach its minimum (front door picture: as Transfers). */
-export function add(squad: Squad, player: GuestPlayer, settings: SquadSettings): Picked {
+/** The squad with a bench player, else the Flex, moved up to his own role's empty slot and `pick` in the place he left;
+ *  null where nobody can move. */
+function movedUp(squad: Squad, pick: Pick, filled: (slot: StarterSlot) => boolean): { squad: Squad; moved: Pick } | null {
+  const canMove = (held: Pick) => !filled(held.role);
+  const up = (moved: Pick) => ({ slot: moved.role, pick: moved });
+  const onBench = squad.bench.find(canMove);
+  if (onBench) return { moved: onBench, squad: { starters: [...squad.starters, up(onBench)], bench: squad.bench.map((held) => (held === onBench ? pick : held)) } };
+  const flex = squad.starters.find((s) => s.slot === "flex" && canMove(s.pick));
+  return flex ? { moved: flex.pick, squad: { ...squad, starters: [...squad.starters.map((s) => (s === flex ? { ...s, pick } : s)), up(flex.pick)] } } : null;
+}
+
+/** A `+`: the player goes to his role's slot, else the Flex, else the bench, else the place of one who can move up to his
+ *  own role's empty slot; refused, saying why, past the team cap, with no place he fits, or where a role could then never
+ *  reach its minimum (front door picture: as Transfers). `nameOf` names who moved. */
+export function add(squad: Squad, player: GuestPlayer, settings: SquadSettings, nameOf: (pick: Pick) => string = ({ id }) => id): Picked {
   const pick = pickOf(player);
   const cap = settings.teamCap;
   if (cap !== null && (picksPerTeam(allPicks(squad)).get(pick.teamId) ?? 0) >= cap) return { refused: teamFull(cap, pick.teamId) };
@@ -139,14 +151,17 @@ export function add(squad: Squad, player: GuestPlayer, settings: SquadSettings):
   if (pick.role === "coach") {
     return filled("coach") ? { refused: WORDS.oneCoach } : { squad: { ...squad, starters: [...squad.starters, { slot: "coach", pick }] }, news };
   }
-  const into = (next: Squad): Picked => {
+  const into = (next: Squad, said = news): Picked => {
     const why = roleBlock(next, settings);
-    return why ? { refused: why } : { squad: next, news };
+    return why ? { refused: why } : { squad: next, news: said };
   };
   const slot = [pick.role as PlayerRole, "flex" as const].find((s) => !filled(s));
   if (slot) return into({ ...squad, starters: [...squad.starters, { slot, pick }] });
   if (squad.bench.length < settings.benchSize) return into({ ...squad, bench: [...squad.bench, pick] });
-  return { refused: WORDS.noRoom };
+  const room = movedUp(squad, pick, filled);
+  if (room) return into(room.squad, addedFor(player.name, nameOf(room.moved), ROLE_NAME[RIFT_SLOT_OF[room.moved.role]]));
+  const empty = LINEUP_ORDER.filter((place) => !squad.starters.some((s) => RIFT_SLOT_OF[s.slot] === place));
+  return { refused: empty.length > 0 ? onlyLeft(empty.map((place) => ROLE_NAME[place])) : WORDS.noRoom };
 }
 
 /** `×` on a picked tile: that place is empty again. */

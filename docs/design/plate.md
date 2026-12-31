@@ -211,8 +211,8 @@ The numbers are the ones the pages' notes cite.
 7. A shirt on a tile of its own colour has a pale edge.
 8. A league rank is a plain number in every list and table (2; 1,402; 48,211), as spec/12 (Craig, 17
    Nov 2026). An ordinal is only for a rank said on its own (a head figure, 16 pts to 1st, a player's
-   2nd among 10 mids). A time is a day and a time (Wed 7:45am); a dated line is a date and a time, no
-   day (14 Apr 7:45am). No time zone is shown.
+   2nd among 10 mids). A time is a day and a time (Wed 7:45am); a dated line, and a deadline a week
+   or more off, is a date and a time, no day (14 Apr 7:45am). No time zone is shown.
 9. Square corners, thin rules, no card round every section. Sections end level across columns; no dead
    stretch under a column.
 10. The page fits its job in the first screen: at 1440 the thing you act on is above 900px; on a phone

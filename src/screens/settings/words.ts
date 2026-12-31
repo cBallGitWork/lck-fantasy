@@ -26,6 +26,8 @@ export const WORDS = {
   weeklyRecap: "Weekly recap",
   /** When the weekly recap goes. */
   recapWhen: "Once the week is final",
+  /** The Emails tab while Flol sends managers no email. */
+  noEmailsYet: "No emails yet. At launch, you can turn on the deadline reminder and weekly recap here.",
   email: "Email",
   signOut: "Sign out",
   /** When Sign out fails: still signed in. */

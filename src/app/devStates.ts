@@ -170,6 +170,7 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "settings", go: { to: PATHS.settings }, param: true },
     { state: "display", go: { to: PATHS.settings }, param: true },
     { state: "emails", go: { to: PATHS.settings }, param: true },
+    { state: "emails-on", go: { to: PATHS.settings }, param: true, picture: "1440-emails.png" },
     { state: "account", go: { to: PATHS.settings }, param: true },
     { state: "delete", go: { to: PATHS.settings }, param: true },
   ]),

@@ -25,7 +25,7 @@ export function Fixtures({
   return (
     <section>
       <WeekTitle week={week} onPrev={onPrev} onNext={onNext} />
-      <SeriesDays series={week.series} starters={starters} heads cells={(s) => ({ record: (team) => records[team] ?? NONE, middle: s.local })} />
+      <SeriesDays series={week.series} starters={starters} records={(team) => records[team] ?? NONE} />
     </section>
   );
 }

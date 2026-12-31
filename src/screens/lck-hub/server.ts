@@ -3,6 +3,7 @@
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
+import { pickKey } from "../../../convex/squads/squad";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { recordOf } from "../../../shared/record";
 import { pageScore } from "../../../shared/sameSeries";
@@ -12,7 +13,7 @@ import { momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame, lengthOf } from "../../server/liveWeek";
 import { pageId, splitName } from "../../server/week";
-import type { HubSeries, HubStage, HubWeek, LckHubData, StandingsRow, TeamRosters } from "./types";
+import type { HubSeries, HubStage, HubWeek, LckHubData, RosterMember, StandingsRow, TeamRosters } from "./types";
 
 type Rosters = FunctionReturnType<typeof api.gameweeks.seasonSchedule.teamRosters>;
 /** A series with its length where it is known. */
@@ -113,20 +114,20 @@ function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row
   };
 }
 
-/** Some of a team's picks in role order, the dearest first in a role, the coach last. */
-const membersOf = (picks: Rosters[number]["picks"]) =>
+/** Some of a team's picks in role order, the dearest first in a role, the coach last; `held` are your nine, marked. */
+const membersOf = (picks: Rosters[number]["picks"], held: ReadonlySet<string>) =>
   picks
-    .map((pick) => ({ id: pageId(pick), name: pick.name, role: RIFT_SLOT_OF[pick.role], priceWon: pick.won }))
+    .map((pick): RosterMember & { priceWon: number } => ({ id: pageId(pick), name: pick.name, role: RIFT_SLOT_OF[pick.role], priceWon: pick.won, ...(held.has(pickKey(pick)) && { mine: true }) }))
     .sort((a, b) => PERSON_ROLES.indexOf(a.role) - PERSON_ROLES.indexOf(b.role) || b.priceWon - a.priceWon);
 
 /** A team's roster, and its academy's beside it where the team has academy players and the region's teams file names its academy (spec/12, Teams). */
-function rosterOf({ team, picks }: Rosters[number]): TeamRosters {
+function rosterOf({ team, picks }: Rosters[number], held: ReadonlySet<string>): TeamRosters {
   const academy = academyOf(team);
   const academyPicks = academy === undefined ? [] : picks.filter((pick) => pick.academy === true);
   return {
     team,
-    lck: { name: team, league: REGION.name, members: membersOf(picks.filter((pick) => !academyPicks.includes(pick))) },
-    ...(academy && academyPicks.length > 0 && { academy: { ...academy, members: membersOf(academyPicks) } }),
+    lck: { name: team, league: REGION.name, members: membersOf(picks.filter((pick) => !academyPicks.includes(pick)), held) },
+    ...(academy && academyPicks.length > 0 && { academy: { ...academy, members: membersOf(academyPicks, held) } }),
   };
 }
 
@@ -152,8 +153,11 @@ type HubLineup = Pick<HomeIdleData, "lineupWeek" | "lineup">;
 /** Your lineup's starters who may not play, given a week's series still to come: none for a week no longer being picked for. */
 type DoubtsIn = (gameweek: number, toCome: readonly Row[]) => readonly Doubt[];
 
-/** The page's data at `now`, its times in `zone`, with the manager's starters marked where Home shows his lineup. No news source is picked, so the headlines hide (Craig, 28 Dec 2026). */
-export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string, lineup: HubLineup | null = null, doubtsIn: DoubtsIn = () => []): LckHubData {
+/** A visitor's nine, and a manager's before they have one. */
+const NOBODY: ReadonlySet<string> = new Set();
+
+/** The page's data at `now`, its times in `zone`, with the manager's starters marked where Home shows his lineup, and their nine, `held`, in the rosters. No news source is picked, so the headlines hide (Craig, 28 Dec 2026). */
+export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string, lineup: HubLineup | null = null, doubtsIn: DoubtsIn = () => [], held: ReadonlySet<string> = NOBODY): LckHubData {
   const rows = rowsOf(read);
   const toCome = rows.filter((row) => row.gameweek === lineup?.lineupWeek && row.score === null);
   const yours = lineup && yoursOf(read.stages, lineup, doubtsIn(lineup.lineupWeek, toCome));
@@ -165,7 +169,7 @@ export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone:
     nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline),
     openStage: Math.max(0, read.stages.findIndex(({ gameweeks }) => gameweeks.includes(read.gameweek))),
     stages: read.stages.map((stage) => stageOf(stage, rows, splitRowsOf(stage), now, zone)),
-    teams: rosters.map(rosterOf),
+    teams: rosters.map((roster) => rosterOf(roster, held)),
     news: null,
     ...(yours && { yours }),
   };

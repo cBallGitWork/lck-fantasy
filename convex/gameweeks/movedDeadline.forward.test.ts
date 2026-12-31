@@ -1,12 +1,15 @@
 // spec/10-season-and-gameweeks.md:94-96: a week's deadline moves with its first series, and :87-91: a
 // series counts in the week it is played, and every series counts. Several moves in one read give the
 // same deadlines and weeks as the same moves read one at a time, and a series brought forward past a
-// whole week opens the week whose calendar week it lands in (#1313). The issue's weeks are data/lck's
+// whole week opens the week whose calendar week it lands in, as does an opener moved earlier and read
+// only after it starts (#1313). The issue's weeks are data/lck's
 // one later: its week 3 opening on Wednesday 20 January is week 4 here.
 import { describe, expect, test, vi } from "vitest";
 import { LCK_2027 } from "../world/season";
-import { BEFORE, deadlineOf, DEADLINE, fakeClock, FIRST, FRIDAY, inFinalWeek, LATER, list, MONDAY, series, seriesOfTeam, type Test, unlisted } from "./movedDeadline.fixture";
-import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { teamCodesOf } from "../world/teams";
+import { listedInWeek } from "./listedSeries";
+import { BEFORE, deadlineOf, DEADLINE, fakeClock, FIRST, FRIDAY, inFinalWeek, LATER, LCK_WEEK, list, MONDAY, series, seriesOfTeam, type Test, unlisted } from "./movedDeadline.fixture";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 
 fakeClock();
 
@@ -20,6 +23,13 @@ const THURSDAY = FIRST + MS_PER_DAY;
 
 const team = (matchId: string, startsAt: number, teams: string[]) => ({ ...series(matchId, startsAt), teams });
 const week3 = [team("o", WEEK_3_OPENER, ["NS", "BFX"]), team("s", SUNDAY, ["KRX", "BRO"])];
+
+/** Week 3, final in data/lck, still to come. */
+const reopenWeek3 = (t: Test) =>
+  t.run(async (ctx) => {
+    const week = (await ctx.db.query("gameweeks").collect()).find((one) => one.number === 3)!;
+    await ctx.db.patch(week._id, { state: "toCome" });
+  });
 
 describe("week 4's opening night, HLE v KT at 17:00 and T1 v BRO at 19:30, moved in one read", () => {
   const night = (hleKt: number, t1Bro: number) => [team("a", hleKt, ["HLE", "KT"]), team("b", t1Bro, ["T1", "BRO"]), team("c", THURSDAY, ["GEN", "DNS"])];
@@ -84,10 +94,7 @@ describe("a series brought forward past a whole week, into the free days before 
     const monday11 = Date.UTC(2027, 0, 11, 8);
     vi.setSystemTime(monday11 - MS_PER_DAY);
     const t = await unlisted();
-    await t.run(async (ctx) => {
-      const week = (await ctx.db.query("gameweeks").collect()).find((one) => one.number === 3)!;
-      await ctx.db.patch(week._id, { state: "toCome" });
-    });
+    await reopenWeek3(t);
     const week2Sunday = team("w", Date.UTC(2027, 0, 10, 10), ["GEN", "DNS"]);
     await list(t, week2Sunday, ...week3, team("a", FIRST, ["T1", "KT"]));
     await list(t, week2Sunday, ...week3, team("a", monday11, ["T1", "KT"]));
@@ -108,5 +115,40 @@ describe("a series brought forward past a whole week, into the free days before 
     expect(await deadlineOf(t, 3)).toBe(WEEK_3 - 2 * MS_PER_HOUR);
     const ktIn = await seriesOfTeam(t, "KT");
     expect([ktIn.get(2), ktIn.get(3)]).toEqual([0, 1]);
+  });
+});
+
+describe("week 4's opener, DK v NS, brought forward from 17:00 to 16:00 and read only at 16:12", () => {
+  const READ = FIRST - 48 * MS_PER_MINUTE;
+  const opener = (startsAt: number) => [team("d", startsAt, ["DK", "NS"]), team("c", THURSDAY, ["GEN", "DNS"])];
+
+  /** Weeks 3 and 4 listed a day before week 4's deadline, then the move read at 16:12; week 3 still open when `open`. */
+  async function readLate(open: boolean) {
+    const t = await unlisted();
+    if (open) await reopenWeek3(t);
+    await list(t, ...week3, ...opener(FIRST));
+    vi.setSystemTime(READ);
+    await list(t, ...week3, ...opener(FIRST - MS_PER_HOUR));
+    return t;
+  }
+
+  test("game 1 at 16:05, week 3 final: the deadline is 15:45, and DK v NS counts in week 4, its games not refused", async () => {
+    const t = await readLate(false);
+    expect(await deadlineOf(t, 4)).toBe(DEADLINE - MS_PER_HOUR);
+    expect(await inFinalWeek(t, FIRST - 55 * MS_PER_MINUTE)).toBe(false);
+    const dkIn = await seriesOfTeam(t, "DK");
+    expect([dkIn.get(3), dkIn.get(4)]).toEqual([0, 1]);
+  });
+
+  test("game 1 at 16:14, week 3 open: week 3 doesn't wait for DK v NS, which counts in week 4", async () => {
+    const t = await readLate(true);
+    const waitsFor = await t.run(async (ctx) => {
+      const weeks = (await ctx.db.query("gameweeks").collect()).sort((a, b) => a.number - b.number);
+      const codes = await teamCodesOf(ctx, LCK_WEEK.name);
+      return (await listedInWeek(ctx, weeks[2]!, weeks[3]!, codes)).inWeek.map(({ teams }) => teams.join(" v "));
+    });
+    expect(waitsFor).not.toContain("DK v NS");
+    const dkIn = await seriesOfTeam(t, "DK");
+    expect([dkIn.get(3), dkIn.get(4)]).toEqual([0, 1]);
   });
 });

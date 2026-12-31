@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, FALLBACK_ZONE, momentIn, shownZone } from "./time";
+import { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, dayInRow, FALLBACK_ZONE, momentIn, shownZone } from "./time";
 
 const LONDON = "Europe/London";
 
@@ -16,6 +16,11 @@ describe("a moment reads am/pm, lower case, no space, no leading zero (Craig, 19
     expect(momentIn("2026-12-30T07:45:00Z", LONDON, { time: false })).toBe("Wed 30 Dec");
     expect(momentIn("2026-12-30T07:45:00Z", LONDON, { time: false, long: true })).toBe("Wednesday 30 Dec");
     expect(momentIn("2026-12-30T07:45:00Z", LONDON, { day: false })).toBe("7:45am");
+  });
+
+  test("a player's row drops the month and keeps the day and date, one figure or two", () => {
+    expect(dayInRow(momentIn("2027-01-20T07:45:00Z", LONDON, { time: false }))).toBe("Wed 20");
+    expect(dayInRow(momentIn("2027-02-03T07:45:00Z", LONDON, { time: false }))).toBe("Wed 3");
   });
 });
 

@@ -15,7 +15,7 @@ import type { Fixture } from "./plan";
 import { Foot } from "./Foot";
 import { JustDone, type JustDoneFacts } from "./JustDone";
 import { Money } from "./Money";
-import { PlayerList, SEARCH_ID } from "./PlayerList";
+import { LEAVING_ID, PlayerList, SEARCH_ID } from "./PlayerList";
 import { Squad } from "./Squad";
 import { slotId } from "./squadSlot";
 import { TransferCard, TransferFoot, type CardKey } from "./TransferCard";
@@ -143,8 +143,9 @@ export function TransfersPage(props: TransfersPageProps) {
   useEffect(() => {
     if (leadTo) bringIn(leadTo.id);
   }, [leadTo]);
-  /** The tapped player: his row is framed and his card open under it. */
-  const [tapped, setTapped] = useState<string | null>(picked?.id ?? null);
+  /** The tapped player, and where: one of yours stands in the squad and the list both, and his card opens where he was tapped. */
+  const [tapped, setTapped] = useState<{ id: string; on: "squad" | "list" } | null>(picked ? { id: picked.id, on: "list" } : null);
+  const tappedOn = (on: "squad" | "list") => (tapped?.on === on ? tapped.id : null);
   /** The list as it opens: on the picked player's role, else the sold one's. A confirm puts it back on All roles. */
   const [filters, setFilters] = useFilters(firstFilters(props.players, picked?.role ?? roleFilterFor(squad, props.initialPlan ?? EMPTY_PLAN, rules.minPerRole)), props.teams);
   const [sending, setSending] = useState(false);
@@ -158,11 +159,11 @@ export function TransfersPage(props: TransfersPageProps) {
   const costs = costWords(hit, rules.hitPoints);
   const bank = bankNow(squad, plan, rules.bank);
   const holders = holdersOf(squad, plan);
-  const card = tapped ? [...squad, ...props.players].find((p) => p.id === tapped) : undefined;
+  const card = tapped ? [...squad, ...props.players].find((p) => p.id === tapped.id) : undefined;
   const bought = new Set(done.map((m) => m.in.id));
   const isNew = (holder: SlotHolder) => !holder.empty && bought.has(holder.player.id);
   /** A tap opens a player's card; a second tap on him shuts it. */
-  const tap = (id: string) => setTapped(tapped === id ? null : id);
+  const tap = (id: string, on: "squad" | "list") => setTapped(tappedOn(on) === id ? null : { id, on });
 
   /** A step taken: the plan after it, or why not, said where it was pressed. The list moves to the role now to fill. */
   const take = (step: Step, who: string, slot?: SquadSlot) => {
@@ -177,8 +178,11 @@ export function TransfersPage(props: TransfersPageProps) {
     return true;
   };
   const show = (slot: SquadSlot) => setLeadTo({ id: slotId(slot) });
+  /** `× Sell`, on his row in the squad, in the list or on his card. The list over the page already, it leads to who is
+   *  leaving, over its rows, as his place in the squad is behind it. */
   const sell = (slot: SquadSlot) => {
     if (!take(remove(squad, plan, slot), (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id)) return;
+    if (wrapped && choosing) return setLeadTo({ id: LEAVING_ID });
     setChoosing(true);
     show(slot);
   };
@@ -199,9 +203,10 @@ export function TransfersPage(props: TransfersPageProps) {
     setChoosing(false);
     if (into) show(into);
   };
-  /** The list put away: its search and its warnings go with it. */
+  /** The list put away: its search and its warnings go with it. One of yours tapped in it is tapped in the squad. */
   const close = () => {
     setChoosing(false);
+    if (tapped && slotHolding(squad, plan, tapped.id)) setTapped({ ...tapped, on: "squad" });
     setWarned(null);
     setFilters({ ...filters, search: "" });
   };
@@ -283,7 +288,9 @@ export function TransfersPage(props: TransfersPageProps) {
   const block = locked ?? reviewBlock(squad, plan, rules);
   const withSeries = props.withSeries ?? ((_, draw) => draw(undefined));
   const cardOf = (p: ListPlayer) => withSeries(p, (series) => <TransferCard player={p} facts={props.cards[p.id]} series={series} thisWeek={fixtures[p.team]?.length ?? 0} {...cardKey(p)} />);
-  const squadProps = { holders, fixtures, tapped, cardOf: (holder: SlotHolder) => cardOf(holder.player), isNew, onShow: (holder: SlotHolder) => tap(holder.player.id), onSell: sell, onFill: fill, onBack: putBack, inPlay: plan.replacing, warned: warning?.slot ? { slot: warning.slot, text: warning.text } : null, outName: (slot: SquadSlot) => outOf(squad, slot).name };
+  /** One of the nine still in the squad as his card has him there, with what he sells for and cost; anyone else as the list has him. */
+  const yoursOr = (p: ListPlayer) => (slotHolding(squad, plan, p.id) && squad.find((one) => one.id === p.id)) || p;
+  const squadProps = { holders, fixtures, tapped: tappedOn("squad"), cardOf: (holder: SlotHolder) => cardOf(holder.player), isNew, onShow: (holder: SlotHolder) => tap(holder.player.id, "squad"), onSell: sell, onFill: fill, onBack: putBack, inPlay: plan.replacing, warned: warning?.slot ? { slot: warning.slot, text: warning.text } : null, outName: (slot: SquadSlot) => outOf(squad, slot).name };
   /** The slot still to fill: the one the list is on, else the first left empty. */
   const empty = all.filter((m) => m.in === null).map((m) => m.out.slot);
   const next = empty.find((slot) => slot === plan.replacing) ?? empty[0];
@@ -360,13 +367,14 @@ export function TransfersPage(props: TransfersPageProps) {
             costs={costsNext}
             over={over}
             refusedWhy={refusedWhy}
-            tapped={tapped}
-            cardOf={cardOf}
+            tapped={tappedOn("list")}
+            cardOf={(p) => cardOf(yoursOr(p))}
             onClose={close}
             onBack={putBack}
             onFilters={setFilters}
-            onShow={(p) => tap(p.id)}
+            onShow={(p) => tap(p.id, "list")}
             onBuy={buy}
+            onSell={sell}
           />
         </SideOver>
         {props.confirms.length > 0 && (

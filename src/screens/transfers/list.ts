@@ -1,7 +1,7 @@
 // The list of who to buy: who is on it, its first sort, and the role it opens on.
 
 import { TRANSFERS_SEARCH } from "../../paths";
-import { firstSort, listed, PERSON_ROLES, SORT_CHOICES, SQUAD_SLOTS, type ListFacts, type ListFilters, type PersonRole } from "../../rift";
+import { firstSort, listed, PERSON_ROLES, SORT_CHOICES, type ListFacts, type ListFilters, type PersonRole } from "../../rift";
 import { inSlot, outOf, roleNeeded, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
 
 /** A player as the list shows him: a figure he has none of yet is null. */
@@ -57,11 +57,15 @@ export function filtersFromSearch(search: Record<string, unknown>, opensOn: List
   };
 }
 
-/** The list: everyone not standing in the squad who matches the filters. None is greyed: a buy that can't be made is refused when tried, with why (Craig, 16 Nov 2026). */
+/** The sold player the list is replacing: he stands over it with his `Put back`. */
+export const leaving = (squad: SquadPlayer[], plan: Plan): SquadPlayer | undefined =>
+  plan.replacing && inSlot(squad, plan, plan.replacing) === null ? outOf(squad, plan.replacing) : undefined;
+
+/** The list: everyone who matches the filters, your own in their place (Craig, 31 Dec 2026), but the one who stands over it (`leaving`). A buy that can't be made is refused when tried, with why (Craig, 16 Nov 2026). */
 export function listRows(squad: SquadPlayer[], plan: Plan, players: ListPlayer[], filters: ListFilters): ListPlayer[] {
-  const inSquad = new Set(SQUAD_SLOTS.map((s) => inSlot(squad, plan, s)?.id));
+  const out = leaving(squad, plan);
   return listed(
-    players.filter((p) => !inSquad.has(p.id)),
+    players.filter((p) => p.id !== out?.id),
     filters,
     factsOf,
   );

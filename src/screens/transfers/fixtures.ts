@@ -70,7 +70,7 @@ function listed(name: string): ListPlayer {
 }
 
 /** The picture's list (Stats' figures where Stats lists him), Stats' coaches so the Coach can be sold too, and the nine,
- *  whom the page leaves out while they are in the squad and offers again once their sale is confirmed. */
+ *  whom the page greys while they are in the squad and offers again once their sale is confirmed. */
 export const PLAYERS: ListPlayer[] = [
   listed("Chovy"),
   listed("Keria"),

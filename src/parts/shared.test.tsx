@@ -27,10 +27,14 @@ test("a section head is an h2 with its note, if any, in a small", () => {
   expect(html(<SectionHead className="live__apart">The rest</SectionHead>)).toBe('<h2 class="section-head live__apart">The rest</h2>');
 });
 
-test("a series strip is two halves, a cell three lines, a series' length written out", () => {
+test("a series strip is two halves, a cell three lines, a finished series' W or L before its points, a series' length written out", () => {
   const out = html(
     <SeriesStrip
-      past={[{ id: "w3-sat-2", week: 3, day: "Sat", opponent: "DK", points: 10, live: true }]}
+      past={[
+        { id: "w2-wed-1", week: 2, day: "Wed", opponent: "HLE", score: [1, 2], points: 7 },
+        { id: "w2-fri-1", week: 2, day: "Fri", opponent: "BFX", score: [2, 1], points: 11 },
+        { id: "w3-sat-2", week: 3, day: "Sat", opponent: "DK", score: [1, 0], points: 10, live: true },
+      ]}
       next={[
         { id: "w4-wed-2", week: 4, day: "Wed", opponent: "KT", bestOf: 3 },
         { id: "w4-sat-1", week: 4, day: "Sat", opponent: "GEN", bestOf: 5 },
@@ -38,9 +42,11 @@ test("a series strip is two halves, a cell three lines, a series' length written
     />,
   );
   expect(out).toMatch(/^<div class="series-strip">/);
-  for (const id of ["w3-sat-2", "w4-wed-2", "w4-sat-1"]) expect(out).toContain(`href="/series/${id}"`);
-  expect(out.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")).toBe("|Last 3 series|W3 · Sat|v | |DK|10| pts|Live|Next 3 series|W4 · Wed|v | |KT|Best of 3|W4 · Sat|v | |GEN|Best of 5|");
-  expect(out.match(/alt="(DK|KT|GEN) crest"/g)).toHaveLength(3);
+  for (const id of ["w2-wed-1", "w3-sat-2", "w4-wed-2", "w4-sat-1"]) expect(out).toContain(`href="/series/${id}"`);
+  expect(out.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")).toBe("|Last 3 series|W2 · Wed|v | |HLE|L| |7| pts|W2 · Fri|v | |BFX|W| |11| pts|W3 · Sat|v | |DK|10| pts|Live|Next 3 series|W4 · Wed|v | |KT|Best of 3|W4 · Sat|v | |GEN|Best of 5|");
+  expect(out.match(/alt="(HLE|BFX|DK|KT|GEN) crest"/g)).toHaveLength(5);
+  // One won, one lost, none on the live one (Craig, 31 Dec 2026).
+  expect(out.match(/class="result-square[^"]*"/g)).toEqual(['class="result-square"', 'class="result-square result-square--won"']);
   expect(out.match(/series-strip__cell--first/g)).toHaveLength(1);
   expect(out.match(/series-strip__cell--later/g)).toHaveLength(1);
 });

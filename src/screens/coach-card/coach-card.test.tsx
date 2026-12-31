@@ -193,6 +193,12 @@ describe("This week, from Points (1440-week.png)", () => {
     expect(html(screen).match(/card-week__dropped/g)).toHaveLength(1);
   });
 
+  test("each game's W or L and the finished series' are on their squares, the live game's and series' none (What binds 4)", () => {
+    const week = html(screen).split('class="card-week"')[1]!;
+    expect([...week.matchAll(/class="result-square[^"]*">([WL])</g)].map((m) => m[1])).toEqual(["W", "W", "L", "W", "W"]);
+    expect(week).toMatch(/card-week__dropped"><td[^>]*>G2<\/td><td[^>]*><span class="result-square">L</);
+  });
+
   test("says Live once, on the strip, and never Final", () => {
     expect(html(screen).match(/tag--live/g)).toHaveLength(1);
     expect(text(screen)).not.toContain("Final");

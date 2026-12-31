@@ -1,0 +1,16 @@
+/* A win's or a loss's solid square (plate.md, Colour; Craig, 31 Dec 2026): green or red, its letter in the flat chip's
+   colour, which reads at 4.5:1 or more on both. It sets its own ink, so a dropped game's quiet row never fades it. */
+.result-square {
+  display: inline-grid;
+  place-items: center;
+  width: var(--m-points-game-result);
+  height: var(--m-target);
+  background: var(--down);
+  color: var(--chip);
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.result-square--won {
+  background: var(--up);
+}

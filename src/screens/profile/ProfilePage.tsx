@@ -67,7 +67,7 @@ export function ProfilePage({
 
   const onPoints = tab === "Points" ? week : undefined;
   return (
-    <PageFrame screen="profile" account={account}>
+    <PageFrame screen="profile" account={account} accountOn={follow === "self"}>
       <ProfileHead manager={data.manager} week={onPoints} follow={follow} onFollow={pressFollow} onWeek={openWeek} hasPrev={week !== undefined && hasWeek(week.week - 1)} hasNext={week !== undefined && hasWeek(week.week + 1)} />
       <div className="page-frame__body page-frame__body--flush">
         <div className="profile__tabs">

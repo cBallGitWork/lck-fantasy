@@ -1,5 +1,5 @@
 import { REGION, REGION_KEY, SITE_REGIONS } from "../../../shared/region";
-import { PATHS, PRODUCT, rulesGo, SCREEN_NAME, type Go } from "../../paths";
+import { PATHS, PRODUCT, profileGo, rulesGo, SCREEN_NAME, type Go } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Menu, type MenuItem } from "../controls/Menu";
 import { Logo } from "../display/Logo";
@@ -22,8 +22,12 @@ export type TopBarItem = (typeof TOP_BAR_ITEMS)[number] | typeof ADMIN_ITEM;
 /** A visitor's items: only what needs no team (front door picture, Craig 17 Nov 2026). */
 const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub", "rules"];
 
-/** The team-name ▾ menu: Settings, and Help (spec/12, Help). */
+/** The team-name ▾ menu's items for everyone: Settings, and Help (spec/12, Help). */
 export const ACCOUNT_MENU: MenuItem[] = (["settings", "help"] as const).map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
+
+/** The menu for a manager: My profile first, their own page in this region (Craig, 31 Dec 2026); without one, no such item. */
+const accountItems = (managerId: string | null | undefined): MenuItem[] =>
+  managerId ? [{ label: WORDS.myProfile, go: profileGo(managerId) }, ...ACCOUNT_MENU] : ACCOUNT_MENU;
 
 /** An item's word in the bar: a page's name, but the league's own page reads as its league, `LCK` or `LEC` (Craig, 24 Dec 2026). */
 const itemName = (key: TopBarItem) => (key === "hub" ? REGION.name : key === "rules" ? WORDS.rules : SCREEN_NAME[key]);
@@ -83,6 +87,7 @@ function More({ pages, active, seriesLive }: { pages: readonly TopBarItem[]; act
 export function TopBar({
   active,
   account,
+  managerId,
   accountMenu,
   accountOn = false,
   noTeam = false,
@@ -94,13 +99,15 @@ export function TopBar({
   /** A series is live now: Live carries its dot. */
   seriesLive?: boolean;
   account: string | null;
+  /** The manager's own page in this region, for My profile; none where they have no team here, or it isn't read yet. */
+  managerId?: string | null;
   /** The signed-in account is an admin. */
   admin?: boolean;
   /** A visitor's `Log in ›` opens the page's own Log in sheet (the front door, spec/09); else it is a link. */
   onLogIn?: () => void;
-  /** The account menu's items: Settings and Help, until a picture settles more. */
+  /** The account menu's items, in place of My profile, Settings and Help. */
   accountMenu?: MenuItem[];
-  /** The page opens from the account menu (Settings): the team's name carries the rule, as the page you are on does. */
+  /** The page opens from the account menu (Settings, your own profile): the team's name carries the rule, as the page you are on does. */
   accountOn?: boolean;
   /** Signed in with no team in this region: no name, and a Settings key where it would sit (#1170). */
   noTeam?: boolean;
@@ -143,7 +150,16 @@ export function TopBar({
           {LOG_IN}
         </GoLink>
       ) : (
-        <Menu label={`${account} ▾`} items={accountMenu ?? ACCOUNT_MENU} className={cx("top-bar__me", accountOn && "top-bar__me--on")} />
+        <Menu
+          label={
+            <>
+              <span className="top-bar__name">{account}</span>{" "}
+              <span aria-hidden="true">▾</span>
+            </>
+          }
+          items={accountMenu ?? accountItems(managerId)}
+          className={cx("top-bar__me", accountOn && "top-bar__me--on")}
+        />
       )}
     </nav>
   );

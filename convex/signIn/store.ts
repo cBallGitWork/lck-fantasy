@@ -233,14 +233,27 @@ export const playsAnotherRegion = query({
   },
 });
 
-/** The signed-in account's team name this season, for every page's top bar; null with no team, or no season stored. */
+/** The signed-in account's entry this season; null with no team, or no season stored. */
+async function myEntry(ctx: QueryCtx, { competition, year }: { competition: string; year: number }): Promise<Doc<"entries"> | null> {
+  const account = await requireSignedIn(ctx);
+  const found = await findSeason(ctx, competition, year);
+  return found === null ? null : entryOf(ctx, account, found.season._id);
+}
+
+/** The signed-in account's team this season, for every page's top bar: its name, and its entry, whose page My profile
+ *  opens; null with no team, or no season stored. */
+export const myTeam = query({
+  args: seasonArgs,
+  handler: async (ctx, args): Promise<{ entry: Id<"entries">; teamName: string } | null> => {
+    const entry = await myEntry(ctx, args);
+    return entry && { entry: entry._id, teamName: entry.teamName };
+  },
+});
+
+/** The team's name alone, for a page opened before `myTeam` was there: without it, every page of an open tab fails until a reload. */
 export const myTeamName = query({
   args: seasonArgs,
-  handler: async (ctx, args): Promise<string | null> => {
-    const account = await requireSignedIn(ctx);
-    const found = await findSeason(ctx, args.competition, args.year);
-    return found === null ? null : ((await entryOf(ctx, account, found.season._id))?.teamName ?? null);
-  },
+  handler: async (ctx, args): Promise<string | null> => (await myEntry(ctx, args))?.teamName ?? null,
 });
 
 /** The zone the signed-in manager picked in Settings, which every page shows times in (spec/12, Settings); null

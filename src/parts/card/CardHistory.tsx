@@ -2,10 +2,11 @@ import { sum } from "../../../shared/sum";
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Crest } from "../display/Crest";
+import { SeriesOutcome } from "../display/ResultSquare";
 import { Table } from "../display/Table";
 import { LiveTag } from "../display/Tag";
 import { SectionHead } from "../frame/SectionHead";
-import { orNone, perGame, pointsOf, seriesResult } from "../text/figures";
+import { orNone, perGame, pointsOf } from "../text/figures";
 import { money } from "../text/money";
 import { CARD_WORDS, HEADS, VERSUS, weekOfSeason } from "../words";
 import type { CardPastSeason, CardSeasons, CardSeries } from "./types";
@@ -26,11 +27,11 @@ function linesOf(rows: readonly CardSeries[]): Line[] {
   });
 }
 
-/** `W 2–0`; the score so far and the tag while it is played. */
+/** Its square and `2–0`; the score so far and the tag while it is played. */
 function Outcome({ series }: { series: CardSeries }) {
   return (
     <>
-      {seriesResult(series.score, series.live ?? false)}
+      <SeriesOutcome s={series.score} live={series.live} />
       {series.live && (
         <>
           {" "}

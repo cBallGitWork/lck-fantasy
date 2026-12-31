@@ -99,8 +99,13 @@ describe("History, opened from Pick Team", () => {
     expect(backdrop).toContain("width: calc(100% + var(--s-6) + var(--s-1));");
   });
 
-  test("the only green on the card is the price's rise: no result is green or red (What binds 8)", () => {
+  test("each finished series has its W or L on its square in History and in Last 3, the live one none; the price's rise keeps its chip (What binds 6 and 8)", () => {
     const markup = html(<FromPickTeam />);
+    const results = (part: string) => [...part.matchAll(/class="result-square[^"]*">([WL])</g)].map((m) => m[1]);
+    const [before = "", history = ""] = markup.split('class="full-card__history"');
+    expect(results(before.split("Next 3 series")[0]!)).toEqual(["W", "W"]);
+    expect(results(history)).toEqual(["L", "W", "W", "W", "W"]);
+    expect(history).toContain('<span class="result-square">L</span> 1–2');
     expect(markup.match(/class="(rise|fall)[ "]/g)).toHaveLength(1);
     expect(markup).toMatch(/<span class="rise short-card__move" role="img" aria-label="[^"]*">₩0\.5m<\/span>/);
   });
@@ -211,6 +216,13 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
     expect(markup).toMatch(/<div class="full-card__acts" role="group" aria-label="Actions"><span class="full-card__compare"><a[^>]*>Compare ›<\/a><\/span><\/div>/);
   });
 
+  test("the dropped game keeps its square at full strength, the week's total a step larger (Craig, 31 Dec 2026)", () => {
+    const css = cssFile(PARTS, "card/CardWeek.css");
+    expect(html(screen)).toMatch(/card-week__dropped"><td[^>]*>G2<\/td><td[^>]*><span class="result-square">L</);
+    expect(css).not.toContain("result-square");
+    expect(cssRule(css, ".card-week__sum > b")).toContain("font-size: var(--size-mark);");
+  });
+
   test("draws the game that doesn't count in quiet ink", () => {
     expect(html(screen)).toMatch(/card-week__dropped"><td[^>]*>G2<\/td>(?:(?!<\/tr>).)*Taliyah/);
     expect(html(screen).match(/card-week__dropped/g)).toHaveLength(1);
@@ -220,7 +232,9 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
     const markup = html(screen);
     expect(markup).toMatch(/<h2 class="section-head band band--card full-card__title">Week 3/);
     expect(markup.match(/<h3><a[^>]*class="[^"]*strip card-week__head"/g)).toHaveLength(2);
-    expect(markup.match(/card-week__square--won/g)).toHaveLength(3);
+    expect(markup.match(/result-square--won">W</g)).toHaveLength(6);
+    expect(markup).toContain('card-week__result num"><span class="result-square result-square--won">W</span> 2–1<');
+    expect(markup).toContain('card-week__result num">1–0<');
   });
 
   test("says Live once, on the strip, and never Final", () => {
@@ -236,7 +250,7 @@ describe("the series strip (What binds 6)", () => {
   test("is two halves under their heads, a cell three lines with the other side's crest", () => {
     expect(markup).toContain('<div class="series-strip">');
     expect(markup.match(/series-strip__head/g)).toHaveLength(2);
-    expect(markup).toMatch(/series-strip__day">W2 · Fri<\/span><span class="series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><b class="num">11<\/b> pts<\/span>/);
+    expect(markup).toMatch(/series-strip__day">W2 · Fri<\/span><span class="series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><span class="result-square result-square--won">W<\/span> <b class="num">11<\/b> pts<\/span>/);
   });
 
   test("writes a series' length out, the next series leading and the two after it quiet", () => {

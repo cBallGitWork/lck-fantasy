@@ -2,6 +2,7 @@
 import { expect, test } from "vitest";
 import { PATHS } from "../../paths";
 import { keepView } from "../../rift";
+import { cssFile } from "../../testing/css";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/competition";
@@ -92,12 +93,19 @@ test("the Captain's row alone is framed before any tap, and nobody is lowered; a
   expect(plain(zeus.split("points__card--side")[1]!)).toContain(">HLE Zeus Top14Full card ›Wed");
 });
 
-test("a counted game is in full ink and a dropped one quiet; nothing is boxed and no result is green or red; rank moves keep their green and red", () => {
+test("a counted game is in full ink and a dropped one quiet; each game's W or L is on its square, a dropped one's too; rank moves keep their green and red", () => {
   const out = html(PICTURE);
   expect(out.match(/points__game--dropped/g)).toHaveLength(1);
-  // A won game is a solid square, a lost one an outline (What binds 23).
-  expect(out.match(/class="points__game-result points__game-result--won"/g)).toHaveLength(3);
-  expect(out.match(/class="points__game-result"/g)).toHaveLength(1);
+  // His three games won and one lost, then the finished series' W; the live series and its live game have none (What binds 5 and 23).
+  const week = out.split("points__card--side")[1]!.split("points__leagues")[0]!;
+  expect(week.match(/class="result-square result-square--won">W</g)).toHaveLength(4);
+  expect(week.match(/class="result-square">L</g)).toHaveLength(1);
+  expect(week).toMatch(/points__series-result num"> <span class="result-square result-square--won">W<\/span> 2–1</);
+  // The dropped game keeps its square: only the game's own words are quiet.
+  expect(week).toMatch(/points__game--dropped"><span class="points__game-no">G2<\/span><span class="result-square">L</);
+  expect(cssFile(import.meta.dirname, "PointsSeries.css")).not.toContain("result-square");
+  // The lineup's rows and the week's series stay in plain ink.
+  expect(out.split("points__card--side")[0]).not.toContain("result-square");
   for (const gone of ["result-chip", "rift-card", "counted"]) expect(out).not.toContain(gone);
   expect(out.match(/rank-up/g)).toHaveLength(4);
   expect(out.match(/rank-down/g)).toHaveLength(1);
@@ -105,7 +113,7 @@ test("a counted game is in full ink and a dropped one quiet; nothing is boxed an
 
 test("Your week: each group's word and mark on a strip over its rows with Pts and Owned, every player his team's bar, no dot", () => {
   const panel = html(<PointsPage view="slots" data={POINTS_FIXTURE} />).split("Your week")[1]!.split("points__side")[0]!;
-  // Each mark is one ink on the quiet square: green and red are a rise and a fall, and nothing else (What binds 8).
+  // Each mark is one ink on the quiet square, never green or red (What binds 8).
   expect(panel.match(/fact-mark--(\w+)/g)).toEqual(["fact-mark--star", "fact-mark--quiet", "fact-mark--flop", "fact-mark--quiet", "fact-mark--killer", "fact-mark--quiet"]);
   expect(panel.match(/class="team-bar/g)).toHaveLength(7);
   expect(panel.match(/class="strip points__pick-strip"/g)).toHaveLength(3);

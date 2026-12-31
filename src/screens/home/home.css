@@ -705,13 +705,13 @@
   .home__figures {
     border-top: var(--m-rule) solid var(--rule);
   }
-  .home__status .week-status__total {
+  .home__status-total {
     padding: 0 var(--s-2);
   }
-  .home__status .week-status__total > b {
+  .home__status-total > b {
     font-size: min(var(--size-total), 26vw);
   }
-  .home__status .week-status__side b {
+  .home__status-side b {
     font-size: var(--size-head);
   }
   .home__lineup {
@@ -760,10 +760,10 @@
   }
   /* The narrowest phones: a three-figure week a step smaller and its tags on two lines, so Average and Highest keep
      their room. */
-  .home__status .week-status__total {
+  .home__status-total {
     padding: 0 clamp(var(--s-2), calc((100vw - var(--m-phone-narrow)) * 999), var(--s-4));
   }
-  .home__status .week-status__total > b {
+  .home__status-total > b {
     font-size: clamp(var(--size-title), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-total));
   }
   .home__status-tags {

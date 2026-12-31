@@ -110,27 +110,27 @@
     height: var(--m-stats-phone-band);
   }
   /* The label beside its day; on the narrowest phone over it, so the countdown stays on the screen. */
-  .stats__scene .deadline-due__when {
+  .stats__scene-when {
     flex-flow: row wrap;
     align-items: baseline;
     row-gap: var(--s-1);
   }
-  .stats__scene .deadline-due__label {
+  .stats__scene-label {
     font-size: var(--size-small);
   }
-  .stats__scene .deadline-due__when b {
+  .stats__scene-when b {
     font-size: var(--size-body);
   }
-  .stats__scene .deadline-due__count {
+  .stats__scene-count {
     font-size: var(--m-head-figure-phone);
   }
-  .stats__scene .deadline-due__count small {
+  .stats__scene-count small {
     margin: 0 var(--s-2) 0 calc(var(--s-1) / 2);
   }
-  .stats__scene .deadline-due__count--long {
+  .stats__scene-count--long {
     font-size: var(--size-mark);
   }
-  .stats__scene .deadline-due__count--long small {
+  .stats__scene-count--long small {
     font-size: var(--size-body);
   }
   .stats__bar {

@@ -110,10 +110,10 @@
   width: calc(100% + var(--s-6) + var(--s-7));
   height: var(--m-profile-backdrop);
 }
-.profile__status .week-status__side {
+.profile__status-side {
   font-size: var(--size-body);
 }
-.profile__status .week-status__total {
+.profile__status-total {
   gap: var(--s-2);
   padding: 0 var(--s-5);
   border: 0;
@@ -393,16 +393,16 @@
     width: calc(100% + var(--s-4) + var(--s-4));
     height: var(--m-profile-backdrop-phone);
   }
-  .profile__status .week-status__side {
+  .profile__status-side {
     align-self: stretch;
     gap: var(--s-1);
     font-size: var(--size-sub);
   }
-  .profile__status .week-status__total {
+  .profile__status-total {
     padding: 0 var(--s-3);
   }
   /* The total at the full width: as large as leaves Average and Highest their room. */
-  .profile__status .week-status__total > b {
+  .profile__status-total > b {
     font-size: min(var(--size-total), calc(100vw * var(--share-phone-total)));
   }
   .profile__follow {

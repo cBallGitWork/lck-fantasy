@@ -454,14 +454,14 @@
     flex-wrap: wrap;
     gap: var(--s-1) var(--s-3);
   }
-  .lck-hub__deadline .deadline-due__count {
+  .lck-hub__deadline-count {
     margin-left: auto;
   }
   /* With days in it the countdown steps down, so it stays on its line. */
-  .lck-hub__deadline .deadline-due__count--long {
+  .lck-hub__deadline-count--long {
     font-size: var(--size-mark);
   }
-  .lck-hub__deadline .deadline-due__count--long small {
+  .lck-hub__deadline-count--long small {
     font-size: var(--size-lead);
   }
   /* Standings: with the phone's fewer columns the figures close up, and the last five take what theirs need. */

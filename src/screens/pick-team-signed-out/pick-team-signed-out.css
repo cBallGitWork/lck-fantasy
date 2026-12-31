@@ -217,7 +217,7 @@
    height. */
 @media (max-width: 1240px) {
   /* With days in it the countdown steps down with the window, clear of the page's name. */
-  .pick-team-signed-out__due .deadline-due__count--long {
+  .pick-team-signed-out__due-count--long {
     font-size: min(var(--size-title), calc(var(--share-door-count-beside) * 100vw));
   }
   .pick-team-signed-out__work {
@@ -241,7 +241,7 @@
 /* Narrower still, as 200% zoom on a desk: the head's two sides one over the other; the slots four a row, the bench's
    two rows one over the other. */
 @media (max-width: 1000px) {
-  .pick-team-signed-out__due .deadline-due__count--long {
+  .pick-team-signed-out__due-count--long {
     font-size: var(--size-title);
   }
   .pick-team-signed-out__head {
@@ -295,17 +295,17 @@
     height: calc(100% + var(--s-4) + var(--s-3));
   }
   /* Both step down with the window, so the two stay on one line on the narrowest phone. */
-  .pick-team-signed-out__due .deadline-due__when b {
+  .pick-team-signed-out__due-when b {
     font-size: min(var(--size-head), calc(var(--share-door-due) * 100vw));
   }
-  .pick-team-signed-out__due .deadline-due__count {
+  .pick-team-signed-out__due-count {
     font-size: min(var(--size-title), calc(var(--share-door-count) * 100vw));
   }
   /* With days in it the countdown steps down again. */
-  .pick-team-signed-out__due .deadline-due__count--long {
+  .pick-team-signed-out__due-count--long {
     font-size: min(var(--size-mark), calc(var(--share-door-count-long) * 100vw));
   }
-  .pick-team-signed-out__due .deadline-due__count--long small {
+  .pick-team-signed-out__due-count--long small {
     font-size: var(--size-sub);
   }
   .pick-team-signed-out__work {

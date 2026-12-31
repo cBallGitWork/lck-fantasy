@@ -84,15 +84,15 @@
   align-items: stretch;
   height: var(--m-live-status);
 }
-.live__status .week-status__side {
+.live__status-side {
   line-height: var(--lh-snug);
 }
-.live__status .week-status__total {
+.live__status-total {
   justify-content: space-between;
   gap: 0;
 }
 /* Highest's words keep a link's own height here. */
-.live__status .arrow-link {
+a.live__status-side > span {
   min-height: var(--m-target);
 }
 /* A window narrower than the top bar's one row: the backdrop still runs to the page's edge. */
@@ -169,7 +169,7 @@
     height: var(--m-live-status-phone);
     padding: var(--s-2) 0;
   }
-  .live__status .week-status__total > b {
+  .live__status-total > b {
     font-size: var(--size-title);
   }
 }

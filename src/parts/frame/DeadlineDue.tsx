@@ -7,8 +7,8 @@ import "./DeadlineDue.css";
 
 /**
  * The right of a page's head: `Deadline` over its day and time, then the countdown, the head's figure. `children` is the
- * backdrop, where the page stands it in the same box; `className` is the page's own, which places the box and steps its
- * figures down on a phone.
+ * backdrop, where the page stands it in the same box; `className` is the page's own, which places the box; its
+ * pieces also take `<className>-when`, `-label`, `-over` and `-count`, for the page to step them down on a phone.
  */
 export function DeadlineDue({ label = DEADLINE, local, countdown, className, children }: {
   /** The word over the time; with no time, it stands alone. */
@@ -20,22 +20,23 @@ export function DeadlineDue({ label = DEADLINE, local, countdown, className, chi
   className: string;
   children?: ReactNode;
 }) {
+  const piece = (name: string) => `deadline-due__${name} ${className}-${name}`;
   return (
     <div className={cx("deadline-due", className)}>
       {children}
-      <p className="deadline-due__when">
+      <p className={piece("when")}>
         {local === undefined ? (
-          <b className="deadline-due__over">{label}</b>
+          <b className={piece("over")}>{label}</b>
         ) : (
           <>
-            <span className="deadline-due__label caps-label">{label}</span>{" "}
+            <span className={cx(piece("label"), "caps-label")}>{label}</span>{" "}
             <b>
               <Time local={local} sans />
             </b>
           </>
         )}
       </p>
-      <CountdownFigures words={countdown} className="deadline-due__count" />
+      <CountdownFigures words={countdown} part="deadline-due__count" className={`${className}-count`} />
     </div>
   );
 }

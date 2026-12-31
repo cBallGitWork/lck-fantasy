@@ -32,17 +32,17 @@ test("with no countdown left it draws none, and the deadline stays", () => {
 });
 
 test("a countdown with days in it steps down on a phone, and again on the narrowest, so it stays inside the window", () => {
-  expect(html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="3d 19h 35m" />)).toContain("deadline-due__count--long");
-  expect(html(head)).not.toContain("deadline-due__count--long");
-  expect(cssRule(phone, ".deadline-head .deadline-due__count--long")).toContain("font-size: var(--size-lead);");
-  expect(cssRule(phone, ".deadline-head--wide .deadline-due__count--long")).toContain("font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));");
+  expect(html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="3d 19h 35m" />)).toContain("deadline-head__due-count--long");
+  expect(html(head)).not.toContain("deadline-head__due-count--long");
+  expect(cssRule(phone, ".deadline-head .deadline-head__due-count--long")).toContain("font-size: var(--size-lead);");
+  expect(cssRule(phone, ".deadline-head--wide .deadline-head__due-count--long")).toContain("font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));");
 });
 
 test("wide keeps the countdown the page's name's size on a phone, under the name, the deadline at its left", () => {
   expect(html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="9h 45m" wide />)).toContain('class="deadline-head deadline-head--wide"');
   expect(html(head)).toContain('class="deadline-head"');
   expect(cssRule(phone, ".deadline-head--wide")).toMatch(/"title week"\s*"deadline count"/);
-  expect(cssRule(phone, ".deadline-head--wide .deadline-due__count")).toContain("font-size: var(--size-title);");
+  expect(cssRule(phone, ".deadline-head--wide .deadline-head__due-count")).toContain("font-size: var(--size-title);");
 });
 
 test("a head too long for a narrow window's one line wraps, the deadline under the name", () => {
@@ -57,7 +57,7 @@ test("its right side is a part of its own: the page's class on the box, its back
     </DeadlineDue>,
   );
   expect(due).toMatch(/^<div class="deadline-due stats__scene">/);
-  expectInOrder(due, ["stats__backdrop", ">Deadline</span>", '<span class="time">Wed 7:45am</span>', 'class="deadline-due__count num"']);
+  expectInOrder(due, ["stats__backdrop", ">Deadline</span>", '<span class="time">Wed 7:45am</span>', 'class="deadline-due__count stats__scene-count num"']);
   const alone = html(<DeadlineDue className="stats__scene" label="Split 1 is over" countdown="" />);
-  expect(alone).toBe('<div class="deadline-due stats__scene"><p class="deadline-due__when"><b class="deadline-due__over">Split 1 is over</b></p></div>');
+  expect(alone).toBe('<div class="deadline-due stats__scene"><p class="deadline-due__when stats__scene-when"><b class="deadline-due__over stats__scene-over">Split 1 is over</b></p></div>');
 });

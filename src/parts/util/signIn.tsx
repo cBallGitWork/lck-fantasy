@@ -19,6 +19,9 @@ export interface SignIn {
   /** The signed-in manager's own page in this region, by its address' id: the account menu's My profile. Null until read, and
    *  with no team here, which has no page; without Convex, the made-up manager's. */
   managerId?: string | null;
+  /** The signed-in manager is still to be told of the raised limits of the stage next or on (spec/12, The playoffs pop-up);
+   *  left out until read, and where there is nothing to tell. */
+  raiseDue?: boolean;
   /** The signed-in account has no team in this region, whatever it has in another; left out until read, signed out
    *  and without Convex. True opens the top bar's Settings key, as there is no team name to carry the account menu
    *  (spec/16; #1170, #1243). */

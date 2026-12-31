@@ -30,6 +30,7 @@ So each screen's issue touches only its own folder:
 - `profile/`: a manager's profile (`/manager/$managerId`).
 - `following/`: the managers you follow.
 - `help/`: Help (`/help`): the guide a page at a time, and Rules from the game's own data; their words in `guide/words.ts` and `rules/words.ts`.
+- `playoffs-popup/`: the playoffs pop-up, over whatever page a manager is on, once a split (`src/app/router.tsx`; spec/12); in dev, `/?state=playoffs`.
 - `legal/`: Privacy (`/privacy`) and Terms (`/terms`), `docs/legal/`'s text as plain pages, with no picture (spec/12, Settings).
 - `admin/`: the admin section (`/admin`), for a signed-in admin account (#617): Sim (the sim's date, Next day, End of week, Play to end), Alerts, Report (the end-of-season report), Cheer lines, Top-ups, Streams, Corrections and Stats file, a plain page with no picture (Craig, 19 Nov 2026).
 - `not-found/`: any address no route takes, such as `/nope`: the normal frame, `No such page` and `Home ›`, with no picture (#536).

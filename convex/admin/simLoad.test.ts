@@ -60,6 +60,12 @@ describe("a real season loaded onto a site (#893)", () => {
     expect(() => seasonLoadSteps(finished)).toThrow("gameweeks 1 aren't still to come");
   });
 
+  test("a stage's list naming a team that isn't the season's is refused before anything is stored", () => {
+    const [first, ...others] = LEC_2027.stages!;
+    expect(() => seasonLoadSteps({ ...LEC_2027, stages: [{ ...first!, teams: ["G2", "T1"] }, ...others] })).toThrow(`split ${first!.split}'s ${first!.name} names T1, no team of the season's`);
+    expect(() => seasonLoadSteps({ ...LEC_2027, stages: [{ ...first!, teams: ["G2", "FNC"] }, ...others] })).not.toThrow();
+  });
+
   describe("after Winter's closed test, Spring is the public game (spec/15, Where; #1327)", () => {
     /** The LEC's file with Spring's first week added after Winter's, its sign-up shut or open. */
     const stages = LEC_2027.stages!;

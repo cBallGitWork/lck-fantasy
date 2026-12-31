@@ -82,6 +82,39 @@
 .shirt-tile--week .shirt-tile__shirt {
   width: calc(var(--share-week-tile-shirt) * 100cqw);
 }
+/* A team's in the playoffs pop-up's row (approved/playoffs-popup/, What binds 3), and one of the shirts beside the most from one team. */
+.shirt-tile--wall {
+  flex: 1;
+  padding: var(--s-2) var(--s-1) 0;
+}
+.shirt-tile--wall .shirt-tile__shirt {
+  width: var(--m-poster-shirt);
+}
+.shirt-tile--three {
+  flex: 0 1 auto;
+  width: var(--m-poster-three);
+  min-width: 0;
+  height: var(--m-poster-three-h);
+}
+.shirt-tile--three .shirt-tile__shirt {
+  width: var(--m-poster-three-shirt);
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .shirt-tile--wall {
+    padding-top: var(--s-1);
+  }
+  .shirt-tile--wall .shirt-tile__shirt {
+    width: var(--m-poster-shirt-phone);
+  }
+  .shirt-tile--three {
+    width: var(--m-poster-three-phone);
+    height: var(--m-poster-three-h-phone);
+  }
+  .shirt-tile--three .shirt-tile__shirt {
+    width: var(--m-poster-three-shirt-phone);
+  }
+}
 /* A player's in Series' stats (approved/series/, What binds 11): as tall as his row. */
 .shirt-tile--stats {
   align-self: stretch;

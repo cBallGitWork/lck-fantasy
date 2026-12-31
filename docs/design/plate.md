@@ -280,6 +280,10 @@ in this look's parts when it is built.
   moves.
 - **Modal** (a card, a sheet): a dimmed page behind, a close key top right, Esc closes, focus stays
   inside. On a phone a whole-screen sheet pins its top row (name, Close).
+- **Poster** (news that opens by itself, such as [the playoffs pop-up](approved/playoffs-popup/)): a
+  modal 1,040 wide in the middle of the window, a heavy ink edge all round, its title in the largest
+  display size on the region's backdrop; the whole screen on a phone. It waits for an open sheet or a
+  change not saved.
 
 ## Words
 

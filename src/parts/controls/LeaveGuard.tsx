@@ -1,4 +1,5 @@
 import { useBlocker } from "@tanstack/react-router";
+import { useHoldPage } from "../util/pageHeld";
 import { LEAVE_WORDS } from "../words";
 import { MainAction } from "./MainAction";
 import { Modal } from "./Modal";
@@ -27,6 +28,7 @@ export function LeaveSheet({ onStay, onLeave }: { onStay: () => void; onLeave: (
  * already asked (Settings' Sign out), so the move it starts isn't asked about again before the page re-renders.
  */
 export function LeaveGuard({ unsaved, letGo }: { unsaved: boolean; letGo?: { current: boolean } }) {
+  useHoldPage(unsaved);
   const blocker = useBlocker({
     shouldBlockFn: ({ current, next }) => blocksMove(unsaved, letGo?.current ?? false, current.pathname, next.pathname),
     enableBeforeUnload: unsaved,

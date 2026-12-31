@@ -10,6 +10,7 @@ import { oeGames, type OeRow } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { addTo } from "../../shared/addTo";
 import type { SeasonFile } from "../world/season";
+import { requireStageTeams } from "../world/stageTeams";
 import { runStart } from "./clock";
 import { withTrouble } from "./simTrouble";
 
@@ -53,7 +54,7 @@ const CLOSED_TEST_PLAN = "january";
 
 /** What loads a real season from its file, and the lines that say so first: the season, its teams, and, while
  *  sign-up is closed, its test managers, who never play the public game (spec/15, Where). Every step can run
- *  again and change nothing. Refused for a file with made-up or finished weeks, such as the LCK's 2027 one. */
+ *  again and change nothing. Refused for a file with made-up or finished weeks, such as the LCK's 2027 one, or with a bad list of a stage's teams. */
 export function seasonLoadSteps(data: SeasonFile): { about: string[]; steps: LoadStep[] } {
   const { competition: { name }, year, gameweeks, prices, settings } = data;
   const begun = gameweeks.filter((gameweek) => gameweek.state !== "toCome").map((gameweek) => gameweek.number);
@@ -61,6 +62,7 @@ export function seasonLoadSteps(data: SeasonFile): { about: string[]; steps: Loa
     const why = [...(data.madeUp ? ["it is marked made up"] : []), ...(begun.length > 0 ? [`gameweeks ${begun.join(", ")} aren't still to come`] : [])];
     throw new Error(`The ${name}'s ${year} season file isn't a real season to load: ${why.join(", and ")}.`);
   }
+  requireStageTeams(data);
   const codes = [...new Set(prices.flatMap(({ picks }) => picks.map((pick) => pick.team)))].sort();
   // Sign-up shut isn't enough: the week open now must be in a split marked a closed test, which the server checks (#1327).
   const closed = !settings.signUpOpen && data.splits.some((split) => split.closedTest === true);

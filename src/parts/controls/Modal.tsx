@@ -12,7 +12,9 @@ import { OutlinedKey } from "./OutlinedKey";
  * (approved/player-card/): a sheet 1,184 wide with a thin edge, `Close ✕` a quiet key at its top right corner; on a
  * phone the whole screen, the page behind not shown, its top row pinned with `name` at the left and Close at the right
  * (plate.md, The phone). `wide` is Compare's (approved/compare/): 1,280 wide, and a phone's top row as tall as its two
- * names need; `act`, a key beside Close in that row, on a phone only.
+ * names need; `act`, a key beside Close in that row, on a phone only. `poster` is news over whatever page is open
+ * (approved/playoffs-popup/): 1,040 wide in the middle of the window, a heavy `--ink` edge all round, its child drawing its
+ * title large; the whole screen on a phone.
  */
 export function Modal({
   kind,
@@ -24,7 +26,7 @@ export function Modal({
   act,
   children,
 }: {
-  kind: "sheet" | "full";
+  kind: "sheet" | "full" | "poster";
   /** A full card's name in the phone's pinned top row, beside Close. */
   name?: ReactNode;
   /** A full card that is Compare's wider sheet. */
@@ -42,9 +44,9 @@ export function Modal({
   const box = useRef<HTMLDivElement>(null);
   useDialog(shell, box, onClose);
   return (
-    <div ref={shell} className={cx("modal", kind === "full" && "modal--full")}>
+    <div ref={shell} className={cx("modal", kind !== "sheet" && `modal--${kind}`)}>
       <div className="modal__dim" onClick={firstClick(onClose)} />
-      <div ref={box} className={cx("modal__box", `modal__box--${kind}`, wide && "modal__box--wide", strong && "modal__box--strong")} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} className={cx("modal__box", `modal__box--${kind}`, wide && "modal__box--wide", strong && "modal__box--strong")} role="dialog" aria-modal="true" {...(kind === "poster" && { tabIndex: -1 })} aria-label={title}>
         {kind === "full" ? (
           <div className="modal__top">
             <span className="modal__name">{name}</span>

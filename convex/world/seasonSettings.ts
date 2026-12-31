@@ -195,14 +195,19 @@ export const splitPriceLine = v.object({
 
 /** A stage and its settings, which stand in for the season's in its gameweeks (spec/10, Stages and
  *  their settings): the cap on one team's players, the budget in won (null for none), and whether
- *  transfers are unlimited, with no hits. */
+ *  transfers are unlimited, with no hits. `teams` is who plays in it, by code, best seed first, added once they are
+ *  known (spec/10, Knockouts): unset until then, and on a season stored before it. Checked by stageTeams.ts. */
 export const stage = v.object({
   name: v.string(),
   split: v.number(),
   teamCap: v.union(v.number(), v.null()),
   budget: v.union(v.number(), v.null()),
   unlimitedTransfers: v.boolean(),
+  teams: v.optional(v.array(v.string())),
 });
+
+/** The raised stage a split has reached (convex/gameweeks/raisedStage.ts), and its first gameweek. */
+export const raisedStage = v.object({ split: v.number(), stage: v.string(), gameweek: v.number() });
 
 /** The settings and stages a gameweek runs under: its season's until its deadline, then those it kept (spec/10). */
 export const ranUnder = v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) });

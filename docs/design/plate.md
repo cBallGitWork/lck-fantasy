@@ -91,9 +91,9 @@ this table.
 | `--act-ink` | #1B1730 | #0B1238 | the words on the filled key |
 | `--plate` | #353058 | #0B1238 | the dark plate: the warning's bar, a tile's strip |
 | `--plate-ink`, `--plate-quiet` | #FFFFFF, #DEE1F3 | #FFFFFF, #C9D5EC | words on the plate, and its quieter words |
-| `--chip` | #0E0B1D | #FFFFFF | the flat chip under a rise or a fall |
-| `--series-square` | #0E0B1D | navy at 10% | the quiet square: under a game's points and an event's mark on Series, a game's W or L and a group's mark on Points |
-| `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼ |
+| `--chip` | #0E0B1D | #FFFFFF | the flat chip under a rise or a fall; the letter on a win's or a loss's square |
+| `--series-square` | #0E0B1D | navy at 10% | the quiet square: under a game's points and an event's mark on Series, a group's mark on Points |
+| `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼; a win's and a loss's square, with its W or L |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
 | `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |
 | `--lit-square` | black at 35% | white at 22% | a game's small square on the lit chip, on Series on a phone |
@@ -112,9 +112,13 @@ this table.
 Pale sky is #DEE1F3, navy #0B1238.
 
 - The act colour is spent only where you act. A page has one filled key.
-- Green and red are a rise and a fall and nothing else, in both regions, always on the flat chip so
-  they keep their contrast (Craig, 23 Dec 2026). Add, remove, sell and the bank are ink.
-- In the LEC, white is the ground of a rise or fall chip, and of a swap waiting on Transfers: who was bought, and
+- Green and red are a rise and a fall, in both regions, always on the flat chip so they keep their
+  contrast (Craig, 23 Dec 2026), and a win and a loss (Craig, 31 Dec 2026), and nothing else. Add,
+  remove, sell and the bank are ink.
+- A win or a loss is a solid square, green or red, its W or L in `--chip`, on the player card, the coach
+  card and Points' small card alone (Craig, 31 Dec 2026). The score beside it stays ink, and the square is
+  never beside a price's or a rank's move, in the same row or the next column.
+- In the LEC, white is the ground of a rise or fall chip, the letter on a win's or a loss's square, and the ground of a swap waiting on Transfers: who was bought, and
   the swap's plate in the foot, stand on `--frame` in both regions until confirmed (Craig, 30 Dec 2026).
 - Yellow is the warning's and gold the Captain's. The warning is dark with yellow words, never a
   yellow block: yellow is two LEC teams' colour.
@@ -122,7 +126,7 @@ Pale sky is #DEE1F3, navy #0B1238.
 - A league table's ranks 1 to 3 sit on gold, silver and bronze tiles (Craig, 27 Nov 2026; kept).
 - Overall's tier mark is Flol's winged crest in its tier's colour, its name always beside it
   ([approved/tier-crests/](approved/tier-crests/README.md)); the tier colours are unchanged.
-- Never colour alone: a rise also has ▲, a fall ▼, live a dot and the word, the warning its triangle.
+- Never colour alone: a rise also has ▲, a fall ▼, a win its W, a loss its L, live a dot and the word, the warning its triangle.
 
 ## Parts
 
@@ -237,14 +241,16 @@ The numbers are the ones the pages' notes cite.
 21. One made-up season on every page: Week 3 is final and Week 4's deadline is next, on the dates and
     series of Schedule's Week 4; a player's price, owned and season total are the same wherever
     he is shown.
-22. Green and red are a rise and a fall and nothing else. Add, remove, sell and the bank are ink: an
+22. Green and red are a rise and a fall, and a win and a loss on the square of rule 25, and nothing else. Add, remove, sell and the bank are ink: an
     ink `+` or `×` on the quiet key. In a list of players to pick no row is greyed or lowered: a pick
     Flol refuses says why as a warning on that player's row (spec/12, Craig, 26 Dec 2026).
 23. A frame means tapped and nothing else is framed: not a counted game, not a locked choice, not an
     add key.
 24. In the LEC, white is the ground of a rise or fall chip and of a swap waiting on Transfers; small tiles, squares and
     keys sit on the quiet tint.
-25. A series result is plain words in ink (`W 2–1`), with no chip.
+25. A series result is plain words in ink (`W 2–1`), with no chip. On the player card, the coach card and
+    Points' small card its W or L, and each game's, is a solid square, green or red, the score still in
+    ink; a live or level series has none (Craig, 31 Dec 2026).
 26. One list to pick players from, on Transfers and the front door: a table at the right at desktop width, on the
     role of the slot in play, its heads sorting it; the roles in words; the team's code at the name's size; the
     week's series by day; remove under the shirt, never on its corner.

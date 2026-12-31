@@ -103,6 +103,7 @@ export { useOnline, watchServer } from "./util/online";
 export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
+export { ResultSquare, SeriesOutcome } from "./display/ResultSquare";
 export { SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesResult";
 export { CardFixtures } from "./card/CardFixtures";
 export { CardHistory } from "./card/CardHistory";

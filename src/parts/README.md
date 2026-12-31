@@ -66,8 +66,9 @@ What shows a fact: tags, tables, lists, crests, states.
 - `RowPlayer.tsx`: a player named in a row: his team's bar and code, then his name (`T1 Faker`).
 - `Hint.tsx`: a word's hover (spec/12, Words): one short line on hover, or on tap on the phone; the words-alone lines (`HINTS`) and C's (`captainHint`).
 - `Table.tsx`: 40px rows, figures right, long names truncated with their full text, a sorted head, column groups, a rule above a row starting a group (`ruleAbove`), a row's `›` (`open`); sticky head and name column for the wide table. A page that draws a table its own way passes its class as `own`, which turns the part's rows, padding, rules and hover off; it can leave out the head row, span a head, choose a row (`onRow`) and add a row under one (`rowBelow`).
+- `ResultSquare.tsx`: a win or a loss on the player card, the coach card and Points' small card: `W` on green or `L` on red (plate.md, Colour); `SeriesSquare`, a finished series', none on a live or level one; `SeriesOutcome`, that square then the score.
 - `SeriesResult.tsx`: a series' score with its state, or its time before it starts.
-- `SeriesStrip.tsx`: a full card's series strip: the last 3 with his points, the next 3 with their length written out, two halves under their heads.
+- `SeriesStrip.tsx`: a full card's series strip: the last 3 with his points, a finished one's `SeriesSquare` before them, the next 3 with their length written out, two halves under their heads.
 - `States.tsx`: `Loading` (fill bars), `Empty` (a mark where drawn, a title, one line), `ErrorState` (the warning mark, a title, one line, `Try again ›`); `wholePage`, its title is the page's h1.
 - `WarnMark.tsx`: the warning triangle in `--down` every error carries, before a field's line or over a panel's title (plate.md, States).
 - `BuffIcon.tsx`: a buff's gold icon by its effect, one way everywhere: its buff card on Pick Team, Home's Deadline panel.

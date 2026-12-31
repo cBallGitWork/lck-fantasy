@@ -101,9 +101,6 @@
 .profile__status {
   position: relative;
   z-index: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
   height: var(--m-profile-status);
   margin-top: var(--s-2);
 }
@@ -114,33 +111,12 @@
   height: var(--m-profile-backdrop);
 }
 .profile__status-side {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
   font-size: var(--size-body);
-  font-weight: var(--w-bold);
-  white-space: nowrap;
 }
-.profile__status-side b {
-  font-size: var(--size-mark);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-}
-.profile__total {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.profile__status-total {
   gap: var(--s-2);
   padding: 0 var(--s-5);
-}
-.profile__total > b {
-  font-family: var(--font-display);
-  font-size: var(--size-total);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
+  border: 0;
 }
 /* Follow, under the week's figures and as wide as them; the key takes its type from here. */
 .profile__follow {
@@ -150,12 +126,6 @@
   font-size: var(--size-head);
 }
 
-/* Under the head: a heavy rule from edge to edge, the tabs, then the open tab. */
-.profile__body {
-  margin: 0 calc(var(--s-7) * -1);
-  padding: 0 var(--s-7);
-  border-top: var(--m-rule-bold) solid var(--ink);
-}
 /* The tabs' row: the Tabs part's display capitals fill it, and take their size from it. */
 .profile__tabs {
   height: var(--m-profile-tabs);
@@ -225,11 +195,6 @@
 }
 .profile__cheer-kind {
   align-self: center;
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 .profile__cheer-line {
   font-size: var(--size-lead);
@@ -365,10 +330,6 @@
   .profile__follow {
     order: 5;
   }
-  .profile__body {
-    margin: 0 calc(var(--s-6) * -1);
-    padding: 0 var(--s-6);
-  }
 }
 
 /* A narrow window, as 200% zoom: a slot and a bench player are each a row; the columns stack. */
@@ -437,19 +398,15 @@
     gap: var(--s-1);
     font-size: var(--size-sub);
   }
-  .profile__total {
+  .profile__status-total {
     padding: 0 var(--s-3);
   }
   /* The total at the full width: as large as leaves Average and Highest their room. */
-  .profile__total > b {
+  .profile__status-total > b {
     font-size: min(var(--size-total), calc(100vw * var(--share-phone-total)));
   }
   .profile__follow {
     display: none;
-  }
-  .profile__body {
-    margin: 0 calc(var(--s-4) * -1);
-    padding: 0 var(--s-4);
   }
   .profile__tabs {
     height: var(--m-profile-tabs-phone);

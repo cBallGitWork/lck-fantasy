@@ -314,6 +314,12 @@ export const measure = {
   pointsGameNo: 26,
   pointsGameResult: 28,
   pointsGamePoints: 30,
+  /** The same square in a team's last five (Standings). */
+  resultSmall: 20,
+  /** What a team keeps on a phone's Standings, its crest, bar and code, before its last five give way. */
+  scheduleTeamPhone: 98,
+  /** A roster's price, at its row's end. */
+  rosterPrice: 84,
   /** The player card (approved/player-card/): the sheet it opens as at 1440, and the rail beside its tabs; the crest by
    *  his role (spec/13); the head figure's box and the backdrop behind it, and both on a phone; a week's series in
    *  History; the tab row; a Season line on a phone; the columns History and Past seasons share (the series, the games,
@@ -406,29 +412,29 @@ export const measure = {
   seriesChip: 28,
   /** Series, Events (What binds 7 and 18): an event's row, its spine, a side's count (and on a phone, where the event
    *  is a strip), the coaches' strip, a mark and its square. */
-  seriesEventRow: 60,
+  seriesEventRow: 44,
   seriesEventSpine: 196,
   seriesEventCount: 72,
   seriesEventCountPhone: 48,
   seriesEventStrip: 44,
   seriesMark: 22,
-  seriesSquare: 36,
+  seriesSquare: 30,
   /** Series, Player stats (What binds 11 to 14): a role's row, the head row, the room at each end of a row, the spine
-   *  and its icon, a total's column, the least a name's place holds, a shirt's tile and the shirt, a game's column (and where a side
+   *  and its icon, a total's column, the least a name's place holds, a game's column (and where a side
    *  has more than three) and its square; an opened row's lines, one of them, its K/D/A and the game's name between the sides. */
-  seriesStatsRow: 64,
+  seriesStatsRow: 44,
   seriesStatsHead: 36,
   seriesStatsEnd: 36,
-  seriesStatsSpine: 84,
-  seriesStatsIcon: 26,
-  seriesStatsTotal: 88,
+  seriesStatsSpine: 112,
+  seriesStatsIcon: 24,
+  seriesStatsTotal: 64,
   seriesStatsName: 148,
-  seriesStatsTile: 64,
-  seriesStatsShirt: 52,
-  seriesStatsGame: 72,
+  seriesStatsGame: 64,
   seriesStatsGameLong: 52,
+  /** The columns beside a name: his effective ownership with who to root for under it, and the two apart before a series starts. */
+  seriesStatsCol: 56,
+  seriesStatsColWide: 96,
   seriesStatsPtsW: 48,
-  seriesStatsPtsH: 36,
   seriesStatsMore: 760,
   seriesStatsLine: 44,
   seriesStatsKda: 76,
@@ -468,22 +474,20 @@ export const measure = {
   statsDue: 355,
   statsBar: 68,
   statsBarPhone: 46,
-  statsHead: 52,
-  statsRow: 46,
-  statsCrest: 24,
-  statsColRank: 46,
+  statsHead: 40,
+  statsRow: 44,
+  statsColRank: 40,
   statsColRole: 34,
-  statsColName: 252,
-  statsColPrice: 78,
-  statsColMove: 66,
-  statsColOwned: 70,
-  statsColPts: 84,
-  statsColGames: 66,
-  statsColCount: 48,
+  statsColName: 308,
+  statsColPrice: 84,
+  statsColMove: 62,
+  statsColOwned: 66,
+  statsColPts: 80,
+  statsColGames: 60,
+  statsColCount: 44,
   statsColCountMid: 76,
-  statsColCountWide: 92,
+  statsColCountWide: 88,
   statsPhoneBand: 48,
-  statsPhoneRole: 58,
   statsPhoneRow: 62,
   statsPhonePrice: 53,
   statsPhoneMove: 44,
@@ -578,8 +582,8 @@ export const measure = {
   followingKind: 62,
   followingKindPhone: 50,
   /** Schedule (approved/lck-hub/): the deadline in the head; the tabs' bar; the News
-   *  column, a headline's row and its picture; a series row and its day, record, code, crest and time columns, on
-   *  the desk and on a phone, where a day is a thin bar. */
+   *  column, a headline's row and its picture; a series row and its record, code, crest and time columns, on
+   *  the desk and on a phone. */
   scheduleDue: 355,
   scheduleBar: 68,
   scheduleNews: 340,
@@ -587,12 +591,9 @@ export const measure = {
   scheduleStoryPhone: 96,
   scheduleThumbW: 96,
   scheduleThumbH: 54,
-  scheduleRow: 56,
+  scheduleRow: 52,
   scheduleRowPhone: 54,
-  scheduleDay: 92,
-  scheduleDayBar: 30,
   scheduleRecord: 36,
-  scheduleRecordPhone: 28,
   scheduleCode: 66,
   scheduleCodePhone: 46,
   scheduleCrest: 40,
@@ -601,8 +602,6 @@ export const measure = {
   scheduleTimePhone: 72,
   /** Standings' table at its narrowest: its figures' columns and room for a team's crest and four-letter code. */
   scheduleStandings: 752,
-  /** One of your starters' role icon beside his series (What binds 8). */
-  scheduleRole: 22,
   /** Compare (approved/compare/): its sheet; a side's tile and the shirt on it, and both on a phone; his team's crest,
    *  and on a phone; his role's icon; Change; the head figures' least room, a Season in three figures, and both sizes
    *  on a phone; the backdrop's box, and its height on a phone; the band of the two teams' colours. Then on a phone the

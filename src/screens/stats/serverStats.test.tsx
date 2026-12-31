@@ -87,7 +87,7 @@ describe("the page", () => {
 
   test("a visitor sees the season's players by points, and none of the made-up ones", async () => {
     const out = await page();
-    expectInOrder(out, ["Bdd", "46%", "19", "Faker", "Guwon", "1–3 of 3"]);
+    expectInOrder(out, ["Bdd", "19", "46%", "Faker", "Guwon", "1–3 of 3"]);
     expect(out).not.toContain("Chovy");
   });
 

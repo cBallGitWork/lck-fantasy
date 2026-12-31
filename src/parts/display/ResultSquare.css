@@ -14,3 +14,10 @@
 .result-square--won {
   background: var(--up);
 }
+/* A team's last five, side by side (Standings). */
+.result-square--small {
+  width: 100%;
+  max-width: var(--m-result-small);
+  height: var(--m-result-small);
+  font-size: var(--size-small);
+}

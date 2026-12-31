@@ -137,9 +137,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     25 Dec 2026, over 27 Nov's Events first), and Events. On both, the two teams start at the
     centre and run outwards (Craig, 25 Dec 2026).
   - Player stats: a row a role, the games as columns on each side. A closed row shows each game's
-    points alone, and the opened row the champion and K/D/A too. A dropped game is struck through
-    and the total is headed `Best 2` (Craig, 25 Dec 2026, over 24 Dec's champion and K/D/A in every
-    cell and a greyed dropped game). Each name sits beside his series
+    points alone, and the opened row the champion and K/D/A too. A dropped game is greyed, never
+    struck through (Craig, 31 Dec 2026, over 25 Dec), and the total is headed `Best 2` (Craig,
+    25 Dec 2026, over 24 Dec's champion and K/D/A in every cell). Each name sits beside his series
     total, at the centre, his games outside it (Craig, 25 Dec 2026, over 24 Dec's left team at the
     page's edge).
     A game sits in the row of the role he played in it, not his listed role (Craig, 8 Dec 2026).

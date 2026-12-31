@@ -8,9 +8,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--s-3) var(--s-5);
-  margin: 0 calc(-1 * var(--s-7));
-  padding: var(--s-5) var(--s-7) var(--s-5);
-  border-top: var(--m-rule-bold) solid var(--ink);
+  padding-bottom: var(--s-5);
 }
 .transfers__stage {
   flex: 1 1 0;
@@ -605,8 +603,6 @@
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
-    margin: 0 calc(-1 * var(--s-6));
-    padding: var(--s-5) var(--s-6);
   }
   .transfers__side {
     width: auto;
@@ -676,9 +672,7 @@
   }
   .transfers__work {
     gap: var(--s-4);
-    margin: 0 calc(-1 * var(--s-4));
-    --m-page-side-phone: var(--s-3);
-    padding: 0 var(--s-3) var(--s-4);
+    padding-bottom: var(--s-4);
     border-top-width: var(--m-rule-heavy);
   }
   .transfers__top {

@@ -66,8 +66,8 @@ const sortKeys = (tab: Tab): readonly SortKey[] => [...FIXED_SORTS, ...(tab === 
 /** The phone's Sort key: every column a tab can sort by, each by its head. */
 export const sortChoices = (tab: Tab): readonly { value: SortKey; label: string }[] => [
   { value: "priceM", label: WORDS.price },
-  { value: "ownedPct", label: WORDS.owned },
   { value: "points", label: WORDS.pts },
+  { value: "ownedPct", label: WORDS.owned },
   { value: "games", label: WORDS.games },
   ...(tab === COACHES ? [{ value: SERIES_SORT, label: WORDS.series }] : []),
   ...linesFor(tab).map(({ key, head }) => ({ value: key, label: head })),

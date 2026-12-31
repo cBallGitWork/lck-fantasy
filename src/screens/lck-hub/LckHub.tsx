@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Backdrop, CountdownFigures, Empty, PageFrame, score, TabPanel, Tabs, useDeadline, ViewToggle } from "../../parts";
+import { Backdrop, DeadlineDue, Empty, PageFrame, score, TabPanel, Tabs, useDeadline, ViewToggle } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { Fixtures } from "./FixturesTab";
 import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
@@ -43,12 +43,7 @@ function Countdown({ deadline, next, now }: { deadline: NonNullable<LckHubData["
   return (
     <div className="lck-hub__scene">
       <Backdrop />
-      <div className="lck-hub__deadline">
-        <span className="lck-hub__due">
-          <span className="lck-hub__due-label">{WORDS.deadline}</span> <span className="lck-hub__due-time">{local}</span>
-        </span>{" "}
-        <CountdownFigures as="b" words={countdown} className="lck-hub__count" />
-      </div>
+      <DeadlineDue className="lck-hub__deadline" local={local} countdown={countdown} />
     </div>
   );
 }
@@ -89,7 +84,7 @@ export function LckHub({
           </div>
           {data.deadline && <Countdown deadline={data.deadline} next={data.nextDeadline} now={now} />}
         </header>
-        <div className="lck-hub__work">
+        <div className="page-frame__body page-frame__body--flush lck-hub__work">
           <div className="lck-hub__main">
             <div className="lck-hub__bar">
               <div className="lck-hub__tabs">

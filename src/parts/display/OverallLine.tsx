@@ -19,7 +19,7 @@ export function OverallLine({ standing, split, compact = false, className }: { s
   return (
     <div className={cx("overall-line", compact && "overall-line--compact", ranked && split && "overall-line--split", className)}>
       <TierCrest tier={tier.tier} home />
-      <span className="overall-line__label">{LEAGUE_NAME.overall}</span>{" "}
+      <span className="overall-line__label caps-label">{LEAGUE_NAME.overall}</span>{" "}
       <span className="overall-line__tier">
         <Hint line={HINTS.tier}>{tierName(tier)}</Hint>
       </span>
@@ -32,7 +32,7 @@ export function OverallLine({ standing, split, compact = false, className }: { s
       {ranked && split && (
         <span className="overall-line__second">
           {" "}
-          <span className="overall-line__label">{split.name}</span> <span className="overall-line__rank">{count(split.rank)}</span> <RankMove move={split.move} />
+          <span className="overall-line__label caps-label">{split.name}</span> <span className="overall-line__rank">{count(split.rank)}</span> <RankMove move={split.move} />
         </span>
       )}
     </div>

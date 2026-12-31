@@ -30,7 +30,7 @@ const Brush = () => <Backdrop className={cx("landing__backdrop", REGION_KEY === 
 function When({ label, children }: { label: string; children: ReactNode }) {
   return (
     <p className="landing__when">
-      <span className="landing__label">{label}</span> <b>{children}</b>
+      <span className="caps-label">{label}</span> <b>{children}</b>
     </p>
   );
 }
@@ -180,10 +180,10 @@ function Points() {
                   {words}
                 </span>
               ) : (
-                <s key={i} className="landing__game landing__game--dropped">
+                <span key={i} className="landing__game landing__game--dropped">
                   {words}
                   <span className="unseen"> {WORDS.dropped}</span>
-                </s>
+                </span>
               );
             })}
           </span>

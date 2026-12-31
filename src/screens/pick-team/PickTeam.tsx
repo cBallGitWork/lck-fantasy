@@ -36,7 +36,7 @@ export function PickTeamView({ data, state, dispatch, locked = false, refused, w
         countdown={data.deadline.countdown}
         views={<ViewToggle filled label={WORDS.view} options={BOARD_VIEWS} chosen={state.view} onChoose={(view: PickView) => dispatch({ type: "view", view })} />}
       />
-      <div className="pick-team__work">
+      <div className="page-frame__body pick-team__work">
         <div className="pick-team__stage">
           {rift ? (
             <RiftBoard {...props} />

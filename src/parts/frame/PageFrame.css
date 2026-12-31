@@ -16,6 +16,33 @@
     padding: var(--s-5) var(--s-6) var(--s-7);
   }
 }
+/* The body under a page's own head: a heavy rule from edge to edge of the page, its words level with the frame's. A phone's is
+   closer to the window's sides, for the squad and the lists, which run to its edges by `--m-page-side-phone`. `--flush` starts
+   straight under the rule, where a page's tabs stand, and keeps the frame's sides on a phone. */
+.page-frame__body {
+  margin: 0 calc(-1 * var(--s-7));
+  padding: var(--s-5) var(--s-7) 0;
+  border-top: var(--m-rule-bold) solid var(--ink);
+}
+@media (max-width: 1240px) {
+  .page-frame__body {
+    margin: 0 calc(-1 * var(--s-6));
+    padding: var(--s-5) var(--s-6) 0;
+  }
+}
+@media (max-width: 600px) {
+  .page-frame__body {
+    --m-page-side-phone: var(--s-3);
+    margin: 0 calc(-1 * var(--s-4));
+    padding: 0 var(--m-page-side-phone);
+  }
+  .page-frame__body--flush {
+    --m-page-side-phone: var(--s-4);
+  }
+}
+.page-frame__body--flush {
+  padding-top: 0;
+}
 /* A page that fills the window as far as the top bar does (Transfers), its save bar and its foot with it. */
 .page-frame--wide,
 .page-frame--wide + .page-frame__foot {

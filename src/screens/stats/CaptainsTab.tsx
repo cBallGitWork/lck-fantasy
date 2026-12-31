@@ -1,4 +1,4 @@
-import { BuffIcon, cx, Empty, Loading, NONE, pct, RowPlayer, Table, tierInk, TierTag, type Column, weekName } from "../../parts";
+import { BuffIcon, cx, Empty, Loading, NONE, pct, PlayerName, ShirtTile, Table, tierInk, TierTag, type Column, weekName } from "../../parts";
 import type { TierName } from "../../../convex/leagues/tiers";
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { WORDS } from "./words";
@@ -36,11 +36,18 @@ export function CaptainsTab({ captains }: { captains: Captains | null | undefine
   );
 }
 
+const Pick = (player: { team: string; id: string; name: string }) => (
+  <span className="stats__name">
+    <ShirtTile team={player.team} size="row" className="stats__shirt" />
+    <PlayerName {...player} />
+  </span>
+);
+
 const cls = (name: string) => ({ className: name, headClass: name });
 
 const COLUMNS: Column<TierPick>[] = [
   { key: "tier", head: WORDS.tier, ...cls("stats__cap-tier"), cell: (p) => <TierTag tier={{ tier: p.tier, division: null }} className="stats__tier" /> },
-  { key: "captain", head: WORDS.topCaptain, ...cls("stats__cap-captain"), cell: (p) => (p.captain ? <RowPlayer team={p.captain.player.team} id={p.captain.player.id} name={p.captain.player.name} /> : NONE) },
+  { key: "captain", head: WORDS.topCaptain, ...cls("stats__cap-captain"), cell: (p) => (p.captain ? <Pick {...p.captain.player} /> : NONE) },
   {
     key: "captainShare",
     head: <span className="unseen">{WORDS.share}</span>,

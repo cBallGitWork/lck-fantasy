@@ -28,7 +28,7 @@
   height: 100%;
 }
 .bench-row__role-name {
-  font-size: var(--size-label);
+  font-size: var(--size-small);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
   text-transform: uppercase;

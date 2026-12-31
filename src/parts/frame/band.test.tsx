@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, test, vi } from "vitest";
 import { FoldPanel, Panel, SectionHead, SideSection, Strip, TabPanel, Tabs } from "..";
+import { cssFile, cssRule } from "../../testing/css";
 import { html } from "../../testing/render";
 import { given } from "../../testing/steps";
 import { ShutPanel } from "./FoldPanel";
@@ -43,4 +44,14 @@ test("shut on a phone, its band is a key that says so and names what it opens; a
   const open = html(ShutPanel({ title: "Week 4 series", children: "rows", bodyId: "week", open: true, onToggle }));
   expect(open).toContain('aria-expanded="true"');
   expect(open).toContain('<div id="week">rows</div>');
+});
+
+test("the body under a page's head runs its heavy rule to the page's edges, its words level with the frame's, at every width", () => {
+  const sheet = cssFile(import.meta.dirname, "PageFrame.css");
+  const body = sheet.slice(sheet.indexOf(".page-frame__body {"));
+  expect(cssRule(body, ".page-frame__body")).toMatch(/margin: 0 calc\(-1 \* var\(--s-7\)\);\s*padding: var\(--s-5\) var\(--s-7\) 0;\s*border-top: var\(--m-rule-bold\) solid var\(--ink\);/);
+  expect(cssRule(body.slice(body.indexOf("@media (max-width: 1240px)")), ".page-frame__body")).toMatch(/margin: 0 calc\(-1 \* var\(--s-6\)\);\s*padding: var\(--s-5\) var\(--s-6\) 0;/);
+  expect(cssRule(body.slice(body.indexOf("@media (max-width: 600px)")), ".page-frame__body")).toMatch(/margin: 0 calc\(-1 \* var\(--s-4\)\);\s*padding: 0 var\(--m-page-side-phone\);/);
+  // Straight under the rule at every width, so it stands after the widths' own padding.
+  expect(body.lastIndexOf(".page-frame__body--flush {\n  padding-top: 0;")).toBeGreaterThan(body.indexOf("@media (max-width: 600px)"));
 });

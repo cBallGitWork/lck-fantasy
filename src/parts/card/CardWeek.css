@@ -99,7 +99,7 @@
 }
 .card-week__games .card-week__dropped td {
   color: var(--off-ink);
-  font-weight: var(--w-regular);
+  font-weight: var(--w-dropped);
 }
 @media (max-width: 600px) {
   /* On the narrowest phones the week's sum takes a second line, the band growing with it. */

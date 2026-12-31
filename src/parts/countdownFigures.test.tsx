@@ -12,6 +12,6 @@ test("27 hours reads with its days, and its page may step them down", () => {
 });
 
 test("under a day it is hours and minutes, and with no words nothing", () => {
-  expect(html(<CountdownFigures as="b" words="9h 45m" className="page__count" />)).toMatch(/^<b class="page__count num"><span class="unseen">9h 45m<\/span><span aria-hidden="true">9<small>h/);
+  expect(html(<CountdownFigures words="9h 45m" className="page__count" />)).toMatch(/^<p class="page__count num"><span class="unseen">9h 45m<\/span><span aria-hidden="true">9<small>h/);
   expect(html(<CountdownFigures words="" className="page__count" />)).toBe("");
 });

@@ -71,7 +71,7 @@ function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplie
             </li>
           );
         })}
-        {item.bigCaptain && <li className="following__label">{WORDS.bigCaptain}</li>}
+        {item.bigCaptain && <li className="following__label caps-label">{WORDS.bigCaptain}</li>}
       </ul>
       {cheerKey}
     </article>
@@ -118,7 +118,7 @@ function DeadlineRow({ item, cheerKey }: { item: DeadlineItem; cheerKey: React.R
       {shown.length > 0 && (
         <ul className="following__swaps">
           <li className="following__swaps-head">
-            <span className="following__label">{WORDS.gainSoFar}</span>
+            <span className="following__label caps-label">{WORDS.gainSoFar}</span>
           </li>
           {shown.map((s) => (
             <li key={s.out}>

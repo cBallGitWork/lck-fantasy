@@ -7,6 +7,7 @@ import { RegionBadge } from "../display/RegionBadge";
 import { cx } from "../util/cx";
 import { usePhone } from "../util/usePhone";
 import { LOG_IN, WORDS } from "../words";
+import { useItemOnTheWay } from "./pages";
 import "./TopBar.css";
 
 const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live", "rules"] as const;
@@ -57,8 +58,8 @@ function RegionSwitch() {
   );
 }
 
-/** A phone's More: the pages its row doesn't hold, a list on the band over the page. Its key is underlined while you are on one of them. */
-function More({ pages, active, seriesLive }: { pages: readonly TopBarItem[]; active?: TopBarItem; seriesLive: boolean }) {
+/** A phone's More: the pages its row doesn't hold, a list on the band over the page. Its key is underlined while you are on one of them, or on the way to it (`lit`). */
+function More({ pages, active, lit, seriesLive }: { pages: readonly TopBarItem[]; active?: TopBarItem; lit?: TopBarItem; seriesLive: boolean }) {
   return (
     <Menu
       label={
@@ -70,7 +71,7 @@ function More({ pages, active, seriesLive }: { pages: readonly TopBarItem[]; act
         </>
       }
       items={pages.map((key) => ({ label: itemName(key), go: itemGo(key), on: key === active, live: key === "live" && seriesLive }))}
-      className={cx("top-bar__item", pages.some((key) => key === active) && "top-bar__item--on")}
+      className={cx("top-bar__item", pages.some((key) => key === lit) && "top-bar__item--on")}
       listClassName="top-bar__more"
     />
   );
@@ -117,6 +118,8 @@ export function TopBar({
   const folds = usePhone() && account !== null;
   const inRow = folds ? PHONE_ROW : items;
   const underMore = items.filter((key) => !inRow.includes(key));
+  // A page followed is underlined at once, while the one you are on stays up till it can draw (Craig, 31 Dec 2026).
+  const lit = useItemOnTheWay() ?? active;
   return (
     <nav className="top-bar" aria-label={PRODUCT}>
       <GoLink className="top-bar__word" go={{ to: PATHS.home }}>
@@ -127,13 +130,13 @@ export function TopBar({
           <GoLink
             key={key}
             go={itemGo(key)}
-            className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
+            className={cx("top-bar__item", key === lit && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
             current={key === active}
           >
             {itemName(key)}
           </GoLink>
         ))}
-        {folds && <More pages={underMore} active={active} seriesLive={seriesLive} />}
+        {folds && <More pages={underMore} active={active} lit={lit} seriesLive={seriesLive} />}
       </div>
       <span className="top-bar__space" />
       <RegionSwitch />

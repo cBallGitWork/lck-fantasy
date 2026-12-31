@@ -6,14 +6,15 @@
 
 import { SEASON_DATA } from "../../../shared/region";
 import { inLegend } from "../../../convex/leagues/tables";
-import { countryOf, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
+import { countryOf, fillerAt, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
 import { SAMPLE_MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
 import type { MyLeagues } from "./forms";
 import { WORDS } from "./words";
-import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow } from "./types";
+import { PAGE_SIZE, pagesOf } from "./server";
+import { FIRST_PAGE, type CompetitionTabs, type LeagueMark, type LeagueSummary, type LeagueView, type NewTable, type PrivateEntry, type ScoringWeeks, type Standings, type StandingRow } from "./types";
 
 const WEEK = POINTS_WEEK.week;
 
@@ -86,6 +87,36 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
   });
 }
 
+/** The Captains the fillers take in turn: one played Double Captain, so has two. */
+const FILLER_CAPTAINS = [["Faker"], ["Chovy"], ["Ruler", "ShowMaker"], ["Canyon"], ["Zeus"], ["Keria"]] as const;
+
+/** The places the fillers moved, in turn. */
+const FILLER_MOVES = [2, null, -1, 5, -3] as const;
+
+/** Ranks `first` to `last` of a long table: the managers in `named`, and a filler at every rank between them, scoring what `points` gives his rank. */
+function longTable(first: number, last: number, named: readonly StandingRow[], points: (rank: number) => { week: number; total: number }): StandingRow[] {
+  return Array.from({ length: last - first + 1 }, (_, i) => {
+    const rank = first + i;
+    const { id, team, country } = fillerAt(rank);
+    return (
+      named.find((row) => row.rank === rank) ?? {
+        rank,
+        move: FILLER_MOVES[rank % FILLER_MOVES.length]!,
+        team,
+        country,
+        managerId: id,
+        captains: FILLER_CAPTAINS[rank % FILLER_CAPTAINS.length]!.map((name) => ({ team: teamOf(name), name })),
+        ...points(rank),
+        mine: false,
+        chase: null,
+      }
+    );
+  });
+}
+
+/** The ranks a page holds of a table of `size`. */
+const ranksOn = (page: number, size: number) => [(page - 1) * PAGE_SIZE + 1, Math.min(size, page * PAGE_SIZE)] as const;
+
 /** The sample manager's row in a league, its rank and move his: his Week 3 so far, and a total counted from the league's first week. */
 function me(leagueId: MyLeague["id"] | "overall", total: number): Line {
   const league = leagueId === "overall" ? MY_OVERALL : MY_LEAGUES.find((l) => l.id === leagueId);
@@ -111,32 +142,59 @@ const PUB_LEAGUE: LeagueView = {
   openTab: COMPETITION.seasonTab,
   tables: seasonAndThisSplit({
     pages: 1,
-    runs: [
-      rows(
-        [
-          theirs(MANAGERS.minji, 1, null, "Ruler", MINJI_WEEK3.points, MINJI_WEEK3.total),
-          me("pub-league", MY_SEASON_TOTAL),
-          theirs(MANAGERS.dan, 3, -1, "Faker", WEEK3_SO_FAR.dan, 296),
-          theirs(MANAGERS.jae, 4, 2, "ucal", WEEK3_SO_FAR.jae, 291),
-          theirs(MANAGERS.tom, 5, null, "Chovy", 61, 284),
-          theirs(MANAGERS.sam, 6, -2, "Gumayusi", 49, 277),
-          theirs(MANAGERS.priya, 7, 1, "Zeus", 70, 270),
-          [8, -1, "Smeb Nostalgia", "Liam Byrne", "Kiin", 58, 263],
-          theirs(MANAGERS.ella, 9, null, "Aiming", 63, 255),
-          theirs(MANAGERS.joe, 10, 1, "Keria", 72, 246),
-          [11, -1, "Ambition FC", "Chris Lee", "Canyon", 41, 235],
-          [12, null, "Gank Plank", "Ruth Ade", "Faker", 55, 223],
-        ],
-        true,
-      ),
-    ],
+    rows: rows(
+      [
+        theirs(MANAGERS.minji, 1, null, "Ruler", MINJI_WEEK3.points, MINJI_WEEK3.total),
+        me("pub-league", MY_SEASON_TOTAL),
+        theirs(MANAGERS.dan, 3, -1, "Faker", WEEK3_SO_FAR.dan, 296),
+        theirs(MANAGERS.jae, 4, 2, "ucal", WEEK3_SO_FAR.jae, 291),
+        theirs(MANAGERS.tom, 5, null, "Chovy", 61, 284),
+        theirs(MANAGERS.sam, 6, -2, "Gumayusi", 49, 277),
+        theirs(MANAGERS.priya, 7, 1, "Zeus", 70, 270),
+        [8, -1, "Smeb Nostalgia", "Liam Byrne", "Kiin", 58, 263],
+        theirs(MANAGERS.ella, 9, null, "Aiming", 63, 255),
+        theirs(MANAGERS.joe, 10, 1, "Keria", 72, 246),
+        [11, -1, "Ambition FC", "Chris Lee", "Canyon", 41, 235],
+        [12, null, "Gank Plank", "Ruth Ade", "Faker", 55, 223],
+      ],
+      true,
+    ),
   }),
 };
 
 /** The row the Remove pictures pick (remove-pick, remove). */
-export const REMOVE_PICK = PUB_LEAGUE.tables.Season?.runs[0]?.find((r) => r.managerId === managerIdOf(MANAGERS.priya.name));
+export const REMOVE_PICK = PUB_LEAGUE.tables.Season?.rows.find((r) => r.managerId === managerIdOf(MANAGERS.priya.name));
 
-/** Flol Discord's first page: 86 managers, yours 14th, so the top five, a gap, then 12th to 16th (spec/08's example; `firstPageRanks`). */
+/** Flol Discord's managers by name: its top five, and yours 14th with his neighbours (spec/08's example). */
+const FLOL_DISCORD_NAMED = [
+  ...rows([
+    fromThisWeek(1, 2, "Canyon Diff", "Hye-jin Lim", "Canyon", 120),
+    fromThisWeek(2, -1, "Smash Mouth Kiin", "Leo Grant", "Kiin", 116),
+    fromThisWeek(3, null, "Ward Hoarders", "Ama Owusu", "Keria", 113),
+    fromThisWeek(4, 1, "Lehends Never Die", "Rui Tan", "Faker", 109),
+    fromThisWeek(5, -2, "T1 Til I Die", "Nadia Khan", "Faker", 106),
+  ]),
+  ...rows(
+    [
+      fromThisWeek(12, 3, "Bdd Wolf", "Owen Shaw", "Bdd", 97),
+      fromThisWeek(13, null, "Siwoo Sweep", "Mei Lin", "Chovy", 96),
+      me("flol-discord", MY_WEEK3.liveTotal),
+      fromThisWeek(15, 1, "Oner Way Ticket", "Sean Doyle", "Oner", 92),
+      fromThisWeek(16, -1, "Clid Was Here", "Ines Silva", "Zeka", 90),
+    ],
+    true,
+  ),
+];
+
+/** How many managers Flol Discord holds: 86, so two pages. */
+const FLOL_DISCORD_SIZE = MY_LEAGUES.find((l) => l.id === "flol-discord")!.size;
+
+/** A page of Flol Discord, which counts from this week, so a week's points are the total: they fall with rank, between and after the named. */
+function flolDiscordPage(page: number): StandingRow[] {
+  const points = (rank: number) => (rank < 12 ? 106 - Math.ceil((rank - 5) * 1.2) : 90 - Math.ceil((rank - 16) * 0.8));
+  return longTable(...ranksOn(page, FLOL_DISCORD_SIZE), FLOL_DISCORD_NAMED, (rank) => ({ week: points(rank), total: points(rank) }));
+}
+
 const FLOL_DISCORD: LeagueView = {
   kind: "private",
   id: "flol-discord",
@@ -147,55 +205,38 @@ const FLOL_DISCORD: LeagueView = {
   week: WEEK,
   deadlinePassed: true,
   openTab: COMPETITION.seasonTab,
-  tables: seasonAndThisSplit({
-    pages: 2,
-    runs: [
-      rows([
-        fromThisWeek(1, 2, "Canyon Diff", "Hye-jin Lim", "Canyon", 120),
-        fromThisWeek(2, -1, "Smash Mouth Kiin", "Leo Grant", "Kiin", 116),
-        fromThisWeek(3, null, "Ward Hoarders", "Ama Owusu", "Keria", 113),
-        fromThisWeek(4, 1, "Lehends Never Die", "Rui Tan", "Faker", 109),
-        fromThisWeek(5, -2, "T1 Til I Die", "Nadia Khan", "Faker", 106),
-      ]),
-      rows(
-        [
-          fromThisWeek(12, 3, "Bdd Wolf", "Owen Shaw", "Bdd", 97),
-          fromThisWeek(13, null, "Siwoo Sweep", "Mei Lin", "Chovy", 96),
-          me("flol-discord", MY_WEEK3.liveTotal),
-          fromThisWeek(15, 1, "Oner Way Ticket", "Sean Doyle", "Oner", 92),
-          fromThisWeek(16, -1, "Clid Was Here", "Ines Silva", "Zeka", 90),
-        ],
-        true,
-      ),
-    ],
-  }),
+  tables: seasonAndThisSplit({ pages: pagesOf(FLOL_DISCORD_SIZE), rows: flolDiscordPage(FIRST_PAGE) }),
 };
 
-/** Overall's rows, each with its manager's tier from the tier function (spec/08). Overall has no chase tag: Points shows the gap to the next tier. */
-const tiered = (lines: Line[]): StandingRow[] => rows(lines).map((row) => ({ ...row, tier: overallTierOf(row.rank) }));
+/** Overall's managers by name: its top seven, and yours with his neighbours. Overall has no chase tag: Points shows the gap to the next tier. */
+const OVERALL_NAMED = rows([
+  [1, null, "Unkillable FC", "Ha-eun Seo", "Faker", 112, 352],
+  [2, 3, TOP_MANAGER.team, TOP_MANAGER.name, "Ruler", POINTS_WEEK.highest, 349],
+  [3, -1, "Faker's Fan Club", "Yuna Choi", "Faker", 88, 347],
+  [4, -1, "Showmaker's Shadow", "Ben Price", "ShowMaker", 94, 344],
+  [5, 2, "GenG Got Game", "Kenji Sato", "Chovy", 109, 342],
+  [6, null, "Faker Ate My Homework", "Ollie Dunn", "Faker", 97, 340],
+  [7, -2, "Viper's Nest", "Mina Lee", "Chovy", 80, 338],
+  [MY_OVERALL.rank - 2, 6880, "Rookie Mistake", "Jon Park", "Bdd", 97, MY_SEASON_TOTAL + 1],
+  [MY_OVERALL.rank - 1, 6901, "Smolder Shoulders", "Aisha Bello", "Aiming", 98, MY_SEASON_TOTAL],
+  me("overall", MY_SEASON_TOTAL),
+  [MY_OVERALL.rank + 1, -40, "Doran's Ring Bearer", "Tim Fox", "Doran", 52, MY_SEASON_TOTAL],
+  [MY_OVERALL.rank + 2, 2114, "Moss Rock", "Ivy Moss", "Chovy", 61, MY_SEASON_TOTAL - 1],
+]);
+
+/** The last page Overall's pager shows, as the picture's. */
+const OVERALL_PAGES = 1063;
+
+/** A page of Overall, each manager with his tier from the tier function (spec/08): the totals fall from 7th's to your neighbours', then a point every thousand ranks. */
+function overallPage(page: number): StandingRow[] {
+  const [seventh, above] = [338, MY_SEASON_TOTAL + 1];
+  const total = (rank: number) =>
+    rank < MY_OVERALL.rank ? above + Math.round(((seventh - above) * (MY_OVERALL.rank - rank)) / MY_OVERALL.rank) : MY_SEASON_TOTAL - 1 - Math.floor((rank - MY_OVERALL.rank) / 1000);
+  return longTable(...ranksOn(page, OVERALL_PAGES * PAGE_SIZE), OVERALL_NAMED, (rank) => ({ week: 50 + ((rank * 7) % 40), total: total(rank) })).map((row) => ({ ...row, tier: overallTierOf(row.rank) }));
+}
 
 /** Overall at Week 3: the season and Split 1 are one table until Split 2 starts. */
-const OVERALL_STANDINGS: Standings = {
-  pages: 1063,
-  runs: [
-    tiered([
-      [1, null, "Unkillable FC", "Ha-eun Seo", "Faker", 112, 352],
-      [2, 3, TOP_MANAGER.team, TOP_MANAGER.name, "Ruler", POINTS_WEEK.highest, 349],
-      [3, -1, "Faker's Fan Club", "Yuna Choi", "Faker", 88, 347],
-      [4, -1, "Showmaker's Shadow", "Ben Price", "ShowMaker", 94, 344],
-      [5, 2, "GenG Got Game", "Kenji Sato", "Chovy", 109, 342],
-      [6, null, "Faker Ate My Homework", "Ollie Dunn", "Faker", 97, 340],
-      [7, -2, "Viper's Nest", "Mina Lee", "Chovy", 80, 338],
-    ]),
-    tiered([
-      [MY_OVERALL.rank - 2, 6880, "Rookie Mistake", "Jon Park", "Bdd", 97, MY_SEASON_TOTAL + 1],
-      [MY_OVERALL.rank - 1, 6901, "Smolder Shoulders", "Aisha Bello", "Aiming", 98, MY_SEASON_TOTAL],
-      me("overall", MY_SEASON_TOTAL),
-      [MY_OVERALL.rank + 1, -40, "Doran's Ring Bearer", "Tim Fox", "Doran", 52, MY_SEASON_TOTAL],
-      [MY_OVERALL.rank + 2, 2114, "Moss Rock", "Ivy Moss", "Chovy", 61, MY_SEASON_TOTAL - 1],
-    ]),
-  ],
-};
+const OVERALL_STANDINGS: Standings = { pages: OVERALL_PAGES, rows: overallPage(FIRST_PAGE) };
 
 const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   kind: "overall",
@@ -208,6 +249,16 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   openGroup: inLegend(MY_OVERALL.rank, MY_OVERALL.size) ? WORDS.groups.legend : WORDS.groups.rise,
   tables: seasonAndThisSplit(OVERALL_STANDINGS),
 };
+
+/** The made-up leagues that run past one page, each by the page asked for. */
+const LONG_LEAGUES: Record<string, (page: number) => StandingRow[]> = { overall: overallPage, "flol-discord": flolDiscordPage };
+
+/** Page `page` of a league's table: its first is the league's own, a later one made up as it is turned to. */
+export function tablePageOf(league: LeagueView, key: string, page: number): Standings | undefined {
+  const table = league.tables[key];
+  const later = LONG_LEAGUES[league.id];
+  return page === FIRST_PAGE || !table || !later ? table : { ...table, rows: later(page) };
+}
 
 /** Each league the list opens, by its id. The two general leagues past Overall have no picture yet. */
 export const LEAGUES: Record<string, LeagueView> = {
@@ -246,7 +297,7 @@ export const NEW_TABLE: NewTable = { week: WEEK, deadlinePassed: true, openTab: 
 /** A league made to score from this week, its maker alone in it: his Week 3 so far is his total. */
 export const NEW_LEAGUE_TABLES = seasonAndThisSplit({
   pages: 1,
-  runs: [rows([[1, null, SAMPLE_MANAGER.team, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
+  rows: rows([[1, null, SAMPLE_MANAGER.team, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true),
 });
 
 /** Dragon Pit's code: the league the sample manager was removed from. */

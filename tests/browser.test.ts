@@ -14,7 +14,7 @@ import { DELETED } from "../src/screens/leagues/otherLeagues";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
 import { gamesOf } from "../src/screens/series/words";
 import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, profileGo, SCREEN_NAME, seriesGo, tabTitle } from "../src/paths";
-import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
+import { pageDrawn, START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The first load waits for the dev server to bundle; a page drawn once is quick. */
 const DRAWN = { timeout: 30_000 };
@@ -32,7 +32,7 @@ afterAll(async () => {
 async function open(path: string): Promise<Page> {
   const page = await app.browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(app.base + path, { waitUntil: "commit" });
-  await page.locator(".top-bar").waitFor(DRAWN);
+  await pageDrawn(page, DRAWN.timeout);
   return page;
 }
 

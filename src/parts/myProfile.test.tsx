@@ -1,7 +1,7 @@
 // @vitest-environment node
 // My profile, first in the menu under the team's name: the manager's own page in this region (spec/12, Manager profile; Craig, 31 Dec 2026).
 import { expect, test, vi } from "vitest";
-import { MADE_UP_MANAGER_IDS, managerIdOf } from "../fixtures/managers";
+import { isMadeUpManager, managerIdOf } from "../fixtures/managers";
 import { SAMPLE_MANAGER } from "../fixtures/sampleManager";
 import { PATHS, pathTo, profileGo } from "../paths";
 import { cssFile, cssRule } from "../testing/css";
@@ -60,7 +60,7 @@ test("on your own profile the item is marked, as Settings is on Settings, and th
 
 test("with no server, the made-up manager's own page is theirs, with no Follow", async () => {
   expect(SAMPLE_MANAGER.id).toBe(managerIdOf(SAMPLE_MANAGER.name));
-  expect(MADE_UP_MANAGER_IDS).toContain(SAMPLE_MANAGER.id);
+  expect(isMadeUpManager(SAMPLE_MANAGER.id)).toBe(true);
   const out = await htmlAt(pathTo(profileGo(SAMPLE_MANAGER.id)));
   expect(out).toMatch(new RegExp(`<h1[^>]*>[^<]*(<[^>]*>)*${SAMPLE_MANAGER.team}`));
   expect(out).not.toMatch(/class="(profile__follow|foot-bar)/);

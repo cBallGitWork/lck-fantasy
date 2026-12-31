@@ -1,6 +1,6 @@
 import { useParams, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
+import { isMadeUpManager } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { NoSuchPage, useDevState, useSignIn } from "../../parts";
 import { PATHS, PROFILE_WEEK_SEARCH } from "../../paths";
@@ -54,7 +54,7 @@ export function ProfileScreen() {
 function MadeUpProfile({ managerId, asked }: { managerId: string; asked: number }) {
   const initialTab = useDevState<ProfileTab>({ history: "History", transfers: "Transfers" });
   const { signedOut } = useSignIn();
-  if (!MADE_UP_MANAGER_IDS.has(managerId))
+  if (!isMadeUpManager(managerId))
     return <NoSuchPage screen="profile" account={SIGNED_IN} title={WORDS.noSuchManager} go={{ to: PATHS.leagues }} word={WORDS.leagues} />;
   const data = PROFILES[managerId] ?? PROFILE;
   const weekNo = data.weeks.some((w) => w.week === asked) ? asked : data.currentWeek;

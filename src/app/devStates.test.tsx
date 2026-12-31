@@ -54,6 +54,7 @@ const KEY: Record<string, string> = {
   "points/hit": "1 extra transfer",
   "leagues/league": "Pub League",
   "leagues/overall": "Unkillable FC",
+  "leagues/legend": 'class="table__figure leagues__c-split">Split 2</th>',
   "leagues/admin": "Remove a manager",
   "leagues/create": "Counts from</label>",
   "leagues/created": "OFF-9R3D",

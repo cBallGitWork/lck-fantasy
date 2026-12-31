@@ -191,7 +191,10 @@ describe("the route", () => {
 
   test("a player Compare has no lines for is no player: Stats too", async () => {
     expect(sentTo("nobody")).toBe(PATHS.stats);
-    expect(await htmlAt(pathTo(compareGo("nobody")))).not.toContain('data-screen="compare"');
+    // Only the loading layout on the way there, never Compare's sheet.
+    const out = await htmlAt(pathTo(compareGo("nobody")));
+    expect(out).toContain("state-loading");
+    expect(out).not.toContain('role="dialog"');
   });
 
   test("the second player lives in the address, so a reload keeps the pair (spec/12-pages.md:234-236; UI-240)", async () => {

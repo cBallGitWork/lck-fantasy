@@ -495,7 +495,8 @@ export const measure = {
   statsPhonePair: 30,
   /** Leagues (approved/leagues/): the side column; the head's league name and figure on the backdrop, and the head on a
    *  phone; a key in the league's header and the two under the list; a table's row, its head row and its Rank, move,
-   *  Captain, week and Total columns, a team's and manager's and the least it keeps, a podium square and a Captain's crest; a row of
+   *  Captain, week and Total columns, the Captain's with no crest, a team's and the least it keeps, the table's width past which a tier's word and then a
+   *  Captain's crest have room, a podium square and that crest; a row of
    *  two lines on a phone, its rank column and its flag; a league's row in the list, its mark's box and its flag, both
    *  on a phone too; and eight list rows' height, past which the private leagues scroll in place, at each size. */
   leaguesSide: 380,
@@ -508,11 +509,13 @@ export const measure = {
   leaguesRank: 40,
   leaguesMove: 62,
   leaguesCaptain: 208,
-  leaguesCaptainLeast: 150,
+  leaguesCaptainBare: 172,
   leaguesWeek: 76,
   leaguesTotal: 96,
   leaguesName: 290,
-  leaguesNameLeast: 150,
+  leaguesNameLeast: 132,
+  leaguesTierRoom: 906,
+  leaguesCrestRoom: 802,
   leaguesPod: 28,
   leaguesCrest: 28,
   leaguesRowPhone: 50,

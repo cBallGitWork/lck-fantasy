@@ -51,13 +51,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.table:not(.table--own) tbody tr:not(.table__sub, .table__gap):hover td {
+.table:not(.table--own) tbody tr:not(.table__sub):hover td {
   background: var(--bar);
 }
 .table .table__row--selected td {
   background: var(--mine);
 }
-/* A sub-row: a group's head, what is true of the group on its right; or `⋯` where rows are skipped. */
+/* A sub-row: a group's head, what is true of the group on its right. */
 .table .table__sub td {
   height: auto;
   padding: var(--s-2) var(--s-3);
@@ -70,12 +70,6 @@
 }
 .table__sub-aside {
   float: right;
-}
-.table .table__gap td {
-  height: auto;
-  padding: var(--s-1);
-  text-align: center;
-  color: var(--quiet);
 }
 .table__row--selected td {
   font-weight: var(--w-bold);
@@ -93,6 +87,10 @@
 .table td.table__go {
   padding: 0;
   text-align: center;
+}
+/* The whole row opens (`wholeRow`). */
+.table__row--opens {
+  cursor: pointer;
 }
 .table__go a,
 .table__go button {

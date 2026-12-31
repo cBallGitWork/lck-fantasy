@@ -19,6 +19,7 @@ import {
   REMOVE_PICK,
   REMOVED_FROM,
   SCORING_WEEKS,
+  tablePageOf,
 } from "./fixtures";
 import {
   capReason,
@@ -44,10 +45,12 @@ import { DELETED, ELSEWHERE, READABLE } from "./otherLeagues";
 import { OverallTable } from "./OverallTable";
 import { useNote } from "./arrival";
 import { copyCode, copyLink } from "./CopyKey";
+import { pageWithMe } from "./server";
 import { ServerLeagues } from "./ServerLeagues";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
-import { AT_CAP, BEFORE_DEADLINE, NO_PRIVATE, SOON, SOON_ID, UNRANKED } from "./stateFixtures";
+import { AT_CAP, BEFORE_DEADLINE, IN_LEGEND, NO_PRIVATE, SOON, SOON_ID, UNRANKED } from "./stateFixtures";
 import { FIRST_PAGE, tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
+import { useFinding } from "./useFindMe";
 import { useSheet } from "./useSheet";
 import { WORDS } from "./words";
 
@@ -115,6 +118,7 @@ function MadeUpLeagues() {
     error: { status: "error" },
     before: { mine: BEFORE_DEADLINE, open: "overall" },
     unranked: { mine: UNRANKED, open: "overall" },
+    legend: { mine: IN_LEGEND, open: "overall" },
     deleted: { mine: withoutLeague(MY_LEAGUES_NOW, PICTURE_LEAGUE_ID), open: PICTURE_LEAGUE_ID, deleted: new Set([PICTURE_LEAGUE_ID]) },
   });
   const leagueId = params.leagueId ?? dev?.open ?? OPEN_LEAGUE_ID;
@@ -136,6 +140,7 @@ function MadeUpLeagues() {
   const [pages, setPages] = useState<Record<string, number>>({});
   const page = pages[league.id] ?? FIRST_PAGE;
   const setPage = (next: number) => setPages({ ...pages, [league.id]: next });
+  const { finding, find, onFound } = useFinding();
   const [status, setStatus] = useState(dev?.status);
   const { form, open, close } = useSheet(leagueId, dev?.form ?? (linkedCode ? { kind: "join" } : null));
   const [joinError, setJoinError] = useState<string | undefined>(dev?.joinBad ? WORDS.noSuchCode : undefined);
@@ -172,6 +177,7 @@ function MadeUpLeagues() {
     return true;
   };
 
+  const summary = mine.list.find((l) => l.id === league.id);
   const table = {
     competition: COMPETITION,
     tab,
@@ -179,12 +185,17 @@ function MadeUpLeagues() {
       chooseTab(next);
       setPage(FIRST_PAGE);
     },
-    table: page === FIRST_PAGE ? league.tables[tableKey(COMPETITION, tab, group)] : undefined,
+    table: tablePageOf(league, tableKey(COMPETITION, tab, group), page),
     status,
     onRetry: () => setStatus(undefined),
     page,
     onPage: setPage,
-    onFindMe: () => setPage(FIRST_PAGE),
+    onFindMe: () => {
+      setPage(pageWithMe(summary?.rank));
+      find();
+    },
+    finding,
+    onFound,
   };
   const actions: LeagueActions = {
     onCopyLink: () => copyLink(league),
@@ -193,7 +204,6 @@ function MadeUpLeagues() {
     onDelete: () => open({ kind: "delete", id: league.id }),
     onLeave: () => open({ kind: "leave", id: league.id }),
   };
-  const summary = mine.list.find((l) => l.id === league.id);
 
   return (
     <LeaguesPage

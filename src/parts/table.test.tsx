@@ -40,24 +40,30 @@ test("a row that opens something ends with a named ›", () => {
   expect(keyed).toContain('<button type="button" aria-label="Open Chovy Was Right There">›</button>');
 });
 
-test("a table draws a sub-row above a row: a group's head with its aside, or a ⋯ gap", () => {
+test("where the whole row opens, its one link is the page's own, and › is a sign no reader hears", () => {
+  const rows = [{ id: "minji", name: "Chovy Was Right There" }];
+  const columns = [{ key: "name", head: "Team", cell: (r: (typeof rows)[number]) => <a href={`/manager/${r.id}`}>{r.name}</a> }];
+  const out = html(<Table rows={rows} rowKey={(r) => r.id} columns={columns} open={{ wholeRow: true, className: "x__go" }} />);
+  expect(out).toContain('<tr class="table__row--opens"><td><a href="/manager/minji">Chovy Was Right There</a></td><td class="table__go x__go"><span aria-hidden="true">›</span></td></tr>');
+  expect(out).not.toContain("aria-label");
+});
+
+test("a table draws a sub-row above a row: a group's head with its aside", () => {
   const rows = [
     { slot: "Top", group: "Week 3" },
     { slot: "Bot", group: "" },
-    { slot: "Mid", group: "gap" },
   ];
   const out = html(
     <Table
       rows={rows}
       rowKey={(r) => r.slot}
       columns={[{ key: "slot", head: "Slot", cell: (r) => r.slot }]}
-      subAbove={(r) => (r.group === "gap" ? "gap" : r.group ? { head: <b>{r.group}</b>, aside: "1 free" } : undefined)}
+      subAbove={(r) => (r.group ? { head: <b>{r.group}</b>, aside: "1 free" } : undefined)}
       open={{ name: (r) => r.slot, onOpen: () => {} }}
     />,
   );
   expect(out).toContain('<tr class="table__sub"><td colSpan="2"><b>Week 3</b><span class="table__sub-aside">1 free</span></td></tr><tr><td>Top</td>');
   expect(out).toContain('<td>Bot</td>');
-  expect(out).toContain('<tr class="table__gap"><td colSpan="2">⋯</td></tr><tr><td>Mid</td>');
   expect(out.match(/table__sub"/g)).toHaveLength(1);
 });
 

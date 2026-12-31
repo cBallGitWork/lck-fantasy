@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { useMemo } from "react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { Empty, Loading, PageFrame, useSignIn, useZone } from "../../parts";
+import { Empty, LoadingPage, PageFrame, useSignIn, useZone } from "../../parts";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { heldKeys } from "../../server/card";
 import { useNewsList } from "../../server/news";
@@ -27,7 +27,7 @@ export function ServerHub() {
   const lineup = useLineup(signedIn, now, zone);
   const data = useMemo(() => read && rosters && lineup && hubOf(read, rosters, now(), zone, lineup.lineup, lineup.doubtsIn, lineup.held), [read, rosters, lineup, now, zone]);
   const account = lineup?.teamName ?? null;
-  if (data === undefined || lineup === undefined) return <Bare account={account} />;
+  if (data === undefined || lineup === undefined) return <LoadingPage page="hub" account={account} />;
   if (data === null || data.teams.length === 0) return <Bare account={account} title={WORDS.noSeries} />;
   return <Hub data={data} account={account} now={now} />;
 }
@@ -62,11 +62,11 @@ function Hub({ data, account, now }: { data: LckHubData; account: string | null;
   return <LckHub data={data} account={account} now={now} {...useHubView(data)} />;
 }
 
-/** The page while it loads, or with no season to show. */
-function Bare({ account, title }: { account: string | null; title?: string }) {
+/** The page with no season to show. */
+function Bare({ account, title }: { account: string | null; title: string }) {
   return (
     <PageFrame screen="lck-hub" active="hub" account={account}>
-      {title ? <Empty wholePage title={title} /> : <Loading />}
+      <Empty wholePage title={title} />
     </PageFrame>
   );
 }

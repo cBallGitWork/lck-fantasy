@@ -22,7 +22,7 @@ export const inBreak = ({ split, next }: Pick<BetweenSplits, "split" | "next">, 
 
 /** The break with its times in `zone`. */
 export const breakOf = ({ name, gameweek, next, teams }: BetweenSplits, countdown: string, zone: string): ShownBreak => {
-  const when = (at: number) => momentIn(at, zone, { date: true, dayName: false });
+  const when = (at: number) => momentIn(at, zone);
   return { over: name, gameweek, teams, next: next && { number: next.split, split: next.name, opens: when(next.opensAt), countdown, firstDeadline: when(next.deadline) } };
 };
 

@@ -178,7 +178,7 @@ export function tierFloors(cutoffs: readonly TierCutoff[]): TierFloor[] {
 
 /** A deadline as the Time part shows it, a date and a time with no day (plate.md, rule 8): `30 Dec 7:45am`. */
 export function deadlineIn(instant: string | number, zone: string): { local: string } {
-  return { local: momentIn(instant, zone, { date: true, dayName: false }) };
+  return { local: momentIn(instant, zone) };
 }
 
 /** The cut-offs as Ranks draws them, Iron first (approved/help/, What binds 12). */

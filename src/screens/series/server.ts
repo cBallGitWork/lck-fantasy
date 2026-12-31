@@ -51,7 +51,7 @@ function describer({ mine, week, figures, hasCard }: SeriesReads): PersonOf {
 }
 
 const whenOf = ({ gameweek, split }: SeriesPlace, at: number, format: number | undefined, zone: string): SeriesWhen => {
-  const [day, ...date] = momentIn(at, zone, { date: true, time: false }).split(" ");
+  const [day, ...date] = momentIn(at, zone, { time: false }).split(" ");
   return { format: format === undefined ? undefined : bestOfWords(format), competition: splitName(split), week: gameweek, day: day!, date: date.join(" "), local: momentIn(at, zone, { day: false }) };
 };
 

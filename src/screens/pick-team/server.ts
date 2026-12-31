@@ -7,7 +7,7 @@ import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import type { StoredNews } from "../../../convex/world/news";
 import { freesTransfers } from "../../../convex/squads/buffs";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
-import { IN_A_LINE, momentIn, refusalLine, wonToM } from "../../parts";
+import { momentIn, refusalLine, wonToM } from "../../parts";
 import { BENCH_SLOTS, isBench, rankedAmong, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
 import { buffsOf } from "../../server/buffs";
 import { headsById, type CardHead } from "../../server/card";
@@ -98,7 +98,7 @@ export function dataOf(week: ServerWeek, onSale: OnSale, { schedule, stats, news
     series: seriesOf(schedule, zone),
     buffs: week.buffs.filter((buff) => !freesTransfers(buff)).map(({ name, effect, playedIn }) => ({ name, does: doesOf(name), here: effect, ...(playedIn !== null && { playedWeek: playedIn }) })),
     onTransfers: buffsOf(week) ?? [],
-    ...(shutTill !== null && { shutTill: momentIn(shutTill, zone, IN_A_LINE) }),
+    ...(shutTill !== null && { shutTill: momentIn(shutTill, zone) }),
   };
 }
 
@@ -108,6 +108,6 @@ const shutTillOf = ({ startsAnew, transfers: { opensAt, opensSplit } }: ServerWe
 /** Why the server refused a save, in the manager's zone. */
 export function refusedLine(refusal: Refusal, zone: string): string {
   if (refusal.rule === "tooManyWrites") return savesTill(momentIn(refusal.retryAt, zone));
-  if (refusal.rule === "transfersLocked") return notSavedTill(momentIn(refusal.opensAt, zone, IN_A_LINE));
+  if (refusal.rule === "transfersLocked") return notSavedTill(momentIn(refusal.opensAt, zone));
   return refusalLine(refusal, SAVE_REFUSED, SAVE_FAILED);
 }

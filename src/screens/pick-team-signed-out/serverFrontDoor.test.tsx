@@ -171,7 +171,7 @@ describe("between the splits", () => {
   test("it says when picking opens, and offers nothing to pick or save", () => {
     server.between = BETWEEN;
     const { markup } = open();
-    expectInOrder(plain(markup), ["Split 1 is over", "Picking opens", momentIn(OPENS, browserZone(), { date: true, dayName: false }), "9d", "Your team", "T1", "GEN", "LCK 2027 Split 2", "First deadline", "Squad", "Bench"]);
+    expectInOrder(plain(markup), ["Split 1 is over", "Picking opens", momentIn(OPENS, browserZone()), "9d", "Your team", "T1", "GEN", "LCK 2027 Split 2", "First deadline", "Squad", "Bench"]);
     expect(plain(markup)).not.toMatch(/Pick your squad|Auto-fill|Save team|Transfers open/);
     expect(markup.match(/squad-table__row--shut/g)).toHaveLength(9);
   });
@@ -180,7 +180,7 @@ describe("between the splits", () => {
   test("before the break, in a split's last days, sign-up is shut till the next split's picking opens", () => {
     server.frontDoor = { ...reads(PLAYERS), opensAt: OPENS };
     const out = plain(open().markup);
-    expectInOrder(out, ["Sign-up is shut", `Picking opens ${momentIn(OPENS, browserZone(), { date: true, dayName: false })}`]);
+    expectInOrder(out, ["Sign-up is shut", `Picking opens ${momentIn(OPENS, browserZone())}`]);
     expect(out).not.toMatch(/Auto-fill|Save team|before the next season/);
   });
 

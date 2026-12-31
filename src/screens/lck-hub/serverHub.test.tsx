@@ -10,6 +10,7 @@ import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { faker, WEEK as OPEN } from "../../testing/serverWeek";
+import { heldKeys } from "../../server/card";
 import { datesOf, hubOf, rowsOf, standingsOf } from "./server";
 import { startHub } from "./hubState";
 import { WORDS } from "./words";
@@ -126,6 +127,12 @@ describe("the reads as the page's shapes", () => {
     expect(hub().teams[1]!.academy).toBeUndefined();
   });
 
+  test("your own on a roster are the nine you hold, and nobody is yours with no team (What binds 6)", () => {
+    const yours = (...rest: [ReadonlySet<string>?]) => hubOf(READ, ROSTERS, READ.simNow!, LONDON, null, undefined, ...rest).teams.flatMap(({ lck, academy }) => [...lck.members, ...(academy?.members ?? [])]).filter((member) => member.mine).map((member) => member.name);
+    expect(yours(heldKeys(OPEN))).toEqual(["kkOma", "Bdd"]);
+    expect(yours()).toEqual([]);
+  });
+
   test("your starters mark their week's series as Home's lineup holds them: a Flex by the role he plays, the Captain's C (approved/lck-hub/, What binds 8)", () => {
     const lineup = [
       { slot: "top" as const, name: "Doran", team: "T1", mark: "C" as const, opponents: [] },
@@ -219,6 +226,14 @@ describe("the page", () => {
     expectInOrder(await page("?tab=Results"), ["Week 1", "HLE", "2–0", "BRO", "KT", "1–2", "T1"]);
     expectInOrder(await page("?tab=Standings"), ["Rounds 1-2", "HLE", "T1", "KT", "BRO"]);
     expectInOrder(await page("?tab=Teams&team=T1"), ["Doran", "Peyz", "Smash", "kkOma", "T1 Esports Academy", "LCK CL", "Haru"]);
+  });
+
+  test("Teams marks the players and the coach a manager holds, off the week the page already reads", async () => {
+    const mine = async (team: string) => (await htmlAt(`${PATHS.hub}?tab=Teams&team=${team}`)).split("<li ").filter((row) => row.includes("squad-table__row--mine")).map((row) => row.match(/squad-table__nick">([^<]+)</)?.[1]);
+    expect(await mine("T1")).toEqual([]);
+    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans", week: null }, open: OPEN });
+    expect(await mine("T1")).toEqual(["kkOma"]);
+    expect(await mine("KT")).toEqual(["Bdd"]);
   });
 
   test("a stage with nothing on a tab says why: not started, no results yet, no fixtures left", async () => {

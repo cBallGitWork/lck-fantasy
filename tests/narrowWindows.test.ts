@@ -425,3 +425,18 @@ test("Schedule's tabs and the LCK's four stages stand clear of each other at eve
   expect(faults).toEqual([]);
   await page.close();
 }, 60_000);
+
+test("Schedule with your starters marked, and Series and Stats in each state, never scroll sideways from a desk to a phone", async () => {
+  const pages = [`${PATHS.hub}?tab=Fixtures`, `${PATHS.hub}?tab=Teams`, "/series/w3-sat-1", "/series/w3-sat-2", "/series/w4-wed-1", PATHS.stats];
+  for (const width of [1440, 1100, 390]) {
+    for (const path of pages) {
+      const page = await open(path, { width, height: 900 });
+      if (path === pages[0]) {
+        await page.getByRole("button", { name: "Next week", exact: true }).click();
+        await page.locator(".series-mirror__time--lit").first().waitFor();
+      }
+      expect(await pageWidth(page), `${path} at ${width}`).toBe(width);
+      await page.close();
+    }
+  }
+}, 180_000);

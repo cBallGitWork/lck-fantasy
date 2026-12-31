@@ -6,7 +6,6 @@ import { SCREEN_NAME } from "../../paths";
 export const WORDS = {
   title: SCREEN_NAME.stats,
   priceChanges: SCREEN_NAME.priceChanges,
-  /** The head's label over the next deadline's day and time. */
   /** The tabs' name, for a reader. */
   tabsLabel: "Players, coaches or captains",
   /** The Captains tab (spec/08): each tier's most picked Captain and most played buff. */
@@ -34,7 +33,8 @@ export const WORDS = {
   coach: "Coach",
   price: HEADS.price,
   owned: HEADS.owned,
-  pts: HEADS.pts,
+  /** The word every list of players uses for it. */
+  pts: "Points",
   games: HEADS.games,
   series: HEADS.series,
   /** Kills, deaths and assists as one figure in a phone's opened row: `75/15/66`. */

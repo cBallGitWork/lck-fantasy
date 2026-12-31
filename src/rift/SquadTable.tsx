@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { benchPlays, cx, DOT, emptySaid, firstClick, formatWon, GoLink, HEADS, Hint, HINTS, NewsStrip, Opponents, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, SwapMark, Warning, type OpponentSeries, type PlayerNews, type SlotState } from "../parts";
+import { benchPlays, cx, DOT, emptySaid, firstClick, formatWon, GoLink, HEADS, Hint, HINTS, NewsStrip, Opponents, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, SwapMark, Warning, Yours, type OpponentSeries, type PlayerNews, type SlotState } from "../parts";
 import type { Go } from "../paths";
 import { RoleIcon } from "./RoleIcon";
 import { isBench, type PersonRole, type SquadSlot } from "./roles";
@@ -97,6 +97,43 @@ export function WeekRow({ slot, benchOrder, player, aside, series, note, price, 
     </li>
   );
 }
+
+/** One of a team's roster (Schedule, approved/lck-hub/, What binds 6): the lineup's own row with his price alone, the whole
+ *  row the link to his card. `mine` is one of your nine. */
+export const RosterRow = ({
+  slot,
+  player,
+  price,
+  mine = false,
+  go,
+}: {
+  slot: PersonRole;
+  player: { id?: string; team: string; name: string; role: PersonRole };
+  price: string;
+  mine?: boolean;
+  go: Go;
+}) => (
+  <li className={cx("squad-table__row squad-table__row--week", mine && "squad-table__row--mine")}>
+    <GoLink go={go} className="squad-table__cells squad-table__cells--link">
+      <Who slot={slot} player={player} />
+      <b className="num">{price}</b>
+      {mine && <Yours />}
+    </GoLink>
+  </li>
+);
+
+/** The roster's rows under their heads, on the strip. */
+export const RosterTable = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="squad-table squad-table--roster">
+    <div className="squad-table__strip" aria-hidden="true">
+      <span>{HEADS.player}</span>
+      <span>{HEADS.price}</span>
+    </div>
+    <ul className="squad-table__list" aria-label={label}>
+      {children}
+    </ul>
+  </div>
+);
 
 /** One of the nine: his place, shirt, team and name, price, points and the week's series; then `×`. With `onShow` the row is one key that opens his card, drawn in it as `children`. */
 export function HeldRow({

@@ -337,3 +337,48 @@
   letter-spacing: var(--track-head);
   text-transform: uppercase;
 }
+/* A team's roster (approved/lck-hub/, 6): the row's own place, shirt and name, then his price, its heads on the strip. */
+.squad-table--roster .squad-table__cells,
+.squad-table__strip {
+  grid-template-columns: var(--m-squad-place) var(--m-target-phone) minmax(0, 1fr) var(--m-roster-price);
+}
+.squad-table__strip {
+  display: grid;
+  align-items: center;
+  column-gap: var(--s-1);
+  min-height: var(--m-strip);
+  background: var(--strip);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.squad-table__strip > :first-child {
+  grid-column: 2 / 4;
+}
+.squad-table__strip > :last-child,
+.squad-table--roster .squad-table__cells > b {
+  padding-right: var(--s-3);
+  text-align: right;
+}
+.squad-table--roster .squad-table__place > svg {
+  width: var(--m-target);
+  margin-right: var(--s-1);
+}
+.squad-table--roster .squad-table__nick {
+  font-size: var(--size-body);
+}
+/* Yours: the edge at the row's left, the row lifted. */
+.squad-table__row--mine {
+  background: var(--mine);
+  box-shadow: inset var(--s-1) 0 0 var(--ink);
+}
+/* On a phone the role is its word alone, as in the lineup's list. */
+@media (max-width: 600px) {
+  .squad-table--roster .squad-table__cells,
+  .squad-table__strip {
+    grid-template-columns: var(--m-squad-place-tight) var(--m-target-phone) minmax(0, 1fr) var(--m-roster-price);
+  }
+  .squad-table--roster .squad-table__place > svg {
+    display: none;
+  }
+}

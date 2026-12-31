@@ -65,7 +65,7 @@ describe("Events, 2–0 (1440-events.png)", () => {
     expect(out).toMatch(/<div class="series__ev-mid"><span class="series__square"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/span><span>First blood<\/span><\/div>/);
   });
 
-  test("names each player as his team bar, code and name, with no role icon, linked to his card, yours on the yours fill", () => {
+  test("names each player as his team bar, code and name, with no role icon, linked to his card, yours lifted", () => {
     expect(out.split(EVENT.firstBlood)[0]).toMatch(
       /<span class="series__pl series__pl--mine"><a class="hit-target series__chip" href="\/player\/faker"><span class="player-name series__nm"><i class="team-bar[^>]*><\/i><span class="player-name__team series__nm-team">T1<\/span> <span class="player-name__name series__nm-name">Faker<\/span><\/span><span class="unseen" role="img" aria-label="Your player"><\/span><\/a><\/span>/,
     );

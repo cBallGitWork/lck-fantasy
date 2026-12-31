@@ -159,6 +159,7 @@ export {
   DOT,
   benchPlays,
   flexAs,
+  EO,
   eoOf,
   faceOff,
   HEADS,

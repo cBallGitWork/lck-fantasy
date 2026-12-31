@@ -32,7 +32,7 @@ The first page a signed-out visitor sees: what Flol is, how it works, and one ke
 5. **Four steps**, each a band with its number and a picture made of the game's own parts:
    - `Pick a squad of nine` (Craig's words): nine shirts, each with its slot, and the budget.
    - `Choose your starters` (Craig's idea): the seven with their roles, the Captain marked, then the bench's two.
-   - `Score points`: the Captain's week, game by game, `Best 2 per series`, the dropped game struck out, then his points × 1.5 (rounded down, spec/04).
+   - `Score points`: the Captain's week, game by game, `Best 2 per series`, the dropped game greyed (Craig, 31 Dec 2026; was struck out), then his points × 1.5 (rounded down, spec/04).
    - `Beat your friends`: a private league's top five, your team on the plate, `Join with a code`, and one line for Overall with its tier.
 
    Under them, `Full rules ›` (Craig). Four stand-in players compared two sets of steps: three wanted the starters shown, and all four chose friends over the world.

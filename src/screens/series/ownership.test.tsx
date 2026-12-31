@@ -3,6 +3,7 @@
 // Series page; Craig, 9 Dec 2026).
 import { describe, expect, test } from "vitest";
 import { SAMPLE_MANAGER } from "../../fixtures/week3";
+import { cssFile, cssRule } from "../../testing/css";
 import { html, plain } from "../../testing/render";
 import { MINUS } from "../../parts";
 import { Ownership, RootFor, rootFor } from "./Board";
@@ -36,7 +37,7 @@ describe("who to root for", () => {
     expect(rootFor(2, 50)).toBe(1.5);
   });
 
-  test("a signed figure, green for and red against, explained by its hover", () => {
+  test("a signed figure, green for and red against, each on the flat chip, explained by its hover (plate.md, Rules 22)", () => {
     const forHim = html(<RootFor person={at(40, 1)} />);
     expect(plain(forHim)).toBe("+0.6");
     expect(forHim).toContain("series__root--for");
@@ -44,6 +45,9 @@ describe("who to root for", () => {
     const against = html(<RootFor person={at(40, 0)} />);
     expect(plain(against)).toBe(`${MINUS}0.4`);
     expect(against).toContain("series__root--against");
+    const board = cssFile(import.meta.dirname, "board.css");
+    expect(cssRule(board, ".series__root--for").trim().split(/\s*\n\s*/)).toEqual(["background: var(--chip);", "color: var(--up);"]);
+    expect(cssRule(board, ".series__root--against").trim().split(/\s*\n\s*/)).toEqual(["background: var(--chip);", "color: var(--down);"]);
   });
 
   test("with no team there is nobody to root for, and nothing is drawn", () => {
@@ -52,7 +56,7 @@ describe("who to root for", () => {
 });
 
 describe("effective ownership (What binds 15)", () => {
-  test("stands as the figure alone, named in full for a reader and on its hover, never as EO", () => {
+  test("stands as the figure alone, named in full for a reader and on its hover: EO is its column's head", () => {
     const out = html(<Ownership person={at(40, 1)} />);
     expect(out).toBe('<span class="series__eo num" title="Effective ownership"><span class="unseen">Effective ownership </span>40%</span>');
   });
@@ -68,6 +72,8 @@ describe("on the Series page", () => {
     // Zeus is one of your starters, at 31%; Kanavi isn't yours, at 11%.
     expect(ownershipOf(out, "Zeus")).toBe("Effective ownership 31%+0.69");
     expect(ownershipOf(out, "Kanavi")).toBe(`Effective ownership 11%${MINUS}0.11`);
+    // A narrow window has no head over it, so each figure has its word (Craig, 31 Dec 2026).
+    expect(out.match(/<span class="series__for"><small class="series__sub-word">Root for<\/small> <span class="hint series__root num/g)).toHaveLength(12);
   });
 
   test("live, Player stats shows it too: Faker, your Captain at 46%, is +1.04", () => {

@@ -2,8 +2,11 @@ import { outcome, score, wonBy, type Score } from "../text/figures";
 import { cx } from "../util/cx";
 import "./ResultSquare.css";
 
-/** A win or a loss on the player card, the coach card and Points' small card (plate.md, Colour): its `W` on green or its `L` on red. */
-export const ResultSquare = ({ won }: { won: boolean }) => <span className={cx("result-square", won && "result-square--won")}>{outcome(won)}</span>;
+/** A win or a loss on the player card, the coach card, Points' small card and Standings (plate.md, Colour): its `W` on green
+ *  or its `L` on red. `small` is a team's last five, side by side. */
+export const ResultSquare = ({ won, small = false }: { won: boolean; small?: boolean }) => (
+  <span className={cx("result-square", won && "result-square--won", small && "result-square--small")}>{outcome(won)}</span>
+);
 
 interface SeriesProps {
   /** His team's side first. */

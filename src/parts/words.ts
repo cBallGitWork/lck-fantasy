@@ -89,8 +89,10 @@ export const weekSeries = (week: number) => `${weekName(week)} series`;
 /** `Week 4 lineup`: the lineup's title. */
 export const lineupTitle = (week: number) => `${weekName(week)} lineup`;
 
-/** `EO 40%`: a player's effective ownership for the week, on Series and his card (Craig, 9 Dec 2026). */
-export const eoOf = (pct: string) => `EO ${pct}`;
+/** Effective ownership, short: the head over it on Series. */
+export const EO = "EO";
+/** `EO 40%`: a player's effective ownership for the week, on his card (Craig, 9 Dec 2026). */
+export const eoOf = (pct: string) => `${EO} ${pct}`;
 
 /** A week with its competition: `LCK Week 3`. */
 export const weekLine = (competition: string, week: number, season: Pick<SeasonSplits, "gameweeks"> = SEASON_DATA) => sharedWeekLine(competition, week, season);

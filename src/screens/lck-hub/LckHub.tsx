@@ -4,6 +4,7 @@ import { SCREEN_NAME } from "../../paths";
 import { Fixtures } from "./FixturesTab";
 import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
 import { News } from "./News";
+import { Rounds } from "./Rounds";
 import { Results } from "./ResultsTab";
 import { Standings } from "./StandingsTab";
 import { Teams } from "./TeamsTab";
@@ -28,6 +29,7 @@ function TabView({ data, state, act }: { data: LckHubData; state: HubState; act:
   const weeks = weeksOf(data, state, tab);
   const at = tab === "Fixtures" ? state.fixturesWeek : state.resultsWeek;
   const week = weeks[at];
+  if (!week && tab === "Fixtures" && stage.starts && stage.rounds) return <Rounds starts={stage.starts} rounds={stage.rounds} />;
   if (!week) return <Nothing stage={stage} title={tab === "Fixtures" ? WORDS.noFixtures : WORDS.noResults} />;
   const step = (s: -1 | 1) => (weeks[at + s] ? () => act({ type: "week", tab, step: s }) : undefined);
   return tab === "Fixtures" ? (

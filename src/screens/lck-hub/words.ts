@@ -18,6 +18,8 @@ export const WORDS = {
   /** Fixtures once a stage's last series is over, and Results before its first is. */
   noFixtures: "No fixtures left",
   noResults: "No results yet",
+  /** A match of a stage to come whose day isn't out yet. */
+  noDay: "TBC",
   /** The page with no season to show. */
   noSeries: "No series yet",
 } as const;

@@ -7,6 +7,7 @@ import { LCK_HUB } from "./fixtures";
 import { nextHub, startHub, type HubAction } from "./hubState";
 import { LckHub } from "./LckHub";
 import type { HubTab, LckHubData } from "./types";
+import { WORDS } from "./words";
 
 const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={SAMPLE_MANAGER.team} tab={tab} />;
 
@@ -50,6 +51,14 @@ describe("controls", () => {
   test("a stage with no series yet says when it starts, from the competition's data", () => {
     const noGroups: LckHubData = { ...LCK_HUB, stages: LCK_HUB.stages.slice(1) };
     for (const tab of ["Fixtures", "Results", "Standings"] as const) expect(text(page(tab, noGroups))).toContain("Starts Wed 10 Mar");
+  });
+
+  test("with its rounds out, that stage's Fixtures list each match by round under its start", () => {
+    const rounds = { bestOf: 5, matches: [{ round: "WB Round 1", day: "Wed 10 Mar", local: "8:00am" }, { round: "Final" }] };
+    const withRounds: LckHubData = { ...LCK_HUB, stages: [{ ...LCK_HUB.stages[1]!, rounds }] };
+    const shown = text(page("Fixtures", withRounds));
+    for (const words of ["Starts Wed 10 Mar", "Best of 5", "WB Round 1", "8:00am", "Final", WORDS.noDay]) expect(shown).toContain(words);
+    expect(text(page("Results", withRounds))).not.toContain("WB Round 1");
   });
 
   test("Fixtures opens on this week, and its ‹ is off: past weeks are on Results", () => {

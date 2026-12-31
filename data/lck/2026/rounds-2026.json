@@ -1,0 +1,33 @@
+{
+  "note": "Each knockout stage's matches by round, for Schedule before the stage starts (spec/12, LCK hub). Starts are schedule-2026.json's (Leaguepedia, https://lol.fandom.com, CC BY-SA 3.0). Leaguepedia numbers the playoffs' rounds without their bracket: WB (upper) and LB (lower) are worked out from who won and lost each match.",
+  "stages": [
+    {
+      "name": "Road to MSI", "bestOf": 5,
+      "matches": [
+        {"round": "Round 1", "start": "2026-06-06T08:00:00Z"},
+        {"round": "Round 2", "start": "2026-06-07T08:00:00Z"},
+        {"round": "Round 3", "start": "2026-06-12T08:00:00Z"},
+        {"round": "Round 3", "start": "2026-06-13T06:00:00Z"},
+        {"round": "Round 4", "start": "2026-06-14T06:00:00Z"}
+      ]
+    },
+    {
+      "name": "Playoffs", "bestOf": 5,
+      "matches": [
+        {"round": "Play-In Round 1", "start": "2026-08-26T08:00:00Z"},
+        {"round": "Play-In Round 1", "start": "2026-08-27T08:00:00Z"},
+        {"round": "Play-In Round 2", "start": "2026-08-28T08:00:00Z"},
+        {"round": "WB Round 1", "start": "2026-08-29T08:00:00Z"},
+        {"round": "WB Round 1", "start": "2026-08-30T08:00:00Z"},
+        {"round": "WB Round 2", "start": "2026-09-01T08:00:00Z"},
+        {"round": "WB Round 2", "start": "2026-09-02T08:00:00Z"},
+        {"round": "LB Round 1", "start": "2026-09-03T08:00:00Z"},
+        {"round": "LB Round 2", "start": "2026-09-04T08:00:00Z"},
+        {"round": "WB Final", "start": "2026-09-05T08:00:00Z"},
+        {"round": "LB Round 3", "start": "2026-09-06T08:00:00Z"},
+        {"round": "LB Final", "start": "2026-09-12T05:00:00Z"},
+        {"round": "Final", "start": "2026-09-13T05:00:00Z"}
+      ]
+    }
+  ]
+}

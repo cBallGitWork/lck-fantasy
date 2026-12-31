@@ -47,6 +47,13 @@ export interface StandingsGroup {
   rows: StandingsRow[];
 }
 
+/** A stage's matches before its teams are known. */
+export interface HubRounds {
+  bestOf: number;
+  /** Each match's round, `WB Round 1`, and its day and time where they are out. */
+  matches: { round: string; day?: string; local?: string }[];
+}
+
 /** A stage of the competition (Groups, Play-In, Playoffs): data per competition (spec/10). */
 export interface HubStage {
   name: string;
@@ -58,6 +65,8 @@ export interface HubStage {
   openResults: number;
   /** When a stage yet to start does, from the competition's data, its day: `Wed 10 Mar`. */
   starts?: string;
+  /** Before it starts, its matches by round, where they are out (Craig, 31 Dec 2026). */
+  rounds?: HubRounds;
   groups: StandingsGroup[];
   /** Each team's record, as Fixtures shows it: over the stage's whole split so far, where Standings is the stage's
    *  alone (Craig, 30 Dec 2026), and as the Series page counts it. */

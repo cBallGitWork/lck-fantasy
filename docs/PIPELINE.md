@@ -119,7 +119,7 @@ Its keys are secrets of the GitHub environment `live`, which only `main` can use
 
 ## Loading a real season onto a site
 
-`npm run season:load` stores one region's season file (`data/<region>/season-<year>.json`) on a named Convex deployment: the season, its teams and, while its sign-up is closed, its half of January's test managers (`data/testManagers.json`; [spec/15](../spec/15-beta-testing.md)). It refuses a file with made-up or finished weeks. Run again, it changes nothing.
+`npm run season:load` stores one region's season file (`data/<region>/season-<year>.json`) on a named Convex deployment: the season, its teams and, while its sign-up is closed, its half of January's test managers (`data/testManagers.json`; [spec/15](../spec/15-beta-testing.md)). On staging it stores the season's series too (`data/<region>/schedule-<year>.json`), as the sim reads no league page; the live site reads its own. It refuses a file with made-up or finished weeks. Run again, it changes nothing.
 
 Once a knockout stage's teams are known, add them to that stage in the season file, best seed first (`"teams": ["GEN", "HLE"]`), and load it again: the playoffs pop-up shows them ([spec/12](../spec/12-pages.md#the-playoffs-pop-up)). The load refuses a team that isn't the season's, or one named twice.
 

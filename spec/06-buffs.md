@@ -94,6 +94,6 @@ Craig, 21 Dec 2026; roles kept, 22 Dec 2026.
 
 - Three buffs, one of each per split: Double Captain, Remake, Limitless (Craig, 24 Dec 2026; there
   were four, with Bench Boost). One left unplayed when the split ends is lost.
-- The January closed tests have Double Captain and Remake, then Limitless once it is live (Craig,
-  21 and 24 Dec 2026).
+- The January closed tests have all three: Limitless joined once it was live (Craig, 21 and 24 Dec
+  2026).
 - Every buff can be played in every stage, knockouts included.

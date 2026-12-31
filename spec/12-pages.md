@@ -119,6 +119,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     15 Nov 2026).
   - The picture is `docs/design/approved/lck-hub/`.
   - Fixtures' ‹ stops at the current week; past weeks are on Results (Craig, 17 Nov 2026).
+  - A team's record on Fixtures covers the whole split, the playoffs included, as on its Series
+    page: "The whole split". Standings stay stage by stage (Craig, 30 Dec 2026).
   - A stage not yet started says when it starts, from the competition's data. Example: "Starts
     12 Mar" (Craig, 17 Nov 2026).
   - Every LCK team has an academy roster in the LCK CL, so Teams has no empty academy column

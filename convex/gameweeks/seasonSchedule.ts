@@ -19,6 +19,8 @@ import { listedOf, listingOf, namedListings } from "./listedSeries";
 /** A stage of the season, or a whole split where its season has none yet, and its first deadline. */
 export interface ScheduleStage {
   name: string;
+  /** Its split's number: a team's record spans the split, its stages together (Craig, 30 Dec 2026). */
+  split: number;
   startsAt: number;
   gameweeks: number[];
 }
@@ -74,7 +76,7 @@ export const seasonSchedule = query({
     const stageOf = ({ split, stage }: (typeof gameweeks)[number]) => kinds.findIndex((kind) => kind.split === split && (stage === undefined || kind.name === stage));
     const stages = kinds.flatMap((kind, i) => {
       const weeks = gameweeks.filter((one) => stageOf(one) === i);
-      return weeks.length === 0 ? [] : [{ name: kind.name, startsAt: weeks[0]!.deadline, gameweeks: weeks.map((one) => one.number) }];
+      return weeks.length === 0 ? [] : [{ name: kind.name, split: kind.split, startsAt: weeks[0]!.deadline, gameweeks: weeks.map((one) => one.number) }];
     });
     /** The sim holds its whole season from the start: a later stage's teams, or a knockout's later rounds', would
      *  say who gets there, so they wait for the stage, or the week, to be the one being played. */

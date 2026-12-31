@@ -2,6 +2,7 @@
 // two teams' records. Its games are the week's (`playedGames`, `liveGames`, `weekSchedule`), read as Points
 // reads them. Open to a visitor, as the page is.
 import { v } from "convex/values";
+import { recordOf, type Played, type SeriesRecord } from "../../shared/record";
 import { listingFor, pageScore, SERIES_MOVES_WITHIN_MS } from "../../shared/sameSeries";
 import type { Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
@@ -14,9 +15,6 @@ import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
 import { earlierStart, listedOf, listingOf, namedListings } from "./listedSeries";
 import { scoringRulesOf } from "./weekPoints";
-
-/** Series won and lost so far in the split. */
-export type SeriesRecord = [number, number];
 
 export interface SeriesPlace {
   gameweek: number;
@@ -47,18 +45,6 @@ async function startOf(ctx: QueryCtx, id: string, codes: Codes): Promise<{ teams
   const game = await ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", id)).unique();
   return game && { teams: [codes.get(game.blue.team), codes.get(game.red.team)], startsAt: game.startedAt };
 }
-
-/** A series as a record counts it, once over: its teams' codes, one not known yet null, and the games each has won. */
-type Played = { teams: (string | null)[]; score: readonly number[] };
-
-/** A team's record over `played`. */
-const recordOf = (played: readonly Played[], team: string): SeriesRecord => {
-  const won = played.flatMap(({ teams, score }) => {
-    const at = teams.indexOf(team);
-    return at === -1 ? [] : [score[at]! > score[1 - at]!];
-  });
-  return [won.filter(Boolean).length, won.filter((one) => !one).length];
-};
 
 /** Null for no series of this season's, or one whose teams aren't both known yet. */
 export const seriesPlace = query({

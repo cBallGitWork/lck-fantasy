@@ -10,6 +10,8 @@ The full player card. It opens from **Full card ›** on a page's short card, or
 
 **Changed 28 Dec 2026** (Craig, 28 Dec 2026, "using old style before we added colour/header rows"); not in the pictures yet: This week is the [coach card](../coach-card/README.md)'s rule 4, with Champion and K D A for Scored: the week on a band with EO, your Captain's working and the total, each series on a strip. `Last 3 series` and `Next 3 series` stand on strips, as do the heads of Fixtures and Champions. A Fixtures row reads the day, `v`, the opponent's crest and code, `Best of 3`.
 
+**Changed 31 Dec 2026** (Craig, "its all white, w/l have colours? scores stand out more?", then "Build all four"); not in the pictures yet: a win is a solid green square with its W and a loss a solid red one with its L ([plate.md](../../plate.md), Rules 25), on each game and each finished series of This week, in History's Result and in Last 3 series. The week's total on This week's band is one size larger, 30. Points, scores and every other figure stay plain ink.
+
 History: approved 14 Nov 2026 ("save"), after a first drawing Craig called "a sea of info": grouped by series, not by week, the price once a week, Season on every tab. Changed 16 Nov 2026: the page says each thing once.
 
 | File | Shows |
@@ -44,13 +46,13 @@ Their facts hold; their look and layout are this picture's when the state is bui
 3. **Head, right:** the head figure is the season's points, bare (`58`), on the region's backdrop. At its left `Season`, his rank (`2nd`) and the group (`Among 10 mids`). It shows Season on every tab. A heavy rule closes the head.
 4. **Act row**, under the head: what you can do from the page that opened it. From Pick Team, for your Captain: the C and `Captain` as a state, not a key; `Swap with bench` and `Sell` as quiet keys; `Compare ›` as a link at the row's right. No key is filled.
 5. **Two columns** under the act row, a rule between them: the strip, tabs and tables at the left, a rail 364 wide at the right. A rail row is 48 high; no row stretches to level the columns.
-6. **Series strip**, at the top of the left column on every tab: `Last 3 series`, a heavy upright rule, `Next 3 series`. A cell is three lines: the week and day (`W2 · FRI`); `v`, the opponent's crest and code; then his points (`10 pts`) for a series played, or its length (`Best of 3`) for one to come. Oldest at the left. The next series is in full, heavy ink; the two after it are quiet.
+6. **Series strip**, at the top of the left column on every tab: `Last 3 series`, a heavy upright rule, `Next 3 series`. A cell is three lines: the week and day (`W2 · FRI`); `v`, the opponent's crest and code; then his points (`10 pts`) for a series played, its W or L on its square before them once it is over (Craig, 31 Dec 2026), or its length (`Best of 3`) for one to come. Oldest at the left. The next series is in full, heavy ink; the two after it are quiet.
 7. **Tabs:** This week, Fixtures, History, Champions, in the display face's capitals between two thin rules. The open one is heavy with an underline. On your Captain's card, This week ends with `Captains averaged` and its figure under his total (Craig, 26 Dec 2026; it moved here from [Points](../points/README.md), and is not in the pictures).
 8. **History**, titled with the competition (`LCK Cup 2027`), under the heads Series, Result, Games, K D A, Pts.
    - A week is a band: `Week 1`, that week's price in quiet ink, and the week's total, his own points. Each shows once.
-   - Under the band, a row a series: the day, `v`, the opponent's crest and code, the result (`W 2–0`) in plain ink, the games played in quiet ink, kills, deaths and assists as `7/9/10`, the series' points.
+   - Under the band, a row a series: the day, `v`, the opponent's crest and code, the result (`W 2–0`), its W or L on its square and the score in plain ink, the games played in quiet ink, kills, deaths and assists as `7/9/10`, the series' points.
    - Weeks run oldest first, a week's series in the order played. Every series this season is listed, the strip's three among them.
-   - No result is green or red. The only green on the card is the price's rise.
+   - A win's square is green and a loss's red; a series being played has none (Craig, 31 Dec 2026). The only other green or red on the card is the price's last move, in the head.
 9. **Past seasons**, under History: its title with `LCK, scored by Flol` at the right (`LEC, scored by Flol` in the LEC); the heads Season, Games, K D A, Per game, Pts; a row a season, newest first. Games and Per game are quiet.
 10. **Rail, top**, on every tab, two rows: `Owned` with its percentage and rank; `Transfers this week` with `In 1,204` and `Out 310`. The picture's `Form` row is gone, the rows closing up (Craig, 27 Dec 2026).
 11. **Rail, Season**, on every tab: `Season` with the games played at its right (`15 games`); the heads Total, Per game, Pts; a row for each scoring line, in this order: Kills, Assists, Deaths, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals. Per game is quiet; Pts carries its sign (`+22`, `−4`), and `0` has none.

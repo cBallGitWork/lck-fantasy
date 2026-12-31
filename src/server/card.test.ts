@@ -41,8 +41,13 @@ describe("the player card off the server (#891)", () => {
   test("his own name, team, role and price, never another player's", () => {
     expect(card).toMatchObject({ name: "Faker", team: "T1", role: "mid", priceM: 18.5, priceMove: 0.5, season: { field: "3 mids" } });
     expect(card.news).toBeUndefined();
-    expect(card.legalName).toBeUndefined();
     expect(card.photo).toBeUndefined();
+  });
+
+  test("his legal name from Leaguepedia, family name first; none for anyone it has no name for (spec/12, Header)", () => {
+    expect(card.legalName).toBe("Lee Sang-hyeok");
+    expect(playerCardOf(reads({ pick: CHOVY })).legalName).toBe("Jeong Ji-hoon");
+    expect(playerCardOf(reads({ pick: { ...BDD, id: "Nobody" } }))).not.toHaveProperty("legalName");
   });
 
   test("the week's transfers in and out once the season's first deadline has passed, none before (spec/12, Header)", () => {

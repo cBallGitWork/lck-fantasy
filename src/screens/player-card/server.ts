@@ -1,8 +1,9 @@
 // The server's reads as the player card (#891): his own figures for any priced player, never another's card.
-// Pure, so it is tested without a deployment. The server keeps no past seasons, legal name or photo, so the card
-// leaves them out.
+// Pure, so it is tested without a deployment. His legal name is his region's file's (shared/legalNames.ts). The server
+// keeps no past seasons or photo, so the card leaves them out.
 import type { Armband } from "../../../convex/squads/carry";
 import { pickKey, type Pick as SquadPick } from "../../../convex/squads/squad";
+import { legalNameOf } from "../../../shared/legalNames";
 import { NONE, sum } from "../../parts";
 import { rankedAmong } from "../../rift";
 import { comingRowsOf, headOf, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, weekRowsOf } from "../../server/card";
@@ -83,9 +84,11 @@ export function playerCardOf(reads: CardReads, captain?: CaptainWeek): PlayerCar
   const played = playedRowsOf({ ...reads, coach: false }, zone);
   const coming = comingRowsOf(reads, zone);
   const line = newsLine(news, pick);
+  const legalName = legalNameOf(pick.id);
   return {
     id: pageId(pick),
     name: head.name,
+    ...(legalName !== undefined && { legalName }),
     ...(pick.nationality !== undefined && { nationality: pick.nationality }),
     role: head.role,
     team: head.team,

@@ -28,3 +28,26 @@ export const quote = (s) => `"${s.replaceAll('"', '\\"')}"`;
 
 /** A player's handle from his page's name: a disambiguated page is `Peter (Jeong Yun-su)`. */
 export const handleOf = (id) => id.replace(/ \(.*\)$/, "");
+
+/**
+ * One field of Leaguepedia's Players table for each player in a rosters file, by `teams.json`'s Leaguepedia team
+ * names: `{ player, value }` in the file's order, `value` none where Leaguepedia has none. Matched on the team and
+ * the handle, capitals aside, as two people can share a handle.
+ */
+export async function rosterField(teams, players, field) {
+  const pages = new Map(teams.map(({ code, leaguepedia }) => [code, leaguepedia]));
+  const teamOf = (player) => (player.academy ? pages.get(player.team).academy : pages.get(player.team).team);
+  const rows = await cargoQuery({
+    tables: "Players",
+    fields: `Players.ID=id,Players.Team=team,Players.${field}=value`,
+    where: `Players.Team IN (${[...new Set(players.map(teamOf))].map(quote).join(",")}) AND Players.${field} IS NOT NULL`,
+    limit: "500",
+  });
+  return players.map((player) => {
+    const row = rows.find((one) => one.team === teamOf(player) && handleOf(one.id).toLowerCase() === player.handle.toLowerCase());
+    return { player, value: row?.value || undefined };
+  });
+}
+
+/** A rosters file's player as the fetch scripts name him, for the list of those Leaguepedia has nothing for. */
+export const namedPlayer = (player) => `${player.team} ${player.handle}${player.academy ? " (academy)" : ""}`;

@@ -32,12 +32,15 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
   a visitor with no invite sees `Opens in spring` in place of `Pick your squad`, so nobody builds a
   squad only to be turned away. Log in stays, and an invite link still opens picking (Craig, 30 Dec
   2026: "Opens in spring"). The pick-a-team page's own address, a league's link and `Pick a team` lead
-  there too, and an account with no invite and no team sees `Opens in spring` in place of the players.
+  there too, and an account with no invite and no team sees `Opens in spring` in place of the players
+  (fault fixed with Craig's go-ahead, 31 Dec 2026).
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and
   FPL have. It picks at random, different each press, but spends close to the budget, so it
-  suggests a half-decent team (Craig, 17 Nov 2026). Of those it picks, the dearest start.
+  suggests a half-decent team (Craig, 17 Nov 2026). Of those it picks, the
+  dearest start (fault fixed with Craig's go-ahead, 31 Dec 2026).
   - When no legal squad fits the money left, it does nothing and says nothing (Craig, 23 Dec 2026).
-- Reset empties the squad, and `Undo` stands in its place until the next pick.
+- Reset empties the squad, and `Undo` stands in its place until the next pick
+  (fault fixed with Craig's go-ahead, 31 Dec 2026).
 - A pick goes to his role's slot, else the Flex, else the bench. With those full, a bench player, else
   the Flex, moves up to his own role's empty slot and the pick takes his place; where nobody can,
   the page says what is left (Craig, 31 Dec 2026). Example: two Tops on the bench and no Top
@@ -102,7 +105,7 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
 - A Discord account with no verified email can't sign up: the step says to verify the email on
   Discord or use Google (Craig, 8 Dec 2026).
 - Back from Google or Discord without signing in, the sheet opens again and says so. Closing the sheet
-  calls the sign-in off, however slow the connection.
+  calls the sign-in off, however slow the connection (fault fixed with Craig's go-ahead, 31 Dec 2026).
 - One email is one account, whichever way in: signed up with Google, a Discord login with the same
   email opens the same team (Craig, 8 Dec 2026).
 - A guest with a saved squad who logs in to an account that already has a team gets the

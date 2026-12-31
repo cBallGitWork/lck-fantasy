@@ -1,7 +1,7 @@
 // A week's deadline follows its first series (spec/10, Gameweeks; Craig, 8 Dec 2026): when the league
 // moves a series, each week whose first series that changes gets its deadline again, the season's
 // `deadlineMinutesBefore` before the week's first start, unless the deadline has already passed. Saves
-// made before the new deadline stand: nothing here touches a squad. A series first read already moved
+// made before the read stand: nothing here touches a squad. A series first read already moved
 // earlier counts too (`earlierFirsts`), and a season loaded again keeps a move by its `movedFrom`.
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
@@ -37,7 +37,9 @@ export type WeekCalendar = Pick<Doc<"competitions">, "timeZone" | "weekStartsOn"
  *  the week before's. One put back, or brought forward, to a day in the calendar week another week opens
  *  in, before its deadline, opens that week on the same terms (spec/10: HLE v KT put back to week 4's
  *  Monday counts in week 4); with no `weekStartsOn` it stays. A week left with no series keeps
- *  its deadline, and a new deadline already gone is now, so no save is undone. */
+ *  its deadline. A new deadline already gone still goes `minutesBefore` before the week's first series, so
+ *  one moved earlier and read only after it starts counts in its week, and the week before doesn't wait
+ *  for it (#1313): saves are stored by gameweek, so those made before the read stand. */
 export function movedDeadlines(
   gameweeks: readonly Pick<Doc<"gameweeks">, "number" | "deadline" | "movedFrom">[],
   starts: readonly SeriesStart[],
@@ -95,7 +97,8 @@ export function movedDeadlines(
       if (week < 0 || deadlinePassed(deadlines[week]!.deadline, at)) continue;
       const firsts = [...startsIn(week), ...(week === now ? [to] : [])];
       if (firsts.length === 0) continue;
-      const deadline = Math.max(Math.min(...firsts) - beforeMs, at);
+      // Even when the read comes after it, so a series that opens the week counts in it (#1313).
+      const deadline = Math.min(...firsts) - beforeMs;
       if (deadline === deadlines[week]!.deadline) continue;
       deadlines[week]!.deadline = deadline;
       changed.set(deadlines[week]!.number, deadline);

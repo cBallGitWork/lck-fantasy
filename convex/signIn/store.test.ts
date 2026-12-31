@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../shared/money";
 import { api, internal } from "../_generated/api";
 import { MS_PER_DAY } from "../../shared/time";
+import { splitCountOf } from "../../shared/region";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { refusal } from "../refusal.setup";
@@ -105,9 +106,24 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
     });
   });
 
-  test("after the last deadline there is no gameweek left to join", async () => {
-    const { save } = await world(season([], Date.now() - 30 * MS_PER_DAY));
+  test("after the last split's last deadline the season is over", async () => {
+    const passed = season([], Date.now() - 30 * MS_PER_DAY);
+    const { save } = await world({ ...passed, stages: [], gameweeks: passed.gameweeks.map((gameweek) => ({ ...gameweek, split: 3 })) });
     expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "seasonOver" });
+  });
+
+  test("with only split 1's regular weeks stored and passed, Save team and the short sheet are refused as weeks to come (#1333)", async () => {
+    const passed = { ...season([], Date.now() - 30 * MS_PER_DAY), stages: [] };
+    const LEC = { competition: "LEC", year: LCK.year };
+    expect([splitCountOf(LCK.competition, LCK.year), splitCountOf(LEC.competition, LEC.year)]).toEqual([3, 3]);
+    expect(await refusal<SaveRefusal>((await world(passed)).save())).toEqual({ rule: "weeksToCome" });
+
+    const { t, as, save } = await world();
+    await save();
+    await t.mutation(internal.world.season.loadSeason, { data: { ...passed, competition: { ...passed.competition, name: LEC.competition } } });
+    const g2 = await t.run((ctx) => storeTeam(ctx, "G2"));
+    const short = as().mutation(store.saveSecondTeam, { ...LEC, squad: SQUAD, teamName: "Caps Lock", favouriteTeam: g2 });
+    expect(await refusal<SaveRefusal>(short)).toEqual({ rule: "weeksToCome" });
   });
 });
 

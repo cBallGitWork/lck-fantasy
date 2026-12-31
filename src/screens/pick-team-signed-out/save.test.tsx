@@ -167,6 +167,9 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
 
   test("each rule has its line; the new-team limit says when to try again", () => {
     expect(refusedLine({ rule: "seasonOver" }, zone)).toBe("Not saved. The season's last deadline has passed.");
+    // Weeks still to add: shut till they are, as the page says, never the season's last deadline (#1333).
+    expect(refusedLine({ rule: "weeksToCome" }, zone)).toBe("Not saved. Sign-up is shut until the next weeks are added.");
+    expect(refusedLine({ rule: "weeksToCome" }, zone)).not.toMatch(/season|last deadline/);
     expect(refusedLine({ rule: "closed" }, zone)).toBe("Not saved. Sign-up is by invite only. Got one? Open its link.");
     expect(refusedLine({ rule: "noInvite", code: "NOPE-NOPE" }, zone)).toBe("Not saved. That invite link doesn't work. Ask for a new one.");
     expect(refusedLine({ rule: "inviteUsed" }, zone)).toBe("Not saved. That invite link has been used. Ask for a new one.");

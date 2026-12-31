@@ -119,6 +119,22 @@ test("a role, or a search, picked far down the list shows its first player, not 
   await page.close();
 }, 90_000);
 
+test("× on one of yours in the phone's list keeps the list open on who is leaving, his Put back in sight and focused", async () => {
+  const page = await open();
+  await press(page, `${WORDS.allPlayers} ›`);
+  const list = page.locator(".side-over--open");
+  const cross = list.getByRole("button", { name: "Sell Faker", exact: true });
+  const { width, height } = (await cross.boundingBox())!;
+  expect([width, height]).toEqual([44, 44]);
+  await cross.click();
+  const putBack = list.getByRole("button", { name: WORDS.putBack, exact: true });
+  await putBack.waitFor();
+  expect(await putBack.evaluate((key) => document.activeElement === key)).toBe(true);
+  expect(await list.getByRole("button", { name: "Buy Chovy", exact: true }).isVisible()).toBe(true);
+  expect(await list.getByRole("button", { name: /^(Sell|Buy) Faker$/ }).count()).toBe(0);
+  await page.close();
+}, 90_000);
+
 test("the player just bought, and why a swap can't be undone, stand clear of the foot however tall it is", async () => {
   const page = await open();
   await swap(page, "Siwoo", "Kingen");

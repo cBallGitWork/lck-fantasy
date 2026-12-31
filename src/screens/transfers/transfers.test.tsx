@@ -36,6 +36,13 @@ const between = (page: string, from: string, to: string) => {
   return page.slice(start, end);
 };
 
+/** A player's row in the list. */
+const listRow = (page: string, name: string) => {
+  const row = page.slice(page.indexOf('class="player-table ')).match(/<li class="player-table__row.*?<\/li>/gs)!.find((li) => li.includes(`>${name}<`));
+  if (!row) throw new Error(`${name} is not in the list`);
+  return row;
+};
+
 describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} />);
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} />);
@@ -89,9 +96,11 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
     expect(page).toContain('placeholder="Search a player"');
   });
 
-  test("your own players are left out of the list, and nothing there carries a price arrow", () => {
-    expect(page).not.toContain('aria-label="Buy Kingen"');
-    expect(page).not.toContain('aria-label="Buy Zeus"');
+  test("your own players stay in the list with × for +, the one just bought too, and nothing there carries a price arrow", () => {
+    for (const name of ["Kingen", "Zeus"]) {
+      expect(page).not.toContain(`aria-label="Buy ${name}"`);
+      expect(listRow(page, name)).toContain(`aria-label="Sell ${name}"`);
+    }
     expect(between(page, 'class="player-table ', "transfers__under")).not.toMatch(/class="(rise|fall)"/);
   });
 
@@ -362,10 +371,14 @@ describe("before any change", () => {
     expect(page).toContain("transfers__reset--idle");
   });
 
-  test("the list shows every player under All roles, coaches included, and your own nine left out", () => {
+  test("the list shows every player under All roles, coaches included, your own nine greyed with × for + (Craig, 31 Dec 2026)", () => {
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?All roles/);
     const yours = new Set(TRANSFERS_PICTURE.squad.map((p) => p.id));
-    for (const p of TRANSFERS_PICTURE.players) expect(page.includes(`aria-label="Buy ${p.name}"`), p.name).toBe(!yours.has(p.id));
+    for (const p of TRANSFERS_PICTURE.players) {
+      const row = listRow(page, p.name);
+      expect(row.includes("player-table__row--yours"), p.name).toBe(yours.has(p.id));
+      expect(row, p.name).toContain(`aria-label="${yours.has(p.id) ? "Sell" : "Buy"} ${p.name}"`);
+    }
   });
 
   test("with no confirm made, nothing stands under the squad, and the foot says No changes", () => {
@@ -377,9 +390,11 @@ describe("before any change", () => {
 describe("once Siwoo → Kingen is confirmed (#215)", () => {
   const { squad, players, rules, confirms } = TRANSFERS_PICTURE;
   const after = confirmTransfers(squad, players, rules, [{ out: named("Siwoo").id, in: named("Kingen").id }], lineupIds(squad, PICTURE_PLAN));
-  test("Siwoo is in the list again, his news with him, to be bought back as a new transfer (spec/03)", () => {
+  test("Siwoo is no longer yours in the list, his news with him, to be bought back as a new transfer (spec/03)", () => {
     const listedOf = (of: SquadPlayer[]) => listRows(of, EMPTY_PLAN, players, NO_FILTERS).find((p) => p.name === "Siwoo");
-    expect(listedOf(squad)).toBeUndefined();
+    const inList = (of: SquadPlayer[]) => listRow(html(<TransfersPage {...TRANSFERS_PICTURE} squad={of} initialPlan={EMPTY_PLAN} />), "Siwoo");
+    expect(inList(squad)).toContain('aria-label="Sell Siwoo"');
+    expect(inList(after.squad)).toContain('aria-label="Buy Siwoo"');
     const siwoo = listedOf(after.squad)!;
     expect(siwoo.news).toEqual(named("Siwoo").news);
     expect(add(after.squad, remove(after.squad, EMPTY_PLAN, "flex").plan, siwoo, after.rules).refused).toBeFalsy();
@@ -536,7 +551,7 @@ describe("each step says what it did where it was pressed (What binds 8 and 12)"
 
 describe("the list", () => {
   const list = (role: (typeof NO_FILTERS)["role"]) =>
-    html(<PlayerList {...TRANSFERS_PICTURE} plan={EMPTY_PLAN} filters={{ ...NO_FILTERS, role }} warned={null} bank={0} free={0} cost={0} refusedWhy={() => undefined} tapped={null} cardOf={() => null} onClose={() => {}} onBack={() => {}} onFilters={() => {}} onShow={() => {}} onBuy={() => {}} />);
+    html(<PlayerList {...TRANSFERS_PICTURE} plan={EMPTY_PLAN} filters={{ ...NO_FILTERS, role }} warned={null} bank={0} free={0} cost={0} refusedWhy={() => undefined} tapped={null} cardOf={() => null} onClose={() => {}} onBack={() => {}} onFilters={() => {}} onShow={() => {}} onBuy={() => {}} onSell={() => {}} />);
 
   test("under All roles each role heads its own rows; with one role chosen there is no head", () => {
     expect(list(NO_FILTERS.role).match(/player-table__role"/g)).toHaveLength(6);

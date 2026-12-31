@@ -189,6 +189,25 @@
   background: var(--bar);
   box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--frame);
 }
+/* Yours, already in the squad: lowered a step, as a slot is: the words quieter, the shirt towards the wash. His news, how
+   hard his next weeks are and his `×` stay at full strength. */
+.player-table__row--yours > .player-table__who {
+  --quiet: var(--off-on-bar);
+  color: var(--off-on-bar);
+}
+.player-table__row--yours > .player-table__who :is(.player-name__team, .player-name__name, .player-table__price, .player-table__figures, .player-table__figures b, .opponents__day) {
+  font-weight: var(--w-off);
+}
+.player-table__row--yours .rated-week {
+  color: var(--ink);
+}
+.player-table__row--yours .shirt-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wash);
+  opacity: calc(1 - var(--opacity-lowered));
+}
 .player-table__who {
   min-width: 0;
   min-height: var(--m-player-row);
@@ -368,6 +387,8 @@
     grid-template-columns: minmax(0, 1fr) auto;
     min-height: var(--m-player-row-phone);
     align-content: center;
+    /* His news on a line of its own makes three, clear of the row's rules. */
+    padding: var(--s-1) 0;
     gap: var(--s-1) clamp(var(--s-1), calc((100vw - var(--m-phone-narrow)) * 999), var(--s-3));
     text-align: left;
   }

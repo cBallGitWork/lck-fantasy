@@ -7,7 +7,7 @@ import { rememberedView, rememberView, VIEW_KEYS } from "../../parts";
 export const TABS = ["Team", "Display", "Emails", "Account"] as const;
 
 /** Whether Flol sends managers the deadline reminder and weekly recap. Not yet: until it does, the Emails tab offers
- *  neither and keeps the stored choices (Craig, #761, 29 Dec 2026); sending them at the public launch turns it on. */
+ *  neither and keeps the stored choices (Craig, #761, 29 Dec 2026); sending them at the public launch (#1395) turns it on. */
 export const MANAGER_EMAILS_SENT = false;
 export type SettingsTab = (typeof TABS)[number];
 

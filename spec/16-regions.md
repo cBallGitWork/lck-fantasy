@@ -66,13 +66,16 @@ leagues and tables, on the same rules and the same pages.
   though the voice allows `!` only in 화이팅! (Craig, 30 Nov 2026): its build lets the voice check pass it.
 - Each region has its own address: flol.gg/lck and flol.gg/lec. A shared link opens its own
   region. The region's address is its Home (Craig, 9 Dec 2026).
-- Bare flol.gg asks a new visitor to pick LCK or LEC. A signed-in manager skips it and lands on the
-  region they last played.
-- The chooser sets the two regions side by side. Each shows Flol's badge for it, its week and
-  deadline, its ten teams and the week's series, and one filled key, in the same orange: `Pick an LCK team`,
-  `Pick an LEC team` (Craig, 29 Nov 2026; one orange, 30 Dec 2026).
-- Each key opens that region's landing page ([spec/09](09-onboarding.md)) for a visitor, as it comes
-  before picking.
+- Bare flol.gg is the home page: it says what Flol is and sets the two regions side by side, so a new
+  visitor picks LCK or LEC. A signed-in manager skips it and lands on the region they last played.
+- Each region shows Flol's badge for it, its deadline with its date (`Wed 3 Feb 7:45am`), its last
+  finished week's top scorer in each role with his own points, the week's series, and one filled key,
+  in the same orange: `Pick your LCK squad`, `Pick your LEC squad`. Below are three steps with an
+  example week (Craig, 31 Dec 2026, over 29 Nov's chooser; one orange, 30 Dec 2026).
+- Each key opens that region's pick-a-team page, not its landing page ([spec/09](09-onboarding.md)).
+- A visitor back with a squad started in this browser sees it there, with the picks and the money
+  left, and `Finish your LCK squad` (Craig, 31 Dec 2026).
+- A region by invite only reads `Opens in spring`, and its key opens its Schedule (Craig, 31 Dec 2026).
 - The region switcher is two keys, LCK and LEC, in the top bar on every page. A visitor sees it too
   (Craig, 29 Nov 2026).
 - The league's own page reads as its league in the top bar: `LCK` in the LCK, `LEC` in the LEC
@@ -82,14 +85,15 @@ leagues and tables, on the same rules and the same pages.
   sits where the name would, opening Settings' Account tab alone (Craig, 29 Dec 2026).
 - Times read the same in every league, as the LCK's (`Sat 23 Jan 4:45pm`): one format, never one per
   region (Craig, 30 Nov 2026).
-- The picture is `docs/design/approved/regions/` (Craig, 30 Nov 2026).
+- The pictures are `docs/design/approved/home-page/` (Craig, 31 Dec 2026) and, for the switcher and
+  the sheet, `docs/design/approved/regions/` (Craig, 30 Nov 2026).
 
 ## Badges and colours
 
 - Each region has Flol's own badge, never Riot's logos, and no banner (Craig, 29 Nov 2026). Each
   calls back to its league's first mark: the LCK's to OGN's Champions Korea star, with a magpie;
   the LEC's to the EU LCS shield. The LEC's reads `Europe`, never EMEA.
-- The badge shows on the chooser and in the switcher's keys, not beside a page's title (Craig,
+- The badge shows on the home page and in the switcher's keys, not beside a page's title (Craig,
   30 Nov 2026).
 - The LEC's colours are its own: a near-black indigo ground, orange where you act (the LCK's too since 30 Dec 2026) and teal title bands (Craig, 29 Nov 2026, from the LEC's broadcast).
 

@@ -1,0 +1,225 @@
+/* A league's shirts along the hero's foot (approved/home-page/, What binds 4 and 9): the strip leans on the seam's slant and
+   what it holds stands upright. The second league's runs off the window at the right, so its last slat's ground is carried on past it. */
+.chooser__label {
+  min-height: var(--size-label);
+  margin-bottom: var(--s-3);
+  padding-left: calc(var(--s-7) + var(--m-chooser-badge) + var(--s-3));
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+.chooser__side--far .chooser__label {
+  padding-left: var(--m-chooser-clear);
+}
+.chooser__strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-left: calc(var(--s-6) + var(--s-2));
+  list-style: none;
+  transform: skewX(calc(-1 * var(--slant-seam)));
+  transform-origin: 0 calc(100% - var(--m-chooser-seam));
+}
+.chooser__side--far .chooser__strip {
+  margin: 0 var(--s-5) 0 0;
+}
+.chooser__strip--kept {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.chooser__slat {
+  position: relative;
+  min-width: 0;
+}
+/* The line between two slats. */
+.chooser__slat::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--m-rule-heavy);
+  background: var(--keyline);
+}
+.chooser__slat:first-child::after,
+.chooser__strip--teams .chooser__slat:nth-child(5n + 1)::after {
+  content: none;
+}
+.chooser__side--far .chooser__strip:not(.chooser__strip--teams) .chooser__slat:last-child > :not(.chooser__corner),
+.chooser__side--far .chooser__strip--teams .chooser__slat:nth-child(5n) > * {
+  margin-right: -50vw;
+  padding-right: 50vw;
+}
+.chooser__upright {
+  transform: skewX(var(--slant-seam));
+}
+.chooser__slat--empty .chooser__tile {
+  display: grid;
+  place-items: center;
+  height: var(--m-chooser-tile);
+  background: var(--bar);
+}
+.chooser__plus {
+  display: grid;
+  place-items: center;
+  width: var(--m-chooser-empty);
+  height: var(--m-chooser-empty);
+  border: var(--m-rule-heavy) dashed var(--off-ink);
+  font-size: var(--size-mark);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+}
+.chooser__corner {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--m-chooser-role);
+  height: var(--m-chooser-role);
+  background: var(--plate);
+  color: var(--ink);
+  line-height: var(--lh-tight);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+}
+.chooser__corner > * {
+  transform: skewX(var(--slant-seam));
+}
+.chooser__corner-icon {
+  width: var(--m-chooser-role-icon);
+  height: var(--m-chooser-role-icon);
+}
+.chooser__plate {
+  display: grid;
+  place-items: center;
+  height: var(--m-chooser-plate);
+  background: var(--plate);
+  color: var(--ink);
+  container-type: inline-size;
+  line-height: var(--lh-tight);
+  text-align: center;
+  white-space: nowrap;
+  --bar-edge: var(--plate-quiet);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+}
+.chooser__strip--teams .chooser__plate {
+  height: var(--m-chooser-plate-teams);
+}
+/* Two rows, together as tall as the players' one. */
+.chooser__strip--teams {
+  --m-chooser-shirt: var(--m-chooser-shirt-teams);
+}
+.chooser__strip--teams .chooser__tile {
+  height: calc((var(--m-chooser-tile) + var(--m-chooser-plate) + var(--m-chooser-foot)) / 2 - var(--m-chooser-plate-teams));
+}
+.chooser__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+}
+.chooser__nick {
+  display: block;
+  margin-top: var(--s-1);
+  font-family: var(--font-display);
+  font-weight: var(--w-heavy);
+  letter-spacing: var(--track-tight);
+}
+.chooser__figure {
+  display: grid;
+  place-items: center;
+  height: var(--m-chooser-foot);
+  background: var(--frame);
+  color: var(--frame-ink);
+  container-type: inline-size;
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.chooser__slat--empty .chooser__figure {
+  background: var(--bar);
+}
+.chooser__points {
+  font-family: var(--font-display);
+  font-size: min(var(--m-chooser-points), calc(var(--share-chooser-points) * 100cqi));
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-tight);
+}
+.chooser__pts {
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+}
+.chooser__price {
+  font-size: var(--m-chooser-price);
+  font-weight: var(--w-heavy);
+}
+@media (max-width: 1240px) {
+  /* Fourteen abreast: the narrower face. */
+  .chooser__strip--kept {
+    --m-chooser-price: var(--size-sub);
+  }
+  .chooser__hero--back .chooser__nick {
+    font-family: var(--font-sans);
+  }
+  .chooser__label {
+    padding-left: var(--s-6);
+  }
+}
+/* A league to a row: the strip runs off the window at both ends. */
+@media (max-width: 1000px) {
+  .chooser__side--far .chooser__label {
+    padding-left: var(--s-6);
+  }
+  .chooser__strip,
+  .chooser__side--far .chooser__strip {
+    margin: 0 var(--s-6);
+    transform-origin: 50% 50%;
+  }
+  .chooser__side .chooser__strip:not(.chooser__strip--teams) .chooser__slat:first-child > :not(.chooser__corner),
+  .chooser__side .chooser__strip--teams .chooser__slat:nth-child(5n + 1) > * {
+    margin-left: -50vw;
+    padding-left: 50vw;
+  }
+  .chooser__side .chooser__strip:not(.chooser__strip--teams) .chooser__slat:last-child > :not(.chooser__corner),
+  .chooser__side .chooser__strip--teams .chooser__slat:nth-child(5n) > * {
+    margin-right: -50vw;
+    padding-right: 50vw;
+  }
+}
+@media (max-width: 600px) {
+  .chooser__label {
+    display: none;
+  }
+  .chooser__strip,
+  .chooser__side--far .chooser__strip {
+    margin: 0;
+  }
+  .chooser__code,
+  .chooser__pts {
+    font-size: var(--size-small);
+  }
+  .chooser__nick {
+    font-family: var(--font-sans);
+    letter-spacing: normal;
+  }
+  /* Nine in two rows: the five roles, then the other four. */
+  .chooser__strip--kept {
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+  }
+  .chooser__strip--kept .chooser__slat {
+    grid-column: span 4;
+  }
+  .chooser__strip--kept .chooser__slat:nth-child(n + 6) {
+    grid-column: span 5;
+  }
+  .chooser__side .chooser__strip--kept .chooser__slat:nth-child(5) > :not(.chooser__corner) {
+    margin-right: -50vw;
+    padding-right: 50vw;
+  }
+  .chooser__side .chooser__strip--kept .chooser__slat:nth-child(6) > :not(.chooser__corner) {
+    margin-left: -50vw;
+    padding-left: 50vw;
+  }
+}

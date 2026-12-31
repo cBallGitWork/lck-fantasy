@@ -1,0 +1,177 @@
+/* How it works (approved/home-page/, What binds 6): the example week on the Rift, and three steps beside it, one under the next. */
+.chooser__how {
+  position: relative;
+  background: var(--chip);
+}
+.chooser__how-in {
+  display: grid;
+  grid-template-columns: var(--m-chooser-rift) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s-8);
+  max-width: var(--m-page);
+  margin: 0 auto;
+  padding: var(--s-8) var(--s-7);
+}
+.chooser__step-list,
+.chooser__league {
+  list-style: none;
+}
+.chooser__step {
+  display: grid;
+  grid-template-columns: var(--m-chooser-step) minmax(0, 1fr);
+}
+.chooser__step + .chooser__step {
+  margin-top: var(--s-6);
+  padding-top: var(--s-6);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.chooser__step-no,
+.chooser__step-name {
+  font-family: var(--font-display);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-tight);
+  line-height: var(--lh-tight);
+}
+.chooser__step-no {
+  font-size: var(--m-chooser-step-no);
+}
+.chooser__step-name {
+  font-size: var(--m-chooser-step-name);
+}
+.chooser__step-said {
+  margin-top: var(--s-2);
+  color: var(--quiet);
+}
+.chooser__step-picture {
+  margin-top: var(--s-4);
+}
+.chooser__nine {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  height: var(--m-chooser-nine);
+}
+.chooser__week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+.chooser__against {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
+}
+.chooser__game {
+  display: grid;
+  place-items: center;
+  min-width: var(--m-chooser-game);
+  height: var(--m-chooser-game);
+  background: var(--strip);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+/* Greyed with no square, as a dropped game is on every page (plate.md, Rules 29). */
+.chooser__game--dropped {
+  background: none;
+  color: var(--off-on-bar);
+  font-weight: var(--w-dropped);
+}
+.chooser__sum {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.chooser__times {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+}
+.chooser__total {
+  font-family: var(--font-display);
+  font-size: var(--m-chooser-total);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-tight);
+  line-height: var(--lh-tight);
+}
+.chooser__rank {
+  display: grid;
+  grid-template-columns: var(--s-5) minmax(0, 1fr) auto;
+  align-items: center;
+  height: var(--m-chooser-rank);
+  padding: 0 var(--s-3);
+  font-weight: var(--w-bold);
+}
+.chooser__rank b {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+.chooser__rank + .chooser__rank {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.chooser__rank--yours {
+  background: var(--band);
+  color: var(--band-ink);
+}
+.chooser__rules {
+  display: inline-block;
+  margin: var(--s-5) 0 0 var(--m-chooser-step);
+}
+@media (max-width: 1240px) {
+  .chooser__how-in {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-7);
+    padding: var(--s-7) var(--s-6);
+  }
+  .chooser__rift {
+    width: min(100%, var(--m-chooser-rift));
+    margin: 0 auto;
+  }
+}
+/* The phone: the Rift from edge to edge, and a step's words and picture under its name. */
+@media (max-width: 600px) {
+  .chooser__how-in {
+    row-gap: var(--s-6);
+    padding: var(--s-6) var(--s-4);
+  }
+  .chooser__rift {
+    width: auto;
+    margin: 0 calc(-1 * var(--s-4));
+  }
+  .chooser__step {
+    grid-template-columns: var(--m-chooser-step-phone) minmax(0, 1fr);
+    align-items: center;
+  }
+  .chooser__step-in {
+    display: contents;
+  }
+  .chooser__step-no {
+    font-size: var(--m-chooser-step-no-phone);
+  }
+  .chooser__step-name {
+    font-size: var(--m-chooser-step-name-phone);
+  }
+  .chooser__step-said,
+  .chooser__step-picture {
+    grid-column: 1 / -1;
+  }
+  .chooser__nine {
+    height: var(--m-chooser-game);
+  }
+  .chooser__captain,
+  .chooser__sum {
+    flex: 1 0 100%;
+  }
+  .chooser__rank {
+    height: var(--m-chooser-rank-phone);
+  }
+  .chooser__rules {
+    margin-left: 0;
+  }
+}

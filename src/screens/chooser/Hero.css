@@ -1,0 +1,264 @@
+/* The first screen (approved/home-page/, What binds 1 to 5). The second league's ground lies over the first's, cut on the
+   seam's slant: a box skewed about the point the seam is measured from, its inside skewed back. */
+.chooser__hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.chooser__brush {
+  inset: var(--s-5) auto auto calc(50% - var(--m-page) / 2 - var(--s-7));
+  width: var(--m-chooser-brush-w);
+  height: var(--m-chooser-brush-h);
+}
+.chooser__over {
+  position: absolute;
+  z-index: 1;
+  inset: 0 calc(-1 * var(--s-8)) 0 50%;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--ground);
+  color: var(--ink);
+  transform: skewX(calc(-1 * var(--slant-seam)));
+  transform-origin: 0 calc(100% - var(--m-chooser-seam));
+}
+.chooser__over-in {
+  position: absolute;
+  inset: 0 var(--s-8) 0 auto;
+  width: 100cqw;
+  transform: skewX(var(--slant-seam));
+  transform-origin: 50% calc(100% - var(--m-chooser-seam));
+}
+.chooser__bands {
+  inset: 0 0 auto 50%;
+  z-index: 0;
+  width: 50%;
+  height: var(--m-chooser-bands-h);
+}
+.chooser__frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: 50% minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  max-width: var(--m-page);
+  min-height: var(--m-chooser-hero);
+  margin: 0 auto;
+}
+.chooser__say {
+  grid-column: 1 / -1;
+  padding: calc(var(--m-top-bar) + var(--s-5)) var(--s-7) var(--s-6);
+}
+.chooser__title {
+  font-family: var(--font-display);
+  font-size: min(var(--m-chooser-title), calc(var(--share-chooser-title) * 100cqw));
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-title);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.chooser__title span:last-child {
+  display: block;
+}
+.chooser__pitch {
+  margin-top: var(--s-5);
+  font-size: var(--size-head);
+  font-weight: var(--w-semi);
+}
+.chooser__pitch b {
+  font-weight: var(--w-heavy);
+}
+.chooser__start {
+  display: block;
+}
+/* A league's side: its door over its strip, at the hero's foot. The second's starts clear of the seam. */
+.chooser__side {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  color: var(--ink);
+}
+.chooser__side-backdrop {
+  display: none;
+}
+.chooser__door {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+  padding: 0 var(--s-3) 0 var(--s-7);
+}
+.chooser__side--far .chooser__door {
+  padding: 0 var(--s-7) 0 var(--m-chooser-clear);
+}
+.chooser__id {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.chooser__badge {
+  width: var(--m-chooser-badge);
+  height: var(--m-chooser-badge);
+}
+.chooser__name {
+  font-family: var(--font-display);
+  font-size: var(--m-chooser-name);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-tight);
+  line-height: var(--lh-tight);
+}
+.chooser__line {
+  margin-top: var(--s-1);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+}
+.chooser__line b {
+  font-weight: var(--w-heavy);
+}
+.chooser__home,
+.chooser__due {
+  display: block;
+}
+/* Back with a squad started (What binds 9): a larger title, a taller strip, and the seam over to give that league the room. */
+.chooser__hero--back {
+  --m-chooser-tile: var(--m-chooser-tile-back);
+  --m-chooser-shirt: var(--m-chooser-shirt-back);
+}
+.chooser__hero--back .chooser__title {
+  font-size: min(var(--m-chooser-title-back), calc(var(--share-chooser-title-back) * 100cqw));
+}
+.chooser__hero--back .chooser__frame {
+  grid-template-columns: calc(50% + var(--m-chooser-shift)) minmax(0, 1fr);
+}
+.chooser__hero--back .chooser__over {
+  left: calc(50% + var(--m-chooser-shift));
+}
+.chooser__hero--back-far .chooser__frame {
+  grid-template-columns: calc(50% - var(--m-chooser-shift)) minmax(0, 1fr);
+}
+.chooser__hero--back-far .chooser__over {
+  left: calc(50% - var(--m-chooser-shift));
+}
+.chooser__hero--back-far .chooser__bands {
+  left: calc(50% - var(--m-chooser-shift));
+  width: auto;
+}
+/* The other league beside it: its badge, its name and its key on one line, its deadline with its series below. */
+.chooser__side--beside .chooser__badge {
+  width: var(--m-chooser-badge-beside);
+  height: var(--m-chooser-badge-beside);
+}
+.chooser__side--beside .chooser__line {
+  display: none;
+}
+@media (max-width: 1240px) {
+  .chooser__hero {
+    --m-chooser-shift: var(--m-chooser-clear);
+  }
+  .chooser__say {
+    padding-inline: var(--s-6);
+  }
+  .chooser__door {
+    padding-left: var(--s-6);
+  }
+  .chooser__side--far .chooser__door {
+    padding-right: var(--s-6);
+  }
+}
+/* One league over the other, the second's ground its own and cut on a slant along its top. */
+@media (max-width: 1000px) {
+  .chooser__side--beside .chooser__badge {
+    width: var(--m-chooser-badge);
+    height: var(--m-chooser-badge);
+  }
+  .chooser__side--beside .chooser__line {
+    display: block;
+  }
+  .chooser__over {
+    display: none;
+  }
+  .chooser__frame,
+  .chooser__hero--back .chooser__frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    min-height: 0;
+  }
+  .chooser__side {
+    padding-bottom: var(--s-6);
+  }
+  .chooser__side--far {
+    padding: calc(var(--m-chooser-cut) + var(--s-5)) 0 var(--s-6);
+    background: var(--ground);
+    clip-path: polygon(0 var(--m-chooser-cut), 100% 0, 100% 100%, 0 100%);
+  }
+  .chooser__side-backdrop {
+    display: block;
+    inset: auto 0 0;
+    height: var(--m-chooser-bands-h-phone);
+  }
+  .chooser__door,
+  .chooser__side--far .chooser__door {
+    padding: 0 var(--s-6);
+  }
+}
+/* The phone: a league's name and deadline on one line, its shirts, then its key. */
+@media (max-width: 600px) {
+  .chooser__brush {
+    left: calc(-1 * var(--s-8));
+    width: var(--m-chooser-brush-w-phone);
+    height: var(--m-chooser-brush-h-phone);
+  }
+  .chooser__say {
+    padding: calc(var(--m-target-phone) + var(--s-3)) var(--s-4) var(--s-5);
+  }
+  .chooser__title {
+    font-size: calc(var(--share-chooser-title-phone) * 100cqw);
+  }
+  .chooser__title span {
+    display: block;
+  }
+  .chooser__hero--back .chooser__title {
+    font-size: calc(var(--share-chooser-title-back) * 100cqw);
+  }
+  .chooser__pitch {
+    margin-top: var(--s-2);
+    font-size: var(--size-body);
+  }
+  .chooser__side {
+    padding-bottom: var(--s-3);
+  }
+  .chooser__side--far {
+    padding: calc(var(--m-chooser-cut) + var(--s-2)) 0 var(--s-5);
+  }
+  .chooser__door {
+    display: contents;
+  }
+  .chooser__id {
+    gap: var(--s-2);
+    margin: 0 var(--s-4) var(--s-2);
+  }
+  .chooser__lock {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+  .chooser__line {
+    margin: 0;
+    font-size: var(--size-label);
+    text-align: right;
+  }
+  .chooser__side .chooser__key {
+    order: 1;
+    align-self: center;
+    width: calc(100% - 2 * var(--s-4));
+    margin-top: var(--s-2);
+  }
+}

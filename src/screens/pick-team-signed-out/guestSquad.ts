@@ -15,6 +15,9 @@ const KEYS = keysOf(REGION.name);
 /** The browser storage key the guest's squad is kept under, one a region, so an LEC squad never replaces an LCK one. */
 export const GUEST_SQUAD_KEY = KEYS.squad;
 
+/** The competition a region's guest squad is kept for: its season as the server's calls name it. */
+export const competitionIdOf = ({ competition, year }: { competition: string; year: number }) => `${competition}-${year}`;
+
 /** What is kept: the squad, part-picked or whole, and the competition it was picked for. */
 interface KeptSquad {
   competitionId: string;
@@ -34,9 +37,9 @@ export function keepGuestSquad(storage: Storage, competitionId: string, squad: S
   storage.setItem(GUEST_SQUAD_KEY, JSON.stringify(kept));
 }
 
-/** The squad a guest kept for this competition. */
-export function readGuestSquad(storage: Storage, competitionId: string): GuestSquadRead {
-  const raw = storage.getItem(GUEST_SQUAD_KEY);
+/** The squad a guest kept for this competition, in the page's region unless another is named (`LEC`). */
+export function readGuestSquad(storage: Storage, competitionId: string, region: string = REGION.name): GuestSquadRead {
+  const raw = storage.getItem(keysOf(region).squad);
   if (raw === null) return { kept: "none" };
   let kept: unknown;
   try {

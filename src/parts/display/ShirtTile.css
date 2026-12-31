@@ -141,6 +141,20 @@
     width: var(--m-poster-three-shirt-phone);
   }
 }
+/* A slat's in the home page's strip (approved/home-page/, What binds 4): the strip leans, the shirt in it stands. */
+.shirt-tile--slat {
+  height: var(--m-chooser-tile);
+}
+.shirt-tile--slat .shirt-tile__shirt {
+  width: var(--m-chooser-shirt);
+  margin-top: var(--s-3);
+  transform: skewX(var(--slant-seam));
+}
+@media (max-width: 600px) {
+  .shirt-tile--slat .shirt-tile__shirt {
+    margin-top: var(--s-1);
+  }
+}
 /* A row's tile a step bigger (approved/live/, What binds 6): square, and the small tile's phone size in a window
    narrower than the top bar's one row. On a phone it is the small tile's. */
 .shirt-tile--big {

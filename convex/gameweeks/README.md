@@ -10,6 +10,7 @@ Gameweeks, deadlines and settling a gameweek.
 - `weekPoints.ts`: a manager's gameweek points by the game's own scoring, with the Captain's and the buff's shares.
 - `homeFacts.ts`: what Home alone reads of the manager's own: the team name and the deadlines to come; and the playoffs pop-up's facts and its one write (`raisedStageFacts`, `raisedStageSeen`; spec/12, The playoffs pop-up).
 - `allManagers.ts`: what Home shows of every manager, one read with no sign-in that they all share (#1204): All managers' counts and the last final gameweek's star and flop, named.
+- `topScorers.ts`: the top scorer in each role in the last final gameweek, his own points, for the home page at bare flol.gg; public (spec/16).
 - `starAndFlop.ts`: effective ownership, and the gameweek's star and flop (spec/12, Home).
 - `seriesLine.ts`: the Series page's `You · Average` line: a manager's points from one series beside the average manager's (spec/12, Series page).
 - `weekFigures.ts`: a gameweek's figures over every manager in one stored row (`weekFigures`), for a page anyone can open: the Average, the average Captain, the Highest and whose, the Perfect score, and each pick's points, effective ownership and managers counting (#758).

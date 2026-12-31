@@ -38,6 +38,30 @@ const BEHIND: Partial<Record<string, Go>> = {
 /** The foot's links, on every page: Help beside Privacy and Terms (spec/12, Help). */
 const FOOT_LINKS = ["help", "privacy", "terms"] as const;
 
+/** Every page's foot: Riot's notice, then Help, Privacy and Terms. `region` is the address of the region whose pages they are,
+ *  loaded as pages, where the page is in none (the home page at bare flol.gg). */
+export function PageFoot({ more, className, region }: { more?: ReactNode; className?: string; region?: string }) {
+  return (
+    <footer className={cx("page-frame__foot", className)}>
+      <p>{RIOT_NOTICE}</p>
+      <nav className="page-frame__foot-links" aria-label={WORDS.foot}>
+        {FOOT_LINKS.map((key) =>
+          region === undefined ? (
+            <GoLink key={key} go={{ to: PATHS[key] }} className="page-frame__foot-link">
+              {SCREEN_NAME[key]}
+            </GoLink>
+          ) : (
+            <a key={key} href={`${region}${PATHS[key]}`} className="page-frame__foot-link">
+              {SCREEN_NAME[key]}
+            </a>
+          ),
+        )}
+        {more !== undefined && <span className="page-frame__foot-link">{more}</span>}
+      </nav>
+    </footer>
+  );
+}
+
 /**
  * `Skip to content` (unseen until focused), the top bar, then the page: the main column and, when
  * given, the 360px side column, 32px apart. The side column is on the right on every page. The
@@ -115,17 +139,7 @@ export function PageFrame({
         </main>
         {side !== undefined && <aside className="page-frame__side">{side}</aside>}
       </div>
-      <footer className={cx("page-frame__foot", footClassName)}>
-        <p>{RIOT_NOTICE}</p>
-        <nav className="page-frame__foot-links" aria-label={WORDS.foot}>
-          {FOOT_LINKS.map((key) => (
-            <GoLink key={key} go={{ to: PATHS[key] }} className="page-frame__foot-link">
-              {SCREEN_NAME[key]}
-            </GoLink>
-          ))}
-          {footMore !== undefined && <span className="page-frame__foot-link">{footMore}</span>}
-        </nav>
-      </footer>
+      <PageFoot more={footMore} className={footClassName} />
     </>
   );
 }

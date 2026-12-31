@@ -331,7 +331,8 @@ Everywhere:
 1. Hangul in the interface (Craig, 23 Dec 2026). The shirts' printed words are artwork and stay, and
    so does the one sign-up cheer.
 2. Sponsors or ads (Craig, 23 Dec 2026).
-3. A line saying what Flol is (Craig, 23 Dec 2026).
+3. A line saying what Flol is (Craig, 23 Dec 2026), but on a visitor's first page: the landing page and the
+   home page at bare flol.gg ([home-page/](approved/home-page/README.md); Craig, 31 Dec 2026).
 4. A lit panel or a truck: cheers and jeers are plain rows (Craig, 23 Dec 2026).
 5. A name or label set vertically or rotated (Craig, 23 Dec 2026).
 6. A map of the Rift redrawn, restyled or stretched, or a square stage behind it. Pick Team and Points
@@ -344,7 +345,8 @@ Everywhere:
 10. Keys and legends: the heads and marks carry it.
 11. A landing page's furniture: a hero band, a centred marketing line, space used as decoration.
 12. Two names, two sizes or two styles for one thing.
-13. A second filled key on a screen.
+13. A second filled key on a screen, but on the home page at bare flol.gg, where two equal regions have one
+    each (Craig, 31 Dec 2026).
 
 ## The phone
 

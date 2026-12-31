@@ -16,7 +16,8 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
 - The front door asks for the visitor's favourite team first, from a row of crests (Craig, 30 Nov
   2026, "Yes to all").
 - A new visitor lands on the landing page: what Flol is, how it works in four steps, and one key,
-  `Pick your squad`, into the pick-a-team page. The picture is `docs/design/approved/landing/`
+  `Pick your squad`, into the pick-a-team page. With both regions open, bare flol.gg is the home page,
+  whose keys go straight to picking ([spec/16](16-regions.md)). The picture is `docs/design/approved/landing/`
   (Craig, 25 Dec 2026, over 11 Nov's rule that a visitor lands straight on picking). A returning
   manager has a Log in link on both. A signed-in manager never sees it.
 - Between the splits ([spec/03](03-transfers.md#between-the-splits)) nobody can pick a team, so no

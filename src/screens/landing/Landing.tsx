@@ -2,8 +2,8 @@ import { useId, type ReactNode } from "react";
 import { REGION, REGION_KEY, SEASON_DATA } from "../../../shared/region";
 import { Backdrop, BREAK_WORDS, CaptainMark, CountdownFigures, Crest, cx, formatWon, gameNo, ArrowLink, MainLink, PageFrame, PlayerName, pointsOf, regionTeams, result, SectionHead, ShirtTile, splitOver, TierCrest, tierName, Time, VERSUS } from "../../parts";
 import { PATHS, rulesGo } from "../../paths";
+import { exampleOf } from "../../fixtures/exampleWeek";
 import { ROLE_NAME, RoleIcon, WeekRift, type NextSplit } from "../../rift";
-import { exampleOf } from "./example";
 import "./landing.css";
 import { bestPerSeries, captainSum, runYourOwn, whatFlolIs, WORDS } from "./words";
 

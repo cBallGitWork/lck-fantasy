@@ -363,7 +363,7 @@ test("a dropped game looks one way everywhere: quiet ink, a lighter weight, no s
     [...code(path).matchAll(/([^{}]+)\{([^{}]*font-weight: var\(--w-dropped\);[^{}]*)\}/g)].map(([, , body]) => ({ file: relative(SRC, path), body: body! })),
   );
   expect(new Set(dropped.map(({ file }) => file))).toEqual(
-    new Set(["parts/card/CardWeek.css", "screens/landing/landing.css", "screens/points/PointsCard.css", "screens/points/PointsSeries.css", "screens/points/points.css", "screens/series/stats.css"].map((file) => file.split("/").join(sep))),
+    new Set(["parts/card/CardWeek.css", "screens/chooser/Steps.css", "screens/landing/landing.css", "screens/points/PointsCard.css", "screens/points/PointsSeries.css", "screens/points/points.css", "screens/series/stats.css"].map((file) => file.split("/").join(sep))),
   );
   for (const { file, body } of dropped) {
     expect(body, file).toMatch(/color: var\(--off-(?:on-bar|ink)\);/);

@@ -5,7 +5,8 @@ import type { Squad } from "../../../convex/squads/squad";
 import { opponent, seriesOf } from "../../fixtures/series";
 import { COMPETITION, EVERYONE, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
 import { mToWon, weekName, type SlotSeries } from "../../parts";
-import { SEASON_DATA as season } from "../../../shared/region";
+import { REGION_SEASON, SEASON_DATA as season } from "../../../shared/region";
+import { competitionIdOf } from "./guestSquad";
 import { pickOf, type FrontDoorRules, type GuestPlayer } from "./pick";
 
 /** Every player and coach the list offers, at Stats' prices, points and owned %. */
@@ -24,7 +25,7 @@ export const RULES: FrontDoorRules = {
 export const NAME_MAX = season.settings.teamNameMaxLength;
 
 /** The competition the guest's squad is kept for (guestSquad.ts). */
-export const COMPETITION_ID = `${season.competition.name}-${season.year}`;
+export const COMPETITION_ID = competitionIdOf(REGION_SEASON);
 
 /** Each team's series this week, in the order they are played: the day and the other side, `Wed` `BRO`. */
 export const SERIES: Record<string, SlotSeries[]> = Object.fromEntries(

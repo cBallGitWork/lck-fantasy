@@ -1,11 +1,11 @@
-// The landing page's example, the same for every visitor (docs/design/approved/landing/, Placeholders): a finished week's
+// The example week the landing pages and the home page at bare flol.gg show, the same for every visitor (docs/design/approved/landing/, Placeholders): a finished week's
 // nine, the Captain's games and a private league, one set a region. The totals are worked out from the games, so the
 // Rift and step 3 always agree.
-import type { Tier } from "../../../convex/leagues/tiers";
-import { REGION_KEY, type RegionKey } from "../../../shared/region";
-import { CAPTAIN_MULTIPLIER, captained, countedGames, seriesPoints } from "../../fixtures/competition";
-import { sum, type Score } from "../../parts";
-import type { SlotKey, WeekStarter } from "../../rift";
+import type { Tier } from "../../convex/leagues/tiers";
+import { REGION_KEY, type RegionKey } from "../../shared/region";
+import { CAPTAIN_MULTIPLIER, captained, countedGames, seriesPoints } from "./competition";
+import { sum, type Score } from "../parts";
+import type { SlotKey, WeekStarter } from "../rift";
 
 type Player = { team: string; name: string };
 
@@ -87,6 +87,6 @@ export function exampleOf(region: RegionKey = REGION_KEY) {
   const total = captained(own);
   const week: (WeekStarter & { points: number })[] = starters.map(({ points, ...starter }) => (points === "captain" ? { ...starter, points: total, captain: true } : { ...starter, points }));
   const captain = week.find((starter) => starter.captain);
-  if (!captain) throw new Error(`The landing page's ${region} example has no Captain.`);
+  if (!captain) throw new Error(`The example week for ${region} has no Captain.`);
   return { week, bench, league, tier: TIER, captain: { ...captain, series: played, own, by: CAPTAIN_MULTIPLIER } };
 }

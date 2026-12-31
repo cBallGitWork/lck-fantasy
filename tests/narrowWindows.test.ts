@@ -287,11 +287,11 @@ const stateUrl = (page: string, state: string) => {
 };
 
 // The phone testers' scan, 28 Dec 2026.
-test("AC-917: on a phone Points fits 320, every Remove key and row arrow is on the page and 44 to tap, four stages stay in their cells, and an empty slot's tap brings the player list in", async () => {
+test("AC-917: on a phone Points fits 320, every Remove key and row that opens is on the page and 44 to tap, four stages stay in their cells, and an empty slot's tap brings the player list in", async () => {
   const points = await open(stateUrl("points", "points"), { width: 320, height: IPHONE.height });
   expect(await pageWidth(points)).toBe(320);
   await points.close();
-  for (const [state, keys] of [["remove-pick", ".leagues__c-remove button"], ["league", "td.leagues__go a"]] as const) {
+  for (const [state, keys] of [["remove-pick", ".leagues__c-remove button"], ["league", ".leagues__table tbody tr"]] as const) {
     const leagues = await open(stateUrl("leagues", state), IPHONE);
     const boxes = await leagues.locator(keys).evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
     expect(boxes.length, state).toBeGreaterThan(0);

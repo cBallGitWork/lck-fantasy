@@ -87,9 +87,9 @@ export type Removable = Pick<StandingRow, "managerId" | "team">;
 /** A member of a private league with no row on its table yet, which its maker may still remove (spec/08). */
 export type OffTableMember = Removable & Pick<StandingRow, "country">;
 
-/** One table: runs of consecutive rows, a gap (`⋯`) between runs (`firstPageRanks`), and how many pages it holds. */
+/** A page of a table, its rows in rank order, and how many pages the table holds. */
 export interface Standings {
-  runs: StandingRow[][];
+  rows: StandingRow[];
   pages: number;
   /** The split's column beside Total on a group's table, headed with the split's name. */
   splitColumn?: TableTab;

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type MouseEvent, type ReactNode } from "react";
 import type { Go } from "../../paths";
 import { measureVar, type MeasureKey } from "../../theme/tokens";
 import { cx } from "../util/cx";
@@ -35,16 +35,16 @@ export type RowBelow = { className: string; cell: ReactNode };
 
 /**
  * A sub-row above a row: a group's head (`Bench`, a week) in 12px `--quiet` on `--ground`, with what is
- * true of the whole group on its right; or `gap`, a centred `⋯` where rows are skipped.
+ * true of the whole group on its right.
  */
-type SubRow = { head: ReactNode; aside?: ReactNode } | "gap";
+type SubRow = { head: ReactNode; aside?: ReactNode };
 
-/** A row that opens something ends with `›`: a link (`go`) or a key (`onOpen`), named for screen readers. */
+/** A row that opens something ends with `›`: a link (`go`) or a key (`onOpen`), named for screen readers. Or the whole row
+ *  opens what the one link in its cells does (`wholeRow`), and `›` is only its sign. */
 type RowOpen<R> = {
-  name: (row: R) => string;
   /** A page's own class on the `›` cell and its head. */
   className?: string;
-} & ({ go: (row: R) => Go } | { onOpen: (row: R) => void });
+} & ({ name: (row: R) => string; go: (row: R) => Go } | { name: (row: R) => string; onOpen: (row: R) => void } | { wholeRow: true });
 
 /**
  * A table: name far left, figures right-aligned, 40px rows, 12px heads in mid grey. For the wide
@@ -68,8 +68,6 @@ export function Table<R>({
   own,
   className,
   headRowClass,
-  gapClass,
-  gap = "⋯",
 }: {
   columns: Column<R>[];
   rows: R[];
@@ -96,12 +94,9 @@ export function Table<R>({
   className?: string;
   /** A page's own class on the head row. */
   headRowClass?: string;
-  /** A page's own class on a `gap` row. */
-  gapClass?: string;
-  /** What a `gap` row holds: `⋯`, or a page's key that opens the rows skipped. */
-  gap?: ReactNode;
 }) {
   const span = columns.length + (open ? 1 : 0);
+  const wholeRow = open !== undefined && "wholeRow" in open;
   const table = (
     <table className={cx("table", own && `table--own ${own}`, className, stickyHead && "table--sticky-head", stickyFirst && "table--sticky-first")} aria-label={label}>
       <colgroup>
@@ -124,17 +119,18 @@ export function Table<R>({
                 {c.head}
               </th>
             ))}
-            {open && <th scope="col" className={open.className} aria-label={WORDS.open} />}
+            {open && <th scope="col" className={open.className} aria-label={wholeRow ? undefined : WORDS.open} />}
           </tr>
         </thead>
       )}
       <tbody>
         {rows.map((row) => (
           <Fragment key={rowKey(row)}>
-            <Sub sub={subAbove?.(row)} span={span} gapClass={gapClass} gap={gap} />
+            <Sub sub={subAbove?.(row)} span={span} />
             <tr
-              className={cx(selected?.(row) && "table__row--selected", ruleAbove?.(row) && "table__row--rule", rowClass?.(row))}
+              className={cx(selected?.(row) && "table__row--selected", ruleAbove?.(row) && "table__row--rule", wholeRow && "table__row--opens", rowClass?.(row))}
               {...selectable(onRow?.(row))}
+              {...(wholeRow && { onClick: followRowLink })}
             >
               {columns.map((c) => {
                 const full = c.fullText?.(row);
@@ -178,14 +174,8 @@ function Below({ below, span }: { below?: RowBelow; span: number }) {
   );
 }
 
-function Sub({ sub, span, gapClass, gap }: { sub?: SubRow; span: number; gapClass?: string; gap: ReactNode }) {
+function Sub({ sub, span }: { sub?: SubRow; span: number }) {
   if (sub === undefined) return null;
-  if (sub === "gap")
-    return (
-      <tr className={cx("table__gap", gapClass)}>
-        <td colSpan={span}>{gap}</td>
-      </tr>
-    );
   return (
     <tr className="table__sub">
       <td colSpan={span}>
@@ -196,7 +186,16 @@ function Sub({ sub, span, gapClass, gap }: { sub?: SubRow; span: number; gapClas
   );
 }
 
+/** A press anywhere on a row follows its own link, Cmd, Ctrl or Shift held with it as on the link itself. A press on a
+ *  link or key in the row is its own, and dragging over a row's words selects them. */
+function followRowLink(e: MouseEvent<HTMLTableRowElement>) {
+  if ((e.target as Element).closest("a, button") || window.getSelection()?.isCollapsed === false) return;
+  const { ctrlKey, metaKey, shiftKey } = e;
+  e.currentTarget.querySelector("a")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey }));
+}
+
 function OpenRow<R>({ open, row }: { open: RowOpen<R>; row: R }) {
+  if ("wholeRow" in open) return <span aria-hidden>›</span>;
   const label = openRow(open.name(row));
   return "go" in open ? (
     <GoLink go={open.go(row)} label={label}>

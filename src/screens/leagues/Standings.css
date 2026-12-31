@@ -57,24 +57,12 @@
 .leagues__table--long-ranks .leagues__c-move {
   width: var(--m-list-move);
 }
-/* A table that never takes two lines (a split or a Remove column) keeps every column's least width: where its
-   column is narrower than that, it scrolls in the Table part's own box, as it did before this picture. */
-.leagues__table.leagues__table:not(.leagues__table--lines, .leagues__table--loading) {
-  min-width: calc(
-    var(--m-col-figure) + var(--m-list-move) + var(--m-leagues-name-least) + var(--m-leagues-captain-least) + var(--s-7) + var(--s-8) + var(--m-target) + var(--s-3) * 7 +
-      var(--s-4)
-  );
-}
-.leagues__table.leagues__table.leagues__table--tiered {
-  min-width: calc(
-    var(--m-col-figure) + var(--m-list-move) + var(--m-col-tier) + var(--m-leagues-name-least) + var(--m-leagues-captain-least) + var(--s-7) + var(--s-8) + var(--m-target) +
-      var(--s-3) * 8 + var(--s-4)
-  );
-}
+/* A table with a split never takes two lines: it keeps every column's least width, so where its column is narrower than
+   that, on a narrow window, it scrolls in the Table part's own box. */
 .leagues__table.leagues__table.leagues__table--split {
   min-width: calc(
-    var(--m-col-figure) + var(--m-list-move) + var(--m-leagues-name-least) + var(--m-leagues-captain-least) + var(--s-7) * 2 + var(--s-8) + var(--m-target) + var(--s-3) * 8 +
-      var(--s-4)
+    var(--m-col-figure) + var(--m-list-move) + var(--m-leagues-name-least) + var(--m-leagues-captain-bare) + var(--s-7) * 2 + var(--s-8) + var(--m-target) + var(--s-2) * 7 +
+      var(--s-3) + var(--s-4)
   );
 }
 /* A table on its way has bars for cells: they give way to any width. */
@@ -83,8 +71,32 @@
   flex-shrink: 1;
   min-width: 0;
 }
+/* What gives way as the table's column narrows, so Rank, Team, Total and `›` stay in view with no sideways scroll
+   (Craig, 31 Dec 2026): first the tier's word, its crest staying and the word still read out; then, in a table with more
+   columns than a small private league's, the Captain's crest and a step of each gap. Each is a step, on or off, at its
+   token's width of the column (`100cqw`), as `.squad-table`'s is. */
+.leagues__body {
+  container-type: inline-size;
+}
 .leagues__table .leagues__c-tier {
-  width: var(--m-col-tier);
+  width: clamp(var(--s-6), calc((100cqw - var(--m-leagues-tier-room)) * 999), var(--m-col-tier));
+}
+.leagues__tier-name {
+  max-width: clamp(var(--m-rule), calc((100cqw - var(--m-leagues-tier-room)) * 999), var(--m-col-tier));
+  margin-left: clamp(calc(var(--m-rule) * -1), calc((100cqw - var(--m-leagues-tier-room)) * 999), 0rem);
+  text-indent: clamp(0rem, calc((var(--m-leagues-tier-room) - 100cqw) * 999), var(--s-8));
+  overflow: hidden;
+}
+.leagues__table.leagues__table:is(.leagues__table--tiered, .leagues__table--split, .leagues__table--long-ranks, .leagues__table--removing) tr {
+  column-gap: clamp(var(--s-2), calc((100cqw - var(--m-leagues-crest-room)) * 999), var(--s-3));
+}
+.leagues__table:is(.leagues__table--tiered, .leagues__table--split, .leagues__table--long-ranks, .leagues__table--removing) .leagues__captain-crest {
+  width: clamp(0rem, calc((100cqw - var(--m-leagues-crest-room)) * 999), var(--m-leagues-crest));
+  margin-right: clamp(calc(var(--s-2) * -1), calc((100cqw - var(--m-leagues-crest-room)) * 999), 0rem);
+  overflow: hidden;
+}
+.leagues__table.leagues__table:is(.leagues__table--tiered, .leagues__table--split, .leagues__table--long-ranks, .leagues__table--removing) .leagues__c-captain {
+  flex-basis: clamp(var(--m-leagues-captain-bare), calc((100cqw - var(--m-leagues-crest-room)) * 999), var(--m-leagues-captain));
 }
 .leagues__table.leagues__table .leagues__c-name {
   flex: 1 1 var(--m-leagues-name);
@@ -93,14 +105,7 @@
 }
 .leagues__table.leagues__table .leagues__c-captain {
   flex: 0 0 var(--m-leagues-captain);
-  min-width: var(--m-leagues-captain-least);
   padding-left: var(--m-rule);
-}
-/* A window narrower than the top bar's one row: the name's column gives way. */
-@media (max-width: 1240px) {
-  .leagues__table.leagues__table .leagues__c-captain {
-    flex-shrink: 1;
-  }
 }
 /* The figures' columns give way before a name's on a tighter window: a figure needs less than its column. */
 .leagues__table.leagues__table .leagues__c-week,
@@ -127,11 +132,11 @@
   width: var(--m-col-figure);
   text-align: right;
 }
-/* The arrow that opens a row, and its head. */
+/* The sign that a row opens, and its head. */
 .leagues__table.leagues__table .leagues__go {
   width: var(--m-target);
 }
-.leagues__table .leagues__go a {
+.leagues__table .leagues__go {
   font-size: var(--size-head);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
@@ -249,32 +254,16 @@
 .leagues__table .leagues__mine td.leagues__c-week {
   font-weight: var(--w-heavy);
 }
+/* A row that opens takes the quiet tint under the pointer (plate.md, Hover); yours takes it over its own ground. */
+.leagues__table.leagues__table--opens tbody tr:hover {
+  background: var(--bar);
+}
+.leagues__table.leagues__table--opens tbody .leagues__mine:hover {
+  background: linear-gradient(var(--bar), var(--bar)), var(--mine);
+}
 /* The manager the maker picked to remove, filled behind the confirm. */
 .leagues__table.leagues__table .leagues__picked {
   background: var(--bar);
-}
-/* Rows skipped: `⋯` across the table. */
-.leagues__table.leagues__table .leagues__gap {
-  height: auto;
-  min-height: var(--s-5);
-}
-.leagues__table.leagues__table .leagues__gap td {
-  flex: 1;
-  color: var(--quiet);
-  text-align: center;
-}
-/* The `⋯` as a key that opens the page whole: drawn as the plain `⋯`, inked on hover. */
-.leagues__gap-key {
-  font: inherit;
-  color: inherit;
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.leagues__gap-key:hover {
-  color: var(--ink);
 }
 /* A table on its way: `--bar` bars where its figures go. */
 .leagues__skel {

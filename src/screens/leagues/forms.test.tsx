@@ -122,7 +122,7 @@ describe("what the forms do to the leagues", () => {
   test("a new league scoring from this week has its maker first of one, on its Season and Split 1 tables", () => {
     expect(OFFICE_RIFT.summary.rank).toBe(1);
     for (const tab of ["Season", "Split 1"]) {
-      const rows = OFFICE_RIFT.view.tables[tab]?.runs.flat() ?? [];
+      const rows = OFFICE_RIFT.view.tables[tab]?.rows ?? [];
       expect(rows.map((r) => [r.rank, r.mine])).toEqual([[1, true]]);
     }
     expect(OFFICE_RIFT.view.startsOn).toBeUndefined();
@@ -161,7 +161,7 @@ describe("what the forms do to the leagues", () => {
 
   test("removing a manager drops their row from the league's tables, the league one smaller", () => {
     const after = removeManager(MINE, "pub-league", "priya-shah");
-    const rows = after.views["pub-league"]?.tables.Season?.runs.flat() ?? [];
+    const rows = after.views["pub-league"]?.tables.Season?.rows ?? [];
     expect(rows.map((r) => r.managerId)).not.toContain("priya-shah");
     expect(rows).toHaveLength(11);
     expect(after.list.find((l) => l.id === "pub-league")?.size).toBe(11);

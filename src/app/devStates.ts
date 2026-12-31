@@ -122,6 +122,7 @@ export const DEV_STATES: readonly DevState[] = [
   ...page("leagues", [
     { state: "league", go: leagueGo("pub-league") },
     { state: "overall", go: leagueGo("overall") },
+    { state: "legend", go: leagueGo("overall"), param: true, picture: "1440-overall.png" },
     { state: "admin", go: leagueGo("pub-league"), param: true },
     { state: "create", go: leagueGo("pub-league"), param: true },
     { state: "created", go: leagueGo("pub-league"), param: true },

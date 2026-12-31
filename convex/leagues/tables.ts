@@ -126,29 +126,8 @@ export function chaseTag(table: readonly Pick<TableRow, "entryId" | "rank" | "to
   return lead > 0 ? { kind: "clear", points: lead } : null;
 }
 
-/** How a long table's first page is cut: its rows a page, the top rows it keeps, and the rows either
- *  side of the manager's own. Data, as the page size is (spec/08, The Leagues page). */
-export interface FirstPageCut {
-  pageSize: number;
-  top: number;
-  around: number;
-}
-
-/** A table's first page as runs of ranks, first to last, a gap between runs (spec/08, The Leagues page; Craig,
- *  28 Nov 2026): where the table runs past one page and the manager's row is not among its top rows,
- *  the top rows, then the rows round theirs; one run where the two meet. Otherwise the page as it is.
- *  Example: 86 managers, yours 14th, top 5 and 2 either side: 1st to 5th, then 12th to 16th.
- *  `size` is the table's rows and `mine` the manager's rank, 0 with none. */
-export function firstPageRanks(size: number, mine: number, cut: FirstPageCut): { first: number; last: number }[] {
-  const page = [{ first: 1, last: Math.min(size, cut.pageSize) }];
-  if (size <= cut.pageSize || mine <= cut.top) return page;
-  const from = mine - cut.around;
-  const to = Math.min(size, mine + cut.around);
-  return from <= cut.top + 1 ? [{ first: 1, last: to }] : [{ first: 1, last: cut.top }, { first: from, last: to }];
-}
-
-/** The ranks on page `page` past the first, `pageSize` rows each. */
-export const pageRanks = (page: number, cut: Pick<FirstPageCut, "pageSize">) => ({ first: (page - 1) * cut.pageSize + 1, last: page * cut.pageSize });
+/** The ranks on page `page` of a table, `pageSize` rows each, page 1 from 1st (spec/08, The Leagues page). */
+export const pageRanks = (page: number, pageSize: number) => ({ first: (page - 1) * pageSize + 1, last: page * pageSize });
 
 /** Whether a season's Overall splits into Legend and Rise: the LCK's does, the LEC's stays whole
  *  (spec/16, Leagues in the LEC). Data per season; a season stored before it was data splits. */

@@ -1,7 +1,6 @@
 // A page of a league's table as convex/leagues/tableStore.ts keeps it (spec/08, The Leagues page; #762): 50 rows a page
-// as the season's data says, page 1 with the rows round the reader's where theirs is further down, and the reader's own
-// row on every read, so a table of 10,000 costs a page's reads. Anyone with the league's address may read it (spec/08,
-// Private leagues); only a member gets its code.
+// as the season's data says, ranks 1 to 50 on page 1, and the reader's own row on every read, so a table of 10,000 costs a
+// page's reads. Anyone with the league's address may read it (spec/08, Private leagues); only a member gets its code.
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
@@ -13,14 +12,15 @@ import { groupOfEntry } from "./overallGroups";
 import { builtTable, keptRow, membership } from "./rows";
 import { lastFinalOf, leagueOf, shownRow, weekShown, type RowsShown, type Standings, type StandingsRow } from "./standings";
 import { rangeOf, tabKey, tableGroup, type TableGroup } from "./tabs";
-import { chaseTag, firstPageRanks, groupedSplits, pageRanks } from "./tables";
+import { chaseTag, groupedSplits, pageRanks } from "./tables";
 import { gapRanks, gapsAt, type TierCutoff, type TierGaps } from "./tiers";
 
 /** A page of a table. `rows` holds the page's rows and the reader's own, and the asked entry's, wherever they are. */
 export interface TablePage extends Standings {
   /** The managers ranked on the table: what Overall's tiers are cut from, and the pages counted from. */
   size: number;
-  /** The page asked for, as runs of rows with a gap between them; none where no page is asked. */
+  /** The page asked for, its rows in rank order as one run; none where no page is asked. A list of runs, as a tab open
+   *  since page 1 had a gap in it still reads it so. */
   runs: StandingsRow[][];
   /** On Overall's season table, the reader's two gaps to the tier lines once they hold a tier (spec/08, Points). */
   tierGaps?: TierGaps;
@@ -29,9 +29,8 @@ export interface TablePage extends Standings {
 /**
  * A league's table on a tab as last kept: the season, or split `split` (Road to MSI inside Split 1's), and on Overall's
  * grouped split `group`'s, the reader's own group's when not given (Legend for a reader with no entry), `all` the split's
- * whole table (spec/08, Legend and Rise). Page `page` of it: page 1 the top rows and, where the reader's row is further
- * down, a gap and the rows round theirs (spec/08, The Leagues page), or with `full` the page whole, as its gap opens it and
- * as the maker removes a manager (#1211); no rows with no page asked, as for a rank alone.
+ * whole table (spec/08, Legend and Rise). Page `page` of it, every rank on it (spec/08, The Leagues page); no rows with no
+ * page asked, as for a rank alone. `full` does nothing: a tab open since page 1 had a gap in it still sends it.
  * `rows` carries the reader's row, and `entry`'s where one is asked, for a rank on another manager's page. From a
  * deadline until that gameweek is first scored the week shown is the new one at 0, on the table as it stood. On
  * Overall's season table it carries the reader's tier gaps, read from the rows at the tier lines. Null when the address
@@ -39,7 +38,7 @@ export interface TablePage extends Standings {
  */
 export const leagueTablePage = query({
   args: { ...seasonArgs, league: v.string(), split: v.optional(v.number()), group: v.optional(tableGroup), page: v.optional(v.number()), full: v.optional(v.boolean()), entry: v.optional(v.id("entries")) },
-  handler: async (ctx, { league: address, split, group: asked, page, full = false, entry: other, ...args }): Promise<TablePage | null> => {
+  handler: async (ctx, { league: address, split, group: asked, page, entry: other, ...args }): Promise<TablePage | null> => {
     const found = await findSeason(ctx, args.competition, args.year);
     // The id comes from the page's address, so one naming no league reads as none, never a thrown error.
     const leagueId = ctx.db.normalizeId("leagues", address);
@@ -60,7 +59,7 @@ export const leagueTablePage = query({
     const shown: RowsShown = { week, upTo: built.upTo, lastFinal: lastFinalOf(gameweeks), reader, chases: league.kind !== "overall" };
     const read = readRows(ctx, built, shown);
     const mine = reader === null ? null : await read.ofEntry(reader);
-    const runs = page === undefined ? [] : await Promise.all(ranksOn(page, full, built.size, mine?.rank ?? 0, found.season.settings).map(read.ranks));
+    const runs = page === undefined ? [] : [await read.ranks(pageRanks(page, pageSizeOf(found.season.settings)))];
     const asking = other === undefined || other === reader ? null : await read.ofEntry(other);
     const onPage = new Set(runs.flat().map((row) => row.entry));
     const rows = [...runs.flat(), ...[mine, asking].filter((row): row is StandingsRow => row !== null && !onPage.has(row.entry))];
@@ -69,11 +68,10 @@ export const leagueTablePage = query({
   },
 });
 
-/** The ranks page `page` shows, as runs, of a table of `size` where the reader's is `mine`, 0 with none; page 1 uncut where `full`. */
-function ranksOn(page: number, full: boolean, size: number, mine: number, settings: Doc<"seasons">["settings"]) {
-  const cut = settings.leagueTablePage;
-  if (cut === undefined) throw new Error("The season was stored before its league table's page size was data: load its season file again.");
-  return page === 1 && !full ? firstPageRanks(size, mine, cut) : [pageRanks(page, cut)];
+/** The rows a page of a league's table holds, from the season's data. */
+function pageSizeOf({ leagueTablePage: page }: Doc<"seasons">["settings"]): number {
+  if (page === undefined) throw new Error("The season was stored before its league table's page size was data: load its season file again.");
+  return page.pageSize;
 }
 
 /** A table's kept rows read as the page draws them: those ranked `first` to `last`, or one entry's. */

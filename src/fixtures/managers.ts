@@ -63,8 +63,25 @@ export const MADE_UP_MANAGER_NAMES: readonly string[] = Object.keys(COUNTRY_OF);
 /** A made-up manager's id, from his name, as his league rows link it: `Tom Reid` is `tom-reid`. */
 export const managerIdOf = (name: string) => name.toLowerCase().replace(/\W+/g, "-");
 
-/** Every made-up manager's id a page links to: MANAGERS' own and each league row's. Any other `/manager/<id>` names nobody. */
-export const MADE_UP_MANAGER_IDS: ReadonlySet<string> = new Set([...Object.values(MANAGERS).map((m) => m.id), ...Object.keys(COUNTRY_OF).map(managerIdOf)]);
+/** The two halves of a filler's team name, and the countries they come from. Their counts share no factor, so no two
+ *  fillers on a page of 50 have one name; `Nexus Turret Thieves` is as long as a team name may be. */
+const FILLER_FIRST = ["Baron", "Nexus Turret", "Elder Drake", "Blue Buff", "Wolf Camp", "Rift Herald", "Mid Lane", "Red Buff"] as const;
+const FILLER_LAST = ["United", "Thieves", "Club", "Rovers", "FC", "Academy", "Town"] as const;
+const FILLER_COUNTRIES = ["South Korea", "United Kingdom", "Vietnam", "Spain", "Japan"] as const;
+const FILLER_ID = /^filler-[1-9]\d*$/;
+
+/** One of a long table's managers with no part in the made-up story, by his rank on it: he has no name of his own. */
+export const fillerAt = (rank: number) => ({
+  id: `filler-${rank}`,
+  team: `${FILLER_FIRST[rank % FILLER_FIRST.length]} ${FILLER_LAST[rank % FILLER_LAST.length]}`,
+  country: FILLER_COUNTRIES[rank % FILLER_COUNTRIES.length]!,
+});
+
+/** Every named made-up manager's id a page links to: MANAGERS' own and each league row's. */
+const NAMED_MANAGER_IDS: ReadonlySet<string> = new Set([...Object.values(MANAGERS).map((m) => m.id), ...Object.keys(COUNTRY_OF).map(managerIdOf)]);
+
+/** Whether an id is a made-up manager's, a long table's filler among them. Any other `/manager/<id>` names nobody. */
+export const isMadeUpManager = (id: string) => NAMED_MANAGER_IDS.has(id) || FILLER_ID.test(id);
 
 /** A made-up manager's country, by his name. */
 export function countryOf(manager: string): string {

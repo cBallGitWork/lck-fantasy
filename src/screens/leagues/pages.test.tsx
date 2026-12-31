@@ -1,44 +1,34 @@
 // @vitest-environment node
-// A league's table past one page: every rank can be reached, by page 1's `⋯`, the pager's keys and Find me (#1211; spec/08, The Leagues page).
-import { describe, expect, test, vi } from "vitest";
-import type { ReactElement } from "react";
+// A league's table past one page: every rank can be reached, by the pager's keys and Find me (#1211; spec/08, The Leagues page).
+import { describe, expect, test } from "vitest";
 import { html, noop } from "../../testing/render";
 import { Stepped } from "../../testing/steps";
 import { pageKeys } from "./Pager";
-import { PAGE_CUT } from "./server";
+import { PAGE_SIZE } from "./server";
 import { Standings } from "./Standings";
 import type { StandingRow } from "./types";
-import { useTablePages, type AskedPage } from "./useTablePages";
-import { WORDS } from "./words";
+import { useTablePages } from "./useTablePages";
 
 /** Haru's Pub League of 200, hers 14th. */
 const SIZE = 200;
 const HERS = 14;
 const row = (rank: number): StandingRow => ({ rank, move: null, team: `Team ${rank}`, country: "South Korea", managerId: `m${rank}`, week: 0, total: 1_000 - rank, mine: rank === HERS, chase: null });
 const ranks = (first: number, last: number) => Array.from({ length: last - first + 1 }, (_, i) => row(first + i));
-const pages = Math.ceil(SIZE / PAGE_CUT.pageSize);
+const pages = Math.ceil(SIZE / PAGE_SIZE);
 
 describe("page 1 of a league of 200, yours 14th", () => {
-  const cut = { runs: [ranks(1, 5), ranks(12, 16)], pages };
-  const standings = (props: Partial<Parameters<typeof Standings>[0]>) => <Standings table={cut} week={3} deadlinePassed={false} tiered={false} {...props} />;
+  const standings = (props: Partial<Parameters<typeof Standings>[0]> = {}) => <Standings table={{ rows: ranks(1, PAGE_SIZE), pages }} week={3} deadlinePassed={false} tiered={false} {...props} />;
 
-  test("its `⋯` is a key that opens the page whole", () => {
-    const onWhole = vi.fn();
-    expect(html(standings({ onWhole }))).toContain(`aria-label="${WORDS.wholePage}"`);
-    const gap = (Standings({ table: cut, week: 3, deadlinePassed: false, tiered: false, onWhole }) as ReactElement<{ gap: ReactElement<{ onClick: () => void }> }>).props.gap;
-    gap.props.onClick();
-    expect(onWhole).toHaveBeenCalledOnce();
+  test("every rank from 1st to 50th has its row and its link, with nothing between them", () => {
+    const markup = html(standings());
+    expect(markup.match(/<tr/g)).toHaveLength(PAGE_SIZE + 1);
+    expect([...markup.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map(([, name]) => name)).toEqual(ranks(1, PAGE_SIZE).map((r) => r.team));
   });
 
-  test("with nothing to open, the `⋯` stays plain", () => {
-    expect(html(standings({}))).not.toContain(WORDS.wholePage);
-  });
-
-  test("whole, as the maker removes, 30th has its Remove key", () => {
-    const whole = { runs: [ranks(1, PAGE_CUT.pageSize)], pages };
-    const markup = html(standings({ table: whole, removing: { onPick: noop } }));
+  test("as the maker removes, 30th has its Remove key", () => {
+    const markup = html(standings({ removing: { onPick: noop } }));
     expect(markup).toContain('aria-label="Remove Team 30"');
-    expect(markup.match(/aria-label="Remove [^"]+"/g)).toHaveLength(PAGE_CUT.pageSize - 1);
+    expect(markup.match(/aria-label="Remove [^"]+"/g)).toHaveLength(PAGE_SIZE - 1);
   });
 });
 
@@ -76,36 +66,23 @@ describe("the pager's keys", () => {
 });
 
 describe("the page asked of the server", () => {
-  /** What the page asks after each step, the table holding `last` pages. */
-  const asks = (removing: boolean, steps: ((pages: ReturnType<typeof useTablePages>) => void)[]) => {
-    const seen: AskedPage[] = [];
+  /** The page asked after each step. */
+  const asks = (steps: ((pages: ReturnType<typeof useTablePages>) => void)[]) => {
+    const seen: number[] = [];
     let pages: ReturnType<typeof useTablePages>;
     const usePage = () => {
-      pages = useTablePages("pub", removing);
+      pages = useTablePages("pub");
       return null;
     };
-    html(<Stepped draw={usePage} steps={steps.flatMap((step) => [() => step(pages), () => seen.push(pages.asked)])} />);
+    html(<Stepped draw={usePage} steps={steps.flatMap((step) => [() => step(pages), () => seen.push(pages.page)])} />);
     return seen;
   };
 
-  test("page 1 opens cut; its `⋯` opens it whole, and a page key turns back to the cut", () => {
-    expect(asks(false, [noop, (p) => p.openWhole(), (p) => p.turn(2), (p) => p.turn(1)])).toEqual([
-      { page: 1, whole: false },
-      { page: 1, whole: true },
-      { page: 2, whole: false },
-      { page: 1, whole: false },
-    ]);
-  });
-
-  test("while the maker removes a manager, page 1 comes whole", () => {
-    expect(asks(true, [noop])).toEqual([{ page: 1, whole: true }]);
+  test("a table opens on page 1, turns to the page pressed, and starts again on page 1", () => {
+    expect(asks([noop, (p) => p.turn(2), (p) => p.turn(1), (p) => p.turn(3), (p) => p.reset("pub")])).toEqual([1, 2, 1, 3, 1]);
   });
 
   test("page 2 of a table dropped from 51 to 50 asks for page 1", () => {
-    expect(asks(false, [(p) => p.turn(2), (p) => p.fit(2), (p) => p.fit(1)])).toEqual([
-      { page: 2, whole: false },
-      { page: 2, whole: false },
-      { page: 1, whole: false },
-    ]);
+    expect(asks([(p) => p.turn(2), (p) => p.fit(2), (p) => p.fit(1)])).toEqual([2, 2, 1]);
   });
 });

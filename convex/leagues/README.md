@@ -19,7 +19,7 @@ Global, supporter and private leagues, and their tables.
 - `page.ts`: the Leagues page's public calls: the signed-in manager's leagues in a season, and the private league actions, each run through `privateLeagues.ts` for the account's own entry.
 - `tabs.ts`: a league's tabs and each tab's table worked out from its members' stored gameweeks (`tabTable`).
 - `tableStore.ts`: every league's tables kept as rows by the job that finishes gameweeks each time a week's points are stored, and one private league's again when someone joins, leaves or is removed (#762); a table swaps to its new rows once all are written.
-- `tablePage.ts`: `leagueTablePage`, a page of a kept table, page 1 round the reader's row, with the reader's row and its size: what Leagues, Home and profiles read.
+- `tablePage.ts`: `leagueTablePage`, a page of a kept table, 50 rows from 1st on, with the reader's row and its size: what Leagues, Home and profiles read.
 - `standings.ts`: a league's table on a tab read whole from its members' stored gameweeks, which only Points still reads and which fails past about 1,365 members; the rows as a page draws them; a private league's code for members only; and `weekCaptains`, a page of managers' Captains once the deadline has passed.
 - `leagues.fixture.ts`: spec/08's starting tier cut-offs, for tests only. The live cut-offs are the season's settings (`tierCutoffs`), which `keepTierPicks` reads and the preview's `src/` reads from the season file.
 

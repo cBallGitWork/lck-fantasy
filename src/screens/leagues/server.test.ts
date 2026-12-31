@@ -10,7 +10,7 @@ import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { groupArg, offTableListOf, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
+import { groupArg, offTableListOf, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { atCap, WORDS } from "./words";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
@@ -96,7 +96,7 @@ describe("the list", () => {
     // Gameweek 1 under way: a rank, and no tier until the week is final (Craig, 23 Dec 2026).
     const underWay = table({ kind: "overall" }, rows.map((one) => ({ ...one, hasTier: false })));
     expect(summaryOf(overall, underWay)).toMatchObject({ rank: 1, move: 2, mark: { kind: "tier", tier: { tier: "unranked" } } });
-    expect(rowsOf(underWay, true)[0]![0]).toMatchObject({ rank: 1, tier: { tier: "unranked" } });
+    expect(rowsOf(underWay, true)[0]).toMatchObject({ rank: 1, tier: { tier: "unranked" } });
     expect(summaryOf(pub, table({ kind: "private", name: "Pub League", startGameweek: 1, role: "maker" }, [row(1), row(2, true)]))).toMatchObject({ kind: "private", mark: { kind: "group" }, rank: 2 });
   });
 
@@ -118,31 +118,33 @@ describe("a table", () => {
 
   test("spec/08: rows carry the manager's flag and a tier on Overall's season table only; no Captains until they are read", () => {
     const read = table({ kind: "overall" }, [row(1, true), row(2)]);
-    const first = rowsOf(read, true)[0]![0];
+    const first = rowsOf(read, true)[0];
     expect(first).toMatchObject({ rank: 1, team: "Team 1", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
     expect(first).not.toHaveProperty("captains");
-    expect(rowsOf(read, false)[0]![0]!.tier).toBeUndefined();
+    expect(rowsOf(read, false)[0]!.tier).toBeUndefined();
   });
 
-  test("spec/08: 50 rows a page, the page the server cut drawn as it came; Find me opens the page holding your rank", () => {
-    const cut = { pageSize: 50, top: 5, around: 2 };
-    // Flol Discord, 86 managers, yours 14th: the server sends page 1 as the top five, a gap, then 12th to 16th (`firstPageRanks`).
-    const read: TablePage = { ...table({ kind: "private", name: "Flol Discord", startGameweek: 3, role: "member" }, []), size: 86, runs: [[1, 2, 3, 4, 5].map((rank) => row(rank)), [12, 13, 14, 15, 16].map((rank) => row(rank, rank === 14))] };
-    const first = pageOf(rowsOf(read, false), read.size, cut);
+  test("spec/08: 50 rows a page, the page the server read drawn as it came; Find me opens the page holding your rank", () => {
+    // Flol Discord, 86 managers, yours 14th.
+    const read: TablePage = { ...table({ kind: "private", name: "Flol Discord", startGameweek: 3, role: "member" }, []), size: 86, runs: [Array.from({ length: 50 }, (_, i) => row(i + 1, i + 1 === 14))] };
+    const first = pageOf(rowsOf(read, false), read.size);
     expect(first.pages).toBe(2);
-    expect(first.runs.map((run) => run.map((r) => r.rank))).toEqual([[1, 2, 3, 4, 5], [12, 13, 14, 15, 16]]);
-    expect(pageWithMe({ ...read, rows: [row(14, true)] }, 50)).toBe(1);
-    expect(pageWithMe({ ...read, rows: [row(61, true)] }, 50)).toBe(2);
-    expect(pageWithMe({ ...read, rows: [] }, 50)).toBe(1);
-    expect(pageWithMe(undefined, 50)).toBe(1);
+    expect(first.rows.map((r) => r.rank)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+    expect([1, 14, 50, 51, 61, 100, 101, null, undefined].map(pageWithMe)).toEqual([1, 1, 1, 2, 2, 2, 3, 1, 1]);
+  });
+
+  test("LG-1316: ranked past 50, your list still shows your rank and Overall your tier, from the row that comes with any page", () => {
+    const past50: TablePage = { ...table({ kind: "overall" }, []), size: 712_480, runs: [Array.from({ length: 50 }, (_, i) => row(i + 1))], rows: [...Array.from({ length: 50 }, (_, i) => row(i + 1)), row(48_211, true)] };
+    expect(summaryOf(overall, past50)).toMatchObject({ rank: 48_211, move: 2, mark: { tier: overallTier(48_211, 712_480, TIER_CUTOFFS) } });
+    expect(rowsOf(past50, true).map((r) => r.rank)).not.toContain(48_211);
   });
 
   test("spec/08: a page's Captains join its rows, both under Double Captain, none for a manager with no team; unread, the page stays as it is", () => {
-    const page = pageOf(rowsOf(table({ kind: "overall" }, [row(1), row(2), row(3)]), false), 3, PAGE_CUT);
+    const page = pageOf(rowsOf(table({ kind: "overall" }, [row(1), row(2), row(3)]), false), 3);
     const [faker, peyz] = [{ team: "T1", id: "Faker", name: "Faker" }, { team: "T1", id: "Peyz", name: "Peyz" }];
     const entry = (rank: number) => row(rank).entry;
     const read = [{ entry: entry(1), captains: [faker, peyz] }, { entry: entry(2), captains: [faker] }, { entry: entry(3), captains: [] }];
-    expect(withCaptains(page, read).runs[0]?.map((r) => r.captains)).toEqual([[faker, peyz], [faker], []]);
+    expect(withCaptains(page, read).rows.map((r) => r.captains)).toEqual([[faker, peyz], [faker], []]);
     for (const none of [null, undefined]) expect(withCaptains(page, none)).toBe(page);
   });
 
@@ -162,9 +164,9 @@ describe("a table", () => {
   test("spec/08, Legend and Rise: Overall opens on the group the server read, and a group's rows carry Split 2's points under its own column", () => {
     const read = table({ kind: "overall", group: "rise" }, [{ ...row(1, true), split: 45 }, { ...row(2), split: 60 }]);
     const rows = rowsOf(read, false);
-    expect(rows[0]!.map((r) => r.split)).toEqual([45, 60]);
-    expect(pageOf(rows, 2, PAGE_CUT, "Split 2").splitColumn).toBe("Split 2");
-    expect(pageOf(rowsOf(table({ kind: "overall", group: "all" }, [row(1)]), false), 1, PAGE_CUT, "Split 2")).not.toHaveProperty("splitColumn");
+    expect(rows.map((r) => r.split)).toEqual([45, 60]);
+    expect(pageOf(rows, 2, "Split 2").splitColumn).toBe("Split 2");
+    expect(pageOf(rowsOf(table({ kind: "overall", group: "all" }, [row(1)]), false), 1, "Split 2")).not.toHaveProperty("splitColumn");
     expect(viewOf("o", read, "Split 2", undefined, [])).toMatchObject({ kind: "overall", openGroup: WORDS.groups.rise });
     expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, [])).toMatchObject({ openGroup: "" });
   });

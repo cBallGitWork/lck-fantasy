@@ -1,7 +1,7 @@
 // The Series page's words, named once. Every word a player reads on this screen lives here.
 
 import { COUNTED_PER_SERIES } from "../../fixtures/competition";
-import { DOT, HEADS, SCORING_LINE, weekName } from "../../parts";
+import { DOT, EO, HEADS, SCORING_LINE, weekName } from "../../parts";
 import { REGION } from "../../../shared/region";
 
 /** The page's two tabs, by id, Player stats first (spec/12, Series page). */
@@ -29,6 +29,9 @@ export const WORDS = {
   average: HEADS.average,
   /** What a name's quiet per cent is, as its hover and for a reader. */
   eo: "Effective ownership",
+  /** The two heads over them, and on a narrow window the word by the second's figure: his effective ownership, as his card heads it, and who to root for. */
+  eoHead: EO,
+  rootFor: "Root for",
   /** The hover on each root-for figure, its one explanation (Craig, 9 Dec 2026). */
   rootForHint: "Plus: his points help you. Minus: they help rivals more.",
   noSuchSeries: "No such series",

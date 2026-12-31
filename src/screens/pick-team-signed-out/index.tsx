@@ -143,6 +143,12 @@ function ServerFrontDoor() {
     return <FrontDoorBreak {...{ over, next }} favouriteTeams={teams.map(({ id, code }) => teamOption(id, code))} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
   }
   if (read === null) return shut ? <Shut loading={false} line={SHUT_LINE[shut]} /> : <Shut loading />;
+  // By invite only and with none, nobody builds a squad to be turned away at Save team (spec/09): a visitor gets the landing
+  // page's `Opens in spring`. A manager with a team has used his invite, so his other region's team and his next split's stay open.
+  if (read.inviteOnly && !saving && !anew && playsElsewhere !== true && (linkedInvite ?? withStorage(readInviteCode, undefined)) === undefined) {
+    if (guest.signIn.signedOut) return <Redirect to="home" />;
+    return guest.signIn.signedIn ? <Shut loading={false} line={WORDS.inviteOnly} /> : <Shut loading />;
+  }
   // In a split's last days the next one's first week is the one still open, but nobody can pick for it till its transfers open (Craig, 29 Dec 2026).
   if (shutTill !== null) return <Shut loading={false} line={pickingOpens(momentIn(shutTill, zone, IN_A_LINE))} />;
   // The list's first sort is set from its points, so it waits for them.

@@ -12,6 +12,8 @@ export const WORDS = {
   bank: HEADS.bank,
   teamCap: "Team cap",
   reset: "Reset",
+  /** In Reset's place once it is pressed, until the next pick: the squad back. */
+  undo: "Undo",
   autoFill: "Auto-fill",
   save: SQUAD_WORDS.save,
   /** Over the empty seven on a phone, between the splits. */
@@ -41,6 +43,8 @@ export const WORDS = {
   loading: "Loading players",
   /** Once every stored deadline has passed, or before the season is loaded. */
   shut: "Sign-up is shut",
+  /** Sign-up by invite only, for a visitor with none (Craig, 30 Dec 2026); the landing page says it too. */
+  inviteOnly: "Opens in spring",
   noPassword: "No password is stored.",
   yourTeam: "Your team",
   teamName: "Team name",
@@ -79,20 +83,26 @@ export const toPick = (left: number) => `${left} to pick`;
 /** `Continue with Google`. */
 export const continueWith = (provider: string) => `Continue with ${provider}`;
 
+/** The key pressed, while the browser leaves: `Opening Google`. */
+export const opening = (provider: string) => `Opening ${provider}`;
+
 /** `1 of 2`: the sign-up step. */
 export const stepOf = (step: number) => `${step} of 2`;
 
 /** Save team until sign-in is live: nothing is stored, and the squad stays kept. */
 export const SAVE_NOT_LIVE = "Not saved. Sign-up isn't open yet. Your squad is kept in this browser.";
 
-/** Continue with Google or Discord until its keys are set: no sign-in, and the squad stays kept. */
-export const SIGN_IN_NOT_OPEN = "Sign-in isn't open yet. Your squad is kept in this browser.";
+/** Continue with Google or Discord until its keys are set: no sign-in. */
+export const SIGN_IN_NOT_OPEN = "Sign-in isn't open yet.";
 
-/** Continue with Google or Discord when its sign-in fails: the squad stays kept. */
-export const SIGN_IN_FAILED = "Couldn't sign in. Try again. Your squad is kept in this browser.";
+/** Continue with Google or Discord when its sign-in fails. */
+export const SIGN_IN_FAILED = "Couldn't log in. Try again.";
 
-/** Back from Discord with no sign-in, as for an account whose email isn't verified (spec/09, Signing in again). */
-export const DISCORD_UNFINISHED = "Couldn't sign in with Discord. Check your email is verified there, or use Google.";
+/** Back from a provider with no sign-in, by its id: called off there or, from Discord, an email that isn't verified (spec/09, Signing in again). */
+export const UNFINISHED: Partial<Record<string, string>> = {
+  google: "Not logged in. Try again, or use Discord.",
+  discord: "Not logged in. Check your email is verified on Discord, or use Google.",
+};
 
 /** `Baron Steal FC is in. 화이팅!`, in the LEC `Baron Steal EU is in. FIGHTING!`: the one cheer on Save team (spec/09, spec/16). */
 export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. ${FIGHTING}`;

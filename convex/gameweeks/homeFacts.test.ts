@@ -118,7 +118,7 @@ describe("All managers", () => {
       return (await t.query(allManagers, LCK))!.starFlop!.stars;
     };
     expect(await starred(unpriced[0]!)).toEqual([{ key: "player:LazyFeel", name: "Lazy", team: "KRX", points: 40, effectiveOwnership: 0 }]);
-    expect(await starred(unpriced[1]!)).toEqual([{ key: "coach:KRX", name: "KRX", team: "KRX", points: 40, effectiveOwnership: 0 }]);
+    expect(await starred(unpriced[1]!)).toEqual([{ key: "coach:KRX", name: "Helper", team: "KRX", points: 40, effectiveOwnership: 0 }]);
   });
 
   test("none before the season is loaded", async () => {

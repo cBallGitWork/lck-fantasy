@@ -33,8 +33,8 @@ const READ: SeasonSchedule = {
   deadline: DEADLINE + WEEK,
   nextDeadline: null,
   stages: [
-    { name: "Rounds 1-2", startsAt: DEADLINE, gameweeks: [1, 2] },
-    { name: "Road to MSI", startsAt: Date.parse("2026-06-06T07:45:00Z"), gameweeks: [3] },
+    { name: "Rounds 1-2", split: 1, startsAt: DEADLINE, gameweeks: [1, 2] },
+    { name: "Road to MSI", split: 1, startsAt: Date.parse("2026-06-06T07:45:00Z"), gameweeks: [3] },
   ],
   series: SERIES,
   listed: [],
@@ -71,6 +71,13 @@ describe("the reads as the page's shapes", () => {
     ]);
     const six = Array.from({ length: 6 }, (_, i) => row(`s${i}`, 1, WED + i * MS_PER_DAY, ["T1", "KT"], i === 0 ? [0, 2] : [2, 0]));
     expect(standingsOf(six).map(({ team, won, lost, last5 }) => [team, won, lost, last5.join("")])).toEqual([["T1", 5, 1, "WWWWW"], ["KT", 1, 5, "LLLLL"]]);
+  });
+
+  test("a team's record on Fixtures carries on through its split's stages and starts again in the next split (Craig, 30 Dec 2026)", () => {
+    const later = { name: "Split 2", split: 2, startsAt: DEADLINE + 20 * WEEK, gameweeks: [4] };
+    const stages = hub({ stages: [...READ.stages, later], series: [...SERIES, row("e", 3, WED + 9 * WEEK, ["T1", "HLE"], null), row("f", 4, WED + 20 * WEEK, ["T1", "KT"], null)] }).stages;
+    expect(stages.map(({ records }) => records.T1)).toEqual([[1, 0], [1, 0], [0, 0]]);
+    expect(stages[1]!.groups[0]!.rows.find(({ team }) => team === "T1")).toMatchObject({ won: 0, lost: 0 });
   });
 
   test("the league page's series joins its stored one, and one it alone has stands with the page's score", () => {

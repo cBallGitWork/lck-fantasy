@@ -4,6 +4,7 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { REGION, REGION_SEASON } from "../../../shared/region";
+import { recordOf } from "../../../shared/record";
 import { pageScore } from "../../../shared/sameSeries";
 import { academyOf } from "../../fixtures/competition";
 import type { Doubt, HomeIdleData } from "../home/types";
@@ -87,7 +88,14 @@ export function standingsOf(rows: readonly Row[]): StandingsRow[] {
   return table.sort((a, b) => b.won - a.won || a.lost - b.lost || diff(b) - diff(a));
 }
 
-function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row[], now: number, zone: string): HubStage {
+/** Each team's record over `rows`, those over counted as the Series page counts them; a team yet to play is 0–0. */
+function recordsOf(rows: readonly Row[]): HubStage["records"] {
+  const played = rows.flatMap(({ teams, score }) => (score ? [{ teams, score }] : []));
+  return Object.fromEntries([...new Set(rows.flatMap((row) => row.teams))].map((team) => [team, recordOf(played, team)]));
+}
+
+/** A stage: its standings over its own series, its records over its whole split's, `splitRows` (Craig, 30 Dec 2026). */
+function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row[], splitRows: readonly Row[], now: number, zone: string): HubStage {
   const rows = all.filter((row) => gameweeks.includes(row.gameweek));
   const weeks = gameweeks.map((gameweek) => ({ gameweek, rows: rows.filter((row) => row.gameweek === gameweek) }));
   const isOver = (row: Row) => row.score !== null;
@@ -101,6 +109,7 @@ function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row
     openResults: Math.max(0, results.length - 1),
     ...(startsAt > now && { starts: dateIn(startsAt, zone).date }),
     groups: rows.length === 0 ? [] : [{ name, rows: standingsOf(rows) }],
+    records: recordsOf(splitRows),
   };
 }
 
@@ -148,13 +157,14 @@ export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone:
   const rows = rowsOf(read);
   const toCome = rows.filter((row) => row.gameweek === lineup?.lineupWeek && row.score === null);
   const yours = lineup && yoursOf(read.stages, lineup, doubtsIn(lineup.lineupWeek, toCome));
+  const splitRowsOf = ({ split }: ScheduleStage) => rows.filter((row) => read.stages.some((one) => one.split === split && one.gameweeks.includes(row.gameweek)));
   const deadlineOf = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
   return {
     title: `${splitName(read.split)} ${REGION_SEASON.year}`,
     deadline: read.deadline === null ? null : { ...deadlineOf(read.deadline), countdown: "" },
     nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline),
     openStage: Math.max(0, read.stages.findIndex(({ gameweeks }) => gameweeks.includes(read.gameweek))),
-    stages: read.stages.map((stage) => stageOf(stage, rows, now, zone)),
+    stages: read.stages.map((stage) => stageOf(stage, rows, splitRowsOf(stage), now, zone)),
     teams: rosters.map(rosterOf),
     news: null,
     ...(yours && { yours }),

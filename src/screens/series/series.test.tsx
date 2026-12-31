@@ -140,7 +140,7 @@ describe("Player stats, 2–0 (1440.png)", () => {
 
   test("heads each side's ownership with EO, its games with Game n, and the totals with Best 2", () => {
     expect(statRows(out)[0]).toBe("EOGame 1Game 2Best 2Best 2EOGame 1Game 2");
-    expect(out).toContain('<span class="series__label" title="Effective ownership">EO</span>');
+    expect(out).toContain('<span class="series__label caps-label" title="Effective ownership">EO</span>');
   });
 
   test("a closed row holds a game's points on the square, his shirt beside his name (What binds 11 and 12)", () => {

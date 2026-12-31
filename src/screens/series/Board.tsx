@@ -123,7 +123,7 @@ export function colsOf(...sides: readonly { players: readonly Person[]; coach: P
 
 /** The head over a side's effective ownership, its full name on its hover. */
 export const EoHead = () => (
-  <span className="series__label" title={WORDS.eo}>
+  <span className="series__label caps-label" title={WORDS.eo}>
     {WORDS.eoHead}
   </span>
 );
@@ -167,7 +167,7 @@ export function RosterBoard({ home, away }: { home: Roster; away: Roster }) {
       )}
       {root && (
         <Col wide>
-          <span className="series__label">{WORDS.rootFor}</span>
+          <span className="series__label caps-label">{WORDS.rootFor}</span>
         </Col>
       )}
     </div>

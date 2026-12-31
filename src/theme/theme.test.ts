@@ -108,6 +108,13 @@ test("a small-capitals label on its own words has one look, .caps-label, and no 
   expect(drawn).toEqual(["theme/base.css .caps-label"]);
 });
 
+test("a page's own label class never stands without .caps-label where that gives it its look, so no label is drawn in body text", () => {
+  const names = SOURCES.filter((path) => path.endsWith(".tsx") && !path.endsWith(".test.tsx")).flatMap((path) => [...code(path).matchAll(/className="([^"]*)"/g)].map((m) => (m[1] as string).split(" ")));
+  const looked = new Set(names.filter((all) => all.includes("caps-label")).flatMap((all) => all.filter((name) => name.endsWith("__label"))));
+  expect(looked).toContain("series__label");
+  expect(names.filter((all) => !all.includes("caps-label") && all.some((name) => looked.has(name)))).toEqual([]);
+});
+
 test("a key that can't be pressed has one look, .key-off: grey words and a grey line with no fill, and no part draws its own", () => {
   expect(rule(".key-off:disabled")).toMatch(/color: var\(--off-ink\);\s*background: none;\s*border-color: var\(--rule\);/);
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);

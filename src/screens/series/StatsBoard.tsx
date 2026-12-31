@@ -230,7 +230,7 @@ function HeadHalf({ games, end, cols }: { games: Game[]; end: End; cols: Cols })
       {cols.eo && (
         <Col>
           <EoHead />
-          {cols.root && <span className="series__label">{WORDS.rootFor}</span>}
+          {cols.root && <span className="series__label caps-label">{WORDS.rootFor}</span>}
         </Col>
       )}
       <Columns games={games.length}>

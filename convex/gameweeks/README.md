@@ -8,11 +8,12 @@ Gameweeks, deadlines and settling a gameweek.
 - `finishWeek.ts`: the job that finishes gameweeks, on the live site's timer and in a sim press: live at the deadline, points stored each time a series turns final or is corrected, final after the last (spec/10, Gameweeks; #758); league tables kept after each storing.
 - `listedSeries.ts`: the series the league page lists in a gameweek, and those still to be played or stored, which `finishWeek.ts` waits for.
 - `weekPoints.ts`: a manager's gameweek points by the game's own scoring, with the Captain's and the buff's shares.
-- `homeFacts.ts`: what Home alone reads of the manager's own: the team name and the deadlines to come.
+- `homeFacts.ts`: what Home alone reads of the manager's own: the team name and the deadlines to come; and the playoffs pop-up's facts and its one write (`raisedStageFacts`, `raisedStageSeen`; spec/12, The playoffs pop-up).
 - `allManagers.ts`: what Home shows of every manager, one read with no sign-in that they all share (#1204): All managers' counts and the last final gameweek's star and flop, named.
 - `starAndFlop.ts`: effective ownership, and the gameweek's star and flop (spec/12, Home).
 - `seriesLine.ts`: the Series page's `You · Average` line: a manager's points from one series beside the average manager's (spec/12, Series page).
 - `weekFigures.ts`: a gameweek's figures over every manager in one stored row (`weekFigures`), for a page anyone can open: the Average, the average Captain, the Highest and whose, the Perfect score, and each pick's points, effective ownership and managers counting (#758).
+- `raisedStage.ts`: the stage that raises a split's budget or team cap, kept on its season while it is next or on, and whether a manager is still to be told of it (spec/10, Knockouts).
 - `perfectScore.ts`: the Perfect score, the most a team could have scored in a gameweek under the team cap, whatever it cost (spec/12, Pages; #892).
 - `weekStats.ts`: each pick's counts for a gameweek in one stored row (`weekStatsTable.ts`), kept with `weekFigures` beside each pick's points per series (`seriesPoints`, for his card), and the season Stats reads back from them, with price moves, form and owned.
 - `weekAverage.ts`: Points' week Average and the average Captain's, over every manager whose team scores that week (spec/12, Points).

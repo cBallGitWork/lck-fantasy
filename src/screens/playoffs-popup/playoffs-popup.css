@@ -1,0 +1,227 @@
+/* The playoffs pop-up (docs/design/approved/playoffs-popup/), inside the Modal part's poster. */
+.playoffs-popup__head {
+  position: relative;
+  isolation: isolate;
+  padding: var(--s-5) var(--s-6) var(--s-4);
+  overflow: clip;
+}
+.playoffs-popup__backdrop {
+  position: absolute;
+  top: calc(-1 * var(--m-poster-backdrop-up));
+  left: calc(-1 * var(--m-poster-backdrop-left));
+  z-index: -1;
+  width: var(--m-poster-backdrop-w);
+  height: var(--m-poster-backdrop-h);
+}
+.playoffs-popup__over {
+  font-weight: var(--w-heavy);
+}
+/* As wide as its line, which the letters are sized from. */
+.playoffs-popup__title {
+  container-type: inline-size;
+  font-family: var(--font-display);
+  font-size: var(--size-total);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.playoffs-popup__teams {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+}
+.playoffs-popup__team {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--m-poster-tile);
+}
+.playoffs-popup__teams--many .playoffs-popup__team {
+  height: var(--m-poster-tile-many);
+}
+.playoffs-popup__plate {
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: var(--m-poster-plate);
+  background: var(--plate);
+  color: var(--ink);
+  font-size: var(--size-band);
+  font-weight: var(--w-heavy);
+}
+.playoffs-popup__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--s-6);
+  padding: var(--s-4) var(--s-6);
+}
+.playoffs-popup__fact {
+  min-width: 0;
+}
+.playoffs-popup__fact + .playoffs-popup__fact {
+  padding-left: var(--s-6);
+  border-left: var(--m-rule) solid var(--rule);
+}
+.playoffs-popup__name,
+.playoffs-popup__figure {
+  font-family: var(--font-display);
+  font-weight: var(--w-black);
+}
+.playoffs-popup__name {
+  font-size: var(--size-lead);
+  text-transform: uppercase;
+}
+.playoffs-popup__line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+}
+.playoffs-popup__figure {
+  font-size: var(--m-poster-figure);
+  line-height: var(--lh-snug);
+}
+/* `No limit`, in words. */
+.playoffs-popup__figure--words {
+  font-size: var(--size-title);
+}
+/* In one line whatever their number: they narrow where they don't fit. */
+.playoffs-popup__shirts {
+  display: flex;
+  min-width: 0;
+  gap: var(--s-2);
+}
+.playoffs-popup__was {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-4);
+  font-size: var(--size-lead);
+  font-weight: var(--w-semi);
+}
+.playoffs-popup__was s {
+  color: var(--quiet);
+}
+.playoffs-popup__was b {
+  font-weight: var(--w-heavy);
+}
+.playoffs-popup__week {
+  display: grid;
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  padding: var(--s-3) var(--s-6);
+  background: var(--strip);
+}
+.playoffs-popup__week > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.playoffs-popup__week dt {
+  font-weight: var(--w-semi);
+}
+.playoffs-popup__week dd {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+.playoffs-popup__keys {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-6) var(--s-5);
+}
+.playoffs-popup__key {
+  min-height: var(--m-poster-key);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+/* Narrower than the desk: more than six teams take two lines, the figures come down, and a week's fact stands under its name. */
+@media (max-width: 1000px) {
+  .playoffs-popup__teams--many .playoffs-popup__team {
+    flex-basis: 17%;
+  }
+  .playoffs-popup__teams--many {
+    --m-poster-shirt: var(--m-poster-shirt-many);
+  }
+  .playoffs-popup__figure {
+    font-size: var(--size-title);
+  }
+  .playoffs-popup__week > div {
+    display: block;
+  }
+}
+/* The phone: the whole screen, three teams to a line, the limits one over the other, the keys kept at the window's foot. */
+@media (max-width: 600px) {
+  .playoffs-popup__head {
+    padding: var(--s-4) var(--s-4) var(--s-3);
+  }
+  .playoffs-popup__backdrop {
+    top: calc(-1 * var(--m-poster-backdrop-up-phone));
+    left: calc(-1 * var(--m-poster-backdrop-left-phone));
+    width: var(--m-poster-backdrop-w-phone);
+    height: var(--m-poster-backdrop-h-phone);
+  }
+  .playoffs-popup__title {
+    font-size: var(--size-title);
+  }
+  .playoffs-popup__team {
+    flex-basis: 26%;
+    height: var(--m-poster-tile-phone);
+  }
+  .playoffs-popup__teams--few .playoffs-popup__team {
+    flex-basis: 34%;
+  }
+  .playoffs-popup__teams--many .playoffs-popup__team {
+    flex-basis: 21%;
+    height: var(--m-poster-tile-many-phone);
+  }
+  .playoffs-popup__plate {
+    height: var(--m-poster-plate-phone);
+    font-size: var(--size-body);
+  }
+  .playoffs-popup__teams--many {
+    --m-poster-shirt-phone: var(--m-poster-shirt-many-phone);
+  }
+  .playoffs-popup__crest {
+    --m-poster-crest: var(--m-poster-crest-phone);
+  }
+  .playoffs-popup__teams--many .playoffs-popup__plate {
+    gap: var(--s-1);
+    font-size: var(--size-sub);
+  }
+  .playoffs-popup__facts {
+    grid-template-columns: 1fr;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-4);
+  }
+  .playoffs-popup__fact + .playoffs-popup__fact {
+    padding: var(--s-3) 0 0;
+    border-top: var(--m-rule) solid var(--rule);
+    border-left: 0;
+  }
+  .playoffs-popup__week {
+    column-gap: var(--s-2);
+    padding: var(--s-2) var(--s-4);
+  }
+  .playoffs-popup__week dt {
+    font-size: var(--size-sub);
+  }
+  .playoffs-popup__week dd {
+    font-size: var(--size-lead);
+  }
+  .playoffs-popup__keys {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding: var(--s-4);
+    background: var(--ground) fixed;
+  }
+  .playoffs-popup__key {
+    min-height: var(--m-poster-key-phone);
+  }
+}

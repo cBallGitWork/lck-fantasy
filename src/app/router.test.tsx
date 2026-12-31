@@ -154,8 +154,9 @@ test("the router fetches each screen when its route opens, all but Page not foun
   const fixed = [...router.matchAll(/^import .* from "\.\.\/screens\/([^"]+)";$/gm)].map((m) => m[1]);
   expect(fixed).toEqual(["not-found"]);
   const fetched = new Set([...router.matchAll(/import\("\.\.\/screens\/([^"]+)"\)/g)].map((m) => m[1]));
-  // The landing page and the chooser have no route of their own: a visitor sees them at Home's.
-  expect([...fetched].sort()).toEqual([...new Set(["chooser", "landing", ...Object.values(ROUTES).map(([, folder]) => folder)])].sort());
+  // The landing page and the chooser have no route of their own: a visitor sees them at Home's. Nor has the playoffs
+  // pop-up, which opens over a manager's page.
+  expect([...fetched].sort()).toEqual([...new Set(["chooser", "landing", "playoffs-popup", ...Object.values(ROUTES).map(([, folder]) => folder)])].sort());
 });
 
 // SM-006 (fixes and upkeep, 10 Dec 2026): an old tab asking for a script a deploy removed gets a 404, not

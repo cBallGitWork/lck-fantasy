@@ -6,6 +6,7 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 import { internal } from "../_generated/api";
 import { now } from "../admin/clock";
 import { deadlinePassed, findGameweek, gameweeksOf, splitStart, type SplitWeek } from "../gameweeks/gameweek";
+import { keepRaisedStage } from "../gameweeks/raisedStage";
 import { followFirstReads, seriesStarts } from "../gameweeks/movedDeadline";
 import { requireOeGoldMark } from "../feeds/oraclesElixir";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
@@ -14,6 +15,7 @@ import { keepSettings, keptSettings, settledGameweeksOf, type RanUnder } from ".
 import type { Prices } from "../squads/budget";
 import { transferWeek } from "../squads/storedWeek";
 import { pickKey, type Pick } from "../squads/squad";
+import { requireStageTeams } from "./stageTeams";
 import { headCoachOf } from "./teams";
 import { storeMarkets } from "./markets";
 import season2027 from "../../data/lck/season-2027.json";
@@ -55,11 +57,14 @@ export const loadSeason = internalMutation({
 /** A season file stored, each row updated in place. */
 export async function storeSeason(ctx: MutationCtx, data: SeasonFile): Promise<Id<"seasons">> {
   requireOeGoldMark(data.settings.scoring.player.goldLeadAt.atMinutes);
+  requireStageTeams(data);
   const competition = await upsertCompetition(ctx, data.competition);
   const { season, before } = await upsertSeason(ctx, competition, data);
   await upsertGameweeks(ctx, season, data, before);
   await upsertPrices(ctx, season, data);
   await storeMarkets(ctx, season);
+  // The weeks of a stage announced late, such as the LEC's playoffs, may be the next to play.
+  await keepRaisedStage(ctx, season);
   return season;
 }
 

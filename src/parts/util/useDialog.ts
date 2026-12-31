@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { inertOutside } from "../frame/pageFocus";
+import { useHoldPage } from "./pageHeld";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -14,9 +15,11 @@ export function wrapFocus<T>(inside: readonly T[], active: T | null, back: boole
 
 /**
  * What a box over the page does while it is `open`: the page behind `shell` is inert, focus stays inside `box` and goes
- * back to where it was as it closes, and Esc closes it.
+ * back to where it was as it closes, and Esc closes it. Focus starts at the first thing inside, or on `box` itself where it
+ * can take focus: a box that opens by itself is read from its name, and no key pressed as it came closes it.
  */
 export function useDialog(shell: RefObject<HTMLElement | null>, box: RefObject<HTMLElement | null>, onClose: () => void, open = true) {
+  useHoldPage(open);
   // A page may pass a new onClose each render. The focus effect runs once per opening and reads
   // the latest onClose from here, so typing in a field inside never throws focus to the first one.
   const close = useRef(onClose);
@@ -29,7 +32,8 @@ export function useDialog(shell: RefObject<HTMLElement | null>, box: RefObject<H
     const freePage = shell.current ? inertOutside(shell.current) : () => {};
     // Only what is drawn: a key shown on a phone alone, or on the desk alone, takes no focus where it is hidden.
     const inside = () => [...(box.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter((e) => e.getClientRects().length > 0);
-    inside()[0]?.focus();
+    const start = box.current?.hasAttribute("tabindex") ? box.current : inside()[0];
+    start?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -37,7 +41,9 @@ export function useDialog(shell: RefObject<HTMLElement | null>, box: RefObject<H
         return;
       }
       if (e.key !== "Tab" || !box.current) return;
-      const next = wrapFocus(inside(), document.activeElement as HTMLElement | null, e.shiftKey);
+      const keys = inside();
+      const active = document.activeElement as HTMLElement | null;
+      const next = wrapFocus(keys, active === box.current ? (keys[0] ?? null) : active, e.shiftKey);
       if (next) {
         e.preventDefault();
         next.focus();

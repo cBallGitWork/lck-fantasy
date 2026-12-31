@@ -1,8 +1,8 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../../../convex/_generated/api";
-import { useZone } from "../../parts";
+import { usePageLocation, useZone } from "../../parts";
 import { PATHS, RULES_HASH } from "../../paths";
 import { REGION_SEASON, SEASON_DATA as season, TIER_CUTOFFS } from "../../../shared/region";
 import type { HelpData } from "./facts";
@@ -29,7 +29,7 @@ function ServerHelp() {
 
 /** The hash picks the guide page or the rule, which is brought into view. */
 function Help({ deadlines }: Pick<HelpData, "deadlines">) {
-  const hash = useRouterState({ select: (s) => s.location.hash });
+  const hash = usePageLocation((at) => at.hash);
   const navigate = useNavigate();
   const zone = useZone();
   useEffect(() => {

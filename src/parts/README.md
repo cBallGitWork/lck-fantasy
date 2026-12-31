@@ -24,6 +24,9 @@ The page's frame and its sections.
 - `SideSection.tsx`: a side column section: a rule, its name in display capitals, its count or state at the right.
 - `FootBar.tsx`: the phone's foot bar: a page's keys in one row, pinned to the window's foot; not drawn on the desk.
 - `SaveBar.tsx`: the save bar pinned to the window's foot: the count of changes, the page's one filled key, then the key that drops them set apart past a rule (`No changes`, `Save team`, `Reset`); `aside`, the measure of the page's column at the right, ends the group where the main column does; `waiting` lists the changes on the band's colour beside a narrower key, and `tray` on a band over the row where they don't fit (Transfers); on a phone the page's own row (`over`) stands there in the bar's place, or over it with `stacked`, while there is something to save.
+- `LoadingPage.tsx`: `LoadingPage`, a page before its answers are here, its title over quiet bars; `BarePage`, a page with only its title; `LoadingFlol`, the same at an address with no page of its own.
+- `Redirect.tsx`: `Redirect`, sends the browser on to another page, the loading layout standing meanwhile; use it, never a bare `Navigate`, so a page that only sends on is never seen.
+- `pages.ts`: `PAGES`, each page's frame and top bar item; `useScreenHere`, the page at the address; `useItemOnTheWay`, the top bar item of a page just followed.
 - `NeedsTeam.tsx`: a page only a manager with a team has (Home, Pick Team, Transfers, Points, Live): anyone else goes to the pick-a-team page; the loading bars until the server says; `SeasonOver`, a squad page once every deadline has passed.
 - `NoSuchPage.tsx`: an address that names nothing: the page's frame, one line and at most one link on (`No such player`, `Stats ›`).
 - `Placeholder.tsx`: a dashed box with one word (a photo to come).
@@ -143,4 +146,5 @@ Helpers with no look of their own.
 - `firstClick.ts`: a key's click that acts once: a double click's second click is dropped, for keys that change under the pointer (Transfers' Sell and Buy, a buff's Play) and for a sheet's dim.
 - `online.ts`: `useOnline`, whether the browser has its connection: the offline line and the save keys read it.
 - `pressOutside.ts`: `onPressOutside`, closing an open menu on a press outside it.
+- `pageLocation.ts`: `usePageLocation`, the address of the page drawn, not of one still on its way; a page reads its own `?` and `#` with it.
 - `devState.ts`: `useDevState`, the approved picture's state a screen opens on `?state=` in dev only (`src/app/devStates.ts` lists them).

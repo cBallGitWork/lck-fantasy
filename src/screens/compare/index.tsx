@@ -1,7 +1,7 @@
-import { Navigate, redirect, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { redirect, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { PageFrame, useBackToOpener, useDevState } from "../../parts";
+import { PageFrame, Redirect, useBackToOpener, useDevState } from "../../parts";
 import { cardGo, COMPARE_WITH_SEARCH, compareGo, PATHS } from "../../paths";
 import { COMPARE_PLAYERS, FAKER, fixtureSecond, SEARCH_ROWS, type ComparePlayer, type SearchRow } from "./fixtures";
 import { CompareSheet } from "./Head";
@@ -95,7 +95,7 @@ export function CompareScreen() {
     return <ServerCompare key={playerId} id={playerId} secondId={typeof second === "string" ? second : undefined} onPick={pick(playerId)} />;
   }
   const left = firstPlayer(playerId);
-  if (!left) return <Navigate to={PATHS.stats} replace />;
+  if (!left) return <Redirect to="stats" />;
   const named = secondFromSearch(left, search);
   return (
     <ComparePage

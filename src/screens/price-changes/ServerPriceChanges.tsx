@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { PriceChanges } from "../../../convex/squads/priceChanges";
 import { REGION_SEASON } from "../../../shared/region";
-import { Loading, PageFrame, useSignIn, useZone } from "../../parts";
+import { LoadingPage, useSignIn, useZone } from "../../parts";
 import { heldKeys } from "../../server/card";
 import { PriceWeeks } from "./PriceWeeks";
 import { priceWeeksOf } from "./server";
@@ -25,12 +25,6 @@ export function ServerPriceChanges() {
     () => (read === undefined ? undefined : priceWeeksOf(read ?? NO_MOVES, heldKeys(week ?? null), zone)),
     [read, week, zone],
   );
-  if (weeks === undefined || (signedIn && (team === undefined || week === undefined))) {
-    return (
-      <PageFrame screen="price-changes" active="stats" account={account}>
-        <Loading />
-      </PageFrame>
-    );
-  }
+  if (weeks === undefined || (signedIn && (team === undefined || week === undefined))) return <LoadingPage page="priceChanges" account={account} />;
   return <PriceWeeks account={account} weeks={weeks} />;
 }

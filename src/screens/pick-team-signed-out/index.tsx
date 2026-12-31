@@ -1,4 +1,4 @@
-import { Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
@@ -6,7 +6,7 @@ import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { AHEAD } from "../../fixtures/ahead";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, useZone, tabStorage, weekName, type SaveOutcome } from "../../parts";
+import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, Redirect, useDeadline, useDevState, useFocusOnceLoaded, usePageLocation, useSignIn, useZone, tabStorage, weekName, type SaveOutcome } from "../../parts";
 import { BUY_SEARCH, PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
@@ -45,7 +45,7 @@ function useGuest() {
   const state = useDevState(DEV);
   const dev = state?.squad;
   // A card's Buy, opened from this page's list, comes back here for him (#1203).
-  const buying = useRouterState({ select: (s): unknown => (s.location.search as Record<string, unknown>)[BUY_SEARCH] });
+  const buying = usePageLocation((at) => at.search[BUY_SEARCH]);
   const navigate = useNavigate();
   return {
     ...(state?.aheadOpen && { aheadOpen: true }),
@@ -138,7 +138,7 @@ function ServerFrontDoor() {
   if (read === undefined || between === undefined || asking || (hasTeam === true && anew === null)) return <Shut loading />;
   if (between !== null) {
     // Nobody can pick, so a visitor has nothing to do here: the landing page says when picking opens.
-    if (guest.signIn.signedOut) return <Navigate to={PATHS.home} replace />;
+    if (guest.signIn.signedOut) return <Redirect to="home" />;
     const { over, next, teams } = between;
     return <FrontDoorBreak {...{ over, next }} favouriteTeams={teams.map(({ id, code }) => teamOption(id, code))} initialFavourite={guest.initialFavourite} onFavourite={guest.onFavourite} signIn={guest.signIn} />;
   }

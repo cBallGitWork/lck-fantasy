@@ -14,6 +14,7 @@ Tests that cross features, such as the signed-out pick to sign-up path and the p
 - `matchDay.test.ts`: which series hold a release to the live site (`scripts/matchDay.mjs`): the region's own day, and one that ran past midnight.
 - `designLint.test.ts`: the slop lint (`scripts/design/lint.mjs`): a passing and a failing page per rule, its levels and exit codes, and Flol's approved pictures clean under `.studio/design.json`.
 - `glossary.test.ts`: no words file uses a word from SPEC.md's Glossary Not column.
+- `pageHold.test.ts`: what stands on screen between two pages with a slow server, frame by frame: the page you are on until the next can draw, the next one's title over quiet bars past the hold, the second of two links, and a page that sends on never seen.
 - `support/oe2025.ts`: the LCK's 2025 games from `data/lck/2025`, for the sim's first prices in its tests, kept out of `convex/`.
 - `support/oe2026.ts`: the LCK's 2026 rows and games from `data/lck/2026`, for the sim's tests, kept out of `convex/`.
 - `support/leaguepedia2026.ts`: Leaguepedia's 2026 LCK pages from `data/lck/2026`, by page key, for the sim's tests, kept out of `convex/`.
@@ -21,4 +22,5 @@ Tests that cross features, such as the signed-out pick to sign-up path and the p
 - `support/loadingPage.tsx`: a page that loads before it draws, in the app's own frame, where `browser.test.ts` sees where focus goes.
 - `support/files.ts`: every file under a folder, for the checks that read the source.
 - `support/browser.ts`: the app on its dev server and a browser to open it in, for the tests on the dev server.
+- `support/slowConvex.ts`: a made-up Convex deployment answering a page's queries as late as a test says, and a manager signed in to it.
 - `support/wordsFiles.ts`: every `words.ts` under `src/`, its shown strings read through the TypeScript AST, and a whole-word matcher.

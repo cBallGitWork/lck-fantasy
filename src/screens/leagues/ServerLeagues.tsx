@@ -1,10 +1,10 @@
-import { Navigate, useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
-import { Empty, Loading, ownOf, Toast, useAddressTab, useSignIn, useZone } from "../../parts";
+import { Empty, Loading, ownOf, Redirect, Toast, useAddressTab, useSignIn, useZone } from "../../parts";
 import { leagueGo, PATHS, TAB_SEARCH } from "../../paths";
 import { leagueName, useLeagueRanks, useSplitStanding } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
@@ -95,7 +95,7 @@ export function ServerLeagues() {
   // A link's code is kept, so Join a league opens with it once the visitor has a team; opened, it is forgotten.
   if ((read === null || signedOut) && params.leagueId === undefined) {
     if (linkedCode) withStorage((storage) => keepLeagueCode(storage, linkedCode), undefined);
-    return <Navigate to={PATHS.createTeam} replace />;
+    return <Redirect to="createTeam" />;
   }
   if (linkedCode && read) withStorage(forgetLeagueCode, undefined);
 

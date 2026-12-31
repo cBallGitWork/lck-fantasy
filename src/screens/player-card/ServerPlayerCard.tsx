@@ -1,7 +1,7 @@
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { Loading, NoSuchPage, PageFrame, useSignIn } from "../../parts";
+import { LoadingPage, NoSuchPage, useSignIn } from "../../parts";
 import { PATHS, SCREEN_NAME, type CardFrom } from "../../paths";
 import { placeIn } from "../../server/card";
 import { useCardReads } from "../../server/useCard";
@@ -18,13 +18,7 @@ export function ServerPlayerCard({ id, openedFrom }: { id: string; openedFrom?: 
   const played = useQuery(api.gameweeks.myPoints.myWeekPoints, signedIn && read.state === "found" ? { ...REGION_SEASON, gameweek: read.schedule.gameweek } : "skip")?.week;
   const figures = useWeekFigures(played);
   if (read.state === "none") return <NoSuchPage screen="player-card" account={read.account} title={WORDS.noSuchPlayer} go={{ to: PATHS.stats }} word={SCREEN_NAME.stats} />;
-  if (read.state === "loading") {
-    return (
-      <PageFrame screen="player-card" account={read.account}>
-        <Loading />
-      </PageFrame>
-    );
-  }
+  if (read.state === "loading") return <LoadingPage page="playerCard" account={read.account} />;
   const { mine, starter } = placeIn(read.mine, read.pick);
   const { captain, second } = armbandOf(read.mine?.armband, id);
   const captainWeek = played ? captainWeekOf(played, read.week, figures ?? null, read.pick) : undefined;

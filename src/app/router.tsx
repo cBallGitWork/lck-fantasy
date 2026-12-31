@@ -1,19 +1,24 @@
 import {
-  createRootRoute,
+  createRootRouteWithContext,
   createRoute,
   createRouter,
   lazyRouteComponent,
   Outlet,
   redirect,
+  useRouter,
   useRouterState,
   type AsyncRouteComponent,
+  type LoaderFnContext,
   type ParsedLocation,
   type RouterHistory,
 } from "@tanstack/react-router";
-import { Suspense, useEffect } from "react";
+import { Suspense, use, useEffect } from "react";
 import { DEV_STATES_PATH, opensLanding } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { ErrorPage, RootErrorPage } from "./ErrorPage";
+import { Hold, HOLD_MS, ScriptContext } from "./hold";
+import { FirstPage, PageLoading } from "./PageLoading";
+import { Rehearsal } from "./Rehearsal";
 import { AppFrame, leaveTrail, useSignIn } from "../parts";
 import { AT_CHOOSER, REGION_BASE } from "../../shared/region";
 import { BARE_COMPARE, canonicalPath, insideRegion, membersOnly, outOfRegion, pageTitle, partsOf, PATHS, PRODUCT, type ScreenKey } from "../paths";
@@ -68,26 +73,49 @@ function Root() {
   // While a page loads the two are of different pages, so nothing is said until it has.
   const matched = useRouterState({ select: (s) => s.matches.at(-1)?.pathname });
   const notFound = settled && partsOf(matched ?? "").length < partsOf(path).length;
-  // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
+  const landing = useLanding(notFound);
+  const chooser = AT_CHOOSER && !notFound && routeId === PATHS.home;
+  const { hold } = rootRoute.useRouteContext();
+  return (
+    <AppFrame title={notFound ? NOT_FOUND_TITLE : landing || chooser ? PRODUCT : pageTitle(routeId)} path={chooser ? path : insideRegion(path)}>
+      <ThemeStyle />
+      <Page notFound={notFound} />
+      <Rehearsal hold={hold}>
+        <Page notFound={false} />
+      </Rehearsal>
+    </AppFrame>
+  );
+}
+
+/** Whether Home's address shows the landing page: to a visitor. */
+function useLanding(notFound: boolean): boolean {
+  const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
   const { signedOut } = useSignIn();
   const landingInDev = useRouterState({ select: (s) => import.meta.env.DEV && opensLanding(s.location.search) });
-  if (AT_CHOOSER && !notFound && routeId === PATHS.home) {
-    return (
-      <AppFrame title={PRODUCT} path={path}>
-        <ThemeStyle />
-        <Suspense fallback={null}>
-          <ChooserScreen />
-        </Suspense>
-      </AppFrame>
-    );
+  return !notFound && routeId === PATHS.home && (signedOut || landingInDev);
+}
+
+/** What the address shows: its route's page, or in its place a visitor's own, or the chooser at bare flol.gg. */
+function Page({ notFound }: { notFound: boolean }) {
+  const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
+  // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
+  const { signedOut } = useSignIn();
+  const landing = useLanding(notFound);
+  const Other = notFound ? null : AT_CHOOSER && routeId === PATHS.home ? ChooserScreen : landing ? LandingScreen : signedOut && membersOnly(routeId) ? SignedOutPage : null;
+  // Read out of sight, the page says which script it waits for; none once it is here.
+  const toldOfScript = use(ScriptContext);
+  const { routesById } = useRouter();
+  if (toldOfScript && routeId) {
+    const drawn = (Other ?? routesById[routeId].options.component) as AsyncRouteComponent<unknown> | undefined;
+    const script = drawn?.preload?.();
+    if (script) toldOfScript(script);
   }
-  const landing = !notFound && routeId === PATHS.home && (signedOut || landingInDev);
-  const visitorPage = landing ? <LandingScreen /> : signedOut && !notFound && membersOnly(routeId) ? <SignedOutPage /> : null;
-  return (
-    <AppFrame title={notFound ? NOT_FOUND_TITLE : landing ? PRODUCT : pageTitle(routeId)} path={insideRegion(path)}>
-      <ThemeStyle />
-      {visitorPage ? <Suspense fallback={null}>{visitorPage}</Suspense> : <Outlet />}
-    </AppFrame>
+  return Other ? (
+    <Suspense fallback={<PageLoading />}>
+      <Other />
+    </Suspense>
+  ) : (
+    <Outlet />
   );
 }
 
@@ -97,10 +125,24 @@ export function toOneAddress({ location }: { location: Pick<ParsedLocation, "pat
   if (path !== location.pathname) throw redirect({ href: `${path}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`, replace: true });
 }
 
-const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen, errorComponent: RootErrorPage, beforeLoad: toOneAddress });
+const rootRoute = createRootRouteWithContext<{ hold: Hold }>()({ component: Root, notFoundComponent: NotFoundScreen, errorComponent: RootErrorPage, beforeLoad: toOneAddress });
+
+/**
+ * Every page's one loader: the page you are on stays up till it settles (`Hold`). It holds nothing itself, so none is kept,
+ * and a change on the page itself, a tab or a filter, doesn't run it.
+ */
+const held = {
+  loader: async ({ context, location, abortController, preload }: Pick<LoaderFnContext, "location" | "abortController" | "preload"> & { context: { hold: Hold } }) => {
+    if (preload) return;
+    const sentTo = await context.hold.untilReady(location, abortController.signal);
+    if (sentTo) throw redirect({ to: PATHS[sentTo], replace: true });
+  },
+  gcTime: 0,
+  staleTime: Infinity,
+};
 
 const screen = <P extends (typeof PATHS)[ScreenKey]>(path: P, component: AsyncRouteComponent<unknown>) =>
-  createRoute({ getParentRoute: () => rootRoute, path, component });
+  createRoute({ getParentRoute: () => rootRoute, path, component, ...held });
 
 // Compare with no player, bare or one it has no lines for, goes to Stats.
 const compareRoute = createRoute({
@@ -108,6 +150,7 @@ const compareRoute = createRoute({
   path: PATHS.compare,
   component: CompareScreen,
   beforeLoad: ({ params }) => toStatsWithNoPlayer(params.playerId),
+  ...held,
 });
 const bareCompareRoute = createRoute({ getParentRoute: () => rootRoute, path: BARE_COMPARE, beforeLoad: () => toStatsWithNoPlayer(undefined) });
 
@@ -162,6 +205,9 @@ function moved(url: URL, path: string): URL {
   return url;
 }
 
+/** When a page whose script isn't here shows its loading layout: just after the hold ends, so one whose script is here opens on its own. */
+const SCRIPT_WAIT_MS = HOLD_MS + 50;
+
 /** The app's router, every address inside its region's; tests pass a memory history. */
 export function makeRouter(history?: RouterHistory, base = REGION_BASE) {
   // Not the router's own basepath, which writes the region's Home as `/lck/`: each page has one address, with no last slash.
@@ -169,7 +215,18 @@ export function makeRouter(history?: RouterHistory, base = REGION_BASE) {
     input: ({ url }: { url: URL }) => moved(url, outOfRegion(url.pathname, base)),
     output: ({ url }: { url: URL }) => moved(url, insideRegion(url.pathname, base)),
   };
-  const made = createRouter({ routeTree, history, ...(rewrite && { rewrite }), defaultErrorComponent: ErrorPage });
+  const made = createRouter({
+    routeTree,
+    history,
+    ...(rewrite && { rewrite }),
+    context: { hold: new Hold() },
+    defaultErrorComponent: ErrorPage,
+    // For a page whose script is slower still than the hold.
+    defaultPendingComponent: PageLoading,
+    defaultPendingMs: SCRIPT_WAIT_MS,
+    defaultPendingMinMs: 0,
+    InnerWrap: FirstPage,
+  });
   startAtOneAddress(made, base);
   return made;
 }

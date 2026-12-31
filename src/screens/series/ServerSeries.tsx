@@ -1,7 +1,7 @@
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { Loading, NoSuchPage, PageFrame, useSignIn, useZone } from "../../parts";
+import { LoadingPage, NoSuchPage, useSignIn, useZone } from "../../parts";
 import { PATHS } from "../../paths";
 import { cardFinds } from "../../server/card";
 import { seriesAt } from "../../server/liveWeek";
@@ -25,13 +25,7 @@ export function ServerSeries({ id }: { id: string }) {
   const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
   const account = team?.teamName ?? null;
   const loading = place === undefined || (place !== null && (market === undefined || stats === undefined || week === undefined || figures === undefined || (signedIn && team === undefined)));
-  if (loading) {
-    return (
-      <PageFrame screen="series" active="hub" account={account}>
-        <Loading />
-      </PageFrame>
-    );
-  }
+  if (loading) return <LoadingPage page="series" account={account} />;
   const series = place && week && figures !== undefined && seriesAt(week, place.teams, place.startsAt);
   if (!series) return <NoSuchPage screen="series" active="hub" account={account} title={WORDS.noSuchSeries} go={{ to: PATHS.hub }} word={WORDS.hub} />;
   return <SeriesPage view={viewOf(series, { place, week, figures, mine: team?.week ?? null, onSale: market?.picks ?? [], zone, hasCard: cardFinds(stats ?? null) })} account={account} />;

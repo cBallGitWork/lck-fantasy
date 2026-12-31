@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Backdrop, bestOfWords, Crest, cx, DOT, GoLink, NONE, pointsOf, score as scoreText, TAG_WORD } from "../../parts";
+import { Backdrop, bestOfWords, Crest, cx, DOT, NONE, pointsOf, score as scoreText, TAG_WORD, WeekStatus } from "../../parts";
 import { managerWeekGo, SCREEN_NAME } from "../../paths";
 import type { FinalBug, LiveBug, WeekTotal } from "./types";
 import { gameOf, WORDS } from "./words";
@@ -62,27 +62,12 @@ export function BugFinal({ bug }: { bug: FinalBug }) {
  */
 function WeekFigures({ week }: { week: WeekTotal }) {
   const { highest } = week;
-  const top = <b className="num">{highest === null ? NONE : pointsOf(highest.points)}</b>;
   return (
     <div className="live__total">
       <Backdrop className="live__backdrop" />
-      <div className="live__status">
-        <p className="live__side">
-          <span>{WORDS.average}</span> <b className="num">{week.average ?? NONE}</b>
-        </p>
-        <p className="live__sum">
-          <span className="live__label caps-label">{WORDS.yourWeek}</span> <b className="num">{pointsOf(week.total)}</b> <FinalChip final={!week.notFinal} />
-        </p>
-        {highest === null || highest.by === null ? (
-          <p className="live__side">
-            <span>{WORDS.highest}</span> {top}
-          </p>
-        ) : (
-          <GoLink className="live__side" go={managerWeekGo(highest.by, week.week)}>
-            <span className="arrow-link live__go">{WORDS.highest} ›</span> {top}
-          </GoLink>
-        )}
-      </div>
+      <WeekStatus className="live__status" average={week.average ?? NONE} highest={highest === null ? NONE : pointsOf(highest.points)} {...(highest?.by && { go: managerWeekGo(highest.by, week.week) })}>
+        <span className="live__label caps-label">{WORDS.yourWeek}</span> <b className="num">{pointsOf(week.total)}</b> <FinalChip final={!week.notFinal} />
+      </WeekStatus>
     </div>
   );
 }

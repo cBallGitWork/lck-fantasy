@@ -101,9 +101,6 @@
 .profile__status {
   position: relative;
   z-index: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
   height: var(--m-profile-status);
   margin-top: var(--s-2);
 }
@@ -113,34 +110,13 @@
   width: calc(100% + var(--s-6) + var(--s-7));
   height: var(--m-profile-backdrop);
 }
-.profile__status-side {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
+.profile__status .week-status__side {
   font-size: var(--size-body);
-  font-weight: var(--w-bold);
-  white-space: nowrap;
 }
-.profile__status-side b {
-  font-size: var(--size-mark);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-}
-.profile__total {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.profile__status .week-status__total {
   gap: var(--s-2);
   padding: 0 var(--s-5);
-}
-.profile__total > b {
-  font-family: var(--font-display);
-  font-size: var(--size-total);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
+  border: 0;
 }
 /* Follow, under the week's figures and as wide as them; the key takes its type from here. */
 .profile__follow {
@@ -417,16 +393,16 @@
     width: calc(100% + var(--s-4) + var(--s-4));
     height: var(--m-profile-backdrop-phone);
   }
-  .profile__status-side {
+  .profile__status .week-status__side {
     align-self: stretch;
     gap: var(--s-1);
     font-size: var(--size-sub);
   }
-  .profile__total {
+  .profile__status .week-status__total {
     padding: 0 var(--s-3);
   }
   /* The total at the full width: as large as leaves Average and Highest their room. */
-  .profile__total > b {
+  .profile__status .week-status__total > b {
     font-size: min(var(--size-total), calc(100vw * var(--share-phone-total)));
   }
   .profile__follow {

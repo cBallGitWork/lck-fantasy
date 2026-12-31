@@ -22,6 +22,7 @@ import {
   Tag,
   VERSUS,
   weekBeside,
+  WeekStatus,
   type CheerKind,
   type MirrorStarter,
   type SeriesRow,
@@ -40,21 +41,13 @@ import { FACT_WORD, requestsWaiting, sentWord, seriesTitle, weekSoFar, WORDS } f
 export function WeekBlock({ week, now }: { week: HomeWeek; now: number }) {
   return (
     <Panel band title={weekBeside(week.week, now)} go={<ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>} className="home__block home__week">
-      <div className="home__status">
-        <p className="home__status-side">
-          <span>{WORDS.average}</span> <b className="num">{week.average ?? NONE}</b>
-        </p>
-        <p className="home__status-total">
-          <b className="num">{pointsOf(week.points)}</b>
-          <span className="home__status-tags">
-            {week.buff && <Tag chip>{week.buff}</Tag>}
-            <FinalTag final={week.final} chip />
-          </span>
-        </p>
-        <p className="home__status-side">
-          <span>{WORDS.highest}</span> <b className="num">{week.highest ?? NONE}</b>
-        </p>
-      </div>
+      <WeekStatus className="home__status" average={week.average ?? NONE} highest={week.highest ?? NONE}>
+        <b className="num">{pointsOf(week.points)}</b>
+        <span className="home__status-tags">
+          {week.buff && <Tag chip>{week.buff}</Tag>}
+          <FinalTag final={week.final} chip />
+        </span>
+      </WeekStatus>
     </Panel>
   );
 }

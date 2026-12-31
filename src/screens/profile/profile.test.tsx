@@ -186,7 +186,7 @@ test("the team's name is one heading with the region's badge and the flag, sized
 test("the week's keys and figures are in the head on Points alone; History and Transfers keep whose page it is, Follow and the tabs", () => {
   for (const tab of ["History", "Transfers"] as const) {
     const markup = html(page(tab));
-    for (const part of ["week-step", "profile__status", "profile__total", "Previous week", "Highest"]) expect(markup).not.toContain(part);
+    for (const part of ["week-step", "profile__status", "week-status__total", "Previous week", "Highest"]) expect(markup).not.toContain(part);
     expect(markup).toMatch(/<div class="profile__figures"><div class="profile__follow">/);
   }
   expect(html(page("Points"))).toContain("week-step week-step--quiet profile__week");

@@ -81,10 +81,10 @@ describe("the page", () => {
 
   test("who each player plays shows by day, the same in his row and in the list, a dash where his team has none", async () => {
     const out = await page();
-    expect(out).toMatch(/T1 Faker\w{3} \d+ v KT · \w{3} \d+ v HLE₩[\d.]+m\d+ pts/);
+    expect(out).toMatch(/T1 Faker\d\d\/\d\d v KT · \d\d\/\d\d v HLE₩[\d.]+m\d+ pts/);
     expect(out).toMatch(/DK Siwoo—₩[\d.]+m(\d+|—) pts/);
     const list = out.slice(out.indexOf("SortPoints"));
-    expect(list).toMatch(/NS Kingen ₩6\.5m — — \w{3} \d+ v BFX/);
+    expect(list).toMatch(/NS Kingen ₩6\.5m — — \d\d\/\d\d v BFX/);
     expect(list).toMatch(/DK ShowMaker ₩20\.0m — — —/);
   });
 

@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { REGION_KEY, type RegionKey } from "../../shared/region";
 import { savedOrRefused, tabStorage, useSignIn, useToast, type SaveOutcome, type TabStorage } from "../parts";
-import { continueSignIn, LogInSheet } from "../screens/pick-team-signed-out/SignUp";
+import { continueSignIn, LogInSheet, type OnContinue } from "../screens/pick-team-signed-out/SignUp";
 import type { Refusal } from "./week";
 
 /** The pages whose saves wait out a log-in. */
@@ -110,9 +110,14 @@ export function useLogInToSave<Kind extends string>(page: SavingPage, saves: Sav
     dropSave(tabStorage(), homeOf(page));
     setKept(false);
   };
+  const signInWith: OnContinue = async (provider, closed) => {
+    const line = await continueSignIn(provider, signIn, closed);
+    if (line) say(line);
+    return line;
+  };
   const logIn = (
     <>
-      {kept && <LogInSheet onContinue={(provider) => void continueSignIn(provider, signIn).then((line) => line && say(line))} onClose={close} />}
+      {kept && <LogInSheet onContinue={signInWith} onClose={close} />}
       {toast}
     </>
   );

@@ -476,7 +476,7 @@ describe("the shirt, where the old card had a portrait (What binds 2; the pictur
   test("shows his shirt on a tile of his team's colour, and no photo or credit even with one saved", () => {
     const card = { ...CARD_FROM_PICK_TEAM, photo: "/photos/faker.jpg" };
     const out = html(<FromPickTeam card={card} />);
-    expect(out).toMatch(/<div class="short-card__who short-card__who--full"><span class="shirt-tile shirt-tile--card[^"]*" style="background:[^"]+"><img class="shirt-tile__shirt"/);
+    expect(out).toMatch(/<div class="short-card__who short-card__who--full"><span class="shirt-tile shirt-tile--card[^"]*" style="background:[^"]+"><span class="shirt-tile__shirt"><svg.*<\/svg><img class="shirt-tile__picture"/);
     expect(out).not.toContain("/photos/faker.jpg");
     expect(out).not.toContain("Photo: LCK");
   });

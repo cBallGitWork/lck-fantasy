@@ -197,7 +197,7 @@ export { Difficulty, Opponents, RatedWeek, type OpponentSeries } from "./display
 export { OverallLine } from "./display/OverallLine";
 export { PlayerName } from "./display/PlayerName";
 export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/SeriesMirror";
-export { ShirtTile, takesPaleKeyline } from "./display/ShirtTile";
+export { SHIRT_CUT, ShirtTile, takesDarkLine } from "./display/ShirtTile";
 export { BenchStrip, SlotRow } from "./display/SlotRow";
 export { StarterSlot, type SlotSeries, type SlotState } from "./display/StarterSlot";
 export { EmptySlot } from "./display/EmptySlot";

@@ -115,7 +115,7 @@ const lck: League = {
     litInk: "#FFFFFF",
     /** A game's small square on that chip (Series on a phone). */
     litSquare: "rgba(0, 0, 0, 0.35)",
-    /** The line round a shirt on its team's colour. */
+    /** The hair of dark round a shirt, inside its white line, and the whole line on a near-white tile. */
     keyline: "#1B1730",
     /** The frame round a tapped slot and those it can swap with, the swap mark's square, and the words on it. */
     frame: "#F4F5FC",

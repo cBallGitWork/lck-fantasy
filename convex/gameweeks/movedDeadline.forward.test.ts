@@ -24,6 +24,13 @@ const THURSDAY = FIRST + MS_PER_DAY;
 const team = (matchId: string, startsAt: number, teams: string[]) => ({ ...series(matchId, startsAt), teams });
 const week3 = [team("o", WEEK_3_OPENER, ["NS", "BFX"]), team("s", SUNDAY, ["KRX", "BRO"])];
 
+/** Week 3, final in data/lck, still to come. */
+const reopenWeek3 = (t: Test) =>
+  t.run(async (ctx) => {
+    const week = (await ctx.db.query("gameweeks").collect()).find((one) => one.number === 3)!;
+    await ctx.db.patch(week._id, { state: "toCome" });
+  });
+
 describe("week 4's opening night, HLE v KT at 17:00 and T1 v BRO at 19:30, moved in one read", () => {
   const night = (hleKt: number, t1Bro: number) => [team("a", hleKt, ["HLE", "KT"]), team("b", t1Bro, ["T1", "BRO"]), team("c", THURSDAY, ["GEN", "DNS"])];
 
@@ -87,10 +94,7 @@ describe("a series brought forward past a whole week, into the free days before 
     const monday11 = Date.UTC(2027, 0, 11, 8);
     vi.setSystemTime(monday11 - MS_PER_DAY);
     const t = await unlisted();
-    await t.run(async (ctx) => {
-      const week = (await ctx.db.query("gameweeks").collect()).find((one) => one.number === 3)!;
-      await ctx.db.patch(week._id, { state: "toCome" });
-    });
+    await reopenWeek3(t);
     const week2Sunday = team("w", Date.UTC(2027, 0, 10, 10), ["GEN", "DNS"]);
     await list(t, week2Sunday, ...week3, team("a", FIRST, ["T1", "KT"]));
     await list(t, week2Sunday, ...week3, team("a", monday11, ["T1", "KT"]));
@@ -121,12 +125,7 @@ describe("week 4's opener, DK v NS, brought forward from 17:00 to 16:00 and read
   /** Weeks 3 and 4 listed a day before week 4's deadline, then the move read at 16:12; week 3 still open when `open`. */
   async function readLate(open: boolean) {
     const t = await unlisted();
-    if (open) {
-      await t.run(async (ctx) => {
-        const week = (await ctx.db.query("gameweeks").collect()).find((one) => one.number === 3)!;
-        await ctx.db.patch(week._id, { state: "toCome" });
-      });
-    }
+    if (open) await reopenWeek3(t);
     await list(t, ...week3, ...opener(FIRST));
     vi.setSystemTime(READ);
     await list(t, ...week3, ...opener(FIRST - MS_PER_HOUR));

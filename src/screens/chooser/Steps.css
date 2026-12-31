@@ -73,10 +73,11 @@
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
+/* Greyed with no square, as a dropped game is on every page (plate.md, Rules 29). */
 .chooser__game--dropped {
-  border: var(--m-rule) solid var(--rule);
   background: none;
-  color: var(--off-ink);
+  color: var(--off-on-bar);
+  font-weight: var(--w-dropped);
 }
 .chooser__sum {
   display: flex;

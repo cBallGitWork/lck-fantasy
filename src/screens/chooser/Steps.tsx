@@ -27,7 +27,7 @@ function Step({ n, name, said, children }: { n: number; name: string; said: stri
   );
 }
 
-/** The Captain's week, game by game: the ones that count, the one dropped struck out, then his total. */
+/** The Captain's week, game by game: the ones that count, the one dropped greyed, then his total. */
 function CaptainWeek() {
   const { team, name, series, by, points } = EXAMPLE.captain;
   return (
@@ -42,10 +42,10 @@ function CaptainWeek() {
                 {pointsOf(game)}{" "}
               </b>
             ) : (
-              <s key={i} className="chooser__game chooser__game--dropped num">
+              <span key={i} className="chooser__game chooser__game--dropped num">
                 {pointsOf(game)}
                 <span className="unseen"> {WORDS.dropped} </span>
-              </s>
+              </span>
             ),
           )}
         </span>

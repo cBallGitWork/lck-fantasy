@@ -29,8 +29,8 @@ export function PlayerName({
   className?: string;
   /** What stands between the bar and the code: his team's crest in a league's table. */
   mark?: ReactNode;
-  /** Its holder's own classes on the bar, the code and the name, where a row sets their sizes. */
-  classes?: { bar?: string; team?: string; name?: string };
+  /** Its holder's own classes on the bar, the code, the name and the cake, where a row sets their sizes or places. */
+  classes?: { bar?: string; team?: string; name?: string; cake?: string };
   phoneSmall?: boolean;
 }) {
   return (
@@ -38,7 +38,7 @@ export function PlayerName({
       <TeamBar team={team} wide className={classes?.bar} />
       {mark}
       <span className={cx("player-name__team", classes?.team)}>{team}</span> <span className={cx("player-name__name", classes?.name)}>{name}</span>
-      <Cake id={id} name={name} />
+      <Cake id={id} name={name} className={classes?.cake} />
     </span>
   );
 }

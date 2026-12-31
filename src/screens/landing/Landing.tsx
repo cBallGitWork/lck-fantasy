@@ -180,10 +180,10 @@ function Points() {
                   {words}
                 </span>
               ) : (
-                <s key={i} className="landing__game landing__game--dropped">
+                <span key={i} className="landing__game landing__game--dropped">
                   {words}
                   <span className="unseen"> {WORDS.dropped}</span>
-                </s>
+                </span>
               );
             })}
           </span>

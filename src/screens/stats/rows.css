@@ -54,18 +54,19 @@
     grid-area: role;
     padding: 0;
   }
+  .stats__icon {
+    width: var(--m-role-icon-small);
+    height: var(--m-role-icon-small);
+  }
   .stats__table td.stats__who {
     display: block;
     grid-area: who;
     align-self: end;
     min-width: 0;
   }
-  /* No crest in a phone's row. */
-  .stats__crest {
+  /* No shirt in a phone's row, as in the player list. */
+  .stats__shirt {
     display: none;
-  }
-  .stats__team-bar {
-    font-size: var(--m-role-icon-small);
   }
   .stats__name {
     z-index: 1;

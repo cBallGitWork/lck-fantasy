@@ -161,131 +161,6 @@
   white-space: nowrap;
 }
 
-/* The week's series by day (What binds 3 and 9). One grid for every row, so the columns line up: the day, your
-   starters, record, code, crest, time, crest, code, record, your starters, the arrow. A row is one height and
-   never stretches. */
-.lck-hub__row {
-  display: grid;
-  grid-template-columns:
-    minmax(var(--s-7), var(--m-schedule-day)) minmax(0, 1fr) var(--m-schedule-record) var(--m-schedule-code) var(--m-schedule-crest) var(--m-schedule-time)
-    var(--m-schedule-crest) var(--m-schedule-code) var(--m-schedule-record) minmax(0, 1fr) minmax(var(--s-5), var(--m-schedule-day));
-  align-items: center;
-  column-gap: var(--s-2);
-}
-/* `W–L`, once over each side's records. */
-.lck-hub__heads {
-  height: var(--s-5);
-  color: var(--off-ink);
-  font-size: var(--size-small);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.lck-hub__heads-home {
-  grid-column: 3;
-  text-align: right;
-}
-.lck-hub__heads-away {
-  grid-column: 9;
-}
-.lck-hub__day {
-  position: relative;
-  border-top: var(--m-rule) solid var(--rule);
-}
-/* A day heads its series: its day over its date, at the left of its first row. */
-.lck-hub__day-head {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--s-2);
-  height: var(--m-schedule-row);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-  pointer-events: none;
-}
-.lck-hub__day-name {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
-}
-.lck-hub__day-date {
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-}
-.lck-hub__series {
-  height: var(--m-schedule-row);
-}
-.lck-hub__series:hover {
-  background: var(--bar);
-}
-.lck-hub__code {
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-  white-space: nowrap;
-}
-.lck-hub__code--home {
-  text-align: right;
-}
-.lck-hub__loser {
-  font-weight: var(--w-regular);
-}
-.lck-hub__record {
-  color: var(--off-ink);
-  font-size: var(--size-sub);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.lck-hub__record--home {
-  text-align: right;
-}
-/* The time, or the score: lit on a series that holds one of your starters (What binds 8). */
-.lck-hub__time {
-  display: grid;
-  place-items: center;
-  height: calc(var(--m-schedule-crest) - var(--s-1));
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.lck-hub__time--lit {
-  background: var(--lit);
-  color: var(--lit-ink);
-}
-.lck-hub__go {
-  justify-self: end;
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-}
-/* Your starters: each role's icon nearest his team, his marks on its outer side. */
-.lck-hub__starters {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-.lck-hub__starters--home {
-  justify-content: flex-end;
-}
-.lck-hub__starter {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--s-1);
-}
-.lck-hub__starters--home .lck-hub__starter {
-  flex-direction: row-reverse;
-}
-.lck-hub__starter .lck-hub__starter-icon {
-  width: var(--m-schedule-role);
-  height: var(--m-schedule-role);
-}
-
 /* Standings: one table per group. */
 .lck-hub__groups {
   display: grid;
@@ -309,28 +184,40 @@
 }
 /* A team's crest beside its code or roster name (spec/13, Shirts and crests). */
 .lck-hub__team {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--s-2);
 }
 .lck-hub__title.lck-hub__team {
   display: flex;
 }
+/* Its heads on the strip, its rows as every table's. */
+.lck-hub__standings.lck-hub__standings th {
+  height: var(--m-strip);
+  padding-block: 0;
+  background: var(--strip);
+  border-bottom: 0;
+  color: var(--ink);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.lck-hub__standings.lck-hub__standings td {
+  height: var(--m-stats-row);
+  border-bottom-color: var(--rule);
+}
 .lck-hub__standings .lck-hub__code {
+  font-weight: var(--w-heavy);
   font-size: var(--size-lead);
 }
 .lck-hub__rank {
   color: var(--quiet);
 }
+/* Each square gives way on the narrowest phone, so a code is never squeezed. */
 .lck-hub__form {
-  display: inline-block;
-  width: var(--s-4);
-  text-align: center;
-  font-weight: var(--w-semi);
-}
-.lck-hub__form--lost {
-  color: var(--quiet);
-  font-weight: var(--w-regular);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, var(--m-result-small)));
+  justify-content: end;
+  gap: calc(var(--s-1) / 2);
 }
 
 /* Teams: the LCK roster beside its academy roster. */
@@ -339,28 +226,17 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--s-5);
 }
-.lck-hub__roster td {
-  height: var(--m-row);
-  padding: 0 var(--s-3);
-  border-top: var(--m-rule) solid var(--rule);
+.lck-hub__roster-head.lck-hub__roster-head {
+  flex-wrap: nowrap;
+  gap: var(--s-3);
+  padding-inline: var(--s-4);
 }
-.lck-hub__roster-coach td {
-  border-top-color: var(--ink);
+/* Two stand side by side, so a phone's keep to the page's sides. */
+.lck-hub__two .lck-hub__roster-head.lck-hub__roster-head {
+  margin-inline: 0;
 }
-.lck-hub__role {
-  width: var(--m-col-role);
-}
-.lck-hub__role-icon {
-  width: var(--m-schedule-role);
-  height: var(--m-schedule-role);
-  vertical-align: middle;
-  margin-right: var(--s-2);
-}
-.lck-hub__person b {
-  font-weight: var(--w-bold);
-}
-.lck-hub__roster-unpriced .lck-hub__price {
-  color: var(--quiet);
+.lck-hub__roster-head > small {
+  white-space: nowrap;
 }
 
 /* News (What binds 7): its head level with the tabs' row; each headline a ruled row, its picture at the left. */
@@ -430,9 +306,6 @@
   .lck-hub {
     margin-top: calc(var(--s-2) * -1);
   }
-  .lck-hub__row {
-    column-gap: var(--s-1);
-  }
   /* The head: the name and the competition, then the deadline and the countdown across the width (What binds 13). */
   .lck-hub__head {
     flex-direction: column;
@@ -471,10 +344,6 @@
 
 /* The phone (What binds 12 to 17). */
 @media (max-width: 600px) {
-  .lck-hub {
-    /* The crest's box is the Crest part's, at this measure: smaller here. */
-    --m-schedule-crest: var(--m-schedule-crest-phone);
-  }
   /* The head: the name and the competition on one line. */
   .lck-hub__competition {
     font-size: var(--size-body);
@@ -534,11 +403,7 @@
     width: calc(var(--s-6) + var(--s-1));
   }
   .lck-hub__standings col:last-child {
-    width: calc(var(--s-3) * 5 + var(--s-3));
-  }
-  .lck-hub__form {
-    width: var(--s-3);
-    font-size: var(--size-small);
+    width: min(calc(var(--m-result-small) * 5 + var(--s-3) + var(--s-1)), calc(100vw - var(--s-4) * 3 - var(--s-5) * 2 - var(--s-6) - var(--s-1) * 4 - var(--m-schedule-team-phone)));
   }
   .lck-hub__title {
     min-height: var(--s-8);
@@ -547,85 +412,11 @@
   .lck-hub__title .lck-hub__note {
     font-size: var(--size-sub);
   }
-  /* A day is a strip, its day at the left and its date at the right; then its series, ruled: record, code, crest,
-     time, crest, code, record and the arrow. Wide enough for two four-letter codes. The columns are the whole
-     list's, each row and day taking them from it, so they line up; in a window too narrow for them a column gives
-     up its spare room, down to its words, before the page would scroll sideways; the arrow's keeps the arrow's width. */
-  .lck-hub__days {
-    display: grid;
-    grid-template-columns:
-      minmax(0, 1fr) minmax(min-content, var(--m-schedule-record-phone)) minmax(min-content, var(--m-schedule-code-phone)) var(--m-schedule-crest)
-      minmax(min-content, var(--m-schedule-time-phone)) var(--m-schedule-crest) minmax(min-content, var(--m-schedule-code-phone))
-      minmax(min-content, var(--m-schedule-record-phone)) minmax(min-content, 1fr);
-    column-gap: var(--s-1);
-  }
-  .lck-hub__day,
-  .lck-hub__row {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-  .lck-hub__day {
-    display: grid;
-  }
-  .lck-hub__day-head {
-    grid-column: 1 / -1;
-  }
-  .lck-hub__heads-home {
-    grid-column: 2;
-  }
-  .lck-hub__heads-away {
-    grid-column: 8;
-  }
-  .lck-hub__day {
-    border-top: 0;
-  }
-  .lck-hub__day-head {
-    position: static;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    height: var(--m-schedule-day-bar);
-    padding: 0 var(--s-3);
-    background: var(--strip);
-  }
-  .lck-hub__series {
-    position: relative;
-    height: var(--m-schedule-row-phone);
-  }
-  .lck-hub__series + .lck-hub__series {
-    border-top: var(--m-rule) solid var(--rule);
-  }
-  .lck-hub__when {
-    display: none;
-  }
-  .lck-hub__code,
-  .lck-hub__time {
-    font-size: var(--size-body);
-  }
-  .lck-hub__time {
-    height: var(--m-schedule-crest);
-  }
-  /* Yours is the lit time alone: the marks are unseen, yet still read out. */
-  .lck-hub__starters--away,
-  .lck-hub__starters--home .lck-hub__starter {
-    position: absolute;
-    width: var(--m-rule);
-    height: var(--m-rule);
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .lck-hub__two {
     grid-template-columns: minmax(0, 1fr);
   }
   .lck-hub__two > * {
     overflow-x: auto;
-  }
-  /* A name is a thumb's target. */
-  .lck-hub__person {
-    display: inline-flex;
-    align-items: center;
-    min-width: var(--m-target-phone);
-    min-height: var(--m-target-phone);
   }
   /* The news comes after the list. */
   .lck-hub__news-head {

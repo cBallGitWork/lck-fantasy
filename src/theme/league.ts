@@ -29,7 +29,6 @@ type LeagueColour =
   | "star"
   | "lit"
   | "litInk"
-  | "litSquare"
   | "keyline"
   | "frame"
   | "frameInk"
@@ -49,6 +48,8 @@ export type League = {
   weight: {
     /** An off key's words. */
     off: number;
+    /** A dropped game's figures and words, and points that don't count. */
+    dropped: number;
   };
   font: {
     /** Everything but the display face's jobs. Its figures are tabular (base.css). */
@@ -110,11 +111,9 @@ const lck: League = {
     down: "#FF5C61",
     /** Star's star. */
     star: "#FFD24A",
-    /** Yours inside a line: the lit chip, the lit time of a series you have players in; its words. */
+    /** The lit time of a series you have players in, and your own points on Series; its words. */
     lit: "#5145C8",
     litInk: "#FFFFFF",
-    /** A game's small square on that chip (Series on a phone). */
-    litSquare: "rgba(0, 0, 0, 0.35)",
     /** The line round a shirt on its team's colour. */
     keyline: "#1B1730",
     /** The frame round a tapped slot and those it can swap with, the swap mark's square, and the words on it. */
@@ -139,7 +138,7 @@ const lck: League = {
     /** The strip a group inside a section stands on. */
     strip: "rgba(222, 225, 243, 0.14)",
   },
-  weight: { off: 600 },
+  weight: { off: 600, dropped: 500 },
   font,
 };
 
@@ -179,7 +178,6 @@ const lec: League = {
     star: "#8A5F00",
     lit: "#0B1238",
     litInk: "#FFFFFF",
-    litSquare: "rgba(255, 255, 255, 0.22)",
     keyline: "#0B1238",
     /** White here, with the keyline round it, so it shows on the light ground. */
     frame: "#FFFFFF",
@@ -199,8 +197,8 @@ const lec: League = {
     /** The pictures draw 17%, where the navy on it reads at 4.1:1 at the ground's blue end; at 11% it is 4.6:1 (plate.md, Accessibility). */
     strip: "rgba(11, 18, 56, 0.11)",
   },
-  /** Off words can't go paler on this ground and keep 4.5:1, so they are quiet by their weight (approved/front-door/, What binds 19). */
-  weight: { off: 400 },
+  /** Off words can't go paler on this ground and keep 4.5:1, so they are quiet by their weight (approved/front-door/, What binds 19), and so is a dropped game. */
+  weight: { off: 400, dropped: 400 },
   font,
 };
 

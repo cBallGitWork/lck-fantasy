@@ -119,7 +119,7 @@ const HLE_DK_NEXT: NextSeries = {
   away: roster("DK", recordOf("DK")),
 };
 
-/** Each state the picture folder draws: `1440.png`, `1440-21.png`, `1440-live.png`, `1440-next.png`. */
+/** Each state the picture folder draws: `1440.png`, `1440-three.png`, `1440-live.png`, `1440-next.png`. */
 export const SERIES_VIEWS = {
   final: { state: "final", series: T1_DK_FINAL },
   final21: { state: "final", series: GEN_HLE_FINAL },

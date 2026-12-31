@@ -336,3 +336,21 @@ test("an off key's words are quieter by weight in the LEC, where off ink is near
   expect([off("LCK"), off("LEC")]).toEqual(["600", "400"]);
   expect(rule(".key-off:disabled")).toContain("font-weight: var(--w-off);");
 });
+
+test("a dropped game looks one way everywhere: quiet ink, a lighter weight, no square behind it, never struck through (plate.md, Rules 29; Craig, 31 Dec 2026)", () => {
+  const weight = (name: string) => Number(themeVars(tokensOf(leagueOf(name))).find(([token]) => token === "--w-dropped")?.[1]);
+  // The LEC's quiet ink is its full navy, so its weight says it: well under a counted figure's.
+  expect([weight("LCK"), weight("LEC")]).toEqual([500, 400]);
+  const dropped = OUTSIDE_THEME.filter((path) => path.endsWith(".css")).flatMap((path) =>
+    [...code(path).matchAll(/([^{}]+)\{([^{}]*font-weight: var\(--w-dropped\);[^{}]*)\}/g)].map(([, , body]) => ({ file: relative(SRC, path), body: body! })),
+  );
+  expect(new Set(dropped.map(({ file }) => file))).toEqual(
+    new Set(["parts/card/CardWeek.css", "screens/chooser/Steps.css", "screens/landing/landing.css", "screens/points/PointsCard.css", "screens/points/PointsSeries.css", "screens/points/points.css", "screens/series/stats.css"].map((file) => file.split("/").join(sep))),
+  );
+  for (const { file, body } of dropped) {
+    expect(body, file).toMatch(/color: var\(--off-(?:on-bar|ink)\);/);
+    expect(body, file).not.toMatch(/background: (?!none)/);
+  }
+  // A strike is only for a value replaced (the playoffs pop-up's old budget), never a game.
+  for (const path of OUTSIDE_THEME) expect(code(path), relative(SRC, path)).not.toMatch(/line-through|<s\b[^>]*drop/);
+});

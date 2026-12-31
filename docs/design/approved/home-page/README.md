@@ -49,6 +49,7 @@ What a visitor sees at bare flol.gg, on a site that opens both regions: what Flo
 
 - The Rift's tiles are the landing page's and Points', a code over a name on a desk and a shirt with no colour on a phone, not the picture's.
 - Gaps, letter sizes and the backdrops' squares are the theme's own, a few pixels off the picture's.
+- The dropped game is greyed with no square and not struck through, as on every page (plate.md, Rules 29).
 - MKOI's crest stands on the pale disc it has on this ground everywhere (plate.md, Rules 5).
 
 ## Placeholders

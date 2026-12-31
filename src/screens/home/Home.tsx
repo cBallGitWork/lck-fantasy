@@ -3,7 +3,7 @@ import { AllManagers, Following, Leagues, WeekBlock, WeekSeries, type Cheering }
 import { HomeHead, NextDeadlines, TeamKeys, type DeadlineKeys } from "./head";
 import "./home.css";
 import { LineupPanel } from "./Idle";
-import { StreamPanel } from "./Live";
+import { StreamPanel } from "./StreamPanel";
 import type { HomeData } from "./types";
 import { splitDeadlines, WORDS } from "./words";
 

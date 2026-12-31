@@ -1,0 +1,44 @@
+/* The deadline at the right of a page's head (Pick Team, Transfers, Stats, Schedule, the front door): the word over its day
+   and time, then the countdown, its units small. Its page places it and sizes it for a phone. */
+.deadline-due {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5);
+  white-space: nowrap;
+}
+.deadline-due__when {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.deadline-due__when b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.deadline-due__count {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+.deadline-due__count small {
+  margin: 0 var(--s-2) 0 var(--s-1);
+  font-size: var(--size-head);
+}
+/* Twice named, so no page's own margin on the units puts room after the last. */
+.deadline-due__count.deadline-due__count > :last-child small {
+  margin-right: 0;
+}
+/* No time to give (between the splits with no dates out): the line alone, in the display face at the right. */
+.deadline-due__when .deadline-due__over {
+  font-family: var(--font-display);
+  font-size: var(--size-mark);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-head);
+}
+.deadline-due__when:has(.deadline-due__over) {
+  margin-left: auto;
+}

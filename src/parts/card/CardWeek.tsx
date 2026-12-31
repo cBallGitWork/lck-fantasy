@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
-import { Crest } from "../display/Crest";
 import { ResultSquare, SeriesOutcome } from "../display/ResultSquare";
 import { Time } from "../display/Time";
+import { Versus } from "../display/Versus";
 import { SectionHead } from "../frame/SectionHead";
 import { gameNo, NONE, pointsOf, type Score } from "../text/figures";
 import { cx } from "../util/cx";
-import { HEADS, VERSUS, weekName } from "../words";
+import { HEADS, weekName } from "../words";
 import "./CardWeek.css";
 
 /** A series in the week: one started has its score, his team's first; one still to come its time, yours. */
@@ -38,9 +38,7 @@ export function CardWeekSeries({ s, points, children }: { s: WeekSeriesFacts; po
       <h3>
         <GoLink go={seriesGo(s.id)} className="strip card-week__head">
           <span className="card-week__day">{s.day}</span>
-          <span className="full-card__versus card-week__versus">
-            {VERSUS} <Crest team={s.opponent} size="crestCell" /> <b className="hover-line">{s.opponent}</b>
-          </span>
+          <Versus team={s.opponent} className="card-week__versus" />
           <span className="card-week__result num">{s.state === "upcoming" ? <Time local={s.local} /> : <SeriesOutcome s={s.score} live={s.state === "live"} />}</span>
           <b className="card-week__series-points num">{points === undefined ? NONE : pointsOf(points)}</b>
         </GoLink>

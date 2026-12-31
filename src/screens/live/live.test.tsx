@@ -123,7 +123,7 @@ describe("a series live", () => {
   });
 
   test("the whole Highest cell opens the week's top manager's team that week, as FPL's (Craig, 8 Dec 2026)", () => {
-    expect(page).toMatch(new RegExp(`class="live__side" href="/manager/${LIVE_NOW.panel.week.highest?.by}\\?week=3"[^>]*><span class="arrow-link live__go">Highest ›`));
+    expect(page).toMatch(new RegExp(`class="week-status__side live__status-side" href="/manager/${LIVE_NOW.panel.week.highest?.by}\\?week=3"[^>]*><span class="arrow-link arrow-link--word">Highest ›`));
     const noPage = { ...LIVE_NOW.panel, week: { ...LIVE_NOW.panel.week, highest: { points: 110, by: null } } };
     expect(html(<LiveNow {...LIVE_NOW} panel={noPage} picker={picker} />)).not.toContain("/manager/");
   });

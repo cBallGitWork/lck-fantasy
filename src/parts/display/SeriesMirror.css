@@ -20,13 +20,6 @@
   column-gap: var(--s-1);
   min-height: var(--m-mirror-row);
 }
-.series-mirror__day-strip {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 /* The series itself, the row's link: code, crest, time, crest, code. */
 .series-mirror__go {
   display: grid;

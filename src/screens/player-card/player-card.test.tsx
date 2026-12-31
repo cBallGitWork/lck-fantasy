@@ -89,7 +89,7 @@ describe("History, opened from Pick Team", () => {
 
   test("puts his rank and group beside the season's points, the points bare (What binds 3)", () => {
     expect(html(<FromPickTeam />)).toMatch(
-      /full-card__label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total num">55<\/b>/,
+      /full-card__label caps-label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total num">55<\/b>/,
     );
   });
 
@@ -250,7 +250,7 @@ describe("the series strip (What binds 6)", () => {
   test("is two halves under their heads, a cell three lines with the other side's crest", () => {
     expect(markup).toContain('<div class="series-strip">');
     expect(markup.match(/series-strip__head/g)).toHaveLength(2);
-    expect(markup).toMatch(/series-strip__day">W2 · Fri<\/span><span class="series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><span class="result-square result-square--won">W<\/span> <b class="num">11<\/b> pts<\/span>/);
+    expect(markup).toMatch(/series-strip__day">W2 · Fri<\/span><span class="versus series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><span class="result-square result-square--won">W<\/span> <b class="num">11<\/b> pts<\/span>/);
   });
 
   test("writes a series' length out, the next series leading and the two after it quiet", () => {

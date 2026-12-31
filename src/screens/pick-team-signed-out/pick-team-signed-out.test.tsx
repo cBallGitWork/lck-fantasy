@@ -137,7 +137,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     // With no countdown to show, as once the season's last deadline has passed, the day and time stand alone.
     const late = html(<FrontDoor {...props} deadline={{ local: "Wed 7:45am" }} />);
     expect(late).toContain("Wed 7:45am");
-    expect(late).not.toContain("pick-team-signed-out__count");
+    expect(late).not.toContain("deadline-due__count");
   });
 
   test("an empty row is one key: its role, + on the dashed place; the Flex and the bench take Any role (What binds 8)", () => {

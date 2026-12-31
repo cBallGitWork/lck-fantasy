@@ -75,7 +75,7 @@ describe("the week's series, mirrored", () => {
 
   test("a day is named once, on a strip over its rows, which sit together", () => {
     const days = out.split('<div class="series-mirror__day">').slice(1);
-    expect(days.map((day) => day.match(/^<div class="strip series-mirror__day-strip">([^<]*)</)?.[1])).toEqual(["Wed", "Thu", "Sat", "Sun"]);
+    expect(days.map((day) => day.match(/^<div class="strip series-mirror__day-strip caps-label">([^<]*)</)?.[1])).toEqual(["Wed", "Thu", "Sat", "Sun"]);
     expect(days.map((day) => day.split('<div class="series-mirror__row">').length - 1)).toEqual([2, 1, 1, 1]);
   });
 
@@ -138,7 +138,7 @@ describe("the Overall line", () => {
     expect(text(ranked)).toBe("Overall Emerald I 48,211 6,904");
     expectInOrder(html(ranked), [
       '<svg class="tier-crest tier-ink--emerald" style="width:var(--m-tier-crest-home)"',
-      '<span class="overall-line__label">Overall</span>',
+      '<span class="overall-line__label caps-label">Overall</span>',
       "Emerald I",
       '<span class="overall-line__rank">48,211</span>',
       '<span class="rank-up" role="img" aria-label="up 6,904">6,904</span>',

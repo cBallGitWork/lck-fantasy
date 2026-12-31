@@ -2,7 +2,7 @@ import { useId, useState, type ChangeEvent, type ReactNode } from "react";
 import {
   Backdrop,
   type Column,
-  CountdownFigures,
+  DeadlineDue,
   cx,
   type DeadlineAt,
   Empty,
@@ -23,7 +23,6 @@ import {
   Table,
   TabPanel,
   Tabs,
-  Time,
   useDeadline,
   ViewToggle,
   Yours,
@@ -141,16 +140,9 @@ export const toggled = (open: string | null, id: string) => (open === id ? null 
 function Due({ due }: { due: StatsDeadline }) {
   const { local, countdown } = useDeadline(due.deadline, due.next, due.now);
   return (
-    <div className="stats__scene">
+    <DeadlineDue className="stats__scene" local={local} countdown={countdown}>
       <Backdrop className="stats__backdrop" />
-      <p className="stats__due">
-        <span className="stats__label">{WORDS.deadline}</span>{" "}
-        <b>
-          <Time local={local} sans />
-        </b>
-      </p>
-      <CountdownFigures words={countdown} className="stats__count" />
-    </div>
+    </DeadlineDue>
   );
 }
 
@@ -202,7 +194,7 @@ function Key({
 }) {
   return (
     <label className={cx("stats__key", phone && "stats__key--phone")}>
-      <span className="stats__label">{label}</span>
+      <span className="stats__label caps-label">{label}</span>
       <select className="stats__key-input" value={value} onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>

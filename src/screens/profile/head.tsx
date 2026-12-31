@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BuffIcon, Crest, FinalTag, Flag, GoLink, GoWord, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, weekOfSeason, WeekStep } from "../../parts";
+import { Backdrop, BuffIcon, Crest, FinalTag, Flag, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, weekOfSeason, WeekStatus, WeekStep } from "../../parts";
 import { managerWeekGo } from "../../paths";
 import { buffEffect } from "./buffs";
 import type { FollowState, PointsWeek, ProfileManager } from "./fixtures";
@@ -98,27 +98,15 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
           )}
         </div>
       </WeekStep>
-      <div className="profile__status">
-        <Backdrop className="profile__backdrop" />
-        <p className="profile__status-side">
-          {week.average !== undefined && (
-            <>
-              <span>{WORDS.average}</span> <b className="num">{week.average}</b>
-            </>
-          )}
-        </p>
-        <p className="profile__total">
-          <b className="num">{pointsOrNone(week.points)}</b>
-          <FinalTag final={week.final} chip />
-        </p>
-        {week.highest !== undefined && week.highestBy ? (
-          <GoLink className="profile__status-side" go={managerWeekGo(week.highestBy, week.week)}>
-            <GoWord>{WORDS.highest}</GoWord> <b className="num">{week.highest}</b>
-          </GoLink>
-        ) : (
-          <p className="profile__status-side" />
-        )}
-      </div>
+      <WeekStatus
+        className="profile__status"
+        average={week.average}
+        {...(week.highest !== undefined && week.highestBy && { highest: week.highest, go: managerWeekGo(week.highestBy, week.week) })}
+        backdrop={<Backdrop className="profile__backdrop" />}
+      >
+        <b className="num">{pointsOrNone(week.points)}</b>
+        <FinalTag final={week.final} chip />
+      </WeekStatus>
     </>
   );
 }

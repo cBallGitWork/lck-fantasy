@@ -148,18 +148,18 @@ function More({ home, away, games, coach }: { home: readonly Line[]; away: reado
       {!coach && (
         <div className="series__ml series__ml--head" aria-hidden="true">
           <span className="series__ml-side series__ml-side--home">
-            <span className="series__label series__kda">{WORDS.kda}</span>
+            <span className="series__label series__kda caps-label">{WORDS.kda}</span>
           </span>
           <span />
           <span className="series__ml-side series__ml-side--away">
-            <span className="series__label series__kda">{WORDS.kda}</span>
+            <span className="series__label series__kda caps-label">{WORDS.kda}</span>
           </span>
         </div>
       )}
       {Array.from({ length: games }, (_, i) => (
         <div key={i} className="series__ml">
           <MoreSide end="home" cell={cellAt(home, i)} />
-          <span className="series__label">{gameNo(i + 1)}</span>
+          <span className="series__label caps-label">{gameNo(i + 1)}</span>
           <MoreSide end="away" cell={cellAt(away, i)} />
         </div>
       ))}
@@ -230,13 +230,13 @@ function HeadHalf({ games, end, cols }: { games: Game[]; end: End; cols: Cols })
       {cols.eo && (
         <Col>
           <EoHead />
-          {cols.root && <span className="series__label">{WORDS.rootFor}</span>}
+          {cols.root && <span className="series__label caps-label">{WORDS.rootFor}</span>}
         </Col>
       )}
       <Columns games={games.length}>
         {games.map((game, i) => (
           <div key={i} className="series__gc">
-            <span className="series__label">{name(i + 1)}</span>
+            <span className="series__label caps-label">{name(i + 1)}</span>
             {"clock" in game && <LiveTag />}
           </div>
         ))}
@@ -248,7 +248,7 @@ function HeadHalf({ games, end, cols }: { games: Game[]; end: End; cols: Cols })
 /** The head over a side's totals. */
 const HeadTotal = ({ end }: { end: End }) => (
   <div className={cx("series__tt", `series__tt--${end}`)}>
-    <span className="series__label">{WORDS.best}</span>
+    <span className="series__label caps-label">{WORDS.best}</span>
   </div>
 );
 

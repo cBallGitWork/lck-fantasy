@@ -6,8 +6,6 @@ import { SCREEN_NAME } from "../../paths";
 export const WORDS = {
   title: SCREEN_NAME.stats,
   priceChanges: SCREEN_NAME.priceChanges,
-  /** The head's label over the next deadline's day and time. */
-  deadline: "Deadline",
   /** The tabs' name, for a reader. */
   tabsLabel: "Players, coaches or captains",
   /** The Captains tab (spec/08): each tier's most picked Captain and most played buff. */

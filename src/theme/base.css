@@ -171,6 +171,15 @@ thead th {
   color: var(--quiet);
   font-size: var(--size-small);
 }
+/* A small-capitals label (plate.md, Type): `Deadline` over its time, a strip's day. One line, never wrapped. A part
+   or a screen adds a class of its own only where its label steps down. */
+.caps-label {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 /* A link's or key's hover: a 1px underline, 4px below (plate, Hover). Put on words inside a link or
    key, it draws when the link or key is hovered. */
 .hover-line:hover,

@@ -68,7 +68,7 @@ describe("a series live (home.html)", () => {
   });
 
   test("names each day once, on a strip over its series, in the mirrored list", () => {
-    const days = [...LIVE.matchAll(/<div class="strip series-mirror__day-strip">([^<]*)<\/div>/g)].map((m) => m[1]);
+    const days = [...LIVE.matchAll(/<div class="strip series-mirror__day-strip caps-label">([^<]*)<\/div>/g)].map((m) => m[1]);
     expect(days).toEqual(["Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
 

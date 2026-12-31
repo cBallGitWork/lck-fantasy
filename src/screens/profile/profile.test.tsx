@@ -140,7 +140,7 @@ describe("Points", () => {
   test("a cheer or jeer is a plain row: its kind, the line in bold, the sender by team name alone; no from, no sponsor and no panel (spec/14, spec/08)", () => {
     const markup = html(page("Points"));
     expect(markup).toContain(
-      '<div class="profile__cheer"><span class="profile__cheer-kind">Jeer</span><b class="profile__cheer-line">The template was right there, mate.</b><p class="profile__cheer-by">Peanut Butter Gank</p></div>',
+      '<div class="profile__cheer"><span class="profile__cheer-kind caps-label">Jeer</span><b class="profile__cheer-line">The template was right there, mate.</b><p class="profile__cheer-by">Peanut Butter Gank</p></div>',
     );
     const cheers = markup.match(/<section class="panel panel--band profile__block profile__cheers">.*?<\/section>/)?.[0] ?? "";
     expect(plain(cheers)).toMatch(/Keria-tier support\.Deft Tomorrow$/);
@@ -186,7 +186,7 @@ test("the team's name is one heading with the region's badge and the flag, sized
 test("the week's keys and figures are in the head on Points alone; History and Transfers keep whose page it is, Follow and the tabs", () => {
   for (const tab of ["History", "Transfers"] as const) {
     const markup = html(page(tab));
-    for (const part of ["week-step", "profile__status", "profile__total", "Previous week", "Highest"]) expect(markup).not.toContain(part);
+    for (const part of ["week-step", "profile__status", "week-status__total", "Previous week", "Highest"]) expect(markup).not.toContain(part);
     expect(markup).toMatch(/<div class="profile__figures"><div class="profile__follow">/);
   }
   expect(html(page("Points"))).toContain("week-step week-step--quiet profile__week");

@@ -5,9 +5,6 @@
   display: flex;
   align-items: flex-start;
   gap: var(--s-5);
-  margin: 0 calc(-1 * var(--s-7));
-  padding: var(--s-5) var(--s-7) 0;
-  border-top: var(--m-rule-bold) solid var(--ink);
 }
 .points__stage {
   flex: 1 1 var(--m-pick-stage);
@@ -46,8 +43,6 @@
   .points__work {
     flex-direction: column;
     align-items: stretch;
-    margin: 0 calc(-1 * var(--s-6));
-    padding: var(--s-5) var(--s-6) 0;
   }
   .points__stage {
     display: contents;
@@ -70,10 +65,7 @@
 /* The phone (What binds 15 and 22): everything in one column; in Rift view his week stands between the Rift and the bench. */
 @media (max-width: 600px) {
   .points__work {
-    --m-page-side-phone: var(--s-3);
     gap: 0;
-    margin: 0 calc(-1 * var(--s-4));
-    padding: 0 var(--s-3);
   }
   .points__side {
     display: contents;

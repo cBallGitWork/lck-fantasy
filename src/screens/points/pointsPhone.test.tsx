@@ -30,7 +30,7 @@ test("a series' row opens its games on a tap, and says which it is", () => {
 });
 
 test("a phone keeps the live game in the head, where the Rift has no band", () => {
-  const head = plain(html(<PointsPage data={POINTS_FIXTURE} />).split('class="points__work')[0]!);
+  const head = plain(html(<PointsPage data={POINTS_FIXTURE} />).split(' points__work')[0]!);
   expectInOrder(head, ["Not final", "Live", "T1 v DK, game 2", "Watch ›"]);
 });
 

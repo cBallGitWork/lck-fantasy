@@ -1,11 +1,11 @@
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
-import { Crest } from "../display/Crest";
 import { Table } from "../display/Table";
 import { bestOfWords } from "../text/figures";
 import { beyondStrip, type StripNext } from "../display/SeriesStrip";
+import { Versus } from "../display/Versus";
 import { weekStarts } from "../util/weeks";
-import { CARD_WORDS, DOT, HEADS, VERSUS, weekNo, YOUR_TIME } from "../words";
+import { CARD_WORDS, DOT, HEADS, weekNo, YOUR_TIME } from "../words";
 import type { CardFixture } from "./types";
 
 /** Fixtures: his team's next series, each opening its page, each week's number once, its length written out where it is known, and your time. They start after the strip's `next`, or are the strip's own when there are no more. */
@@ -31,9 +31,7 @@ export function CardFixtures({ fixtures, next }: { fixtures: CardFixture[]; next
             cell: (r) => (
               <GoLink go={seriesGo(r.id)} className="full-card__fixture">
                 <span className="full-card__day">{r.day}</span>
-                <span className="full-card__versus">
-                  {VERSUS} <Crest team={r.opponent} size="crestCell" /> <b className="hover-line">{r.opponent}</b>
-                </span>
+                <Versus team={r.opponent} />
                 {r.bestOf !== undefined && `${DOT}${bestOfWords(r.bestOf)}`}
               </GoLink>
             ),

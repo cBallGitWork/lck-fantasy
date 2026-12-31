@@ -81,41 +81,19 @@
   overflow: hidden;
 }
 .live__status {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
   height: var(--m-live-status);
 }
-.live__side {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  font-size: var(--size-sub);
-  font-weight: var(--w-bold);
+.live__status-side {
   line-height: var(--lh-snug);
-  white-space: nowrap;
 }
-.live__side b {
-  font-size: var(--size-mark);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-}
-.live__sum {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.live__status-total {
   justify-content: space-between;
-  padding: 0 var(--s-4);
-  border-left: var(--m-rule) solid var(--rule);
-  border-right: var(--m-rule) solid var(--rule);
+  gap: 0;
 }
-.live__sum > b {
-  font-family: var(--font-display);
-  font-size: var(--size-total);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
+/* Highest's words keep a link's own height here. */
+a.live__status-side > span {
+  min-height: var(--m-target);
 }
 /* A window narrower than the top bar's one row: the backdrop still runs to the page's edge. */
 @media (max-width: 1240px) {
@@ -191,10 +169,7 @@
     height: var(--m-live-status-phone);
     padding: var(--s-2) 0;
   }
-  .live__status .live__go {
-    min-height: var(--m-target);
-  }
-  .live__sum > b {
+  .live__status-total > b {
     font-size: var(--size-title);
   }
 }

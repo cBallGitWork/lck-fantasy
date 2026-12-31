@@ -8,6 +8,7 @@ import {
   changedFields,
   keepTheme,
   keptTheme,
+  MANAGER_EMAILS_SENT,
   rebased,
   TABS,
   type Account,
@@ -51,6 +52,7 @@ export function Settings({
   nameMax = NAME_MAX,
   deadlineAt = DEADLINE_AT,
   reminderHours = REMINDER_HOURS,
+  emailsSent = MANAGER_EMAILS_SENT,
   browserZone: zoneAtStart,
   zones = knownZones(),
   countries = COUNTRIES,
@@ -79,6 +81,8 @@ export function Settings({
   /** The next deadline; null once every one has passed. */
   deadlineAt?: string | null;
   reminderHours?: number;
+  /** Flol sends the reminder and recap: the Emails tab offers them. */
+  emailsSent?: boolean;
   browserZone?: string;
   zones?: string[];
   countries?: readonly string[];
@@ -205,6 +209,7 @@ export function Settings({
         nameMax={nameMax}
         deadlineAt={deadlineAt}
         reminderHours={reminderHours}
+        emailsSent={emailsSent}
         browserZone={zone}
         zones={zones}
         countries={countries}

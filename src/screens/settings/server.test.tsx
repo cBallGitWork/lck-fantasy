@@ -290,7 +290,7 @@ test("a refusal shows over the save bar, as Pick Team's (spec/12)", async () => 
   const { SettingsPage } = await vi.importActual<typeof import("./SettingsPage")>("./SettingsPage");
   const props = {
     tab: "Team" as const, onTab: noop, saved: SAVED, draft: DRAFT, changed: ["teamName" as const], onChange: noop, onReset: noop, onSave: noop,
-    account: { email: "a@b.c", provider: "Google" as const }, locked: false, countryLocked: false, nameMax: 20, deadlineAt: DEADLINE_AT, reminderHours: 24,
+    account: { email: "a@b.c", provider: "Google" as const }, locked: false, countryLocked: false, nameMax: 20, deadlineAt: DEADLINE_AT, reminderHours: 24, emailsSent: false,
     browserZone: BROWSER_ZONE, zones: knownZones(), countries: [], onSignOut: noop, onDownload: noop, onDelete: noop, region: "LCK",
   };
   expectInOrder(plain(html(<SettingsPage {...props} refused="Not saved. Too many saves. Try again Wed 7:45am." />)), ["Not saved. Too many saves. Try again Wed 7:45am.", "1 change: team name", "Save"]);

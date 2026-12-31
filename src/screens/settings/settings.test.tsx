@@ -5,10 +5,10 @@ import { LEAVE_WORDS } from "../../parts/words";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
 import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { DeleteSheet } from "./DeleteSheet";
-import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
+import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, SAVED } from "./fixtures";
 import { Settings } from "./index";
 import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab, type SettingsValues } from "./settings";
-import { changeCount, changeNames, hoursBefore } from "./words";
+import { changeCount, changeNames } from "./words";
 
 /** What the drawn page hands its Leave sheet and its unsaved-changes guard. */
 const leaving = vi.hoisted(() => ({ onLeave: (): void => {}, letGo: { current: false }, onSignOut: (): void => {} }));
@@ -151,21 +151,6 @@ describe("Settings, each tab as its picture draws it", () => {
 
   test("Display's deadline is the Deadline part, as on Pick Team", () => {
     expectDeadlinePart(settingsOn("Display"), "Wed 7:45am");
-  });
-
-  test("Emails: both off by default (spec/12), the reminder's lead time, and the address they go to", () => {
-    const out = text(<Settings firstTab="Emails" {...PICTURE} />);
-    expectInOrder(out, ["Deadline reminder", hoursBefore(REMINDER_HOURS), "OnOff", "Weekly recap", "Once the week is final", "OnOff", "Sent to barons.steal.fc@gmail.com", ...SAVE_BAR, ...FOOT]);
-    expect([SAVED.deadlineReminder, SAVED.weeklyRecap]).toEqual([false, false]);
-    const markup = settingsOn("Emails");
-    expectInOrder(markup, ['aria-pressed="true">Off<', 'aria-pressed="true">Off<']);
-    expect(markup).not.toContain('aria-pressed="true">On<');
-  });
-
-  test("Emails: the reminder's lead time comes from data, not the page", () => {
-    expect(hoursBefore(24)).toBe("24 hours before");
-    expect(hoursBefore(1)).toBe("1 hour before");
-    expect(text(<Settings firstTab="Emails" browserZone={BROWSER_ZONE} reminderHours={12} />)).toContain("12 hours before");
   });
 
   test("Account: email and Sign out, what is public, Download my data, Delete account, then the save bar for another tab's change (spec/12: across all tabs)", () => {

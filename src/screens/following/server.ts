@@ -112,7 +112,7 @@ function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: 
   const week: FeedWeek = {
     week: gameweek,
     notFinal: !games.final,
-    deadline: { local: momentIn(deadline, zone, { date: true, dayName: false }) },
+    deadline: { local: momentIn(deadline, zone) },
     cheerable,
     items: feed({ deadline, series }, weeks, SEASON_DATA.settings).map(itemOf),
   };

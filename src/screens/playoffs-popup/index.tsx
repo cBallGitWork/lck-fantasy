@@ -7,7 +7,6 @@ import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { useDevState, useWhenPageFree, useZone } from "../../parts";
 import { helpGo, PATHS } from "../../paths";
-import { useClock } from "../../server/useClock";
 import { POPUP_STATES } from "./fixtures";
 import { Popup } from "./Popup";
 import { popupOf } from "./server";
@@ -31,7 +30,6 @@ function ServerPopup({ mayOpen }: { mayOpen: boolean }) {
   const facts = useQuery(api.gameweeks.homeFacts.raisedStageFacts, REGION_SEASON);
   const markSeen = useMutation(api.gameweeks.homeFacts.raisedStageSeen);
   const zone = useZone();
-  const now = useClock(facts?.simNow ?? null);
   const [opened, setOpened] = useState(false);
   const [closed, setClosed] = useState<number | null>(null);
   useWhenPageFree(Boolean(facts) && mayOpen && !opened, () => setOpened(true));
@@ -41,7 +39,7 @@ function ServerPopup({ mayOpen }: { mayOpen: boolean }) {
     // Closed here all the same; kept nowhere, it opens again on the next visit.
     markSeen({ ...REGION_SEASON, split: facts.split }).catch((error: unknown) => console.error("The playoffs pop-up's closing wasn't kept:", error));
   };
-  return <WithKeys data={popupOf(facts, zone, now())} onClose={close} />;
+  return <WithKeys data={popupOf(facts, zone)} onClose={close} />;
 }
 
 /** The pictures' states, in dev with no server: `/?state=playoffs`. */

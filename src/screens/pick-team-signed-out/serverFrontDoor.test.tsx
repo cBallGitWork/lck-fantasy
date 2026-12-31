@@ -171,7 +171,7 @@ describe("between the splits", () => {
   test("it says when picking opens, and offers nothing to pick or save", () => {
     server.between = BETWEEN;
     const { markup } = open();
-    expectInOrder(plain(markup), ["Split 1 is over", "Picking opens", momentIn(OPENS, browserZone(), { date: true, dayName: false }), "9d", "Your team", "T1", "GEN", "LCK 2027 Split 2", "First deadline", "Squad", "Bench"]);
+    expectInOrder(plain(markup), ["Split 1 is over", "Picking opens", momentIn(OPENS, browserZone()), "9d", "Your team", "T1", "GEN", "LCK 2027 Split 2", "First deadline", "Squad", "Bench"]);
     expect(plain(markup)).not.toMatch(/Pick your squad|Auto-fill|Save team|Transfers open/);
     expect(markup.match(/squad-table__row--shut/g)).toHaveLength(9);
   });
@@ -180,7 +180,7 @@ describe("between the splits", () => {
   test("before the break, in a split's last days, sign-up is shut till the next split's picking opens", () => {
     server.frontDoor = { ...reads(PLAYERS), opensAt: OPENS };
     const out = plain(open().markup);
-    expectInOrder(out, ["Sign-up is shut", `Picking opens ${momentIn(OPENS, browserZone(), { date: true, dayName: false })}`]);
+    expectInOrder(out, ["Sign-up is shut", `Picking opens ${momentIn(OPENS, browserZone())}`]);
     expect(out).not.toMatch(/Auto-fill|Save team|before the next season/);
   });
 
@@ -249,7 +249,7 @@ describe("the head's deadline on the server", () => {
     server.frontDoor = { ...read, simNow: read.deadline - LEFT };
     const { markup } = open();
     expectInOrder(plain(markup), ["Pick your squad", "Split 1 Week 4", "Deadline", momentIn(read.deadline, browserZone()), "9h 45m"]);
-    expect(momentIn(read.deadline, "Europe/London")).toBe("Wed 7:45am");
+    expect(momentIn(read.deadline, "Europe/London")).toBe("Wed 20 Jan 7:45am");
   });
 
   test("on the real site it counts down by the real time", () => {
@@ -263,10 +263,10 @@ describe("the head's deadline on the server", () => {
 describe("the week's series on the server (What binds 7 and 11)", () => {
   test("a team's opponents show with their days, in the order played, the same in the list and on a picked row", () => {
     keepGuestSquad(browser, COMPETITION_ID, EMPTY_SQUAD);
-    expect(plain(open().markup)).toMatch(/T1 Faker[^+]*? Wed v KT · Sat v HLE/);
+    expect(plain(open().markup)).toMatch(/T1 Faker[^+]*? Wed 20 v KT · Sat 23 v HLE/);
     const keria = PLAYERS.find((p) => p.name === "Keria")!;
     keepGuestSquad(browser, COMPETITION_ID, { starters: [{ slot: "support", pick: pickOf(keria) }], bench: [] });
-    expectInOrder(plain(open().markup), ["T1 Keria", "Wed v KT", "Sat v HLE"]);
+    expectInOrder(plain(open().markup), ["T1 Keria", "Wed 20 v KT", "Sat 23 v HLE"]);
   });
 
   test("the page waits for them, so a row doesn't change as they come", () => {

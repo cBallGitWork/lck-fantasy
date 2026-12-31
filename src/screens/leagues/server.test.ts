@@ -158,7 +158,7 @@ describe("a table", () => {
   test("spec/08: a league still to start says the week it starts and that week's day; with no table, the Week column waits", () => {
     const starts = [scoringWeekOf({ gameweek: 4, deadline: Date.UTC(2027, 0, 20, 7, 45) }, "Europe/London")];
     const view = viewOf("new", table({ kind: "private", name: "Office Rift", startGameweek: 4, role: "maker", code: "OFF-9R3D" }, [], null), HEADS.season, undefined, starts);
-    expect(view).toMatchObject({ deadlinePassed: false, tables: {}, startsOn: { week: 4, starts: "20 Jan" } });
+    expect(view).toMatchObject({ deadlinePassed: false, tables: {}, startsOn: { week: 4, starts: "Wed 20 Jan" } });
   });
 
   test("spec/08, Legend and Rise: Overall opens on the group the server read, and a group's rows carry Split 2's points under its own column", () => {
@@ -185,13 +185,13 @@ describe("a table", () => {
 describe("a refused call says why (spec/08, Private leagues)", () => {
   test("at the cap, `25 leagues already`; Join paused, till when; anything else, that it couldn't be done", () => {
     expect(refusalLine(new ConvexError({ rule: "privateLeagueCap", cap: 25 }), "UTC")).toBe(atCap(25));
-    expect(refusalLine(new ConvexError({ rule: "joinPaused", retryAt: Date.UTC(2027, 0, 20, 15, 40) }), "UTC")).toBe("Too many wrong codes. Try again Wed 3:40pm.");
+    expect(refusalLine(new ConvexError({ rule: "joinPaused", retryAt: Date.UTC(2027, 0, 20, 15, 40) }), "UTC")).toBe("Too many wrong codes. Try again Wed 20 Jan 3:40pm.");
     expect(refusalLine(new ConvexError({ rule: "notMaker" }), "UTC")).toBe(WORDS.actionFailed);
   });
 
   test("spec/09: over the league-write limit, till when it can be tried again", () => {
     const refused = new ConvexError({ rule: "tooManyWrites", kind: "leagues", retryAt: Date.UTC(2027, 0, 20, 15, 40) });
-    expect(refusalLine(refused, "UTC")).toBe("Too many league changes. Try again Wed 3:40pm.");
+    expect(refusalLine(refused, "UTC")).toBe("Too many league changes. Try again Wed 20 Jan 3:40pm.");
   });
 
   test("a failure that isn't a refusal is logged as well as said", () => {

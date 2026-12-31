@@ -84,7 +84,7 @@ describe("Following on the server", () => {
     const out = plain(await htmlAt("/following", { ...NO_SIGN_IN, signedIn: true, teamName: "Sam's Nine" }));
     expectInOrder(out, [
       "Following 2 of 50 ›", "Followers 1 ›", "Requests1", "Ella's Elders", "Accept", "Decline", "Week 3", "No cheers or jeers this week",
-      "Week 3", "Not final", "HLE 1–2 T1", "Ended Wed 10:00am", "Minji's Mains", "24 pts", "HLE Zeus 7", "T1 Faker C 13 (9 × 1.5)", "T1 Tom 4",
+      "Week 3", "Not final", "HLE 1–2 T1", "Ended Wed 13 Jan 10:00am", "Minji's Mains", "24 pts", "HLE Zeus 7", "T1 Faker C 13 (9 × 1.5)", "T1 Tom 4",
     ]);
     expect(out).not.toContain("Cheer / Jeer");
     expect(out).not.toContain("Chovy Was Right There");
@@ -211,7 +211,7 @@ describe("a gameweek of the feed", () => {
   test("a deadline row: the buff by name, the hit in points, and each swap's gain so far", () => {
     const week = minjis({ buff: { effect: "doubleCaptain", multiplier: 2 }, buffName: "Double Captain", armband: { captain: "Faker", secondCaptain: "Zeus" }, hits: 1, transfers: [{ out: bdd, in: faker }] });
     const [{ items, deadline }] = feedOf(gameweek([week])) as [ReturnType<typeof feedOf>[number]];
-    expect(deadline).toEqual({ local: "13 Jan 7:45am" });
+    expect(deadline).toEqual({ local: "Wed 13 Jan 7:45am" });
     expect(items.at(-1)).toEqual({
       kind: "deadline", id: "3-minji", manager: { id: "minji", team: "Minji's Mains" }, buff: { name: "Double Captain", effect: "doubleCaptain" }, transfers: 1, hit: 6,
       swaps: [{ out: "Bidi", in: "Faker", teams: { out: "KT", in: "T1" }, ids: { out: "Bdd", in: "Faker" }, soFar: 3 }],

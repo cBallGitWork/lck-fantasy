@@ -82,7 +82,7 @@ export {
   type Score,
 } from "./text/figures";
 export { money, mToWon, wonToM, formatWon, formatWonShort, WON_PER_M } from "./text/money";
-export { browserZone, deadlineIn, IN_A_LINE, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
+export { browserZone, dayInRow, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
@@ -93,6 +93,8 @@ export { Backdrop } from "./frame/Backdrop";
 export { FootBar } from "./frame/FootBar";
 export { SaveBar } from "./frame/SaveBar";
 export { SideOver } from "./frame/SideOver";
+export { DeadlineDue } from "./frame/DeadlineDue";
+export { WeekStatus } from "./display/WeekStatus";
 export { DeadlineHead } from "./frame/DeadlineHead";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
@@ -157,6 +159,7 @@ export {
   DOT,
   benchPlays,
   flexAs,
+  EO,
   eoOf,
   faceOff,
   HEADS,

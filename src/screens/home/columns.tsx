@@ -22,6 +22,7 @@ import {
   Tag,
   VERSUS,
   weekBeside,
+  WeekStatus,
   type CheerKind,
   type MirrorStarter,
   type SeriesRow,
@@ -40,21 +41,13 @@ import { FACT_WORD, requestsWaiting, sentWord, seriesTitle, weekSoFar, WORDS } f
 export function WeekBlock({ week, now }: { week: HomeWeek; now: number }) {
   return (
     <Panel band title={weekBeside(week.week, now)} go={<ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>} className="home__block home__week">
-      <div className="home__status">
-        <p className="home__status-side">
-          <span>{WORDS.average}</span> <b className="num">{week.average ?? NONE}</b>
-        </p>
-        <p className="home__status-total">
-          <b className="num">{pointsOf(week.points)}</b>
-          <span className="home__status-tags">
-            {week.buff && <Tag chip>{week.buff}</Tag>}
-            <FinalTag final={week.final} chip />
-          </span>
-        </p>
-        <p className="home__status-side">
-          <span>{WORDS.highest}</span> <b className="num">{week.highest ?? NONE}</b>
-        </p>
-      </div>
+      <WeekStatus className="home__status" average={week.average ?? NONE} highest={week.highest ?? NONE}>
+        <b className="num">{pointsOf(week.points)}</b>
+        <span className="home__status-tags">
+          {week.buff && <Tag chip>{week.buff}</Tag>}
+          <FinalTag final={week.final} chip />
+        </span>
+      </WeekStatus>
     </Panel>
   );
 }
@@ -82,7 +75,7 @@ export function AllManagers({ weeks, starFlop, now }: { weeks: ManagersWeek[]; s
     <Panel band title={WORDS.allManagers} className="home__block home__managers">
       {starFlop && (
         <div className="home__group" role="group" aria-label={weekBeside(starFlop.week, now)}>
-          <Strip as="h3" className="home__label">{weekBeside(starFlop.week, now)}</Strip>
+          <Strip as="h3" className="caps-label">{weekBeside(starFlop.week, now)}</Strip>
           {picks.map(({ kind, pick }) => (
             <FactRow key={`${kind}-${pick.name}`} kind={kind} who={pick}>
               <span className="home__fact-two">
@@ -101,7 +94,7 @@ export function AllManagers({ weeks, starFlop, now }: { weeks: ManagersWeek[]; s
         const name = w.soFar ? weekSoFar(w.week) : weekBeside(w.week, now);
         return (
           <div key={w.week} className="home__group" role="group" aria-label={name}>
-            <Strip as="h3" className="home__label">{name}</Strip>
+            <Strip as="h3" className="caps-label">{name}</Strip>
             {w.facts.map((f) => (
               <FactRow key={f.kind} kind={f.kind} who={f}>
                 <b className="num">{f.kind === "captained" ? pct(f.value) : count(f.value)}</b>

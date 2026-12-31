@@ -10,24 +10,24 @@ const seriesOf = (rows: readonly (readonly [string, string, string])[]) => rows.
 export const WEEKS: Record<RegionKey, ChooserWeek> = {
   lck: {
     week: "Split 1 · Week 4",
-    deadline: { local: "Wed 7:45am", countdown: "9h 45m" },
+    deadline: { local: "Wed 20 Jan 7:45am", countdown: "9h 45m" },
     series: seriesOf([
-      ["Wed 8:00am", "HLE", "DK"],
-      ["Wed 10:30am", "T1", "KT"],
-      ["Thu 8:00am", "GEN", "NS"],
-      ["Thu 10:30am", "BFX", "KRX"],
-      ["Fri 8:00am", "DNS", "BRO"],
+      ["Wed 20 Jan 8:00am", "HLE", "DK"],
+      ["Wed 20 Jan 10:30am", "T1", "KT"],
+      ["Thu 21 Jan 8:00am", "GEN", "NS"],
+      ["Thu 21 Jan 10:30am", "BFX", "KRX"],
+      ["Fri 22 Jan 8:00am", "DNS", "BRO"],
     ]),
   },
   lec: {
     week: "Spring · Week 2",
-    deadline: { local: "Sat 3:45pm", countdown: "3d 4h" },
+    deadline: { local: "Sat 23 Jan 3:45pm", countdown: "3d 4h" },
     series: seriesOf([
-      ["Sat 4:00pm", "G2", "FNC"],
-      ["Sat 7:00pm", "KC", "MKOI"],
-      ["Sun 4:00pm", "VIT", "TH"],
-      ["Sun 7:00pm", "SK", "GX"],
-      ["Mon 4:00pm", "SHFT", "G2"],
+      ["Sat 23 Jan 4:00pm", "G2", "FNC"],
+      ["Sat 23 Jan 7:00pm", "KC", "MKOI"],
+      ["Sun 24 Jan 4:00pm", "VIT", "TH"],
+      ["Sun 24 Jan 7:00pm", "SK", "GX"],
+      ["Mon 25 Jan 4:00pm", "SHFT", "G2"],
     ]),
   },
 };

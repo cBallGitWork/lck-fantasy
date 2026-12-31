@@ -6,7 +6,7 @@
 
 import { ROSTERS, T1_PRICES_M } from "../../fixtures/rosters";
 import { WEEK3_STANDINGS, type Standing } from "../../fixtures/standings";
-import { BEST_OF, COMPETITION_TITLE, playerId, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK4_SERIES, type Series, type TeamCode } from "../../fixtures/week3";
+import { BEST_OF, COMPETITION_TITLE, MY_PLAYERS, playerId, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK4_SERIES, type Series, type TeamCode } from "../../fixtures/week3";
 import { mToWon } from "../../parts";
 import { PERSON_ROLES } from "../../rift";
 import { HOME_IDLE } from "../home/fixtures";
@@ -21,7 +21,7 @@ const roster = (name: string, league: string, people: readonly string[], pricesM
   league,
   members: people.map((game, i): RosterMember => {
     const money = pricesM?.[i];
-    return { id: playerId(game), name: game, role: PERSON_ROLES[i] ?? "coach", ...(money === undefined ? {} : { priceWon: mToWon(money) }) };
+    return { id: playerId(game), name: game, role: PERSON_ROLES[i] ?? "coach", mine: MY_PLAYERS.has(game), ...(money === undefined ? {} : { priceWon: mToWon(money) }) };
   }),
 });
 
@@ -65,8 +65,8 @@ export const LCK_HUB: LckHubData = {
       groups: WEEK3_STANDINGS.map((g) => ({ ...g, rows: g.rows.map(row) })),
       records: Object.fromEntries(WEEK3_STANDINGS.flatMap((g) => g.rows.map(({ team, won, lost }) => [team, [won, lost]]))),
     },
-    { name: "Play-In", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "10 Mar", groups: [], records: {} },
-    { name: "Playoffs", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "24 Mar", groups: [], records: {} },
+    { name: "Play-In", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "Wed 10 Mar", groups: [], records: {} },
+    { name: "Playoffs", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "Wed 24 Mar", groups: [], records: {} },
   ],
   teams: [
     {

@@ -11,7 +11,6 @@ export interface SeriesWhen {
   competition: string;
   week: number;
   day: string;
-  date: string;
   local: string;
 }
 

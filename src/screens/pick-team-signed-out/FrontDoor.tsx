@@ -6,8 +6,7 @@ import {
   Backdrop,
   Crest,
   cx,
-  DEADLINE,
-  CountdownFigures,
+  DeadlineDue,
   EmptySlot,
   formatWon,
   MainAction,
@@ -21,7 +20,6 @@ import {
   SlotRow,
   StarterSlot,
   TeamBar,
-  Time,
   Toast,
   usePhone,
   useWrapped,
@@ -147,16 +145,9 @@ export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorPr
         {week !== undefined && <span className="pick-team-signed-out__week">{week}</span>}
       </div>
       {deadline && (
-        <div className="pick-team-signed-out__due">
+        <DeadlineDue className="pick-team-signed-out__due" local={deadline.local} countdown={deadline.countdown ?? ""}>
           <Backdrop className="pick-team-signed-out__backdrop" />
-          <p className="pick-team-signed-out__deadline">
-            <span className="pick-team-signed-out__deadline-label">{DEADLINE}</span>{" "}
-            <b>
-              <Time local={deadline.local} sans />
-            </b>
-          </p>
-          <CountdownFigures words={deadline.countdown ?? ""} className="pick-team-signed-out__count" />
-        </div>
+        </DeadlineDue>
       )}
     </header>
   );
@@ -196,7 +187,7 @@ export function YourTeam({ teams, chosen, onChoose }: { teams: readonly TeamOpti
 function Figure({ label, last = false, children }: { label: string; last?: boolean; children: ReactNode }) {
   return (
     <span className={cx("pick-team-signed-out__figure", last && "pick-team-signed-out__figure--last")}>
-      <span className="pick-team-signed-out__figure-label">{label}</span> <b className="num">{children}</b>
+      <span className="pick-team-signed-out__figure-label caps-label">{label}</span> <b className="num">{children}</b>
     </span>
   );
 }
@@ -376,7 +367,7 @@ export function FrontDoor(props: FrontDoorProps) {
   return (
     <PageFrame wide screen="pick-team-signed-out" account={newTeam?.account ?? null} {...(!newTeam && { onLogIn: () => setStep("logIn") })}>
       <Head week={`${props.competition} ${props.week}`} deadline={props.deadline} />
-      <div className="pick-team-signed-out__work">
+      <div className="page-frame__body pick-team-signed-out__work">
         <div className="pick-team-signed-out__stage">
           {count === 0 && !newTeam && <YourTeam teams={props.favouriteTeams} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => answer({ favouriteTeam })} />}
           <div className="pick-team-signed-out__money">

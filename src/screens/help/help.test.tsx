@@ -258,10 +258,9 @@ describe("Scoring's tables are the scoring's own data (spec/05)", () => {
   });
 });
 
-test("Deadlines lists the split's weeks from the season's data, each a date and a time with no day", () => {
+test("Deadlines lists the split's weeks from the season's data, each a day, its date and a time", () => {
   const out = plain(page("deadlines"));
-  expectInOrder(out, ["Week", "Deadline", "Week 1", "30 Dec 7:45amWeek 2", "Week 4", "20 Jan 7:45am"]);
-  expect(out).not.toMatch(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d/);
+  expectInOrder(out, ["Week", "Deadline", "Week 1", "Wed 30 Dec 7:45amWeek 2", "Week 4", "Wed 20 Jan 7:45am"]);
 });
 
 describe("Help is reached from every page's foot and the team-name menu", () => {

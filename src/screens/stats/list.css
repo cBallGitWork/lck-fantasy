@@ -6,20 +6,21 @@
 }
 .stats__table th {
   height: var(--m-stats-head);
-  padding: 0 var(--s-2) var(--s-2);
-  vertical-align: bottom;
+  padding: 0 var(--s-2);
+  vertical-align: middle;
+  background: var(--strip);
   text-align: right;
   color: var(--ink);
   font-size: var(--size-small);
   font-weight: var(--w-heavy);
   line-height: var(--lh-snug);
   text-transform: uppercase;
-  border-bottom: var(--m-rule) solid var(--rule);
 }
 .stats__table th.stats__who {
   text-align: left;
 }
 .stats__sort {
+  font-weight: inherit;
   text-align: inherit;
   text-transform: inherit;
 }
@@ -40,44 +41,26 @@
 }
 .stats__icon {
   display: block;
-  width: var(--m-role-icon-small);
-  height: var(--m-role-icon-small);
+  width: var(--m-target);
+  height: var(--m-target);
 }
 .stats__table td.stats__who {
+  padding-left: 0;
   text-align: left;
 }
-/* A player (What binds 5): his team's bar, its crest, the code, then his name in the wide face, a step smaller as
-   it runs wide (the shared name in a line, with the crest between). The bar's edge holds a pale bar off a pale ground. */
+/* A player, as every list names him: his shirt on its team's colour, his flag in the LEC, then his team's bar, code and name. */
 .stats__name {
   display: flex;
   align-items: center;
   gap: var(--s-2);
   min-width: 0;
-  font-size: var(--size-lead);
-  line-height: var(--lh-tight);
+}
+.stats__shirt {
+  width: var(--m-target-phone);
+  height: var(--m-stats-row);
 }
 .stats__flag {
   width: var(--m-flag-player);
-}
-.stats__team-bar {
-  display: flex;
-  flex: none;
-  width: var(--m-team-bar-wide);
-  font-size: var(--m-stats-crest);
-  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
-}
-.stats__crest {
-  display: flex;
-  flex: none;
-}
-.stats__code {
-  font-weight: var(--w-bold);
-}
-.stats__handle {
-  font-family: var(--font-display);
-  font-size: var(--size-body);
-  font-weight: var(--w-heavy);
-  letter-spacing: var(--track-head);
 }
 .stats__table .stats__move-cell {
   padding-left: 0;
@@ -104,9 +87,10 @@
 /* The sorted column (What binds 8): a quiet bar down the list, its head underlined in ink, its figures large in the wide face. */
 .stats__table th.stats__sorted {
   white-space: nowrap;
-  background: var(--bar);
+  background:
+    linear-gradient(var(--bar), var(--bar)),
+    var(--strip);
   box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
-  font-size: var(--size-label);
 }
 .stats__table td.stats__sorted {
   background: var(--bar);

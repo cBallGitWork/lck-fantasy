@@ -36,7 +36,7 @@ function LiveFrame({ account, stage, bug, screen, picker, panel, down, seriesLiv
     <PageFrame screen="live" active="live" account={account} seriesLive={seriesLive}>
       <div className="live">
         <LiveHead stage={stage} bug={bug} week={panel?.week} />
-        <div className="live__work">
+        <div className="page-frame__body live__work">
           <div className="live__stage">
             {screen}
             <StreamPicker {...picker} />

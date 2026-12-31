@@ -1,0 +1,10 @@
+/* `v`, a crest and its code, on one line. Its place sets the type. */
+.versus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0 var(--s-2);
+  white-space: nowrap;
+}
+.versus > b {
+  font-weight: var(--w-heavy);
+}

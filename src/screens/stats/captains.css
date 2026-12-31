@@ -3,15 +3,28 @@
   margin: var(--s-4) 0 var(--s-1);
   font-size: var(--size-head);
 }
-.stats__captains-table td {
-  height: calc(var(--s-7) + var(--s-1));
+.stats__captains-table.stats__captains-table th {
+  height: var(--m-strip);
+  padding-block: 0;
+  background: var(--strip);
+  border-bottom: 0;
+  color: var(--ink);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.stats__captains-table.stats__captains-table td {
+  height: var(--m-stats-row);
+  border-bottom-color: var(--rule);
   vertical-align: middle;
+}
+.stats__captains-table.stats__captains-table .stats__cap-captain {
+  padding-left: 0;
 }
 .stats__cap-tier {
   width: 20%;
 }
 .stats__cap-captain {
-  width: 20%;
+  width: 24%;
 }
 .stats__cap-buff {
   width: 25%;
@@ -47,7 +60,7 @@
   background: currentColor;
 }
 .stats__buff {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--s-2);
   white-space: nowrap;

@@ -8,26 +8,22 @@ The league's own fixtures, results, standings and team rosters, with Sheep Espor
 
 **Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): one band, News; on a phone the days are strips. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
 
+**Changed by Craig, 31 Dec 2026** ("Yes, build them"): one look across Series, Stats and Schedule. Fixtures and Results are the site's one mirrored series row, a size up, with no ›; Standings' last five are green and red squares; Teams' players are rows as on Transfers, each with his shirt, yours lifted. He was shown Results, Standings and Teams at 1440; Fixtures and the LEC follow the same rules and he has not been shown them. The pictures are now shot from the built page.
+
 Earlier: approved 15 Nov 2026, "save", when Craig asked for Sheep's articles with thumbnails, "a full league tab, fixtures in its own tab, results in its own tab", and Teams as its own tab, academy rosters included, "as they would be in the game too" ([docs/design/proposals/2026-11-15-lck-hub/](../../proposals/2026-11-15-lck-hub/)); 16 Nov 2026, Standings names each team once, by its code.
 
 | File | Shows |
 |---|---|
-| `1440.png`, `page.html` | Fixtures: Week 4, the LCK |
-| `1440-lec.png`, `page.html?r=lec` | Fixtures: Week 4, the LEC |
-| `390.png`, `page.html` | The same on a phone, the LCK |
-| `390-lec.png`, `page.html?r=lec` | The same on a phone, the LEC |
+| `1440.png`, `1440-lec.png` | Fixtures: Week 4, your starters marked |
+| `390.png`, `390-lec.png` | The same on a phone |
+| `1440-results.png` | Results: Week 3 |
+| `1440-standings.png` | Standings: the two groups |
+| `1440-teams.png`, `390-teams.png` | Teams: T1 and T1 Esports Academy |
+| `page.html` | The drawing of 24 and 25 Dec 2026, before the built page's pictures |
 
 ## Drawn before the reskin
 
-Their facts hold; their look and layout are this picture's when the state is built.
-
-| File | Shows |
-|---|---|
-| `1440-results.png`, `hub.html?v=results` | Results: Week 3 |
-| `1440-standings.png`, `hub.html?v=standings` | Standings: the two groups |
-| `1440-teams.png`, `hub.html?v=teams` | Teams: T1 and T1 Esports Academy |
-
-`hub.html` alone drew the old Fixtures picture, which `1440.png` replaced.
+`hub.html` drew Fixtures, Results, Standings and Teams on 15 Nov 2026. Its facts hold; the pictures above replaced its look.
 
 ## Borrowed
 
@@ -40,11 +36,11 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 1. **Head:** the page's name, `Schedule`, with the competition beside it (`LCK Cup 2027`, `LEC Winter 2027`); at the right, on every tab, `Deadline`, its day and time, and the countdown on the region's backdrop.
 2. **Tabs:** Fixtures, Results, Standings, Teams, in display capitals, the one you are on underlined. The stage toggle is a filled strip at the right end of the tabs' row, the stage being played underlined; not on Teams. The stages are the competition's own: three in the LCK picture, two in the LEC's. Where they don't fit beside the tabs, as the LCK's four at 1440, they are their own row under them.
-3. **Fixtures:** the week by day. The week's line: ‹, `Week 4`, ›, then at the right its dates and `Best of 3`, said once. The two arrows are a pair of quiet outlined keys. Each day heads its series with its day and date at the left. Each series is one row 56 high, mirrored about its time: code, crest (40px), time, crest, code, with each team's record outside its code in quieter ink, under a `W–L` head on each side, and › at the row's end. Times are your local time; no time zone is shown.
-4. **Results:** the last week by day; the winner bold, the loser in plain weight. Each row's › follows the score; the whole row is the link.
-5. **Standings:** one table per group: the team's code (named once, by its code), W, L, sets won, sets lost, +/−, Win % and Last 5 (oldest first). As built (28 Dec 2026; not drawn), each group's head stands on a band as a section's does, and a phone keeps W, L, +/− and Last 5, so the table fits with no sideways scroll.
-6. **Teams:** a team picker (a view toggle), then the LCK roster beside its academy (LCK CL) roster, role order, each player with his price. The LCK coach is last; there is no academy coach.
-7. **News:** a column 340 wide at the right of the tabs and the list, headed `News` with `Sheep Esports` opposite. Sheep's latest headlines as ruled rows 119 high: a small 16:9 picture (96 by 54) at the left, the headline, and under it the date (a date, no day) with ↗. Then **More on Sheep Esports ↗**. In the drawing the picture's place holds the team's colour and its crest on a pale disc, two halves for a two-team story; the build shows Sheep's own picture there.
+3. **Fixtures:** the week by day. The week's line: ‹, `Week 4`, ›, then at the right its dates and `Best of 3`, said once. The two arrows are a pair of quiet outlined keys. Each day stands on a strip, its day and date at the left. Each series is one row 52 high, a rule between two, mirrored about its time: code, crest (40px), time, crest, code, with each team's record outside its code in quieter ink, under a `W–L` head on each side, once, on the first day's strip. No › (Craig, 31 Dec 2026): the whole row is the link, takes the quiet tint under the pointer and has the focus ring. Times are your local time; no time zone is shown.
+4. **Results:** the last week by day; in Fixtures' row, the score where the time stood; the winner bold, the loser in plain weight and quiet ink. No ›; the whole row is the link.
+5. **Standings:** one table per group: the team's code (named once, by its code), W, L, sets won, sets lost, +/−, Win % and Last 5 (oldest first), each a small square, `W` on green or `L` on red ([plate.md](../../plate.md), rule 25). A row is 44 high. As built (28 Dec 2026; not drawn), each group's head stands on a band as a section's does, and a phone keeps W, L, +/− and Last 5, so the table fits with no sideways scroll.
+6. **Teams:** a team picker (a view toggle), then the LCK roster beside its academy (LCK CL) roster, role order, each a row 44 high as on Transfers: role icon and role, his shirt on his team's colour, team bar, code and name, then his price. An academy player has the team's own code. Yours is the lifted row with the left edge. A phone drops the role's icon. The LCK coach is last; there is no academy coach.
+7. **News:** a column 340 wide at the right of the tabs and the list, headed `News` with `Sheep Esports` opposite. Sheep's latest headlines as ruled rows 119 high: a small 16:9 picture (96 by 54) at the left, the headline, and under it the day and date (Craig, 31 Dec 2026; the picture predates it) with ↗. Then **More on Sheep Esports ↗**. In the drawing the picture's place holds the team's colour and its crest on a pale disc, two halves for a two-team story; the build shows Sheep's own picture there.
 8. **Yours:** a series that holds one of your starters has its time filled. His role's icon (22px) stands on his team's outer side, beyond the record, with a gold C beside the Captain's and the warning triangle on the series a starter may not start. Whoever carries a C or a warning stands outermost. Starters only, not the bench. These are Home's marks, unchanged.
 9. **Heights:** a row is the same height in both regions and never stretches. The LCK's ten series end level with News; the LEC's eight end short of it.
 10. **No filled key:** nothing on the page is its main act. The only act colour is the rule under **More on Sheep Esports**.
@@ -55,7 +51,7 @@ On a phone (390):
 12. **Top:** the wordmark, the region switcher and the account menu, then one row of four pages and **More** ([plate.md](../../plate.md), The phone).
 13. **Head:** the name and the competition on one line; under them the deadline and the countdown run the full width on the backdrop, at the size they have at 1440.
 14. **Tabs and stage:** the four tabs are one row; the stages are their own row under it, in equal cells 44 high. The week's line follows, its keys 44 square.
-15. **Series:** each day is a thin bar, its day at the left and its date at the right. Each series is a ruled row 54 high: record, code, crest (30px), time, crest, code, record, ›, with the `W–L` heads once above the first day. Yours is the filled time alone: no role icons, C or warning.
+15. **Series:** each day is a thin bar, its day at the left and its date at the right. Each series is a ruled row 54 high: record, code, crest (30px), time, crest, code, record, with the `W–L` heads once above the first day. Yours is the filled time alone: no role icons, C or warning.
 16. **News** comes after the list, under a heavy rule: rows 96 high, the same picture, headline and date.
 17. **Foot:** Help, Privacy, Terms, 44 high, over Riot's notice. Nothing is pinned to the screen's foot.
 
@@ -66,7 +62,7 @@ Changed by the reskin:
 - The stage toggle moved from under the tabs to their row's end.
 - A series row is mirrored about its time; `v` is gone. `Bo3` reads `Best of 3`. Records have a `W–L` head.
 - Your starters are marked on the series (rule 8): new.
-- A headline's date has no day (`18 Jan`, was `Mon 18 Jan`). Its picture is a set size, 96 by 54.
+- A headline's date has its day, `Mon 18 Jan` (Craig, 31 Dec 2026). Its picture is a set size, 96 by 54.
 - Rules 9 to 17 are new.
 - Borrowed: the groups' names are no longer given in hangul.
 
@@ -87,7 +83,6 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/12: the LE
 
 ## Not drawn
 
-- Results, Standings and Teams in this look (their older pictures are above).
 - The Play-In and Playoffs stages, and a stage not yet started (`Starts Wed 12 Mar`, spec/12).
 - A later week, with ‹ live.
 - Fixture difficulty: spec/12 puts a grid of it on this tab and leaves its drawing to its own design round.

@@ -80,7 +80,7 @@ this table.
 | `--off-ink` | pale sky at 74% | navy at 90% | an off key's words, a figure that doesn't count |
 | `--lower`, `--lower-far` | pale sky at 60% | navy at 80%, navy at 70% | the lower figure of a pair in Compare, the second player's a step thinner where the LEC's ground is paler |
 | `--lower-head`, `--lower-head-far` | pale sky at 84% | navy at 86%, navy at 78% | the same in Compare's head figure, on its backdrop |
-| `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game in a player's week |
+| `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game (rule 29) |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
 | `--band`, `--band-ink` | #4338A8, #FFFFFF | #0B1238, #FFFFFF | the band a section's head stands on, and its words |
 | `--band-rule` | white at 22% | white at 22% | the line between two rows on the band: the phone's More |
@@ -95,8 +95,7 @@ this table.
 | `--series-square` | #0E0B1D | navy at 10% | the quiet square: under a game's points and an event's mark on Series, a group's mark on Points |
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼; a win's and a loss's square, with its W or L |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
-| `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |
-| `--lit-square` | black at 35% | white at 22% | a game's small square on the lit chip, on Series on a phone |
+| `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | the lit time of a series you have players in, your own points on Series |
 | `--shirt-line` | #FFFFFF | #FFFFFF | the line round a shirt on its team's colour |
 | `--keyline` | #1B1730 | #0B1238 | the hair of dark inside that line, and the whole line on a near-white tile (DK) |
 | `--keyline-pale` | white at 62% | white at 62% | a team's bar's edge on the dark plate |
@@ -114,10 +113,10 @@ Pale sky is #DEE1F3, navy #0B1238.
 
 - The act colour is spent only where you act. A page has one filled key.
 - Green and red are a rise and a fall, in both regions, always on the flat chip so they keep their
-  contrast (Craig, 23 Dec 2026), and a win and a loss (Craig, 31 Dec 2026), and nothing else. Add,
-  remove, sell and the bank are ink.
+  contrast (Craig, 23 Dec 2026), and a win and a loss (Craig, 31 Dec 2026). Rule 22 has the one
+  exception, who to root for on Series. A minus score, add, remove, sell and the bank are ink.
 - A win or a loss is a solid square, green or red, its W or L in `--chip`, on the player card, the coach
-  card and Points' small card alone (Craig, 31 Dec 2026). The score beside it stays ink, and the square is
+  card, Points' small card and, smaller, Standings' last five alone (Craig, 31 Dec 2026). The score beside it stays ink, and the square is
   never beside a price's or a rank's move, in the same row or the next column.
 - In the LEC, white is the ground of a rise or fall chip, the letter on a win's or a loss's square, and the ground of a swap waiting on Transfers: who was bought, and
   the swap's plate in the foot, stand on `--frame` in both regions until confirmed (Craig, 30 Dec 2026).
@@ -159,6 +158,8 @@ From Home ([approved/home/](approved/home/README.md)):
 - **The player row** (Craig, 30 Dec 2026), the same wherever players are listed to pick, set or read a team: role icon
   and role; the shirt on its team's colour; the team's bar, code and name, his news or the C beside it; the week, a
   line a series (`Wed v DK W 2–0`), the day in plain weight and the code in bold, no crest; then price, then points. 44 high.
+- **A roster's row** (Craig, 31 Dec 2026): the player row's role, shirt, bar, code and name, then the price, 44 high,
+  under a strip that names Player and Price: Schedule's Teams.
 - **How hard an opponent is** (Craig, 30 Dec 2026): the number 1 to 5 in a small square, its fill growing with
   it: 1 and 2 bare, 3 the strip's colour, 4 a mid fill of ink, 5 solid ink. Never an outline, never green or red.
 - **The bench row.**
@@ -176,7 +177,7 @@ From Home ([approved/home/](approved/home/README.md)):
   pale disc (Craig, 25 Dec 2026). A shirt keeps its tile of the team's colour.
 - **A section head** with its link, and **a ruled list row**.
 - **A row with a big figure.**
-- **The series list,** mirrored about its time.
+- **The series list,** mirrored about its time; on Schedule a size up, 52 high, with each side's record.
 - **The Overall line,** with the tier crest.
 - **The foot:** Riot's notice and the three links. On a phone, the foot bar.
 
@@ -214,8 +215,8 @@ The numbers are the ones the pages' notes cite.
    contrast with the tile decides, never the team's name.
 8. A league rank is a plain number in every list and table (2; 1,402; 48,211), as spec/12 (Craig, 17
    Nov 2026). An ordinal is only for a rank said on its own (a head figure, 16 pts to 1st, a player's
-   2nd among 10 mids). A time is a day and a time (Wed 7:45am); a dated line, and a deadline a week
-   or more off, is a date and a time, no day (14 Apr 7:45am). No time zone is shown.
+   2nd among 10 mids). A day always shows with its date, then the time (Wed 27 Jan 7:45am); a
+   player's row drops the month (Wed 27) (Craig, 31 Dec 2026). No time zone is shown.
 9. Square corners, thin rules, no card round every section. Sections end level across columns; no dead
    stretch under a column.
 10. The page fits its job in the first screen: at 1440 the thing you act on is above 900px; on a phone
@@ -224,8 +225,9 @@ The numbers are the ones the pages' notes cite.
     squeezed down.
 12. Labels and data only. A screen never explains itself.
 13. Yours is marked one way. A whole row that is yours (your row in a league table, your player in a
-    stats table) has the left bar and the lifted ground of Leagues' own row. Your player inside a line
-    (a series row, an events row) is the lit chip of Series. A series you have players in has its time
+    stats table) has the left bar and the lifted ground of Leagues' own row. On Series, where a row is
+    two teams' players, his half is lifted, its edge at the outer end; among an event's names, his name alone
+    is (Craig, 31 Dec 2026; was a purple chip). A series you have players in has its time
     lit, with their role icons beside the team, as Home. No dot, no other mark.
 14. Final and Not final are one chip: filled, set by the figure it speaks for, as Home's Final.
 15. Kills, deaths and assists are written 3/0/2 under the heads K D A; never three small pictures. A
@@ -245,7 +247,9 @@ The numbers are the ones the pages' notes cite.
 21. One made-up season on every page: Week 3 is final and Week 4's deadline is next, on the dates and
     series of Schedule's Week 4; a player's price, owned and season total are the same wherever
     he is shown.
-22. Green and red are a rise and a fall, and a win and a loss on the square of rule 25, and nothing else. Add, remove, sell and the bank are ink: an
+22. Green and red are a rise and a fall, and a win and a loss on the square of rule 25, and nothing else, with one
+    exception: on Series, who to root for is green for and red against, on the flat chip, its sign with it
+    (spec/12, Craig, 9 Dec 2026; kept 31 Dec). A minus score is ink. Add, remove, sell and the bank are ink: an
     ink `+` or `×` on the quiet key. In a list of players to pick only your own are
     lowered, each with `×` (spec/12, Craig, 31 Dec 2026): a pick Flol refuses says why as a warning on
     that player's row (Craig, 26 Dec 2026).
@@ -255,7 +259,7 @@ The numbers are the ones the pages' notes cite.
     keys sit on the quiet tint.
 25. A series result is plain words in ink (`W 2–1`), with no chip. On the player card, the coach card and
     Points' small card its W or L, and each game's, is a solid square, green or red, the score still in
-    ink; a live or level series has none (Craig, 31 Dec 2026).
+    ink; a live or level series has none (Craig, 31 Dec 2026). Standings' last five are the same square, 20 across.
 26. One list to pick players from, on Transfers and the front door: a table at the right at desktop width, on the
     role of the slot in play, its heads sorting it; the roles in words; the team's code at the name's size; the
     week's series by day; remove under the shirt, never on its corner.
@@ -267,6 +271,11 @@ The numbers are the ones the pages' notes cite.
     sheet on a phone pins its top row (name, Close). The save bar is Pick Team's; Transfers'
     says the next step and lists the swaps not confirmed, each on a plate with its own undo. A row of your
     leagues is 58 high.
+29. A game that doesn't count looks one way everywhere: greyed (`--off-on-bar`) at a lighter weight
+    (`--w-dropped`), with no square behind it and never struck through (Craig, 31 Dec 2026). The LEC's quiet ink is
+    full navy, so that words keep their contrast on its blue and green; there the weight and the missing square say it.
+30. One order for the columns of a list of players: next series, price, points, owned. A page may leave one out,
+    never swap two (Craig, 31 Dec 2026).
 
 ## States
 
@@ -379,11 +388,11 @@ Craig's calls on this look, 23 Dec 2026, each in the sections above:
 5. A rise is green and a fall is red, in both regions.
 6. No line saying what Flol is. No sponsors or ads.
 7. The region's badge sits in the switcher, not large on Home.
-8. No name set vertically. A dated line carries no day.
+8. No name set vertically. (That a dated line carries no day was replaced on 31 Dec 2026: rule 8 above.)
 
 Settled by his approval of the pictures, 24 Dec 2026 ("All pages are right"):
 
-1. Yours is a left bar and a lifted row, or the lit chip; never a dot.
+1. Yours is a left bar and a lifted row, or the lit chip; never a dot. (The chip went on 31 Dec 2026: rule 13.)
 2. The phone's pages are one row at the top, not bottom tabs.
 3. A league's top three keep their gold, silver and bronze tiles.
 4. The LEC's act colour is orange, and since 30 Dec 2026 the LCK's is the same one: its pale peach was

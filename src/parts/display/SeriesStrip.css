@@ -38,15 +38,9 @@
   text-transform: uppercase;
 }
 .series-strip__versus {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
   font-size: var(--size-body);
   font-weight: var(--w-semi);
   line-height: var(--lh-tight);
-}
-.series-strip__versus > b {
-  font-weight: var(--w-heavy);
 }
 .series-strip__figure {
   display: flex;
@@ -93,5 +87,10 @@
   }
   .series-strip__cell + .series-strip__cell {
     padding-left: var(--s-2);
+  }
+}
+@media (max-width: 600px) {
+  .series-strip__cell + .series-strip__cell {
+    padding-left: var(--s-1);
   }
 }

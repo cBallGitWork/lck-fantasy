@@ -1,46 +1,22 @@
-import { Cake, Crest, cx, formatWon, GoLink, NONE, SectionHead, Table, ViewToggle } from "../../parts";
+import { Crest, formatWon, NONE, SectionHead, ViewToggle } from "../../parts";
 import { cardGo } from "../../paths";
-import { RoleIcon, ROLE_NAME } from "../../rift";
+import { RosterRow, RosterTable } from "../../rift";
 import type { Roster, TeamRosters } from "./types";
 import { WORDS } from "./words";
 
-/** A roster, its head led by its team's crest (spec/13-korean-touches.md:30). */
-function RosterTable({ team, roster }: { team: string; roster: Roster }) {
+/** A roster: its head on the band, led by its team's crest (spec/13-korean-touches.md:30), then a row a player as every page draws him. */
+function TeamRoster({ team, roster }: { team: string; roster: Roster }) {
   return (
     <section>
-      <SectionHead className="lck-hub__title lck-hub__team" note={roster.league}>
+      <SectionHead band className="lck-hub__roster-head" note={roster.league}>
         <Crest team={team} size="crestTeamRow" />
         {roster.name}
       </SectionHead>
-      <Table
-        own="lck-hub__roster"
-        label={roster.name}
-        rows={roster.members}
-        rowKey={(m) => m.id}
-        rowClass={(m) => cx(m.role === "coach" && "lck-hub__roster-coach", m.priceWon === undefined && "lck-hub__roster-unpriced")}
-        columns={[
-          {
-            key: "role",
-            className: "lck-hub__role quiet",
-            cell: (m) => (
-              <>
-                <RoleIcon role={m.role} className="lck-hub__role-icon" />
-                {ROLE_NAME[m.role]}
-              </>
-            ),
-          },
-          {
-            key: "name",
-            cell: (m) => (
-              <GoLink className="lck-hub__person" go={cardGo(m.id, m.role === "coach")}>
-                <b className="hover-line">{m.name}</b>
-                <Cake id={m.id} name={m.name} />
-              </GoLink>
-            ),
-          },
-          { key: "price", figure: true, className: "lck-hub__price", cell: (m) => (m.priceWon === undefined ? NONE : formatWon(m.priceWon)) },
-        ]}
-      />
+      <RosterTable label={roster.name}>
+        {roster.members.map((m) => (
+          <RosterRow key={m.id} slot={m.role} player={{ ...m, team }} price={m.priceWon === undefined ? NONE : formatWon(m.priceWon)} mine={m.mine} go={cardGo(m.id, m.role === "coach")} />
+        ))}
+      </RosterTable>
     </section>
   );
 }
@@ -55,8 +31,8 @@ export function Teams({ teams, chosen, onChoose }: { teams: TeamRosters[]; chose
       </div>
       {shown && (
         <div className="lck-hub__two">
-          <RosterTable team={shown.team} roster={shown.lck} />
-          {shown.academy && <RosterTable team={shown.team} roster={shown.academy} />}
+          <TeamRoster team={shown.team} roster={shown.lck} />
+          {shown.academy && <TeamRoster team={shown.team} roster={shown.academy} />}
         </div>
       )}
     </div>

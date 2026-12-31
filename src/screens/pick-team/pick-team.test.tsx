@@ -54,7 +54,7 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
     "Week 4",
     "Rift view",
     "List view",
-    "Deadline Wed 7:45am",
+    "Deadline Wed 20 Jan 7:45am",
     "3d 19h 35m",
     "Week 4 lineup",
     "TopHLE Zeusv DK, NS",
@@ -62,7 +62,7 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
     "MidCT1 Fakerv KT, GEN",
     "BotGEN Rulerv BRO, T1",
     "SupportHLE Delightv DK, NS",
-    "FlexNot starting WedDK Siwoov HLE, KT",
+    "FlexNot starting Wed 20 JanDK Siwoov HLE, KT",
     "CoachT1 kkOmav KT, GEN",
     "Bench",
     "1 Mid KT Bdd v T1, DK",
@@ -87,7 +87,7 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
   // One C, on the Captain's tile; Siwoo's news across his shirt with its day, and the role he plays beside the Flex's own.
   expect(riftSquad(markup).match(/captain-mark/g)).toHaveLength(riftTile(markup, "Faker").match(/captain-mark/g)!.length);
   expect(markup.match(/class="week-rift__news"/g)).toHaveLength(1);
-  expect(riftTile(markup, "Siwoo")).toContain('Not starting <span class="week-rift__news-note">Wed</span>');
+  expect(riftTile(markup, "Siwoo")).toContain('Not starting <span class="week-rift__news-note">Wed 20 Jan</span>');
   expect(riftTile(markup, "Siwoo")).toMatch(/aria-label="Top"/);
   expect(out).not.toMatch(/[\uAC00-\uD7A3]/);
 });
@@ -172,19 +172,19 @@ test("List view, Faker tapped, no changes: the picture's content in its order (a
     "Week 4",
     "Rift view",
     "List view",
-    "Deadline Wed 7:45am",
+    "Deadline Wed 20 Jan 7:45am",
     "3d 19h 35m",
     "Week 4 lineupWeek 4PricePoints",
-    "TopHLE ZeusWed v DK · Sat v NS₩14.0m44",
-    "JungleGEN CanyonThu v BRO · Sat v T1₩15.5m43",
-    "MidT1 FakerCWed v KT · Sat v GEN₩18.5m55",
-    "BotGEN RulerThu v BRO · Sat v T1₩16.0m45",
-    "SupportHLE DelightWed v DK · Sat v NS₩10.0m27",
-    "Flex · TopDK SiwooNot starting WedWed v HLE · Fri v KT₩11.5m27",
-    "CoachT1 kkOmaWed v KT · Sat v GEN₩7.0m34",
+    "TopHLE ZeusWed 20 v DK · Sat 23 v NS₩14.0m44",
+    "JungleGEN CanyonThu 21 v BRO · Sat 23 v T1₩15.5m43",
+    "MidT1 FakerCWed 20 v KT · Sat 23 v GEN₩18.5m55",
+    "BotGEN RulerThu 21 v BRO · Sat 23 v T1₩16.0m45",
+    "SupportHLE DelightWed 20 v DK · Sat 23 v NS₩10.0m27",
+    "Flex · TopDK SiwooNot starting Wed 20 JanWed 20 v HLE · Fri 22 v KT₩11.5m27",
+    "CoachT1 kkOmaWed 20 v KT · Sat 23 v GEN₩7.0m34",
     "Bench",
-    "1 · MidKT BddWed v T1 · Fri v DK₩5.0m22",
-    "2 · JungleKT CuzzWed v T1 · Fri v DK₩4.0m29",
+    "1 · MidKT BddWed 20 v T1 · Fri 22 v DK₩5.0m22",
+    "2 · JungleKT CuzzWed 20 v T1 · Fri 22 v DK₩4.0m29",
     ...SERIES,
     ...FAKER_CARD,
     ...BUFFS,
@@ -365,7 +365,7 @@ test("Zeus and the Flex swap places, the C staying with Zeus: the swap and the C
   const s = run(NONE_TAPPED, { type: "makeCaptain", id: "zeus" }, { type: "select", id: "zeus" }, { type: "select", id: "siwoo" });
   expect([s.draft.slots.top, s.draft.slots.flex, s.draft.captain]).toEqual(["siwoo", "zeus", "zeus"]);
   expect(changeCount(s.saved, s.draft)).toBe(2);
-  expect(text(view({ ...s, selected: undefined }))).toContain("Flex · TopHLE ZeusCWed v DK · Sat v NS");
+  expect(text(view({ ...s, selected: undefined }))).toContain("Flex · TopHLE ZeusCWed 20 v DK · Sat 23 v NS");
 });
 
 test("a new Captain who also takes the old one's place with no bench between them counts twice, in either order; put back, none", () => {

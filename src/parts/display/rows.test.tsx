@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, text } from "../../testing/render";
 import { themeVars } from "../../theme/tokens";
-import { FigureRow, ListRow, OverallLine, SeriesMirror, seriesSaid, starterSaid, type MirrorSeries, type MirrorStarter } from "..";
+import { FigureRow, ListRow, OverallLine, ResultSquare, SeriesMirror, seriesSaid, starterSaid, type MirrorSeries, type MirrorStarter } from "..";
 
 const css = (part: string) => cssFile(import.meta.dirname, `${part}.css`);
 const px = (token: string) => themeVars().find(([name]) => name === token)?.[1];
@@ -39,6 +39,12 @@ describe("a list row", () => {
   });
 });
 
+test("a team's last five are the same squares, smaller (Standings)", () => {
+  expect(html(<ResultSquare won small />)).toBe('<span class="result-square result-square--won result-square--small">W</span>');
+  expect(html(<ResultSquare won={false} />)).toBe('<span class="result-square">L</span>');
+  expect(cssRule(css("ResultSquare"), ".result-square--small")).toMatch(/max-width: var\(--m-result-small\);\s*height: var\(--m-result-small\);/);
+});
+
 describe("the week's series, mirrored", () => {
   const icon = (role: string) => <svg role="img" aria-label={role} />;
   const starter = (team: string, name: string, role: string, more: Partial<MirrorStarter> = {}): MirrorStarter => ({ team, name, role, icon: icon(role), ...more });
@@ -69,7 +75,7 @@ describe("the week's series, mirrored", () => {
 
   test("a day is named once, on a strip over its rows, which sit together", () => {
     const days = out.split('<div class="series-mirror__day">').slice(1);
-    expect(days.map((day) => day.match(/^<div class="strip series-mirror__day-strip">([^<]*)</)?.[1])).toEqual(["Wed", "Thu", "Sat", "Sun"]);
+    expect(days.map((day) => day.match(/^<div class="strip series-mirror__day-strip caps-label">([^<]*)</)?.[1])).toEqual(["Wed", "Thu", "Sat", "Sun"]);
     expect(days.map((day) => day.split('<div class="series-mirror__row">').length - 1)).toEqual([2, 1, 1, 1]);
   });
 
@@ -77,6 +83,19 @@ describe("the week's series, mirrored", () => {
     const results = html(<SeriesMirror series={SERIES.map((s, i) => (i === 0 ? { ...s, lost: "away" as const } : s))} columns results />);
     expect(results.match(/series-mirror__day-strip/g)).toHaveLength(4);
     expect(results.match(/series-mirror__code--lost">([^<]*)</g)).toEqual([`series-mirror__code--lost">${SERIES[0]!.away}<`]);
+  });
+
+  test("Schedule's is a size up: the day's date on its strip, each side's record, and the whole row the link (approved/lck-hub/, What binds 3 and 4)", () => {
+    const big = html(<SeriesMirror series={SERIES.map((s) => ({ ...s, day: `${s.day} 20 Jan` }))} big records={{ head: "W–L", of: (team) => (team === "T1" ? "4–1" : "3–3") }} />);
+    expect(big).toContain('class="series-mirror series-mirror--big"');
+    expect(big).toContain('caps-label">Wed 20 Jan</div>');
+    expectInOrder(big.split('<div class="series-mirror__row">')[2] ?? "", ['class="series-mirror__go"', "4–1", ">T1<", "10:30am", ">KT<", "3–3", "</a>"]);
+    const sheet = css("SeriesMirror");
+    expect(cssRule(sheet, ".series-mirror--big .series-mirror__go")).toContain("grid-column: 1 / -1;");
+    // Each side's icons stand on the link's own row, on their own side of it: with no column named they made the page scroll sideways.
+    expect(cssRule(sheet, ".series-mirror--big .series-mirror__starters")).toMatch(/grid-row: 1;\s*grid-column: 1;/);
+    expect(cssRule(sheet, ".series-mirror--big .series-mirror__starters--away")).toContain("grid-column: 2;");
+    expect(out).not.toContain("series-mirror__record");
   });
 
   test("a series with one of your starters has its time lit, and no other has", () => {
@@ -119,7 +138,7 @@ describe("the Overall line", () => {
     expect(text(ranked)).toBe("Overall Emerald I 48,211 6,904");
     expectInOrder(html(ranked), [
       '<svg class="tier-crest tier-ink--emerald" style="width:var(--m-tier-crest-home)"',
-      '<span class="overall-line__label">Overall</span>',
+      '<span class="overall-line__label caps-label">Overall</span>',
       "Emerald I",
       '<span class="overall-line__rank">48,211</span>',
       '<span class="rank-up" role="img" aria-label="up 6,904">6,904</span>',

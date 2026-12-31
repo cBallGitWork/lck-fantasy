@@ -13,7 +13,7 @@ import type { StoredNews } from "../../../convex/world/news";
 import type { StoredStream } from "../../../convex/world/streams";
 import { withLive } from "../../fixtures/streams";
 import { knownBuffs } from "../../fixtures/week3";
-import { countdownOf, deadlineIn, faceOff, momentIn, type SplitStanding } from "../../parts";
+import { countdownOf, faceOff, momentIn, type SplitStanding } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { seriesRow } from "../../server/games";
 import type { FollowingData, SeriesItem } from "../following/feed";
@@ -99,13 +99,13 @@ function deadlineOf(reads: HomeReads): HomeDeadline | null {
   const buff = openBuff(week);
   return {
     week: week.gameweek,
-    local: deadlineIn(week.deadline, zone, now),
+    local: momentIn(week.deadline, zone),
     countdown: countdownOf(Math.max(0, Math.ceil((week.deadline - now) / MS_PER_MINUTE))),
     freeTransfers: week.transfers.unlimited ? null : week.transfers.freeLeft,
     ...(needsNewTeam(week, now) && { needsTeam: true as const }),
     ...(buff && { buff }),
     doubts: doubtsOf(week, toComeOf(open.schedule), reads),
-    next: nextDeadlines(calendar, current).map(({ split, week: number, at }) => ({ week: number, ...(split !== current.split && { split }), local: momentIn(at, zone, { date: true }) })),
+    next: nextDeadlines(calendar, current).map(({ split, week: number, at }) => ({ week: number, ...(split !== current.split && { split }), local: momentIn(at, zone) })),
   };
 }
 
@@ -192,7 +192,7 @@ function breakOf({ facts, leagues, tableOf, zone }: HomeReads, { over, next }: S
       split: next.split,
       opens: next.opens,
       countdown: next.countdown,
-      deadlines: firstDeadlines(facts.deadlines.filter(({ split }) => split === next.number)).map(({ gameweek, at }) => ({ week: gameweek, local: momentIn(at, zone, { date: true }) })),
+      deadlines: firstDeadlines(facts.deadlines.filter(({ split }) => split === next.number)).map(({ gameweek, at }) => ({ week: gameweek, local: momentIn(at, zone) })),
     },
     seasonPoints: myRow(overall && tableOf(overall.id))?.total ?? null,
   };

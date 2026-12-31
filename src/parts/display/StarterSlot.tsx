@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "../util/cx";
 import { selectable } from "../util/selectable";
+import { dayInRow } from "../text/time";
 import { DOT, VERSUS } from "../words";
 import { Cake } from "./Cake";
 import { CaptainMark } from "./CaptainMark";
@@ -179,7 +180,7 @@ export function StarterSlot({
         <ul className="starter-slot__series">
           {series.map(({ day, opponent, end }, i) => (
             <li key={i}>
-              <span className="starter-slot__day">{day}</span> <span className="starter-slot__versus">{VERSUS}</span> <Crest team={opponent} size="crestCell" />
+              <span className="starter-slot__day">{dayInRow(day)}</span> <span className="starter-slot__versus">{VERSUS}</span> <Crest team={opponent} size="crestCell" />
               <span className="starter-slot__opponent">{opponent}</span>
               {end !== undefined && <span className="starter-slot__end"> {end}</span>}
             </li>

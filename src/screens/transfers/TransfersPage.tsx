@@ -319,7 +319,7 @@ export function TransfersPage(props: TransfersPageProps) {
       <DeadlineHead title={WORDS.title} week={props.week} local={deadline.local} countdown={deadline.countdown} wide>
         <ArrowLink go={{ to: PATHS.priceChanges }}>{WORDS.priceChanges}</ArrowLink>
       </DeadlineHead>
-      <div className="transfers__work">
+      <div className="page-frame__body transfers__work">
         <div className="transfers__stage">
           {justNow && (
             <JustDone key={justNow.title} {...justNow} onUndo={justNow.moves.length > 0 && latest && !latest.keeps ? () => undo(latest.id) : undefined} onClose={() => setJust(null)} />

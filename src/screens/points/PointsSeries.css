@@ -17,7 +17,8 @@
   white-space: nowrap;
 }
 .points__series-head > .points__small {
-  width: var(--s-6);
+  flex: none;
+  width: 6.6em;
 }
 /* `v HLE` wears the shared link's rule (ArrowLink), a step larger. */
 .points__series-go {
@@ -123,7 +124,7 @@
 .points__game--dropped .points__game-points,
 .points__game--dropped b {
   color: var(--off-on-bar);
-  font-weight: var(--w-regular);
+  font-weight: var(--w-dropped);
 }
 @media (max-width: 600px) {
   .points__series-head {

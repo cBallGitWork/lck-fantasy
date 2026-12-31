@@ -24,7 +24,7 @@ const disabledKey = (out: string, label: string) => new RegExp(`<button[^>]*disa
 describe("each sheet holds its picture's content in order", () => {
   test("create.html: name with its count, the week scoring starts, Back, Create, the private count", () => {
     const sheet = <CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} initialName={NEW_LEAGUE.name} onCreate={resolves} onClose={noop} />;
-    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
+    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · Wed 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
     expect(html(sheet)).toContain('value="Office Rift"');
     expect(html(sheet)).toContain('maxLength="30"');
   });
@@ -32,8 +32,8 @@ describe("each sheet holds its picture's content in order", () => {
   test("create.html: this week is chosen first, and later weeks follow", () => {
     expectInOrder(html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={resolves} onClose={noop} />), [
       '<option value="3" selected="">Week 3',
-      "Week 4 · 20 Jan",
-      "Week 5 · 27 Jan",
+      "Week 4 · Wed 20 Jan",
+      "Week 5 · Wed 27 Jan",
     ]);
   });
 
@@ -286,6 +286,6 @@ describe("Join's three outcomes (spec/08, Private leagues)", () => {
   });
 
   test("LG-808: Join paused after too many wrong codes says when it opens again, in the manager's zone (spec/08-leagues.md:86)", () => {
-    expect(joinLine({ rule: "joinPaused", retryAt: Date.UTC(2027, 0, 13, 15, 40) }, "Europe/London")).toBe(joinPausedTill("Wed 3:40pm"));
+    expect(joinLine({ rule: "joinPaused", retryAt: Date.UTC(2027, 0, 13, 15, 40) }, "Europe/London")).toBe(joinPausedTill("Wed 13 Jan 3:40pm"));
   });
 });

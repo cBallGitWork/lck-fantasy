@@ -10,6 +10,7 @@ import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { faker, WEEK as OPEN } from "../../testing/serverWeek";
+import { heldKeys } from "../../server/card";
 import { datesOf, hubOf, rowsOf, standingsOf } from "./server";
 import { startHub } from "./hubState";
 import { WORDS } from "./words";
@@ -50,14 +51,14 @@ describe("the reads as the page's shapes", () => {
   test("a week's series still to finish are Fixtures and those over Results, each in the reader's zone", () => {
     const [stage] = hub().stages;
     expect(stage!.fixtures).toEqual([
-      { week: 1, label: "Week 1", dates: "1–5 Apr", bestOf: 3, series: [{ id: "c", day: "Sun", date: "5 Apr", local: "9:00am", home: "BRO", away: "T1" }] },
-      { week: 2, label: "Week 2", dates: "8 Apr", series: [{ id: "d", day: "Wed", date: "8 Apr", local: "9:00am", home: "HLE", away: "KT" }] },
+      { week: 1, label: "Week 1", dates: "1–5 Apr", bestOf: 3, series: [{ id: "c", day: "Sun 5 Apr", local: "9:00am", home: "BRO", away: "T1" }] },
+      { week: 2, label: "Week 2", dates: "8 Apr", series: [{ id: "d", day: "Wed 8 Apr", local: "9:00am", home: "HLE", away: "KT" }] },
     ]);
     expect(stage!.results.map(({ label, series }) => [label, series.map(({ id, score }) => [id, score])])).toEqual([["Week 1", [["a", [2, 0]], ["b", [1, 2]]]]]);
   });
 
   test("a stage yet to start says when, and the page opens on the one being played", () => {
-    expect(hub().stages.map(({ starts }) => starts)).toEqual([undefined, "6 Jun"]);
+    expect(hub().stages.map(({ starts }) => starts)).toEqual([undefined, "Sat 6 Jun"]);
     expect(startHub(hub()).stage).toBe(0);
     expect(startHub(hub({ gameweek: 3 })).stage).toBe(1);
   });
@@ -105,7 +106,7 @@ describe("the reads as the page's shapes", () => {
     const listing: ListedSeries = { id: "m1", gameweek: 2, startsAt: friday, teams: ["T1", "GEN"], bestOf: 3, over: false };
     expect(rowsOf({ series: [halted], listed: [listing] }).map(({ id, gameweek, startsAt, score }) => [id, gameweek, startsAt, score])).toEqual([["s", 1, friday, null]]);
     const fixtures = hub({ series: [halted], listed: [listing] }).stages[0]!.fixtures;
-    expect(fixtures.flatMap(({ series }) => series.map(({ id, day }) => [id, day]))).toEqual([["s", "Fri"]]);
+    expect(fixtures.flatMap(({ series }) => series.map(({ id, day }) => [id, day]))).toEqual([["s", "Fri 3 Apr"]]);
   });
 
   test("a week's length shows only where its series agree, and its days as a range", () => {
@@ -124,6 +125,12 @@ describe("the reads as the page's shapes", () => {
       academy: { name: "T1 Esports Academy", league: "LCK CL", members: [{ id: "haru", name: "Haru", role: "top", priceWon: 5_000_000 }] },
     });
     expect(hub().teams[1]!.academy).toBeUndefined();
+  });
+
+  test("your own on a roster are the nine you hold, and nobody is yours with no team (What binds 6)", () => {
+    const yours = (...rest: [ReadonlySet<string>?]) => hubOf(READ, ROSTERS, READ.simNow!, LONDON, null, undefined, ...rest).teams.flatMap(({ lck, academy }) => [...lck.members, ...(academy?.members ?? [])]).filter((member) => member.mine).map((member) => member.name);
+    expect(yours(heldKeys(OPEN))).toEqual(["kkOma", "Bdd"]);
+    expect(yours()).toEqual([]);
   });
 
   test("your starters mark their week's series as Home's lineup holds them: a Flex by the role he plays, the Captain's C (approved/lck-hub/, What binds 8)", () => {
@@ -191,7 +198,7 @@ describe("the page", () => {
 
   test("a visitor sees the season's own weeks, counting down by the sim's clock, and none of the made-up ones", async () => {
     const out = await page();
-    expectInOrder(out, ["LCK Cup", "Wed 8:45am", "5d 23h 45m", "Rounds 1-2", "Road to MSI", "Week 1", "1–5 Apr · Best of 3", "0–1", "BRO", "9:00am", "T1", "1–0"]);
+    expectInOrder(out, ["LCK Cup", "Wed 8 Apr 8:45am", "5d 23h 45m", "Rounds 1-2", "Road to MSI", "Week 1", "1–5 Apr · Best of 3", "0–1", "BRO", "9:00am", "T1", "1–0"]);
     expect(out).not.toContain("Baron group");
     expect(out).not.toContain("Sheep Esports");
   });
@@ -221,8 +228,16 @@ describe("the page", () => {
     expectInOrder(await page("?tab=Teams&team=T1"), ["Doran", "Peyz", "Smash", "kkOma", "T1 Esports Academy", "LCK CL", "Haru"]);
   });
 
+  test("Teams marks the players and the coach a manager holds, off the week the page already reads", async () => {
+    const mine = async (team: string) => (await htmlAt(`${PATHS.hub}?tab=Teams&team=${team}`)).split("<li ").filter((row) => row.includes("squad-table__row--mine")).map((row) => row.match(/squad-table__nick">([^<]+)</)?.[1]);
+    expect(await mine("T1")).toEqual([]);
+    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans", week: null }, open: OPEN });
+    expect(await mine("T1")).toEqual(["kkOma"]);
+    expect(await mine("KT")).toEqual(["Bdd"]);
+  });
+
   test("a stage with nothing on a tab says why: not started, no results yet, no fixtures left", async () => {
-    expect(await page("?stage=1")).toContain("Starts 6 Jun");
+    expect(await page("?stage=1")).toContain("Starts Sat 6 Jun");
     server.schedule = { ...READ, series: [SERIES[2]!] };
     expect(await page("?tab=Results")).toContain(WORDS.noResults);
     server.schedule = { ...READ, series: [SERIES[0]!] };

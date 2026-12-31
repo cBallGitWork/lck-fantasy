@@ -30,8 +30,8 @@ const home = (more: Partial<HomeReads> = {}) =>
 
 test("a warning for each starter flagged for one of the week's series, the coach too; never the bench, nor a flag for a later week", () => {
   expect(home().deadline!.doubts).toEqual([
-    { id: "Faker", name: "Faker", team: "T1", role: "mid", flag: "Not starting", note: "Thu" },
-    { id: "T1", name: "T1", team: "T1", role: "coach", flag: "Not starting", note: "Thu" },
+    { id: "Faker", name: "Faker", team: "T1", role: "mid", flag: "Not starting", note: "Thu 21 Jan" },
+    { id: "T1", name: "T1", team: "T1", role: "coach", flag: "Not starting", note: "Thu 21 Jan" },
   ]);
   expect(home({ news: [] }).deadline!.doubts).toEqual([]);
 });
@@ -50,5 +50,5 @@ test("while the week before is still being played, only the deadline panel warns
 
 test("the deadline panel warns for him, opening Pick Team", () => {
   const bars = html(<Home data={home()} />).match(/<a class="warning-bar" href="\/pick-team">.*?<\/a>/g)!.map((bar) => plain(bar));
-  expect(bars).toEqual(["T1 Faker Not starting Thu›", "T1 T1 Not starting Thu›"]);
+  expect(bars).toEqual(["T1 Faker Not starting Thu 21 Jan›", "T1 T1 Not starting Thu 21 Jan›"]);
 });

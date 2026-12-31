@@ -63,11 +63,11 @@ test("an LCK list has no flag and no gap: Faker's row starts at his name", () =>
 const stats = (rows: typeof SEASON_PLAYERS) =>
   html(<StatsPage account={SAMPLE_MANAGER.team} view={START_VIEW} rows={rows} spans={SPANS} due={STATS_DUE} captains={CAPTAINS_WEEK3} onChange={noop} />);
 
-test("Stats' table shows Caps's flag first in his name, and none for Faker", () => {
+test("Stats' table shows Caps's flag between his shirt and his name, and none for Faker", () => {
   const [first, ...rest] = SEASON_PLAYERS;
   const markup = stats([{ ...first!, id: "caps", name: "Caps", nationality: "Denmark" }, ...rest]);
   expect(markup.match(DENMARK)).toHaveLength(1);
-  expect(markup).toMatch(/class="stats__name[^"]*"[^>]*><span class="flag stats__flag" role="img" aria-label="Denmark"/);
+  expect(markup).toMatch(/<span class="shirt-tile [^>]*><span class="shirt-tile__shirt"><svg.*?<\/svg><img[^>]*><\/span><\/span><span class="flag stats__flag" role="img" aria-label="Denmark"[^>]*>(?:<[^>]*>)*<span class="player-name"/);
   expect(stats(SEASON_PLAYERS)).not.toMatch(ANY_FLAG);
 });
 

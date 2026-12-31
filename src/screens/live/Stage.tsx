@@ -37,7 +37,7 @@ export function Screen({ bug, stream }: { bug: LiveBug; stream?: Stream }) {
   return (
     <div className="live__screen" role="img" aria-label={streamOf(bug.home, bug.away, bug.game)}>
       <Versus home={bug.home} away={bug.away} />
-      <span className="live__label num">{gameOf(bug.game)}</span>
+      <span className="live__label caps-label num">{gameOf(bug.game)}</span>
     </div>
   );
 }
@@ -48,9 +48,9 @@ export function NextScreen({ next }: { next?: NextSeries }) {
     <div className="live__screen">
       {next && (
         <>
-          <span className="live__label">{[WORDS.next, next.day, next.stage, next.bestOf !== undefined && bestOfWords(next.bestOf)].filter(Boolean).join(DOT)}</span>
+          <span className="live__label caps-label">{[WORDS.next, next.day, next.stage, next.bestOf !== undefined && bestOfWords(next.bestOf)].filter(Boolean).join(DOT)}</span>
           <Versus home={next.home} away={next.away} />
-          <span className="live__label">
+          <span className="live__label caps-label">
             <Time local={next.local} sans />
           </span>
           <CountdownFigures words={countdownText(next.countdown)} className="live__count" />

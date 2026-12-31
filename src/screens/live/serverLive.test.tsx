@@ -36,15 +36,15 @@ describe("the panel", () => {
   test("the Captain's sum is his week before the multiplier, and a rest row lists his team's series by day, the result from his side, then the one to come", () => {
     const toCome: WeekSeries = { ...LISTED, id: "m2", teams: ["T1", "DK"], wins: undefined, games: [] };
     const panel = panelOf(MY_WEEK, weekOf([read("x2", 3, false)], [LISTED, toCome]), FIGURES, ZONE);
-    expect(panel.rest.find(({ name }) => name === "Faker")).toMatchObject({ mark: "C", points: 13, sum: { before: 9, by: 1.5 }, series: [{ day: "Wed", opponent: "HLE", score: [2, 1] }, { day: "Fri", opponent: "DK" }] });
-    expect(panel.rest.find(({ name }) => name === "Zeus")).toMatchObject({ series: [{ day: "Wed", opponent: "T1", score: [1, 2] }] });
+    expect(panel.rest.find(({ name }) => name === "Faker")).toMatchObject({ mark: "C", points: 13, sum: { before: 9, by: 1.5 }, series: [{ day: "Wed 13 Jan", opponent: "HLE", score: [2, 1] }, { day: "Fri 15 Jan", opponent: "DK" }] });
+    expect(panel.rest.find(({ name }) => name === "Zeus")).toMatchObject({ series: [{ day: "Wed 13 Jan", opponent: "T1", score: [1, 2] }] });
     expect(panel.rest.find(({ name }) => name === "Zeus")?.sum).toBeUndefined();
   });
 
   test("a rest row never reads a live series' running score as a result: his team's live series, with no pick of his in it, is a day and the other team", () => {
     const panel = panelOf(MY_WEEK, weekOf([read("x2", 3, false)], [LISTED]), FIGURES, ZONE);
     expect(panel.series).toEqual({ home: "GEN", away: "DK" });
-    expect(panel.rest.find(({ name }) => name === "Siwoo")?.series).toEqual([{ day: "Fri", opponent: "GEN" }]);
+    expect(panel.rest.find(({ name }) => name === "Siwoo")?.series).toEqual([{ day: "Fri 15 Jan", opponent: "GEN" }]);
   });
 
   test("with nothing live, the last series played, a coach's points for the win, and a dash for a game sat out", () => {
@@ -67,7 +67,7 @@ describe("the panel", () => {
 test("the next series: its day in full, its time and what is left; one in a later gameweek has no week", () => {
   const next = { id: "m1", startsAt: FRIDAY, teams: ["GEN", "DK"] as [string, string], bestOf: 3 };
   expect(nextSeries(next, MY_WEEK, "Europe/London", FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
-    home: "GEN", away: "DK", day: "Friday", stage: "LCK Cup Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
+    home: "GEN", away: "DK", day: "Friday 15 Jan", stage: "LCK Cup Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
   });
   expect(nextSeries(next, undefined, "Europe/London", FRIDAY + MS_PER_DAY)).toMatchObject({ stage: undefined, countdown: { days: 0, hours: 0, minutes: 0 } });
 });
@@ -102,7 +102,7 @@ describe("the page", () => {
     server.live = [read("x2", 3, false)];
     server.schedule = { 3: [LISTED] };
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "Wed v HLE 2–1", "13", "9 × 1.5"]);
+    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "Wed 13 v HLE 2–1", "13", "9 × 1.5"]);
     expect(out).not.toContain(WORDS.downTitle);
     expect(out).not.toContain("kkOma");
     server.figures = null;
@@ -142,9 +142,9 @@ describe("the page", () => {
   test("#1065: the last series keeps its length once its stats are stored, from the league page, and in a final week from its score", async () => {
     const stored: WeekSeries = { id: "m0", teams: ["KT", "DNS"], startsAt: WEDNESDAY + MS_PER_DAY, wins: [2, 0], bestOf: 3, over: true, games: [] };
     server.schedule = { 3: [stored, { ...LISTED, wins: undefined }] };
-    expect(await page()).toContain(`${WORDS.lastSeries} · Thursday · Best of 3`);
+    expect(await page()).toContain(`${WORDS.lastSeries} · Thursday 14 Jan · Best of 3`);
     server.played = { ...GAMES, final: true };
-    expect(await page()).toContain(`${WORDS.lastSeries} · Thursday · Best of 3`);
+    expect(await page()).toContain(`${WORDS.lastSeries} · Thursday 14 Jan · Best of 3`);
   });
 
   test("#1217: one called off on the day is never counted down to, its start gone: the next is the one with a start still ahead", async () => {

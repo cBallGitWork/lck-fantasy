@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { SAMPLE_MANAGER, WEEK4_SERIES as WEEK4 } from "../../fixtures/week3";
+import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, text } from "../../testing/render";
 import { measure } from "../../theme/measure";
 import { LCK_HUB } from "./fixtures";
@@ -11,15 +12,15 @@ import type { HubNews, HubTab, LckHubData } from "./types";
 
 const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={SAMPLE_MANAGER.team} tab={tab} />;
 
-const HEAD = ["Schedule", "LCK Cup 2027", "Deadline", "Wed 7:45am", "3d 19h 35m"];
+const HEAD = ["Schedule", "LCK Cup 2027", "Deadline", "Wed 20 Jan 7:45am", "3d 19h 35m"];
 const TABS = ["Fixtures", "Results", "Standings", "Teams"];
 const STAGES = ["Groups", "Play-In", "Playoffs"];
 /** A news source's headlines, made up here only: none is picked, so the fixture has none (Craig, 28 Dec 2026). */
 const NEWS: HubNews = {
   source: "A source",
   headlines: [
-    { headline: "T1 win four in a row", date: "15 Jan", url: "https://news.example/t1" },
-    { headline: "Week 3 preview", date: "12 Jan", url: "https://news.example/week-3" },
+    { headline: "T1 win four in a row", date: "Fri 15 Jan", url: "https://news.example/t1" },
+    { headline: "Week 3 preview", date: "Tue 12 Jan", url: "https://news.example/week-3" },
   ],
   moreUrl: "https://news.example/",
 };
@@ -38,10 +39,10 @@ describe("each state renders from the fixture, in the picture's order", () => {
       "W–L",
       "W–L",
       "Sat 16 Jan",
-      "4–1T110:30amDK3–2›",
+      "4–1T110:30amDK3–2",
       "Sun 17 Jan",
-      "2–3KRX8:00amBRO0–5›",
-      "0–5BFX10:30amDNS3–2›",
+      "2–3KRX8:00amBRO0–5",
+      "0–5BFX10:30amDNS3–2",
     ]);
     expect(out).not.toContain("GEN2–1HLE");
     expect(out).not.toContain("Bo3");
@@ -56,21 +57,21 @@ describe("each state renders from the fixture, in the picture's order", () => {
       "‹Week 3›",
       "13–17 Jan · Best of 3",
       "Wed 13 Jan",
-      "T12–1HLE›",
-      "GEN2–0KT›",
+      "T12–1HLE",
+      "GEN2–0KT",
       "Thu 14 Jan",
-      "DK2–0NS›",
-      "BRO1–2DNS›",
+      "DK2–0NS",
+      "BRO1–2DNS",
       "Fri 15 Jan",
-      "KT2–1BFX›",
-      "NS0–2KRX›",
+      "KT2–1BFX",
+      "NS0–2KRX",
       "Sat 16 Jan",
-      "GEN2–1HLE›",
+      "GEN2–1HLE",
     ]);
     // T1 v DK is live and Sunday is to come: on Fixtures, not Results.
     expect(out).not.toMatch(/T1\d–\dDK|Sun 17 Jan|W–L/);
-    expect(html(page("Results"))).toMatch(/lck-hub__loser">HLE</);
-    expect(html(page("Results"))).not.toMatch(/lck-hub__loser">T1</);
+    expect(html(page("Results"))).toMatch(/series-mirror__code--lost">HLE</);
+    expect(html(page("Results"))).not.toMatch(/series-mirror__code--lost">T1</);
   });
 
   test("Standings shows the two groups by name, each team named once by its code, its W, L, games, +/−, Win % and last 5", () => {
@@ -103,18 +104,18 @@ describe("each state renders from the fixture, in the picture's order", () => {
       ...TABS,
       "T1GENHLEDKKTDNSNSKRXBROBFX",
       "T1LCK",
-      "TopDoran₩12.5m",
-      "JungleOner₩14.0m",
-      "MidFaker₩18.5m",
-      "BotPeyz₩15.0m",
-      "SupportKeria₩12.0m",
-      "CoachkkOma₩7.0m",
+      "TopT1 Doran₩12.5m",
+      "JungleT1 Oner₩14.0m",
+      "MidT1 Faker₩18.5m",
+      "BotT1 Peyz₩15.0m",
+      "SupportT1 Keria₩12.0m",
+      "CoachT1 kkOma₩7.0m",
       "T1 Esports AcademyLCK CL",
-      "TopHaru₩5.0m",
-      "JungleSejin₩5.0m",
-      "MidDowon₩5.5m",
-      "BotMinjae₩5.0m",
-      "SupportYunho₩5.0m",
+      "TopT1 Haru₩5.0m",
+      "JungleT1 Sejin₩5.0m",
+      "MidT1 Dowon₩5.5m",
+      "BotT1 Minjae₩5.0m",
+      "SupportT1 Yunho₩5.0m",
     ]);
     expect(out).not.toContain("Play-In");
     expect(out).not.toContain("Coach—");
@@ -123,8 +124,8 @@ describe("each state renders from the fixture, in the picture's order", () => {
 
 describe("the new look's layout (approved/lck-hub/, What binds)", () => {
   const week4 = () => html(<LckHub data={LCK_HUB} account={SAMPLE_MANAGER.team} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />);
-  /** The row of the series `home` hosts on `date`, from its link to its `›`. */
-  const rowOf = (out: string, id: string) => out.slice(out.indexOf(`href="/series/${id}"`)).split("›")[0]!;
+  /** The row of series `id`, whole: its home starters, its link, its away starters. */
+  const rowOf = (out: string, id: string) => out.split('<div class="series-mirror__row">').find((row) => row.includes(`href="/series/${id}"`)) ?? "";
 
   test("no hangul is drawn on any tab, in the head, a group's name or a roster", () => {
     for (const tab of ["Fixtures", "Results", "Standings", "Teams"] as const) expect(text(page(tab)), tab).not.toMatch(/[\u3131-\uD79D]/);
@@ -132,7 +133,7 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
 
   test("the stage strip stands in the tabs' row, and the news comes after the list", () => {
     const out = html(withNews("Fixtures"));
-    expectInOrder(out, ['class="lck-hub__bar"', 'role="tablist"', 'class="lck-hub__stages"', 'role="tabpanel"', "lck-hub__title", "lck-hub__days", 'class="lck-hub__news"']);
+    expectInOrder(out, ['class="lck-hub__bar"', 'role="tablist"', 'class="lck-hub__stages"', 'role="tabpanel"', "lck-hub__title", "series-mirror", 'class="lck-hub__news"']);
   });
 
   test("the head's countdown is read out whole, its figures drawn apart with small units", () => {
@@ -144,17 +145,17 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
   test("opening the lineup's week lights the time of each series one of your starters plays, and marks him on his team's outer side", () => {
     const out = week4();
     expect(text(<LckHub data={LCK_HUB} account={SAMPLE_MANAGER.team} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />)).toContain("‹Week 4›");
-    const lit = [...out.matchAll(/lck-hub__time--lit/g)].length;
+    const lit = [...out.matchAll(/series-mirror__time--lit/g)].length;
     expect(lit).toBeGreaterThan(0);
     expect(lit).toBeLessThan(WEEK4.length);
     const starters = LCK_HUB.yours!.starters;
     for (const s of WEEK4) {
       const row = rowOf(out, s.id);
       const mine = starters.filter((p) => p.team === s.home || p.team === s.away);
-      expect(row.includes("lck-hub__time--lit"), s.id).toBe(mine.length > 0);
+      expect(row.includes("series-mirror__time--lit"), s.id).toBe(mine.length > 0);
       // His mark stands in his own team's side of the row: the home side before the time, the away side after it.
-      const [homeSide = "", awaySide = ""] = row.split("lck-hub__starters--away");
-      expect(homeSide, s.id).toContain("lck-hub__starters--home");
+      const [homeSide = "", awaySide = ""] = row.split("series-mirror__starters--away");
+      expect(homeSide, s.id).toContain("series-mirror__starters--home");
       for (const p of mine) {
         const said = `aria-label="${p.team} ${p.name}, `;
         expect((p.team === s.home ? homeSide : awaySide).includes(said), `${s.id} ${p.name}`).toBe(true);
@@ -172,8 +173,8 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
       { team, name: "Plain", role: "top" },
       { team, name: "Marked", role: "mid", captain: true },
     ];
-    expectInOrder(rowWith(pair(series.home)), [`${series.home} Marked, `, `${series.home} Plain, `, "lck-hub__time"]);
-    expectInOrder(rowWith(pair(series.away)), ["lck-hub__time", `${series.away} Plain, `, `${series.away} Marked, `]);
+    expectInOrder(rowWith(pair(series.home)), [`${series.home} Marked, `, `${series.home} Plain, `, "series-mirror__time"]);
+    expectInOrder(rowWith(pair(series.away)), ["series-mirror__time", `${series.away} Plain, `, `${series.away} Marked, `]);
     // A warning does the same on the day it holds for, and not on another day's series.
     const doubt = (day: string): Starters => [
       { team: series.home, name: "Plain", role: "top" },
@@ -187,10 +188,10 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
     const groups = LCK_HUB.stages[0]!;
     const twoStages: LckHubData = { ...LCK_HUB, stages: [groups, { ...groups, name: "Second" }] };
     const at = (stage: number) => html(<LckHub data={twoStages} account={SAMPLE_MANAGER.team} state={{ ...startHub(twoStages), stage, fixturesWeek: 1 }} />);
-    expect(at(0)).toContain("lck-hub__time--lit");
+    expect(at(0)).toContain("series-mirror__time--lit");
     expect(at(1)).toContain("Week 4");
-    expect(at(1)).not.toContain("lck-hub__time--lit");
-    expect(at(1)).not.toContain('class="lck-hub__starter"');
+    expect(at(1)).not.toContain("series-mirror__time--lit");
+    expect(at(1)).not.toContain('class="series-mirror__starter"');
   });
 
   test("the Captain carries his C, and a starter's warning stands only on the series of the day it holds for", () => {
@@ -207,17 +208,41 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
 
   test("a week that isn't the lineup's, Results, and a visitor's page carry no marks and no lit time", () => {
     for (const out of [html(page("Fixtures")), html(page("Results")), html(<LckHub data={{ ...LCK_HUB, yours: undefined }} account={null} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />)]) {
-      expect(out).not.toContain("lck-hub__time--lit");
-      expect(out).not.toContain("lck-hub__starter ");
-      expect(out).not.toContain('class="lck-hub__starter"');
+      expect(out).not.toContain("series-mirror__time--lit");
+      expect(out).not.toContain("series-mirror__starter ");
+      expect(out).not.toContain('class="series-mirror__starter"');
     }
   });
 
-  test("a headline's date has no day, and its picture's slot stands before it", () => {
+  test("a headline has its day and date, and its picture's slot stands before it", () => {
     const out = html(withNews("Fixtures"));
-    expectInOrder(text(withNews("Fixtures")), ["News", "A source", "T1 win four in a row", "15 Jan ↗", "Week 3 preview", "12 Jan ↗", "More on A source ↗"]);
-    expect(text(withNews("Fixtures"))).not.toMatch(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ Jan ↗/);
+    expectInOrder(text(withNews("Fixtures")), ["News", "A source", "T1 win four in a row", "Fri 15 Jan ↗", "Week 3 preview", "Tue 12 Jan ↗", "More on A source ↗"]);
     expectInOrder(out, ["lck-hub__story", "lck-hub__thumb", "lck-hub__headline", "lck-hub__story-date"]);
+  });
+});
+
+describe("one look (Craig, 31 Dec 2026)", () => {
+  test("Teams' players are rows as Transfers', shirt, team bar, code, name and price, yours lifted and said (What binds 6)", () => {
+    const teams = html(page("Teams"));
+    const rows = teams.split('<li class="squad-table__row').slice(1);
+    expect(rows).toHaveLength(11);
+    expectInOrder(rows[0]!, ['class="shirt-tile shirt-tile--row', 'class="team-bar team-bar--wide', ">T1<", ">Doran<", "₩12.5m"]);
+    expect(rows.filter((row) => row.startsWith(" squad-table__row--week squad-table__row--mine")).map((row) => row.match(/squad-table__nick">([^<]+)</)?.[1])).toEqual(["Faker", "kkOma"]);
+    expect(teams.match(/aria-label="Your player"/g)).toHaveLength(2);
+  });
+
+  test("Standings' last five are the site's result squares, green won and red lost, their letters read (What binds 5)", () => {
+    const last = html(page("Standings")).split("<tr").find((row) => row.includes('alt="T1 crest"'))!;
+    expect([...last.matchAll(/class="result-square([^"]*)">([WL])</g)].map((m) => `${m[2]}${m[1]!.includes("--won") ? "*" : ""}`)).toEqual(["L", "W*", "W*", "W*", "W*"]);
+  });
+
+  test("a series row's whole width is its link, with no › (What binds 3)", () => {
+    const out = html(page("Fixtures"));
+    expect(out).toContain('class="series-mirror series-mirror--big"');
+    const list = out.slice(out.indexOf('class="series-mirror '));
+    expect(list).not.toContain("›");
+    const css = cssFile(import.meta.dirname, "../../parts/display/SeriesMirror.css");
+    expect(cssRule(css, ".series-mirror--big .series-mirror__go")).toContain("grid-column: 1 / -1;");
   });
 });
 
@@ -236,11 +261,12 @@ describe("links", () => {
   });
 });
 
-test("a team on its own wears its crest, never its shirt: Fixtures, Results, Standings, Teams (spec/13-korean-touches.md:29-30; UI-343, UI-344)", () => {
+test("a team on its own wears its crest, never its shirt: Fixtures, Results, Standings and Teams' two heads, whose players alone wear shirts (spec/13-korean-touches.md:29-30; UI-343, UI-344)", () => {
   for (const tab of ["Fixtures", "Results", "Standings", "Teams"] as const) {
     const markup = html(page(tab));
     expect(markup, tab).toContain('alt="T1 crest"');
-    expect(markup, tab).not.toContain("/shirts/");
+    if (tab !== "Teams") expect(markup, tab).not.toContain("/shirts/");
+    else expect(markup.match(/<img class="shirt-tile__picture"/g)).toHaveLength(markup.match(/<li class="squad-table__row/g)!.length);
   }
 });
 

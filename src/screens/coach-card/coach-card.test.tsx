@@ -220,7 +220,7 @@ describe("This week before his team's first series (spec/12, The coach card), We
   const before = { ...FROM_PICK_TEAM, week: WEEK4_BEFORE_SERIES };
 
   test("lists the week's series with opponent and time, points as —; no games, score or series row yet", () => {
-    expect(tabOf(before, "pickTeam", "This week")).toBe("Week 4 —Wedv  KT10:30am—Satv  GEN8:00am—");
+    expect(tabOf(before, "pickTeam", "This week")).toBe("Week 4 —Wed 20 Janv  KT10:30am—Sat 23 Janv  GEN8:00am—");
   });
 
   test("fills in as played: a started series shows its games and its own row, the next still —", () => {
@@ -230,7 +230,7 @@ describe("This week before his team's first series (spec/12, The coach card), We
     const game = { game: 1, result: "W" as const, lines: ["First tower"], points: 1, counts: true };
     const started = { id: first.id, day: first.day, opponent: first.opponent, state: "live" as const, score: [1, 0] as [number, number], games: [game], points: 1 };
     const live = tabOf({ ...before, week: { ...week, series: [started, second], total: 1 } }, "pickTeam", "This week");
-    expect(live).toBe("Week 4 1Wedv  KT1–01GameScoredPtsG1WFirst tower1+3 if won, −1 if lost—Satv  GEN8:00am—");
+    expect(live).toBe("Week 4 1Wed 20 Janv  KT1–01GameScoredPtsG1WFirst tower1+3 if won, −1 if lost—Sat 23 Janv  GEN8:00am—");
   });
 });
 
@@ -253,7 +253,7 @@ describe("Roster (1440-roster.png)", () => {
 
 describe("Fixtures, the player card's", () => {
   test("lists T1's series after the strip's 3 to come, each week's number once, and your time alone", () => {
-    expect(tabOf(FROM_PICK_TEAM, "pickTeam", "Fixtures")).toBe("WeekSeriesYour time5Sunv  KRX · Best of 310:30am6Wedv  DK · Best of 38:00amSatv  HLE · Best of 310:30am");
+    expect(tabOf(FROM_PICK_TEAM, "pickTeam", "Fixtures")).toBe("WeekSeriesYour time5Sun 31 Janv  KRX · Best of 310:30am6Wed 3 Febv  DK · Best of 38:00amSat 6 Febv  HLE · Best of 310:30am");
   });
 });
 

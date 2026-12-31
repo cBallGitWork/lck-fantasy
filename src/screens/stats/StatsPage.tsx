@@ -1,10 +1,8 @@
 import { useId, useState, type ChangeEvent, type ReactNode } from "react";
 import {
   Backdrop,
-  Cake,
   type Column,
-  CountdownFigures,
-  Crest,
+  DeadlineDue,
   cx,
   type DeadlineAt,
   Empty,
@@ -17,20 +15,20 @@ import {
   PageFrame,
   pct,
   perGame,
+  PlayerName,
   pointsOf,
   PriceMove,
   score,
+  ShirtTile,
   Table,
   TabPanel,
   Tabs,
-  TeamBar,
-  Time,
   useDeadline,
   ViewToggle,
   Yours,
 } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
-import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
+import { RoleIcon, RoleStrip } from "../../rift";
 import type { MeasureKey } from "../../theme/tokens";
 import {
   ALL,
@@ -142,16 +140,9 @@ export const toggled = (open: string | null, id: string) => (open === id ? null 
 function Due({ due }: { due: StatsDeadline }) {
   const { local, countdown } = useDeadline(due.deadline, due.next, due.now);
   return (
-    <div className="stats__scene">
+    <DeadlineDue className="stats__scene" local={local} countdown={countdown}>
       <Backdrop className="stats__backdrop" />
-      <p className="stats__due">
-        <span className="stats__label">{WORDS.deadline}</span>{" "}
-        <b>
-          <Time local={local} sans />
-        </b>
-      </p>
-      <CountdownFigures words={countdown} className="stats__count" />
-    </div>
+    </DeadlineDue>
   );
 }
 
@@ -162,24 +153,7 @@ function Controls({ view, rows, spans, onChange }: Pick<StatsPageProps, "view" |
     <div className="stats__controls">
       {players && (
         <div className="stats__roles">
-          <ViewToggle<RoleKey | typeof ALL>
-            options={[
-              { value: ALL, label: <span className="stats__role-cell stats__role-cell--all">{WORDS.all}</span> },
-              ...ROLE_KEYS.map((role) => ({
-                value: role,
-                label: (
-                  <span className="stats__role-cell">
-                    <RoleIcon role={role} className="stats__role-icon" solid unread />
-                    {ROLE_NAME[role]}
-                  </span>
-                ),
-              })),
-            ]}
-            chosen={view.role}
-            onChoose={(role) => onChange({ role })}
-            label={WORDS.role}
-            filled
-          />
+          <RoleStrip chosen={view.role === ALL ? null : view.role} onChoose={(role) => onChange({ role: role === null || role === "coach" ? ALL : role })} className="stats__role-strip" coach={false} />
         </div>
       )}
       <Key
@@ -220,7 +194,7 @@ function Key({
 }) {
   return (
     <label className={cx("stats__key", phone && "stats__key--phone")}>
-      <span className="stats__label">{label}</span>
+      <span className="stats__label caps-label">{label}</span>
       <select className="stats__key-input" value={value} onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -303,7 +277,7 @@ function Count({ n, games, figures }: { n: number; games: number; figures: Figur
 }
 
 /**
- * The list (What binds 4 to 13 and 18 to 19): rank, role icon, the player, price and its move, Owned, Pts, then
+ * The list (What binds 4 to 13 and 18 to 19): rank, role icon, the player, price and its move, Points, Owned, then
  * after a rule Games and the lines; a coach has no role icon and Series before his lines. On a phone each is a row, the
  * sorted figure large at its end, and `open` is the one row opened to the figures it leaves out.
  */
@@ -396,8 +370,8 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
     },
     sub("priceM", WORDS.price, "stats__price", "statsColPrice", (r) => orNone(r.priceM, money)),
     { key: "move", head: unseenHead(WORDS.lastMove), cell: (r) => <PriceMove money={r.moveM} className="stats__move" />, className: "stats__move-cell", width: "statsColMove" },
-    sub("ownedPct", WORDS.owned, "stats__owned", "statsColOwned", (r) => (r.ownedPct === null ? NONE : pct(r.ownedPct)), { after: OWNED_AFTER }),
     sortable("points", WORDS.pts, (r) => countOf(r.points, r.games, view.figures), { className: "stats__pts", width: "statsColPts" }),
+    sub("ownedPct", WORDS.owned, "stats__owned", "statsColOwned", (r) => (r.ownedPct === null ? NONE : pct(r.ownedPct)), { after: OWNED_AFTER }),
     sortable("games", WORDS.games, (r) => r.games, { className: "stats__line", group: true, width: "statsColGames" }),
     ...(coaches ? [sortable(SERIES_SORT, WORDS.series, (r) => (r.series ? score(r.series) : ""), { className: "stats__line" })] : []),
     ...linesFor(view.tab).map(line),
@@ -416,25 +390,17 @@ function Worded({ after, children }: { after?: string; children: ReactNode }) {
 }
 
 /**
- * A player or coach (What binds 5 and 18): an LEC player's flag first (spec/16, Flags), his team's bar, its crest, the code, then his name in the display face,
- * as the shared name in a line with the crest this list alone has between them; all of it opens his card, read as
- * `T1 Faker`, the crest unread beside its code. He is said yours to a reader. Then the phone's key, which opens the
- * row in place.
+ * A player or coach (What binds 5 and 18): his shirt on its team's colour, an LEC player's flag (spec/16, Flags), then the
+ * shared name in a line; all of it opens his card, read as `T1 Faker`. He is said yours to a reader. Then the phone's key,
+ * which opens the row in place.
  */
 function Who({ row, open, onOpen }: { row: Ranked; open: boolean; onOpen: () => void }) {
   return (
     <>
       <GoLink go={cardGo(row.id, row.role === "coach")} className="stats__name hover-line hit-target">
+        <ShirtTile team={row.team} size="row" className="stats__shirt" />
         {row.nationality !== undefined && <Flag country={row.nationality} className="stats__flag" />}
-        <span className="stats__team-bar">
-          <TeamBar team={row.team} wide />
-        </span>
-        <span className="stats__crest" aria-hidden="true">
-          <Crest team={row.team} size="statsCrest" />
-        </span>
-        <span className="stats__code">{row.team}</span>
-        <span className="stats__handle">{row.name}</span>
-        <Cake id={row.id} name={row.name} />
+        <PlayerName team={row.team} id={row.id} name={row.name} />
       </GoLink>
       {row.mine && <Yours />}
       <button type="button" className="stats__open key-bare" aria-expanded={open} aria-label={rowKey(row.name, open)} onClick={onOpen}>

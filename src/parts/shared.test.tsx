@@ -4,6 +4,7 @@ import { runInNewContext } from "node:vm";
 import { describe, expect, test } from "vitest";
 import { html } from "../testing/render";
 import { captainHint, Columns, Hint, HINTS, SectionHead, SeriesStrip, TierCrest, tierName, TierTag, WeekArrow } from ".";
+import { Versus } from "./display/Versus";
 
 test("a week arrow is a key: it links, steps, or sits off as a disabled key", () => {
   expect(html(<WeekArrow label="Previous week" go={{ to: "/points" }}>‹</WeekArrow>)).toMatch(/<a[^>]*class="week-arrow"[^>]*aria-label="Previous week"[^>]*>‹<\/a>/);
@@ -49,6 +50,11 @@ test("a series strip is two halves, a cell three lines, a finished series' W or 
   expect(out.match(/class="result-square[^"]*"/g)).toEqual(['class="result-square"', 'class="result-square result-square--won"']);
   expect(out.match(/series-strip__cell--first/g)).toHaveLength(1);
   expect(out.match(/series-strip__cell--later/g)).toHaveLength(1);
+});
+
+test("whom he plays is `v`, the crest and the code, one way, with its place's own class", () => {
+  expect(html(<Versus team="HLE" className="card-week__versus" />)).toMatch(/<span class="versus card-week__versus">v <img class="crest" src="[^"]*" alt="HLE crest"[^>]*> <b class="hover-line">HLE<\/b><\/span>$/);
+  expect(html(<Versus team="HLE" />)).toContain('<span class="versus">');
 });
 
 /** Every path a drawing holds, each number to one decimal, so the part and crest.js compare shape for shape. */

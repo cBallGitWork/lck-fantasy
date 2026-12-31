@@ -1,14 +1,14 @@
 import { sum } from "../../../shared/sum";
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
-import { Crest } from "../display/Crest";
 import { SeriesOutcome } from "../display/ResultSquare";
 import { Table } from "../display/Table";
 import { LiveTag } from "../display/Tag";
+import { Versus } from "../display/Versus";
 import { SectionHead } from "../frame/SectionHead";
 import { orNone, perGame, pointsOf } from "../text/figures";
 import { money } from "../text/money";
-import { CARD_WORDS, HEADS, VERSUS, weekOfSeason } from "../words";
+import { CARD_WORDS, HEADS, weekOfSeason } from "../words";
 import type { CardPastSeason, CardSeasons, CardSeries } from "./types";
 
 /** A week's strip, then each of its series. */
@@ -71,9 +71,7 @@ export function CardHistory({ history, kda = false }: { history: CardSeasons; kd
               ) : (
                 <GoLink go={seriesGo(line.series.id)} className="full-card__series">
                   <span className="full-card__day">{line.series.day}</span>
-                  <span className="full-card__versus">
-                    {VERSUS} <Crest team={line.series.opponent} size="crestCell" /> <b className="hover-line">{line.series.opponent}</b>
-                  </span>
+                  <Versus team={line.series.opponent} />
                 </GoLink>
               ),
           },

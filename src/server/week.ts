@@ -7,7 +7,7 @@ import type { WriteRefusal } from "../../convex/signIn/writeLimits";
 import { pickKey, type Pick, type Squad } from "../../convex/squads/squad";
 import { REGION, SEASON_DATA } from "../../shared/region";
 import { BUFF_DOES } from "../fixtures/week3";
-import { momentIn, ownOf } from "../parts";
+import { deadlineIn, ownOf } from "../parts";
 import { BENCH_SLOTS, RIFT_SLOT_OF, type SquadSlot } from "../rift";
 
 /** A manager's open week. */
@@ -58,10 +58,10 @@ export const splitName = (split: number) => SEASON_DATA.splits.find((one) => one
 
 /** What a page's title line says of the week: whose team, and the two deadlines in `zone`. */
 export function weekFacts(week: ServerWeek, zone: string) {
-  const deadlineAt = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
+  const deadlineAt = (at: number, from: number) => ({ local: deadlineIn(at, zone, from), at: new Date(at).toISOString() });
   return {
     account: week.teamName,
-    deadline: { ...deadlineAt(week.deadline), countdown: "" },
-    nextDeadline: week.nextDeadline === null ? null : deadlineAt(week.nextDeadline),
+    deadline: { ...deadlineAt(week.deadline, week.simNow ?? Date.now()), countdown: "" },
+    nextDeadline: week.nextDeadline === null ? null : deadlineAt(week.nextDeadline, week.deadline),
   };
 }

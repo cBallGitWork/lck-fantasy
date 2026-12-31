@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, FALLBACK_ZONE, momentIn, shownZone } from "./time";
+import { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, deadlineIn, FALLBACK_ZONE, momentIn, shownZone } from "./time";
 
 const LONDON = "Europe/London";
 
@@ -17,6 +17,13 @@ describe("a moment reads am/pm, lower case, no space, no leading zero (Craig, 19
     expect(momentIn("2026-12-30T07:45:00Z", LONDON, { date: true, dayName: false })).toBe("30 Dec 7:45am");
     expect(momentIn("2026-12-30T07:45:00Z", LONDON, { date: true, time: false, dayName: false })).toBe("30 Dec");
   });
+});
+
+test("a deadline a week or more off reads with its date, a nearer or passed one with its day", () => {
+  const at = Date.parse("2027-01-15T15:45:00Z");
+  expect(deadlineIn(at, LONDON, Date.parse("2027-01-08T15:45:00Z"))).toBe("15 Jan 3:45pm");
+  expect(deadlineIn(at, LONDON, Date.parse("2027-01-08T15:46:00Z"))).toBe("Fri 3:45pm");
+  expect(deadlineIn(at, LONDON, Date.parse("2027-01-15T16:00:00Z"))).toBe("Fri 3:45pm");
 });
 
 describe("with no zone, or one that no longer exists, times show in UTC (spec/12, Craig, 9 Dec 2026)", () => {

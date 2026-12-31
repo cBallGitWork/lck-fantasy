@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
-import { momentIn, useDeadline, useDevState, useSignIn, useZone } from "../../parts";
+import { deadlineIn, useDeadline, useDevState, useSignIn, useZone } from "../../parts";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { useClock } from "../../server/useClock";
 import { WEEK } from "../pick-team-signed-out/fixtures";
@@ -45,8 +45,9 @@ function ServerLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {
   const shut = useQuery(api.signIn.frontDoor.signUpShut, REGION_SEASON);
   // By invite only, a visitor who has opened an invite link keeps its code in this browser, so still gets the key (#1352).
   const inviteOnly = read?.inviteOnly === true && withStorage(readInviteCode, undefined) === undefined;
-  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, useClock(read?.simNow ?? null));
-  return <Landing between={between} shut={read === null && shut ? SHUT_LINE[shut] : null} inviteOnly={inviteOnly} deadline={read ? { local: momentIn(read.deadline, zone), countdown: due.countdown } : null} onLogIn={onLogIn} />;
+  const now = useClock(read?.simNow ?? null);
+  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
+  return <Landing between={between} shut={read === null && shut ? SHUT_LINE[shut] : null} inviteOnly={inviteOnly} deadline={read ? { local: deadlineIn(read.deadline, zone, now()), countdown: due.countdown } : null} onLogIn={onLogIn} />;
 }
 
 function MadeUpLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {

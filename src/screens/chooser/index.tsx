@@ -2,7 +2,7 @@ import { useQueries, useQuery } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../../../convex/_generated/api";
 import { SITE_REGIONS, siteSeasonOf, type RegionKey } from "../../../shared/region";
-import { Loading, momentIn, rememberedView, useDeadline, useSignIn, useZone, VIEW_KEYS, weekName } from "../../parts";
+import { deadlineIn, Loading, momentIn, rememberedView, useDeadline, useSignIn, useZone, VIEW_KEYS, weekName } from "../../parts";
 import { useClock } from "../../server/useClock";
 import { useLogIn } from "../pick-team-signed-out/useLogIn";
 import { Chooser, type SiteRegion, type WeekRead } from "./Chooser";
@@ -58,12 +58,13 @@ function useServerWeek({ key, season }: SiteRegion): WeekRead {
   const zone = useZone();
   const read = useQuery(api.signIn.frontDoor.frontDoor, season);
   const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, read ? { ...season, gameweek: read.gameweek } : "skip");
-  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, useClock(read?.simNow ?? null));
+  const now = useClock(read?.simNow ?? null);
+  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
   if (read === null) return null;
   if (read === undefined || schedule === undefined) return undefined;
   return {
     week: weekOn(read.split, weekName(read.gameweek, siteSeasonOf(key))),
-    deadline: { local: momentIn(read.deadline, zone), countdown: due.countdown },
+    deadline: { local: deadlineIn(read.deadline, zone, now()), countdown: due.countdown },
     // A series missing a team is a knockout slot not yet filled: it shows once both teams are known.
     series: [...schedule]
       .sort((a, b) => a.startsAt - b.startsAt)

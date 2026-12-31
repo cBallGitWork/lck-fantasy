@@ -16,6 +16,8 @@ The signed-out pick-a-team page. Reached from `Pick your squad` on the [landing 
 
 **Changed by Craig, 31 Dec 2026**, of Transfers' list, "in fpl on player transfers list, it still shows owned players but its blanked out (and an x there to remove the player) we should do the same": the list is one part on both pages, so the picked stand in it here too, greyed, with `×`. Rule 11 is changed with it. The pictures are from before it.
 
+**Changed by Craig, 31 Dec 2026**, "that player list can be bigger we cut off very early", and of `Squad's full` shown with eight of nine picked, "spot bug": on a desk the list is as tall as the window; a pick with no place of his own takes the place of a bench player, else the Flex, who can move up to his role's empty slot; and where nobody can, the reason names what is left (`Only Top is left`). Rules 1 and 11 are changed with it. The pictures are from before it.
+
 History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewers and Craig's five calls of 16 Nov; on 30 Nov 2026 he had the favourite team asked first, which this picture draws.
 
 ## Files
@@ -49,7 +51,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 ## What binds
 
-1. **Two columns at 1440**: the money, the seven starters and the bench at the left; the player list at the right, from the top of the body: nearly half the page, and all that is past the squad's 960 on a big screen, as on Transfers. Both columns end level. In a window with one column the players stand under the squad. This picture has no Rift.
+1. **Two columns at 1440**: the money, the seven starters and the bench at the left; the player list at the right, from the top of the body: nearly half the page, and all that is past the squad's 960 on a big screen, as on Transfers. The list is as tall as the window, or as the squad where that is taller, and its rows scroll in it. In a window with one column the players stand under the squad. This picture has no Rift.
 2. **The guest's top bar** (Craig, 16 Nov 2026): `Flol`, Stats, Schedule; at the right the LCK / LEC switcher and `Log in ›`. No page is marked.
 3. **The head**: `Pick your squad` and the competition's week; at the right, on the region's backdrop, the deadline's day and time and the countdown.
 4. **The money**, a row of big figures: Picked (`4 / 9`), Bank, and Team cap (Craig, 16 Nov 2026): the most from one team against the cap, with that team's bar, crest and code; `0 / 2` with no team before the first pick. The coach counts (spec/01).
@@ -59,7 +61,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 8. **An empty row** is one key: the role icon and role (`Bench 1` with no icon), `+` on the dashed place the shirt goes, then `Any role` for the Flex and the bench. A row is one height, picked or empty.
 9. **The row in play** is framed, the frame inside its own width, and the list shows its role; in a window with one column the page goes down to the list. Nothing else on the page is framed.
 10. **The player list** is Transfers' ([../transfers/](../transfers/), 9 to 11): `Players` on a band; the search, `Fixtures` and Team; the roles in words (All roles, the five roles, Coach), the chosen one underlined; then a table whose heads, Price, Points and Owned, each sort it (no Form: Craig, 27 Dec 2026).
-11. **A row**: his shirt where the list is wide enough, the team's bar and code, the name and his news, then a column each for the week's opponents by day, price, points and owned; `+` on a quiet key. On All roles the rows stand by role, its icon and name over them. A player already picked stays in his place, greyed, with `×`, which empties his place as `×` in the squad does. No other row is greyed, a full team's players included.
+11. **A row**: his shirt where the list is wide enough, the team's bar and code, the name and his news, then a column each for the week's opponents by day, price, points and owned; `+` on a quiet key. On All roles the rows stand by role, its icon and name over them. A player already picked stays in his place, greyed, with `×`, which empties his place as `×` in the squad does. `+` puts him in his role's slot, else the Flex, else the bench, else the place of one who can move up; `Squad's full` shows only with all nine in. No other row is greyed, a full team's players included.
 12. **Save team**, the page's one filled key, stands beside Auto-fill at the end of the money row, off until all nine are picked; over the budget or the cap, the reason stands before it. The pictures have it in a bar at the foot of the window, which Craig couldn't find on a big one (26 Dec 2026: "way out of view"); only a phone keeps that bar, with how many are left (`5 to pick`).
 13. **The first visit**: `Your team` first in the left column, one filled strip of the region's ten crests with their codes, none chosen. `0 / 9`, the whole budget, `0 / 2`; every slot dashed; Auto-fill alone; the list on All roles, ten rows.
 14. **The foot**: Riot's notice at the left; Help, Privacy, Terms at the right.

@@ -6,7 +6,7 @@ import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { AHEAD } from "../../fixtures/ahead";
 import { SIGNED_IN } from "../../fixtures/competition";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, IN_A_LINE, Loading, momentIn, PageFrame, Redirect, useDeadline, useDevState, useFocusOnceLoaded, usePageLocation, useSignIn, useZone, tabStorage, weekName, type SaveOutcome } from "../../parts";
+import { browserZone, deadlineIn, Empty, IN_A_LINE, Loading, momentIn, PageFrame, Redirect, useDeadline, useDevState, useFocusOnceLoaded, usePageLocation, useSignIn, useZone, tabStorage, weekName, type SaveOutcome } from "../../parts";
 import { BUY_SEARCH, PATHS } from "../../paths";
 import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
@@ -179,7 +179,7 @@ function ServerFrontDoor() {
       favouriteTeams={read.teams.map(({ id, code }) => teamOption(id, code))}
       competition={read.split ?? REGION.name}
       week={weekName(read.gameweek)}
-      deadline={{ local: momentIn(read.deadline, zone), countdown: due.countdown }}
+      deadline={{ local: deadlineIn(read.deadline, zone, now()), countdown: due.countdown }}
       nameMax={read.nameMax}
       // Back signed in from Save team's sign-in, once the account is known to have no team.
       signingUp={hasTeam === false && guest.signIn.backFromSignIn === true && isSigningUp(tabStorage())}

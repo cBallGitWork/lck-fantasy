@@ -5,6 +5,10 @@ import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ListedSeries, ScheduleSeries, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../../shared/time";
+import type { StageRounds } from "../../../shared/region";
+import rounds2026 from "../../../data/lck/2026/rounds-2026.json";
+import schedule2026 from "../../../data/lck/2026/schedule-2026.json";
+import season2026 from "../../../data/lck/2026/season-2026.json";
 import { academyOf } from "../../fixtures/competition";
 import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
@@ -61,6 +65,28 @@ describe("the reads as the page's shapes", () => {
     expect(hub().stages.map(({ starts }) => starts)).toEqual([undefined, "Sat 6 Jun"]);
     expect(startHub(hub()).stage).toBe(0);
     expect(startHub(hub({ gameweek: 3 })).stage).toBe(1);
+  });
+
+  describe("a knockout stage's rounds (Craig, 31 Dec 2026)", () => {
+    const withRounds = (rounds: StageRounds[], read: Partial<SeasonSchedule> = {}, now = READ.simNow!) => hubOf({ ...READ, ...read }, ROSTERS, now, LONDON, null, undefined, undefined, rounds).stages;
+    const MSI: StageRounds = { name: "Road to MSI", bestOf: 5, matches: [{ round: "Round 1", start: "2026-06-06T08:00:00Z" }, { round: "Round 2", start: "2026-06-07T08:00:00Z" }] };
+    const LEC: StageRounds = { name: "Playoffs", bestOf: 5, from: "2027-02-27", matches: [{ round: "WB Round 1" }, { round: "Final", day: "2027-03-14" }] };
+
+    test("a stage yet to start lists its matches by round, in the reader's zone; one begun doesn't", () => {
+      expect(withRounds([MSI])[1]!.rounds).toEqual({ bestOf: 5, matches: [{ round: "Round 1", day: "Sat 6 Jun", local: "9:00am" }, { round: "Round 2", day: "Sun 7 Jun", local: "9:00am" }] });
+      expect(withRounds([MSI], {}, Date.parse("2026-06-06T09:00:00Z"))[1]!.rounds).toBeUndefined();
+    });
+
+    test("a stage the server has no weeks for shows from its own dates until its first day, a match with no day showing none", () => {
+      expect(withRounds([LEC]).at(-1)).toMatchObject({ name: "Playoffs", starts: "Sat 27 Feb", rounds: { matches: [{ round: "WB Round 1" }, { round: "Final", day: "Sun 14 Mar" }] } });
+      expect(withRounds([LEC], {}, Date.parse("2027-03-01T00:00:00Z")).map(({ name }) => name)).not.toContain("Playoffs");
+    });
+
+    test("the 2026 file's starts are the schedule's own, one for each knockout series", () => {
+      const starts = schedule2026.series.filter(({ id }) => /Road to MSI|Season Play/.test(id)).map(({ start }) => start);
+      expect(rounds2026.stages.flatMap(({ matches }) => matches.map(({ start }) => start))).toEqual(starts);
+      expect(rounds2026.stages.every(({ name }) => season2026.stages.some((stage) => stage.name === name))).toBe(true);
+    });
   });
 
   test("the standings: series won, then lost, then games; a team yet to play is on 0", () => {

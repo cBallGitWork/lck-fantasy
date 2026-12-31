@@ -4,19 +4,30 @@
 
 import type { TierCutoff } from "../convex/leagues/tiers";
 import lck2026 from "../data/lck/2026/season-2026.json";
+import lckRounds2026 from "../data/lck/2026/rounds-2026.json";
 import lck2027 from "../data/lck/season-2027.json";
+import lecRounds2027 from "../data/lec/rounds-2027.json";
 import lec2027 from "../data/lec/season-2027.json";
 
-/** A season's file and what it holds. */
-type SeasonFile = { file: string; data: Omit<typeof lck2027, "splitCount"> & { splitCount?: number } };
+/** A knockout stage's matches by round, its teams not known: each one's start, or its day alone, where it is out.
+ *  `from` is the stage's first day, for one the server has no gameweeks for yet. */
+export interface StageRounds {
+  name: string;
+  bestOf: number;
+  from?: string;
+  matches: { round: string; start?: string; day?: string }[];
+}
+
+/** A season's file and what it holds, and its knockout stages' rounds where they are out. */
+type SeasonFile = { file: string; data: Omit<typeof lck2027, "splitCount"> & { splitCount?: number }; rounds?: { stages: StageRounds[] } };
 
 /** Every season a site can show, by its region's address and its year: 2026 is the simulated one, staging's alone (spec/15, Where). */
 const SEASONS = {
   lck: {
-    2026: { file: "data/lck/2026/season-2026.json", data: lck2026 },
+    2026: { file: "data/lck/2026/season-2026.json", data: lck2026, rounds: lckRounds2026 },
     2027: { file: "data/lck/season-2027.json", data: lck2027 },
   },
-  lec: { 2027: { file: "data/lec/season-2027.json", data: lec2027 } },
+  lec: { 2027: { file: "data/lec/season-2027.json", data: lec2027, rounds: lecRounds2027 } },
 } satisfies Record<string, Record<number, SeasonFile>>;
 
 export type RegionKey = keyof typeof SEASONS;
@@ -77,13 +88,15 @@ const site = siteFrom(
 /** The page's address in a browser; the server and most tests have none. */
 const address = (globalThis as { location?: { pathname?: string } }).location?.pathname;
 const { region, closed } = regionAt(address ?? "", site);
-const { file, data: season } = seasonOf(region, site.years[region]);
+const { file, data: season, rounds } = seasonOf(region, site.years[region]);
 
 /** The region's key, as its data folder and its address name it: `lck`. */
 export const REGION_KEY = region;
 
 /** The region's season, as data/<region>/ holds it: read here once, every other file reads it from here. */
 export const SEASON_DATA = season;
+/** The season's knockout stages by round, where they are out. */
+export const STAGE_ROUNDS: readonly StageRounds[] = rounds?.stages ?? [];
 /** How many splits a season's file gives it, those whose dates aren't out counted. */
 const splitsIn = ({ splitCount, splits }: SeasonFile["data"]) => splitCount ?? splits.length;
 /** How many splits the season has, those whose dates aren't out counted. */

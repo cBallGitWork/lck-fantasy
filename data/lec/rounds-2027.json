@@ -1,0 +1,18 @@
+{
+  "note": "The Winter playoffs' matches by round, for Schedule before they start (spec/12, LCK hub). Dates, best of five and the final's day: https://lolesports.com/en-GB/news/2027-lec-winter-primer. Six teams, 1st to 4th in the upper bracket, 5th and 6th in the lower, double elimination: https://lol.fandom.com/wiki/LEC/2027_Season/Winter_Playoffs (CC BY-SA 3.0); the rounds are that bracket's, as in the LEC's 2026 Spring and Summer playoffs. No other match has a day yet: add its start once it is out.",
+  "stages": [
+    {
+      "name": "Playoffs", "bestOf": 5, "from": "2027-02-27",
+      "matches": [
+        {"round": "WB Round 1"},
+        {"round": "WB Round 1"},
+        {"round": "LB Round 1"},
+        {"round": "LB Round 1"},
+        {"round": "WB Final"},
+        {"round": "LB Round 2"},
+        {"round": "LB Final"},
+        {"round": "Final", "day": "2027-03-14"}
+      ]
+    }
+  ]
+}

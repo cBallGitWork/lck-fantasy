@@ -122,7 +122,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - A team's record on Fixtures covers the whole split, the playoffs included, as on its Series
     page: "The whole split". Standings stay stage by stage (Craig, 30 Dec 2026).
   - A stage not yet started says when it starts, from the competition's data. Example: "Starts
-    12 Mar" (Craig, 17 Nov 2026).
+    12 Mar" (Craig, 17 Nov 2026). Its Fixtures list its matches by round, each with its day and
+    time once they are out, `TBC` until then. Example: "WB Round 1" (Craig, 31 Dec 2026).
   - Every LCK team has an academy roster in the LCK CL, so Teams has no empty academy column
     (Craig, 17 Nov 2026).
 - **Series page**: one series, its games and each player's lines in each game.

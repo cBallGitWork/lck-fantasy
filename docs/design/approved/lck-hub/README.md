@@ -83,7 +83,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/12: the LE
 
 ## Not drawn
 
-- The Play-In and Playoffs stages, and a stage not yet started (`Starts Wed 12 Mar`, spec/12).
+- The Play-In and Playoffs stages, and a stage not yet started: `Starts Wed 12 Mar` over its matches by round, each a ruled row with its day and time (spec/12; Craig, 31 Dec 2026).
 - A later week, with ‹ live.
 - Fixture difficulty: spec/12 puts a grid of it on this tab and leaves its drawing to its own design round.
 - News hidden when Sheep can't be reached (spec/12).

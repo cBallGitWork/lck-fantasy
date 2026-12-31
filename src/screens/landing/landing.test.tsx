@@ -81,8 +81,10 @@ test("it says what Flol is, then the four steps in order, with the key to the fr
   expect(markup).toContain("landing__game--dropped");
 });
 
-test("a dropped game is said, not only struck out", async () => {
-  expect((await page("visitor")).shown).toContain("G2 2 dropped");
+test("a dropped game is said, not only greyed, and never struck out (plate.md, Rules 29; Craig, 31 Dec 2026)", async () => {
+  const { markup, shown } = await page("visitor");
+  expect(shown).toContain("G2 2 dropped");
+  expect(markup).not.toMatch(/<s[ >]/);
 });
 
 test("a deadline 27 hours away reads with its days (#548)", () => {

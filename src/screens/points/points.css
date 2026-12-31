@@ -13,7 +13,7 @@
 /* Points that don't count (a bench player's, with no auto-sub): quiet, and lighter. */
 .points__off {
   font-family: var(--font-sans);
-  font-weight: var(--w-regular);
+  font-weight: var(--w-dropped);
   color: var(--off-ink);
 }
 /* On the quiet tint (his week, his tapped slot) the quiet figure takes the tint's own (What binds 16). */

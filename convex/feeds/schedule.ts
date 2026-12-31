@@ -9,7 +9,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
 import { closeOpenAlerts, hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
-import { now } from "../admin/clock";
+import { isSim, now } from "../admin/clock";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { followFirstReads, followMovedSeries, type MovedSeries, type SeriesStart } from "../gameweeks/movedDeadline";
 import { followMovedFlags } from "../world/news";
@@ -123,6 +123,26 @@ export const storeSchedule = internalMutation({
     // One with a game played stays in game 1's week, so its move shifts no deadline (#1194).
     await followMovedSeries(ctx, competition, season, moves.filter(({ played }) => !played), at);
     await followMovedFlags(ctx, competition.name, moves);
+  },
+});
+
+/** A season's series from its schedule file, on a sim site alone: it reads no league page, so a real season on it
+ *  would show no opponents (Craig, 31 Dec 2026). They take the place of those stored before, and none is booked to
+ *  be read. The real site stores none, as its page's own would then stand twice. */
+export const storeSimSchedule = internalMutation({
+  args: { ...seasonArgs, series: v.array(v.object({ startsAt: v.number(), teams: v.array(v.string()), bestOf: v.number() })) },
+  handler: async (ctx, args): Promise<{ stored: number }> => {
+    if (!isSim()) return { stored: 0 };
+    const { season, competition } = await requireSeason(ctx, args.competition, args.year);
+    const known = new Set(codesByOeId(competition.name).values());
+    for (const row of await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season._id)).collect()) await ctx.db.delete(row._id);
+    for (const { startsAt, teams, bestOf } of args.series) {
+      const unknown = teams.find((code) => !known.has(code));
+      if (unknown !== undefined) throw new Error(`The ${competition.name}'s schedule file names a team ${unknown}, which isn't one of ours.`);
+      const matchId = [competition.name, args.year, startsAt, ...teams].join("-");
+      await ctx.db.insert("scheduledSeries", { season: season._id, matchId, teams, startsAt, listedAt: startsAt, bestOf, games: [], state: "toCome", started: [] });
+    }
+    return { stored: args.series.length };
   },
 });
 

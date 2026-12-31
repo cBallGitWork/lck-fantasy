@@ -101,24 +101,27 @@ export interface WeekSeries {
 }
 
 /** The gameweek's series as lolesports.com's league page lists them, each in game 1's week (`shownInWeek`, #1261). The sim reads no page: its own are its
- *  season's stored games its clock hasn't reached, of which only the teams and the start are told. */
+ *  season's stored games its clock hasn't reached, of which only the teams and the start are told, and a real season's
+ *  on it are its schedule file's (`storeSimSchedule`). */
 export const weekSchedule = query({
   args: weekArgs,
   handler: async (ctx, { competition: name, year, gameweek }): Promise<WeekSeries[]> => {
     const week = await weekOf(ctx, name, year, gameweek);
     if (week === null) return [];
+    const codes = await teamCodesOf(ctx, name);
+    const { shown } = await shownInWeek(ctx, week.row, week.next, codes);
+    const listed = shown.map(({ matchId, teams, startsAt, wins, bestOf, state, games }) => ({
+      id: matchId, teams: teams ?? [null, null], startsAt, wins, bestOf, over: state === "stopped", games: games.map((game) => ({ id: game.esportsGameId, number: game.number })),
+    }));
     if (isSim()) {
       const at = await now(ctx);
-      const codes = await teamCodesOf(ctx, name);
       const games = await ctx.db.query("games").withIndex("by_startedAt", (q) => q.gte("startedAt", Math.max(week.from, at + 1)).lt("startedAt", week.end)).collect();
-      return games
+      const stored = games
         // A remade game 1 is in no series (`groupSeries` drops it), so only its replay is listed.
         .filter((game) => game.gameNumber === 1 && game.series !== undefined && codes.has(game.blue.team) && codes.has(game.red.team))
         .map((game) => ({ id: game.oeId, teams: [codes.get(game.blue.team)!, codes.get(game.red.team)!], startsAt: game.startedAt, over: false, games: [] }));
+      return [...stored, ...listed];
     }
-    const { shown } = await shownInWeek(ctx, week.row, week.next, await teamCodesOf(ctx, name));
-    return shown.map(({ matchId, teams, startsAt, wins, bestOf, state, games }) => ({
-      id: matchId, teams: teams ?? [null, null], startsAt, wins, bestOf, over: state === "stopped", games: games.map((game) => ({ id: game.esportsGameId, number: game.number })),
-    }));
+    return listed;
   },
 });

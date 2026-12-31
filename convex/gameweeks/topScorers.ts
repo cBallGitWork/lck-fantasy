@@ -28,6 +28,7 @@ export const topScorers = query({
     const figures = await figuresOf(ctx, { season, gameweek });
     if (figures === null) return null;
     const { roster, prices } = await marketAt(ctx, season, gameweek);
+    // No price that week sorts last among the level; it only breaks ties.
     const wonOf = (key: string) => prices.get(key) ?? 0;
     const best = new Map<PlayerRole, TopScorer>();
     // The most points first, so the walk ends once each role has its one.

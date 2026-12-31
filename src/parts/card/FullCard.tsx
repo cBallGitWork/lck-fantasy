@@ -67,7 +67,7 @@ export function FullCard<T extends string>({
         <div className="full-card__hero">
           <Backdrop className="full-card__backdrop" />
           <p>
-            <span className="full-card__label">{HEADS.season}</span>
+            <span className="full-card__label caps-label">{HEADS.season}</span>
             {season.place !== null && (
               <>
                 <b className="full-card__rank">{ordinal(season.place)}</b>

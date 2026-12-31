@@ -33,8 +33,6 @@ export const WORDS = {
   ownedAfter: "owned",
   bench: HEADS.bench,
   points: "Points",
-  average: HEADS.average,
-  highest: HEADS.highest,
   owned: HEADS.owned,
   following: SCREEN_NAME.following,
   followNoOne: FOLLOWING.followNoOne,

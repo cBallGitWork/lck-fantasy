@@ -2,10 +2,10 @@ import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { cx } from "../util/cx";
 import { bestOfWords, pointsOf, type Score } from "../text/figures";
-import { CARD_WORDS, VERSUS, weekNo } from "../words";
-import { Crest } from "./Crest";
+import { CARD_WORDS, weekNo } from "../words";
 import { SeriesSquare } from "./ResultSquare";
 import { LiveTag } from "./Tag";
+import { Versus } from "./Versus";
 import "./SeriesStrip.css";
 
 /** A series a card's strip shows: when, and against whom. */
@@ -45,9 +45,7 @@ function WhenAndWho({ s }: { s: StripSeries }) {
       <span className="series-strip__day">
         W{weekNo(s.week)} · {s.day}
       </span>
-      <span className="series-strip__versus">
-        {VERSUS} <Crest team={s.opponent} size="crestCell" /> <b className="hover-line">{s.opponent}</b>
-      </span>
+      <Versus team={s.opponent} className="series-strip__versus" />
     </>
   );
 }

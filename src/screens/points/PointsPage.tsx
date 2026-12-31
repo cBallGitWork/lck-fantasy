@@ -130,7 +130,7 @@ export function PointsPage({
         <Figures data={data} />
         {phone && data.live && <LiveGame live={data.live} />}
       </header>
-      <div className={cx("points__work", rift && "points__work--rift")}>
+      <div className={cx("page-frame__body points__work", rift && "points__work--rift")}>
         <div className="points__stage">
           <div className="points__lineup">
             {squad.length === 0 ? (

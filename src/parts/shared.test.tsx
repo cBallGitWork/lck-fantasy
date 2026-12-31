@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, test } from "vitest";
 import { html } from "../testing/render";
-import { captainHint, Columns, Hint, HINTS, SectionHead, SeriesStrip, TierCrest, tierName, TierTag, WeekArrow } from ".";
+import { captainHint, Columns, Hint, HINTS, SectionHead, SeriesStrip, TierCrest, tierName, TierTag, WeekArrow, WeekStatus } from ".";
+import { Versus } from "./display/Versus";
 
 test("a week arrow is a key: it links, steps, or sits off as a disabled key", () => {
   expect(html(<WeekArrow label="Previous week" go={{ to: "/points" }}>‹</WeekArrow>)).toMatch(/<a[^>]*class="week-arrow"[^>]*aria-label="Previous week"[^>]*>‹<\/a>/);
@@ -49,6 +50,25 @@ test("a series strip is two halves, a cell three lines, a finished series' W or 
   expect(out.match(/class="result-square[^"]*"/g)).toEqual(['class="result-square"', 'class="result-square result-square--won"']);
   expect(out.match(/series-strip__cell--first/g)).toHaveLength(1);
   expect(out.match(/series-strip__cell--later/g)).toHaveLength(1);
+});
+
+test("whom he plays is `v`, the crest and the code, one way, with its place's own class", () => {
+  expect(html(<Versus team="HLE" className="card-week__versus" />)).toMatch(/<span class="versus card-week__versus">v <img class="crest" src="[^"]*" alt="HLE crest"[^>]*> <b class="hover-line">HLE<\/b><\/span>$/);
+  expect(html(<Versus team="HLE" />)).toContain('<span class="versus">');
+});
+
+test("a week's total stands between Average and Highest, Highest a link only where it has somewhere to go, a side with no figure empty", () => {
+  const out = html(
+    <WeekStatus className="home__status" average={51} highest={98} backdrop={<i />}>
+      <b className="num">64</b>
+    </WeekStatus>,
+  );
+  expect(out).toBe(
+    '<div class="week-status home__status"><i></i><p class="week-status__side home__status-side"><span>Average</span> <b class="num">51</b></p><p class="week-status__total home__status-total"><b class="num">64</b></p><p class="week-status__side home__status-side"><span>Highest</span> <b class="num">98</b></p></div>',
+  );
+  const link = html(<WeekStatus className="live__status" average={51} highest={98} go={{ to: "/points" }}>64</WeekStatus>);
+  expect(link).toMatch(/<a[^>]*class="week-status__side live__status-side"[^>]*><span class="arrow-link arrow-link--word">Highest ›<\/span> <b class="num">98<\/b><\/a>/);
+  expect(html(<WeekStatus className="profile__status">64</WeekStatus>).match(/<p class="week-status__side profile__status-side"><\/p>/g)).toHaveLength(2);
 });
 
 /** Every path a drawing holds, each number to one decimal, so the part and crest.js compare shape for shape. */

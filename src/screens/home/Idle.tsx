@@ -50,7 +50,7 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
         ))}
       </SlotRow>
       <div className="home__bench">
-        <h3 className="home__label">{WORDS.bench}</h3>
+        <h3 className="home__bench-head caps-label">{WORDS.bench}</h3>
         {data.bench.map((p, i) =>
           phone ? (
             <StarterSlot key={p.name} icon={iconOf(p.role)} role={benchPlays(i + 1, ROLE_NAME[p.role])} team={p.team} id={p.id} name={p.name} series={plays(p.team, p.opponents)} />

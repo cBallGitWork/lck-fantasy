@@ -115,7 +115,7 @@ export function SeriesMirror({
       )}
       {byDay(series).map((day) => (
         <div key={day[0]?.id} className="series-mirror__day">
-          <Strip className="series-mirror__day-strip">
+          <Strip className="series-mirror__day-strip caps-label">
             {day[0]?.day}
             {day[0]?.date && (
               <>

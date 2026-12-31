@@ -220,3 +220,111 @@
     clip-path: inset(50%);
   }
 }
+/* Schedule's (approved/lck-hub/, What binds 3 and 4): the same row a size up, its crests the biggest a series row has,
+   each team's record outside its code. The whole row is its link: your starters' marks stand over it, in the room either
+   side of the series. */
+.series-mirror--big {
+  position: relative;
+}
+.series-mirror--big .series-mirror__day + .series-mirror__day {
+  margin-top: 0;
+}
+.series-mirror--big .series-mirror__row {
+  min-height: var(--m-schedule-row);
+}
+.series-mirror--big .series-mirror__row + .series-mirror__row {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.series-mirror--big .series-mirror__row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(2 * (var(--m-schedule-record) + var(--m-schedule-code) + var(--m-schedule-crest)) + var(--m-schedule-time) + 8 * var(--s-2));
+}
+.series-mirror--big .series-mirror__go {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+.series-mirror--big .series-mirror__starters {
+  z-index: 1;
+  grid-row: 1;
+  grid-column: 1;
+}
+.series-mirror--big .series-mirror__starters--away {
+  grid-column: 2;
+}
+.series-mirror--big .series-mirror__go,
+.series-mirror__heads {
+  grid-template-columns:
+    var(--m-schedule-record) var(--m-schedule-code) var(--m-schedule-crest) var(--m-schedule-time) var(--m-schedule-crest) var(--m-schedule-code)
+    var(--m-schedule-record);
+}
+.series-mirror--big .series-mirror__code {
+  font-size: var(--size-head);
+}
+.series-mirror--big .series-mirror__time {
+  height: calc(var(--m-schedule-crest) - var(--s-1));
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+.series-mirror__record {
+  color: var(--off-ink);
+  font-size: var(--size-sub);
+  text-align: right;
+}
+.series-mirror__record--away {
+  text-align: left;
+}
+.series-mirror__date {
+  font-weight: var(--w-semi);
+  text-transform: none;
+}
+/* The records' heads stand on the first day's strip. */
+.series-mirror__heads {
+  display: grid;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  align-items: center;
+  column-gap: var(--s-2);
+  height: var(--m-strip);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  text-align: right;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.series-mirror__heads > :last-child {
+  grid-column: 7;
+  text-align: left;
+}
+@media (max-width: 600px) {
+  .series-mirror--big {
+    --m-schedule-crest: var(--m-schedule-crest-phone);
+    --m-schedule-row: var(--m-schedule-row-phone);
+  }
+  .series-mirror--big .series-mirror__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .series-mirror--big .series-mirror__starters {
+    grid-column: 1;
+  }
+  .series-mirror--big .series-mirror__go,
+  .series-mirror__heads {
+    grid-template-columns:
+      minmax(0, 1fr) var(--m-schedule-code-phone) var(--m-schedule-crest) var(--m-schedule-time-phone) var(--m-schedule-crest)
+      var(--m-schedule-code-phone) minmax(0, 1fr);
+    column-gap: var(--s-2);
+  }
+  .series-mirror--big .series-mirror__code,
+  .series-mirror--big .series-mirror__time {
+    font-size: var(--size-body);
+  }
+  .series-mirror__heads {
+    position: static;
+    height: var(--s-5);
+    transform: none;
+  }
+  .series-mirror__date {
+    margin-left: auto;
+  }
+}

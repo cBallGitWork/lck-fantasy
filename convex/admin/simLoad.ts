@@ -52,10 +52,15 @@ export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, 
 /** The run of test managers a closed test plays with, in data/testManagers.json (spec/10, The road to launch). */
 const CLOSED_TEST_PLAN = "january";
 
+/** A season's `schedule-<year>.json`, as far as its series are read. */
+export interface ScheduleFile {
+  series: readonly { start: string; teams: readonly string[]; bestOf: number }[];
+}
+
 /** What loads a real season from its file, and the lines that say so first: the season, its teams, and, while
  *  sign-up is closed, its test managers, who never play the public game (spec/15, Where). Every step can run
  *  again and change nothing. Refused for a file with made-up or finished weeks, such as the LCK's 2027 one, or with a bad list of a stage's teams. */
-export function seasonLoadSteps(data: SeasonFile): { about: string[]; steps: LoadStep[] } {
+export function seasonLoadSteps(data: SeasonFile, schedule?: ScheduleFile): { about: string[]; steps: LoadStep[] } {
   const { competition: { name }, year, gameweeks, prices, settings } = data;
   const begun = gameweeks.filter((gameweek) => gameweek.state !== "toCome").map((gameweek) => gameweek.number);
   if (data.madeUp || begun.length > 0) {
@@ -72,12 +77,16 @@ export function seasonLoadSteps(data: SeasonFile): { about: string[]; steps: Loa
       `the ${name}'s ${year} season: ${gameweeks.length} gameweeks, the first deadline ${gameweeks[0]!.deadline}`,
       `its ${codes.length} teams: ${codes.join(", ")}`,
       closed ? `its closed test's test managers (the ${CLOSED_TEST_PLAN} plan), if the week open now is in the closed test` : testManagers,
+      ...(schedule ? [`its ${schedule.series.length} series, on a sim site alone: the real site reads the league's page`] : []),
     ],
     steps: [
       { label: "season", fn: internal.world.season.loadSeason, args: { data } },
       { label: "teams", fn: internal.world.teams.loadTeams, args: { competition: name, codes } },
       ...(closed
         ? [{ label: "test managers, signing up in batches", fn: internal.admin.testManagerStore.addTestManagers, args: { year, plan: CLOSED_TEST_PLAN, only: name, closedTestOnly: true } }]
+        : []),
+      ...(schedule
+        ? [{ label: "schedule", fn: internal.feeds.schedule.storeSimSchedule, args: { competition: name, year, series: schedule.series.map(({ start, teams, bestOf }) => ({ startsAt: Date.parse(start), teams: [...teams], bestOf })) } }]
         : []),
     ],
   };

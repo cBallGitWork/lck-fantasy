@@ -6,7 +6,7 @@
 
 import { ROSTERS, T1_PRICES_M } from "../../fixtures/rosters";
 import { WEEK3_STANDINGS, type Standing } from "../../fixtures/standings";
-import { BEST_OF, COMPETITION_TITLE, playerId, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK4_SERIES, type Series, type TeamCode } from "../../fixtures/week3";
+import { BEST_OF, COMPETITION_TITLE, MY_PLAYERS, playerId, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK4_SERIES, type Series, type TeamCode } from "../../fixtures/week3";
 import { mToWon } from "../../parts";
 import { PERSON_ROLES } from "../../rift";
 import { HOME_IDLE } from "../home/fixtures";
@@ -21,7 +21,7 @@ const roster = (name: string, league: string, people: readonly string[], pricesM
   league,
   members: people.map((game, i): RosterMember => {
     const money = pricesM?.[i];
-    return { id: playerId(game), name: game, role: PERSON_ROLES[i] ?? "coach", ...(money === undefined ? {} : { priceWon: mToWon(money) }) };
+    return { id: playerId(game), name: game, role: PERSON_ROLES[i] ?? "coach", mine: MY_PLAYERS.has(game), ...(money === undefined ? {} : { priceWon: mToWon(money) }) };
   }),
 });
 

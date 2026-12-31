@@ -72,6 +72,8 @@ export interface RosterMember {
   role: PersonRole;
   /** Absent until his price is set. */
   priceWon?: number;
+  /** One of your nine: his row is marked. */
+  mine?: boolean;
 }
 
 /** One roster: the LCK team, or its academy in LCK CL. */

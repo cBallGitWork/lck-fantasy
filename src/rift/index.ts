@@ -8,7 +8,7 @@ export { WeekRift, type PlannedStarter, type WeekStarter } from "./WeekRift";
 export { RoleIcon } from "./RoleIcon";
 export { RoleStrip } from "./RoleStrip";
 export { PlayerFigures, PlayerTable, RatedWeeks, type WeeksAhead } from "./PlayerTable";
-export { EmptyRow, HeldRow, SoldRow, SquadTable, WeekRow } from "./SquadTable";
+export { EmptyRow, HeldRow, RosterRow, RosterTable, SoldRow, SquadTable, WeekRow } from "./SquadTable";
 export { slotWords } from "./slotWords";
 export { listed, type ListFacts, type ListFilters, type ListSort } from "./playerList";
 export {

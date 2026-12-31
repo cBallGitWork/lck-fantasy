@@ -297,10 +297,12 @@
   font-size: var(--size-body);
   font-weight: var(--w-heavy);
 }
-.landing__game--dropped {
+/* Greyed with no tile, as a dropped game is on every page (plate.md, Rules 29). */
+.landing__game--dropped,
+.landing__game--dropped b {
   background: none;
-  box-shadow: inset 0 0 0 var(--m-rule) var(--rule);
   color: var(--off-on-bar);
+  font-weight: var(--w-dropped);
 }
 .landing__sum {
   border-top: var(--m-rule) solid var(--rule);

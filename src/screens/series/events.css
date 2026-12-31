@@ -49,6 +49,21 @@
 .series__ev .series__pl {
   gap: var(--s-1) calc(var(--s-2) - var(--m-rule-heavy));
 }
+/* Yours, a name among a side's: his own place lifted, its edge at the outer end. */
+.series__ev .series__pl--mine,
+.series__coaches .series__pl--mine {
+  background: var(--mine);
+}
+.series__ev-side--home .series__pl--mine,
+.series__coaches .series__pl--mine:first-child {
+  padding-left: var(--s-3);
+  box-shadow: inset var(--s-1) 0 0 var(--ink);
+}
+.series__ev-side--away .series__pl--mine,
+.series__coaches .series__pl--mine:last-child {
+  padding-right: var(--s-3);
+  box-shadow: inset calc(-1 * var(--s-1)) 0 0 var(--ink);
+}
 .series__ev-times {
   font-size: var(--size-sub);
   font-weight: var(--w-heavy);
@@ -141,6 +156,10 @@
   .series__ev-side--home .series__nm,
   .series__ev-side--home .series__ev-games {
     justify-content: flex-end;
+  }
+  /* A player a line, so yours is the line: lifted to the half's outer end. */
+  .series__ev-side .series__pl--mine {
+    align-self: stretch;
   }
   /* The coaches stand on a band. */
   .series__coaches {

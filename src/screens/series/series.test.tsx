@@ -11,8 +11,8 @@ import { WORDS } from "./words";
 
 const account = SAMPLE_MANAGER.team;
 
-/** Markup without each name's effective ownership and a narrow window's line of games, which have tests of their own. */
-const bare = (markup: string) => markup.replace(/<span class="series__eo[\s\S]*?%<\/span>/g, "").replace(/<span class="series__sum[^>]*>(?:<(span|s) class="series__mini[\s\S]*?<\/span>[^<]*<\/\1>)*<\/span>/g, "");
+/** Markup without each name's effective ownership and what a narrow window alone sets under it (his games, who to root for), which have tests of their own. */
+const bare = (markup: string) => markup.replace(/<span class="series__eo[\s\S]*?%<\/span>/g, "").replace(/<span class="series__sum[^>]*>(?:<span class="series__mini[\s\S]*?<\/span>[^<]*<\/span>)*<\/span>/g, "").replace(/<span class="series__for[\s\S]*?<\/span><\/span><\/span>/g, "");
 
 /** Each side of each board row: its opening tag, its text (the player, then a cell a game) and its markup. */
 const halves = (out: string) =>
@@ -135,11 +135,12 @@ describe("Player stats, 2–0 (1440.png)", () => {
     const columns = ["home", "home-total", "spine", "away-total", "away"];
     expect(pieces.map((piece) => cssRule(board, `.${piece}`).trim())).toEqual(columns.map((column) => `grid-column: ${column};`));
     const row = cssRule(board, ".series__st");
-    expect([...row.matchAll(/\[([\w-]+)\]/g)].map((name) => name[1])).toEqual(["start", ...columns, "arrow"]);
+    expect([...row.matchAll(/\[([\w-]+)\]/g)].map((name) => name[1])).toEqual(["start", ...columns, "arrow", "end"]);
   });
 
-  test("heads each side's games with Game n, and Best 2 over the totals", () => {
-    expect(statRows(out)[0]).toBe("Game 1Game 2Best 2Best 2Game 1Game 2");
+  test("heads each side's ownership with EO, its games with Game n, and the totals with Best 2", () => {
+    expect(statRows(out)[0]).toBe("EOGame 1Game 2Best 2Best 2EOGame 1Game 2");
+    expect(out).toContain('<span class="series__label" title="Effective ownership">EO</span>');
   });
 
   test("a closed row holds a game's points on the square, his shirt beside his name (What binds 11 and 12)", () => {
@@ -154,14 +155,14 @@ describe("Player stats, 2–0 (1440.png)", () => {
     expect(link).toContain('aria-label="Your player"');
     expect(out).toMatch(/href="\/player\/faker">[\s\S]*?<\/a><span class="series__eo num"[\s\S]*?<\/span><span class="series__sum num">/);
     // On a narrow window the link lies over the whole place, so it carries no fill of its own to cover them.
-    expect(cssFile(import.meta.dirname, "stats.css").split("@media")[1]).toMatch(/\.series__half \.series__pl--mine \.series__chip \{[^}]*background: none;/);
+    expect(cssFile(import.meta.dirname, "stats.css").split("@media")[1]).toMatch(/\.series__half \.series__chip \{[^}]*background: none;/);
   });
 
-  test("marks a minus game and a minus total, and nothing else, as a fall", () => {
-    expect(out).toMatch(/series__p num series__p--minus">−1</);
-    expect(out).toMatch(/series__tot num series__tot--minus">−2</);
-    expect(out).not.toMatch(/series__p--minus">\d/);
+  test("a minus game and a minus total are ink with their sign, as every other figure: red is a loss or a fall alone (What binds 12 and 13; Craig, 31 Dec 2026)", () => {
+    expect(out).toContain('<span class="series__p num">−1</span>');
+    expect(out).toContain('<span class="series__tot num">−2</span>');
     expect(out).not.toContain("series__p--drop");
+    expect(cssFile(import.meta.dirname, "stats.css")).not.toMatch(/var\(--(?:down|up|chip)\)/);
   });
 
   test("a coach's opened row draws his lines as their marks, named, with the series result under his total (What binds 13 and 14)", () => {
@@ -171,11 +172,21 @@ describe("Player stats, 2–0 (1440.png)", () => {
     expect(open).toMatch(/series__tot num">8<\/span><small>W \+3<\/small>/);
   });
 
-  test("puts your players on the yours fill, with no dot, and nobody else", () => {
-    expect(half(out, "Faker")?.markup).toContain("series__pl--mine");
-    expect(half(out, "Siwoo")?.markup).toContain("series__pl--mine");
-    expect(half(out, "Doran")?.markup).not.toContain("series__pl--mine");
+  test("lifts your players' halves, each with its edge at the outer end, with no dot, and nobody else's (What binds 9; plate.md, Rules 13)", () => {
+    const lifted = (end: string) => [...out.matchAll(new RegExp(`series__mine--${end}"[^>]*></span><div class="series__half[^>]*>[\\s\\S]*?series__nm-name">([^<]+)<`, "g"))].map((m) => m[1]);
+    expect(lifted("home")).toEqual(["Faker", "kkOma"]);
+    expect(lifted("away")).toEqual(["Siwoo"]);
     expect(out).not.toContain('class="dot');
+    const board = cssFile(import.meta.dirname, "board.css");
+    expect(cssRule(board, ".series__mine").trim()).toBe("background: var(--mine);");
+    expect(cssRule(board, ".series__mine--home")).toContain("box-shadow: inset var(--s-1) 0 0 var(--ink);");
+    expect(cssRule(board, ".series__mine--away")).toContain("box-shadow: inset calc(-1 * var(--s-1)) 0 0 var(--ink);");
+  });
+
+  test("each player has his shirt on his team's colour by his name, his ownership in its own column, and a sixth head for neither (What binds 11 and 15)", () => {
+    expect(half(out, "Doran")?.markup).toMatch(/<span class="shirt-tile shirt-tile--row[^"]*series__shirt" style="background:#[0-9A-F]{6}"/);
+    expect(half(out, "Doran")?.markup).toMatch(/<div class="series__col num"><span class="series__eo num"[^>]*><span class="unseen">Effective ownership <\/span>18%<\/span><\/div>/);
+    expect(out).not.toContain(WORDS.rootFor);
   });
 
   test("every row arrives shut, ending in an arrow that names its role; a narrow window sets his games in order under his name (What binds 11 and 19)", () => {
@@ -214,11 +225,15 @@ describe("final, 2–1 (1440-three.png)", () => {
     expect(line).not.toContain(WORDS.you);
   });
 
-  test("strikes a dropped game through, off the square, in its row, its small square and its opened line (What binds 12, 14 and 19)", () => {
+  test("greys a dropped game, off the square and never struck through, in its row, its small square and its opened line (What binds 12, 14 and 19; Craig, 31 Dec 2026)", () => {
     expect(halfOf(out, "Kiin")).toBe("GEN Kiin3−12");
-    expect(half(out, "Kiin")?.markup).toContain('<div class="series__gc"><s class="series__p series__p--drop num">−1</s></div>');
-    expect(half(out, "Kiin")?.markup).toContain('<s class="series__mini series__mini--drop"><span class="unseen">G2 </span>−1</s>');
+    expect(half(out, "Kiin")?.markup).toContain('<div class="series__gc"><span class="series__p num series__p--drop">−1</span></div>');
+    expect(half(out, "Kiin")?.markup).toContain('<span class="series__mini series__mini--drop"><span class="unseen">G2 </span>−1</span>');
     expect(out.split('<div class="series__more"')[1]).toMatch(/series__ml-side--home series__ml-side--drop"><span class="series__ch">Jax</);
+    expect(out).not.toMatch(/<s[ >]/);
+    // Quieter by its ink, its weight, its size and no square, so the LEC's, whose ink can't thin, is told too.
+    const drop = cssRule(cssFile(import.meta.dirname, "stats.css"), ".series__p--drop");
+    for (const line of ["background: none;", "color: var(--off-on-bar);", "font-size: var(--size-sub);", "font-weight: var(--w-dropped);"]) expect(drop).toContain(line);
   });
 
   test("past three games a side, as in a best of five, every game keeps a column", () => {
@@ -226,7 +241,7 @@ describe("final, 2–1 (1440-three.png)", () => {
     const five = <T,>(games: readonly T[]) => [...games, ...games].slice(0, 5);
     const team = (side: typeof series.home) => ({ ...side, players: side.players.map((p) => ({ ...p, games: five(p.games) })), coach: { ...side.coach, games: five(side.coach.games) } });
     const long = html(<SeriesFinal series={{ ...series, games: five(series.games), home: team(series.home), away: team(series.away) }} account={account} />);
-    expect(statRows(long)[0]).toBe("G1G2G3G4G5Best 2Best 2G1G2G3G4G5");
+    expect(statRows(long)[0]).toBe("EOG1G2G3G4G5Best 2Best 2EOG1G2G3G4G5");
     expect(half(long, "Kiin")?.markup.match(/class="series__gc"/g)).toHaveLength(5);
     expect(long).toContain("series__board--long");
     expect(out).not.toContain("series__board--long");
@@ -265,7 +280,7 @@ describe("live (drawn before the reskin, 1440-live.png)", () => {
 
   test("heads the live game's column with the Live tag", () => {
     const stats = html(<SeriesLive series={SERIES_VIEWS.live.series} account={account} />);
-    expect(halves(stats)[0]?.words).toBe("Game 1Game 2Live");
+    expect(halves(stats)[0]?.words).toBe("EORoot forGame 1Game 2Live");
     expect(halfOf(stats, "Siwoo")).toBe("DK Siwoo+0.8821");
   });
 });
@@ -287,14 +302,36 @@ describe("before it starts (drawn before the reskin, 1440-next.png)", () => {
     expect(out).not.toContain("series__versus");
   });
 
-  test("faces the rosters across the spine in role order, coach last on the quiet tint", () => {
+  test("a series halted between games has no game under way: its heads name those played, and who to root for stays", () => {
+    const { series } = SERIES_VIEWS.live;
+    const one = <T,>(side: { games: T[] }) => ({ games: side.games.slice(0, 1) });
+    const team = (side: typeof series.home) => ({ ...side, players: side.players.map((p) => ({ ...p, ...one(p) })), coach: { ...side.coach, ...one(side.coach) } });
+    const halted = html(<SeriesLive series={{ ...series, games: series.games.slice(0, 1), home: team(series.home), away: team(series.away) }} account={account} />);
+    expect(halves(halted)[0]?.words).toBe("EORoot forGame 1");
+    expect(headOf(halted)).toContain("LiveNot finalWatch ›");
+  });
+
+  test("faces the rosters across the spine in role order, coach last, under EO and Root for", () => {
     const rows = aboveFooter(out)
       .split(/<div class="series__st series__st--roster[ "]/)
       .slice(1)
       .map((row) => plain(`<div ${bare(row).replace(/<span class="hint series__root[\s\S]*?<\/span><\/span>/g, "")}`));
+    expect(rows.shift()).toBe("EORoot forEORoot for");
     expect(rows).toEqual(["HLE ZeusTopDK Siwoo", "HLE KanaviJungleDK Lucid", "HLE ZekaMidDK ShowMaker", "HLE GumayusiBotDK Aiming", "HLE DelightSupportDK BeryL", "HLE HommeCoachDK cvMax"]);
     expect(out.match(/series__st--roster series__st--coach/g)).toHaveLength(1);
     expect(half(out, "Delight")?.markup).toContain("series__pl--mine");
+  });
+
+  test("a visitor has nobody to root for, and before the week's figures are in there is no ownership: neither head stands over nothing", () => {
+    const { series } = SERIES_VIEWS.next;
+    const without = (keys: ("stake" | "eoPct")[]) => {
+      const person = <P extends object>(p: P): P => ({ ...p, ...Object.fromEntries(keys.map((key) => [key, undefined])) });
+      const side = (one: typeof series.home) => ({ ...one, players: one.players.map(person), coach: person(one.coach) });
+      return html(<SeriesNext series={{ ...series, home: side(series.home), away: side(series.away) }} account={null} />);
+    };
+    expect(halves(without(["stake"]))[0]?.words).toBe("EO");
+    expect(without(["stake"])).not.toContain(WORDS.rootFor);
+    expect(without(["stake", "eoPct"])).not.toContain("series__st--head");
   });
 });
 

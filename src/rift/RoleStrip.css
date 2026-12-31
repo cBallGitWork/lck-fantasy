@@ -37,6 +37,10 @@
     margin-right: min(0rem, calc((100% - 7 * var(--m-target-phone)) / 2));
     margin-left: min(0rem, calc((100% - 7 * var(--m-target-phone)) / 2));
   }
+  .role-strip--players {
+    grid-template-columns: minmax(var(--m-target-phone), 1.35fr) repeat(5, minmax(var(--m-target-phone), 1fr));
+    margin-inline: 0;
+  }
   .role-strip .role-strip__cell {
     flex-direction: column;
     gap: var(--s-1);

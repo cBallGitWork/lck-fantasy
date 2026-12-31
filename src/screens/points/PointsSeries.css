@@ -123,7 +123,7 @@
 .points__game--dropped .points__game-points,
 .points__game--dropped b {
   color: var(--off-on-bar);
-  font-weight: var(--w-regular);
+  font-weight: var(--w-dropped);
 }
 @media (max-width: 600px) {
   .points__series-head {

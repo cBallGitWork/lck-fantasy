@@ -1,4 +1,4 @@
-import { Crest, cx, NONE, pct, SectionHead, signed, Table, TeamCode, usePhone, type Column } from "../../parts";
+import { Crest, NONE, pct, ResultSquare, SectionHead, signed, Table, TeamCode, usePhone, type Column } from "../../parts";
 import type { StandingsGroup, StandingsRow } from "./types";
 import { STANDINGS_HEADS as HEADS } from "./words";
 
@@ -30,12 +30,13 @@ const columns = (group: StandingsGroup): Column<StandingsRow>[] => [
     key: "last5",
     head: HEADS.last5,
     figure: true,
-    cell: (r) =>
-      r.last5.map((result, i) => (
-        <span key={i} className={cx("lck-hub__form", result === "L" && "lck-hub__form--lost")}>
-          {result}
-        </span>
-      )),
+    cell: (r) => (
+      <span className="lck-hub__form">
+        {r.last5.map((result, i) => (
+          <ResultSquare key={i} small won={result === "W"} />
+        ))}
+      </span>
+    ),
   },
 ];
 

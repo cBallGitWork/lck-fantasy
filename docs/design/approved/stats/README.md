@@ -6,6 +6,8 @@ Every stat Flol holds, players and coaches, in one sortable list (spec/12, Stats
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Stats redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 16 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The names and numbers are the reskin's one made-up season, not roster data: the LCK Cup 2027 with Week 3 final and Week 4's deadline next, Wed 7:45am (20 Jan), 9h 45m away; the LEC's Winter 2027 at the same moment, Fri 4:45pm (5 Feb). The LCK's twenty rows are the 16 Nov picture's, with Form halved and every price move ₩0.2m; the LEC's twenty are made up from its 2027 rosters.
 
+**Changed by Craig, 31 Dec 2026** ("Yes, build them"): one look across Series, Stats and Schedule. Each player has his shirt on his row, as on Transfers, and no crest; Points stands before Owned and is headed in full; the role filter is Transfers' strip, its words alone on a desk. He was shown Players at 1440, told that the filter's icons go on a desk and that a phone's rows have no shirt; Coaches, Captains and the LEC follow the same rules and he has not been shown them. The pictures are now shot from the built page.
+
 **Before:** Craig, 16 Nov 2026, "looks good", then "save": every line is a count, with a toggle that divides them by games ("we have a toggle for count/per game count"); no role icon on the Coaches tab's rows (the tab and column say Coach).
 
 ## Files
@@ -14,12 +16,13 @@ Every stat Flol holds, players and coaches, in one sortable list (spec/12, Stats
 |---|---|
 | `1440.png` | The LCK at 1440: Players, season totals, sorted by points |
 | `1440-lec.png` | The same in the LEC |
-| `390.png` | The LCK on a phone, the fourth row opened |
+| `390.png` | The LCK on a phone, the second row opened |
 | `390-lec.png` | The same in the LEC |
-| `1440-captains.png` | The LCK at 1440: Captains, shot from the built page |
+| `1440-coaches.png` | The LCK at 1440: Coaches |
+| `1440-captains.png` | The LCK at 1440: Captains |
 | `1440-captains-lec.png` | The same in the LEC |
 | `390-captains.png` | The LCK on a phone |
-| `page.html` | The source. `?r=lec` draws the LEC. It loads `../shared.js` |
+| `page.html` | The drawing of 24 Dec 2026, before the built page's pictures. `?r=lec` draws the LEC. It loads `../shared.js` |
 
 ## Drawn before the reskin
 
@@ -28,7 +31,6 @@ Their facts hold; their look and layout are this picture's when the state is bui
 | File | Source | Shows |
 |---|---|---|
 | `1440-pergame.png` | `stats.html?v=pergame` | Players, per game |
-| `1440-coaches.png` | `stats.html?v=coaches` | Coaches |
 
 ## Borrowed
 
@@ -41,9 +43,9 @@ At 1440:
 
 1. **Head**: `Stats` at the left. At the right, on the region's backdrop, `Deadline` over the day and time, then the countdown as the page's head figure. A rule under the head.
 2. **Tabs**: `PLAYERS | COACHES | CAPTAINS`, in display capitals, the open one underlined. **Price changes ›** sits at the end of the same row.
-3. **Filters**, one row: role (players only) as a filled strip, `All` then each role's icon and name; Team, Max price and Span as quiet keys, label then value; `Totals | Per game` as a filled strip; and a search box, `Find a player`. No filled key on the page.
-4. **Players, the columns in order**: rank, role icon, player, price and its last move, Owned, Pts (the picture's Form column is gone, the columns closing up: Craig, 27 Dec 2026), then after an upright rule Games and the lines: K, D, A, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals. Rank, role and the move have no head.
-5. **A player**: his team's bar, its crest at about 24px, the team's code, then his name in the display face, code and name at one size. A crest that sinks into the ground sits on a pale disc.
+3. **Filters**, one row: role (players only) as Transfers' filled strip, `All roles` then each role in words, with no Coach, as coaches are a tab; Team, Max price and Span as quiet keys, label then value; `Totals | Per game` as a filled strip; and a search box, `Find a player`. No filled key on the page.
+4. **Players, the columns in order**: rank, role icon, player, price and its last move, Points, Owned (Craig, 31 Dec 2026: the site's one order) (the picture's Form column is gone, the columns closing up: Craig, 27 Dec 2026), then after an upright rule Games and the lines: K, D, A, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals. Rank, role and the move have no head.
+5. **A player**: his shirt on his team's colour, the row's full 44, then his team's bar, the code and his name in the display face, code and name at one size. No crest. A flag stands between the shirt and the bar.
 6. **Rank** is a plain number.
 7. **A price move**: a small chip after the price, an arrow and the figure alone (`▲ 0.2`). A rise is green, a fall is red, in both regions. No chip when the price did not move.
 8. **The sorted column**: a quiet bar down the whole list, its head underlined in ink with ▼, its figures large in the display face.
@@ -51,22 +53,22 @@ At 1440:
 10. **A zero** in a line is in quiet ink; every other figure is in full ink.
 11. **The page holds 20 rows**, a rule between each. Under them `1–20 of 104` at the left and the pages at the right: ‹, a cell for each page, ›, the open page underlined, ‹ off on the first page. Academy players come after everyone with games.
 12. **Coaches**: the same frame, then Games, Series (won–lost), First tower, Most drakes, Most barons, Most elders and Quick wins. No role icon on its rows.
-13. **Per game**: every line, and Pts, divided by games. The list re-sorts.
+13. **Per game**: every line, and Points, divided by games. The list re-sorts.
 
 On a phone (390):
 
 14. **Top**: Flol, the region switch and the account in one row; one row of four pages and **More** ([plate.md](../../plate.md), The phone) under it; Stats is under More.
 15. **Head**: `Stats`, then a band the width of the screen on the backdrop: `Deadline` and the day and time at the left, the countdown at the right.
 16. **Tabs** as at 1440, the row's width; **Price changes ›** stands beside the page's name, as three tabs fill the row (`390-captains.png`; `390.png` was drawn with two).
-17. **Filters**, three rows: the role strip, six cells, each role's name under its icon; four keys across, Team, Max price, Span and Sort; then `Totals | Per game` beside the search box.
-18. **Each player is a row**: rank, role icon, then two lines: his team's bar, code and name; under them price, the move chip and `33% owned` (no `Form 8.7`: Craig, 27 Dec 2026). At the row's end the sorted figure, large, in the sorted column's bar, then an arrow. No crest in a phone row.
-19. **A row opens in place**, its arrow turned down: Games, `K / D / A` written `75/15/66`, then the six lines, as label and figure pairs two across. The picture has the fourth row open.
+17. **Filters**, three rows: the role strip, six cells, `All roles` then each role's name under its icon; four keys across, Team, Max price, Span and Sort; then `Totals | Per game` beside the search box.
+18. **Each player is a row**: rank, role icon, then two lines: his team's bar, code and name; under them price, the move chip and `33% owned` (no `Form 8.7`: Craig, 27 Dec 2026). At the row's end the sorted figure, large, in the sorted column's bar, then an arrow. No crest or shirt in a phone row.
+19. **A row opens in place**, its arrow turned down: Games, `K / D / A` written `75/15/66`, then the six lines, as label and figure pairs two across. The picture has the second row open.
 20. **Nothing is pinned** and there is no foot bar. The count and the pages sit under the list, the pages the width of the screen.
 
 The Captains tab, moved here from under Overall's table on Leagues (Craig, 26 Dec 2026: "needs a new home", then "Yes, open and build"):
 
 21. **The week**, then a row a tier, Challenger to Iron, all ten on one laptop screen. No filters.
-22. **A row**: the tier's crest and name, its most picked Captain, his share as a display figure and a bar in the tier's colour, then its most played buff with its share beside the name. A dash where nobody played a buff, and for both in a tier nobody held.
+22. **A row**, 44 high: the tier's crest and name, its most picked Captain with his shirt, his share as a display figure and a bar in the tier's colour, then its most played buff with its share beside the name. A dash where nobody played a buff, and for both in a tier nobody held.
 23. **Your tier's row** has the bar at its left edge and the lifted ground.
 24. **On a phone** a row is two lines, the Captain and his share over the buff and its own, with no bar.
 25. **Before the first count**: `No captains yet`.
@@ -103,9 +105,9 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/12). The d
 
 ## Not drawn
 
-- Per game and Coaches in this look, at either width (the older pictures hold their facts).
+- Per game in this look, and Coaches on a phone.
 - One gameweek as the Span.
-- A list sorted by any column but Pts.
+- A list sorted by any column but Points.
 - An open Team, Max price, Span or Sort list.
 - The search in use, and a role, team or price filter on.
 - `No players`, when the filters match no one.

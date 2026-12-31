@@ -7,11 +7,10 @@ import type { HUB_TABS } from "./words";
 
 export type HubTab = (typeof HUB_TABS)[number];
 
-/** A series on the hub: its day, date and time in the manager's own zone, and its score once it is over. */
+/** A series on the hub: its day and time in the manager's own zone, and its score once it is over. */
 export interface HubSeries {
   id: string;
   day: string;
-  date: string;
   local: string;
   home: string;
   away: string;
@@ -57,7 +56,7 @@ export interface HubStage {
   thisWeek: number;
   /** The week Results opens on. */
   openResults: number;
-  /** When a stage yet to start does, from the competition's data, a date with no day: `10 Mar`. */
+  /** When a stage yet to start does, from the competition's data, its day: `Wed 10 Mar`. */
   starts?: string;
   groups: StandingsGroup[];
   /** Each team's record, as Fixtures shows it: over the stage's whole split so far, where Standings is the stage's

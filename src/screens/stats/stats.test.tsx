@@ -59,7 +59,7 @@ describe("players, totals (1440.png)", () => {
     expectInOrder(text(page({})), [
       "Stats",
       "Deadline",
-      "Wed 7:45am",
+      "Wed 20 Jan 7:45am",
       "9h 45m",
       "Players",
       "Coaches",
@@ -175,7 +175,7 @@ describe("the new look (approved/stats/, What binds)", () => {
 
   test("the head shows the deadline's day and time, then the countdown as its figure on the backdrop; no hangul anywhere", () => {
     const head = out.slice(out.indexOf('class="stats__head"'), out.indexOf('class="stats__bar"'));
-    expectInOrder(head, [">Stats</h1>", 'class="backdrop stats__backdrop"', '<span class="deadline-due__label stats__scene-label caps-label">Deadline</span>', '<span class="time">Wed 7:45am</span>']);
+    expectInOrder(head, [">Stats</h1>", 'class="backdrop stats__backdrop"', '<span class="deadline-due__label stats__scene-label caps-label">Deadline</span>', '<span class="time">Wed 20 Jan 7:45am</span>']);
     expect(out).toContain('<span class="unseen">9h 45m</span><span aria-hidden="true">9<small>h</small></span><span aria-hidden="true">45<small>m</small></span>');
     expect(out).not.toMatch(/[\u3131-\uD79D]/);
   });

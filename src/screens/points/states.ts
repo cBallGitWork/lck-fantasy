@@ -36,7 +36,7 @@ const double: State = ({ starters }) => {
 const three: State = ({ starters }) => ({
   starters: starters.map((one) => {
     const [first] = one.series;
-    return one.captain && first ? { ...one, series: [...one.series, { ...first, id: `${first.id}-third`, day: "Sun" }] } : one;
+    return one.captain && first ? { ...one, series: [...one.series, { ...first, id: `${first.id}-third`, day: "Sun 17 Jan" }] } : one;
   }),
 });
 

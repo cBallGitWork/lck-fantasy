@@ -62,7 +62,7 @@ describe("the reads as the page's data", () => {
     // As Points scores the same team: 18 (serverPoints.test.tsx).
     expect(shown).toMatchObject({ week: 3, points: 18, final: false, average: 21, highest: 44, highestBy: "e1", cheers: [{ kind: "jeer", line: "SELL HIM", fromTeam: "Bo's Boys" }] });
     expect(shown.team).toHaveLength(MY_WEEK.squad.starters.length + MY_WEEK.squad.bench.length);
-    expect(shown.team!.find((one) => one.slot === "mid")).toMatchObject({ id: "faker", mark: "C", points: 13, own: 9, by: 1.5, series: [{ day: "Wed", opponent: "HLE", result: "W 2–1" }] });
+    expect(shown.team!.find((one) => one.slot === "mid")).toMatchObject({ id: "faker", mark: "C", points: 13, own: 9, by: 1.5, series: [{ day: "Wed 13 Jan", opponent: "HLE", result: "W 2–1" }] });
     expect(shown.team!.find((one) => one.slot === "bench1")).toMatchObject({ name: "Bidi", plays: "mid", points: 6 });
   });
 
@@ -92,12 +92,12 @@ describe("the reads as the page's data", () => {
     // Saved as HLE, he played T1's 2–1 win over HLE: the opponent is HLE and the result a win, not T1 and a loss.
     const starters = MY_WEEK.squad.starters.map((one) => (one.slot === "mid" ? { ...one, pick: { ...one.pick, teamId: "HLE" } } : one));
     const shown = read({ week: { ...MY_WEEK, squad: { ...MY_WEEK.squad, starters } } }).weeks[0]!;
-    expect(shown.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed", opponent: "HLE", result: "W 2–1" }]);
+    expect(shown.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed 13 Jan", opponent: "HLE", result: "W 2–1" }]);
   });
 
   test("a series still to come is his fixture with no result, not Didn't play", () => {
     const coming = shownWeek({ final: false, series: [] }, [], [{ id: "s9", startsAt: WEDNESDAY, teams: ["T1", "GEN"], over: false } as never], 2);
-    expect(read({ games: coming }).weeks[0]!.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed", opponent: "GEN" }]);
+    expect(read({ games: coming }).weeks[0]!.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed 13 Jan", opponent: "GEN" }]);
   });
 
   test("a series being played has its score so far and is marked live; a finished one isn't", () => {

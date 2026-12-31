@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { CaptainMark, captainHint, DOT, gameNo, GoLink, ArrowLink, Hint, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, signed, VERSUS } from "../../parts";
+import { CaptainMark, captainHint, dayInRow, DOT, gameNo, GoLink, ArrowLink, Hint, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, signed, VERSUS } from "../../parts";
 import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { cardGo, PATHS } from "../../paths";
 import { RoleIcon } from "../../rift";
@@ -68,7 +68,7 @@ function RestRow({ player }: { player: RestPlayer }) {
         <Fragment key={`${s.day} ${s.opponent}`}>
           {i > 0 && DOT}
           <span>
-            {s.day} {VERSUS} <b>{s.opponent}</b>
+            {dayInRow(s.day)} {VERSUS} <b>{s.opponent}</b>
             {s.score && (
               <>
                 {" "}

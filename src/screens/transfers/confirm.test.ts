@@ -10,7 +10,7 @@ import { EMPTY_PLAN } from "./plan";
 
 test("confirms list newest first by when each was made, whatever order they came in", () => {
   const [tue, mon] = CONFIRMS;
-  expect(newestFirst([mon!, tue!]).map((c) => c.local)).toEqual(["Tue 9:10pm", "Mon 6:02pm"]);
+  expect(newestFirst([mon!, tue!]).map((c) => c.local)).toEqual(["Tue 19 Jan 9:10pm", "Mon 18 Jan 6:02pm"]);
 });
 
 describe("a confirm applied (#215)", () => {

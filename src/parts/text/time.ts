@@ -34,6 +34,9 @@ export function momentIn(instant: string | number, zone: string, { time = true, 
   return [withDay && day, time && clock].filter(Boolean).join(" ");
 }
 
+/** A day in a row of players, too narrow for its month: `Wed 20 Jan` is `Wed 20`. */
+export const dayInRow = (day: string) => day.split(" ").slice(0, 2).join(" ");
+
 /** An instant as the Time part shows it: in the manager's zone with its day (`Wed 30 Dec 7:45am`). */
 export function timeIn(instant: string, zone: string): { local: string } {
   return { local: momentIn(instant, zone) };

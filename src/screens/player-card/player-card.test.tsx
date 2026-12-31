@@ -250,7 +250,7 @@ describe("the series strip (What binds 6)", () => {
   test("is two halves under their heads, a cell three lines with the other side's crest", () => {
     expect(markup).toContain('<div class="series-strip">');
     expect(markup.match(/series-strip__head/g)).toHaveLength(2);
-    expect(markup).toMatch(/series-strip__day">W2 · Fri<\/span><span class="versus series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><span class="result-square result-square--won">W<\/span> <b class="num">11<\/b> pts<\/span>/);
+    expect(markup).toMatch(/series-strip__day">W2 · Fri 8 Jan<\/span><span class="versus series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><span class="result-square result-square--won">W<\/span> <b class="num">11<\/b> pts<\/span>/);
   });
 
   test("writes a series' length out, the next series leading and the two after it quiet", () => {
@@ -411,7 +411,7 @@ describe("This week before any of his games (Week 4, a later moment)", () => {
 
   test("shows no games, no score and no Captain line yet", () => {
     const tab = out.slice(out.indexOf("Champions"), out.indexOf("Owned"));
-    expect(tab).toMatch(/^ChampionsWeek 4\s*—Wedv\s*KT10:30am—Satv\s*GEN8:00am—$/);
+    expect(tab).toMatch(/^ChampionsWeek 4\s*—Wed 20 Janv\s*KT10:30am—Sat 23 Janv\s*GEN8:00am—$/);
   });
 
   test("fills in game by game: a started series shows its games, the next still —", () => {

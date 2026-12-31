@@ -102,9 +102,9 @@ function fromStats(name: string, next3: NextSeries[], lines: ScoringLine[]): Com
 }
 
 const NEXT_GEN: NextSeries[] = [
-  { week: 4, day: "Thu", opponent: "BRO" },
-  { week: 4, day: "Sat", opponent: "T1" },
-  { week: 5, day: "Wed", opponent: "DNS" },
+  { week: 4, day: "Thu 21 Jan", opponent: "BRO" },
+  { week: 4, day: "Sat 23 Jan", opponent: "T1" },
+  { week: 5, day: "Wed 27 Jan", opponent: "DNS" },
 ];
 
 export const FAKER: ComparePlayer = t1Member(FAKER_SEASON, "mid");

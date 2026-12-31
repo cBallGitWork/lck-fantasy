@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { cx } from "../util/cx";
 import { NONE } from "../text/figures";
+import { dayInRow } from "../text/time";
 import { DIFFICULTY, DOT, VERSUS } from "../words";
 import "./Opponents.css";
 
@@ -13,8 +14,8 @@ export interface OpponentSeries {
 }
 
 /**
- * Who a team plays in a week, written the one way in every row of players: a line a series, its day, `v` and the other side,
- * then how it ended once played, `Wed v DK W 2–0`. A phone's row runs them on one line, a dot between.
+ * Who a team plays in a week, written the one way in every row of players: a line a series, its day and date, `v` and the other side,
+ * then how it ended once played, `Wed 20 v DK W 2–0`. A phone's row runs them on one line, a dot between.
  */
 export function Opponents({ series, className }: { series: readonly OpponentSeries[]; className?: string }) {
   if (series.length === 0) return <span className={cx("opponents", className)}>{NONE}</span>;
@@ -24,7 +25,7 @@ export function Opponents({ series, className }: { series: readonly OpponentSeri
         <Fragment key={i}>
           {i > 0 && <span className="opponents__dot">{DOT}</span>}
           <span className="opponents__series">
-            <span className="opponents__day">{day}</span>{" "}
+            <span className="opponents__day">{day && dayInRow(day)}</span>{" "}
             <span>
               {VERSUS} <b>{opponent}</b>
             </span>

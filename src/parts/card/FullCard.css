@@ -210,7 +210,7 @@
 }
 .full-card__day {
   flex: none;
-  width: var(--s-7);
+  width: 6em;
   font-weight: var(--w-bold);
 }
 /* The rail's lines, and its rows above them (What binds 10 and 11): every row one height. */
@@ -426,9 +426,6 @@
   }
   .full-card__past td {
     padding-left: var(--s-2);
-  }
-  .full-card__day {
-    width: var(--s-6);
   }
   .full-card__series {
     flex-wrap: wrap;

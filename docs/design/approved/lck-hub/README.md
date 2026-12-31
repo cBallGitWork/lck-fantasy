@@ -40,7 +40,7 @@ Earlier: approved 15 Nov 2026, "save", when Craig asked for Sheep's articles wit
 4. **Results:** the last week by day; in Fixtures' row, the score where the time stood; the winner bold, the loser in plain weight and quiet ink. No ›; the whole row is the link.
 5. **Standings:** one table per group: the team's code (named once, by its code), W, L, sets won, sets lost, +/−, Win % and Last 5 (oldest first), each a small square, `W` on green or `L` on red ([plate.md](../../plate.md), rule 25). A row is 44 high. As built (28 Dec 2026; not drawn), each group's head stands on a band as a section's does, and a phone keeps W, L, +/− and Last 5, so the table fits with no sideways scroll.
 6. **Teams:** a team picker (a view toggle), then the LCK roster beside its academy (LCK CL) roster, role order, each a row 44 high as on Transfers: role icon and role, his shirt on his team's colour, team bar, code and name, then his price. An academy player has the team's own code. Yours is the lifted row with the left edge. A phone drops the role's icon. The LCK coach is last; there is no academy coach.
-7. **News:** a column 340 wide at the right of the tabs and the list, headed `News` with `Sheep Esports` opposite. Sheep's latest headlines as ruled rows 119 high: a small 16:9 picture (96 by 54) at the left, the headline, and under it the date (a date, no day) with ↗. Then **More on Sheep Esports ↗**. In the drawing the picture's place holds the team's colour and its crest on a pale disc, two halves for a two-team story; the build shows Sheep's own picture there.
+7. **News:** a column 340 wide at the right of the tabs and the list, headed `News` with `Sheep Esports` opposite. Sheep's latest headlines as ruled rows 119 high: a small 16:9 picture (96 by 54) at the left, the headline, and under it the day and date (Craig, 31 Dec 2026; the picture predates it) with ↗. Then **More on Sheep Esports ↗**. In the drawing the picture's place holds the team's colour and its crest on a pale disc, two halves for a two-team story; the build shows Sheep's own picture there.
 8. **Yours:** a series that holds one of your starters has its time filled. His role's icon (22px) stands on his team's outer side, beyond the record, with a gold C beside the Captain's and the warning triangle on the series a starter may not start. Whoever carries a C or a warning stands outermost. Starters only, not the bench. These are Home's marks, unchanged.
 9. **Heights:** a row is the same height in both regions and never stretches. The LCK's ten series end level with News; the LEC's eight end short of it.
 10. **No filled key:** nothing on the page is its main act. The only act colour is the rule under **More on Sheep Esports**.
@@ -62,7 +62,7 @@ Changed by the reskin:
 - The stage toggle moved from under the tabs to their row's end.
 - A series row is mirrored about its time; `v` is gone. `Bo3` reads `Best of 3`. Records have a `W–L` head.
 - Your starters are marked on the series (rule 8): new.
-- A headline's date has no day (`18 Jan`, was `Mon 18 Jan`). Its picture is a set size, 96 by 54.
+- A headline's date has its day, `Mon 18 Jan` (Craig, 31 Dec 2026). Its picture is a set size, 96 by 54.
 - Rules 9 to 17 are new.
 - Borrowed: the groups' names are no longer given in hangul.
 

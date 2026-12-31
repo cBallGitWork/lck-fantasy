@@ -86,9 +86,9 @@ describe("the week's series, mirrored", () => {
   });
 
   test("Schedule's is a size up: the day's date on its strip, each side's record, and the whole row the link (approved/lck-hub/, What binds 3 and 4)", () => {
-    const big = html(<SeriesMirror series={SERIES.map((s) => ({ ...s, date: "20 Jan" }))} big records={{ head: "W–L", of: (team) => (team === "T1" ? "4–1" : "3–3") }} />);
+    const big = html(<SeriesMirror series={SERIES.map((s) => ({ ...s, day: `${s.day} 20 Jan` }))} big records={{ head: "W–L", of: (team) => (team === "T1" ? "4–1" : "3–3") }} />);
     expect(big).toContain('class="series-mirror series-mirror--big"');
-    expect(big).toContain('Wed <span class="series-mirror__date">20 Jan</span>');
+    expect(big).toContain('caps-label">Wed 20 Jan</div>');
     expectInOrder(big.split('<div class="series-mirror__row">')[2] ?? "", ['class="series-mirror__go"', "4–1", ">T1<", "10:30am", ">KT<", "3–3", "</a>"]);
     const sheet = css("SeriesMirror");
     expect(cssRule(sheet, ".series-mirror--big .series-mirror__go")).toContain("grid-column: 1 / -1;");

@@ -88,7 +88,7 @@ const CARDS: Record<string, Pick<PickStats, "among"> & Pick<PickPlayer, "priceMo
   Faker: { priceMove: 0.5, among: "10 mids" },
   Ruler: { among: "10 bots" },
   Delight: { among: "10 supports" },
-  Siwoo: { among: "10 tops", news: { flag: "Not starting", note: "Wed" } },
+  Siwoo: { among: "10 tops", news: { flag: "Not starting", note: "Wed 20 Jan" } },
   kkOma: { among: "10 coaches" },
   Bdd: { among: "10 mids" },
   Cuzz: { among: "10 junglers" },

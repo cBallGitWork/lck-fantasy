@@ -10,7 +10,7 @@ import { pickOf, type FrontDoorRules, type GuestPlayer } from "./pick";
 
 /** Every player and coach the list offers, at Stats' prices, points and owned %. */
 export const PLAYERS: GuestPlayer[] = EVERYONE
-  .map((p) => ({ name: p.name, team: p.team, role: p.role, priceWon: mToWon(p.priceM), points: p.points, ownedPct: p.ownedPct, ...(p.name === "Lucid" && { news: { flag: "Not starting", note: "Fri" } }) }))
+  .map((p) => ({ name: p.name, team: p.team, role: p.role, priceWon: mToWon(p.priceM), points: p.points, ownedPct: p.ownedPct, ...(p.name === "Lucid" && { news: { flag: "Not starting", note: "Fri 22 Jan" } }) }))
   .sort((a, b) => b.points - a.points);
 
 /** The season's squad shape, budget and Auto-fill gap, as data/lck holds them. */

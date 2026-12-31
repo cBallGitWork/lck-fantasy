@@ -36,7 +36,7 @@ export function TeamKeys({ needsTeam, onPickSquad, onPickTeam, onTransfers }: De
 }
 
 /**
- * The next three deadlines (What binds 1 and 19): the week, then its date and time with no day; one in the next
+ * The next three deadlines (What binds 1 and 19): the week, then its day and time; one in the next
  * split is named with it, `Split 2 Week 1` (Craig, 9 Dec 2026). Between the splits the title names the split. `strip` is the phone's, three cells after the bench.
  */
 export function NextDeadlines({ next, title = WORDS.nextDeadlines, strip = false }: { next: HomeDeadline["next"]; title?: string; strip?: boolean }) {

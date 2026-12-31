@@ -176,7 +176,7 @@ export function tierFloors(cutoffs: readonly TierCutoff[]): TierFloor[] {
   return floors;
 }
 
-/** A deadline as the Time part shows it, a date and a time with no day (plate.md, rule 8): `30 Dec 7:45am`. */
+/** A deadline as the Time part shows it, a day, its date and a time (plate.md, rule 8): `Wed 30 Dec 7:45am`. */
 export function deadlineIn(instant: string | number, zone: string): { local: string } {
   return { local: momentIn(instant, zone) };
 }

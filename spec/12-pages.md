@@ -20,8 +20,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   weeks back on his page, then `‹ Back` is Points again. Opened from a link, it goes to Home; Price
   changes to Stats, a league to Leagues, a series to Schedule.
 - No other site can show Flol inside a frame (Craig, 9 Dec 2026).
-- A date shows no day name (Craig, 23 Dec 2026). Example: `27 Jan 7:45am`, not `Wed 27 Jan
-  7:45am`.
+- A day always shows with its date (Craig, 31 Dec 2026). Example: `Wed 27 Jan 7:45am`; a player's
+  row, with no room for the month, `Wed 27`.
 - A series' length is written out, `Best of 3`, never `Bo3` ([plate.md](../docs/design/plate.md)).
 - **Home**: a status page, not the Points page: the deadline, the last gameweek's points, free
   transfers and league ranks. See [Home](#home).

@@ -60,10 +60,10 @@ export const T1_PLAYED: readonly T1Played[] = (
 /** T1's series to come: Week 4's from its fixtures, then Weeks 5 and 6. */
 export const T1_FIXTURES: readonly T1Fixture[] = [
   ...seriesOf(WEEK4_SERIES, T1).map((s) => ({ id: s.id, week: 4, day: s.day, opponent: opponent(s, T1), bestOf: BEST_OF, local: s.local })),
-  { id: "w5-thu-2", week: 5, day: "Thu", opponent: "BRO", bestOf: BEST_OF, ...EARLY },
-  { id: "w5-sun-2", week: 5, day: "Sun", opponent: "KRX", bestOf: BEST_OF, ...LATE },
-  { id: "w6-wed-1", week: 6, day: "Wed", opponent: "DK", bestOf: BEST_OF, ...EARLY },
-  { id: "w6-sat-2", week: 6, day: "Sat", opponent: "HLE", bestOf: BEST_OF, ...LATE },
+  { id: "w5-thu-2", week: 5, day: "Thu 28 Jan", opponent: "BRO", bestOf: BEST_OF, ...EARLY },
+  { id: "w5-sun-2", week: 5, day: "Sun 31 Jan", opponent: "KRX", bestOf: BEST_OF, ...LATE },
+  { id: "w6-wed-1", week: 6, day: "Wed 3 Feb", opponent: "DK", bestOf: BEST_OF, ...EARLY },
+  { id: "w6-sat-2", week: 6, day: "Sat 6 Feb", opponent: "HLE", bestOf: BEST_OF, ...LATE },
 ];
 
 /** T1's next three series. */

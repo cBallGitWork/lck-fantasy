@@ -28,7 +28,7 @@ function Team({ side, end, lost }: { side: Side; end: "home" | "away"; lost: boo
 
 /**
  * The head is the score (What binds 1, 2 and 16): the back link top left; over the score one line, what the series is
- * and its date and time (yours), with no day; each team at its outer edge; in the centre, on the region's backdrop,
+ * and its day, date and time (yours); each team at its outer edge; in the centre, on the region's backdrop,
  * `figure` with `state` under it. Then the rule of each team's colour on its own half, edge to edge. The page's one h1
  * is the series (`T1 v DK`), unseen: the head draws it (UI-811).
  */
@@ -41,7 +41,7 @@ function Head({ home, away, when, loser, figure, state }: { home: Side; away: Si
           <BackKey behind={{ to: PATHS.hub }} />
         </div>
         <p className="series__caps">
-          <span className="series__label caps-label">{whatLine(when.format, when.competition, when.week)}</span> <b className="num">{`${when.date} ${when.local}`}</b>
+          <span className="series__label caps-label">{whatLine(when.format, when.competition, when.week)}</span> <b className="num">{`${when.day} ${when.local}`}</b>
         </p>
         <Team side={home} end="home" lost={loser === "home"} />
         <div className="series__score">

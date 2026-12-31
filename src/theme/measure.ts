@@ -207,7 +207,7 @@ export const measure = {
   /** A starter's slot: its role's line, a series' line and the day's column in it; the slot as a row on a phone. */
   slotRole: 44,
   slotSeries: 34,
-  slotDay: 38,
+  slotDay: 50,
   slotPhone: 78,
   /** A player's news across the foot of his tile (`Not starting`). */
   newsStrip: 30,
@@ -651,7 +651,7 @@ export const measure = {
   listColPrice: 67,
   listColPoints: 48,
   listColOwned: 48,
-  listColWeek: 88,
+  listColWeek: 98,
   listTeam: 160,
   listFixtures: 172,
   listShirts: 560,

@@ -25,9 +25,8 @@ export interface MirrorStarter {
 /** One series as the mirrored list shows it. */
 export interface MirrorSeries {
   id: string;
+  /** `Sat 16 Jan`. */
   day: string;
-  /** `16 Jan`, by the day on its strip: Schedule's alone. */
-  date?: string;
   /** Its time in the manager's own zone: `8:00am`. */
   local: string;
   home: string;
@@ -117,12 +116,6 @@ export function SeriesMirror({
         <div key={day[0]?.id} className="series-mirror__day">
           <Strip className="series-mirror__day-strip caps-label">
             {day[0]?.day}
-            {day[0]?.date && (
-              <>
-                {" "}
-                <span className="series-mirror__date">{day[0].date}</span>
-              </>
-            )}
           </Strip>
           {day.map((one) => {
             const home = sideOf(one, "home");

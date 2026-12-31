@@ -37,15 +37,15 @@ export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "list
   return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
 }
 
-/** An instant's day and its date apart, in `zone`: `Wed`, `20 Jan`. */
-function dateIn(instant: number, zone: string): { day: string; date: string } {
-  const [day, ...date] = momentIn(instant, zone, { time: false }).split(" ");
-  return { day: day!, date: date.join(" ") };
-}
+/** An instant's day, in `zone`: `Wed 20 Jan`. */
+const dayIn = (instant: number, zone: string) => momentIn(instant, zone, { time: false });
+
+/** A day's date alone, as a week's span has it: `20 Jan`. */
+const dateOf = (day: string) => day.slice(day.indexOf(" ") + 1);
 
 const shown = ({ id, startsAt, teams: [home, away], score }: Row, zone: string): HubSeries => ({
   id,
-  ...dateIn(startsAt, zone),
+  day: dayIn(startsAt, zone),
   local: momentIn(startsAt, zone, { day: false }),
   home,
   away,
@@ -61,7 +61,7 @@ export function datesOf(first: string, last: string): string {
 
 /** A week, with those of its series one tab shows; its length only where all of its known ones agree. */
 function weekOf(gameweek: number, all: readonly Row[], zone: string, on: (row: Row) => boolean): HubWeek {
-  const days = all.map((row) => shown(row, zone).date);
+  const days = all.map((row) => dateOf(dayIn(row.startsAt, zone)));
   const lengths = new Set(all.flatMap(({ bestOf }) => bestOf ?? []));
   return {
     week: gameweek,
@@ -108,7 +108,7 @@ function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row
     results,
     thisWeek: 0,
     openResults: Math.max(0, results.length - 1),
-    ...(startsAt > now && { starts: dateIn(startsAt, zone).date }),
+    ...(startsAt > now && { starts: dayIn(startsAt, zone) }),
     groups: rows.length === 0 ? [] : [{ name, rows: standingsOf(rows) }],
     records: recordsOf(splitRows),
   };

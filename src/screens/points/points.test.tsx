@@ -28,20 +28,20 @@ test("the page holds its one-row head, the nine a row each with the live game on
     "Live",
     "T1 v DK, game 2",
     "Watch ›",
-    "TopHLE ZeusWed v T1 L 1–2 · Sat v GEN L 1–214",
-    "JungleGEN CanyonWed v KT W 2–0 · Sat v HLE W 2–114",
-    "MidT1 FakerCWed v HLE W 2–1 · Sat v DK 1–0Live17 × 1.525",
-    "BotGEN RulerWed v KT W 2–0 · Sat v HLE W 2–114",
-    "SupportHLE DelightWed v T1 L 1–2 · Sat v GEN L 1–29",
-    "Flex · TopDK SiwooThu v NS W 2–0 · Sat v T1 0–1Live8",
-    "CoachT1 kkOmaWed v HLE W 2–1 · Sat v DK 1–0Live10",
+    "TopHLE ZeusWed 13 v T1 L 1–2 · Sat 16 v GEN L 1–214",
+    "JungleGEN CanyonWed 13 v KT W 2–0 · Sat 16 v HLE W 2–114",
+    "MidT1 FakerCWed 13 v HLE W 2–1 · Sat 16 v DK 1–0Live17 × 1.525",
+    "BotGEN RulerWed 13 v KT W 2–0 · Sat 16 v HLE W 2–114",
+    "SupportHLE DelightWed 13 v T1 L 1–2 · Sat 16 v GEN L 1–29",
+    "Flex · TopDK SiwooThu 14 v NS W 2–0 · Sat 16 v T1 0–1Live8",
+    "CoachT1 kkOmaWed 13 v HLE W 2–1 · Sat 16 v DK 1–0Live10",
     "Bench",
     "1 · MidKT BddDidn't play—",
-    "2 · JungleKT CuzzWed v GEN L 0–2 · Fri v BFX W 2–19",
-    "Week 3 seriesWedT12–1HLE",
-    "SatGEN2–1 Not finalHLE",
+    "2 · JungleKT CuzzWed 13 v GEN L 0–2 · Fri 15 v BFX W 2–19",
+    "Week 3 seriesWed 13 JanT12–1HLE",
+    "Sat 16 JanGEN2–1 Not finalHLE",
     "T11–0 LiveDK",
-    "SunKRX8:00amBRO",
+    "Sun 17 JanKRX8:00amBRO",
     "BFX10:30amDNS",
     "Your week",
     "StarsPtsOwnedT1 Faker2546%GEN Canyon1429%HLE Zeus1431%",
@@ -133,13 +133,13 @@ test("the Captain's × 1.5 shows before his total and by his state in his week, 
 
 test("a row has every series of his week: how each ended, a live one's score so far with Live, one to come its time, then his total", () => {
   const zeus = POINTS_FIXTURE.starters[0]!;
-  const coming: PointsSeries = { id: "w3-sun-9", day: "Sun", opponent: "GEN", state: "next", local: "8:00am" };
+  const coming: PointsSeries = { id: "w3-sun-9", day: "Sun 17 Jan", opponent: "GEN", state: "next", local: "8:00am" };
   const data = { ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p) => (p === zeus ? { ...zeus, series: [...zeus.series, coming] } : p)) };
   const out = text(<PointsPage view="slots" data={data} />);
-  expectInOrder(out, ["TopHLE ZeusWed v T1 L 1–2 · Sat v GEN L 1–2 · Sun v GEN 8:00am14", "JungleGEN Canyon"]);
-  expect(out).toContain("Sat v DK 1–0Live17 × 1.525Bot");
+  expectInOrder(out, ["TopHLE ZeusWed 13 v T1 L 1–2 · Sat 16 v GEN L 1–2 · Sun 17 v GEN 8:00am14", "JungleGEN Canyon"]);
+  expect(out).toContain("Sat 16 v DK 1–0Live17 × 1.525Bot");
   // His week gives the series to come its time and a dash, never a result it doesn't have, and no games.
-  expectInOrder(text(<PointsPage view="slots" data={data} open="Zeus" />).split("Full card ›")[1]!, ["Sunv GEN ›8:00am—", "Leagues"]);
+  expectInOrder(text(<PointsPage view="slots" data={data} open="Zeus" />).split("Full card ›")[1]!, ["Sun 17 Janv GEN ›8:00am—", "Leagues"]);
 });
 
 test("a row with no opponents: a dash where his team has no series this week, Didn't play once the week is over", () => {
@@ -153,7 +153,7 @@ test("Live shows on the lineup's band, after a live player's score, in the week'
   const out = text(PICTURE);
   // The top bar's Live item, the band, three live slots, the week's series, then his series and its game.
   expect(out.match(/Live/g)).toHaveLength(8);
-  expectInOrder(out, ["Live", "T1 v DK, game 2", "T11–0 LiveDK", "Satv DK ›Live 1–0", "G2LiveSylas 14:20"]);
+  expectInOrder(out, ["Live", "T1 v DK, game 2", "T11–0 LiveDK", "Sat 16 Janv DK ›Live 1–0", "G2LiveSylas 14:20"]);
   expect(out).not.toMatch(/game \d live/);
 });
 
@@ -162,7 +162,7 @@ test("each series in a player's week opens its Series page, its whole head the l
   expect(out).toMatch(/<a [^>]*class="points__series-head"[^>]*href="\/series\/w3-wed-1"|<a [^>]*href="\/series\/w3-wed-1"[^>]*class="points__series-head"/);
   expect(out).toContain('href="/series/w3-sat-2"');
   expect(out).toContain('alt="HLE crest"');
-  expectInOrder(text(PICTURE), ["Wedv HLE › W 2–112", "Satv DK ›Live 1–05"]);
+  expectInOrder(text(PICTURE), ["Wed 13 Janv HLE › W 2–112", "Sat 16 Janv DK ›Live 1–05"]);
 });
 
 test("the links go where the README says: Highest (the week's top manager's team for the week, Craig 8 Dec 2026), Watch, Full card, All leagues", () => {
@@ -231,11 +231,11 @@ test("the Captain's week at the side: his shirt's tile, team, name, crest and ro
   expectInOrder(plain(out), [
     "T1 Faker Mid25",
     "CCaptain17 × 1.5Full card ›",
-    "Wedv HLE › W 2–112",
+    "Wed 13 Janv HLE › W 2–112",
     "G1WAzir 6/1/9Gold lead · Solo5",
     "G2LTaliyah 2/4/5Gold lead · First blood2",
     "G3WGalio 4/0/14Gold lead · First blood · Solo · Deathless7",
-    "Satv DK ›Live 1–05",
+    "Sat 16 Janv DK ›Live 1–05",
     "G1WOrianna 5/2/8Gold lead · First blood4",
     "G2LiveSylas 14:201/0/2Solo1",
     "Leagues",

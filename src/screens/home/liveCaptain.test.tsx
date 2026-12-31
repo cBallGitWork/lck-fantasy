@@ -3,7 +3,7 @@
 import { expect, test } from "vitest";
 import { hovers, html } from "../../testing/render";
 import { HOME_LIVE } from "./fixtures";
-import { StreamPanel } from "./Live";
+import { StreamPanel } from "./StreamPanel";
 
 const captainLine = (data: typeof HOME_LIVE) => hovers(html(<StreamPanel data={data} />)).find(([word]) => word === "C")?.[1];
 

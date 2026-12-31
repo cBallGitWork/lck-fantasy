@@ -114,7 +114,7 @@ test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
     ["parts/controls/ArrowLink.tsx", /className="arrow-link hit-target"/],
-    ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
+    ["screens/home/StreamPanel.tsx", /className="home__picker-more key-bare quiet hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }

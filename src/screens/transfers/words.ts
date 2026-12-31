@@ -119,6 +119,9 @@ export const buyA = (role: string) => `Buy a ${role}`;
 /** `3 transfers · −6 pts`: the week's confirms, on their shut band. */
 export const confirmedCost = (n: number, cost: string) => `${plural(n, "transfer")}${DOT}${cost}`;
 
+/** `Confirmed · 3 transfers · −6 pts ›`: the foot's way to them. */
+export const toConfirmed = (n: number, cost: string) => `${WORDS.confirmedHead}${DOT}${confirmedCost(n, cost)} ›`;
+
 /** Why Confirm stays off between the splits: when transfers open (spec/03). */
 export const opensOn = (when: string) => `Transfers open ${when}`;
 

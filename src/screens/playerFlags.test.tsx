@@ -41,6 +41,7 @@ const list = (rows: ListFacts[]) =>
       onFilters={noop}
       addWord="Buy"
       onAdd={noop}
+      yours={{ has: () => false, word: "Sell", onRemove: noop }}
       opener={(_, className, inside) => <span className={className}>{inside}</span>}
       warnings={() => ({})}
     />,

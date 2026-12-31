@@ -364,7 +364,7 @@ Grilled 14 Nov 2026.
 - Make Captain shows only on a starter, never on the bench or the coach, as FPL
   ([spec/04](04-captain.md)). Any starter can be made Captain, one not starting this week
   included, as FPL; his card says Not starting (Craig, 17 Nov 2026).
-- On Transfers no row is greyed: a buy or a `Put back` Flol refuses says why where it was pressed, on the
+- On Transfers no row but your own players' is greyed: a buy or a `Put back` Flol refuses says why where it was pressed, on the
   player's row or slot, and a player over the team cap says so on his row while a slot is open (Craig, 26 Dec 2026;
   it was the top of the list, 26 Nov 2026). Over the budget is allowed while choosing; the budget turns red, the
   page says by how much and the confirm is off, as FPL. So a full team is the only refusal a buy shows for money
@@ -391,7 +391,8 @@ Grilled 14 Nov 2026.
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
   player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, or on the role
-  the squad would be left without if that is another, and your own players are left out of it (Craig, 26 Nov 2026, approving the picture).
+  the squad would be left without if that is another, and the sold player stands over it, not in it (Craig, 26 Nov 2026, approving the picture). Your own
+  players stay in the list, greyed, with `×` to sell, as FPL; Pick your squad's list keeps the picked the same way (Craig, 31 Dec 2026).
 - The list's role chips are All roles, the five roles, then Coach, so coaches can be browsed
   without selling yours first (Craig, 18 Nov 2026). The first team's list has the same (Craig, 23 Dec 2026).
 - Each player in a list shows ▲ or ▼ for his last price move (prices move weekly at the

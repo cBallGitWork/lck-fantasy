@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { allPicks, type Squad } from "../../../convex/squads/squad";
+import { allPicks, pickKey, type Squad } from "../../../convex/squads/squad";
 import {
   BankFigure,
   BenchStrip,
@@ -277,7 +277,7 @@ export function FrontDoor(props: FrontDoorProps) {
     props.onSquad?.(next);
   };
   const pick = (player: GuestPlayer) => {
-    const done = add(squad, player, rules.squad);
+    const done = add(squad, player, rules.squad, (held) => players.find((p) => pickKey(pickOf(p)) === pickKey(held))?.name ?? held.id);
     if ("refused" in done) return setRefused({ key: listKey(player), text: done.refused });
     change(done.squad);
     say(done.news);

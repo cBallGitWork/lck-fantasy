@@ -56,7 +56,8 @@
 
 /* The work area, under a heavy rule the page's width (What binds 1): the money, the starters and the bench at the
    left; at the right, past a thin rule, the list's column from the top of the body: nearly half the page, and past the
-   squad's widest all the rest, as on Transfers. The two end level: the list's rows scroll in what the left column leaves them. */
+   squad's widest all the rest, as on Transfers. The list is as tall as the window, or as the squad where that is taller,
+   and its rows scroll in it (Craig, 31 Dec 2026). */
 .pick-team-signed-out__work {
   display: flex;
   align-items: stretch;
@@ -73,6 +74,7 @@
   flex-direction: column;
   width: max(46%, calc(100% - var(--s-5) - var(--m-transfers-stage)));
   min-width: 0;
+  min-height: calc(100vh - 2 * var(--s-4));
   padding-left: var(--s-5);
   border-left: var(--m-rule) solid var(--rule);
 }
@@ -232,6 +234,7 @@
   }
   .pick-team-signed-out__side {
     width: auto;
+    min-height: 0;
     margin-top: var(--s-4);
     padding: var(--s-4) 0 0;
     border-top: var(--m-rule-heavy) solid var(--ink);

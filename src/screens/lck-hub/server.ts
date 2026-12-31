@@ -9,7 +9,7 @@ import { recordOf } from "../../../shared/record";
 import { pageScore } from "../../../shared/sameSeries";
 import { academyOf } from "../../fixtures/competition";
 import type { Doubt, HomeIdleData } from "../home/types";
-import { momentIn, weekOfSeason } from "../../parts";
+import { deadlineIn, momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame, lengthOf } from "../../server/liveWeek";
 import { pageId, splitName } from "../../server/week";
@@ -162,11 +162,11 @@ export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone:
   const toCome = rows.filter((row) => row.gameweek === lineup?.lineupWeek && row.score === null);
   const yours = lineup && yoursOf(read.stages, lineup, doubtsIn(lineup.lineupWeek, toCome));
   const splitRowsOf = ({ split }: ScheduleStage) => rows.filter((row) => read.stages.some((one) => one.split === split && one.gameweeks.includes(row.gameweek)));
-  const deadlineOf = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
+  const deadlineOf = (at: number, from = now) => ({ local: deadlineIn(at, zone, from), at: new Date(at).toISOString() });
   return {
     title: `${splitName(read.split)} ${REGION_SEASON.year}`,
     deadline: read.deadline === null ? null : { ...deadlineOf(read.deadline), countdown: "" },
-    nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline),
+    nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline, read.deadline ?? now),
     openStage: Math.max(0, read.stages.findIndex(({ gameweeks }) => gameweeks.includes(read.gameweek))),
     stages: read.stages.map((stage) => stageOf(stage, rows, splitRowsOf(stage), now, zone)),
     teams: rosters.map((roster) => rosterOf(roster, held)),

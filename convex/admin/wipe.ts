@@ -82,7 +82,7 @@ const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
 const simSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   async () => clearRows(ctx, await ctx.db.query("liveFrames").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("simTroubles").take(ROWS_A_BATCH)),
-  async () => clearRows(ctx, await ctx.db.query("scheduledSeries").take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameStats").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameLineups").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("series").take(ROWS_A_BATCH)),

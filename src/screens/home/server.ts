@@ -13,7 +13,7 @@ import type { StoredNews } from "../../../convex/world/news";
 import type { StoredStream } from "../../../convex/world/streams";
 import { withLive } from "../../fixtures/streams";
 import { knownBuffs } from "../../fixtures/week3";
-import { countdownOf, faceOff, momentIn, type SplitStanding } from "../../parts";
+import { countdownOf, deadlineIn, faceOff, momentIn, type SplitStanding } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { seriesRow } from "../../server/games";
 import type { FollowingData, SeriesItem } from "../following/feed";
@@ -99,7 +99,7 @@ function deadlineOf(reads: HomeReads): HomeDeadline | null {
   const buff = openBuff(week);
   return {
     week: week.gameweek,
-    local: momentIn(week.deadline, zone),
+    local: deadlineIn(week.deadline, zone, now),
     countdown: countdownOf(Math.max(0, Math.ceil((week.deadline - now) / MS_PER_MINUTE))),
     freeTransfers: week.transfers.unlimited ? null : week.transfers.freeLeft,
     ...(needsNewTeam(week, now) && { needsTeam: true as const }),

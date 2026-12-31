@@ -36,6 +36,10 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
   FPL have. It picks at random, different each press, but spends close to the budget, so it
   suggests a half-decent team (Craig, 17 Nov 2026).
   - When no legal squad fits the money left, it does nothing and says nothing (Craig, 23 Dec 2026).
+- A pick goes to his role's slot, else the Flex, else the bench. With those full, a bench player, else
+  the Flex, moves up to his own role's empty slot and the pick takes his place; where nobody can,
+  the page says what is left (Craig, 31 Dec 2026). Example: two Tops on the bench and no Top
+  starting, a Support is picked: a Top moves up and the Support takes his bench place.
 - The pick-a-team page lists the real players, prices and teams, and Save team saves for real.
   Until the server keeps a player's season points and Owned %, both show `–` and the list sorts
   by price (Craig, 10 Dec 2026).

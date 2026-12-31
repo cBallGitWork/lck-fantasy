@@ -27,7 +27,7 @@ export const WORDS = {
   added: "added",
   /** Why Save team is off once all nine are in: `0.3m over`, the league's money sign in front. */
   over: "over",
-  /** No place he fits. */
+  /** All nine in. */
   noRoom: "Squad's full. Remove a player first",
   oneCoach: "One coach only. Remove yours first",
   /** The sign-up sheets (spec/09, Signing up). */
@@ -64,6 +64,14 @@ export const WORDS = {
 
 /** `Your LEC team`: the short sheet's title (spec/16). */
 export const yourRegionTeam = (region: string) => `Your ${region} team`;
+
+const AND = new Intl.ListFormat("en-GB", { type: "conjunction" });
+
+/** `Only Top is left`, `Only Top and Coach are left`: why a pick is refused while the squad isn't full. */
+export const onlyLeft = (places: readonly string[]) => `Only ${AND.format(places)} ${places.length === 1 ? "is" : "are"} left`;
+
+/** `Alvaro added. Zest moved to Top`: a pick that took the place of one who moved up for him. */
+export const addedFor = (name: string, moved: string, place: string) => `${name} ${WORDS.added}. ${moved} moved to ${place}`;
 
 /** `5 to pick`: why Save team is off. */
 export const toPick = (left: number) => `${left} to pick`;

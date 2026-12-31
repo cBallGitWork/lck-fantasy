@@ -207,8 +207,8 @@ describe("the warning bar", () => {
 describe("a crest on its disc", () => {
   const marked = [...lck.teams, ...lec.teams].filter((team) => team.crestOnDisc).map((team) => team.code);
 
-  test("the data marks DK in the LCK, and KC and MKOI in the LEC", () => {
-    expect(marked).toEqual(["DK", "KC", "MKOI"]);
+  test("the data marks DK in the LCK and MKOI in the LEC; KC's own bright edge is enough (Craig, 31 Dec 2026)", () => {
+    expect(marked).toEqual(["DK", "MKOI"]);
   });
 
   test("a marked team's crest sits on the pale disc at its measure, and no other team's does", () => {
@@ -223,7 +223,7 @@ describe("a crest on its disc", () => {
   test("on a dark block G2's crest takes the disc too, and a crest that shows there stays bare (approved/live/, What binds 15)", () => {
     expect(html(<Crest team="G2" />)).not.toContain("crest-disc");
     expect(html(<Crest team="G2" onDark />)).toMatch(/^<span class="crest-disc"[^>]*><img class="crest crest--on-disc" src="[^"]+" alt="G2 crest"\/><\/span>$/);
-    expect(html(<Crest team="KC" onDark />)).toContain("crest-disc");
+    expect(html(<Crest team="KC" onDark />)).not.toContain("crest-disc");
     expect(html(<Crest team="T1" onDark />)).not.toContain("crest-disc");
   });
 

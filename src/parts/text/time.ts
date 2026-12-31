@@ -1,4 +1,5 @@
 // One way to show a moment: in the manager's zone with its day, as the Time part draws it.
+import { MS_PER_WEEK } from "../../../shared/time";
 import { isZone } from "../../../shared/zone";
 
 /** Where there is no zone to show a time in, times show in UTC, as Flol serves more than one region (spec/12, Craig, 9 Dec 2026). */
@@ -35,6 +36,9 @@ export function momentIn(instant: string | number, zone: string, { date = false,
   const clock = time && `${part("hour")}:${part("minute")}${part("dayPeriod").toLowerCase()}`;
   return [named && day, clock].filter(Boolean).join(" ");
 }
+
+/** A deadline as a page shows it: `Fri 3:45pm`; a week or more past `now`, `15 Jan 3:45pm`, as its day alone would be this week's. */
+export const deadlineIn = (deadline: number, zone: string, now: number) => momentIn(deadline, zone, deadline - now >= MS_PER_WEEK ? IN_A_LINE : {});
 
 /** An instant as the Time part shows it: in the manager's zone with its day (`Wed 7:45am`). */
 export function timeIn(instant: string, zone: string): { local: string } {

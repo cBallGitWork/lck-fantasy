@@ -1,9 +1,11 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027, LEC_2027 } from "../world/season";
+import LEC_SCHEDULE from "../../data/lec/schedule-2027.json";
+import { runStart, SIM_SETTING } from "./clock";
 import { seasonLoadSteps } from "./simLoad";
 
 describe("a real season loaded onto a site (#893)", () => {
@@ -52,6 +54,37 @@ describe("a real season loaded onto a site (#893)", () => {
       expect.stringContaining("10 teams: FNC, G2"),
       expect.stringContaining("test managers"),
     ]);
+  });
+
+  describe("its series, from its schedule file (Craig, 31 Dec 2026: the LEC on staging showed no opponents)", () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    /** The LEC's season and schedule loaded twice, on a sim site or the real one. */
+    async function withSchedule(sim: boolean) {
+      if (sim) vi.stubEnv(SIM_SETTING, "true");
+      const t = convexTest(schema, modules);
+      if (sim) await t.mutation(internal.admin.clock.startSimClock, { at: runStart([Date.parse(LEC_2027.gameweeks[0]!.deadline)]) });
+      const steps = seasonLoadSteps(LEC_2027, LEC_SCHEDULE).steps.filter(({ label }) => !label.startsWith("test managers"));
+      for (const { fn, args } of [...steps, ...steps]) await t.mutation(fn, args);
+      return t;
+    }
+
+    test("on a sim site each week lists its own once, though loaded twice, and none is booked to be read", async () => {
+      const t = await withSchedule(true);
+      for (const { number } of LEC_2027.gameweeks) {
+        const listed = await t.query(api.gameweeks.liveWeek.weekSchedule, { competition: "LEC", year: 2027, gameweek: number });
+        const inFile = LEC_SCHEDULE.series.filter((one) => one.week === number);
+        expect(listed.map(({ teams, startsAt }) => [startsAt, ...teams])).toEqual(inFile.map(({ start, teams }) => [Date.parse(start), ...teams]));
+      }
+      const schedule = await t.query(api.gameweeks.seasonSchedule.seasonSchedule, { competition: "LEC", year: 2027 });
+      expect(schedule!.listed).toHaveLength(LEC_SCHEDULE.series.length);
+      expect(await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect())).toEqual([]);
+    });
+
+    test("the real site stores none, as its league page lists them", async () => {
+      const t = await withSchedule(false);
+      expect(await t.run((ctx) => ctx.db.query("scheduledSeries").collect())).toEqual([]);
+    });
   });
 
   test("a season file with made-up or finished weeks is refused, such as the LCK's 2027 one", () => {

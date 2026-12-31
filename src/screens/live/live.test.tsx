@@ -78,7 +78,7 @@ describe("a series live", () => {
     expect(lecHead).toContain('alt="G2 crest"');
     expect(lecHead).not.toMatch(discOn("G2"));
     expect(lecVideo).toMatch(discOn("G2"));
-    expect(lecVideo).toMatch(discOn("KC"));
+    expect(lecVideo).not.toMatch(discOn("KC"));
   });
 
   test("the live region says the series score and your week, and never a countdown", () => {

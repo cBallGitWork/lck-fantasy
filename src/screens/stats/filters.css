@@ -7,15 +7,12 @@
   gap: var(--s-3);
   padding: calc(var(--s-4) + var(--s-1) / 2) 0;
 }
-/* The role strip's cell: a role's icon, then its name. */
-.stats__role-cell {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
+/* The role filter is every list's (RoleStrip), here with room either side of each word and no air over it. */
+.stats__roles > .stats__role-strip {
+  margin-top: 0;
 }
-.stats__role-icon {
-  width: var(--m-role-icon-small);
-  height: var(--m-role-icon-small);
+.stats__role-strip > * {
+  padding-inline: var(--s-3);
 }
 /* A quiet key: its label, then the value it holds; all of it opens its list. */
 .stats__key {
@@ -86,15 +83,8 @@
   .stats__roles {
     flex: 1 0 100%;
   }
-  .stats__role-cell {
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--s-1);
-    min-height: calc(var(--m-stats-phone-role) - var(--m-rule-bold) * 2);
-    font-size: var(--size-small);
-  }
-  .stats__role-cell--all {
-    font-size: var(--size-sub);
+  .stats__role-strip > * {
+    padding-inline: 0;
   }
   /* A key on a phone: its label over its value, and all of it opens its list. */
   .stats__key,

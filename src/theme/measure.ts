@@ -682,12 +682,85 @@ export const measure = {
   /** A buff as one key beside the money, and the most its words take before they run to a second line. */
   buffKey: 52,
   buffKeyWords: 150,
-  /** Bare flol.gg's chooser (approved/regions/, chooser.html): a region's badge, its crests in the row of ten and in a series' row, and a
-   *  series' time column. */
-  chooserBadge: 176,
-  chooserCrest: 48,
-  chooserSeriesCrest: 24,
-  chooserWhen: 128,
+  /** The home page at bare flol.gg (approved/home-page/), whose folder is `chooser`. The hero, how far the leagues' seam moves
+   *  over for a squad started, and the height over the hero's foot it is measured from; how far in the second league's words
+   *  start, clear of the seam; the hero's title at its largest, and for a squad started; a badge, a smaller one beside a squad
+   *  started, and a league's name beside it. */
+  chooserHero: 900,
+  chooserShift: 210,
+  chooserSeam: 165,
+  chooserClear: 108,
+  chooserTitle: 105,
+  chooserTitleBack: 142,
+  chooserBadge: 76,
+  chooserBadgeBeside: 60,
+  chooserName: 44,
+  chooserKey: 60,
+  /** The strip of shirts: a shirt's tile, and with a squad started; the shirt, each of nine's, and a team's; the
+   *  plate with his name, and a team's in the ten teams' two rows, the foot with his points; a player's name at its largest, his points, the role's corner, an empty place's box. */
+  chooserTile: 200,
+  chooserTileBack: 300,
+  chooserShirt: 136,
+  chooserShirtBack: 112,
+  chooserShirtTeams: 96,
+  chooserPlate: 58,
+  chooserPlateTeams: 42,
+  chooserFoot: 68,
+  chooserNick: 17,
+  chooserPoints: 38,
+  chooserPrice: 17,
+  chooserRole: 36,
+  chooserRoleIcon: 22,
+  chooserEmpty: 52,
+  /** The three steps: the Rift beside them, a step's number and its column, its name, a game's square, a league's row, the Captain's total. */
+  chooserRift: 600,
+  chooserStep: 78,
+  chooserStepNo: 64,
+  chooserStepName: 34,
+  chooserNine: 62,
+  chooserGame: 42,
+  chooserRank: 38,
+  chooserTotal: 38,
+  /** The week's series: how far apart the two leagues stand, a series' row, its crests, its time's column and a team's code. */
+  chooserApart: 224,
+  chooserSeries: 96,
+  chooserCrest: 60,
+  chooserWhen: 118,
+  chooserCode: 28,
+  /** The same where the leagues stand closer, in a window narrower than the top bar's one row. */
+  chooserApartNarrow: 176,
+  chooserCrestNarrow: 48,
+  chooserWhenNarrow: 92,
+  chooserCodeNarrow: 20,
+  /** One league over the other, from a narrow window down: a tile, a shirt, and each on a phone. */
+  chooserTileNarrow: 132,
+  chooserShirtNarrow: 120,
+  chooserCut: 34,
+  chooserBadgePhone: 34,
+  chooserNamePhone: 26,
+  chooserKeyPhone: 50,
+  chooserTilePhone: 72,
+  chooserTileBackPhone: 70,
+  chooserShirtPhone: 62,
+  chooserShirtTeamsPhone: 42,
+  chooserPlatePhone: 36,
+  chooserPlateTeamsPhone: 22,
+  chooserFootPhone: 32,
+  chooserPointsPhone: 20,
+  chooserRolePhone: 20,
+  chooserRoleIconPhone: 14,
+  chooserStepPhone: 44,
+  chooserStepNoPhone: 34,
+  chooserStepNamePhone: 24,
+  chooserRankPhone: 44,
+  chooserSeriesPhone: 78,
+  /** The backdrops: the first league's brush and the second's bands, and each on a phone. */
+  chooserBrushW: 1300,
+  chooserBrushH: 400,
+  chooserBandsH: 560,
+  chooserBrushWPhone: 620,
+  chooserBrushHPhone: 200,
+  chooserBandsHPhone: 300,
   /** The playoffs pop-up (approved/playoffs-popup/): the box; a team's tile, one with more than six in the row, the shirt
    *  on it and the plate under it with its crest; the head's backdrop; the big figures; the shirts beside the most from
    *  one team, their tile and the shirt; the keys; and each on a phone. */

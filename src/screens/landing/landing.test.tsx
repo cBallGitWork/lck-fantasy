@@ -9,7 +9,7 @@ import { LandingScreen } from "../../app/router";
 import { browserZone, countdownText, momentIn, NO_SIGN_IN, sum, type SignIn } from "../../parts";
 import { PATHS } from "../../paths";
 import { DAY_AND_THREE_HOURS, expectDaysIn, expectInOrder, html, htmlAt, plain } from "../../testing/render";
-import { exampleOf } from "./example";
+import { exampleOf } from "../../fixtures/exampleWeek";
 import { Landing } from "./Landing";
 import { SHUT_LINE } from "../pick-team-signed-out/words";
 import { INVITE_KEY } from "../pick-team-signed-out/guestSquad";

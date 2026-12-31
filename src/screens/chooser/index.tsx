@@ -1,13 +1,12 @@
-import { useQueries, useQuery } from "convex/react";
+import { useQueries } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../../../convex/_generated/api";
-import { SITE_REGIONS, siteSeasonOf, type RegionKey } from "../../../shared/region";
-import { deadlineIn, Loading, momentIn, rememberedView, useDeadline, useSignIn, useZone, VIEW_KEYS, weekName } from "../../parts";
-import { useClock } from "../../server/useClock";
+import { SITE_REGIONS, type RegionKey } from "../../../shared/region";
+import { Loading, rememberedView, useDevState, useSignIn, VIEW_KEYS } from "../../parts";
 import { useLogIn } from "../pick-team-signed-out/useLogIn";
-import { Chooser, type SiteRegion, type WeekRead } from "./Chooser";
-import { WEEKS } from "./fixtures";
-import { weekOn } from "./words";
+import { Chooser, type ChooserProps } from "./Chooser";
+import { DEV, NEW } from "./fixtures";
+import { useServerRegions } from "./serverRegions";
 
 /** No region kept: this browser hasn't played one, or kept one the site doesn't open. */
 const NONE = "";
@@ -53,31 +52,16 @@ function ToLastRegion() {
   return <Loading />;
 }
 
-/** A region's week from the server: the week a new team is picked for, its deadline counting down, and its series. */
-function useServerWeek({ key, season }: SiteRegion): WeekRead {
-  const zone = useZone();
-  const read = useQuery(api.signIn.frontDoor.frontDoor, season);
-  const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, read ? { ...season, gameweek: read.gameweek } : "skip");
-  const now = useClock(read?.simNow ?? null);
-  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
-  if (read === null) return null;
-  if (read === undefined || schedule === undefined) return undefined;
-  return {
-    week: weekOn(read.split, weekName(read.gameweek, siteSeasonOf(key))),
-    deadline: { local: deadlineIn(read.deadline, zone, now()), countdown: due.countdown },
-    // A series missing a team is a knockout slot not yet filled: it shows once both teams are known.
-    series: [...schedule]
-      .sort((a, b) => a.startsAt - b.startsAt)
-      .flatMap(({ id, teams: [home, away], startsAt, bestOf }) => (home && away ? [{ id, when: momentIn(startsAt, zone), teams: [home, away] as const, bestOf }] : [])),
-  };
-}
+type Page = Pick<ChooserProps, "onLogIn">;
 
-/** The picture's weeks, with no server. */
-const madeUpWeek = ({ key }: SiteRegion): WeekRead => WEEKS[key];
+const ServerChooser = ({ onLogIn }: Page) => <Chooser regions={useServerRegions()} onLogIn={onLogIn} />;
+
+/** The picture's data, with no server. */
+const MadeUpChooser = ({ onLogIn }: Page) => <Chooser regions={useDevState(DEV) ?? NEW} onLogIn={onLogIn} />;
 
 /**
- * Bare flol.gg on a site that opens more than one region (spec/16, One account, two regions): a visitor picks one on the
- * chooser, and a signed-in manager goes on to the region they last played. Without Convex it shows the picture's weeks.
+ * Bare flol.gg on a site that opens more than one region (spec/16, One account, two regions): a visitor has the home page, and
+ * a signed-in manager goes on to the region they last played. Without Convex it shows the picture's data.
  */
 export function ChooserScreen() {
   const signIn = useSignIn();
@@ -85,11 +69,12 @@ export function ChooserScreen() {
   const convex = Boolean(import.meta.env.VITE_CONVEX_URL);
   // Back from a log-in here, the kept guest squads are dropped first: the region's page wouldn't know it came back from one.
   if (signIn.signedIn) return signIn.droppingKept ? <Loading /> : <ToLastRegion />;
-  // Until the sign-in has loaded, the bars alone: a manager would see the chooser flash before going on.
+  // Until the sign-in has loaded, the bars alone: a manager would see the home page flash before going on.
   if (convex && !signIn.signedOut) return <Loading />;
+  const Data = convex ? ServerChooser : MadeUpChooser;
   return (
     <>
-      <Chooser useWeek={convex ? useServerWeek : madeUpWeek} onLogIn={logIn.open} />
+      <Data onLogIn={logIn.open} />
       {logIn.sheet}
     </>
   );

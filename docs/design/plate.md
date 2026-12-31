@@ -212,7 +212,8 @@ The numbers are the ones the pages' notes cite.
 8. A league rank is a plain number in every list and table (2; 1,402; 48,211), as spec/12 (Craig, 17
    Nov 2026). An ordinal is only for a rank said on its own (a head figure, 16 pts to 1st, a player's
    2nd among 10 mids). A time is a day and a time (Wed 7:45am); a dated line, and a deadline a week
-   or more off, is a date and a time, no day (14 Apr 7:45am). No time zone is shown.
+   or more off, is a date and a time, no day (14 Apr 7:45am). The home page at bare flol.gg, read from any day, gives both (Wed 3 Feb 7:45am; Craig,
+   31 Dec 2026). No time zone is shown.
 9. Square corners, thin rules, no card round every section. Sections end level across columns; no dead
    stretch under a column.
 10. The page fits its job in the first screen: at 1440 the thing you act on is above 900px; on a phone
@@ -319,7 +320,8 @@ Everywhere:
 1. Hangul in the interface (Craig, 23 Dec 2026). The shirts' printed words are artwork and stay, and
    so does the one sign-up cheer.
 2. Sponsors or ads (Craig, 23 Dec 2026).
-3. A line saying what Flol is (Craig, 23 Dec 2026).
+3. A line saying what Flol is (Craig, 23 Dec 2026), but on a visitor's first page: the landing page and the
+   home page at bare flol.gg ([home-page/](approved/home-page/README.md); Craig, 31 Dec 2026).
 4. A lit panel or a truck: cheers and jeers are plain rows (Craig, 23 Dec 2026).
 5. A name or label set vertically or rotated (Craig, 23 Dec 2026).
 6. A map of the Rift redrawn, restyled or stretched, or a square stage behind it. Pick Team and Points
@@ -332,7 +334,8 @@ Everywhere:
 10. Keys and legends: the heads and marks carry it.
 11. A landing page's furniture: a hero band, a centred marketing line, space used as decoration.
 12. Two names, two sizes or two styles for one thing.
-13. A second filled key on a screen.
+13. A second filled key on a screen, but on the home page at bare flol.gg, where two equal regions have one
+    each (Craig, 31 Dec 2026).
 
 ## The phone
 

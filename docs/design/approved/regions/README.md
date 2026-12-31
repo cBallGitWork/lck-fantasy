@@ -6,7 +6,7 @@ The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol
 
 | File | Shows |
 |---|---|
-| `1440.png`, `chooser.html` | The chooser a new visitor sees at flol.gg |
+| `1440.png`, `chooser.html` | The chooser a new visitor saw at flol.gg: replaced by [home-page/](../home-page/README.md) (Craig, 31 Dec 2026) |
 | `1440-switcher.png`, `switcher.html` | The switcher's four states: in the LCK, in the LEC, no LEC team yet, a visitor |
 | `1440-leagues.png`, `leagues-switcher.html` | The switcher in a full page's top bar (Leagues) |
 | `1440-badges.png`, `badges.html` | Both badges at 200, 96, 48, 32 and 20px |
@@ -24,7 +24,7 @@ The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol
 | `1440-profile-lec.png` | The same profile on the LEC tab (`?v=lec`) |
 | `1440-profile-one.png` | A manager who plays the LCK only (`?v=one`) |
 
-**Changed since:** the chooser's line under LCK reads `Korea`, as the LEC's reads `Europe`, not the picture's `LoL 챔피언스 코리아`: no hangul on any screen (spec/13, Hangul; Craig, 23 Dec 2026). A series' length reads `Best of 3`, not `Bo3` (spec/12; plate.md, Words). Issue #1065. The LCK's filled key is orange, as the LEC's, not the picture's gold (Craig, 30 Dec 2026).
+**Changed since:** the chooser is replaced by [home-page/](../home-page/README.md), its keys and its lettered badges with it (Craig, 31 Dec 2026). Before that, the chooser's line under LCK reads `Korea`, as the LEC's reads `Europe`, not the picture's `LoL 챔피언스 코리아`: no hangul on any screen (spec/13, Hangul; Craig, 23 Dec 2026). A series' length reads `Best of 3`, not `Bo3` (spec/12; plate.md, Words). Issue #1065. The LCK's filled key is orange, as the LEC's, not the picture's gold (Craig, 30 Dec 2026).
 
 ## The profile top
 
@@ -42,7 +42,7 @@ Flol's own, with none of Riot's or OGN's artwork. Each calls back to its league'
 - **LCK:** a white five-point star with a magpie, Korea's bird, cut into its body, over `LCK` in Cinzel capitals with an oversized L and `FLOL · KOREA` beneath. After OGN's Champions Korea star. The cut keeps clear of the star's inner corners, so its five arms stay whole. The magpie has a straight, pointed bill and a white shoulder patch at the back; a white chest reads as a penguin.
 - **LEC:** a flat black angular shield with a white rim, `EUROPE` on its top band (never EMEA), `LEC` in white Cinzel, a crimson `FANTASY` ribbon and `FLOL` at the foot. After the EU LCS shield of 2018.
 - **Small forms:** the lettering shows above 120px only. At 120px and under the LCK is the star and bird, the LEC a white-capped black shield with the ribbon. At 24px and under the star is plain: a bird that small made it read as a hollow favourites star.
-- **Where they show:** the chooser at 176px and the switcher's keys at 20px. Not beside a page's title (Craig, 30 Nov 2026).
+- **Where they show:** the home page at 76px, the small forms, and the switcher's keys at 20px. The lettered forms are on no page since the chooser went (31 Dec 2026). Not beside a page's title (Craig, 30 Nov 2026).
 
 ## The ideas it borrows
 
@@ -50,9 +50,6 @@ OGN's Champions Korea star and the EU LCS shield, for the badges. The LEC broadc
 
 ## Controls
 
-- `Pick an LCK team`, `Pick an LEC team`: open that region's squad picker. Both stay filled, in the same orange.
-- A team's crest on the chooser: no action.
-- `All series ›`: opens that region's Schedule.
 - A profile's region half: switches the page to that region, its look and address.
 - `Follow`, `Following ✓`: as [profile/](../profile/README.md); it follows the person in both regions.
 - The switcher's `LCK` and `LEC` keys: go to your team in that region, or to its squad picker if you have none. The region you are in is boxed and underlined. A visitor sees the switcher too.
@@ -89,7 +86,7 @@ An LCK manager starts the LEC from the switcher, picks nine on the LEC's pick-a-
 - `Sponsor` is a made-up slot.
 - The profile's managers, teams, ranks and LEC players are made up; the LEC rosters are samples until 2027's are out.
 - The sheet's rosters, prices and owned figures are made up, and `Baron Steal EU` and `Sam Carter` are made-up names.
-- No phone picture yet: the chooser's two halves, its row of ten crests, the top bar and the sheet need their own 390 round. The mobile reviewer's notes for it: the sheet rising from the foot with Save team at its foot, and the favourite team as a grid of crests.
+- No phone picture yet: the top bar and the sheet need their own 390 round. The mobile reviewer's notes for it: the sheet rising from the foot with Save team at its foot, and the favourite team as a grid of crests.
 
 ## The panel
 

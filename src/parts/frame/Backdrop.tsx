@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { REGION_KEY, type RegionKey } from "../../../shared/region";
-import { color } from "../../theme/tokens";
+import { color, slant } from "../../theme/tokens";
 import { cx } from "../util/cx";
 import "./Backdrop.css";
 
@@ -103,13 +103,12 @@ const CENTRED_STROKES = [
   { fill: MOTIF_A, ...stroke([60, 146], [720, 92], 112, -10, 23) },
 ];
 
-/** The LEC's bands: four rows of squares on a 20° slant, some filled, cut off on the slant. */
-const BANDS = (() => {
+/** The LEC's bands: four rows of squares on a slant, some filled, cut off on it. */
+const bandsAt = (angle: number) => {
   const ROWS = 4;
-  const SLANT = 20;
   const cell = BOX.height / ROWS;
   const random = seeded(4);
-  const skew = Math.tan((SLANT * Math.PI) / 180) * BOX.height;
+  const skew = Math.tan((angle * Math.PI) / 180) * BOX.height;
   const columns = Math.ceil((BOX.width + BOX.height) / cell) + 2;
   const cells: { x: number; y: number; fill: string }[] = [];
   for (let row = 0; row < ROWS; row++) {
@@ -120,13 +119,20 @@ const BANDS = (() => {
   }
   const edge = (right: number) => `${skew.toFixed(1)},0 ${BOX.width},0 ${right.toFixed(1)},${BOX.height} 0,${BOX.height}`;
   // Centred, the bands are cut on the slant at both ends.
-  return { cell, skew, slant: SLANT, cells, edge: edge(BOX.width), centredEdge: edge(BOX.width - skew) };
-})();
+  return { cell, skew, angle, cells, edge: edge(BOX.width), centredEdge: edge(BOX.width - skew) };
+};
+
+/** The bands behind a head figure, at 20°. */
+const BANDS = bandsAt(20);
+/** The home page's, on the slant its two leagues meet on (approved/home-page/). */
+const SEAM_BANDS = bandsAt(Number.parseFloat(slant.seam));
 
 /** A mask's and a fill's reach: wider than the box, so a stroke that runs off it is never cut short. */
 const REACH = { x: -400, y: -400, width: 2400, height: 1200 };
 
-const DRAWING: Record<RegionKey, (id: string, centred: boolean) => ReactNode> = {
+type Bands = ReturnType<typeof bandsAt>;
+
+const DRAWING: Record<RegionKey, (id: string, centred: boolean, bands: Bands) => ReactNode> = {
   lck: (id, centred) =>
     (centred ? CENTRED_STROKES : STROKES).map(({ fill, body, gaps }, index) => (
       <g key={fill}>
@@ -137,15 +143,15 @@ const DRAWING: Record<RegionKey, (id: string, centred: boolean) => ReactNode> = 
         <rect {...REACH} fill={fill} mask={`url(#${id}-${index})`} />
       </g>
     )),
-  lec: (id, centred) => (
+  lec: (id, centred, bands) => (
     <>
       <clipPath id={id}>
-        <polygon points={centred ? BANDS.centredEdge : BANDS.edge} />
+        <polygon points={centred ? bands.centredEdge : bands.edge} />
       </clipPath>
       <g clipPath={`url(#${id})`}>
-        <g transform={`translate(${BANDS.skew.toFixed(1)} 0) skewX(${-BANDS.slant})`}>
-          {BANDS.cells.map(({ x, y, fill }) => (
-            <rect key={`${x} ${y}`} x={x.toFixed(1)} y={y.toFixed(1)} width={BANDS.cell.toFixed(1)} height={BANDS.cell.toFixed(1)} fill={fill} />
+        <g transform={`translate(${bands.skew.toFixed(1)} 0) skewX(${-bands.angle})`}>
+          {bands.cells.map(({ x, y, fill }) => (
+            <rect key={`${x} ${y}`} x={x.toFixed(1)} y={y.toFixed(1)} width={bands.cell.toFixed(1)} height={bands.cell.toFixed(1)} fill={fill} />
           ))}
         </g>
       </g>
@@ -154,12 +160,13 @@ const DRAWING: Record<RegionKey, (id: string, centred: boolean) => ReactNode> = 
 };
 
 /** The region's backdrop, filling the box its page gives it; drawn under the head figure, never read out. `centred` where
- *  the figure stands in the middle of the page, so the drawing ends inside its box at both ends (Series' score). */
-export function Backdrop({ className, centred = false }: { className?: string; centred?: boolean }) {
+ *  the figure stands in the middle of the page, so the drawing ends inside its box at both ends (Series' score). `region` draws
+ *  another region's, on the home page's slant, which shows two at once. */
+export function Backdrop({ className, centred = false, region }: { className?: string; centred?: boolean; region?: RegionKey }) {
   const id = useId();
   return (
     <svg className={cx("backdrop", className)} viewBox={`0 0 ${BOX.width} ${BOX.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {DRAWING[REGION_KEY](id, centred)}
+      {DRAWING[region ?? REGION_KEY](id, centred, region ? SEAM_BANDS : BANDS)}
     </svg>
   );
 }

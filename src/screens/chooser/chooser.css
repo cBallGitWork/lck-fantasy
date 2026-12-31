@@ -1,242 +1,112 @@
-/* Bare flol.gg's chooser, drawn to docs/design/approved/regions/ (chooser.html, 1440.png). Every value is a token; each
-   half sets its own league's tokens on itself, so the same rules draw it in the LCK's colours or the LEC's. The phone is
-   the theme's `measure.phone` (a media query can't read a token). */
+/* The home page at bare flol.gg, drawn to docs/design/approved/home-page/. Every value is a token; each league's part sets
+   its own league's colours on itself, so the same rules draw it in the LCK's or the LEC's. The two leagues stand side by side
+   on a desk and one over the other from the theme's `measure.narrow` down. This file holds the frame and what more than one
+   part uses; each part has its own beside its component. */
 .chooser {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  position: relative;
+  overflow-x: clip;
 }
 .chooser__top {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  max-width: var(--m-page);
   height: var(--m-top-bar);
-  padding: 0 var(--s-6);
-  color: var(--ink);
-  border-bottom: var(--m-rule) solid var(--rule);
+  margin: 0 auto;
+  padding: 0 var(--s-7);
 }
+/* It stands on the second league's ground, in that league's dark ink. */
 .chooser__log-in {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--ink);
-  font: inherit;
-  font-weight: var(--w-bold);
-  cursor: pointer;
+  color: var(--act-ink);
 }
-.chooser__pick {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1fr 1fr;
+.chooser__log-in:focus-visible {
+  outline-color: currentColor;
 }
-.chooser__half {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-5);
-  padding: var(--s-6) var(--s-6) var(--s-7);
-  background: var(--ground);
-  color: var(--ink);
+/* No rule over the foot: the second league's ground ends there. */
+.chooser__foot {
+  border-top-color: transparent;
 }
-.chooser__half + .chooser__half {
-  border-left: var(--m-rule) solid var(--rule);
-}
-.chooser__head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-6);
-}
-.chooser__badge {
-  flex: none;
-  width: var(--m-chooser-badge);
-  height: var(--m-chooser-badge);
-}
-.chooser__lock {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-2);
-}
-.chooser__name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--size-title);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-}
-.chooser__line {
-  margin: 0;
-  font-size: var(--size-band);
-  color: var(--quiet);
-}
-.chooser__due {
-  margin: 0;
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-}
-.chooser__deadline {
-  margin-left: var(--s-3);
-  font-weight: var(--w-regular);
-  color: var(--quiet);
-}
-.chooser__deadline b {
-  font-weight: var(--w-semi);
-  color: var(--ink);
-}
-.chooser__deadline b + b {
-  margin-left: var(--s-2);
-}
+/* A league's one key (plate.md, Rules 1): filled, outlined beside a squad started in the other league. */
 .chooser__key {
-  margin-top: var(--s-2);
-}
-.chooser__teams {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: var(--s-2);
-  margin: 0;
-  padding: var(--s-4) 0;
-  list-style: none;
-  border-top: var(--m-rule) solid var(--rule);
-  border-bottom: var(--m-rule) solid var(--rule);
-}
-.chooser__team {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: var(--s-1);
-  font-size: var(--size-small);
-  font-weight: var(--w-semi);
-}
-.chooser__week {
-  border: var(--m-rule) solid var(--rule);
-}
-.chooser__series {
-  width: 100%;
-  border-collapse: collapse;
-}
-.chooser__series td {
-  height: var(--m-row);
-  padding: 0 var(--s-2);
-  border-top: var(--m-rule) solid var(--rule);
+  justify-content: center;
+  height: var(--m-chooser-key);
+  padding: 0 var(--s-5);
+  font-size: var(--size-band);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
   white-space: nowrap;
 }
-.chooser__series tr:first-child td {
-  border-top: 0;
+.chooser__key--beside {
+  padding: 0 var(--s-4);
+  font-size: var(--size-lead);
 }
-.chooser__mark {
-  display: inline-flex;
-  margin: 0 var(--s-2);
-  vertical-align: middle;
+/* `Opens in spring`, over where its key goes. */
+.chooser__key--opens {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
 }
-.chooser__when {
-  width: var(--m-chooser-when);
-  padding-left: var(--s-4);
-  color: var(--quiet);
-}
-.chooser__home {
-  text-align: right;
-}
-.chooser__v {
-  text-align: center;
-  color: var(--quiet);
-}
-.chooser__bo {
-  text-align: right;
-  color: var(--quiet);
-}
-.chooser__series .chooser__bo {
-  padding-right: var(--s-4);
-}
-.chooser__series b {
-  font-weight: var(--w-semi);
-}
-.chooser__none {
-  margin: 0;
-  padding: var(--s-3) var(--s-4);
-  color: var(--quiet);
-}
-.chooser__more {
-  display: flex;
-  justify-content: flex-end;
-  margin: 0;
-  padding: var(--s-2) var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
-  font-weight: var(--w-semi);
-}
-.chooser__more a {
-  color: var(--ink);
-}
-.chooser__foot {
-  padding: var(--s-5) var(--s-6) var(--s-6);
-  border-top: var(--m-rule) solid var(--rule);
+.chooser__key-note {
   font-size: var(--size-sub);
+  font-weight: var(--w-semi);
 }
-.chooser__foot p {
-  max-width: var(--m-foot-notice);
-  margin: 0;
+@media (max-width: 1240px) {
+  .chooser__top {
+    padding: 0 var(--s-6);
+  }
 }
-/* The phone, until its own picture: the halves one over the other on narrower sides, the crests five to a row, and each
-   series two lines, its time and length over its teams, so `Best of 3` fits beside the time (#1155). */
+@media (max-width: 1000px) {
+  .chooser {
+    --m-chooser-tile: var(--m-chooser-tile-narrow);
+    --m-chooser-tile-back: var(--m-chooser-tile-narrow);
+    --m-chooser-shirt: var(--m-chooser-shirt-narrow);
+    --m-chooser-shirt-back: var(--m-chooser-shirt-narrow);
+  }
+  .chooser__log-in {
+    color: var(--ink);
+  }
+}
 @media (max-width: 600px) {
-  .chooser__pick {
-    grid-template-columns: minmax(0, 1fr);
+  .chooser {
+    --slant-seam: var(--slant-seam-phone);
+    --m-chooser-shirt: var(--m-chooser-shirt-phone);
+    --m-chooser-shirt-back: var(--m-chooser-shirt-phone);
+    --m-chooser-shirt-teams: var(--m-chooser-shirt-teams-phone);
+    --m-chooser-badge: var(--m-chooser-badge-phone);
+    --m-chooser-name: var(--m-chooser-name-phone);
+    --m-chooser-key: var(--m-chooser-key-phone);
+    --m-chooser-tile: var(--m-chooser-tile-phone);
+    --m-chooser-tile-back: var(--m-chooser-tile-back-phone);
+    --m-chooser-plate: var(--m-chooser-plate-phone);
+    --m-chooser-plate-teams: var(--m-chooser-plate-teams-phone);
+    --m-chooser-foot: var(--m-chooser-foot-phone);
+    --m-chooser-points: var(--m-chooser-points-phone);
+    --m-chooser-role: var(--m-chooser-role-phone);
+    --m-chooser-role-icon: var(--m-chooser-role-icon-phone);
+    --m-chooser-nick: var(--size-label);
+    --m-chooser-price: var(--size-sub);
   }
-  .chooser__half {
-    padding-inline: var(--s-4);
+  .chooser__top {
+    height: var(--m-target-phone);
+    padding: 0 var(--s-4);
   }
-  .chooser__series,
-  .chooser__series tbody {
-    display: block;
+  .chooser__log-in {
+    font-size: var(--size-sub);
   }
-  .chooser__series tr {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-areas: "when when bo" "home v away";
+  .chooser__key {
+    width: 100%;
+    font-size: var(--size-lead);
+  }
+  .chooser__key--opens {
+    flex-direction: row;
     align-items: center;
-    padding: var(--s-2) var(--s-4) 0;
-    border-top: var(--m-rule) solid var(--rule);
-  }
-  .chooser__series tr:first-child {
-    border-top: 0;
-  }
-  .chooser__series td {
-    height: auto;
-    padding: 0;
-    border-top: 0;
-  }
-  .chooser__series .chooser__when {
-    grid-area: when;
-    width: auto;
-  }
-  .chooser__series :is(.chooser__home, .chooser__v, .chooser__away) {
-    display: flex;
-    align-items: center;
-    height: var(--m-row);
-  }
-  .chooser__series .chooser__home {
-    grid-area: home;
-    justify-content: flex-end;
-  }
-  .chooser__series .chooser__v {
-    grid-area: v;
-    padding: 0 var(--s-2);
-  }
-  .chooser__series .chooser__away {
-    grid-area: away;
-  }
-  .chooser__series .chooser__bo {
-    grid-area: bo;
-    padding: 0;
-  }
-  .chooser__half + .chooser__half {
-    border-left: 0;
-    border-top: var(--m-rule) solid var(--rule);
-  }
-  .chooser__head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .chooser__teams {
-    grid-template-columns: repeat(5, 1fr);
+    justify-content: space-between;
+    padding: 0 var(--s-4);
   }
 }

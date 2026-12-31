@@ -5,6 +5,10 @@ import { isBlankName, nameLength } from "../../../shared/names";
 import { rememberedView, rememberView, VIEW_KEYS } from "../../parts";
 
 export const TABS = ["Team", "Display", "Emails", "Account"] as const;
+
+/** Whether Flol sends managers the deadline reminder and weekly recap. Not yet: until it does, the Emails tab offers
+ *  neither and keeps the stored choices (Craig, #761, 29 Dec 2026); sending them at the public launch turns it on. */
+export const MANAGER_EMAILS_SENT = false;
 export type SettingsTab = (typeof TABS)[number];
 
 /** Light waits for a `/design` round to give it a palette; until then it isn't offered (Craig, 1 Dec 2026, on #585). */

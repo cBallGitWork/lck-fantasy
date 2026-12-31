@@ -64,6 +64,8 @@ interface SettingsProps {
   deadlineAt: string | null;
   /** How many hours before a deadline the reminder email goes. */
   reminderHours: number;
+  /** Flol sends the reminder and recap; until it does, the Emails tab offers neither. */
+  emailsSent: boolean;
   browserZone: string;
   zones: string[];
   countries: readonly string[];
@@ -221,8 +223,10 @@ function OnOffRow({ label, when, on, onChoose }: { label: string; when: string; 
   );
 }
 
-/** Emails: the deadline reminder and the weekly recap, and the address they go to. */
-function EmailsTab({ draft, onChange, account, reminderHours }: SettingsProps) {
+/** Emails: the deadline reminder and the weekly recap, and the address they go to; while neither is sent, one line
+ *  saying so. */
+function EmailsTab({ draft, onChange, account, reminderHours, emailsSent }: SettingsProps) {
+  if (!emailsSent) return <p className="settings__sent-to">{WORDS.noEmailsYet}</p>;
   return (
     <section>
       <OnOffRow label={WORDS.deadlineReminder} when={hoursBefore(reminderHours)} on={draft.deadlineReminder} onChoose={(deadlineReminder) => onChange({ deadlineReminder })} />

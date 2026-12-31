@@ -145,7 +145,7 @@ function Due({ due }: { due: StatsDeadline }) {
     <div className="stats__scene">
       <Backdrop className="stats__backdrop" />
       <p className="stats__due">
-        <span className="stats__label">{WORDS.deadline}</span>{" "}
+        <span className="stats__label caps-label">{WORDS.deadline}</span>{" "}
         <b>
           <Time local={local} sans />
         </b>
@@ -220,7 +220,7 @@ function Key({
 }) {
   return (
     <label className={cx("stats__key", phone && "stats__key--phone")}>
-      <span className="stats__label">{label}</span>
+      <span className="stats__label caps-label">{label}</span>
       <select className="stats__key-input" value={value} onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>

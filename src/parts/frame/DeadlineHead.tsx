@@ -54,7 +54,7 @@ export function DeadlineHead({
             <b className="deadline-head__over">{label}</b>
           ) : (
             <>
-              <span className="deadline-head__label">{label}</span>{" "}
+              <span className="deadline-head__label caps-label">{label}</span>{" "}
               <b>
                 <Time local={local} sans />
               </b>

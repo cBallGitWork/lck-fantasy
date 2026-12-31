@@ -45,7 +45,7 @@ function Countdown({ deadline, next, now }: { deadline: NonNullable<LckHubData["
       <Backdrop />
       <div className="lck-hub__deadline">
         <span className="lck-hub__due">
-          <span className="lck-hub__due-label">{WORDS.deadline}</span> <span className="lck-hub__due-time">{local}</span>
+          <span className="caps-label">{WORDS.deadline}</span> <span className="lck-hub__due-time">{local}</span>
         </span>{" "}
         <CountdownFigures as="b" words={countdown} className="lck-hub__count" />
       </div>

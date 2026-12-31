@@ -54,11 +54,6 @@
   row-gap: var(--s-2);
   line-height: var(--lh-tight);
 }
-.lck-hub__due-label {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
-}
 .lck-hub__due-time {
   font-size: var(--size-head);
   font-weight: var(--w-heavy);
@@ -205,11 +200,6 @@
   line-height: var(--lh-tight);
   white-space: nowrap;
   pointer-events: none;
-}
-.lck-hub__day-name {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
 }
 .lck-hub__day-date {
   font-size: var(--size-sub);

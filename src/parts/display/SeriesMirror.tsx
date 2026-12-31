@@ -93,7 +93,7 @@ export function SeriesMirror({ series, columns = false, results = false }: { ser
     <div className={cx("series-mirror", columns && "series-mirror--columns", results && "series-mirror--results")}>
       {byDay(series).map((day) => (
         <div key={day[0]?.id} className="series-mirror__day">
-          <Strip className="series-mirror__day-strip">{day[0]?.day}</Strip>
+          <Strip className="series-mirror__day-strip caps-label">{day[0]?.day}</Strip>
           {day.map((one) => {
             const home = sideOf(one, "home");
             const away = sideOf(one, "away");

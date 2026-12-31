@@ -42,7 +42,7 @@ export function TeamKeys({ needsTeam, onPickSquad, onPickTeam, onTransfers }: De
 export function NextDeadlines({ next, title = WORDS.nextDeadlines, strip = false }: { next: HomeDeadline["next"]; title?: string; strip?: boolean }) {
   return (
     <div className={cx("home__next", strip ? "home__next--strip" : "home__next--rows")}>
-      <h2 className="home__label home__next-head">{title}</h2>
+      <h2 className="home__next-head caps-label">{title}</h2>
       {next.map((n) => {
         const { date, time } = dateAndTime(n.local);
         return (
@@ -79,7 +79,7 @@ function BreakSide({ over, next, seasonPoints }: HomeBreakData) {
         <>
           <p className="home__over">{splitOver(over)}</p>
           <p className="home__due">
-            <span className="home__label">{BREAK_WORDS.transfersOpen}</span>{" "}
+            <span className="caps-label">{BREAK_WORDS.transfersOpen}</span>{" "}
             <b>
               <Time local={next.opens} sans />
             </b>
@@ -108,7 +108,7 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
   return (
     <div className="home__deadline">
       <p className="home__due">
-        <span className="home__label">{deadlineTitle(deadline.week)}</span>{" "}
+        <span className="caps-label">{deadlineTitle(deadline.week)}</span>{" "}
         <b>
           <Time local={deadline.local} sans />
         </b>

@@ -75,7 +75,7 @@ export function Spine({ icon, rows = 1 }: { icon: SlotKey; rows?: number }) {
   return (
     <div className="series__spine" style={{ gridRow: `1 / span ${rows}` }}>
       <RoleIcon role={icon} solid unread className="series__spine-icon" />
-      <span className="series__label">{ROLE_NAME[icon]}</span>
+      <span className="series__label caps-label">{ROLE_NAME[icon]}</span>
     </div>
   );
 }

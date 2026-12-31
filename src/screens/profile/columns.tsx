@@ -22,7 +22,7 @@ export function Cheers({ week, list, more = false }: { week: number; list: reado
       {/* One team may send twice, and a week's list keeps its order: the row's place keys it, so both show. */}
       {list.map((cheer, place) => (
         <div key={place} className="profile__cheer">
-          <span className="profile__cheer-kind">{CHEER_WORD[cheer.kind]}</span>
+          <span className="profile__cheer-kind caps-label">{CHEER_WORD[cheer.kind]}</span>
           <b className="profile__cheer-line">{cheer.line}</b>
           <p className="profile__cheer-by">{cheer.fromTeam}</p>
         </div>

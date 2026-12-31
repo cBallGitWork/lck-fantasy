@@ -148,7 +148,7 @@ export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorPr
         <div className="pick-team-signed-out__due">
           <Backdrop className="pick-team-signed-out__backdrop" />
           <p className="pick-team-signed-out__deadline">
-            <span className="pick-team-signed-out__deadline-label">{DEADLINE}</span>{" "}
+            <span className="caps-label">{DEADLINE}</span>{" "}
             <b>
               <Time local={deadline.local} sans />
             </b>
@@ -194,7 +194,7 @@ export function YourTeam({ teams, chosen, onChoose }: { teams: readonly TeamOpti
 function Figure({ label, last = false, children }: { label: string; last?: boolean; children: ReactNode }) {
   return (
     <span className={cx("pick-team-signed-out__figure", last && "pick-team-signed-out__figure--last")}>
-      <span className="pick-team-signed-out__figure-label">{label}</span> <b className="num">{children}</b>
+      <span className="pick-team-signed-out__figure-label caps-label">{label}</span> <b className="num">{children}</b>
     </span>
   );
 }

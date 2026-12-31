@@ -82,7 +82,7 @@ export function AllManagers({ weeks, starFlop, now }: { weeks: ManagersWeek[]; s
     <Panel band title={WORDS.allManagers} className="home__block home__managers">
       {starFlop && (
         <div className="home__group" role="group" aria-label={weekBeside(starFlop.week, now)}>
-          <Strip as="h3" className="home__label">{weekBeside(starFlop.week, now)}</Strip>
+          <Strip as="h3" className="caps-label">{weekBeside(starFlop.week, now)}</Strip>
           {picks.map(({ kind, pick }) => (
             <FactRow key={`${kind}-${pick.name}`} kind={kind} who={pick}>
               <span className="home__fact-two">
@@ -101,7 +101,7 @@ export function AllManagers({ weeks, starFlop, now }: { weeks: ManagersWeek[]; s
         const name = w.soFar ? weekSoFar(w.week) : weekBeside(w.week, now);
         return (
           <div key={w.week} className="home__group" role="group" aria-label={name}>
-            <Strip as="h3" className="home__label">{name}</Strip>
+            <Strip as="h3" className="caps-label">{name}</Strip>
             {w.facts.map((f) => (
               <FactRow key={f.kind} kind={f.kind} who={f}>
                 <b className="num">{f.kind === "captained" ? pct(f.value) : count(f.value)}</b>

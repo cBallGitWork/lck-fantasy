@@ -50,10 +50,10 @@ function Counts({ data, onList }: { data: FollowingData; onList?: (kind: ListKin
   return (
     <span className="following__counts num">
       <button type="button" className="following__count key-bare" onClick={() => onList?.("following")}>
-        <span className="following__count-label">{WORDS.following}</span> {data.following.length} <span className="following__count-of">{ofCap(data.followCap)}</span> <Opens />
+        <span className="following__count-label caps-label">{WORDS.following}</span> {data.following.length} <span className="following__count-of">{ofCap(data.followCap)}</span> <Opens />
       </button>
       <button type="button" className="following__count key-bare" onClick={() => onList?.("followers")}>
-        <span className="following__count-label">{WORDS.followers}</span> {data.followers.length} <Opens />
+        <span className="following__count-label caps-label">{WORDS.followers}</span> {data.followers.length} <Opens />
       </button>
     </span>
   );
@@ -124,7 +124,7 @@ function Received({ cheers, more = false, week }: { cheers: ReceivedCheer[]; mor
       {cheers.length === 0 && <Empty title={WORDS.noCheers} />}
       {cheers.map((c) => (
         <div key={c.id} className="following__cheer">
-          <span className="following__label">{CHEER_WORD[c.kind]}</span> <b className="following__line">{c.text}</b> <Who manager={c.from} />
+          <span className="following__label caps-label">{CHEER_WORD[c.kind]}</span> <b className="following__line">{c.text}</b> <Who manager={c.from} />
         </div>
       ))}
     </section>

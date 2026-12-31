@@ -63,7 +63,7 @@ export function EventsBoard({ series, final }: { series: PlayedSeries; final: bo
       {coaches.length > 0 && (
         <div className="series__coaches">
           <Name person={home.coach} team={home.code} coach />
-          <h2 className="series__label">{WORDS.coaches}</h2>
+          <h2 className="series__label caps-label">{WORDS.coaches}</h2>
           <Name person={away.coach} team={away.code} coach />
         </div>
       )}

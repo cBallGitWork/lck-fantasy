@@ -32,14 +32,6 @@
   inset: 0 0 0 auto;
   width: var(--m-head-scene);
 }
-/* A small-capitals label: the deadline's, a key's. */
-.stats__label {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 .stats__due {
   display: flex;
   flex-direction: column;

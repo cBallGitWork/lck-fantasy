@@ -1,13 +1,5 @@
 /* Home, drawn to docs/design/approved/home/ (page.html). Every value is a token. The phone is the theme's
    `measure.phone`, a narrow window `measure.narrow` (a media query can't read a token). */
-/* A small-capitals label: the deadline's, the lineup's, a group's band. */
-.home__label {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 /* The head, two sides (What binds 1 and 6). Left: the name, Overall, the next deadlines. Right: the deadline. */
 .home__head {
   display: grid;
@@ -246,13 +238,13 @@
   background: var(--strip);
 }
 /* The bench's name in the display face, over the first slot; each player two slots wide. */
-.home__bench > .home__label {
+.home__bench > .home__bench-head {
   padding-left: var(--s-4);
   font-family: var(--font-display);
   font-size: var(--size-body);
   font-weight: var(--w-black);
 }
-.home__bench > :not(.home__label) {
+.home__bench > :not(.home__bench-head) {
   grid-column: span 2;
 }
 /* A series live: the stream, muted, 16:9; the picker beside it, then your players in this series. */
@@ -612,7 +604,7 @@
     gap: var(--s-3) var(--s-5);
     padding: var(--s-3) var(--s-4);
   }
-  .home__bench > .home__label {
+  .home__bench > .home__bench-head {
     padding-left: 0;
   }
   .home__column,
@@ -675,7 +667,7 @@
   }
   /* The bench's head and the next deadlines' on strips, edge to edge. */
   .home__next--strip .home__next-head,
-  .home__bench > .home__label {
+  .home__bench > .home__bench-head {
     display: flex;
     grid-column: 1 / -1;
     align-items: center;

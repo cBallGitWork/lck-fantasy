@@ -66,7 +66,7 @@ export function CardHistory({ history, kda = false }: { history: CardSeasons; kd
             headClass: "full-card__col-series",
             cell: (line) =>
               "strip" in line ? (
-                <span className="full-card__label">{weekOfSeason(line.week)}</span>
+                <span className="full-card__label caps-label">{weekOfSeason(line.week)}</span>
               ) : (
                 <GoLink go={seriesGo(line.series.id)} className="full-card__series">
                   <span className="full-card__day">{line.series.day}</span>

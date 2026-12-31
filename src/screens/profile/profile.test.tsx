@@ -140,7 +140,7 @@ describe("Points", () => {
   test("a cheer or jeer is a plain row: its kind, the line in bold, the sender by team name alone; no from, no sponsor and no panel (spec/14, spec/08)", () => {
     const markup = html(page("Points"));
     expect(markup).toContain(
-      '<div class="profile__cheer"><span class="profile__cheer-kind">Jeer</span><b class="profile__cheer-line">The template was right there, mate.</b><p class="profile__cheer-by">Peanut Butter Gank</p></div>',
+      '<div class="profile__cheer"><span class="profile__cheer-kind caps-label">Jeer</span><b class="profile__cheer-line">The template was right there, mate.</b><p class="profile__cheer-by">Peanut Butter Gank</p></div>',
     );
     const cheers = markup.match(/<section class="panel panel--band profile__block profile__cheers">.*?<\/section>/)?.[0] ?? "";
     expect(plain(cheers)).toMatch(/Keria-tier support\.Deft Tomorrow$/);

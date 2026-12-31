@@ -36,7 +36,7 @@ export function BugNow({ bug }: { bug: LiveBug }) {
       <Scorebug {...bug} />
       <p className="live__meta">
         <LiveMark />
-        <span className="live__label num">{[gameOf(bug.game), ...lengthOf(bug.bestOf)].join(DOT)}</span>
+        <span className="live__label caps-label num">{[gameOf(bug.game), ...lengthOf(bug.bestOf)].join(DOT)}</span>
       </p>
     </>
   );
@@ -49,7 +49,7 @@ export function BugFinal({ bug }: { bug: FinalBug }) {
       <Scorebug {...bug} />
       <p className="live__meta">
         <FinalChip final={bug.final} />
-        <span className="live__label num">{[WORDS.lastSeries, bug.day, ...lengthOf(bug.bestOf)].join(DOT)}</span>
+        <span className="live__label caps-label num">{[WORDS.lastSeries, bug.day, ...lengthOf(bug.bestOf)].join(DOT)}</span>
       </p>
     </>
   );
@@ -71,7 +71,7 @@ function WeekFigures({ week }: { week: WeekTotal }) {
           <span>{WORDS.average}</span> <b className="num">{week.average ?? NONE}</b>
         </p>
         <p className="live__sum">
-          <span className="live__label">{WORDS.yourWeek}</span> <b className="num">{pointsOf(week.total)}</b> <FinalChip final={!week.notFinal} />
+          <span className="live__label caps-label">{WORDS.yourWeek}</span> <b className="num">{pointsOf(week.total)}</b> <FinalChip final={!week.notFinal} />
         </p>
         {highest === null || highest.by === null ? (
           <p className="live__side">

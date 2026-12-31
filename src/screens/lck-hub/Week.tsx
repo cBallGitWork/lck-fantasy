@@ -96,7 +96,7 @@ export function SeriesDays({
       {days.map((d) => (
         <div key={d.date} className="lck-hub__day">
           <h3 className="lck-hub__day-head">
-            <span className="lck-hub__day-name">{d.day}</span> <span className="lck-hub__day-date">{d.date}</span>
+            <span className="caps-label">{d.day}</span> <span className="lck-hub__day-date">{d.date}</span>
           </h3>
           {d.series.map((s) => {
             const { record, middle, loser, result } = cells(s);

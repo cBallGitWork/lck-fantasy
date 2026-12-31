@@ -225,11 +225,6 @@
 }
 .profile__cheer-kind {
   align-self: center;
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 .profile__cheer-line {
   font-size: var(--size-lead);

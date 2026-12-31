@@ -89,7 +89,7 @@ describe("History, opened from Pick Team", () => {
 
   test("puts his rank and group beside the season's points, the points bare (What binds 3)", () => {
     expect(html(<FromPickTeam />)).toMatch(
-      /full-card__label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total num">55<\/b>/,
+      /full-card__label caps-label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total num">55<\/b>/,
     );
   });
 

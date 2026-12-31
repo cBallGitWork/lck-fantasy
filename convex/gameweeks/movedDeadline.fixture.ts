@@ -67,15 +67,16 @@ export const inFinalWeek = (t: Test, at: number) =>
     return (await inFinalGameweek(ctx, competition!._id))(at);
   });
 
-/** Each gameweek's listed series with `team` in it, by number, counted in its window from its deadline to the next's. */
+/** Each gameweek's listed series with `team` in it, by number, counted in its window from its deadline to the next's,
+ *  one with a game played by its kept game 1 start (`playedFrom`, #1270), as listedSeries.ts counts it. */
 export async function seriesOfTeam(t: Test, team: string): Promise<Map<number, number>> {
   const weeks = (await t.run((ctx) => ctx.db.query("gameweeks").collect())).sort((a, b) => a.number - b.number);
   const listed = await t.run((ctx) => ctx.db.query("scheduledSeries").collect());
-  const theirs = listed.filter(({ teams }) => teams?.includes(team));
+  const theirs = listed.filter(({ teams }) => teams?.includes(team)).map(({ startsAt, playedFrom }) => playedFrom ?? startsAt);
   return new Map(
     weeks.map(({ number, deadline }, i) => {
       const until = weeks[i + 1]?.deadline ?? Number.POSITIVE_INFINITY;
-      return [number, theirs.filter(({ startsAt }) => startsAt >= deadline && startsAt < until).length];
+      return [number, theirs.filter((startsAt) => startsAt >= deadline && startsAt < until).length];
     }),
   );
 }

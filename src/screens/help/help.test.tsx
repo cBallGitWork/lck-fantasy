@@ -282,7 +282,7 @@ describe("Help is reached from every page's foot and the team-name menu", () => 
     expect(cssRule(cssFile(import.meta.dirname, "../../parts/frame/PageFrame.css"), '.page-frame__foot-link[aria-current="page"]')).toContain("box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);");
   });
 
-  test("the team-name ▾ menu holds Settings and Help", () => {
+  test("the team-name ▾ menu holds Settings and Help for everyone", () => {
     expect(ACCOUNT_MENU.map((item) => [item.label, "go" in item && item.go.to])).toEqual([
       ["Settings", PATHS.settings],
       ["Help", PATHS.help],

@@ -17,6 +17,7 @@ import { storeTeam } from "../world/teams.fixture";
 export const store = {
   saveNewTeam: api.signIn.store.saveNewTeam,
   hasTeam: api.signIn.store.hasTeam,
+  myTeam: api.signIn.store.myTeam,
   myTeamName: api.signIn.store.myTeamName,
   saveSecondTeam: api.signIn.store.saveSecondTeam,
   playsAnotherRegion: api.signIn.store.playsAnotherRegion,

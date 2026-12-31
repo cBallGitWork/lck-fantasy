@@ -5,13 +5,15 @@ import type { Locator, Page } from "@playwright/test";
 import type { AnyRouter } from "@tanstack/react-router";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { REGION } from "../shared/region";
+import { SAMPLE_MANAGER, SIGNED_IN } from "../src/fixtures/competition";
+import { NAME_MAX } from "../src/screens/settings/fixtures";
 import { CLOSE, PAGE_FAILED, WORDS } from "../src/parts/words";
 import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words";
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { DELETED } from "../src/screens/leagues/otherLeagues";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
 import { gamesOf } from "../src/screens/series/words";
-import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, SCREEN_NAME, seriesGo, tabTitle } from "../src/paths";
+import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, profileGo, SCREEN_NAME, seriesGo, tabTitle } from "../src/paths";
 import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The first load waits for the dev server to bundle; a page drawn once is quick. */
@@ -63,6 +65,48 @@ test("each page opens in its region: the typed address gains `/lck`, a link keep
   await drawnAt(page, PATHS.home);
   expect(page.url()).toBe(inLck(PATHS.home));
   await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe(REGION.name);
+  await page.close();
+}, 180_000);
+
+test("My profile, first under the team's name, opens your own page with no Follow, marked there, and Back returns (UI-1386)", async () => {
+  const page = await open(PATHS.leagues);
+  const name = page.getByRole("button", { name: SIGNED_IN });
+  await name.click();
+  const items = page.locator(".top-bar .menu__list a");
+  expect(await items.allInnerTexts()).toEqual([WORDS.myProfile, SCREEN_NAME.settings, SCREEN_NAME.help]);
+  await items.first().click();
+  await pageHeading(page, SIGNED_IN).waitFor(DRAWN);
+  expect(page.url()).toBe(inLck(pathTo(profileGo(SAMPLE_MANAGER.id))));
+  expect(await page.locator(".profile__follow, .foot-bar").count()).toBe(0);
+  await name.click();
+  expect(await page.locator('.top-bar .menu__list [aria-current="page"]').allInnerTexts()).toEqual([WORDS.myProfile]);
+  await page.goBack();
+  await pageHeading(page, SCREEN_NAME.leagues).waitFor(DRAWN);
+  expect(page.url()).toMatch(new RegExp(`^${inLck(PATHS.leagues)}`));
+  await page.close();
+}, 180_000);
+
+test("a team's name too long for the top bar is cut with its ▾ still showing, on the logo's row, its menu inside the window (UI-1387)", async () => {
+  const page = await open(PATHS.leagues);
+  await page.locator(".top-bar__name").evaluate((name, long) => (name.textContent = long), "W".repeat(NAME_MAX));
+  const key = page.locator("button.top-bar__me");
+  await key.click();
+  for (const width of [320, 390, 700, 1241, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    const seen = await key.evaluate((el) => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const [cut, arrow] = [...el.children] as [HTMLElement, HTMLElement];
+      const [bar, logo, list] = [".top-bar", ".top-bar__word", ".top-bar .menu__list"].map((s) => box(document.querySelector(s)!)) as [DOMRect, DOMRect, DOMRect];
+      return {
+        cut: cut.scrollWidth > cut.clientWidth,
+        arrowShows: box(arrow).width > 0 && box(arrow).left >= box(cut).right && box(arrow).right <= Math.min(box(el).right, bar.right) + 1,
+        onLogoRow: box(el).top < logo.bottom,
+        menuInside: list.left >= 0 && list.right <= innerWidth,
+      };
+    });
+    // This site opens one region, so a wide window has no switcher and may have room for the whole name.
+    expect(seen, `${width}`).toEqual({ cut: width <= 390 || seen.cut, arrowShows: true, onLogoRow: true, menuInside: true });
+  }
   await page.close();
 }, 180_000);
 

@@ -72,7 +72,7 @@ export function PageFrame({
   /** The account menu's team name; null for a visitor, as it is for anyone known signed out. On a
    *  deployment every page shows the server's name for the signed-in manager instead (`useSignIn`). */
   account: string | null;
-  /** The page opens from the account menu (Settings): the team's name carries the top bar's rule. */
+  /** The page opens from the account menu (Settings, your own profile): the team's name carries the top bar's rule. */
   accountOn?: boolean;
   /** What this page's foot holds after Help, Privacy and Terms (Settings' privacy email). */
   footMore?: ReactNode;
@@ -93,7 +93,7 @@ export function PageFrame({
   seriesLive?: boolean;
   children: ReactNode;
 }) {
-  const { signedIn, signedOut, teamName, noTeam: noTeamHere, admin } = useSignIn();
+  const { signedIn, signedOut, teamName, managerId, noTeam: noTeamHere, admin } = useSignIn();
   // The server's name for the signed-in manager wins over the page's, which may be made up or not read yet.
   const shownAccount = signedOut ? null : teamName === undefined ? account : teamName;
   // Signed in with no team in this region: no name, and a Settings key in its place (spec/16; #1170).
@@ -103,7 +103,7 @@ export function PageFrame({
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>
         {WORDS.skip}
       </a>
-      <TopBar active={active} account={shownAccount} accountOn={accountOn} noTeam={noTeam} admin={admin} seriesLive={seriesLive} onLogIn={onLogIn} />
+      <TopBar active={active} account={shownAccount} managerId={managerId} accountOn={accountOn} noTeam={noTeam} admin={admin} seriesLive={seriesLive} onLogIn={onLogIn} />
       <OfflineLine />
       <div
         className={cx("page-frame", side !== undefined && "page-frame--two columns", wide && "page-frame--wide", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow", flush && "page-frame--flush")}

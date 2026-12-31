@@ -114,7 +114,7 @@ const lck: League = {
     /** The lit time of a series you have players in, and your own points on Series; its words. */
     lit: "#5145C8",
     litInk: "#FFFFFF",
-    /** The line round a shirt on its team's colour. */
+    /** The hair of dark round a shirt, inside its white line, and the whole line on a near-white tile. */
     keyline: "#1B1730",
     /** The frame round a tapped slot and those it can swap with, the swap mark's square, and the words on it. */
     frame: "#F4F5FC",

@@ -193,6 +193,9 @@ export const measure = {
   strip: 30,
   /** A panel's grey sub-band over its rows (`Week 3`, `Next`, `Your players`), approved/home/. */
   rowSub: 28,
+  /** The line round a shirt at its thinnest (it grows with the shirt, core.ts): 1.5 on a small tile, 2.5 on a big one; the hair of dark inside it. */
+  shirtLine: 1,
+  shirtHair: 0.6,
   /** The new look's shared parts (approved/home/; plate.md, Parts). A shirt on a tile of its team's colour:
    *  in a starter's slot the tile's height and the shirt across it, and on a phone the tile's width and its
    *  shirt; the small tile of a bench row and the warning bar, which is as tall, and its shirt, which the

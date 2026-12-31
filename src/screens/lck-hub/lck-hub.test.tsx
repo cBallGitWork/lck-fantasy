@@ -266,7 +266,7 @@ test("a team on its own wears its crest, never its shirt: Fixtures, Results, Sta
     const markup = html(page(tab));
     expect(markup, tab).toContain('alt="T1 crest"');
     if (tab !== "Teams") expect(markup, tab).not.toContain("/shirts/");
-    else expect(markup.match(/<img class="shirt-tile__shirt"/g)).toHaveLength(markup.match(/<li class="squad-table__row/g)!.length);
+    else expect(markup.match(/<img class="shirt-tile__picture"/g)).toHaveLength(markup.match(/<li class="squad-table__row/g)!.length);
   }
 });
 

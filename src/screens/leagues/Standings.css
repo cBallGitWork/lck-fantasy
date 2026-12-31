@@ -84,10 +84,11 @@
 .leagues__tier-name {
   max-width: clamp(var(--m-rule), calc((100cqw - var(--m-leagues-tier-room)) * 999), var(--m-col-tier));
   margin-left: clamp(calc(var(--m-rule) * -1), calc((100cqw - var(--m-leagues-tier-room)) * 999), 0rem);
+  text-indent: clamp(0rem, calc((var(--m-leagues-tier-room) - 100cqw) * 999), var(--s-8));
   overflow: hidden;
 }
 .leagues__table.leagues__table:is(.leagues__table--tiered, .leagues__table--split, .leagues__table--long-ranks, .leagues__table--removing) tr {
-  gap: clamp(var(--s-2), calc((100cqw - var(--m-leagues-crest-room)) * 999), var(--s-3));
+  column-gap: clamp(var(--s-2), calc((100cqw - var(--m-leagues-crest-room)) * 999), var(--s-3));
 }
 .leagues__table:is(.leagues__table--tiered, .leagues__table--split, .leagues__table--long-ranks, .leagues__table--removing) .leagues__captain-crest {
   width: clamp(0rem, calc((100cqw - var(--m-leagues-crest-room)) * 999), var(--m-leagues-crest));

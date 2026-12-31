@@ -6,8 +6,7 @@ import {
   Backdrop,
   Crest,
   cx,
-  DEADLINE,
-  CountdownFigures,
+  DeadlineDue,
   EmptySlot,
   formatWon,
   MainAction,
@@ -21,7 +20,6 @@ import {
   SlotRow,
   StarterSlot,
   TeamBar,
-  Time,
   Toast,
   usePhone,
   useWrapped,
@@ -145,16 +143,9 @@ export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorPr
         {week !== undefined && <span className="pick-team-signed-out__week">{week}</span>}
       </div>
       {deadline && (
-        <div className="pick-team-signed-out__due">
+        <DeadlineDue className="pick-team-signed-out__due" local={deadline.local} countdown={deadline.countdown ?? ""}>
           <Backdrop className="pick-team-signed-out__backdrop" />
-          <p className="pick-team-signed-out__deadline">
-            <span className="caps-label">{DEADLINE}</span>{" "}
-            <b>
-              <Time local={deadline.local} sans />
-            </b>
-          </p>
-          <CountdownFigures words={deadline.countdown ?? ""} className="pick-team-signed-out__count" />
-        </div>
+        </DeadlineDue>
       )}
     </header>
   );

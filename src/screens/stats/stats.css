@@ -21,41 +21,11 @@
   line-height: var(--lh-tight);
 }
 .stats__scene {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s-5);
   min-width: var(--m-stats-due);
-  white-space: nowrap;
 }
 .stats__backdrop {
   inset: 0 0 0 auto;
   width: var(--m-head-scene);
-}
-.stats__due {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  line-height: var(--lh-tight);
-}
-.stats__due b {
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-}
-/* The countdown, the page's head figure; its units small. */
-.stats__count {
-  font-family: var(--font-display);
-  font-size: var(--size-title);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-}
-.stats__count small {
-  margin: 0 var(--s-2) 0 var(--s-1);
-  font-size: var(--size-head);
-}
-.stats__count > :last-child small {
-  margin-right: 0;
 }
 
 /* The tabs' row (What binds 2): the page's tabs, and Price changes at its end. */
@@ -140,30 +110,27 @@
     height: var(--m-stats-phone-band);
   }
   /* The label beside its day; on the narrowest phone over it, so the countdown stays on the screen. */
-  .stats__due {
+  .stats__scene .deadline-due__when {
     flex-flow: row wrap;
     align-items: baseline;
     row-gap: var(--s-1);
   }
-  .stats__due .stats__label {
+  .stats__scene .deadline-due__label {
     font-size: var(--size-small);
   }
-  .stats__due b {
+  .stats__scene .deadline-due__when b {
     font-size: var(--size-body);
   }
-  .stats__count {
+  .stats__scene .deadline-due__count {
     font-size: var(--m-head-figure-phone);
   }
-  .stats__count small {
+  .stats__scene .deadline-due__count small {
     margin: 0 var(--s-2) 0 calc(var(--s-1) / 2);
   }
-  .stats__count > :last-child small {
-    margin-right: 0;
-  }
-  .stats__count--long {
+  .stats__scene .deadline-due__count--long {
     font-size: var(--size-mark);
   }
-  .stats__count--long small {
+  .stats__scene .deadline-due__count--long small {
     font-size: var(--size-body);
   }
   .stats__bar {

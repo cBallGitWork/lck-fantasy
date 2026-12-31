@@ -9,11 +9,11 @@ const HOURS_AND_MINUTES = 2;
  * reader alone. `className` is the page's own: with days in it the figures also take `<className>--long`, for the page
  * to step them down where it must. Nothing where there are no words.
  */
-export function CountdownFigures({ words, className, as: Tag = "p" }: { words: string; className: string; as?: "p" | "b" }) {
+export function CountdownFigures({ words, className }: { words: string; className: string }) {
   const figures = countdownFiguresIn(words);
   if (!figures.length) return null;
   return (
-    <Tag className={cx(className, "num", figures.length > HOURS_AND_MINUTES && `${className}--long`)}>
+    <p className={cx(className, "num", figures.length > HOURS_AND_MINUTES && `${className}--long`)}>
       <span className="unseen">{words}</span>
       {figures.map(({ n, unit }) => (
         <span key={unit} aria-hidden="true">
@@ -21,6 +21,6 @@ export function CountdownFigures({ words, className, as: Tag = "p" }: { words: s
           <small>{unit}</small>
         </span>
       ))}
-    </Tag>
+    </p>
   );
 }

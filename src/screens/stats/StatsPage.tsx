@@ -3,7 +3,7 @@ import {
   Backdrop,
   Cake,
   type Column,
-  CountdownFigures,
+  DeadlineDue,
   Crest,
   cx,
   type DeadlineAt,
@@ -24,7 +24,6 @@ import {
   TabPanel,
   Tabs,
   TeamBar,
-  Time,
   useDeadline,
   ViewToggle,
   Yours,
@@ -142,16 +141,9 @@ export const toggled = (open: string | null, id: string) => (open === id ? null 
 function Due({ due }: { due: StatsDeadline }) {
   const { local, countdown } = useDeadline(due.deadline, due.next, due.now);
   return (
-    <div className="stats__scene">
+    <DeadlineDue className="stats__scene" local={local} countdown={countdown}>
       <Backdrop className="stats__backdrop" />
-      <p className="stats__due">
-        <span className="stats__label caps-label">{WORDS.deadline}</span>{" "}
-        <b>
-          <Time local={local} sans />
-        </b>
-      </p>
-      <CountdownFigures words={countdown} className="stats__count" />
-    </div>
+    </DeadlineDue>
   );
 }
 

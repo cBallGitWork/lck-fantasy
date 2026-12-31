@@ -88,6 +88,7 @@ export { Backdrop } from "./frame/Backdrop";
 export { FootBar } from "./frame/FootBar";
 export { SaveBar } from "./frame/SaveBar";
 export { SideOver } from "./frame/SideOver";
+export { DeadlineDue } from "./frame/DeadlineDue";
 export { DeadlineHead } from "./frame/DeadlineHead";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";

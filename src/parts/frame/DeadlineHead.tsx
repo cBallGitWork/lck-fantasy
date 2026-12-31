@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
-import { CountdownFigures } from "../display/CountdownFigures";
-import { Time } from "../display/Time";
 import { cx } from "../util/cx";
-import { DEADLINE } from "../words";
 import { Backdrop } from "./Backdrop";
+import { DeadlineDue } from "./DeadlineDue";
 import "./DeadlineHead.css";
 
 /**
@@ -15,7 +13,7 @@ import "./DeadlineHead.css";
 export function DeadlineHead({
   title,
   week,
-  label = DEADLINE,
+  label,
   local,
   countdown,
   wide = false,
@@ -47,22 +45,9 @@ export function DeadlineHead({
         </span>
       )}
       {views !== undefined && <span className="deadline-head__views">{views}</span>}
-      <div className="deadline-head__due">
+      <DeadlineDue className="deadline-head__due" label={label} local={local} countdown={countdown}>
         <Backdrop className="deadline-head__backdrop" />
-        <p className="deadline-head__deadline">
-          {local === undefined ? (
-            <b className="deadline-head__over">{label}</b>
-          ) : (
-            <>
-              <span className="deadline-head__label caps-label">{label}</span>{" "}
-              <b>
-                <Time local={local} sans />
-              </b>
-            </>
-          )}
-        </p>
-        <CountdownFigures words={countdown} className="deadline-head__count" />
-      </div>
+      </DeadlineDue>
     </header>
   );
 }

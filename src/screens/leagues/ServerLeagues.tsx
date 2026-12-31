@@ -1,12 +1,12 @@
-import { Navigate, useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
-import { Empty, Loading, ownOf, Toast, useAddressTab, useSignIn, useZone } from "../../parts";
+import { Empty, Loading, ownOf, Redirect, Toast, useAddressTab, useSignIn, useZone } from "../../parts";
 import { leagueGo, PATHS, TAB_SEARCH } from "../../paths";
-import { leagueName, useLeagueRanks, useSplitStanding } from "../../server/leagues";
+import { leagueName, myRow, useLeagueRanks, useSplitStanding } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { useNote } from "./arrival";
 import { copyCode, copyLink } from "./CopyKey";
@@ -17,9 +17,10 @@ import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
 import { OFF_TABLE_PAGE } from "../../../convex/leagues/tables";
-import { groupArg, offTableListOf, PAGE_CUT, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
+import { groupArg, offTableListOf, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import type { OverallGroup, ScoringWeeks, TableTab } from "./types";
+import { useFinding } from "./useFindMe";
 import { useSheet } from "./useSheet";
 import { useTablePages } from "./useTablePages";
 import { WORDS } from "./words";
@@ -47,19 +48,20 @@ export function ServerLeagues() {
   const [tab, chooseTab] = useAddressTab(SERVER_TABS.tabs, SERVER_TABS.seasonTab);
   const [removingIn, setRemovingIn] = useState<string>();
   if (removingIn !== undefined && removingIn !== leagueId) setRemovingIn(undefined);
-  const pages = useTablePages(leagueId, removingIn !== undefined);
+  const pages = useTablePages(leagueId);
+  const { finding, find, onFound } = useFinding();
   const [groups, setGroups] = useState<Record<string, OverallGroup>>({});
   const chosenGroup = leagueId === undefined ? undefined : ownOf(groups, leagueId);
   const seasonTable = useLeagueRanks(read?.leagues);
   const splitStanding = useSplitStanding(read?.leagues, seasonTable);
-  const { page, whole } = pages.asked;
-  const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup), page, full: whole });
-  if (open) pages.fit(pagesOf(open.size, PAGE_CUT));
+  const { page } = pages;
+  const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup), page });
+  if (open) pages.fit(pagesOf(open.size));
   const tiered = open?.league.kind === "overall" && tab === SERVER_TABS.seasonTab;
-  const shown = pageOf(open ? rowsOf(open, tiered) : [], open?.size ?? 0, PAGE_CUT, tab);
+  const shown = pageOf(open ? rowsOf(open, tiered) : [], open?.size ?? 0, tab);
   const week = open?.week ?? null;
   // In one order, so a table that only re-sorts asks for the same Captains and keeps them on screen.
-  const shownEntries = shown.runs.flat().map((row) => row.managerId as Id<"entries">).sort();
+  const shownEntries = shown.rows.map((row) => row.managerId as Id<"entries">).sort();
   const captains = useQuery(api.leagues.standings.weekCaptains, week === null ? "skip" : { ...REGION_SEASON, gameweek: week, entries: shownEntries });
   // The maker's members with no row on this table yet, so Remove a manager reaches them too (#1055): read only while
   // it is open, a page at a time till every page is in, so the league page never waits on it (#1169).
@@ -95,7 +97,7 @@ export function ServerLeagues() {
   // A link's code is kept, so Join a league opens with it once the visitor has a team; opened, it is forgotten.
   if ((read === null || signedOut) && params.leagueId === undefined) {
     if (linkedCode) withStorage((storage) => keepLeagueCode(storage, linkedCode), undefined);
-    return <Navigate to={PATHS.createTeam} replace />;
+    return <Redirect to="createTeam" />;
   }
   if (linkedCode && read) withStorage(forgetLeagueCode, undefined);
 
@@ -171,8 +173,12 @@ export function ServerLeagues() {
       onRetry: () => {},
       page,
       onPage: pages.turn,
-      onFindMe: () => pages.turn(pageWithMe(open, PAGE_CUT.pageSize)),
-      onWholePage: pages.openWhole,
+      onFindMe: () => {
+        pages.turn(pageWithMe(myRow(open)?.rank));
+        find();
+      },
+      finding,
+      onFound,
     };
     if (league.kind === "overall") {
       const onGroup = (next: OverallGroup) => {
@@ -190,7 +196,7 @@ export function ServerLeagues() {
     };
     return (
       <>
-        {/* Remove a manager asks for page 1 whole, so the table goes to Loading and back: it opens again still removing (#1240). */}
+        {/* A page turned to goes to Loading and back: while the maker removes a manager, the league opens again still removing (#1240). */}
         <LeagueTable key={leagueId} startMode={removingIn === leagueId ? "removing" : undefined} league={league} nameMax={LEAGUE_NAME_MAX} actions={actions} picked={form?.kind === "remove" ? form.managerId : undefined} offTable={offTableListOf(offTable.results)} onRemoving={(on) => setRemovingIn(on ? leagueId : undefined)} {...table} />
         {form?.kind === "delete" && summary && league.kind === "private" && (
           <DeleteSheet name={league.name} size={summary.size} scoringFrom={league.scoringFrom} onDelete={() => void drop(form.id, deleteLeague)} onClose={close} />

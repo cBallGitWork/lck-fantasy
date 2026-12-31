@@ -108,9 +108,10 @@ export function possible(kept: Squad, players: readonly GuestPlayer[], settings:
 /** How many places are still empty. */
 export const leftToPick = (squad: Squad, settings: SquadSettings) => squadSize(settings) - allPicks(squad).length;
 
-const isPicked = (squad: Squad, pick: Pick) => allPicks(squad).some((held) => pickKey(held) === pickKey(pick));
+/** Whether a pick is in the squad already. */
+export const isPicked = (squad: Squad, pick: Pick) => allPicks(squad).some((held) => pickKey(held) === pickKey(pick));
 
-/** The players the list offers: everyone not already picked. */
+/** Everyone not picked yet. */
 export const unpicked = (squad: Squad, players: readonly GuestPlayer[]) => players.filter((p) => !isPicked(squad, pickOf(p)));
 
 export type Picked = { squad: Squad; news: string } | { refused: string };
@@ -154,6 +155,12 @@ export function removeAt(squad: Squad, slot: SquadSlot): Squad {
   if (bench >= 0) return { ...squad, bench: squad.bench.filter((_, i) => i !== bench) };
   return { ...squad, starters: squad.starters.filter((s) => RIFT_SLOT_OF[s.slot] !== slot) };
 }
+
+/** `×` on a picked player's row in the list: his place is empty again, as `×` on it in the squad leaves it. */
+export const removePick = (squad: Squad, pick: Pick): Squad => ({
+  starters: squad.starters.filter((s) => pickKey(s.pick) !== pickKey(pick)),
+  bench: squad.bench.filter((held) => pickKey(held) !== pickKey(pick)),
+});
 
 /** Auto-fill: the empty places filled at random, close to the budget (convex/signIn/autoFill.ts). When no
  *  legal squad fits the money left, the squad comes back as it was (spec/09; Craig, 23 Dec 2026), as it

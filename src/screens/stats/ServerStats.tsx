@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { REGION_SEASON } from "../../../shared/region";
-import { Loading, PageFrame, useSignIn, useZone } from "../../parts";
+import { LoadingPage, useSignIn, useZone } from "../../parts";
 import { heldKeys } from "../../server/card";
 import { useClock } from "../../server/useClock";
 import { weekFacts, type ServerWeek } from "../../server/week";
@@ -25,13 +25,7 @@ export function ServerStats() {
   const account = team?.teamName ?? null;
   const now = useClock(week?.simNow ?? null);
   const zone = useZone();
-  if (season === undefined || (signedIn && (team === undefined || week === undefined))) {
-    return (
-      <PageFrame screen="stats" active="stats" account={account}>
-        <Loading />
-      </PageFrame>
-    );
-  }
+  if (season === undefined || (signedIn && (team === undefined || week === undefined))) return <LoadingPage page="stats" account={account} />;
   return <Listed account={account} season={season ?? NOBODY} squad={heldKeys(week ?? null)} due={week ? dueOf(week, now, zone) : undefined} />;}
 
 /** The head's deadline, from the week a manager's squad is read with; a visitor's head is the page's name alone. */

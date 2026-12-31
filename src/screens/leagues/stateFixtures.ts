@@ -5,7 +5,7 @@
 import { POINTS_WEEK, WEEK1_SERIES } from "../../fixtures/week3";
 import { COMPETITION, LEAGUE_LIST, LEAGUES, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_TABLE, SCORING_WEEKS } from "./fixtures";
 import { withLeague, type MyLeagues } from "./forms";
-import type { LeagueView, PrivateEntry, ScoringWeek } from "./types";
+import { tableKey, type LeagueView, type PrivateEntry, type ScoringWeek } from "./types";
 
 /** The names of the cap picture's private leagues past the sample manager's two (cap.html). */
 const MORE_LEAGUES = [
@@ -72,6 +72,28 @@ export const SOON: MyLeagues = {
 export const BEFORE_DEADLINE: MyLeagues = {
   list: LEAGUE_LIST,
   views: { ...LEAGUES, overall: { ...LEAGUES.overall!, week: POINTS_WEEK.week + 1, deadlinePassed: false } },
+};
+
+const { overall } = LEAGUES;
+if (overall?.kind !== "overall") throw new Error("overall is not Overall in the fixture");
+
+/** Overall in Split 2, open on Legend (overall.html): the season's points with the split's beside them, the split's made up from the week's. */
+export const IN_LEGEND: MyLeagues = {
+  list: LEAGUE_LIST,
+  views: {
+    ...LEAGUES,
+    overall: {
+      ...overall,
+      openTab: COMPETITION.groupedTab,
+      tables: {
+        [tableKey(COMPETITION, COMPETITION.groupedTab, overall.openGroup)]: {
+          ...overall.tables.Season!,
+          rows: overall.tables.Season!.rows.map((row) => ({ ...row, tier: undefined, split: row.week * 2 })),
+          splitColumn: COMPETITION.groupedTab,
+        },
+      },
+    },
+  },
 };
 
 /** Week 1's first series: nobody has a rank until its week is final. */

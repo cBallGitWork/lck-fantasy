@@ -211,11 +211,12 @@ As FPL's (Craig, 13 Nov 2026):
 - A table opens on its Season tab, as FPL (Craig, 17 Nov 2026).
 - A table shows 50 rows a page, as FPL, and Find me opens the page holding the manager's row. The
   page size is data (Craig, 17 Nov 2026).
-- Where a league runs past one page and the manager's row is not among its top rows, page 1 shows
-  the top rows, a gap, then the rows around theirs, in every league as on Overall (Craig, 28 Nov
-  2026). Example: Flol Discord, 86 managers, shows 1st to 5th, a gap, then 12th to 16th round the
-  manager's 14th.
-- A row's › opens that manager's Points for the latest gameweek, as FPL (Craig, 17 Nov 2026).
+- Page 1 is 1st to 50th with no gap, in every league and Overall, as FPL (Craig, 31 Dec 2026: "in
+  fpl we can see all the standings if we want, we hide a lot"). It replaces the top rows, a gap and
+  the rows around the manager's (28 Nov 2026). Example: Overall, the manager 48,211th: page 1 is 1st
+  to 50th, and Find me opens page 965 at their row.
+- The whole row opens that manager's page, on the latest gameweek; › stays as its sign (Craig, 31 Dec
+  2026; it was the › alone). While the maker removes a manager, rows don't open.
 - Under a league's name, the competition and season, with the split on a split tab: `LCK 2027`,
   `LCK 2027 · Split 1` (Craig, 17 Nov 2026). A private league adds the week it counts from:
   `LCK 2027 · from Week 3` (Craig, 9 Dec 2026).

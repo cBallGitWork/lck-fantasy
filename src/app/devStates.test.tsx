@@ -2,12 +2,13 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { DEV_STATE_PARAM } from "../parts";
 import { DEV_STATES, DEV_STATES_PATH } from "./devStates";
-import { LandingScreen } from "./router";
+import { LandingScreen, PlayoffsPopup } from "./router";
 import { htmlAt, plain, trucksIn } from "../testing/render";
 
-// Its script is fetched when a visitor opens the site, so a static render needs it first.
+// Their scripts are fetched only when they are needed, by a visitor or with news to tell, so a static render needs them first.
 beforeAll(async () => {
   await LandingScreen.preload?.();
+  await PlayoffsPopup.preload?.();
 });
 
 /** What each picture shows that marks its state, as the page draws it. */
@@ -16,6 +17,7 @@ const KEY: Record<string, string> = {
   "home/idle": "Week 4 lineup",
   "home/buff": "home__buff-icon",
   "home/buff-live": "Double Captain",
+  "playoffs-popup/playoffs": "LCK · 6 teams left",
   "landing/visitor": "No sign-up to start",
   "landing/visitor-break": "Picking opens",
   "landing/visitor-break-no-dates": "landing__over\">Split 1 is over</b>",
@@ -52,6 +54,7 @@ const KEY: Record<string, string> = {
   "points/hit": "1 extra transfer",
   "leagues/league": "Pub League",
   "leagues/overall": "Unkillable FC",
+  "leagues/legend": 'class="table__figure leagues__c-split">Split 2</th>',
   "leagues/admin": "Remove a manager",
   "leagues/create": "Counts from</label>",
   "leagues/created": "OFF-9R3D",

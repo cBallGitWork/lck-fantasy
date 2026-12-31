@@ -13,6 +13,9 @@ export const LANDING_STATES = ["visitor", "visitor-break", "visitor-break-no-dat
 /** Whether a dev address asks for the landing page: with no server nobody is known signed out. */
 export const opensLanding = (search: Record<string, unknown>) => LANDING_STATES.some((state) => state === search[DEV_STATE_PARAM]);
 
+/** Whether a dev address asks for the playoffs pop-up over Home, in one of its states (src/screens/playoffs-popup/fixtures.ts). */
+export const opensPlayoffs = (search: Record<string, unknown>) => String(search[DEV_STATE_PARAM]).startsWith("playoffs");
+
 /** One approved state: its page's picture folder, its name there, where it opens in dev, and its picture. */
 interface DevState {
   page: string;
@@ -63,6 +66,8 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "buff", go: home, param: true },
     { state: "buff-live", go: home, param: true },
   ]),
+  // Over Home, as over any page.
+  ...page("playoffs-popup", [{ state: "playoffs", go: home, param: true }]),
   ...page("landing", [
     { state: "visitor", go: home, param: true },
     { state: "visitor-break", go: home, param: true, picture: "1440-over.png" },
@@ -117,6 +122,7 @@ export const DEV_STATES: readonly DevState[] = [
   ...page("leagues", [
     { state: "league", go: leagueGo("pub-league") },
     { state: "overall", go: leagueGo("overall") },
+    { state: "legend", go: leagueGo("overall"), param: true, picture: "1440-overall.png" },
     { state: "admin", go: leagueGo("pub-league"), param: true },
     { state: "create", go: leagueGo("pub-league"), param: true },
     { state: "created", go: leagueGo("pub-league"), param: true },

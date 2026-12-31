@@ -19,7 +19,11 @@ export { regionTeams, TeamBar, teamColour } from "./display/TeamBar";
 export { TeamCode } from "./display/TeamCode";
 export { Kit } from "./display/Kit";
 export { Columns } from "./frame/Columns";
-export { LoadingPage, NeedsTeam, SeasonOver } from "./frame/NeedsTeam";
+export { LoadingFlol, LoadingPage } from "./frame/LoadingPage";
+export { useScreenHere } from "./frame/pages";
+export { Redirect, SentToContext, type PlainPage } from "./frame/Redirect";
+export { usePageLocation } from "./util/pageLocation";
+export { NeedsTeam, SeasonOver } from "./frame/NeedsTeam";
 export { tabFromSearch, useAddressTab } from "./util/addressTab";
 export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
@@ -30,6 +34,7 @@ export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { refusalLine, savedOrRefused, type SaveOutcome } from "./util/saveOutcome";
 export { ownOf } from "./util/ownOf";
+export { useWhenPageFree } from "./util/pageHeld";
 export { keepTried, NO_SIGN_IN, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, useSignIn, useZone, type SignIn, type TabStorage } from "./util/signIn";
 export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
@@ -76,7 +81,7 @@ export {
   signed,
   type Score,
 } from "./text/figures";
-export { money, mToWon, wonToM, formatWon, WON_PER_M } from "./text/money";
+export { money, mToWon, wonToM, formatWon, formatWonShort, WON_PER_M } from "./text/money";
 export { browserZone, IN_A_LINE, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
@@ -182,6 +187,7 @@ export {
   type SeasonSplits,
   lineupTitle, weekSeries,
   YOUR_TIME,
+  RULES,
 } from "./words";
 // The new look's shared display parts (docs/design/approved/home/; issue 865).
 export { BenchRow } from "./display/BenchRow";

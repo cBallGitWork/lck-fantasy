@@ -219,10 +219,10 @@ describe("movedDeadlines", () => {
   ];
   const week2First = 7 * MS_PER_DAY + BEFORE;
 
-  test("a new deadline already gone is now, so no save is undone", () => {
+  test("a new deadline already gone still goes before the week's first series, so it counts in its week (#1313)", () => {
     const at = 7 * MS_PER_DAY - 5 * MS_PER_MINUTE;
     const moved = [{ matchId: "a", listedAt: week2First, from: week2First, to: 7 * MS_PER_DAY }];
-    expect(movedDeadlines(gameweeks, [{ matchId: "a", startsAt: 7 * MS_PER_DAY }], moved, MINUTES, LCK_WEEK, at)).toEqual([{ number: 2, deadline: at }]);
+    expect(movedDeadlines(gameweeks, [{ matchId: "a", startsAt: 7 * MS_PER_DAY }], moved, MINUTES, LCK_WEEK, at)).toEqual([{ number: 2, deadline: 7 * MS_PER_DAY - BEFORE }]);
   });
 
   test("a series moved into the week before's play is that week's, and its own week opens with its next series", () => {

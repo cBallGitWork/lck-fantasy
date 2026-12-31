@@ -491,7 +491,8 @@ export const measure = {
   statsPhonePair: 30,
   /** Leagues (approved/leagues/): the side column; the head's league name and figure on the backdrop, and the head on a
    *  phone; a key in the league's header and the two under the list; a table's row, its head row and its Rank, move,
-   *  Captain, week and Total columns, a team's and manager's and the least it keeps, a podium square and a Captain's crest; a row of
+   *  Captain, week and Total columns, the Captain's with no crest, a team's and the least it keeps, the table's width past which a tier's word and then a
+   *  Captain's crest have room, a podium square and that crest; a row of
    *  two lines on a phone, its rank column and its flag; a league's row in the list, its mark's box and its flag, both
    *  on a phone too; and eight list rows' height, past which the private leagues scroll in place, at each size. */
   leaguesSide: 380,
@@ -504,11 +505,13 @@ export const measure = {
   leaguesRank: 40,
   leaguesMove: 62,
   leaguesCaptain: 208,
-  leaguesCaptainLeast: 150,
+  leaguesCaptainBare: 172,
   leaguesWeek: 76,
   leaguesTotal: 96,
   leaguesName: 290,
-  leaguesNameLeast: 150,
+  leaguesNameLeast: 132,
+  leaguesTierRoom: 906,
+  leaguesCrestRoom: 802,
   leaguesPod: 28,
   leaguesCrest: 28,
   leaguesRowPhone: 50,
@@ -685,4 +688,37 @@ export const measure = {
   chooserCrest: 48,
   chooserSeriesCrest: 24,
   chooserWhen: 128,
+  /** The playoffs pop-up (approved/playoffs-popup/): the box; a team's tile, one with more than six in the row, the shirt
+   *  on it and the plate under it with its crest; the head's backdrop; the big figures; the shirts beside the most from
+   *  one team, their tile and the shirt; the keys; and each on a phone. */
+  modalPoster: 1040,
+  posterTile: 216,
+  posterTileMany: 184,
+  posterTilePhone: 124,
+  posterTileManyPhone: 112,
+  posterShirt: 160,
+  posterShirtPhone: 86,
+  posterShirtMany: 128,
+  posterShirtManyPhone: 74,
+  posterPlate: 48,
+  posterPlatePhone: 32,
+  posterCrest: 36,
+  posterCrestPhone: 24,
+  posterBackdropW: 1240,
+  posterBackdropH: 420,
+  posterBackdropUp: 130,
+  posterBackdropLeft: 120,
+  posterBackdropWPhone: 760,
+  posterBackdropHPhone: 340,
+  posterBackdropUpPhone: 70,
+  posterBackdropLeftPhone: 160,
+  posterFigure: 80,
+  posterThree: 92,
+  posterThreeH: 84,
+  posterThreeShirt: 76,
+  posterThreePhone: 72,
+  posterThreeHPhone: 68,
+  posterThreeShirtPhone: 60,
+  posterKey: 60,
+  posterKeyPhone: 52,
 } as const;

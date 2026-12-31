@@ -39,12 +39,14 @@ import {
   filterFor,
   fittedOnLanding,
   holders,
+  isPicked,
   leftToPick,
   listKey,
   listedAs,
   mostFromATeam,
   pickOf,
   removeAt,
+  removePick,
   saveBlock,
   possible,
   stillListed,
@@ -420,7 +422,7 @@ export function FrontDoor(props: FrontDoorProps) {
           )}
         </div>
         <div className="pick-team-signed-out__side" ref={list}>
-          <PlayerList week={props.week} ahead={ahead} tool={fixturesKey} players={unpicked(squad, players)} series={props.series} teams={props.teams} filters={filters} refused={refused} shown={shown} onFilters={setFilters} onPick={pick} />
+          <PlayerList week={props.week} ahead={ahead} tool={fixturesKey} players={players} series={props.series} teams={props.teams} filters={filters} refused={refused} shown={shown} onFilters={setFilters} isPicked={(p) => isPicked(squad, pickOf(p))} onPick={pick} onRemove={(p) => change(removePick(squad, pickOf(p)))} />
         </div>
       </div>
       {phone && (

@@ -5,14 +5,14 @@ import type { MyLeague, OffTable, PageRefusal } from "../../../convex/leagues/pa
 import type { EntryCaptains, StandingsRow } from "../../../convex/leagues/standings";
 import type { TablePage } from "../../../convex/leagues/tablePage";
 import type { TableGroup } from "../../../convex/leagues/tabs";
-import { groupedSplits, type FirstPageCut } from "../../../convex/leagues/tables";
+import { groupedSplits } from "../../../convex/leagues/tables";
 import type { WriteRefusal } from "../../../convex/signIn/writeLimits";
 import { HEADS, momentIn, type SplitStanding } from "../../parts";
 import { leagueJoinGo, addressOf } from "../../paths";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { REGION, SEASON_DATA } from "../../../shared/region";
 import { joinLine } from "./forms";
-import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OffTableMember, OverallGroup, ScoringWeek, SplitRow, StandingRow, Standings, TableTab } from "./types";
+import { FIRST_PAGE, type CompetitionTabs, type LeagueMark, type LeagueSummary, type LeagueView, type OffTableMember, type OverallGroup, type ScoringWeek, type SplitRow, type StandingRow, type Standings, type TableTab } from "./types";
 import { atCap, leagueWritesTill, WORDS } from "./words";
 
 /** Overall's tables on its grouped tab, in the switch's order. */
@@ -34,8 +34,8 @@ export function groupArg(tab: TableTab, chosen: OverallGroup | undefined): Table
   return TABLE_GROUPS.find((group) => WORDS.groups[group] === chosen);
 }
 
-/** A table's page and its first page's cut, from the season's data (spec/08, The Leagues page). */
-export const PAGE_CUT: FirstPageCut = SEASON_DATA.settings.leagueTablePage;
+/** The rows on a table's page, from the season's data (spec/08, The Leagues page). */
+export const PAGE_SIZE: number = SEASON_DATA.settings.leagueTablePage.pageSize;
 
 /** The split a tab reads: none for the season's, else the split it names. */
 export function splitOf(tab: TableTab): number | undefined {
@@ -85,10 +85,10 @@ export function splitRowOf(leagues: readonly MyLeague[], standing: SplitStanding
   };
 }
 
-/** The page of a table the server read, its runs as the page draws them; on Overall's season table each row with its
+/** The page of a table the server read, its rows as the page draws them; on Overall's season table each row with its
  *  tier. Their Captains come apart (`withCaptains`). */
-export function rowsOf(read: TablePage, tiered: boolean): StandingRow[][] {
-  return read.runs.map((run) => run.map((row) => drawnRow(row, tiered ? read.size : null)));
+export function rowsOf(read: TablePage, tiered: boolean): StandingRow[] {
+  return read.runs.flat().map((row) => drawnRow(row, tiered ? read.size : null));
 }
 
 /** A row as the page draws it, with its tier out of `size` where it has one. */
@@ -112,27 +112,24 @@ export const offTableOf = (member: OffTable): OffTableMember => ({ team: member.
 /** The maker's Remove list off the table: every page read so far, by team name. */
 export const offTableListOf = (members: readonly OffTable[]): OffTableMember[] => [...members].sort((a, b) => a.teamName.localeCompare(b.teamName)).map(offTableOf);
 /** How many pages a table of `size` rows runs to, one at least. */
-export const pagesOf = (size: number, cut: Pick<FirstPageCut, "pageSize">) => Math.max(1, Math.ceil(size / cut.pageSize));
+export const pagesOf = (size: number) => Math.max(1, Math.ceil(size / PAGE_SIZE));
 
-/** The page the server read of a table of `size` rows, cut as page 1 is (`firstPageRanks`). Legend's and Rise's
- *  rows carry the split's points, so their table has its column, headed `tab` (spec/08). */
-export function pageOf(runs: StandingRow[][], size: number, cut: FirstPageCut, tab?: TableTab): Standings {
-  const pages = pagesOf(size, cut);
-  return tab !== undefined && runs.some((run) => run.some((row) => row.split !== undefined)) ? { runs, pages, splitColumn: tab } : { runs, pages };
+/** The page the server read of a table of `size` rows. Legend's and Rise's rows carry the split's points, so their
+ *  table has its column, headed `tab` (spec/08). */
+export function pageOf(rows: StandingRow[], size: number, tab?: TableTab): Standings {
+  const pages = pagesOf(size);
+  return tab !== undefined && rows.some((row) => row.split !== undefined) ? { rows, pages, splitColumn: tab } : { rows, pages };
 }
 
 /** A page of a table with each row's Captains, once they're read; as it is before, or where the server gives none. */
 export function withCaptains(table: Standings, read: readonly EntryCaptains[] | null | undefined): Standings {
   if (!read) return table;
   const captains = new Map<string, EntryCaptains["captains"]>(read.map((one) => [one.entry, one.captains]));
-  return { ...table, runs: table.runs.map((run) => run.map((row) => ({ ...row, captains: captains.get(row.managerId) ?? [] }))) };
+  return { ...table, rows: table.rows.map((row) => ({ ...row, captains: captains.get(row.managerId) ?? [] })) };
 }
 
-/** The page holding your row: Find me (spec/08). Page 1 where you have none. */
-export function pageWithMe(read: TablePage | null | undefined, pageSize: number): number {
-  const rank = myRow(read)?.rank;
-  return rank === undefined ? 1 : Math.floor((rank - 1) / pageSize) + 1;
-}
+/** The page holding your row, ranked `rank`: Find me (spec/08). Page 1 where you have none. */
+export const pageWithMe = (rank: number | null | undefined) => (rank == null ? FIRST_PAGE : pagesOf(rank));
 
 /** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
 export const joinLink = (code: string) => new URL(addressOf(leagueJoinGo(code)), location.origin).href;

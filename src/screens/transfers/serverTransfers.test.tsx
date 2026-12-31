@@ -74,7 +74,9 @@ describe("the page", () => {
     expect(out).toContain("Bidi");
     // Faker has points, so the list sorts by them, though Bidi has none yet (#678).
     expect(out).toContain("SortPoints");
-    expect(out).not.toMatch(/\d%|kkOma/);
+    // The one Owned the server has given: Faker's, on his row in the list.
+    expect(out.match(/\d+%/g)).toEqual(["40%"]);
+    expect(out).not.toContain("kkOma");
   });
 
   test("who each player plays shows by day, the same in his row and in the list, a dash where his team has none", async () => {
@@ -176,7 +178,7 @@ describe("the server's week as the page's", () => {
 
   test("a player with no figures yet comes after those with some, whatever the sort", () => {
     const some = data.players.map((p) => (p.id === "kingen" ? { ...p, stats: { points: -3, ownedPct: 1 } } : p));
-    expect(listRows(data.squad, EMPTY_PLAN, some, { ...NO_FILTERS, sort: "points" }).map((p) => p.id)).toEqual(["kingen", "showmaker"]);
+    expect(listRows(data.squad, EMPTY_PLAN, some, { ...NO_FILTERS, sort: "points" }).map((p) => p.stats?.points ?? null)).toEqual([21, -3, ...Array<null>(data.players.length - 2).fill(null)]);
   });
 });
 

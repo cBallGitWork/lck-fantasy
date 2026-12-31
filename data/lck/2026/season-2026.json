@@ -84,9 +84,7 @@
     "signUpOpen": true,
     "overallSplits": true,
     "leagueTablePage": {
-      "pageSize": 50,
-      "top": 5,
-      "around": 2
+      "pageSize": 50
     },
     "yourWeek": {
       "picks": 3
@@ -418,7 +416,15 @@
       "split": 1,
       "teamCap": 3,
       "budget": 110000000,
-      "unlimitedTransfers": false
+      "unlimitedTransfers": false,
+      "teams": [
+        "HLE",
+        "T1",
+        "GEN",
+        "KT",
+        "DK",
+        "BRO"
+      ]
     },
     {
       "name": "Legend and Rise",
@@ -432,7 +438,17 @@
       "split": 2,
       "teamCap": 3,
       "budget": 110000000,
-      "unlimitedTransfers": false
+      "unlimitedTransfers": false,
+      "teams": [
+        "GEN",
+        "HLE",
+        "T1",
+        "DK",
+        "KT",
+        "BRO",
+        "NS",
+        "BFX"
+      ]
     }
   ],
   "gameweeks": [

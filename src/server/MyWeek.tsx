@@ -1,12 +1,10 @@
-import { Navigate } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import type { ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import type { WeekSeries } from "../../convex/gameweeks/liveWeek";
 import type { SeasonStats } from "../../convex/gameweeks/weekStats";
 import { REGION_SEASON } from "../../shared/region";
-import { LoadingPage, SeasonOver, useZone } from "../parts";
-import { PATHS } from "../paths";
+import { LoadingPage, Redirect, SeasonOver, useZone } from "../parts";
 import { BreakWeek } from "./BreakWeek";
 import { useBetweenSplits } from "./betweenSplits";
 import { useClock, useTicks } from "./useClock";
@@ -56,7 +54,7 @@ export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; chi
   if (between !== null) return <BreakWeek page={page} between={between} />;
   if (week === undefined || market === undefined) return <LoadingPage page={page} />;
   if (week === null) return lastDays === undefined ? <LoadingPage page={page} /> : lastDays ? <BreakWeek page={page} between={lastDays} /> : <SeasonOver page={page} />;
-  if (needsNewTeam(week, now())) return <Navigate to={PATHS.createTeam} replace />;
+  if (needsNewTeam(week, now())) return <Redirect to="createTeam" />;
   if (schedule === undefined || stats === undefined) return <LoadingPage page={page} />;
   return children({ week, market: market ?? NOTHING_ON_SALE, schedule, stats, now, zone });
 }

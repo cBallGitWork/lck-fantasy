@@ -2,7 +2,7 @@
 import type { MouseEvent } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { budgetProblems } from "../../../convex/squads/budget";
-import { squadProblems } from "../../../convex/squads/squad";
+import { squadProblems, type Squad } from "../../../convex/squads/squad";
 import { COUNTRIES } from "../../../shared/countries";
 import { PATHS } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
@@ -11,9 +11,9 @@ import { given, Stepped } from "../../testing/steps";
 import { NAME_MAX, PART_SQUAD, PLAYERS, RULES, WEEK } from "./fixtures";
 import { MADE_UP } from "./index";
 import { FrontDoor, YourTeam, type FrontDoorProps } from "./FrontDoor";
-import { factsOf, PlayerList } from "./PlayerList";
-import { add, autoFilled, bankOf, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, removeAt, saveBlock, unpicked, type GuestPlayer } from "./pick";
-import { EmptyRow, HeldRow, listed } from "../../rift";
+import { PlayerList } from "./PlayerList";
+import { add, autoFilled, bankOf, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, removeAt, saveBlock, type GuestPlayer } from "./pick";
+import { EmptyRow, HeldRow, SQUAD_SLOTS } from "../../rift";
 import { formatWon, NO_SIGN_IN, OutlinedKey } from "../../parts";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer, SIGN_IN_NOT_OPEN, WORDS } from "./words";
@@ -149,15 +149,39 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(markup.match(/squad-table__row--empty/g)).toHaveLength(9);
   });
 
-  test("the part-picked picture: Reset beside Auto-fill, the team at the cap with its bar and crest, each pick's price, points, series and ×, the picked not in the list", () => {
+  test("the part-picked picture: Reset beside Auto-fill, the team at the cap with its bar and crest, each pick's price, points, series and ×", () => {
     const page = <FrontDoor {...props} initialSquad={PART_SQUAD} />;
     const out = text(page);
     expectInOrder(out, ["Picked 4 / 9", "Budget ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "Save team", "Top", "HLE Zeus", "Wed v DK", "Sat v NS", "₩14.0m", "44 pts", "Jungle", "T1 Faker", "GEN Ruler", "T1 kkOma", "₩7.0m"]);
     const markup = html(page);
     expect(markup).toMatch(/pick-team-signed-out__cap-team"><i class="team-bar[^>]*><\/i><span class="pick-team-signed-out__cap-crest"><img class="crest" [^>]*alt="T1 crest"/);
-    expect(markup.match(/<button type="button" class="quiet-key quiet-key--row" aria-label="Remove [^"]+"/g)).toHaveLength(4);
+    const squad = markup.slice(0, markup.indexOf('class="pick-team-signed-out__side"'));
+    expect(squad.match(/<button type="button" class="quiet-key quiet-key--row" aria-label="Remove [^"]+"/g)).toHaveLength(4);
     expect(markup).toContain('aria-label="Remove Zeus"');
-    expect(listed(unpicked(PART_SQUAD, PLAYERS), { role: null, search: "", team: null, sort: "points" }, factsOf).map((p) => p.name)).not.toContain("Faker");
+  });
+
+  /** The list's rows, each player's own markup by his name. */
+  const rowsOf = (markup: string) => new Map(markup.slice(markup.indexOf('class="player-table ')).match(/<li class="player-table__row.*?<\/li>/gs)!.map((row) => [row.match(/aria-label="(?:Pick|Remove) ([^"]+)"/)![1]!, row]));
+
+  test("the picked stay in the list in their place, greyed, with × for +, as Transfers' (Craig, 31 Dec 2026)", () => {
+    const rows = rowsOf(html(<FrontDoor {...props} initialSquad={PART_SQUAD} />));
+    expect([...rows.keys()].filter((name) => rows.get(name)!.includes("player-table__row--yours")).sort()).toEqual(["Faker", "Ruler", "Zeus", "kkOma"]);
+    for (const [name, row] of rows) expect(row, name).toContain(`aria-label="${row.includes("--yours") ? "Remove" : "Pick"} ${name}"`);
+    // In the order the list has them with nobody picked.
+    expect([...rows.keys()]).toEqual([...rowsOf(html(<FrontDoor {...props} />)).keys()]);
+  });
+
+  test("× in the list empties his place, as × in the squad does, whichever of the nine he is", () => {
+    const nine = autoFilled(PART_SQUAD, PLAYERS, props.rules, () => 0);
+    const kept: Squad[] = [];
+    const draw = (onSquad?: (squad: Squad) => void) => FrontDoor({ ...props, initialSquad: nine, onSquad });
+    for (const slot of SQUAD_SLOTS) {
+      const him = holders(nine, PLAYERS)[slot]!;
+      const page = html(<Stepped draw={() => draw((squad) => kept.push(squad))} steps={[(drawn) => given(drawn, PlayerList).onRemove(him)]} />);
+      expect(kept.at(-1), slot).toEqual(removeAt(nine, slot));
+      expect(plain(page)).toContain("Picked 8 / 9");
+      expect(rowsOf(page).get(him.name)).toContain(`aria-label="Pick ${him.name}"`);
+    }
   });
 
   test("a tapped empty slot is in play: framed, and the list shows its role, until the list is put on another (What binds 9)", () => {

@@ -1,12 +1,13 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { managerIdOf, MANAGERS, MINJI_WEEK3 } from "../../fixtures/managers";
-import { MY_SEASON_TOTAL } from "../../fixtures/myLeagues";
+import { MY_OVERALL, MY_SEASON_TOTAL } from "../../fixtures/myLeagues";
 import { SAMPLE_MANAGER, MY_WEEK3, SEASON } from "../../fixtures/week3";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
-import { COMPETITION, LEAGUE_NAME_MAX, LEAGUES } from "./fixtures";
+import { COMPETITION, LEAGUE_NAME_MAX, LEAGUES, tablePageOf } from "./fixtures";
 import { adminItems, LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
+import { pageWithMe } from "./server";
 import { BEFORE_DEADLINE } from "./stateFixtures";
 import { tableKey, type LeagueView } from "./types";
 
@@ -90,15 +91,18 @@ describe("a league you made (league.html)", () => {
     expect(markup.match(/class="flag /g)).toHaveLength(12);
   });
 
-  test("is the Table part's: your row alone marked as yours, and each row ends in its centred ›", () => {
+  test("is the Table part's: your row alone marked as yours, and each row's one link is its team's name, `›` its sign", () => {
     const markup = html(table());
-    expect(markup.match(/<tr class="leagues__mine">/g)).toHaveLength(1);
-    expect(markup).toMatch(/<tr class="leagues__mine">(?:(?!<\/tr>)[^])*Baron Steal FC/);
-    expect(markup).toMatch(/<td class="table__go leagues__go"><a[^>]*aria-label="Open Baron Steal FC"/);
+    expect(markup.match(/<tr class="table__row--opens leagues__mine">/g)).toHaveLength(1);
+    expect(markup).toMatch(/<tr class="table__row--opens leagues__mine">(?:(?!<\/tr>)[^])*Baron Steal FC/);
+    const mine = markup.match(/<tr class="[^"]*leagues__mine">.*?<\/tr>/)?.[0] ?? "";
+    expect(mine.match(/<a [^>]*>.*?<\/a>/g)?.map(plain)).toEqual([SAMPLE_MANAGER.team]);
+    expect(mine).toMatch(/<a [^>]*href="\/manager\/[^"]+"[^>]*>/);
+    expect(mine).toContain('<td class="table__go leagues__go"><span aria-hidden="true">›</span></td>');
   });
 
   test("your week is Points' Week 3 so far, your total the season's, Minji's her profile's", () => {
-    const rows = league.tables.Season?.runs.flat() ?? [];
+    const rows = league.tables.Season?.rows ?? [];
     expect(rows.find((r) => r.mine)).toMatchObject({ week: MY_WEEK3.liveTotal, total: MY_SEASON_TOTAL });
     expect(rows.find((r) => r.managerId === managerIdOf(MANAGERS.minji.name))).toMatchObject({ week: MINJI_WEEK3.points, total: MINJI_WEEK3.total });
   });
@@ -119,7 +123,7 @@ describe("a league you made (league.html)", () => {
     expect(markup).not.toContain('aria-label="Remove Baron Steal FC"');
     expect(plain(markup)).toContain("Done");
     expect(plain(markup)).not.toContain("Admin");
-    expect(markup).not.toContain("table__go");
+    expect(markup).not.toMatch(/table__go|table__row--opens|<a /);
   });
 
   test("remove.html: the picked row filled behind the confirm", () => {
@@ -191,13 +195,22 @@ describe("a league you're a member of (member.html)", () => {
     for (const key of ["FLOL-22XB", "Copy link", "Leave", "Admin"]) expect(read).not.toContain(key);
   });
 
-  test("shows the top five, a gap, the rows round yours, then the pager", () => {
-    expectInOrder(out, ["Canyon Diff", "T1 Til I Die", "⋯", "Bdd Wolf", "Siwoo Sweep", SAMPLE_MANAGER.team, "2 pts to 13th", "Clid Was Here", "12Find me"]);
-    expect(html(<LeagueTable league={league} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} />).match(/class="table__gap leagues__gap"/g)).toHaveLength(1);
+  test("LG-044: page 1 is 1st to 50th with no gap, yours 14th among them, then the pager; page 2 is 51st to 86th", () => {
+    expectInOrder(out, ["Canyon Diff", "T1 Til I Die", "Bdd Wolf", "Siwoo Sweep", SAMPLE_MANAGER.team, "2 pts to 13th", "Clid Was Here", "12Find me"]);
+    const ranks = (page: number) => tablePageOf(league, COMPETITION.seasonTab, page)?.rows.map((r) => r.rank);
+    expect(ranks(1)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+    expect(ranks(2)).toEqual(Array.from({ length: 36 }, (_, i) => i + 51));
+  });
+
+  test("a long table's points never rise as its ranks fall, on each page made up", () => {
+    for (const [view, page] of [[league, 1], [league, 2], [LEAGUES.overall!, 1], [LEAGUES.overall!, 965]] as const) {
+      const totals = tablePageOf(view, COMPETITION.seasonTab, page)!.rows.map((r) => r.total);
+      expect(totals, `${view.id}, page ${page}`).toEqual([...totals].sort((a, b) => b - a));
+    }
   });
 
   test("scoring from Week 3, every total is Week 3's alone", () => {
-    const rows = league.tables.Season?.runs.flat() ?? [];
+    const rows = league.tables.Season?.rows ?? [];
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) expect(r.total).toBe(r.week);
   });
@@ -206,6 +219,8 @@ describe("a league you're a member of (member.html)", () => {
 describe("Overall in Split 1 (overall.html's layout)", () => {
   const league = overallOf(LEAGUES.overall);
   const overall = (props: Partial<TableProps> = {}, view = league) => <OverallTable league={view} group={view.openGroup} onGroup={noop} {...tableProps(view)} {...props} />;
+  /** The page your own row is on, 48,211th: the 965th. */
+  const MY_PAGE = pageWithMe(MY_OVERALL.rank);
   const split1 = { tab: "Split 1", table: league.tables["Split 1"] };
   const out = text(overall(split1));
 
@@ -226,15 +241,17 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
     expect(out).not.toContain("Legend");
   });
 
-  test("shows the top 7, a gap, your neighbourhood, and a pager to the last page with Find me, the page you are on current", () => {
-    expectInOrder(out, ["1—Unkillable FCT1 Faker112352", "Viper's Nest", "⋯", "48,209", "Rookie Mistake", `48,2116,904${SAMPLE_MANAGER.team}`, "Moss Rock", "123⋯1,063Find me"]);
+  test("shows 1st to 50th, yours not among them, and a pager to the last page with Find me, the page you are on current", () => {
+    expectInOrder(out, ["1—Unkillable FCT1 Faker112352", "Viper's Nest", "123⋯1,063Find me"]);
+    expect(league.tables["Split 1"]?.rows.map((r) => r.rank)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+    expect(out).not.toContain(SAMPLE_MANAGER.team);
     const pager = html(overall()).match(/<nav class="leagues__pager".*?<\/nav>/)?.[0] ?? "";
     expect(pager.match(/aria-current="page"[^<]*/g)).toEqual(['aria-current="page">1']);
     expect(pager).not.toContain("aria-pressed");
   });
 
   test("Overall's table has no chase tag: Points shows the gap to the next tier (spec/08)", () => {
-    expect(league.tables.Season?.runs.flat().every((r) => r.chase === null)).toBe(true);
+    expect(league.tables.Season?.rows.every((r) => r.chase === null)).toBe(true);
     expect(out).not.toMatch(/pts to|clear/);
   });
 
@@ -248,14 +265,15 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
 
   test("the season's table has a Tier column before the team: the small crest in its tier's colour and the short name (spec/08)", () => {
     const markup = html(overall({ tab: COMPETITION.seasonTab }));
-    expectInOrder(plain(markup), ["Rank", "Tier", "Team", "Captain", "Challenger", "Unkillable FC", "Emerald I", "Rookie Mistake", "Emerald I", SAMPLE_MANAGER.team]);
+    expectInOrder(plain(markup), ["Rank", "Tier", "Team", "Captain", "Challenger", "Unkillable FC"]);
+    expectInOrder(text(overall({ tab: COMPETITION.seasonTab, page: MY_PAGE, table: tablePageOf(league, COMPETITION.seasonTab, MY_PAGE) })), ["Emerald I", "Rookie Mistake", "Emerald I", `6,904Emerald I`, SAMPLE_MANAGER.team]);
     expect(markup).toContain('<span class="tier-tag leagues__tier"><svg class="tier-crest tier-ink--challenger"');
     // LG-122: a Challenger's cell reads Challenger alone; the rank is in the Rank column (spec/08-leagues.md:130).
     expect(markup).toMatch(/<span class="tier-tag leagues__tier"><svg class="tier-crest tier-ink--challenger"[^]*?<\/svg><span class="leagues__tier-name">Challenger<\/span>/);
   });
 
   test("LG-141: each tier in the table carries its hover, as Home's does (spec/12-pages.md:411)", () => {
-    const markup = html(overall({ tab: COMPETITION.seasonTab }));
+    const markup = html(overall({ tab: COMPETITION.seasonTab, page: MY_PAGE, table: tablePageOf(league, COMPETITION.seasonTab, MY_PAGE) }));
     expect(markup).toMatch(/class="hint"[^>]*><span class="tier-tag leagues__tier">.*?Emerald I<\/span><\/span><span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
   });
 

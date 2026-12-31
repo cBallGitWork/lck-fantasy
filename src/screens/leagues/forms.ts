@@ -78,7 +78,7 @@ export function removeManager({ list, views }: MyLeagues, id: string, managerId:
   const view = views[id];
   if (!view) return { list, views };
   const tables = Object.fromEntries(
-    Object.entries(view.tables).map(([key, table]) => [key, table && { ...table, runs: table.runs.map((run) => run.filter((row) => row.managerId !== managerId)) }]),
+    Object.entries(view.tables).map(([key, table]) => [key, table && { ...table, rows: table.rows.filter((row) => row.managerId !== managerId) }]),
   );
   return {
     list: list.map((league) => (league.id === id ? { ...league, size: league.size - 1 } : league)),

@@ -4,7 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import { gameweekOf } from "../gameweeks/gameweek";
 import { pendingJobs, signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
-import { as, entryOf, everyOffTable, keepAllTables, world, type T } from "./store.setup";
+import { as, entryOf, everyOffTable, keepAllTables, patchSettings, world, type T } from "./store.setup";
 import { ROWS_PER_WRITE } from "./tableStore";
 import { SEASON_TAB, tabTable } from "./tabs";
 import { tierGaps } from "./tiers";
@@ -126,6 +126,9 @@ describe("a team deleted while its league's table is kept (#1148; spec/12: Delet
   test("between its row written and the table swapped, the row goes with it", () => keepAround("beforeSwap"));
 });
 
+/** Ranks `first` to `last`, as a page holds them. */
+const ranks = (first: number, last: number) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
+
 /** A league's kept rows and tables, counted. */
 const keptOf = (t: T, league: Id<"leagues">) =>
   t.run(async (ctx) => [(await ctx.db.query("leagueRows").collect()).filter((row) => row.league === league).length, (await ctx.db.query("leagueTableBuilds").collect()).filter((row) => row.league === league).length]);
@@ -169,16 +172,17 @@ async function crowd(count: number, inLeague: number, counted = true) {
 }
 
 describe("a table of thousands loads, Convex's limits on (#762)", () => {
-  test("Overall with 10,000 managers: page 1 round your row, a later page, and your rank", { timeout: 600_000 }, async () => {
+  test("Overall with 10,000 managers: page 1 is 1st to 50th wherever yours is, a later page, and your rank", { timeout: 600_000 }, async () => {
     const { t, leagues } = await crowd(10_000, 0);
     await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.overall });
     const asDeep = signedInAs(t, "account-8999");
     const first = (await asDeep.query(tablePage, { ...LCK, league: leagues.overall, page: 1 }))!;
     expect(first.size).toBe(10_000);
-    expect(first.runs.map((run) => run.map((row) => row.rank))).toEqual([[1, 2, 3, 4, 5], [8998, 8999, 9000, 9001, 9002]]);
+    expect(first.runs.map((run) => run.map((row) => row.rank))).toEqual([ranks(1, 50)]);
+    // Yours is on no row of page 1, and still comes with it, for your rank.
     expect(first.rows.find((row) => row.mine)).toMatchObject({ rank: 9000, teamName: "Team 8999", total: 1001, hasTier: true });
     const last = (await asDeep.query(tablePage, { ...LCK, league: leagues.overall, page: 200 }))!;
-    expect(last.runs[0]!.map((row) => row.rank)).toEqual(Array.from({ length: 50 }, (_, i) => 9951 + i));
+    expect(last.runs[0]!.map((row) => row.rank)).toEqual(ranks(9_951, 10_000));
     // Its size is the count kept with it, never every member read.
     expect((await asDeep.query(page.myLeagues, LCK))!.leagues.find((one) => one.kind === "overall")).toMatchObject({ size: 10_000 });
   });
@@ -190,18 +194,19 @@ describe("a table of thousands loads, Convex's limits on (#762)", () => {
       await t.action(internal.leagues.tableStore.keepLeagueTables, { league });
       const read = (await asOne.query(tablePage, { ...LCK, league, page: 1 }))!;
       expect(read.size).toBe(2_000);
-      expect(read.runs.map((run) => run.map((row) => row.rank))).toEqual([[1, 2, 3, 4, 5], [1499, 1500, 1501, 1502, 1503]]);
+      expect(read.runs.map((run) => run.map((row) => row.rank))).toEqual([ranks(1, 50)]);
       expect(read.rows.find((row) => row.mine)).toMatchObject({ rank: 1501, chase: { kind: "chasing", points: 1, rank: 1500 } });
     }
   });
 
-  test("a private league of 200, yours 14th: page 1 asked in full is 1st to 50th, the cut's gap and all (#1211)", { timeout: 600_000 }, async () => {
-    const { t, leagues } = await crowd(200, 200);
+  test("a private league of 200, yours 14th: page 1 is 1st to 50th, also for a tab still open that asks for it in `full`, and in a season stored with the old cut", { timeout: 600_000 }, async () => {
+    const { t, season, leagues } = await crowd(200, 200);
     await t.action(internal.leagues.tableStore.keepLeagueTables, { league: leagues.pub });
     const as14th = signedInAs(t, "account-13");
-    const ranks = async (full?: boolean) => (await as14th.query(tablePage, { ...LCK, league: leagues.pub, page: 1, full }))!.runs.map((run) => run.map((row) => row.rank));
-    expect(await ranks()).toEqual([[1, 2, 3, 4, 5], [12, 13, 14, 15, 16]]);
-    expect(await ranks(true)).toEqual([Array.from({ length: 50 }, (_, i) => i + 1)]);
+    const page1 = async (full?: boolean) => (await as14th.query(tablePage, { ...LCK, league: leagues.pub, page: 1, full }))!.runs.map((run) => run.map((row) => row.rank));
+    expect([await page1(), await page1(false), await page1(true)]).toEqual([[ranks(1, 50)], [ranks(1, 50)], [ranks(1, 50)]]);
+    await patchSettings(t, season, { leagueTablePage: { pageSize: 50, top: 5, around: 2 } });
+    expect(await page1()).toEqual([ranks(1, 50)]);
   });
 
   test("Points of 2,000: your Overall rank with both tier gaps, read from the rows at the tier lines", { timeout: 600_000 }, async () => {

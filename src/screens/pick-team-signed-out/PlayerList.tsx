@@ -11,7 +11,8 @@ export const factsOf = (player: GuestPlayer): ListFacts => ({ ...player, key: li
 
 /**
  * The list to pick from (approved/front-door/, What binds 10, 11 and 17): the shared table, Transfers' own. A row opens his
- * card, named as opened from here so its Buy comes back (#1203); no row is greyed: a refused `+` says why under him.
+ * card, named as opened from here so its Buy comes back (#1203). The picked stay in their place, greyed, with `×`, as
+ * Transfers' (Craig, 31 Dec 2026); a refused `+` says why under him.
  */
 export function PlayerList({
   week,
@@ -24,7 +25,9 @@ export function PlayerList({
   refused,
   shown = null,
   onFilters,
+  isPicked,
   onPick,
+  onRemove,
 }: {
   /** `Week 4`: the head of the week's opponents. */
   week: string;
@@ -39,7 +42,10 @@ export function PlayerList({
   /** The player a card's Buy came back for, by his list key: his row is framed. */
   shown?: string | null;
   onFilters: (filters: ListFilters) => void;
+  /** In the squad already. */
+  isPicked: (player: GuestPlayer) => boolean;
   onPick: (player: GuestPlayer) => void;
+  onRemove: (player: GuestPlayer) => void;
 }) {
   return (
     <PlayerTable
@@ -56,6 +62,7 @@ export function PlayerList({
       onFilters={onFilters}
       addWord={WORDS.pick}
       onAdd={onPick}
+      yours={{ has: isPicked, word: WORDS.remove, onRemove }}
       opener={(p, className, inside) => (
         <GoLink go={cardGo(pageId(pickOf(p)), p.role === "coach", "createTeam")} className={className}>
           {inside}

@@ -5,7 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import type { FollowRefusal } from "../../../convex/following/page";
 import type { ManagerRegion } from "../../../convex/profile/regions";
 import { REGION_SEASON } from "../../../shared/region";
-import { Loading, NoSuchPage, PageFrame, savedOrRefused, useFocusOnceLoaded, useSignIn, useToast, useZone } from "../../parts";
+import { LoadingPage, NoSuchPage, savedOrRefused, useSignIn, useToast, useZone } from "../../parts";
 import { PATHS } from "../../paths";
 import { useLeagueRanks } from "../../server/leagues";
 import { useShownWeek } from "../../server/useShownWeek";
@@ -77,13 +77,8 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
 
 /** The page loading; `movingTo`, another region's page, is loaded in its place, as a region's look is set as its page loads. */
 function LoadingProfile({ account, movingTo }: { account: string | null; movingTo?: string }) {
-  useFocusOnceLoaded();
   useEffect(() => {
     if (movingTo) window.location.replace(movingTo);
   }, [movingTo]);
-  return (
-    <PageFrame screen="profile" account={account}>
-      <Loading />
-    </PageFrame>
-  );
+  return <LoadingPage page="profile" account={account} />;
 }

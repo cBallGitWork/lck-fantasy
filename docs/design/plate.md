@@ -134,7 +134,8 @@ From Home ([approved/home/](approved/home/README.md)):
 - **Top bar:** Flol's logo ([approved/logo/](approved/logo/README.md)), 24 high, 17 on a phone; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
   Stats, the league's page as `LCK` or `LEC`, Live), then `Rules`, Help's Rules tab (Craig,
   24 Dec 2026), the one you are on bold with an ink underline; the LCK / LEC switcher with
-  its badges; the account menu.
+  its badges; the account menu under the team's name: My profile, Settings, Help, the page you are
+  on in bold. A long name is cut, never its ▾ (Craig, 31 Dec 2026).
 - **Head:** a name at the left, the head figure on its backdrop at the right.
 - **Keys:** the filled key and the outlined key. An off key is grey: quiet words, a quiet line.
 - **A link:** bold, with a rule in the act colour under it, ending `›`. Data never has either.

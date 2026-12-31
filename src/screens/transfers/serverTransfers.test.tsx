@@ -32,7 +32,7 @@ vi.mock("convex/react", async (actual) => ({
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? null : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : name.endsWith(":seasonStats") ? server.stats : server.market;
+    return name.endsWith(":hasTeam") ? server.hasTeam : /:(betweenSplits|lastDays)$/.test(name) ? null : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : name.endsWith(":seasonStats") ? server.stats : server.market;
   },
   useMutation: () => async () => null,
 }));

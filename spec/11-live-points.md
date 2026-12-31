@@ -26,6 +26,10 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
 - Gold lead is read at 15:00, a scoring value held as data per competition. The multikill
   timers (10 seconds between kills, 30 for a penta) are LoL's own rule, fixed in code (Craig,
   18 Nov 2026).
+- A game whose settled stats have no gold figures takes each player's gold lead from the live
+  reading caught at 15:00; with no such reading the gold lead is 0. An admin alert names the game
+  either way. Example: the file leaves game 2's gold blank, so Faker's +400 at 15:00 live is his
+  gold lead (Craig, 30 Dec 2026: "Use the live reading").
 - A player with no same-role opponent in the feed shows 0 for gold lead, and an admin alert names
   the game and the player, so it is fixed before the series turns final (Craig, 18 Nov 2026).
 - Live points move within a minute: Flol reads the feed once a minute for each live game, a

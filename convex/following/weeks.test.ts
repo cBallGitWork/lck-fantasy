@@ -7,6 +7,7 @@ import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
+import { storeMarkets } from "../world/markets";
 
 const { followedWeeks } = api.following.weeks;
 
@@ -41,7 +42,10 @@ describe("the weeks the feed is made from (spec/14, The feed)", () => {
   test("a player who has moved team since the squad was saved shows on his new one from that week (#1076)", async () => {
     const { t, season, read } = await world();
     await patchGameweek(t, season, 2, { deadline: Date.now() - MS_PER_DAY });
-    await t.run((ctx) => ctx.db.insert("prices", { season, fromGameweek: 2, team: "T1", role: "mid", handle: "Clozer", won: SQUAD_PRICE, setBy: "admin" }));
+    await t.run(async (ctx) => {
+      await ctx.db.insert("prices", { season, fromGameweek: 2, team: "T1", role: "mid", handle: "Clozer", won: SQUAD_PRICE, setBy: "admin" });
+      await storeMarkets(ctx, season);
+    });
     const teamIn = async (gameweek: number) => (await read("Jun", gameweek))!.managers[0]!.squad.starters.find(({ slot }) => slot === "mid")!.pick;
     expect([await teamIn(1), await teamIn(2)]).toMatchObject([{ id: "Clozer", teamId: "BRO" }, { id: "Clozer", teamId: "T1" }]);
   });

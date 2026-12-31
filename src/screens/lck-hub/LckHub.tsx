@@ -14,8 +14,9 @@ import "./lck-hub.css";
 /** A stage with nothing to show on a tab: when it starts, as the Play-In before it does, else `title`. */
 const Nothing = ({ stage, title }: { stage: HubStage; title: string }) => <Empty title={stage.starts ? starts(stage.starts) : title} />;
 
-const recordsOf = (data: LckHubData, stage: number): Partial<Record<string, string>> =>
-  Object.fromEntries((data.stages[stage]?.groups ?? []).flatMap((g) => g.rows.map((r) => [r.team, score([r.won, r.lost])])));
+/** Each team's record as Fixtures writes it: `5–1`. */
+const recordsShown = ({ records }: HubStage): Partial<Record<string, string>> =>
+  Object.fromEntries(Object.entries(records).flatMap(([team, record]) => (record ? [[team, score(record)]] : [])));
 
 /** The chosen tab's view, in the chosen stage. */
 function TabView({ data, state, act }: { data: LckHubData; state: HubState; act: (a: HubAction) => void }) {
@@ -30,7 +31,7 @@ function TabView({ data, state, act }: { data: LckHubData; state: HubState; act:
   if (!week) return <Nothing stage={stage} title={tab === "Fixtures" ? WORDS.noFixtures : WORDS.noResults} />;
   const step = (s: -1 | 1) => (weeks[at + s] ? () => act({ type: "week", tab, step: s }) : undefined);
   return tab === "Fixtures" ? (
-    <Fixtures week={week} records={recordsOf(data, state.stage)} onPrev={step(-1)} onNext={step(1)} {...(data.yours?.stage === state.stage && data.yours.week === week.label && { starters: data.yours.starters })} />
+    <Fixtures week={week} records={recordsShown(stage)} onPrev={step(-1)} onNext={step(1)} {...(data.yours?.stage === state.stage && data.yours.week === week.label && { starters: data.yours.starters })} />
   ) : (
     <Results week={week} onPrev={step(-1)} onNext={step(1)} />
   );

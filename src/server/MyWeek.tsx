@@ -34,12 +34,14 @@ const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
  * A squad page on the server (spec/12, Pick Team and Transfers): the manager's own open week and the players on
  * sale for it, with the week's series and everyone's figures. It shows what the server holds now, a save made on another page included.
  * Between the splits it is the break's page, and once transfers reopen the manager goes to Pick your squad until a team is saved for the new split (spec/03). After a
- * split's last deadline, with the next split's weeks not out yet, it is the locked team until the last series finishes. Loading until all are read, and the season's end once there is no such week.
+ * split's last deadline, with the next split's weeks not out yet, it is the locked team until the last series finishes, or the break's empty squad for a manager with no team that split. Loading until all are read, and the season's end once there is no such week.
  */
 export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; children: (read: MyWeekRead) => ReactNode }) {
   const zone = useZone();
   const between = useBetweenSplits(zone);
   const { week, locked } = useMyWeek(REGION_SEASON);
+  // With no team that split, its last days are the break's empty squad (spec/09; Craig, 30 Dec 2026).
+  const lastDays = useBetweenSplits(zone, week === null ? "lastDays" : null);
   const onSale = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // With every deadline passed nobody is on sale, so a locked week's names and prices are the teams' own.
   const rosters = useQuery(api.gameweeks.seasonSchedule.teamRosters, locked ? REGION_SEASON : "skip");
@@ -53,7 +55,7 @@ export function MyWeek({ page, children }: { page: "pickTeam" | "transfers"; chi
   if (between === undefined) return <LoadingPage page={page} />;
   if (between !== null) return <BreakWeek page={page} between={between} />;
   if (week === undefined || market === undefined) return <LoadingPage page={page} />;
-  if (week === null) return <SeasonOver page={page} />;
+  if (week === null) return lastDays === undefined ? <LoadingPage page={page} /> : lastDays ? <BreakWeek page={page} between={lastDays} /> : <SeasonOver page={page} />;
   if (needsNewTeam(week, now())) return <Navigate to={PATHS.createTeam} replace />;
   if (schedule === undefined || stats === undefined) return <LoadingPage page={page} />;
   return children({ week, market: market ?? NOTHING_ON_SALE, schedule, stats, now, zone });

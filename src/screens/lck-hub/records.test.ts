@@ -28,6 +28,32 @@ test("a series the league page has over but no stats yet is in both teams' recor
   expect(place.teams.map(onFixtures)).toEqual(place.records.map((record) => [record]));
 });
 
+test("a record carries on across the split's stages on both pages, where Standings start again (Craig, 30 Dec 2026)", async () => {
+  const { t, season } = await world();
+  const listed = { season, bestOf: 3, games: [], started: [] };
+  const playoffs = START + 2 * 24 * MS_PER_HOUR;
+  await t.run(async (ctx) => {
+    const stage = { split: 1, teamCap: null, budget: null, unlimitedTransfers: false };
+    await ctx.db.patch(season, { stages: [{ ...stage, name: "Groups" }, { ...stage, name: "Playoffs" }] });
+    for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) {
+      await ctx.db.patch(row._id, { split: 1, stage: row.number === 1 ? "Groups" : "Playoffs" });
+    }
+    // In the Groups, BRO lose the stored series to KRX and T1 beat BRO; then the two meet in the Playoffs.
+    await ctx.db.insert("scheduledSeries", { ...listed, matchId: "m0", startsAt: START, teams: ["BRO", "KRX"], wins: [0, 2], state: "stopped" });
+    await ctx.db.insert("scheduledSeries", { ...listed, matchId: "m1", startsAt: START + 5 * MS_PER_HOUR, teams: ["T1", "BRO"], wins: [2, 1], state: "stopped" });
+    await ctx.db.insert("scheduledSeries", { ...listed, matchId: "m2", startsAt: playoffs, teams: ["BRO", "T1"], wins: [0, 0], state: "toCome" });
+  });
+  const place = (await t.query(api.gameweeks.seriesPage.seriesPlace, { ...LCK, series: "m2" }))!;
+  expect(Object.fromEntries(place.teams.map((team, i) => [team, place.records[i]]))).toEqual({ BRO: [0, 2], T1: [1, 0] });
+  const read = (await t.query(api.gameweeks.seasonSchedule.seasonSchedule, LCK))!;
+  const [groups, knockout] = hubOf(read, [], Date.now(), "UTC").stages;
+  expect(knockout!.name).toBe("Playoffs");
+  expect(place.teams.map((team) => knockout!.records[team])).toEqual(place.records);
+  expect(place.teams.map((team) => groups!.records[team])).toEqual(place.records);
+  const standing = (code: string) => knockout!.groups[0]!.rows.find(({ team }) => team === code);
+  expect([standing("BRO"), standing("T1")].map((row) => [row?.won, row?.lost])).toEqual([[0, 0], [0, 0]]);
+});
+
 test("a series stored part-way that the league page has over is in both records on both pages, and under Results at the page's score", async () => {
   const { t, season } = await world();
   const startsAt = START + 5 * MS_PER_HOUR;

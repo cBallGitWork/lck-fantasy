@@ -3,6 +3,7 @@
 // Pick Team and Transfers show in it (docs/design/approved/between-splits/).
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { SPLIT_COUNT } from "../../shared/region";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { NO_SIGN_IN, SEASON_OVER } from "../parts";
 import { PATHS } from "../paths";
@@ -18,7 +19,7 @@ const OPENS = Date.UTC(2027, 6, 7, 7, 45);
 const NEXT = { split: 2, name: "Split 2", opensAt: OPENS, deadline: OPENS + 14 * MS_PER_DAY };
 const READ = { simNow: OPENS - 9 * MS_PER_DAY - 4 * MS_PER_HOUR, split: 1, name: "Split 1", gameweek: 11, next: NEXT as typeof NEXT | null, teams: [] };
 
-const server = vi.hoisted(() => ({ between: undefined as unknown, week: undefined as unknown, locked: undefined as unknown, market: undefined as unknown }));
+const server = vi.hoisted(() => ({ between: undefined as unknown, lastDays: undefined as unknown, week: undefined as unknown, locked: undefined as unknown, market: undefined as unknown }));
 const ROW = { entry: "me", rank: 1, move: 3, teamName: "Sam's Nine", manager: null, country: "GB", week: 40, total: 1187, mine: true, hasTier: true, chase: null };
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
@@ -27,6 +28,7 @@ vi.mock("convex/react", async (actual) => ({
     const name = getFunctionName(query);
     if (name.endsWith(":hasTeam")) return true;
     if (name.endsWith(":betweenSplits")) return server.between;
+    if (name.endsWith(":lastDays")) return server.lastDays;
     if (name.endsWith(":myWeek")) return (args as { locked?: boolean }).locked ? server.locked : server.week;
     if (name.endsWith(":frontDoor")) return server.market;
     if (name.endsWith(":teamRosters")) return [{ team: "KT", picks: ON_SALE }];
@@ -53,6 +55,7 @@ afterAll(() => vi.unstubAllEnvs());
 beforeEach(() => {
   stubStorage(keptStorage() as Storage);
   server.between = READ;
+  server.lastDays = null;
   server.week = undefined;
   server.locked = undefined;
   server.market = { picks: ON_SALE, teams: [] };
@@ -143,6 +146,35 @@ describe.each([PATHS.pickTeam, PATHS.transfers])("%s once every deadline stored 
     expect(await page()).not.toContain(SEASON_OVER.title);
     server.locked = null;
     expectInOrder(await page(), [SEASON_OVER.title, SEASON_OVER.line]);
+  });
+});
+
+// spec/09 (Craig, 30 Dec 2026, #1354): a manager who saved no team that split, in its last days.
+describe.each([PATHS.pickTeam, PATHS.transfers])("%s with no team in a split's last days", (path) => {
+  const page = () => htmlAt(path, { ...NO_SIGN_IN, signedIn: true });
+  const NO_TEAM = { between: null, week: null, locked: null, market: null };
+
+  test("with the next split's dates not out, shows the break's empty squad, nothing to tap, not the season's end", async () => {
+    Object.assign(server, NO_TEAM, { lastDays: { ...READ, next: null } });
+    const out = await page();
+    expect(out.match(/empty-slot--shut/g)).toHaveLength(9);
+    expect(out.slice(out.indexOf('class="empty-squad'), out.indexOf("<aside"))).not.toMatch(/<button|<a |tabindex/);
+    expect(out).not.toMatch(/rift-map|Save team|Review and confirm/);
+    expect(plain(out)).toContain("Split 1 is over");
+    expect(plain(out)).not.toContain(SEASON_OVER.title);
+  });
+
+  test("in the season's last split it is the season's end", async () => {
+    Object.assign(server, NO_TEAM, { lastDays: { ...READ, split: SPLIT_COUNT, next: null } });
+    expect(plain(await page())).toContain(SEASON_OVER.title);
+  });
+
+  test("with the next split's dates in, its first week is the page, as before its transfers open", async () => {
+    Object.assign(server, NO_TEAM, { week: { ...WEEK, startsAnew: true, transfers: { ...WEEK.transfers, opensAt: OPENS, opensSplit: true } } });
+    const out = await page();
+    expect(out).not.toMatch(/empty-slot--shut/);
+    expect(plain(out)).not.toMatch(new RegExp(`Split 1 is over|${SEASON_OVER.title}`));
+    expect(plain(out)).toContain("Transfers open");
   });
 });
 

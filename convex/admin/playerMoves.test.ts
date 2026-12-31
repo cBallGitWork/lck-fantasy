@@ -8,6 +8,7 @@ import { signedInAs } from "../test.setup";
 import type { SeasonFile } from "../world/season";
 import { LCK } from "../world/season.fixture";
 import { asAdmin } from "./access.setup";
+import { storeMarkets } from "../world/markets";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 
@@ -108,6 +109,7 @@ describe("a player moving team mid-split (TR-602)", () => {
         const { season: seasonId, team, role, handle, won } = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Zeus")!;
         if (rose) await ctx.db.insert("prices", { season: seasonId, fromGameweek: 2, team, role, handle, won: won + m(0.1), setBy: "move" });
         await ctx.db.insert("priceMoves", { season: seasonId, gameweek: 1, at: 1_000, moved: rose ? 1 : 0 });
+        await storeMarkets(ctx, seasonId);
         return { won, seasonId };
       });
       const changes = async () => {

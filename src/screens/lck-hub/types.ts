@@ -1,5 +1,6 @@
 // What the LCK hub is fed: the server's reads (server.ts), or fixtures.ts where there is no server.
 
+import type { SeriesRecord } from "../../../shared/record";
 import type { DeadlineAt, Score } from "../../parts";
 import type { PersonRole, SlotKey } from "../../rift";
 import type { HUB_TABS } from "./words";
@@ -59,6 +60,9 @@ export interface HubStage {
   /** When a stage yet to start does, from the competition's data, a date with no day: `10 Mar`. */
   starts?: string;
   groups: StandingsGroup[];
+  /** Each team's record, as Fixtures shows it: over the stage's whole split so far, where Standings is the stage's
+   *  alone (Craig, 30 Dec 2026), and as the Series page counts it. */
+  records: Partial<Record<string, SeriesRecord>>;
 }
 
 export interface RosterMember {

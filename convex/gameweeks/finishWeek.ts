@@ -6,34 +6,29 @@
 // What the points count is kept on the gameweek (`counted`), so a run with nothing new reads a few small rows and stores nothing.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import type { Doc, Id } from "../_generated/dataModel";
+import type { Doc } from "../_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, type ActionCtx, type QueryCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
-import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
+import { beingRead, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
 import { keepMoves } from "../following/weekMoves";
 import { keepGroups } from "../leagues/overallGroups";
-import { isLastSplit, keepFinishes, seasonEnded } from "../leagues/seasonFinishes";
+import { isLastSplit, keepFinishes } from "../leagues/seasonFinishes";
 import { keepTables } from "../leagues/tableStore";
 import { keepTierPicks } from "../leagues/tierPicksStore";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
 import { moveRun } from "../squads/priceMoveStore";
 import { requireSeasonById } from "../world/season";
-import { isFinalSeries } from "../world/series";
-import { teamCodesOf } from "../world/teams";
-import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
-import { zoneDate } from "../../shared/zone";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 import { pressArg } from "./entryGameweeks";
-import { listedInWeek, listingOf, unplayed } from "./listedSeries";
-import { deadlinePassed, endOf, gameweekIn, gameweekOf, gameweeksOf, stagesToLoad } from "./gameweek";
-import { everyPage, weekSeries } from "./pointsStore";
+import { deadlinePassed, endOf, gameweekOf, gameweeksOf } from "./gameweek";
+import { everyPage } from "./pointsStore";
 import { addTallies, figuresOf, keepFigures, weekTally, type TallyPage } from "./weekFigures";
+import { sameSeries, standing, WEEK_MS, type Counted, type Week } from "./weekStanding";
 
 const weekArgs = { season: v.id("seasons"), gameweek: v.number() };
-type Week = { season: Id<"seasons">; gameweek: number };
-type Counted = NonNullable<Doc<"gameweeks">["counted"]>;
 
 /** What a storing of a gameweek's points counts, and whether it is the last, its final one. */
 const storingArg = { counted: v.array(countedSeries), last: v.boolean() };
@@ -50,10 +45,6 @@ const REPLAYS_CHECK_MS = 10 * MS_PER_SECOND;
 const REPLAYS_QUIET_MS = 2 * MS_PER_MINUTE;
 /** How far the day's replays had got when a press last looked, and how many looks running found the same. */
 const waitedArg = v.optional(v.object({ readTo: v.string(), looks: v.number() }));
-
-/** How long after its deadline a gameweek should be over, an LCK week long: from then an admin is told
- *  what it waits for, and a week the league page never listed no longer waits for the page. */
-const WEEK_MS = DAYS_PER_WEEK * MS_PER_DAY;
 
 /** The live site's timer: every open gameweek's step, one after another, pinging the job's Healthchecks
  *  check. One that fails is an admin alert and holds up no other; the next run tries it again. */
@@ -180,7 +171,7 @@ export const tablesKept = internalMutation({
 export const startWeek = internalMutation({
   args: weekArgs,
   handler: async (ctx, week): Promise<Step | null> => {
-    const { row, next, at, counted, last, waiting, competition, season, movesLater, seasonOver } = await standing(ctx, week);
+    const { row, next, at, counted, last, empty, waiting, competition, season, movesLater, seasonOver } = await standing(ctx, week);
     if (!isOpen(row, at)) return row.tablesDue === true ? "tables" : null;
     if (row.state === "toCome") await ctx.db.patch(row._id, { state: "live" });
     const name = `${competition.name} ${season.year} gameweek ${row.number}`;
@@ -191,7 +182,7 @@ export const startWeek = internalMutation({
       return null;
     }
     const late = waiting.filter(({ startedAt, isReplaying }) => startedAt <= at && !isReplaying);
-    if (at >= row.deadline + WEEK_MS && (late.length > 0 || (waiting.length === 0 && !last))) {
+    if (at >= row.deadline + WEEK_MS && (late.length > 0 || (waiting.length === 0 && !last && !empty))) {
       const what = late.length > 0 ? `waits for ${late.map((one) => one.name).join(", ")}` : "has no series stored";
       const message = `${name} should be over but isn't final: it ${what}. Its auto-subs wait until then.`;
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
@@ -199,6 +190,11 @@ export const startWeek = internalMutation({
     if (!movesLater && !deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
     if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && ((next === null && !movesLater && isLastSplit(competition, season, row.split)) || seasonOver) };
     if ((await figuresOf(ctx, week)) === null) return "figures";
+    // A week with no series is no gameweek (spec/16): final with no points, so the tables and History pass over it.
+    if (empty) {
+      await ctx.db.patch(row._id, { state: "final", counted: [] });
+      return null;
+    }
     if (row.tablesDue === true) return "tables";
     return (await stillReplaying(ctx)) ? "replays" : null;
   },
@@ -265,36 +261,3 @@ export const keepingFailed = internalMutation({
     return null;
   },
 });
-
-/** Where a gameweek stands: the final series its points count, whether every series of it is final, and
- *  those it waits for, each with its start and as an alert names it: `T1 v GEN on 2027-01-20`. One the sim is
- *  still replaying isn't final until its last game has played. */
-async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
-  const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
-  const gameweeks = await gameweeksOf(ctx, seasonId);
-  const row = gameweekIn(gameweeks, seasonId, gameweek);
-  const next = gameweeks.find((one) => one.number === gameweek + 1) ?? null;
-  const codes = await teamCodesOf(ctx, competition.name);
-  const at = await now(ctx);
-  const replaying = await replayingSeries(ctx);
-  const { listings, inWeek: listed } = await listedInWeek(ctx, row, next, codes);
-  const series = (await weekSeries(ctx, row, next, codes)).map((one) => {
-    const isReplaying = replaying.has(one._id);
-    const teams = one.teams.map((team) => codes.get(team) ?? null);
-    const isFinal = !isReplaying && isFinalSeries({ ...one, listed: listingOf(listings, { ...one, teams }) }, season.settings.settled, at);
-    return { ...one, teams, isReplaying, isFinal };
-  });
-  const nameOf = ({ teams, startedAt }: { teams: readonly (string | null)[]; startedAt: number }) =>
-    `${teams.map((team) => team ?? "a team not known yet").join(" v ")} on ${new Date(zoneDate(startedAt, competition.timeZone)).toISOString().slice(0, 10)}`;
-  const waiting = [...series.filter((one) => !one.isFinal), ...unplayed(listed, series).map((one) => ({ ...one, isReplaying: false }))].map((one) => ({ startedAt: one.startedAt, isReplaying: one.isReplaying, name: nameOf(one) }));
-  // The sim holds its whole season's series, those still to come with them; the live site knows of one to come only from the league page.
-  const allKnown = isSim() || listed.length > 0 || at >= row.deadline + WEEK_MS;
-  const counted: Counted = series.filter((one) => one.isFinal).map(({ _id, version = 0 }) => ({ series: _id, version }));
-  return { season, competition, row, next, at, counted, last: allKnown && counted.length > 0 && waiting.length === 0, waiting, movesLater: stagesToLoad(season, gameweeks, row).length > 0, seasonOver: seasonEnded(competition, season, gameweeks) };
-}
-
-/** Whether two storings count the same series at the same versions, in any order. */
-function sameSeries(a: Counted, b: Counted): boolean {
-  const versions = new Map(b.map(({ series, version }) => [series, version]));
-  return a.length === b.length && a.every(({ series, version }) => versions.get(series) === version);
-}

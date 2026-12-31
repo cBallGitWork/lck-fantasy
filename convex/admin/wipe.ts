@@ -2,13 +2,16 @@
 // test managers go, a batch at a time, each batch booking the next; its competition, teams, prices and
 // gameweeks stay, as do real managers' accounts, so everyone starts fresh. On a sim site the season's
 // gameweeks, prices and alerts go too, with every game and, last, the clock, ready for the next load
-// (spec/15, Where). The Sim page's Wipe runs it on staging; on the live site it is run by hand, by name.
+// (spec/15, Where). The Sim page's Wipe runs it on staging; on the live site it is run by hand, by name,
+// and refused while a gameweek is live, as the five-minute job would store its points again (#1328).
+import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id, TableNames } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { clearFollowing } from "../following/page";
-import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
-import { forgetWeekPicks } from "../squads/storedWeek";
+import { isOpen } from "../gameweeks/finishWeek";
+import { gameweeksOf, latestPassed, openGameweek } from "../gameweeks/gameweek";
+import { forgetCarriedPicks, forgetWeekPicks } from "../squads/storedWeek";
 import { deleteLeague } from "../leagues/privateLeagues";
 import { membershipsOf } from "../leagues/rows";
 import { requireSeason, seasonArgs } from "../world/season";
@@ -24,16 +27,18 @@ const GAMES_A_BATCH = 15;
 /** Any other rows deleted per batch. */
 const ROWS_A_BATCH = 400;
 
-/** One batch of the first thing still there, then the next batch; `more` is false once all is gone. */
+/** One batch of the first thing still there, then the next batch; `more` is false once all is gone. The first
+ *  batch alone looks for a live week, so a deadline passing mid-wipe never leaves it half done. */
 export const wipeSeason = internalMutation({
-  args: seasonArgs,
-  handler: async (ctx, args): Promise<{ more: boolean }> => {
+  args: { ...seasonArgs, started: v.optional(v.boolean()) },
+  handler: async (ctx, { started, ...args }): Promise<{ more: boolean }> => {
     const { season } = await requireSeason(ctx, args.competition, args.year);
+    if (started !== true && !isSim()) await refuseLiveWeek(ctx, season._id);
     const steps = [...gameSteps(ctx, season._id), ...(isSim() ? simSteps(ctx, season._id) : [])];
     for (const step of steps) {
       if ((await step()) === 0) continue;
       await markPlaying(ctx, true);
-      await ctx.scheduler.runAfter(0, internal.admin.wipe.wipeSeason, args);
+      await ctx.scheduler.runAfter(0, internal.admin.wipe.wipeSeason, { ...args, started: true });
       return { more: true };
     }
     // The clock goes last: while it is there, the Sim page's keys wait for the wipe.
@@ -42,6 +47,13 @@ export const wipeSeason = internalMutation({
     return { more: false };
   },
 });
+
+/** Throws, naming the week, while one is past its deadline and not final: the five-minute job would store its points again. */
+async function refuseLiveWeek(ctx: MutationCtx, season: Id<"seasons">) {
+  const at = await now(ctx);
+  const live = (await gameweeksOf(ctx, season)).find((gameweek) => isOpen(gameweek, at));
+  if (live !== undefined) throw new Error(`Gameweek ${live.number} is live: wipe once it's final, or its points come back.`);
+}
 
 /** A batch of one kind of row deleted: how many, 0 once none is left. */
 type Step = () => Promise<number>;
@@ -81,6 +93,7 @@ const simSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   async () => clearRows(ctx, await ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("priceMoves").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("markets").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   // Else the next run's unplaced game, told once ever, would raise nothing.
   async () => clearRows(ctx, await ctx.db.query("alerts").withIndex("by_season_kind", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
 ];
@@ -122,11 +135,16 @@ async function clearLeagues(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
   return leagues.length;
 }
 
-/** An entry gone with everything it made, and its part of the open gameweek's All managers counts; a week whose deadline has passed keeps them. */
+/** An entry gone with everything it made, and its part of the open gameweek's All managers counts; a week whose deadline
+ *  has passed keeps them. With no week open, the last passed week carries them on without it (#1329). */
 export async function clearEntry(ctx: MutationCtx, entry: Id<"entries">) {
   const held = await ctx.db.get(entry);
-  const open = held && openGameweek(await gameweeksOf(ctx, held.season), await now(ctx));
+  const gameweeks = held ? await gameweeksOf(ctx, held.season) : [];
+  const at = await now(ctx);
+  const open = openGameweek(gameweeks, at);
+  const passed = latestPassed(gameweeks, at);
   if (open) await forgetWeekPicks(ctx, entry, open.number);
+  else if (passed) await forgetCarriedPicks(ctx, entry, passed.number);
   const memberships = await membershipsOf(ctx, entry);
   for (const membership of memberships) {
     const league = await ctx.db.get(membership.league);

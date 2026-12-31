@@ -6,10 +6,11 @@ import { query } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { requirePrice } from "../squads/budget";
 import type { Pick } from "../squads/squad";
-import { gameweeksOf, openGameweek, stagesToLoad } from "../gameweeks/gameweek";
+import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { shownPick } from "../gameweeks/seasonSchedule";
-import { isLastSplit } from "../leagues/seasonFinishes";
 import { findSeason, seasonArgs } from "../world/season";
+import { isInviteOnly } from "./invites";
+import { whyShut, type SignUpShut } from "./shut";
 import { signUpMarket } from "./store";
 
 /** One pick the list offers, at its price in won, under the name screens show, with an LEC player's nationality (`shownPick`). */
@@ -38,6 +39,8 @@ export const frontDoor = query({
       deadline: gameweek.deadline,
       /** When picking opens, while the next split's transfers are still shut: Pick your squad is shut till then. */
       opensAt: market.opensAt,
+      /** Sign-up is by invite only, as in a closed test: Save team turns away an account with no invite (convex/signIn/store.ts). */
+      inviteOnly: isInviteOnly(season),
       rules: { squad: market.squadSettings, budget: market.budget, autoFillGap: settings.autoFillGap },
       nameMax: settings.teamNameMaxLength,
       picks,
@@ -46,12 +49,8 @@ export const frontDoor = query({
   },
 });
 
-/** Why sign-up is shut while `frontDoor` reads null: `weeks` while the season has weeks still to store, a split or a
- *  stage of one, so it opens again for those, and `season` once its last split's are all stored and passed, or
- *  before it is stored (#1224). */
-export type SignUpShut = "weeks" | "season";
-
-/** Null while a deadline is still to come, so sign-up is open; else why it is shut. Public: a guest reads it. */
+/** Null while a deadline is still to come, so sign-up is open; else why it is shut, while `frontDoor` reads null
+ *  (`whyShut`). Public: a guest reads it. */
 export const signUpShut = query({
   args: seasonArgs,
   handler: async (ctx, args): Promise<SignUpShut | null> => {
@@ -59,10 +58,7 @@ export const signUpShut = query({
     if (found === null) return "season";
     const { season, competition } = found;
     const gameweeks = await gameweeksOf(ctx, season._id);
-    if (openGameweek(gameweeks, await now(ctx)) !== undefined) return null;
-    const last = gameweeks.at(-1);
-    const toCome = last === undefined || !isLastSplit(competition, season, last.split) || stagesToLoad(season, gameweeks, last).length > 0;
-    return toCome ? "weeks" : "season";
+    return openGameweek(gameweeks, await now(ctx)) === undefined ? whyShut(competition, season, gameweeks) : null;
   },
 });
 

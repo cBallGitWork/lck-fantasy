@@ -160,8 +160,10 @@ async function storeMoved(ctx: MutationCtx, gameweeks: readonly Doc<"gameweeks">
   }
 }
 
-/** Every start the league page has listed for the season. */
+/** Every start the league page has listed for the season, but for a series moved with a game played: it
+ *  counts in game 1's week wherever it resumes (`playedFrom`, #1270), so it neither holds another back
+ *  from the next week nor is any week's first start (#1265). */
 export async function seriesStarts(ctx: MutationCtx, season: Id<"seasons">): Promise<SeriesStart[]> {
   const rows = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season)).collect();
-  return rows.map(({ matchId, startsAt }) => ({ matchId, startsAt }));
+  return rows.filter(({ playedFrom }) => playedFrom === undefined).map(({ matchId, startsAt }) => ({ matchId, startsAt }));
 }

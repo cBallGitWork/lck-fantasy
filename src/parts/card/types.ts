@@ -19,7 +19,7 @@ export interface CardFacts {
   /** The id his card is reached by, which his birthday goes by. */
   id?: string;
   name: string;
-  /** None on the server, which holds no legal name. */
+  /** None for anyone his region's legal names file has no name for, and for a coach (shared/legalNames.ts). */
   legalName?: string;
   /** An LEC player's country, for his flag after his name (spec/16, Flags). */
   nationality?: string;

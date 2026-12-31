@@ -119,6 +119,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     15 Nov 2026).
   - The picture is `docs/design/approved/lck-hub/`.
   - Fixtures' ‹ stops at the current week; past weeks are on Results (Craig, 17 Nov 2026).
+  - A team's record on Fixtures covers the whole split, the playoffs included, as on its Series
+    page: "The whole split". Standings stay stage by stage (Craig, 30 Dec 2026).
   - A stage not yet started says when it starts, from the competition's data. Example: "Starts
     12 Mar" (Craig, 17 Nov 2026).
   - Every LCK team has an academy roster in the LCK CL, so Teams has no empty academy column
@@ -208,6 +210,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     were set; no next move, no filters, no explainer lines (Craig, 15 Nov 2026). The picture is
     `docs/design/approved/price-changes/`.
   - Before the first move: "No moves yet", and no Set line (Craig, 17 Nov 2026).
+  - Once the site opens to everyone, the closed test's moves don't show: until Spring's first move
+    it says No moves yet, and the arrows don't go back into Winter. Testers still see the moves
+    while the test is on, and a later split still opens on the last split's moves, as Split 2 on
+    Split 1's (Craig, 30 Dec 2026: "Yes", to Claude's pick).
   - In Rises and in Falls, the biggest move first, then the most owned (Craig, 17 Nov 2026).
   - Each week has its own address, as Points: `/price-changes/4` is Gameweek 4's prices, and
     bare `/price-changes` opens the latest (Craig, 17 Nov 2026).

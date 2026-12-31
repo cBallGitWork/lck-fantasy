@@ -94,8 +94,13 @@ export async function deletePrivateLeagueFor(ctx: MutationCtx, acting: Acting, l
   await deleteLeague(ctx, league);
 }
 
-/** A league gone, and every membership and removal with it; who may delete it is the caller's to check. */
+/** A league gone, and every membership and removal with it; the cheers that name it keep its last name (#1334). Who
+ *  may delete it is the caller's to check. */
 export async function deleteLeague(ctx: MutationCtx, league: Id<"leagues">) {
+  const held = await ctx.db.get(league);
+  const leagueName = held?.kind === "private" ? held.name : undefined;
+  const cheers = await ctx.db.query("cheers").withIndex("by_league", (q) => q.eq("league", league)).collect();
+  for (const row of cheers) await ctx.db.patch(row._id, { league: undefined, leagueName });
   for (const row of await membersOf(ctx, league)) await ctx.db.delete(row._id);
   await dropTables(ctx, league);
   const removals = await ctx.db.query("leagueRemovals").withIndex("by_league", (q) => q.eq("league", league)).collect();

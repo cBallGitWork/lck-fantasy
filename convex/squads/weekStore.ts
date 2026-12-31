@@ -15,7 +15,8 @@ import { deadlinePassed, openGameweek, splitStart, stagesToLoad } from "../gamew
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { settledGameweeksOf } from "../world/gameweekSettings";
-import { findSeason, marketAt, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
+import { findSeason, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
+import { marketAt } from "../world/markets";
 import { bankAfterTransfers, heldPrices, priceOf, priciestStarter, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, freesTransfers, isLimitless, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
@@ -357,7 +358,7 @@ export const myWeek = query({
 /** `entry`'s open week, or its locked last one, as `myWeek` returns it. */
 async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "account" | "at">, entry: Doc<"entries">, locked: boolean) {
   const at = await now(ctx);
-  const gameweeks = await settledGameweeksOf(ctx, season);
+  const gameweeks = await settledGameweeksOf(ctx, season, at);
   const open = openGameweek(gameweeks, at);
   const last = gameweeks.at(-1);
   const gameweek = open ?? (locked && last !== undefined && (last.state !== "final" || stagesToLoad(season, gameweeks, last).length > 0) ? last : undefined);

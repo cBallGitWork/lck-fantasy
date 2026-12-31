@@ -5,6 +5,7 @@ The real world, for every region: competitions, seasons, stages, teams, players,
 - `season.ts`: a competition's season from its `data/<region>/` file (its settings, splits, stages, gameweeks and prices), loaded again in place (a deadline the league has moved kept), and read back (`loadSeason`, `seasonOf`).
 - `seasonSettings.ts`: the validators for a season's settings and its stages'.
 - `gameweekSettings.ts`: the settings each gameweek runs under, kept apart from its row (#888), joined on as `runsUnder` (`settledGameweeksOf`, `withSettings`).
+- `markets.ts`: each gameweek's market, the picks on sale at their prices as one row, written with the price rows (`storeMarkets`) and read by `marketAt` (#1205). `storeAllMarkets`, run once on each deployment by name (`npx convex run world/markets:storeAllMarkets`), writes the markets of seasons stored before; until it has, a week with none is read from the price rows and logs an error.
 - `simSeason.ts`: the sim's season, the LCK's 2026 laid out as 2027's from `data/lck/2026/sim-plan.json` into `season-2026.json` (`loadSimSeason`, refused off the sim), and the rows it plays (`simRows`).
 - `simPrices.ts`: a sim split's first prices and line from the formula, on the split before and 2025 (spec/15, The replay).
 - `rosterPrices.ts`: a real season's first prices and line from the formula, on a rosters file and the two seasons before (spec/02, First prices); `scripts/first-prices.mjs` (`npm run prices:first`, or `-- lec` for the LEC) writes them into the region's season file.

@@ -14,6 +14,7 @@ import { LCK } from "../world/season.fixture";
 import { dropKeptSettings } from "./gameweek.setup";
 import { shownPick } from "./seasonSchedule";
 import { SQUAD_PRICE, world } from "./pointsStore.fixture";
+import { storeMarkets } from "../world/markets";
 
 const START = OE_GAME_1.startedAt;
 const schedule = api.gameweeks.seasonSchedule.seasonSchedule;
@@ -180,6 +181,7 @@ test("an academy player is marked, for Teams' academy column (spec/12, Teams)", 
   await t.run(async (ctx) => {
     const season = (await ctx.db.query("seasons").first())!;
     await ctx.db.insert("prices", { season: season._id, fromGameweek: 1, team: "BRO", role: "top", handle: "Academic", won: 5_000_000, academy: true });
+    await storeMarkets(ctx, season._id);
   });
   const bro = (await t.query(api.gameweeks.seasonSchedule.teamRosters, LCK)).find((one) => one.team === "BRO")!.picks;
   expect(bro).toContainEqual({ id: "Academic", teamId: "BRO", role: "top", won: 5_000_000, name: "Academic", academy: true });

@@ -14,6 +14,8 @@ export interface LandingProps {
   between: { over: string; next: NextSplit | null } | null;
   /** Once the server says sign-up is shut, why, in its key's place: nothing is left to pick for (#1224). Null while it is open or loading. */
   shut: string | null;
+  /** While sign-up is by invite only and this visitor holds no invite, so picking would end in a refusal (spec/09, #1352). */
+  inviteOnly: boolean;
   onLogIn: () => void;
 }
 
@@ -33,8 +35,9 @@ function When({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** What Flol is and the one key, or, between the splits, when picking opens (What binds 2; Between the splits 1), or, with nothing to pick for, that sign-up is shut. */
-function Pitch({ between, shut }: Pick<LandingProps, "between" | "shut">) {
+/** What Flol is and the one key, or, between the splits, when picking opens (What binds 2; Between the splits 1), or, with nothing to pick for, that sign-up is shut,
+ *  or, by invite only with none held, when it opens. */
+function Pitch({ between, shut, inviteOnly }: Pick<LandingProps, "between" | "shut" | "inviteOnly">) {
   return (
     <section className="landing__pitch">
       <h1 className="landing__title">{runYourOwn(REGION.name)}</h1>
@@ -57,6 +60,11 @@ function Pitch({ between, shut }: Pick<LandingProps, "between" | "shut">) {
           <Brush />
           <b className="landing__over">{WORDS.shut}</b>
           <p className="landing__start">{shut}</p>
+        </div>
+      ) : inviteOnly ? (
+        <div className="landing__opens">
+          <Brush />
+          <b className="landing__over">{WORDS.inviteOnly}</b>
         </div>
       ) : (
         <>
@@ -217,8 +225,8 @@ function Friends() {
   );
 }
 
-/** The foot strip: the next deadline and the key again; between the splits the next one's first deadline, and nothing with no dates (What binds 7; Between the splits 3 and 4), nor with sign-up shut. */
-function FootStrip({ deadline, between, shut }: Pick<LandingProps, "deadline" | "between" | "shut">) {
+/** The foot strip: the next deadline and the key again; between the splits the next one's first deadline, and nothing with no dates (What binds 7; Between the splits 3 and 4), nor with sign-up shut or by invite only. */
+function FootStrip({ deadline, between, shut, inviteOnly }: Pick<LandingProps, "deadline" | "between" | "shut" | "inviteOnly">) {
   if (between) {
     return (
       between.next && (
@@ -230,7 +238,7 @@ function FootStrip({ deadline, between, shut }: Pick<LandingProps, "deadline" | 
       )
     );
   }
-  if (shut) return null;
+  if (shut || inviteOnly) return null;
   return (
     <section className="landing__foot">
       <Brush />
@@ -250,11 +258,11 @@ function FootStrip({ deadline, between, shut }: Pick<LandingProps, "deadline" | 
 }
 
 /** The landing page (docs/design/approved/landing/): what Flol is, how it works in four steps, and one key to the front door. */
-export function Landing({ deadline, between, shut, onLogIn }: LandingProps) {
+export function Landing({ deadline, between, shut, inviteOnly, onLogIn }: LandingProps) {
   return (
     <PageFrame screen="landing" account={null} onLogIn={onLogIn} flush>
       <div className="landing__hero">
-        <Pitch between={between} shut={shut} />
+        <Pitch between={between} shut={shut} inviteOnly={inviteOnly} />
         <div className="landing__rift">
           <WeekRift starters={EXAMPLE.week} label={WORDS.exampleWeek} />
         </div>
@@ -269,7 +277,7 @@ export function Landing({ deadline, between, shut, onLogIn }: LandingProps) {
       <p className="landing__rules">
         <ArrowLink go={rulesGo}>{WORDS.fullRules}</ArrowLink>
       </p>
-      <FootStrip deadline={deadline} between={between} shut={shut} />
+      <FootStrip deadline={deadline} between={between} shut={shut} inviteOnly={inviteOnly} />
     </PageFrame>
   );
 }

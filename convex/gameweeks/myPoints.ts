@@ -13,7 +13,8 @@ import { allPicks, coachKey, onRoster, pickKey, type PlayerRole, type Squad } fr
 import { requireWiped } from "../squads/storedWeek";
 import { resultOnceOver, type StoredPickSeries } from "../stats/storedSeries";
 import { settledGameweeksOf, withSettings } from "../world/gameweekSettings";
-import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
+import { findSeason, pickName, seasonArgs } from "../world/season";
+import { marketAt } from "../world/markets";
 import { hasResult, isFinalSeries } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, gameweeksOf, latestPassed } from "./gameweek";
@@ -142,7 +143,7 @@ const MISSED = { squad: { starters: [], bench: [] }, armband: { captain: "" }, b
  *  deadline has passed; null for any other, one still to come included, so nobody's team shows before its deadline. */
 export async function entryPoints(ctx: QueryCtx, { season, competition }: { season: Doc<"seasons">; competition: Doc<"competitions"> }, entry: Doc<"entries">, gameweek: number | undefined): Promise<{ weeks: { first: number; latest: number } | null; week: MyWeek | null }> {
   const at = await now(ctx);
-  const gameweeks = await settledGameweeksOf(ctx, season);
+  const gameweeks = await settledGameweeksOf(ctx, season, at);
   const passed = gameweeks.filter((one) => one.number >= entry.firstGameweek && deadlinePassed(one.deadline, at));
   const latest = passed.at(-1);
   if (latest === undefined) return { weeks: null, week: null };

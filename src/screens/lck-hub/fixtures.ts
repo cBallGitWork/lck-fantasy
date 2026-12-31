@@ -63,9 +63,10 @@ export const LCK_HUB: LckHubData = {
       thisWeek: 0,
       openResults: 0,
       groups: WEEK3_STANDINGS.map((g) => ({ ...g, rows: g.rows.map(row) })),
+      records: Object.fromEntries(WEEK3_STANDINGS.flatMap((g) => g.rows.map(({ team, won, lost }) => [team, [won, lost]]))),
     },
-    { name: "Play-In", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "10 Mar", groups: [] },
-    { name: "Playoffs", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "24 Mar", groups: [] },
+    { name: "Play-In", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "10 Mar", groups: [], records: {} },
+    { name: "Playoffs", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "24 Mar", groups: [], records: {} },
   ],
   teams: [
     {

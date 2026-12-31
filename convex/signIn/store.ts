@@ -11,7 +11,8 @@ import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { withSettings } from "../world/gameweekSettings";
-import { findSeason, marketAt, requireSeason, requireSeasonById, seasonArgs } from "../world/season";
+import { findSeason, requireSeason, requireSeasonById, seasonArgs } from "../world/season";
+import { marketAt } from "../world/markets";
 import { joinAutoLeagues } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
 import { buyPricesAt, squadCost, type Prices } from "../squads/budget";
@@ -19,17 +20,20 @@ import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad, type S
 import { transferWeek, writeWeek } from "../squads/storedWeek";
 import { transfersOpen } from "../squads/transfers";
 import { weekBudget, weekRules } from "../squads/weekRules";
-import { admit, type InviteRefusal } from "./invites";
+import { admit, isInviteOnly, type InviteRefusal } from "./invites";
+import { SHUT_RULE, whyShut } from "./shut";
 import { firstCaptain, signUpProblems, type SignUpProblem } from "./signUp";
 import { countWrite } from "./writeLimits";
 
-/** Why a Save was refused, for the sheet to say: nobody signed in, a sign-up rule, every deadline
- *  gone, an account that already has a team this season, a closed test it has no invite to, or, on
+/** Why a Save was refused, for the sheet to say: nobody signed in, a sign-up rule, every stored deadline
+ *  gone with the season over or with weeks still to add (`whyShut`), an account that already has a team this season, a closed test it has no invite to, or, on
  *  the short sheet, an account that has never signed up. */
 export type SaveRefusal =
   | { rule: "signedOut" }
   | { rule: "signUp"; problems: SignUpProblem[] }
   | { rule: "seasonOver" }
+  /** Every stored deadline has passed, but a split or a stage's weeks are still to add (#1333). */
+  | { rule: "weeksToCome" }
   | { rule: "hasTeam" }
   | { rule: "noManager" }
   /** The gameweek joined opens a later split, whose transfers are shut until `opensAt` (spec/03, Between the splits). */
@@ -81,19 +85,19 @@ export const saveSecondTeam = mutation({
 });
 
 /** The season a Save joins, what it buys at and when: refused when the account already has a team
- *  in it, a closed test turns it away, every deadline has passed, the next split's transfers aren't open, or the account's new-team limit is
+ *  in it, a closed test turns it away, every stored deadline has passed, the next split's transfers aren't open, or the account's new-team limit is
  *  reached (#617). */
 async function openSeason(ctx: MutationCtx, account: string, manager: Doc<"managers"> | null, args: { competition: string; year: number; invite?: string }) {
   const at = await now(ctx);
-  const { season } = await requireSeason(ctx, args.competition, args.year);
+  const { season, competition } = await requireSeason(ctx, args.competition, args.year);
   await countWrite(ctx, account, "newTeams", season.settings.writeLimits, at);
   if ((await entryIn(ctx, manager, season._id)) !== null) throw refuseSave({ rule: "hasTeam" });
-  if (season.settings.signUpOpen === false) {
+  if (isInviteOnly(season)) {
     const turnedAway = await admit(ctx, account, args.invite, at);
     if (turnedAway !== null) throw refuseSave(turnedAway);
   }
   const open = await signUpMarket(ctx, args.competition, season, at);
-  if (open === null) throw refuseSave({ rule: "seasonOver" });
+  if (open === null) throw refuseSave({ rule: SHUT_RULE[whyShut(competition, season, await gameweeksOf(ctx, season._id))] });
   if (open.opensAt !== null) throw refuseSave({ rule: "transfersLocked", opensAt: open.opensAt });
   return { season, open, at };
 }

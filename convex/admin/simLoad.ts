@@ -62,17 +62,21 @@ export function seasonLoadSteps(data: SeasonFile): { about: string[]; steps: Loa
     throw new Error(`The ${name}'s ${year} season file isn't a real season to load: ${why.join(", and ")}.`);
   }
   const codes = [...new Set(prices.flatMap(({ picks }) => picks.map((pick) => pick.team)))].sort();
-  const closed = !settings.signUpOpen;
+  // Sign-up shut isn't enough: the week open now must be in a split marked a closed test, which the server checks (#1327).
+  const closed = !settings.signUpOpen && data.splits.some((split) => split.closedTest === true);
+  const testManagers = settings.signUpOpen ? "no test managers: its sign-up is open to everyone" : "no test managers: none of its splits is a closed test";
   return {
     about: [
       `the ${name}'s ${year} season: ${gameweeks.length} gameweeks, the first deadline ${gameweeks[0]!.deadline}`,
       `its ${codes.length} teams: ${codes.join(", ")}`,
-      closed ? `its closed test's test managers (the ${CLOSED_TEST_PLAN} plan)` : "no test managers: its sign-up is open to everyone",
+      closed ? `its closed test's test managers (the ${CLOSED_TEST_PLAN} plan), if the week open now is in the closed test` : testManagers,
     ],
     steps: [
       { label: "season", fn: internal.world.season.loadSeason, args: { data } },
       { label: "teams", fn: internal.world.teams.loadTeams, args: { competition: name, codes } },
-      ...(closed ? [{ label: "test managers, signing up in batches", fn: internal.admin.testManagerStore.addTestManagers, args: { year, plan: CLOSED_TEST_PLAN, only: name } }] : []),
+      ...(closed
+        ? [{ label: "test managers, signing up in batches", fn: internal.admin.testManagerStore.addTestManagers, args: { year, plan: CLOSED_TEST_PLAN, only: name, closedTestOnly: true } }]
+        : []),
     ],
   };
 }

@@ -48,18 +48,36 @@ export const group = v.object({ competitions: v.array(v.string()), managers: v.n
 /** Signs up a run's test managers from number `from`, `BATCH` at a time, each batch scheduling the
  *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json
  *  (`sim`, `january`), or `groups` given instead. With `only`, just that competition's half of it: the LEC
- *  opening alone, the LCK's joining on a later run (spec/10, The road to launch). */
+ *  opening alone, the LCK's joining on a later run (spec/10, The road to launch). With `closedTestOnly`, as a real
+ *  season's load runs it, a competition whose open week's split isn't marked a closed test is left out and the
+ *  answer's `note` says so: test managers never play the public game, whatever its sign-up says (spec/15, Where; #1327). */
 export const addTestManagers = internalMutation({
-  args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), only: v.optional(v.string()), from: v.optional(v.number()) },
-  handler: async (ctx, { year, plan, groups: given, only, from = 0 }) => {
+  args: {
+    year: v.number(),
+    plan: v.optional(v.string()),
+    groups: v.optional(v.array(group)),
+    only: v.optional(v.string()),
+    closedTestOnly: v.optional(v.boolean()),
+    from: v.optional(v.number()),
+  },
+  handler: async (ctx, { year, plan, groups: given, only, closedTestOnly, from = 0 }) => {
     const groups = groupsOf(plan, given);
     const total = testManagerCount(groups);
     if (only !== undefined && !groups.some((one) => one.competitions.includes(only))) throw new Error(`None of the run's test managers play the ${only}.`);
-    const plays = (competition: string) => only === undefined || competition === only;
-    const to = Math.min(from + BATCH, total);
     const at = await now(ctx);
     const seasons = new Map<string, SeasonForTestManagers>();
-    const played = [...new Set(groups.flatMap((one) => one.competitions))].filter(plays);
+    const named = [...new Set(groups.flatMap((one) => one.competitions))].filter((competition) => only === undefined || competition === only);
+    const publicGames: string[] = [];
+    for (const competition of closedTestOnly ? named : []) {
+      const season = await seasonForTestManagers(ctx, competition, year, at);
+      seasons.set(competition, season);
+      if (!inClosedTest(season)) publicGames.push(competition);
+    }
+    const note = publicGames.length > 0 ? `no test managers in the ${publicGames.join(" or ")}: the week open now isn't in a closed test` : undefined;
+    const played = named.filter((competition) => !publicGames.includes(competition));
+    if (played.length === 0) return { added: 0, upTo: 0, of: 0, note };
+    const plays = (competition: string) => played.includes(competition);
+    const to = Math.min(from + BATCH, total);
     const twins = new Map(played.map((competition) => [competition, twinSources(testManagerLeaguesOf(groups, competition))]));
     let added = 0;
     for (let n = from; n < to; n++) {
@@ -90,12 +108,16 @@ export const addTestManagers = internalMutation({
     }
     // The sim's keys wait for the leagues too, made once the last test manager is in.
     await markPlaying(ctx, true);
-    if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, only, from: to });
+    if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, only, closedTestOnly, from: to });
     else await ctx.scheduler.runAfter(0, internal.admin.testManagerLeagueStore.makeTestManagerLeagues, { year, plan, groups: given, competitions: played });
     const signedUp = (count: number) => Array.from({ length: count }, (_, n) => n).filter((n) => competitionsOf(n, groups).some(plays)).length;
-    return { added, upTo: signedUp(to), of: signedUp(total) };
+    return { added, upTo: signedUp(to), of: signedUp(total), note };
   },
 });
+
+/** Whether the week a season's test managers would sign up for is in a split marked a closed test. */
+const inClosedTest = ({ season, market }: SeasonForTestManagers): boolean =>
+  season.splits.some((split) => split.number === market.gameweek.split && split.closedTest === true);
 
 /** How many test managers the sim's plan signs up. */
 export const simManagers = (): number => testManagerCount(planOf("sim"));

@@ -66,6 +66,18 @@ describe("a series put back to the days before the next week's deadline", () => 
       await list(t, t1Gen(MONDAY), ...week4);
       expect(await deadlineOf(t, 4)).toBe(DEADLINE);
     });
+
+    test("it resumes on the Tuesday as HLE v KT is put back to Monday in one read: HLE v KT still opens week 4 (#1265)", async () => {
+      vi.setSystemTime(FRIDAY - MS_PER_DAY);
+      const t = await unlisted();
+      const hle = (startsAt: number) => ({ ...series("b", startsAt), teams: ["HLE", "KT"] });
+      await list(t, t1Gen(FRIDAY), hle(FRIDAY + LATER), ...week4);
+      await list(t, t1Gen(FRIDAY, [1, 0]), hle(FRIDAY + LATER), ...week4);
+      await list(t, t1Gen(MONDAY + MS_PER_DAY, [1, 0]), hle(MONDAY), ...week4);
+      expect(await deadlineOf(t, 4)).toBe(MONDAY - BEFORE);
+      const [t1In, kt] = [await seriesOfTeam(t, "T1"), await seriesOfTeam(t, "KT")];
+      expect([t1In.get(3), t1In.get(4), kt.get(3), kt.get(4)]).toEqual([1, 0, 0, 1]);
+    });
   });
 
   test("one put back over a week, from week 2's Sunday to Monday 18 January, opens week 4, not week 3 (#1209)", async () => {

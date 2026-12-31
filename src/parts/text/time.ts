@@ -34,8 +34,14 @@ export function momentIn(instant: string | number, zone: string, { time = true, 
   return [withDay && day, time && clock].filter(Boolean).join(" ");
 }
 
-/** A day in a row of players, too narrow for its month: `Wed 20 Jan` is `Wed 20`. */
-export const dayInRow = (day: string) => day.split(" ").slice(0, 2).join(" ");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A day in a row of players, for space: `Wed 20 Jan` is `20/01` (Craig, 31 Dec 2026). Words that aren't one day stay as they are. */
+export function dayInRow(day: string): string {
+  const [, date, month] = /^[A-Z][a-z]{2} (\d{1,2}) ([A-Z][a-z]{2})[a-z]*$/.exec(day) ?? [];
+  if (!date || !month || !MONTHS.includes(month)) return day;
+  return [Number(date), MONTHS.indexOf(month) + 1].map((n) => String(n).padStart(2, "0")).join("/");
+}
 
 /** An instant as the Time part shows it: in the manager's zone with its day (`Wed 30 Dec 7:45am`). */
 export function timeIn(instant: string, zone: string): { local: string } {

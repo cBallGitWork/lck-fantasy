@@ -592,6 +592,10 @@
     font-weight: var(--w-regular);
     line-height: var(--lh-snug);
   }
+  /* Points' two series carry their results too, so they are a step smaller to keep to one line. */
+  .starter-slot--short.starter-slot--totalled .starter-slot__series > li {
+    font-size: var(--size-small);
+  }
   .starter-slot--short .starter-slot__series > :is(li, li + li)::before {
     content: "·";
     box-sizing: border-box;
@@ -606,7 +610,7 @@
   .starter-slot--short .starter-slot__series .starter-slot__opponent {
     font-weight: var(--w-heavy);
   }
-  .starter-slot__series .starter-slot__end {
+  .starter-slot--short .starter-slot__series > li > .starter-slot__end {
     font-weight: var(--w-semi);
   }
   .starter-slot--short .starter-slot__day {
@@ -884,6 +888,11 @@
   }
   .starter-slot--brief:not(.starter-slot--acts) .starter-slot__figures {
     grid-row: 2;
+  }
+  /* Beside the row's key his series run on under his price, as far as his season points. */
+  .starter-slot--brief.starter-slot--acts:not(.starter-slot--ahead) .starter-slot__series {
+    grid-column: 3 / 5;
+    padding-right: calc(var(--m-target-phone) * 2 + var(--s-2));
   }
   .starter-slot__corner {
     display: flex;

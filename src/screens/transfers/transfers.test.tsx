@@ -67,15 +67,15 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   test("the seven starters by slot, then the bench's two in order; under the columns' heads, in the player list's order: each its role, team and name, the week's series by day, price, season points, and ×", () => {
     expectInOrder(out, [
       "Week 4PricePoints",
-      "TopHLE ZeusWed 20 v DK · Sat 23 v NS₩14.0m44 pts",
+      "TopHLE Zeus20/01 v DK · 23/01 v NS₩14.0m44 pts",
       "JungleGEN Canyon",
       "MidT1 Faker",
       "BotGEN Ruler",
       "SupportHLE Delight",
-      "Flex · TopNS KingenBuying for SiwooThu 21 v DNS · Sat 23 v HLE₩6.5m24 pts",
+      "Flex · TopNS KingenBuying for Siwoo21/01 v DNS · 23/01 v HLE₩6.5m24 pts",
       "CoachT1 kkOma",
       "Bench",
-      "1 · MidKT BddWed 20 v T1 · Fri 22 v DK₩5.0m22 pts",
+      "1 · MidKT Bdd20/01 v T1 · 22/01 v DK₩5.0m22 pts",
       "2 · JungleKT Cuzz",
       "Players",
     ]);
@@ -92,7 +92,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, owned, both opponents and +; no form (Craig, 27 Dec 2026)", () => {
-    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerWeek 4PricePointsOwned", "Top", "KT PerfecT ₩7.0m 27 pts 3% owned Wed 20 v T1 · Fri 22 v DK", "Jungle", "Mid", "GEN Chovy"]);
+    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerWeek 4PricePointsOwned", "Top", "KT PerfecT ₩7.0m 27 pts 3% owned 20/01 v T1 · 22/01 v DK", "Jungle", "Mid", "GEN Chovy"]);
     expect(page).toContain('placeholder="Search a player"');
   });
 
@@ -139,7 +139,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
     expect(page.match(/squad-table__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a player"');
     expect(page).toContain('aria-label="Put back Siwoo"');
-    expectInOrder(out, ["Replacing", "DK SiwooNot starting Wed 20 Jan₩11.5m27 pts 12% owned", "Put back", "All roles"]);
+    expectInOrder(out, ["Replacing", "DK SiwooNot starting 20/01₩11.5m27 pts 12% owned", "Put back", "All roles"]);
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Top</);
     expect(page).not.toContain('aria-label="Buy Chovy"');
   });

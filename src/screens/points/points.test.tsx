@@ -28,16 +28,16 @@ test("the page holds its one-row head, the nine a row each with the live game on
     "Live",
     "T1 v DK, game 2",
     "Watch ›",
-    "TopHLE ZeusWed 13 v T1 L 1–2 · Sat 16 v GEN L 1–214",
-    "JungleGEN CanyonWed 13 v KT W 2–0 · Sat 16 v HLE W 2–114",
-    "MidT1 FakerCWed 13 v HLE W 2–1 · Sat 16 v DK 1–0Live17 × 1.525",
-    "BotGEN RulerWed 13 v KT W 2–0 · Sat 16 v HLE W 2–114",
-    "SupportHLE DelightWed 13 v T1 L 1–2 · Sat 16 v GEN L 1–29",
-    "Flex · TopDK SiwooThu 14 v NS W 2–0 · Sat 16 v T1 0–1Live8",
-    "CoachT1 kkOmaWed 13 v HLE W 2–1 · Sat 16 v DK 1–0Live10",
+    "TopHLE Zeus13/01 v T1 L 1–2 · 16/01 v GEN L 1–214",
+    "JungleGEN Canyon13/01 v KT W 2–0 · 16/01 v HLE W 2–114",
+    "MidT1 FakerC13/01 v HLE W 2–1 · 16/01 v DK 1–0Live17 × 1.525",
+    "BotGEN Ruler13/01 v KT W 2–0 · 16/01 v HLE W 2–114",
+    "SupportHLE Delight13/01 v T1 L 1–2 · 16/01 v GEN L 1–29",
+    "Flex · TopDK Siwoo14/01 v NS W 2–0 · 16/01 v T1 0–1Live8",
+    "CoachT1 kkOma13/01 v HLE W 2–1 · 16/01 v DK 1–0Live10",
     "Bench",
     "1 · MidKT BddDidn't play—",
-    "2 · JungleKT CuzzWed 13 v GEN L 0–2 · Fri 15 v BFX W 2–19",
+    "2 · JungleKT Cuzz13/01 v GEN L 0–2 · 15/01 v BFX W 2–19",
     "Week 3 seriesWed 13 JanT12–1HLE",
     "Sat 16 JanGEN2–1 Not finalHLE",
     "T11–0 LiveDK",
@@ -136,8 +136,8 @@ test("a row has every series of his week: how each ended, a live one's score so 
   const coming: PointsSeries = { id: "w3-sun-9", day: "Sun 17 Jan", opponent: "GEN", state: "next", local: "8:00am" };
   const data = { ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p) => (p === zeus ? { ...zeus, series: [...zeus.series, coming] } : p)) };
   const out = text(<PointsPage view="slots" data={data} />);
-  expectInOrder(out, ["TopHLE ZeusWed 13 v T1 L 1–2 · Sat 16 v GEN L 1–2 · Sun 17 v GEN 8:00am14", "JungleGEN Canyon"]);
-  expect(out).toContain("Sat 16 v DK 1–0Live17 × 1.525Bot");
+  expectInOrder(out, ["TopHLE Zeus13/01 v T1 L 1–2 · 16/01 v GEN L 1–2 · 17/01 v GEN 8:00am14", "JungleGEN Canyon"]);
+  expect(out).toContain("16/01 v DK 1–0Live17 × 1.525Bot");
   // His week gives the series to come its time and a dash, never a result it doesn't have, and no games.
   expectInOrder(text(<PointsPage view="slots" data={data} open="Zeus" />).split("Full card ›")[1]!, ["Sun 17 Janv GEN ›8:00am—", "Leagues"]);
 });

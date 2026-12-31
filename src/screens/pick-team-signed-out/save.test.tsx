@@ -15,7 +15,7 @@ import { listed } from "../../rift";
 import { factsOf } from "./PlayerList";
 import { newTeamRefusedLine, refusedLine, savedOrRefused } from "./save";
 import { firstSignUpStep, teamOption } from "./SignUp";
-import { CHECK_SQUAD, DISCORD_UNFINISHED, NEW_TEAM_REFUSED, stepOf } from "./words";
+import { CHECK_SQUAD, NEW_TEAM_REFUSED, stepOf, UNFINISHED } from "./words";
 
 const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
 
@@ -49,25 +49,24 @@ describe("a kept squad that can't be a squad", () => {
 
 // spec/09, Signing in again: "A Discord account with no verified email can't sign up: it is told to verify its email on
 // Discord or use Google" (Craig, 8 Dec 2026).
-describe("back from Discord with no sign-in", () => {
+describe("back from a provider with no sign-in", () => {
   const back = (unfinished: string | null, squad = EMPTY_SQUAD) => {
     const signIn = { ...NO_SIGN_IN, unfinished };
     return text(<SignInProvider value={signIn}><FrontDoor {...props} signIn={signIn} players={PLAYERS} rules={RULES} initialSquad={squad} /></SignInProvider>);
   };
 
   test("the Log in sheet opens by itself and says what to do", () => {
-    expectInOrder(back("discord"), ["Log in", DISCORD_UNFINISHED, "Continue with Google"]);
+    expectInOrder(back("discord"), ["Log in", UNFINISHED.discord!, "Continue with Google"]);
+    expectInOrder(back("google"), ["Log in", UNFINISHED.google!, "Continue with Google"]);
   });
 
   test("with a whole squad picked, it is Save team's sheet that says so", () => {
-    expectInOrder(back("discord", autoFilled(PART_SQUAD, PLAYERS, RULES, () => 0.5)), ["Save your team", DISCORD_UNFINISHED, "Continue with Google"]);
+    expectInOrder(back("discord", autoFilled(PART_SQUAD, PLAYERS, RULES, () => 0.5)), ["Save your team", UNFINISHED.discord!, "Continue with Google"]);
   });
 
-  test("nothing opens after Google, or on an ordinary visit", () => {
-    for (const unfinished of ["google", null]) {
-      expect(back(unfinished)).not.toContain(DISCORD_UNFINISHED);
-      expect(back(unfinished)).not.toContain("Continue with Google");
-    }
+  test("nothing opens on an ordinary visit", () => {
+    expect(back(null)).not.toContain("Not logged in");
+    expect(back(null)).not.toContain("Continue with Google");
   });
 });
 

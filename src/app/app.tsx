@@ -6,7 +6,7 @@ import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { AT_CHOOSER, REGION_KEY, REGION_SEASON, SITE_REGIONS } from "../../shared/region";
 import { SAMPLE_MANAGER } from "../fixtures/sampleManager";
-import { BirthdayClock, browserStorage, keepTried, NO_SIGN_IN, rememberView, signedInBack, SignInProvider, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
+import { BirthdayClock, browserStorage, keepTried, NO_SIGN_IN, rememberView, signedInBack, SignInProvider, stayOnceClosed, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
 import { forgetKept } from "../screens/pick-team-signed-out/guestSquad";
 import { useClock } from "../server/useClock";
 import { needsNewTeam } from "../server/week";
@@ -31,7 +31,7 @@ const here = () => window.location.pathname + window.location.search;
 /** Convex Auth's sign-in, handed to the screens (`useSignIn`): the providers open, and whether this
  *  browser is signed in, which it stays until Sign out (spec/09, Signing in again). */
 function ConvexSignIn({ children }: { children: ReactNode }) {
-  const open = useQuery(api.signIn.providers.signInOpen) ?? [];
+  const open = useQuery(api.signIn.providers.signInOpen);
   const { isAuthenticated, isLoading } = useConvexAuth();
   // Kept read across pages, so coming back to Home or Points doesn't load again, its top bar a visitor's meanwhile.
   const hasTeam = useQuery(api.signIn.store.hasTeam, isAuthenticated ? REGION_SEASON : "skip");
@@ -50,9 +50,11 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   const [unfinished, setUnfinished] = useState(() => (typeof window === "undefined" ? null : unfinishedSignIn(tabStorage(), window.location.search)));
   const [backFromSignIn] = useState(() => typeof window !== "undefined" && signedInBack(window.location.search));
   const [droppingKept, setDroppingKept] = useState(backFromSignIn);
-  const signIn = async (provider: string) => {
+  const signIn = async (provider: string, closed?: AbortSignal) => {
     keepTried(tabStorage(), provider);
     await actions.signIn(provider, { redirectTo: here() });
+    // Convex Auth has just sent the browser on its way, so calling it off means stopping the page load.
+    stayOnceClosed(closed, tabStorage(), () => window.stop());
   };
   const signedOut = !isLoading && !isAuthenticated;
   return (

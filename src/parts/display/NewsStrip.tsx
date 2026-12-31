@@ -1,4 +1,5 @@
 import { cx } from "../util/cx";
+import { dayInRow } from "../text/time";
 import "./NewsStrip.css";
 import { WarningTriangle } from "./WarningTriangle";
 
@@ -17,7 +18,7 @@ export function NewsStrip({ news, className }: { news: PlayerNews; className?: s
   return (
     <span className={cx("news-strip", className)}>
       <WarningTriangle />
-      <span>{news.flag}</span> <span className="news-strip__note">{news.note}</span>
+      <span>{news.flag}</span> <span className="news-strip__note">{dayInRow(news.note)}</span>
     </span>
   );
 }

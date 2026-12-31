@@ -1,31 +1,36 @@
 // The two sign-up sheets over the front door on Save team (spec/09, Signing up; the Settings
 // picture's sign-up sheets, docs/design/approved/settings/).
+import { useEffect, useRef, useState } from "react";
 import { teamName } from "../../fixtures/competition";
 import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time, useSignIn, type SignIn } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName, isBlankName, nameLength } from "../../../shared/names";
-import { continueWith, DISCORD_UNFINISHED, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, WORDS, yourRegionTeam } from "./words";
+import { continueWith, opening, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, UNFINISHED, WORDS, yourRegionTeam } from "./words";
 
 const PROVIDERS = ["Google", "Discord"] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 /** Continue with a provider (Craig, 2 Dec 2026): off to sign in when its keys are set, the page coming
  *  back to the kept squad; until then, the line saying sign-in isn't open yet, and the squad stays kept.
- *  The line to show, or null when the browser is off to sign in. */
-export async function continueSignIn(provider: Provider, { open, signIn }: SignIn): Promise<string | null> {
+ *  Pressed before the open providers are read, it tries. The line to show; null when the browser is off to sign in,
+ *  or its sheet has `closed`. */
+export async function continueSignIn(provider: Provider, { open, signIn }: SignIn, closed: AbortSignal): Promise<string | null> {
   const id = provider.toLowerCase();
-  if (!open.includes(id)) return SIGN_IN_NOT_OPEN;
+  if (open && !open.includes(id)) return SIGN_IN_NOT_OPEN;
   try {
-    await signIn(id);
+    await signIn(id, closed);
     return null;
   } catch (error) {
     console.error(`Sign-in with ${provider} failed:`, error);
-    return SIGN_IN_FAILED;
+    return closed.aborted ? null : SIGN_IN_FAILED;
   }
 }
 
-/** Back from Discord with no sign-in: the sheet opens by itself, to say what to do. */
-export const discordUnfinished = ({ unfinished }: SignIn) => unfinished === "discord";
+/** What to say back from a provider with no sign-in, as the sheet opens by itself; undefined where there is nothing to. */
+export const unfinishedLine = ({ unfinished }: SignIn): string | undefined => UNFINISHED[unfinished ?? ""];
+
+/** Off to sign in with `provider`; done once the browser is leaving, or a line says why it isn't. */
+export type OnContinue = (provider: Provider, closed: AbortSignal) => Promise<string | null>;
 
 /** Closes a sign-in sheet, and what it said of an unfinished sign-in with it. */
 function useClose(onClose: () => void) {
@@ -66,7 +71,7 @@ function Step({ of }: { of: 1 | 2 }) {
 }
 
 /** Step 1, on Save team: sign in with Google or Discord. */
-export function SignUpStepOne({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
+export function SignUpStepOne({ onContinue, onClose }: { onContinue: OnContinue; onClose: () => void }) {
   const close = useClose(onClose);
   return (
     <Modal kind="sheet" title={WORDS.saveTitle} onClose={close}>
@@ -78,7 +83,7 @@ export function SignUpStepOne({ onContinue, onClose }: { onContinue: (provider: 
 
 /** Log in (spec/09, Signing in again; Craig, 10 Dec 2026): step 1's sheet titled Log in, with no step
  *  count. */
-export function LogInSheet({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
+export function LogInSheet({ onContinue, onClose }: { onContinue: OnContinue; onClose: () => void }) {
   const close = useClose(onClose);
   return (
     <Modal kind="sheet" title={WORDS.logIn} onClose={close}>
@@ -87,26 +92,49 @@ export function LogInSheet({ onContinue, onClose }: { onContinue: (provider: Pro
   );
 }
 
-/** The Google and Discord keys, over them why Discord didn't work where it just didn't, then the line that no password is stored. */
-function Providers({ onContinue }: { onContinue: (provider: Provider) => void }) {
-  const signIn = useSignIn();
+/** The Google and Discord keys, over them why a sign-in just didn't work, then the line that no password is stored. */
+function Providers({ onContinue }: { onContinue: OnContinue }) {
+  const unfinished = unfinishedLine(useSignIn());
+  /** The provider pressed, its keys off till the browser leaves: `closed` calls it off. */
+  const [leaving, setLeaving] = useState<Provider | null>(null);
+  const closed = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const callOff = () => closed.current?.abort();
+    // The browser's Back can bring this page back just as it was left, its keys still off.
+    const back = ({ persisted }: PageTransitionEvent) => {
+      if (!persisted) return;
+      callOff();
+      setLeaving(null);
+    };
+    window.addEventListener("pageshow", back);
+    return () => {
+      window.removeEventListener("pageshow", back);
+      callOff();
+    };
+  }, []);
+  const go = async (provider: Provider) => {
+    const trip = new AbortController();
+    closed.current = trip;
+    setLeaving(provider);
+    if ((await onContinue(provider, trip.signal)) !== null) setLeaving(null);
+  };
   return (
     <>
-      {discordUnfinished(signIn) && <p role="status">{DISCORD_UNFINISHED}</p>}
+      {unfinished && <p role="status">{unfinished}</p>}
       <div className="pick-team-signed-out__providers">
         {PROVIDERS.map((provider) => (
-          <OutlinedKey key={provider} onClick={() => onContinue(provider)}>
+          <OutlinedKey key={provider} onClick={() => void go(provider)} disabledReason={leaving ? "" : undefined}>
             <ProviderMark provider={provider} />
-            {continueWith(provider)}
+            {leaving === provider ? opening(provider) : continueWith(provider)}
           </OutlinedKey>
         ))}
       </div>
       <p className="pick-team-signed-out__warn quiet">
         {WORDS.noPassword}{" "}
-        <GoLink go={{ to: PATHS.privacy }} className="pick-team-signed-out__go">
+        <GoLink newTab go={{ to: PATHS.privacy }} className="pick-team-signed-out__go">
           {WORDS.privacy} ›
         </GoLink>
-        <GoLink go={{ to: PATHS.terms }} className="pick-team-signed-out__go">
+        <GoLink newTab go={{ to: PATHS.terms }} className="pick-team-signed-out__go">
           {WORDS.terms} ›
         </GoLink>
       </p>
@@ -248,11 +276,11 @@ export function SignUpStepTwo({
         />
         <span>
           {WORDS.tickStart}{" "}
-          <GoLink go={{ to: PATHS.terms }} className="pick-team-signed-out__underlined">
+          <GoLink newTab go={{ to: PATHS.terms }} className="pick-team-signed-out__underlined">
             {WORDS.terms}
           </GoLink>{" "}
           {WORDS.and}{" "}
-          <GoLink go={{ to: PATHS.privacy }} className="pick-team-signed-out__underlined">
+          <GoLink newTab go={{ to: PATHS.privacy }} className="pick-team-signed-out__underlined">
             {WORDS.privacy}
           </GoLink>
         </span>

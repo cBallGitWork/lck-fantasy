@@ -25,5 +25,5 @@ test("her team is the lineup's own rows, as Points' on a phone, each a link to h
   expect(markup.match(/class="profile__row"/g)).toHaveLength(9);
   expect(markup.match(/starter-slot--bench/g)).toHaveLength(2);
   expect(markup).toMatch(/<a class="profile__row" href="\/coach\/kkoma"/);
-  expectInOrder(page("Points"), ["Top", "GEN Kiin", "Wed", "KT", "W 2–0", "Support", "T1 Keria", "7 × 2", "Live", "1–0", "Bench", "KT Bdd", "Didn't play", "KT Cuzz"]);
+  expectInOrder(page("Points"), ["Top", "GEN Kiin", "13/01", "KT", "W 2–0", "Support", "T1 Keria", "7 × 2", "Live", "1–0", "Bench", "KT Bdd", "Didn't play", "KT Cuzz"]);
 });

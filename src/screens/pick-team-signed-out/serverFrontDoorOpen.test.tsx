@@ -2,14 +2,14 @@
 // Opening the front door on a deployment, with a squad kept in this browser: between the splits (spec/09,
 // The front door), the favourite team kept (spec/09, Signing up) and on log-in (spec/09, Signing in again).
 import { afterRender, browser, door, effects, FULL, open, reads, server } from "./serverFrontDoor";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { PATHS } from "../../paths";
 import { browserZone, momentIn } from "../../parts";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { expectInOrder, plain } from "../../testing/render";
 import { WEEK } from "../../testing/serverWeek";
 import { COMPETITION_ID, PLAYERS } from "./fixtures";
-import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
+import { forgetInviteCode, GUEST_SQUAD_KEY, GUEST_TEAM_KEY, keepGuestSquad, keepGuestTeam, keepInviteCode, readGuestSquad } from "./guestSquad";
 import { EMPTY_SQUAD } from "./pick";
 import { SHUT_LINE, WORDS } from "./words";
 
@@ -127,5 +127,31 @@ describe("logging in with a guest squad kept (spec/09, Signing in again)", () =>
     expect(plain(markup)).toContain("Picked 9 / 9");
     expect(readGuestSquad(browser, COMPETITION_ID)).toEqual({ kept: "squad", squad: FULL });
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+// Spec/09, Picking as a guest (Craig, 30 Dec 2026): by invite only, nobody builds a squad only to be turned away.
+describe("while sign-up is by invite only", () => {
+  beforeEach(() => {
+    server.frontDoor = { ...reads(PLAYERS), inviteOnly: true };
+    server.hasTeam = false;
+  });
+
+  test("signed in with no invite, the page says Opens in spring, with nobody to pick", () => {
+    const out = plain(open(true).markup);
+    expectInOrder(out, ["Pick your squad", "Sign-up is shut", "Opens in spring"]);
+    expect(out).not.toContain("Auto-fill");
+  });
+
+  test("signed out with no invite, there is nobody to pick either", () => {
+    expect(plain(open().markup)).not.toContain("Auto-fill");
+  });
+
+  test("an invite kept in this browser opens it, and so does a team in the other region", () => {
+    keepInviteCode(browser, "FLOL-1234");
+    expect(plain(open(true).markup)).toContain("Auto-fill");
+    forgetInviteCode(browser);
+    server.plays = true;
+    expect(plain(open(true).markup)).toContain("Auto-fill");
   });
 });

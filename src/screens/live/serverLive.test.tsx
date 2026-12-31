@@ -102,7 +102,7 @@ describe("the page", () => {
     server.live = [read("x2", 3, false)];
     server.schedule = { 3: [LISTED] };
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "Wed 13 v HLE 2–1", "13", "9 × 1.5"]);
+    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "13/01 v HLE 2–1", "13", "9 × 1.5"]);
     expect(out).not.toContain(WORDS.downTitle);
     expect(out).not.toContain("kkOma");
     server.figures = null;

@@ -41,7 +41,7 @@ test("both bench rows are keys, the one who didn't play too, each the starters' 
   const bench = html(<PointsPage view="slots" data={POINTS_FIXTURE} />).split('class="squad-table__bench"')[1]!.split("points__series-panel")[0]!;
   expect(bench.match(/class="squad-table__cells key-bare"/g)).toHaveLength(2);
   expect(bench.match(/class="squad-table__note"/g)).toHaveLength(1);
-  expectInOrder(plain(`<i ${bench}`), ["Bench", "1 · MidKT BddDidn't play—", "2 · JungleKT CuzzWed 13 v GEN L 0–2 · Fri 15 v BFX W 2–19"]);
+  expectInOrder(plain(`<i ${bench}`), ["Bench", "1 · MidKT BddDidn't play—", "2 · JungleKT Cuzz13/01 v GEN L 0–2 · 15/01 v BFX W 2–19"]);
 });
 
 test("a bench player's points are quiet on his row and in his week, where they don't count with no auto-sub; every game of his is quiet too", () => {

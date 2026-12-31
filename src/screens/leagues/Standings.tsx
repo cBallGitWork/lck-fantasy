@@ -1,8 +1,9 @@
-import { count, Crest, cx, Flag, Hint, HINTS, NONE, OutlinedKey, PlayerName, RankMove, Table, TierTag, type Column, weekName } from "../../parts";
+import { count, Crest, cx, Flag, GoLink, Hint, HINTS, NONE, OutlinedKey, PlayerName, RankMove, Table, TierTag, type Column, weekName } from "../../parts";
 import { profileGo } from "../../paths";
 import "./Standings.css";
 import "./StandingsNarrow.css";
 import type { OffTableMember, Removable, StandingRow, Standings as StandingsData } from "./types";
+import { MINE, useFindMe } from "./useFindMe";
 import { chaseText, removeLabel, WORDS } from "./words";
 
 /** Ranks drawn as the podium's squares: gold, silver and bronze (plate.md, Colour). */
@@ -44,9 +45,9 @@ const removeKey = (manager: Removable, removing: Removing) => (
  * A league's table (approved/leagues/, What binds 5 to 10 and 20): thin ruled rows, no box. Rank (1 to 3 on the podium's
  * squares), the move on its chip, the tier on Overall's season table, the manager's flag and his team's name, never his
  * own (spec/08; your row lifted, with a bar of ink at its left and its chase tag), then once the deadline has passed the Captain and the week's points;
- * the split's on a group's table; the total; and `›` to the manager's team, or `Remove` while the maker removes a manager.
- * Runs of rows have a `⋯` between them: the top rows, then the rows round yours (`firstPageRanks`); with `onWhole`, the `⋯`
- * is a key that opens the page whole, so the ranks it skips can be reached (#1211). On a narrow window a row
+ * the split's on a group's table; the total; and `›`: the whole row opens the manager's page, its team's name the link. While
+ * the maker removes a manager no row opens, and `Remove` stands in the `›`'s place. While `finding`, your row is brought
+ * into view (Find me). On a narrow window a row
  * is two lines, Overall's tier at the second's end, Remove in the week and total's place; a table with a split keeps its one line.
  */
 export function Standings({
@@ -55,17 +56,19 @@ export function Standings({
   deadlinePassed,
   tiered,
   removing,
-  onWhole,
+  finding = false,
+  onFound,
 }: {
   table: StandingsData;
   week: number;
   deadlinePassed: boolean;
   tiered: boolean;
   removing?: Removing;
-  onWhole?: () => void;
+  finding?: boolean;
+  onFound?: () => void;
 }) {
-  const rows = table.runs.flat();
-  const runStarts = new Set(table.runs.slice(1).map((run) => run[0]));
+  useFindMe(finding, onFound);
+  const { rows } = table;
   const removeColumn: Column<StandingRow>[] = removing
     ? [
         {
@@ -81,20 +84,11 @@ export function Standings({
   return (
     <Table
       own={cx(TABLE, twoLines && `${TABLE}--lines`, tiered && `${TABLE}--tiered`, removing && `${TABLE}--removing`, table.splitColumn && `${TABLE}--split`, rows.some((r) => r.rank > SHORT_RANK) && `${TABLE}--long-ranks`)}
-      columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, rows.some((r) => r.captains)), ...removeColumn]}
+      columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, rows.some((r) => r.captains), !removing), ...removeColumn]}
       rows={rows}
       rowKey={(r) => String(r.rank)}
-      rowClass={(r) => cx(r.mine && "leagues__mine", r.managerId === removing?.picked && "leagues__picked")}
-      subAbove={(r) => (runStarts.has(r) ? "gap" : undefined)}
-      gapClass="leagues__gap"
-      gap={
-        onWhole && (
-          <button type="button" className="leagues__gap-key" aria-label={WORDS.wholePage} onClick={onWhole}>
-            ⋯
-          </button>
-        )
-      }
-      open={removing ? undefined : { name: (r) => r.team, go: (r) => profileGo(r.managerId), className: "leagues__go" }}
+      rowClass={(r) => cx(r.mine && MINE, r.managerId === removing?.picked && "leagues__picked")}
+      open={removing ? undefined : { wholeRow: true, className: "leagues__go" }}
     />
   );
 }
@@ -132,7 +126,7 @@ const column = <R = StandingRow,>(key: keyof typeof COLUMN, head: string | undef
   ...more,
 });
 
-function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitColumn: string | undefined, captains: boolean): Column<StandingRow>[] {
+function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitColumn: string | undefined, captains: boolean, opens: boolean): Column<StandingRow>[] {
   return [
     column("rank", WORDS.rank, Rank),
     column("move", "", (r) => <RankMove move={r.move} className={r.move ? "leagues__moved" : "leagues__held"} />),
@@ -149,7 +143,7 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
           ),
         ]
       : []),
-    column("name", WORDS.team, Name, { fullText: (r) => r.team }),
+    column("name", WORDS.team, (r) => <Name {...r} opens={opens} />, { fullText: (r) => r.team }),
     ...(deadlinePassed
       ? [...(captains ? [column("captain", WORDS.captain, Captains, { fullText: (r) => (r.captains ?? []).map(({ team, name }) => `${team} ${name}`).join(", ") })] : []), column("week", weekName(week), (r) => r.week, { figure: true })]
       : []),
@@ -163,13 +157,19 @@ function Rank({ rank }: StandingRow) {
   return <span className={cx("leagues__rank num", rank <= PODIUM && `leagues__pod leagues__pod--${rank}`)}>{count(rank)}</span>;
 }
 
-/** Team: the manager's flag first, so the flags line up (plate.md, A flag), then his team's name alone, never his own (spec/08), then your row's chase tag as a filled chip. A long name wraps before it is cut; a row that cuts it holds it whole on hover (the column's `fullText`). */
-function Name(row: OffTableMember & Partial<Pick<StandingRow, "chase">>) {
+/** Team: where the row `opens`, the name is its link to the manager's page. The manager's flag first, so the flags line up (plate.md, A flag), then his team's name alone, never his own (spec/08), then your row's chase tag as a filled chip. A long name wraps before it is cut; a row that cuts it holds it whole on hover (the column's `fullText`). */
+function Name({ opens = false, ...row }: OffTableMember & Partial<Pick<StandingRow, "chase">> & { opens?: boolean }) {
   return (
     <span className="leagues__name">
       <Flag country={row.country} className="leagues__flag" />
       <span className="leagues__who">
-        <b className="leagues__team">{row.team}</b>
+        {opens ? (
+          <GoLink go={profileGo(row.managerId)} className="leagues__team">
+            {row.team}
+          </GoLink>
+        ) : (
+          <b className="leagues__team">{row.team}</b>
+        )}
         {row.chase && <span className="leagues__chase">{chaseText(row.chase)}</span>}
       </span>
     </span>

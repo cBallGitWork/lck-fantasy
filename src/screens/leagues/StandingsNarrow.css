@@ -30,10 +30,6 @@
   .leagues__table--lines.leagues__table--long-ranks tbody tr {
     grid-template-columns: var(--m-list-move) var(--m-leagues-flag-phone) minmax(0, 1fr) var(--s-6) calc(var(--s-7) + var(--s-1)) var(--s-3);
   }
-  /* Overall's one-line least width ends here, named as strongly. */
-  .leagues__table.leagues__table.leagues__table--tiered.leagues__table--lines {
-    min-width: 0;
-  }
   /* Overall's tier, small, under the week and the total. */
   .leagues__table--lines.leagues__table--tiered.leagues__table tbody tr {
     grid-template-areas: "rank team team week total go" "move flag captain tier tier go";
@@ -52,13 +48,13 @@
   .leagues__table--lines .leagues__c-tier .leagues__tier {
     gap: var(--s-1);
   }
+  .leagues__table--lines .leagues__c-tier .leagues__tier-name {
+    max-width: none;
+    margin-left: 0;
+  }
   .leagues__table--lines.leagues__table th,
   .leagues__table--lines.leagues__table td {
     width: auto;
-    min-width: 0;
-  }
-  /* The Captain's cell gives way to its line: the one-line row's least width, named as strongly, ends here. */
-  .leagues__table--lines.leagues__table td.leagues__c-captain {
     min-width: 0;
   }
   .leagues__table--lines.leagues__table th {
@@ -175,16 +171,12 @@
     font-size: var(--size-lead);
     line-height: var(--lh-snug);
   }
-  /* The arrow's key is wider than its column: it reaches back over the gap, never past the row's end. */
-  .leagues__table--lines .leagues__go {
-    justify-self: end;
+  .leagues__table--lines.leagues__table.leagues__table .leagues__go {
+    width: auto;
   }
   .leagues__table--lines td.leagues__go {
     grid-area: go;
     align-self: center;
-  }
-  .leagues__table--lines.leagues__table .leagues__gap {
-    display: flex;
   }
   /* While the maker removes a manager, Remove ends the row in the week and total's place, so no key is off the window. */
   .leagues__table--removing.leagues__table--lines.leagues__table thead tr {
@@ -209,19 +201,10 @@
   }
 }
 @media (max-width: 600px) {
-  /* 44 to tap (plate.md, Accessibility), reaching back over the total. */
-  .leagues__table--lines .leagues__go a,
+  /* 44 to tap (plate.md, Accessibility); a row that opens is taller than that itself. */
   .leagues__table--removing .leagues__c-remove button {
     min-width: var(--m-target-phone);
     min-height: var(--m-target-phone);
-  }
-  .leagues__table--lines td.leagues__go {
-    display: flex;
-    justify-content: flex-end;
-  }
-  .leagues__table--lines .leagues__go a {
-    flex: none;
-    justify-content: flex-end;
   }
 }
 /* The phone: the tier's crest alone, its name unseen yet still read out, so a Captain's name keeps its line. */

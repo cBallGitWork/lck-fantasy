@@ -129,12 +129,12 @@ test("every Highest › opens the top manager, whose week shows that Highest", (
   const weekOf = (n: number) => top?.weeks.find((w) => w.week === n)?.points;
   expect([HOME_LIVE.week.highestBy, POINTS_FIXTURE.highest?.by, LIVE_NOW.panel.week.highest?.by]).toEqual(Array(3).fill(TOP_MANAGER.id));
   for (const [week, data] of POINTS_WEEKS) expect(weekOf(week), `Week ${week}`).toBe(data.highest?.points);
-  const overall = LEAGUES.overall?.tables.Season?.runs.flat().find((r) => r.managerId === TOP_MANAGER.id);
+  const overall = LEAGUES.overall?.tables.Season?.rows.find((r) => r.managerId === TOP_MANAGER.id);
   expect(overall?.week).toBe(POINTS_WEEK.highest);
 });
 
 test("a followed manager's week so far is the same in Following's picker, the Pub League and her profile", () => {
-  const pub = LEAGUES["pub-league"]?.tables.Season?.runs.flat() ?? [];
+  const pub = LEAGUES["pub-league"]?.tables.Season?.rows ?? [];
   for (const [id, points] of Object.entries(WEEK3_SO_FAR)) {
     const manager = MANAGERS[id as keyof typeof WEEK3_SO_FAR];
     expect(pub.find((r) => r.team === manager.team)?.week, id).toBe(points);

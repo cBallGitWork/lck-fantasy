@@ -27,8 +27,9 @@ export interface TableProps {
   page: number;
   onPage: (page: number) => void;
   onFindMe: () => void;
-  /** Opens page 1 whole, by its `⋯`, where the server can read it so (#1211). */
-  onWholePage?: () => void;
+  /** Find me was pressed: the table shows your row once it is drawn, then says so by `onFound`. */
+  finding?: boolean;
+  onFound?: () => void;
 }
 
 /** What a member, or the maker, can do to a private league. */
@@ -102,7 +103,8 @@ export function TableBody({
   page,
   onPage,
   onFindMe,
-  onWholePage,
+  finding,
+  onFound,
   tiered = false,
   removing,
   offTable = [],
@@ -118,7 +120,7 @@ export function TableBody({
   }
   return (
     <>
-      <Standings table={table} week={league.week} deadlinePassed={league.deadlinePassed} tiered={tiered} removing={removing} onWhole={onWholePage} />
+      <Standings table={table} week={league.week} deadlinePassed={league.deadlinePassed} tiered={tiered} removing={removing} finding={finding} onFound={onFound} />
       {off}
       {table.pages > 1 && <Pager pages={table.pages} page={page} onPage={onPage} onFindMe={onFindMe} />}
     </>

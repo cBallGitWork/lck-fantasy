@@ -23,7 +23,7 @@ export function pageKeys(pages: number, page: number): PageKey[] {
   });
 }
 
-/** The table's pages and Find me, which turns to the page holding your row. */
+/** The table's pages and Find me, which turns to the page holding your row and brings the row into view. */
 export function Pager({ pages, page, onPage, onFindMe }: { pages: number; page: number; onPage: (page: number) => void; onFindMe: () => void }) {
   return (
     <nav className="leagues__pager" aria-label={WORDS.pages}>

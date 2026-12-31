@@ -89,11 +89,10 @@ export const seasonSettings = v.object({
   /** Whether Overall splits into Legend and Rise in the season's second split: the LCK's does, the
    *  LEC's doesn't (spec/08; spec/16). Missing, as on a season stored before it, splits. */
   overallSplits: v.optional(v.boolean()),
-  /** convex/leagues/tables.ts's FirstPageCut: a league table's rows a page, and on a long table's
-   *  first page the top rows and the rows either side of the manager's (spec/08, The Leagues page).
-   *  The page reads it from data/<region>; missing, as on a season stored before it, the server has
-   *  no use for it. */
-  leagueTablePage: v.optional(v.object({ pageSize: v.number(), top: v.number(), around: v.number() })),
+  /** A league table's rows a page (spec/08, The Leagues page). The page reads it from data/<region>;
+   *  missing, as on a season stored before it, the server has no use for it. `top` and `around` are
+   *  what a season stored while page 1 had a gap still holds; nothing reads them. */
+  leagueTablePage: v.optional(v.object({ pageSize: v.number(), top: v.optional(v.number()), around: v.optional(v.number()) })),
   /** convex/gameweeks/yourWeek.ts's YourWeekSettings: how many Stars and Killers Points' Your week lists
    *  (spec/12, Points). The page reads it from data/<region>; missing, as leagueTablePage's is. */
   yourWeek: v.optional(v.object({ picks: v.number() })),

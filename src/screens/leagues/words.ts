@@ -51,8 +51,6 @@ export const WORDS = {
   /** The pager, for a reader. */
   pages: "Pages",
   findMe: "Find me",
-  /** The `⋯` between page 1's top rows and yours, for a reader: it opens the page whole (#1211). */
-  wholePage: "Show the whole page",
   rank: "Rank",
   /** The table's name column: a team's name alone, never its manager's own (spec/08). */
   team: "Team",

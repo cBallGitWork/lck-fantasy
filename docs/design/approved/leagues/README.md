@@ -24,7 +24,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 | File | `?v=` | Shows |
 |---|---|---|
-| `1440-overall.png` | `overall` | Overall in Split 2, Legend, after the deadline: top 7, a gap, your neighbourhood, pager with Find me. Captains and buffs by tier under it has moved to [Stats](../stats/) (Craig, 26 Dec 2026) |
+| `1440-overall.png` | `overall` | Overall in Split 2, Legend, after the deadline: the pager with Find me. Its top 7, gap and neighbourhood are gone: page 1 is 1st to 50th (Craig, 31 Dec 2026). Captains and buffs by tier under it has moved to [Stats](../stats/) (Craig, 26 Dec 2026) |
 | `1440-overall-before.png` | `before` | The same before the next deadline: no Captain or Week column, no tier panel |
 | `1440-admin.png` | `admin` | The maker's Admin menu |
 | `1440-create.png` | `create` | Create a league |
@@ -49,7 +49,7 @@ Craig's calls on the states, 28 Nov 2026: past eight private leagues the list sc
 ## Borrowed
 
 - **FPL's Leagues**: my leagues listed (general, then private) beside the open league's table, with rank, move and totals; Create and Join below the list. Research: [docs/research/leagues-page-references.md](../../../research/leagues-page-references.md), shots in [docs/design/references/leagues/](../../references/leagues/).
-- **FPL's "go to my rank"**: the top rows, a gap, then the rows round yours, and Find me in the pager.
+- **FPL's standings**: 50 rows a page from 1st, with no gap (Craig, 31 Dec 2026), and Find me in the pager, which brings your row into view.
 - **The LCK's Legend and Rise groups** (lolesports.com), as a three-way switch on Overall in Split 2.
 
 ## What binds
@@ -60,7 +60,7 @@ At 1440:
 2. **Two columns** under the head's rule. The open league's table is the main column; `Your leagues` is the side column on the right, 380 wide, behind a thin rule. Both end level.
 3. **The league's header**, on one line: its name; `LCK 2027 · from Week 1`; at the right the code as plain bold letters, then Copy link and Admin as quiet keys.
 4. **Which table** is a filled segment under the header: Season, Split 1, Split 2 in the LCK; Season, Winter, Spring, Summer in the LEC. The one shown carries the underline.
-5. **The table** is thin ruled rows, no box: Rank, the move, Team · Manager, Captain, the week (`Week 3`), Total, then › on every row.
+5. **The table** is thin ruled rows, no box: Rank, the move, Team · Manager, Captain, the week (`Week 3`), Total, then › on every row. In a narrower table the tier's word goes first (its crest stays), then the Captain's crest; Rank, Team, Total and › are always in view at 1001 and wider (Craig, 31 Dec 2026).
 6. **Ranks are plain numbers.** 1 to 3 sit on filled squares, gold, silver and bronze, with a dark figure (Craig, 27 Nov 2026).
 7. **A move** is green up or red down on a small flat chip, with its figure; a dash for no move.
 8. **Team · Manager**: the manager's country flag leads the cell, so the flags line up; then the team's name in bold, then the person's name, lighter.
@@ -99,7 +99,7 @@ Changed by the reskin:
 - **A league in the list**: opens its table in the main column.
 - **Season | Split 1 | Split 2** (the LEC: Season | Winter | Spring | Summer): which table. On Legend and Rise in Split 2, Total is season points, with a Split 2 column beside it (spec/08).
 - **Legend | Rise | All**: Overall in Split 2 only. The pager counts the group shown.
-- **A row**: opens that manager's team (›).
+- **A row**: a press anywhere on it opens that manager's page; the team's name is the link, › the sign, and a row under the pointer takes the quiet tint (Craig, 31 Dec 2026). While the maker removes a manager, rows don't open.
 - **Code, Copy link**: in the header for every member, at 1440 and at 390.
 - **Admin ▾** (the maker): Rename, which edits the name in place; Remove a manager, which picks a row then confirms; Delete league…, which confirms. The maker has no Leave.
 - **Leave** (a member): confirms.
@@ -110,11 +110,11 @@ Changed by the reskin:
 
 ## Not drawn
 
-- Every state in [Drawn before the reskin](#drawn-before-the-reskin): Overall, Legend, Rise and All, the pager and Find me, the gap and your neighbourhood, a table before the deadline, Admin's menu, Create, Join, Leave, Delete, Remove, Rename, the 25-league cap, no private league, scoring not started, loading, an error, Unranked.
+- Every state in [Drawn before the reskin](#drawn-before-the-reskin): Overall, Legend, Rise and All, the pager and Find me, a table before the deadline, Admin's menu, Create, Join, Leave, Delete, Remove, Rename, the 25-league cap, no private league, scoring not started, loading, an error, Unranked.
 - A split's table, and a league you're a member of, in this look.
 - Any of those on a phone.
 - The Rift: this picture has none.
-- Widths between 390 and 1440. `page.html` holds a tighter step for a laptop; it has no picture.
+- Widths between 390 and 1440. `page.html` holds a tighter step for a laptop; it has no picture. What a narrower table drops is in [What binds](#what-binds), 5.
 
 ## Placeholders
 

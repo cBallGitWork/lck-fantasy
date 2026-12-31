@@ -522,7 +522,9 @@ Grilled 13 Nov 2026.
   sign-in and email`, with the line about backups clearing within 30 days (Craig, 29 Dec 2026).
 - Emails, both opt-in and off by default: a deadline reminder 24 hours before, and a weekly recap
   once the gameweek is final (points, rank moves in each league, best player, any jeer). No
-  marketing. Off by default because Resend's free plan sends 100 emails a day.
+  marketing. Off by default because Resend's free plan sends 100 emails a day. While Flol sends
+  managers no email (January's closed tests), the tab offers neither, and keeps the stored
+  choices (Craig, 29 Dec 2026, on #761).
 - Your data, as GDPR asks ("settings need to include gdrp concersn etc", Craig, 15 Nov 2026,
   taking every recommendation):
   - Download my data: a JSON file at once, of the team, squads, transfers, leagues, follows and

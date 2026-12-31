@@ -89,7 +89,7 @@ export function standingsOf(rows: readonly Row[]): StandingsRow[] {
 }
 
 /** Each team's record over `rows`, those over counted as the Series page counts them; a team yet to play is 0–0. */
-export function recordsOf(rows: readonly Row[]): HubStage["records"] {
+function recordsOf(rows: readonly Row[]): HubStage["records"] {
   const played = rows.flatMap(({ teams, score }) => (score ? [{ teams, score }] : []));
   return Object.fromEntries([...new Set(rows.flatMap((row) => row.teams))].map((team) => [team, recordOf(played, team)]));
 }

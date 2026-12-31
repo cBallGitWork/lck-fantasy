@@ -255,10 +255,10 @@
   font-weight: var(--w-heavy);
 }
 /* A row that opens takes the quiet tint under the pointer (plate.md, Hover); yours takes it over its own ground. */
-.leagues__table.leagues__table .table__row--opens:hover {
+.leagues__table.leagues__table--opens tbody tr:hover {
   background: var(--bar);
 }
-.leagues__table.leagues__table .leagues__mine.table__row--opens:hover {
+.leagues__table.leagues__table--opens tbody .leagues__mine:hover {
   background: linear-gradient(var(--bar), var(--bar)), var(--mine);
 }
 /* The manager the maker picked to remove, filled behind the confirm. */

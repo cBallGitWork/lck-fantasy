@@ -83,7 +83,7 @@ export function Standings({
   const twoLines = !table.splitColumn;
   return (
     <Table
-      own={cx(TABLE, twoLines && `${TABLE}--lines`, tiered && `${TABLE}--tiered`, removing && `${TABLE}--removing`, table.splitColumn && `${TABLE}--split`, rows.some((r) => r.rank > SHORT_RANK) && `${TABLE}--long-ranks`)}
+      own={cx(TABLE, twoLines && `${TABLE}--lines`, tiered && `${TABLE}--tiered`, removing ? `${TABLE}--removing` : `${TABLE}--opens`, table.splitColumn && `${TABLE}--split`, rows.some((r) => r.rank > SHORT_RANK) && `${TABLE}--long-ranks`)}
       columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, rows.some((r) => r.captains), !removing), ...removeColumn]}
       rows={rows}
       rowKey={(r) => String(r.rank)}

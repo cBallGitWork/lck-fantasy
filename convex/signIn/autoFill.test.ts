@@ -4,7 +4,7 @@ import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
 import { budgetProblems, type Prices } from "../squads/budget";
 import { byPick, coach, player, REGULAR_SETTINGS, validSquad } from "../squads/squads.fixture";
-import { allPicks, pickKey, PLAYER_ROLES, squadProblems, type Pick, type Squad, type SquadPick } from "../squads/squad";
+import { allPicks, fitsSlot, pickKey, PLAYER_ROLES, squadProblems, type Pick, type Squad, type SquadPick } from "../squads/squad";
 import { autoFill, NoLegalFill, randomChooser, type AutoFillMoney, type Chooser } from "./autoFill";
 
 const first: Chooser = (candidates) => candidates[0]!;
@@ -203,6 +203,18 @@ describe("autoFill spends close to the budget (spec/09: random, but a half-decen
       expect(squad.starters).toContainEqual(partial.starters[0]);
       expectValid(squad, money.budget, leaguePrices);
       expect(spend(squad)).toBeGreaterThanOrEqual(money.budget! - money.gap);
+    }
+  });
+
+  test("the dearest it picks start, so nobody on the bench could replace a cheaper starter it picked", () => {
+    const partial: Squad = { starters: [{ slot: "flex", pick: player("t0-mid", "t0", "mid") }], bench: [] };
+    const won = (pick: Pick) => leaguePrices.get(pickKey(pick))!;
+    for (const kept of [emptySquad, partial]) {
+      for (const seed of SEEDS) {
+        const { starters, bench } = autoFill(kept, leaguePool, leaguePrices, REGULAR_SETTINGS, money, randomChooser(seeded(seed)));
+        const its = starters.filter(({ pick }) => !kept.starters.some((held) => pickKey(held.pick) === pickKey(pick)));
+        for (const benched of bench) for (const { slot, pick } of its) if (fitsSlot(benched.role, slot)) expect(won(pick)).toBeGreaterThanOrEqual(won(benched));
+      }
     }
   });
 

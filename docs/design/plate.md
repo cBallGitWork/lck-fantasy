@@ -216,7 +216,7 @@ The numbers are the ones the pages' notes cite.
 8. A league rank is a plain number in every list and table (2; 1,402; 48,211), as spec/12 (Craig, 17
    Nov 2026). An ordinal is only for a rank said on its own (a head figure, 16 pts to 1st, a player's
    2nd among 10 mids). A day always shows with its date, then the time (Wed 27 Jan 7:45am); a
-   player's row drops the month (Wed 27) (Craig, 31 Dec 2026). No time zone is shown.
+   player's row, for space, has the date alone in figures (27/01) (Craig, 31 Dec 2026). No time zone is shown.
 9. Square corners, thin rules, no card round every section. Sections end level across columns; no dead
    stretch under a column.
 10. The page fits its job in the first screen: at 1440 the thing you act on is above 900px; on a phone

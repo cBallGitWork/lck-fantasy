@@ -14,8 +14,8 @@ export interface OpponentSeries {
 }
 
 /**
- * Who a team plays in a week, written the one way in every row of players: a line a series, its day and date, `v` and the other side,
- * then how it ended once played, `Wed 20 v DK W 2–0`. A phone's row runs them on one line, a dot between.
+ * Who a team plays in a week, written the one way in every row of players: a line a series, its date, `v` and the other side,
+ * then how it ended once played, `20/01 v DK W 2–0`. A phone's row runs them on one line, a dot between.
  */
 export function Opponents({ series, className }: { series: readonly OpponentSeries[]; className?: string }) {
   if (series.length === 0) return <span className={cx("opponents", className)}>{NONE}</span>;

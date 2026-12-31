@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
-import { keepTried, signedInBack, unfinishedSignIn } from "./signIn";
+import { describe, expect, test, vi } from "vitest";
+import { keepTried, signedInBack, stayOnceClosed, unfinishedSignIn } from "./signIn";
 
 /** A tab's storage, held in memory. */
 function tab() {
@@ -32,5 +32,23 @@ describe("a sign-in the tab came back from (spec/09, Signing in again)", () => {
     expect(unfinishedSignIn(tab(), "")).toBeNull();
     keepTried(undefined, "discord");
     expect(unfinishedSignIn(undefined, "")).toBeNull();
+  });
+});
+
+// The testers, 31 Dec 2026: the sheet closed on a slow connection, and the browser left for Google anyway.
+describe("a sign-in called off by closing its sheet", () => {
+  test("stops the browser leaving, whether closed before it was sent on its way or after, and is not said to have failed later", () => {
+    for (const when of ["before", "after"]) {
+      const storage = tab();
+      const sheet = new AbortController();
+      const stop = vi.fn();
+      keepTried(storage, "google");
+      if (when === "before") sheet.abort();
+      stayOnceClosed(sheet.signal, storage, stop);
+      expect(stop).toHaveBeenCalledTimes(when === "before" ? 1 : 0);
+      sheet.abort();
+      expect(stop).toHaveBeenCalledOnce();
+      expect(unfinishedSignIn(storage, "")).toBeNull();
+    }
   });
 });

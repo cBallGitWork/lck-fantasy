@@ -18,9 +18,12 @@ describe("a moment reads am/pm, lower case, no space, no leading zero (Craig, 19
     expect(momentIn("2026-12-30T07:45:00Z", LONDON, { day: false })).toBe("7:45am");
   });
 
-  test("a player's row drops the month and keeps the day and date, one figure or two", () => {
-    expect(dayInRow(momentIn("2027-01-20T07:45:00Z", LONDON, { time: false }))).toBe("Wed 20");
-    expect(dayInRow(momentIn("2027-02-03T07:45:00Z", LONDON, { time: false }))).toBe("Wed 3");
+  test("a player's row shows day and month in figures, every month, and leaves other words alone (Craig, 31 Dec 2026)", () => {
+    expect(dayInRow(momentIn("2027-01-20T07:45:00Z", LONDON, { time: false }))).toBe("20/01");
+    expect(dayInRow(momentIn("2027-02-03T07:45:00Z", LONDON, { time: false }))).toBe("03/02");
+    const months = Array.from({ length: 12 }, (_, m) => dayInRow(momentIn(Date.UTC(2027, m, 9, 12), LONDON, { time: false })));
+    expect(months).toEqual(["09/01", "09/02", "09/03", "09/04", "09/05", "09/06", "09/07", "09/08", "09/09", "09/10", "09/11", "09/12"]);
+    expect(dayInRow("until Fri")).toBe("until Fri");
   });
 });
 

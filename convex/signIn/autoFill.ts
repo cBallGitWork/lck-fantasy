@@ -41,6 +41,7 @@ export function autoFill(
 ): Squad {
   const starters = [...squad.starters];
   const bench = [...squad.bench];
+  const added: Pick[] = [];
   const empty: AnySlot[] = [
     ...STARTER_SLOTS.flatMap((slot) =>
       Array(Math.max(0, settings.starterSlots[slot] - starters.filter((s) => s.slot === slot).length)).fill(slot),
@@ -131,14 +132,33 @@ export function autoFill(
       return most !== null && spent + cost(pick) + most >= budget - gap;
     });
     const pick = near.length > 0 ? choose(near) : [...candidates].sort(dearestFirst)[0]!;
+    added.push(pick);
     if (slot === "bench") bench.push(pick);
     else starters.push({ slot, pick });
   }
-  const filled = { starters, bench };
+  const filled = dearestStart(squad, { starters, bench }, added.sort(dearestFirst));
   // The fills keep to the rules, so what is broken came in with the squad: a kept player moved team (spec/01, The coach).
   const [broken] = squadProblems(filled, settings);
   if (broken) throw new NoLegalFill(`Auto-fill was given a squad that breaks the ${broken.rule} rule.`);
   return filled;
+}
+
+/** `filled` with the picks `added` to `squad`, dearest first, seated again so the dearest start: each takes his role's empty
+ *  slot, else the Flex, else the bench. The picks already in stay where they were put. */
+function dearestStart(squad: Squad, filled: Squad, added: readonly Pick[]): Squad {
+  const kept = new Set(allPicks(squad).map(pickKey));
+  const starters = [...filled.starters];
+  const bench = [...squad.bench];
+  const own = (pick: Pick) => (at: number) => starters[at]!.slot === pick.role;
+  const fits = (pick: Pick) => (at: number) => fitsSlot(pick.role, starters[at]!.slot);
+  let seats = filled.starters.flatMap(({ pick }, at) => (kept.has(pickKey(pick)) ? [] : [at]));
+  for (const pick of added) {
+    const seat = seats.find(own(pick)) ?? seats.find(fits(pick));
+    if (seat === undefined) bench.push(pick);
+    else starters[seat] = { slot: starters[seat]!.slot, pick };
+    seats = seats.filter((at) => at !== seat);
+  }
+  return { starters, bench };
 }
 
 /** Keeps `total` under `key` where it is the least so far. */

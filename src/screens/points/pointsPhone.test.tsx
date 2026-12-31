@@ -73,7 +73,7 @@ test("a phone's rows arrive closed, each ending in its arrow; a tapped row is op
 
 test("a phone's row: his total, on his role's line the Captain's sum and Live, and each series of his week with how it ended", () => {
   const out = plain(html(PICTURE));
-  expectInOrder(out, ["Top", "HLE Zeus", "Wed", "T1", "L 1–2", "Sat", "GEN", "L 1–2", "Mid", "T1 Faker", "17 × 1.5", "Live", "Wed", "HLE", "W 2–1", "Sat", "DK", "1–0", "Bot"]);
+  expectInOrder(out, ["Top", "HLE Zeus", "13/01", "T1", "L 1–2", "16/01", "GEN", "L 1–2", "Mid", "T1 Faker", "17 × 1.5", "Live", "13/01", "HLE", "W 2–1", "16/01", "DK", "1–0", "Bot"]);
   // A bench player who didn't play opens on Full card alone, and one whose points don't count has every game quiet.
   expect(plain(html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Bdd" />))).toContain("KT BddDidn't play—Full card2 · Jungle");
   const cuzz = html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Cuzz" />);

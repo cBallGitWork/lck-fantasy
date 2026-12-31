@@ -35,10 +35,10 @@ describe("the head's deadline on the server", () => {
 describe("the week's series on the server (What binds 7 and 11)", () => {
   test("a team's opponents show with their days, in the order played, the same in the list and on a picked row", () => {
     keepGuestSquad(browser, COMPETITION_ID, EMPTY_SQUAD);
-    expect(plain(open().markup)).toMatch(/T1 Faker[^+]*? Wed 20 v KT · Sat 23 v HLE/);
+    expect(plain(open().markup)).toMatch(/T1 Faker[^+]*? 20\/01 v KT · 23\/01 v HLE/);
     const keria = PLAYERS.find((p) => p.name === "Keria")!;
     keepGuestSquad(browser, COMPETITION_ID, { starters: [{ slot: "support", pick: pickOf(keria) }], bench: [] });
-    expectInOrder(plain(open().markup), ["T1 Keria", "Wed 20 v KT", "Sat 23 v HLE"]);
+    expectInOrder(plain(open().markup), ["T1 Keria", "20/01 v KT", "23/01 v HLE"]);
   });
 
   test("the page waits for them, so a row doesn't change as they come", () => {

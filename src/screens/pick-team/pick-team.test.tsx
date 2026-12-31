@@ -175,16 +175,16 @@ test("List view, Faker tapped, no changes: the picture's content in its order (a
     "Deadline Wed 20 Jan 7:45am",
     "3d 19h 35m",
     "Week 4 lineupWeek 4PricePoints",
-    "TopHLE ZeusWed 20 v DK · Sat 23 v NS₩14.0m44",
-    "JungleGEN CanyonThu 21 v BRO · Sat 23 v T1₩15.5m43",
-    "MidT1 FakerCWed 20 v KT · Sat 23 v GEN₩18.5m55",
-    "BotGEN RulerThu 21 v BRO · Sat 23 v T1₩16.0m45",
-    "SupportHLE DelightWed 20 v DK · Sat 23 v NS₩10.0m27",
-    "Flex · TopDK SiwooNot starting Wed 20 JanWed 20 v HLE · Fri 22 v KT₩11.5m27",
-    "CoachT1 kkOmaWed 20 v KT · Sat 23 v GEN₩7.0m34",
+    "TopHLE Zeus20/01 v DK · 23/01 v NS₩14.0m44",
+    "JungleGEN Canyon21/01 v BRO · 23/01 v T1₩15.5m43",
+    "MidT1 FakerC20/01 v KT · 23/01 v GEN₩18.5m55",
+    "BotGEN Ruler21/01 v BRO · 23/01 v T1₩16.0m45",
+    "SupportHLE Delight20/01 v DK · 23/01 v NS₩10.0m27",
+    "Flex · TopDK SiwooNot starting 20/0120/01 v HLE · 22/01 v KT₩11.5m27",
+    "CoachT1 kkOma20/01 v KT · 23/01 v GEN₩7.0m34",
     "Bench",
-    "1 · MidKT BddWed 20 v T1 · Fri 22 v DK₩5.0m22",
-    "2 · JungleKT CuzzWed 20 v T1 · Fri 22 v DK₩4.0m29",
+    "1 · MidKT Bdd20/01 v T1 · 22/01 v DK₩5.0m22",
+    "2 · JungleKT Cuzz20/01 v T1 · 22/01 v DK₩4.0m29",
     ...SERIES,
     ...FAKER_CARD,
     ...BUFFS,
@@ -298,7 +298,7 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, 
     "DK Siwoo",
     "Flex · Top",
     "₩11.5m",
-    "Not starting Wed",
+    "Not starting 20/01",
     "Among 10 tops",
     "Owned12%4th",
     "Season274th",
@@ -365,7 +365,7 @@ test("Zeus and the Flex swap places, the C staying with Zeus: the swap and the C
   const s = run(NONE_TAPPED, { type: "makeCaptain", id: "zeus" }, { type: "select", id: "zeus" }, { type: "select", id: "siwoo" });
   expect([s.draft.slots.top, s.draft.slots.flex, s.draft.captain]).toEqual(["siwoo", "zeus", "zeus"]);
   expect(changeCount(s.saved, s.draft)).toBe(2);
-  expect(text(view({ ...s, selected: undefined }))).toContain("Flex · TopHLE ZeusCWed 20 v DK · Sat 23 v NS");
+  expect(text(view({ ...s, selected: undefined }))).toContain("Flex · TopHLE ZeusC20/01 v DK · 23/01 v NS");
 });
 
 test("a new Captain who also takes the old one's place with no bench between them counts twice, in either order; put back, none", () => {

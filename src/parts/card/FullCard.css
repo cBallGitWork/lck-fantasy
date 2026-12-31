@@ -10,14 +10,9 @@
   color: var(--off-ink);
   font-weight: var(--w-regular);
 }
-/* A small-capitals label: Season beside the head figure, a week on its strip. */
+/* Season beside the head figure, a week on its strip: a label on a line of its own. */
 .full-card__label {
   display: block;
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 /* The head (What binds 2 and 3): the short card's headline at the left; at the right the head figure, his Season, on
@@ -200,15 +195,11 @@
   border-top: 0;
 }
 /* A series in a row, opening its page: the day, then `v`, the other side's crest and code. */
-.full-card__series,
-.full-card__versus {
+.full-card__series {
   display: inline-flex;
   align-items: center;
   gap: 0 var(--s-2);
   white-space: nowrap;
-}
-.full-card__versus > b {
-  font-weight: var(--w-heavy);
 }
 /* A fixture in a row, opening its page. */
 .full-card__fixture {
@@ -219,7 +210,7 @@
 }
 .full-card__day {
   flex: none;
-  width: var(--s-7);
+  width: 6em;
   font-weight: var(--w-bold);
 }
 /* The rail's lines, and its rows above them (What binds 10 and 11): every row one height. */
@@ -435,9 +426,6 @@
   }
   .full-card__past td {
     padding-left: var(--s-2);
-  }
-  .full-card__day {
-    width: var(--s-6);
   }
   .full-card__series {
     flex-wrap: wrap;

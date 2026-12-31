@@ -17,7 +17,7 @@ const shirts = (out: string) => out.match(/shirt-tile--three"/g)?.length ?? 0;
 
 describe("what it says", () => {
   test("the picture's words and figures, in its order", () => {
-    expectInOrder(plain(drawn()), ["LCK · 6 teams left", "Playoffs", "GEN", "T1", "HLE", "DK", "KT", "BFX", "Budget", "₩110m", "Was ₩100m", "+₩10m to spend", "Max from one team", "3", "Was 2", "Coach included", "Free transfers1", "RemakeReady", "DeadlineSat 8:45am", "Transfers", "Rules"]);
+    expectInOrder(plain(drawn()), ["LCK · 6 teams left", "Playoffs", "GEN", "T1", "HLE", "DK", "KT", "BFX", "Budget", "₩110m", "Was ₩100m", "+₩10m to spend", "Max from one team", "3", "Was 2", "Coach included", "Free transfers1", "RemakeReady", "DeadlineSat 1 Aug 8:45am", "Transfers", "Rules"]);
     expect(shirts(drawn())).toBe(3);
   });
 
@@ -58,10 +58,9 @@ describe("from the server's facts", () => {
     expect(shirtOf(null, null)).toBeNull();
   });
 
-  test("the deadline is in the manager's own zone, with its date once a week or more off", () => {
-    expect(popupOf(FACTS, "UTC", AT).deadline).toBe("Fri 11:59pm");
-    expect(popupOf(FACTS, "Asia/Seoul", AT).deadline).toBe("Sat 8:59am");
-    expect(popupOf({ ...FACTS, deadline: AT + MS_PER_WEEK }, "UTC", AT).deadline).toBe("8 Aug 12:00am");
+  test("the deadline is in the manager's own zone, with its date", () => {
+    expect(popupOf(FACTS, "UTC").deadline).toBe("Fri 7 Aug 11:59pm");
+    expect(popupOf(FACTS, "Asia/Seoul").deadline).toBe("Sat 8 Aug 8:59am");
   });
 });
 

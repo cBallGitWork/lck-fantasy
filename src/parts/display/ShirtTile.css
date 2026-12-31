@@ -1,23 +1,49 @@
-/* A shirt on a tile of its team's colour (approved/home/). The line round the shirt follows the shirt's own shape:
-   four hard shadows, one each way. */
+/* A shirt on a tile of its team's colour (approved/home/). The line round it (approved/shirts/, 31 Dec 2026) is its own
+   cut stroked behind it, a hair of the keyline then the white: a stroke is centred on the cut, so each is twice its
+   width, and a shirt's own outline stands a share of its width outside the cut.
+   The tile's one column is as wide as the tile, so a shirt wider than its tile shrinks and never makes its row taller. */
 .shirt-tile {
   position: relative;
   display: grid;
   flex: none;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
 }
 .shirt-tile__shirt {
+  position: relative;
   display: block;
   max-width: 100%;
   aspect-ratio: 1;
-  filter: drop-shadow(var(--m-rule-heavy) 0 0 var(--keyline)) drop-shadow(calc(-1 * var(--m-rule-heavy)) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule-heavy) 0 var(--keyline))
-    drop-shadow(0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline));
+  container-type: inline-size;
 }
-/* A near-black tile (G2): the line is pale. */
-.shirt-tile--pale .shirt-tile__shirt {
-  filter: drop-shadow(var(--m-rule-heavy) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule-heavy)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule-heavy) 0 var(--keyline-pale))
-    drop-shadow(0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline-pale));
+.shirt-tile__cut,
+.shirt-tile__picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.shirt-tile__cut {
+  overflow: visible;
+}
+.shirt-tile__line,
+.shirt-tile__hair {
+  fill: var(--keyline);
+  stroke: var(--keyline);
+  stroke-linejoin: round;
+  stroke-width: calc(2 * var(--m-shirt-hair) + var(--share-shirt-edge) * 100cqw);
+  vector-effect: non-scaling-stroke;
+}
+/* Thicker on a big shirt, thinner on a small one. */
+.shirt-tile__line {
+  stroke: var(--shirt-line);
+  stroke-width: calc(2 * (var(--m-shirt-hair) + var(--m-shirt-line)) + (var(--share-shirt-edge) + 2 * var(--share-shirt-line)) * 100cqw);
+}
+/* A near-white tile (DK): the line is dark. */
+.shirt-tile--dark .shirt-tile__line {
+  stroke: var(--keyline);
 }
 /* A starter's tile: as wide as its slot. */
 .shirt-tile--slot {
@@ -165,12 +191,9 @@
   .shirt-tile--row .shirt-tile__shirt {
     width: var(--m-row-shirt-phone);
   }
-  .shirt-tile--pale .shirt-tile__shirt {
-    filter: drop-shadow(var(--m-rule) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule) 0 var(--keyline-pale))
-      drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline-pale));
-  }
 }
-/* A week's on a phone's Rift: the shirt on the tile's faint panel, so its own colour, set on it, gives way. */
+/* A week's on a phone's Rift: the shirt on the tile's faint panel, so its own colour, set on it, gives way,
+   and every line is white. */
 @media (max-width: 600px) {
   .shirt-tile--week {
     align-items: end;
@@ -179,8 +202,9 @@
   }
   .shirt-tile--week .shirt-tile__shirt {
     width: var(--m-week-tile-shirt-phone);
-    filter: drop-shadow(var(--m-rule) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule) 0 var(--keyline-pale))
-      drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline-pale));
+  }
+  .shirt-tile--week .shirt-tile__line {
+    stroke: var(--shirt-line);
   }
 }
 /* A played week's (`played`): a starter's tile is lower; from a narrow window down each is the phone row's. */

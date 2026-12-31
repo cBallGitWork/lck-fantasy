@@ -31,8 +31,6 @@ export const WORDS = {
   noCheers: FOLLOWING.noCheers,
   /** An address naming no manager: `/manager/nobody`, with Leagues › under it. */
   noSuchManager: "No such manager",
-  average: HEADS.average,
-  highest: HEADS.highest,
   bench: HEADS.bench,
   /** In place of a pick's series when his team's lineup had no game for him that week. */
   didntPlay: "Didn't play",

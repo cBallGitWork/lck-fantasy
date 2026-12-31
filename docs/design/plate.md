@@ -96,8 +96,9 @@ this table.
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼; a win's and a loss's square, with its W or L |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
 | `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | the lit time of a series you have players in, your own points on Series |
-| `--keyline` | #1B1730 | #0B1238 | the line round a shirt on its team's colour |
-| `--keyline-pale` | white at 62% | white at 62% | the line round a shirt on a near-black tile (G2); a team's bar's edge on the dark plate |
+| `--shirt-line` | #FFFFFF | #FFFFFF | the line round a shirt on its team's colour |
+| `--keyline` | #1B1730 | #0B1238 | the hair of dark inside that line, and the whole line on a near-white tile (DK) |
+| `--keyline-pale` | white at 62% | white at 62% | a team's bar's edge on the dark plate |
 | `--bar-edge` | none | navy at 45% | the line that holds a pale team bar off a pale ground |
 | `--frame`, `--frame-ink` | #F4F5FC, #1B1730 | #FFFFFF, #0B1238 | the frame round a tapped slot and those it can swap with, the swap mark; the words on it |
 | `--wash` | #1B1730 | #F2F7FC | what a lowered tile fades towards |
@@ -144,8 +145,8 @@ From Home ([approved/home/](approved/home/README.md)):
 - **A link:** bold, with a rule in the act colour under it, ending `›`. Data never has either.
 - **A move chip:** ▲ or ▼ and the figure, green or red, on the flat chip.
 - **The warning bar:** the dark plate, a yellow triangle and yellow words (`Not starting`).
-- **The starter slot:** role icon and role; the shirt on a tile of its team's colour, with a pale
-  edge; the team's bar, code and the name; a line for each series with its day. The Captain's C is
+- **The starter slot:** role icon and role; the shirt on a tile of its team's colour, with a white
+  line round it; the team's bar, code and the name; a line for each series with its day. The Captain's C is
   round and gold.
 - **The lineup** (Craig, 26 Dec 2026), the same on every page: `Week 4 lineup` on a band; the seven in
   one row of equal columns, a rule between two, no gap before Flex and Coach; the team's bar beside its
@@ -209,12 +210,13 @@ The numbers are the ones the pages' notes cite.
 5. A crest is 22px or more, or it is not drawn and the bold code stands alone. A crest that sinks into
    its ground gets a pale disc or keyline.
 6. A role icon is 20px or more in full ink.
-7. A shirt on a tile of its own colour has a pale edge.
+7. A shirt on a tile has a solid white line round its own shape, over a hair of dark: 1.5 on a small tile,
+   2.5 on a big one (Craig, 31 Dec 2026). On a near-white tile, where white can't show (DK), the line is dark;
+   contrast with the tile decides, never the team's name.
 8. A league rank is a plain number in every list and table (2; 1,402; 48,211), as spec/12 (Craig, 17
    Nov 2026). An ordinal is only for a rank said on its own (a head figure, 16 pts to 1st, a player's
-   2nd among 10 mids). A time is a day and a time (Wed 7:45am); a dated line, and a deadline a week
-   or more off, is a date and a time, no day (14 Apr 7:45am). The home page at bare flol.gg, read from any day, gives both (Wed 3 Feb 7:45am; Craig,
-   31 Dec 2026). No time zone is shown.
+   2nd among 10 mids). A day always shows with its date, then the time (Wed 27 Jan 7:45am); a
+   player's row drops the month (Wed 27) (Craig, 31 Dec 2026). No time zone is shown.
 9. Square corners, thin rules, no card round every section. Sections end level across columns; no dead
    stretch under a column.
 10. The page fits its job in the first screen: at 1440 the thing you act on is above 900px; on a phone
@@ -388,7 +390,7 @@ Craig's calls on this look, 23 Dec 2026, each in the sections above:
 5. A rise is green and a fall is red, in both regions.
 6. No line saying what Flol is. No sponsors or ads.
 7. The region's badge sits in the switcher, not large on Home.
-8. No name set vertically. A dated line carries no day.
+8. No name set vertically. (That a dated line carries no day was replaced on 31 Dec 2026: rule 8 above.)
 
 Settled by his approval of the pictures, 24 Dec 2026 ("All pages are right"):
 

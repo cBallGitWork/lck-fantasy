@@ -28,7 +28,7 @@ function Team({ side, end, lost }: { side: Side; end: "home" | "away"; lost: boo
 
 /**
  * The head is the score (What binds 1, 2 and 16): the back link top left; over the score one line, what the series is
- * and its date and time (yours), with no day; each team at its outer edge; in the centre, on the region's backdrop,
+ * and its day, date and time (yours); each team at its outer edge; in the centre, on the region's backdrop,
  * `figure` with `state` under it. Then the rule of each team's colour on its own half, edge to edge. The page's one h1
  * is the series (`T1 v DK`), unseen: the head draws it (UI-811).
  */
@@ -41,7 +41,7 @@ function Head({ home, away, when, loser, figure, state }: { home: Side; away: Si
           <BackKey behind={{ to: PATHS.hub }} />
         </div>
         <p className="series__caps">
-          <span className="series__label">{whatLine(when.format, when.competition, when.week)}</span> <b className="num">{`${when.date} ${when.local}`}</b>
+          <span className="series__label caps-label">{whatLine(when.format, when.competition, when.week)}</span> <b className="num">{`${when.day} ${when.local}`}</b>
         </p>
         <Team side={home} end="home" lost={loser === "home"} />
         <div className="series__score">
@@ -83,12 +83,12 @@ function YouAverage({ line }: { line: PlayedSeries["line"] }) {
     <p className="series__versus">
       {line.you !== null && (
         <span className="series__you">
-          <span className="series__label">{WORDS.you}</span> <b className="num">{pointsOf(line.you)}</b>
+          <span className="series__label caps-label">{WORDS.you}</span> <b className="num">{pointsOf(line.you)}</b>
         </span>
       )}
       {line.average !== null && (
         <span className="series__average">
-          <span className="series__label">{WORDS.average}</span> <b className="num">{line.average}</b>
+          <span className="series__label caps-label">{WORDS.average}</span> <b className="num">{line.average}</b>
         </span>
       )}
     </p>
@@ -106,7 +106,7 @@ function Games({ series }: { series: PlayedSeries }) {
     <div className={cx("series__games", tall && "series__games--tall")}>
       {series.games.map((game, i) => (
         <div key={i} className="series__game">
-          <b className="series__label">{phone ? gameNo(i + 1) : gameName(i + 1)}</b>
+          <b className="series__label caps-label">{phone ? gameNo(i + 1) : gameName(i + 1)}</b>
           {"clock" in game ? (
             <LiveTag />
           ) : (

@@ -15,7 +15,7 @@ test("nine slots, not the desk's list: each his role, team and name, season poin
   expect(page.match(/class="starter-slot /g)).toHaveLength(9);
   expect(page).not.toContain('class="transfers__squad"');
   expect(page).toContain('aria-label="Sell Zeus"');
-  expectInOrder(text(draw(PICTURE_PLAN)), ["TopHLE Zeus44 ptsWed v DKSat v NS₩14.0m", "Flex · TopBuyingNS Kingenfor Siwoo24 pts", "Bench", "1 · MidKT Bdd22 pts"]);
+  expectInOrder(text(draw(PICTURE_PLAN)), ["TopHLE Zeus44 ptsWed 20 v DKSat 23 v NS₩14.0m", "Flex · TopBuyingNS Kingenfor Siwoo24 pts", "Bench", "1 · MidKT Bdd22 pts"]);
 });
 
 test("a sold player's slot is empty and dashed, with who is going and his way back", () => {

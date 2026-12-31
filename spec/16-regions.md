@@ -83,7 +83,7 @@ leagues and tables, on the same rules and the same pages.
 - Signed in with no team in a region, a manager sees a short bar there, Stats and the league's page, with
   no name until the team is saved (Craig, 29 Nov 2026; no own name, 24 Dec 2026). A `Settings` key
   sits where the name would, opening Settings' Account tab alone (Craig, 29 Dec 2026).
-- Times read the same in every league, as the LCK's (`Sat 4:45pm`): one format, never one per
+- Times read the same in every league, as the LCK's (`Sat 23 Jan 4:45pm`): one format, never one per
   region (Craig, 30 Nov 2026).
 - The pictures are `docs/design/approved/home-page/` (Craig, 31 Dec 2026) and, for the switcher and
   the sheet, `docs/design/approved/regions/` (Craig, 30 Nov 2026).

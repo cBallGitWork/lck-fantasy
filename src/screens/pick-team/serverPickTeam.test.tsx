@@ -107,7 +107,7 @@ describe("the page", () => {
 
   test("a player flagged for one of the week's series says Not starting and its day on his tile (Craig, 28 Dec 2026)", async () => {
     server.news = NEWS;
-    expect(await at(PATHS.pickTeam)).toContain('Not starting <span class="week-rift__news-note">Wed</span>');
+    expect(await at(PATHS.pickTeam)).toContain('Not starting <span class="week-rift__news-note">Wed 20 Jan</span>');
     server.news = undefined;
     expect(await page()).not.toContain("Zeus");
   });
@@ -128,7 +128,7 @@ describe("the server's week as the page's", () => {
 
   test("his news is the flag with its series' day, only for a series of this week's", () => {
     const flagged = dataOf(WEEK, ON_SALE, { schedule: SCHEDULE, stats: STATS, news: NEWS }, "Europe/London");
-    expect(flagged.players.faker!.news).toEqual({ flag: "Not starting", note: "Wed" });
+    expect(flagged.players.faker!.news).toEqual({ flag: "Not starting", note: "Wed 20 Jan" });
     expect(flagged.players.bdd!.news).toBeUndefined();
   });
 
@@ -200,7 +200,7 @@ describe("a save", () => {
     const refuse = (refusal: Refusal) =>
       savedOrRefused<Refusal>(async () => Promise.reject(new ConvexError({ ...refusal })), (rule) => refusedLine(rule, zone), SAVE_FAILED);
     expect(await refuse({ rule: "deadlinePassed", gameweek: 4 })).toEqual({ refused: "Not saved. The deadline has passed." });
-    expect(await refuse({ rule: "tooManyWrites", kind: "saves", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not saved. Too many saves. Try again Thu 9:00am." });
+    expect(await refuse({ rule: "tooManyWrites", kind: "saves", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not saved. Too many saves. Try again Thu 21 Jan 9:00am." });
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await refuse({ rule: "noTransfers" })).toEqual({ refused: SAVE_FAILED });
     expect(logged).toHaveBeenCalledOnce();
@@ -212,7 +212,7 @@ describe("a wiped team before the next split's transfers open", () => {
   const OPENS = Date.parse("2027-07-15T07:45:00Z");
   const zone = "Europe/London";
   const shut: ServerWeek = { ...WEEK, startsAnew: true, transfers: { ...WEEK.transfers, opensAt: OPENS, opensSplit: true } };
-  const opens = "Transfers open 15 Jul 8:45am";
+  const opens = "Transfers open Thu 15 Jul 8:45am";
   const shutTillOf = (week: ServerWeek) => dataOf(week, ON_SALE, { schedule: [], stats: null, news: [] }, zone).shutTill;
 
   test("the page shows it with Save off, saying when transfers open", async () => {
@@ -220,8 +220,8 @@ describe("a wiped team before the next split's transfers open", () => {
     const markup = await htmlAt(PATHS.pickTeam, { ...NO_SIGN_IN, signedIn: true });
     expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Save team/);
     // In the browser's zone: the day, whatever the hour.
-    expect(plain(markup)).toContain("Transfers open 15 Jul");
-    expect(shutTillOf(shut)).toBe("15 Jul 8:45am");
+    expect(plain(markup)).toContain("Transfers open Thu 15 Jul");
+    expect(shutTillOf(shut)).toBe("Thu 15 Jul 8:45am");
   });
 
   test("only that stretch: an open week, or the hour after an ordinary deadline, isn't shut", () => {

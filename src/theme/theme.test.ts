@@ -97,6 +97,24 @@ test("a hover underline has one look, .hover-line: 1px, 4px below, and no page d
   expect(code(join(SRC, "parts", "controls", "ArrowLink.css"))).toMatch(/text-decoration-color: var\(--act\);\s*text-decoration-thickness: var\(--m-rule-heavy\);/);
 });
 
+test("a small-capitals label on its own words has one look, .caps-label, and no page writes it out", () => {
+  const look = ["font-size: var(--size-label)", "font-weight: var(--w-heavy)", "line-height: var(--lh-tight)", "text-transform: uppercase"];
+  const drawn = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
+    [...code(path).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .map(([, selector = "", body = ""]) => ({ selector: selector.trim(), lines: body.split(";").map((line) => line.trim()).filter((line) => line && line !== "white-space: nowrap") }))
+      .filter(({ lines }) => lines.length === look.length && look.every((line) => lines.includes(line)))
+      .map(({ selector }) => `${relative(SRC, path)} ${selector}`),
+  );
+  expect(drawn).toEqual(["theme/base.css .caps-label"]);
+});
+
+test("a page's own label class never stands without .caps-label where that gives it its look, so no label is drawn in body text", () => {
+  const names = SOURCES.filter((path) => path.endsWith(".tsx") && !path.endsWith(".test.tsx")).flatMap((path) => [...code(path).matchAll(/className="([^"]*)"/g)].map((m) => (m[1] as string).split(" ")));
+  const looked = new Set(names.filter((all) => all.includes("caps-label")).flatMap((all) => all.filter((name) => name.endsWith("__label"))));
+  expect(looked).toContain("series__label");
+  expect(names.filter((all) => !all.includes("caps-label") && all.some((name) => looked.has(name)))).toEqual([]);
+});
+
 test("a key that can't be pressed has one look, .key-off: grey words and a grey line with no fill, and no part draws its own", () => {
   expect(rule(".key-off:disabled")).toMatch(/color: var\(--off-ink\);\s*background: none;\s*border-color: var\(--rule\);/);
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);

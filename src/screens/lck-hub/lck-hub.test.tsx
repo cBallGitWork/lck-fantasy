@@ -12,15 +12,15 @@ import type { HubNews, HubTab, LckHubData } from "./types";
 
 const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={SAMPLE_MANAGER.team} tab={tab} />;
 
-const HEAD = ["Schedule", "LCK Cup 2027", "Deadline", "Wed 7:45am", "3d 19h 35m"];
+const HEAD = ["Schedule", "LCK Cup 2027", "Deadline", "Wed 20 Jan 7:45am", "3d 19h 35m"];
 const TABS = ["Fixtures", "Results", "Standings", "Teams"];
 const STAGES = ["Groups", "Play-In", "Playoffs"];
 /** A news source's headlines, made up here only: none is picked, so the fixture has none (Craig, 28 Dec 2026). */
 const NEWS: HubNews = {
   source: "A source",
   headlines: [
-    { headline: "T1 win four in a row", date: "15 Jan", url: "https://news.example/t1" },
-    { headline: "Week 3 preview", date: "12 Jan", url: "https://news.example/week-3" },
+    { headline: "T1 win four in a row", date: "Fri 15 Jan", url: "https://news.example/t1" },
+    { headline: "Week 3 preview", date: "Tue 12 Jan", url: "https://news.example/week-3" },
   ],
   moreUrl: "https://news.example/",
 };
@@ -214,10 +214,9 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
     }
   });
 
-  test("a headline's date has no day, and its picture's slot stands before it", () => {
+  test("a headline has its day and date, and its picture's slot stands before it", () => {
     const out = html(withNews("Fixtures"));
-    expectInOrder(text(withNews("Fixtures")), ["News", "A source", "T1 win four in a row", "15 Jan ↗", "Week 3 preview", "12 Jan ↗", "More on A source ↗"]);
-    expect(text(withNews("Fixtures"))).not.toMatch(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ Jan ↗/);
+    expectInOrder(text(withNews("Fixtures")), ["News", "A source", "T1 win four in a row", "Fri 15 Jan ↗", "Week 3 preview", "Tue 12 Jan ↗", "More on A source ↗"]);
     expectInOrder(out, ["lck-hub__story", "lck-hub__thumb", "lck-hub__headline", "lck-hub__story-date"]);
   });
 });
@@ -267,7 +266,7 @@ test("a team on its own wears its crest, never its shirt: Fixtures, Results, Sta
     const markup = html(page(tab));
     expect(markup, tab).toContain('alt="T1 crest"');
     if (tab !== "Teams") expect(markup, tab).not.toContain("/shirts/");
-    else expect(markup.match(/<img class="shirt-tile__shirt"/g)).toHaveLength(markup.match(/<li class="squad-table__row/g)!.length);
+    else expect(markup.match(/<img class="shirt-tile__picture"/g)).toHaveLength(markup.match(/<li class="squad-table__row/g)!.length);
   }
 });
 

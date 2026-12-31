@@ -44,9 +44,9 @@ test("beside the Rift the bench on its band; at the page's side the Captain's we
     "Week 3 series",
     "T1 Faker Mid25",
     "CCaptain17 × 1.5Full card ›",
-    "Wedv HLE › W 2–112",
+    "Wed 13 Janv HLE › W 2–112",
     "G1WAzir 6/1/9",
-    "Satv DK ›Live 1–05",
+    "Sat 16 Janv DK ›Live 1–05",
     "G1WOrianna",
     "Leagues",
   ]);

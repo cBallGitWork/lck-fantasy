@@ -44,7 +44,7 @@ export function BreakPage({ page, data }: { page: keyof typeof PAGES; data: Brea
         {...(next ? { week: splitOver(over), label: BREAK_WORDS.transfersOpen, local: next.opens } : { label: splitOver(over) })}
         countdown={next?.countdown ?? ""}
       />
-      <div className="break-page__work">
+      <div className="page-frame__body break-page__work">
         <EmptySquad className="break-page__squad" />
         <aside className="break-page__side">
           <SectionHead band>{REGION.season}</SectionHead>

@@ -49,7 +49,7 @@ describe("controls", () => {
 
   test("a stage with no series yet says when it starts, from the competition's data", () => {
     const noGroups: LckHubData = { ...LCK_HUB, stages: LCK_HUB.stages.slice(1) };
-    for (const tab of ["Fixtures", "Results", "Standings"] as const) expect(text(page(tab, noGroups))).toContain("Starts 10 Mar");
+    for (const tab of ["Fixtures", "Results", "Standings"] as const) expect(text(page(tab, noGroups))).toContain("Starts Wed 10 Mar");
   });
 
   test("Fixtures opens on this week, and its ‹ is off: past weeks are on Results", () => {

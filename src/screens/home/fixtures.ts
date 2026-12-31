@@ -64,7 +64,7 @@ const CALENDAR: Deadline[] = [4, 5, 6, 7].map((week) => ({ split: COMPETITION, w
 const NEXT_DEADLINES = nextDeadlines(CALENDAR, CALENDAR[0]!).map((d) => ({
   week: d.week,
   ...(d.split !== COMPETITION && { split: d.split }),
-  local: momentIn(d.at, PREVIEW_ZONE, { date: true }),
+  local: momentIn(d.at, PREVIEW_ZONE),
 }));
 
 /** Each Week 4 starter who may not play: the admin's flag on him, as Pick Team shows it. Never the bench. */

@@ -38,7 +38,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
       )}
       {deadline && <NextDeadlines next={deadline.next} strip />}
       {between && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} strip />}
-      <div className={cx("home__columns", between && "home__columns--break")}>
+      <div className={cx("home__columns", between && "page-frame__body home__columns--break")}>
         <div className="home__column">
           {data.week && <WeekBlock week={data.week} now={series.week} />}
           {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} now={series.week} />}

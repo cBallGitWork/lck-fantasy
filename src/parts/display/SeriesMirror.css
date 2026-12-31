@@ -20,13 +20,6 @@
   column-gap: var(--s-1);
   min-height: var(--m-mirror-row);
 }
-.series-mirror__day-strip {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 /* The series itself, the row's link: code, crest, time, crest, code. */
 .series-mirror__go {
   display: grid;
@@ -274,10 +267,6 @@
 .series-mirror__record--away {
   text-align: left;
 }
-.series-mirror__date {
-  font-weight: var(--w-semi);
-  text-transform: none;
-}
 /* The records' heads stand on the first day's strip. */
 .series-mirror__heads {
   display: grid;
@@ -323,8 +312,5 @@
     position: static;
     height: var(--s-5);
     transform: none;
-  }
-  .series-mirror__date {
-    margin-left: auto;
   }
 }

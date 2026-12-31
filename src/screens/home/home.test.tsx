@@ -12,12 +12,12 @@ import { NextDeadlines } from "./head";
 import { Home } from "./index";
 import type { HomeData } from "./types";
 
-// The head's left (What binds 1): the name, Overall as one line, the next deadlines with no day.
-const NEXT = ["Next deadlines", "Week 5", "27 Jan 7:45am", "Week 6", "3 Feb 7:45am", "Week 7", "10 Feb 7:45am"];
+// The head's left (What binds 1): the name, Overall as one line, the next deadlines.
+const NEXT = ["Next deadlines", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
 const HEAD = ["Baron Steal FC", "Overall", "Emerald I", "48,211", "6,904", ...NEXT];
 const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2"];
 // The head's right (What binds 6).
-const deadline = (countdown: string, buff: string[] = []) => ["Week 4 deadline", "Wed 7:45am", countdown, "Pick Team", "Transfers", "Free transfers", "2", ...buff, "DK Siwoo", "Not starting", "Wed›"];
+const deadline = (countdown: string, buff: string[] = []) => ["Week 4 deadline", "Wed 20 Jan 7:45am", countdown, "Pick Team", "Transfers", "Free transfers", "2", ...buff, "DK Siwoo", "Not starting", "Wed 20 Jan›"];
 const following = (tag: string[]) => [
   "Following",
   "Week 3",
@@ -68,8 +68,8 @@ describe("a series live (home.html)", () => {
   });
 
   test("names each day once, on a strip over its series, in the mirrored list", () => {
-    const days = [...LIVE.matchAll(/<div class="strip series-mirror__day-strip">([^<]*)<\/div>/g)].map((m) => m[1]);
-    expect(days).toEqual(["Wed", "Thu", "Fri", "Sat", "Sun"]);
+    const days = [...LIVE.matchAll(/<div class="strip series-mirror__day-strip caps-label">([^<]*)<\/div>/g)].map((m) => m[1]);
+    expect(days).toEqual(["Wed 13 Jan", "Thu 14 Jan", "Fri 15 Jan", "Sat 16 Jan", "Sun 17 Jan"]);
   });
 
   test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {
@@ -121,8 +121,8 @@ describe("nothing live (1440.png)", () => {
       ...HEAD,
       ...deadline("9h45m"),
       "Week 4 lineup",
-      ...["Top", "HLE Zeus", "Wed v DK", "Sat v NS", "Jungle", "GEN Canyon", "Thu v BRO", "Sat v T1", "Mid", "C", "T1 Faker", "Wed v KT", "Sat v GEN", "Bot", "GEN Ruler", "Support", "HLE Delight"],
-      ...["Flex · Top", "Not starting Wed", "DK Siwoo", "Wed v HLE", "Fri v KT", "Coach", "T1 kkOma", "Wed v KT", "Sat v GEN"],
+      ...["Top", "HLE Zeus", "Wed 20 v DK", "Sat 23 v NS", "Jungle", "GEN Canyon", "Thu 21 v BRO", "Sat 23 v T1", "Mid", "C", "T1 Faker", "Wed 20 v KT", "Sat 23 v GEN", "Bot", "GEN Ruler", "Support", "HLE Delight"],
+      ...["Flex · Top", "Not starting Wed", "DK Siwoo", "Wed 20 v HLE", "Fri 22 v KT", "Coach", "T1 kkOma", "Wed 20 v KT", "Sat 23 v GEN"],
       ...["Bench", "1 Mid KT Bdd", "2 Jungle KT Cuzz"],
       ...NEXT,
       ...["Week 3", "Points ›", "Average", "79", "109", "Final", "Highest", "128"],
@@ -226,10 +226,9 @@ test("Star, Flop, Most captained, Most bought and Most sold each carry their mar
 });
 
 describe("the head's deadlines (What binds 1 and 6)", () => {
-  test("the deadline keeps its day; the next three lose theirs, on the desk's rows and the phone's strip", () => {
-    expect(LIVE).toContain('<span class="time">Wed 7:45am</span>');
-    expect(LIVE.match(/<span>27 Jan<\/span> <b>7:45am<\/b>/g)).toHaveLength(2);
-    expect(page(HOME_LIVE)).not.toContain("Wed 27 Jan");
+  test("the deadline and the next three each show their day and date (Craig, 31 Dec 2026)", () => {
+    expect(LIVE).toContain('<span class="time">Wed 20 Jan 7:45am</span>');
+    expect(LIVE.match(/<span>Wed 27 Jan<\/span> <b>7:45am<\/b>/g)).toHaveLength(2);
   });
 
   test("near Split 1's end, Week 9 then Split 2 Week 1, named with its split (Craig, 9 Dec 2026)", () => {
@@ -238,7 +237,7 @@ describe("the head's deadlines (What binds 1 and 6)", () => {
       { week: 1, split: "Split 2", local: "Wed 14 Apr 7:45am" },
     ];
     const out = text(<NextDeadlines next={next} />);
-    expectInOrder(out, ["Next deadlines", "Week 9", "10 Mar 7:45am", "Split 2 Week 1", "14 Apr 7:45am"]);
+    expectInOrder(out, ["Next deadlines", "Week 9", "Wed 10 Mar 7:45am", "Split 2 Week 1", "Wed 14 Apr 7:45am"]);
     expect(out).not.toContain("Split 1");
   });
 });

@@ -17,7 +17,7 @@ const PLAYOFFS: PopupData = {
   teamCap: { now: 3, was: 2 },
   freeTransfers: 1,
   remake: { name: "Remake", played: false },
-  deadline: { lck: "Sat 8:45am", lec: "Sat 3:45pm" }[REGION_KEY],
+  deadline: { lck: "Sat 1 Aug 8:45am", lec: "Sat 27 Feb 3:45pm" }[REGION_KEY],
 };
 
 /** Every state dev opens over Home (`/?state=playoffs`): the picture's, no teams known yet, and each number of teams that must fit. */

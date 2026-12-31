@@ -72,8 +72,8 @@ describe("the break", () => {
     expect(inBreak({ split: 2, next: null }, OPENS, 2)).toBe(false);
   });
 
-  test("its times are the manager's own, with no day's name", () => {
-    expect(breakOf(READ, "9d 4h 0m", "Europe/London")).toMatchObject({ over: "Split 1", gameweek: 11, next: { split: "Split 2", opens: "7 Jul 8:45am", countdown: "9d 4h 0m", firstDeadline: "21 Jul 8:45am" } });
+  test("its times are the manager's own, each day with its date", () => {
+    expect(breakOf(READ, "9d 4h 0m", "Europe/London")).toMatchObject({ over: "Split 1", gameweek: 11, next: { split: "Split 2", opens: "Wed 7 Jul 8:45am", countdown: "9d 4h 0m", firstDeadline: "Wed 21 Jul 8:45am" } });
   });
 });
 

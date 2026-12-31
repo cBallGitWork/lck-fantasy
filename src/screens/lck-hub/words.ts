@@ -6,8 +6,6 @@ import { REGION } from "../../../shared/region";
 export const WORDS = {
   /** The hub's name, as its tabs and a link to it say: `LCK hub`. */
   hub: `${REGION.name} hub`,
-  /** The deadline's word, over its day and time in the head. */
-  deadline: "Deadline",
   /** The head over each side's records in Fixtures: series won and lost. */
   record: "W–L",
   /** The stage toggle's name, for a reader. */

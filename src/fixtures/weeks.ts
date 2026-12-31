@@ -9,11 +9,10 @@ import { countdownOf, countdownText, momentIn, type Countdown } from "../parts/t
 
 export { countdownText, type Countdown };
 
-/** A series as the pictures show it: a list's row, with its date, and while live its game and clock. */
+/** A series as the pictures show it: a list's row, and while live its game and clock. */
 export type Series = SeriesRow & {
   home: TeamCode;
   away: TeamCode;
-  date: string;
   /** The game being played, while live. */
   liveGame?: number;
   /** The live game's clock. */
@@ -26,44 +25,44 @@ export const LATE = { local: "10:30am" } as const;
 
 /** Week 1, final, as Points' earlier weeks and T1's season show it. */
 export const WEEK1_SERIES: Series[] = [
-  { id: "w1-wed-1", day: "Wed", date: "30 Dec", ...EARLY, home: "HLE", away: "KT", score: [2, 1], state: "final" },
-  { id: "w1-wed-2", day: "Wed", date: "30 Dec", ...LATE, home: "T1", away: "GEN", score: [1, 2], state: "final" },
-  { id: "w1-thu-1", day: "Thu", date: "31 Dec", ...EARLY, home: "DK", away: "BRO", score: [2, 1], state: "final" },
-  { id: "w1-thu-2", day: "Thu", date: "31 Dec", ...LATE, home: "DNS", away: "KRX", score: [2, 0], state: "final" },
-  { id: "w1-fri-1", day: "Fri", date: "1 Jan", ...EARLY, home: "BFX", away: "NS", score: [0, 2], state: "final" },
-  { id: "w1-fri-2", day: "Fri", date: "1 Jan", ...LATE, home: "GEN", away: "DK", score: [2, 0], state: "final" },
-  { id: "w1-sat-1", day: "Sat", date: "2 Jan", ...EARLY, home: "T1", away: "NS", score: [2, 0], state: "final" },
-  { id: "w1-sat-2", day: "Sat", date: "2 Jan", ...LATE, home: "HLE", away: "BFX", score: [2, 0], state: "final" },
-  { id: "w1-sun-1", day: "Sun", date: "3 Jan", ...EARLY, home: "KT", away: "DNS", score: [2, 1], state: "final" },
-  { id: "w1-sun-2", day: "Sun", date: "3 Jan", ...LATE, home: "KRX", away: "BRO", score: [2, 1], state: "final" },
+  { id: "w1-wed-1", day: "Wed 30 Dec", ...EARLY, home: "HLE", away: "KT", score: [2, 1], state: "final" },
+  { id: "w1-wed-2", day: "Wed 30 Dec", ...LATE, home: "T1", away: "GEN", score: [1, 2], state: "final" },
+  { id: "w1-thu-1", day: "Thu 31 Dec", ...EARLY, home: "DK", away: "BRO", score: [2, 1], state: "final" },
+  { id: "w1-thu-2", day: "Thu 31 Dec", ...LATE, home: "DNS", away: "KRX", score: [2, 0], state: "final" },
+  { id: "w1-fri-1", day: "Fri 1 Jan", ...EARLY, home: "BFX", away: "NS", score: [0, 2], state: "final" },
+  { id: "w1-fri-2", day: "Fri 1 Jan", ...LATE, home: "GEN", away: "DK", score: [2, 0], state: "final" },
+  { id: "w1-sat-1", day: "Sat 2 Jan", ...EARLY, home: "T1", away: "NS", score: [2, 0], state: "final" },
+  { id: "w1-sat-2", day: "Sat 2 Jan", ...LATE, home: "HLE", away: "BFX", score: [2, 0], state: "final" },
+  { id: "w1-sun-1", day: "Sun 3 Jan", ...EARLY, home: "KT", away: "DNS", score: [2, 1], state: "final" },
+  { id: "w1-sun-2", day: "Sun 3 Jan", ...LATE, home: "KRX", away: "BRO", score: [2, 1], state: "final" },
 ];
 
 /** Week 2, final, as Points' earlier weeks and T1's season show it. */
 export const WEEK2_SERIES: Series[] = [
-  { id: "w2-wed-1", day: "Wed", date: "6 Jan", ...EARLY, home: "T1", away: "DNS", score: [2, 0], state: "final" },
-  { id: "w2-wed-2", day: "Wed", date: "6 Jan", ...LATE, home: "GEN", away: "BRO", score: [2, 0], state: "final" },
-  { id: "w2-thu-1", day: "Thu", date: "7 Jan", ...EARLY, home: "DK", away: "KT", score: [2, 1], state: "final" },
-  { id: "w2-thu-2", day: "Thu", date: "7 Jan", ...LATE, home: "HLE", away: "NS", score: [2, 0], state: "final" },
-  { id: "w2-fri-1", day: "Fri", date: "8 Jan", ...EARLY, home: "KRX", away: "DNS", score: [0, 2], state: "final" },
-  { id: "w2-fri-2", day: "Fri", date: "8 Jan", ...LATE, home: "T1", away: "BFX", score: [2, 1], state: "final" },
-  { id: "w2-sat-1", day: "Sat", date: "9 Jan", ...EARLY, home: "GEN", away: "KRX", score: [2, 1], state: "final" },
-  { id: "w2-sat-2", day: "Sat", date: "9 Jan", ...LATE, home: "HLE", away: "DK", score: [2, 1], state: "final" },
-  { id: "w2-sun-1", day: "Sun", date: "10 Jan", ...EARLY, home: "KT", away: "BFX", score: [2, 0], state: "final" },
-  { id: "w2-sun-2", day: "Sun", date: "10 Jan", ...LATE, home: "BRO", away: "NS", score: [1, 2], state: "final" },
+  { id: "w2-wed-1", day: "Wed 6 Jan", ...EARLY, home: "T1", away: "DNS", score: [2, 0], state: "final" },
+  { id: "w2-wed-2", day: "Wed 6 Jan", ...LATE, home: "GEN", away: "BRO", score: [2, 0], state: "final" },
+  { id: "w2-thu-1", day: "Thu 7 Jan", ...EARLY, home: "DK", away: "KT", score: [2, 1], state: "final" },
+  { id: "w2-thu-2", day: "Thu 7 Jan", ...LATE, home: "HLE", away: "NS", score: [2, 0], state: "final" },
+  { id: "w2-fri-1", day: "Fri 8 Jan", ...EARLY, home: "KRX", away: "DNS", score: [0, 2], state: "final" },
+  { id: "w2-fri-2", day: "Fri 8 Jan", ...LATE, home: "T1", away: "BFX", score: [2, 1], state: "final" },
+  { id: "w2-sat-1", day: "Sat 9 Jan", ...EARLY, home: "GEN", away: "KRX", score: [2, 1], state: "final" },
+  { id: "w2-sat-2", day: "Sat 9 Jan", ...LATE, home: "HLE", away: "DK", score: [2, 1], state: "final" },
+  { id: "w2-sun-1", day: "Sun 10 Jan", ...EARLY, home: "KT", away: "BFX", score: [2, 0], state: "final" },
+  { id: "w2-sun-2", day: "Sun 10 Jan", ...LATE, home: "BRO", away: "NS", score: [1, 2], state: "final" },
 ];
 
 /** Week 3 final, as the LCK hub's Results and the Series page show it. */
 export const WEEK3_SERIES_FINAL: Series[] = [
-  { id: "w3-wed-1", day: "Wed", date: "13 Jan", ...EARLY, home: "T1", away: "HLE", score: [2, 1], state: "final" },
-  { id: "w3-wed-2", day: "Wed", date: "13 Jan", ...LATE, home: "GEN", away: "KT", score: [2, 0], state: "final" },
-  { id: "w3-thu-1", day: "Thu", date: "14 Jan", ...EARLY, home: "DK", away: "NS", score: [2, 0], state: "final" },
-  { id: "w3-thu-2", day: "Thu", date: "14 Jan", ...LATE, home: "BRO", away: "DNS", score: [1, 2], state: "final" },
-  { id: "w3-fri-1", day: "Fri", date: "15 Jan", ...EARLY, home: "KT", away: "BFX", score: [2, 1], state: "final" },
-  { id: "w3-fri-2", day: "Fri", date: "15 Jan", ...LATE, home: "NS", away: "KRX", score: [0, 2], state: "final" },
-  { id: "w3-sat-1", day: "Sat", date: "16 Jan", ...EARLY, home: "GEN", away: "HLE", score: [2, 1], state: "final" },
-  { id: "w3-sat-2", day: "Sat", date: "16 Jan", ...LATE, home: "T1", away: "DK", score: [2, 0], state: "final" },
-  { id: "w3-sun-1", day: "Sun", date: "17 Jan", ...EARLY, home: "KRX", away: "BRO", score: [2, 1], state: "final" },
-  { id: "w3-sun-2", day: "Sun", date: "17 Jan", ...LATE, home: "BFX", away: "DNS", score: [0, 2], state: "final" },
+  { id: "w3-wed-1", day: "Wed 13 Jan", ...EARLY, home: "T1", away: "HLE", score: [2, 1], state: "final" },
+  { id: "w3-wed-2", day: "Wed 13 Jan", ...LATE, home: "GEN", away: "KT", score: [2, 0], state: "final" },
+  { id: "w3-thu-1", day: "Thu 14 Jan", ...EARLY, home: "DK", away: "NS", score: [2, 0], state: "final" },
+  { id: "w3-thu-2", day: "Thu 14 Jan", ...LATE, home: "BRO", away: "DNS", score: [1, 2], state: "final" },
+  { id: "w3-fri-1", day: "Fri 15 Jan", ...EARLY, home: "KT", away: "BFX", score: [2, 1], state: "final" },
+  { id: "w3-fri-2", day: "Fri 15 Jan", ...LATE, home: "NS", away: "KRX", score: [0, 2], state: "final" },
+  { id: "w3-sat-1", day: "Sat 16 Jan", ...EARLY, home: "GEN", away: "HLE", score: [2, 1], state: "final" },
+  { id: "w3-sat-2", day: "Sat 16 Jan", ...LATE, home: "T1", away: "DK", score: [2, 0], state: "final" },
+  { id: "w3-sun-1", day: "Sun 17 Jan", ...EARLY, home: "KRX", away: "BRO", score: [2, 1], state: "final" },
+  { id: "w3-sun-2", day: "Sun 17 Jan", ...LATE, home: "BFX", away: "DNS", score: [0, 2], state: "final" },
 ];
 
 /** What Points' moment changes in Week 3 final, by series: GEN v HLE not final, T1 v DK game 2 live, Sunday's pair unplayed. */
@@ -82,20 +81,20 @@ export const WEEK3_SERIES_AT_POINTS: Series[] = WEEK3_SERIES_FINAL.map((s) => {
 
 /** Week 4's fixtures, as Pick Team and the LCK hub show them. */
 export const WEEK4_SERIES: Series[] = [
-  { id: "w4-wed-1", day: "Wed", date: "20 Jan", ...EARLY, home: "HLE", away: "DK", state: "next" },
-  { id: "w4-wed-2", day: "Wed", date: "20 Jan", ...LATE, home: "T1", away: "KT", state: "next" },
-  { id: "w4-thu-1", day: "Thu", date: "21 Jan", ...EARLY, home: "GEN", away: "BRO", state: "next" },
-  { id: "w4-thu-2", day: "Thu", date: "21 Jan", ...LATE, home: "NS", away: "DNS", state: "next" },
-  { id: "w4-fri-1", day: "Fri", date: "22 Jan", ...EARLY, home: "KRX", away: "BFX", state: "next" },
-  { id: "w4-fri-2", day: "Fri", date: "22 Jan", ...LATE, home: "DK", away: "KT", state: "next" },
-  { id: "w4-sat-1", day: "Sat", date: "23 Jan", ...EARLY, home: "T1", away: "GEN", state: "next" },
-  { id: "w4-sat-2", day: "Sat", date: "23 Jan", ...LATE, home: "HLE", away: "NS", state: "next" },
-  { id: "w4-sun-1", day: "Sun", date: "24 Jan", ...EARLY, home: "BRO", away: "BFX", state: "next" },
-  { id: "w4-sun-2", day: "Sun", date: "24 Jan", ...LATE, home: "KRX", away: "DNS", state: "next" },
+  { id: "w4-wed-1", day: "Wed 20 Jan", ...EARLY, home: "HLE", away: "DK", state: "next" },
+  { id: "w4-wed-2", day: "Wed 20 Jan", ...LATE, home: "T1", away: "KT", state: "next" },
+  { id: "w4-thu-1", day: "Thu 21 Jan", ...EARLY, home: "GEN", away: "BRO", state: "next" },
+  { id: "w4-thu-2", day: "Thu 21 Jan", ...LATE, home: "NS", away: "DNS", state: "next" },
+  { id: "w4-fri-1", day: "Fri 22 Jan", ...EARLY, home: "KRX", away: "BFX", state: "next" },
+  { id: "w4-fri-2", day: "Fri 22 Jan", ...LATE, home: "DK", away: "KT", state: "next" },
+  { id: "w4-sat-1", day: "Sat 23 Jan", ...EARLY, home: "T1", away: "GEN", state: "next" },
+  { id: "w4-sat-2", day: "Sat 23 Jan", ...LATE, home: "HLE", away: "NS", state: "next" },
+  { id: "w4-sun-1", day: "Sun 24 Jan", ...EARLY, home: "BRO", away: "BFX", state: "next" },
+  { id: "w4-sun-2", day: "Sun 24 Jan", ...LATE, home: "KRX", away: "DNS", state: "next" },
 ];
 
 /** Week 3's deadline, 15 minutes before its first series. */
-export const WEEK3_DEADLINE = { day: "Wed", date: "13 Jan", time: "7:45am" } as const;
+export const WEEK3_DEADLINE = { day: "Wed 13 Jan", time: "7:45am" } as const;
 
 /** The pictures' moments as instants: Points' (Saturday 21:10 KST) and Pick Team's (Week 4, Tuesday 22:00 London). */
 export const POINTS_AT = "2027-01-16T12:10:00Z";
@@ -131,7 +130,7 @@ function deadlineOf(gameweek: number): string {
 /** Week 4's deadline, 15 minutes before its first series (pick.html), counted down from the preview's moment: in words, and as the figures a head draws. */
 const WEEK4_LEFT = countdown(NOW, WEEK4_DEADLINE_AT);
 export const WEEK4_DEADLINE = {
-  local: "Wed 7:45am",
+  local: "Wed 20 Jan 7:45am",
   countdown: countdownText(WEEK4_LEFT),
   left: WEEK4_LEFT,
   at: WEEK4_DEADLINE_AT,

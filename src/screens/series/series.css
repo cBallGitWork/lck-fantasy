@@ -1,14 +1,6 @@
 /* Series, drawn to docs/design/approved/series/ (page.html): the head, the rule under it and the
    games' row (the tabs are the shared ones, on the band; the board is board.css). Every value is a token. A narrow window is the theme's `measure.narrow`, a phone
    `measure.phone` (a media query can't read a token). */
-/* A small-capitals label: what the series is, `Game 1`, `You`, a role, a head's word. */
-.series__label {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 /* The head is the score (What binds 1). The two teams face each other across it: at each outer edge the crest, nothing
    behind it, then the code, the name and the record; in the centre the score on the region's
    backdrop, what the series is over it and its state under it. It starts at the top bar: the frame's own gap is taken back. */

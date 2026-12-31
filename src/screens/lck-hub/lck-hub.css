@@ -40,43 +40,8 @@
   width: var(--m-head-scene);
   height: var(--m-head-scene-h);
 }
-/* `Deadline` over its day and time, then the countdown, its units small. */
 .lck-hub__deadline {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s-5);
   min-width: var(--m-schedule-due);
-  white-space: nowrap;
-}
-.lck-hub__due {
-  display: grid;
-  row-gap: var(--s-2);
-  line-height: var(--lh-tight);
-}
-.lck-hub__due-label {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
-}
-.lck-hub__due-time {
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-}
-/* The countdown, the page's head figure; its units small. */
-.lck-hub__count {
-  font-family: var(--font-display);
-  font-size: var(--size-title);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-}
-.lck-hub__count small {
-  margin: 0 var(--s-2) 0 var(--s-1);
-  font-size: var(--size-head);
-}
-.lck-hub__count > :last-child small {
-  margin-right: 0;
 }
 
 /* The working part: the tabs and the chosen tab at the left, the news beside them (What binds 7). */
@@ -85,9 +50,6 @@
   grid-template-columns: minmax(0, 1fr) var(--m-schedule-news);
   column-gap: var(--s-8);
   align-items: start;
-  margin: 0 calc(var(--s-7) * -1);
-  padding: 0 var(--s-7);
-  border-top: var(--m-rule-bold) solid var(--ink);
 }
 .lck-hub__main,
 .lck-hub__news {
@@ -287,8 +249,6 @@
 @media (max-width: 1240px) {
   .lck-hub__work {
     display: block;
-    margin: 0 calc(var(--s-6) * -1);
-    padding: 0 var(--s-6);
   }
   .lck-hub__news {
     margin-top: var(--s-6);
@@ -368,19 +328,15 @@
     flex-wrap: wrap;
     gap: var(--s-1) var(--s-3);
   }
-  .lck-hub__count {
+  .lck-hub__deadline-count {
     margin-left: auto;
   }
   /* With days in it the countdown steps down, so it stays on its line. */
-  .lck-hub__count--long {
+  .lck-hub__deadline-count--long {
     font-size: var(--size-mark);
   }
-  .lck-hub__count--long small {
+  .lck-hub__deadline-count--long small {
     font-size: var(--size-lead);
-  }
-  .lck-hub__work {
-    margin: 0 calc(var(--s-4) * -1);
-    padding: 0 var(--s-4);
   }
   /* Standings: with the phone's fewer columns the figures close up, and the last five take what theirs need. */
   .lck-hub__standings table {

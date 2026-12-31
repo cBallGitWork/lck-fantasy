@@ -12,7 +12,9 @@ export const game = {
     warnInk: "#17152B",
     /** The pale disc behind a crest that would sink into its ground. */
     disc: "#FFFFFF",
-    /** The line round a shirt on a near-black tile, where the keyline wouldn't show (G2), and a team's bar's edge on the dark plate. */
+    /** The line round a shirt on its team's colour, over a hair of the keyline (Craig, 31 Dec 2026); the keyline alone where the tile is near white (DK). */
+    shirtLine: "#FFFFFF",
+    /** A team's bar's edge on the dark plate. */
     keylinePale: "rgba(255, 255, 255, 0.62)",
     /** The line between two rows on the band, dark in every league: the phone's More (approved/menu.js). */
     bandRule: "rgba(255, 255, 255, 0.22)",

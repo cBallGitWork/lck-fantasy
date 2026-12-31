@@ -9,8 +9,6 @@ export const WORDS = {
   lastSeries: "Last series",
   next: HEADS.next,
   yourWeek: "Your week",
-  average: HEADS.average,
-  highest: HEADS.highest,
   rest: "Rest of your week",
   points: "Points",
   more: "More ▾",

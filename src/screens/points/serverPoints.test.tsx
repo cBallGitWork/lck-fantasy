@@ -64,7 +64,7 @@ describe("the week, scored", () => {
 
   test("a series from his side, with its games, the lines as words and what counts", () => {
     expect(starter(data(), "mid").series).toEqual([
-      expect.objectContaining({ id: "s1", day: "Wed", opponent: "HLE", score: [2, 1], state: "final", points: 9 }),
+      expect.objectContaining({ id: "s1", day: "Wed 13 Jan", opponent: "HLE", score: [2, 1], state: "final", points: 9 }),
     ]);
     const [one] = starter(data(), "mid").series;
     expect(one).toMatchObject({ games: [{ game: 1, champion: "Azir", kda: [6, 1, 9], lines: [LINE.gold, LINE.penta], counted: true }, { won: false, counted: false }, { game: 3 }] });
@@ -128,7 +128,7 @@ describe("live (spec/11, Live)", () => {
 
   test("a series still to come is on his card and in the week's list, with its time", () => {
     const next = data({}, {}, [], [{ ...LISTED, startsAt: Date.UTC(2027, 0, 15, 8), wins: [0, 0] }]);
-    const coming = { id: "m1", day: "Fri", local: "8:00am", state: "next" };
+    const coming = { id: "m1", day: "Fri 15 Jan", local: "8:00am", state: "next" };
     expect(starter(next, "jng")).toMatchObject({ points: undefined, series: [{ ...coming, opponent: "DK" }] });
     expect(next.series.at(-1)).toMatchObject({ ...coming, home: "GEN", away: "DK" });
     expect(next.live).toBeUndefined();

@@ -67,7 +67,7 @@ test("Stats' table shows Caps's flag between his shirt and his name, and none fo
   const [first, ...rest] = SEASON_PLAYERS;
   const markup = stats([{ ...first!, id: "caps", name: "Caps", nationality: "Denmark" }, ...rest]);
   expect(markup.match(DENMARK)).toHaveLength(1);
-  expect(markup).toMatch(/<span class="shirt-tile [^>]*><img[^>]*><\/span><span class="flag stats__flag" role="img" aria-label="Denmark"[^>]*>(?:<[^>]*>)*<span class="player-name"/);
+  expect(markup).toMatch(/<span class="shirt-tile [^>]*><span class="shirt-tile__shirt"><svg.*?<\/svg><img[^>]*><\/span><\/span><span class="flag stats__flag" role="img" aria-label="Denmark"[^>]*>(?:<[^>]*>)*<span class="player-name"/);
   expect(stats(SEASON_PLAYERS)).not.toMatch(ANY_FLAG);
 });
 

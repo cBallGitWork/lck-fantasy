@@ -63,7 +63,7 @@ export function shownSquad(kept: Squad, door: NonNullable<FrontDoor> | undefined
 function weekOf(key: RegionKey, gameweek: number, schedule: Schedule, zone: string): HomeWeek {
   const shown = [...schedule]
     .sort((a, b) => a.startsAt - b.startsAt)
-    .flatMap(({ id, teams: [home, away], startsAt, bestOf }) => (home && away ? [{ id, day: momentIn(startsAt, zone, { date: true, time: false }), time: momentIn(startsAt, zone, { day: false }), teams: [home, away] as const, bestOf }] : []))
+    .flatMap(({ id, teams: [home, away], startsAt, bestOf }) => (home && away ? [{ id, day: momentIn(startsAt, zone, { time: false }), time: momentIn(startsAt, zone, { day: false }), teams: [home, away] as const, bestOf }] : []))
     .slice(0, SERIES_SHOWN);
   const lengths = new Set(shown.map(({ bestOf }) => bestOf));
   return { week: weekName(gameweek, siteSeasonOf(key)), bestOf: lengths.size === 1 ? shown[0]!.bestOf : undefined, series: shown };
@@ -98,7 +98,7 @@ export function useServerRegions(): HomeRegions {
     const opensLater = door != null && door.opensAt !== null && (door.simNow ?? loaded) < door.opensAt;
     const squad = kept.get(key);
     return {
-      picking: door && { deadline: momentIn(door.deadline, zone, { date: true }), inviteOnly },
+      picking: door && { deadline: momentIn(door.deadline, zone), inviteOnly },
       // Not read, the teams stand in, as before a week has finished.
       top: tops[key] instanceof Error ? null : top && { week: weekName(top.gameweek, siteSeasonOf(key)), scorers: top.scorers.map(({ role, ...scorer }) => ({ ...scorer, slot: RIFT_SLOT_OF[role] })) },
       week: door === null ? null : door && schedule && weekOf(key, door.gameweek, schedule, zone),

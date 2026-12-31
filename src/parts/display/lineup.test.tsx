@@ -1,13 +1,15 @@
 // @vitest-environment node
 // The new look's lineup parts (docs/design/approved/home/): the shirt tile, the Captain's C, a player's name and
 // news, the starter slot, the bench row, the warning bar, and a crest on its disc.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import lck from "../../../data/lck/teams.json";
 import lec from "../../../data/lec/teams.json";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, text } from "../../testing/render";
-import { leagueOf, themeVars, tokensOf } from "../../theme/tokens";
-import { BenchRow, CaptainMark, Crest, NewsStrip, PlayerName, ShirtTile, StarterSlot, takesPaleKeyline, WarningBar, WarningTriangle } from "..";
+import { themeVars } from "../../theme/tokens";
+import { BenchRow, CaptainMark, Crest, NewsStrip, PlayerName, SHIRT_CUT, ShirtTile, StarterSlot, takesDarkLine, WarningBar, WarningTriangle } from "..";
 
 const css = (part: string) => cssFile(import.meta.dirname, `${part}.css`);
 const px = (token: string) => themeVars().find(([name]) => name === token)?.[1];
@@ -22,7 +24,7 @@ describe("the shirt tile", () => {
         <b>over</b>
       </ShirtTile>,
     );
-    expect(out).toMatch(/<span class="shirt-tile shirt-tile--slot" style="background:#E2012D"><img class="shirt-tile__shirt" src="[^"]*T1[^"]*\.svg" alt=""\/><b>over<\/b><\/span>$/);
+    expect(out).toMatch(/<span class="shirt-tile shirt-tile--slot" style="background:#E2012D"><span class="shirt-tile__shirt"><svg [^>]*aria-hidden="true">.*<\/svg><img class="shirt-tile__picture" src="[^"]*T1[^"]*\.svg" alt=""\/><\/span><b>over<\/b><\/span>$/);
     expect(html(<ShirtTile team="T1" size="row" />)).toContain('class="shirt-tile shirt-tile--row"');
     expect(html(<ShirtTile team="T1" size="face" />)).toContain('class="shirt-tile shirt-tile--face"');
     expect(html(<ShirtTile team="T1" size="row" big />)).toContain('class="shirt-tile shirt-tile--row shirt-tile--big"');
@@ -32,19 +34,37 @@ describe("the shirt tile", () => {
     expect(html(<ShirtTile team="XYZ" size="row" />)).not.toContain("<img");
   });
 
-  test("a near-black tile takes the pale line round its shirt, as G2's in the LEC; no other tile does", () => {
-    const { keyline } = tokensOf(leagueOf("LEC")).color;
-    expect(lec.teams.filter(({ colour }) => takesPaleKeyline(colour, keyline)).map(({ code }) => code)).toEqual(["G2"]);
-    // The LCK's ground is its keyline's colour, so a colour that shows on it never needs the pale line.
-    for (const { code } of lck.teams) expect(html(<ShirtTile team={code} size="row" />), code).not.toContain("shirt-tile--pale");
-    expect(html(<ShirtTile team="G2" size="row" />)).toContain('class="shirt-tile shirt-tile--row shirt-tile--pale" style="background:#17171C"');
+  test("a near-white tile takes the dark line round its shirt, as DK's in the LCK; no other tile does", () => {
+    const dark = ({ teams }: { teams: { code: string; colour: string }[] }) => teams.filter(({ colour }) => takesDarkLine(colour)).map(({ code }) => code);
+    expect(dark(lck)).toEqual(["DK"]);
+    expect(dark(lec)).toEqual([]);
+    expect(html(<ShirtTile team="DK" size="row" />)).toContain('class="shirt-tile shirt-tile--row shirt-tile--dark" style="background:#F5F5F5"');
+    expect(html(<ShirtTile team="G2" size="row" />)).toContain('class="shirt-tile shirt-tile--row" style="background:#17171C"');
   });
 
-  test("the line is the keyline, and the pale token on a near-black tile, never a colour of the part's own", () => {
+  test("the line is white over a hair of the keyline, all keyline on a near-white tile, and grows with the shirt", () => {
     const sheet = css("ShirtTile");
-    expect(cssRule(sheet, ".shirt-tile__shirt").match(/var\(--keyline\)/g)).toHaveLength(4);
-    expect(cssRule(sheet, ".shirt-tile--pale .shirt-tile__shirt").match(/var\(--keyline-pale\)/g)).toHaveLength(4);
-    expect(px("--keyline-pale")).toBe("rgba(255, 255, 255, 0.62)");
+    expect(cssRule(sheet, ".shirt-tile__line")).toContain("stroke: var(--shirt-line);");
+    expect(cssRule(sheet, ".shirt-tile__line")).toMatch(/var\(--m-shirt-line\)\).*2 \* var\(--share-shirt-line\)\) \* 100cqw/);
+    expect(sheet).toMatch(/\.shirt-tile__line,\n\.shirt-tile__hair \{[^}]*stroke: var\(--keyline\);/);
+    expect(cssRule(sheet, ".shirt-tile--dark .shirt-tile__line")).toContain("stroke: var(--keyline);");
+    expect(px("--shirt-line")).toBe("#FFFFFF");
+    const out = html(<ShirtTile team="T1" size="row" />);
+    expectInOrder(out, ['class="shirt-tile__line"', 'class="shirt-tile__hair"', 'class="shirt-tile__picture"']);
+  });
+
+  test("the line costs no filter: a Transfers list draws it round fifty shirts at once", () => {
+    expect(css("ShirtTile")).not.toMatch(/filter:|drop-shadow/);
+  });
+
+  test("the line is cut to the shirts: every one, in both leagues, is drawn on the same cut", () => {
+    const cut = SHIRT_CUT.split(" Z").slice(0, 3).map((part) => `${part.trim()} Z`);
+    for (const [region, { teams }] of Object.entries({ lck, lec })) {
+      for (const { code } of teams) {
+        const shirt = readFileSync(join(import.meta.dirname, "../../../data", region, "shirts", `${code}.svg`), "utf8");
+        for (const part of cut) expect(shirt, code).toContain(`d="${part}"`);
+      }
+    }
   });
 
   test("a starter's tile is 164 high and 70 wide on a phone; the small one is 52 by 46, and 56 on a phone", () => {
@@ -128,13 +148,13 @@ describe("a starter's slot", () => {
   });
 
   test("the Captain's tile carries the gold C, and no other starter's does", () => {
-    expect(html(faker)).toMatch(/shirt-tile--slot starter-slot__tile"[^>]*><img[^>]*><span class="captain-mark captain-mark--tile starter-slot__mark" role="img" aria-label="Captain">C<\/span><\/span>/);
+    expect(html(faker)).toMatch(/shirt-tile--slot starter-slot__tile"[^>]*><span class="shirt-tile__shirt"><svg.*?<\/svg><img[^>]*><\/span><span class="captain-mark captain-mark--tile starter-slot__mark" role="img" aria-label="Captain">C<\/span><\/span>/);
     expect(html(siwoo)).not.toContain("captain-mark");
   });
 
   test("a starter with news carries it across his tile's foot and, for a phone, as a tag; one without carries neither", () => {
     const out = html(siwoo);
-    expect(out).toMatch(/starter-slot__tile"[^>]*><img[^>]*><span class="news-strip starter-slot__strip">/);
+    expect(out).toMatch(/starter-slot__tile"[^>]*><span class="shirt-tile__shirt"><svg.*?<\/svg><img[^>]*><\/span><span class="news-strip starter-slot__strip">/);
     expect(out).toContain('</span></span><span class="news-strip starter-slot__tag">');
     expect(out.match(/Not starting/g)).toHaveLength(2);
     expect(html(faker)).not.toContain("news-strip");
@@ -178,7 +198,7 @@ describe("the warning bar", () => {
     expect(out).toMatch(/<a class="warning-bar" href="\/pick-team">.*<\/a>$/);
     expectInOrder(out, [
       '<span class="warning-bar__sign"><svg class="warning-triangle warning-triangle--sign"',
-      'class="shirt-tile shirt-tile--row warning-bar__tile"',
+      'class="shirt-tile shirt-tile--row shirt-tile--dark warning-bar__tile"',
       '<span class="player-name warning-bar__player">',
       '<span class="warning-bar__flag">Not starting</span>',
       '<span class="warning-bar__note">Wed</span>',

@@ -36,7 +36,7 @@ export const side = (code: TeamCode, record: string) => ({ code, name: TEAMS[cod
 
 export function when(list: Series[], id: string, week: number): SeriesWhen {
   const s = seriesById(list, id);
-  return { format: FORMAT, competition: COMPETITION, week, day: s.day, date: s.date, local: s.local };
+  return { format: FORMAT, competition: COMPETITION, week, day: s.day, local: s.local };
 }
 
 /** A game: champion, K/D/A, points and the lines earned; dropped from the best 2 when `counts` is false. */

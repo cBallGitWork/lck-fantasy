@@ -46,7 +46,7 @@ const RISES = [0, 1, 3, 0, 2, 3, 1, 0, 0];
 const boughtAt = (sellsM: number, i: number) => ({ paidWon: mToWon(sellsM - RISES[i]! / 10), nowWon: mToWon(sellsM + RISES[i]! / 10) });
 
 /** The players in the news, made up: wherever one of them is listed. */
-const NEWS: Record<string, ListPlayer["news"]> = { Siwoo: { flag: "Not starting", note: "Wed" }, Lucid: { flag: "Not starting", note: "Fri" } };
+const NEWS: Record<string, ListPlayer["news"]> = { Siwoo: { flag: "Not starting", note: "Wed 20 Jan" }, Lucid: { flag: "Not starting", note: "Fri 22 Jan" } };
 const newsOf = (name: string) => NEWS[name] && { news: NEWS[name] };
 
 /** Baron Steal FC before this week's unconfirmed changes (pick.html's squad and prices); owned %, season and Week 3 as Stats and Points give them. */
@@ -137,11 +137,11 @@ export const LIMITLESS_PLAN: Plan = {
 
 /** Week 5's first series for each team, made up, so every card has its next 3. */
 const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
-  { teams: ["T1", "DK"], day: "Wed" },
-  { teams: ["NS", "KRX"], day: "Wed" },
-  { teams: ["KT", "BRO"], day: "Thu" },
-  { teams: ["HLE", "GEN"], day: "Thu" },
-  { teams: ["DNS", "BFX"], day: "Fri" },
+  { teams: ["T1", "DK"], day: "Wed 27 Jan" },
+  { teams: ["NS", "KRX"], day: "Wed 27 Jan" },
+  { teams: ["KT", "BRO"], day: "Thu 28 Jan" },
+  { teams: ["HLE", "GEN"], day: "Thu 28 Jan" },
+  { teams: ["DNS", "BFX"], day: "Fri 29 Jan" },
 ];
 
 /** His next 3: the week's series, then Week 5's first. */

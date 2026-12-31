@@ -89,7 +89,7 @@ describe("History, opened from Pick Team", () => {
 
   test("puts his rank and group beside the season's points, the points bare (What binds 3)", () => {
     expect(html(<FromPickTeam />)).toMatch(
-      /full-card__label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total num">55<\/b>/,
+      /full-card__label caps-label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total num">55<\/b>/,
     );
   });
 
@@ -250,7 +250,7 @@ describe("the series strip (What binds 6)", () => {
   test("is two halves under their heads, a cell three lines with the other side's crest", () => {
     expect(markup).toContain('<div class="series-strip">');
     expect(markup.match(/series-strip__head/g)).toHaveLength(2);
-    expect(markup).toMatch(/series-strip__day">W2 · Fri<\/span><span class="series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><span class="result-square result-square--won">W<\/span> <b class="num">11<\/b> pts<\/span>/);
+    expect(markup).toMatch(/series-strip__day">W2 · Fri 8 Jan<\/span><span class="versus series-strip__versus">v <img class="crest" src="[^"]*" alt="BFX crest"[^>]*> <b class="hover-line">BFX<\/b><\/span><span class="series-strip__figure"><span class="result-square result-square--won">W<\/span> <b class="num">11<\/b> pts<\/span>/);
   });
 
   test("writes a series' length out, the next series leading and the two after it quiet", () => {
@@ -411,7 +411,7 @@ describe("This week before any of his games (Week 4, a later moment)", () => {
 
   test("shows no games, no score and no Captain line yet", () => {
     const tab = out.slice(out.indexOf("Champions"), out.indexOf("Owned"));
-    expect(tab).toMatch(/^ChampionsWeek 4\s*—Wedv\s*KT10:30am—Satv\s*GEN8:00am—$/);
+    expect(tab).toMatch(/^ChampionsWeek 4\s*—Wed 20 Janv\s*KT10:30am—Sat 23 Janv\s*GEN8:00am—$/);
   });
 
   test("fills in game by game: a started series shows its games, the next still —", () => {
@@ -476,7 +476,7 @@ describe("the shirt, where the old card had a portrait (What binds 2; the pictur
   test("shows his shirt on a tile of his team's colour, and no photo or credit even with one saved", () => {
     const card = { ...CARD_FROM_PICK_TEAM, photo: "/photos/faker.jpg" };
     const out = html(<FromPickTeam card={card} />);
-    expect(out).toMatch(/<div class="short-card__who short-card__who--full"><span class="shirt-tile shirt-tile--card[^"]*" style="background:[^"]+"><img class="shirt-tile__shirt"/);
+    expect(out).toMatch(/<div class="short-card__who short-card__who--full"><span class="shirt-tile shirt-tile--card[^"]*" style="background:[^"]+"><span class="shirt-tile__shirt"><svg.*<\/svg><img class="shirt-tile__picture"/);
     expect(out).not.toContain("/photos/faker.jpg");
     expect(out).not.toContain("Photo: LCK");
   });

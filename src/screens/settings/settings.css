@@ -9,13 +9,6 @@
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
-/* The rule under the head runs the window's width, past the frame's sides. */
-.settings__work {
-  margin: 0 calc(var(--s-7) * -1);
-  padding: 0 var(--s-7);
-  border-top: var(--m-rule-bold) solid var(--ink);
-}
-
 /* The tabs (What binds 3) are the shared display tabs; this is their row, and their size on the desk. */
 .settings__tabs {
   height: var(--m-settings-tabs);
@@ -174,13 +167,6 @@
   border-top: var(--m-rule) solid var(--rule);
 }
 
-/* A window narrower than the top bar's one row: 32 each side, as the frame. */
-@media (max-width: 1240px) {
-  .settings__work {
-    margin: 0 calc(var(--s-6) * -1);
-    padding: 0 var(--s-6);
-  }
-}
 /* The phone (What binds 12 to 16): a field's label stands over its control; the bar at the foot is one row. */
 @media (max-width: 600px) {
   .settings__head {
@@ -188,10 +174,6 @@
   }
   .settings__title {
     font-size: var(--size-head);
-  }
-  .settings__work {
-    margin: 0 calc(var(--s-4) * -1);
-    padding: 0 var(--s-4);
   }
   /* The four tabs in one row. */
   .settings__tabs {

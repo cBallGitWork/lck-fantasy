@@ -35,7 +35,7 @@ export type Run = { onStart: (managers: number) => Promise<unknown>; onWipe: () 
 
 /** A moment as the Sim page shows it, in the admin's own zone with no label: `Thu 15 Jan 12:00am`, or the day alone. */
 export function simMoment(at: number, zone: string, withTime = true): string {
-  return momentIn(at, zone, { date: true, time: withTime });
+  return momentIn(at, zone, { time: withTime });
 }
 
 /** What a press played, as one line: the clock stops at the midnight after the day it played. */

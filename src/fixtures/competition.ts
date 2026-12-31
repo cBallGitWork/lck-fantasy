@@ -1,6 +1,7 @@
 // The made-up Split 1's teams and values, and the sample manager, as the approved pictures share
 // them. Every name and number is an example.
 
+import { SAMPLE_MANAGER } from "./sampleManager";
 import { bestGames } from "../../convex/scoring/series";
 import type { BuffEffect } from "../../convex/squads/buffs";
 import type { SeasonFile } from "../../convex/world/season";
@@ -106,12 +107,7 @@ export function seriesPoints(games: readonly number[], coachResult = 0): number 
   return games.reduce((sum, p, i) => (counted.has(i) ? sum + p : sum), 0) + coachResult;
 }
 
-/** The sample manager every picture shows. */
-export const SAMPLE_MANAGER = {
-  team: "Baron Steal FC",
-  name: "Sam Lee",
-  country: "United Kingdom",
-} as const;
+export { SAMPLE_MANAGER };
 
 /** The account the top bar shows on a signed-in screen: the sample manager's team until real sign-in (#42) reads it. */
 export const SIGNED_IN: string = SAMPLE_MANAGER.team;

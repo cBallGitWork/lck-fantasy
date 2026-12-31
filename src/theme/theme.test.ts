@@ -216,12 +216,11 @@ describe.each(Object.keys(leagues))("in the %s's colours, on the quiet tint", (n
     // The LEC's quiet navy falls short there, so quiet words on a strip are drawn in ink.
     expect(code(join(SRC, "parts/frame/Band.css"))).toMatch(/\.strip \{\s*--quiet: var\(--ink\);/);
   });
-  test("a won game's letter on its solid square and a lost one's in its outline read at 4.5:1 or more (approved/points/, What binds 23)", () => {
-    const css = code(join(SRC, "screens/points/PointsSeries.css"));
-    expect(css.match(/\.points__game-result \{([^}]*)\}/)![1]).toMatch(/box-shadow: inset [^;]*var\(--ink\);\s*color: var\(--ink\);/);
-    expect(css.match(/\.points__game-result--won \{([^}]*)\}/)![1]).toMatch(/background: var\(--ink\);\s*color: var\(--on-ink\);/);
-    expect(contrast(theirs.onInk, theirs.ink)).toBeGreaterThanOrEqual(4.5);
-    for (const ground of stops(theirs.ground)) expect(contrast(theirs.ink, laidOver(theirs.bar, ground))).toBeGreaterThanOrEqual(4.5);
+  test("a win's letter on its green square and a loss's on its red read at 4.5:1 or more (approved/points/, What binds 23)", () => {
+    const css = code(join(SRC, "parts/display/ResultSquare.css"));
+    expect(css.match(/\.result-square \{([^}]*)\}/)![1]).toMatch(/background: var\(--down\);\s*color: var\(--chip\);/);
+    expect(css.match(/\.result-square--won \{([^}]*)\}/)![1]!.trim()).toBe("background: var(--up);");
+    for (const fill of [theirs.up, theirs.down]) expect(contrast(theirs.chip, fill)).toBeGreaterThanOrEqual(4.5);
   });
   test("the quiet square is never white", () => {
     expect(theirs.seriesSquare.toUpperCase()).not.toBe("#FFFFFF");
@@ -291,7 +290,7 @@ test("words on a fill of ink or of the act colour are drawn in that fill's own w
   expect(wrong).toEqual([]);
 });
 
-/** Green and red are a rise and a fall, always on the flat chip, so they keep their contrast on either ground (plate.md, Colour). */
+/** Words in green or red are a rise and a fall, always on the flat chip, so they keep their contrast on either ground (plate.md, Colour). */
 test("words in green or red sit on a ground of their own, never straight on the page", () => {
   const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
     [...code(path).matchAll(/([^{}]+)\{([^}]*[^-\w]color: var\(--(?:up|down)\)[^}]*)\}/g)].filter(([, selector = "", body = ""]) => !body.includes("background") && !selector.includes("fact-mark") && !/^\s*\.(rise|fall|rank-up|rank-down)\s*$/.test(selector)).map(([, selector = ""]) => selector.trim()),

@@ -3,7 +3,7 @@
 .points__series {
   min-width: 0;
 }
-/* A series' head, the tap to its Series page: day, crest, `v HLE ›`, the result in plain ink, its points. */
+/* A series' head, the tap to its Series page: day, crest, `v HLE ›`, the result, its W or L on a square, its points. */
 .points__series-head {
   display: flex;
   align-items: center;
@@ -45,8 +45,8 @@
 .points__series-games:empty {
   padding-bottom: var(--s-1);
 }
-/* A game, two lines: G1, W or L on its square, the champion, K/D/A and its points; then the lines that scored. Nothing
-   is boxed, and no result is green or red. */
+/* A game, two lines: G1, W or L on its square (ResultSquare), the champion, K/D/A and its points; then the lines that
+   scored. Nothing else is boxed. */
 .points__game {
   display: grid;
   grid-template-columns: var(--m-points-game-no) var(--m-points-game-result) minmax(0, 1fr) auto var(--m-points-game-points);
@@ -81,28 +81,9 @@
   font-size: var(--size-sub);
   font-weight: var(--w-bold);
 }
-/* A won game is a solid square, a lost one an outline (What binds 23). */
-.points__game-result {
-  display: grid;
-  place-items: center;
-  width: var(--m-points-game-result);
-  height: var(--m-target);
-  box-shadow: inset 0 0 0 var(--m-rule-heavy) var(--ink);
-  color: var(--ink);
-  font-size: var(--size-sub);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-}
-.points__game-result--won {
-  background: var(--ink);
-  color: var(--on-ink);
-}
 .points__game-live {
   justify-self: center;
   width: max-content;
-}
-.points__game-result:empty {
-  box-shadow: none;
 }
 .points__game-champion,
 .points__game-kda {

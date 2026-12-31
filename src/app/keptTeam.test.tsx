@@ -23,7 +23,7 @@ test("signed in, the app keeps the has-a-team answer on every page, so coming ba
   server.signedIn = true;
   renderToStaticMarkup(appTree(convexClient("https://example.convex.cloud")));
   expect(server.asked["signIn/store:hasTeam"]).toEqual(REGION_SEASON);
-  expect(server.asked["signIn/store:myTeamName"]).toEqual(REGION_SEASON);
+  expect(server.asked["signIn/store:myTeam"]).toEqual(REGION_SEASON);
 });
 
 test("signed in, the app asks whether the account is an admin; for a visitor it never does", () => {
@@ -46,5 +46,5 @@ test("a visitor's team is never asked for", () => {
   server.signedIn = false;
   renderToStaticMarkup(appTree(convexClient("https://example.convex.cloud")));
   expect(server.asked["signIn/store:hasTeam"]).toBe("skip");
-  expect(server.asked["signIn/store:myTeamName"]).toBe("skip");
+  expect(server.asked["signIn/store:myTeam"]).toBe("skip");
 });

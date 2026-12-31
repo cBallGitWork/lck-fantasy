@@ -1,6 +1,6 @@
 # Manager profile
 
-Any manager's public page, with three tabs: Points, History, Transfers. Reached from a league table row, and a name in the Following feed or lists. Drawn on its Points tab, for a manager you don't follow yet.
+Any manager's public page, with three tabs: Points, History, Transfers. Reached from a league table row, and a name in the Following feed or lists; your own from My profile, first in the menu under your team's name (Craig, 31 Dec 2026). Drawn on its Points tab, for a manager you don't follow yet.
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Profile redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 14 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. Names, teams and numbers are a made-up LCK Cup 2027, Week 3, final, with Week 4's deadline next: the same Minji Park as Following's and Leagues' pictures, with Points' results and Points' figures for each player; the LEC's pictures are a matching LEC Winter 2027 Week 3, Following's Lena Brandt. Not roster data. The drawer's notes are in [docs/design/proposals/2026-12-23-reskin/](../../proposals/2026-12-23-reskin/) (`profile-notes.md`).
 
@@ -45,7 +45,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 At 1440:
 
-1. **Top bar:** Home's. No page is marked: Profile is none of the eight.
+1. **Top bar:** Home's. No page is marked: Profile is none of the eight. On your own, the team's name carries the rule, as on Settings, and My profile is bold in its menu (Craig, 31 Dec 2026).
 2. **Head, left:** the region's badge and the team's name in the display face on one line (the name steps down in size to fit, never cut). Then Overall as one line: the tier crest with no division, `OVERALL`, `Emerald I`, the rank as a plain number, its move on a chip.
 3. **Head, right** is Points' head. The week between two outlined keys, `‹ WEEK 3 ›`, the later key grey at the latest week; the buff played that week beside the week's name, as its icon and `Limitless`. Under it the week's total, bare, on the region's backdrop, with `Final` on a filled chip under it; Average at its left and Highest › at its right.
 4. **Follow** is the page's one filled key, under the week's figures and as wide as them.

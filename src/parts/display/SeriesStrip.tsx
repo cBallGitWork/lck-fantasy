@@ -1,9 +1,10 @@
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { cx } from "../util/cx";
-import { bestOfWords, pointsOf } from "../text/figures";
+import { bestOfWords, pointsOf, type Score } from "../text/figures";
 import { CARD_WORDS, VERSUS, weekNo } from "../words";
 import { Crest } from "./Crest";
+import { SeriesSquare } from "./ResultSquare";
 import { LiveTag } from "./Tag";
 import "./SeriesStrip.css";
 
@@ -16,8 +17,9 @@ interface StripSeries {
   opponent: string;
 }
 
-/** A series played, with his points; `live` while it is. */
+/** A series played, his team's score first, with his points; `live` while it is. */
 export interface StripPast extends StripSeries {
+  score: Score;
   points: number;
   live?: boolean;
 }
@@ -51,7 +53,7 @@ function WhenAndWho({ s }: { s: StripSeries }) {
 }
 
 /**
- * A card's series strip (approved/player-card/, What binds 6): the last 3 with his points (`Live` while live), then the
+ * A card's series strip (approved/player-card/, What binds 6): the last 3 with his points, a win's or a loss's square before them (`Live` while live), then the
  * next 3 with their length written out where it is known, two halves under their heads, each on a strip, with a heavy upright rule between. A cell is three
  * lines, the week and day, `v` with the other side's crest and code, then its figure, and opens its series; the next
  * series is heavy in full ink, the two after it quiet.
@@ -66,6 +68,7 @@ export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: 
             <GoLink key={cellKey(s)} go={seriesGo(s.id)} className="series-strip__cell">
               <WhenAndWho s={s} />
               <span className="series-strip__figure">
+                <SeriesSquare s={s.score} live={s.live} />
                 <b className="num">{pointsOf(s.points)}</b> {CARD_WORDS.pts}
                 {s.live && <LiveTag />}
               </span>

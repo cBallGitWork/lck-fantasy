@@ -306,7 +306,7 @@ export const measure = {
   pointsCardLine: 46,
   mirrorColumnResults: 152,
   liveDot: 7,
-  /** Points' own rows: Your week's and its two figures; a league's; a game's number, result square and points. */
+  /** Points' own rows: Your week's and its two figures; a league's; a game's number, a win's or a loss's square (the cards' too) and a game's points. */
   pointsPick: 42,
   pointsPickPoints: 40,
   pointsPickOwned: 54,

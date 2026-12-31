@@ -79,7 +79,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/12, spec/1
 
 ## Controls
 
-- **Team name** (top bar, with ▾): opens Settings and Sign out.
+- **Team name** (top bar, with ▾): opens My profile, your own page in this region, first (Craig, 31 Dec 2026, "i dont see any easy way to find my own profile page"), then Settings and Help. The page you are on is bold. A long name is cut, never its ▾. Sign out is on the Account tab.
 - **LCK, LEC** (top bar): the other region's Settings. The team name and favourite team are the region's; the country is the account's.
 - **Tabs**: Team | Display | Emails | Account. A tab with unsaved changes carries a dot (Team •).
 - **Team name**: text, 20 characters, with a counter.

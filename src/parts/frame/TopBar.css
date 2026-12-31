@@ -72,7 +72,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The page opens from the account menu (Settings): the name carries the rule a page's does. */
+/* The name alone is cut: its ▾ always shows, or nothing says it is a menu (Craig, 31 Dec 2026). */
+.menu > .top-bar__me {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.top-bar__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The page opens from the account menu (Settings, your own profile): the name carries the rule a page's does. */
 .top-bar__me--on {
   padding: var(--s-2) 0;
   box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
@@ -87,21 +98,31 @@
   cursor: pointer;
 }
 
-/* A window narrower than the one row: the pages take a row of their own, edge to edge under the bar. */
+/* A window narrower than the one row: the pages take a row of their own, edge to edge under the bar. The first row's
+   last column gives way, so a long team name is cut there and never drops to a row of its own. */
 @media (max-width: 1240px) {
   .top-bar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto 1fr auto minmax(0, auto);
     height: auto;
     padding: var(--s-3) var(--s-6) 0;
     row-gap: var(--s-3);
   }
+  .top-bar__space {
+    grid-column: 2;
+  }
+  .top-bar__regions {
+    grid-column: 3;
+  }
+  .top-bar > :last-child {
+    grid-column: 4;
+  }
   .top-bar__items {
-    order: 1;
+    grid-area: 2 / 1 / auto / -1;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     gap: 0;
-    flex: none;
     width: calc(100% + 2 * var(--s-6));
     margin: 0 calc(var(--s-6) * -1);
     border-top: var(--m-rule) solid var(--rule);

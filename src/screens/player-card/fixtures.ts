@@ -36,8 +36,8 @@ const NEXT: StripNext[] = T1_NEXT3.map(({ id, week, day, bestOf, opponent }) => 
 const PAST: StripPast[] = [
   ...last3(FAKER_SEASON)
     .slice(1)
-    .map(({ id, week, day, opponent, points }) => ({ id, week, day, opponent, points })),
-  { id: LIVE_SERIES_ID, week: 3, day: seriesAtPoints(LIVE_SERIES_ID).day, opponent: "DK", points: rawPointsIn(LIVE_SERIES_ID), live: true },
+    .map(({ id, week, day, opponent, score, points }) => ({ id, week, day, opponent, score, points })),
+  { id: LIVE_SERIES_ID, week: 3, day: seriesAtPoints(LIVE_SERIES_ID).day, opponent: "DK", score: playedFromSide(seriesAtPoints(LIVE_SERIES_ID), TEAM).score, points: rawPointsIn(LIVE_SERIES_ID), live: true },
 ];
 
 /** Each played series' K/D/A and his price then, in T1_PLAYED's order (newest first). */

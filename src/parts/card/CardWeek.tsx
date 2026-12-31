@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Crest } from "../display/Crest";
+import { ResultSquare, SeriesOutcome } from "../display/ResultSquare";
 import { Time } from "../display/Time";
 import { SectionHead } from "../frame/SectionHead";
-import { gameNo, NONE, pointsOf, seriesResult, type Score } from "../text/figures";
+import { gameNo, NONE, pointsOf, type Score } from "../text/figures";
 import { cx } from "../util/cx";
 import { HEADS, VERSUS, weekName } from "../words";
 import "./CardWeek.css";
@@ -40,7 +41,7 @@ export function CardWeekSeries({ s, points, children }: { s: WeekSeriesFacts; po
           <span className="full-card__versus card-week__versus">
             {VERSUS} <Crest team={s.opponent} size="crestCell" /> <b className="hover-line">{s.opponent}</b>
           </span>
-          <span className="card-week__result num">{s.state === "upcoming" ? <Time local={s.local} /> : seriesResult(s.score, s.state === "live")}</span>
+          <span className="card-week__result num">{s.state === "upcoming" ? <Time local={s.local} /> : <SeriesOutcome s={s.score} live={s.state === "live"} />}</span>
           <b className="card-week__series-points num">{points === undefined ? NONE : pointsOf(points)}</b>
         </GoLink>
       </h3>
@@ -60,8 +61,8 @@ export interface CardGameRow {
 }
 
 /**
- * A series' games under their heads, a row a game: `G1`, `W` or `L` on a quiet square, the card's own cells, his points. A
- * dropped game is in quiet ink. `heads` name the cells; `last` is a row after the games, its label and its points.
+ * A series' games under their heads, a row a game: `G1`, `W` or `L` on its square, the card's own cells, his points. A
+ * dropped game is in quiet ink, all but its square. `heads` name the cells; `last` is a row after the games, its label and its points.
  */
 export function CardGames({ first, heads, games, last }: { first: string; heads: readonly { head: string; className?: string }[]; games: readonly CardGameRow[]; last?: readonly [label: string, points: string] }) {
   return (
@@ -85,7 +86,7 @@ export function CardGames({ first, heads, games, last }: { first: string; heads:
         {games.map((game) => (
           <tr key={game.game} className={cx(!game.counts && "card-week__dropped")}>
             <td className="card-week__game-no">{gameNo(game.game)}</td>
-            <td className="card-week__game-result">{game.result && <span className={cx("card-week__square", game.result === "W" && "card-week__square--won")}>{game.result}</span>}</td>
+            <td className="card-week__game-result">{game.result && <ResultSquare won={game.result === "W"} />}</td>
             {game.cells.map((cell, at) => (
               <td key={at} className={heads[at]?.className}>
                 {cell}

@@ -19,6 +19,11 @@ describe("the coach card off the server (#891)", () => {
     ]);
   });
 
+  test("his legal name is his region's file's, and none where it has none (spec/12, Header)", () => {
+    expect(coachCardOf(reads({ pick: { ...T1_COACH, name: "Roach" } })).legalName).toBe("Kim Kang-hee");
+    expect(card).not.toHaveProperty("legalName");
+  });
+
   test("the week's transfers in and out, as a player's (spec/12, Header)", () => {
     expect(card.transfers).toBeUndefined();
     expect(coachCardOf(reads({ pick: T1_COACH, transfers: { in: 310, out: 95 } })).transfers).toEqual({ in: 310, out: 95 });

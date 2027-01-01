@@ -1,6 +1,6 @@
 {
-  "note": "Each rostered player's legal name, romanised, family name first, by handle, from Leaguepedia's Players table (https://lol.fandom.com, CC BY-SA 3.0), by scripts/fetch-legal-names.mjs. A player with none here shows none (spec/12, Header).",
-  "fetched": "2026-12-31",
+  "note": "Each rostered player's legal name (names), and each team's 2027 head coach's (coaches), romanised, family name first, by handle, from Leaguepedia's Players table (https://lol.fandom.com, CC BY-SA 3.0), by scripts/fetch-legal-names.mjs. Anyone with none here shows none (spec/12, Header).",
+  "fetched": "2027-01-01",
   "names": {
     "Zeus": "Choi Woo-je",
     "Oner": "Mun Hyeon-jun",
@@ -98,5 +98,17 @@
     "Ivory": "Jeong Ye-chan",
     "Paduck": "Park Seok-hyeon",
     "Berr": "Lee Jun-min"
+  },
+  "coaches": {
+    "Roach": "Kim Kang-hee",
+    "Ryu": "Ryu Sang-wook",
+    "Mowgli": "Lee Jae-ha",
+    "cvMax": "Kim Dae-ho",
+    "Score": "Go Dong-bin",
+    "Ggoong": "Yu Byeong-jun",
+    "DanDy": "Choi In-kyu",
+    "Helper": "Kwon Yeong-jae",
+    "Ssong": "Kim Sang-soo",
+    "Rather": "Shin Hyeong-seop"
   }
 }

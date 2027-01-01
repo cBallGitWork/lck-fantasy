@@ -174,7 +174,7 @@ describe("Rules: every rule, open, in eight sections", () => {
 
   test("Player prices: ₩0.1m to ₩0.3m a week, transfers named before recent scores, one example, and a link to Price changes (spec/02-prices-and-budget.md:85-86; UI-401)", async () => {
     const out = rule(PRICES_RULE);
-    expectInOrder(out, ["Player prices", "It moves once a week, at the deadline.", "Lots of people buying him pushes it up", "his recent scores do", "₩0.1m to ₩0.3m", `Say a huge number of people bought ${STAR.name}`, "he went up ₩0.3m, from ₩20.0m to ₩20.3m", "Price changes ›"]);
+    expectInOrder(out, ["Player prices", "Player and coach prices move once a week, at the deadline.", "Lots of buyers push a price up", "his recent scores do", "₩0.1m to ₩0.3m", `Everyone wants ${STAR.name} in Week 2`, "he goes up ₩0.3m, from ₩20.0m to ₩20.3m", "Price changes ›"]);
     expect(out).not.toContain("₩0.5m");
     expect(await htmlAt(pathTo(helpGo(PRICES_RULE)))).toContain(`href="${PATHS.priceChanges}"`);
   });
@@ -192,20 +192,20 @@ describe("Rules: every rule, open, in eight sections", () => {
   });
 
   test("a buy-back is free only before the confirm; after it, Undo is the free way back (spec/03, Undoing a transfer; TR-080, TR-081)", () => {
-    expectInOrder(rule("undo"), ["before confirming? Buying him back costs nothing", "After that it's a new transfer, so use Undo"]);
+    expectInOrder(rule("undo"), ["Before you confirm, putting a player back costs nothing", "After that, buying him back is a new transfer, so use Undo"]);
   });
 
   test("the next split is a new pick from an empty squad, and a week with no team scores zero (spec/03, Between the splits)", () => {
-    expectInOrder(rule("between-splits"), ["free and unlimited, 2 weeks before the next split's first deadline", "an empty squad", "you score zero that week"]);
+    expectInOrder(rule("between-splits"), ["free and unlimited, 2 weeks before the next split's first deadline", "an empty squad", "you score zero for the week"]);
   });
 
   test("the listed role is for squad places; kills and deaths go by the one played (spec/01, Roles; spec/05, The player table)", () => {
-    expect(rule("positions")).toContain("In your squad, a player has the role his team lists him in");
+    expect(rule("positions")).toContain("A player keeps the role his team lists him in");
     expect(rule("player-scoring")).toContain("Kills and deaths go by the role he plays in that game");
   });
 
   test("a game over before the gold reading gives the winners the point (spec/05, The player table)", () => {
-    expect(rule("player-scoring")).toContain("If a game ends before the gold lead is checked, the winning team's players get the point for it.");
+    expect(rule("player-scoring")).toContain("If a game ends before the gold lead is checked, everyone on the winning team gets the point.");
   });
 
   test("Legend and Rise come from Split 1 and play in Split 2, the LCK Cup left out as a closed test (spec/08, Legend and Rise; #1083)", () => {

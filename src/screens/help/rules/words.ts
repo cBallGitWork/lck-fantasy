@@ -5,7 +5,7 @@ import { sellingPrice, SALE_UNIT } from "../../../../convex/squads/budget";
 import { formatWon, MINUS, oneDecimal, plural, TAG_WORD, weekName } from "../../../parts";
 import { BUFFS_RULE, CAPTAIN_RULE, PRICES_RULE, RANKS_RULE, TIES_RULE } from "../../../paths";
 import { REGION, SEASON_DATA } from "../../../../shared/region";
-import { BANK_CAP, BENCH, BUDGET_SHORT, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, HAS_LIMITLESS, OVERALL_CUT, PRICE_STEPS, RAISED, REOPEN_DAYS, STAR, STARTERS } from "../facts";
+import { BANK_CAP, BENCH, BUDGET_SHORT, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, HAS_LIMITLESS, OVERALL_CUT, PRICE_STEPS, RAISED, REOPEN_DAYS, STAR } from "../facts";
 import { CAPTAIN_EXAMPLE, DEADLINE_RULE, inWords, KNOCKOUTS, KNOCKOUTS_HEAD, type Item } from "../words";
 
 /** What opens a section: its rule shown (Heroes.tsx). */
@@ -58,24 +58,24 @@ export const RULES: readonly RuleSection[] = [
           id: "starters",
           title: "Choosing your starters",
           blocks: [
-            { p: `Pick your ${inWords(STARTERS)} starters on Pick Team before each deadline: ${inWords(CAPTAIN_CHOICES)} players and a coach. Your points come from them.` },
-            { p: "A starter in a role swaps with a bench player of the same role, or with your Flex if the Flex plays that role." },
+            { p: `Before each deadline, pick ${inWords(CAPTAIN_CHOICES)} players and a coach to start. They score your points.` },
+            { p: "Swap a starter for a bench player in his role, or for your Flex if he plays that role." },
           ],
         },
         {
           id: "positions",
           title: "Roles",
-          blocks: [{ p: "At least one player for each role. Your Flex and bench can be anyone but a coach." }, { p: "In your squad, a player has the role his team lists him in, even if he plays another for a game." }],
+          blocks: [{ p: "You need a player in every role. Your Flex and bench can be anyone but a coach." }, { p: "A player keeps the role his team lists him in, even if he plays another for a game." }],
         },
       ],
       [
-        { id: "per-team", title: "Players per team", blocks: [{ p: `No more than ${TEAM_CAP} from one ${REGION.name} team, and your coach counts as one. In ${KNOCKOUTS} it's ${RAISED.teamCap}.` }] },
+        { id: "per-team", title: "Players per team", blocks: [{ p: `No more than ${TEAM_CAP} from one ${REGION.name} team, coach included. In ${KNOCKOUTS} it's ${RAISED.teamCap}.` }] },
         {
           id: "coach",
           title: "The coach",
           blocks: [
-            { p: `You pick a whole ${REGION.name} team, shown by its head coach. It scores for what the team does, not for its players' points.` },
-            { p: "If the team changes coach, your pick stays and shows the new one." },
+            { p: `Your coach is a whole ${REGION.name} team under its head coach's name. It scores for what the team does, not for its players' points.` },
+            { p: "If the team changes coach, you get the new one." },
             { shown: "coach" },
           ],
         },
@@ -94,9 +94,9 @@ export const RULES: readonly RuleSection[] = [
           blocks: [
             { p: `One of your ${inWords(CAPTAIN_CHOICES)} starting players scores ×${CAPTAIN_MULTIPLIER}. Never the coach.` },
             { p: `Halves are dropped: ${halfGone(CAPTAIN_EXAMPLE, " counts")}, and ${halfGone(MINUS_EXAMPLE, "")}.` },
-            { p: "There's no vice-captain. If your Captain plays no games that week, nobody gets the extra points, even if a bench player comes on for him." },
-            { p: "Bench him or sell him before the deadline, and whoever takes his place is Captain." },
-            { p: `With Double Captain, each Captain counts on his own. If one doesn't play, the other still scores ×${DOUBLE_CAPTAIN_MULTIPLIER}.` },
+            { p: "There's no vice-captain. If your Captain doesn't play that week, nobody gets his extra points, even if a bench player comes on." },
+            { p: "Bench or sell him before the deadline and whoever takes his place is Captain." },
+            { p: `With Double Captain, if one Captain doesn't play, the other still scores ×${DOUBLE_CAPTAIN_MULTIPLIER}.` },
           ],
         },
       ],
@@ -105,8 +105,8 @@ export const RULES: readonly RuleSection[] = [
           id: "auto-subs",
           title: "When a starter doesn't play",
           blocks: [
-            { p: "If a starter plays no games that week, a bench player comes on once the week is over. They're tried in your order, and each fills the first gap he fits: his own role, then the Flex." },
-            { p: "If nobody on the bench fits, or they didn't play either, that place scores nothing. Nobody comes on for a coach: no series, no points." },
+            { p: "If a starter plays no games that week, your bench comes on once the week is over, in the order you set. Each fills the first gap he fits: his own role, then the Flex." },
+            { p: "If nobody on the bench fits, or they didn't play either, that place scores nothing. Nobody comes on for a coach. No series, no points." },
             { shown: "bench" },
           ],
         },
@@ -119,14 +119,14 @@ export const RULES: readonly RuleSection[] = [
     hero: "transfers",
     columns: [
       [
-        { id: "swaps", title: "Swapping players", blocks: [{ p: "You can swap a player for one in another role, as long as every role is still filled. A coach only swaps for a coach." }] },
+        { id: "swaps", title: "Swapping players", blocks: [{ p: "Swap a player for anyone in any role, as long as every role is still filled. A coach only swaps for a coach." }] },
         { id: "late", title: "Joining late", blocks: [{ p: `Free and unlimited until your first deadline, then ${plural(FREE_PER_WEEK, "free transfer")} the week after.` }] },
         {
           id: "undo",
           title: "Undoing transfers",
           blocks: [
-            { p: "You can undo transfers until the deadline, starting with the last ones you confirmed. Everything they used comes back: players, prices, free transfers and points." },
-            { p: "Changed your mind before confirming? Buying him back costs nothing. After that it's a new transfer, so use Undo." },
+            { p: "Undo transfers up to the deadline, last confirmed first. You get back the players, their prices, your free transfers and any points." },
+            { p: "Before you confirm, putting a player back costs nothing. After that, buying him back is a new transfer, so use Undo." },
           ],
         },
       ],
@@ -135,14 +135,14 @@ export const RULES: readonly RuleSection[] = [
           id: PRICES_RULE,
           title: "Player prices",
           blocks: [
-            { p: "Every player and coach has a price. It moves once a week, at the deadline." },
-            { p: `Lots of people buying him pushes it up; lots selling brings it down. If neither moves it, his recent scores do. Either way it's ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.` },
-            { p: "A player hardly anyone picks slowly gets cheaper, down to a set minimum." },
-            { ex: [`Say a huge number of people bought ${STAR.name} in Week 2. At the Week 3 deadline he went up `, { rise: formatWon(PRICE_STEPS.biggest) }, `, from ${formatWon(STAR.won)} to ${formatWon(STAR.won + PRICE_STEPS.biggest)}.`] },
+            { p: "Player and coach prices move once a week, at the deadline." },
+            { p: `Lots of buyers push a price up. Lots of sellers bring it down. If neither moves it, his recent scores do. A move is ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.` },
+            { p: "A player hardly anyone picks slowly gets cheaper, down to a minimum." },
+            { ex: [`Everyone wants ${STAR.name} in Week 2. At the Week 3 deadline he goes up `, { rise: formatWon(PRICE_STEPS.biggest) }, `, from ${formatWon(STAR.won)} to ${formatWon(STAR.won + PRICE_STEPS.biggest)}.`] },
             { link: "priceChanges" },
           ],
         },
-        { id: "selling", title: "Selling", blocks: [{ p: `Sell a player or coach and you get what you paid plus half of any rise, rounded down to ${formatWon(SALE_UNIT)}. A fall comes off in full.` }, { shown: "selling" }] },
+        { id: "selling", title: "Selling", blocks: [{ p: `You get what you paid plus half of any rise, rounded down to ${formatWon(SALE_UNIT)}. If his price has dropped, you get the lower price.` }, { shown: "selling" }] },
       ],
     ],
   },
@@ -156,8 +156,8 @@ export const RULES: readonly RuleSection[] = [
           id: "when-to-play",
           title: "When you can play one",
           blocks: [
-            { p: "One of each per split, and only one in any week. One you haven't played when the split ends is lost." },
-            { p: `${FREE_ANYWAY} can't be played while transfers are already unlimited.` },
+            { p: "One of each per split, and one a week at most. Any left when the split ends are gone." },
+            { p: `${FREE_ANYWAY} can't be played when transfers are already unlimited.` },
             ...(HAS_LIMITLESS ? [{ p: "Limitless still needs a player in every role." }] : []),
           ],
         },
@@ -167,9 +167,9 @@ export const RULES: readonly RuleSection[] = [
           id: "already-made",
           title: "Transfers you've already made",
           blocks: [
-            { lead: "Remake", p: "makes them free too, and hands back any points they cost. Your free transfers still carry over." },
+            { lead: "Remake", p: "makes them free and gives back any points they cost. Your free transfers still carry over." },
             ...(HAS_LIMITLESS
-              ? [{ lead: "Limitless", p: `doesn't. An extra transfer you made before it still costs ${HIT_POINTS} points, and the player you bought is in the squad you get back. Undo that transfer before you play Limitless, because you can't afterwards.` }]
+              ? [{ lead: "Limitless", p: `doesn't. An extra transfer you made before it still costs ${HIT_POINTS} points, and that player is in the squad you get back. If you want to undo it, do it before you play Limitless.` }]
               : []),
           ],
         },
@@ -186,8 +186,8 @@ export const RULES: readonly RuleSection[] = [
           id: "between-splits",
           title: "Between the splits",
           blocks: [
-            { p: `Transfers lock when a split ends. They open again, free and unlimited, ${REOPEN} before the next split's first deadline. You start again: an empty squad, the full budget and new prices.` },
-            { p: "If you don't save a team by that first deadline, you score zero that week. You can still pick one for the next." },
+            { p: `Transfers lock when a split ends and open again, free and unlimited, ${REOPEN} before the next split's first deadline. You start with an empty squad, the full budget and new prices.` },
+            { p: "Miss that first deadline and you score zero for the week. You can still pick a team for the next one." },
           ],
         },
       ],
@@ -204,22 +204,22 @@ export const RULES: readonly RuleSection[] = [
           title: "Players, each game",
           blocks: [
             { shown: "playerPoints" },
-            { p: "Nobody scores just for playing, or for winning. Kills and deaths go by the role he plays in that game, whatever he is listed as." },
-            { p: "If a game ends before the gold lead is checked, the winning team's players get the point for it." },
+            { p: "No points just for playing, or for winning. Kills and deaths go by the role he plays in that game, not the one he's listed in." },
+            { p: "If a game ends before the gold lead is checked, everyone on the winning team gets the point." },
           ],
         },
         {
           id: "coach-scoring",
           title: "The coach",
-          blocks: [{ shown: "coachPoints" }, { p: `Its best ${inWords(SEASON_DATA.settings.scoring.series.bestGames)} games count, then the series. If both teams kill the same number of drakes, barons or elders, neither gets that point.` }],
+          blocks: [{ shown: "coachPoints" }, { p: `Its best ${inWords(SEASON_DATA.settings.scoring.series.bestGames)} games count, plus the series. If both teams are level on drakes, barons or elders, neither gets that point.` }],
         },
         {
           id: "live",
           title: "Live and final points",
           blocks: [
-            { p: "While a game is on, kills, deaths, assists, gold and whatever else the live feed shows count as they happen, marked Live." },
-            { p: `Afterwards they read ${TAG_WORD.notFinal} until the stats are in: about 3 hours after the series, sometimes the next day. League tables move then.` },
-            { p: "If the live feed goes down, live points stop until it's back. Final points still arrive." },
+            { p: "Kills, deaths, assists, gold and anything else on the live feed count as they happen, marked Live." },
+            { p: `After the series, points read ${TAG_WORD.notFinal} until the full stats are in. That takes about 3 hours, sometimes until the next day. League tables move then.` },
+            { p: "If the live feed goes down, live points stop until it's back. You still get your final points." },
           ],
         },
       ],
@@ -240,7 +240,7 @@ export const RULES: readonly RuleSection[] = [
         {
           id: RANKS_RULE,
           title: "Your rank",
-          blocks: [{ p: "Your place in Overall, as a League of Legends tier. Only Overall has them. You're Unranked until your first week is final." }, { p: "Iron to Diamond each have four divisions, IV up to I." }, { shown: "divisions" }],
+          blocks: [{ p: "Your place in Overall, as a League of Legends tier. No other league has tiers. You're Unranked until your first week is final." }, { p: "Iron to Diamond each have four divisions, IV up to I." }, { shown: "divisions" }],
         },
       ],
       [
@@ -248,7 +248,7 @@ export const RULES: readonly RuleSection[] = [
           id: "leagues",
           title: "Leagues you're in",
           blocks: [
-            { p: `Everyone is in three: Overall, your country's, and your favourite ${REGION.name} team's.` },
+            { p: `You're in three from the start: Overall, your country's and your favourite ${REGION.name} team's.` },
             { p: `You can change your favourite team until your first ${REGION.name} deadline. Your country locks at your first deadline in either league.` },
           ],
         },
@@ -256,7 +256,7 @@ export const RULES: readonly RuleSection[] = [
           id: "private",
           title: "Private leagues",
           blocks: [
-            { p: `Start one and send friends the code or the link. You can be in ${SEASON_DATA.settings.privateLeagueCap}, with no limit on how many people join. It counts from the week you choose.` },
+            { p: `Start one and send your friends the code or the link. It counts from the week you choose, and any number can join. You can be in up to ${SEASON_DATA.settings.privateLeagueCap}.` },
             { p: "Whoever made it can rename it, remove someone or delete it. Anyone else can leave." },
           ],
         },
@@ -311,7 +311,7 @@ export const TRANSFER_FACTS: readonly (readonly [when: string, figure: string])[
 /** Each buff in Rules: what it does, where it is played, what the next week brings, and whether it can be cancelled (spec/06). */
 export const BUFF_FACTS: Record<(typeof BUFFS)[number], { does: string; on: string; after: string; cancel: string }> = {
   Remake: { does: "Free, unlimited transfers this week", on: "Transfers", after: "You keep the new squad", cancel: "No" },
-  Limitless: { does: "No budget or team limit, and free unlimited transfers", on: "Transfers", after: "Your squad and budget go back to the moment before you played it", cancel: "No" },
+  Limitless: { does: "No budget or team limit, and free unlimited transfers", on: "Transfers", after: "You get back the squad and budget you had before it", cancel: "No" },
   "Double Captain": { does: `A second Captain; both score ×${DOUBLE_CAPTAIN_MULTIPLIER}`, on: "Pick Team", after: "Back to one Captain", cancel: "Until the deadline" },
 };
 export const BUFF_FACT_HEADS = { on: "Play it on", after: "Next week", cancel: "Cancel it" };
@@ -328,7 +328,7 @@ export const PLAYOFFS = {
 };
 
 /** The series a player's best games are shown in. */
-export const SERIES_WORDS = { dropped: "Dropped", best: (games: number) => `His best ${inWords(games)} games in a series count, in a best of 5 too.` };
+export const SERIES_WORDS = { dropped: "Dropped", best: (games: number) => `His best ${inWords(games)} games in a series count, even in a best of 5.` };
 
 /** The bench example: who is missing, and what each bench player does about it. */
 export const BENCH_WORDS = { missing: "Didn't play", order: (n: number) => `Bench ${n}`, noGap: "no gap", comesOn: "comes on" };

@@ -7,5 +7,5 @@ import { ServerPriceChanges } from "./ServerPriceChanges";
  *  weeks where there is no server, so no made-up move shows on a deployment. */
 export function PriceChangesScreen() {
   if (import.meta.env.VITE_CONVEX_URL) return <ServerPriceChanges />;
-  return <PriceWeeks account={SIGNED_IN} weeks={PRICE_WEEKS} />;
+  return <PriceWeeks account={SIGNED_IN} hasSquad weeks={PRICE_WEEKS} />;
 }

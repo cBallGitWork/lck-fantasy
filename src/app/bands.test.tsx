@@ -14,6 +14,7 @@ test.each([
   // No news source is picked, so the hub has no News band (Craig, 28 Dec 2026).
   ["/schedule", []],
   ["/compare/faker?state=pick", ["Mids"]],
+  ["/price-changes", ["Your players", "Other rises", "Other falls"]],
   ["/help", ["Flol in 60 seconds", "Help menu"]],
   ["/player/faker?from=pickTeam", ["LCK Cup 2027", "Past seasons", "Season"]],
   ["/coach/kkoma?from=pickTeam", ["LCK Cup 2027", "Past seasons", "Season"]],

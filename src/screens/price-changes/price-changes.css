@@ -45,21 +45,19 @@
   font-size: var(--size-body);
 }
 
-/* Rises and Falls (What binds 3), half the width each, an upright rule between; neither stretches to level the other. */
+/* Your players, then everyone else's rises and falls (What binds 3 and 4): two columns, each list as tall as its own rows. */
+.price-changes__yours {
+  margin-top: var(--s-5);
+}
 .price-changes__lists {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--s-6);
 }
-.price-changes__list {
-  padding: var(--s-5) var(--s-6) 0 0;
-}
-.price-changes__list + .price-changes__list {
-  padding: var(--s-5) 0 0 var(--s-6);
-  border-left: var(--m-rule) solid var(--rule);
-}
-.price-changes__list-head {
-  align-items: center;
-  margin-bottom: 0;
+.price-changes__week-lists,
+.price-changes__tabs {
+  margin-top: var(--s-6);
 }
 /* The list's ▲ or ▼, on the flat chip, square. */
 .price-changes__way {
@@ -69,6 +67,9 @@
   height: var(--s-6);
   padding: 0;
 }
+.price-changes__tabs .price-changes__way {
+  margin-right: var(--s-2);
+}
 .price-changes__way::before {
   font-size: var(--size-body);
 }
@@ -76,7 +77,9 @@
 /* A row, 60 high (What binds 4 to 6): the shirt on its team's tile; the player over his role; the old price quiet, the
    move's chip, the new price; owned. */
 /* The table part scrolls in its own box; here nothing is wider than it, and the bar of your own row stands outside it. */
-.price-changes__list > div {
+.price-changes__lists > div,
+.price-changes__lists > section > div,
+.price-changes__panel > div {
   overflow: visible;
 }
 .price-changes__table {
@@ -157,7 +160,7 @@
   background: var(--ink);
 }
 
-/* A window narrower than the top bar's one row: 32 each side, the week under the name, and Falls under Rises, as half of
+/* A window narrower than the top bar's one row: 32 each side, the week under the name, and one list at a time, as half of
    it has no room for a name. */
 @media (max-width: 1240px) {
   .price-changes__head {
@@ -167,6 +170,10 @@
     height: auto;
     margin: 0 calc(var(--s-6) * -1);
     padding: 0 var(--s-6);
+  }
+  /* When the prices changed drops under the name where the two don't fit. */
+  .price-changes__title {
+    flex-wrap: wrap;
   }
   .price-changes__scene {
     display: flex;
@@ -184,11 +191,6 @@
   }
   .price-changes__lists {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .price-changes__list,
-  .price-changes__list + .price-changes__list {
-    padding: var(--s-5) 0 0;
-    border: 0;
   }
 }
 /* The phone (What binds 7 and 8): the name, then when with the way to the rule at the right, then the week. A row is two
@@ -226,8 +228,19 @@
   .price-changes__step {
     gap: var(--s-2);
   }
-  .price-changes__list-head {
-    margin-bottom: var(--s-3);
+  .price-changes__yours {
+    margin-top: var(--s-4);
+  }
+  /* Two long names share the band, smaller on the narrowest phones. */
+  .price-changes__way {
+    width: var(--s-5);
+    height: var(--s-5);
+  }
+  .price-changes__way-name {
+    font-size: clamp(var(--size-small), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-body));
+  }
+  .price-changes__panel {
+    padding-top: var(--s-2);
   }
   .price-changes__table,
   .price-changes__table tbody {
@@ -255,10 +268,9 @@
     height: auto;
   }
   .price-changes__tile {
+    --m-row-shirt: var(--m-prices-shirt-phone);
+
     width: var(--m-prices-tile-phone);
-  }
-  .price-changes__tile img {
-    width: var(--m-prices-shirt-phone);
   }
   .price-changes__who {
     grid-area: who;

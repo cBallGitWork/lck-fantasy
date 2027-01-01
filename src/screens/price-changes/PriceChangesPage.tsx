@@ -1,9 +1,10 @@
-import { Backdrop, type Column, cx, Empty, GoLink, ArrowLink, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, RuledHead, SectionHead, ShirtTile, Table, Time, weekLines, weekOfSeason, WeekStep } from "../../parts";
+import { useId, useState } from "react";
+import { Backdrop, type Column, cx, Empty, GoLink, ArrowLink, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, RuledHead, SectionHead, ShirtTile, Table, TabPanel, Tabs, Time, useWrapped, weekLines, weekOfSeason, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { PriceMove, PriceWeek } from "./types";
 import "./price-changes.css";
-import { ownedBy, WORDS } from "./words";
+import { noneThatWay, ownedBy, wayName, WORDS } from "./words";
 
 /** A name opens the player's card, or the coach's. */
 export const cardOf = (row: PriceMove) => cardGo(row.id, row.role === "coach");
@@ -40,27 +41,98 @@ const COLUMNS: Column<PriceMove>[] = [
   { key: "owned", head: WORDS.owned, figure: true, width: "pricesOwned", className: "price-changes__owned", headClass: "price-changes__owned", cell: (row) => (row.ownedPct === null ? NONE : pct(row.ownedPct)) },
 ];
 
-function MoveList({ kind, title, rows }: { kind: "rise" | "fall"; title: string; rows: PriceMove[] }) {
+/** Moves as rows, each marked where he is yours. */
+const Moves = ({ label, rows }: { label: string; rows: readonly PriceMove[] }) => (
+  <Table own="price-changes__table" columns={COLUMNS} rows={[...rows]} rowKey={(row) => row.id} rowClass={(row) => (row.mine ? "price-changes__mine" : undefined)} label={label} />
+);
+
+type Way = "rise" | "fall";
+const WAYS = ["rise", "fall"] as const;
+
+/** A list's name after its ▲ or ▼. `other` where your own players stand in their band above. */
+const WayName = ({ way, other }: { way: Way; other: boolean }) => (
+  <>
+    <span className={cx(way, "price-changes__way")} aria-hidden="true" />
+    <span className="price-changes__way-name">{wayName(way, other)}</span>
+  </>
+);
+
+/** Your players' moves as two columns: rises and falls over the lists of the same, or both columns filled where all went one way. */
+export const yourColumns = (rises: readonly PriceMove[], falls: readonly PriceMove[]): (readonly PriceMove[])[] =>
+  rises.length > 0 && falls.length > 0 ? [rises, falls] : [0, 1].map((column) => [...rises, ...falls].filter((_, i) => i % 2 === column)).filter((rows) => rows.length > 0);
+
+/** Your own players who moved, on a band over the week's lists (What binds 3). */
+function YourPlayers({ rises, falls, oneColumn }: { rises: readonly PriceMove[]; falls: readonly PriceMove[]; oneColumn: boolean }) {
+  const columns = oneColumn ? [[...rises, ...falls]].filter((rows) => rows.length > 0) : yourColumns(rises, falls);
   return (
-    <section className="price-changes__list">
-      <SectionHead className="price-changes__list-head">
-        <span className={cx(kind, "price-changes__way")} aria-hidden="true" />
-        {title}
-      </SectionHead>
-      {rows.length === 0 ? <Empty title={WORDS.noMoves} /> : <Table own="price-changes__table" columns={COLUMNS} rows={biggestFirst(rows)} rowKey={(row) => row.id} rowClass={(row) => (row.mine ? "price-changes__mine" : undefined)} label={title} />}
+    <section className="price-changes__yours">
+      <SectionHead band>{WORDS.yourPlayers}</SectionHead>
+      {columns.length === 0 ? (
+        <Empty title={WORDS.noMoves} />
+      ) : (
+        <div className="price-changes__lists">
+          {columns.map((rows) => (
+            <Moves key={rows[0]!.id} label={WORDS.yourPlayers} rows={rows} />
+          ))}
+        </div>
+      )}
     </section>
+  );
+}
+
+/** Everyone else's rises and falls: side by side, each on its band, or one at a time under two tabs where the window has no room for both (What binds 4 and 9). */
+function WeekMoves({ lists, other, oneColumn }: { lists: Record<Way, readonly PriceMove[]>; other: boolean; oneColumn: boolean }) {
+  const id = useId();
+  const [chosen, setChosen] = useState<Way>("rise");
+  const list = (way: Way) => (lists[way].length === 0 ? <Empty title={noneThatWay(way, other)} /> : <Moves label={wayName(way, other)} rows={lists[way]} />);
+  if (oneColumn)
+    return (
+      <div className="price-changes__tabs">
+        <Tabs id={id} tabs={WAYS} nameOf={(way) => <WayName way={way} other={other} />} chosen={chosen} onChoose={setChosen} label={WORDS.title} band />
+        <TabPanel id={id} className="price-changes__panel">
+          {list(chosen)}
+        </TabPanel>
+      </div>
+    );
+  return (
+    <div className="price-changes__lists price-changes__week-lists">
+      {WAYS.map((way) => (
+        <section key={way}>
+          <SectionHead band>
+            <WayName way={way} other={other} />
+          </SectionHead>
+          {list(way)}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** The week's moves: yours first, then everyone else's. Before the season's first move, or in a week nobody moved, one line says so. */
+function Body({ week, hasSquad }: { week: PriceWeek; hasSquad: boolean }) {
+  const oneColumn = useWrapped();
+  const [rises, falls] = [biggestFirst(week.rises), biggestFirst(week.falls)];
+  if (rises.length + falls.length === 0) return <Empty title={week.set ? WORDS.noMoves : WORDS.noMovesYet} />;
+  const mine = (row: PriceMove) => row.mine;
+  const others = (row: PriceMove) => !row.mine;
+  return (
+    <>
+      {hasSquad && <YourPlayers rises={rises.filter(mine)} falls={falls.filter(mine)} oneColumn={oneColumn} />}
+      <WeekMoves lists={{ rise: rises.filter(others), fall: falls.filter(others) }} other={[...rises, ...falls].some(mine)} oneColumn={oneColumn} />
+    </>
   );
 }
 
 /**
  * Price changes (docs/design/approved/price-changes/): one week's new prices. The head: the page's name beside when they
- * changed and How prices move; the week, the head figure, on the region's backdrop between its two keys. Then rises at
- * the left and falls at the right, the biggest move first, one list over the other where the window is too narrow for
- * both. Before the first move both read `No moves yet`. ‹ › go to the week before or after by its address
+ * changed and How prices move; the week, the head figure, on the region's backdrop between its two keys. Then your own
+ * players who moved, and everyone else's rises at the left and falls at the right, the biggest move first; where the
+ * window is too narrow for both, one at a time. ‹ › go to the week before or after by its address
  * (`/price-changes/3`), off where there is none.
  */
 export function PriceChangesPage({
   account,
+  hasSquad,
   week,
   prev,
   next,
@@ -68,6 +140,8 @@ export function PriceChangesPage({
 }: {
   /** The account menu's team name; null for a visitor. */
   account: string | null;
+  /** Whether the reader has a squad, so whether Your players is drawn. */
+  hasSquad: boolean;
   week: PriceWeek;
   prev?: Go;
   next?: Go;
@@ -102,10 +176,7 @@ export function PriceChangesPage({
           </WeekStep>
         </div>
       </RuledHead>
-      <div className="price-changes__lists">
-        <MoveList kind="rise" title={WORDS.rises} rows={week.rises} />
-        <MoveList kind="fall" title={WORDS.falls} rows={week.falls} />
-      </div>
+      <Body week={week} hasSquad={hasSquad} />
     </PageFrame>
   );
 }

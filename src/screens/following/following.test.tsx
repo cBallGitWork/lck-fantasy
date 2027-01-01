@@ -151,8 +151,8 @@ describe("the page (approved/following/1440.png)", () => {
   test("a played buff shows as its icon and name, the icon its effect's, never read from its name", () => {
     expect(week3Buff).toEqual({ name: "Double Captain", effect: "doubleCaptain" });
     const renamed = { ...FOLLOWING, feed: FOLLOWING.feed.map((w) => ({ ...w, items: w.items.map((i) => (i.kind === "deadline" && i.buff ? { ...i, buff: { ...i.buff, name: "Twin Captains" } } : i)) })) };
-    expect(html(view(renamed))).toMatch(/<span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Twin Captains<\/b>/);
-    expect(markup).toMatch(/<span class="following__buff"><span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Double Captain<\/b>/);
+    expect(html(view(renamed))).toMatch(/<span class="buff-icon buff-icon--captain following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Twin Captains<\/b>/);
+    expect(markup).toMatch(/<span class="following__buff"><span class="buff-icon buff-icon--captain following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Double Captain<\/b>/);
   });
 
   test("three swaps show and the rest fold behind + 2 more ›", () => {

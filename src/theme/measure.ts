@@ -171,7 +171,7 @@ export const measure = {
   /** Beside the season so far, between the splits (approved/between-splits/). */
   tierCrestLarge: 64,
   cardKey: 120,
-  /** A buff's gold icon (approved/pick-team/, Craig, 19 Nov 2026). */
+  /** A buff's icon (approved/pick-team/, Craig, 19 Nov 2026). */
   buffIcon: 36,
   /** The crest on a tapped player's card: as tall as his name and the line under it (approved/pick-team/). */
   crestCard: 64,
@@ -264,11 +264,10 @@ export const measure = {
   shortCardFigure: 70,
   shortCardRank: 110,
   shortCardFoot: 58,
-  /** A buff's row, the box its icon sits in, and the icon in it and in a phone's cell. */
+  /** A buff's row, its icon's tile, and the tile in a phone's cell. */
   buffRow: 76,
   buffBox: 52,
-  buffRowIcon: 30,
-  buffCellIcon: 22,
+  buffCellIcon: 32,
   /** The save bar pinned to the window's foot, its filled key, and a phone's one row there. */
   saveBar: 72,
   saveKey: 380,

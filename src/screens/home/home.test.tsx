@@ -192,14 +192,14 @@ describe("nothing live (1440.png)", () => {
 });
 
 describe("a played buff (spec/12, Home)", () => {
-  test("before the deadline: a row with the deadline carrying its gold icon, a tag by the lineup's title, a C on both Captains", () => {
+  test("before the deadline: a row with the deadline carrying its icon, a tag by the lineup's title, a C on both Captains", () => {
     const out = page(HOME_BUFF);
     expectInOrder(out, ["Week 4 lineup", "Double Captain", "Top", "HLE Zeus", "Coach", "T1 kkOma", "Bench", "KT Bdd", "KT Cuzz"]);
     expectInOrder(out, deadline("9h45m", ["Buff", "Double Captain"]));
     const markup = html(<Home data={HOME_BUFF} />);
     expect(markup.match(/class="starter-slot"/g)).toHaveLength(7);
     expect(HOME_BUFF.lineup.filter((p) => p.mark === "C").map((p) => p.name)).toEqual(["Faker", "Ruler"]);
-    expect(markup).toContain('<svg class="buff-icon home__buff-icon"');
+    expect(markup).toContain('<span class="buff-icon buff-icon--');
   });
 
   test("in the week it is on: a tag by the week's total, both Captains' ×2 in it", () => {

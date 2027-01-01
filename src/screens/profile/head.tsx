@@ -88,11 +88,7 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
           <h2 className="profile__week-name display-face">{weekOfSeason(week.week)}</h2>
           {week.buff && (
             <span className="profile__buff">
-              {effect && (
-                <span className="profile__buff-box">
-                  <BuffIcon effect={effect} className="profile__buff-icon" />
-                </span>
-              )}
+              {effect && <BuffIcon effect={effect} className="profile__buff-icon" />}
               {week.buff}
             </span>
           )}

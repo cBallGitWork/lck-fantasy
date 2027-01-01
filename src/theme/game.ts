@@ -6,6 +6,11 @@ export const game = {
     /** The Captain's C, gold in every league, and its letter. */
     captain: "#F2C230",
     captainInk: "#1B1730",
+    /** Each buff's own tile, in every league, and its mark on it (Craig, 1 Jan 2027, "I like a colour each"). */
+    buffRemake: "#3DE0C8",
+    buffLimitless: "#FF8AD1",
+    buffCaptain: "#FFC62E",
+    buffInk: "#1B1730",
     /** The warning: its words and triangle, always on the dark plate, and the mark inside the triangle.
      *  Never a yellow block: yellow is two LEC teams' colour. */
     warn: "#FFE14D",

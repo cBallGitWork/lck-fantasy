@@ -9,7 +9,13 @@ test("a buff shows its name, what it does as its hover, its state and its key, n
   expect(text(buff({ kind: "on" }))).toBe("Double CaptainOn this weekCancel");
   expect(text(buff({ kind: "unavailable" }))).toBe("Double CaptainUnavailable");
   expect(text(buff({ kind: "played", week: 3 }))).toBe("Double CaptainPlayed Week 3");
-  expect(html(buff({ kind: "available" }))).toMatch(/class="buff-icon buff-card__icon".*role="tooltip"[^>]*>A second Captain</);
+  expect(html(buff({ kind: "available" }))).toMatch(/class="buff-icon buff-icon--captain buff-card__icon".*role="tooltip"[^>]*>A second Captain</);
+});
+
+test("a buff's icon is its own colour while it can be played or is on, and grey once played or off this week (Craig, 1 Jan 2027)", () => {
+  const drawn = (state: BuffState) => [html(<BuffCard effect="limitless" name="Limitless" does="" state={state} />), html(BuffKey({ effect: "limitless", name: "Limitless", line: "", info: "", state, onPlay: () => {} }))];
+  for (const state of [{ kind: "available" }, { kind: "on" }] as const) for (const out of drawn(state)) expect(out).toMatch(/class="buff-icon buff-icon--limitless buff-/);
+  for (const state of [{ kind: "played", week: 3 }, { kind: "unavailable" }] as const) for (const out of drawn(state)) expect(out).toContain("buff-icon--limitless buff-icon--off");
 });
 
 test("a buff as one row says its name, its one line and Play; on, played or unavailable it has no Play and no Cancel and says where it stands in one short line (approved/transfers/, What binds 20)", () => {

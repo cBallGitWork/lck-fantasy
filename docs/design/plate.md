@@ -107,6 +107,7 @@ this table.
 | `--motif-a`, `--motif-b` | violet-blue at 62%, pale sky at 16% | navy at 9%, white at 20% | the backdrop behind a head figure: the brush stroke, the slanted bands |
 | `--captain`, `--captain-ink` | #F2C230, #1B1730 | #F2C230, #1B1730 | the Captain's C and its letter |
 | `--warn`, `--warn-ink` | #FFE14D, #17152B | #FFE14D, #17152B | the warning's words and triangle, always on the dark plate; the mark inside the triangle |
+| `--buff-remake`, `--buff-limitless`, `--buff-captain`, `--buff-ink` | #3DE0C8, #FF8AD1, #FFC62E, #1B1730 | #3DE0C8, #FF8AD1, #FFC62E, #1B1730 | each buff's own tile, and its mark on it; grey once it is played or can't be (Craig, 1 Jan 2027) |
 | `--alert` | #FFE14D | #0B1238 | a warning's words straight on the ground: a hit in the confirm window, a buff's "Can't be undone", a region in its last day; the triangle beside them stays yellow |
 | `--disc` | #FFFFFF | #FFFFFF | the pale disc behind a crest that would sink into its ground |
 | `--google`, `--google-ink` | #FFFFFF, #1B1730 | #FFFFFF, #1B1730 | Google's sign-in key and its words |

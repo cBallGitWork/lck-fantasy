@@ -101,9 +101,7 @@ function DeadlineRow({ item, cheerKey }: { item: DeadlineItem; cheerKey: React.R
         <div className="following__moves">
           {item.buff && (
             <span className="following__buff">
-              <span className="following__buff-box">
-                <BuffIcon effect={item.buff.effect} className="following__buff-icon" />
-              </span>
+              <BuffIcon effect={item.buff.effect} className="following__buff-icon" />
               <b>{item.buff.name}</b>
             </span>
           )}{" "}

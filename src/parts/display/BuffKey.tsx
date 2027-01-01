@@ -3,7 +3,7 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import { firstClick } from "../util/firstClick";
 import { onPressOutside } from "../util/pressOutside";
 import { about, ALREADY_UNLIMITED, CLOSE, ONE_BUFF, playBuff, UNLIMITED_ALREADY, WORDS } from "../words";
-import { buffStands, type BuffState } from "./BuffCard";
+import { buffIsOff, buffStands, type BuffState } from "./BuffCard";
 import { BuffIcon } from "./BuffIcon";
 import "./BuffKey.css";
 
@@ -68,7 +68,7 @@ export function BuffKey({ effect, name, line, info, state, onPlay }: { effect: B
   const free = state.kind === "available";
   return (
     <div className={`buff-key buff-key--${state.kind}`}>
-      <BuffIcon effect={effect} className="buff-key__icon" />
+      <BuffIcon effect={effect} off={buffIsOff(state)} className="buff-key__icon" />
       <span className="buff-key__words">
         <b>{name}</b> <span className="buff-key__state">{free ? line : standsShort(state)}</span>
       </span>

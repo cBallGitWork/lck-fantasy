@@ -255,17 +255,9 @@
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
-.following__buff-box {
-  display: grid;
-  flex: none;
-  place-items: center;
+.following__buff-icon {
   width: var(--m-buff-icon);
   height: var(--m-buff-icon);
-  background: var(--bar);
-}
-.following__buff-icon {
-  width: var(--s-5);
-  height: var(--s-5);
 }
 /* A gain or a loss, or the points taken: green or red on its own flat chip, never straight on the ground; 0 is plain. */
 .following__chip {

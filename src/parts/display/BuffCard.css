@@ -20,17 +20,10 @@
   --ink: var(--off-ink);
   color: var(--off-ink);
 }
-.buff-card__box {
-  display: grid;
+.buff-card__icon {
   grid-area: box;
-  place-items: center;
   width: var(--m-buff-box);
   height: var(--m-buff-box);
-  background: var(--bar);
-}
-.buff-card__icon {
-  width: var(--m-buff-row-icon);
-  height: var(--m-buff-row-icon);
 }
 .buff-card__name {
   grid-area: name;
@@ -77,11 +70,6 @@
     height: auto;
     padding: var(--s-3);
     border: 0;
-  }
-  .buff-card__box {
-    width: var(--m-buff-cell-icon);
-    height: var(--m-buff-cell-icon);
-    background: none;
   }
   .buff-card__icon {
     width: var(--m-buff-cell-icon);

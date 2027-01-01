@@ -1,26 +1,47 @@
-/* A buff's icon, in ink. */
+/* A buff's mark on its own colour (plate.md, Colour); its page sizes the tile. */
 .buff-icon {
+  display: grid;
   flex: none;
-  color: var(--ink);
+  place-items: center;
+  color: var(--buff-ink);
+  /* The LCK's ground is this dark already; on the LEC's it keeps Remake's teal off the page's own. */
+  box-shadow: 0 0 0 var(--m-rule-heavy) var(--buff-ink);
+}
+.buff-icon svg {
+  width: 66%;
+  aspect-ratio: 1;
   fill: none;
   stroke: currentColor;
-  stroke-width: var(--stroke-icon);
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: var(--stroke-buff);
 }
-.buff-icon__back,
-.buff-icon__coin {
+.buff-icon--remake {
+  background: var(--buff-remake);
+}
+.buff-icon--limitless {
+  background: var(--buff-limitless);
+}
+.buff-icon--captain {
+  background: var(--buff-captain);
+}
+/* Played, or not this week. */
+.buff-icon--off {
+  background: var(--bar);
+  color: var(--off-ink);
+  box-shadow: none;
+}
+.buff-icon .buff-icon__fill,
+.buff-icon .buff-icon__back {
   fill: currentColor;
   stroke: none;
 }
-.buff-icon__back {
+.buff-icon .buff-icon__back {
   opacity: var(--opacity-buff-icon-back);
 }
-.buff-icon__coin {
-  stroke: var(--ground-flat);
-  stroke-width: var(--stroke-coin);
-}
-.buff-icon__cut {
-  stroke: var(--ground-flat);
+/* The C is the tile showing through the coin. */
+.buff-icon .buff-icon__cut {
+  stroke: var(--buff-captain);
   stroke-width: var(--stroke-cut);
+}
+.buff-icon--off .buff-icon__cut {
+  stroke: var(--ground-flat);
 }

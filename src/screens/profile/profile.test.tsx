@@ -117,7 +117,7 @@ describe("Points", () => {
   });
 
   test("the week's buff stands by the week's name as its icon and name; a week with none has neither", () => {
-    expect(html(page("Points"))).toMatch(/<span class="profile__buff"><span class="profile__buff-box"><svg class="buff-icon profile__buff-icon"[^>]*>.*?<\/svg><\/span>Double Captain<\/span>/);
+    expect(html(page("Points"))).toMatch(/<span class="profile__buff"><span class="buff-icon buff-icon--captain profile__buff-icon"[^>]*>.*?<\/svg><\/span>Double Captain<\/span>/);
     expect(html(page("Points", withWeek3((week) => ({ ...week, buff: undefined }))))).not.toContain("profile__buff");
   });
 

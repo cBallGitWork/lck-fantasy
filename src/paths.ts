@@ -269,6 +269,15 @@ export const rulesGo: Go = helpGo(RULES_HASH);
 /** The rule on prices, which Price changes' How prices move › opens (spec/12, Help). */
 export const PRICES_RULE = "prices";
 
+/** The rule on the Captain, his rounding and examples with it, which Points' `Captain ›` opens. */
+export const CAPTAIN_RULE = "captain";
+
+/** The rule on ranks, every tier with its cut-offs, which a tier's name opens wherever Overall stands. */
+export const RANKS_RULE = "ranks";
+
+/** The rule on ties, which a private league with two teams on one total links to. */
+export const TIES_RULE = "ties";
+
 /** A manager's profile. */
 export const profileGo = (id: string): Go => ({ to: PATHS.profile, params: { managerId: id } });
 

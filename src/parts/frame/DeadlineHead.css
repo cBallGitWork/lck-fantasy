@@ -215,7 +215,7 @@
     font-size: var(--size-label);
   }
   .deadline-head--wide .deadline-head__due-when b {
-    font-size: var(--size-head);
+    font-size: var(--size-body);
   }
   .deadline-head--wide .deadline-head__due-when .deadline-head__due-over {
     font-size: var(--size-mark);
@@ -224,21 +224,13 @@
     grid-column: 1 / -1;
     margin-left: 0;
   }
-  .deadline-head--wide .deadline-head__due-count {
-    font-size: var(--size-title);
-  }
   .deadline-head--wide .deadline-head__due-count small {
     margin: 0 var(--s-2) 0 var(--m-rule-heavy);
-    font-size: var(--size-head);
-  }
-  /* With days in it the countdown steps down, and once more on the narrowest phone, so it stays inside the window. */
-  .deadline-head--wide .deadline-head__due-count--long {
-    font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));
-  }
-  .deadline-head--wide .deadline-head__due-count--long small {
     font-size: var(--size-sub);
   }
-  .deadline-head--wide:has(.deadline-head__due-count--long) .deadline-head__due-when b {
-    font-size: var(--size-body);
+  /* One size with days in it and in the last day, as the deadline beside it carries its date (`Wed 8 Apr 8:45am`), and a
+     step down on the narrowest phone, so it stays inside the window. */
+  .deadline-head--wide .deadline-head__due-count.deadline-head__due-count {
+    font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));
   }
 }

@@ -2,8 +2,12 @@
 import { describe, expect, test } from "vitest";
 import { DEV_STATES } from "../../app/devStates";
 import { MADE_UP_MANAGER_NAMES } from "../../fixtures/managers";
-import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { expectInOrder, htmlAt, plain, text } from "../../testing/render";
+import { TableBody } from "./LeagueTable";
+import type { LeagueView, StandingRow } from "./types";
 import { chaseText, WORDS } from "./words";
+
+const noop = () => undefined;
 
 describe("the page", () => {
   test("LG-039: /leagues, as Leagues in the top bar, opens Overall on its Season tab, its name and your rank in the head, your leagues on the right (spec/08-leagues.md:156, :158)", async () => {
@@ -115,4 +119,12 @@ describe("words", () => {
     expect(chaseText({ kind: "chasing", points: 1, rank: 2 })).toBe("1 pt to 2nd");
     expect(chaseText({ kind: "clear", points: 16 })).toBe("+16 clear");
   });
+});
+
+test("two teams on the same total: a link under the table opens the rule on ties; none where every total differs (spec/08, Tables)", () => {
+  const league = { name: "Office", kind: "private", role: "member", code: "", week: 1, deadlinePassed: true } as unknown as LeagueView;
+  const row = (rank: number, total: number) => ({ rank, move: 0, team: `Team ${rank}`, country: "GB", managerId: String(rank), week: total, total, mine: false }) as unknown as StandingRow;
+  const body = (...totals: number[]) => text(<TableBody league={league} table={{ rows: totals.map((total, i) => row(i + 1, total)), pages: 1 }} onRetry={noop} page={1} onPage={noop} onFindMe={noop} />);
+  expect(body(76, 76, 68)).toContain(WORDS.ties);
+  expect(body(76, 75, 68)).not.toContain(WORDS.ties);
 });

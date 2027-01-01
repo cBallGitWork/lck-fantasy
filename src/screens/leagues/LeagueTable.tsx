@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, useOnline, usePhone, weekName } from "../../parts";
+import { ArrowLink, BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, useOnline, usePhone, weekName } from "../../parts";
+import { helpGo, TIES_RULE } from "../../paths";
 import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
 import "./LeagueHead.css";
@@ -95,6 +96,9 @@ export function WhichTable({ competition, tab, onTab }: Pick<TableProps, "compet
   return <ViewToggle filled options={competition.tabs} chosen={tab} onChoose={onTab} label={WORDS.table} />;
 }
 
+/** Whether two teams one after the other are on the same total. */
+const hasTie = (rows: StandingsData["rows"]) => rows.some((row, i) => i > 0 && row.total === rows[i - 1]?.total);
+
 /** Rows a loading table draws, bars where its figures go. */
 const LOADING_ROWS = 12;
 
@@ -126,6 +130,7 @@ export function TableBody({
   return (
     <>
       <Standings table={table} week={league.week} deadlinePassed={league.deadlinePassed} tiered={tiered} removing={removing} finding={finding} onFound={onFound} />
+      {league.kind === "private" && hasTie(table.rows) && <p className="leagues__ties"><ArrowLink go={helpGo(TIES_RULE)}>{WORDS.ties}</ArrowLink></p>}
       {off}
       {table.pages > 1 && <Pager pages={table.pages} page={page} onPage={onPage} onFindMe={onFindMe} />}
     </>

@@ -307,11 +307,11 @@ test("every league's rank is a place, 2nd and 14th (Craig, 1 Jan 2027; UI-075)",
   expectInOrder(out, ["Overall", "48,211th", "United Kingdom", "1,402nd", "Pub League", "2nd", "Flol Discord", "14th"]);
 });
 
-test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () => {
+test("Overall's tier opens the Ranks rule, and the C carries its hover's line (spec/12, Words)", () => {
   for (const data of [HOME_IDLE, HOME_LIVE]) {
-    const out = hovers(html(<Home data={data} />));
-    expect(out[0]).toEqual(["Emerald I", "Overall rank as a LoL tier"]);
-    expect(out).toContainEqual(["C", `Scores ×${CAPTAIN_MULTIPLIER} this week, rounded down`]);
+    const out = html(<Home data={data} />);
+    expect(out).toMatch(/href="\/help#ranks"[^>]*>Emerald I</);
+    expect(hovers(out)).toContainEqual(["C", `Scores ×${CAPTAIN_MULTIPLIER} this week, rounded down`]);
   }
 });
 

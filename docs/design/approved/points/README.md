@@ -69,7 +69,7 @@ Rules 3, 4, 6, 13 and 14 are List view; 18 to 22 are Rift view; 23 to 30 a week'
 4. **The tapped row** is framed and stays in line. A tap only chooses whose week to read. Before any tap the page shows the Captain's.
 5. **The player's week**, in both views at the right:
    - Head: the shirt on the team's colour; the team's bar, code and name, the crest and role under them; his total at the right, all on a band (Craig, 28 Dec 2026). The games under it stand on the page's own ground, on a phone too.
-   - The line under it: for the Captain the C, `Captain` and the working once, `17 × 1.5 = 25`; then Full card ›, for everyone.
+   - The line under it: for the Captain the C, `Captain ›` (opens the Captain rule, which says the sum rounds down) and the working once, `17 × 1.5 = 25`; then Full card ›, for everyone.
    - Then a series a block. Its head is a strip: day, the opponent's crest, `v HLE ›`, the result (`W 2–1`), its W or L on a square (23) and the score in plain ink, its points at the right. A game is two lines: `G1`, `W` or `L` on a square, the champion, kills, deaths and assists as `6/1/9`, its points; then the lines that scored, each with its points (`Kills +2 · Gold lead +1 · Solo +1`), the number bold. A dropped game is in quiet ink, all but its square. Nothing else is boxed.
    - The coach has no champion and no K/D/A; each of his series ends with `Series win +3` or `Series loss −1`.
    - What Captains averaged is on the Captain's [full card](../player-card/README.md), under This week, not here (Craig, 26 Dec 2026).

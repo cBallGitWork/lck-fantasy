@@ -35,14 +35,14 @@ test("a countdown with days in it steps down on a phone, and again on the narrow
   expect(html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="3d 19h 35m" />)).toContain("deadline-head__due-count--long");
   expect(html(head)).not.toContain("deadline-head__due-count--long");
   expect(cssRule(phone, ".deadline-head .deadline-head__due-count--long")).toContain("font-size: var(--size-lead);");
-  expect(cssRule(phone, ".deadline-head--wide .deadline-head__due-count--long")).toContain("font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));");
+  expect(cssRule(phone, ".deadline-head--wide .deadline-head__due-count.deadline-head__due-count")).toContain("font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));");
 });
 
-test("wide keeps the countdown the page's name's size on a phone, under the name, the deadline at its left", () => {
+test("wide puts the countdown under the name on a phone, the dated deadline at its left, at a size both fit", () => {
   expect(html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="9h 45m" wide />)).toContain('class="deadline-head deadline-head--wide"');
   expect(html(head)).toContain('class="deadline-head"');
   expect(cssRule(phone, ".deadline-head--wide")).toMatch(/"title week"\s*"deadline count"/);
-  expect(cssRule(phone, ".deadline-head--wide .deadline-head__due-count")).toContain("font-size: var(--size-title);");
+  expect(cssRule(phone, ".deadline-head--wide .deadline-head__due-count.deadline-head__due-count")).toContain("var(--size-mark)");
 });
 
 test("a head too long for a narrow window's one line wraps, the deadline under the name", () => {

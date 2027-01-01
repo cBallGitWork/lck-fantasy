@@ -47,7 +47,7 @@ test("the page holds its one-row head, the nine a row each with the live game on
     "StarsPtsOwnedT1 Faker2546%GEN Canyon1429%HLE Zeus1431%",
     "FlopPtsOwnedDK Siwoo812%",
     "KillersPtsOwnedGEN Chovy2241%T1 Peyz1633%T1 Keria747%",
-    "T1 Faker Mid25CCaptain17 × 1.5 = 25Full card ›",
+    "T1 Faker Mid25CCaptain ›17 × 1.5 = 25Full card ›",
     "LeaguesAll leagues ›",
     "Overall Emerald I 48,211th 6,904",
     "≈6 pts to Diamond IV≈5 pts clear of Emerald II",
@@ -173,15 +173,15 @@ test("the links go where the README says: Highest (the week's top manager's team
   expect(out).toContain('href="/leagues"');
 });
 
-test("both tier gaps under Overall, the number alone bold, Level with on the same points; nothing above Challenger, nothing below Iron IV, neither while Unranked (spec/08)", () => {
+test("both tier gaps under Overall, the number alone bold, a point to go or Just clear of on the same points; nothing above Challenger, nothing below Iron IV, neither while Unranked (spec/08)", () => {
   const { promote, demote } = POINTS_FIXTURE.tierGaps;
   expect(html(<PointsPage view="slots" data={POINTS_FIXTURE} />)).toContain('<b class="num">≈6</b> pts to');
   const atChallenger = { ...POINTS_FIXTURE, tierGaps: { promote: null, demote } };
   expect(text(<PointsPage view="slots" data={atChallenger} />)).toContain("Emerald I 48,211th 6,904≈5 pts clear of Emerald IIUnited Kingdom");
   const atIron = { ...POINTS_FIXTURE, tierGaps: { promote, demote: null } };
   expect(text(<PointsPage view="slots" data={atIron} />)).toContain("Emerald I 48,211th 6,904≈6 pts to Diamond IVUnited Kingdom");
-  const level = { ...POINTS_FIXTURE, tierGaps: { promote: { ...promote!, points: 0 }, demote: { ...demote!, points: 1 } } };
-  expect(text(<PointsPage view="slots" data={level} />)).toContain("Level with Diamond IV≈1 pt clear of Emerald II");
+  const level = { ...POINTS_FIXTURE, tierGaps: { promote: { ...promote!, points: 0 }, demote: { ...demote!, points: 0 } } };
+  expect(text(<PointsPage view="slots" data={level} />)).toContain("≈1 pt to Diamond IVJust clear of Emerald II");
   const unranked = { ...POINTS_FIXTURE, tierGaps: { promote: null, demote: null } };
   expect(html(<PointsPage view="slots" data={unranked} />)).not.toContain("points__gaps");
 });
@@ -232,7 +232,7 @@ test("the Captain's week at the side: his shirt's tile, team, name, crest and ro
   expect(out.match(/class="points__series"/g)).toHaveLength(2);
   expectInOrder(plain(out), [
     "T1 Faker Mid25",
-    "CCaptain17 × 1.5 = 25Full card ›",
+    "CCaptain ›17 × 1.5 = 25Full card ›",
     "Wed 13 Janv HLE › W 2–112",
     "G1WAzir 6/1/9Kills +2 · Assists +1 · Gold lead +1 · Solo +15",
     "G2LTaliyah 2/4/5Assists +1 · Deaths −1 · Gold lead +1 · First blood +12",

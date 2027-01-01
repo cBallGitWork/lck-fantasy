@@ -55,7 +55,7 @@ const CardFoot = ({ go }: { go: Go }) => (
 /** The Captain's state and his working, on one line. */
 const CaptainLine = ({ player }: { player: ShownPlayer }) => (
   <>
-    <CaptainState />
+    <CaptainState rule />
     <Working player={player} />
   </>
 );

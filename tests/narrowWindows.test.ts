@@ -201,6 +201,23 @@ test("the player card, the coach card, Compare and Transfers in one column: ever
   expect(faults).toEqual([]);
 }, 240_000);
 
+// Testers, 1 Jan 2027: in the last day before a deadline Transfers was wider than the phone, so taps missed.
+test("Transfers in the last day before its deadline: the countdown beside the longest dated deadline, no sideways scroll", async () => {
+  for (const width of [320, 360, 390, 440]) {
+    const page = await open("/lck/transfers", { width, height: 844 });
+    await page.evaluate(() => {
+      const count = document.querySelector(".deadline-head__due-count");
+      const when = document.querySelector(".deadline-head__due-when b");
+      if (!count || !when) throw new Error("no deadline in the head");
+      when.textContent = "Wed 28 Oct 10:45am";
+      count.className = count.className.replace(/\S+--long/, "");
+      count.innerHTML = "<span>23<small>h</small></span><span>45<small>m</small></span>";
+    });
+    expect(await pageWidth(page), `at ${width}`).toBe(width);
+    await page.close();
+  }
+}, 60_000);
+
 /** Every lineup row on a phone as [the shirt's left, the row's height], the starters' and the bench's. */
 const lineupRows = (page: Page) =>
   page.evaluate(() => {

@@ -1,5 +1,5 @@
-import { type FactKind, FactMark, FoldPanel, Hint, HINTS, ArrowLink, ListRow, LiveMark, OverallLine, Panel, pct, PlayerName, pointsOf, score, SeriesMirror, SeriesResult, type SeriesRow, Strip, tierName, weekSeries } from "../../parts";
-import { PATHS } from "../../paths";
+import { type FactKind, FactMark, FoldPanel, GoLink, Hint, HINTS, ArrowLink, ListRow, LiveMark, OverallLine, Panel, pct, PlayerName, pointsOf, score, SeriesMirror, SeriesResult, type SeriesRow, Strip, tierName, weekSeries } from "../../parts";
+import { helpGo, PATHS, RANKS_RULE } from "../../paths";
 import "./PointsSide.css";
 import type { PointsData, WeekPick } from "./types";
 import { approx, gapWords, PICK_WORDS, WORDS } from "./words";
@@ -75,22 +75,22 @@ export function WeekSeries({ week, series }: { week: number; series: readonly Se
   );
 }
 
-/** Both tier gaps under Overall (What binds 10): `≈6 pts to Diamond IV`, `≈5 pts clear of Emerald II`, the number alone bold; `Level with Diamond IV` where there is no gap. */
+/** Both tier gaps under Overall (What binds 10): `≈6 pts to Diamond IV`, `≈5 pts clear of Emerald II`, the number alone bold. On the same points the tier above is a point away, and the one below `Just clear of`. */
 function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
-  const gaps = [tierGaps.promote && { ...tierGaps.promote, side: "to" as const }, tierGaps.demote && { ...tierGaps.demote, side: "clear" as const }].filter((gap) => gap !== null);
+  const gaps = [tierGaps.promote && { ...tierGaps.promote, points: Math.max(tierGaps.promote.points, 1), side: "to" as const }, tierGaps.demote && { ...tierGaps.demote, side: "clear" as const }].filter((gap) => gap !== null);
   if (gaps.length === 0) return null;
   return (
     <p className="points__gaps">
       {gaps.map((gap) => (
         <span key={gap.side} className="points__gap">
           {gap.points === 0 ? (
-            WORDS.levelWith
+            WORDS.justClear
           ) : (
             <>
               <b className="num">{approx(gap.points)}</b> {gapWords(gap.side, gap.points)}
             </>
           )}{" "}
-          <Hint line={HINTS.tier}>{tierName(gap.tier)}</Hint>
+          <GoLink go={helpGo(RANKS_RULE)} className="hover-line hit-target">{tierName(gap.tier)}</GoLink>
         </span>
       ))}
     </p>

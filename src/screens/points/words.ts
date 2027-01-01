@@ -33,8 +33,8 @@ export const WORDS = {
   /** The coach's row under a series' games, before his +3 or −1. */
   seriesWin: "Series win",
   seriesLoss: "Series loss",
-  /** Under Overall, before a tier whose nearest manager has the same points: `Level with Diamond IV`. */
-  levelWith: "Level with",
+  /** Under Overall, before the tier below when its nearest manager has the same points: `Just clear of Emerald II`. */
+  justClear: "Just clear of",
 } as const;
 
 /** Your week's groups, each word on its group's first row. */
@@ -55,7 +55,7 @@ export const approx = (points: number) => `≈${points}`;
 /** After the bold `≈6`: `pts to` the tier above, `pts clear of` the tier below; `≈1 pt to`. */
 export const gapWords = (side: "to" | "clear", points: number) => `${ptsWord(points)} ${side === "to" ? "to" : "clear of"}`;
 
-/** `× 1.5 = 25`: after the Captain's own points in his week, the multiplier and what it makes: `17 × 1.5 = 25` (spec/12). */
+/** `× 1.5 = 25`: after the Captain's own points in his week, the multiplier and what it makes: `× 1.5 = 25` (spec/12). */
 export const captainTimes = (by: number, points: number) => `× ${by} = ${pointsOf(points)}`;
 
 /** `8/1/7`: a game's kills, deaths and assists under `K D A`. */

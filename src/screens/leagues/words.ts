@@ -60,6 +60,8 @@ export const WORDS = {
   tier: "Tier",
   captain: "Captain",
   total: HEADS.total,
+  /** Under a private league's table with two teams on the same total: the way to the rule on what puts one over the other (spec/08, Tables). */
+  ties: "How ties are split",
   name: "Name",
   scoringStarts: "Counts from",
   createKey: "Create",

@@ -39,13 +39,13 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     expect((await t.query(frontDoor, LCK))?.simNow).toBe(at);
   });
 
-  test("a coach shows by his name that season, his team's code where the data names none", async () => {
+  test("a coach shows by his name that season, and as Coach where the data names none", async () => {
     const { t } = await world({ ...season(), year: 2026 });
     const coach = (picks?: { role: string; id: string; name: string }[]) => picks?.find((pick) => pick.role === "coach" && pick.id === "KT")?.name;
     expect(coach((await t.query(frontDoor, { ...LCK, year: 2026 }))?.picks)).toBe("Score");
     expect(lckTeams.teams.filter((team) => !team.coaches["2026"])).toEqual([]);
     const later = await world({ ...season(), year: 2028 });
-    expect(coach((await later.t.query(frontDoor, { ...LCK, year: 2028 }))?.picks)).toBe("KT");
+    expect(coach((await later.t.query(frontDoor, { ...LCK, year: 2028 }))?.picks)).toBe("Coach");
   });
 
   test("the team cap is the first gameweek's stage's, so a knockout joiner may pick three from one team (spec/10, Knockouts)", async () => {

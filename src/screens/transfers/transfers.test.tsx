@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { newCaptains } from "./lineup";
 import { describe, expect, test } from "vitest";
 import { ALREADY_UNLIMITED, firstClick, mToWon, SideOver, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
@@ -370,6 +371,16 @@ describe("the confirm window (approved/transfers/1440-confirm.png; What binds 16
     const [next] = captainMoves(squad, { sold: { [captain.slot]: other }, replacing: null });
     expect(sheet({ [captain.slot]: other })).toMatch(new RegExp(`Captain${next!.from.team} ?${next!.from.name}→${next!.to.team} ?${next!.to.name}`));
     expect(sheet({ flex: named("Kingen") }).split("Confirm your transfers").at(-1)).not.toContain("Captain");
+  });
+
+  test("a Captain sold: it says who wears the C now, and nothing where he is kept (spec/04)", () => {
+    const { squad, players } = TRANSFERS_PICTURE;
+    const captain = squad.find((p) => p.mark)!;
+    const other = players.find((p) => p.role === captain.role && !squad.some((own) => own.id === p.id))!;
+    const sheet = (sold: Plan["sold"]) => text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={{ sold, replacing: null }} reviewing />);
+    const [next] = newCaptains(squad, { sold: { [captain.slot]: other }, replacing: null });
+    expect(sheet({ [captain.slot]: other })).toMatch(new RegExp(`New Captain${next!.team} ?${next!.name}`));
+    expect(sheet({ flex: named("Kingen") })).not.toContain("New Captain");
   });
 
   test("its deadline is the Deadline part, and it stands off the page", () => {

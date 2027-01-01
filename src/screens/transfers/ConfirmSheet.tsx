@@ -1,4 +1,4 @@
-import { Deadline, formatWon, MainAction, Modal } from "../../parts";
+import { Deadline, formatWon, MainAction, Modal, PlayerName } from "../../parts";
 import { SideName } from "./Confirmed";
 import type { ListPlayer, Move } from "./plan";
 import { WORDS } from "./words";
@@ -8,11 +8,12 @@ const priced = (p: ListPlayer) => ({ id: p.id, role: p.role, team: p.team, name:
 
 /**
  * The confirm sheet (approved/transfers/, What binds 16): in a heavy
- * frame, one row a transfer, out → in with each price; then Free transfers used, Cost and Bank; the deadline, Back
+ * frame, one row a transfer, out → in with each price; then the new Captain where one is sold, Free transfers used, Cost and Bank; the deadline, Back
  * and Confirm.
  */
 export function ConfirmSheet({
   transfers,
+  newCaptains,
   cost,
   freeUsed,
   bankFrom,
@@ -23,6 +24,8 @@ export function ConfirmSheet({
   onConfirm,
 }: {
   transfers: (Move & { in: ListPlayer })[];
+  /** Who takes the C of each Captain these sell (spec/04); none sold, none. */
+  newCaptains: ListPlayer[];
   /** `−6 pts · 1 extra transfer`, or `No cost`. */
   cost: string;
   /** How many free ones these use: none in an unlimited week. */
@@ -61,6 +64,14 @@ export function ConfirmSheet({
         </tbody>
       </table>
       <dl className="transfers__figs">
+        {newCaptains.map((p) => (
+          <div key={p.id}>
+            <dt>{WORDS.newCaptain}</dt>
+            <dd>
+              <PlayerName team={p.team} id={p.id} name={p.name} />
+            </dd>
+          </div>
+        ))}
         <div>
           <dt>{WORDS.freeUsed}</dt>
           <dd className="num">{freeUsed}</dd>

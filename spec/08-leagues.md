@@ -132,7 +132,8 @@ Overall shows each manager's place as a LoL ranked tier, Iron to Challenger (Cra
   - Points: the tier, the points to promote and the points clear of demotion, at every tier
     (Craig, 27 Nov 2026, over 18 Nov's Challenger only). Each is the gap to the manager at that
     cut-off now, shown with ≈ as others still score. Example: `≈6 pts to Diamond IV · ≈5 pts clear
-    of Emerald II`. On the same points it says `Level with Diamond IV`. Challenger has nothing above and Iron IV nothing below. Home doesn't show them.
+    of Emerald II`. On the same points as that manager, the tier above reads `≈1 pt to Diamond IV` and the one
+    below `Just clear of Emerald II`. Challenger has nothing above and Iron IV nothing below. Home doesn't show them.
   - The manager's profile, by the team name in its banner, as on Home: the crest, tier, rank and
     its move.
   - The Leagues page's list of leagues, beside Overall: the crest and the short name. Example:

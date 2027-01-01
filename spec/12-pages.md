@@ -592,9 +592,12 @@ suggestions.
 |---|---|---|
 | Killer | Points, Your week | Top scorer you don't own |
 | Flex | Pick Team and Points, the slot's label | Any role |
-| Emerald I (any tier) | Home, Points, Leagues | Overall rank as a LoL tier |
+| Emerald I (any tier) | Leagues | Overall rank as a LoL tier |
 | C | the Captain's badge, everywhere | Scores ×1.5 this week, rounded down (×2 under Double Captain) |
 
+- A word with its own rule links to it (Craig, 1 Jan 2027, "link rules better"): `Captain ›` on Points
+  opens the Captain rule, a tier on Home, Points and a profile opens Ranks, and a private league with a
+  tie has `How ties are split ›`. A page never says a sum was rounded; the Captain rule does.
 - Killer and the buff names stay; the hover explains them (Craig, 16 Nov 2026). Captain replaced
   Carry, and Double Captain Dual Carry (Craig, 17 Nov 2026).
 

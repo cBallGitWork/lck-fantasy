@@ -289,12 +289,15 @@ export const pricedPickKey = (row: PricedPick): string => pickKey(pickOfPrice(ro
  *  name him by (Craig, 8 Dec 2026, #685: renamed, he keeps his picks, shown under the new name). */
 export const shownName = (player: { handle: string; name?: string }): string => player.name ?? player.handle;
 
+/** A coach his team hasn't named yet, after its code: `KC Coach`. */
+const UNNAMED_COACH = "Coach";
+
 /** A pick's name as screens show it: a player's `shownName`, his handle before the feed has stored
- *  him; a coach by his name that season (spec/01), his team's code where the data names none. Where two players were stored under
+ *  him; a coach by his name that season (spec/01), `Coach` where the data names none (`KC Coach`). Where two players were stored under
  *  one handle (a newcomer took a renamed player's old one), the pick can't tell them apart, so it
  *  shows the handle, and says so in the log. */
 export async function pickName(ctx: QueryCtx, { competition, year }: { competition: string; year: number }, pick: Pick): Promise<string> {
-  return pick.role === "coach" ? (headCoachOf(competition, year, pick.id) ?? pick.id) : playerName(ctx, pick.id);
+  return pick.role === "coach" ? (headCoachOf(competition, year, pick.id) ?? UNNAMED_COACH) : playerName(ctx, pick.id);
 }
 
 /** `pickName` for a player, by his handle alone. */

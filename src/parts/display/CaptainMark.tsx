@@ -1,3 +1,5 @@
+import { CAPTAIN_RULE, helpGo } from "../../paths";
+import { ArrowLink } from "../controls/ArrowLink";
 import { cx } from "../util/cx";
 import { CAPTAIN_MARK } from "../words";
 import "./CaptainMark.css";
@@ -19,13 +21,13 @@ export function CaptainMark({ size, unread = false, className }: { size: "tile" 
 
 /**
  * Captain as a state, never a key (approved/pick-team/, What binds 9): the C, then the word. `word` where the state
- * is another Captain's, as Double Captain's second.
+ * is another Captain's, as Double Captain's second. `rule` makes the word a link to the Captain rule.
  */
-export function CaptainState({ word = CAPTAIN_MARK.name, className }: { word?: string; className?: string }) {
+export function CaptainState({ word = CAPTAIN_MARK.name, rule = false, className }: { word?: string; rule?: boolean; className?: string }) {
   return (
     <span className={cx("captain-state", className)}>
       <CaptainMark size="state" unread />
-      {word}
+      {rule ? <ArrowLink go={helpGo(CAPTAIN_RULE)}>{word}</ArrowLink> : word}
     </span>
   );
 }

@@ -266,6 +266,11 @@
 .leagues__table.leagues__table .leagues__picked {
   background: var(--bar);
 }
+/* The way to the rule on ties, under the table. */
+.leagues__ties {
+  margin-top: var(--s-3);
+  font-size: var(--size-sub);
+}
 /* A table on its way: `--bar` bars where its figures go. */
 .leagues__skel {
   display: inline-block;

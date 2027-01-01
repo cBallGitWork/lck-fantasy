@@ -8,7 +8,7 @@ import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed, costLabel, costWords } from "./Confirmed";
 import { newestFirst, ownConfirms, reviewBlock, type Confirm } from "./confirm";
 import { bankNow, freeLeft, freeShown, freeUsed, pendingHit } from "./costs";
-import { holdersOf, lineupIds, type SlotHolder } from "./lineup";
+import { holdersOf, lineupIds, newCaptains, type SlotHolder } from "./lineup";
 import { firstFilters, roleFilterFor } from "./list";
 import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, roleNeeded, slotHolding, undoSwap, type ListPlayer, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
 import type { Fixture } from "./plan";
@@ -429,6 +429,7 @@ export function TransfersPage(props: TransfersPageProps) {
       {reviewing && (
         <ConfirmSheet
           transfers={done}
+          newCaptains={newCaptains(squad, plan)}
           cost={costs}
           freeUsed={freeUsed(rules, made)}
           bankFrom={rules.bank}

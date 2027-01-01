@@ -28,6 +28,8 @@ export const WORDS = {
   out: "Out",
   in: "In",
   freeUsed: "Free transfers used",
+  /** Who wears the C once its player is sold (spec/04). */
+  newCaptain: "New Captain",
   back: BACK,
   confirm: "Confirm",
   /** A move's arrow, for a reader. */

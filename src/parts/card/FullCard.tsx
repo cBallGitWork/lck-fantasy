@@ -8,6 +8,7 @@ import { SeriesStrip } from "../display/SeriesStrip";
 import { CardFigureRow, CardHeadline } from "../display/ShortCard";
 import { Backdrop } from "../frame/Backdrop";
 import { useAddressTab } from "../util/addressTab";
+import { cx } from "../util/cx";
 import { count, ordinal, orNone, pct, pointsOrNone } from "../text/figures";
 import { money } from "../text/money";
 import { CARD_WORDS, HEADS } from "../words";
@@ -75,7 +76,7 @@ export function FullCard<T extends string>({
               </>
             )}
           </p>
-          <b className="full-card__total num">{pointsOrNone(season.points)}</b>
+          <b className={cx("full-card__total num", (season.points ?? null) === null && "full-card__total--none")}>{pointsOrNone(season.points)}</b>
         </div>
       </header>
       {card.news !== undefined && <NewsStrip news={{ flag: card.news, note: "" }} className="full-card__news" />}

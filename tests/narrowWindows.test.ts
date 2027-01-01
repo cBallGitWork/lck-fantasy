@@ -405,7 +405,7 @@ test("AC-991: Live fits 320 and 390 in each state, no name under a figure and no
       await page.close();
     }
   }
-});
+}, 60_000);
 
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];

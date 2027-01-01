@@ -81,7 +81,7 @@ this table.
 | `--quiet` | #DEE1F3 | #13224F | secondary words, a role icon's quieter parts |
 | `--off-ink` | pale sky at 74% | navy at 90% | an off key's words, a figure that doesn't count |
 | `--lower`, `--lower-far` | pale sky at 60% | navy at 80%, navy at 70% | the lower figure of a pair in Compare, the second player's a step thinner where the LEC's ground is paler |
-| `--lower-head`, `--lower-head-far` | pale sky at 84% | navy at 86%, navy at 78% | the same in Compare's head figure, on its backdrop |
+| `--lower-head`, `--lower-head-far` | pale sky at 66% | navy at 72%, navy at 62% | the same in Compare's head figure, on its backdrop |
 | `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game (rule 29) |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
 | `--band`, `--band-ink` | #4338A8, #FFFFFF | #0B1238, #FFFFFF | the band a section's head stands on, and its words |
@@ -97,7 +97,7 @@ this table.
 | `--series-square` | #0E0B1D | navy at 10% | the quiet square: under a game's points and an event's mark on Series, a group's mark on Points |
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼; a win's and a loss's square, with its W or L |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
-| `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | the lit time of a series you have players in, your own points on Series |
+| `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | the lit time of a series you have players in, your own points on Series; the higher points of a line on Compare |
 | `--shirt-line` | #FFFFFF | #FFFFFF | the line round a shirt on its team's colour |
 | `--keyline` | #1B1730 | #0B1238 | the hair of dark inside that line, and the whole line on a near-white tile (DK) |
 | `--keyline-pale` | white at 62% | white at 62% | a team's bar's edge on the dark plate |
@@ -122,7 +122,7 @@ Pale sky is #DEE1F3, navy #0B1238.
   contrast (Craig, 23 Dec 2026), and a win and a loss (Craig, 31 Dec 2026). Rule 22 has the one
   exception, who to root for on Series. A minus score, add, remove, sell and the bank are ink.
 - A win or a loss is a solid square, green or red, its W or L in `--chip`, on the player card, the coach
-  card, Points' small card and, smaller, Standings' last five alone (Craig, 31 Dec 2026). The score beside it stays ink, and the square is
+  card, Points' small card, Compare's last 3 (Craig, 1 Jan 2027) and, smaller, Standings' last five alone (Craig, 31 Dec 2026). The score beside it stays ink, and the square is
   never beside a price's or a rank's move, in the same row or the next column.
 - In the LEC, white is the ground of a rise or fall chip, the letter on a win's or a loss's square, and the ground of a swap waiting on Transfers: who was bought, and
   the swap's plate in the foot, stand on `--frame` in both regions until confirmed (Craig, 30 Dec 2026).
@@ -130,7 +130,7 @@ Pale sky is #DEE1F3, navy #0B1238.
   yellow block: yellow is two LEC teams' colour.
 - A team's colour is used at full strength, never as a wash: a shirt's tile, a player's bar,
   the head of a sign-up window (Craig, 31 Dec 2026), and the line under a series' head, half each
-  team's (Series, Live).
+  team's (Series, Live, Compare).
 - A league table's ranks 1 to 3 sit on gold, silver and bronze tiles (Craig, 27 Nov 2026; kept).
 - Overall's tier mark is Flol's winged crest in its tier's colour, its name always beside it
   ([approved/tier-crests/](approved/tier-crests/README.md)); the tier colours are unchanged.
@@ -174,7 +174,7 @@ From Home ([approved/home/](approved/home/README.md)):
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
   column, edge to edge on a phone, with 28 to 44 of air above it; its count, week or link stands on it.
   On the long pages only: Home, Pick Team, Transfers, Points, Following, a profile, the player and
-  coach cards, Live, the league's page, Help, and the landing page's four steps. Stats, Compare, Price changes, Settings, a
+  coach cards, Live, the league's page, Help, the landing page's four steps and Compare (Craig, 1 Jan 2027). Stats, Price changes, Settings, a
   league's table and the front door have none. The two cards' bands are 44 high, their heads 18.
   A tapped player's head on Points and Pick Team is a band too, his shirt's tile at its edge (Craig, 28 Dec 2026).
 - **Tabs on the band:** Series' two tabs stand on it, the open one underlined in the band's ink.
@@ -265,7 +265,7 @@ The numbers are the ones the pages' notes cite.
     add key.
 24. In the LEC, white is the ground of a rise or fall chip and of a swap waiting on Transfers; small tiles, squares and
     keys sit on the quiet tint.
-25. A series result is plain words in ink (`W 2–1`), with no chip. On the player card, the coach card and
+25. A series result is plain words in ink (`W 2–1`), with no chip. On the player card, the coach card, Compare and
     Points' small card its W or L, and each game's, is a solid square, green or red, the score still in
     ink; a live or level series has none (Craig, 31 Dec 2026). Standings' last five are the same square, 20 across.
 26. One list to pick players from, on Transfers and the front door: a table at the right at desktop width, on the

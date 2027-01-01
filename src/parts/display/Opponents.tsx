@@ -16,12 +16,13 @@ export interface OpponentSeries {
 /**
  * Who a team plays in a week, written the one way in every row of players: a line a series, its date, `v` and the other side,
  * then how it ended once played, `20/01 v DK W 2–0`. A phone's row runs them on one line, a dot between.
+ * `phoneLine` runs them so on a phone by itself, for a row that has nothing of its own to say about it.
  * `spread` sets them side by side, one at each end of a wide row, a size up, one over the other where both don't fit.
  */
-export function Opponents({ series, spread, className }: { series: readonly OpponentSeries[]; spread?: boolean; className?: string }) {
+export function Opponents({ series, spread, phoneLine, className }: { series: readonly OpponentSeries[]; spread?: boolean; phoneLine?: boolean; className?: string }) {
   if (series.length === 0) return <span className={cx("opponents", className)}>{NONE}</span>;
   return (
-    <span className={cx("opponents", spread && "opponents--spread", className)}>
+    <span className={cx("opponents", spread && "opponents--spread", phoneLine && "opponents--phone-line", className)}>
       {series.map(({ day, opponent, end }, i) => (
         <Fragment key={i}>
           {i > 0 && <span className="opponents__dot">{DOT}</span>}

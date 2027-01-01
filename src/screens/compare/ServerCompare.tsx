@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Loading, LoadingPage, NoSuchPage, PageFrame, useBackToOpener } from "../../parts";
 import { cardGo, PATHS, SCREEN_NAME } from "../../paths";
 import { useCardReads } from "../../server/useCard";
-import { CompareSheet } from "./Head";
+import { CompareHead, CompareSheet } from "./Head";
 import { HeadToHead } from "./HeadToHead";
 import { PickSecond } from "./PickSecond";
 import { canFace } from "./rules";
@@ -16,8 +16,6 @@ export function ServerCompare({ id, secondId, onPick }: { id: string; secondId?:
   const other = useCardReads(secondId ?? "");
   const [changing, setChanging] = useState(false);
   const [picked, setPicked] = useState(false);
-  const stats = first.state === "found" ? first.stats : undefined;
-  const rows = useMemo(() => (stats ? searchRowsOf(stats) : []), [stats]);
   const back = useBackToOpener(cardGo(id, first.state === "found" && first.pick.role === "coach"));
   if (first.state === "none") return <NoSuchPage screen="compare" account={first.account} title={WORDS.noSuchPlayer} go={{ to: PATHS.stats }} word={SCREEN_NAME.stats} />;
   if (first.state === "loading") return <LoadingPage page="compare" account={first.account} />;
@@ -31,11 +29,14 @@ export function ServerCompare({ id, secondId, onPick }: { id: string; secondId?:
         {right ? (
           <HeadToHead left={left} right={right} />
         ) : waiting ? (
-          <Loading />
+          <>
+            <CompareHead left={left} right={null} />
+            <Loading />
+          </>
         ) : (
           <PickSecond
             first={left}
-            rows={rows}
+            rows={searchRowsOf(first)}
             canPick={everyone}
             onPick={(second) => {
               setChanging(false);

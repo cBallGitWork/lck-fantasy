@@ -4,19 +4,24 @@
 // have lines until the backend (#36).
 
 import { last3PlayedBy, rankAmong, roleCount } from "../../fixtures/players";
-import { opponent, weekOfSeries } from "../../fixtures/series";
+import { opponent, playedFromSide, seriesOf, weekOfSeries } from "../../fixtures/series";
 import { gamesOf } from "../../fixtures/standings";
 import { FAKER_SEASON, KKOMA_SEASON, T1_NEXT3, type T1MemberSeason } from "../../fixtures/t1Season";
 import { pickedAt, playerId, statsOf, STATS_PLAYERS, type TeamCode } from "../../fixtures/week3";
+import { WEEK4_SERIES } from "../../fixtures/weeks";
+import type { OpponentSeries, Score } from "../../parts";
 import type { PersonRole } from "../../rift";
 import { canFace } from "./rules";
 
-/** A series already played: its week and day, the opponent, his points. */
+/** A series already played: its week and day, the opponent, the score with his team's games first, his points. */
 export interface PastSeries {
   week: number;
   day: string;
   opponent: string;
+  score: Score;
   points: number;
+  /** Being played: no win or loss yet. */
+  live?: boolean;
 }
 
 /** A series to come: its week and day, the opponent. */
@@ -80,7 +85,7 @@ function t1Member(season: T1MemberSeason, role: PersonRole): ComparePlayer {
 
 /** His last three series, oldest first, with his points in each, every page's: T1 v DK so far. */
 const last3Of = (name: string, team: TeamCode): PastSeries[] =>
-  last3PlayedBy(name).map(({ series, points }) => ({ week: weekOfSeries(series.id), day: series.day, opponent: opponent(series, team), points }));
+  last3PlayedBy(name).map(({ series, points }) => ({ week: weekOfSeries(series.id), day: series.day, ...playedFromSide(series, team), points, ...(series.state === "live" && { live: true }) }));
 
 /** Chovy's or Ryu's side: price, owned and season from Stats, games and series from every page's. */
 function fromStats(name: string, next3: NextSeries[], lines: ScoringLine[]): ComparePlayer {
@@ -144,7 +149,7 @@ export const COMPARE_PLAYERS: Record<string, ComparePlayer> = Object.fromEntries
 export const fixtureSecond = (first: ComparePlayer): ComparePlayer | null =>
   Object.values(COMPARE_PLAYERS).find((p) => canFace(first, p)) ?? null;
 
-/** A row of the second player's search: name, team, price in m, season points. */
+/** A row of the second player's search: name, team, next series, price in m, season points. */
 export interface SearchRow {
   id: string;
   name: string;
@@ -154,7 +159,17 @@ export interface SearchRow {
   priceM: number | null;
   /** None before his first game. */
   points: number | null;
+  /** His next series, none once the split has no more. */
+  next: readonly OpponentSeries[];
 }
 
 /** The search's players: the Stats picture's list. */
-export const SEARCH_ROWS: SearchRow[] = STATS_PLAYERS.map(({ name, team, role, priceM, points }) => ({ id: playerId(name), name, team, role, priceM, points }));
+export const SEARCH_ROWS: SearchRow[] = STATS_PLAYERS.map(({ name, team, role, priceM, points }) => ({
+  id: playerId(name),
+  name,
+  team,
+  role,
+  priceM,
+  points,
+  next: seriesOf(WEEK4_SERIES, team).map((s) => ({ day: s.day, opponent: opponent(s, team) })),
+}));

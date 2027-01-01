@@ -8,7 +8,7 @@ import { REGION } from "../shared/region";
 import { SAMPLE_MANAGER, SIGNED_IN } from "../src/fixtures/competition";
 import { NAME_MAX } from "../src/screens/settings/fixtures";
 import { CLOSE, COPY, PAGE_FAILED, WORDS } from "../src/parts/words";
-import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words";
+import { WORDS as COMPARE_WORDS } from "../src/screens/compare/words";
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { DELETED } from "../src/screens/leagues/otherLeagues";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
@@ -349,7 +349,7 @@ test("Compare never loses focus: Change opens on the search, and picking the sam
   const search = page.getByRole("searchbox");
   await change.press("Enter");
   await expectFocus(search, "the search");
-  await page.getByRole("button", { name: moreRoles("mid") }).press("Enter");
+  await page.getByRole("button", { name: COMPARE_WORDS.otherRoles }).press("Enter");
   await expectFocus(search, "the search, more roles shown");
   const pickChovy = async () => {
     await search.fill("chovy");

@@ -7,14 +7,16 @@
 }
 
 /* The head (What binds 2 and 3): a side at each edge, his tile outermost; the head figure in the middle, on the sheet's
-   centre line. A heavy rule closes it. */
+   centre line. The two teams' colours close it, the tiles standing on them. */
 .compare__head {
   position: relative;
   z-index: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   column-gap: var(--s-4);
-  border-bottom: var(--m-rule-bold) solid var(--ink);
+}
+.compare__line {
+  grid-column: 1 / -1;
 }
 .compare__side {
   display: flex;
@@ -179,14 +181,36 @@
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
-/* The second player not picked yet: the first alone, then the `v`. */
+/* The second player not picked yet: the first alone, the `v`, and the search in his place. */
 .compare__head--one .compare__v {
   grid-row: 1;
   align-self: center;
   margin-top: var(--s-7);
+  padding: 0 var(--s-5);
+}
+.compare__find {
+  align-self: center;
+  min-width: 0;
+  height: var(--m-compare-find);
+  margin-top: var(--s-7);
+  padding: 0 var(--s-3);
+  background: none;
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--size-lead);
 }
 
-/* A marked pair (What binds 7 and 13): the lower figure in quiet ink. */
+/* A marked pair (What binds 7 and 13): the lower figure in quiet ink, a line's higher on the lit block. */
+.compare__higher {
+  display: grid;
+  place-items: center;
+  min-width: var(--m-compare-lit);
+  height: var(--s-6);
+  padding: 0 var(--s-2);
+  background: var(--lit);
+  color: var(--lit-ink);
+}
 .compare__lower {
   color: var(--lower);
 }
@@ -251,9 +275,6 @@
   justify-content: stretch;
   grid-column: span 3;
 }
-.compare__flag {
-  display: none;
-}
 .compare__series {
   display: flex;
   flex-direction: column;
@@ -267,11 +288,16 @@
   border-left: var(--m-rule) solid var(--rule);
 }
 .compare__when {
-  font-size: var(--size-small);
-  font-weight: var(--w-heavy);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
   line-height: var(--lh-snug);
-  text-align: center;
-  text-transform: uppercase;
+  white-space: nowrap;
+}
+.compare__series-points {
+  display: flex;
+  min-height: var(--m-target);
+  align-items: center;
+  gap: var(--s-2);
 }
 .compare__versus {
   display: flex;
@@ -290,87 +316,105 @@
 .compare__series--later {
   color: var(--off-ink);
 }
-.compare__series--later .compare__when {
-  font-weight: var(--w-semi);
-}
 .compare__series--later .compare__versus {
   font-weight: var(--w-regular);
 }
-/* One band over the scoring lines, half each team's colour (What binds 8). */
-.compare__band {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  height: var(--m-compare-band);
-}
-.compare__band > i,
-.compare__flag {
-  box-shadow: inset 0 0 0 var(--m-rule) var(--bar-edge);
-}
-/* The scoring lines: Pts leads beside the spine; Per game and Total follow outwards, smaller and quiet. */
+/* The Scoring band (What binds 8), its columns' heads on it: Pts leads beside the spine; Per game and Total follow outwards. */
 .compare__row--head {
-  min-height: var(--s-6);
-  color: var(--off-ink);
+  min-height: var(--m-band-card);
+  border-bottom: 0;
+  background: var(--band);
+  color: var(--band-ink);
   font-size: var(--size-label);
-  font-weight: var(--w-semi);
+  font-weight: var(--w-bold);
   line-height: var(--lh-tight);
   text-align: center;
   text-transform: uppercase;
 }
-.compare__pts-head {
-  color: var(--ink);
-  font-weight: var(--w-heavy);
+.compare__row--head .compare__label {
+  background: none;
+  font-family: var(--font-display);
+  font-size: var(--size-lead);
+  font-weight: var(--w-black);
 }
+/* The scoring lines: Per game and Total are smaller and quiet. */
 .compare__row--line > :not(.compare__label, .compare__pts) {
   color: var(--off-ink);
 }
 
-/* The second player's search, in his place: the field, then ruled rows under each role's name. */
+/* The search's list (What binds 14): each role on a band across the sheet, its rows in two columns, read down then across. */
 .compare__pick {
   padding-top: var(--s-5);
 }
-.compare__find {
-  display: flex;
-  width: 100%;
-  height: var(--m-target-phone);
-  padding: 0 var(--s-3);
-  background: none;
-  border-radius: 0;
-  color: var(--ink);
-  font: inherit;
-}
 .compare__group {
-  margin: var(--s-5) 0 var(--s-2);
-  font-size: var(--size-body);
+  margin: 0 calc(-1 * var(--s-6));
+  padding: 0 var(--s-6);
+}
+.compare__more {
+  margin-left: auto;
+}
+.compare__both {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-6);
+}
+.compare__results {
+  columns: 2;
+  column-gap: var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compare__results > li {
+  break-inside: avoid;
+}
+.compare__heads,
+.compare__result {
+  display: grid;
+  grid-template-columns: var(--m-target-phone) minmax(0, 1fr) var(--m-compare-next) var(--m-compare-price) var(--m-compare-points);
+  align-items: center;
+  column-gap: var(--s-3);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.compare__heads {
+  height: var(--s-6);
+  color: var(--quiet);
+  font-size: var(--size-small);
+  font-weight: var(--w-bold);
+  text-align: right;
   text-transform: uppercase;
 }
-.compare__results td {
-  height: var(--m-target-phone);
-  padding: 0 var(--s-2);
-  border-top: var(--m-rule) solid var(--rule);
+.compare__head-next {
+  grid-column: 3;
+  text-align: left;
 }
-.compare__result--pick {
-  cursor: pointer;
+.compare__result {
+  width: 100%;
+  min-height: var(--m-player-row);
+  text-align: left;
 }
 .compare__result--pick:hover {
   background: var(--bar);
 }
-.compare__results .compare__result-name {
+.compare__result-shirt {
   width: 100%;
+  height: var(--m-target-phone);
 }
 .compare__result-player {
-  vertical-align: middle;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  min-width: 0;
 }
 .compare__result-price,
 .compare__result-points {
-  min-width: var(--s-7);
   text-align: right;
 }
-.compare__results .compare__result-points {
-  font-size: var(--size-lead);
-  font-weight: var(--w-heavy);
+.compare__result-price {
+  font-weight: var(--w-semi);
 }
-.compare__more {
-  margin-top: var(--s-4);
+.compare__result-points {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
 }
 
 /* A window narrower than the top bar's one row: the head figure takes its own row under the two sides. */
@@ -378,7 +422,10 @@
   .compare__head {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     row-gap: var(--s-2);
-    padding-bottom: var(--s-3);
+  }
+  .compare__head--one {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    row-gap: 0;
   }
   .compare__score {
     grid-row: 2;
@@ -394,12 +441,21 @@
     margin-top: var(--s-1);
   }
   .compare__head--one .compare__v {
-    justify-self: start;
-    grid-column: 2;
+    margin-top: var(--s-7);
+  }
+  /* One column of rows: two would squeeze the names. */
+  .compare__both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compare__results {
+    columns: 1;
+  }
+  .compare__heads--second {
+    display: none;
   }
 }
-/* A narrow window: the phone's board (What binds 12). Last 3 and Next 3 each get their label as a bar, then six cells
-   about a gap, the code with no crest, each player's colour over his own; no band over the lines. The spine is a set
+/* A narrow window: the phone's board (What binds 12). Last 3, Next 3 and Scoring each stand on a band across the
+   window, then six cells about a gap, the code with no crest; the lines' heads stand under their band. The spine is a set
    column, and gives way to the figures on the narrowest phone. */
 @media (max-width: 1000px) {
   .compare__side {
@@ -418,29 +474,49 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--s-3);
   }
-  .compare__row--series .compare__label {
+  .compare__row:is(.compare__row--one, .compare__row--series) {
+    border-bottom: 0;
+  }
+  .compare__row:is(.compare__row--series, .compare__row--head) .compare__label {
     grid-row: 1;
     grid-column: 1 / -1;
-    min-height: var(--s-5);
+    min-height: var(--m-compare-band);
+    margin: 0 calc(-1 * var(--s-6));
+    background: var(--band);
+    color: var(--band-ink);
+    font-family: var(--font-display);
+    font-size: var(--size-body);
+    font-weight: var(--w-black);
+    text-transform: uppercase;
+  }
+  .compare__row--head {
+    border-bottom: var(--m-rule) solid var(--rule);
+    background: none;
+    color: var(--off-ink);
+  }
+  .compare__row--head > :not(.compare__label) {
+    grid-row: 2;
+    min-height: var(--s-6);
+  }
+  .compare__pts-head {
+    color: var(--ink);
+  }
+  /* The spine runs on between the heads. */
+  .compare__row--head::before {
+    content: "";
+    grid-row: 2;
+    grid-column: 4;
+    background: var(--bar);
   }
   .compare__row .compare__trio {
     grid-row: 2;
     grid-column: auto;
     column-gap: var(--s-1);
   }
-  .compare__flag {
-    display: block;
-    grid-column: 1 / -1;
-    height: var(--m-compare-band);
-  }
-  .compare__series {
-    justify-content: flex-end;
-  }
   .compare__series + .compare__series {
     border-left: 0;
   }
-  .compare__crest,
-  .compare__band {
+  .compare__crest {
     display: none;
   }
   .compare__versus {
@@ -458,7 +534,24 @@
   .compare__head {
     column-gap: var(--s-2);
     row-gap: 0;
-    padding: var(--s-2) 0;
+    padding-top: var(--s-2);
+  }
+  /* The search takes a row of its own, under the line. */
+  .compare__head--one {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .compare__head--one .compare__line {
+    grid-row: 2;
+  }
+  .compare__find {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    height: var(--m-target-phone);
+    margin-top: var(--s-4);
+    font-size: var(--size-body);
+  }
+  .compare__line {
+    margin-top: var(--s-3);
   }
   .compare__side {
     gap: var(--s-2);
@@ -472,8 +565,7 @@
   }
   .compare__bar,
   .compare__code > b,
-  .compare__change,
-  .compare__head--one .compare__v {
+  .compare__change {
     display: none;
   }
   .compare__name {
@@ -526,6 +618,11 @@
   .compare__v {
     font-size: var(--size-lead);
   }
+  .compare__head--one .compare__v {
+    justify-self: center;
+    margin-top: 0;
+    padding: 0;
+  }
   /* Owned stands against the spine. */
   .compare__row--one .compare__one--left {
     grid-column: 1 / 4;
@@ -537,10 +634,21 @@
     justify-content: flex-start;
     padding-left: var(--s-1);
   }
-  .compare__row .compare__label {
+  .compare__row--one .compare__label {
     font-size: var(--size-sub);
   }
+  .compare__row:is(.compare__row--series, .compare__row--head) .compare__label {
+    margin: 0 calc(-1 * var(--s-4));
+  }
+  .compare__higher {
+    width: 100%;
+    min-width: 0;
+    max-width: var(--m-compare-lit-phone);
+    height: var(--m-compare-lit-high);
+    padding: 0;
+  }
   .compare__row--line .compare__label {
+    padding: 0 var(--s-1);
     font-size: var(--size-label);
   }
   .compare__pts {
@@ -560,17 +668,61 @@
   .compare__row--head > :last-child {
     justify-content: flex-end;
   }
-  /* A name too long for the narrowest phone drops under its code. */
-  .compare__result-player {
-    flex-wrap: wrap;
-    font-size: var(--size-body);
+  .compare__row--series {
+    column-gap: var(--s-2);
   }
-  .compare__result-handle {
-    font-size: var(--size-sub);
+  .compare__row .compare__trio {
+    column-gap: 0;
   }
+  .compare__series-points {
+    gap: var(--s-1);
+  }
+  /* The week, its date under it: on one line they run into the next cell's. */
   .compare__when {
-    font-weight: var(--w-bold);
-    text-transform: none;
+    font-size: var(--size-small);
+    text-align: center;
+  }
+  .compare__when > span {
+    display: block;
+  }
+  /* A row of two lines: his name, then his next series under it. */
+  .compare__group {
+    padding: 0 var(--s-4);
+  }
+  .compare__heads,
+  .compare__result {
+    grid-template-columns: var(--m-target-phone) minmax(0, 1fr) auto var(--m-compare-points-phone);
+    column-gap: var(--s-2);
+  }
+  .compare__head-next {
+    display: none;
+  }
+  .compare__heads > :nth-child(2) {
+    grid-column: 3;
+  }
+  .compare__result {
+    grid-template-rows: 1fr 1fr;
+    row-gap: var(--m-rule-bold);
+    min-height: var(--m-player-row-phone);
+  }
+  .compare__result-shirt {
+    grid-row: 1 / 3;
+    height: 100%;
+  }
+  .compare__result-player {
+    align-self: end;
+  }
+  .compare__result-next {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+  }
+  .compare__result-price,
+  .compare__result-points {
+    grid-row: 1 / 3;
+  }
+  .compare__result-price {
+    grid-column: 3;
   }
 }
 

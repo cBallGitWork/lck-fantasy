@@ -57,6 +57,18 @@
     gap: 0 var(--s-1);
     font-size: var(--size-label);
   }
+  /* Where the two don't fit, the second drops under the first. */
+  .opponents--phone-line {
+    display: block;
+    white-space: normal;
+    font-size: var(--size-small);
+  }
+  .opponents--phone-line :is(.opponents__series, .opponents__dot) {
+    display: inline;
+  }
+  .opponents--phone-line .opponents__series {
+    white-space: nowrap;
+  }
 }
 /* The next weeks: a column a week, its two series one under the other. */
 .rated-week {

@@ -86,8 +86,8 @@ const lck: League = {
      *  colour, so the second player's side (`Far`) is the same. */
     lower: "rgba(222, 225, 243, 0.6)",
     lowerFar: "rgba(222, 225, 243, 0.6)",
-    lowerHead: "rgba(222, 225, 243, 0.84)",
-    lowerHeadFar: "rgba(222, 225, 243, 0.84)",
+    lowerHead: "rgba(222, 225, 243, 0.66)",
+    lowerHeadFar: "rgba(222, 225, 243, 0.66)",
     /** A figure that doesn't count, on the quiet tint (a dropped game in a player's week on Points). */
     offOnBar: "rgba(222, 225, 243, 0.74)",
     /** The quiet tint: a row's ground, the phone's nav rows, small tiles and keys. */
@@ -161,8 +161,8 @@ const lec: League = {
     /** Ink thinned, a step further on the second player's side, where the ground is paler (approved/compare/, What binds 13). */
     lower: "rgba(11, 18, 56, 0.8)",
     lowerFar: "rgba(11, 18, 56, 0.7)",
-    lowerHead: "rgba(11, 18, 56, 0.86)",
-    lowerHeadFar: "rgba(11, 18, 56, 0.78)",
+    lowerHead: "rgba(11, 18, 56, 0.72)",
+    lowerHeadFar: "rgba(11, 18, 56, 0.62)",
     /** The navy stays whole on the tint, to keep 4.5:1 at the ground's blue end: weight does the telling (approved/points/, What binds 16). */
     offOnBar: "#0B1238",
     bar: "rgba(11, 18, 56, 0.1)",

@@ -625,7 +625,8 @@ export const measure = {
   scheduleStandings: 752,
   /** Compare (approved/compare/): its sheet; a side's tile and the shirt on it, and both on a phone; his team's crest,
    *  and on a phone; his role's icon; Change; the head figures' least room, a Season in three figures, and both sizes
-   *  on a phone; the backdrop's box, and its height on a phone; the band of the two teams' colours. Then on a phone the
+   *  on a phone; the backdrop's box, and its height on a phone; a band on a phone; the lit block's least width, and its
+   *  box on a phone; the search's field, and a row's next series, price and points. Then on a phone the
    *  least a line's Total, Per game and Pts keep, the spine giving way to them. */
   compareSheet: 1280,
   compareTile: 152,
@@ -643,7 +644,15 @@ export const measure = {
   compareBackdropW: 640,
   compareBackdropH: 190,
   compareBackdropPhone: 100,
-  compareBand: 6,
+  compareBand: 36,
+  compareLit: 64,
+  compareLitPhone: 42,
+  compareLitHigh: 28,
+  compareFind: 52,
+  compareNext: 104,
+  comparePrice: 72,
+  comparePoints: 48,
+  comparePointsPhone: 36,
   compareLeastTotal: 40,
   compareLeastGame: 34,
   compareLeastPts: 38,

@@ -17,7 +17,7 @@ describe("Help beyond the usual week (#1223)", () => {
   test("points are final 3 hours after a series or once the final stats are in, and read Not final until then (spec/11, Final)", () => {
     const late = `or once the final stats are in, which can be the next day. Until then they read ${TAG_WORD.notFinal}`;
     expectInOrder(page("weeks"), ["final about 3 hours after each series ends", late]);
-    expectInOrder(page("live"), [`Afterwards they read ${TAG_WORD.notFinal} until the stats are in: about 3 hours after the series, sometimes the next day. League tables move then.`]);
+    expectInOrder(page("live"), [`After the series, points read ${TAG_WORD.notFinal} until the full stats are in. That takes about 3 hours, sometimes until the next day. League tables move then.`]);
   });
 
   test("a mid-split joiner's transfers are free until their first deadline, then 1 (spec/09, Joining late)", () => {
@@ -46,7 +46,7 @@ describe("Help beyond the usual week (#1223)", () => {
   });
 
   test("a coach scores nothing for no series, as a forfeit still scores him; a live feed that drops comes back (spec/05, The coach; spec/11)", () => {
-    expect(page("auto-subs")).toContain("Nobody comes on for a coach: no series, no points.");
-    expect(page("live")).toContain("If the live feed goes down, live points stop until it's back. Final points still arrive.");
+    expect(page("auto-subs")).toContain("Nobody comes on for a coach. No series, no points.");
+    expect(page("live")).toContain("If the live feed goes down, live points stop until it's back. You still get your final points.");
   });
 });

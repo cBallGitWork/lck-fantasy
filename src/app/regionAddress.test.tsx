@@ -135,7 +135,7 @@ test("the LEC's Help tells its own week, splits, money and leagues; neither regi
     expect(lec.match(new RegExp(`.{0,40}\\b${lck}\\b(?! of Legends).{0,20}`))?.[0], lck).toBeUndefined();
   }
   expect(lec).toContain("G2 Caps, bought at €18.0mPrice nowYou get€0.3m€18.3m€18.1m€0.3m€17.7m€17.7m");
-  expect(lec).toContain("Say a huge number of people bought Caps in Week 2");
+  expect(lec).toContain("Everyone wants Caps in Week 2");
   expect(lec).toContain("Say you captain Caliste");
   expect(lec).toContain("Normal weeksThe playoffsBudget€100m€110mFrom one team23Free transfers1 a weekThe same");
   expect(lec).toContain("Play Remake on Transfers. Once you confirm it, it can't be cancelled.");
@@ -157,14 +157,14 @@ test("Help's buffs are its season's own: three on the simulated 2026, with Limit
   expect(lck).toContain("A one-off you play in a week: Double Captain, Remake or Limitless.");
   // The guide's step says when it can't be cancelled; Rules shows where it is played, what comes back and what it leaves.
   expect(lck).toContain("Play Limitless on Transfers. Once you confirm it, it can't be cancelled.");
-  expect(lck).toContain("LimitlessNo budget or team limit, and free unlimited transfersPlay it onTransfersNext weekYour squad and budget go back to the moment before you played itCancel itNo");
-  expect(lck).toContain("An extra transfer you made before it still costs 6 points, and the player you bought is in the squad you get back. Undo that transfer before you play Limitless, because you can't afterwards.");
-  expect(lck).toContain("Remake and Limitless can't be played while transfers are already unlimited.");
+  expect(lck).toContain("LimitlessNo budget or team limit, and free unlimited transfersPlay it onTransfersNext weekYou get back the squad and budget you had before itCancel itNo");
+  expect(lck).toContain("An extra transfer you made before it still costs 6 points, and that player is in the squad you get back. Undo that transfer before you play Limitless. You can't afterwards.");
+  expect(lck).toContain("Remake and Limitless can't be played when transfers are already unlimited.");
   vi.resetModules();
   const live = await wholeHelp(await siteAt("/lck/help", "lck", "2027"), "/lck");
   expect(live).toContain("Buffs2one-offs you play");
   expect(live).toContain("A one-off you play in a week: Double Captain or Remake.");
-  expect(live).toContain("Remake can't be played while transfers are already unlimited.");
+  expect(live).toContain("Remake can't be played when transfers are already unlimited.");
   expect(live).not.toContain("Limitless");
 });
 

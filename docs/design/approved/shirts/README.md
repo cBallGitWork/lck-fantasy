@@ -8,6 +8,7 @@ Flol's shirt for each of the ten LCK teams: a soccer kit drawn as FPL's are, nea
 |---|---|
 | `1440.png`, `shirts.html` | The ten picks at 160, 56 and 28 |
 | `before-and-now.png` | The ten on their tiles at 136, 66 and 46, before and after 31 Dec 2026 |
+| `reds-before-and-now.png` | T1, KT and NS, before and after 1 Jan 2027 |
 | `shirts-a.png`, `shirts-a.html` | Designer A's ten |
 | `shirts-b.png`, `shirts-b.html` | Designer B's ten, on B's own cut |
 | `base.html` | The first shared cut, before Craig's FPL reference |
@@ -44,3 +45,5 @@ Craig's rules (16 Nov 2026), held in [spec/13](../../../../spec/13-korean-touche
 Our own drawings: no real kit, logo or sponsor copied. The sponsor words are made up.
 
 **Changed, 31 Dec 2026:** Craig asked "the background sometimes blends in, do they need a shadow etc, does the text need to be bigger on the shirts?", saw a white line and bigger words drawn, and said "Yes, build them all". The line is [plate.md](../../plate.md)'s rule 7. The words are 43% to 82% bigger, each redrawn to its chest; the words, colours and patterns are the same. BRO's fist is a little deeper to hold its word, and DK's and KRX's words have a wider edge where they cross the stripes and the crack. `1440.png` and `shirts.html` are redrawn with them; `shirts-a` and `shirts-b` stay as they were.
+
+**Changed, 1 Jan 2027:** Craig said of the LCK "we ahve threed mainly reds, could change one of them", saw KT in white and NS in black, each as its 2026 shirt, and said "Yes, build and open". T1 stays red; all three keep the red tile and bar. Patterns and words are the same. `1440.png` and `shirts.html` show the older red pair.

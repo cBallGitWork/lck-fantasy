@@ -2,7 +2,7 @@ import { type FactKind, FactMark, FoldPanel, Hint, HINTS, ArrowLink, ListRow, Li
 import { PATHS } from "../../paths";
 import "./PointsSide.css";
 import type { PointsData, WeekPick } from "./types";
-import { approx, PICK_WORDS, WORDS } from "./words";
+import { approx, gapWords, PICK_WORDS, WORDS } from "./words";
 
 /** Your week's line and the shared mark it carries. */
 const WEEK_FACT: Record<WeekPick["label"], FactKind> = { Star: "star", Flop: "flop", Killer: "killer" };
@@ -75,22 +75,29 @@ export function WeekSeries({ week, series }: { week: number; series: readonly Se
   );
 }
 
-/** Both tier gaps under Overall (What binds 10): `≈6 pts to Diamond IV`, `≈5 pts clear of Emerald II`, the number alone bold. */
+/** Both tier gaps under Overall (What binds 10): `≈6 pts to Diamond IV`, `≈5 pts clear of Emerald II`, the number alone bold; `Level with Diamond IV` where there is no gap. */
 function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
-  const gaps = [tierGaps.promote && { ...tierGaps.promote, words: WORDS.ptsTo }, tierGaps.demote && { ...tierGaps.demote, words: WORDS.ptsClearOf }].filter((gap) => gap !== null);
+  const gaps = [tierGaps.promote && { ...tierGaps.promote, side: "to" as const }, tierGaps.demote && { ...tierGaps.demote, side: "clear" as const }].filter((gap) => gap !== null);
   if (gaps.length === 0) return null;
   return (
     <p className="points__gaps">
       {gaps.map((gap) => (
-        <span key={gap.words} className="points__gap">
-          <b className="num">{approx(gap.points)}</b> {gap.words} <Hint line={HINTS.tier}>{tierName(gap.tier)}</Hint>
+        <span key={gap.side} className="points__gap">
+          {gap.points === 0 ? (
+            WORDS.levelWith
+          ) : (
+            <>
+              <b className="num">{approx(gap.points)}</b> {gapWords(gap.side, gap.points)}
+            </>
+          )}{" "}
+          <Hint line={HINTS.tier}>{tierName(gap.tier)}</Hint>
         </span>
       ))}
     </p>
   );
 }
 
-/** Leagues, under the tapped player's week (What binds 10): Overall and both tier gaps, then each league with your rank as a plain number and its move on a chip; All leagues › in its head. */
+/** Leagues, under the tapped player's week (What binds 10): Overall and both tier gaps, then each league with your rank (`3rd`) and its move on a chip; All leagues › in its head. */
 export function Leagues({ overall, overallSplit, tierGaps, leagues }: Pick<PointsData, "overall" | "overallSplit" | "tierGaps" | "leagues">) {
   return (
     <Panel band title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="points__block points__leagues">

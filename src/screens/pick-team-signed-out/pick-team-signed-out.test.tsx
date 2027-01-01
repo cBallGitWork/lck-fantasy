@@ -103,6 +103,12 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       expect(strip(html(<FrontDoor {...props} initialFavourite="gone" />))).not.toContain('aria-pressed="true"');
     });
 
+    test("the answers this tab kept are back in the sheet: the name and the tick", () => {
+      const markup = html(<FrontDoor {...props} initialFavourite="T1" initialStep={2} initialAnswers={{ teamName: "Baron Steal FC", country: "United Kingdom", ticked: true }} />);
+      expect(markup).toContain('value="Baron Steal FC"');
+      expect(markup).toMatch(/type="checkbox"[^>]*checked=""/);
+    });
+
     test("it goes with the first pick, as the part-way picture, and the choice still stands at sign-up", () => {
       const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} initialFavourite="T1" initialStep={2} />);
       expect(markup).not.toContain("pick-team-signed-out__fav");

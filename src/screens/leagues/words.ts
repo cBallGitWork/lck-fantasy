@@ -1,6 +1,6 @@
 // Leagues' words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, HEADS, ordinal, weekOfSeason } from "../../parts";
+import { DOT, HEADS, ordinal, ptsWord, weekOfSeason } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import type { ChaseTag, CompetitionTabs, TableTab } from "./types";
 
@@ -131,4 +131,4 @@ export const removeTitle = (team: string) => `Remove ${team}?`;
 export const removeLabel = (team: string) => `Remove ${team}`;
 
 /** The chase tag's words: `16 pts to 1st`, `+16 clear` (spec/08). */
-export const chaseText = (tag: ChaseTag) => (tag.kind === "clear" ? `+${tag.points} clear` : `${tag.points} pts to ${ordinal(tag.rank)}`);
+export const chaseText = (tag: ChaseTag) => (tag.kind === "clear" ? `+${tag.points} clear` : `${tag.points} ${ptsWord(tag.points)} to ${ordinal(tag.rank)}`);

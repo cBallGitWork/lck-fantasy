@@ -49,12 +49,12 @@ test("the page holds its one-row head, the nine a row each with the live game on
     "KillersPtsOwnedGEN Chovy2241%T1 Peyz1633%T1 Keria747%",
     "T1 Faker Mid25CCaptain17 × 1.5Full card ›",
     "LeaguesAll leagues ›",
-    "Overall Emerald I 48,211 6,904",
+    "Overall Emerald I 48,211th 6,904",
     "≈6 pts to Diamond IV≈5 pts clear of Emerald II",
-    "United Kingdom 1,402 233",
-    "T1 supporters 3,118 510",
-    "Pub League 2 1",
-    "Flol Discord 14 2",
+    "United Kingdom 1,402nd 233",
+    "T1 supporters 3,118th 510",
+    "Pub League 2nd 1",
+    "Flol Discord 14th 2",
   ]);
 });
 
@@ -173,13 +173,15 @@ test("the links go where the README says: Highest (the week's top manager's team
   expect(out).toContain('href="/leagues"');
 });
 
-test("both tier gaps under Overall, the number alone bold; nothing above Challenger, nothing below Iron IV, neither while Unranked (spec/08)", () => {
+test("both tier gaps under Overall, the number alone bold, Level with on the same points; nothing above Challenger, nothing below Iron IV, neither while Unranked (spec/08)", () => {
   const { promote, demote } = POINTS_FIXTURE.tierGaps;
   expect(html(<PointsPage view="slots" data={POINTS_FIXTURE} />)).toContain('<b class="num">≈6</b> pts to');
   const atChallenger = { ...POINTS_FIXTURE, tierGaps: { promote: null, demote } };
-  expect(text(<PointsPage view="slots" data={atChallenger} />)).toContain("Emerald I 48,211 6,904≈5 pts clear of Emerald IIUnited Kingdom");
+  expect(text(<PointsPage view="slots" data={atChallenger} />)).toContain("Emerald I 48,211th 6,904≈5 pts clear of Emerald IIUnited Kingdom");
   const atIron = { ...POINTS_FIXTURE, tierGaps: { promote, demote: null } };
-  expect(text(<PointsPage view="slots" data={atIron} />)).toContain("Emerald I 48,211 6,904≈6 pts to Diamond IVUnited Kingdom");
+  expect(text(<PointsPage view="slots" data={atIron} />)).toContain("Emerald I 48,211th 6,904≈6 pts to Diamond IVUnited Kingdom");
+  const level = { ...POINTS_FIXTURE, tierGaps: { promote: { ...promote!, points: 0 }, demote: { ...demote!, points: 1 } } };
+  expect(text(<PointsPage view="slots" data={level} />)).toContain("Level with Diamond IV≈1 pt clear of Emerald II");
   const unranked = { ...POINTS_FIXTURE, tierGaps: { promote: null, demote: null } };
   expect(html(<PointsPage view="slots" data={unranked} />)).not.toContain("points__gaps");
 });

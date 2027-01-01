@@ -13,6 +13,7 @@ import {
   ListRow,
   NONE,
   NotFinalTag,
+  ordinal,
   Panel,
   pct,
   pointsOf,
@@ -147,12 +148,12 @@ export function WeekSeries({ week, rows, starters = [], doubts }: { week: number
   );
 }
 
-/** Each league's rank, a plain number, and its move (What binds 8); Overall is left out, since the head shows it. */
+/** Each league's rank (`3rd`) and its move (What binds 8); Overall is left out, since the head shows it. */
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
     <Panel band title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="home__block home__leagues">
       {leagues.map((l) => (
-        <ListRow key={l.id} name={l.name} figure={<span className="num">{l.rank === null ? NONE : count(l.rank)}</span>} move={l.move} />
+        <ListRow key={l.id} name={l.name} figure={<span className="num">{l.rank === null ? NONE : ordinal(l.rank)}</span>} move={l.move} />
       ))}
     </Panel>
   );

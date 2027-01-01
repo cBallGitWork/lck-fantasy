@@ -192,7 +192,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     Craig, 31 Dec 2026). It is the page of the region you are in; with no team there, there is none.
   - History's Cost column shows the points a week's transfers took, such as −6 for one extra
     ([spec/03](03-transfers.md)), and — for none (Craig, 17 Nov 2026).
-  - League ranks are plain numbers everywhere (1, 12, 1,234), as FPL (Craig, 17 Nov 2026).
+  - League ranks are places everywhere: 1st, 12th, 1,234th (Craig, 1 Jan 2027, "league rankings need
+    1st/4th etc not 1 4", over 17 Nov's plain numbers).
 - **Perfect score**: one number beside Average and Highest on Points, the most a team could have
   scored that week. It has no page of its own (Craig, 24 Dec 2026, over 16 and 17 Nov's Perfect game
   page). Example: `Perfect score 142`.
@@ -392,7 +393,8 @@ Grilled 14 Nov 2026.
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
   player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, or on the role
-  the squad would be left without if that is another, and the sold player stands over it, not in it (Craig, 26 Nov 2026, approving the picture). Your own
+  the squad would be left without if that is another, and the sold player stands over it, not in it (Craig, 26 Nov 2026, approving the picture).
+  The Flex takes any role, so selling him opens it on All roles (Craig, 1 Jan 2027). Your own
   players stay in the list, greyed, with `×` to sell, as FPL; Pick your squad's list keeps the picked the same way (Craig, 31 Dec 2026).
 - The list's role chips are All roles, the five roles, then Coach, so coaches can be browsed
   without selling yours first (Craig, 18 Nov 2026). The first team's list has the same (Craig, 23 Dec 2026).

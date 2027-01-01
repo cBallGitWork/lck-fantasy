@@ -16,7 +16,7 @@ describe("the page", () => {
 
   test("opening a private league puts its name and your rank in the page's head, with no hangul under the title", async () => {
     const out = await htmlAt("/leagues/pub-league");
-    expect(out).toMatch(/<b class="leagues__open-name"><bdi>Pub League<\/bdi><\/b><b class="leagues__figure num"><span class="unseen">Rank <\/span>2<\/b>/);
+    expect(out).toMatch(/<b class="leagues__open-name"><bdi>Pub League<\/bdi><\/b><b class="leagues__figure num"><span class="unseen">Rank <\/span>2nd<\/b>/);
     expect(plain(out)).not.toMatch(/[\uac00-\ud7a3]/);
   });
 
@@ -107,6 +107,7 @@ describe("under a country or team league's name", () => {
 describe("words", () => {
   test("the chase tag reads points to the rank above, or the lead when 1st", () => {
     expect(chaseText({ kind: "chasing", points: 16, rank: 1 })).toBe("16 pts to 1st");
+    expect(chaseText({ kind: "chasing", points: 1, rank: 2 })).toBe("1 pt to 2nd");
     expect(chaseText({ kind: "clear", points: 16 })).toBe("+16 clear");
   });
 });

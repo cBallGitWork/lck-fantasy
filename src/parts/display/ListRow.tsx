@@ -5,7 +5,7 @@ import { RankMove } from "./Move";
 
 /**
  * A ruled list row (plate.md, Parts; approved/home/, What binds 8): a name, its figure, and the figure's move on the
- * flat chip, as Home's Leagues: the league, your rank as a plain number, the places moved. A thin rule parts it from
+ * flat chip, as Home's Leagues: the league, your rank, the places moved. A thin rule parts it from
  * the row above. The page that holds it sets its height with `className`.
  */
 export function ListRow({

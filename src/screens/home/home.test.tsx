@@ -298,11 +298,9 @@ test("each of the week's series rows opens its Series page (spec/12-pages.md:88;
   for (const s of HOME_IDLE.series.rows) expect(markup).toContain(`href="/series/${s.id}"`);
 });
 
-test("a private league's rank is a plain number, never an ordinal (spec/12-pages.md:140; UI-075)", () => {
+test("every league's rank is a place, 2nd and 14th (Craig, 1 Jan 2027; UI-075)", () => {
   const out = page(HOME_IDLE);
-  expect(out).not.toContain("2nd");
-  expect(out).not.toContain("14th");
-  expectInOrder(out, ["Pub League", "2", "Flol Discord", "14"]);
+  expectInOrder(out, ["Overall", "48,211th", "United Kingdom", "1,402nd", "Pub League", "2nd", "Flol Discord", "14th"]);
 });
 
 test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () => {

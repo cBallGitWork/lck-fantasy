@@ -23,9 +23,9 @@ export const NO_FILTERS: ListFilters = { role: null, search: "", team: null, sor
 /** The list as it opens: on `role`, by points, or by price while no player has any yet, as the front door's (spec/09). */
 export const firstFilters = (players: readonly ListPlayer[], role: PersonRole | null): ListFilters => ({ ...NO_FILTERS, role, sort: firstSort(players.map((p) => factsOf(p).points)) });
 
-/** The role the list opens on: once someone is sold the role the squad is left without, else his own; All roles before (approved/transfers/, What binds 11). */
+/** The role the list opens on: once someone is sold the role the squad is left without, else his own; All roles for the Flex, which takes any, and before a sale (approved/transfers/, What binds 11). */
 export const roleFilterFor = (squad: SquadPlayer[], plan: Plan, minPerRole: TransferRules["minPerRole"]): PersonRole | null =>
-  plan.replacing ? (roleNeeded(squad, plan, plan.replacing, minPerRole) ?? outOf(squad, plan.replacing).role) : null;
+  plan.replacing ? (roleNeeded(squad, plan, plan.replacing, minPerRole) ?? (plan.replacing === "flex" ? null : outOf(squad, plan.replacing).role)) : null;
 
 /** All roles or all teams in the address: written out where the list opens on one, as `?buy=chovy` opens it on Mid. */
 export const ALL_IN_SEARCH = "all";

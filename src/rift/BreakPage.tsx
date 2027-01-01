@@ -1,5 +1,5 @@
 import { REGION } from "../../shared/region";
-import { BREAK_WORDS, count, DeadlineHead, LEAGUE_NAME, ArrowLink, NONE, PageFrame, SectionHead, splitOver, TierCrest, tierName, Time, type Standing } from "../parts";
+import { BREAK_WORDS, count, DeadlineHead, LEAGUE_NAME, ArrowLink, NONE, ordinal, PageFrame, SectionHead, splitOver, TierCrest, tierName, Time, type Standing } from "../parts";
 import { PATHS, SCREEN_NAME, type Go } from "../paths";
 import "./BreakPage.css";
 import { EmptySquad } from "./EmptySquad";
@@ -53,7 +53,7 @@ export function BreakPage({ page, data }: { page: keyof typeof PAGES; data: Brea
             <p>
               <ArrowLink go={data.overallGo}>{LEAGUE_NAME.overall}</ArrowLink> <b className="break-page__tier">{tierName(overall.tier)}</b>
             </p>
-            <b className="break-page__figure num">{ranked ? count(overall.rank!) : NONE}</b>
+            <b className="break-page__figure num">{ranked ? ordinal(overall.rank!) : NONE}</b>
           </div>
           <div className="break-page__row">
             <ArrowLink go={{ to: PATHS.points }}>{BREAK_WORDS.points}</ArrowLink> <b className="break-page__figure num">{data.points === null ? NONE : count(data.points)}</b>

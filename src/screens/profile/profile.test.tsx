@@ -250,7 +250,7 @@ test("the team's name is drawn once, with no banner (spec/13; Craig, 17 Nov 2026
 });
 
 describe("her tier", () => {
-  test("shows in the head's Overall line, once: its crest, Overall, the tier, the rank as a plain number, its move (spec/08)", () => {
+  test("shows in the head's Overall line, once: its crest, Overall, the tier, the rank, its move (spec/08)", () => {
     const markup = html(page("Points"));
     expect(markup.match(/<svg class="tier-crest/g)).toHaveLength(1);
     expect(markup).toContain('<div class="overall-line profile__overall">');
@@ -330,11 +330,10 @@ describe("the follow key", () => {
   });
 });
 
-test("every rank is a plain number: Overall's in the head, each league's, a private league's too", () => {
+test("every rank is a place: Overall's in the head, each league's, a private league's too (Craig, 1 Jan 2027)", () => {
   const third: ProfileData = { ...PROFILE, leagues: PROFILE.leagues.map((league) => (league.id === "pub-league" ? { ...league, rank: 3, move: -1 } : league)) };
   const out = text(page("Points", third));
-  expectInOrder(out, ["Overall", "21,804", "South Korea", "2,310", "Pub League", "3", "1"]);
-  expect(out).not.toMatch(/\d(st|nd|rd|th)\b/);
+  expectInOrder(out, ["Overall", "21,804th", "South Korea", "2,310th", "Pub League", "3rd", "1"]);
   expect(html(page("Points", third))).toContain('<span class="rank-down" role="img" aria-label="down 1">1</span>');
 });
 

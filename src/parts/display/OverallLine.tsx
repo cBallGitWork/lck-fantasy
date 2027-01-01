@@ -1,4 +1,4 @@
-import { count } from "../text/figures";
+import { ordinal } from "../text/figures";
 import { cx } from "../util/cx";
 import { HINTS, LEAGUE_NAME, tierName } from "../words";
 import { Hint } from "./Hint";
@@ -9,7 +9,7 @@ import type { SplitStanding, Standing } from "./TierTag";
 
 /**
  * Overall as one line (approved/home/, What binds 1; plate.md, Parts): the tier's crest kept large, `Overall`, the
- * tier, the rank as a plain number (`48,211`), and its move on the flat chip. Unranked is the grey ring and its word
+ * tier, the rank (`48,211th`), and its move on the flat chip. Unranked is the grey ring and its word
  * alone, with no rank. `compact` stands in a narrow column: the crest beside two lines (approved/points/, What binds 10).
  * From the season's second split, `split` is the manager's rank in the split being played, on a second line beside the crest.
  */
@@ -26,13 +26,13 @@ export function OverallLine({ standing, split, compact = false, className }: { s
       {ranked && (
         <>
           {" "}
-          <span className="overall-line__rank">{count(rank)}</span> <RankMove move={move} />
+          <span className="overall-line__rank">{ordinal(rank)}</span> <RankMove move={move} />
         </>
       )}
       {ranked && split && (
         <span className="overall-line__second">
           {" "}
-          <span className="overall-line__label caps-label">{split.name}</span> <span className="overall-line__rank">{count(split.rank)}</span> <RankMove move={split.move} />
+          <span className="overall-line__label caps-label">{split.name}</span> <span className="overall-line__rank">{ordinal(split.rank)}</span> <RankMove move={split.move} />
         </span>
       )}
     </div>

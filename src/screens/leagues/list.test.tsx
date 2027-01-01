@@ -51,17 +51,16 @@ describe("your leagues (the side list)", () => {
     expect(list()).toMatch(/class="hint">Emerald I<span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
   });
 
-  test("LG-159: a private league's rank is a plain number, as every rank (spec/12-pages.md:140): Pub League 3, not 3rd", () => {
+  test("LG-159: a private league's rank is a place, as every rank (Craig, 1 Jan 2027): Pub League 3rd", () => {
     const third = LEAGUE_LIST.map((l) => (l.id === "pub-league" ? { ...l, rank: 3 } : l));
     const markup = list(third);
-    expectInOrder(markup, ["Pub League", '<b class="leagues__list-rank num">3</b>', "12 managers"]);
-    expect(plain(markup)).not.toContain("3rd");
+    expectInOrder(markup, ["Pub League", '<b class="leagues__list-rank num">3rd</b>', "12 managers"]);
   });
 
   test("a new league, its maker alone, reads 1 manager", () => {
     const made = makeLeague(NEW_LEAGUE.name, 3, NEW_LEAGUE.code, NEW_TABLE, { tables: NEW_LEAGUE_TABLES });
     const markup = list([...LEAGUE_LIST, made.summary]);
-    expectInOrder(markup, ["Office Rift", '<b class="leagues__list-rank num">1</b>', "1 manager", "Create a league"]);
+    expectInOrder(markup, ["Office Rift", '<b class="leagues__list-rank num">1st</b>', "1 manager", "Create a league"]);
     expect(plain(markup)).not.toContain("1 managers");
   });
 
@@ -69,7 +68,7 @@ describe("your leagues (the side list)", () => {
     const made = makeLeague(NEW_LEAGUE.name, 4, NEW_LEAGUE.code, NEW_TABLE, { startsOn: { week: 4, starts: "20 Jan" } });
     const markup = list([...LEAGUE_LIST, made.summary]);
     expectInOrder(plain(markup), ["Office Rift", "1 manager", "Create a league"]);
-    expect(markup.slice(markup.indexOf("Office Rift"))).not.toContain('<b class="leagues__list-rank num">1</b>');
+    expect(markup.slice(markup.indexOf("Office Rift"))).not.toContain('<b class="leagues__list-rank num">1st</b>');
   });
 
   test("cap.html: at 25 private leagues, Create and Join are off, the count and the reason under them, and the private leagues scroll in place", () => {

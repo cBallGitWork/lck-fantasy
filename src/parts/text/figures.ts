@@ -33,6 +33,9 @@ export const pointsOrNone = (n: number | null | undefined) => orNone(n, pointsOf
 /** A figure as `shown` writes it, or `—` where there is none yet: a player's form before his first series. */
 export const orNone = <T>(value: T | null | undefined, shown: (value: T) => string) => (value === null || value === undefined ? NONE : shown(value));
 
+/** The word after a count of points: `1 pt`, `16 pts`. */
+export const ptsWord = (n: number) => (Math.abs(n) === 1 ? "pt" : "pts");
+
 /** What a week's extra transfers cost, saying it's points: `−6 pts` (spec/03). */
 export const hitPts = (hit: number) => `${signed(-hit)} pts`;
 

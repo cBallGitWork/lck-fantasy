@@ -86,7 +86,7 @@ export interface WeekPick {
 
 interface LeagueRank {
   name: string;
-  /** A plain number; a dash before you hold one. */
+  /** `3rd`; a dash before you hold one. */
   rank: string;
   /** Places moved: up when positive; null when it held. */
   move: number | null;

@@ -1,6 +1,6 @@
 // Points' words, named once. Every word a player reads on this screen lives here.
 
-import { against, faceOff, HEADS, hitPts } from "../../parts";
+import { against, faceOff, HEADS, hitPts, ptsWord } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import type { WeekPick } from "./types";
 
@@ -33,10 +33,8 @@ export const WORDS = {
   /** The coach's row under a series' games, before his +3 or −1. */
   seriesWin: "Series win",
   seriesLoss: "Series loss",
-  /** Under Overall, after the bold `≈6`, before the tier above: `≈6 pts to Diamond IV`. */
-  ptsTo: "pts to",
-  /** Under Overall, before the tier below: `≈5 pts clear of Emerald II`. */
-  ptsClearOf: "pts clear of",
+  /** Under Overall, before a tier whose nearest manager has the same points: `Level with Diamond IV`. */
+  levelWith: "Level with",
 } as const;
 
 /** Your week's groups, each word on its group's first row. */
@@ -53,6 +51,9 @@ export const shortView = (view: string) => view.replace(/ view$/, "");
 
 /** `≈6`: a tier gap's points, ≈ as others still score; `pts to` or `pts clear of` and the tier follow. */
 export const approx = (points: number) => `≈${points}`;
+
+/** After the bold `≈6`: `pts to` the tier above, `pts clear of` the tier below; `≈1 pt to`. */
+export const gapWords = (side: "to" | "clear", points: number) => `${ptsWord(points)} ${side === "to" ? "to" : "clear of"}`;
 
 /** `× 1.5`: the Captain's multiplier after his own points, once, by his total: `22 × 1.5` (spec/12). */
 export const captainTimes = (by: number) => `× ${by}`;

@@ -18,7 +18,7 @@ import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, Head, type FrontDoorProps, type SavedTeam, type SecondTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
-import { forgetKept, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
+import { forgetKept, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSignUpAnswers, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, readSignUpAnswers, withStorage, type KeptAnswers } from "./guestSquad";
 import { keptSquad } from "./keptSquad";
 import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
@@ -39,7 +39,7 @@ const DEV: Record<string, { squad?: typeof PART_SQUAD; aheadOpen?: true; newTeam
 /** The address's search with a card's Buy taken out, once the page has read it (#1286). */
 export const withoutBuy = (now: Record<string, unknown>) => Object.fromEntries(Object.entries(now).filter(([key]) => key !== BUY_SEARCH));
 
-/** What both front doors share: the visitor's country, the kept squad and favourite team, each kept again as it changes, and
+/** What both front doors share: the visitor's country, the kept squad, favourite team and sign-up answers, each kept again as it changes, and
  *  who a card's Buy came back for. */
 function useGuest() {
   const state = useDevState(DEV);
@@ -59,6 +59,8 @@ function useGuest() {
     onSquad: (squad: SavedTeam["squad"]) => withStorage((storage) => keepGuestSquad(storage, COMPETITION_ID, squad), undefined),
     initialFavourite: withStorage(readGuestTeam, null),
     onFavourite: (team: string) => withStorage((storage) => keepGuestTeam(storage, team), undefined),
+    initialAnswers: readSignUpAnswers(tabStorage()),
+    onAnswers: (answers: KeptAnswers) => keepSignUpAnswers(tabStorage(), answers),
     onSigningUp: (waiting: boolean) => keepSigningUp(tabStorage(), waiting),
   };
 }

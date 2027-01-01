@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { count, cx, DOT, GoLink, Hint, HINTS, NONE, OutlinedKey, plural, RankMove, tierName } from "../../parts";
+import { count, cx, DOT, GoLink, Hint, HINTS, NONE, ordinal, OutlinedKey, plural, RankMove, tierName } from "../../parts";
 import { leagueGo } from "../../paths";
 import { capReason } from "./forms";
 import "./LeagueList.css";
@@ -104,7 +104,7 @@ function ListRow({ league, open, onClick }: { league: LeagueSummary; open: boole
         <LeagueMark mark={mark} />
       </span>
       <span className="leagues__list-name">{name}</span>
-      <b className="leagues__list-rank num">{unrankedOverall ? "" : !ranked ? NONE : count(rank)}</b>
+      <b className="leagues__list-rank num">{unrankedOverall ? "" : !ranked ? NONE : ordinal(rank)}</b>
       <span className="leagues__list-move">{!unrankedOverall && <RankMove move={league.move} />}</span>
       {(isPrivate || ranked) && <small className="leagues__list-of num">{isPrivate ? plural(size, WORDS.manager) : ofSize(count(size))}</small>}
       {!open && (
@@ -126,7 +126,7 @@ function SplitListRow({ overall, split }: { overall: string; split: SplitRow }) 
         {DOT}
         {split.name}
       </span>
-      <b className="leagues__list-rank num">{count(split.rank)}</b>
+      <b className="leagues__list-rank num">{ordinal(split.rank)}</b>
       <span className="leagues__list-move">
         <RankMove move={split.move} />
       </span>

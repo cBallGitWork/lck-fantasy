@@ -1,8 +1,9 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { chovy, validSquad, zeus } from "../../../convex/squads/squads.fixture";
+import { REGION } from "../../../shared/region";
 import { leagueJoinGo, PATHS } from "../../paths";
 import { denyStorage } from "../../testing/storage";
-import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepGuestTeam, keepInviteCode, keepLeagueCode, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
+import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepGuestTeam, keepInviteCode, keepLeagueCode, keysOf, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, readSignUpAnswers, keepSignUpAnswers, withStorage } from "./guestSquad";
 
 const THIS_COMPETITION = "lck-2027-split-1";
 const OTHER_COMPETITION = "lck-2027-split-2";
@@ -97,4 +98,26 @@ test("an invite link's code is kept until it is forgotten, a newer link's in its
 test("where merely reading the browser's storage throws, nothing is kept and the page goes on", () => {
   denyStorage();
   expect(withStorage(onwardGo, { to: PATHS.pickTeam })).toEqual({ to: PATHS.pickTeam });
+});
+
+describe("the sign-up's answers, kept in the tab", () => {
+  const ANSWERS = { teamName: "Baron Steal FC", country: "United Kingdom", ticked: true };
+
+  test("a reload brings back the team name, the country and the tick", () => {
+    const tab = browserStorage();
+    expect(readSignUpAnswers(tab)).toBeUndefined();
+    keepSignUpAnswers(tab, ANSWERS);
+    expect(readSignUpAnswers(tab)).toEqual(ANSWERS);
+  });
+
+  test("something kept that isn't answers is logged, not used", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const tab = browserStorage();
+    for (const kept of ["{", '{"teamName":1}']) {
+      tab.setItem(keysOf(REGION.name).answers, kept);
+      expect(readSignUpAnswers(tab)).toBeUndefined();
+    }
+    expect(logged).toHaveBeenCalledTimes(2);
+    logged.mockRestore();
+  });
 });

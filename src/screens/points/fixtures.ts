@@ -34,7 +34,7 @@ import {
   type PointsPick,
   type Series,
 } from "../../fixtures/week3";
-import { count, sum, weekLine, weekSteps } from "../../parts";
+import { ordinal, sum, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays } from "../../rift";
 import { EVERYONE, statsOf, weekPointsOf } from "../../fixtures/players";
@@ -184,7 +184,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     bench: squad.filter((p) => p.slot === "bench").map((p) => playerOf(list, p, games)),
     yourWeek: yourWeekOf(starters.filter((p) => p.points !== undefined), othersIn(facts.week)),
     overall: MY_OVERALL,
-    leagues: MY_LEAGUES.map((l) => ({ name: l.name, rank: count(l.rank), move: l.move })),
+    leagues: MY_LEAGUES.map((l) => ({ name: l.name, rank: ordinal(l.rank), move: l.move })),
     tierGaps: { promote: { points: 6, tier: { tier: "diamond", division: 4 } }, demote: { points: 5, tier: { tier: "emerald", division: 2 } } },
     series: list,
   };

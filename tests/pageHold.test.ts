@@ -70,8 +70,15 @@ async function open(path: string, { late = SLOW_MS, answers = NOTHING_STORED, ma
   const server = { late };
   const asked = await slowConvex(page, answers, () => server.late);
   await page.goto(app.base + path, { waitUntil: "commit" });
-  await page.locator(".state-loading").waitFor(DRAWN);
-  await page.locator(".state-loading").waitFor({ ...DRAWN, state: "detached" });
+  // Read from the frames kept: bars up for `SLOW_MS` can come and go between two of Playwright's own looks, which grow 500ms apart.
+  await page.waitForFunction(
+    () => {
+      const { frames = [] } = window as unknown as { frames?: Frame[] };
+      return frames.some((frame) => frame.bars) && !frames.at(-1)!.bars;
+    },
+    undefined,
+    DRAWN,
+  );
   return { page, asked, server };
 }
 

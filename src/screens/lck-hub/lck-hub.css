@@ -123,6 +123,25 @@
   white-space: nowrap;
 }
 
+/* A stage to come: its matches by round, a ruled row each as high as a series, its day and time at the right. */
+.lck-hub__round {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--m-schedule-time);
+  align-items: center;
+  column-gap: var(--s-4);
+  min-height: var(--m-schedule-row);
+  padding-inline: var(--s-4);
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-lead);
+}
+.lck-hub__round > b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+.lck-hub__round > :last-child {
+  text-align: right;
+}
+
 /* Standings: one table per group. */
 .lck-hub__groups {
   display: grid;
@@ -367,6 +386,16 @@
   }
   .lck-hub__title .lck-hub__note {
     font-size: var(--size-sub);
+  }
+  .lck-hub__round {
+    grid-template-columns: minmax(0, 1fr) auto var(--m-schedule-time-phone);
+    column-gap: var(--s-2);
+    min-height: var(--m-schedule-row-phone);
+    padding-inline: 0;
+    font-size: var(--size-body);
+  }
+  .lck-hub__round > b {
+    font-size: var(--size-lead);
   }
   .lck-hub__two {
     grid-template-columns: minmax(0, 1fr);

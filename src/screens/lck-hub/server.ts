@@ -4,7 +4,7 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
 import { pickKey } from "../../../convex/squads/squad";
-import { REGION, REGION_SEASON } from "../../../shared/region";
+import { REGION, REGION_SEASON, STAGE_ROUNDS, type StageRounds } from "../../../shared/region";
 import { recordOf } from "../../../shared/record";
 import { pageScore } from "../../../shared/sameSeries";
 import { academyOf } from "../../fixtures/competition";
@@ -13,7 +13,7 @@ import { momentIn, weekOfSeason } from "../../parts";
 import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
 import { isSame, lengthOf } from "../../server/liveWeek";
 import { pageId, splitName } from "../../server/week";
-import type { HubSeries, HubStage, HubWeek, LckHubData, RosterMember, StandingsRow, TeamRosters } from "./types";
+import type { HubRounds, HubSeries, HubStage, HubWeek, LckHubData, RosterMember, StandingsRow, TeamRosters } from "./types";
 
 type Rosters = FunctionReturnType<typeof api.gameweeks.seasonSchedule.teamRosters>;
 /** A series with its length where it is known. */
@@ -95,8 +95,34 @@ function recordsOf(rows: readonly Row[]): HubStage["records"] {
   return Object.fromEntries([...new Set(rows.flatMap((row) => row.teams))].map((team) => [team, recordOf(played, team)]));
 }
 
+/** A date with no time, `2027-03-14`, is that day to every reader, so it is read and shown in UTC. */
+const UTC = "UTC";
+const dayOf = (date: string) => dayIn(Date.parse(date), UTC);
+
+/** A stage's matches by round, each with its day and time in `zone` where they are out. */
+const roundsOf = ({ bestOf, matches }: StageRounds, zone: string): HubRounds => ({
+  bestOf,
+  matches: matches.map(({ round, start, day }) => {
+    if (start !== undefined) return { round, day: dayIn(Date.parse(start), zone), local: momentIn(Date.parse(start), zone, { day: false }) };
+    return { round, ...(day !== undefined && { day: dayOf(day) }) };
+  }),
+});
+
+/** A stage to come that the server has no gameweeks for yet, from its rounds' own first day. */
+const stageToCome = (rounds: StageRounds, from: string, zone: string): HubStage => ({
+  name: rounds.name,
+  fixtures: [],
+  results: [],
+  thisWeek: 0,
+  openResults: 0,
+  starts: dayOf(from),
+  rounds: roundsOf(rounds, zone),
+  groups: [],
+  records: {},
+});
+
 /** A stage: its standings over its own series, its records over its whole split's, `splitRows` (Craig, 30 Dec 2026). */
-function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row[], splitRows: readonly Row[], now: number, zone: string): HubStage {
+function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row[], splitRows: readonly Row[], now: number, zone: string, rounds?: StageRounds): HubStage {
   const rows = all.filter((row) => gameweeks.includes(row.gameweek));
   const weeks = gameweeks.map((gameweek) => ({ gameweek, rows: rows.filter((row) => row.gameweek === gameweek) }));
   const isOver = (row: Row) => row.score !== null;
@@ -108,7 +134,7 @@ function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row
     results,
     thisWeek: 0,
     openResults: Math.max(0, results.length - 1),
-    ...(startsAt > now && { starts: dayIn(startsAt, zone) }),
+    ...(startsAt > now && { starts: dayIn(startsAt, zone), ...(rounds && { rounds: roundsOf(rounds, zone) }) }),
     groups: rows.length === 0 ? [] : [{ name, rows: standingsOf(rows) }],
     records: recordsOf(splitRows),
   };
@@ -157,18 +183,22 @@ type DoubtsIn = (gameweek: number, toCome: readonly Row[]) => readonly Doubt[];
 const NOBODY: ReadonlySet<string> = new Set();
 
 /** The page's data at `now`, its times in `zone`, with the manager's starters marked where Home shows his lineup, and their nine, `held`, in the rosters. No news source is picked, so the headlines hide (Craig, 28 Dec 2026). */
-export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string, lineup: HubLineup | null = null, doubtsIn: DoubtsIn = () => [], held: ReadonlySet<string> = NOBODY): LckHubData {
+export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string, lineup: HubLineup | null = null, doubtsIn: DoubtsIn = () => [], held: ReadonlySet<string> = NOBODY, stageRounds: readonly StageRounds[] = STAGE_ROUNDS): LckHubData {
   const rows = rowsOf(read);
   const toCome = rows.filter((row) => row.gameweek === lineup?.lineupWeek && row.score === null);
   const yours = lineup && yoursOf(read.stages, lineup, doubtsIn(lineup.lineupWeek, toCome));
   const splitRowsOf = ({ split }: ScheduleStage) => rows.filter((row) => read.stages.some((one) => one.split === split && one.gameweeks.includes(row.gameweek)));
+  const unlisted = stageRounds.flatMap((rounds) => (rounds.from !== undefined && Date.parse(rounds.from) > now && !read.stages.some(({ name }) => name === rounds.name) ? [stageToCome(rounds, rounds.from, zone)] : []));
   const deadlineOf = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
   return {
     title: `${splitName(read.split)} ${REGION_SEASON.year}`,
     deadline: read.deadline === null ? null : { ...deadlineOf(read.deadline), countdown: "" },
     nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline),
     openStage: Math.max(0, read.stages.findIndex(({ gameweeks }) => gameweeks.includes(read.gameweek))),
-    stages: read.stages.map((stage) => stageOf(stage, rows, splitRowsOf(stage), now, zone)),
+    stages: [
+      ...read.stages.map((stage) => stageOf(stage, rows, splitRowsOf(stage), now, zone, stageRounds.find(({ name }) => name === stage.name))),
+      ...unlisted,
+    ],
     teams: rosters.map((roster) => rosterOf(roster, held)),
     news: null,
     ...(yours && { yours }),

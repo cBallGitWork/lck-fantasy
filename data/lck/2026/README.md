@@ -15,6 +15,7 @@ through Leaguepedia's public API (https://lol.fandom.com/api.php), gzipped as th
 `node scripts/fetch-leaguepedia.mjs data/lck/2026/oe-2026-lck.csv data/lck/2026/leaguepedia-2026-lck.json.gz`. Data by
 [Leaguepedia](https://lol.fandom.com), CC BY-SA 3.0; the match data is Riot's.
 
+`rounds-2026.json` is the knockout stages' matches by round, from the same series, which Schedule lists before a stage starts.
 `schedule-2026.json` is every series of Leaguepedia's `LCK/2026 Season` (188, the Cup included, showmatches left out) with
 its scheduled start in UTC, from Leaguepedia's MatchSchedule table, fetched 27 Dec 2026 by
 `node scripts/fetch-schedule.mjs "LCK/2026 Season" data/lck/2026/schedule-2026.json`. Each sim week's deadline is 15 minutes

@@ -3,7 +3,7 @@ import { createContext } from "react";
 import type { PlainPage } from "../parts";
 
 /** The longest a page is held while the next one's answers come; past it the next opens on its loading layout. */
-export const HOLD_MS = 1000;
+export const HOLD_MS = 3000;
 
 /** Told of the script a page being read out of sight still waits for. */
 export const ScriptContext = createContext<((script: Promise<void>) => void) | null>(null);

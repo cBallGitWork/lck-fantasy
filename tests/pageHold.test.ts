@@ -14,12 +14,12 @@ import { signedIn, SLOW_CONVEX_URL, slowConvex, type Answers } from "./support/s
 const DRAWN = { timeout: 30_000 };
 /** A server slow enough to see, its answer well inside the hold; and one slower than the hold. */
 const SLOW_MS = 400;
-const TOO_SLOW_MS = 2500;
+const TOO_SLOW_MS = HOLD_MS + 1500;
 
 let app: RunningApp;
 
 beforeAll(async () => {
-  app = await startApp("lck", SLOW_CONVEX_URL);
+  app = await startApp("lck,lec", SLOW_CONVEX_URL);
   // Every page's script bundled once, so a test times the server's answers and nothing else.
   const { page } = await open(PATHS.stats);
   for (const name of [REGION.name, WORDS.rules, SCREEN_NAME.stats]) {
@@ -82,7 +82,7 @@ async function open(path: string, { late = SLOW_MS, answers = NOTHING_STORED, ma
   return { page, asked, server };
 }
 
-const follow = (page: Page, name: string) => page.locator(".top-bar").getByRole("link", { name, exact: true }).click();
+const follow = (page: Page, name: string) => page.locator("a.top-bar__item", { hasText: new RegExp(`^${name}$`) }).click();
 /** Each frame since `from`, which the page itself timed. */
 const framesSince = (page: Page, from: number) => page.evaluate((at) => (window as unknown as { frames: Frame[] }).frames.filter((frame) => frame.at >= at), from);
 const now = (page: Page) => page.evaluate(() => performance.now());
@@ -155,5 +155,38 @@ test("a page that sends a manager on is never seen: with no team, Home is passed
   await page.waitForURL(`**${PATHS.createTeam}`, DRAWN);
   await page.getByRole("heading", { level: 1, name: SCREEN_NAME.createTeam }).waitFor(DRAWN);
   expect(shown(await framesSince(page, from), ({ h1 }) => h1)).toEqual([SCREEN_NAME.stats, SCREEN_NAME.createTeam]);
+  await page.close();
+}, 90_000);
+
+/** The page an address opens on, loaded anew by a switch of region: whether the last page is still in front, and the bars behind it, frame by frame. */
+const switched = (page: Page) =>
+  page.evaluate(
+    (ms) =>
+      new Promise<{ held: boolean; bars: boolean }[]>((done) => {
+        const seen: { held: boolean; bars: boolean }[] = [];
+        const look = () => {
+          const held = document.getAnimations().some((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === "::view-transition-old(root)");
+          seen.push({ held, bars: document.querySelector(".state-loading") !== null || !document.querySelector(".top-bar") });
+          if (performance.now() < ms) requestAnimationFrame(look);
+          else done(seen);
+        };
+        requestAnimationFrame(look);
+      }),
+    HOLD_MS + 3000,
+  );
+
+test("a switch of region keeps the page you are on in front till the new one is drawn", async () => {
+  const { page, server } = await open(insideRegion(PATHS.stats, "/lck"));
+  // Loaded once, so the script is at hand and only the server is slow.
+  await page.goto(app.base + insideRegion(PATHS.stats, "/lec"));
+  await page.locator("html[data-drawn]").waitFor(DRAWN);
+  server.late = SLOW_MS;
+  await page.locator(".top-bar__region", { hasText: "LCK" }).click({ noWaitAfter: true });
+  await page.waitForURL("**/lck", { waitUntil: "commit" });
+  const frames = await switched(page);
+  expect(frames.some(({ held }) => held)).toBe(true);
+  // Never the bars with nothing in front of them, and let go once drawn.
+  expect(frames.filter(({ held, bars }) => bars && !held)).toEqual([]);
+  expect(frames.at(-1)).toEqual({ held: false, bars: false });
   await page.close();
 }, 90_000);

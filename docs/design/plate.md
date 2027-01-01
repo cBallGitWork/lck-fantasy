@@ -293,7 +293,7 @@ in this look's parts when it is built.
 - **Focus:** a 2px ring, always shown on anything you can press or type in, in a colour that reaches
   3:1 on both grounds. Never round a page's title.
 - **Disabled:** rule 2's off key, with the reason beside it (`No changes`).
-- **Loading:** the layout drawn with quiet bars where figures go; no spinners. Between two pages, the one you are on stays up until the next can draw, the top bar underlining the next at once. After a second, or on a first visit, the next opens on its own title over the bars, never an empty page (Craig, 31 Dec 2026).
+- **Loading:** the layout drawn with quiet bars where figures go; no spinners. Between two pages, the one you are on stays up until the next can draw, the top bar underlining the next at once. After three seconds, or on a first visit, the next opens on its own title over the bars, never an empty page (Craig, 31 Dec 2026). A switch of region holds the page the same way, though it loads the site anew.
 - **Empty:** a title and at most one short line (`No moves yet`).
 - **Error:** a title and one line, and `Try again ›` where trying again can help. Every error
   carries a warning triangle, so colour is never its only sign (Craig, 28 Nov 2026).

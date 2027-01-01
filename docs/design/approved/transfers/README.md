@@ -26,6 +26,8 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Changed by Craig, 31 Dec 2026**, "in fpl on player transfers list, it still shows owned players but its blanked out (and an x there to remove the player) we should do the same": your own players stand in the list too, greyed, with `×`. Rules 9 and 10 are changed with it. The pictures are from before it.
 
+**Changed by Craig, 1 Jan 2027** (the buffs' logos: "maybe the chips need their logos to pop more too", then "I like a colour each" and "Then grey out when played"): each buff's mark is bolder, on a tile of its own colour: Remake teal, Limitless pink, Double Captain gold; grey once it is played or can't be this week. The pictures below still show the thin marks. One way everywhere a buff shows ([plate.md](../../plate.md), Colour).
+
 **Changed by Craig, 1 Jan 2027**, after "Confirm your transfers still weak and lacking colour for it's importance" and, of the Remake key, "Needs a colour button, wrapping 3 lines bad etc. needs info button for it": the confirm window, the buffs and the windows their Play opens are redrawn, and the switcher shows both regions' time left. Players who had used the page approved the drawings first, as he asked. Rules 16, 19, 20 and 21 are changed with it and 27 is new; the `confirm`, `ask` and `buffs` pictures are the built page.
 
 Earlier approvals: first drawn 13 to 16 Nov 2026; redrawn in Pick Team's look and approved 26 Nov 2026 ("Yes, save it"); Remake and Limitless added 23 Dec 2026 ("Yes to all, ship it", [#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)).

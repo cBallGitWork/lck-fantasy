@@ -20,6 +20,9 @@ export interface TransferBuff {
   back?: string;
 }
 
+/** Greyed: played already, or not this week. */
+export const buffIsOff = ({ kind }: BuffState) => kind === "played" || kind === "unavailable";
+
 /** Where a buff stands, in words: `Available`, `Played Week 3`, `Unavailable, already unlimited`, `On this week, old squad back Week 5`. */
 export function buffStands(state: BuffState): string {
   if (state.kind === "played") return playedWeek(state.week);
@@ -28,7 +31,7 @@ export function buffStands(state: BuffState): string {
 }
 
 /**
- * A buff's row, as FPL's chip (approved/pick-team/, What binds 11 and 17; plate.md, Parts): its icon in a small box,
+ * A buff's row, as FPL's chip (approved/pick-team/, What binds 11 and 17; plate.md, Parts): its icon on its own colour,
  * its name (a heading) with what it does as its hover, its state under it, and a key on the quiet tint: Play when
  * available, Cancel when on this week, none otherwise. Never a count. On a phone it is a cell: icon and name, state,
  * then the key across it. One played on Transfers links there while it is available, and has no Cancel, as Remake and
@@ -71,9 +74,7 @@ export function BuffCard({
     ) : null;
   return (
     <div className={`buff-card buff-card--${state.kind}`}>
-      <span className="buff-card__box">
-        <BuffIcon effect={effect} className="buff-card__icon" />
-      </span>
+      <BuffIcon effect={effect} off={buffIsOff(state)} className="buff-card__icon" />
       <h3 className="buff-card__name">
         <Hint line={does}>{name}</Hint>
       </h3>

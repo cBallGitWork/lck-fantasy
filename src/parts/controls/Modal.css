@@ -44,10 +44,9 @@
   line-height: var(--lh-snug);
   text-transform: uppercase;
 }
-.modal__head-title > svg {
-  flex: none;
-  width: var(--m-buff-row-icon);
-  height: var(--m-buff-row-icon);
+.modal__head-title > .buff-icon {
+  width: var(--m-target-phone);
+  height: var(--m-target-phone);
 }
 .modal__head-line {
   display: flex;

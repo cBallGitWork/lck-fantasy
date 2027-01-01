@@ -6,7 +6,6 @@
   align-items: center;
   gap: var(--s-2);
   min-height: var(--m-buff-key);
-  padding-left: var(--s-3);
   background: var(--band);
   color: var(--ink);
 }
@@ -22,9 +21,9 @@
   background: var(--bar);
 }
 .buff-key__icon {
-  flex: none;
-  width: var(--m-region-badge);
-  height: var(--m-region-badge);
+  align-self: stretch;
+  width: var(--m-target-phone);
+  box-shadow: none;
 }
 .buff-key__words {
   flex: 1;

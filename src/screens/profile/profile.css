@@ -79,16 +79,9 @@
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
 }
-.profile__buff-box {
-  display: grid;
-  place-items: center;
+.profile__buff-icon {
   width: var(--s-6);
   height: var(--s-6);
-  background: var(--bar);
-}
-.profile__buff-icon {
-  width: var(--s-5);
-  height: var(--s-5);
 }
 /* The week's total, bare, on the backdrop; Average and Highest either side. */
 .profile__status {
@@ -370,13 +363,9 @@
   .profile__buff {
     font-size: var(--size-body);
   }
-  .profile__buff-box {
+  .profile__buff-icon {
     width: var(--m-crest-game);
     height: var(--m-crest-game);
-  }
-  .profile__buff-icon {
-    width: var(--m-role-icon-small);
-    height: var(--m-role-icon-small);
   }
   .profile__status {
     height: var(--m-profile-status-phone);

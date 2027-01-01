@@ -230,7 +230,7 @@
   gap: var(--s-3);
   margin-top: var(--s-3);
 }
-/* The played buff: its gold icon and its name, at a row's size. */
+/* The played buff: its icon and its name, at a row's size. */
 .home__buff {
   display: inline-flex;
   align-items: center;
@@ -238,8 +238,8 @@
   font-size: var(--size-head);
 }
 .home__buff-icon {
-  width: var(--s-5);
-  height: var(--s-5);
+  width: var(--s-6);
+  height: var(--s-6);
 }
 /* The object, nothing live: the lineup across the page, its head on a band, seven slots, then the bench. */
 .home__lineup {

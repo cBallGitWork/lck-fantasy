@@ -46,7 +46,7 @@ const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64 } as const;
 /** Opacities: the towers, inhibitors and nexus on the Rift, quieter than the tiles. The coin behind Double Captain's icon.
  *  A flag's faint light edge (approved/regions/flags.js). How much of a lowered slot's tile is left, a step down
  *  with its colour still itself (approved/pick-team/, What binds 5). The one going, on the confirm window (approved/transfers/, What binds 16). */
-const opacity = { mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4, lowered: 0.78, going: 0.5, rated: 0.36 } as const;
+const opacity = { mapMarks: 0.7, buffIconBack: 0.45, flagEdge: 0.4, lowered: 0.78, going: 0.5, rated: 0.36 } as const;
 
 /** Sizes as shares of what holds them. The home page's title, of the window's width: on a desk, to a visitor back with a squad started, on a phone (approved/home-page/); a player's points, of his shirt's. A letter of the display face at its heaviest, as a share of its
  *  size: a name sized to fill its line is sized from it (approved/profile/); a capital, the same (approved/playoffs-popup/). A phone's head total, and Points' over its Rift, as a share of the
@@ -58,9 +58,9 @@ const opacity = { mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4, lowered: 0.7
  *  and the outline drawn on the shirt itself, of the shirt's width. */
 const share = { chooserTitle: 0.1, chooserTitleBack: 142 / 1440, chooserTitlePhone: 0.12, chooserPoints: 0.32, displayLetter: 0.72, displayCapital: 0.86, phoneTotal: 0.21, riftTotal: 62 / 390, doorDue: 0.042, doorCount: 0.135, doorCountLong: 0.066, doorCountBeside: 0.037, slotWords: 0.1065, slotPrice: 0.1275, landingTitle: 74 / 688, landingCrest: 58 / 688, landingStepName: 16 / 318, weekTile: 0.25, weekTileRole: 0.054, weekTileIcon: 0.04, weekTileBox: 0.126, weekTileShirt: 0.13, weekTileName: 0.084, weekTileNick: 0.033, weekTileWord: 0.025, weekTileAgainst: 0.0295, weekTilePlan: 0.056, weekTilePoints: 0.06, weekTileFoot: 0.09, weekTileSum: 0.044, weekTilePhone: 0.29, weekTileTallPhone: 0.3, weekTileBoxPhone: 56 / 390, shirtLine: 0.011, shirtEdge: 0.01 } as const;
 
-/** SVG strokes, in the drawing's own units: a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line and a shut section's arrow (approved/home/), and a tier crest's Unranked
+/** SVG strokes, in the drawing's own units: a buff's mark and the C cut in its coin, a fact's mark's line and a shut section's arrow (approved/home/), and a tier crest's Unranked
  *  ring and the fine rim on its 48 blades (approved/tier-crests/). */
-const stroke = { icon: 1.2, coin: 1.5, cut: 2, fact: 2, arrow: 2.4, ring: 2.6, rim: 0.5 } as const;
+const stroke = { buff: 3.6, cut: 2.6, fact: 2, arrow: 2.4, ring: 2.6, rim: 0.5 } as const;
 
 /** Frame shapes: a stream's picture, the same on Home and Live; the Rift, square at any width. */
 const ratio = { stream: "16 / 9", rift: "1 / 1" } as const;

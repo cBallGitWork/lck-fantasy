@@ -78,8 +78,8 @@ What shows a fact: tags, tables, lists, crests, states.
 - `SeriesStrip.tsx`: a full card's series strip: the last 3 with his points, a finished one's `SeriesSquare` before them, the next 3 with their length written out, two halves under their heads.
 - `States.tsx`: `Loading` (fill bars), `Empty` (a mark where drawn, a title, one line), `ErrorState` (the warning mark, a title, one line, `Try again ›`); `wholePage`, its title is the page's h1.
 - `WarnMark.tsx`: the warning triangle in `--down` every error carries, before a field's line or over a panel's title (plate.md, States).
-- `BuffIcon.tsx`: a buff's gold icon by its effect, one way everywhere: its buff card on Pick Team, Home's Deadline panel.
-- `BuffCard.tsx`: a buff's row: its icon in a small box, its name with what it does as its hover, its state, and Play or Cancel on the quiet tint; an unavailable one can say why; a cell on a phone (icon and name, state, the key across it). Never a count.
+- `BuffIcon.tsx`: a buff's mark on its own colour by its effect, one way everywhere; `off` greys it once it is played or can't be.
+- `BuffCard.tsx`: a buff's row: its icon, its name with what it does as its hover, its state, and Play or Cancel on the quiet tint; an unavailable one can say why; a cell on a phone (icon and name, state, the key across it). Never a count.
 - `ProviderMark.tsx`: the sign-in provider's mark, `G` or `D` (Settings, the sign-up sheet).
 - `Crest.tsx`: a team's crest at a measure, from `data/<region>/crests/<code>.svg` (docs/design/approved/crests/, lec-crests/); a dashed round box with the code where none is drawn. One that would sink into its region's ground (`crestOnDisc` in `data/<region>/teams.json`) sits on a pale disc; `onDark`, on a dark block as Live's video, so does one marked `crestOnDark`; `bare` leaves the disc off, for a crest on a tile of its team's colour (Series' head).
 - `Flag.tsx`: a country's flag, from `data/flags/<country>.svg`, named on hover: a country league's, and a manager's in league tables and on the profile (spec/16, Flags); a dashed box where none is drawn.

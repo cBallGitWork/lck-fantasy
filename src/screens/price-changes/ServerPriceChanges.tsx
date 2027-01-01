@@ -12,7 +12,7 @@ import { priceWeeksOf } from "./server";
 const NO_MOVES: PriceChanges = { current: 1, weeks: [] };
 
 /** Price changes on the server (spec/12, Price changes): the real weekly moves, open to a visitor; a manager's own
- *  squad for the open week carries the dot. */
+ *  squad for the open week stands first. */
 export function ServerPriceChanges() {
   const { signedIn } = useSignIn();
   const mine = signedIn ? REGION_SEASON : "skip";
@@ -21,10 +21,8 @@ export function ServerPriceChanges() {
   const week = useQuery(api.squads.weekStore.myWeek, mine);
   const account = team?.teamName ?? null;
   const zone = useZone();
-  const weeks = useMemo(
-    () => (read === undefined ? undefined : priceWeeksOf(read ?? NO_MOVES, heldKeys(week ?? null), zone)),
-    [read, week, zone],
-  );
+  const held = useMemo(() => heldKeys(week ?? null), [week]);
+  const weeks = useMemo(() => (read === undefined ? undefined : priceWeeksOf(read ?? NO_MOVES, held, zone)), [read, held, zone]);
   if (weeks === undefined || (signedIn && (team === undefined || week === undefined))) return <LoadingPage page="priceChanges" account={account} />;
-  return <PriceWeeks account={account} weeks={weeks} />;
+  return <PriceWeeks account={account} hasSquad={held.size > 0} weeks={weeks} />;
 }

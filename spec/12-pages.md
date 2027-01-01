@@ -208,7 +208,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   Past moves only, no prediction.
   - Reached from links on Stats and Transfers. ‹ Week › arrows go back through past weeks
     (Craig, 16 Nov 2026).
-  - Rises and falls side by side. A rise is green, a fall red, on every screen that shows a
+  - Your own players who moved stand first, in a band of their own, then everyone else's rises and falls
+    side by side, one at a time on a phone (the picture, Craig, 1 Jan 2027). A rise is green, a fall red, on every screen that shows a
     price move, in both regions (Craig, 23 Dec 2026: "keep arrows the same, green and red", over
     16 Nov's Korean red and blue).
   - Each row: player, team and role, the price before and after, and owned. Your own players'

@@ -490,3 +490,19 @@ test("on a phone, Back shuts Transfers' list over the page; Back again leaves fo
   await page.waitForURL((url) => url.pathname.endsWith(PATHS.pickTeam));
   await page.close();
 }, 60_000);
+
+test("AC-995: Price changes fits every window from a desk to 320, and under the desk's Other falls tab shows the falls", async () => {
+  const page = await open(PATHS.priceChanges, { width: 1440, height: 900 });
+  for (const width of [1240, 720, 601, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await redrawn(page);
+    for (const name of ["Other rises", "Other falls"]) {
+      const tab = page.getByRole("tab", { name });
+      await tab.click();
+      expect((await tab.boundingBox())!.height, `${name} at ${width}`).toBeGreaterThanOrEqual(measure.targetPhone);
+      expect(await pageWidth(page), `${name} at ${width}`).toBe(width);
+    }
+    expect(await page.getByRole("tabpanel").textContent(), `the falls at ${width}`).toContain("Gumayusi");
+  }
+  await page.close();
+}, 60_000);

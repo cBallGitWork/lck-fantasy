@@ -20,10 +20,10 @@ export function weekNav(week: number, weeks: Weeks): { prev?: Go; next?: Go } {
 }
 
 /** The week the address names among `weeks`, or `No price changes for this week`. */
-export function PriceWeeks({ account, weeks }: { account: string | null; weeks: Weeks }) {
+export function PriceWeeks({ account, hasSquad, weeks }: { account: string | null; hasSquad: boolean; weeks: Weeks }) {
   const { week: param } = useParams({ strict: false });
   const week = weekOf(param, weeks);
   const data = week === undefined ? undefined : weeks.get(week);
   if (week === undefined || !data) return <NoSuchPage screen="price-changes" active="stats" account={account} title={WORDS.noWeek} />;
-  return <PriceChangesPage account={account} week={data} {...weekNav(week, weeks)} howPricesMove={helpGo(PRICES_RULE)} />;
+  return <PriceChangesPage account={account} hasSquad={hasSquad} week={data} {...weekNav(week, weeks)} howPricesMove={helpGo(PRICES_RULE)} />;
 }

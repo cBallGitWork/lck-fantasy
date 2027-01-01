@@ -109,6 +109,10 @@ a {
   outline: var(--m-rule-heavy) solid var(--ink);
   outline-offset: var(--m-rule-heavy);
 }
+/* A page's title takes focus only from the code, so a screen reader starts there (pageFocus.ts): nothing to press, so no ring. */
+h1:focus-visible {
+  outline: none;
+}
 /* A target drawn under 24px tall (a table's sort head, a tile's ×, a grid's VOD): its hit area grown to
    24 around its middle, its look unmoved (plate.md, Accessibility). `:where` so a part's own position wins. */
 :where(.hit-target) {

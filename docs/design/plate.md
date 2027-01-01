@@ -285,7 +285,8 @@ Carried from the plate before this look; the pictures of 24 Dec do not draw them
 in this look's parts when it is built.
 
 - **Hover:** a row takes the quiet tint; a link or key its underline or edge.
-- **Focus:** a 2px ring, always shown, in a colour that reaches 3:1 on both grounds.
+- **Focus:** a 2px ring, always shown on anything you can press or type in, in a colour that reaches
+  3:1 on both grounds. Never round a page's title.
 - **Disabled:** rule 2's off key, with the reason beside it (`No changes`).
 - **Loading:** the layout drawn with quiet bars where figures go; no spinners. Between two pages, the one you are on stays up until the next can draw, the top bar underlining the next at once. After a second, or on a first visit, the next opens on its own title over the bars, never an empty page (Craig, 31 Dec 2026).
 - **Empty:** a title and at most one short line (`No moves yet`).
@@ -380,7 +381,7 @@ Every page is drawn at 390 in both regions.
   (4.6:1); and the LEC's strip, navy at 17% in the pictures, where ink read at 4.1:1, is at 11%
   (4.6:1), and words on a strip are always ink.
 - Every target at least 24px on the desk, 44px on the phone.
-- Focus always shows.
+- Focus always shows on anything you can press or type in.
 
 ## Decided
 

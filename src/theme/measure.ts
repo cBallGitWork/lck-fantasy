@@ -521,6 +521,8 @@ export const measure = {
   leaguesCrestRoom: 802,
   leaguesPod: 28,
   leaguesCrest: 28,
+  leaguesSupports: 190,
+  leaguesSupportsPhone: 84,
   leaguesRowPhone: 50,
   leaguesRankPhone: 38,
   leaguesFlagPhone: 18,

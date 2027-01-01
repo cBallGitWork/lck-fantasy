@@ -64,7 +64,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - On a desk the breakdown sits at the right of the lineup in both views, never over the page (Craig,
     26 Dec 2026); on a phone it is straight under the Rift, or under his row (Craig, 25 Dec 2026). Before any
     tap it shows the Captain's week. The Captain's breakdown shows his ×1.5 once, under his total
-    (`25`, `17 ×1.5`); his tile shows the result alone (Craig, 26 Nov 2026).
+    (`25`, `17 × 1.5 = 25`); his tile shows the result alone (Craig, 26 Nov 2026).
+  - Each scoring line of a game shows what it was worth: `Kills +2 · Assists +1 · Deaths −1` (Craig,
+    1 Jan 2027).
   - A tile shows the week's total alone, not each series' points. With a series still to come it
     shows the total so far and that opponent: `7, v GEN` (Craig, 27 Nov 2026). Under the total are all
     his week's opponents, played or to come: `v HLE, GEN`, or a dash with none (Craig, 24 Dec 2026).
@@ -296,6 +298,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   shows ([spec/08](08-leagues.md)).
 - **What Flol is:** no line says it: a signed-in manager knows (Craig, 23 Dec 2026, over 30 Nov's
   one line). His no-explainer-lines rule holds on every page.
+- **The last week** is in the head: its total, `Final` or `Not final`, Average, Highest and a link to
+  Points (Craig, 1 Jan 2027).
 - **A series live:** the stream, muted, with the Live page's picker and the manager's remembered
   pick. **Live ›** opens the Live page.
 - **Nothing live:** the manager's 7 starters for the week as a broadcast lineup, with C, and the
@@ -309,13 +313,13 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   transfers, then (Craig, 27 Nov 2026, after FPL's Status and UCL Fantasy's Overview):
   - a warning for each starter who may not play, opening Pick Team. Starters only, never the bench;
     the coach is a starter (Craig, 28 Dec 2026). Example: `Siwoo · Not starting Wed`.
-  - the next three deadlines, in the head's left at desktop width. Example: `Week 5 · 14 Apr
+  - the next three deadlines, under All managers at desktop width (Craig, 1 Jan 2027). Example: `Week 5 · 14 Apr
     7:45am`. Near a split's end they roll
     on into the next split's first deadline once its date is known (Craig, 9 Dec 2026).
   - the buff played for the coming week, when there is one. Example: `Buff · Double Captain`.
 - **A played buff** shows on Home (Craig, 27 Nov 2026). Double Captain is played on
   Pick Team, Remake and Limitless on Transfers ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). In
-  the week it is on, its name is a tag by the week's total. Before the deadline the lineup shows
+  the week it is on, its name is a tag by the week's total in the head. Before the deadline the lineup shows
   what it changes: Double Captain both Captains' C, Limitless the week's squad.
 - **The week's series** with each one's result, live state or time, as Points' panel
   (Craig, 27 Nov 2026). On Home a series holding your starters is marked: its time filled and, at
@@ -589,7 +593,7 @@ suggestions.
 | Killer | Points, Your week | Top scorer you don't own |
 | Flex | Pick Team and Points, the slot's label | Any role |
 | Emerald I (any tier) | Home, Points, Leagues | Overall rank as a LoL tier |
-| C | the Captain's badge, everywhere | Scores ×1.5 this week (×2 under Double Captain) |
+| C | the Captain's badge, everywhere | Scores ×1.5 this week, rounded down (×2 under Double Captain) |
 
 - Killer and the buff names stay; the hover explains them (Craig, 16 Nov 2026). Captain replaced
   Carry, and Double Captain Dual Carry (Craig, 17 Nov 2026).

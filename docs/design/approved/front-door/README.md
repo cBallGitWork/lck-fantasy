@@ -18,6 +18,8 @@ The signed-out pick-a-team page. Reached from `Pick your squad` on the [landing 
 
 **Changed by Craig, 31 Dec 2026**, "that player list can be bigger we cut off very early", and of `Squad's full` shown with eight of nine picked, "spot bug": on a desk the list is as tall as the window; a pick with no place of his own takes the place of a bench player, else the Flex, who can move up to his role's empty slot; and where nobody can, the reason names what is left (`Only Top is left`). Rules 1 and 11 are changed with it. The pictures are from before it.
 
+**Changed by Craig, 1 Jan 2027**, "Yes, open and build", after eight testers signed up and played a week: a league's link opened with no team yet names the league under the head (20), and the Captain shows while you pick (21).
+
 History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewers and Craig's five calls of 16 Nov; on 30 Nov 2026 he had the favourite team asked first, which this picture draws.
 
 ## Files
@@ -31,6 +33,8 @@ History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewer
 | `390-first.png`, `390-first-lec.png` | The first visit on a phone |
 | `1440-list.png`, `1440-list-first.png`, `1280-list.png`, `390-list.png` | The built page, squad and players both as lists: part-way at 1440 with the Jungle in play, the first visit, all nine picked on a laptop, and the player list on a phone |
 | `1440-rows.png`, `390-rows.png` | The shared row, 30 Dec 2026, part-way |
+| `1440-joining.png`, `390-joining.png` | Opened from a league's link, 1 Jan 2027 |
+| `1440-captain.png`, `390-captain.png` | The Captain while picking, 1 Jan 2027 |
 | `1440-ahead.png` | `Fixtures` on the next three weeks, both sides |
 
 ## Drawn before the reskin
@@ -70,6 +74,8 @@ Their facts hold; their look and layout are this picture's when the state is bui
 17. **Phone, the rows**: a starter is a row 57 high: role icon, shirt tile, role, team code and name, both series on one line, price, `×` on a 44 key. An empty row is its role icon, `+` on a dashed tile and its line. The role chips are an icon with its name under it. A list row is two lines, its `+` on a 44 key, with Sort and Team side by side over them; the title, the search and the roles stay under the window's top while the rows scroll. No crests in rows.
 18. **Phone, pinned**: the save bar only, one row 54 high: the count and Save team.
 19. **In the LEC** Save team's words, while off, are quiet by their weight, not a paler ink.
+20. **From a league's link**, a strip the page's width under the head: `Joining`, the league's name in the display face, `8 managers`; on a phone the count is on a line of its own. Nothing else says it, and he still presses Join.
+21. **The Captain**, the dearest starter picked so far, has the C and `Captain` after his name; on a phone the C is on his shirt and his role reads `Mid · Captain`. It can't be pressed: he is changed on Pick Team.
 
 Changed by the reskin:
 

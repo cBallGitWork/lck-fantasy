@@ -8,6 +8,8 @@ import { opensOn } from "../transfers/words";
 
 export const WORDS = {
   title: SCREEN_NAME.createTeam,
+  /** Over the league whose link brought him here (spec/08). */
+  joining: "Joining",
   picked: "Picked",
   bank: HEADS.bank,
   teamCap: "Team cap",

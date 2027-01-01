@@ -35,7 +35,7 @@ import { Who } from "./who";
 import { FACT_WORD, requestsWaiting, sentWord, seriesTitle, weekSoFar, WORDS } from "./words";
 
 /**
- * The week's block (What binds 7): titled with its week, Points › beside the title; the total as its large figure,
+ * The week that ended the split, in a block of its own between the splits (approved/between-splits/, Home); any other week stands in the head (`LastWeek`): titled with its week, Points › beside the title; the total as its large figure,
  * its tags under it (the buff on, then `Final` or `Not final`), Average at its left and Highest at its right, a dash
  * before anyone scores.
  */

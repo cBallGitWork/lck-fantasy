@@ -5,7 +5,7 @@ import { setWriteLimit } from "../signIn/writeLimits.setup";
 import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
-import { as, entryOf, everyOffTable, keepAllTables, passDeadlines, setLeagueCaps, store, world } from "./store.setup";
+import { as, entryOf, everyOffTable, keepAllTables, passDeadlines, setLeagueCaps, store, storeWeek, world } from "./store.setup";
 
 const page = api.leagues.page;
 
@@ -76,6 +76,33 @@ describe("private league actions from the page act for the signed-in account's o
     expect(await everyOffTable(asCraig, { ...LCK, league })).toEqual([{ entry: sam, teamName: "Sam's Squad", country: "South Korea" }]);
     expect(await everyOffTable(asSam, { ...LCK, league })).toEqual([]);
     expect(await everyOffTable(t, { ...LCK, league })).toEqual([]);
+  });
+
+  test("before the league has a table anyone with its address reads who is in it and the team each supports; once it has one, its table says so (Craig, 1 Jan 2027)", async () => {
+    const { t, craig, sam, asSam, league } = await pub();
+    const members = async (reader: Pick<typeof t, "query">, at: string = league) => (await reader.query(page.leagueMembers, { ...LCK, league: at, paginationOpts: { numItems: 10, cursor: null } })).page;
+    const both = [
+      { entry: craig, teamName: "Faker Fan", country: "United Kingdom", supports: "T1", mine: false },
+      { entry: sam, teamName: "Sam's Squad", country: "South Korea", supports: "GEN", mine: false },
+    ];
+    expect(await members(t)).toEqual(both);
+    expect(await members(asSam)).toEqual([both[0], { ...both[1], mine: true }]);
+    const overall = (await asSam.query(page.myLeagues, LCK))!.leagues[0]!.id;
+    for (const other of [overall, "nobody"]) expect(await members(t, other)).toEqual([]);
+
+    expect(await t.query(api.leagues.tablePage.leagueTablePage, { ...LCK, league, page: 1 })).toMatchObject({ week: null, startsAt: expect.any(Number) });
+    for (const entry of [craig, sam]) await storeWeek(t, entry, 1, 10);
+    await keepAllTables(t);
+    expect(await members(asSam)).toEqual([]);
+  });
+
+  test("a link's league is named by its address, with how many are in it, never by its code, and only a private one (spec/08)", async () => {
+    const { t, asSam, league, code } = await pub();
+    const linked = (at: string, season: { competition: string; year: number } = LCK) => t.query(page.linkedLeague, { ...season, league: at });
+    expect(await linked(league)).toEqual({ name: "Pub League", size: 2 });
+    const overall = (await asSam.query(page.myLeagues, LCK))!.leagues[0]!.id;
+    for (const other of [code, overall, "nobody"]) expect(await linked(other)).toBeNull();
+    expect(await linked(league, { ...LCK, year: 1999 })).toBeNull();
   });
 
   test("a removed manager's code finds nothing, the same as a code no league has, so the ban isn't announced (Craig, 28 Nov 2026)", async () => {

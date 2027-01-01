@@ -17,14 +17,14 @@ import { autoFilled, EMPTY_SQUAD, pickOf, type GuestPlayer } from "./pick";
 import { WORDS } from "./words";
 
 // The mocks below read these only once the page renders, so they need no `vi.hoisted`, which can't be exported.
-export const server = { frontDoor: undefined as unknown, shut: null as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, stats: null as unknown, hasTeam: undefined as boolean | undefined, plays: false as boolean | undefined, save: vi.fn(), saveSecond: vi.fn(), saveSplit: vi.fn() };
+export const server = { joining: null as unknown, frontDoor: undefined as unknown, shut: null as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, stats: null as unknown, hasTeam: undefined as boolean | undefined, plays: false as boolean | undefined, save: vi.fn(), saveSecond: vi.fn(), saveSplit: vi.fn() };
 const MUTATIONS = { saveSplitTeam: () => server.saveSplit, saveSecondTeam: () => server.saveSecond };
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    const answers: Record<string, unknown> = { hasTeam: server.hasTeam, playsAnotherRegion: server.plays, betweenSplits: server.between, signUpShut: server.shut, myWeek: server.week, weekSchedule: server.schedule, seasonStats: server.stats };
+    const answers: Record<string, unknown> = { linkedLeague: server.joining, hasTeam: server.hasTeam, playsAnotherRegion: server.plays, betweenSplits: server.between, signUpShut: server.shut, myWeek: server.week, weekSchedule: server.schedule, seasonStats: server.stats };
     const answer = Object.entries(answers).find(([read]) => name.endsWith(`:${read}`));
     return answer ? answer[1] : server.frontDoor;
   },
@@ -84,6 +84,7 @@ beforeEach(() => {
   server.frontDoor = reads(PLAYERS);
   server.schedule = SCHEDULE;
   server.hasTeam = undefined;
+  server.joining = null;
   server.plays = false;
   server.saveSecond.mockReset().mockResolvedValue(null);
   server.between = null;

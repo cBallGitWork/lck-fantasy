@@ -136,6 +136,15 @@ export function scoreCoachGame(stats: TeamGameStats, table: CoachTable): LinePoi
   };
 }
 
+/** Points by scoring line, one with none left out. */
+export type LineWorth = Partial<Record<PlayerLine | CoachLine, number>>;
+
+/** The lines that gave points, or took them, in the scoring table's order, and what each was worth. */
+export function lineScores<Line extends PlayerLine | CoachLine>(scores: Record<Line, number>): { lines: Line[]; linePoints: LineWorth } {
+  const lines = (Object.keys(scores) as Line[]).filter((line) => scores[line] !== 0);
+  return { lines, linePoints: Object.fromEntries(lines.map((line) => [line, scores[line]])) };
+}
+
 export function total(lines: Record<string, number>): number {
   return sum(Object.values(lines));
 }

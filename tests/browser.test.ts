@@ -243,18 +243,18 @@ test("Copy link copies a league's link and Copy code its code, and Open league c
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (words: string) => void copied.push(words) } });
   });
   const copied = () => page.evaluate(() => (window as unknown as { copied: string[] }).copied);
-  const link = (code: string) => inLck(pathTo(leagueJoinGo(code)));
+  const link = (code: string, league: string) => inLck(pathTo(leagueJoinGo(code, league)));
 
   // The open league's own Copy link first.
   await page.getByRole("button", { name: LEAGUE_WORDS.copyLink }).click();
-  await expect.poll(copied).toEqual([link(await page.locator(".leagues__code").innerText())]);
+  await expect.poll(copied).toEqual([link(await page.locator(".leagues__code").innerText(), PICTURE_LEAGUE_ID)]);
 
   await page.getByRole("button", { name: LEAGUE_WORDS.create }).click();
   await page.getByRole("dialog").getByRole("button", { name: LEAGUE_WORDS.createKey, exact: true }).click();
   const made = page.getByRole("dialog", { name: NEW_LEAGUE.name });
   await made.getByRole("button", { name: LEAGUE_WORDS.copyCode }).click();
   await made.getByRole("button", { name: LEAGUE_WORDS.copyLink }).click();
-  await expect.poll(async () => (await copied()).slice(1)).toEqual([NEW_LEAGUE.code, link(NEW_LEAGUE.code)]);
+  await expect.poll(async () => (await copied()).slice(1)).toEqual([NEW_LEAGUE.code, link(NEW_LEAGUE.code, NEW_LEAGUE.code.toLowerCase())]);
 
   await made.getByRole("link", { name: LEAGUE_WORDS.openLeague }).click();
   await drawnAt(page, pathTo(leagueGo(NEW_LEAGUE.code.toLowerCase())));

@@ -1,5 +1,5 @@
 // What the league forms do to the manager's leagues, kept apart from how they are drawn.
-import type { LeagueSummary, LeagueView, NewTable, PrivateEntry, PrivateLeague, ScoringWeek } from "./types";
+import type { LeagueMember, LeagueSummary, LeagueView, NewTable, PrivateEntry, PrivateLeague, ScoringWeek } from "./types";
 import type { LeagueRefusal } from "../../../convex/leagues/acting";
 import type { WrongCode } from "../../../convex/leagues/wrongCodes";
 import { momentIn, ownOf } from "../../parts";
@@ -30,18 +30,18 @@ export const capReason = (count: number, cap: number) => (count >= cap ? atCap(c
 export const nameReason = (name: string) => (name.trim() === "" ? WORDS.noName : undefined);
 
 /** How a new league opens: its maker's tables where it scores from this week, or the week it starts where that is still to come. */
-export type NewLeagueOpens = { tables: LeagueView["tables"] } | { startsOn: ScoringWeek };
+export type NewLeagueOpens = { tables: LeagueView["tables"] } | { startsOn: ScoringWeek; members: readonly LeagueMember[] };
 
 /**
  * A new league, its maker alone in it. Scoring from this week, the maker is first of one, on its tables; scoring from a later
- * week, it has no table and no rank yet, as the list and its table both say (spec/08).
+ * week, it has no table and no rank yet, and lists who is in it (spec/08).
  */
 export function makeLeague(name: string, scoringFrom: number, code: string, table: NewTable, opens: NewLeagueOpens): PrivateEntry {
   const id = code.toLowerCase();
   const started = "tables" in opens;
   return {
     summary: { id, name, kind: "private", mark: { kind: "group" }, rank: started ? 1 : null, move: null, size: 1 },
-    view: { kind: "private", id, name, code, scoringFrom, role: "maker", ...table, tables: started ? opens.tables : {}, startsOn: started ? undefined : opens.startsOn },
+    view: { kind: "private", id, name, code, scoringFrom, role: "maker", ...table, tables: started ? opens.tables : {}, ...(!started && { startsOn: opens.startsOn, members: opens.members }) },
   };
 }
 

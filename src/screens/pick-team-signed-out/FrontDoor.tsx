@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { allPicks, pickKey, type Squad } from "../../../convex/squads/squad";
 import {
+  plural,
   BankFigure,
   BenchStrip,
   Backdrop,
+  CAPTAIN_MARK,
   Crest,
   cx,
   DeadlineDue,
+  DOT,
   EmptySlot,
   formatWon,
   MainAction,
@@ -35,6 +38,7 @@ import {
   add,
   autoFilled,
   bankOf,
+  captainOf,
   EMPTY_SQUAD,
   filterFor,
   fittedOnLanding,
@@ -56,6 +60,7 @@ import {
 } from "./pick";
 import type { KeptAnswers } from "./guestSquad";
 import { continueSignIn, firstSignUpStep, LogInSheet, SecondTeamSheet, SignUpStepOne, SignUpStepTwo, unfinishedLine, type OnContinue, type SignUpAnswers, type TeamOption } from "./SignUp";
+import { WORDS as LEAGUE_WORDS } from "../leagues/words";
 import { joinedCheer, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
@@ -132,9 +137,22 @@ export interface FrontDoorProps {
   /** A manager with a team in another region (spec/16, One account, two regions): Save team opens the short sheet, asking
    *  only this region's team name and favourite team. */
   secondTeam?: { region: string; onSave: (saved: SecondTeam) => Promise<SaveOutcome> };
+  /** The league whose link brought him here, which he joins once he has a team (spec/08, Private leagues). */
+  joining?: { name: string; size: number } | null;
   /** Once the cheer has shown: the host takes the new manager to Pick Team (spec/09). */
   onJoined?: () => void;
 }
+
+/** The league whose link brought him here (approved/front-door/, What binds 20): its name and how many are in it, under the head. */
+const Joining = ({ name, size }: { name: string; size: number }) => (
+  <p className="pick-team-signed-out__joining">
+    <span className="caps-label">{WORDS.joining}</span>
+    <b className="pick-team-signed-out__joining-name">
+      <bdi>{name}</bdi>
+    </b>
+    <span className="pick-team-signed-out__joining-size num">{plural(size, LEAGUE_WORDS.manager)}</span>
+  </p>
+);
 
 /**
  * The head (approved/front-door/, What binds 3 and 15): `Pick your squad` and the competition's week at the left; at
@@ -316,6 +334,8 @@ export function FrontDoor(props: FrontDoorProps) {
   };
 
   const held = holders(squad, players);
+  const captain = captainOf(squad, players);
+  const isCaptain = (p: GuestPlayer, slot: SquadSlot) => !isBench(slot) && pickKey(pickOf(p)) === captain;
   const count = allPicks(squad).length;
   const left = leftToPick(squad, rules.squad);
   const bank = bankOf(squad, players, rules.budget);
@@ -346,7 +366,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const rowOf = (slot: SquadSlot, benchOrder?: number) => {
     const p = held[slot];
     if (!p) return <EmptyRow key={slot} slot={slot} benchOrder={benchOrder} inPlay={inPlay === slot} onSelect={() => play(slot)} />;
-    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={{ ...p, id: pageId(pickOf(p)) }} points={p.points} series={props.series[p.team] ?? []} news={p.news} rated={ratedOf(p.team)} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
+    return <HeldRow key={slot} slot={slot} benchOrder={benchOrder} player={{ ...p, id: pageId(pickOf(p)) }} points={p.points} captain={isCaptain(p, slot)} series={props.series[p.team] ?? []} news={p.news} rated={ratedOf(p.team)} removeLabel={keyFor(WORDS.remove, p.name)} onRemove={() => change(removeAt(squad, slot))} />;
   };
   /** The same on a phone: picked, his slot with his price and the `×` that takes him out; empty, the dashed slot that puts it in play. */
   const slotOf = (slot: SquadSlot, benchOrder?: number) => {
@@ -370,7 +390,8 @@ export function FrontDoor(props: FrontDoorProps) {
         key={slot}
         short
         icon={<RoleIcon role={isBench(slot) ? p.role : (slot as keyof typeof ROLE_NAME)} solid unread />}
-        role={ROLE_NAME[isBench(slot) ? p.role : (slot as keyof typeof ROLE_NAME)]}
+        role={isCaptain(p, slot) ? `${ROLE_NAME[slot as keyof typeof ROLE_NAME]}${DOT}${CAPTAIN_MARK.name}` : ROLE_NAME[isBench(slot) ? p.role : (slot as keyof typeof ROLE_NAME)]}
+        captain={isCaptain(p, slot)}
         team={p.team}
         name={p.name}
         brief
@@ -388,6 +409,7 @@ export function FrontDoor(props: FrontDoorProps) {
   return (
     <PageFrame wide screen="pick-team-signed-out" account={newTeam?.account ?? null} {...(!newTeam && { onLogIn: () => setStep("logIn") })}>
       <Head week={`${props.competition} ${props.week}`} deadline={props.deadline} />
+      {props.joining && <Joining {...props.joining} />}
       <div className="page-frame__body pick-team-signed-out__work">
         <div className="pick-team-signed-out__stage">
           {count === 0 && !newTeam && <YourTeam teams={props.favouriteTeams} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => answer({ favouriteTeam })} />}

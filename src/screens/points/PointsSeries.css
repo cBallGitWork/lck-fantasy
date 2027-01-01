@@ -104,6 +104,10 @@
   line-height: var(--lh-snug);
   white-space: normal;
 }
+/* A line and its points stay together where the lines wrap. */
+.points__game-line {
+  white-space: nowrap;
+}
 .points__game--coach .points__game-lines {
   grid-row: 1;
   grid-column: 3;

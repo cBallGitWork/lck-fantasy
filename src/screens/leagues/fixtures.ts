@@ -14,7 +14,7 @@ import { SAMPLE_MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SE
 import type { MyLeagues } from "./forms";
 import { WORDS } from "./words";
 import { PAGE_SIZE, pagesOf } from "./server";
-import { FIRST_PAGE, type CompetitionTabs, type LeagueMark, type LeagueSummary, type LeagueView, type NewTable, type PrivateEntry, type ScoringWeeks, type Standings, type StandingRow } from "./types";
+import { FIRST_PAGE, type CompetitionTabs, type LeagueMark, type LeagueMember, type LeagueSummary, type LeagueView, type NewTable, type PrivateEntry, type ScoringWeeks, type Standings, type StandingRow } from "./types";
 
 const WEEK = POINTS_WEEK.week;
 
@@ -293,6 +293,9 @@ export const NEW_LEAGUE = { name: "Office Rift", code: "OFF-9R3D" } as const;
 
 /** How a new or joined league's table opens: this week, Season, no rows yet. */
 export const NEW_TABLE: NewTable = { week: WEEK, deadlinePassed: true, openTab: COMPETITION.seasonTab };
+
+/** You, in a league with no table yet. */
+export const EARLY_SELF: LeagueMember = { team: SAMPLE_MANAGER.team, country: SAMPLE_MANAGER.country, managerId: "me", supports: "T1", mine: true };
 
 /** A league made to score from this week, its maker alone in it: his Week 3 so far is his total. */
 export const NEW_LEAGUE_TABLES = seasonAndThisSplit({

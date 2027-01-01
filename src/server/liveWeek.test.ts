@@ -14,7 +14,7 @@ const player = { role: "mid" as const, champion: "Azir", kda: KDA, multikill: 0 
 
 /** T1 v GEN stored: `won` says who took each game, and Faker scored `points` in it. */
 function stored(won: ("T1" | "GEN")[], points: number[]): PlayedWeekSeries {
-  const games = (team: string, of: (i: number) => number): PlayedGame[] => won.map((winner, i) => ({ id: `oe${i + 1}`, game: i + 1, won: winner === team, points: of(i), counted: true, lengthSeconds: 1800, lines: [] }));
+  const games = (team: string, of: (i: number) => number): PlayedGame[] => won.map((winner, i) => ({ id: `oe${i + 1}`, game: i + 1, won: winner === team, points: of(i), counted: true, lengthSeconds: 1800, lines: [], linePoints: {} }));
   const winsOf = (team: string) => won.filter((one) => one === team).length;
   return {
     id: "s1" as Id<"series">, startedAt: T0, endedAt: T0 + 2 * MS_PER_HOUR, teams: ["T1", "GEN"], score: [winsOf("T1"), winsOf("GEN")], final: true,
@@ -27,7 +27,7 @@ function stored(won: ("T1" | "GEN")[], points: number[]): PlayedWeekSeries {
 }
 
 const reading = (points: number, finished: boolean, startedAt = T0): NonNullable<LiveGame["reading"]> => ({
-  startedAt, lengthSeconds: 600, finished, teams: ["GEN", "T1"], picks: [{ key: "player:Faker", team: "T1", points, lines: [], player }, { key: "coach:T1", team: "T1", points: 1, lines: ["firstTower"] }],
+  startedAt, lengthSeconds: 600, finished, teams: ["GEN", "T1"], picks: [{ key: "player:Faker", team: "T1", points, lines: [], linePoints: {}, player }, { key: "coach:T1", team: "T1", points: 1, lines: ["firstTower"], linePoints: { firstTower: 1 } }],
 });
 const game = (id: string, state: LiveGame["state"], read: LiveGame["reading"]): LiveGame => ({ id, state, reading: read });
 const listed = (more: Partial<WeekSeries> = {}): WeekSeries => ({

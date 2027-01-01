@@ -9,6 +9,6 @@ const captainLine = (data: typeof HOME_LIVE) => hovers(html(<StreamPanel data={d
 
 test("a Captain in the live series reads ×1.5, and ×2 while Double Captain is on", () => {
   expect(HOME_LIVE.inSeries.some((p) => p.mark === "C")).toBe(true);
-  expect(captainLine(HOME_LIVE)).toBe("Scores ×1.5 this week");
+  expect(captainLine(HOME_LIVE)).toBe("Scores ×1.5 this week, rounded down");
   expect(captainLine({ ...HOME_LIVE, liveBuff: { effect: "doubleCaptain", name: "Double Captain", does: "" } })).toBe("Scores ×2 this week");
 });

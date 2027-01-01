@@ -1,7 +1,7 @@
 // The server's reads (convex/leagues/page.ts's myLeagues, tablePage.ts's leagueTablePage) as the page's
 // shapes (types.ts). Pure, so each is tested without a deployment.
 import { ConvexError } from "convex/values";
-import type { MyLeague, OffTable, PageRefusal } from "../../../convex/leagues/page";
+import type { EarlyMember, MyLeague, OffTable, PageRefusal } from "../../../convex/leagues/page";
 import type { EntryCaptains, StandingsRow } from "../../../convex/leagues/standings";
 import type { TablePage } from "../../../convex/leagues/tablePage";
 import type { TableGroup } from "../../../convex/leagues/tabs";
@@ -12,7 +12,7 @@ import { leagueJoinGo, addressOf } from "../../paths";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { REGION, SEASON_DATA } from "../../../shared/region";
 import { joinLine } from "./forms";
-import { FIRST_PAGE, type CompetitionTabs, type LeagueMark, type LeagueSummary, type LeagueView, type OffTableMember, type OverallGroup, type ScoringWeek, type SplitRow, type StandingRow, type Standings, type TableTab } from "./types";
+import { FIRST_PAGE, type CompetitionTabs, type LeagueMark, type LeagueMember, type LeagueSummary, type LeagueView, type OffTableMember, type OverallGroup, type PrivateLeague, type ScoringWeek, type SplitRow, type StandingRow, type Standings, type TableTab } from "./types";
 import { atCap, leagueWritesTill, WORDS } from "./words";
 
 /** Overall's tables on its grouped tab, in the switch's order. */
@@ -111,6 +111,11 @@ export const offTableOf = (member: OffTable): OffTableMember => ({ team: member.
 
 /** The maker's Remove list off the table: every page read so far, by team name. */
 export const offTableListOf = (members: readonly OffTable[]): OffTableMember[] => [...members].sort((a, b) => a.teamName.localeCompare(b.teamName)).map(offTableOf);
+
+/** Who is in a league before it has a table: yours first, then by team name. */
+export const earlyMembersOf = (members: readonly EarlyMember[]): LeagueMember[] =>
+  [...members].sort((a, b) => Number(b.mine) - Number(a.mine) || a.teamName.localeCompare(b.teamName)).map((member) => ({ ...offTableOf(member), supports: member.supports, mine: member.mine }));
+
 /** How many pages a table of `size` rows runs to, one at least. */
 export const pagesOf = (size: number) => Math.max(1, Math.ceil(size / PAGE_SIZE));
 
@@ -131,8 +136,9 @@ export function withCaptains(table: Standings, read: readonly EntryCaptains[] | 
 /** The page holding your row, ranked `rank`: Find me (spec/08). Page 1 where you have none. */
 export const pageWithMe = (rank: number | null | undefined) => (rank == null ? FIRST_PAGE : pagesOf(rank));
 
-/** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
-export const joinLink = (code: string) => new URL(addressOf(leagueJoinGo(code)), location.origin).href;
+/** A private league's link, as Copy link gives it: it opens Join a league with the code in, and names the league for a
+ *  visitor with no team yet (spec/08). */
+export const joinLink = ({ code, id }: Pick<PrivateLeague, "code" | "id">) => new URL(addressOf(leagueJoinGo(code, id)), location.origin).href;
 
 /** The line for a league action the server refused, in `zone`, the manager's: the cap, Join paused, the
  *  account's league-write limit, or that it couldn't be done. Anything but a refusal is logged too, never only said (PHILOSOPHY.md). */
@@ -158,9 +164,9 @@ export const scoringWeekOf = ({ gameweek, deadline }: { gameweek: number; deadli
  * The open league as the page draws it, from its table's read: its name, the week in its Week column
  * (the latest whose deadline has passed), and for a private league its first
  * week, your role, and its code where you're a member. A private league still to start says the week
- * it starts and that week's day, where `starts` knows it.
+ * it starts and that week's deadline in `zone`, the manager's, and on its season's tab who is in it.
  */
-export function viewOf(id: string, read: TablePage, tab: TableTab, table: Standings | undefined, starts: readonly ScoringWeek[]): LeagueView {
+export function viewOf(id: string, read: TablePage, tab: TableTab, table: Standings | undefined, zone: string, members?: readonly LeagueMember[]): LeagueView {
   const base = {
     id,
     name: leagueName(read.league),
@@ -172,6 +178,6 @@ export function viewOf(id: string, read: TablePage, tab: TableTab, table: Standi
   const { league } = read;
   if (league.kind === "overall") return { ...base, kind: "overall", openGroup: league.group === undefined ? "" : WORDS.groups[league.group] };
   if (league.kind !== "private") return { ...base, kind: "general" };
-  const startsOn = read.week === null ? starts.find((week) => week.week === league.startGameweek) : undefined;
-  return { ...base, kind: "private", code: league.code ?? "", scoringFrom: league.startGameweek, role: league.role, startsOn };
+  const startsOn = read.startsAt === undefined ? undefined : { week: league.startGameweek, starts: momentIn(read.startsAt, zone) };
+  return { ...base, kind: "private", code: league.code ?? "", scoringFrom: league.startGameweek, role: league.role, startsOn, members };
 }

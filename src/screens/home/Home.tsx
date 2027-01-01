@@ -13,8 +13,8 @@ interface HomeActions extends Cheering, DeadlineKeys {
 }
 
 /**
- * Home (docs/design/approved/home/): the head, its right side the deadline; the object (the stream while a series is
- * live, else the week's lineup); then three columns that end level: the week's block over All managers, the week's
+ * Home (docs/design/approved/home/): the head, the last week at its left and the deadline at its right; the object (the stream while a series is
+ * live, else the week's lineup); then three columns that end level: All managers over the next deadlines, the week's
  * series, Leagues over Following. No side column. On a phone it is one column and Pick Team and Transfers are pinned
  * in the foot bar. Between the splits (approved/between-splits/) there is no object, no series and no foot bar: the week
  * that ended the split over All managers, then Leagues, then Following, in three equal columns.
@@ -36,12 +36,13 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
       ) : (
         data.state === "idle" && <LineupPanel data={data} buff={data.lineupBuff} doubts={lineupDoubts} {...(lineupSeries && { week: series.rows })} />
       )}
-      {deadline && <NextDeadlines next={deadline.next} strip />}
-      {between && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} strip />}
+      {deadline && <NextDeadlines next={deadline.next} as="strip" />}
+      {between && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} as="strip" />}
       <div className={cx("home__columns", between && "page-frame__body home__columns--break")}>
         <div className="home__column">
-          {data.week && <WeekBlock week={data.week} now={series.week} />}
+          {between && data.week && <WeekBlock week={data.week} now={series.week} />}
           {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} now={series.week} />}
+          {deadline && <NextDeadlines next={deadline.next} />}
         </div>
         {between ? <div className="home__column">{leagues}</div> : <div className="home__column">{series.rows.length > 0 && <WeekSeries week={series.week} rows={series.rows} doubts={lineupDoubts} {...(data.state === "idle" && lineupSeries && { starters: data.lineup })} />}</div>}
         <div className={cx("home__column", !between && "home__column--under")}>

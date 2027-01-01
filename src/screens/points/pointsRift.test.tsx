@@ -43,7 +43,7 @@ test("beside the Rift the bench on its band; at the page's side the Captain's we
     "2 Jungle KT Cuzz",
     "Week 3 series",
     "T1 Faker Mid25",
-    "CCaptain17 × 1.5Full card ›",
+    "CCaptain17 × 1.5 = 25Full card ›",
     "Wed 13 Janv HLE › W 2–112",
     "G1WAzir 6/1/9",
     "Sat 16 Janv DK ›Live 1–05",

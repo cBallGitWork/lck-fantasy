@@ -1,8 +1,8 @@
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BREAK_WORDS, BuffIcon, count, CountdownFigures, countdownText, cx, FigureRow, MainAction, NONE, OutlinedKey, OverallLine, RegionBadge, splitOver, Time, WarningBar, weekLine, weekName } from "../../parts";
+import { ArrowLink, Backdrop, BREAK_WORDS, BuffIcon, count, CountdownFigures, countdownText, cx, FigureRow, FinalTag, HEADS, MainAction, NONE, OutlinedKey, OverallLine, Panel, pointsOf, RegionBadge, splitOver, Tag, Time, WarningBar, weekBeside, weekLine, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import { dateAndTime } from "./lineup";
-import type { HomeBreakData, HomeData, HomeDeadline } from "./types";
+import type { HomeBreakData, HomeData, HomeDeadline, HomeWeek } from "./types";
 import { deadlineTitle, splitDeadlines, WORDS } from "./words";
 
 /** What the deadline's keys do; the route wires them. */
@@ -36,25 +36,61 @@ export function TeamKeys({ needsTeam, onPickSquad, onPickTeam, onTransfers }: De
 }
 
 /**
- * The next three deadlines (What binds 1 and 19): the week, then its day and time; one in the next
- * split is named with it, `Split 2 Week 1` (Craig, 9 Dec 2026). Between the splits the title names the split. `strip` is the phone's, three cells after the bench.
+ * The next three deadlines (What binds 7 and 19): the week, then its day and time; one in the next
+ * split is named with it, `Split 2 Week 1` (Craig, 9 Dec 2026). On a desk a block on a band under All managers;
+ * `strip` is the phone's, three cells after the bench; `rows` stand in the head between the splits, the title naming the split.
  */
-export function NextDeadlines({ next, title = WORDS.nextDeadlines, strip = false }: { next: HomeDeadline["next"]; title?: string; strip?: boolean }) {
+export function NextDeadlines({ next, title = WORDS.nextDeadlines, as = "block" }: { next: HomeDeadline["next"]; title?: string; as?: "block" | "strip" | "rows" }) {
+  const rows = next.map((n) => {
+    const { date, time } = dateAndTime(n.local);
+    return (
+      <div key={`${n.split ?? ""}${n.week}`} className="home__next-row">
+        <b>{n.split === undefined ? weekName(n.week) : weekLine(n.split, n.week)}</b>
+        <span className="home__next-when">
+          <span>{date}</span> <b>{time}</b>
+        </span>
+      </div>
+    );
+  });
+  if (as === "block")
+    return (
+      <Panel band title={title} className="home__block home__next--block">
+        {rows}
+      </Panel>
+    );
   return (
-    <div className={cx("home__next", strip ? "home__next--strip" : "home__next--rows")}>
+    <div className={`home__next--${as}`}>
       <h2 className="home__next-head caps-label">{title}</h2>
-      {next.map((n) => {
-        const { date, time } = dateAndTime(n.local);
-        return (
-          <div key={`${n.split ?? ""}${n.week}`} className="home__next-row">
-            <b>{n.split === undefined ? weekName(n.week) : weekLine(n.split, n.week)}</b>
-            <span className="home__next-when">
-              <span>{date}</span> <b>{time}</b>
-            </span>
-          </div>
-        );
-      })}
+      {rows}
     </div>
+  );
+}
+
+/**
+ * The last week in the head (What binds 7): its name, the total as the large figure with its tags (the buff on, then
+ * `Final` or `Not final`), Average and Highest, a dash before anyone scores, and Points ›. On a phone it stands just
+ * above the lineup, Average and Highest on a line of their own. `now` is the week Home is about.
+ */
+export function LastWeek({ week, now }: { week: HomeWeek; now: number }) {
+  return (
+    <section className="home__last">
+      <div className="home__last-total">
+        <h2 className="caps-label">{weekBeside(week.week, now)}</h2> <b className="home__last-points num">{pointsOf(week.points)}</b>
+        <span className="home__last-tags">
+          {week.buff && <Tag chip>{week.buff}</Tag>}
+          <FinalTag final={week.final} chip />
+        </span>
+      </div>
+      <div className="home__last-sides">
+        <p className="home__last-side">
+          {HEADS.average} <b className="num">{week.average ?? NONE}</b>
+        </p>
+        <p className="home__last-side">
+          {HEADS.highest} <b className="num">{week.highest ?? NONE}</b>
+        </p>
+      </div>
+      <ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>
+    </section>
   );
 }
 
@@ -143,8 +179,8 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
 }
 
 /**
- * Home's head (What binds 1 and 6). Left: the region's badge and the team's name, Overall as one line, the next
- * deadlines. Right: the deadline, gone once the season's last has passed; between the splits, when transfers open.
+ * Home's head (What binds 1 and 6). Left: the region's badge and the team's name, Overall as one line, the last
+ * week. Right: the deadline, gone once the season's last has passed; between the splits, when transfers open, with the next deadlines at the left.
  */
 export function HomeHead({ data, ...keys }: { data: HomeData } & DeadlineKeys) {
   const { deadline, team } = data;
@@ -156,8 +192,8 @@ export function HomeHead({ data, ...keys }: { data: HomeData } & DeadlineKeys) {
           <span>{team}</span>
         </h1>
         <OverallLine standing={data.overall} split={data.overallSplit} className="home__overall" />
-        {deadline && <NextDeadlines next={deadline.next} />}
-        {data.state === "break" && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} />}
+        {data.state !== "break" && data.week && <LastWeek week={data.week} now={data.series.week} />}
+        {data.state === "break" && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} as="rows" />}
       </div>
       {deadline && <DeadlineSide deadline={deadline} {...keys} />}
       {data.state === "break" && <BreakSide {...data} />}

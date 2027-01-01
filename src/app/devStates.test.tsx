@@ -26,6 +26,7 @@ const KEY: Record<string, string> = {
   "pick-team/swap": "On this week",
   "front-door/front": "Picked",
   "front-door/part": "Remove Zeus",
+  "front-door/joining": "Office Rift",
   "front-door/part-ahead": "Next 3 weeks",
   "transfers/transfers": "Review and confirm",
   "transfers/sold": "Choose a player",

@@ -4,7 +4,9 @@
 // live points #34, final points and ranks #33).
 
 import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
+import { lineScores, scoreCoachGame, scorePlayerGame } from "../../../convex/scoring/game";
 import { pickFlop, pickKillers, pickStars } from "../../../convex/gameweeks/yourWeek";
+import type { PlayerRole } from "../../../convex/squads/squad";
 import { SEASON_DATA } from "../../../shared/region";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
 import { playedFromSide, seriesById } from "../../fixtures/series";
@@ -29,6 +31,7 @@ import {
   WEEK2_SERIES,
   WEEK3_GAMES,
   WEEK3_SERIES_AT_POINTS,
+  LINE,
   type GameDetail,
   type Played,
   type PointsPick,
@@ -36,10 +39,34 @@ import {
 } from "../../fixtures/week3";
 import { ordinal, sum, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
-import { flexPlays } from "../../rift";
+import { flexPlays, STARTER_SLOT_OF } from "../../rift";
+import { workedLines, type WorkedLine } from "../../server/games";
 import { EVERYONE, statsOf, weekPointsOf } from "../../fixtures/players";
 import { TOP_MANAGER } from "../../fixtures/managers";
 import type { PointsData, PointsPlayer, PointsStarter, StartedSeries, WeekPick } from "./types";
+
+const SCORING = SEASON_DATA.settings.scoring;
+/** Long enough that the gold mark was passed and no win was quick. */
+const GAME_SECONDS = 2000;
+
+/** A made-up game's scoring lines, each worth what the season's table gives it; none where the game's detail isn't made up. */
+function workedOf({ role }: PointsPick, detail: GameDetail | undefined): WorkedLine[] {
+  if (!detail) return [];
+  const scored = (line: GameDetail["lines"][number]) => detail.lines.includes(line);
+  const once = (line: GameDetail["lines"][number]) => (scored(line) ? 1 : 0);
+  const over = { won: false, lengthSeconds: GAME_SECONDS };
+  if (role === "coach") {
+    const ours = { drakes: once(LINE.drakes), barons: once(LINE.baron), elders: once(LINE.elders) };
+    return workedLines(lineScores(scoreCoachGame({ ...over, ...ours, firstTower: scored(LINE.firstTower), opponent: { drakes: 0, barons: 0, elders: 0 } }, SCORING.coach)));
+  }
+  const [kills, deaths, assists] = detail.kda ?? [0, 0, 0];
+  const stats = {
+    ...over, role: STARTER_SLOT_OF[role] as PlayerRole, kills, deaths, assists, goldLeadAt: once(LINE.gold), soloKills: once(LINE.solo), firstBlood: scored(LINE.firstBlood), biggestMultikill: 0, steals: once(LINE.steal),
+    // No deaths in a game still being played isn't Deathless yet.
+    playing: !scored(LINE.deathless),
+  };
+  return workedLines(lineScores(scorePlayerGame(stats, SCORING.player)));
+}
 
 function seriesOf(list: readonly Series[], pick: PointsPick, played: Played[number], details: GameDetail[] = []): StartedSeries {
   const row = seriesById(list, played.id);
@@ -52,7 +79,7 @@ function seriesOf(list: readonly Series[], pick: PointsPick, played: Played[numb
       game: index + 1,
       champion: details[index]?.champion,
       kda: details[index]?.kda,
-      lines: details[index]?.lines ?? [],
+      lines: workedOf(pick, details[index]),
       won,
       clock,
       points,

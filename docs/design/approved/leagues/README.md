@@ -8,6 +8,8 @@ Every league a manager is in, and one league's table. Reached from **Leagues** i
 
 Earlier: approved 14 Nov 2026 after a first round on 13 Nov; the list moved to the side column on 16 Nov; redrawn 27 Nov with the Captain column, the podium and Overall's panel of Captains and buffs by tier ([spec/08](../../../../spec/08-leagues.md#the-leagues-page)); the states drawn 28 Nov.
 
+**Changed by Craig, 1 Jan 2027**, "Yes, open and build", after eight testers signed up and played a week: a private league with no table yet shows who is in it, over `No table yet` (23). `1440-early.png` and `390-early.png` show it.
+
 `page.html` draws all four pictures: it loads `../shared.js`, and `?r=lec` draws the LEC.
 
 | File | Shows |
@@ -16,6 +18,7 @@ Earlier: approved 14 Nov 2026 after a first round on 13 Nov; the list moved to t
 | `1440-lec.png` | The LEC. Pub League EU, the same page: you 3rd, four choices in the filter |
 | `390.png` | The LCK on a phone: your leagues first, then the open league |
 | `390-lec.png` | The LEC on a phone |
+| `1440-early.png`, `390-early.png` | A private league before its first week, 1 Jan 2027 |
 | `split-rank.png` | Your rank in Split 2 beside Overall's on Home, Points and here, at 1440 and at 390 (Craig, 24 Dec 2026). The numbers are made up |
 
 ## Drawn before the reskin
@@ -39,7 +42,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 | `1440-rename.png` | `rename` | Rename in place: the name as a box with its count, Save and Back |
 | `1440-cap.png` | `cap` | 25 private leagues: the list scrolls in place, Create and Join off with the reason |
 | `1440-none.png` | `none` | No private league yet |
-| `1440-soon.png` | `soon` | A league whose scoring hasn't started |
+| `1440-soon.png` | `soon` | A league whose scoring hasn't started; `1440-early.png` replaces it |
 | `1440-loading.png` | `loading` | A table on its way: bars where figures go |
 | `1440-error.png` | `error` | A table that didn't load |
 | `1440-unranked.png` | `unranked` | Before gameweek 1's first series is final (Craig, 23 Dec 2026): no table, the crest's ring and Unranked in the list, no ranks |
@@ -93,6 +96,10 @@ Changed by the reskin:
 - Changed: the season and split tabs are a filled segment.
 - Changed: under the name, `LCK 2027 · from Week 1` (spec/08, 9 Dec 2026), where the old picture read `Scoring from Week 1`.
 - New: the head's figure; the manager's flag in the table (spec/16); the phone.
+
+Before a private league has a table:
+
+23. **Who is in it.** A strip: `8 managers` at the left, `Week 4 starts Wed 20 Jan 7:45am` at the right. Under it `Team` and `Supports`, then a row a manager: flag, team name, the crest and code of the team they support, ›. Your own row is first and marked as in the table, the rest by name. No filter, and the header says `LCK 2027` alone. A row opens that manager's page.
 
 ## Controls
 

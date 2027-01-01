@@ -3,7 +3,7 @@
 // the rest; Save team is offered once all nine are picked, within the team cap and the budget.
 import type { PlayerNews } from "../../parts";
 import { autoFill, NoLegalFill, randomChooser } from "../../../convex/signIn/autoFill";
-import { budgetProblems, type Prices } from "../../../convex/squads/budget";
+import { budgetProblems, priciestStarter, type Prices } from "../../../convex/squads/budget";
 import { allPicks, pickKey, picksPerTeam, PLAYER_ROLES, squadProblems, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import type { FrontDoorPick } from "../../../convex/signIn/frontDoor";
@@ -73,6 +73,13 @@ export const listKey = ({ role, team, name }: GuestPlayer) => `${role}:${team}:$
 
 /** Every listed pick's price, keyed as the rules key them. */
 export const pricesOf = (players: readonly GuestPlayer[]): Prices => new Map(players.map((p) => [pickKey(pickOf(p)), p.priceWon]));
+
+/** Who Save team would make Captain of the squad as it stands, his pick's key: the priciest starting player, never the
+ *  coach, the first in slot order on a tie (spec/09); nobody before one is picked. */
+export function captainOf(squad: Squad, players: readonly GuestPlayer[]): string | undefined {
+  const dearest = priciestStarter(squad, pricesOf(players));
+  return dearest && pickKey(dearest);
+}
 
 /** Who holds each of the nine places; an empty place is absent. */
 export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<Record<SquadSlot, GuestPlayer>> {

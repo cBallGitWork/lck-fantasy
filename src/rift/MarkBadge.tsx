@@ -7,7 +7,7 @@ import "./MarkBadge.css";
 export type Mark = "C";
 
 /**
- * C, round and filled, beside a name, read by a screen reader as Captain, its hover `Scores ×1.5 this week` from
+ * C, round and filled, beside a name, read by a screen reader as Captain, its hover `Scores ×1.5 this week, rounded down` from
  * the competition's multiplier, or `by` where the week's buff changes it (spec/12, Words). The page places it with
  * `className`. A tile's C is `CaptainMark`.
  */

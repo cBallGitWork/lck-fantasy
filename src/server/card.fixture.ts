@@ -72,7 +72,7 @@ export const WEEK: ShownWeek = {
   series: [{
     id: "s3" as ShownWeek["series"][number]["id"], startedAt: START + 336 * HOUR, teams: ["T1", "DK"], score: [1, 0], state: "live",
     picks: [{ key: "player:Faker", team: "T1", points: 6, games: [
-      { game: 1, points: 6, counted: true, lines: [], lengthSeconds: 1800, won: true, player: { role: "mid", champion: "Azir", kda: [4, 1, 6], multikill: 1 } },
+      { game: 1, points: 6, counted: true, lines: [], linePoints: {}, lengthSeconds: 1800, won: true, player: { role: "mid", champion: "Azir", kda: [4, 1, 6], multikill: 1 } },
     ] }],
   }],
   toCome: [],

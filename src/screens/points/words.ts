@@ -1,6 +1,6 @@
 // Points' words, named once. Every word a player reads on this screen lives here.
 
-import { against, faceOff, HEADS, hitPts, ptsWord } from "../../parts";
+import { against, faceOff, HEADS, hitPts, pointsOf, ptsWord } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import type { WeekPick } from "./types";
 
@@ -55,8 +55,8 @@ export const approx = (points: number) => `≈${points}`;
 /** After the bold `≈6`: `pts to` the tier above, `pts clear of` the tier below; `≈1 pt to`. */
 export const gapWords = (side: "to" | "clear", points: number) => `${ptsWord(points)} ${side === "to" ? "to" : "clear of"}`;
 
-/** `× 1.5`: the Captain's multiplier after his own points, once, by his total: `22 × 1.5` (spec/12). */
-export const captainTimes = (by: number) => `× ${by}`;
+/** `× 1.5 = 25`: after the Captain's own points in his week, the multiplier and what it makes: `17 × 1.5 = 25` (spec/12). */
+export const captainTimes = (by: number, points: number) => `× ${by} = ${pointsOf(points)}`;
 
 /** `8/1/7`: a game's kills, deaths and assists under `K D A`. */
 export const kdaLine = (kda: readonly [number, number, number]) => kda.join("/");

@@ -10,8 +10,10 @@ import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { groupArg, offTableListOf, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
+import { earlyMembersOf, groupArg, offTableListOf, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { atCap, WORDS } from "./words";
+
+const LONDON = "Europe/London";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
 
@@ -149,16 +151,25 @@ describe("a table", () => {
   });
 
   test("spec/08: a visitor reads a private league with no code; a member gets the code", () => {
-    const visiting = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "visitor" }, [row(1)]), HEADS.season, undefined, []);
+    const visiting = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "visitor" }, [row(1)]), HEADS.season, undefined, LONDON);
     expect(visiting).toMatchObject({ kind: "private", role: "visitor", code: "", name: "Pub League", week: 3, deadlinePassed: true });
-    const member = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "member", code: "PUB-7K2Q" }, [row(1)]), HEADS.season, undefined, []);
+    const member = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "member", code: "PUB-7K2Q" }, [row(1)]), HEADS.season, undefined, LONDON);
     expect(member).toMatchObject({ role: "member", code: "PUB-7K2Q" });
   });
 
-  test("spec/08: a league still to start says the week it starts and that week's day; with no table, the Week column waits", () => {
-    const starts = [scoringWeekOf({ gameweek: 4, deadline: Date.UTC(2027, 0, 20, 7, 45) }, "Europe/London")];
-    const view = viewOf("new", table({ kind: "private", name: "Office Rift", startGameweek: 4, role: "maker", code: "OFF-9R3D" }, [], null), HEADS.season, undefined, starts);
-    expect(view).toMatchObject({ deadlinePassed: false, tables: {}, startsOn: { week: 4, starts: "Wed 20 Jan" } });
+  test("spec/08: a league still to start says the week it starts, its deadline and who is in it, yours first; with no table, the Week column waits", () => {
+    const members = earlyMembersOf([
+      { entry: "e2" as Id<"entries">, teamName: "Zed Heads", country: "Japan", supports: "DK", mine: false },
+      { entry: "e3" as Id<"entries">, teamName: "Blue Buff FC", country: "Ireland", supports: "KT", mine: false },
+      { entry: "e1" as Id<"entries">, teamName: "Faker Fan", country: "Spain", supports: "T1", mine: true },
+    ]);
+    expect(members.map(({ team, supports, mine }) => [team, supports, mine])).toEqual([["Faker Fan", "T1", true], ["Blue Buff FC", "KT", false], ["Zed Heads", "DK", false]]);
+    const view = viewOf("new", { ...table({ kind: "private", name: "Office Rift", startGameweek: 4, role: "maker", code: "OFF-9R3D" }, [], null), startsAt: Date.UTC(2027, 0, 20, 7, 45) }, HEADS.season, undefined, LONDON, members);
+    expect(view).toMatchObject({ deadlinePassed: false, tables: {}, startsOn: { week: 4, starts: "Wed 20 Jan 7:45am" }, members });
+  });
+
+  test("a week a new league can count from comes with its deadline's day", () => {
+    expect(scoringWeekOf({ gameweek: 4, deadline: Date.UTC(2027, 0, 20, 7, 45) }, LONDON)).toEqual({ week: 4, starts: "Wed 20 Jan" });
   });
 
   test("spec/08, Legend and Rise: Overall opens on the group the server read, and a group's rows carry Split 2's points under its own column", () => {
@@ -167,8 +178,8 @@ describe("a table", () => {
     expect(rows.map((r) => r.split)).toEqual([45, 60]);
     expect(pageOf(rows, 2, "Split 2").splitColumn).toBe("Split 2");
     expect(pageOf(rowsOf(table({ kind: "overall", group: "all" }, [row(1)]), false), 1, "Split 2")).not.toHaveProperty("splitColumn");
-    expect(viewOf("o", read, "Split 2", undefined, [])).toMatchObject({ kind: "overall", openGroup: WORDS.groups.rise });
-    expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, [])).toMatchObject({ openGroup: "" });
+    expect(viewOf("o", read, "Split 2", undefined, LONDON)).toMatchObject({ kind: "overall", openGroup: WORDS.groups.rise });
+    expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, LONDON)).toMatchObject({ openGroup: "" });
   });
 
   test("spec/08: with one split in the season's data, as LCK 2027's, no tab is grouped and no group is asked for", () => {
@@ -177,8 +188,8 @@ describe("a table", () => {
   });
 
   test("Overall and the other general leagues open on the Season tab", () => {
-    expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "overall", openTab: HEADS.season });
-    expect(viewOf("t", table({ kind: "team", team: "T1" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "general", name: "T1 supporters", openTab: HEADS.season });
+    expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, LONDON)).toMatchObject({ kind: "overall", openTab: HEADS.season });
+    expect(viewOf("t", table({ kind: "team", team: "T1" }, []), HEADS.season, undefined, LONDON)).toMatchObject({ kind: "general", name: "T1 supporters", openTab: HEADS.season });
   });
 });
 

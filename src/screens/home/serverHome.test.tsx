@@ -30,7 +30,7 @@ const LISTED: WeekSeries = { id: "m1", teams: ["GEN", "DK"], startsAt: FRIDAY, w
 const NEXT_WEEK: WeekSeries = { id: "n1", teams: ["KT", "T1"], startsAt: DEADLINE + MS_PER_DAY, over: false, games: [] };
 const reading: LiveGame = {
   id: "x2", state: "polling",
-  reading: { startedAt: FRIDAY, lengthSeconds: 860, finished: false, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
+  reading: { startedAt: FRIDAY, lengthSeconds: 860, finished: false, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], linePoints: {}, player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
 };
 const FACTS: HomeReads["facts"] = {
   teamName: "Sam's Nine", simNow: DEADLINE - 90 * MS_PER_MINUTE, managers: [],
@@ -199,9 +199,9 @@ describe("the page", () => {
   test("his own team, lineup, series, deadline, week and leagues, with nothing of the made-up season", async () => {
     const out = await page();
     expectInOrder(out, [
-      ...["Sam's Nine", `${splitName(2)} Week 6`, "Week 4 deadline", "1h30m", "Free transfers", "1"],
+      ...["Sam's Nine", "Week 3", "18", "Not final", "Average", "21", "Highest", "44", "Week 4 deadline", "1h30m", "Free transfers", "1"],
       ...["Week 3 lineup", "Zeus", "Bench", "Bidi"],
-      ...["Week 3", "Average", "21", "18", "Not final", "Highest", "44", "Star", "Kiin", "Flop", "Faker"],
+      ...["Star", "Kiin", "Flop", "Faker", "Next deadlines", `${splitName(2)} Week 6`],
       ...["Week 3 series", "HLE", "2", "KT", "T1 supporters"],
       ...["Following", "Following ›", "You follow no one"],
     ]);
@@ -213,7 +213,7 @@ describe("the page", () => {
   test("spec/03: once transfers reopen, the slots are empty until a team is saved for the new split, never the wiped one", async () => {
     Object.assign(server.reads, { playedGames: { ...GAMES, final: true }, myWeek: { ...WEEK, split: 2, startsAnew: true } });
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "Week 4 lineup", "Top", "Coach", "Bench", "Week 3"]);
+    expectInOrder(out, ["Sam's Nine", "Week 3", "Week 4 lineup", "Top", "Coach", "Bench"]);
     expect(out).not.toMatch(/Zeus|Bidi/);
   });
 
@@ -306,7 +306,7 @@ describe("the page", () => {
   test("after the season's last deadline: his last week, with no countdown", async () => {
     Object.assign(server.reads, { myWeek: null, frontDoor: null, playedGames: { ...GAMES, final: true } });
     const out = await page();
-    expectInOrder(out, ["Week 3 lineup", "Week 3", "Final", "Week 3 series"]);
+    expectInOrder(out, ["Week 3", "Final", "Week 3 lineup", "Week 3 series"]);
     expect(out).not.toContain("deadline");
   });
 

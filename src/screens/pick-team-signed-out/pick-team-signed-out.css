@@ -54,6 +54,33 @@
   height: calc(100% + 2 * var(--s-4));
 }
 
+/* The league whose link brought him here: a strip the page's width under the head. */
+.pick-team-signed-out__joining {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin: 0 calc(-1 * var(--s-7));
+  padding: var(--s-3) var(--s-7);
+  background: var(--strip);
+}
+.pick-team-signed-out__joining-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--size-band);
+  font-weight: var(--w-black);
+}
+.pick-team-signed-out__joining-size {
+  white-space: nowrap;
+}
+
+@media (max-width: 1240px) {
+  .pick-team-signed-out__joining {
+    margin: 0 calc(-1 * var(--s-6));
+    padding: var(--s-3) var(--s-6);
+  }
+}
+
 /* The work area, under a heavy rule the page's width (What binds 1): the money, the starters and the bench at the
    left; at the right, past a thin rule, the list's column from the top of the body: nearly half the page, and past the
    squad's widest all the rest, as on Transfers. The list is as tall as the window, or as the squad where that is taller,
@@ -291,6 +318,20 @@
     min-width: 0;
     min-height: 0;
     margin-top: var(--s-4);
+  }
+  .pick-team-signed-out__joining {
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+    margin: 0 calc(-1 * var(--s-4));
+    padding: var(--s-3) var(--s-4);
+  }
+  .pick-team-signed-out__joining-name {
+    flex: 1;
+    font-size: var(--size-lead);
+  }
+  .pick-team-signed-out__joining-size {
+    width: 100%;
+    font-size: var(--size-sub);
   }
   /* From under the page's name to the head's foot, the window's width. */
   .pick-team-signed-out__due .pick-team-signed-out__backdrop {

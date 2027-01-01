@@ -9,9 +9,18 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { expectInOrder, plain } from "../../testing/render";
 import { WEEK } from "../../testing/serverWeek";
 import { COMPETITION_ID, PLAYERS } from "./fixtures";
-import { forgetInviteCode, GUEST_SQUAD_KEY, GUEST_TEAM_KEY, keepGuestSquad, keepGuestTeam, keepInviteCode, readGuestSquad } from "./guestSquad";
+import { forgetInviteCode, GUEST_SQUAD_KEY, GUEST_TEAM_KEY, keepGuestSquad, keepGuestTeam, keepInviteCode, keepLeagueCode, readGuestSquad } from "./guestSquad";
 import { EMPTY_SQUAD } from "./pick";
 import { SHUT_LINE, WORDS } from "./words";
+
+test("a league's link opened with no team names the league once the server has found it, by the address the link carries (spec/08)", () => {
+  server.joining = { name: "Office Rift", size: 8 };
+  expect(plain(open().markup)).not.toContain("Joining");
+  keepLeagueCode(browser, "OFF-9R3D", "k57abc");
+  expectInOrder(plain(open().markup), ["Pick your squad", "Joining", "Office Rift", "8 managers"]);
+  server.joining = null;
+  expect(plain(open().markup)).not.toContain("Joining");
+});
 
 // Spec/09: between the splits nobody can pick a team or make an account (approved/between-splits/, The front door).
 describe("between the splits", () => {

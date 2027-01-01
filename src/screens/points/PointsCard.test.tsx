@@ -17,12 +17,12 @@ test("the Coach's week (1440-coach.png): his lines, no champion and no K D A, ea
   expectInOrder(out, [
     "T1 kkOma Coach10Full card ›",
     "Wed 13 Janv HLE › W 2–18",
-    "G1WFirst tower · Most drakes2",
+    "G1WFirst tower +1 · Most drakes +12",
     "G2L0",
-    "G3WFirst tower · Most drakes · Most barons3",
+    "G3WFirst tower +1 · Most drakes +1 · Most barons +13",
     "Series win+3",
     "Sat 16 Janv DK ›Live 1–02",
-    "G1WFirst tower · Most barons2",
+    "G1WFirst tower +1 · Most barons +12",
     "G2Live14:20 0",
   ]);
 });

@@ -67,6 +67,9 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
   Join. A visitor with no account lands on the front door, picks a squad and signs up first; then
   Join a league opens with the code in. Nobody joins a league without pressing Join (Craig,
   17 Nov 2026).
+- The front door names the league a link is for while he picks: `Joining Office Rift · 8 managers`
+  (Craig, 1 Jan 2027). The link carries the league's page address for it, never read from the code, so
+  nobody can try codes there. An older link without it shows no name.
 - A private league's scoring starts from the gameweek its maker picks. Example: a league made in
   gameweek 4 can count from gameweek 4. The choice is this gameweek or a later one, this one by
   default (Craig, 14 Nov 2026). This gameweek is the next one open for transfers, as FPL: a league
@@ -171,6 +174,10 @@ As FPL's (Craig, 13 Nov 2026):
   1,920th ▲, Pub League 3rd. Ranks are places, 3rd ([spec/12](12-pages.md)).
 - A league's table shows rank, a movement arrow, team name, gameweek points and total,
   with the season and each split as tabs above it. A row opens that manager's team.
+- Before a private league's first table, its page lists who is in it: each team and the team they
+  support, yours first, then by name, under how many there are and when its first week starts (Craig,
+  1 Jan 2027). Anyone with its address can read it, as the table. Example: `8 managers · Week 4 starts
+  Wed 20 Jan 7:45am`, then `Faker and Friends · T1`.
 - No page shows a manager's own name, only the team name, though the pictures draw one beside it
   (Craig, 24 Dec 2026). FPL shows both. Sign-in keeps no name or picture either.
 - A Captain column shows each manager's Captain for the gameweek in the Week column, on every tab.

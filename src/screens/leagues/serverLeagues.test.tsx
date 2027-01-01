@@ -2,12 +2,12 @@
 // The Leagues page on a deployment: its list and tables read from the server (spec/08, The Leagues page).
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { getFunctionName, type FunctionReference } from "convex/server";
-import type { OffTable } from "../../../convex/leagues/page";
+import type { EarlyMember, OffTable } from "../../../convex/leagues/page";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
 import { useState } from "react";
 import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
-import { GUEST_LEAGUE_KEY } from "../pick-team-signed-out/guestSquad";
+import { GUEST_LEAGUE_KEY, readLinkedLeague } from "../pick-team-signed-out/guestSquad";
 import { LEAGUE_NAME_MAX, SCORING_WEEKS } from "./fixtures";
 import { given, Stepped, type Step } from "../../testing/steps";
 import { LeagueTable } from "./LeagueTable";
@@ -24,6 +24,7 @@ const server = vi.hoisted(() => ({
   tables: {} as Record<string, unknown>,
   captains: undefined as unknown,
   offTable: [] as OffTable[],
+  members: { results: [] as EarlyMember[], status: "Exhausted" },
   /** What each draw asked `membersOffTable` for: its args, or "skip". */
   offTableAsks: [] as unknown[],
   mutation: vi.fn(async (): Promise<unknown> => null),
@@ -49,6 +50,7 @@ vi.mock("convex/react", async (actual) => ({
   },
   useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, paged(server.tables[args.league])])),
   usePaginatedQuery: (query: FunctionReference<"query">, args: unknown) => {
+    if (getFunctionName(query) === "leagues/page:leagueMembers") return args === "skip" ? { results: [], status: "LoadingFirstPage", loadMore: () => {} } : { ...server.members, loadMore: () => {} };
     expect(getFunctionName(query)).toBe("leagues/page:membersOffTable");
     server.offTableAsks.push(args);
     return { results: args === "skip" ? [] : server.offTable, status: "Exhausted", isLoading: false, loadMore: () => {} };
@@ -114,6 +116,7 @@ beforeEach(() => {
   server.late = false;
   server.captains = undefined;
   server.offTable = [];
+  server.members = { results: [], status: "Exhausted" };
   server.offTableAsks = [];
   server.mine = {
     leagues: [
@@ -189,6 +192,27 @@ describe("the Leagues page on the server", () => {
     expect(out.match(/<button[^>]*disabled=""[^>]*>(Create a league|Join a league)<\/button>/g)).toHaveLength(1);
   });
 
+  const early = (n: number, mine = false): EarlyMember => ({ entry: `entry-${n}` as EarlyMember["entry"], teamName: `Team ${n}`, country: "Japan", supports: "DK", mine });
+  const notStarted = { league: { kind: "private", name: "Pub League", startGameweek: 4, role: "visitor" }, week: null, rows: [], startsAt: Date.UTC(2027, 0, 20, 7, 45) };
+
+  test("a private league with no table yet shows who is in it, yours first, and when it starts, to a visitor too (Craig, 1 Jan 2027)", async () => {
+    server.tables.pub = notStarted;
+    server.members.results = [early(1), early(2, true)];
+    expectInOrder(plain(await htmlAt("/leagues/pub")), ["Pub League", "2 managers", "Week 4 starts Wed 20 Jan", "Supports", "Team 2", "DK", "Team 1", "DK"]);
+    signedIn.value = false;
+    expect(plain(await htmlAt("/leagues/pub"))).toContain("Team 1");
+  });
+
+  test("a league past one page of managers shows a page of them at a time; until every one is read it loads", async () => {
+    server.tables.pub = notStarted;
+    server.members.results = Array.from({ length: PAGE_SIZE + 1 }, (_, i) => early(100 + i));
+    const out = plain(await htmlAt("/leagues/pub"));
+    expectInOrder(out, [`${PAGE_SIZE + 1} managers`, "Team 100", "12Find me"]);
+    expect(out).not.toContain(`Team ${100 + PAGE_SIZE}`);
+    server.members.status = "CanLoadMore";
+    expect(plain(await htmlAt("/leagues/pub"))).not.toContain("Team 100");
+  });
+
   test("LG-813: an address naming no league says so (plate.md, States: Empty)", async () => {
     const out = plain(await htmlAt("/leagues/nobody"));
     expect(out).toContain(WORDS.noSuchLeague);
@@ -227,10 +251,14 @@ describe("the Leagues page on the server", () => {
     signedIn.value = false;
     expect(plain(await htmlAt("/leagues/join/GANK-4TQ1"))).not.toContain("Join a league");
     expect(storage.getItem(GUEST_LEAGUE_KEY)).toBe("GANK-4TQ1");
+    expect(readLinkedLeague(storage)).toBeUndefined();
+    await htmlAt("/leagues/join/GANK-4TQ1?league=k57abc");
+    expect(readLinkedLeague(storage)).toBe("k57abc");
 
     signedIn.value = true;
     expect(await htmlAt("/leagues/join/GANK-4TQ1")).toContain('value="GANK-4TQ1"');
     expect(storage.getItem(GUEST_LEAGUE_KEY)).toBeNull();
+    expect(readLinkedLeague(storage)).toBeUndefined();
   });
 });
 

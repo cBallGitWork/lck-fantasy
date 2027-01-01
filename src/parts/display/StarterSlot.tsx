@@ -84,7 +84,7 @@ export function StarterSlot({
   id?: string;
   name: string;
   captain?: boolean;
-  /** The C's hover line, the multiplier from the competition's data: `Scores ×1.5 this week` (spec/12, Words). */
+  /** The C's hover line, the multiplier from the competition's data: `Scores ×1.5 this week, rounded down` (spec/12, Words). */
   captainLine?: string;
   news?: PlayerNews;
   /** His series in the week; none where the slot shows his `total`. */

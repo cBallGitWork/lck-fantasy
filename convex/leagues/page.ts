@@ -21,7 +21,7 @@ import {
   removeFromPrivateLeagueFor,
   renamePrivateLeagueFor,
 } from "./privateLeagues";
-import { builtTable, keptRow, leaguesWithSizes, membersPageOf } from "./rows";
+import { builtTable, hasTable, keptRow, leagueSize, leaguesWithSizes, membersPageOf } from "./rows";
 import { tabKey } from "./tabs";
 import type { WrongCode } from "./wrongCodes";
 
@@ -130,15 +130,72 @@ export const membersOffTable = query({
     const off: OffTable[] = [];
     for (const { entry: id } of members.page) {
       if (id === mine.entry._id || (built !== null && (await keptRow(ctx, built, id)) !== null)) continue;
-      const entry = await ctx.db.get(id);
-      if (entry === null) throw new Error(`League ${league._id} holds entry ${id}, which isn't stored.`);
-      const manager = await ctx.db.get(entry.manager);
-      if (manager === null) throw new Error(`Entry ${id}'s manager ${entry.manager} isn't stored.`);
-      off.push({ entry: id, teamName: entry.teamName, country: manager.country });
+      const { entry, country } = await memberIn(ctx, league, id);
+      off.push({ entry: id, teamName: entry.teamName, country });
     }
     return { ...members, page: off };
   },
 });
+
+/** A league's member as stored: the entry, and its manager's country. */
+async function memberIn(ctx: QueryCtx, league: Doc<"leagues">, id: Id<"entries">): Promise<{ entry: Doc<"entries">; country: string }> {
+  const entry = await ctx.db.get(id);
+  if (entry === null) throw new Error(`League ${league._id} holds entry ${id}, which isn't stored.`);
+  const manager = await ctx.db.get(entry.manager);
+  if (manager === null) throw new Error(`Entry ${id}'s manager ${entry.manager} isn't stored.`);
+  return { entry, country: manager.country };
+}
+
+/** A member of a private league with no table yet: his team, his country, the team he supports, and whether he is the reader. */
+export interface EarlyMember extends OffTable {
+  supports: string;
+  mine: boolean;
+}
+
+/**
+ * One page of who is in a private league before it has a table (spec/08, The Leagues page; Craig, 1 Jan 2027). Anyone with
+ * the league's address may read it, as its table; none once the season's table is kept, or for any other league.
+ */
+export const leagueMembers = query({
+  args: { ...seasonArgs, league: v.string(), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { league: address, paginationOpts, ...args }): Promise<PaginationResult<EarlyMember>> => {
+    const league = await privateLeagueAt(ctx, args, address);
+    if (league === null || hasTable(await builtTable(ctx, league._id, tabKey(undefined, undefined)))) return { page: [], isDone: true, continueCursor: "" };
+    const reader = (await myEntry(ctx, args))?.entry._id;
+    const codes = await teamCodesOf(ctx, args.competition);
+    const members = await membersPageOf(ctx, league._id, paginationOpts);
+    const page = await Promise.all(
+      members.page.map(async ({ entry: id }) => {
+        const { entry, country } = await memberIn(ctx, league, id);
+        const supports = codes.get(entry.favouriteTeam);
+        if (supports === undefined) throw new Error(`Entry ${id} supports ${entry.favouriteTeam}, which isn't one of its competition's teams.`);
+        return { entry: id, teamName: entry.teamName, country, supports, mine: id === reader };
+      }),
+    );
+    return { ...members, page };
+  },
+});
+
+/**
+ * The private league a link names, by its address, for someone with no team yet (spec/08, Private leagues; Craig, 1 Jan
+ * 2027): its name and how many managers are in it, as its own page shows anyone. Never found by its code, so a code
+ * can't be guessed here past Join's limit.
+ */
+export const linkedLeague = query({
+  args: { ...seasonArgs, league: v.string() },
+  handler: async (ctx, { league: address, ...args }): Promise<{ name: string; size: number } | null> => {
+    const league = await privateLeagueAt(ctx, args, address);
+    return league && { name: league.name, size: await leagueSize(ctx, league) };
+  },
+});
+
+/** The season's private league at an address; null where it names none. */
+async function privateLeagueAt(ctx: QueryCtx, { competition, year }: { competition: string; year: number }, address: string) {
+  const found = await findSeason(ctx, competition, year);
+  const id = ctx.db.normalizeId("leagues", address);
+  const league = id === null ? null : await ctx.db.get(id);
+  return found !== null && league?.kind === "private" && league.season === found.season._id ? league : null;
+}
 
 export const createLeague = mutation({
   args: { ...seasonArgs, name: v.string(), startGameweek: v.number() },

@@ -10,7 +10,7 @@ import { SEASON_DATA } from "../../../shared/region";
 import { momentIn, NONE, ordinal, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
-import { clockOf, seriesRow, wordsOf } from "../../server/games";
+import { clockOf, seriesRow, workedLines } from "../../server/games";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { scoredWeek, scoringLineup, subbed, weekPointsIn, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
@@ -31,7 +31,7 @@ function startedSeries(series: ShownSeries, played: ShownPick, zone: string): St
     state: series.state,
     coachResult: played.coachResult,
     points: played.points,
-    games: played.games.map((game) => ({ game: game.game, champion: game.player?.champion, kda: game.player?.kda, lines: [...new Set(wordsOf(game))], won: game.won, clock: game.live && clockOf(game.lengthSeconds), points: game.points, counted: game.counted })),
+    games: played.games.map((game) => ({ game: game.game, champion: game.player?.champion, kda: game.player?.kda, lines: workedLines(game), won: game.won, clock: game.live && clockOf(game.lengthSeconds), points: game.points, counted: game.counted })),
   };
 }
 

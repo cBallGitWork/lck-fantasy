@@ -230,7 +230,7 @@ describe("a card around a series' start and end", () => {
 // #1076: Zeus plays week 3 for Hanwha Life, and an admin moves him to T1 from week 4.
 describe("the card of a player who has moved team with his old team's week still being played", () => {
   const moved: StatsPick = { ...ZEUS, playedFor: [{ gameweek: 3, team: "HLE" }] };
-  const his = (team: string) => ({ key: "player:Zeus", team, points: 22, games: [{ game: 1, points: 22, counted: true, lines: [], lengthSeconds: 1800, won: true, player: { role: "top" as const, champion: "Jax", kda: [9, 0, 4] as [number, number, number], multikill: 1 } }] });
+  const his = (team: string) => ({ key: "player:Zeus", team, points: 22, games: [{ game: 1, points: 22, counted: true, lines: [], linePoints: {}, lengthSeconds: 1800, won: true, player: { role: "top" as const, champion: "Jax", kda: [9, 0, 4] as [number, number, number], multikill: 1 } }] });
   const played = (team: string): ShownWeek["series"][number] => ({ ...WEEK.series[0]!, id: "s5" as ShownWeek["series"][number]["id"], teams: ["GEN", "HLE"], score: [0, 2], state: "notFinal", picks: [his(team)] });
   const schedule = { ...SCHEDULE, series: [...SCHEDULE.series, series("s6", 3, START + 360 * HOUR, ["KT", "HLE"], null), series("s7", 3, START + 361 * HOUR, ["GEN", "T1"], null)] };
   const week: ShownWeek = { ...WEEK, series: [...WEEK.series, played("HLE")], toCome: [{ id: "s6", startsAt: START + 360 * HOUR, teams: ["KT", "HLE"] }, { id: "s7", startsAt: START + 361 * HOUR, teams: ["GEN", "T1"] }] };

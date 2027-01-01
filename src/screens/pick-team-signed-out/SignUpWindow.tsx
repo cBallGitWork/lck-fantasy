@@ -14,7 +14,7 @@ export interface NinePick {
 /** A name longer than this drops a size, so the longest still stands on the head's one line. */
 const LONG_NAME = 14;
 /** The name's size: a step down where it is too wide for the head, so all of it shows. */
-const fits = (name: string) => ({ fontSize: `max(var(--size-small), min(var(--size-title), calc(100cqi / (${Math.max(name.length, 1)} * var(--share-display-letter)))))` });
+const fits = (name: string) => ({ fontSize: `max(var(--size-small), min(var(--size-title), calc((100cqi - 2 * var(--s-3)) / (${Math.max(name.length, 1)} * var(--share-display-letter)))))` });
 
 /** The nine just picked, the bench apart: each one's shirt on his team's colour, then his team, place and name. */
 function Nine({ nine }: { nine: readonly NinePick[] }) {

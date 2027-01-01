@@ -119,14 +119,23 @@ export function readSignUpAnswers(storage: TabStorage | undefined): KeptAnswers 
 /** The browser storage key a league link's code is kept under while its guest signs up: a league is one region's. */
 export const GUEST_LEAGUE_KEY = `flol.guestLeagueCode.${REGION.name}`;
 
-/** Keep the code of the league link a visitor with no team opened (spec/08, Private leagues). */
-export function keepLeagueCode(storage: CodeStorage, code: string): void {
+/** The league that link named, by its address, for Pick your squad to say he is joining it. */
+export const GUEST_LINKED_LEAGUE_KEY = `flol.guestLinkedLeague.${REGION.name}`;
+
+/** Keep the code of the league link a visitor with no team opened (spec/08, Private leagues), and the league where the link names it. */
+export function keepLeagueCode(storage: CodeStorage, code: string, league?: string): void {
   storage.setItem(GUEST_LEAGUE_KEY, code);
+  if (league === undefined) storage.removeItem(GUEST_LINKED_LEAGUE_KEY);
+  else storage.setItem(GUEST_LINKED_LEAGUE_KEY, league);
 }
+
+/** The league a kept link named; none with no link kept, or an older one that holds a code alone. */
+export const readLinkedLeague = (storage: CodeStorage): string | undefined => storage.getItem(GUEST_LINKED_LEAGUE_KEY) ?? undefined;
 
 /** Forget the kept code: Join a league has opened with it. */
 export function forgetLeagueCode(storage: CodeStorage): void {
   storage.removeItem(GUEST_LEAGUE_KEY);
+  storage.removeItem(GUEST_LINKED_LEAGUE_KEY);
 }
 
 /** Where a manager goes once they have a team: Join a league with a kept link's code in, else Pick Team (spec/08, spec/09). */

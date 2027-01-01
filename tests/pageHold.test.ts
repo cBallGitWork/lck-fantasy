@@ -133,9 +133,9 @@ test("a second link followed while the first is on its way wins, and the first p
   await follow(page, REGION.name);
   await page.waitForTimeout(SLOW_MS / 4);
   await follow(page, WORDS.rules);
-  await page.getByRole("heading", { level: 1, name: SCREEN_NAME.help }).waitFor(DRAWN);
+  await page.getByRole("heading", { level: 1, name: WORDS.rules }).waitFor(DRAWN);
   await page.waitForTimeout(HOLD_MS * 1.5);
-  expect(shown(await framesSince(page, from), ({ h1 }) => h1)).toEqual([SCREEN_NAME.stats, SCREEN_NAME.help]);
+  expect(shown(await framesSince(page, from), ({ h1 }) => h1)).toEqual([SCREEN_NAME.stats, WORDS.rules]);
   expect(new URL(page.url()).pathname).toBe(insideRegion(PATHS.help, "/lck"));
   await page.close();
 }, 90_000);

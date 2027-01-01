@@ -6,7 +6,7 @@ The rules and a beginner's guide, as FPL's Help (spec/12, Help). Reached from th
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Help redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 17 Nov 2026 as the layout and the look; the facts and the words are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season: LCK Cup 2027 and LEC Winter 2027, the manager Baron Steal FC (Baron Steal EU in the LEC), a budget of ₩100.0m or €100.0m, and in the Deadlines item Weeks 5 to 7 (27 Jan, 3 Feb and 10 Feb at 7:45am; in the LEC 12 Feb and 19 Feb at 4:45pm, 27 Feb at 2:45pm).
 
-**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Flol in 60 seconds, the Help menu and each of Rules' seven groups; strips on the tables' heads. Buffs reads 3, and Bench Boost is gone from the words. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Flol in 60 seconds, the Help menu and each of Rules' sections; strips on the guide's tables' heads. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
 
 Earlier: approved 17 Nov 2026 ("Approved"), after he asked for tabs, plain words "like a real person", FPL's own layout ("go look at fpl", "we need more sections") and then the guide "broken up" into one page a section ("its just sucha long page"); Captain renamed in [#298](https://github.com/cBallGitWork/lck-fantasy/pull/298); the tier crests on Ranks, 28 Nov 2026.
 
@@ -23,7 +23,7 @@ Earlier: approved 17 Nov 2026 ("Approved"), after he asked for tabs, plain words
 | `390-rules.png`, `390-rules-lec.png` | The same on a phone |
 | `rules-body.mjs`, `rules-marks.json` | Rules' source: every section's words and marks, its styles, and the scoring marks. It was drawn over the site itself, which gave it the head, the icons, the crests and the colours |
 
-`page.html` draws every other picture; it loads `../shared.js` (the made-up season), `../tier-crests/crest.js` and `../regions/badges.js`. `page.html#<id>` opens a page of the guide or a rule.
+The Rules tab in `page.html` and `help.html` is history: `rules-body.mjs` took its place on 1 Jan 2027. `page.html` draws every other picture; it loads `../shared.js` (the made-up season), `../tier-crests/crest.js` and `../regions/badges.js`. `page.html#<id>` opens a page of the guide or a rule.
 
 ## Drawn before the reskin
 

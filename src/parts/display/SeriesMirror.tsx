@@ -40,6 +40,8 @@ export interface MirrorSeries {
   lost?: "home" | "away";
   /** Your starters on either side; never the bench. */
   starters?: readonly MirrorStarter[];
+  /** What stands at the row's right where its day stands at its left (`dated`): `Final`. */
+  note?: ReactNode;
 }
 
 /** The Captain and a starter with news carry a mark beside the icon. */
@@ -92,23 +94,26 @@ function byDay(series: readonly MirrorSeries[]): MirrorSeries[][] {
  * binds 8): a column a day across the page, the day over its rows; rows by day again on a narrow window. `results` is
  * that with the week's scores in it (approved/points/, What binds 9). `big` is Schedule's (approved/lck-hub/, What
  * binds 3 and 4), a size up and the whole row its link, with each team's `records` outside its code under their head.
+ * `dated` is Live's (approved/live/, What binds 16), that size with no strips: each row's day at its left and its `note` at its right.
  */
 export function SeriesMirror({
   series,
   columns = false,
   results = false,
   big = false,
+  dated = false,
   records,
 }: {
   series: readonly MirrorSeries[];
   columns?: boolean;
   results?: boolean;
   big?: boolean;
+  dated?: boolean;
   records?: { head: string; of: (team: string) => ReactNode };
 }) {
-  const crest = big ? "scheduleCrest" : columns ? "crestCell" : "crestGame";
+  const crest = big || dated ? "scheduleCrest" : columns ? "crestCell" : "crestGame";
   return (
-    <div className={cx("series-mirror", columns && "series-mirror--columns", results && "series-mirror--results", big && "series-mirror--big")}>
+    <div className={cx("series-mirror", columns && "series-mirror--columns", results && "series-mirror--results", (big || dated) && "series-mirror--big", dated && "series-mirror--dated")}>
       {records && (
         <div className="series-mirror__heads">
           <span>{records.head}</span>
@@ -117,16 +122,18 @@ export function SeriesMirror({
       )}
       {byDay(series).map((day) => (
         <div key={day[0]?.id} className="series-mirror__day">
-          <Strip className="series-mirror__day-strip caps-label">
-            {day[0]?.day}
-          </Strip>
+          {!dated && (
+            <Strip className="series-mirror__day-strip caps-label">
+              {day[0]?.day}
+            </Strip>
+          )}
           {day.map((one) => {
             const home = sideOf(one, "home");
             const away = sideOf(one, "away");
             const yours = home.length + away.length > 0;
             return (
               <div key={one.id} className="series-mirror__row">
-                <Starters starters={home} side="home" />
+                {dated ? <span className="series-mirror__when">{one.day}</span> : <Starters starters={home} side="home" />}
                 <GoLink go={seriesGo(one.id)} className="series-mirror__go" label={seriesSaid(one.home, one.away, `${one.day} ${one.local}`)}>
                   {big && <span className="series-mirror__record num">{records?.of(one.home)}</span>}
                   <b className={cx("series-mirror__code series-mirror__code--home", one.home.length > SHORT_CODE && "series-mirror__code--long", one.lost === "home" && "series-mirror__code--lost")}>{one.home}</b>
@@ -136,7 +143,7 @@ export function SeriesMirror({
                   <b className={cx("series-mirror__code", one.away.length > SHORT_CODE && "series-mirror__code--long", one.lost === "away" && "series-mirror__code--lost")}>{one.away}</b>
                   {big && <span className="series-mirror__record series-mirror__record--away num">{records?.of(one.away)}</span>}
                 </GoLink>
-                <Starters starters={away} side="away" />
+                {dated ? <span className="series-mirror__when series-mirror__when--note">{one.note}</span> : <Starters starters={away} side="away" />}
               </div>
             );
           })}

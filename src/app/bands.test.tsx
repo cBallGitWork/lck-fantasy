@@ -10,7 +10,7 @@ test.each([
   ["/?state=idle", ["Week 4 lineup", "All managers", "Next deadlines", "Week 4 series", "Leagues", "Following"]],
   ["/following", ["Requests", "Cheers and jeers", "Week 3", "Week 2"]],
   ["/manager/minji", ["Week 3 lineup", "Cheers and jeers", "Leagues"]],
-  ["/live", ["Rest of your week"]],
+  ["/live", ["Playing now", "Rest of your week"]],
   // No news source is picked, so the hub has no News band (Craig, 28 Dec 2026).
   ["/schedule", []],
   ["/help", ["Flol in 60 seconds", "Help menu"]],

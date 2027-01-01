@@ -17,6 +17,7 @@ export { WarnMark } from "./display/WarnMark";
 export { Warning } from "./display/Warning";
 export { BankFigure } from "./display/BankFigure";
 export { regionTeams, TeamBar, inkOnTeam, teamColour } from "./display/TeamBar";
+export { TeamLine } from "./display/TeamLine";
 export { TeamCode } from "./display/TeamCode";
 export { Kit } from "./display/Kit";
 export { Columns } from "./frame/Columns";
@@ -81,6 +82,7 @@ export {
   result,
   score,
   seriesResult,
+  wonBy,
   seriesTitle,
   signed,
   type Score,

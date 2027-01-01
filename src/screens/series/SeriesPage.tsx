@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Backdrop, BackKey, Crest, cx, FinalTag, gameNo, ArrowLink, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, useAddressTab, usePhone, VERSUS } from "../../parts";
+import { Backdrop, BackKey, Crest, cx, FinalTag, gameNo, ArrowLink, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, TeamLine, useAddressTab, usePhone, VERSUS } from "../../parts";
 import { PATHS } from "../../paths";
 import type { SlotKey } from "../../rift";
 import "./series.css";
@@ -51,10 +51,7 @@ function Head({ home, away, when, loser, figure, state }: { home: Side; away: Si
         </div>
         <Team side={away} end="away" lost={loser === "away"} />
       </header>
-      <div className="series__sides" aria-hidden="true">
-        <i style={{ background: teamColour(home.code) }} />
-        <i style={{ background: teamColour(away.code) }} />
-      </div>
+      <TeamLine home={home.code} away={away.code} />
     </>
   );
 }

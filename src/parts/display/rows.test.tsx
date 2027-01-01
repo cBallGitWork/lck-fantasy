@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, text } from "../../testing/render";
 import { themeVars } from "../../theme/tokens";
-import { FigureRow, ListRow, OverallLine, ResultSquare, SeriesMirror, seriesSaid, starterSaid, type MirrorSeries, type MirrorStarter } from "..";
+import { FigureRow, ListRow, OverallLine, ResultSquare, SeriesMirror, seriesSaid, starterSaid, TeamLine, type MirrorSeries, type MirrorStarter } from "..";
 
 const css = (part: string) => cssFile(import.meta.dirname, `${part}.css`);
 const px = (token: string) => themeVars().find(([name]) => name === token)?.[1];
@@ -98,6 +98,14 @@ describe("the week's series, mirrored", () => {
     expect(out).not.toContain("series-mirror__record");
   });
 
+  test("Live's has no strips: each row its day at the left and its note at the right, over the one link (approved/live/, What binds 16)", () => {
+    const dated = html(<SeriesMirror series={SERIES.map((s, i) => ({ ...s, day: `${s.day} 20 Jan`, note: i === 0 ? "Final" : undefined }))} dated />);
+    expect(dated).not.toContain("series-mirror__day-strip");
+    expect(dated.match(/series-mirror__when">/g)).toHaveLength(SERIES.length);
+    expect(dated.match(/series-mirror__when--note">Final</g)).toHaveLength(1);
+    expect(dated.match(/class="series-mirror__go"/g)).toHaveLength(SERIES.length);
+  });
+
   test("a series with one of your starters has its time lit, and no other has", () => {
     expect(rows.map((row) => row.includes("series-mirror__time--lit"))).toEqual([true, true, false, true, true]);
   });
@@ -165,4 +173,8 @@ describe("the Overall line", () => {
     expect(sheet.split("@media (max-width: 600px)")[1]).toMatch(/\.overall-line \{\s*--m-tier-crest-home: var\(--m-overall-crest-phone\);/);
     expect([px("--m-overall-crest"), px("--m-overall-crest-phone")]).toEqual(["106px", "50px"]);
   });
+});
+
+test("the line under a series' head is the home team's colour then the away team's, half the page each, and nothing to a screen reader", () => {
+  expect(html(<TeamLine home="T1" away="HLE" />)).toMatch(/^<div class="team-line" aria-hidden="true"><i style="background:#E2012D"><\/i><i style="background:#F[0-9A-F]{5}"><\/i><\/div>$/);
 });

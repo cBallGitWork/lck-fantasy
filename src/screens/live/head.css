@@ -10,8 +10,7 @@
 .live__title {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--s-4);
+  gap: var(--s-5);
   min-width: 0;
 }
 .live__name {
@@ -33,39 +32,56 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3) var(--s-5);
+  gap: var(--s-3) var(--s-6);
 }
-/* The scorebug, mirrored about its score; the score on a lit block. */
+/* The series, mirrored about its score; the score on a lit block. */
 .live__bug {
   display: flex;
   align-items: center;
-  gap: var(--s-3);
-  height: var(--m-live-bug);
+  gap: var(--s-4);
+  height: var(--m-live-crest);
+  white-space: nowrap;
 }
 .live__code {
   font-size: var(--size-mark);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
 }
 .live__score {
   display: grid;
   align-self: stretch;
   place-items: center;
-  padding: 0 var(--s-4);
+  padding: 0 var(--s-5);
   background: var(--lit);
   color: var(--lit-ink);
-  font-size: var(--size-mark);
+  font-size: var(--size-title);
   font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+/* The game being played over those that are done, past an upright rule. */
+.live__games {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-left: var(--s-5);
+  border-left: var(--m-rule) solid var(--rule);
+}
+.live__game,
+.live__played {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--m-target);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
-.live__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
+.live__game--over {
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
 }
-.live__meta .live__label {
-  font-size: var(--size-sub);
+.live__game b {
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
 }
 /* Your week: the total, Average and Highest either side, on the one backdrop, which runs out to the page's edge. */
 .live__total {
@@ -90,6 +106,10 @@
 .live__status-total {
   justify-content: space-between;
   gap: 0;
+}
+/* Three figures: a step smaller, so either side keeps its room. */
+.live__status-total > .live__sum--wide {
+  font-size: var(--m-live-total-wide);
 }
 /* Highest's words keep a link's own height here. */
 a.live__status-side > span {
@@ -118,10 +138,11 @@ a.live__status-side > span {
     height: 100%;
   }
 }
-/* The phone (What binds 12): the scorebug on a line of its own, then the live mark, the game and the length. */
+/* The phone (What binds 12): the series, then the live mark, the game, the length and the clock; the games that are over
+   wait for a wider window. */
 @media (max-width: 600px) {
   .live__title {
-    gap: var(--s-1);
+    gap: var(--s-2);
     padding-bottom: var(--s-2);
   }
   .live__name {
@@ -141,25 +162,24 @@ a.live__status-side > span {
   }
   .live__bug {
     gap: var(--s-2);
-    height: var(--m-live-bug-phone);
     --m-live-crest: var(--m-live-crest-phone);
   }
-  .live__code,
-  .live__score {
+  .live__code {
     font-size: var(--size-head);
   }
   .live__score {
     padding: 0 var(--s-3);
+    font-size: var(--size-mark);
   }
-  .live__meta {
-    flex-wrap: wrap;
-    gap: var(--s-2);
+  .live__games {
+    padding-left: 0;
+    border-left: 0;
   }
-  .live__meta .live__label {
-    font-size: var(--size-label);
+  .live__game--over {
+    display: none;
   }
   .live__total {
-    margin-top: var(--s-2);
+    margin-top: var(--s-1);
   }
   .live__total .live__backdrop {
     inset: 0 auto auto calc(-1 * var(--s-4));
@@ -167,9 +187,10 @@ a.live__status-side > span {
   }
   .live__status {
     height: var(--m-live-status-phone);
-    padding: var(--s-2) 0;
+    padding: var(--s-1) 0;
   }
-  .live__status-total > b {
-    font-size: var(--size-title);
+  .live__status-total > b,
+  .live__status-total > .live__sum--wide {
+    font-size: var(--m-live-total-phone);
   }
 }

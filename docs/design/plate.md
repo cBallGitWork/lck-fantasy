@@ -128,8 +128,9 @@ Pale sky is #DEE1F3, navy #0B1238.
   the swap's plate in the foot, stand on `--frame` in both regions until confirmed (Craig, 30 Dec 2026).
 - Yellow is the warning's and gold the Captain's. The warning is dark with yellow words, never a
   yellow block: yellow is two LEC teams' colour.
-- A team's colour is used at full strength, never as a wash: a shirt's tile, a player's bar
-  and the head of a sign-up window (Craig, 31 Dec 2026).
+- A team's colour is used at full strength, never as a wash: a shirt's tile, a player's bar,
+  the head of a sign-up window (Craig, 31 Dec 2026), and the line under a series' head, half each
+  team's (Series, Live).
 - A league table's ranks 1 to 3 sit on gold, silver and bronze tiles (Craig, 27 Nov 2026; kept).
 - Overall's tier mark is Flol's winged crest in its tier's colour, its name always beside it
   ([approved/tier-crests/](approved/tier-crests/README.md)); the tier colours are unchanged.
@@ -247,8 +248,8 @@ The numbers are the ones the pages' notes cite.
     filled segment (Schedule's Groups row). Arrows that step a week are a pair of quiet outlined keys;
     a frame is never used to say which way is open.
 18. A part is the same size in both regions: a row's height never stretches to fill a column.
-19. The live mark is a dark chip with a dot and the word Live in ink, once in the head; it is not the
-    act colour.
+19. The live mark is a dark chip with a dot and the word Live in ink, once in the head, and small on
+    the strip of each of your players in the game being played (Live); it is not the act colour.
 20. On a phone the head figure keeps the width and the backdrop, as Home's phone head; it is never
     shrunk to a stub.
 21. One made-up season on every page: Week 3 is final and Week 4's deadline is next, on the dates and

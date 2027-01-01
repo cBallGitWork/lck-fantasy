@@ -388,6 +388,25 @@ test("AC-919: on a phone Standings and a manager's History and Transfers fit, wi
   expect(faults).toEqual([]);
 }, 60_000);
 
+test("AC-991: Live fits 320 and 390 in each state, no name under a figure and no series' code under the countdown", async () => {
+  for (const state of DEV_STATES.filter((s) => s.page === "live")) {
+    for (const width of PHONES) {
+      const page = await open(state.url, { width, height: 844 });
+      expect(await page.locator(".live__row").count(), `${state.url} at ${width}`).toBe(7);
+      expect(await pageWidth(page), `${state.url} at ${width}`).toBe(width);
+      const over = await page.evaluate(() => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const names = [...document.querySelectorAll(".live__row")].filter((row) => box(row.querySelector(".player-name")!).right > box(row.querySelector(".live__pts")!).left);
+        const count = document.querySelector(".live__count");
+        const sides = count ? [...document.querySelectorAll(".live__next-side")].filter((side) => box(side).left < box(count).right && box(side).right > box(count).left) : [];
+        return [...names, ...sides].map((e) => e.textContent);
+      });
+      expect(over, `${state.url} at ${width}`).toEqual([]);
+      await page.close();
+    }
+  }
+});
+
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];
   for (const viewport of [{ width: 320, height: 640 }, ZOOMED]) {

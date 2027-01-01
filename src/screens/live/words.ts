@@ -7,9 +7,12 @@ export const WORDS = {
   noPoints: HEADS.noPoints,
   live: TAG_WORD.live,
   lastSeries: "Last series",
-  next: HEADS.next,
   yourWeek: "Your week",
+  /** Your players in the series being played. */
+  now: "Playing now",
   rest: "Rest of your week",
+  /** All seven, with nothing on. */
+  yours: "Your players",
   points: "Points",
   more: "More ▾",
   /** A stream that is not live, on its chip. */
@@ -19,13 +22,13 @@ export const WORDS = {
   /** A player's kills, deaths and assists in the live game, for a screen reader. */
   kda: "Kills, deaths, assists",
   downTitle: "Live points down",
-  downNote: "Final points follow",
-  won: "won",
-  lost: "lost",
 } as const;
 
 /** `Game 2`: the game being played. */
 export const gameOf = (game: number) => `Game ${game}`;
+
+/** The other series of the next one's day: `Also today`, or the day it is, `Also Wed 20 Jan`. */
+export const alsoOn = (today: boolean, day: string) => `Also ${today ? "today" : day}`;
 
 /** `17 × 1.5`: the Captain's sum, under his figure. */
 export const captainSum = (before: number, by: number) => `${pointsOf(before)} × ${by}`;

@@ -31,6 +31,33 @@
 .opponents__dot {
   display: none;
 }
+/* Side by side, a size up (approved/live/, What binds 7). */
+.opponents--spread {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s-2);
+  font-size: var(--size-sub);
+  line-height: var(--lh-snug);
+}
+.opponents--spread b {
+  font-weight: var(--w-heavy);
+}
+.opponents--spread .opponents__series {
+  display: flex;
+  align-items: baseline;
+}
+.opponents--spread .opponents__end {
+  align-items: baseline;
+  gap: var(--s-1);
+  padding-left: 0;
+}
+@media (max-width: 600px) {
+  .opponents--spread {
+    gap: 0 var(--s-1);
+    font-size: var(--size-label);
+  }
+}
 /* The next weeks: a column a week, its two series one under the other. */
 .rated-week {
   display: grid;

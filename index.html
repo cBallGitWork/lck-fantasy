@@ -6,6 +6,29 @@
     <title>Flol</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      /* A switch of region loads the site anew: the page you were on stays up till the new one is drawn (src/app/arrival.ts), 3s at most, as HOLD_MS. */
+      @view-transition {
+        navigation: auto;
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+      html:not([data-drawn])::view-transition-old(root) {
+        animation: page-held 3s;
+      }
+      html:not([data-drawn])::view-transition-new(root) {
+        opacity: 0;
+      }
+      @keyframes page-held {
+        from,
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

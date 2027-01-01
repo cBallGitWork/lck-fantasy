@@ -2,6 +2,8 @@
 
 One folder per screen in the site map (`docs/design/site-map.html`), named as it is there, each with the approved picture in `docs/design/approved/<name>/`. Each `index.tsx` is the screen's route (`src/app/router.tsx`).
 
+A new screen, or a new thing on one, starts at [docs/design/ui-guide.md](../../docs/design/ui-guide.md).
+
 So each screen's issue touches only its own folder:
 
 - A screen imports from `src/parts`, `src/rift`, `src/theme`, `src/fixtures`, `src/paths` and `shared/` (and the `convex/` rules a screen shows, such as the guest squad's), never from another screen.

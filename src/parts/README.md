@@ -1,5 +1,7 @@
 # src/parts
 
+Which part shows what, with pictures: [docs/design/ui-guide.md](../../docs/design/ui-guide.md).
+
 **Looks with no part of their own** are classes in `src/theme/base.css`: `display-face` (the wide heavy face), `caps-label` (small capitals), `on-plate`, `on-frame` and `on-band` (a ground with its own inks), `quiet-box` (a quiet key's box). Put the class on the element; never write one out again in a page's CSS (`src/theme/shared-looks.test.ts`).
 
 **Contents:** [frame/](#frame) · [controls/](#controls) · [display/](#display) · [card/](#card) · [text/](#text) · [util/](#util)

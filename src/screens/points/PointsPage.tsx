@@ -158,7 +158,7 @@ export function PointsPage({
         </div>
         <SquadSide className="points__side">
           {shown && <PlayerWeek key={shown.name} player={shown} />}
-          <Leagues overall={data.overall} overallSplit={data.overallSplit} tierGaps={data.tierGaps} leagues={data.leagues} />
+          <Leagues overall={data.overall} overallSplit={data.overallSplit} tierGaps={data.tierGaps} leagues={data.leagues} earlier={data.week.next !== undefined} />
         </SquadSide>
       </div>
     </PageFrame>

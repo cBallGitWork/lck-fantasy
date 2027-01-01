@@ -181,8 +181,6 @@
   align-items: center;
   column-gap: var(--s-2);
   border-bottom: var(--m-rule) solid var(--rule);
-  /* Brought into the window, as back from a card's Buy, it stands clear of a page's foot. */
-  scroll-margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone) + var(--s-4));
 }
 /* A tapped row is framed, as a tapped slot is: a frame means tapped and nothing else. */
 .player-table__row--shown {

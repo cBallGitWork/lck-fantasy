@@ -197,6 +197,10 @@
 .home__count > :last-child small {
   margin-right: 0;
 }
+/* A two-digit hour steps down just enough to stay in its column. */
+.home__count--wide {
+  font-size: calc(var(--size-count) - var(--s-4));
+}
 /* With days in it the countdown steps down, so it stays on its one line. */
 .home__count--long {
   font-size: var(--size-total);

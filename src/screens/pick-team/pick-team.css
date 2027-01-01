@@ -55,6 +55,14 @@
   font-weight: var(--w-semi);
 }
 
+/* Double Captain's sheet: who gets the second C. */
+.pick-team__second {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: var(--s-3) 0;
+  font-weight: var(--w-heavy);
+}
 /* A window narrower than the top bar's one row: 32 each side, and one column, read starters, bench, the card, the
    buffs, then the week's series. */
 @media (max-width: 1240px) {

@@ -66,7 +66,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
 
   test("the seven starters by slot, then the bench's two in order; under the columns' heads, in the player list's order: each its role, team and name, the week's series by day, price, season points, and ×", () => {
     expectInOrder(out, [
-      "Week 4PricePoints",
+      "Week 4Sells forPoints",
       "TopHLE Zeus20/01 v DK · 23/01 v NS₩14.0m44 pts",
       "JungleGEN Canyon",
       "MidT1 Faker",
@@ -680,10 +680,10 @@ describe("the buffs (spec/06; What binds 20 and 21)", () => {
   test("Limitless's sheet: the −6 confirmed before it stays, and the old squad is back next week; with no hit, only the second", () => {
     const both = [REMAKE, LIMITLESS].map((buff) => ({ ...buff, state: { kind: "available" as const } }));
     const asked = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={both} asking={LIMITLESS.name} />);
-    expectInOrder(asked, ["Play Limitless?", "no budget, and no limit from one team. Your old squad is back at the next deadline.", "Week 4 cost−6 pts stays", "Your only Limitless this split. Can't be undone.", "Back", "Play Limitless"]);
+    expectInOrder(asked, ["Play Limitless?", "no budget, and no limit from one team. The squad you had before it is back at the next deadline.", "Week 4 cost−6 pts stays", "Your only Limitless this split. Can't be undone.", "Back", "Play Limitless"]);
     const free = text(<TransfersPage {...TRANSFERS_PICTURE} confirms={[]} buffs={both} asking={LIMITLESS.name} />);
     expect(free).not.toContain("Week 4 cost");
-    expect(free).toContain("Your old squad is back at the next deadline.");
+    expect(free).toContain("The squad you had before it is back at the next deadline.");
   });
 
   test("Limitless on, in the made-up week: over the budget and the cap, Review and confirm is live, the confirms before it have no Undo, and the sheet's Budget is No limit", async () => {

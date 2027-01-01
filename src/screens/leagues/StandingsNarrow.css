@@ -134,6 +134,20 @@
     padding: var(--m-rule-heavy) var(--s-2);
     font-size: var(--size-small);
   }
+  /* Two Captains fill the second line, so your row's tag has a line of its own under them. */
+  .leagues__table--lines.leagues__table tbody tr:has(.leagues__chase):has(.leagues__captain + .leagues__captain) {
+    grid-template-areas: "rank team team week total go" "move flag captain captain captain go" "move chase chase chase chase go";
+    grid-template-rows: auto auto auto;
+    height: auto;
+    padding-top: var(--s-1);
+    padding-bottom: var(--s-2);
+  }
+  .leagues__table--lines.leagues__table--tiered.leagues__table tbody tr:has(.leagues__chase):has(.leagues__captain + .leagues__captain) {
+    grid-template-areas: "rank team team week total go" "move flag captain tier tier go" "move chase chase chase chase go";
+  }
+  .leagues__table--lines tr:has(.leagues__captain + .leagues__captain) .leagues__chase {
+    grid-area: chase;
+  }
   .leagues__table--lines td.leagues__c-captain {
     grid-area: captain;
     align-self: start;

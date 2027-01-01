@@ -23,6 +23,7 @@ has no following, so most of this is Flol's own. Open questions are in
 - Profiles stay public, as in FPL ([spec/12](12-pages.md)); the feed is what needs the yes.
 - A follow request is sent from the manager's profile, which opens from any league table. There
   is no search (Craig, 14 Nov 2026).
+- A manager who follows no one yet sees the requests still waiting on the page, each with Cancel.
 - Tapping Requested cancels the request, back to Follow, with no confirm (Craig, 17 Nov 2026).
 - A manager can follow up to a cap, held as data per competition (drawn as 50). Requests still
   waiting count towards it (Craig, 9 Dec 2026).

@@ -107,7 +107,7 @@ export const buffLine = (buff: Played) => (isLimitless(buff) ? "Unlimited budget
 /** What a buff does, in its box and on the sheet that asks before it plays (spec/06). */
 export const buffSays = (buff: Played) =>
   isLimitless(buff)
-    ? `Pick any players for one week: no budget, and no limit from one team.${buff.back === undefined ? "" : " Your old squad is back at the next deadline."}`
+    ? `Pick any players for one week: no budget, and no limit from one team.${buff.back === undefined ? "" : " The squad you had before it is back at the next deadline."}`
     : "Change as many players as you like this week, at no cost. You keep the new squad.";
 
 /** How many of a buff, and how often, in its box (spec/06). */

@@ -1,7 +1,7 @@
-import { CHEER_WORD, GoLink, ListRow, ordinal, orNone, Panel, weekName } from "../../parts";
+import { CHEER_WORD, ListRow, ordinal, orNone, Panel, weekName } from "../../parts";
 import { leagueGo } from "../../paths";
 import type { LeagueRow, Parked } from "./fixtures";
-import { cheersCount, ROW_ARROW, WORDS } from "./words";
+import { cheersCount, WORDS } from "./words";
 
 /**
  * The week's cheers and jeers (What binds 9; spec/14): the count beside the head, the week at its far end. Each is a
@@ -43,16 +43,8 @@ export function Leagues({ leagues }: { leagues: readonly LeagueRow[] }) {
         <ListRow
           key={league.id}
           className="profile__league-row"
-          name={
-            <>
-              <GoLink className="profile__league" go={leagueGo(league.id)}>
-                {league.name}
-              </GoLink>
-              <span className="profile__league-to" aria-hidden="true">
-                {ROW_ARROW}
-              </span>
-            </>
-          }
+          name={league.name}
+          go={leagueGo(league.id)}
           figure={<span className="num">{orNone(league.rank, ordinal)}</span>}
           move={league.move}
         />

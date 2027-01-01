@@ -45,7 +45,7 @@ export function SquadList({ title, after, week, ahead, holders, fixtures, tapped
     );
   };
   return (
-    <SquadTable title={title} after={after} weeks={[week, ...(ahead?.weeks.map((w) => w.head) ?? [])]} className="transfers__squad">
+    <SquadTable title={title} after={after} weeks={[week, ...(ahead?.weeks.map((w) => w.head) ?? [])]} priceHead={WORDS.sellsFor} className="transfers__squad">
       {LINEUP_ORDER.map((slot) => row(slot))}
       {BENCH_SLOTS.map((slot, i) => row(slot, i + 1))}
     </SquadTable>

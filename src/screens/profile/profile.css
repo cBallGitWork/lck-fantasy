@@ -201,18 +201,8 @@
 .profile__block-name {
   white-space: nowrap;
 }
-/* A league: a row that opens its table, all of it; the arrow that ends it is a phone's. */
 .profile__leagues .profile__league-row {
-  position: relative;
   min-height: var(--m-profile-league);
-}
-.profile__league::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.profile__league-to {
-  display: none;
 }
 
 /* History and Transfers: the Table part's, a player's price in quiet ink. Transfers' table, wider than a narrow
@@ -403,16 +393,5 @@
   }
   .profile__cheer-kind {
     font-size: var(--size-small);
-  }
-  .profile__leagues .profile__league-row {
-    padding-right: var(--s-5);
-  }
-  .profile__league-to {
-    display: grid;
-    align-content: center;
-    position: absolute;
-    inset: 0 0 0 auto;
-    font-weight: var(--w-heavy);
-    pointer-events: none;
   }
 }

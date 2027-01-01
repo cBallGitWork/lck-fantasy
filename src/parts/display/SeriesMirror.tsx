@@ -9,6 +9,9 @@ import { Crest } from "./Crest";
 import "./SeriesMirror.css";
 import { WarningTriangle } from "./WarningTriangle";
 
+/** A team's code longer than this, as `SHFT` or `MKOI`, is a step smaller in a day's narrow column. */
+const SHORT_CODE = 3;
+
 /** One of your starters who plays in a series. */
 export interface MirrorStarter {
   team: string;
@@ -126,11 +129,11 @@ export function SeriesMirror({
                 <Starters starters={home} side="home" />
                 <GoLink go={seriesGo(one.id)} className="series-mirror__go" label={seriesSaid(one.home, one.away, `${one.day} ${one.local}`)}>
                   {big && <span className="series-mirror__record num">{records?.of(one.home)}</span>}
-                  <b className={cx("series-mirror__code series-mirror__code--home", one.lost === "home" && "series-mirror__code--lost")}>{one.home}</b>
+                  <b className={cx("series-mirror__code series-mirror__code--home", one.home.length > SHORT_CODE && "series-mirror__code--long", one.lost === "home" && "series-mirror__code--lost")}>{one.home}</b>
                   <Crest team={one.home} size={crest} />
                   <span className={cx("series-mirror__time", yours && "series-mirror__time--lit")}>{one.result ?? one.local}</span>
                   <Crest team={one.away} size={crest} />
-                  <b className={cx("series-mirror__code", one.lost === "away" && "series-mirror__code--lost")}>{one.away}</b>
+                  <b className={cx("series-mirror__code", one.away.length > SHORT_CODE && "series-mirror__code--long", one.lost === "away" && "series-mirror__code--lost")}>{one.away}</b>
                   {big && <span className="series-mirror__record series-mirror__record--away num">{records?.of(one.away)}</span>}
                 </GoLink>
                 <Starters starters={away} side="away" />

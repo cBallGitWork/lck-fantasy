@@ -62,15 +62,17 @@ export const WORDS = {
   ptsGained: "Pts gained",
   /** A week whose transfers were all free (spec/03). */
   unlimited: TRANSFERS.unlimited,
+  /** A follow request sent: nothing shows until they accept (spec/14). */
+  asked: "Request sent. You follow them once they accept.",
+  /** No transfers to show, and why this week's may be missing (spec/12, Manager profile). */
+  noTransfers: "No transfers yet",
+  transfersHeld: "A week's transfers show after its deadline.",
   /** Follow, or its undo, that didn't go through: a manager who blocked you reads the same, so a block isn't announced. */
   followFailed: "Couldn't do that. Try again.",
 } as const;
 
 /** `Loading Week 3's team`: what a reader hears while her team is on its way. */
 export const weekTeam = (week: number) => `Loading ${weekName(week)}'s team`;
-
-/** The arrow that ends a row that opens, on a phone. */
-export const ROW_ARROW = "›";
 
 /** `1 · Mid`: a bench player's place and role, on a phone's row. */
 export const benchRole = (order: number, role: string) => `${order}${DOT}${role}`;

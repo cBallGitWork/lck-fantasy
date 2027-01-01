@@ -65,6 +65,7 @@ export function ServerProfile({ managerId, asked }: { managerId: string; asked: 
     const answer = await savedOrRefused<FollowRefusal>(() => (next === "requested" ? ask({ ...REGION_SEASON, entry: profile.entry }) : stop({ entry: profile.entry })), refusedLine, WORDS.followFailed);
     sending.current = false;
     if ("refused" in answer) say(answer.refused);
+    else if (next === "requested") say(WORDS.asked);
   };
   const data = dataOf({ profile, follow: state ?? "follow", shown, week, games, figures, cheers, tableOf, regions, zone });
   return (

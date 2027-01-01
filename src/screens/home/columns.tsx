@@ -28,7 +28,7 @@ import {
   type MirrorStarter,
   type SeriesRow,
 } from "../../parts";
-import { PATHS } from "../../paths";
+import { leagueGo, PATHS } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { Doubt, FactKind, FeedItem, HomeIdleData, HomeLeague, HomeShared, HomeWeek, ManagersWeek, Named } from "./types";
 import { Who } from "./who";
@@ -153,7 +153,7 @@ export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
     <Panel band title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="home__block home__leagues">
       {leagues.map((l) => (
-        <ListRow key={l.id} name={l.name} figure={<span className="num">{l.rank === null ? NONE : ordinal(l.rank)}</span>} move={l.move} />
+        <ListRow key={l.id} name={l.name} go={leagueGo(l.id)} figure={<span className="num">{l.rank === null ? NONE : ordinal(l.rank)}</span>} move={l.move} />
       ))}
     </Panel>
   );

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, OutlinedKey, PageFrame, SectionHead, Strip, useOnline, usePhone, weekName } from "../../parts";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
 import { Week } from "./feedRows";
-import type { ListKind } from "./Lists";
+import { Waiting, type ListKind } from "./Lists";
 import { Who } from "./Who";
 import { cheersCount, named, ofCap, WORDS } from "./words";
 import "./following.css";
@@ -13,6 +13,8 @@ interface FollowingActions {
   onCheer: (managerId: string) => void;
   onAccept: (managerId: string) => void;
   onDecline: (managerId: string) => void;
+  /** Cancel on a request you sent that is still waiting. */
+  onCancel: (managerId: string) => void;
   /** A head's count opens its list; the route wires it. */
   onList?: (kind: ListKind) => void;
 }
@@ -38,7 +40,9 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
           <Received cheers={data.cheers} more={data.moreCheers} week={data.week} />
         </aside>
         <div className="following__feed">
-          {data.following.length === 0 ? <Empty title={WORDS.followNoOne} /> : data.feed.map((week) => <Week key={week.week} week={week} data={data} onCheer={act.onCheer} />)}
+          {data.following.length > 0 && data.feed.map((week) => <Week key={week.week} week={week} data={data} onCheer={act.onCheer} />)}
+          {data.following.length === 0 && data.waiting.length === 0 && <Empty title={WORDS.followNoOne} />}
+          {data.following.length === 0 && <Waiting waiting={data.waiting} onCancel={act.onCancel} />}
         </div>
       </div>
     </PageFrame>

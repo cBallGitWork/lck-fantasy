@@ -16,7 +16,7 @@ test("the page opens on this week; with the next three open, both the squad and 
   expect(open).toContain("squad-table--ahead");
   expect(open).toContain("player-table--ahead");
   const out = plain(open);
-  expectInOrder(out, ["Week 4Week 5Week 6PricePoints", "T1 Faker", "KT3GEN5", "Players", "FixturesNext 3 weeks", "PlayerWeek 4Week 5Week 6PricePointsOwned"]);
+  expectInOrder(out, ["Week 4Week 5Week 6Sells forPoints", "T1 Faker", "KT3GEN5", "Players", "FixturesNext 3 weeks", "PlayerWeek 4Week 5Week 6PricePointsOwned"]);
   expect(hovers(open).filter(([, line]) => line === "Difficulty: 1 easy, 5 hard").map(([week]) => week)).toEqual(["Week 4", "Week 5", "Week 6", "Week 4", "Week 5", "Week 6"]);
 });
 

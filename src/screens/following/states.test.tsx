@@ -9,7 +9,7 @@ import { FollowingPage } from ".";
 import { BlockSheet } from "./BlockSheet";
 import { FollowingView } from "./FollowingView";
 
-const view = (data = FOLLOWING) => <FollowingView data={data} account={SIGNED_IN} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
+const view = (data = FOLLOWING) => <FollowingView data={data} account={SIGNED_IN} onCheer={noop} onAccept={noop} onDecline={noop} onCancel={noop} onList={noop} />;
 
 describe("Block asks first", () => {
   const minji = FOLLOWING.followers.find((m) => m.id === "minji")!;
@@ -42,6 +42,12 @@ describe("an empty part says so in one line", () => {
   test("no cheers or jeers this gameweek: No cheers or jeers this week", () => {
     expectInOrder(out, ["Cheers and jeers0", "Week 3", "No cheers or jeers this week"]);
     expect(text(view())).not.toContain("No cheers or jeers this week");
+  });
+
+  test("following no one yet, a request you sent shows on the page with Cancel, and never You follow no one", () => {
+    const waiting = { ...FOLLOWING, following: [], feed: [], waiting: [{ id: "ella", team: "Ella's Elders", country: "GB" }] } as unknown as typeof FOLLOWING;
+    expectInOrder(text(view(waiting)), ["Requested", "Ella's Elders", "Cancel"]);
+    expect(text(view(waiting))).not.toContain("You follow no one");
   });
 
   test("following no one: the feed reads You follow no one", () => {

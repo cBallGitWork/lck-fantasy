@@ -1,4 +1,4 @@
-import { Cake, type Column, cx, DOT, GoLink, money, NONE, signed, Table, TeamCode, Time, usePhone, weekOfSeason } from "../../parts";
+import { Cake, type Column, cx, DOT, Empty, GoLink, money, NONE, signed, Table, TeamCode, Time, usePhone, weekOfSeason } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { Transfer, TransferWeek } from "./fixtures";
@@ -14,6 +14,7 @@ type SwapRow = { week: TransferWeek; swap: Transfer };
 export function ProfileTransfers({ weeks }: { weeks: TransferWeek[] }) {
   const phone = usePhone();
   const rows = weeks.flatMap((week) => week.transfers.map((swap): SwapRow => ({ week, swap })));
+  if (rows.length === 0) return <Empty title={WORDS.noTransfers} line={WORDS.transfersHeld} />;
   return (
     <section className={cx("profile__transfers", phone && "table__words-narrow")}>
       <Table
@@ -87,5 +88,5 @@ const PHONE_COLUMNS: Column<SwapRow>[] = [
       </>
     ),
   },
-  { ...GAINED, head: WORDS.pts, width: undefined },
+  { ...GAINED, width: undefined },
 ];

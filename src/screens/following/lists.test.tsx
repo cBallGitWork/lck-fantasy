@@ -7,7 +7,7 @@ import { FOLLOWING } from "./fixtures";
 import { FollowingPage } from ".";
 import { FollowingView } from "./FollowingView";
 
-const view = (data = FOLLOWING) => <FollowingView data={data} account={SIGNED_IN} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
+const view = (data = FOLLOWING) => <FollowingView data={data} account={SIGNED_IN} onCheer={noop} onAccept={noop} onDecline={noop} onCancel={noop} onList={noop} />;
 
 /** The page's text from `from` on: past the feed, where an opened list sits. */
 const after = (out: string, from: string) => out.slice(out.indexOf(from));

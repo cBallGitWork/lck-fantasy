@@ -22,6 +22,8 @@ export const WORDS = {
   noPoints: HEADS.noPoints,
   yourWeek: "Your week",
   leagues: "Leagues",
+  /** Its head on an earlier week: the ranks are today's. */
+  leaguesNow: "Leagues now",
   allLeagues: HEADS.allLeagues,
   fullCard: "Full card",
   /** The heads over a series' games; a coach's has no K D A. */

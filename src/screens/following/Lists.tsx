@@ -25,6 +25,23 @@ function Person({ manager, children }: { manager: Manager; children: React.React
   );
 }
 
+/** The requests you sent that are still waiting, each with Cancel (spec/14); nothing with none. */
+export function Waiting({ waiting, onCancel }: { waiting: Manager[]; onCancel: (managerId: string) => void }) {
+  if (waiting.length === 0) return null;
+  return (
+    <section aria-label={WORDS.requested}>
+      <h3 className="following__list-part">{WORDS.requested}</h3>
+      {waiting.map((m) => (
+        <Person key={m.id} manager={m}>
+          <OutlinedKey small sends className="following__list-key" label={named(WORDS.cancel, m.team)} onClick={() => onCancel(m.id)}>
+            {WORDS.cancel}
+          </OutlinedKey>
+        </Person>
+      ))}
+    </section>
+  );
+}
+
 /**
  * An opened list (approved/following/, Not drawn; its facts are following.html's): Unfollow on a manager you follow;
  * Remove and Block on a follower, Block last and apart. Following says how many you may follow. Under those you follow,
@@ -38,7 +55,7 @@ export function ListSheet({ kind, data, onUnfollow, onCancel, onRemove, onBlock,
         <p className="following__list-count num">
           <b>{data.following.length}</b> {ofCap(data.followCap)}
         </p>
-        {data.following.length === 0 && <Empty title={WORDS.followNoOne} />}
+        {data.following.length === 0 && data.waiting.length === 0 && <Empty title={WORDS.followNoOne} />}
         {data.following.map((m) => (
           <Person key={m.id} manager={m}>
             <OutlinedKey small sends className="following__list-key" label={named(WORDS.unfollow, m.team)} onClick={() => onUnfollow(m.id)}>
@@ -46,18 +63,7 @@ export function ListSheet({ kind, data, onUnfollow, onCancel, onRemove, onBlock,
             </OutlinedKey>
           </Person>
         ))}
-        {data.waiting.length > 0 && (
-          <section aria-label={WORDS.requested}>
-            <h3 className="following__list-part">{WORDS.requested}</h3>
-            {data.waiting.map((m) => (
-              <Person key={m.id} manager={m}>
-                <OutlinedKey small sends className="following__list-key" label={named(WORDS.cancel, m.team)} onClick={() => onCancel(m.id)}>
-                  {WORDS.cancel}
-                </OutlinedKey>
-              </Person>
-            ))}
-          </section>
-        )}
+        <Waiting waiting={data.waiting} onCancel={onCancel} />
       </Modal>
     );
   }

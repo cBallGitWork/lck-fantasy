@@ -268,11 +268,8 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
   });
 
   test("a row brought into view, as back from a card's Buy on a phone, stands clear of the pinned Save team bar, as the squad's rows do (#1286)", () => {
-    const table = cssFile(import.meta.dirname, "../../rift/PlayerTable.css");
-    const squadRow = cssRule(cssFile(import.meta.dirname, "../../rift/SquadTable.css"), ".squad-table__row");
-    const margin = /scroll-margin-bottom: calc\(var\(--m-save-bar\) \+ var\(--m-target-phone\) \+ var\(--s-4\)\);/;
-    expect(squadRow).toMatch(margin);
-    expect(cssRule(table, ".player-table__row")).toMatch(margin);
+    const bar = cssFile(import.meta.dirname, "../../parts/frame/SaveBar.css");
+    expect(cssRule(bar, "html:has(.save-bar)")).toMatch(/scroll-padding-bottom: calc\(var\(--m-save-bar\) \+ var\(--m-target-phone\) \+ var\(--s-4\)\);/);
   });
 
   test("no row is greyed, a full team's players included (What binds 11)", () => {

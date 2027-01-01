@@ -234,6 +234,9 @@
     height: var(--m-week-tile-points-phone);
     font-size: var(--size-sub);
   }
+  .week-rift__points--long {
+    font-size: var(--size-label);
+  }
   .week-rift__named {
     display: flex;
   }

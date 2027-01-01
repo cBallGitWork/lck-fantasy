@@ -2,10 +2,10 @@ import { outcome, score, wonBy, type Score } from "../text/figures";
 import { cx } from "../util/cx";
 import "./ResultSquare.css";
 
-/** A win or a loss on the player card, the coach card, Points' small card and Standings (plate.md, Colour): its `W` on green
- *  or its `L` on red. `small` is a team's last five, side by side. */
-export const ResultSquare = ({ won, small = false }: { won: boolean; small?: boolean }) => (
-  <span className={cx("result-square", won && "result-square--won", small && "result-square--small")}>{outcome(won)}</span>
+/** A win or a loss on the player card, the coach card, Points' small card, Compare and Standings (plate.md, Colour): its `W` on green
+ *  or its `L` on red. `small` is a team's last five, side by side; `phoneSmall` that size on a phone, where a series' cell is narrow. */
+export const ResultSquare = ({ won, small = false, phoneSmall = false }: { won: boolean; small?: boolean; phoneSmall?: boolean }) => (
+  <span className={cx("result-square", won && "result-square--won", small && "result-square--small", phoneSmall && "result-square--phone-small")}>{outcome(won)}</span>
 );
 
 interface SeriesProps {
@@ -15,12 +15,12 @@ interface SeriesProps {
 }
 
 /** A finished series' square, before its score or his points; none while it is live or level. */
-export function SeriesSquare({ s, live = false }: SeriesProps) {
+export function SeriesSquare({ s, live = false, phoneSmall }: SeriesProps & { phoneSmall?: boolean }) {
   const won = live ? undefined : wonBy(s);
   if (won === undefined) return null;
   return (
     <>
-      <ResultSquare won={won} />{" "}
+      <ResultSquare won={won} phoneSmall={phoneSmall} />{" "}
     </>
   );
 }

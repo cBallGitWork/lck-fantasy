@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Backdrop, Cake, Crest, cx, Modal, money, orNone, OutlinedKey, placeOf, PlayerName, pointsOf, pointsOrNone, PriceMove, ShirtTile, TeamBar, VERSUS } from "../../parts";
+import { Backdrop, Cake, Crest, cx, Modal, money, orNone, OutlinedKey, placeOf, PlayerName, pointsOf, pointsOrNone, PriceMove, ShirtTile, TeamBar, TeamLine, VERSUS } from "../../parts";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import { Figure } from "./Figure";
 import type { ComparePlayer } from "./fixtures";
@@ -75,9 +75,10 @@ function Seasons({ left, right }: { left: ComparePlayer; right: ComparePlayer })
 
 /**
  * The head (docs/design/approved/compare/, What binds 2 and 3): the two players facing each other across their Seasons,
- * Change under the second's price. Until he is picked, the first alone and the `v`.
+ * Change under the second's price; their two colours close it. Until he is picked, the first alone, the `v`, and in his
+ * place `children`, the search.
  */
-export function CompareHead({ left, right, onChange, backOnChange }: { left: ComparePlayer; right: ComparePlayer | null; onChange?: () => void; backOnChange?: boolean }) {
+export function CompareHead({ left, right, onChange, backOnChange, children }: { left: ComparePlayer; right: ComparePlayer | null; onChange?: () => void; backOnChange?: boolean; children?: ReactNode }) {
   const head = useNamesFit(right ? versus(left, right) : teamAndName(left));
   return (
     <header ref={head} className={cx("compare__head", !right && "compare__head--one")}>
@@ -92,6 +93,8 @@ export function CompareHead({ left, right, onChange, backOnChange }: { left: Com
           )}
         </Side>
       )}
+      {children}
+      <TeamLine home={left.team} away={right?.team} className="compare__line" />
     </header>
   );
 }
@@ -111,7 +114,7 @@ function PinnedNames({ left, right }: { left: ComparePlayer; right: ComparePlaye
   );
 }
 
-/** Compare, as a sheet over the card it opened from, the whole screen on a phone: the head, then the board or the search. Close goes back to the card. */
+/** Compare, as a sheet over the card it opened from, the whole screen on a phone: what it holds is the head, then the board or the search. Close goes back to the card. */
 export function CompareSheet({
   left,
   right,
@@ -138,7 +141,7 @@ export function CompareSheet({
       onClose={onClose}
     >
       <div className="compare">
-        <CompareHead left={left} right={right} onChange={onChange} backOnChange={backOnChange} />
+        {right && <CompareHead left={left} right={right} onChange={onChange} backOnChange={backOnChange} />}
         {children}
       </div>
     </Modal>

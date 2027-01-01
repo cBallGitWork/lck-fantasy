@@ -490,8 +490,8 @@ F1 Fantasy, Sleeper and gol.gg).
   next series, and no form (Craig, 27 Dec 2026).
   - A sheet over the card. The second player comes from a search, his role listed first. Any role
     with any role; a coach only with a coach (Craig, 16 Nov 2026).
-  - The better number in each row stands in full ink, the lower in quiet ink (the picture, 24 Dec
-    2026); there is no overall verdict. The next 3 series show, as on the player card.
+  - The better number in each row stands in full ink, a scoring line's on a lit block, the lower in quiet
+    ink (the picture, 1 Jan 2027); there is no overall verdict. The next 3 series show, as on the player card.
   - Rows: Season with its rank, Owned, the last 3 and next 3 series, then each scoring
     line's total, per game and points. Price and its last move sit in each player's head, not in
     a row (the picture, 24 Dec 2026). Only Season and line points are marked. No buttons but
@@ -499,7 +499,8 @@ F1 Fantasy, Sleeper and gol.gg).
     a series where the two meet (Craig, 16 Nov 2026). No transfers row: "get rid of the fluff
     lines".
   - The search lists every player of his role first, with no cap; typing narrows it, and Other
-    roles › opens the rest. A bare /compare, with no player, goes to Stats (Craig, 17 Nov 2026).
+    roles › opens the rest. Each row shows his next two series, price and points (the picture, 1 Jan
+    2027). A bare /compare, with no player, goes to Stats (Craig, 17 Nov 2026).
   - The picture is `docs/design/approved/compare/`.
 
 ## Settings

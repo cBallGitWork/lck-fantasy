@@ -4,7 +4,7 @@ import { isRedirect } from "@tanstack/react-router";
 import { expectInOrder, html, htmlAt, htmlOn, noop, plain, routerAt, text } from "../../testing/render";
 import { given } from "../../testing/steps";
 import { BARE_COMPARE, COMPARE_WITH_SEARCH, compareGo, PATHS, pathTo } from "../../paths";
-import { sum } from "../../parts";
+import { sum, teamColour } from "../../parts";
 import { better, searchGroups } from "./rules";
 import { CHOVY, COMPARE_PLAYERS, FAKER, KKOMA, RYU, SEARCH_ROWS, type ComparePlayer } from "./fixtures";
 import { CompareHead, CompareSheet } from "./Head";
@@ -15,7 +15,7 @@ import { ComparePage, secondFromSearch, toStatsWithNoPlayer } from ".";
 /** Each figure in quiet ink, the lower of its pair, in order. */
 const quieted = (out: string) => [...out.matchAll(/<span class="num compare__lower[^"]*">([^<]*)/g)].map((m) => m[1]);
 /** Each figure a screen reader is told is the higher, in order. */
-const saidHigher = (out: string) => [...out.matchAll(/<span class="num">([^<]*)<span class="unseen">, the higher</g)].map((m) => m[1]);
+const saidHigher = (out: string) => [...out.matchAll(/<span class="num(?: compare__higher)?">([^<]*)<span class="unseen">, the higher</g)].map((m) => m[1]);
 /** The sheet's pinned top row, on a phone. */
 const pinnedRow = (out: string) => out.slice(out.indexOf('class="modal__top"'), out.indexOf('class="compare"'));
 /** What stands in the sheet under that row. */
@@ -58,9 +58,9 @@ describe("Faker v Chovy", () => {
     expect(out).not.toMatch(/\bForm\b/);
     expectInOrder(out, [
       "46%", "Owned", "41%",
-      "W2 · Fri", "11", "BFX", "W3 · Wed", "12", "HLE", "W3 · Sat", "5", "DK", "Last 3",
-      "W2 · Sat", "9", "KRX", "W3 · Wed", "14", "KT", "W3 · Sat", "8", "HLE",
-      "W4 · Wed", "KT", "W4 · Sat", "GEN", "W5 · Thu", "BRO", "Next 3", "W4 · Thu", "BRO", "W4 · Sat", "T1", "W5 · Wed", "DNS",
+      "W2 08/01", "W", "11", "BFX", "W3 13/01", "W", "12", "HLE", "W3 16/01", "5", "DK", "Last 3",
+      "W2 09/01", "W", "9", "KRX", "W3 13/01", "W", "14", "KT", "W3 16/01", "W", "8", "HLE",
+      "W4 20/01", "KT", "W4 23/01", "GEN", "W5 28/01", "BRO", "Next 3", "W4 21/01", "BRO", "W4 23/01", "T1", "W5 27/01", "DNS",
       "Total",
     ]);
     expect(out).not.toContain("Price");
@@ -70,17 +70,22 @@ describe("Faker v Chovy", () => {
     expect([...markup.matchAll(/class="compare__series compare__series--(\w+)"/g)].map((m) => m[1])).toEqual(["first", "later", "later", "first", "later", "later"]);
   });
 
-  test("each team's colour is a band over the lines, and on a phone a bar over his Last 3", () => {
-    const colours = (pattern: RegExp) => [...markup.matchAll(pattern)].map((m) => m[1]);
-    const band = colours(/<i style="background:([^"]+)"/g);
-    expect(band).toHaveLength(2);
-    expect(new Set(band).size).toBe(2);
-    expect(colours(/class="compare__flag" style="background:([^"]+)"/g)).toEqual(band);
+  test("each played series says who won it, green or red, and one being played says nothing yet", () => {
+    const last3 = (results: string) => [...results.matchAll(/class="(result-square[^"]*)">(\w)</g)].map((m) => [m[2], m[1]!.includes("--won")]);
+    expect(last3(markup)).toEqual(Array(5).fill(["W", true]));
+    const beaten: ComparePlayer = { ...FAKER, last3: FAKER.last3.map((s) => ({ ...s, score: [1, 2], live: false })) };
+    expect(last3(html(<HeadToHead left={beaten} right={{ ...CHOVY, last3: [] }} />))).toEqual(Array(3).fill(["L", false]));
+  });
+
+  test("the two teams' colours, half each, close the head", () => {
+    const line = /class="team-line[^>]*><i style="background:([^"]+)"><\/i><i style="background:([^"]+)"/.exec(markup)!;
+    expect(line[1]).toBe(teamColour("T1"));
+    expect(line[2]).toBe(teamColour("GEN"));
   });
 
   test("holds each line's total, per game and points, mirrored, in the picture's order", () => {
     expectInOrder(out, [
-      "Total", "Per game", "Pts", "Pts", "Per game", "Total",
+      "Total", "Per game", "Pts", "Scoring", "Pts", "Per game", "Total",
       "64", "4.9", "+19", "Kills", "+24", "4.7", "70",
       "86", "6.6", "+16", "Assists", "+12", "4.9", "74",
       "26", "2.0", "−4", "Deaths", "−2", "0.6", "9",
@@ -97,6 +102,10 @@ describe("Faker v Chovy", () => {
     expect(quieted(markup)).toEqual(["55", "+19", "+12", "−4", "+9", "+5", "0"]);
     expect(saidHigher(markup)).toEqual(["61", "+24", "+16", "−2", "+11", "+8", "+2"]);
     expect(markup).toContain('class="rise compare__move"');
+  });
+
+  test("only a line's higher points stand on the lit block, never a Season", () => {
+    expect([...markup.matchAll(/class="num compare__higher">([^<]*)/g)].map((m) => m[1])).toEqual(["+24", "+16", "−2", "+11", "+8", "+2"]);
   });
 
   test("a level Season has no mark", () => {
@@ -118,8 +127,8 @@ describe("the second player not picked yet", () => {
   const out = plain(`<${sheet(page)}`);
 
   test("shows Faker alone, then the search with mids first", () => {
-    expectInOrder(out, ["T1", "Mid", "Faker", "v", "Mids", "GEN", "Chovy", "₩17.5m", "61", "HLE", "Zeka", "₩15.0m", "41"]);
-    expectInOrder(out, ["DNS", "BuLLDoG", "₩11.0m", "36", "DK", "ShowMaker", "₩13.0m", "33", "All mids · Other roles ›"]);
+    expectInOrder(out, ["T1", "Mid", "Faker", "v", "Mids", "Other roles ›", "GEN", "Chovy", "21/01", "BRO", "23/01", "T1", "₩17.5m", "61", "HLE", "Zeka", "₩15.0m", "41"]);
+    expectInOrder(out, ["DNS", "BuLLDoG", "₩11.0m", "36", "DK", "ShowMaker", "₩13.0m", "33"]);
     expect(page).toContain('aria-label="Compare T1 Faker"');
     expect(plain(page)).not.toMatch(/Change|Season/);
     expect(html(<ComparePage right={null} onClose={noop} />)).toContain('placeholder="Find a player"');
@@ -139,8 +148,9 @@ describe("the second player not picked yet", () => {
 
   test("a row is a key only where Compare has his lines", () => {
     const markup = html(<ComparePage right={null} onClose={noop} />);
-    expect(markup.match(/role="button"/g)).toHaveLength(1);
-    expect(markup).toMatch(/role="button"[^>]*><td class="compare__result-name"><span class="player-name[^>]*><i class="team-bar[^>]*><\/i><span class="player-name__team">GEN<\/span> <span class="player-name__name[^>]*>Chovy/);
+    const keys = [...markup.matchAll(/<button[^>]*class="compare__result [^>]*>.*?<\/button>/g)].map((m) => plain(m[0]));
+    expect(keys).toHaveLength(1);
+    expectInOrder(keys[0]!, ["GEN", "Chovy", "61"]);
   });
 });
 

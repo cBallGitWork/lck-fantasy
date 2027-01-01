@@ -4,7 +4,7 @@ import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
 import { NO_SIGN_IN, NONE } from "../../parts";
-import { firstWeekWithoutLinePoints, SCHEDULE, STATS, stored } from "../../server/card.fixture";
+import { firstWeekWithoutLinePoints, reads, SCHEDULE, STATS, stored } from "../../server/card.fixture";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { searchRowsOf } from "./server";
 import { WORDS } from "./words";
@@ -64,7 +64,7 @@ describe("the page off the server", () => {
   test("with no second named, or one he can't face, the search lists the season's own players", async () => {
     for (const address of ["/compare/faker", "/compare/faker?with=t1", "/compare/faker?with=faker", "/compare/faker?with=nobody"]) {
       const out = await sheetAt(address);
-      expectInOrder(out, ["Faker", "v", "Mids", "GEN", "Chovy", "20", "KT", "Bdd", NONE, "Other roles ›"]);
+      expectInOrder(out, ["Faker", "v", "Mids", "Other roles ›", "GEN", "Chovy", "20", "KT", "Bdd", NONE]);
       expect(out).not.toContain("Zeka");
     }
   });
@@ -82,5 +82,15 @@ describe("the page off the server", () => {
 });
 
 test("the search holds everyone the season prices, by the one id every page uses", () => {
-  expect(searchRowsOf(WITH_RYU).map(({ id, role, points }) => [id, role, points])).toEqual([["faker", "mid", 21], ["chovy", "mid", 20], ["bdd", "mid", null], ["zeus", "top", 5], ["t1", "coach", 8], ["gen", "coach", null]]);
+  expect(searchRowsOf(reads({ stats: WITH_RYU })).map(({ id, role, points }) => [id, role, points])).toEqual([["faker", "mid", 21], ["chovy", "mid", 20], ["bdd", "mid", null], ["zeus", "top", 5], ["t1", "coach", 8], ["gen", "coach", null]]);
+});
+
+test("each row of the search has his own team's next series, one being played left out; one who has left has none", () => {
+  const gone = { ...STATS.picks[0]!, id: "Gone", name: "Gone", left: true as const };
+  const rows = searchRowsOf(reads({ stats: { ...WITH_RYU, picks: [...WITH_RYU.picks, gone] } }));
+  const next = (id: string) => rows.find((row) => row.id === id)!.next.map(({ day, opponent }) => [day, opponent]);
+  expect(next("faker")).toEqual([["Wed 3 Feb", "HLE"]]);
+  expect(next("zeus")).toEqual(next("faker"));
+  expect(next("chovy")).toEqual([]);
+  expect(next("gone")).toEqual([]);
 });

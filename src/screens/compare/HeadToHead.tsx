@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Crest, cx, orNone, pct, perGame, pointsOf, signed, teamColour, VERSUS } from "../../parts";
+import { Crest, cx, dayInRow, orNone, pct, perGame, pointsOf, SeriesSquare, signed, VERSUS } from "../../parts";
 import { Figure } from "./Figure";
-import type { ComparePlayer, NextSeries } from "./fixtures";
-import { seriesWhen, WORDS } from "./words";
+import type { ComparePlayer, NextSeries, PastSeries } from "./fixtures";
+import { weekShort, WORDS } from "./words";
 import "./compare.css";
 
 /** A row of one figure a side, its name on the spine between them. */
@@ -22,15 +22,21 @@ function Row({ label, left, right }: { label: string; left: ReactNode; right: Re
   );
 }
 
-/** Three series, oldest first: week and day, his points where it has been played, then `v` with the other side's crest and code. */
-function Trio({ series, next, colour }: { series: readonly (NextSeries & { points?: number })[]; next?: boolean; colour?: string }) {
+/** Three series, oldest first: week and date, where it has been played his side's win or loss and his points, then `v` with the other side's crest and code. */
+function Trio({ series, next }: { series: readonly (NextSeries & Partial<PastSeries>)[]; next?: boolean }) {
   return (
     <span role="cell" className="compare__trio">
-      {colour && <i className="compare__flag" style={{ background: colour }} />}
       {series.map((s, i) => (
         <span key={s.week + s.day + s.opponent} className={cx("compare__series", next && (i === 0 ? "compare__series--first" : "compare__series--later"))}>
-          <span className="compare__when">{seriesWhen(s.week, s.day)}</span>{" "}
-          {s.points !== undefined && <b className="compare__series-points num">{pointsOf(s.points)}</b>}{" "}
+          <span className="compare__when">
+            <span>{weekShort(s.week)}</span> <span>{dayInRow(s.day)}</span>
+          </span>{" "}
+          {s.points !== undefined && (
+            <b className="compare__series-points num">
+              {s.score && <SeriesSquare s={s.score} live={s.live} phoneSmall />}
+              {pointsOf(s.points)}
+            </b>
+          )}{" "}
           <span className="compare__versus">
             {VERSUS}{" "}
             <span className="compare__crest">
@@ -59,27 +65,22 @@ function SeriesRow({ label, children }: { label: string; children: [ReactNode, R
 
 /**
  * The board (docs/design/approved/compare/, What binds 4 to 8) of two players, or two coaches, about a centre spine:
- * Owned, Last 3 and Next 3, a band of the two teams' colours, then each scoring line's total, per game and points,
- * mirrored so the points sit by the line's name. Only line points are marked; there is no overall verdict.
+ * Owned, Last 3 and Next 3, the Scoring band, then each scoring line's total, per game and points, mirrored so the points sit by the
+ * line's name. Only line points are marked; there is no overall verdict.
  */
 export function HeadToHead({ left, right }: { left: ComparePlayer; right: ComparePlayer }) {
-  const colours = [teamColour(left.team), teamColour(right.team)] as const;
   return (
     <div className="compare__board">
       <div role="table" aria-label={WORDS.now}>
         <Row label={WORDS.owned} left={orNone(left.ownedPct, pct)} right={orNone(right.ownedPct, pct)} />
         <SeriesRow label={WORDS.last3}>
-          <Trio series={left.last3} colour={colours[0]} />
-          <Trio series={right.last3} colour={colours[1]} />
+          <Trio series={left.last3} />
+          <Trio series={right.last3} />
         </SeriesRow>
         <SeriesRow label={WORDS.next3}>
           <Trio next series={left.next3} />
           <Trio next series={right.next3} />
         </SeriesRow>
-      </div>
-      <div className="compare__band" aria-hidden="true">
-        <i style={{ background: colours[0] }} />
-        <i style={{ background: colours[1] }} />
       </div>
       <div role="table" aria-label={WORDS.season}>
         <div role="row" className="compare__row compare__row--head">
@@ -88,7 +89,9 @@ export function HeadToHead({ left, right }: { left: ComparePlayer; right: Compar
           <span role="columnheader" className="compare__pts-head">
             {WORDS.pts}
           </span>
-          <span role="columnheader" className="compare__label" />
+          <span role="columnheader" className="compare__label">
+            {WORDS.scoring}
+          </span>
           <span role="columnheader" className="compare__pts-head">
             {WORDS.pts}
           </span>

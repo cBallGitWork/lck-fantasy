@@ -1,6 +1,6 @@
 // Compare's words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, faceOff, HEADS, weekNo } from "../../parts";
+import { faceOff, HEADS, weekNo } from "../../parts";
 import { rankedAmong, ROLE_PLURAL, SQUAD_WORDS, type PersonRole } from "../../rift";
 
 /** A role named as a group of players: the search's heads and the season rank (`2nd of 10 mids`). */
@@ -18,17 +18,20 @@ export const WORDS = {
   total: HEADS.total,
   perGame: HEADS.perGame,
   pts: HEADS.pts,
+  price: HEADS.price,
+  next: HEADS.next,
+  /** On the band over the scoring lines. */
+  scoring: "Scoring",
+  /** On the band over his role in the search: opens the rest. */
+  otherRoles: "Other roles ›",
   /** The first rows' name, for a reader: owned and the series. */
   now: "Owned and series",
   /** After the higher figure of a pair, for a reader: `61, the higher`. */
   higher: ", the higher",
 } as const;
 
-/** `All mids · Other roles ›`: under the second player's role in the search, opens the rest. */
-export const moreRoles = (role: PersonRole) => `All ${ROLE_PLURAL[role].toLowerCase()}${DOT}Other roles ›`;
-
-/** `W4 · Wed`: a series' week and day, over its cell in Last 3 and Next 3. */
-export const seriesWhen = (week: number, day: string) => `W${weekNo(week)}${DOT}${day}`;
+/** `W4`, before a series' date over its cell in Last 3 and Next 3: `W4 20/01`. */
+export const weekShort = (week: number) => `W${weekNo(week)}`;
 
 /** `Find a player`, `Find a coach`: the search's hint and its name for a reader. */
 export const findA = (role: PersonRole) => (role === "coach" ? "Find a coach" : "Find a player");

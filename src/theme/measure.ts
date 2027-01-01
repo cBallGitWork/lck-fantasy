@@ -414,7 +414,6 @@ export const measure = {
   seriesHeadBackdropW: 704,
   seriesHeadBackdropH: 210,
   seriesHeadBackdropPhone: 124,
-  seriesHeadRule: 5,
   /** Series: the games' row, a cell of it on a phone (and with two lines a game), the winner's crest there; You's box;
    *  a name's chip. */
   seriesGames: 64,
@@ -564,26 +563,27 @@ export const measure = {
   profileCheer: 87,
   profileCheerKind: 62,
   profileLeague: 58,
-  /** Live (approved/live/): the panel's column beside the stream; the head's total with Average and Highest, and on
-   *  a phone; the scorebug and its crests, and on a phone; a crest on the video, and on a phone; a row of a player in
-   *  the live series, in a window narrower than the top bar's one row, and on a phone; a row of the rest of your
-   *  week, and on a phone; the shirt tile of a live row and its shirt. */
+  /** Live (approved/live/): the panel's column beside the stream; the head's total with Average and Highest and, in
+   *  three figures, its size, and both on a phone; the score's block and its crests, and on a phone; a finished game's
+   *  winner; a crest on the video, and on a phone; the next series' crest, the countdown between the two and its box,
+   *  and on a phone; a player's row and, under it, the strip of the game he is playing. */
   liveSide: 420,
   liveStatus: 136,
-  liveStatusPhone: 104,
-  liveBug: 44,
-  liveBugPhone: 32,
-  liveCrest: 40,
-  liveCrestPhone: 28,
+  liveStatusPhone: 76,
+  liveTotalWide: 80,
+  liveTotalPhone: 42,
+  liveCrest: 64,
+  liveCrestPhone: 44,
+  liveWinner: 24,
   liveScreenCrest: 92,
   liveScreenCrestPhone: 52,
-  liveRow: 88,
-  liveRowNarrow: 72,
-  liveRowPhone: 62,
-  liveRest: 71,
-  liveRestPhone: 58,
-  liveTile: 64,
-  liveShirt: 58,
+  liveNextCrest: 120,
+  liveNextCrestPhone: 72,
+  liveCountW: 400,
+  liveCountH: 170,
+  liveCountPhone: 90,
+  liveRow: 60,
+  liveStrip: 28,
   /** Following (approved/following/): the column beside the feed; a feed row's lead (the series, or the transfers) and
    *  its key, and the key on a phone; a deadline row's swaps, a swap's row, the player out's column and the gain's chip;
    *  a received cheer's kind, and on a phone. */
@@ -616,6 +616,11 @@ export const measure = {
   scheduleCrestPhone: 30,
   scheduleTime: 112,
   scheduleTimePhone: 72,
+  /** A series row with its day at its left and no strip over it (Live's), and on a phone. */
+  datedRow: 56,
+  datedRowPhone: 72,
+  /** The line of two teams' colours under a series' head (Series, Live). */
+  teamLine: 5,
   /** Standings' table at its narrowest: its figures' columns and room for a team's crest and four-letter code. */
   scheduleStandings: 752,
   /** Compare (approved/compare/): its sheet; a side's tile and the shirt on it, and both on a phone; his team's crest,

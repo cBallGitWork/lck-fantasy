@@ -10,7 +10,7 @@ import { shownWeek } from "../../server/liveWeek";
 import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWeek";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
-import { nextSeries, panelOf } from "./server";
+import { lastSeries, liveBug, nextSeries, panelOf, playingSeries } from "./server";
 import { WORDS } from "./words";
 import { STREAMS } from "../../fixtures/streams";
 
@@ -28,48 +28,76 @@ describe("the panel", () => {
   test("who scores for you in the live series, each game's points and his K/D/A, and the rest of your nine who count", () => {
     const panel = panelOf(MY_WEEK, weekOf([read("x1", 5, true), read("x2", 3, false)], [LISTED]), FIGURES, ZONE);
     expect(panel.week).toEqual({ week: 3, total: 18 + 8, average: 21, highest: { points: 44, by: "e1" }, notFinal: true });
-    expect(panel.series).toEqual({ home: "GEN", away: "DK" });
-    expect(panel.players).toEqual([expect.objectContaining({ name: "Canyon", games: [5, 3], liveGame: true, kda: "3/0/2", points: 8 })]);
+    expect(panel.players).toEqual([expect.objectContaining({ name: "Canyon", points: 8, playing: { game: 2, champion: "Vi", kda: "3/0/2", line: undefined } })]);
+    expect(panel.players[0]!.series).toEqual([{ day: "Fri 15 Jan", opponent: "DK", games: [{ points: 5, counted: true }, { points: 3, counted: true }] }]);
     expect(panel.rest.map(({ name, points }) => [name, points])).toEqual([["Zeus", 7], ["Faker", 13], ["Ruler", undefined], ["Delight", undefined], ["Siwoo", undefined], ["T1", 4]]);
   });
 
   test("the Captain's sum is his week before the multiplier, and a rest row lists his team's series by day, the result from his side, then the one to come", () => {
     const toCome: WeekSeries = { ...LISTED, id: "m2", teams: ["T1", "DK"], wins: undefined, games: [] };
     const panel = panelOf(MY_WEEK, weekOf([read("x2", 3, false)], [LISTED, toCome]), FIGURES, ZONE);
-    expect(panel.rest.find(({ name }) => name === "Faker")).toMatchObject({ mark: "C", points: 13, sum: { before: 9, by: 1.5 }, series: [{ day: "Wed 13 Jan", opponent: "HLE", score: [2, 1] }, { day: "Fri 15 Jan", opponent: "DK" }] });
-    expect(panel.rest.find(({ name }) => name === "Zeus")).toMatchObject({ series: [{ day: "Wed 13 Jan", opponent: "T1", score: [1, 2] }] });
+    expect(panel.rest.find(({ name }) => name === "Faker")).toMatchObject({ mark: "C", points: 13, sum: { before: 9, by: 1.5 }, series: [{ day: "Wed 13 Jan", opponent: "HLE", score: [2, 1], points: 9 }, { day: "Fri 15 Jan", opponent: "DK", local: "8:00am" }] });
+    expect(panel.rest.find(({ name }) => name === "Zeus")).toMatchObject({ series: [{ day: "Wed 13 Jan", opponent: "T1", score: [1, 2], points: 7 }] });
     expect(panel.rest.find(({ name }) => name === "Zeus")?.sum).toBeUndefined();
   });
 
   test("a rest row never reads a live series' running score as a result: his team's live series, with no pick of his in it, is a day and the other team", () => {
     const panel = panelOf(MY_WEEK, weekOf([read("x2", 3, false)], [LISTED]), FIGURES, ZONE);
-    expect(panel.series).toEqual({ home: "GEN", away: "DK" });
-    expect(panel.rest.find(({ name }) => name === "Siwoo")?.series).toEqual([{ day: "Fri 15 Jan", opponent: "GEN" }]);
+    expect(panel.rest.find(({ name }) => name === "Siwoo")?.series).toEqual([{ day: "Fri 15 Jan", opponent: "GEN", games: [] }]);
   });
 
-  test("with nothing live, the last series played, a coach's points for the win, and a dash for a game sat out", () => {
-    const games = weekOf([]);
-    const [first] = games.series;
-    const zeusOut = { ...games, series: [{ ...first!, picks: first!.picks.map((pick) => (pick.key === "player:Zeus" ? { ...pick, games: [{ ...pick.games[0]!, game: 3 }] } : pick)) }] };
-    const panel = panelOf(MY_WEEK, zeusOut, FIGURES, ZONE);
-    expect(panel.players).toMatchObject([{ name: "Zeus", games: [null, null, 7] }, { name: "Faker", games: [4, 1, 5], mark: "C" }, { name: "T1", result: 3 }]);
-    expect(panel.players.some((player) => player.liveGame)).toBe(false);
+  test("a game of a live series he sat out is a null, and a dropped one isn't counted", () => {
+    const week = weekOf([read("x2", 3, false)], [LISTED]);
+    const live = playingSeries(week)!;
+    const [canyon] = live.picks;
+    const sat = { ...week, series: week.series.map((one) => (one === live ? { ...live, picks: [{ ...canyon!, games: [{ ...canyon!.games[0]!, game: 3, counted: false }] }] } : one)) };
+    expect(panelOf(MY_WEEK, sat, FIGURES, ZONE).players[0]!.series[0]!.games).toEqual([{ points: null, counted: false }, { points: null, counted: false }, { points: 3, counted: false }]);
+  });
+
+  test("with nothing live nobody is playing: all of them in one list, a coach's points for the series with the win's in", () => {
+    const panel = panelOf(MY_WEEK, weekOf([]), FIGURES, ZONE);
+    expect(panel.players).toEqual([]);
+    expect(panel.rest).toHaveLength(7);
+    expect(panel.rest.some(({ playing }) => playing)).toBe(false);
+    expect(panel.rest.find(({ name }) => name === "T1")?.series[0]).toMatchObject({ score: [2, 1], points: 4 });
+  });
+
+  test("the line worth most in the game he is playing", () => {
+    const game = read("x2", 3, false);
+    const scored = { ...game, reading: { ...game.reading!, picks: [{ ...game.reading!.picks[0]!, lines: ["kills", "deaths", "firstBlood"] as const, linePoints: { kills: 2, deaths: -1, firstBlood: 1 } }] } } as unknown as LiveGame;
+    expect(panelOf(MY_WEEK, weekOf([scored], [LISTED]), FIGURES, ZONE).players[0]!.playing?.line).toEqual({ word: "Kills", points: 2 });
   });
 
   test("before the week's first series it is the nine alone", () => {
     const panel = panelOf(MY_WEEK, shownWeek({ final: false, series: [] }, [], [LISTED], 2), null, ZONE);
     expect(panel.week).toMatchObject({ average: null, highest: null });
-    expect(panel).toMatchObject({ series: undefined, players: [] });
+    expect(panel.players).toEqual([]);
     expect(panel.rest).toHaveLength(7);
   });
 });
 
-test("the next series: its day in full, its time and what is left; one in a later gameweek has no week", () => {
+test("the next series: its day, its time, what is left, and the others of its day, never one called off", () => {
   const next = { id: "m1", startsAt: FRIDAY, teams: ["GEN", "DK"] as [string, string], bestOf: 3 };
-  expect(nextSeries(next, MY_WEEK, "Europe/London", FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
-    home: "GEN", away: "DK", day: "Friday 15 Jan", stage: "LCK Cup Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
+  const later = { id: "m2", startsAt: FRIDAY + 150 * MS_PER_MINUTE, teams: ["BRO", "NS"] as [string, string] };
+  const toCome = [next, later, { ...later, id: "m3", over: true as const }, { ...later, id: "m4", startsAt: FRIDAY + MS_PER_DAY }];
+  expect(nextSeries(next, { toCome }, ZONE, FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
+    home: "GEN", away: "DK", day: "Fri 15 Jan", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 }, today: false,
+    also: [expect.objectContaining({ id: "m2", day: "Fri 15 Jan", local: "10:30am", home: "BRO", away: "NS", state: "next" })],
   });
-  expect(nextSeries(next, undefined, "Europe/London", FRIDAY + MS_PER_DAY)).toMatchObject({ stage: undefined, countdown: { days: 0, hours: 0, minutes: 0 } });
+  expect(nextSeries(next, { toCome }, ZONE, FRIDAY + MS_PER_MINUTE)).toMatchObject({ today: true, countdown: { days: 0, hours: 0, minutes: 0 } });
+});
+
+test("the head's series: the clock of the game being played, and each game over with its winner and length; no clock with the feed down", () => {
+  const live = (games: LiveGame[]) => liveBug(playingSeries(weekOf(games, [LISTED]))!, "LCK Cup Week 3");
+  expect(live([read("x1", 5, true), read("x2", 3, false)])).toEqual({ home: "GEN", away: "DK", score: [1, 0], bestOf: 3, stage: "LCK Cup Week 3", game: 2, clock: "14:20", played: [{ game: 1, winner: "GEN", clock: "14:20" }] });
+  expect(live([read("x1", 5, true)])).toMatchObject({ game: 2, played: [{ game: 1 }] });
+  expect(live([read("x1", 5, true)]).clock).toBeUndefined();
+  expect(live([read("x2", 3, false, "down")]).clock).toBeUndefined();
+});
+
+test("the last series: the week's latest two, the latest first", () => {
+  const all = weekOf([]).series;
+  expect(lastSeries(weekOf([]), ZONE).map(({ id }) => id)).toEqual(all.slice(-2).reverse().map(({ id }) => id));
 });
 
 const server = vi.hoisted(() => ({ mine: undefined as unknown, played: undefined as unknown, live: [] as unknown[], figures: null as unknown, schedule: {} as Record<number, unknown>, streams: [] as unknown[] }));
@@ -102,7 +130,7 @@ describe("the page", () => {
     server.live = [read("x2", 3, false)];
     server.schedule = { 3: [LISTED] };
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "13/01 v HLE 2–1", "13", "9 × 1.5"]);
+    expectInOrder(out, ["Sam's Nine", "LCK Cup Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "14:20", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Playing now", "Canyon", "G1 — G2 3", "Vi", "3/0/2", "Rest of your week", "T1 Faker", "9 × 1.5", "13", "13/01 v HLE W 2–1 9"]);
     expect(out).not.toContain(WORDS.downTitle);
     expect(out).not.toContain("kkOma");
     server.figures = null;
@@ -136,22 +164,14 @@ describe("the page", () => {
 
   test("nothing live: the next series and its countdown on the sim's clock, and the last one played", async () => {
     server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
-    expectInOrder(await page(), ["KT", "2–0", "DNS", "Not final", WORDS.lastSeries, "Next", "Friday", "LCK Cup Week 3", "GEN", "DK", "1h30m"]);
-  });
-
-  test("#1065: the last series keeps its length once its stats are stored, from the league page, and in a final week from its score", async () => {
-    const stored: WeekSeries = { id: "m0", teams: ["KT", "DNS"], startsAt: WEDNESDAY + MS_PER_DAY, wins: [2, 0], bestOf: 3, over: true, games: [] };
-    server.schedule = { 3: [stored, { ...LISTED, wins: undefined }] };
-    expect(await page()).toContain(`${WORDS.lastSeries} · Thursday 14 Jan · Best of 3`);
-    server.played = { ...GAMES, final: true };
-    expect(await page()).toContain(`${WORDS.lastSeries} · Thursday 14 Jan · Best of 3`);
+    expectInOrder(await page(), ["LCK Cup Week 3", "Not final", "Fri 15 Jan", "GEN", "1h30m", "DK", WORDS.lastSeries, "KT", "2–0", "DNS", WORDS.yours]);
   });
 
   test("#1217: one called off on the day is never counted down to, its start gone: the next is the one with a start still ahead", async () => {
     const calledOff: WeekSeries = { id: "m9", teams: ["BRO", "NS"], startsAt: FRIDAY - 3 * 60 * MS_PER_MINUTE, wins: undefined, bestOf: 3, over: true, games: [] };
     server.schedule = { 3: [calledOff, { ...LISTED, wins: undefined }] };
     const html = await page();
-    expectInOrder(html, ["Next", "Friday", "GEN", "DK", "1h30m"]);
+    expectInOrder(html, ["Fri 15 Jan", "GEN", "1h30m", "DK"]);
     expect(html).not.toContain("BRO");
   });
 
@@ -159,13 +179,13 @@ describe("the page", () => {
     const late: WeekSeries = { id: "m8", teams: ["BRO", "NS"], startsAt: FRIDAY - 100 * MS_PER_MINUTE, wins: undefined, bestOf: 3, over: false, games: [] };
     server.schedule = { 3: [late, { ...LISTED, wins: undefined }] };
     const html = await page();
-    expectInOrder(html, ["Next", "BRO", "NS", "0m"]);
+    expectInOrder(html, ["BRO", "0m", "NS"]);
     expect(html).not.toContain("1h30m");
   });
 
   test("the week's series all played: the next gameweek's first", async () => {
     server.schedule = { 4: [LISTED] };
-    expectInOrder(await page(), ["Next", "Friday", "Best of 3", "GEN", "DK"]);
+    expectInOrder(await page(), ["Fri 15 Jan", "Best of 3", "GEN", "DK"]);
   });
 
   test("spec/03: a week missed with no team for the split is a zero beside the series, and nobody of his", async () => {
@@ -193,7 +213,7 @@ describe("the page", () => {
     server.mine = { ...MINE, simNow: FRIDAY - 90 * MS_PER_MINUTE, weeks: null, week: null };
     server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
     const out = await page();
-    expectInOrder(out, [WORDS.lastSeries, "Next", "Friday", "LCK Cup Week 3", "GEN", "DK", "1h30m", WORDS.noPoints, "Pick Team"]);
+    expectInOrder(out, ["LCK Cup Week 3", "Fri 15 Jan", "GEN", "1h30m", "DK", WORDS.lastSeries, WORDS.noPoints, "Pick Team"]);
     expect(out).not.toMatch(/Your week|Canyon/);
     server.mine = undefined;
     expect(await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true })).toContain("state-loading__bar");

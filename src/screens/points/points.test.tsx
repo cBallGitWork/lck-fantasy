@@ -239,7 +239,7 @@ test("the Captain's week at the side: his shirt's tile, team, name, crest and ro
     "G3WGalio 4/0/14Kills +1 · Assists +2 · Gold lead +1 · Solo +1 · First blood +1 · Deathless +17",
     "Sat 16 Janv DK ›Live 1–05",
     "G1WOrianna 5/2/8Kills +1 · Assists +1 · Gold lead +1 · First blood +14",
-    "G2LiveSylas 14:201/0/2Solo +11",
+    "G2LiveSylas 14:203/0/2Kills +11",
     "Leagues",
   ]);
 });

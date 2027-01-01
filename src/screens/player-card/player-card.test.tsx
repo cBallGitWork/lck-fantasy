@@ -200,7 +200,7 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
       "G3", "W", "Galio", "4/0/14", "7",
       "Sat", "DK", "1–0", "5",
       "G1", "W", "Orianna", "5/2/8", "4",
-      "G2", "Sylas", "14:20", "1/0/2", "1",
+      "G2", "Sylas", "14:20", "3/0/2", "1",
       // Craig, 26 Dec 2026: it moved here from Points.
       "Captains averaged", "19",
       ...RAIL,

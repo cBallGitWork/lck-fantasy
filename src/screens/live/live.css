@@ -45,13 +45,16 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-/* The working part, under a heavy rule that runs the page's width: the stream and its picker, and beside them your
+/* The working part, under the two teams' colours, or a heavy rule with no series to name: the stream and its picker, and beside them your
    players in the 420 column. */
 .live__work {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--m-live-side);
   column-gap: var(--s-5);
   align-items: stretch;
+}
+.live__work--sided {
+  border-top: 0;
 }
 .live__stage {
   min-width: 0;
@@ -67,6 +70,9 @@
   .live__work,
   .live__stage {
     display: contents;
+  }
+  .live__sides {
+    order: 1;
   }
 }
 /* The phone: the labels and chips a step smaller. Nothing is pinned. */

@@ -1,14 +1,14 @@
 // @vitest-environment node
-// A coach's series result and the Captain's C on Live's panel (#1056): a loss reads lost −1, as Points' Series loss
-// does (spec/12-pages.md:72-73), and the C hovers what he scores times this week (spec/12-pages.md:529).
+// A coach's series result and the Captain's C on Live's panel (#1056): the win or the loss is in his series' points
+// (spec/05), and the C hovers what he scores times this week (spec/12-pages.md:529).
 import { describe, expect, test } from "vitest";
 import { IDLE_STREAMS, LIVE_IDLE } from "./fixtures";
 import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { DEFAULT_STREAM } from "../../fixtures/streams";
-import { captainHint, MINUS } from "../../parts";
+import { captainHint } from "../../parts";
 import { shownWeek } from "../../server/liveWeek";
 import { FIGURES, GAMES, MY_WEEK } from "../../testing/playedWeek";
-import { hovers, html, text } from "../../testing/render";
+import { hovers, html } from "../../testing/render";
 import { LiveIdle } from "./Live";
 import { panelOf } from "./server";
 import type { Panel } from "./types";
@@ -17,26 +17,14 @@ const picker = { streams: IDLE_STREAMS, picked: DEFAULT_STREAM, onPick: () => {}
 const ZONE = "Europe/London";
 const COACH = "T1";
 const idle = (panel: Panel) => <LiveIdle {...LIVE_IDLE} panel={panel} picker={picker} />;
-const coachOn = (result: number): Panel => ({ ...LIVE_IDLE.panel, players: LIVE_IDLE.panel.players.map((p) => (p.role === "coach" ? { ...p, result } : p)) });
 
-describe("a coach's series result", () => {
-  test("a win reads won +3", () => {
-    expect(text(idle(coachOn(3)))).toContain("won +3");
-  });
-
-  test("a loss reads lost −1, never won or a plus", () => {
-    const out = text(idle(coachOn(-1)));
-    expect(out).toContain(`lost ${MINUS}1`);
-    expect(out).not.toContain("won");
-    expect(out).not.toContain("+-");
-  });
-
-  test("with nothing live, a stored loss reaches the coach's row as −1", () => {
-    const games = shownWeek(GAMES, [], [], MY_WEEK.rules.bestGames);
-    const [last] = games.series;
-    const lost = { ...games, series: [{ ...last!, picks: last!.picks.map((pick) => (pick.coachResult === undefined ? pick : { ...pick, coachResult: -1 })) }] };
-    expect(panelOf(MY_WEEK, lost, FIGURES, ZONE).players.find(({ name }) => name === COACH)).toMatchObject({ result: -1 });
-  });
+test("a coach's series points have the result in: a win's +3, and a loss's −1 takes one off", () => {
+  const games = shownWeek(GAMES, [], [], MY_WEEK.rules.bestGames);
+  const coachOf = (week: typeof games) => panelOf(MY_WEEK, week, FIGURES, ZONE).rest.find(({ name }) => name === COACH)!.series[0]!;
+  expect(coachOf(games)).toMatchObject({ score: [2, 1], points: 4 });
+  const [last] = games.series;
+  const lost = { ...games, series: [{ ...last!, score: [1, 2] as [number, number], picks: last!.picks.map((pick) => (pick.coachResult === undefined ? pick : { ...pick, coachResult: -1, points: pick.points - 4 })) }] };
+  expect(coachOf(lost).points).toBe(0);
 });
 
 describe("the Captain's C", () => {

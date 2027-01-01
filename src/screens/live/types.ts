@@ -1,7 +1,8 @@
 // What the Live page takes.
 import type { Stream } from "../../fixtures/streams";
-import type { Countdown, Score } from "../../parts";
+import type { Countdown, Score, SeriesRow } from "../../parts";
 import type { Mark, SlotKey } from "../../rift";
+import type { WorkedLine } from "../../server/games";
 
 /** The picker: the streams, the manager's pick, and what a chip or More ▾ does. */
 export interface Picker {
@@ -27,28 +28,41 @@ interface Pick {
   by?: number;
 }
 
-/** One of a player's series in the week, from his team's side: its day, the other team, and the result once it is played. */
-export interface WeekSeries {
+/** A player's points in a game of a live series. */
+export interface SeriesGame {
+  /** Null where the feed has no reading of him in it. */
+  points: number | null;
+  /** One of the best games that count; a dropped one is quiet, as Points'. */
+  counted: boolean;
+}
+
+/** One of a player's series in the week, from his team's side: its day, the other team, then what has come of it. */
+export interface PlayerSeries {
+  /** `Wed 13 Jan`. */
   day: string;
   opponent: string;
+  /** Still to come: its time. */
+  local?: string;
+  /** Over: its result, and his points in it, unset where he has none. */
   score?: Score;
+  points?: number;
+  /** Being played: his games in order. */
+  games?: SeriesGame[];
 }
 
-/** One of your players in the panel's series: this series' games beneath his name. */
-export interface PanelPlayer extends Pick {
-  /** Each game's points; null where the feed has no reading of it. */
-  games: (number | null)[];
-  /** The last game is the live one. */
-  liveGame?: boolean;
-  /** The live game's K/D/A. */
+/** The game he is playing now: its champion, his K/D/A, and the line that moved his points most. */
+export interface PlayingGame {
+  game: number;
+  champion?: string;
   kda?: string;
-  /** A coach's points for the series' result, from the season's data: a win's (+3) or a loss's (-1). */
-  result?: number;
+  line?: WorkedLine;
 }
 
-/** The rest of your week: one row each, his week's series beneath his name. */
-export interface RestPlayer extends Pick {
-  series?: WeekSeries[];
+/** One of your players: his week, series by series. */
+export interface PanelPlayer extends Pick {
+  series: PlayerSeries[];
+  /** Unset for a coach, who has no champion and no K/D/A. */
+  playing?: PlayingGame;
 }
 
 export interface WeekTotal {
@@ -63,13 +77,20 @@ export interface WeekTotal {
 
 export interface Panel {
   week: WeekTotal;
-  /** The series the panel's players are in; the head's scorebug names it. None before the week's first. */
-  series?: { home: string; away: string };
+  /** Those in the series being played; nobody while nothing is on. */
   players: PanelPlayer[];
-  rest: RestPlayer[];
+  rest: PanelPlayer[];
 }
 
-interface Bug {
+/** A game of the live series that is over: its winner, where it is known, and its length. */
+export interface PlayedGame {
+  game: number;
+  winner?: string;
+  clock: string;
+}
+
+/** The series in the head while it is live. */
+export interface LiveBug {
   home: string;
   away: string;
   score: Score;
@@ -77,31 +98,24 @@ interface Bug {
   bestOf?: number;
   /** `Split 1 Week 3`. */
   stage: string;
-}
-
-/** The scorebug while live: the game being played. */
-export interface LiveBug extends Bug {
+  /** The game being played, and its clock; none between games. */
   game: number;
+  clock?: string;
+  played: PlayedGame[];
 }
 
-/** The scorebug with nothing live: the week's last series played. */
-export interface FinalBug extends Bug {
-  day: string;
-  /** Its points no longer move. */
-  final: boolean;
-}
-
-/** The next series on the idle stage, with a countdown to it. */
+/** The next series, with a countdown to it. */
 export interface NextSeries {
   home: string;
   away: string;
+  /** `Sun 17 Jan`. */
   day: string;
-  /** Unset for one in a later gameweek. */
-  stage?: string;
-  /** The series' length in games, where it is known: `Best of 3`, as the head. */
-  bestOf?: number;
   local: string;
+  bestOf?: number;
   countdown: Countdown;
+  /** That day's other series; `today` where that day is this one. */
+  also: SeriesRow[];
+  today: boolean;
 }
 
 export interface LiveNowProps {
@@ -116,10 +130,12 @@ export type LiveDownProps = LiveNowProps;
 
 export interface LiveIdleProps {
   account: string;
+  /** `Split 1 Week 3`. */
+  stage: string;
   /** None once the season's last is over. */
   next?: NextSeries;
-  /** None before the week's first. */
-  last?: FinalBug;
+  /** The week's last two played, the latest first. */
+  last: SeriesRow[];
   /** As LiveNowProps'. */
   panel: Panel | null;
   picker: Picker;

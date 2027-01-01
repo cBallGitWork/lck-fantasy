@@ -78,7 +78,7 @@ export const WEEK3_GAMES: Record<string, GameDetail[][]> = {
   ],
   Faker: [
     [game("Azir", [6, 1, 9], gold, solo), game("Taliyah", [2, 4, 5], gold, firstBlood), game("Galio", [4, 0, 14], gold, firstBlood, solo, deathless)],
-    [game("Orianna", [5, 2, 8], gold, firstBlood), game("Sylas", [1, 0, 2], solo)],
+    [game("Orianna", [5, 2, 8], gold, firstBlood), game("Sylas", [3, 0, 2])],
   ],
   Ruler: [
     [game("Kai'Sa", [5, 1, 6], gold), game("Varus", [6, 0, 4], gold, deathless)],
@@ -111,6 +111,9 @@ const LIVE_SERIES_LAST_GAME: Record<string, GameDetail> = {
 
 /** T1 v DK's game winners once final: T1 2–0 (weeks.ts). */
 const LIVE_SERIES_FINAL_WINNERS: TeamCode[] = ["T1", "T1"];
+
+/** T1 v DK's games' lengths, the first known while the second is played. */
+export const LIVE_SERIES_LENGTHS = ["31:42", "27:10"] as const;
 
 /** A game's winner, at Points' moment or once final; none for a game not yet won. */
 export const winnerOf = (seriesId: string, index: number, final = false) =>

@@ -31,16 +31,74 @@
   font-size: var(--size-mark);
   font-weight: var(--w-semi);
 }
-/* Nothing live: the countdown to the next series, its units small. */
+/* Nothing live: the next series on the region's own ground, a crest at each end, the countdown between them. */
+.live__next {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: center;
+  padding: var(--s-6) 0;
+}
+.live__when {
+  font-size: var(--size-band);
+  font-weight: var(--w-heavy);
+}
+.live__next-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-live-count-w) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+}
+/* Its code beside its crest, or under it where the two don't fit. */
+.live__next-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2) var(--s-4);
+  font-size: var(--size-mark);
+}
+.live__next-side:last-child {
+  flex-direction: row-reverse;
+}
+.live__next-count {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  height: var(--m-live-count-h);
+}
+.live__next-count .live__next-backdrop {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Its units small, the last with nothing after it. */
 .live__count {
-  font-size: var(--size-title);
+  font-size: var(--size-total);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
 .live__count small {
   margin: 0 var(--s-3) 0 var(--s-1);
+  font-size: var(--size-mark);
+}
+.live__count span:last-child small {
+  margin-right: 0;
+}
+/* With its days in, or a two-digit hour, a step down to fit between the two. */
+.live__count--long,
+.live__count--wide {
+  font-size: var(--size-title);
+}
+.live__count--long small,
+.live__count--wide small {
   font-size: var(--size-head);
+}
+.live__others {
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-5);
 }
 /* The picker: one chip a stream. The one playing is marked as the region switcher marks its region; one that is off
    is dashed and lowered, and says Off. */
@@ -97,10 +155,28 @@
 .live__chip--past {
   display: none;
 }
+/* A window narrower than the top bar's one row: each code under its crest, so the countdown keeps its room. */
+@media (max-width: 1240px) {
+  .live__next-sides {
+    grid-template-columns: var(--m-live-next-crest) minmax(0, 1fr) var(--m-live-next-crest);
+  }
+  .live__next-side,
+  .live__next-side:last-child {
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+  .live__count {
+    font-size: var(--m-live-total-wide);
+  }
+}
 /* A narrow window and the phone: the stream, then the picker, between the head's two sides. */
 @media (max-width: 1000px) {
-  .live__screen {
+  .live__screen,
+  .live__next {
     order: 2;
+  }
+  .live__others {
+    order: 6;
   }
   .live__picker {
     order: 3;
@@ -124,11 +200,36 @@
     margin: 0 var(--s-1);
     font-size: var(--size-lead);
   }
+  .live__next {
+    gap: var(--s-3);
+    padding: var(--s-5) 0;
+  }
+  .live__when {
+    font-size: var(--size-body);
+  }
+  .live__next-sides {
+    --m-live-next-crest: var(--m-live-next-crest-phone);
+  }
+  .live__next-side {
+    font-size: var(--size-head);
+  }
+  .live__next-count {
+    height: var(--m-live-count-phone);
+  }
   .live__count {
-    font-size: var(--size-mark);
+    font-size: var(--size-title);
   }
   .live__count small {
-    font-size: var(--size-body);
+    margin-right: var(--s-1);
+    font-size: var(--size-lead);
+  }
+  .live__count--long,
+  .live__count--wide {
+    font-size: var(--size-mark);
+  }
+  .live__count--long small,
+  .live__count--wide small {
+    font-size: var(--size-sub);
   }
   .live__picker {
     flex-wrap: nowrap;

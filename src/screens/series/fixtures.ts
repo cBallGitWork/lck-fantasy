@@ -4,7 +4,7 @@
 // Baron Steal FC's players', whose games are the shared ones: the backend scores them (#30, #34).
 
 import season from "../../../data/lck/season-2027.json";
-import { countedGames, LINE, LIVE_SERIES_ID, MY_PLAYERS, POINTS_SQUAD, seriesPoints, WEEK1_PLAYED, WEEK1_SERIES, WEEK2_PLAYED, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK3_SERIES_FINAL, WEEK4_SERIES, winnerOf, type Series, type TeamCode } from "../../fixtures/week3";
+import { countedGames, LINE, LIVE_SERIES_ID, LIVE_SERIES_LENGTHS, MY_PLAYERS, POINTS_SQUAD, seriesPoints, WEEK1_PLAYED, WEEK1_SERIES, WEEK2_PLAYED, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK3_SERIES_FINAL, WEEK4_SERIES, winnerOf, type Series, type TeamCode } from "../../fixtures/week3";
 import { seriesPointsIn } from "../../fixtures/players";
 import { ROSTERS } from "../../fixtures/rosters";
 import { playedFromSide, weekOfSeries as weekOf } from "../../fixtures/series";
@@ -21,8 +21,8 @@ const T1_DK_FINAL = withLine({
   id: LIVE_SERIES_ID,
   when: when(WEEK3_SERIES_FINAL, LIVE_SERIES_ID, 3),
   games: [
-    { winner: "T1", length: "31:42", vod: VOD },
-    { winner: "T1", length: "27:10", vod: VOD },
+    { winner: "T1", length: LIVE_SERIES_LENGTHS[0], vod: VOD },
+    { winner: "T1", length: LIVE_SERIES_LENGTHS[1], vod: VOD },
   ],
   home: {
     ...side("T1", recordAfter("T1", true)),

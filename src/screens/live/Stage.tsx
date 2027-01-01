@@ -1,8 +1,8 @@
-import { bestOfWords, CountdownFigures, countdownText, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
+import { Backdrop, bestOfWords, CountdownFigures, countdownText, Crest, cx, DOT, Menu, score as scoreText, SectionHead, SeriesMirror, TAG_WORD, Time, VERSUS, wonBy, type MirrorSeries, type SeriesRow } from "../../parts";
 import { channelOf, streamLabel, type Stream } from "../../fixtures/streams";
 import { StreamEmbed } from "../home/StreamEmbed";
 import type { LiveBug, NextSeries, Picker } from "./types";
-import { gameOf, streamOf, WORDS } from "./words";
+import { alsoOn, gameOf, streamOf, WORDS } from "./words";
 
 /** The chips the picture draws before `More ▾`. */
 const CHIP_ROWS = 6;
@@ -42,22 +42,57 @@ export function Screen({ bug, stream }: { bug: LiveBug; stream?: Stream }) {
   );
 }
 
-/** Nothing live (What binds 16): the stream's place shows the next series, its time in your zone and a countdown; empty once the season's last is over. */
-export function NextScreen({ next }: { next?: NextSeries }) {
+/** One side of the next series: its crest at the outer end, its code. */
+const NextSide = ({ team }: { team: string }) => (
+  <span className="live__next-side display-face">
+    <Crest team={team} size="liveNextCrest" /> <b>{team}</b>
+  </span>
+);
+
+/** Nothing live (What binds 16): in the stream's place the next series, its day, your time and its length over the two teams, the countdown between them on the region's backdrop. */
+export function NextScreen({ next }: { next: NextSeries }) {
   return (
-    <div className="live__screen on-plate">
-      {next && (
-        <>
-          <span className="live__label caps-label">{[WORDS.next, next.day, next.stage, next.bestOf !== undefined && bestOfWords(next.bestOf)].filter(Boolean).join(DOT)}</span>
-          <Versus home={next.home} away={next.away} />
-          <span className="live__label caps-label">
-            <Time local={next.local} sans />
-          </span>
+    <section className="live__next">
+      <p className="live__when">
+        {next.day} <Time local={next.local} sans />
+        {next.bestOf !== undefined && `${DOT}${bestOfWords(next.bestOf)}`}
+      </p>
+      <div className="live__next-sides">
+        <NextSide team={next.home} />
+        <div className="live__next-count">
+          <Backdrop className="live__next-backdrop" centred />
           <CountdownFigures words={countdownText(next.countdown)} className="live__count" />
-        </>
+        </div>
+        <NextSide team={next.away} />
+      </div>
+    </section>
+  );
+}
+
+/** Under the picker with nothing live: that day's other series, then the week's last two played. */
+export function OtherSeries({ next, last }: { next?: NextSeries; last: readonly SeriesRow[] }) {
+  return (
+    <div className="live__others">
+      {next && next.also.length > 0 && (
+        <section>
+          <SectionHead band>{alsoOn(next.today, next.day)}</SectionHead>
+          <SeriesMirror dated series={next.also} />
+        </section>
+      )}
+      {last.length > 0 && (
+        <section>
+          <SectionHead band>{WORDS.lastSeries}</SectionHead>
+          <SeriesMirror dated series={last.map(endedRow)} />
+        </section>
       )}
     </div>
   );
+}
+
+/** A series played: its score, the loser quiet, `Final` once its points no longer move. */
+function endedRow({ score: games, state, ...row }: SeriesRow): MirrorSeries {
+  const won = games && wonBy(games);
+  return { ...row, result: games && scoreText(games), ...(won !== undefined && { lost: won ? ("away" as const) : ("home" as const) }), note: state === "final" ? TAG_WORD.final : TAG_WORD.notFinal };
 }
 
 /**

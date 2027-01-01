@@ -98,7 +98,7 @@ describe("final, 2–0 (1440.png)", () => {
   });
 
   test("rules the head off in the two teams' colours, unread", () => {
-    expect(out).toMatch(/<div class="series__sides" aria-hidden="true"><i style="background:#[0-9A-F]{6}"><\/i><i style="background:#[0-9A-F]{6}"><\/i><\/div>/);
+    expect(out).toMatch(/<div class="team-line" aria-hidden="true"><i style="background:#[0-9A-F]{6}"><\/i><i style="background:#[0-9A-F]{6}"><\/i><\/div>/);
   });
 
   test("sets You beside Average, with no worked difference (spec/12, Series page)", () => {

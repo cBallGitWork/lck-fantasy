@@ -134,16 +134,6 @@
 .series__go {
   margin-left: var(--s-2);
 }
-/* The rule under the head (What binds 2): each team's colour on its own half, edge to edge. */
-.series__sides {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  height: var(--m-series-head-rule);
-  margin: 0 calc(var(--s-7) * -1);
-}
-.series__sides i {
-  box-shadow: inset 0 0 0 var(--m-rule) var(--bar-edge);
-}
 /* Under the head (What binds 3 and 4): a cell a game from the left, then You and Average at the row's end. More games than
    the row holds, as in a best of five, run to a second line. */
 .series__games {
@@ -202,12 +192,6 @@
   font-size: var(--size-mark);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
-}
-/* A window narrower than the top bar's one row: the frame is 32 each side. */
-@media (max-width: 1240px) {
-  .series__sides {
-    margin: 0 calc(var(--s-6) * -1);
-  }
 }
 /* A narrow window, and the phone (What binds 16 and 17): the back link on its own row; the line of what and when;
    the two crests either side of the score on the backdrop; under each its code, name and record, the state under the
@@ -306,9 +290,6 @@
 @media (max-width: 600px) {
   .series__head {
     margin-top: calc(var(--s-4) * -1);
-  }
-  .series__sides {
-    margin: 0 calc(var(--s-4) * -1);
   }
   /* The games side by side on the strip: two on one line each. A cell never holds less than its words, so where two don't
      fit, as on the narrowest phone, each takes a row. */

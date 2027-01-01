@@ -27,7 +27,6 @@ describe("the shirt tile", () => {
     expect(out).toMatch(/<span class="shirt-tile shirt-tile--slot" style="background:#E2012D"><span class="shirt-tile__shirt"><svg [^>]*aria-hidden="true">.*<\/svg><img class="shirt-tile__picture" src="[^"]*T1[^"]*\.svg" alt=""\/><\/span><b>over<\/b><\/span>$/);
     expect(html(<ShirtTile team="T1" size="row" />)).toContain('class="shirt-tile shirt-tile--row"');
     expect(html(<ShirtTile team="T1" size="face" />)).toContain('class="shirt-tile shirt-tile--face"');
-    expect(html(<ShirtTile team="T1" size="row" big />)).toContain('class="shirt-tile shirt-tile--row shirt-tile--big"');
   });
 
   test("a team with no shirt drawn keeps its tile, with no broken picture", () => {

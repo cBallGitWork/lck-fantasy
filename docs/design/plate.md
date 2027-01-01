@@ -5,6 +5,8 @@
 [Accessibility](#accessibility) ·
 [Decided](#decided)
 
+Building or drawing something new: start at [ui-guide.md](ui-guide.md), which says what to reach for, with pictures.
+
 Every screen is drawn to this file. An approved picture in [approved/](approved/README.md) settles a
 screen's layout (what sits where); this file settles how it is drawn (frame, type, colour, parts,
 words).

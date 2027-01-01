@@ -683,9 +683,26 @@ export const measure = {
   rowTotal: 128,
   /** The tapped player's card: its line of figures. */
   transfersFigures: 47,
-  /** A buff as one key beside the money, and the most its words take before they run to a second line. */
+  /** A buff as one row beside the money, how wide the buffs' column is, the room its `i` takes, and the box that opens. */
   buffKey: 52,
-  buffKeyWords: 150,
+  buffColumn: 300,
+  buffInfoKey: 44,
+  buffInfo: 340,
+  /** The confirm window (approved/transfers/, What binds 16), and the least it is cut down to. A transfer's shirt tile, for one,
+   *  for two or three and, on a phone, for each; a slim row's tile and shirt, and a phone's; the arrow between its halves, and a smaller one. */
+  modalConfirm: 760,
+  modalConfirmLeast: 480,
+  sheetKey: 56,
+  tradeTile: 150,
+  tradeTileMany: 84,
+  tradeTilePhone: 112,
+  tradeTileManyPhone: 64,
+  tradeSlim: 54,
+  tradeSlimPhone: 32,
+  tradeArrow: 52,
+  tradeArrowMany: 38,
+  tradeArrowSlim: 30,
+  tradeArrowSlimPhone: 20,
   /** The home page at bare flol.gg (approved/home-page/), whose folder is `chooser`. The hero, how far the leagues' seam moves
    *  over for a squad started, and the height over the hero's foot it is measured from; how far in the second league's words
    *  start, clear of the seam; the hero's title at its largest, and for a squad started; a badge, a smaller one beside a squad

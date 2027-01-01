@@ -181,6 +181,7 @@ const PAIRS = [
   ["plateInk", "plate"],
   ["plateQuiet", "plate"],
   ["warn", "plate"],
+  ["alert", "ground"],
   ["up", "chip"],
   ["down", "chip"],
   ["star", "chip"],

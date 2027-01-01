@@ -106,7 +106,7 @@ describe("a player renamed since his birthday was filed (spec/11-live-points.md:
     test("has it in a confirm's line, as one is made and in the confirm sheet", () => {
       const faker = squad.find((p) => p.id === "faker")!;
       const after = confirmTransfers(squad, players, RULES, [{ out: "faker", in: "chovy" }], lineupIds(squad, PICTURE_PLAN));
-      const sheet = <ConfirmSheet newCaptains={[]} transfers={[{ out: faker, in: players.find((p) => p.id === "chovy")! }]} cost="" freeUsed={1} bankFrom={null} bankTo={null} deadline={{ local: "" }} onBack={noop} onConfirm={noop} />;
+      const sheet = <ConfirmSheet captains={[]} transfers={[{ out: faker, in: players.find((p) => p.id === "chovy")! }]} figures={{ hit: 0, extra: 0, free: { from: 1, to: 0 }, bankFrom: null, bankTo: null }} week="" deadline={{ local: "" }} onBack={noop} onConfirm={noop} />;
       for (const out of [html(<Confirmed confirms={[{ id: "1", at: "", local: "", moves: after.moves, hit: 0 }]} hitPoints={4} open onOpen={noop} onUndo={noop} />), html(sheet)]) {
         expect(caked(out)).toEqual(["Fakerino"]);
       }

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { SQUAD_SLOTS } from "../../rift";
 import { removed } from "../../testing/plans";
 import { PICTURE_PLAN, PLAYERS, SQUAD } from "./fixtures";
-import { arrange, holdersOf, newCaptains } from "./lineup";
+import { arrange, holdersOf, captainMoves } from "./lineup";
 
 describe("the nine by slot", () => {
   test("each slot has its one holder, whatever his role: the bought Top in the Flex, two KT players on the bench", () => {
@@ -33,10 +33,10 @@ describe("who takes a sold Captain's C (spec/04)", () => {
   test("the Captain sold: whoever starts in his slot", () => {
     const other = PLAYERS.find((p) => p.role === captain.role && !SQUAD.some((own) => own.id === p.id))!;
     const plan = { sold: { [captain.slot]: other }, replacing: null };
-    expect(newCaptains(SQUAD, plan)).toEqual([arrange(SQUAD, plan)[captain.slot]]);
+    expect(captainMoves(SQUAD, plan)).toEqual([{ from: captain, to: arrange(SQUAD, plan)[captain.slot] }]);
   });
 
   test("the Captain kept: nobody", () => {
-    expect(newCaptains(SQUAD, PICTURE_PLAN)).toEqual([]);
+    expect(captainMoves(SQUAD, PICTURE_PLAN)).toEqual([]);
   });
 });

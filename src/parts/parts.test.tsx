@@ -224,9 +224,9 @@ test("a quiet key is an outlined key on its tinted bar", () => {
   expect(html(<OutlinedKey>Sell</OutlinedKey>)).not.toContain("outlined-key--quiet");
 });
 
-test("a strong sheet stands out with its own frame", () => {
-  expect(html(<Modal kind="sheet" title="Confirm" onClose={() => {}} strong>x</Modal>)).toContain("modal__box--strong");
-  expect(html(<Modal kind="sheet" title="Confirm" onClose={() => {}}>x</Modal>)).not.toContain("modal__box--strong");
+test("a sheet with a line under its title has both on the band's colour, in its own frame", () => {
+  expect(html(<Modal kind="sheet" title="Confirm" onClose={() => {}} head="Week 4">x</Modal>)).toMatch(/modal__box--banded.*modal__head-title[^>]*>Confirm<.*modal__head-line[^>]*>Week 4</);
+  expect(html(<Modal kind="sheet" title="Confirm" onClose={() => {}}>x</Modal>)).not.toMatch(/modal__box--banded|modal__head/);
 });
 
 test("a toast shows its message, and leaves saying it to the page's one live region", () => {

@@ -6,7 +6,8 @@ import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { AT_CHOOSER, REGION_KEY, REGION_SEASON, SITE_REGIONS } from "../../shared/region";
 import { SAMPLE_MANAGER } from "../fixtures/sampleManager";
-import { BirthdayClock, browserStorage, keepTried, NO_SIGN_IN, rememberView, signedInBack, SignInProvider, stayOnceClosed, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
+import { LEC_DEADLINE, previewNow, WEEK4_DEADLINE } from "../fixtures/weeks";
+import { BirthdayClock, browserStorage, keepTried, NO_SIGN_IN, RegionDeadlinesProvider, rememberView, signedInBack, SignInProvider, stayOnceClosed, tabStorage, unfinishedSignIn, VIEW_KEYS } from "../parts";
 import { forgetKept } from "../screens/pick-team-signed-out/guestSquad";
 import { useClock } from "../server/useClock";
 import { needsNewTeam } from "../server/week";
@@ -99,10 +100,26 @@ function DropKept({ onDone }: { onDone: () => void }) {
   return null;
 }
 
-/** The sim's moment for the cakes on every page, so a birthday follows the sim's week; the real time on the real site (spec/13, Birthday week). */
-function SimBirthdays({ children }: { children: ReactNode }) {
-  const clock = useClock(useQuery(api.admin.clock.simMoment) ?? null);
-  return <BirthdayClock.Provider value={clock}>{children}</BirthdayClock.Provider>;
+/** Each region's deadlines, for the switcher on every page; nothing to ask where the site opens one region. Built once, as HAS_TEAM_EVERYWHERE is. */
+const DEADLINES_EVERYWHERE = SITE_REGIONS.length < 2 ? {} : Object.fromEntries(SITE_REGIONS.map(({ key, season }) => [key, { query: api.gameweeks.seasonSchedule.seasonDeadlines, args: season }]));
+
+/** What every page reads by the clock, the sim's moment or the real time: the cakes, so a birthday follows the sim's week (spec/13,
+ *  Birthday week), and each region's time left in the switcher. A region whose deadlines can't be read is said in the console and shows its name alone. */
+function SiteClock({ children }: { children: ReactNode }) {
+  const moment = useQuery(api.admin.clock.simMoment);
+  const now = useClock(moment ?? null);
+  const reads = useQueries(DEADLINES_EVERYWHERE);
+  const failed = Object.values(reads).find((read): read is Error => read instanceof Error)?.message;
+  useEffect(() => {
+    if (failed !== undefined) console.error("A region's deadlines couldn't be read, so the switcher leaves its time out:", failed);
+  }, [failed]);
+  // Before the sim's moment is read there is no telling whose clock to count by.
+  const deadlines = moment === undefined ? {} : Object.fromEntries(Object.entries(reads).flatMap(([region, read]: [string, { deadline: number }[] | Error | undefined]) => (Array.isArray(read) ? [[region, read.map(({ deadline }) => deadline)]] : [])));
+  return (
+    <BirthdayClock.Provider value={now}>
+      <RegionDeadlinesProvider value={{ of: deadlines, now }}>{children}</RegionDeadlinesProvider>
+    </BirthdayClock.Provider>
+  );
 }
 
 /** Where Convex Auth keeps the sign-in: this browser's storage, or, where that is blocked, this page until it closes, so the app still opens. */
@@ -120,6 +137,9 @@ function signInStorage(): TokenStorage {
 /** No server: the pages' made-up manager, whose own page My profile opens. */
 const MADE_UP_SIGN_IN = { ...NO_SIGN_IN, managerId: SAMPLE_MANAGER.id };
 
+/** No server: each region's made-up deadline by the preview's clock, the LEC's in its last day, as the picture has them. */
+const MADE_UP_DEADLINES = { of: { lck: [Date.parse(WEEK4_DEADLINE.at)], lec: [Date.parse(LEC_DEADLINE)] }, now: previewNow };
+
 /** The app, inside Convex and its sign-in when it has a client. */
 export function appTree(client: ConvexReactClient | null) {
   const app = <RouterProvider router={router} />;
@@ -128,11 +148,13 @@ export function appTree(client: ConvexReactClient | null) {
       {client ? (
         <ConvexAuthProvider client={client} storage={signInStorage()}>
           <ConvexSignIn>
-            <SimBirthdays>{app}</SimBirthdays>
+            <SiteClock>{app}</SiteClock>
           </ConvexSignIn>
         </ConvexAuthProvider>
       ) : (
-        <SignInProvider value={MADE_UP_SIGN_IN}>{app}</SignInProvider>
+        <SignInProvider value={MADE_UP_SIGN_IN}>
+          <RegionDeadlinesProvider value={MADE_UP_DEADLINES}>{app}</RegionDeadlinesProvider>
+        </SignInProvider>
       )}
     </StrictMode>
   );

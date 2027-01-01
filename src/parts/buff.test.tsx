@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import { html, press, text } from "../testing/render";
-import { BuffCard, BuffKey, type BuffState } from ".";
+import { ALREADY_UNLIMITED, BuffCard, BuffKey, type BuffState } from ".";
 
 test("a buff shows its name, what it does as its hover, its state and its key, never a count (plate.md, A buff)", () => {
   const buff = (state: BuffState) => <BuffCard effect="doubleCaptain" name="Double Captain" does="A second Captain" state={state} />;
@@ -12,17 +12,18 @@ test("a buff shows its name, what it does as its hover, its state and its key, n
   expect(html(buff({ kind: "available" }))).toMatch(/class="buff-icon buff-card__icon".*role="tooltip"[^>]*>A second Captain</);
 });
 
-test("a buff as one key says its name and Play; on, played or unavailable it is no key, has no Cancel and says where it stands (approved/transfers/, What binds 16)", () => {
+test("a buff as one row says its name, its one line and Play; on, played or unavailable it has no Play and no Cancel and says where it stands in one short line (approved/transfers/, What binds 20)", () => {
   const pressed: string[] = [];
-  const remake = (state: BuffState) => BuffKey({ effect: "freeTransfers", name: "Remake", state, onPlay: () => pressed.push("play") });
-  expect(text(remake({ kind: "available" }))).toBe("Remake Play");
+  const remake = (state: BuffState) => BuffKey({ effect: "freeTransfers", name: "Remake", line: "Unlimited transfers", info: "What it does", state, onPlay: () => pressed.push("play") });
+  expect(text(remake({ kind: "available" }))).toBe("Remake Unlimited transfersiPlay");
   press(remake({ kind: "available" }), "Play Remake", 1);
   press(remake({ kind: "available" }), "Play Remake", 2);
   expect(pressed).toEqual(["play"]);
-  expect(text(remake({ kind: "on" }))).toBe("Remake On this week");
-  expect(text(remake({ kind: "played", week: 3 }))).toBe("Remake Played Week 3");
-  expect(text(remake({ kind: "unavailable", why: "already unlimited" }))).toBe("Remake Unavailable, already unlimited");
-  for (const state of [{ kind: "on" }, { kind: "played", week: 3 }, { kind: "unavailable" }] as const) expect(html(remake(state))).not.toContain("<button");
+  expect(text(remake({ kind: "on" }))).toBe("Remake On this weeki");
+  expect(text(remake({ kind: "played", week: 3 }))).toBe("Remake Played Week 3i");
+  expect(text(remake({ kind: "unavailable", why: ALREADY_UNLIMITED }))).toBe("Remake Already unlimitedi");
+  expect(text(remake({ kind: "unavailable", why: "Limitless on" }))).toBe("Remake One buff a weeki");
+  for (const state of [{ kind: "on" }, { kind: "played", week: 3 }, { kind: "unavailable" }] as const) expect(html(remake(state))).not.toMatch(/Play Remake|Cancel/);
 });
 
 test("a double-click plays a buff once: its second click, landing on Cancel, is ignored (spec/06-buffs.md:18; SQ-812)", () => {

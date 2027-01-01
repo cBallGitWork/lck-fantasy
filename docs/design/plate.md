@@ -107,6 +107,7 @@ this table.
 | `--motif-a`, `--motif-b` | violet-blue at 62%, pale sky at 16% | navy at 9%, white at 20% | the backdrop behind a head figure: the brush stroke, the slanted bands |
 | `--captain`, `--captain-ink` | #F2C230, #1B1730 | #F2C230, #1B1730 | the Captain's C and its letter |
 | `--warn`, `--warn-ink` | #FFE14D, #17152B | #FFE14D, #17152B | the warning's words and triangle, always on the dark plate; the mark inside the triangle |
+| `--alert` | #FFE14D | #0B1238 | a warning's words straight on the ground: a hit in the confirm window, a buff's "Can't be undone", a region in its last day; the triangle beside them stays yellow |
 | `--disc` | #FFFFFF | #FFFFFF | the pale disc behind a crest that would sink into its ground |
 | `--google`, `--google-ink` | #FFFFFF, #1B1730 | #FFFFFF, #1B1730 | Google's sign-in key and its words |
 | `--discord`, `--discord-ink` | #5865F2, #FFFFFF | #5865F2, #FFFFFF | Discord's sign-in key and its words |
@@ -141,7 +142,7 @@ From Home ([approved/home/](approved/home/README.md)):
 - **Top bar:** Flol's logo ([approved/logo/](approved/logo/README.md)), 24 high, 17 on a phone; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
   Stats, the league's page as `LCK` or `LEC`, Live), then `Rules`, Help's Rules tab (Craig,
   24 Dec 2026), the one you are on bold with an ink underline; the LCK / LEC switcher with
-  its badges; the account menu under the team's name: My profile, Settings, Help, the page you are
+  its badges and each region's time left; the account menu under the team's name: My profile, Settings, Help, the page you are
   on in bold. A long name is cut, never its ▾ (Craig, 31 Dec 2026).
 - **Head:** a name at the left, the head figure on its backdrop at the right.
 - **Keys:** the filled key and the outlined key. An off key is grey: quiet words, a quiet line.
@@ -189,7 +190,7 @@ From Pick Team ([approved/pick-team/](approved/pick-team/README.md)):
 - **The starter slot with its price;** its tapped, can-swap and lowered states; the swap mark.
 - **The player card:** headline, price and move, the stat rows with rank, the last three series, the
   Captain state, Full card.
-- **A buff row** with its Play key.
+- **A buff row** with its Play key; on Transfers, its `i` and Play in the act colour.
 - **The save bar:** the count of changes, Save team, Reset, pinned to the window's foot.
 - **The phone's short player rows** and its one-row foot bar.
 
@@ -205,7 +206,8 @@ Killer, Most captained, Most bought, Most sold) and a scoring line's mark on Ser
 
 The numbers are the ones the pages' notes cite.
 
-1. A page's one filled key is the thing you came to do. Everything else is outlined or a link.
+1. A page's one filled key is the thing you came to do. Everything else is outlined or a link, but a
+   buff's Play on Transfers, filled too (Craig, 1 Jan 2027, "Needs a colour button").
 2. An off key is grey: quiet words, a quiet line, no accent.
 3. A frame means tapped or can-act-with, nothing else. After a tap, everything ruled out is lowered,
    without a shirt turning muddy.
@@ -350,7 +352,7 @@ Everywhere:
 11. A landing page's furniture: a hero band, a centred marketing line, space used as decoration.
 12. Two names, two sizes or two styles for one thing.
 13. A second filled key on a screen, but on the home page at bare flol.gg, where two equal regions have one
-    each, and the two sign-in keys, each in its provider's colour (Craig, 31 Dec 2026).
+    each, the two sign-in keys, each in its provider's colour (Craig, 31 Dec 2026), and a buff's Play (rule 1).
 
 ## The phone
 

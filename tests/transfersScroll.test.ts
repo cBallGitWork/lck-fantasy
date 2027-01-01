@@ -4,7 +4,8 @@ import type { Page } from "@playwright/test";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { MS_PER_DAY } from "../shared/time";
 import { PATHS } from "../src/paths";
-import { WORDS } from "../src/screens/transfers/words";
+import { about, BACK } from "../src/parts/words";
+import { confirmThese, WORDS } from "../src/screens/transfers/words";
 import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The first load waits for the dev server to bundle. */
@@ -155,11 +156,30 @@ test("the player just bought, and why a swap can't be undone, stand clear of the
 
 test("the test copy: a confirm made in the picture's week is the newest, and its Undo puts the squad back", async () => {
   const page = await open("?state=ask-limitless");
-  await press(page, WORDS.back);
+  await press(page, BACK);
   await press(page, "Review 1 transfer ›");
-  await press(page, WORDS.confirm);
+  await press(page, confirmThese(1));
   await page.getByText(WORDS.confirmed).first().waitFor();
   await press(page, WORDS.undo);
   await page.getByRole("button", { name: "Sell Siwoo", exact: true }).first().waitFor();
+  await page.close();
+}, 90_000);
+
+test("a buff's box shuts on a press anywhere else, on Escape and on its cross, and that press sells nobody", async () => {
+  const page = await open("?state=two-buffs");
+  const info = page.getByRole("button", { name: about("Limitless"), exact: true });
+  const box = page.locator(".buff-key__info");
+  const shuts = [
+    () => page.locator(".buff-key__behind").click({ position: { x: 355, y: 690 } }),
+    () => page.keyboard.press("Escape"),
+    () => page.locator(".buff-key__shut").click(),
+  ];
+  for (const shut of shuts) {
+    await info.click();
+    await box.waitFor();
+    await shut();
+    await box.waitFor({ state: "detached" });
+  }
+  expect(await page.getByText(WORDS.noChanges, { exact: true }).count()).toBeGreaterThan(0);
   await page.close();
 }, 90_000);

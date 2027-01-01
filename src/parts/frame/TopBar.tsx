@@ -4,7 +4,9 @@ import { GoLink } from "../controls/GoLink";
 import { Menu, type MenuItem } from "../controls/Menu";
 import { Logo } from "../display/Logo";
 import { RegionBadge } from "../display/RegionBadge";
+import { WarningTriangle } from "../display/WarningTriangle";
 import { cx } from "../util/cx";
+import { useTimesLeft } from "../util/regionDeadlines";
 import { usePhone } from "../util/usePhone";
 import { LOG_IN, WORDS } from "../words";
 import { useItemOnTheWay } from "./pages";
@@ -36,21 +38,38 @@ const itemName = (key: TopBarItem) => (key === "hub" ? REGION.name : key === "ru
 /** Where an item goes: its page, or Rules to Help's Rules tab (Craig, 24 Dec 2026). */
 const itemGo = (key: TopBarItem): Go => (key === "rules" ? rulesGo : { to: PATHS[key] });
 
+/** A small clock face, before a region's time left. */
+const Clock = () => (
+  <svg className="top-bar__due-sign top-bar__due-clock" viewBox="0 0 16 16" aria-hidden="true">
+    <circle cx="8" cy="8" r="6.5" />
+    <path d="M8 4v4.4l3 1.6" />
+  </svg>
+);
+
 /**
  * The region switcher: each region the site opens with its badge, the one you are in underlined. A site
  * that opens one region draws none. Each is a plain link, not the router's: a region is read once as
- * the page loads, so changing it loads the page. What a change carries over is #739.
+ * the page loads, so changing it loads the page. What a change carries over is #739. Under each name, its time to the
+ * deadline by a clock, or in its last day by a yellow triangle (Craig, 1 Jan 2027).
  */
 function RegionSwitch() {
+  const left = useTimesLeft();
   if (SITE_REGIONS.length < 2) return null;
   return (
     <div className="top-bar__regions" role="group" aria-label={WORDS.region}>
       {SITE_REGIONS.map(({ key, name, address }) => {
         const here = key === REGION_KEY;
+        const due = left(key);
         return (
           <a key={key} href={address} className={cx("top-bar__region", here && "top-bar__region--on")} aria-current={here ? "true" : undefined}>
             <RegionBadge region={key} />
             {name}
+            {due && (
+              <small className={cx("top-bar__due num", due.soon && "top-bar__due--soon")}>
+                {due.soon ? <WarningTriangle className="top-bar__due-sign" /> : <Clock />}
+                {due.text} <span className="unseen">{WORDS.toDeadline}</span>
+              </small>
+            )}
           </a>
         );
       })}

@@ -3,7 +3,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { REMAKE } from "../fixtures/competition";
 import { html, noop, text } from "../testing/render";
-import { BUFF_KEYS, MainAction, PageFrame } from ".";
+import { MainAction, PageFrame, playBuff } from ".";
 import { CheerPicker } from "../screens/following/CheerPicker";
 import { FOLLOWING } from "../screens/following/fixtures";
 import { WORDS as FOLLOWING_WORDS } from "../screens/following/words";
@@ -57,7 +57,7 @@ test("online, a key that sends a change is on", () => {
 // #1057: each of these sent its change once the signal came back, as Convex keeps an unsent mutation and sends it on reconnecting.
 const offKey = (out: string, label: string) => new RegExp(`<button[^>]*disabled=""[^>]*>${label}</button>`).test(out);
 const SENDING_KEYS: [string, () => string, string][] = [
-  ["Remake's Play", () => html(<Buffs buffs={[{ ...REMAKE, state: { kind: "available" } }]} week="Week 3" asking={REMAKE.name} onAsk={noop} onBack={noop} onPlay={noop} />), BUFF_KEYS.play],
+  ["Remake's Play", () => html(<Buffs buffs={[{ ...REMAKE, state: { kind: "available" } }]} week="Week 3" asking={REMAKE.name} onAsk={noop} onBack={noop} onPlay={noop} />), playBuff(REMAKE.name)],
   ["Undo, just confirmed", () => html(<JustDone title="Done" moves={[]} onUndo={noop} onClose={noop} />), TRANSFER_WORDS.undo],
   ["Create", () => html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={{ count: 0, cap: 25 }} initialName="Office Rift" onCreate={async () => true} onClose={noop} />), LEAGUE_WORDS.createKey],
   ["Join", () => html(<JoinSheet privates={{ count: 0, cap: 25 }} initialCode="GANK-4TQ1" onJoin={async () => true} onClose={noop} />), LEAGUE_WORDS.joinKey],

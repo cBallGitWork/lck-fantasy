@@ -381,6 +381,9 @@ Grilled 14 Nov 2026.
   buy costs before it is made. A confirm says so on the page, with each swap, the cost and Undo (Craig, 26 Dec 2026).
   Each waiting swap stands out at the foot with its own undo, and so does the bought player in the lineup
   (Craig, 30 Dec 2026).
+- The confirm window shows each transfer on the two teams' colours with both players' roles and prices,
+  whose C goes to whom, the cost, the free transfers and budget before and after, the region, the week
+  and the deadline (Craig, 1 Jan 2027).
 - On a phone, selling a player on Transfers opens the list over the page, on the same role (Craig, 26 Dec 2026).
 - On Transfers at desktop width the tapped player's card opens under his row, in the squad or the list,
   not over the page: his price and its last move, owned and next 3 series, Full card › for the rest, and
@@ -392,7 +395,9 @@ Grilled 14 Nov 2026.
   and the week's opponents. A column's name sorts by it. Transfers fills a big screen, and the top
   bar is as wide on every page (Craig, 26 Dec 2026; no form, 27 Dec 2026). Pick your squad has the
   same list and fills a big screen too (Craig, 26 Dec 2026).
-- On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026).
+- On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026). Each says what
+  it does in one line, `Unlimited transfers` for Remake, with a colour Play key and an info key that says more
+  and links to Rules (Craig, 1 Jan 2027).
 - A sold player's place is a dashed empty one with his role and `+`, as the front door's, his name, and
   `Put back` (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026; its key a word, 26 Dec 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a

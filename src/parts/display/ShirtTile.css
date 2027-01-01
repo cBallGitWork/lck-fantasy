@@ -148,6 +148,13 @@
 .shirt-tile--nine .shirt-tile__shirt {
   width: var(--m-sign-up-shirt);
 }
+/* A side's in the confirm window (approved/transfers/, What binds 16): as tall as its page says, the shirt nearly all of it. */
+.shirt-tile--trade {
+  height: var(--m-trade-tile);
+}
+.shirt-tile--trade .shirt-tile__shirt {
+  width: calc(0.94 * var(--m-trade-tile));
+}
 /* A slat's in the home page's strip (approved/home-page/, What binds 4): the strip leans, the shirt in it stands. */
 .shirt-tile--slat {
   height: var(--m-chooser-tile);

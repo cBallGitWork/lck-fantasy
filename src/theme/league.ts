@@ -20,6 +20,7 @@ type LeagueColour =
   | "rule"
   | "act"
   | "actInk"
+  | "alert"
   | "plate"
   | "plateInk"
   | "plateQuiet"
@@ -99,6 +100,8 @@ const lck: League = {
     act: "#FF5A1F",
     /** The words on the filled key; dark words on any bright mark. */
     actInk: "#1B1730",
+    /** A warning's words straight on the ground, off the plate: yellow where the ground is dark, ink where it is pale. */
+    alert: "#FFE14D",
     /** The dark plate: the warning's bar, a tile's strip. */
     plate: "#353058",
     /** Words on the plate, and its quieter words. */
@@ -168,6 +171,7 @@ const lec: League = {
     rule: "rgba(11, 18, 56, 0.3)",
     act: "#FF5A1F",
     actInk: "#0B1238",
+    alert: "#0B1238",
     plate: "#0B1238",
     plateInk: "#FFFFFF",
     plateQuiet: "#C9D5EC",

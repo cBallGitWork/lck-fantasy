@@ -1,12 +1,14 @@
 import { isLimitless } from "../../../convex/squads/buffs";
-import { askBuff, BUFF_KEYS, BuffIcon, BuffKey, MainAction, Modal, SheetKeys, type TransferBuff } from "../../parts";
-import { fromTo, stays, weekCost, WORDS } from "./words";
+import { REGION, REGION_KEY } from "../../../shared/region";
+import { ArrowLink, askBuff, BuffIcon, BuffKey, MainAction, Modal, playBuff, RegionBadge, SheetKeys, type TransferBuff } from "../../parts";
+import { BUFFS_RULE, helpGo } from "../../paths";
+import { buffLine, buffSays, fromTo, ONE_EACH, onlyOne, stays, weekCost, WORDS } from "./words";
 
 /**
- * The buffs Transfers plays (approved/transfers/, What binds 16 and 17), always in sight at the top: one key each, at the
- * right of the money, two side by side under it on a phone. Play asks first: the sheet says what the buff does, what
- * happens to a hit already confirmed this week (Remake drops it, Limitless leaves it), when the old squad is back, and
- * that it can't be undone. None has Cancel.
+ * The buffs Transfers plays (approved/transfers/, What binds 20 and 21), always in sight at the top: one row each, at the
+ * right of the money, one over the other under it on a phone. Its `i` says what it does; Play asks first: the region and
+ * the week, what the buff does, what happens to a hit already confirmed this week (Remake drops it, Limitless leaves it),
+ * and that it is the split's only one and can't be undone. None has Cancel.
  */
 export function Buffs({
   buffs,
@@ -38,35 +40,51 @@ export function Buffs({
       </h2>
       <div className="transfers__buff-list">
         {buffs.map((b) => (
-          <BuffKey key={b.name} effect={b.effect} name={b.name} state={b.state} onPlay={() => onAsk(b.name)} />
+          <BuffKey
+            key={b.name}
+            effect={b.effect}
+            name={b.name}
+            line={buffLine(b)}
+            info={
+              <>
+                <p>{buffSays(b)}</p>
+                <p>{ONE_EACH}</p>
+                <ArrowLink go={helpGo(BUFFS_RULE)}>{WORDS.buffsInRules}</ArrowLink>
+              </>
+            }
+            state={b.state}
+            onPlay={() => onAsk(b.name)}
+          />
         ))}
       </div>
       {asked && (
-        <Modal kind="sheet" title={askBuff(asked.name)} onClose={onBack}>
-          <p className="transfers__ask-does">
-            <BuffIcon effect={asked.effect} className="transfers__ask-icon" />
-            {asked.does}
-          </p>
-          {(weekHit !== undefined || asked.back !== undefined) && (
-            <dl className="transfers__figs">
-              {weekHit !== undefined && (
+        <Modal
+          kind="sheet"
+          title={askBuff(asked.name)}
+          icon={<BuffIcon effect={asked.effect} />}
+          head={
+            <>
+              <RegionBadge region={REGION_KEY} />
+              <b>{REGION.name}</b> {week}
+            </>
+          }
+          onClose={onBack}
+        >
+          <div className="transfers__ask">
+            <p>{buffSays(asked)}</p>
+            {weekHit !== undefined && (
+              <dl className="transfers__figs">
                 <div>
                   <dt>{weekCost(week)}</dt>
                   <dd className="num">{isLimitless(asked) ? stays(weekHit) : fromTo(weekHit, 0)}</dd>
                 </div>
-              )}
-              {asked.back !== undefined && (
-                <div>
-                  <dt>{WORDS.oldSquadBack}</dt>
-                  <dd>{asked.back}</dd>
-                </div>
-              )}
-            </dl>
-          )}
-          <p className="transfers__ask-warn">{WORDS.noUndo}</p>
-          <SheetKeys onBack={onBack}>
-            <MainAction sends disabledReason={sending ? "" : undefined} onClick={() => onPlay(asked.name)}>
-              {BUFF_KEYS.play}
+              </dl>
+            )}
+            <p className="transfers__ask-warn">{onlyOne(asked.name)}</p>
+          </div>
+          <SheetKeys wide onBack={onBack}>
+            <MainAction sends wide disabledReason={sending ? "" : undefined} onClick={() => onPlay(asked.name)}>
+              {playBuff(asked.name)}
             </MainAction>
           </SheetKeys>
         </Modal>

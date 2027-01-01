@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { newCaptains } from "./lineup";
 import { describe, expect, test } from "vitest";
 import { ALREADY_UNLIMITED, firstClick, mToWon, SideOver, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
@@ -9,8 +8,8 @@ import { expectDeadlinePart, expectInOrder, html, htmlAt, plain, text } from "..
 import { given, Stepped, type Step } from "../../testing/steps";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { Buffs } from "./Buffs";
-import { LIMITLESS, PICTURE_PLAN, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
-import { lineupIds } from "./lineup";
+import { FIVE_PLAN, LIMITLESS, PICTURE_PLAN, SOLD_PLAN, THREE_PLAN, TRANSFERS_PICTURE } from "./fixtures";
+import { captainMoves, lineupIds } from "./lineup";
 import { confirmTransfers } from "./confirm";
 import { listRows, NO_FILTERS } from "./list";
 import { add, EMPTY_PLAN, moves, remove, type Plan, type SquadPlayer } from "./plan";
@@ -314,50 +313,69 @@ test("over the budget the bank is red on the flat chip (spec/12), and by how muc
   expect(text(<TransfersPage {...over} />).match(/Over budget by ₩1\.0m/g)).toHaveLength(2);
 });
 
-describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
-  test("Out and In, one row a transfer with each team and price, then free transfers used, cost and bank, the deadline, Back and Confirm", () => {
+describe("the confirm window (approved/transfers/1440-confirm.png; What binds 16)", () => {
+  test("the region, the week and its deadline, each transfer Out and In with his role and price, then the cost, free transfers and budget, Back and Confirm", () => {
     const plan = { sold: { flex: named("Kingen"), bench1: named("Hype") }, replacing: null };
     const out = text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={plan} reviewing />);
     expectInOrder(out.slice(out.indexOf("Confirm your transfers")), [
       "Confirm your transfers",
+      "LCK",
+      "Week 4",
+      "Deadline Wed 20 Jan 7:45am",
       "Out",
-      "In",
+      "Flex",
       "DK Siwoo₩11.5m",
       "→",
+      "In",
+      "Top",
       "NS Kingen₩6.5m",
+      "Out",
       "KT Bdd₩5.0m",
       "→",
+      "In",
       "KRX Hype₩5.5m",
-      "Free transfers used0",
-      "Cost−12 pts · 2 extra transfers",
-      "Budget₩0.5m → ₩5.0m",
-      "Deadline Wed 20 Jan 7:45am",
+      "Cost−12 pts2 extra transfers",
+      "Free transfers0",
+      "Budget₩5.0mwas ₩0.5m",
       "Back",
-      "Confirm",
+      "Confirm 2 transfers",
     ]);
+  });
+
+  test("transfers stand in the lineup's order, whatever order they were made in, and four or more are a slim row each under one Out and In", () => {
+    const sheet = (plan: Plan) => html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={plan} reviewing />).split("Confirm your transfers").at(-1)!;
+    const three = sheet(THREE_PLAN);
+    expectInOrder(three, ["Faker", "ShowMaker", "Delight", "Pollu", "Siwoo", "Kingen"]);
+    expect(three).not.toContain("transfers__trades--slim");
+    expect(sheet(FIVE_PLAN)).toMatch(/transfers__trade-heads.*transfers__trades--slim/s);
+  });
+
+  test("free transfers go from what you have to what is left", () => {
+    const rules = { ...TRANSFERS_PICTURE.rules, freeTransfers: 2 };
+    expect(text(<TransfersPage {...TRANSFERS_PICTURE} rules={rules} initialPlan={THREE_PLAN} reviewing />)).toContain("Cost−6 pts1 extra transferFree transfers2 → 0");
   });
 
   test("its Budget goes from the bank before the round to the bank after it: a ₩9.0m player sold for an ₩8.0m one adds ₩1.0m", () => {
     const squad = TRANSFERS_PICTURE.squad.map((p) => (p.slot === "flex" ? { ...p, priceWon: mToWon(9) } : p));
     const plan = { sold: { flex: { ...named("Kingen"), priceWon: mToWon(8) } }, replacing: null };
     const out = text(<TransfersPage {...TRANSFERS_PICTURE} squad={squad} initialPlan={plan} reviewing />);
-    expect(out).toContain("Budget₩0.5m → ₩1.5m");
+    expect(out).toContain("Budget₩1.5mwas ₩0.5m");
   });
 
-  test("a Captain sold: it says who wears the C now, and nothing where he is kept (spec/04)", () => {
+  test("a Captain sold: it says whose C goes to whom, and nothing where he is kept (spec/04)", () => {
     const { squad, players } = TRANSFERS_PICTURE;
     const captain = squad.find((p) => p.mark)!;
     const other = players.find((p) => p.role === captain.role && !squad.some((own) => own.id === p.id))!;
     const sheet = (sold: Plan["sold"]) => text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={{ sold, replacing: null }} reviewing />);
-    const [next] = newCaptains(squad, { sold: { [captain.slot]: other }, replacing: null });
-    expect(sheet({ [captain.slot]: other })).toMatch(new RegExp(`New Captain${next!.team} ?${next!.name}`));
-    expect(sheet({ flex: named("Kingen") })).not.toContain("New Captain");
+    const [next] = captainMoves(squad, { sold: { [captain.slot]: other }, replacing: null });
+    expect(sheet({ [captain.slot]: other })).toMatch(new RegExp(`Captain${next!.from.team} ?${next!.from.name}→${next!.to.team} ?${next!.to.name}`));
+    expect(sheet({ flex: named("Kingen") }).split("Confirm your transfers").at(-1)).not.toContain("Captain");
   });
 
   test("its deadline is the Deadline part, and it stands off the page", () => {
     const out = html(<TransfersPage {...TRANSFERS_PICTURE} reviewing />);
     expectDeadlinePart(out.slice(out.indexOf("transfers__sheet-deadline")), "Wed 20 Jan 7:45am");
-    expect(out).toContain("modal__box--strong");
+    expect(out).toContain("modal__box--banded");
   });
 });
 
@@ -626,14 +644,14 @@ describe("the words read on the ground (plate, Colour)", () => {
 describe("the buffs (spec/06; What binds 20 and 21)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} />);
 
-  test("Remake is the page's one buff, one key that says Play, before the squad; none of Pick Team's is here, nor Limitless yet", () => {
-    expectInOrder(out, ["Buffs", "Remake Play", "Top"]);
+  test("Remake is the page's one buff, one row that says what it does and Play, before the squad; none of Pick Team's is here, nor Limitless yet", () => {
+    expectInOrder(out, ["Buffs", "Remake Unlimited transfers", "Play", "Top"]);
     for (const buff of [...BUFFS.filter((name) => name !== REMAKE.name), "Limitless"]) expect(out).not.toContain(buff);
   });
 
   test("Play asks first: what it does, what the week's cost becomes, that it can't be undone, then Back and Play", () => {
     const asked = text(<TransfersPage {...TRANSFERS_PICTURE} asking={REMAKE.name} />);
-    expectInOrder(asked, ["Play Remake?", "Free, unlimited transfers this week", "Week 4 cost−6 pts → 0", "You can't undo this", "Back", "Play"]);
+    expectInOrder(asked, ["Play Remake?", "LCK", "Week 4", "Change as many players as you like this week, at no cost. You keep the new squad.", "Week 4 cost−6 pts → 0", "Your only Remake this split. Can't be undone.", "Back", "Play Remake"]);
     expect(out).not.toContain("Play Remake?");
   });
 
@@ -654,17 +672,17 @@ describe("the buffs (spec/06; What binds 20 and 21)", () => {
     expectInOrder(on, ["Remake", "On this week"]);
     expect(between(on, "Buffs", "Top")).not.toMatch(/Cancel|Play/);
     const off = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={[{ ...REMAKE, state: { kind: "unavailable", why: ALREADY_UNLIMITED } }]} />);
-    expect(off).toContain(ALREADY_UNLIMITED);
+    expectInOrder(off, ["Remake", "Already unlimited"]);
     expect(between(off, "Buffs", "Top")).not.toContain("Play");
   });
 
   test("Limitless's sheet: the −6 confirmed before it stays, and the old squad is back next week; with no hit, only the second", () => {
     const both = [REMAKE, LIMITLESS].map((buff) => ({ ...buff, state: { kind: "available" as const } }));
     const asked = text(<TransfersPage {...TRANSFERS_PICTURE} buffs={both} asking={LIMITLESS.name} />);
-    expectInOrder(asked, ["Play Limitless?", "No budget or team cap for one week", "Week 4 cost−6 pts stays", "Old squad backWeek 5", "You can't undo this", "Back", "Play"]);
+    expectInOrder(asked, ["Play Limitless?", "no budget, and no limit from one team. Your old squad is back at the next deadline.", "Week 4 cost−6 pts stays", "Your only Limitless this split. Can't be undone.", "Back", "Play Limitless"]);
     const free = text(<TransfersPage {...TRANSFERS_PICTURE} confirms={[]} buffs={both} asking={LIMITLESS.name} />);
     expect(free).not.toContain("Week 4 cost");
-    expect(free).toContain("Old squad backWeek 5");
+    expect(free).toContain("Your old squad is back at the next deadline.");
   });
 
   test("Limitless on, in the made-up week: over the budget and the cap, Review and confirm is live, the confirms before it have no Undo, and the sheet's Budget is No limit", async () => {
@@ -674,7 +692,7 @@ describe("the buffs (spec/06; What binds 20 and 21)", () => {
     expect(on).not.toContain("The next buy costs");
     expect(on).toContain("Confirmed");
     expect(on).not.toContain("transfers__undo");
-    expect(await htmlAt(`${PATHS.transfers}?state=limitless-confirm`)).toMatch(/Budget<\/dt><dd>(?:<b class="num">|)No limit.*Confirm/s);
+    expect(await htmlAt(`${PATHS.transfers}?state=limitless-confirm`)).toMatch(/Budget<\/dt><dd class="num">No limit.*Confirm 4 transfers/s);
     // Remake stands alone until it goes live (What binds 20).
     expect(await htmlAt(PATHS.transfers)).not.toContain("Limitless");
   });

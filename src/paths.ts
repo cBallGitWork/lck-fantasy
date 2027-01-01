@@ -272,6 +272,9 @@ export const PRICES_RULE = "prices";
 /** The rule on the Captain, his rounding and examples with it, which Points' `Captain ›` opens. */
 export const CAPTAIN_RULE = "captain";
 
+/** The rule on buffs, which each buff's box on Transfers opens. */
+export const BUFFS_RULE = "buffs";
+
 /** The rule on ranks, every tier with its cut-offs, which a tier's name opens wherever Overall stands. */
 export const RANKS_RULE = "ranks";
 

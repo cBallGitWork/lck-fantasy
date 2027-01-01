@@ -127,13 +127,19 @@ export const PICTURE_PLAN: Plan = { sold: { flex: PLAYERS.find((p) => p.name ===
 /** Limitless, for its pictures' states: the made-up season doesn't hold it, so Remake stands alone on the page (What binds 16). */
 export const LIMITLESS = { name: SIM_LIMITLESS.name, effect: SIM_LIMITLESS.effect, does: BUFF_DOES.Limitless, back: weekName(5) } satisfies Omit<TransferBuff, "state">;
 
-/** Limitless's four (approved/transfers/1440-limitless.png): over the budget, and more from T1 than the cap. */
-export const LIMITLESS_PLAN: Plan = {
-  sold: Object.fromEntries(
-    [["Siwoo", "Kingen"], ["Cuzz", "Oner"], ["Bdd", "Chovy"], ["Delight", "Keria"]].map(([out, into]) => [SQUAD.find((p) => p.name === out)!.slot, PLAYERS.find((p) => p.name === into)!]),
-  ),
+/** A plan that sells each first and buys each second, by name. */
+const swaps = (pairs: readonly (readonly [string, string])[]): Plan => ({
+  sold: Object.fromEntries(pairs.map(([out, into]) => [SQUAD.find((p) => p.name === out)!.slot, PLAYERS.find((p) => p.name === into)!])),
   replacing: null,
-};
+});
+
+/** Limitless's four (approved/transfers/1440-limitless.png): over the budget, and more from T1 than the cap. */
+export const LIMITLESS_PLAN = swaps([["Siwoo", "Kingen"], ["Cuzz", "Oner"], ["Bdd", "Chovy"], ["Delight", "Keria"]]);
+
+/** The confirm window's three and five (approved/transfers/1440-confirm-three.png, 1440-confirm-five.png): the Captain among the sold. */
+const THREE = [["Siwoo", "Kingen"], ["Faker", "ShowMaker"], ["Delight", "Pollu"]] as const;
+export const THREE_PLAN = swaps(THREE);
+export const FIVE_PLAN = swaps([...THREE, ["Ruler", "Aiming"], ["Cuzz", "Oner"]]);
 
 /** Week 5's first series for each team, made up, so every card has its next 3. */
 const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [

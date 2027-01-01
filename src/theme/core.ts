@@ -45,8 +45,8 @@ const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64 } as const;
 
 /** Opacities: the towers, inhibitors and nexus on the Rift, quieter than the tiles. The coin behind Double Captain's icon.
  *  A flag's faint light edge (approved/regions/flags.js). How much of a lowered slot's tile is left, a step down
- *  with its colour still itself (approved/pick-team/, What binds 5). */
-const opacity = { mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4, lowered: 0.78, rated: 0.36 } as const;
+ *  with its colour still itself (approved/pick-team/, What binds 5). The one going, on the confirm window (approved/transfers/, What binds 16). */
+const opacity = { mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4, lowered: 0.78, going: 0.5, rated: 0.36 } as const;
 
 /** Sizes as shares of what holds them. The home page's title, of the window's width: on a desk, to a visitor back with a squad started, on a phone (approved/home-page/); a player's points, of his shirt's. A letter of the display face at its heaviest, as a share of its
  *  size: a name sized to fill its line is sized from it (approved/profile/); a capital, the same (approved/playoffs-popup/). A phone's head total, and Points' over its Rift, as a share of the

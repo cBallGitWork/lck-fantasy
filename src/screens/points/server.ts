@@ -7,7 +7,7 @@ import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
 import { pickKey, pickKeysOf } from "../../../convex/squads/squad";
 import { yourWeek } from "../../../convex/gameweeks/yourWeek";
 import { SEASON_DATA } from "../../../shared/region";
-import { count, momentIn, NONE, weekLine, weekSteps } from "../../parts";
+import { momentIn, NONE, ordinal, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { clockOf, seriesRow, wordsOf } from "../../server/games";
@@ -51,7 +51,7 @@ export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string
   const ranks = leagues.flatMap((league) => {
     const table = tableOf(league.id);
     const mine = myRow(table);
-    if (league.kind !== "overall") return [{ name: leagueName(league), rank: mine ? count(mine.rank) : NONE, move: mine?.move ?? null }];
+    if (league.kind !== "overall") return [{ name: leagueName(league), rank: mine ? ordinal(mine.rank) : NONE, move: mine?.move ?? null }];
     gaps = table?.tierGaps ?? NO_GAPS;
     overall = { tier: tierOf(mine, table?.size ?? 0), rank: mine?.rank ?? null, move: mine?.move ?? null };
     return [];

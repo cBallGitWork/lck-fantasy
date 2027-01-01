@@ -11,10 +11,10 @@ export const leavesPage = (from: string, to: string) => from !== to;
 /** Whether the guard stops a move: only with changes not saved, only off the page, and never a move the page let go itself. */
 export const blocksMove = (unsaved: boolean, letGo: boolean, from: string, to: string) => unsaved && !letGo && leavesPage(from, to);
 
-/** "Leave without saving?": Stay keeps the page as it was, Leave goes on and drops what isn't saved. */
+/** "Leave without saving?", over whatever sheet is open: Stay keeps the page as it was, Leave goes on and drops what isn't saved. */
 export function LeaveSheet({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
   return (
-    <Modal kind="sheet" title={LEAVE_WORDS.title} onClose={onStay}>
+    <Modal kind="sheet" over title={LEAVE_WORDS.title} onClose={onStay}>
       <SheetKeys onBack={onStay} back={LEAVE_WORDS.stay}>
         <MainAction onClick={onLeave}>{LEAVE_WORDS.leave}</MainAction>
       </SheetKeys>

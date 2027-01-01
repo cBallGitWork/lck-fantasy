@@ -1,4 +1,4 @@
-import { type Column, DOT, NONE, ordinal, pointsOrNone, RankMove, SectionHead, signed, Table, TierTag, usePhone, weekOfSeason } from "../../parts";
+import { type Column, DOT, NONE, ordinal, orNone, pointsOrNone, RankMove, SectionHead, signed, Table, TierTag, usePhone, weekOfSeason } from "../../parts";
 import type { HistoryRow, PastSeason } from "./fixtures";
 import { countOrNone, moneyOrNone } from "./format";
 import { WORDS } from "./words";
@@ -7,8 +7,8 @@ const COLUMNS: Column<HistoryRow>[] = [
   { key: "week", head: WORDS.week, cell: (r) => weekOfSeason(r.week) },
   { key: "pts", head: WORDS.pts, figure: true, cell: (r) => pointsOrNone(r.points) },
   { key: "total", head: WORDS.total, figure: true, cell: (r) => countOrNone(r.total) },
-  { key: "weekRank", head: WORDS.weekRank, figure: true, cell: (r) => countOrNone(r.weekRank) },
-  { key: "overall", head: WORDS.overall, figure: true, cell: (r) => countOrNone(r.overall) },
+  { key: "weekRank", head: WORDS.weekRank, figure: true, cell: (r) => orNone(r.weekRank, ordinal) },
+  { key: "overall", head: WORDS.overall, figure: true, cell: (r) => orNone(r.overall, ordinal) },
   { key: "move", head: WORDS.move, figure: true, cell: (r) => <RankMove move={r.move} /> },
   { key: "transfers", head: WORDS.transfers, figure: true, cell: (r) => countOrNone(r.transfers) },
   { key: "cost", head: WORDS.cost, figure: true, cell: (r) => (r.cost ? signed(-r.cost) : NONE) },
@@ -20,10 +20,10 @@ const COLUMNS: Column<HistoryRow>[] = [
 /** What a phone's row keeps; the rest is its second line (`restOf`), so nothing is off the screen's side. */
 const PHONE = ["week", "pts", "total", "overall"];
 
-/** A phone's second line: the move, the buff, then each figure the week has, named: `Week rank 4,211 · Transfers 2`. */
+/** A phone's second line: the move, the buff, then each figure the week has, named: `Week rank 4,211th · Transfers 2`. */
 function restOf({ move, weekRank, transfers, cost, bankM, valueM, buff }: HistoryRow) {
   const figures = [
-    [WORDS.weekRank, weekRank === undefined ? undefined : countOrNone(weekRank)],
+    [WORDS.weekRank, weekRank === undefined ? undefined : ordinal(weekRank)],
     [WORDS.transfers, transfers === undefined ? undefined : countOrNone(transfers)],
     [WORDS.cost, cost ? signed(-cost) : undefined],
     [WORDS.bank, bankM === undefined ? undefined : moneyOrNone(bankM)],

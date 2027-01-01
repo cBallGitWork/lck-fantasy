@@ -216,9 +216,8 @@ The numbers are the ones the pages' notes cite.
 7. A shirt on a tile has a solid white line round its own shape, over a hair of dark: 1.5 on a small tile,
    2.5 on a big one (Craig, 31 Dec 2026). On a near-white tile, where white can't show (DK), the line is dark;
    contrast with the tile decides, never the team's name.
-8. A league rank is a plain number in every list and table (2; 1,402; 48,211), as spec/12 (Craig, 17
-   Nov 2026). An ordinal is only for a rank said on its own (a head figure, 16 pts to 1st, a player's
-   2nd among 10 mids). A day always shows with its date, then the time (Wed 27 Jan 7:45am); a
+8. A league rank is a place wherever it shows (2nd; 1,402nd; 48,211th), as spec/12 (Craig, 1 Jan 2027,
+   over 17 Nov's plain numbers; the older pictures have those). Stats' rank column stays a plain number. A day always shows with its date, then the time (Wed 27 Jan 7:45am); a
    player's row, for space, has the date alone in figures (27/01) (Craig, 31 Dec 2026). No time zone is shown.
 9. Square corners, thin rules, no card round every section. Sections end level across columns; no dead
    stretch under a column.

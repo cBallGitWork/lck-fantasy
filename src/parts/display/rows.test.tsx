@@ -134,13 +134,13 @@ describe("the week's series, mirrored", () => {
 describe("the Overall line", () => {
   const ranked = <OverallLine standing={{ tier: { tier: "emerald", division: 1 }, rank: 48_211, move: 6_904 }} />;
 
-  test("is the tier's crest, Overall, the tier, the rank as a plain number and its move", () => {
-    expect(text(ranked)).toBe("Overall Emerald I 48,211 6,904");
+  test("is the tier's crest, Overall, the tier, the rank and its move", () => {
+    expect(text(ranked)).toBe("Overall Emerald I 48,211th 6,904");
     expectInOrder(html(ranked), [
       '<svg class="tier-crest tier-ink--emerald" style="width:var(--m-tier-crest-home)"',
       '<span class="overall-line__label caps-label">Overall</span>',
       "Emerald I",
-      '<span class="overall-line__rank">48,211</span>',
+      '<span class="overall-line__rank">48,211th</span>',
       '<span class="rank-up" role="img" aria-label="up 6,904">6,904</span>',
     ]);
     expect(html(<OverallLine standing={{ tier: { tier: "gold", division: 2 }, rank: 300, move: -12 }} />)).toContain('aria-label="down 12"');
@@ -148,7 +148,7 @@ describe("the Overall line", () => {
 
   test("with a split: its name, your rank in it and its move on a second line, and none while Unranked", () => {
     const split = { name: "Split 2", rank: 31_406, move: 2_118 };
-    expect(text(<OverallLine standing={{ tier: { tier: "emerald", division: 1 }, rank: 48_211, move: 6_904 }} split={split} />)).toBe("Overall Emerald I 48,211 6,904 Split 2 31,406 2,118");
+    expect(text(<OverallLine standing={{ tier: { tier: "emerald", division: 1 }, rank: 48_211, move: 6_904 }} split={split} />)).toBe("Overall Emerald I 48,211th 6,904 Split 2 31,406th 2,118");
     expect(text(<OverallLine standing={{ tier: { tier: "unranked" }, rank: null, move: null }} split={split} />)).not.toContain("Split 2");
   });
 

@@ -8,8 +8,8 @@ import { REGION } from "../../../shared/region";
 import { browserStorage, tabStorage, type TabStorage } from "../../parts";
 import { leagueJoinGo, PATHS, type Go } from "../../paths";
 
-/** A region's own keys, by its name (`LCK`): its guest squad's and favourite team's in the browser, its wait for a sign-in in the tab. */
-export const keysOf = (region: string) => ({ squad: `flol.guestSquad.${region}`, team: `flol.guestTeam.${region}`, signingUp: `flol.signingUp.${region}` });
+/** A region's own keys, by its name (`LCK`): its guest squad's and favourite team's in the browser, its wait for a sign-in and the sign-up's answers in the tab. */
+export const keysOf = (region: string) => ({ squad: `flol.guestSquad.${region}`, team: `flol.guestTeam.${region}`, signingUp: `flol.signingUp.${region}`, answers: `flol.signUpAnswers.${region}` });
 const KEYS = keysOf(REGION.name);
 
 /** The browser storage key the guest's squad is kept under, one a region, so an LEC squad never replaces an LCK one. */
@@ -90,6 +90,32 @@ export function keepSigningUp(storage: TabStorage | undefined, waiting: boolean)
 /** Save team is waiting for its sign-in. */
 export const isSigningUp = (storage: TabStorage | undefined): boolean => (storage?.getItem(SIGNING_UP_KEY) ?? null) !== null;
 
+/** What the sign-up windows were told, besides the favourite team, which is kept with the squad. */
+export interface KeptAnswers {
+  teamName: string;
+  country: string;
+  ticked: boolean;
+}
+
+/** Keep the sign-up's answers in this tab, so a reload or a second trip to Google or Discord loses none of them. */
+export function keepSignUpAnswers(storage: TabStorage | undefined, { teamName, country, ticked }: KeptAnswers): void {
+  storage?.setItem(KEYS.answers, JSON.stringify({ teamName, country, ticked } satisfies KeptAnswers));
+}
+
+/** The sign-up's answers this tab kept; none before one is given, or where what is kept can't be read, which is logged. */
+export function readSignUpAnswers(storage: TabStorage | undefined): KeptAnswers | undefined {
+  const raw = storage?.getItem(KEYS.answers) ?? null;
+  if (raw === null) return undefined;
+  try {
+    const kept: unknown = JSON.parse(raw);
+    if (isObject(kept) && typeof kept.teamName === "string" && typeof kept.country === "string" && typeof kept.ticked === "boolean") return { teamName: kept.teamName, country: kept.country, ticked: kept.ticked };
+    console.error("The kept sign-up answers aren't answers.");
+  } catch (error) {
+    console.error("The kept sign-up answers can't be read:", error);
+  }
+  return undefined;
+}
+
 /** The browser storage key a league link's code is kept under while its guest signs up: a league is one region's. */
 export const GUEST_LEAGUE_KEY = `flol.guestLeagueCode.${REGION.name}`;
 
@@ -137,11 +163,12 @@ export function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
   }
 }
 
-/** The account has a team in `region` (the page's, unless named): its guest squad, favourite team and wait for a sign-in there
+/** The account has a team in `region` (the page's, unless named): its guest squad, favourite team, sign-up answers and wait for a sign-in there
  *  have done their work, and the invite too unless `invite` is false, as another region's new team may still want it (spec/09, Signing in again). */
 export function forgetKept(region: string = REGION.name, invite = true): void {
   const keys = keysOf(region);
   tabStorage()?.removeItem(keys.signingUp);
+  tabStorage()?.removeItem(keys.answers);
   withStorage((storage) => {
     storage.removeItem(keys.squad);
     storage.removeItem(keys.team);

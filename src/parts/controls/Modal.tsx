@@ -21,6 +21,7 @@ export function Modal({
   title,
   onClose,
   strong,
+  over,
   name,
   wide,
   act,
@@ -38,6 +39,8 @@ export function Modal({
   closeInk?: string;
   /** A sheet that must stand out from the page (Transfers' confirm): a heavy `--ink` frame on `fill`. */
   strong?: boolean;
+  /** A sheet that may open over another that is still up (`Leave without saving?`): it stands on top of it. */
+  over?: boolean;
   /** The sheet's 20px title, and the dialog's name. */
   title: string;
   onClose: () => void;
@@ -47,7 +50,7 @@ export function Modal({
   const box = useRef<HTMLDivElement>(null);
   useDialog(shell, box, onClose);
   return (
-    <div ref={shell} className={cx("modal", kind !== "sheet" && `modal--${kind}`)}>
+    <div ref={shell} className={cx("modal", kind !== "sheet" && `modal--${kind}`, over && "modal--over")}>
       <div className="modal__dim" onClick={firstClick(onClose)} />
       <div ref={box} className={cx("modal__box", `modal__box--${kind}`, wide && "modal__box--wide", strong && "modal__box--strong")} role="dialog" aria-modal="true" {...(kind === "poster" && { tabIndex: -1 })} aria-label={title}>
         {kind === "full" ? (

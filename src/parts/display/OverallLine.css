@@ -84,4 +84,11 @@
   .overall-line__rank {
     font-size: var(--size-body);
   }
+  /* A five-figure place and its move share the line at 390: the crest and the chip each bring their own room. */
+  .overall-line:not(.overall-line--compact) .overall-line__label {
+    margin-left: calc(-1 * var(--s-1));
+  }
+  .overall-line:not(.overall-line--compact) .overall-line__rank {
+    margin-right: calc(-1 * var(--s-1));
+  }
 }

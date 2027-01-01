@@ -1,7 +1,6 @@
-import { CHEER_WORD, GoLink, ListRow, Panel, weekName } from "../../parts";
+import { CHEER_WORD, GoLink, ListRow, ordinal, orNone, Panel, weekName } from "../../parts";
 import { leagueGo } from "../../paths";
 import type { LeagueRow, Parked } from "./fixtures";
-import { countOrNone } from "./format";
 import { cheersCount, ROW_ARROW, WORDS } from "./words";
 
 /**
@@ -32,7 +31,7 @@ export function Cheers({ week, list, more = false }: { week: number; list: reado
 }
 
 /**
- * The manager's other leagues (What binds 10 and 19): each a row with its name, the rank as a plain number and its
+ * The manager's other leagues (What binds 10 and 19): each a row with its name, the rank (`3rd`) and its
  * move; all of it opens the league's table, and on a phone it ends in the arrow. Overall is the head's line, so it is
  * left out; with no other league there is no block.
  */
@@ -54,7 +53,7 @@ export function Leagues({ leagues }: { leagues: readonly LeagueRow[] }) {
               </span>
             </>
           }
-          figure={<span className="num">{countOrNone(league.rank ?? undefined)}</span>}
+          figure={<span className="num">{orNone(league.rank, ordinal)}</span>}
           move={league.move}
         />
       ))}

@@ -52,7 +52,7 @@
 }
 /* Overall's, a country's and a team's ranks run to thousands: both columns widen. */
 .leagues__table--long-ranks .leagues__c-rank {
-  width: var(--m-col-figure);
+  width: calc(var(--m-col-figure) + var(--s-5));
 }
 .leagues__table--long-ranks .leagues__c-move {
   width: var(--m-list-move);
@@ -61,7 +61,7 @@
    that, on a narrow window, it scrolls in the Table part's own box. */
 .leagues__table.leagues__table.leagues__table--split {
   min-width: calc(
-    var(--m-col-figure) + var(--m-list-move) + var(--m-leagues-name-least) + var(--m-leagues-captain-bare) + var(--s-7) * 2 + var(--s-8) + var(--m-target) + var(--s-2) * 7 +
+    var(--m-col-figure) + var(--s-5) + var(--m-list-move) + var(--m-leagues-name-least) + var(--m-leagues-captain-bare) + var(--s-7) * 2 + var(--s-8) + var(--m-target) + var(--s-2) * 7 +
       var(--s-3) + var(--s-4)
   );
 }
@@ -141,7 +141,7 @@
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
 }
-/* Ranks are plain numbers (What binds 6); 1 to 3 on filled squares, gold, silver and bronze, with a dark figure. */
+/* Ranks (What binds 6): 1st to 3rd on filled squares, gold, silver and bronze, with a dark figure. */
 .leagues__rank {
   display: inline-block;
   min-width: var(--m-leagues-pod);
@@ -152,6 +152,7 @@
   line-height: var(--lh-tight);
 }
 .leagues__pod {
+  padding: 0 var(--s-1);
   height: var(--m-leagues-pod);
   color: var(--act-ink);
   font-size: var(--size-body);

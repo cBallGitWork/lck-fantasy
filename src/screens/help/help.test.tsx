@@ -292,3 +292,10 @@ describe("Help is reached from every page's foot and the team-name menu", () => 
     expect(await htmlAt(PATHS.priceChanges)).toContain(`href="${pathTo(helpGo(PRICES_RULE))}"`);
   });
 });
+
+test("the topic picker that stays on screen in a narrow window is under the top bar's open menu", () => {
+  const layer = (rule: string) => Number(/z-index: (\d+)/.exec(rule)![1]);
+  const narrow = CSS.slice(CSS.indexOf("@media (max-width: 1000px)"));
+  const menu = cssFile(import.meta.dirname, "../../parts/controls/Menu.css");
+  expect(layer(cssRule(narrow, ".help__pick"))).toBeLessThan(layer(cssRule(menu, ".menu__list")));
+});

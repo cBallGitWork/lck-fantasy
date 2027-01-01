@@ -61,8 +61,8 @@ describe("a league you made (league.html)", () => {
 
   test("lists all 12 rows in rank order, each Captain as his team's bar and code then his name, your row with its chase tag", () => {
     expectInOrder(out, [
-      `1—${MANAGERS.minji.team}GEN Ruler92314`,
-      `21${SAMPLE_MANAGER.team}12 pts to 1stT1 Faker94302`,
+      `1st—${MANAGERS.minji.team}GEN Ruler92314`,
+      `2nd1${SAMPLE_MANAGER.team}12 pts to 1stT1 Faker94302`,
       "Peanut Butter Gank",
       "Gank PlankT1 Faker55223",
     ]);
@@ -78,7 +78,7 @@ describe("a league you made (league.html)", () => {
     expect(markup).not.toContain("outlined-key");
   });
 
-  test("ranks 1 to 3 are the podium's squares, gold, silver and bronze; 4th on is a plain figure", () => {
+  test("ranks 1 to 3 are the podium's squares, gold, silver and bronze; 4th on is the place alone", () => {
     const markup = html(table());
     expectInOrder(markup, ["leagues__pod leagues__pod--1", "leagues__pod leagues__pod--2", "leagues__pod leagues__pod--3"]);
     expect(markup).not.toContain("leagues__pod--4");
@@ -242,7 +242,7 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
   });
 
   test("shows 1st to 50th, yours not among them, and a pager to the last page with Find me, the page you are on current", () => {
-    expectInOrder(out, ["1—Unkillable FCT1 Faker112352", "Viper's Nest", "123⋯1,063Find me"]);
+    expectInOrder(out, ["1st—Unkillable FCT1 Faker112352", "Viper's Nest", "123⋯1,063Find me"]);
     expect(league.tables["Split 1"]?.rows.map((r) => r.rank)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
     expect(out).not.toContain(SAMPLE_MANAGER.team);
     const pager = html(overall()).match(/<nav class="leagues__pager".*?<\/nav>/)?.[0] ?? "";

@@ -35,6 +35,8 @@ export function useDialog(shell: RefObject<HTMLElement | null>, box: RefObject<H
     const start = box.current?.hasAttribute("tabindex") ? box.current : inside()[0];
     start?.focus();
     const onKey = (e: KeyboardEvent) => {
+      // Another box stands over this one: the keys are its own.
+      if (shell.current?.closest("[inert]")) return;
       if (e.key === "Escape") {
         e.preventDefault();
         close.current();

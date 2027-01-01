@@ -8,6 +8,10 @@
   overflow: auto;
   padding: var(--s-7) var(--s-4);
 }
+/* Over another sheet still up, which is inert while it shows. */
+.modal--over {
+  z-index: 11;
+}
 .modal__dim {
   position: fixed;
   inset: 0;

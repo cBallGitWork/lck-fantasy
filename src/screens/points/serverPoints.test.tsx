@@ -183,7 +183,7 @@ describe("your leagues", () => {
     const read = leaguesOf([LEAGUE, PUB], () => TABLE);
     expect(read.overall).toMatchObject({ rank: 2, move: 1 });
     expect(read.overall?.tier).toEqual({ tier: "grandmaster", division: null });
-    expect(read.leagues).toMatchObject([{ rank: "2", move: 1 }]);
+    expect(read.leagues).toMatchObject([{ rank: "2nd", move: 1 }]);
     expect(read.tierGaps).toEqual(TABLE.tierGaps);
   });
 

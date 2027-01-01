@@ -54,6 +54,7 @@ import {
   type FrontDoorRules,
   type GuestPlayer,
 } from "./pick";
+import type { KeptAnswers } from "./guestSquad";
 import { continueSignIn, firstSignUpStep, LogInSheet, SecondTeamSheet, SignUpStepOne, SignUpStepTwo, unfinishedLine, type OnContinue, type SignUpAnswers, type TeamOption } from "./SignUp";
 import { joinedCheer, WORDS } from "./words";
 import "./pick-team-signed-out.css";
@@ -102,6 +103,9 @@ export interface FrontDoorProps {
   initialFavourite?: string | null;
   /** Each favourite team picked, so the host keeps it in the browser: sign-up starts on it (spec/09). */
   onFavourite?: (team: string) => void;
+  /** The sign-up's answers this tab kept, and where a change to them is kept. */
+  initialAnswers?: KeptAnswers;
+  onAnswers?: (answers: KeptAnswers) => void;
   /** Auto-fill's random, seeded in tests. */
   random?: () => number;
   /** Opens with this empty slot in play, as the part-picked picture has the Jungle's. */
@@ -234,6 +238,7 @@ export function FrontDoor(props: FrontDoorProps) {
     favouriteTeam: props.favouriteTeams.find((team) => team.value === props.initialFavourite)?.value ?? null,
     country: props.country,
     ticked: false,
+    ...props.initialAnswers,
   });
   const [saving, setSaving] = useState(false);
   // Saved: the cheer shows, then the host takes the manager to Pick Team.
@@ -271,7 +276,9 @@ export function FrontDoor(props: FrontDoorProps) {
   const press = () => (newTeam ? void save(newTeam.onSave(squad), newTeam.account) : setStep(secondTeam ? "second" : firstSignUpStep(signIn.signedIn)));
   const saveSecond = (favouriteTeam: string) => secondTeam && void save(secondTeam.onSave({ squad, teamName: answers.teamName, favouriteTeam }), answers.teamName);
   const answer = (patch: Partial<SignUpAnswers>) => {
-    setAnswers({ ...answers, ...patch });
+    const next = { ...answers, ...patch };
+    setAnswers(next);
+    props.onAnswers?.(next);
     if (patch.favouriteTeam) props.onFavourite?.(patch.favouriteTeam);
   };
   const change = (next: Squad) => {

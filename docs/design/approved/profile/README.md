@@ -46,7 +46,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 At 1440:
 
 1. **Top bar:** Home's. No page is marked: Profile is none of the eight. On your own, the team's name carries the rule, as on Settings, and My profile is bold in its menu (Craig, 31 Dec 2026).
-2. **Head, left:** the region's badge and the team's name in the display face on one line (the name steps down in size to fit, never cut). Then Overall as one line: the tier crest with no division, `OVERALL`, `Emerald I`, the rank as a plain number, its move on a chip.
+2. **Head, left:** the region's badge and the team's name in the display face on one line (the name steps down in size to fit, never cut). Then Overall as one line: the tier crest with no division, `OVERALL`, `Emerald I`, the rank (`21,804th`; Craig, 1 Jan 2027), its move on a chip.
 3. **Head, right** is Points' head. The week between two outlined keys, `‹ WEEK 3 ›`, the later key grey at the latest week; the buff played that week beside the week's name, as its icon and `Limitless`. Under it the week's total, bare, on the region's backdrop, with `Final` on a filled chip under it; Average at its left and Highest › at its right.
 4. **Follow** is the page's one filled key, under the week's figures and as wide as them.
 5. **Tabs:** `POINTS`, `HISTORY`, `TRANSFERS` in display capitals under the head's rule, the open one underlined.
@@ -54,7 +54,7 @@ At 1440:
 7. **The Captain's points** are after his ×1.5, with the sum once, small before them: `17 × 1.5`, then `25`. There is no vice-captain.
 8. **Bench:** the same rows on their strip, numbered by the role (`1 · Mid`), the points quiet because they don't count. With no games: `Didn't play`, and a dash where the figure goes.
 9. **Cheers and jeers**, under the bench, two thirds of the width: its head with the count beside it and the week at the far end. Each is a plain row: `JEER` or `CHEER` as its label, the line in bold, the sender under it as the team's name in bold. No panel, no truck, no credit.
-10. **Leagues**, beside it: the manager's other leagues (country, supporters, private), each a row 58 high: name, rank as a plain number, move on its chip. Private leagues show (Craig, 14 Nov 2026).
+10. **Leagues**, beside it: the manager's other leagues (country, supporters, private), each a row 58 high: name, rank (`3rd`), move on its chip. Private leagues show (Craig, 14 Nov 2026).
 11. **Colour:** a series result is plain words in ink. Green and red are a rank's rise and fall and nothing else, in both regions.
 12. **Foot:** Riot's notice at the left; Help, Privacy, Terms at the right.
 13. This picture has no Rift.

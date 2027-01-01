@@ -56,12 +56,12 @@ Craig's calls on the states, 28 Nov 2026: past eight private leagues the list sc
 
 At 1440:
 
-1. **The head.** `Leagues` at the left. At the right, on the region's backdrop, the open league's name and your rank in it as the head's figure, a plain number (`2`).
+1. **The head.** `Leagues` at the left. At the right, on the region's backdrop, the open league's name and your rank in it as the head's figure, `2nd`.
 2. **Two columns** under the head's rule. The open league's table is the main column; `Your leagues` is the side column on the right, 380 wide, behind a thin rule. Both end level.
 3. **The league's header**, on one line: its name; `LCK 2027 · from Week 1`; at the right the code as plain bold letters, then Copy link and Admin as quiet keys.
 4. **Which table** is a filled segment under the header: Season, Split 1, Split 2 in the LCK; Season, Winter, Spring, Summer in the LEC. The one shown carries the underline.
 5. **The table** is thin ruled rows, no box: Rank, the move, Team · Manager, Captain, the week (`Week 3`), Total, then › on every row. In a narrower table the tier's word goes first (its crest stays), then the Captain's crest; Rank, Team, Total and › are always in view at 1001 and wider (Craig, 31 Dec 2026).
-6. **Ranks are plain numbers.** 1 to 3 sit on filled squares, gold, silver and bronze, with a dark figure (Craig, 27 Nov 2026).
+6. **Ranks are places**, `4th` (Craig, 1 Jan 2027; the pictures are from before it). 1st to 3rd sit on filled squares, gold, silver and bronze, with a dark figure (Craig, 27 Nov 2026).
 7. **A move** is green up or red down on a small flat chip, with its figure; a dash for no move.
 8. **Team · Manager**: the manager's country flag leads the cell, so the flags line up; then the team's name in bold, then the person's name, lighter.
 9. **Captain**: his team's colour bar, crest and code, then his name. Every crest sits in one box, so the codes line up; a crest that would sink into the ground (DK, MKOI; not KC: Craig, 31 Dec 2026) sits on a pale disc. The Captain and Week columns show only once the week's deadline has passed ([spec/08](../../../../spec/08-leagues.md#the-leagues-page)).

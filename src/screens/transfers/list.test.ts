@@ -29,9 +29,9 @@ describe("the list", () => {
     expect(names(EMPTY_PLAN, { role: "coach" }).sort()).toEqual([...coaches].sort());
   });
 
-  test("the list opens on the sold player's role, whatever slot he stood in, and on All roles before any sale (What binds 9)", () => {
+  test("the list opens on the sold player's role, on the bench too; on All roles for the Flex, which takes any, and before any sale (What binds 11)", () => {
     expect(roleFilterFor(SQUAD, removed("top"), MINS)).toBe("top");
-    expect(roleFilterFor(SQUAD, removed("flex"), MINS)).toBe("top");
+    expect(roleFilterFor(SQUAD, removed("flex"), MINS)).toBeNull();
     expect(roleFilterFor(SQUAD, removed("bench1"), MINS)).toBe("mid");
     expect(roleFilterFor(SQUAD, removed("coach"), MINS)).toBe("coach");
     expect(roleFilterFor(SQUAD, EMPTY_PLAN, MINS)).toBeNull();
@@ -43,6 +43,7 @@ describe("the list", () => {
     expect(roleNeeded(SQUAD, { sold: { top: null }, replacing: "top" }, "top", MINS)).toBeUndefined();
     const plan: Plan = { sold: { top: mid, flex: null }, replacing: "flex" };
     expect(roleNeeded(SQUAD, plan, "flex", MINS)).toBe("top");
+    expect(roleFilterFor(SQUAD, plan, MINS)).toBe("top");
     // Two short, each slot asks for its own; two open with one short, neither has to be it.
     expect(roleNeeded(SQUAD, { sold: { bot: null, sup: null }, replacing: "sup" }, "sup", MINS)).toBe("sup");
     expect(roleNeeded(SQUAD, { sold: { top: null, flex: null }, replacing: "flex" }, "flex", MINS)).toBeUndefined();

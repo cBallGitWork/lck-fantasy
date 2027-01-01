@@ -134,14 +134,13 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={SOLD_PLAN} />);
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={SOLD_PLAN} />);
 
-  test("his row is dashed: his place, who is going, Selling, then Put back; the list is Replacing him, his own figures first, on his role", () => {
+  test("his row is dashed: his place, who is going, Selling, then Put back; the list is Replacing him, his own figures first, on All roles as he was the Flex", () => {
     expectInOrder(out, ["Flex · Top", "DK Siwoo", "Selling", "Put back", "Coach"]);
     expect(page.match(/squad-table__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a player"');
     expect(page).toContain('aria-label="Put back Siwoo"');
     expectInOrder(out, ["Replacing", "DK SiwooNot starting 20/01₩11.5m27 pts 12% owned", "Put back", "All roles"]);
-    expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Top</);
-    expect(page).not.toContain('aria-label="Buy Chovy"');
+    expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?All roles</);
   });
 
   test("the bank has his price back, and the foot says he is going for nobody yet: its key and Choose both lead to the list", () => {

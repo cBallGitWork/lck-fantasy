@@ -516,7 +516,7 @@ export const measure = {
   leaguesWeek: 76,
   leaguesTotal: 96,
   leaguesName: 290,
-  leaguesNameLeast: 132,
+  leaguesNameLeast: 128,
   leaguesTierRoom: 906,
   leaguesCrestRoom: 802,
   leaguesPod: 28,

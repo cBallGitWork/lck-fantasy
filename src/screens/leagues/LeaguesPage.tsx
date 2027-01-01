@@ -1,6 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Backdrop, count, PageFrame } from "../../parts";
+import { Backdrop, ordinal, PageFrame } from "../../parts";
 import { PATHS } from "../../paths";
 import "./leagues.css";
 import { WORDS } from "./words";
@@ -32,7 +32,7 @@ export function LeaguesPage({ account, list, open, children }: { account: string
             {open.rank !== null && (
               <b className="leagues__figure num">
                 <span className="unseen">{WORDS.rank} </span>
-                {count(open.rank)}
+                {ordinal(open.rank)}
               </b>
             )}
           </div>

@@ -20,11 +20,12 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  flex: 0 1 var(--m-leagues-scene);
+  /* A long rank takes what its name needs past the list's width; a longer name than that is cut. */
+  flex: 0 1 auto;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--s-4);
-  min-width: 0;
+  min-width: min(var(--m-leagues-scene), 100%);
   white-space: nowrap;
 }
 .leagues__scene .leagues__backdrop {
@@ -168,7 +169,7 @@
   .leagues__figure {
     grid-area: figure;
     /* It steps down with a narrower window, so it stays clear of the page's name. */
-    font-size: min(var(--m-head-figure-phone), calc(21.5vw - var(--s-6)));
+    font-size: min(var(--m-head-figure-phone), calc(18vw - var(--s-6)));
   }
 }
 @media (max-width: 600px) {

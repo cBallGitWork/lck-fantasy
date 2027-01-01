@@ -66,6 +66,7 @@ export {
   NONE,
   oneDecimal,
   ordinal,
+  ptsWord,
   outcome,
   pct,
   perGame,

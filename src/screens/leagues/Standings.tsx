@@ -1,4 +1,4 @@
-import { count, Crest, cx, Flag, GoLink, Hint, HINTS, NONE, OutlinedKey, PlayerName, RankMove, Table, TierTag, type Column, weekName } from "../../parts";
+import { count, Crest, cx, Flag, GoLink, Hint, HINTS, NONE, ordinal, OutlinedKey, PlayerName, RankMove, Table, TierTag, type Column, weekName } from "../../parts";
 import { profileGo } from "../../paths";
 import "./Standings.css";
 import "./StandingsNarrow.css";
@@ -152,9 +152,9 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
   ];
 }
 
-/** A rank, a plain number, and 1st to 3rd on the podium's filled squares. */
+/** A rank (`4th`), 1st to 3rd on the podium's filled squares. */
 function Rank({ rank }: StandingRow) {
-  return <span className={cx("leagues__rank num", rank <= PODIUM && `leagues__pod leagues__pod--${rank}`)}>{count(rank)}</span>;
+  return <span className={cx("leagues__rank num", rank <= PODIUM && `leagues__pod leagues__pod--${rank}`)}>{ordinal(rank)}</span>;
 }
 
 /** Team: where the row `opens`, the name is its link to the manager's page. The manager's flag first, so the flags line up (plate.md, A flag), then his team's name alone, never his own (spec/08), then your row's chase tag as a filled chip. A long name wraps before it is cut; a row that cuts it holds it whole on hover (the column's `fullText`). */

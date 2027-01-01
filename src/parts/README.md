@@ -111,7 +111,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `WeekStatus.tsx`: a week's total with its tags, Average at its left and Highest at its right, a link where that manager has a page (Home, Live, the profile); the page gives its height.
 - `Versus.tsx`: whom he plays: `v`, the other side's crest and its code, on both full cards' weeks, History and Fixtures, and in their strip.
 - `SeriesMirror.tsx`: the week's series by day, each mirrored about its time (code, crest, time, crest, code) and opening its Series page; the time lit on a series with one of your starters, his role icon beside his team with the small C and the triangle on its outer side; no role marks on a phone. Each day stands under a `Strip`. `columns`: a column a day across the page (Pick Team), the last days under the first where they don't all fit; rows by day again on a narrow window. `results`: a week's scores, the sides close about the score and rows closer together (Points). `lost`: the side that lost has its code quiet. `big` (Schedule): a size up, the day's `date` on its strip, `records` beside each code, and the whole row the link.
-- `OverallLine.tsx`: Overall as one line: the tier crest kept large, `Overall`, the tier, the rank as a plain number, its move on the chip; `compact`, under a page's own name, the crest a step smaller (Points); `split`, your rank in the split being played on a second line.
+- `OverallLine.tsx`: Overall as one line: the tier crest kept large, `Overall`, the tier, the rank (`48,211th`), its move on the chip; `compact`, under a page's own name, the crest a step smaller (Points); `split`, your rank in the split being played on a second line.
 
 ## card/
 

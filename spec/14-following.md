@@ -55,9 +55,9 @@ truck hire as a sponsor").
   followed per gameweek.
 - A **cheer** praises the receiver's week, as the LCK's coffee trucks (커피차) do; a **jeer**
   mocks it, as the protest trucks do.
-- The key on a feed row reads `Cheer / Jeer` and opens the picker, on Home and on Following
-  (Craig, 16 Nov 2026). On Following it shows once for each manager, on their newest row of the week
-  (the picture, 1 Jan 2027).
+- The key on a feed row reads `Cheer / Jeer ›` and opens the picker, on Home and on Following
+  (Craig, 16 Nov 2026). On Following it has a thumb at each end in place of the `›`, and shows once
+  for each manager, on their newest row of the week (the picture, 1 Jan 2027).
 - The picker opens on Cheer with its first line chosen; nothing sends until Send (Craig, 17 Nov
   2026).
 - What arrives is a row: Cheer or Jeer as its label, on a small tile with a thumb on Following (the

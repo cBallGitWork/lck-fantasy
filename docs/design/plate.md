@@ -242,7 +242,7 @@ The numbers are the ones the pages' notes cite.
 15. Kills, deaths and assists are written 3/0/2 under the heads K D A; never three small pictures. A
     stat has one name on every page: Gold lead at 15, Solo kills, First blood, Deathless, Quadra+
     (Quadras and Pentas as two events on Series), Steals. A player's games are written in game order
-    (G1 4 · G2 6). A Captain's sum is written once by his total (12 × 1.5).
+    (G1 4 · G2 6). A Captain's sum is written once by his total, `12 × 1.5`.
 16. A manager is named by their team's name alone, in bold; no page shows a manager's own name
     (spec/08, Craig, 24 Dec 2026).
 17. A page's tabs are display capitals with an underline (Schedule's Fixtures row). A filter is a

@@ -2,7 +2,7 @@ import { cx, FootBar, PageFrame } from "../../parts";
 import { AllManagers, Following, Leagues, WeekBlock, WeekSeries, type Cheering } from "./columns";
 import { HomeHead, NextDeadlines, TeamKeys, type DeadlineKeys } from "./head";
 import "./home.css";
-import { LineupPanel } from "./Idle";
+import { LineupPanel } from "./LineupPanel";
 import { StreamPanel } from "./StreamPanel";
 import type { HomeData } from "./types";
 import { splitDeadlines, WORDS } from "./words";

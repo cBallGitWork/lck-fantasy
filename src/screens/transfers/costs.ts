@@ -8,9 +8,6 @@ export function freeLeft(rules: TransferRules, made: number): number {
   return rules.unlimited ? rules.freeTransfers : Math.max(0, rules.freeTransfers - made);
 }
 
-/** The free transfers the transfers made now use: none in an unlimited week. */
-export const freeUsed = (rules: TransferRules, made: number) => (rules.unlimited ? 0 : Math.min(rules.freeTransfers, made));
-
 /** A free-transfer figure as the page shows it: `Unlimited` in an unlimited week, as FPL, else the count. */
 export const freeShown = (rules: TransferRules, count: number) => (rules.unlimited ? WORDS.unlimited : count);
 

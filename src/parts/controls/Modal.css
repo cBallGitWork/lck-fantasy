@@ -27,14 +27,58 @@
   width: var(--m-modal-sheet);
   padding: var(--s-5) var(--s-6) var(--s-6);
 }
-/* Transfers' confirm: two players and their prices to a line. */
-.modal__box--strong {
-  width: calc(var(--m-modal-sheet) + 2 * var(--s-7));
-  background:
-    linear-gradient(var(--bar), var(--bar)),
-    var(--ground) fixed;
+/* A sheet that asks for something big (approved/transfers/, What binds 16 and 21): a heavy frame, its title on the band's colour. */
+.modal__box--banded {
+  padding: 0;
   border: var(--m-rule-heavy) solid var(--ink);
-  border-top-width: var(--s-1);
+}
+.modal__head {
+  --ink: var(--band-ink);
+  --quiet: var(--band-ink);
+  padding: var(--s-4) var(--s-5);
+  background: var(--band);
+  color: var(--band-ink);
+}
+.modal__head-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-right: var(--s-7);
+  font-family: var(--font-display);
+  font-size: clamp(var(--size-head), 6.4vw, var(--size-mark));
+  font-weight: var(--w-black);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+}
+.modal__head-title > svg {
+  flex: none;
+  width: var(--m-buff-row-icon);
+  height: var(--m-buff-row-icon);
+}
+.modal__head-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  margin-top: var(--s-2);
+  font-weight: var(--w-bold);
+}
+.modal__head-line > b {
+  font-weight: var(--w-black);
+}
+.modal:has(> .modal__box--tall) {
+  padding-block: var(--s-6);
+}
+/* Transfers' confirm: as tall as the window at most, so its keys stay in sight; a window shorter than its own least scrolls it whole. */
+.modal__box--tall {
+  display: flex;
+  flex-direction: column;
+  width: var(--m-modal-confirm);
+  max-height: max(calc(100dvh - 2 * var(--s-6)), var(--m-modal-confirm-least));
+}
+:where(.modal__box--tall > *) {
+  flex: none;
 }
 .modal__close {
   position: absolute;
@@ -47,6 +91,10 @@
   justify-content: center;
   font-size: var(--size-body);
   color: var(--ink);
+}
+.modal__box--banded .modal__close {
+  width: var(--m-target);
+  background: var(--ground-flat);
 }
 .modal__title {
   font-size: var(--size-head);
@@ -104,6 +152,12 @@
     top: var(--s-2);
     width: var(--m-target-phone);
     height: var(--m-target-phone);
+  }
+  .modal__box--banded .modal__close {
+    width: var(--m-target-phone);
+  }
+  .modal__head {
+    padding: var(--s-3) var(--s-4);
   }
   /* A long title wraps clear of it. */
   .modal__title {

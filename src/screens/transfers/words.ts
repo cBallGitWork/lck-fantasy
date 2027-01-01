@@ -1,6 +1,7 @@
 // Transfers' words, named once. Every word a player reads on this screen lives here.
 
-import { BACK, DOT, HEADS, plural } from "../../parts";
+import { DOT, HEADS, plural, type TransferBuff } from "../../parts";
+import { isLimitless } from "../../../convex/squads/buffs";
 import { PRODUCT, SCREEN_NAME } from "../../paths";
 import { LIST_WORDS, ROLE_NAME, SORT_WORDS, SQUAD_WORDS, type PersonRole } from "../../rift";
 
@@ -27,11 +28,6 @@ export const WORDS = {
   sheetTitle: "Confirm your transfers",
   out: "Out",
   in: "In",
-  freeUsed: "Free transfers used",
-  /** Who wears the C once its player is sold (spec/04). */
-  newCaptain: "New Captain",
-  back: BACK,
-  confirm: "Confirm",
   /** A move's arrow, for a reader. */
   for: "for",
   free: "No cost",
@@ -83,17 +79,42 @@ export const WORDS = {
   paid: "Paid",
   priceNow: "Price now",
   buffs: "Buffs",
-  /** Under a buff's sheet (spec/06): once played it stays. */
-  noUndo: "You can't undo this",
-  /** On Limitless's sheet, over the week the squad saved before it is back (spec/06). */
-  oldSquadBack: "Old squad back",
+  /** A buff's box's link to its rule. */
+  buffsInRules: "Buffs in Rules",
 } as const;
 
 /** `Bench 1`: a sold bench place, for a reader. */
 export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
 
+/** `1 extra transfer`: what a hit is for. */
+export const extraTransfers = (n: number) => plural(n, "extra transfer");
+
 /** `−6 pts · 1 extra transfer`: a confirm's cost, with what it is for (spec/03). */
-export const costFor = (cost: string, extra: number) => `${cost}${DOT}${plural(extra, "extra transfer")}`;
+export const costFor = (cost: string, extra: number) => `${cost}${DOT}${extraTransfers(extra)}`;
+
+/** `Confirm 3 transfers`: the confirm window's key. */
+export const confirmThese = (n: number) => `Confirm ${plural(n, "transfer")}`;
+
+/** `was ₩0.5m`: the budget before these transfers, under what it is after them. */
+export const was = (money: string) => `was ${money}`;
+
+/** A buff played here, as its words need it: its effect, and for Limitless the week the old squad is back. */
+type Played = Pick<TransferBuff, "effect" | "back">;
+
+/** A buff's one line on its key (Craig, 1 Jan 2027). */
+export const buffLine = (buff: Played) => (isLimitless(buff) ? "Unlimited budget" : "Unlimited transfers");
+
+/** What a buff does, in its box and on the sheet that asks before it plays (spec/06). */
+export const buffSays = (buff: Played) =>
+  isLimitless(buff)
+    ? `Pick any players for one week: no budget, and no limit from one team.${buff.back === undefined ? "" : " Your old squad is back at the next deadline."}`
+    : "Change as many players as you like this week, at no cost. You keep the new squad.";
+
+/** How many of a buff, and how often, in its box (spec/06). */
+export const ONE_EACH = "You get one each split. One buff a week.";
+
+/** On the sheet that asks before a buff plays: it is the split's only one, and it stays (spec/06). */
+export const onlyOne = (buff: string) => `Your only ${buff} this split. Can't be undone.`;
 
 /** `Week 4 cost`: over what a buff does to the week's hits, on its sheet. */
 export const weekCost = (week: string) => `${week} cost`;

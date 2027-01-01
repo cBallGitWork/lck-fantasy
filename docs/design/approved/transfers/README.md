@@ -26,6 +26,8 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Changed by Craig, 31 Dec 2026**, "in fpl on player transfers list, it still shows owned players but its blanked out (and an x there to remove the player) we should do the same": your own players stand in the list too, greyed, with `×`. Rules 9 and 10 are changed with it. The pictures are from before it.
 
+**Changed by Craig, 1 Jan 2027**, after "Confirm your transfers still weak and lacking colour for it's importance" and, of the Remake key, "Needs a colour button, wrapping 3 lines bad etc. needs info button for it": the confirm window, the buffs and the windows their Play opens are redrawn, and the switcher shows both regions' time left. Players who had used the page approved the drawings first, as he asked. Rules 16, 19, 20 and 21 are changed with it and 27 is new; the `confirm`, `ask` and `buffs` pictures are the built page.
+
 Earlier approvals: first drawn 13 to 16 Nov 2026; redrawn in Pick Team's look and approved 26 Nov 2026 ("Yes, save it"); Remake and Limitless added 23 Dec 2026 ("Yes to all, ship it", [#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)).
 
 ## Files
@@ -38,7 +40,14 @@ The pictures are shot from the built page. `page.html` is the drawing before 26 
 | `1440-sold.png` | One player sold: his row, the list on his role, `Max 2 from T1` on a row before it is tried |
 | `1440-over.png` | Over the budget: the bank red, `Over budget by ₩7.5m` in the list and beside the off key |
 | `1440-refused.png` | A `Put back` refused, why said on his row |
-| `1440-confirm.png` | The confirm sheet |
+| `1440-confirm.png`, `390-confirm.png` | The confirm window with one transfer, past the free ones |
+| `1440-confirm-three.png` | Three, the Captain among those sold |
+| `1440-confirm-five.png`, `390-confirm-five.png` | Five, a slim row each, with Remake on |
+| `1440-confirm-lec.png`, `390-confirm-lec.png` | The window in the LEC |
+| `1440-two-buffs.png`, `390-two-buffs.png` | Both buffs free to play, and the switcher's two deadlines |
+| `1440-buffs-info.png`, `390-buffs-info.png` | Limitless's `i` open |
+| `1440-buffs-on.png` | Limitless on, Remake greyed |
+| `1440-ask-remake.png`, `390-ask-remake.png`, `1440-ask-limitless.png`, `390-ask-limitless.png` | The window each Play opens |
 | `1440-confirmed.png` | Just confirmed: who went for whom, the cost, Undo |
 | `1440-lec.png` | `1440.png` in the LEC |
 | `390.png` | A phone: the squad while a swap is open, the foot's band and key |
@@ -48,7 +57,7 @@ The pictures are shot from the built page. `page.html` is the drawing before 26 
 | `1440-swaps-deal.png`, `390-swaps-deal.png` | A deal half done: the cheap one bought, and what is left for the last pick |
 | `1440-swaps-three.png` | Three on the one line, without prices |
 | `390-swaps.png` | Two swaps on a phone, open over the key without a tap |
-| `390-over.png`, `390-confirm.png`, `390-confirmed.png` | Over the budget, the confirm sheet, just confirmed |
+| `390-over.png`, `390-confirmed.png` | Over the budget, just confirmed |
 | `390-lec.png` | `390.png` in the LEC |
 | `1440-yours.png` | Faker, one of yours, tapped: his card open under his row, with `Sells for`, `Paid` and `Price now`; the list on All roles |
 | `1920.png` | The same on a big screen |
@@ -65,14 +74,12 @@ Their facts hold; their look and layout are this picture's when the state is bui
 | File | Shows |
 |---|---|
 | `1440-list.png`, `transfers.html?v=list` | List view: the nine as a table |
-| `1440-ask-remake.png`, `transfers.html?s=ask-remake` | The sheet Remake's Play opens |
 | `1440-remake.png`, `transfers.html?s=remake` | Remake on: Free transfers Unlimited, Cost 0, the week's earlier −6 dropped |
-| `1440-ask-limitless.png`, `transfers.html?s=ask-limitless` | The sheet Limitless's Play opens |
 | `1440-limitless.png`, `transfers.html?s=limitless` | Limitless on: five from T1, Bank No limit |
-| `1440-limitless-confirm.png`, `transfers.html?s=limitless-confirm` | The confirm sheet with Limitless on |
+| `1440-limitless-confirm.png`, `transfers.html?s=limitless-confirm` | The confirm sheet with Limitless on, before rule 16's window |
 | `1440-boost.png`, `transfers.html?s=boost` | Bench Boost on from Pick Team: neither buff can be played |
 
-Also drawn there, not shot: `?s=sold` and `?s=confirm`, `transfers.html` (Siwoo sold and Kingen bought at −6, the old main picture), `?s=none` (before any sale) and `?s=over` (Viper bought over the budget).
+Also drawn there, not shot: `?s=ask-remake`, `?s=ask-limitless`, `?s=sold` and `?s=confirm`, `transfers.html` (Siwoo sold and Kingen bought at −6, the old main picture), `?s=none` (before any sale) and `?s=over` (Viper bought over the budget).
 
 ## Borrowed
 
@@ -99,17 +106,18 @@ Also drawn there, not shot: `?s=sold` and `?s=confirm`, `transfers.html` (Siwoo 
 13. **Confirmed**, under the squad and the list, the page's full width: at 1440 shut on its band, which says the week's count and cost (`3 transfers · −6 pts`) and opens on a tap; on a phone open. Each confirm this week, newest first, one row: who went out for whom, when, and the cost with what it is for (`−6 pts · 1 extra transfer`, or `No cost`; spec/03). Only the latest has Undo.
 14. **The player's card** opens under his row, in the squad or the list, in the row's frame: one line of figures, then Full card › and his one key, `× Sell`, `+ Buy` or `Put back`. It says only what the row doesn't. One of yours: `Sells for`, the largest, `Paid`, and `Price now` with its last move (half a rise is kept, spec/02); anyone else, one just bought too: `Price` with its last move. Then past a rule Owned, in the squad (no Form: Craig, 27 Dec 2026), and Next 3, the week's own opponents before a dot and the next after it (`KT, GEN · DK`). What has no room goes, Next 3 first. His ranks, scoring figures and last 3 series are behind Full card. One card is open at a time, and none before a tap. Not drawn on a phone: a tapped player has one row in the foot, and one of yours says there `Sells` and `Paid`.
 15. **Several transfers in one go**, as FPL: sell and buy several, then one confirm. Over the budget is allowed while choosing (spec/12).
-16. **The confirm sheet**: one row a transfer, out → in with each role's icon and price (two lines on a phone), then `New Captain` and who he is where a Captain is sold (spec/04; Craig, 1 Jan 2027), Free transfers used (`0` in an unlimited week), Cost with what it is for, Bank before and after, the deadline, Back and Confirm. On a phone the two keys stay in view.
+16. **The confirm window** stands over the page, its title on the band's colour with the region's badge and name, the week and the deadline under it. Each transfer is two halves on the teams' own colours: who goes at the left, his tile faded, who comes at the right with his name on white, each with his shirt, team, role and price, an arrow between. They stand in the lineup's order. Four or more, or three on a phone, are a slim row each under one `Out` and `In`. Where a Captain is sold, `Captain T1 Faker → DK ShowMaker` (spec/04). Then `Cost` with what it is for, a hit in the warning's colour with its triangle; `Free transfers` before and after (`2 → 0`, `Unlimited`); `Budget` after, and what it was. `Back`, and the filled key with the count, `Confirm 3 transfers`, which stay in sight while a long list scrolls.
 17. **Any role for any role** (spec/03): the squad keeps at least one of each role; a buy that would leave a role empty is refused with why.
 18. **No price ▲/▼ arrows** on a row (Craig, 16 and 26 Nov 2026). The card alone shows his last move, with its amount.
-19. **Colour**: `×`, `+` and `Put back` are ink on quiet keys; a cost is ink, never yellow. Green and red are a rise and a fall, and red the bank over the budget.
-20. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)) stand at the top so they are always in sight: at 1440 at the right of the money's row, on a phone two side by side under it. Remake then Limitless, each one key on the band's colour: icon, name and `Play`. One a week: with any buff on, the rest are greyed with why (`Unavailable, Double Captain on`). Also greyed with no key: `Played Week 3`, and Remake in a week already unlimited (`Unavailable, already unlimited`). Neither has Cancel once on. Until Limitless goes live, Remake stands alone.
-21. **Play asks first**: what the buff does, what happens to a −6 already confirmed, and `You can't undo this`; Back or Play. Limitless says when the old squad is back.
+19. **Colour**: `×`, `+` and `Put back` are ink on quiet keys; a cost on the page is ink, and a hit in the confirm window is the warning's. Green and red are a rise and a fall, and red the bank over the budget.
+20. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)) stand at the top so they are always in sight: at 1440 at the right of the money's row, on a phone under it, the full width, Remake over Limitless. Each is one row on the band's colour: icon, name, its one line (`Unlimited transfers`, `Unlimited budget`), an `i`, and `Play` in the act colour. The `i` opens a white box under the row: what the buff does, how many you get, `Buffs in Rules ›` and a cross; a press anywhere else only shuts it. With a buff on, its row is white and says `On this week`; the other is grey, `One buff a week`, as both are with Double Captain on. Also grey: `Played Week 3`, and Remake in a week already free, `Already unlimited`. None of these has Play, and neither buff has Cancel. Until Limitless goes live, Remake stands alone.
+21. **Play asks first**, in the confirm window's look: `Play Remake?` with the buff's icon, the region and week; what it does, Limitless's saying when the old squad is back; what happens to a −6 already confirmed; `Your only Remake this split. Can't be undone.`; `Back`, and `Play Remake`.
 22. **With a buff on**: Free transfers `Unlimited`, Cost `0`, and no −6 warning; under Limitless the Bank is `No limit`, and the transfers confirmed before it have no Undo, as they are in the squad that comes back.
 23. **The phone (390), in order**: the top bar and its row of pages; the head; just confirmed, when it is; the money as a strip of three; the buffs; the seven starters and the bench as short rows; Confirmed; the foot. `All players ›` on the lineup's band opens the list without selling.
 24. **The phone's list stands over the whole page**, and `×` opens it: its band with Close, pinned; the player going, Bank, Free and Cost; the search and the role filter, pinned too; then Sort and Team, and the rows with no table: each two lines, team bar, code, name and price over points, owned and the week's opponents by day, `+` or `×` 44 high. After a `×` the list stays, with him first and `Put back`. A buy, `Put back` or Close leads back to the squad, and Escape closes it. A window too narrow for the list beside the squad (1240 and under) does the same.
 25. **`Fixtures`**, beside Sort and Team: this week (`Week 4`), or `Next 3 weeks`. One choice for both sides and, on a phone, over the lineup too. With the next weeks open each side has a column a week, `Week 4`, `Week 5`, `Week 6`, under its head, each opponent's code with how hard he is. In a split's last weeks it shows the weeks left, and with none left there is no `Fixtures`.
 26. **How hard an opponent is**, 1 to 5, is its number on a fill that grows with it: 1 and 2 bare, 3 on the strip's colour, 4 a mid fill, 5 solid, so the hard weeks stand out. Never an outline, a frame being a tap, and never green or red. The week's head says what the numbers are, as its hover. An opponent with no rating yet has none.
+27. **Both deadlines**: on every page, where the site opens both regions, each region in the top bar's switcher has its time left under its name, its two biggest parts (`3d 19h`, `5h 20m`), by a clock; in its last day, by the warning's triangle. It counts to the next deadline once one passes, and a region with none left shows its name alone. On a phone the badges go, so the team's name has the room.
 
 ## Spec lines owed
 
@@ -123,12 +131,13 @@ None. The spec was changed to match this picture on 24, 25 and 26 Dec 2026 (spec
 - **A row in the squad or the list**: opens his card under it; a second tap shuts it. **Its +**, in the list: buys him; a refused buy says why on his row.
 - **All players ›**, on a phone: opens the list with nobody sold.
 - **Full card ›**: opens the whole player card (spec/12).
-- **Reset**: clears the unconfirmed changes. **Review 3 transfers ›**: opens the confirm sheet.
+- **Reset**: clears the unconfirmed changes. **Review 3 transfers ›**: opens the confirm window; **Confirm 3 transfers** there makes them.
 - **`↺` on a swap**: undoes that swap alone.
 - **Not confirmed · 3**: opens and shuts the swaps.
 - **Confirmed's band**, at 1440: opens and shuts the week's confirms.
 - **Undo**: undoes the latest confirm, until the deadline (spec/03); it also clears unconfirmed changes.
-- **Play** on a buff: opens its sheet. **Back** closes it, **Play** there puts the buff on for the week.
+- **Play** on a buff: opens its window. **Back** closes it, **Play Remake** there puts the buff on for the week.
+- **`i`** on a buff: opens and shuts its box.
 - **All roles and the role names, Search a player, Team**: narrow the list. **A column's head**, or Sort on a phone, orders it, highest first.
 - **Fixtures**: this week's opponents, or the next weeks' with how hard each is, on both sides. Transfers opens on this week.
 - **Help, Privacy, Terms**: in the foot.
@@ -137,7 +146,6 @@ None. The spec was changed to match this picture on 24, 25 and 26 Dec 2026 (spec
 
 - Before any sale: the list titled `Players` on All roles, grouped by role.
 - A tapped list row and its card; a tapped player's row in a phone's foot.
-- The buffs' sheets, a buff on, a buff greyed with why.
 - The locked hour after a deadline, and a deadline passing with a swap open: the plan clears, and the phone's list closes.
 - Every picture under [Drawn before the reskin](#drawn-before-the-reskin) counts as not drawn in this look.
 

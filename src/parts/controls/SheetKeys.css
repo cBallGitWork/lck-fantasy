@@ -16,3 +16,22 @@
     min-height: var(--m-target-phone);
   }
 }
+.sheet-keys--wide {
+  display: grid;
+  grid-template-columns: 1fr 2.4fr;
+  align-items: stretch;
+  gap: var(--s-3);
+  margin-top: 0;
+  padding: var(--s-2) var(--s-5) var(--s-5);
+}
+.sheet-keys--wide button {
+  min-height: var(--m-sheet-key);
+  padding-inline: var(--s-2);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+@media (max-width: 600px) {
+  .sheet-keys--wide {
+    padding: var(--s-2) var(--s-4) var(--s-4);
+  }
+}

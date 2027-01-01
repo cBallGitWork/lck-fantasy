@@ -16,8 +16,9 @@ import { PRODUCT } from "../paths";
 export const WORDS = {
   /** The page frame's first link, unseen until focused. */
   skip: "Skip to content",
-  /** The top bar's region switcher, for a screen reader. */
+  /** The top bar's region switcher, for a screen reader, and a region's time left. */
   region: "Region",
+  toDeadline: "to the deadline",
   /** A phone's top bar: the key that opens the pages its one row doesn't hold. */
   morePages: "More",
   /** The account menu's link to the manager's own page (Craig, 31 Dec 2026). */
@@ -278,6 +279,13 @@ export const stateAnd = (state: keyof typeof BUFF_STATE, more: string) => `${BUF
 
 /** `Double Captain on`: why a buff is greyed while another is on this week (approved/transfers/, What binds 20). */
 export const buffOn = (name: string) => `${name} on`;
+
+/** Why a buff can't be played while another is on, and in a week already unlimited, in the one short line its key has (approved/transfers/, What binds 20). */
+export const ONE_BUFF = "One buff a week";
+export const UNLIMITED_ALREADY = "Already unlimited";
+
+/** A buff's `i`, for a screen reader: `About Remake`. */
+export const about = (what: string) => `About ${what}`;
 
 /** `old squad back Week 5`: after `On this week,` while Limitless is on. */
 export const squadBack = (week: string) => `old squad back ${week}`;

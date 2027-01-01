@@ -7,8 +7,8 @@ import type { CardFacts, CardSeriesFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed, costLabel, costWords } from "./Confirmed";
 import { newestFirst, ownConfirms, reviewBlock, type Confirm } from "./confirm";
-import { bankNow, freeLeft, freeShown, freeUsed, pendingHit } from "./costs";
-import { holdersOf, lineupIds, newCaptains, type SlotHolder } from "./lineup";
+import { bankNow, freeLeft, freeShown, pendingHit } from "./costs";
+import { captainMoves, holdersOf, lineupIds, type SlotHolder } from "./lineup";
 import { firstFilters, roleFilterFor } from "./list";
 import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, roleNeeded, slotHolding, undoSwap, type ListPlayer, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
 import type { Fixture } from "./plan";
@@ -324,7 +324,7 @@ export function TransfersPage(props: TransfersPageProps) {
           {justNow && (
             <JustDone key={justNow.title} {...justNow} onUndo={justNow.moves.length > 0 && latest && !latest.keeps ? () => undo(latest.id) : undefined} onClose={() => setJust(null)} />
           )}
-          <div className="transfers__top">
+          <div className={cx("transfers__top", props.buffs?.some(({ state }) => state.kind === "on") && "transfers__top--on")}>
             <Money bank={bank} free={free} hit={hit} />
             {props.buffs && (
               <Buffs
@@ -429,11 +429,16 @@ export function TransfersPage(props: TransfersPageProps) {
       {reviewing && (
         <ConfirmSheet
           transfers={done}
-          newCaptains={newCaptains(squad, plan)}
-          cost={costs}
-          freeUsed={freeUsed(rules, made)}
-          bankFrom={rules.bank}
-          bankTo={bank}
+          captains={captainMoves(squad, plan)}
+          figures={{
+            hit,
+            extra: hit / rules.hitPoints,
+            free: rules.unlimited ? null : { from: rules.freeTransfers, to: freeLeft(rules, made) },
+            buff: props.buffs?.find((b) => b.state.kind === "on")?.name,
+            bankFrom: rules.bank,
+            bankTo: bank,
+          }}
+          week={props.week}
           deadline={props.deadline}
           onBack={() => setReviewing(false)}
           sending={sending}

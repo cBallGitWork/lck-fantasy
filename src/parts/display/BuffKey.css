@@ -1,62 +1,118 @@
-/* A buff as one key (approved/transfers/): its icon, then its name over `Play`, on the band's colour. */
+/* A buff as one row (approved/transfers/): its icon, its name over what it does, its `i`, then Play, on the band's colour. */
 .buff-key {
+  --ink: var(--band-ink);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--s-3);
-  --ink: var(--band-ink);
+  gap: var(--s-2);
   min-height: var(--m-buff-key);
-  padding: var(--s-1) var(--s-4) var(--s-1) var(--s-3);
+  padding-left: var(--s-3);
   background: var(--band);
-  border: 0;
-  color: var(--band-ink);
-  font: inherit;
-  text-align: left;
+  color: var(--ink);
 }
-button.buff-key {
-  cursor: pointer;
+/* On this week: white, as what you have just done is. */
+.buff-key--on {
+  --ink: var(--frame-ink);
+  background: var(--frame);
 }
 /* Greyed, with why: played already, or not this week. */
 .buff-key--played,
 .buff-key--unavailable {
   --ink: var(--off-ink);
   background: var(--bar);
-  color: var(--off-ink);
 }
 .buff-key__icon {
   flex: none;
-  width: var(--m-buff-row-icon);
-  height: var(--m-buff-row-icon);
+  width: var(--m-region-badge);
+  height: var(--m-region-badge);
+}
+.buff-key__words {
+  flex: 1;
+  min-width: 0;
+  line-height: var(--lh-snug);
+  white-space: nowrap;
 }
 .buff-key__words b,
 .buff-key__state {
   display: block;
-  line-height: var(--lh-tight);
 }
 .buff-key__words b {
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
 .buff-key__state {
-  max-width: var(--m-buff-key-words);
-  margin-top: var(--s-1);
   font-size: var(--size-sub);
   font-weight: var(--w-semi);
-  /* Two or three short lines, never a week's number alone on the last. */
-  text-wrap: balance;
+}
+.buff-key__about {
+  align-self: stretch;
+  display: flex;
+}
+.buff-key .buff-key__i {
+  display: grid;
+  place-items: center;
+  width: var(--m-buff-info-key);
+  color: var(--ink);
+}
+.buff-key__i > span {
+  display: grid;
+  place-items: center;
+  width: var(--m-target);
+  height: var(--m-target);
+  border: var(--m-rule-heavy) solid currentColor;
+  font-family: var(--font-display);
+  font-size: var(--size-sub);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+}
+.buff-key .buff-key__play {
+  align-self: stretch;
+  padding: 0 var(--s-3);
+  background: var(--act);
+  color: var(--act-ink);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+/* Under the buff, its right edge level with the row's. */
+.buff-key__info {
+  --ink: var(--frame-ink);
+  position: absolute;
+  top: calc(100% + var(--s-1));
+  right: 0;
+  z-index: 6;
+  display: grid;
+  gap: var(--s-1);
+  justify-items: start;
+  width: var(--m-buff-info);
+  padding: var(--s-3) var(--s-7) var(--s-3) var(--s-4);
+  background: var(--frame);
+  color: var(--ink);
+  font-size: var(--size-body);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-body);
+}
+.buff-key__info > b {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+/* Over the page while the box is open, so the press that shuts it lands on nothing else. */
+.buff-key__behind {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+.buff-key__info .buff-key__shut {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--m-target-phone);
+  height: var(--m-target-phone);
+  color: var(--ink);
+  font-size: var(--size-lead);
 }
 @media (max-width: 600px) {
-  .buff-key {
-    min-height: var(--s-7);
-    padding: var(--s-1) var(--s-3);
-  }
-  .buff-key__icon {
-    width: var(--m-buff-cell-icon);
-    height: var(--m-buff-cell-icon);
-  }
-  .buff-key__words b {
-    font-size: var(--size-body);
-  }
-  .buff-key__state {
-    font-size: var(--size-label);
+  .buff-key__info {
+    left: 0;
+    width: auto;
   }
 }

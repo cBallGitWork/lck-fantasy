@@ -13,8 +13,8 @@ describe("an unlimited week (spec/03, Knockouts; TR-408)", () => {
     expectInOrder(out, ["Budget₩5.5m", "Free transfersUnlimited", "Cost to confirm0", "Review 1 transfer ›", "OutDK Siwoo₩11.5mInNS Kingen₩6.5m"]);
   });
 
-  test("the confirm sheet says none of the free ones are used, and no cost", () => {
-    expectInOrder(text(<TransfersPage {...UNLIMITED} reviewing />), ["Free transfers used0", "CostNo cost"]);
+  test("the confirm window says no cost, and Unlimited", () => {
+    expectInOrder(text(<TransfersPage {...UNLIMITED} reviewing />), ["Confirm your transfers", "CostNo cost", "Free transfersUnlimited"]);
   });
 
   test("a regular week still shows the count and the −6", () => {

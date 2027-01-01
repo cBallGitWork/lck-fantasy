@@ -74,10 +74,18 @@
   line-height: var(--lh-mid);
   letter-spacing: var(--track-head);
 }
-/* The buffs: a key each, side by side. */
+/* With a buff on, `Unlimited` is a step smaller and the buffs, with no Play, are narrower, so they stay beside the money. */
+.transfers__top--on .transfers__buff-list {
+  width: calc(var(--m-buff-column) - var(--s-7));
+}
+.transfers__top--on .transfers__money dd {
+  font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-head));
+}
+/* The buffs: a row each, one over the other. */
 .transfers__buff-list {
-  display: flex;
-  gap: var(--s-2);
+  display: grid;
+  gap: var(--s-1);
+  width: var(--m-buff-column);
   margin-top: var(--s-2);
 }
 
@@ -552,48 +560,17 @@
 .transfers__figs dd {
   font-weight: var(--w-heavy);
 }
-/* The confirm sheet (What binds 16): Out → In, one row a transfer, under small heads. */
-.transfers__sheet-moves {
-  margin-bottom: var(--s-2);
-}
-.transfers__sheet-moves td {
-  height: calc(var(--m-row) + var(--s-2));
-  border-top: var(--m-rule) solid var(--rule);
-}
-.transfers__sheet-arrow {
-  width: var(--s-7);
-}
-/* The deadline at the left, then Back and Confirm, in view however many the swaps. */
-.transfers__sheet-keys {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-  margin-top: var(--s-4);
-}
-.transfers__sheet-deadline {
-  flex: 1;
-}
-.transfers__back {
-  min-height: var(--m-target-phone);
-  padding: 0 var(--s-4);
-}
-/* A buff's sheet (What binds 21): its icon and what it does, what it does to the week's cost, that it stays. */
-.transfers__ask-does {
-  display: flex;
-  align-items: center;
+/* A buff's sheet (What binds 21): what it does, what it does to the week's cost, that it is the only one and stays. */
+.transfers__ask {
+  display: grid;
   gap: var(--s-3);
-  margin-bottom: var(--s-3);
-}
-.transfers__ask-icon {
-  flex: none;
-  width: var(--m-buff-row-icon);
-  height: var(--m-buff-row-icon);
+  padding: var(--s-4) var(--s-5) var(--s-3);
+  font-size: var(--size-lead);
+  font-weight: var(--w-semi);
 }
 .transfers__ask-warn {
-  margin-top: var(--s-3);
-  font-weight: var(--w-bold);
+  color: var(--alert);
+  font-weight: var(--w-heavy);
 }
 
 /* A window narrower than the top bar's one row: 32 each side, and one column: the squad, then the confirms; the list stands
@@ -689,11 +666,12 @@
   .transfers__buffs-label {
     display: none;
   }
-  .transfers__buff-list {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    gap: var(--s-2);
+  .transfers__buffs {
+    flex: 1 0 100%;
+  }
+  .transfers__buff-list,
+  .transfers__top--on .transfers__buff-list {
+    width: auto;
     margin-top: var(--s-3);
   }
   .transfers__money > div {
@@ -768,45 +746,7 @@
   .transfers__done-undo {
     flex: 1 0 100%;
   }
-  /* The confirm sheet: a swap is two lines, so nothing runs off its edge; the deadline on its own line. */
-  .transfers__sheet-moves thead {
-    display: none;
-  }
-  .transfers__sheet-moves tr {
-    display: grid;
-    grid-template-columns: var(--s-5) minmax(0, 1fr);
-    padding: var(--s-2) 0;
-    border-top: var(--m-rule) solid var(--rule);
-  }
-  .transfers__sheet-moves td {
-    height: auto;
-    padding: var(--s-1) 0;
-    border: 0;
-  }
-  .transfers__sheet-moves td:first-child {
-    grid-column: 1 / -1;
-  }
-  .transfers__sheet-arrow {
-    width: auto;
-  }
-  .transfers__sheet-moves .transfers__move-side {
-    display: flex;
-  }
-  .transfers__sheet-moves .transfers__move-price {
-    margin-left: auto;
-  }
-  /* Flush with the window's foot, on the sheet's own ground, so no row shows through it. */
-  .transfers__sheet-keys {
-    bottom: calc(-1 * var(--s-7));
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--s-2) var(--s-4);
-    padding: var(--s-2) 0;
-    background:
-      linear-gradient(var(--bar), var(--bar)),
-      var(--ground) fixed;
-  }
-  .transfers__sheet-deadline {
-    flex-basis: 100%;
+  .transfers__ask {
+    padding: var(--s-4);
   }
 }

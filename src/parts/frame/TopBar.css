@@ -60,6 +60,37 @@
 .top-bar__region--on {
   border-bottom-color: var(--ink);
 }
+/* With its time left under the name, the badge beside both. */
+.top-bar__region:has(> .top-bar__due) {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 var(--s-2);
+}
+.top-bar__region:has(> .top-bar__due) > .region-badge {
+  grid-row: 1 / 3;
+}
+.top-bar__due {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--size-label);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+.top-bar__due--soon {
+  color: var(--alert);
+  font-weight: var(--w-heavy);
+}
+.top-bar__due-sign {
+  flex: none;
+  width: var(--size-label);
+  height: var(--size-label);
+}
+.top-bar__due-clock {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-fact);
+}
 /* The account: a long team name is cut, never the pages or the switcher. */
 .top-bar > .menu:has(> .top-bar__me) {
   min-width: 0;
@@ -173,6 +204,17 @@
   .top-bar__region .region-badge {
     width: var(--m-region-badge-phone);
     height: var(--m-region-badge-phone);
+  }
+  /* The badges go, so the team's name has the room. */
+  .top-bar__region:has(> .top-bar__due) {
+    grid-template-columns: auto;
+    align-content: center;
+  }
+  .top-bar__region:has(> .top-bar__due) > .region-badge {
+    display: none;
+  }
+  .top-bar__due {
+    font-size: var(--size-small);
   }
   .top-bar__me {
     min-height: var(--m-target-phone);

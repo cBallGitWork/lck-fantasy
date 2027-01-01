@@ -52,7 +52,7 @@ OGN's Champions Korea star and the EU LCS shield, for the badges. The LEC broadc
 
 - A profile's region half: switches the page to that region, its look and address.
 - `Follow`, `Following ✓`: as [profile/](../profile/README.md); it follows the person in both regions.
-- The switcher's `LCK` and `LEC` keys: go to your team in that region, or to its squad picker if you have none. The region you are in is boxed and underlined. A visitor sees the switcher too.
+- The switcher's `LCK` and `LEC` keys: go to your team in that region, or to its squad picker if you have none. The region you are in is boxed and underlined. A visitor sees the switcher too. Each has its time left to the deadline under its name, and on a phone no badge ([transfers/](../transfers/README.md), What binds 27; Craig, 1 Jan 2027).
 - `Schedule`: the league's own page, under that name in both regions.
 - With no team in a region, the bar is short: Stats and Schedule, and your own name in place of a team name, until the team is saved.
 

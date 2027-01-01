@@ -138,6 +138,9 @@ export const WEEK4_DEADLINE = {
 
 const WEEK5_DEADLINE_AT = new Date(Date.parse(WEEK4_DEADLINE_AT) + MS_PER_WEEK).toISOString();
 
+/** The LEC's next deadline at the preview's moment, made up: in its last day, for the switcher (approved/transfers/, What binds 27). */
+export const LEC_DEADLINE = "2027-01-16T17:30:00Z";
+
 /** Week 5's deadline, a week after Week 4's, made up as the season's data holds Weeks 1 to 4: the countdown turns to it once Week 4's passes. */
 export const WEEK5_DEADLINE = { local: momentIn(WEEK5_DEADLINE_AT, PREVIEW_ZONE), at: WEEK5_DEADLINE_AT } as const;
 

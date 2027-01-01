@@ -7,7 +7,7 @@ import { BREAK } from "../../fixtures/break";
 import { REMAKE } from "../../fixtures/week3";
 import { previewNow } from "../../fixtures/weeks";
 import { BreakPage } from "../../rift";
-import { LIMITLESS, LIMITLESS_PLAN, PICTURE_PLAN, SOLD_PLAN, TRANSFERS_NOW, TRANSFERS_PICTURE } from "./fixtures";
+import { FIVE_PLAN, LIMITLESS, LIMITLESS_PLAN, PICTURE_PLAN, SOLD_PLAN, THREE_PLAN, TRANSFERS_NOW, TRANSFERS_PICTURE } from "./fixtures";
 import { confirmTransfers, type Confirm } from "./confirm";
 import { costWords } from "./Confirmed";
 import { lineupIds } from "./lineup";
@@ -82,6 +82,9 @@ const DEV: Record<string, DevOpening> = {
   sold: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN } },
   bought: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN } },
   confirm: { week: PICTURE_WEEK, page: { initialPlan: PICTURE_PLAN, reviewing: true } },
+  "confirm-three": { week: { ...PICTURE_WEEK, rules: { ...PICTURE_WEEK.rules, freeTransfers: 2 } }, page: { initialPlan: THREE_PLAN, reviewing: true } },
+  "confirm-five": { week: PICTURE_WEEK, page: { initialPlan: FIVE_PLAN, reviewing: true }, buffs: BOTH, played: REMAKE.name },
+  "two-buffs": { buffs: BOTH },
   confirmed: { week: DONE_WEEK, before: { [JUST_NOW]: PICTURE_WEEK }, page: { justDone: { title: WORDS.confirmed, moves: moves(PICTURE_WEEK.squad, PICTURE_PLAN), cost: costWords(DONE.hit, PICTURE_WEEK.rules.hitPoints) } } },
   "ask-remake": { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN, asking: REMAKE.name } },
   remake: { week: PICTURE_WEEK, page: { initialPlan: SOLD_PLAN }, played: REMAKE.name },

@@ -227,7 +227,7 @@ describe("Remake (spec/06; approved/transfers/, What binds 20 to 22)", () => {
   test("the page offers Play; once on, transfers are Unlimited at no cost, and there is no Play or Cancel", async () => {
     const page = async () => plain(await htmlAt(PATHS.transfers, { ...NO_SIGN_IN, signedIn: true }));
     server.week = withRemake();
-    expectInOrder(await page(), [WORDS.buffs, "Remake Play"]);
+    expectInOrder(await page(), [WORDS.buffs, "Remake Unlimited transfers", "Play"]);
     server.week = withRemake({ problems: [{ rule: "alreadyUnlimited" }] }, { buff: "Remake", ...withTransfers({ unlimited: true, confirms: [{ confirm: 1, ...made("2027-01-19T09:00:00Z", [siwoo, kingen], [faker, showMaker]) }] }) });
     const on = await page();
     expectInOrder(on, [`${WORDS.freeTransfers}${WORDS.unlimited}`, `${WORDS.cost} ${WORDS.toConfirm}0`, "Remake", "On this week", "Top", WORDS.free]);
@@ -284,7 +284,7 @@ describe("Limitless (spec/06; approved/transfers/, What binds 20 to 22)", () => 
     server.week = { ...WEEK, ...on };
     const page = async () => plain(await htmlAt(PATHS.transfers, { ...NO_SIGN_IN, signedIn: true }));
     const shown = await page();
-    expectInOrder(shown, ["BudgetNo limit", "Free transfersUnlimited", "Cost to confirm0", "Unavailable, Limitless on", "On this week, old squad back Week 5"]);
+    expectInOrder(shown, ["BudgetNo limit", "Free transfersUnlimited", "Cost to confirm0", "One buff a week", "On this week"]);
     const undos = (confirms: ReturnType<typeof read>["confirms"]) => html(<Confirmed confirms={confirms} hitPoints={6} open onOpen={() => {}} onUndo={() => {}} />).match(/transfers__undo/g)?.length ?? 0;
     expect(undos(read(on).confirms)).toBe(1);
     expect(undos(read(on).confirms.slice(0, 2))).toBe(0);

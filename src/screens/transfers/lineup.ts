@@ -47,11 +47,17 @@ export function arrange(squad: SquadPlayer[], plan: Plan): Record<SquadSlot, Lis
   ]) as Record<SquadSlot, ListPlayer>;
 }
 
+/** A sold Captain and who takes his C. */
+export interface CaptainMove {
+  from: ListPlayer;
+  to: ListPlayer;
+}
+
 /** Who takes the C of each Captain the plan sells: whoever starts in his slot once the squad is arranged (spec/04). */
-export function newCaptains(squad: SquadPlayer[], plan: Plan): ListPlayer[] {
+export function captainMoves(squad: SquadPlayer[], plan: Plan): CaptainMove[] {
   const after = arrange(squad, plan);
   const kept = new Set(Object.values(after).map((p) => p.id));
-  return squad.filter((p) => p.mark && !kept.has(p.id)).map((p) => after[p.slot]);
+  return squad.filter((p) => p.mark && !kept.has(p.id)).map((p) => ({ from: p, to: after[p.slot] }));
 }
 
 /** The arranged nine by id, as a confirm hands them over. */

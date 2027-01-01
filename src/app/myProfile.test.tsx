@@ -12,6 +12,7 @@ const server = vi.hoisted(() => ({ teams: {} as Record<string, unknown>, signedI
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useConvexAuth: () => ({ isAuthenticated: server.signedIn, isLoading: false }),
+  useQueries: () => ({}),
   useQuery: (query: FunctionReference<"query">, args?: { competition?: string } | "skip") => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);

@@ -77,7 +77,8 @@ leagues and tables, on the same rules and the same pages.
   left, and `Finish your LCK squad` (Craig, 31 Dec 2026).
 - A region by invite only reads `Opens in spring`, and its key opens its Schedule (Craig, 31 Dec 2026).
 - The region switcher is two keys, LCK and LEC, in the top bar on every page. A visitor sees it too
-  (Craig, 29 Nov 2026).
+  (Craig, 29 Nov 2026). Each shows the time left to its league's next deadline, so a manager playing both
+  sees both from any page (Craig, 1 Jan 2027).
 - The league's own page reads as its league in the top bar: `LCK` in the LCK, `LEC` in the LEC
   (Craig, 24 Dec 2026; was `Schedule` in both, 29 Nov 2026).
 - Signed in with no team in a region, a manager sees a short bar there, Stats and the league's page, with

@@ -88,11 +88,18 @@ test("in the LEC every link, money, season and server call is the LEC's, in its 
 test("a site that opens both regions draws the top bar's switcher, the region you are in marked; one region draws none", async () => {
   const switcher = (html: string) => html.match(/<div class="top-bar__regions" role="group" aria-label="Region">(.*?)<\/div>/)?.[1] ?? "";
   const links = (html: string) => [...switcher(html).matchAll(/<a href="([^"]*)" class="([^"]*)"( aria-current="true")?>.*?<\/svg>([^<]*)<\/a>/g)].map(([, href, classes, here, name]) => [href, name, classes, Boolean(here)]);
-  const lec = await (await siteAt("/lec", "lck,lec")).htmlAt("/lec");
+  const site = await siteAt("/lec", "lck,lec");
+  const lec = await site.htmlAt("/lec");
   expect(links(lec)).toEqual([
     ["/lck", "LCK", "top-bar__region", false],
     ["/lec", "LEC", "top-bar__region top-bar__region--on", true],
   ]);
+  // Each region's time left under its name, the one in its last day with the warning's triangle (Craig, 1 Jan 2027).
+  const { RegionDeadlinesProvider, TopBar } = await import("../parts");
+  const due = { of: { lck: [Date.UTC(2027, 0, 20, 7, 45)], lec: [Date.UTC(2027, 0, 16, 17, 30)] }, now: () => Date.UTC(2027, 0, 16, 12, 10) };
+  const timed = site.html(<RegionDeadlinesProvider value={due}><TopBar account={null} /></RegionDeadlinesProvider>);
+  expect(site.plain(switcher(timed))).toBe("LCK3d 19h to the deadlineLEC5h 20m to the deadline");
+  expect(switcher(timed).match(/top-bar__due--soon/g)).toHaveLength(1);
   vi.resetModules();
   const alone = await (await siteAt("/", "lec")).htmlAt("/");
   expect(alone).toContain('class="top-bar"');

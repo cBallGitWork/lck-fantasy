@@ -85,6 +85,7 @@ export {
 } from "./text/figures";
 export { money, mToWon, wonToM, formatWon, formatWonShort, WON_PER_M } from "./text/money";
 export { browserZone, dayInRow, knownZones, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
+export { RegionDeadlinesProvider, timeLeft, type RegionDeadlines } from "./util/regionDeadlines";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";

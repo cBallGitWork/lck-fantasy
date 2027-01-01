@@ -20,7 +20,9 @@ export function Modal({
   kind,
   title,
   onClose,
-  strong,
+  head,
+  icon,
+  tall,
   over,
   name,
   wide,
@@ -37,8 +39,13 @@ export function Modal({
   act?: ReactNode;
   /** The ✕'s colour, on a poster whose head is a colour of its own (the sign-up windows' favourite team). */
   closeInk?: string;
-  /** A sheet that must stand out from the page (Transfers' confirm): a heavy `--ink` frame on `fill`. */
-  strong?: boolean;
+  /** A sheet that asks for something big (Transfers' confirm, a buff's Play; approved/transfers/, What binds 16 and 21): its title on the band's colour,
+   *  this line under it, in a heavy `--ink` frame. Its child reaches its edges. */
+  head?: ReactNode;
+  /** Before the title, on a sheet with a `head`. */
+  icon?: ReactNode;
+  /** A sheet with a `head` no taller than the window: what it holds that can scroll does, its keys in sight. */
+  tall?: boolean;
   /** A sheet that may open over another that is still up (`Leave without saving?`): it stands on top of it. */
   over?: boolean;
   /** The sheet's 20px title, and the dialog's name. */
@@ -52,7 +59,7 @@ export function Modal({
   return (
     <div ref={shell} className={cx("modal", kind !== "sheet" && `modal--${kind}`, over && "modal--over")}>
       <div className="modal__dim" onClick={firstClick(onClose)} />
-      <div ref={box} className={cx("modal__box", `modal__box--${kind}`, wide && "modal__box--wide", strong && "modal__box--strong")} role="dialog" aria-modal="true" {...(kind === "poster" && { tabIndex: -1 })} aria-label={title}>
+      <div ref={box} className={cx("modal__box", `modal__box--${kind}`, wide && "modal__box--wide", head !== undefined && "modal__box--banded", tall && "modal__box--tall")} role="dialog" aria-modal="true" {...(kind === "poster" && { tabIndex: -1 })} aria-label={title}>
         {kind === "full" ? (
           <div className="modal__top">
             <span className="modal__name">{name}</span>
@@ -66,7 +73,16 @@ export function Modal({
             ✕
           </button>
         )}
-        {kind === "sheet" && <h2 className="modal__title">{title}</h2>}
+        {kind === "sheet" && head === undefined && <h2 className="modal__title">{title}</h2>}
+        {head !== undefined && (
+          <div className="modal__head">
+            <h2 className="modal__head-title">
+              {icon}
+              {title}
+            </h2>
+            <p className="modal__head-line">{head}</p>
+          </div>
+        )}
         {children}
       </div>
     </div>

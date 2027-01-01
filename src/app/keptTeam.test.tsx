@@ -10,6 +10,7 @@ const server = vi.hoisted(() => ({ signedIn: true, asked: {} as Record<string, u
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useConvexAuth: () => ({ isAuthenticated: server.signedIn, isLoading: false }),
+  useQueries: () => ({}),
   useQuery: (query: FunctionReference<"query">, args: unknown) => void (server.asked[getFunctionName(query)] = args),
 }));
 vi.mock("@convex-dev/auth/react", () => ({ ConvexAuthProvider: ({ children }: { children: unknown }) => children, useAuthActions: () => ({}) }));

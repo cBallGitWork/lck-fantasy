@@ -36,8 +36,12 @@ For each manager followed:
 - a big Captain: a Captain scoring 20 or more in a series after the ×1.5, about 1 series in 10 on
   2026's data. The 20 is data;
 - at each deadline, their transfers and buff, then how each swap is doing as series finish.
-  Example: Chovy → Faker, +6 so far. A deadline with no transfers and no buff has no row (Craig, 9
+  Example: Chovy → Faker, +6 so far. Following also gives what the swaps have gained between them
+  (the picture, 1 Jan 2027). A deadline with no transfers and no buff has no row (Craig, 9
   Dec 2026).
+
+On Following a manager's name has the crest of their favourite team beside it (the picture, 1 Jan
+2027).
 
 ## Cheers and jeers
 
@@ -51,12 +55,13 @@ truck hire as a sponsor").
   followed per gameweek.
 - A **cheer** praises the receiver's week, as the LCK's coffee trucks (커피차) do; a **jeer**
   mocks it, as the protest trucks do.
-- The key on a feed row reads `Cheer / Jeer ›` and opens the picker, on Home and on Following
-  (Craig, 16 Nov 2026).
+- The key on a feed row reads `Cheer / Jeer` and opens the picker, on Home and on Following
+  (Craig, 16 Nov 2026). On Following it shows once for each manager, on their newest row of the week
+  (the picture, 1 Jan 2027).
 - The picker opens on Cheer with its first line chosen; nothing sends until Send (Craig, 17 Nov
   2026).
-- What arrives is a plain row: Cheer or Jeer as its label, the line, then the sender's team
-  name. No truck, no LED panel and no truck-hire credit (Craig, 23 Dec 2026: "remove the
+- What arrives is a row: Cheer or Jeer as its label, on a small tile with a thumb on Following (the
+  picture, 1 Jan 2027), the line, then the sender's team name. No truck, no LED panel and no truck-hire credit (Craig, 23 Dec 2026: "remove the
   truck feature too, keep it simple nobody knew what it means", over 16 and 30 Nov's LED panel).
   Example: `JEER`, SELL YOUR BOT LANER, then Minji's team name.
 - It shows on the receiver's profile for the gameweek.

@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Strip, Time, usePhone, weekOfSeason } from "../../parts";
-import { captainNote, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem } from "./feed";
+import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, CheerMark, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, ShirtTile, signed, Strip, Time, usePhone, weekOfSeason } from "../../parts";
+import { bigCaptainOf, captainNote, gainSoFar, keyedRows, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem, type SeriesPlayer, type Swap } from "./feed";
 import { Who } from "./Who";
-import { more, named, sent, transfersWord, WORDS } from "./words";
+import { more, named, sent, showLabel, transferCount, WORDS } from "./words";
 
 /** A gameweek of the feed (What binds 1 and 5): its head and state; its series rows; then its deadline, once, over its deadline rows. */
 export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingData; onCheer: (id: string) => void }) {
   const { series, deadline } = weekRows(week);
   // The state is the week's you can still cheer or jeer; an older week has none.
   const state = week.notFinal || week.cheerable;
-  const key = (item: FeedItem) => <CheerKey item={item} week={week} data={data} onCheer={onCheer} />;
+  const keyed = keyedRows(week);
+  const key = (item: FeedItem) => (keyed.has(item.id) ? <CheerKey item={item} data={data} onCheer={onCheer} /> : null);
   // A week with no row left has no head either.
   if (series.length === 0 && deadline.length === 0) return null;
   return (
@@ -22,7 +23,7 @@ export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingD
       ))}
       {week.deadline && deadline.length > 0 && (
         <Strip className="following__strip">
-          <Deadline {...week.deadline} />
+          <b>{WORDS.transfers}</b> <Deadline {...week.deadline} />
         </Strip>
       )}
       {deadline.map((item) => (
@@ -33,130 +34,195 @@ export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingD
 }
 
 /**
- * A series row (What binds 3, 4 and 14): the series as crest, code, score, crest, code, and when it ended; the manager;
- * their players in role order, the Captain with his C and his sum once by his total; their points in it; the key.
+ * A series row (What binds 3, 4 and 14): the manager leads it, the series small under them as crest, code, score, crest,
+ * code, and when it ended; their points in it, big, then the key; then their players in role order, each on his shirt,
+ * a big Captain first on a row of his own.
  */
 function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplier: number; cheerKey: React.ReactNode }) {
-  const crest = usePhone() ? "crestDock" : "crestBand";
+  const big = bigCaptainOf(item);
+  const rest = item.players.filter((p) => p !== big);
   return (
     <article className="following__item following__item--series">
-      <div className="following__series">
-        <Crest team={item.home} size={crest} />
-        <span>{item.home}</span> <span className="following__score num">{score(item.score)}</span> <Crest team={item.away} size={crest} />
-        <span>{item.away}</span>
-      </div>
-      {item.ended && (
-        <div className="following__when">
-          {WORDS.ended} <Time {...item.ended} sans />
+      <div className="following__lead">
+        <Who manager={item.manager} fan />
+        <div className="following__series">
+          <span className="following__sides">
+            <Crest team={item.home} size="followingCrestSmall" />
+            <span>{item.home}</span> <span className="following__score num">{score(item.score)}</span> <Crest team={item.away} size="followingCrestSmall" />
+            <span>{item.away}</span>
+          </span>
+          {item.ended && (
+            <span className="following__when">
+              {" "}
+              {WORDS.ended} <Time {...item.ended} sans />
+            </span>
+          )}
         </div>
-      )}
-      <Who manager={item.manager} />
-      <div className="following__pts">
-        <b className="num">{pointsOf(item.points)}</b> <span>{WORDS.pts}</span>
       </div>
-      <ul className="following__players">
-        {item.players.map((p) => {
-          const sum = captainNote(p, multiplier);
-          return (
-            <li key={p.name}>
-              <PlayerName team={p.team} id={p.id} name={p.name} phoneSmall />
-              {p.captain && (
-                <>
-                  {" "}
-                  <CaptainMark size="fact" />
-                </>
-              )}{" "}
-              <b className="num">{pointsOf(p.points)}</b>
-              {sum && <span className="following__sum num"> {sum}</span>}
-            </li>
-          );
-        })}
-        {item.bigCaptain && <li className="following__label caps-label">{WORDS.bigCaptain}</li>}
-      </ul>
-      {cheerKey}
+      <div className="following__end">
+        <div className="following__pts">
+          <b className="num">{pointsOf(item.points)}</b> <span>{WORDS.pts}</span>
+        </div>
+        {cheerKey}
+      </div>
+      {big && <BigCaptain player={big} multiplier={multiplier} />}
+      {rest.length > 0 && (
+        <ul className="following__players">
+          {rest.map((p) => (
+            <Player key={p.name} player={p} multiplier={multiplier} />
+          ))}
+        </ul>
+      )}
     </article>
   );
 }
 
-/** A swap's gain so far on its chip (What binds 6): green for a gain, red for a loss, 0 plain, in both regions. */
+/** A player on his team's shirt: his team and name, then his points, the Captain's with his C and his sum. */
+function Player({ player: p, multiplier }: { player: SeriesPlayer; multiplier: number }) {
+  const sum = captainNote(p, multiplier);
+  return (
+    <li className="following__player">
+      <ShirtTile team={p.team} size="row" className="following__tile" />
+      <span className="following__player-words">
+        <PlayerName team={p.team} id={p.id} name={p.name} className="following__player-name" classes={{ bar: "following__bar", name: "following__nick" }} />{" "}
+        <span className="following__player-pts">
+          {p.captain && (
+            <>
+              <CaptainMark size="fact" />{" "}
+            </>
+          )}
+          <b className="num">{pointsOf(p.points)}</b>
+          {sum && <span className="following__sum num"> {sum}</span>}
+        </span>
+      </span>
+    </li>
+  );
+}
+
+/** A big Captain (spec/14), on the lifted ground: his shirt, his C and his points bigger than the rest's. */
+function BigCaptain({ player: p, multiplier }: { player: SeriesPlayer; multiplier: number }) {
+  const sum = captainNote(p, multiplier);
+  return (
+    <div className="following__big">
+      <ShirtTile team={p.team} size="row" className="following__tile following__tile--big" />
+      <div className="following__big-words">
+        <b className="following__big-name display-face">
+          <CaptainMark size="state" unread /> {WORDS.bigCaptain}
+        </b>{" "}
+        <PlayerName team={p.team} id={p.id} name={p.name} className="following__big-player" classes={{ bar: "following__bar", name: "following__big-nick" }} />
+      </div>{" "}
+      <div className="following__big-pts">
+        <b className="num">{pointsOf(p.points)}</b>
+        {sum && <span className="following__sum num"> {sum}</span>}
+      </div>
+    </div>
+  );
+}
+
+/** A gain so far on its chip (What binds 6): green for a gain, red for a loss, 0 plain, in both regions. */
 function Gain({ soFar }: { soFar: number }) {
   return <span className={cx("following__chip num", soFar > 0 && "following__chip--up", soFar < 0 && "following__chip--down")}>{signed(soFar)}</span>;
 }
 
-/**
- * A deadline row (What binds 6 and 15): the transfers as a figure; under it the buff as its icon and name, or the
- * points taken on a chip; the manager; each swap, out for in, with its gain so far. Three swaps show; the rest open
- * from `+ 2 more ›`.
- */
-function DeadlineRow({ item, cheerKey }: { item: DeadlineItem; cheerKey: React.ReactNode }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? item.swaps : item.swaps.slice(0, SWAPS_SHOWN);
-  const hidden = item.swaps.length - shown.length;
+/** One player of a swap: his shirt, his team and his name. */
+function Side({ team, id, name }: { team: string; id?: string; name: string }) {
   return (
-    <article className="following__item following__item--deadline">
-      <div className="following__transfers">
-        <b className="num">{item.transfers}</b> <span>{transfersWord(item.transfers)}</span>
-      </div>
-      {(item.buff || item.hit) && (
-        <div className="following__moves">
-          {item.buff && (
-            <span className="following__buff">
-              <BuffIcon effect={item.buff.effect} className="following__buff-icon" />
-              <b>{item.buff.name}</b>
-            </span>
-          )}{" "}
-          {item.hit ? (
-            <span className="following__hit">
-              <span className="following__chip following__chip--down num">{hitPts(item.hit)}</span> {WORDS.hit}
-            </span>
-          ) : null}
-        </div>
-      )}
-      <Who manager={item.manager} />
-      {shown.length > 0 && (
-        <ul className="following__swaps">
-          <li className="following__swaps-head">
-            <span className="following__label caps-label">{WORDS.gainSoFar}</span>
-          </li>
-          {shown.map((s) => (
-            <li key={s.out}>
-              <PlayerName team={s.teams.out} id={s.ids?.out} name={s.out} phoneSmall />{" "}
-              <span className="following__for" role="img" aria-label={WORDS.swapFor}>
-                →
-              </span>{" "}
-              <PlayerName team={s.teams.in} id={s.ids?.in} name={s.in} phoneSmall /> <Gain soFar={s.soFar} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {hidden > 0 && (
-        <button type="button" className="following__more key-bare hover-line" onClick={() => setAll(true)}>
-          {more(hidden)}
-        </button>
-      )}
-      {cheerKey}
-    </article>
+    <>
+      <ShirtTile team={team} size="row" className="following__tile following__tile--swap" />
+      <PlayerName team={team} id={id} name={name} className="following__swap-name" classes={{ bar: "following__bar", name: "following__swap-nick" }} />
+    </>
+  );
+}
+
+/** A swap: out for in, with its gain so far. */
+function SwapRow({ swap: s }: { swap: Swap }) {
+  return (
+    <li className="following__swap">
+      <Side team={s.teams.out} id={s.ids?.out} name={s.out} />{" "}
+      <span className="following__for" role="img" aria-label={WORDS.swapFor}>
+        →
+      </span>{" "}
+      <Side team={s.teams.in} id={s.ids?.in} name={s.in} /> <Gain soFar={s.soFar} />
+    </li>
   );
 }
 
 /**
- * A row's key (What binds 8): `Cheer / Jeer ›`, outlined, on a row of a week you can still cheer or jeer; once sent,
- * the grey off key saying which went, on every row of that manager. An older week's row has none.
+ * A deadline row (What binds 6 and 15): the manager; how many transfers, the buff as its icon and name, the points taken,
+ * and what the swaps have gained so far; then the swaps. Three show and the rest open from `+ 2 more ›`; on a phone none
+ * do until `Show`.
  */
-function CheerKey({ item, week, data, onCheer }: { item: FeedItem; week: FeedWeek; data: FollowingData; onCheer: (id: string) => void }) {
-  if (!week.cheerable) return null;
-  const kind = data.sent[item.manager.id];
+function DeadlineRow({ item, cheerKey }: { item: DeadlineItem; cheerKey: React.ReactNode }) {
+  const phone = usePhone();
+  const [open, setOpen] = useState(false);
+  const shown = open ? item.swaps : item.swaps.slice(0, phone ? 0 : SWAPS_SHOWN);
+  const hidden = item.swaps.length - shown.length;
+  const shows = phone && item.swaps.length > 0;
   return (
-    <div className="following__act">
-      {kind ? (
-        <OutlinedKey className="following__key" disabledReason="">
-          {sent(CHEER_WORD[kind])}
-        </OutlinedKey>
-      ) : (
-        <OutlinedKey className="following__key" label={named(CHEER_LABEL, item.manager.team)} onClick={() => onCheer(item.manager.id)}>
-          {WORDS.cheerKey}
-        </OutlinedKey>
+    <article className="following__item following__item--deadline">
+      <div className="following__lead">
+        <Who manager={item.manager} fan />
+        <div className="following__moves">
+          <span>{transferCount(item.transfers)}</span>{" "}
+          {item.buff && (
+            <span className="following__buff">
+              <BuffIcon effect={item.buff.effect} className="following__buff-icon" />
+              {item.buff.name}
+            </span>
+          )}{" "}
+          {item.hit ? (
+            <span className="following__chip following__chip--down num">
+              {hitPts(item.hit)} {WORDS.hit}
+            </span>
+          ) : null}{" "}
+          {item.swaps.length > 0 && (
+            <span className="following__gained">
+              <Gain soFar={gainSoFar(item)} /> {WORDS.soFar}
+            </span>
+          )}
+        </div>
+      </div>
+      {(cheerKey || shows) && (
+        <div className="following__end">
+          {cheerKey}
+          {shows && (
+            <OutlinedKey className="following__key following__key--show" expanded={open} label={showLabel(open, item.manager.team)} onClick={() => setOpen(!open)}>
+              {open ? WORDS.hide : WORDS.show}
+            </OutlinedKey>
+          )}
+        </div>
       )}
-    </div>
+      {(shown.length > 0 || (hidden > 0 && !phone)) && (
+        <ul className="following__swaps">
+          {shown.map((s) => (
+            <SwapRow key={s.out} swap={s} />
+          ))}
+          {hidden > 0 && !phone && (
+            <li className="following__more-row">
+              <button type="button" className="following__more arrow-link key-bare hit-target" onClick={() => setOpen(true)}>
+                {more(hidden)}
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+    </article>
+  );
+}
+
+/** A manager's key (What binds 8), on their newest row of a week you can still cheer or jeer: `Cheer / Jeer`, outlined, a thumb at each end; once sent, the grey off key saying which went. */
+function CheerKey({ item, data, onCheer }: { item: FeedItem; data: FollowingData; onCheer: (id: string) => void }) {
+  const kind = data.sent[item.manager.id];
+  if (kind) {
+    return (
+      <OutlinedKey className="following__key" disabledReason="">
+        <CheerMark kind={kind} /> {sent(CHEER_WORD[kind])}
+      </OutlinedKey>
+    );
+  }
+  return (
+    <OutlinedKey className="following__key" label={named(CHEER_LABEL, item.manager.team)} onClick={() => onCheer(item.manager.id)}>
+      <CheerMark kind="cheer" /> {WORDS.cheerKey} <CheerMark kind="jeer" />
+    </OutlinedKey>
   );
 }

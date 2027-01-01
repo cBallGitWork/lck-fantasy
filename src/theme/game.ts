@@ -11,6 +11,10 @@ export const game = {
     buffLimitless: "#FF8AD1",
     buffCaptain: "#FFC62E",
     buffInk: "#1B1730",
+    /** A cheer's tile and a jeer's, in every league, and the thumb and word on them (approved/following/). */
+    cheer: "#0F7A3D",
+    jeer: "#B81F2E",
+    cheerInk: "#FFFFFF",
     /** The warning: its words and triangle, always on the dark plate, and the mark inside the triangle.
      *  Never a yellow block: yellow is two LEC teams' colour. */
     warn: "#FFE14D",

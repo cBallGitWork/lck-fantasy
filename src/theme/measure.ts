@@ -584,19 +584,42 @@ export const measure = {
   liveCountPhone: 90,
   liveRow: 60,
   liveStrip: 28,
-  /** Following (approved/following/): the column beside the feed; a feed row's lead (the series, or the transfers) and
-   *  its key, and the key on a phone; a deadline row's swaps, a swap's row, the player out's column and the gain's chip;
-   *  a received cheer's kind, and on a phone. */
+  /** A cheer's or a jeer's thumb in a key. */
+  cheerMark: 16,
+  /** Following (approved/following/): the column beside the feed; a row's key, and on a phone, where a deadline row's
+   *  Show is narrower; the favourite team's crest after a manager's name, and the small one, which is a series' and a phone's;
+   *  a player's tile and the shirt on it, the tile a phone's, the narrowest phone's in a swap, and the big Captain's, each; the least width a player keeps, and on a phone, and a swap; a buff's
+   *  icon; a swap's row, its arrow and its gain's chip; a received cheer's tile and the thumb on it. */
   followingSide: 340,
-  followingLead: 256,
-  followingKey: 128,
-  followingKeyPhone: 118,
-  followingSwaps: 520,
-  followingSwapRow: 34,
-  followingSwapOut: 190,
-  followingChip: 48,
-  followingKind: 62,
-  followingKindPhone: 50,
+  followingKey: 152,
+  followingKeyPhone: 124,
+  followingShowPhone: 80,
+  followingCrest: 26,
+  followingCrestSmall: 22,
+  followingTile: 48,
+  followingTileH: 52,
+  followingShirt: 44,
+  followingTilePhone: 40,
+  followingTileHPhone: 44,
+  followingShirtPhone: 37,
+  followingTileNarrow: 32,
+  followingShirtNarrow: 30,
+  followingBigTile: 72,
+  followingBigTileH: 76,
+  followingBigShirt: 66,
+  followingBigTilePhone: 60,
+  followingBigTileHPhone: 68,
+  followingBigShirtPhone: 56,
+  followingPlayer: 190,
+  followingPlayerPhone: 144,
+  followingSwap: 440,
+  followingBuff: 28,
+  followingSwapRow: 56,
+  followingArrow: 16,
+  followingChip: 44,
+  followingKind: 56,
+  followingKindH: 76,
+  followingThumb: 28,
   /** Schedule (approved/lck-hub/): the deadline in the head; the tabs' bar; the News
    *  column, a headline's row and its picture; a series row and its record, code, crest and time columns, on
    *  the desk and on a phone. */

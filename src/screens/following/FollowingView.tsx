@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, OutlinedKey, PageFrame, SectionHead, Strip, useOnline, usePhone, weekName } from "../../parts";
+import { ArrowLink, Backdrop, CHEER_WORD, CheerMark, CHEERS_RECEIVED, Crest, cx, Empty, OutlinedKey, PageFrame, SectionHead, Strip, useOnline, usePhone, weekName } from "../../parts";
+import { PATHS } from "../../paths";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
 import { Week } from "./feedRows";
-import { Waiting, type ListKind } from "./Lists";
+import type { ListKind } from "./Lists";
 import { Who } from "./Who";
 import { cheersCount, named, ofCap, WORDS } from "./words";
 import "./following.css";
@@ -22,9 +23,27 @@ interface FollowingActions {
 /**
  * The Following page (docs/design/approved/following/): the head, its right side the two counts, each opening its
  * list; the feed, the page's wide column; beside it Requests over Cheers and jeers. On a phone the way back, the
- * head, Requests as one row that opens, Cheers and jeers, then the feed.
+ * head, Requests as one row that opens, Cheers and jeers, then the feed; following no one yet, the way to someone first.
  */
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
+  const none = data.following.length === 0;
+  const side = (
+    <aside key="side" className="following__side">
+      <Requests requests={data.requests} onAccept={act.onAccept} onDecline={act.onDecline} />
+      <Received cheers={data.cheers} more={data.moreCheers} week={data.week} />
+    </aside>
+  );
+  const feed = (
+    <div key="feed" className="following__feed">
+      {!none && data.feed.map((week) => <Week key={week.week} week={week} data={data} onCheer={act.onCheer} />)}
+      {none && data.waiting.length === 0 && (
+        <Empty title={WORDS.followNoOne}>
+          <ArrowLink go={{ to: PATHS.leagues }}>{WORDS.findManagers}</ArrowLink>
+        </Empty>
+      )}
+      {none && data.waiting.length > 0 && <Asked waiting={data.waiting} onCancel={act.onCancel} />}
+    </div>
+  );
   return (
     <PageFrame screen="following" account={act.account}>
       <header className="following__head">
@@ -34,18 +53,28 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
           <Counts data={data} onList={act.onList} />
         </div>
       </header>
-      <div className="following__work">
-        <aside className="following__side">
-          <Requests requests={data.requests} onAccept={act.onAccept} onDecline={act.onDecline} />
-          <Received cheers={data.cheers} more={data.moreCheers} week={data.week} />
-        </aside>
-        <div className="following__feed">
-          {data.following.length > 0 && data.feed.map((week) => <Week key={week.week} week={week} data={data} onCheer={act.onCheer} />)}
-          {data.following.length === 0 && data.waiting.length === 0 && <Empty title={WORDS.followNoOne} />}
-          {data.following.length === 0 && <Waiting waiting={data.waiting} onCancel={act.onCancel} />}
-        </div>
-      </div>
+      <div className={cx("following__work", none && "following__work--none")}>{none ? [feed, side] : [side, feed]}</div>
     </PageFrame>
+  );
+}
+
+/** Following no one yet, the managers you've asked who haven't answered (spec/14), in the feed's place, each with Cancel. */
+function Asked({ waiting, onCancel }: { waiting: Manager[]; onCancel: (managerId: string) => void }) {
+  return (
+    <section>
+      <SectionHead band>{WORDS.requested}</SectionHead>
+      {waiting.map((m) => (
+        <div key={m.id} className="following__asked">
+          <div className="following__lead">
+            <Who manager={m} fan />
+            <div className="following__asked-state">{WORDS.waiting}</div>
+          </div>
+          <OutlinedKey sends className="following__key following__key--cancel" label={named(WORDS.cancel, m.team)} onClick={() => onCancel(m.id)}>
+            {WORDS.cancel}
+          </OutlinedKey>
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -85,7 +114,7 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
   return (
     <section className="following__requests">
       {phone ? (
-        <SectionHead band className="following__requests-head">
+        <SectionHead band>
           <button type="button" className="following__requests-key key-bare" aria-expanded={open} onClick={() => setOpen(!open)}>
             {WORDS.requests} <Count n={requests.length} /> <Opens />
           </button>
@@ -100,7 +129,10 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
           {requests.length === 0 && <Empty title={WORDS.noRequests} />}
           {requests.map((m) => (
             <div key={m.id} className="following__request">
-              <Who manager={m} />
+              <div className="following__asker">
+                {m.supports && <Crest team={m.supports} size="crestBand" />}
+                <Who manager={m} />
+              </div>
               <div className="following__request-keys">
                 <OutlinedKey sends className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.team)}>
                   {WORDS.accept}
@@ -117,7 +149,7 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
   );
 }
 
-/** Cheers and jeers with its count and the week (What binds 9): each a plain row, `Cheer` or `Jeer`, the line, then its sender. */
+/** Cheers and jeers with its count and the week (What binds 9): each its thumb and word on a tile, green for a cheer and red for a jeer, the line beside it, then its sender. */
 function Received({ cheers, more = false, week }: { cheers: ReceivedCheer[]; more?: boolean; week?: number }) {
   return (
     <section className="following__received">
@@ -128,7 +160,17 @@ function Received({ cheers, more = false, week }: { cheers: ReceivedCheer[]; mor
       {cheers.length === 0 && <Empty title={WORDS.noCheers} />}
       {cheers.map((c) => (
         <div key={c.id} className="following__cheer">
-          <span className="following__label caps-label">{CHEER_WORD[c.kind]}</span> <b className="following__line">{c.text}</b> <Who manager={c.from} />
+          <span className={cx("following__kind", `following__kind--${c.kind}`)}>
+            <CheerMark kind={c.kind} className="following__thumb" />
+            {CHEER_WORD[c.kind]}
+          </span>{" "}
+          <div className="following__cheer-words">
+            <b className="following__line">{c.text}</b>{" "}
+            <span className="following__sender">
+              {c.from.supports && <Crest team={c.from.supports} size="followingCrestSmall" />}
+              <Who manager={c.from} />
+            </span>
+          </div>
         </div>
       ))}
     </section>

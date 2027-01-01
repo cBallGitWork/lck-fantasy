@@ -7,6 +7,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/
 import { refuse } from "../refusal";
 import { entryIn, managerOf, signedInAccount } from "../signIn/store";
 import { findSeason, requireSeason, seasonArgs } from "../world/season";
+import { teamCodeOf } from "../world/teams";
 import { acceptFollow, block, removeFollower, requestFollow, unblock, unfollow, type FollowProblem, type Follows } from "./follows";
 
 /** Why a follow action was refused: a rule of follows.ts, nobody signed in, no team yet, or no such manager. */
@@ -14,10 +15,11 @@ export type FollowRefusal = FollowProblem | { rule: "signedOut" | "noTeam" | "no
 
 const refuseFollow = refuse<FollowRefusal>;
 
-/** A manager as Following names them: by a team of theirs, never their own name (spec/08, The Leagues page). */
+/** A manager as Following names them: by a team of theirs, never their own name (spec/08, The Leagues page), and the team they support, by code; null for one the data no longer has. */
 export interface FollowManager {
   entry: Id<"entries">;
   team: string;
+  supports: string | null;
 }
 
 /** The profile's follow key (spec/14): your own profile has none. */
@@ -167,7 +169,13 @@ export const myFollowing = query({
 async function nameIn(ctx: QueryCtx, id: Id<"managers">, season: Id<"seasons">): Promise<FollowManager | null> {
   const here = await entryIn(ctx, await ctx.db.get(id), season);
   const entry = here ?? (await newestEntry(ctx, id));
-  return entry && { entry: entry._id, team: entry.teamName };
+  return entry && followManager(ctx, entry);
+}
+
+/** An entry's manager, as Following names them. */
+export async function followManager(ctx: QueryCtx, entry: Doc<"entries">): Promise<FollowManager> {
+  const supported = await ctx.db.get(entry.favouriteTeam);
+  return { entry: entry._id, team: entry.teamName, supports: (supported && teamCodeOf(supported.oeId)) ?? null };
 }
 
 /** A manager leaving the site takes their follows, blocks, cheers and jeers, both ways, with them. */

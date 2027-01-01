@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
-import { captainNote, movesSummary, receiverLine, weekRows, type DeadlineItem } from "./feed";
+import { bigCaptainOf, captainNote, gainSoFar, keyedRows, movesSummary, receiverLine, weekRows, type DeadlineItem, type SeriesItem } from "./feed";
 import { MANAGERS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
@@ -52,53 +52,53 @@ describe("the page (approved/following/1440.png)", () => {
   test("the feed shows a week's series rows newest first, then its deadline once over its deadline rows, under a head per gameweek", () => {
     expect(out).not.toContain("KST");
     expectInOrder(after(out, "Not final"), [
+      "Chovy Was Right There",
       "GEN 2–1 HLE",
       "Ended Sat 16 Jan 10:20am",
-      "Chovy Was Right There",
       "20 pts",
+      "Cheer / Jeer",
       "GEN Kiin 5",
       "GEN Canyon 7",
       "GEN Chovy 8",
-      "Cheer / Jeer ›",
+      "Deft Tomorrow",
       "NS 0–2 KRX",
       "Ended Fri 15 Jan 1:00pm",
-      "Deft Tomorrow",
       "9 pts",
+      "Cheer / Jeer",
       "KRX Rich 4",
       "KRX ucal C 2",
       "NS Lehends 3",
-      "Cheer / Jeer ›",
-      "T1 2–1 HLE",
       "Peanut Butter Gank",
+      "T1 2–1 HLE",
       "34 pts",
-      "T1 Oner 11",
-      "T1 Faker C 18 (12 × 1.5)",
-      "T1 Keria 5",
       "Cheer sent",
-      "Deadline Wed 13 Jan 7:45am",
+      "T1 Oner 11",
+      "T1 Faker C 18 12 × 1.5",
+      "T1 Keria 5",
+      "Transfers Deadline Wed 13 Jan 7:45am",
+      "Chovy Was Right There",
       "5 transfers",
       "Double Captain",
       "−18 pts hit",
-      "Chovy Was Right There",
-      "Gain so far",
+      "+17 so far",
       "T1 Doran → GEN Kiin +9",
-      "T1 Peyz → GEN Ruler +4",
-      "NS Lehends → T1 Keria −1",
+      "T1 Oner → GEN Canyon +2",
+      "KT Bdd → GEN Chovy +3",
       "+ 2 more ›",
-      "Cheer / Jeer ›",
+      "Peanut Butter Gank",
       "2 transfers",
       "−6 pts hit",
-      "Peanut Butter Gank",
+      "+24 so far",
       "DK Lucid → T1 Oner 0",
       "GEN Chovy → T1 Faker +24",
-      "Cheer sent",
       "Week 2",
+      "Deft Tomorrow",
       "GEN 2–0 BRO",
       "Ended Sun 10 Jan 12:30pm",
-      "Deft Tomorrow",
       "21 pts",
-      "GEN Ruler C 21 (14 × 1.5)",
-      "Big Captain",
+      "C Big Captain",
+      "GEN Ruler",
+      "21 14 × 1.5",
       "Chovy Was Right There",
       "GEN Chovy 21",
     ]);
@@ -132,31 +132,52 @@ describe("the page (approved/following/1440.png)", () => {
     expect(markup).toContain('Ended <span class="time">Sat 16 Jan 10:20am</span>');
   });
 
-  test("a series leads with crest, code, score, crest, code", () => {
-    expect(markup).toMatch(/<div class="following__series"><img class="crest"[^>]*alt="GEN crest"[^>]*\/><span>GEN<\/span> <span class="following__score num">2–1<\/span> /);
+  test("a series reads crest, code, score, crest, code, under the manager it is about", () => {
+    expect(markup).toMatch(/<div class="following__series"><span class="following__sides"><img class="crest"[^>]*alt="GEN crest"[^>]*\/><span>GEN<\/span> <span class="following__score num">2–1<\/span> /);
+  });
+
+  test("the crest of the team a manager supports stands by their name, held to its end; none where there is none", () => {
+    const rows = markup.slice(markup.indexOf("following__feed"));
+    expect(rows.match(/href="\/manager\/minji"[^>]*>(.*?)<\/a>/)![1]).toMatch(/<span class="following__fan-end">There<span class="following__fan-crest"><img[^>]*alt="GEN crest"/);
+    // In Requests and Cheers and jeers it stands before the name, outside the link.
+    expect(markup).toMatch(/<div class="following__asker"><img[^>]*alt="T1 crest"[^>]*\/><span class="following__who">/);
+    expect(markup).toMatch(/<div class="following__asker"><span class="following__who"><a[^>]*><b>BeryL Backup Plan/);
+    const bare = { ...FOLLOWING, feed: FOLLOWING.feed.map((w) => ({ ...w, items: w.items.map((i) => ({ ...i, manager: { id: i.manager.id, team: i.manager.team } })) })) };
+    expect(html(view(bare))).not.toContain("following__fan");
+  });
+
+  test("a long name breaks before the end its crest is held to, never inside a letter", () => {
+    const long = { ...FOLLOWING, feed: FOLLOWING.feed.map((w) => ({ ...w, items: w.items.map((i) => ({ ...i, manager: { ...i.manager, team: "화이팅Unbreakables" } })) })) };
+    expect(html(view(long))).toContain('화이팅Unbr<span class="following__fan-end">eakables<');
+  });
+
+  test("a cheer's tile is green with its thumb up, a jeer's red with its thumb down", () => {
+    expect(markup).toMatch(/<span class="following__kind following__kind--cheer"><svg class="cheer-mark following__thumb".*?<\/svg>Cheer<\/span>/);
+    expect(markup).toMatch(/<span class="following__kind following__kind--jeer"><svg class="cheer-mark cheer-mark--jeer following__thumb".*?<\/svg>Jeer<\/span>/);
   });
 
   test("the Captain carries the gold C, said Captain, and his sum is written once by his total", () => {
-    expect(markup).toMatch(/<span class="captain-mark captain-mark--fact" role="img" aria-label="Captain">C<\/span> <b class="num">18<\/b><span class="following__sum num"> \(12 × 1\.5\)<\/span>/);
+    expect(markup).toMatch(/<span class="captain-mark captain-mark--fact" role="img" aria-label="Captain">C<\/span> <b class="num">18<\/b><span class="following__sum num"> 12 × 1\.5<\/span>/);
     expect(out.match(/× 1\.5/g)).toHaveLength(2);
   });
 
   test("a gain is green, a loss red and 0 plain, each on its chip; the points taken are red", () => {
     expect(markup).toContain('<span class="following__chip num following__chip--up">+9</span>');
-    expect(markup).toContain('<span class="following__chip num following__chip--down">−1</span>');
+    const fell = { ...FOLLOWING, feed: FOLLOWING.feed.map((w) => ({ ...w, items: w.items.map((i) => (i.kind === "deadline" ? { ...i, swaps: i.swaps.map((s) => ({ ...s, soFar: -1 })) } : i)) })) };
+    expect(html(view(fell))).toContain('<span class="following__chip num following__chip--down">−1</span>');
     expect(markup).toContain('<span class="following__chip num">0</span>');
-    expect(markup).toContain('<span class="following__chip following__chip--down num">−6 pts</span>');
+    expect(markup).toContain('<span class="following__chip following__chip--down num">−6 pts hit</span>');
   });
 
   test("a played buff shows as its icon and name, the icon its effect's, never read from its name", () => {
     expect(week3Buff).toEqual({ name: "Double Captain", effect: "doubleCaptain" });
     const renamed = { ...FOLLOWING, feed: FOLLOWING.feed.map((w) => ({ ...w, items: w.items.map((i) => (i.kind === "deadline" && i.buff ? { ...i, buff: { ...i.buff, name: "Twin Captains" } } : i)) })) };
-    expect(html(view(renamed))).toMatch(/<span class="buff-icon buff-icon--captain following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Twin Captains<\/b>/);
-    expect(markup).toMatch(/<span class="following__buff"><span class="buff-icon buff-icon--captain following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Double Captain<\/b>/);
+    expect(html(view(renamed))).toMatch(/<span class="buff-icon buff-icon--captain following__buff-icon"[^>]*>.*?<\/svg><\/span>Twin Captains<\/span>/);
+    expect(markup).toMatch(/<span class="following__buff"><span class="buff-icon buff-icon--captain following__buff-icon"[^>]*>.*?<\/svg><\/span>Double Captain<\/span>/);
   });
 
   test("three swaps show and the rest fold behind + 2 more ›", () => {
-    expect(out).not.toContain("T1 Oner → GEN Canyon");
+    expect(out).not.toContain("T1 Peyz → GEN Ruler");
     expect(out.match(/\+ 2 more ›/g)).toHaveLength(1);
   });
 
@@ -166,25 +187,32 @@ describe("the page (approved/following/1440.png)", () => {
     }
   });
 
-  test("the key is on the cheerable week's rows only, and no key on the page is filled", () => {
-    expect(after(out, "Week 2")).not.toContain("Cheer / Jeer ›");
-    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(3);
+  test("the key shows once for each manager, on their newest row of the cheerable week, and no key on the page is filled", () => {
+    expect(after(out, "Week 2")).not.toContain("Cheer / Jeer");
+    expect(out.match(/Cheer \/ Jeer/g)).toHaveLength(2);
+    const [week3, week2] = FOLLOWING.feed as [(typeof FOLLOWING.feed)[number], (typeof FOLLOWING.feed)[number]];
+    expect([...keyedRows(week3)]).toEqual(["f1", "f2", "f3"]);
+    expect(keyedRows(week2).size).toBe(0);
+    // With no series of theirs over yet, it is on their deadline row.
+    const noSeries = { ...week3, items: week3.items.filter((item) => item.id !== "f1") };
+    expect([...keyedRows(noSeries)]).toEqual(["f2", "f3", "f4"]);
+    expect(text(view({ ...FOLLOWING, feed: [noSeries] })).match(/Cheer \/ Jeer/g)).toHaveLength(2);
     expect(markup).not.toContain("main-action");
   });
 
-  test("a sent cheer shows as the grey off key on every row of that manager", () => {
-    expect(markup.match(/<button type="button" class="outlined-key key-outlined key-off following__key" disabled="">Cheer sent<\/button>/g)).toHaveLength(2);
+  test("a sent cheer shows as the grey off key, once", () => {
+    expect(markup.match(/<button type="button" class="outlined-key key-outlined key-off following__key" disabled=""><svg class="cheer-mark"(?:(?!<\/button>).)*<\/svg> Cheer sent<\/button>/g)).toHaveLength(1);
   });
 
   test("a manager's team name opens their profile, and the page sits in its frame", () => {
     expect(markup).toContain('data-screen="following"');
-    expect(markup).toMatch(/<a[^>]*href="\/manager\/minji"[^>]*><b>Chovy Was Right There<\/b><\/a>/);
+    expect(markup).toMatch(/<a[^>]*href="\/manager\/minji"[^>]*><b>Chovy Was Right There<\/b><\/a>/); // In Cheers and jeers.
     expect(markup).toContain('href="/manager/ella"');
   });
 
-  test("a series row names each player as team bar, code, name (plate.md, Rules 4), and so does a swap", () => {
-    expect(markup).toMatch(/<li><span class="player-name player-name--phone-small"><i class="team-bar team-bar--wide"[^>]*><\/i><span class="player-name__team">GEN<\/span> <span class="player-name__name">Kiin<\/span>/);
-    expect(markup).toMatch(/<span class="player-name__team">T1<\/span> <span class="player-name__name">Doran<\/span><\/span> <span class="following__for" role="img" aria-label="for">→<\/span>/);
+  test("a series row stands each player on his team's shirt, named by code and name (plate.md, Rules 4), and so does a swap", () => {
+    expect(markup).toMatch(/<li class="following__player"><span class="shirt-tile shirt-tile--row following__tile"(?:(?!<\/li>).)*<span class="player-name__team">GEN<\/span> <span class="player-name__name following__nick">Kiin<\/span>/);
+    expect(markup).toMatch(/<li class="following__swap"><span class="shirt-tile (?:(?!<\/li>).)*<span class="player-name__team">T1<\/span> <span class="player-name__name following__swap-nick">Doran<\/span><\/span> <span class="following__for" role="img" aria-label="for">→<\/span> <span class="shirt-tile /);
   });
 
   test("never says Truck, shows no hangul, no sponsor and no lit panel (spec/13, spec/14)", () => {
@@ -216,12 +244,28 @@ describe("the page (approved/following/1440.png)", () => {
 
   test("the phone's Requests head is the SectionHead part, a key that opens it; no head's classes are written by hand", () => {
     const source = readFileSync(new URL("./FollowingView.tsx", import.meta.url), "utf8");
-    expect(source).toMatch(/<SectionHead band className="following__requests-head">\s*<button type="button" className="following__requests-key key-bare" aria-expanded=\{open\}/);
+    expect(source).toMatch(/<SectionHead band>\s*<button type="button" className="following__requests-key key-bare" aria-expanded=\{open\}/);
     expect(source).not.toMatch(/className="[^"]*section-head/);
   });
 
   test("the screen renders on its fixture", () => {
     expect(text(<FollowingScreen />)).toContain("5 transfers");
+  });
+});
+
+describe("a big Captain's row", () => {
+  const big = FOLLOWING.feed[1]!.items[0] as SeriesItem;
+  test("is his alone, and the rest of the line-up's follow it", () => {
+    expect(bigCaptainOf(big)?.name).toBe("Ruler");
+    expect(bigCaptainOf({ ...big, bigCaptain: false })).toBeUndefined();
+    const two = { ...FOLLOWING, feed: [{ ...FOLLOWING.feed[1]!, items: [{ ...big, players: [{ name: "Chovy", team: "GEN" as const, points: 4 }, ...big.players] }] }] };
+    const markup = html(view(two));
+    expect(markup.match(/class="following__player"/g)).toHaveLength(1);
+    expectInOrder(text(view(two)), ["Big Captain", "GEN Ruler", "GEN Chovy 4"]);
+  });
+  test("with two Captains is the one with more", () => {
+    const players = [{ name: "Chovy", team: "GEN" as const, points: 22, captain: {} }, { name: "Ruler", team: "GEN" as const, points: 26, captain: {} }, { name: "Kiin", team: "GEN" as const, points: 30 }];
+    expect(bigCaptainOf({ ...big, players })?.name).toBe("Ruler");
   });
 });
 
@@ -281,11 +325,15 @@ describe("the cheer picker (approved/following/, Drawn before the reskin)", () =
   });
 });
 
+test("what a deadline's swaps have gained is their sum, a loss taken off", () => {
+  expect(FOLLOWING.feed[0]!.items.filter((i): i is DeadlineItem => i.kind === "deadline").map(gainSoFar)).toEqual([17, 24]);
+});
+
 test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
   expect(movesSummary(moves({ buff: week3Buff, transfers: 5, hit: 18 }))).toBe("Double Captain, 5 transfers, −18 pts");
-  expect(captainNote({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("(12 × 1.5)");
+  expect(captainNote({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("12 × 1.5");
   expect(captainNote({ name: "ucal", team: "KRX", points: 2, captain: {} }, 1.5)).toBeUndefined();
   expect(captainNote({ name: "Keria", team: "T1", points: 5 }, 1.5)).toBeUndefined();
 });

@@ -21,7 +21,12 @@ function buffOf(name: BuffName): FeedBuff {
   return { name, effect: effect as BuffEffect };
 }
 
-const { minji: MINJI, jae: JAE, dan: DAN, ella: ELLA, joe: JOE, tom: TOM, sam: SAM, priya: PRIYA } = MANAGERS;
+const { joe: JOE, tom: TOM, sam: SAM, priya: PRIYA } = MANAGERS;
+/** The team each supports, whose crest stands by their name. */
+const MINJI = { ...MANAGERS.minji, supports: "GEN" } as const;
+const JAE = { ...MANAGERS.jae, supports: "KRX" } as const;
+const DAN = { ...MANAGERS.dan, supports: "HLE" } as const;
+const ELLA = { ...MANAGERS.ella, supports: "T1" } as const;
 
 /** A series' teams and score, as the shared fixture holds them. */
 function scored(list: readonly Series[], seriesId: string): Pick<SeriesItem, "home" | "away" | "score"> {
@@ -84,10 +89,10 @@ export const FOLLOWING: FollowingData = {
           hit: 3 * HIT_POINTS,
           swaps: [
             swap("Doran", "Kiin", 9),
-            swap("Peyz", "Ruler", 4),
-            swap("Lehends", "Keria", -1),
             swap("Oner", "Canyon", 2),
             swap("Bdd", "Chovy", 3),
+            swap("Peyz", "Ruler", 4),
+            swap("Lehends", "Keria", -1),
           ],
         },
         {
@@ -166,6 +171,9 @@ export const FOLLOWING: FollowingData = {
 
 /** A manager new to Following: no one followed, no requests, nothing received, no one following. */
 export const FOLLOWING_EMPTY: FollowingData = { ...FOLLOWING, feed: [], requests: [], cheers: [], following: [], waiting: [], followers: [], blocked: [], sent: {}, receivers: {} };
+
+/** The same, with one request sent and not answered. */
+export const FOLLOWING_WAITING: FollowingData = { ...FOLLOWING_EMPTY, waiting: [MINJI] };
 
 /** The cheer picker as drawn (approved/following/, Drawn before the reskin): opened from Deft Tomorrow's row, Jeer picked. */
 export const PICKER_AS_DRAWN = { managerId: JAE.id, kind: "jeer", lineId: "p01" } as const;

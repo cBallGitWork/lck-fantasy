@@ -202,6 +202,7 @@ export {
 // The new look's shared display parts (docs/design/approved/home/; issue 865).
 export { BenchRow } from "./display/BenchRow";
 export { CaptainMark, CaptainState } from "./display/CaptainMark";
+export { CheerMark } from "./display/CheerMark";
 export { FigureRow } from "./display/FigureRow";
 export { ListRow } from "./display/ListRow";
 export { NewsStrip, type PlayerNews } from "./display/NewsStrip";

@@ -209,5 +209,7 @@ export const DEV_STATES: readonly DevState[] = [
   ...page("following", [
     { state: "following", go: { to: PATHS.following } },
     { state: "truck", go: { to: PATHS.following }, param: true },
+    { state: "none", go: { to: PATHS.following }, param: true },
+    { state: "waiting", go: { to: PATHS.following }, param: true },
   ]),
 ];

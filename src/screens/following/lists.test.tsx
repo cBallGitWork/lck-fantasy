@@ -67,11 +67,11 @@ describe("the controls", () => {
     expect(unblock(blocked, "tom").blocked).toEqual([]);
   });
 
-  test("a sent jeer marks every row of that manager, and a second is refused", () => {
+  test("a sent jeer marks that manager's key, and a second is refused", () => {
     const sent = sendCheer(FOLLOWING, "jae", "jeer");
     const out = text(view(sent));
     expect(out.match(/Jeer sent/g)).toHaveLength(1);
-    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(2);
+    expect(out.match(/Cheer \/ Jeer/g)).toHaveLength(1);
     expect(() => sendCheer(sent, "jae", "cheer")).toThrow("already");
   });
 });

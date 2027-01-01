@@ -2,7 +2,7 @@
 // Following's 17 Nov 2026 rules (spec/14, Following): Block asks first, and an empty part says so in one line.
 import type { ReactElement } from "react";
 import { describe, expect, test } from "vitest";
-import { expectInOrder, noop, text } from "../../testing/render";
+import { expectInOrder, html, noop, text } from "../../testing/render";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { FOLLOWING, FOLLOWING_EMPTY } from "./fixtures";
 import { FollowingPage } from ".";
@@ -46,12 +46,13 @@ describe("an empty part says so in one line", () => {
 
   test("following no one yet, a request you sent shows on the page with Cancel, and never You follow no one", () => {
     const waiting = { ...FOLLOWING, following: [], feed: [], waiting: [{ id: "ella", team: "Ella's Elders", country: "GB" }] } as unknown as typeof FOLLOWING;
-    expectInOrder(text(view(waiting)), ["Requested", "Ella's Elders", "Cancel"]);
+    expectInOrder(text(view(waiting)), ["Requested", "Ella's Elders", "Waiting", "Cancel"]);
     expect(text(view(waiting))).not.toContain("You follow no one");
   });
 
-  test("following no one: the feed reads You follow no one", () => {
-    expectInOrder(out, ["Following 0 of 50 ›", "Followers 0 ›", "Requests", "You follow no one"]);
+  test("following no one: You follow no one comes first, with the way to Leagues", () => {
+    expectInOrder(out, ["Following 0 of 50 ›", "Followers 0 ›", "You follow no one", "Find managers in Leagues ›", "Requests"]);
+    expect(html(view(FOLLOWING_EMPTY))).toMatch(/<a[^>]*href="\/leagues"[^>]*>Find managers in Leagues ›<\/a>/);
     expect(text(view())).not.toContain("You follow no one");
   });
 });

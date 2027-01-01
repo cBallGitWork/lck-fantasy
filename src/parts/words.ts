@@ -389,3 +389,6 @@ export const seriesSaid = (home: string, away: string, when: string) => `${faceO
 
 /** An empty slot as a screen reader says its key: `Jungle, empty`; the Flex and a bench place with what they take, `Flex, Any role, empty`. */
 export const emptySaid = (place: string, takes: string) => [...new Set([place, takes]), "empty"].join(", ");
+
+/** The arrow that ends a row that opens, on a phone. */
+export const ROW_ARROW = "›";

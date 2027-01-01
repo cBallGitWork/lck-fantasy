@@ -1,5 +1,5 @@
 import { type FactKind, FactMark, FoldPanel, GoLink, Hint, HINTS, ArrowLink, ListRow, LiveMark, OverallLine, Panel, pct, PlayerName, pointsOf, score, SeriesMirror, SeriesResult, type SeriesRow, Strip, tierName, weekSeries } from "../../parts";
-import { helpGo, PATHS, RANKS_RULE } from "../../paths";
+import { helpGo, leagueGo, PATHS, RANKS_RULE } from "../../paths";
 import "./PointsSide.css";
 import type { PointsData, WeekPick } from "./types";
 import { approx, gapWords, PICK_WORDS, WORDS } from "./words";
@@ -97,10 +97,10 @@ function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
   );
 }
 
-/** Leagues, under the tapped player's week (What binds 10): Overall and both tier gaps, then each league with your rank (`3rd`) and its move on a chip; All leagues › in its head. */
-export function Leagues({ overall, overallSplit, tierGaps, leagues }: Pick<PointsData, "overall" | "overallSplit" | "tierGaps" | "leagues">) {
+/** Leagues, under the tapped player's week (What binds 10): Overall and both tier gaps, then each league with your rank (`3rd`) and its move on a chip; All leagues › in its head. On an `earlier` week it is headed `Leagues now`, as the ranks are today's. */
+export function Leagues({ overall, overallSplit, tierGaps, leagues, earlier }: Pick<PointsData, "overall" | "overallSplit" | "tierGaps" | "leagues"> & { earlier: boolean }) {
   return (
-    <Panel band title={WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="points__block points__leagues">
+    <Panel band title={earlier ? WORDS.leaguesNow : WORDS.leagues} go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="points__block points__leagues">
       {overall && (
         <div className="points__standing">
           <OverallLine compact standing={overall} split={overallSplit} />
@@ -108,7 +108,7 @@ export function Leagues({ overall, overallSplit, tierGaps, leagues }: Pick<Point
         </div>
       )}
       {leagues.map((l) => (
-        <ListRow className="points__league" key={l.name} name={l.name} figure={<span className="num">{l.rank}</span>} move={l.move} />
+        <ListRow className="points__league" key={l.id} name={l.name} go={leagueGo(l.id)} figure={<span className="num">{l.rank}</span>} move={l.move} />
       ))}
     </Panel>
   );

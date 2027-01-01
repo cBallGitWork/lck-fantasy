@@ -15,3 +15,9 @@ test("under a day it is hours and minutes, and with no words nothing", () => {
   expect(html(<CountdownFigures words="9h 45m" className="page__count" />)).toMatch(/^<p class="page__count num"><span class="unseen">9h 45m<\/span><span aria-hidden="true">9<small>h/);
   expect(html(<CountdownFigures words="" className="page__count" />)).toBe("");
 });
+
+test("a two-digit hour with no days takes the page's --wide size; one digit, or days, doesn't", () => {
+  const draw = (words: string) => html(<CountdownFigures words={words} className="home__count" />);
+  expect(draw("16h 45m")).toContain("home__count--wide");
+  for (const words of ["6h 45m", "3d 19h 35m"]) expect(draw(words)).not.toContain("--wide");
+});

@@ -49,8 +49,6 @@
   align-items: center;
   column-gap: var(--s-2);
   border-bottom: var(--m-rule) solid var(--rule);
-  /* Brought into the window, it stands clear of a page's foot. */
-  scroll-margin-bottom: calc(var(--m-save-bar) + var(--m-target-phone) + var(--s-4));
 }
 .squad-table__cells {
   min-width: 0;
@@ -149,8 +147,9 @@
   position: absolute;
   clip-path: inset(50%);
 }
+/* Three series make the row taller, so they stand clear of its rules. */
 .squad-table__week {
-  padding-left: var(--s-2);
+  padding: var(--s-1) 0 var(--s-1) var(--s-2);
 }
 /* With the next weeks: a column a week, as the player list. */
 .squad-table--ahead .squad-table__heads,

@@ -86,6 +86,7 @@ export interface WeekPick {
 }
 
 interface LeagueRank {
+  id: string;
   name: string;
   /** `3rd`; a dash before you hold one. */
   rank: string;

@@ -23,6 +23,9 @@ export const WORDS = {
   /** The save bar's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   buffs: "Buffs",
+  /** On Double Captain's sheet, before who gets the second C, then how to move it (spec/04). */
+  second: SECOND_CAPTAIN,
+  moveSecond: "Move it from another starter's card.",
   bench: HEADS.bench,
   owned: HEADS.owned,
   season: HEADS.season,

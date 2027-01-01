@@ -47,7 +47,7 @@ Keys, links, tabs, sheets and fields.
 - `ArrowLink.tsx`: a link, bold with a rule in the act colour under it, ending `›` (`go`), or `↗` leaving Flol (`out`); `GoWord`, its words inside a larger link.
 - `GoLink.tsx`: a link inside Flol through the router, typed by `src/paths.ts` (`Go`).
 - `Menu.tsx`: a key that opens a list of links and actions (a league's Admin menu; the account menu once its items are settled); `fromLeft`, its list starts at the key's left (the front door's Sort).
-- `SideOver.tsx`: a page's right column; in a window with no room for it beside the page (1240 and under) not drawn until `open`, then over the page as a sheet is (Transfers' player list).
+- `SideOver.tsx`: a page's right column; in a window with no room for it beside the page (1240 and under) not drawn until `open`, then over the page as a sheet is, shut by Esc or the browser's Back (Transfers' player list).
 - `Modal.tsx`: a sheet (544) over a dimmed page; ✕, Esc, focus kept inside. A sheet shows its title. `full` is the full player card's: a sheet 1184 wide at the page's top, the whole screen on a phone, its top row the `name` it is given (shown on a phone) and Close as a quiet key. `wide` is Compare's, 1280 wide; `act` is a key beside Close in the phone's top row. `poster` is the playoffs pop-up's, 1040 wide in the middle of the window, its child drawing its title.
 - `Field.tsx`: a form field: label above, 40px, an error line under.
 - `Select.tsx`: a choice from a list, 40px, edged, with its words before a choice (`Choose a team`); `plainOptions`, options that are their own words.
@@ -114,7 +114,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `BenchRow.tsx`: a bench player's row: his number, role icon and role, the small shirt tile, his name; Home's on a desk (a phone draws `StarterSlot`).
 - `WarningBar.tsx`: the dark bar for a starter who may not play, a link: the triangle's box, the shirt tile, the player, his news in yellow, its note and `›`; two lines on a phone.
 - `FigureRow.tsx`: a ruled row, its label at the left and a big figure at the right (`Free transfers`).
-- `ListRow.tsx`: a ruled list row: a name, its figure, and the move on its chip (`RankMove`), as Home's Leagues.
+- `ListRow.tsx`: a ruled list row: a name, its figure, and the move on its chip (`RankMove`), as Home's Leagues; with `go` all of it is a link, ending in `›` on a phone.
 - `WeekStatus.tsx`: a week's total with its tags, Average at its left and Highest at its right, a link where that manager has a page (Home, Live, the profile); the page gives its height.
 - `Versus.tsx`: whom he plays: `v`, the other side's crest and its code, on both full cards' weeks, History and Fixtures, and in their strip.
 - `SeriesMirror.tsx`: the week's series by day, each mirrored about its time (code, crest, time, crest, code) and opening its Series page; the time lit on a series with one of your starters, his role icon beside his team with the small C and the triangle on its outer side; no role marks on a phone. Each day stands under a `Strip`. `columns`: a column a day across the page (Pick Team), the last days under the first where they don't all fit; rows by day again on a narrow window. `results`: a week's scores, the sides close about the score and rows closer together (Points). `lost`: the side that lost has its code quiet. `big` (Schedule): a size up, the day's `date` on its strip, `records` beside each code, and the whole row the link.

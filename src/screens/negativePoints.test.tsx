@@ -50,7 +50,7 @@ function belowZero<T>(data: T): T {
 const pickPlayersBelowZero = Object.fromEntries(Object.entries(PICK_TEAM_DATA.players).map(([id, p]) => [id, { ...p, stats: p.stats && { ...p.stats, season: -7, last3: p.stats.last3!.map((one) => ({ ...one, points: -7 })) } }]));
 
 const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: noop };
-const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: noop, onRemove: noop, onBlock: noop, onUnblock: noop };
+const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: noop, onCancel: noop, onRemove: noop, onBlock: noop, onUnblock: noop };
 
 test.each([
   ["Points, a player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Faker" />],

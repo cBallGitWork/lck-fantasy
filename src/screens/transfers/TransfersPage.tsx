@@ -425,7 +425,7 @@ export function TransfersPage(props: TransfersPageProps) {
         </Foot>
       )}
       {/* A sale or a buy not yet confirmed asks before the page is left (spec/12). */}
-      <LeaveGuard unsaved={all.length > 0 && !props.keptForLogIn} />
+      <LeaveGuard unsaved={all.length > 0 && !props.keptForLogIn} backTaken={wrapped && choosing} />
       {reviewing && (
         <ConfirmSheet
           transfers={done}

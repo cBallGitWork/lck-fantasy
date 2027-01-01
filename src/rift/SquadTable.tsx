@@ -287,8 +287,9 @@ export function EmptyRow({ slot, benchOrder, inPlay = false, onSelect }: RowSlot
  * binds 1 to 4; approved/front-door/, 6 to 9; Craig, 26 and 28 Dec 2026): the lineup's name on a band with the columns'
  * heads, then a row a player in the player list's own order, price, points and the week, so the two compare; the bench
  * the same under its strip. Its children are the seven rows, then the bench's two. `bare`: no heads, with nobody in it.
+ * `priceHead`: what the price is, where it isn't his own: Transfers' is what he sells for.
  */
-export function SquadTable({ title, after, bare = false, ends, weeks = [], className, children: [starters, bench] }: { title: string; after?: ReactNode; bare?: boolean; ends?: "price" | "points"; weeks?: readonly string[]; className?: string; children: [starters: ReactNode, bench: ReactNode] }) {
+export function SquadTable({ title, after, bare = false, ends, weeks = [], priceHead = HEADS.price, className, children: [starters, bench] }: { title: string; after?: ReactNode; bare?: boolean; ends?: "price" | "points"; weeks?: readonly string[]; priceHead?: string; className?: string; children: [starters: ReactNode, bench: ReactNode] }) {
   const ahead = weeks.length > 1;
   return (
     <section className={cx("squad-table", ends && `squad-table--week squad-table--${ends}`, ahead && "squad-table--ahead", weeks.length === 2 && "squad-table--two", className)} aria-label={title}>
@@ -301,7 +302,7 @@ export function SquadTable({ title, after, bare = false, ends, weeks = [], class
                 {ahead ? <Hint line={HINTS.difficulty}>{week}</Hint> : week}
               </span>
             ))}
-            <span>{HEADS.price}</span>
+            <span>{priceHead}</span>
             <span>{SORT_WORDS.points}</span>
           </span>
         )}

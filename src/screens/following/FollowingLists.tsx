@@ -24,7 +24,7 @@ export function FollowingLists({ data, account, onAccept, onDecline, onCheer = (
   const blocked = blocking && data.followers.find((m) => m.id === blocking);
   return (
     <>
-      <FollowingView data={data} account={account} onCheer={onCheer} onAccept={onAccept} onDecline={onDecline} onList={setList} />
+      <FollowingView data={data} account={account} onCheer={onCheer} onAccept={onAccept} onDecline={onDecline} onCancel={onCancel} onList={setList} />
       {sheet}
       {/* Block's confirm stands in the list's place while it asks; Back returns to the list. */}
       {list && !blocked && <ListSheet kind={list} data={data} onUnfollow={onUnfollow} onCancel={onCancel} onRemove={onRemove} onBlock={setBlocking} onUnblock={onUnblock} onClose={() => setList(null)} />}

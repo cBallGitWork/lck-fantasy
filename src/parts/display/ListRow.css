@@ -23,8 +23,31 @@
 .list-row__move {
   justify-self: end;
 }
+/* A row that opens a page, all of it; the arrow that ends it is a phone's. */
+.list-row--goes {
+  position: relative;
+}
+.list-row__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.list-row__to {
+  display: none;
+}
 @media (max-width: 600px) {
   .list-row {
     column-gap: var(--s-3);
+  }
+  .list-row--goes {
+    padding-right: var(--s-5);
+  }
+  .list-row__to {
+    display: grid;
+    align-content: center;
+    position: absolute;
+    inset: 0 0 0 auto;
+    font-weight: var(--w-heavy);
+    pointer-events: none;
   }
 }

@@ -211,7 +211,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     bench: squad.filter((p) => p.slot === "bench").map((p) => playerOf(list, p, games)),
     yourWeek: yourWeekOf(starters.filter((p) => p.points !== undefined), othersIn(facts.week)),
     overall: MY_OVERALL,
-    leagues: MY_LEAGUES.map((l) => ({ name: l.name, rank: ordinal(l.rank), move: l.move })),
+    leagues: MY_LEAGUES.map((l) => ({ id: l.id, name: l.name, rank: ordinal(l.rank), move: l.move })),
     tierGaps: { promote: { points: 6, tier: { tier: "diamond", division: 4 } }, demote: { points: 5, tier: { tier: "emerald", division: 2 } } },
     series: list,
   };

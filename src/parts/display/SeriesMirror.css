@@ -151,6 +151,9 @@
 .series-mirror--results .series-mirror__code {
   font-size: var(--size-label);
 }
+.series-mirror--columns .series-mirror__code--long {
+  font-size: var(--size-small);
+}
 /* A narrow window: rows by day again, the strip across the block. */
 @media (max-width: 1000px) {
   .series-mirror--columns {
@@ -176,7 +179,8 @@
     column-gap: var(--s-2);
     height: auto;
   }
-  .series-mirror--columns .series-mirror__code {
+  .series-mirror--columns .series-mirror__code,
+  .series-mirror--columns .series-mirror__code--long {
     font-size: var(--size-lead);
   }
   .series-mirror--columns .series-mirror__time {

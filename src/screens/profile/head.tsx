@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BuffIcon, Crest, FinalTag, Flag, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, weekOfSeason, WeekStatus, WeekStep } from "../../parts";
+import { Backdrop, BuffIcon, Crest, FinalTag, Flag, MainAction, OutlinedKey, OverallLine, pointsOrNone, RegionBadge, ROW_ARROW, weekOfSeason, WeekStatus, WeekStep } from "../../parts";
 import { managerWeekGo } from "../../paths";
 import { buffEffect } from "./buffs";
 import type { FollowState, PointsWeek, ProfileManager } from "./fixtures";
 import type { RegionHalf } from "./regions";
 import "./regions.css";
-import { FOLLOW_LABEL, ROW_ARROW, WORDS } from "./words";
+import { FOLLOW_LABEL, WORDS } from "./words";
 
 /**
  * The team's name, as large as fits its line and never cut (What binds 2): the head's size, or the size at which its

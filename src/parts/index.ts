@@ -217,4 +217,4 @@ export { CardFigureRow, CardHeadline, ShortCard, type ShortCardRow, type ShortCa
 export { FootPlayer } from "./display/FootPlayer";
 export { WarningBar } from "./display/WarningBar";
 export { WarningTriangle } from "./display/WarningTriangle";
-export { CAPTAIN_MARK, seriesSaid, starterSaid } from "./words";
+export { CAPTAIN_MARK, ROW_ARROW, seriesSaid, starterSaid } from "./words";

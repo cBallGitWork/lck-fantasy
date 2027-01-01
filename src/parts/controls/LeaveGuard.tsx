@@ -26,11 +26,12 @@ export function LeaveSheet({ onStay, onLeave }: { onStay: () => void; onLeave: (
  * Asks before a page with changes not saved is left (spec/12): a link or Back inside Flol opens the sheet; a reload
  * or a closed tab gets the browser's own question, as a browser allows no other. `letGo` is set by a page that has
  * already asked (Settings' Sign out), so the move it starts isn't asked about again before the page re-renders.
+ * `backTaken`: Back shuts what stands over the page (`SideOver`), so it leaves nothing.
  */
-export function LeaveGuard({ unsaved, letGo }: { unsaved: boolean; letGo?: { current: boolean } }) {
+export function LeaveGuard({ unsaved, letGo, backTaken = false }: { unsaved: boolean; letGo?: { current: boolean }; backTaken?: boolean }) {
   useHoldPage(unsaved);
   const blocker = useBlocker({
-    shouldBlockFn: ({ current, next }) => blocksMove(unsaved, letGo?.current ?? false, current.pathname, next.pathname),
+    shouldBlockFn: ({ current, next, action }) => !(backTaken && action === "BACK") && blocksMove(unsaved, letGo?.current ?? false, current.pathname, next.pathname),
     enableBeforeUnload: unsaved,
     withResolver: true,
   });

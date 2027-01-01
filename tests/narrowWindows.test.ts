@@ -457,3 +457,17 @@ test("Schedule with your starters marked, and Series and Stats in each state, ne
     }
   }
 }, 180_000);
+
+test("on a phone, Back shuts Transfers' list over the page; Back again leaves for the page before", async () => {
+  const page = await open(PATHS.pickTeam, IPHONE);
+  await page.locator(`a[href$="${PATHS.transfers}"]`).first().evaluate((link: HTMLAnchorElement) => link.click());
+  const list = page.locator(".side-over--open");
+  await page.locator(".transfers__band-key").first().click();
+  await list.waitFor();
+  await page.evaluate(() => history.back());
+  await list.waitFor({ state: "detached" });
+  expect(page.url()).toContain(PATHS.transfers);
+  await page.evaluate(() => history.back());
+  await page.waitForURL((url) => url.pathname.endsWith(PATHS.pickTeam));
+  await page.close();
+}, 60_000);

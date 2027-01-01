@@ -8,6 +8,9 @@ import { RIFT_SLOTS, WEEK_PHONE_SLOTS } from "./slots";
 import { ROLE_NAME, WORDS } from "./words";
 import "./WeekRift.css";
 
+/** Opponents longer than this, as `v MKOI, SHFT, G2`, are a step smaller on a phone's tile. */
+const LONG_AGAINST = 14;
+
 /** A starter of a played week, his points the Captain's own where he is it. */
 export interface WeekStarter {
   slot: SlotKey;
@@ -105,7 +108,7 @@ function TileBody({ starter, phone, tapped }: { starter: WeekStarter; phone: boo
         <span className="week-rift__team">{team}</span> <b>{name}</b>
       </span>
       {plan ? (
-        <span className="week-rift__points week-rift__points--plan">{plan.against}</span>
+        <span className={cx("week-rift__points week-rift__points--plan", plan.against.length > LONG_AGAINST && "week-rift__points--long")}>{plan.against}</span>
       ) : tapped ? (
         <span className={cx("week-rift__points week-rift__points--foot", live && "week-rift__points--live")}>
           <span className="week-rift__sum">

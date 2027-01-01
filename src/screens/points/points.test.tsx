@@ -76,7 +76,7 @@ test("Overall is in Leagues, over your other leagues, with its tier's crest, the
   expect(out.split(' points__work"')[0]).not.toContain("overall-line");
   expectInOrder(plain(out.split("points__leagues")[1]!), ["Leagues", "Overall", "United Kingdom"]);
   // Each league's row is Points' own, 58 high, as nothing here stretches a row (What binds 10).
-  expect(out.match(/class="list-row points__league"/g)).toHaveLength(POINTS_FIXTURE.leagues.length);
+  expect(out.match(/class="list-row list-row--goes points__league"/g)).toHaveLength(POINTS_FIXTURE.leagues.length);
 });
 
 test("the Captain's row alone is framed before any tap, and nobody is lowered; a tap frames that player and shows his week", () => {
@@ -249,4 +249,13 @@ test("a held league rank is RankMove's grey —, never ▲ 0", () => {
   const markup = html(<PointsPage view="slots" data={held} />);
   expect(markup.split('class="rank-held"').length - 1).toBe(held.leagues.length + 1);
   expect(markup).not.toMatch(/rank-(up|down)/);
+});
+
+test("on an earlier week the ranks are headed Leagues now, as they are today's; on the latest, Leagues; each row opens its league", () => {
+  const latest = { ...POINTS_FIXTURE, week: { ...POINTS_FIXTURE.week, next: undefined } };
+  const earlier = { ...POINTS_FIXTURE, week: { ...POINTS_FIXTURE.week, next: { to: "/points" } as never } };
+  expect(plain(html(<PointsPage data={earlier} />).split("points__leagues")[1]!)).toContain("Leagues now");
+  const out = html(<PointsPage data={latest} />).split("points__leagues")[1]!;
+  expect(plain(out)).not.toContain("Leagues now");
+  expect(out).toContain('href="/leagues/pub-league"');
 });

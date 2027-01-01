@@ -69,3 +69,9 @@ test("a buff already on this week asks nothing more", () => {
   const on = reduce(NONE_TAPPED, { type: "playBuff", buff: "doubleCaptain" });
   expect(reduce(on, { type: "askBuff", buff: "doubleCaptain" })).toBe(on);
 });
+
+test("Double Captain's sheet names who gets the second C before it is played, the one it then lands on (spec/04)", () => {
+  const landed = press(asked, sheet, "onPlay").draft.secondCaptain;
+  expect(landed).toBe("ruler");
+  expectInOrder(text(view(asked)), ["Play Double Captain?", "2nd Captain", "GEN Ruler", "Move it from another starter's card.", "Cancel", "Play"]);
+});

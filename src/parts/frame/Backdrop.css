@@ -7,3 +7,12 @@
   height: 100%;
   pointer-events: none;
 }
+/* A head figure's box, the backdrop under it; its own stacking, so the backdrop stays behind the figure alone. */
+.backdrop-box {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: var(--m-head-scene-h);
+}

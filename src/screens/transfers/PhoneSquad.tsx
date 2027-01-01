@@ -33,7 +33,7 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number; ahead?
   const buying = isNew(holder);
   const points = p.stats?.points ?? null;
   return (
-    <div className={cx("transfers__slot", buying && "transfers__slot--fresh", buying && tapped === p.id && "transfers__slot--fresh-tapped")} id={slotId(slot)}>
+    <div className={cx("transfers__slot", buying && "transfers__slot--fresh on-frame", buying && tapped === p.id && "transfers__slot--fresh-tapped")} id={slotId(slot)}>
       {holder.empty ? (
         <SoldSlot {...props} />
       ) : (

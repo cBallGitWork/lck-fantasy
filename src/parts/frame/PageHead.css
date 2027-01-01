@@ -14,13 +14,7 @@
 }
 /* The figure's box, the region's backdrop under it; its own stacking, so the backdrop stays behind the figure alone. */
 .page-head__scene {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  flex: none;
   width: var(--m-head-scene);
-  height: var(--m-head-scene-h);
 }
 .page-head__title-line {
   display: flex;
@@ -70,11 +64,7 @@
   gap: var(--s-3);
 }
 .page-head__figure {
-  font-family: var(--font-display);
   font-size: var(--size-title);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
 }
 .page-head__figures {
   display: flex;

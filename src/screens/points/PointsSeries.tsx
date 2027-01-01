@@ -1,5 +1,5 @@
 import { Fragment, useId, useState } from "react";
-import { against, Crest, cx, DOT, gameNo, GoLink, LiveMark, NONE, pointsOf, ResultSquare, SeriesOutcome, signed, Time, usePhone } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, LiveMark, NONE, pointsOf, ResultSquare, RowArrow, SeriesOutcome, signed, Time, usePhone } from "../../parts";
 import { seriesGo } from "../../paths";
 import "./PointsSeries.css";
 import type { PointsGame, PointsSeries } from "./types";
@@ -7,9 +7,7 @@ import { kdaLine, WORDS } from "./words";
 
 /** The small arrow that ends a row that goes somewhere, on a phone; `opens` points down, on one that opens under itself. */
 export const Arrow = ({ opens = false }: { opens?: boolean }) => (
-  <svg className={cx("points__arrow", opens && "points__arrow--opens")} viewBox="0 0 16 16" aria-hidden="true">
-    <path d={opens ? "M3 6l5 5 5-5" : "M6 3l5 5-5 5"} />
-  </svg>
+  <RowArrow way={opens ? "down" : "right"} className={cx("points__arrow", opens && "points__arrow--opens")} />
 );
 
 /**

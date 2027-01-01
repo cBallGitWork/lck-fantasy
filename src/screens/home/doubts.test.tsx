@@ -43,12 +43,12 @@ test("none before a new split's team is saved: the wiped team is nobody's", () =
 test("while the week before is still being played, only the deadline panel warns (#1092)", () => {
   const playing = { ...home(), lineupWeek: WEEK.gameweek - 1, series: { ...home().series, week: WEEK.gameweek - 1 } } as HomeIdleData;
   const said = (data: HomeIdleData) => html(<Home data={data} />).split("Not starting").length;
-  const bars = html(<Home data={playing} />).match(/<a class="warning-bar".*?<\/a>/g)!.join("").split("Not starting").length;
+  const bars = html(<Home data={playing} />).match(/<a class="warning-bar on-plate".*?<\/a>/g)!.join("").split("Not starting").length;
   expect(said(home() as HomeIdleData)).toBeGreaterThan(bars);
   expect(said(playing)).toBe(bars);
 });
 
 test("the deadline panel warns for him, opening Pick Team", () => {
-  const bars = html(<Home data={home()} />).match(/<a class="warning-bar" href="\/pick-team">.*?<\/a>/g)!.map((bar) => plain(bar));
+  const bars = html(<Home data={home()} />).match(/<a class="warning-bar on-plate" href="\/pick-team">.*?<\/a>/g)!.map((bar) => plain(bar));
   expect(bars).toEqual(["T1 Faker Not starting Thu 21 Jan›", "T1 T1 Not starting Thu 21 Jan›"]);
 });

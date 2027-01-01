@@ -201,13 +201,6 @@
 .player-table__row--yours .rated-week {
   color: var(--ink);
 }
-.player-table__row--yours .shirt-tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--wash);
-  opacity: calc(1 - var(--opacity-lowered));
-}
 .player-table__who {
   min-width: 0;
   min-height: var(--m-player-row);

@@ -208,7 +208,7 @@ test("a full modal is the full card's sheet: its top row holds the name it is gi
   const out = html(<Modal kind="full" title="T1 Faker" name={<b>T1 Faker</b>} onClose={onClose}>x</Modal>);
   expect(out).toContain('<div class="modal modal--full">');
   expect(out).toContain('<div class="modal__box modal__box--full" role="dialog" aria-modal="true" aria-label="T1 Faker">');
-  expect(out).toContain('<div class="modal__top"><span class="modal__name"><b>T1 Faker</b></span><button type="button" class="outlined-key key-outlined outlined-key--quiet">Close <span aria-hidden="true">✕</span></button></div>');
+  expect(out).toContain('<div class="modal__top"><span class="modal__name"><b>T1 Faker</b></span><button type="button" class="outlined-key key-outlined outlined-key--quiet quiet-box">Close <span aria-hidden="true">✕</span></button></div>');
   expect(html(<Modal kind="sheet" title="Faker" onClose={onClose}>x</Modal>)).not.toMatch(/modal__top|modal--full/);
 });
 
@@ -220,7 +220,7 @@ test("a wide full modal is Compare's sheet, with a key of its own before Close i
 });
 
 test("a quiet key is an outlined key on its tinted bar", () => {
-  expect(html(<OutlinedKey quiet>Sell</OutlinedKey>)).toBe('<button type="button" class="outlined-key key-outlined outlined-key--quiet">Sell</button>');
+  expect(html(<OutlinedKey quiet>Sell</OutlinedKey>)).toBe('<button type="button" class="outlined-key key-outlined outlined-key--quiet quiet-box">Sell</button>');
   expect(html(<OutlinedKey>Sell</OutlinedKey>)).not.toContain("outlined-key--quiet");
 });
 

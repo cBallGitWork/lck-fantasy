@@ -11,9 +11,9 @@ const measure = (name: string) => themeVars().find(([key]) => key === name)?.[1]
 
 test("the quiet key is a key said by its label with onClick, and the mark alone without (approved/front-door/, What binds 7 and 11)", () => {
   const key = html(<QuietKey mark="cross" size="slot" label="Remove Zeus" onClick={noop} />);
-  expect(key).toMatch(/^<button type="button" class="quiet-key quiet-key--slot" aria-label="Remove Zeus"><svg class="quiet-key__mark" viewBox="0 0 16 16" aria-hidden="true">/);
+  expect(key).toMatch(/^<button type="button" class="quiet-key quiet-box quiet-key--slot" aria-label="Remove Zeus"><svg class="quiet-key__mark" viewBox="0 0 16 16" aria-hidden="true">/);
   const mark = html(<QuietKey mark="plus" />);
-  expect(mark).toMatch(/^<span class="quiet-key quiet-key--row" aria-hidden="true">/);
+  expect(mark).toMatch(/^<span class="quiet-key quiet-box quiet-key--row" aria-hidden="true">/);
   expect(mark).not.toContain("<button");
   expect(key).not.toBe(html(<QuietKey mark="plus" size="slot" label="Remove Zeus" onClick={noop} />));
 });
@@ -34,7 +34,7 @@ test("an empty slot is one key: its role, the dashed place, what it takes, and i
   expect(slot).toContain('<span class="starter-slot__role-name">Jungle</span>');
   expect(slot).toContain('<span class="empty-slot__takes">Jungle</span>');
   expect(slot).not.toContain("<button");
-  expect(slot.match(/class="quiet-key [^"]*" aria-hidden="true"/g)).toHaveLength(2);
+  expect(slot.match(/class="quiet-key quiet-box [^"]*" aria-hidden="true"/g)).toHaveLength(2);
   expect(cssRule(cssFile(import.meta.dirname, "display/EmptySlot.css"), ".empty-slot__place")).toContain("outline: var(--m-rule-heavy) dashed var(--off-ink);");
 });
 
@@ -86,7 +86,7 @@ test("a short slot's figures are the price alone, with a key after it where it h
   const slot = { icon: <i>icon</i>, role: "Top", team: "HLE", name: "Zeus", series: [], short: true } as const;
   const priced = html(<StarterSlot {...slot} figures={{ price: "₩14.0m" }} action={<QuietKey mark="cross" size="slot" label="Remove Zeus" onClick={noop} />} />);
   expect(priced).toContain("starter-slot--acts");
-  expect(priced).toMatch(/₩14\.0m.*<button type="button" class="quiet-key quiet-key--slot" aria-label="Remove Zeus"/);
+  expect(priced).toMatch(/₩14\.0m.*<button type="button" class="quiet-key quiet-box quiet-key--slot" aria-label="Remove Zeus"/);
   expect(priced).not.toContain("Form");
   const bare = html(<StarterSlot {...slot} figures={{ price: "₩14.0m" }} />);
   expect(bare).not.toContain("starter-slot--acts");

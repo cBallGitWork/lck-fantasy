@@ -76,7 +76,7 @@ export function LeaguePanel({
   return (
     <section className="leagues__league" aria-label={label}>
       <div className="leagues__lhead">
-        <h2 className="leagues__league-name">{title}</h2>
+        <h2 className="leagues__league-name display-face">{title}</h2>
         {sub !== undefined && <span className="leagues__league-sub">{sub}</span>}
         {keys && <span className="leagues__keys">{keys}</span>}
       </div>
@@ -220,7 +220,7 @@ export function LeagueTable({
           ) : mode === "removing" ? (
             <QuietKey onClick={() => setMode("idle")}>{WORDS.done}</QuietKey>
           ) : (
-            <Menu label={WORDS.admin} className="leagues__quiet" items={adminItems(actions, setMode)} startOpen={mode === "admin"} />
+            <Menu label={WORDS.admin} className="leagues__quiet quiet-box" items={adminItems(actions, setMode)} startOpen={mode === "admin"} />
           )}
         </span>
       </>

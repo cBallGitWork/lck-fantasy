@@ -36,7 +36,7 @@ test("the Captain's tile alone is framed before any tap; a tap frames that playe
 
 test("beside the Rift the bench on its band; at the page's side the Captain's week, a series a block", () => {
   const out = rift(POINTS_FIXTURE);
-  expect(out).toContain('id="points-bench" class="section-head band points__bench-band"');
+  expect(out).toContain('id="points-bench" class="section-head display-face band points__bench-band"');
   expectInOrder(plain(out.split("points__rift-bench")[1]!), [
     "Bench",
     "1 Mid KT Bdd Didn't play —",
@@ -77,7 +77,7 @@ test("a bench player tapped has his cell framed, and every figure of his is quie
   expect(out).not.toContain("week-rift__tile--tapped");
   expect(out.match(/rift-bench-row--tapped/g)).toHaveLength(1);
   expect(out).toContain("points__card--off");
-  expect(out).toContain('<b class="points__sum-total num points__off">9</b>');
+  expect(out).toContain('<b class="points__sum-total display-face num points__off">9</b>');
   // With no games his week is his head alone.
   const bdd = rift(POINTS_FIXTURE, "Bdd").split("points__card--side")[1]!.split("points__leagues")[0]!;
   expect(plain(`<i ${bdd}`)).toContain("KT Bdd MidDidn't play—Full card ›");

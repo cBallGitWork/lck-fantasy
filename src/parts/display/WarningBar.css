@@ -1,9 +1,6 @@
 /* The warning bar (approved/home/): the dark plate, as tall as its shirt tile, its news yellow and never a yellow
    block. One row: the triangle's box, the tile, the player, his news, then its note and the arrow at the right. */
 .warning-bar {
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
   /* A team's bar takes a pale edge on the plate, whatever the region's ground. */
   --bar-edge: var(--keyline-pale);
   display: grid;
@@ -11,8 +8,6 @@
   align-items: center;
   height: var(--m-row-tile);
   padding-right: var(--s-4);
-  background: var(--plate);
-  color: var(--plate-ink);
   font-size: var(--size-lead);
   font-weight: var(--w-semi);
   white-space: nowrap;

@@ -26,11 +26,7 @@
   line-height: var(--lh-tight);
 }
 .help__comp {
-  font-family: var(--font-display);
   font-size: var(--size-mark);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   white-space: nowrap;
 }
 
@@ -76,9 +72,6 @@
   display: flex;
   align-items: center;
   height: var(--m-target-phone);
-  background: var(--bar);
-  border-top: var(--m-rule) solid var(--rule);
-  border-bottom: var(--m-rule) solid var(--rule);
 }
 .help__pick-tab {
   position: absolute;

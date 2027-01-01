@@ -96,9 +96,9 @@ export function PageHead({
           )}
         </div>
         {figure !== undefined && (
-          <div className="page-head__scene">
+          <div className="backdrop-box page-head__scene">
             <Backdrop />
-            <b className="page-head__figure num">{figure}</b>
+            <b className="page-head__figure display-face num">{figure}</b>
           </div>
         )}
       </div>

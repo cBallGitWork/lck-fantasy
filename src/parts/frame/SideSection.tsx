@@ -8,7 +8,7 @@ import "./Band.css";
 export function SideSection({ title, note, band, children }: { title: string; note?: ReactNode; band?: boolean; children: ReactNode }) {
   return (
     <section className={cx("side-section", band && "side-section--band")}>
-      <h2 className={cx("side-section__title", band && "band")}>
+      <h2 className={cx("side-section__title display-face", band && "band")}>
         {title}
         {note !== undefined && <span className="side-section__note">{note}</span>}
       </h2>

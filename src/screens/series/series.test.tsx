@@ -63,8 +63,8 @@ describe("final, 2–0 (1440.png)", () => {
   });
 
   test("leaves a team's name out where it is its code, so T1 reads once", () => {
-    expect(out).toMatch(/<b class="series__code">T1<\/b><p class="series__sub"> <b class="num">5–1<\/b>/);
-    expect(out).toMatch(/<b class="series__code">DK<\/b><p class="series__sub"><span>Dplus KIA<\/span>/);
+    expect(out).toMatch(/<b class="series__code display-face">T1<\/b><p class="series__sub"> <b class="num">5–1<\/b>/);
+    expect(out).toMatch(/<b class="series__code display-face">DK<\/b><p class="series__sub"><span>Dplus KIA<\/span>/);
   });
 
   test("reads the score once to a reader, as T1 2, DK 0, the drawn digits unread", () => {
@@ -160,7 +160,7 @@ describe("Player stats, 2–0 (1440.png)", () => {
 
   test("a minus game and a minus total are ink with their sign, as every other figure: red is a loss or a fall alone (What binds 12 and 13; Craig, 31 Dec 2026)", () => {
     expect(out).toContain('<span class="series__p num">−1</span>');
-    expect(out).toContain('<span class="series__tot num">−2</span>');
+    expect(out).toContain('<span class="series__tot display-face num">−2</span>');
     expect(out).not.toContain("series__p--drop");
     expect(cssFile(import.meta.dirname, "stats.css")).not.toMatch(/var\(--(?:down|up|chip)\)/);
   });
@@ -169,7 +169,7 @@ describe("Player stats, 2–0 (1440.png)", () => {
     const open = html(<SeriesFinal series={SERIES_VIEWS.final.series} account={account} openRow="coach" />);
     expect(halfOf(open, "kkOma")).toBe("T1 kkOma23");
     expect(open.split('<div class="series__more"')[1]).toMatch(/class="series__lines">[\s\S]*aria-label="First tower"[\s\S]*aria-label="Most barons"/);
-    expect(open).toMatch(/series__tot num">8<\/span><small>W \+3<\/small>/);
+    expect(open).toMatch(/series__tot display-face num">8<\/span><small>W \+3<\/small>/);
   });
 
   test("lifts your players' halves, each with its edge at the outer end, with no dot, and nobody else's (What binds 9; plate.md, Rules 13)", () => {

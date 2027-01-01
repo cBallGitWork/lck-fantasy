@@ -7,10 +7,10 @@ import { given } from "../../testing/steps";
 import { ShutPanel } from "./FoldPanel";
 
 test("each section head stands on a band only when its page asks, and a card's is the smaller one", () => {
-  expect(html(<SectionHead band id="season">Season</SectionHead>)).toBe('<h2 id="season" class="section-head band">Season</h2>');
-  expect(html(<SectionHead band="card">Season</SectionHead>)).toBe('<h2 class="section-head band band--card">Season</h2>');
-  expect(html(<SideSection title="Leagues" band>x</SideSection>)).toBe('<section class="side-section side-section--band"><h2 class="side-section__title band">Leagues</h2>x</section>');
-  expect(html(<Panel title="Leagues" band go="All leagues">x</Panel>)).toBe('<section class="panel panel--band"><h2 class="panel__title band">Leagues<span class="panel__go">All leagues</span></h2>x</section>');
+  expect(html(<SectionHead band id="season">Season</SectionHead>)).toBe('<h2 id="season" class="section-head display-face band">Season</h2>');
+  expect(html(<SectionHead band="card">Season</SectionHead>)).toBe('<h2 class="section-head display-face band band--card">Season</h2>');
+  expect(html(<SideSection title="Leagues" band>x</SideSection>)).toBe('<section class="side-section side-section--band"><h2 class="side-section__title display-face band">Leagues</h2>x</section>');
+  expect(html(<Panel title="Leagues" band go="All leagues">x</Panel>)).toBe('<section class="panel panel--band"><h2 class="panel__title display-face band">Leagues<span class="panel__go">All leagues</span></h2>x</section>');
   for (const plain of [<SectionHead>Season</SectionHead>, <SideSection title="Leagues">x</SideSection>, <Panel title="Leagues">x</Panel>]) expect(html(plain)).not.toContain("band");
 });
 
@@ -31,13 +31,13 @@ test("tabs on a band are the page's display tabs", () => {
 
 test("a section that shuts on a phone is an open panel at any other width, with no key", () => {
   const out = html(<FoldPanel title="Week 4 series">rows</FoldPanel>);
-  expect(out).toBe('<section class="panel panel--band"><h2 class="panel__title band">Week 4 series</h2>rows</section>');
+  expect(out).toBe('<section class="panel panel--band"><h2 class="panel__title display-face band">Week 4 series</h2>rows</section>');
 });
 
 test("shut on a phone, its band is a key that says so and names what it opens; a press asks for the other", () => {
   const onToggle = vi.fn();
   const shut = ShutPanel({ title: "Week 4 series", children: "rows", bodyId: "week", open: false, onToggle });
-  expect(html(shut)).toMatch(/<h2 class="panel__title band"><button type="button" class="fold__key key-bare" aria-expanded="false" aria-controls="week">Week 4 series<svg/);
+  expect(html(shut)).toMatch(/<h2 class="panel__title display-face band"><button type="button" class="fold__key key-bare" aria-expanded="false" aria-controls="week">Week 4 series<svg/);
   expect(html(shut)).toContain('<div id="week" hidden="">rows</div>');
   given(shut.props.title, "button").onClick?.({} as never);
   expect(onToggle).toHaveBeenCalledOnce();

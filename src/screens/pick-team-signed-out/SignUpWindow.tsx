@@ -23,7 +23,7 @@ function Nine({ nine }: { nine: readonly NinePick[] }) {
       {nine.map(({ place, team, name }) => (
         <li key={`${team} ${name}`} className="pick-team-signed-out__sign-up-pick">
           <ShirtTile team={team} size="nine" />
-          <span className="pick-team-signed-out__sign-up-plate">
+          <span className="pick-team-signed-out__sign-up-plate on-plate">
             <span>
               <b>{team}</b> <span className="pick-team-signed-out__sign-up-place">{place}</span>
             </span>

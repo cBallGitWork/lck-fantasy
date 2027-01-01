@@ -28,12 +28,7 @@
 .week-rift__name,
 .week-rift__news {
   display: flex;
-  background: var(--plate);
-  color: var(--ink);
   white-space: nowrap;
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
 }
 /* His role's icon on the shirt's corner, the Flex's own beside the role he plays. */
 .week-rift__role {
@@ -157,14 +152,6 @@
   z-index: 1;
   top: calc(-1 * var(--s-2));
   right: calc(-1 * var(--s-2));
-}
-.week-rift__tile--lowered .shirt-tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--wash);
-  opacity: calc(1 - var(--opacity-lowered));
-  pointer-events: none;
 }
 .week-rift__tile--lowered .week-rift__news {
   z-index: 1;

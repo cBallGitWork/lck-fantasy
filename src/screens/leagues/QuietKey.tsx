@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  */
 export function QuietKey({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
   return (
-    <button type="button" className="leagues__quiet key-bare" onClick={onClick}>
+    <button type="button" className="leagues__quiet quiet-box key-bare" onClick={onClick}>
       {children}
     </button>
   );

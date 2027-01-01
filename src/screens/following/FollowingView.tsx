@@ -27,7 +27,7 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
     <PageFrame screen="following" account={act.account}>
       <header className="following__head">
         <h1 className="following__title">{WORDS.following}</h1>
-        <div className="following__scene">
+        <div className="backdrop-box following__scene">
           <Backdrop className="following__backdrop" />
           <Counts data={data} onList={act.onList} />
         </div>
@@ -48,7 +48,7 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
 /** The head's two counts on the backdrop (What binds 2): `Following 3 of 50 ›` and `Followers 5 ›`, each a key to its list. */
 function Counts({ data, onList }: { data: FollowingData; onList?: (kind: ListKind) => void }) {
   return (
-    <span className="following__counts num">
+    <span className="following__counts display-face num">
       <button type="button" className="following__count key-bare" onClick={() => onList?.("following")}>
         <span className="following__count-label caps-label">{WORDS.following}</span> {data.following.length} <span className="following__count-of">{ofCap(data.followCap)}</span> <Opens />
       </button>
@@ -101,7 +101,7 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
                 <OutlinedKey sends className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.team)}>
                   {WORDS.accept}
                 </OutlinedKey>
-                <button type="button" className="following__quiet-key key-bare" disabled={!online} aria-label={named(WORDS.decline, m.team)} onClick={() => onDecline(m.id)}>
+                <button type="button" className="following__quiet-key quiet-box key-bare" disabled={!online} aria-label={named(WORDS.decline, m.team)} onClick={() => onDecline(m.id)}>
                   {WORDS.decline}
                 </button>
               </div>

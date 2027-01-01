@@ -60,7 +60,7 @@ const KEY: Record<string, string> = {
   "leagues/overall": "Unkillable FC",
   "leagues/legend": 'class="table__figure leagues__c-split">Split 2</th>',
   "leagues/admin": "Remove a manager",
-  "leagues/create": "Counts from</label>",
+  "leagues/create": ">Counts from</span>",
   "leagues/created": "OFF-9R3D",
   "leagues/join": "Code or link",
   "leagues/member": "FLOL-22XB",

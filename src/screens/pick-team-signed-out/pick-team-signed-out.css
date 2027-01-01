@@ -4,11 +4,7 @@
 /* A section's name: display capitals over its rows. */
 .pick-team-signed-out__label {
   margin-bottom: var(--s-3);
-  font-family: var(--font-display);
   font-size: var(--size-body);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   text-transform: uppercase;
   white-space: nowrap;
 }

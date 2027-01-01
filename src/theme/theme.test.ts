@@ -295,12 +295,18 @@ test("each league draws in the plate's colours, job for job (docs/design/plate.m
   }
 });
 
+/** True where every element wearing the class wears `on-plate` too, which sets those inks. */
+const wearsPlate = (selector: string) => {
+  const worn = SOURCES.filter((path) => path.endsWith(".tsx")).flatMap((path) => [...code(path).matchAll(new RegExp(`"${selector.trim().slice(1)}\\b[^"]*"`, "g"))].map(([classes]) => classes));
+  return worn.length > 0 && worn.every((classes) => / on-plate\b/.test(classes));
+};
+
 /** A rule that fills with the dark plate or the screen points `--ink` and `--quiet` at the plate's own, so the words inside it read in both regions: the LEC's ink is navy, as its plate is. */
 test("words on the dark plate are drawn in the plate's own word colours", () => {
   const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
     [...code(path).matchAll(/([^{}]+)\{([^}]*background(?:-color)?: var\(--(?:plate|screen)\)[^}]*)\}/g)].filter(([, , body = ""]) => !["--ink: var(--plate-ink)", "--on-ink: var(--plate)", "--quiet: var(--plate-quiet)"].every((line) => body.includes(line)) || !/[^-\w]color:/.test(body)).map(([, selector = ""]) => selector.trim()),
   );
-  expect(bare).toEqual([]);
+  expect(bare.filter((selector) => !wearsPlate(selector))).toEqual([]);
 });
 
 /** A fill takes its own word colour: ink's is `on-ink`, the act colour's is `act-ink`. In the LEC ink and `act-ink` are the same navy, so the wrong one hides the words. */
@@ -318,7 +324,7 @@ test("words in green or red sit on a ground of their own, never straight on the 
   const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
     [...code(path).matchAll(/([^{}]+)\{([^}]*[^-\w]color: var\(--(?:up|down)\)[^}]*)\}/g)].filter(([, selector = "", body = ""]) => !body.includes("background") && !selector.includes("fact-mark") && !/^\s*\.(rise|fall|rank-up|rank-down)\s*$/.test(selector)).map(([, selector = ""]) => selector.trim()),
   );
-  expect(bare).toEqual([]);
+  expect(bare.filter((selector) => !wearsPlate(selector))).toEqual([]);
 });
 
 /** The colour a rule in a stylesheet draws a property with, from its token: `border: … var(--quiet)` gives mid's hex. */

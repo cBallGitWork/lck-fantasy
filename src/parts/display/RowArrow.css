@@ -1,0 +1,11 @@
+/* Ends a phone's row; the row's page says where it shows. */
+.row-arrow {
+  display: none;
+  flex: none;
+  width: var(--size-sub);
+  height: var(--size-sub);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-fact);
+  stroke-linecap: square;
+}

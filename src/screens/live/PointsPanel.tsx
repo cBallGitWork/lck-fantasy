@@ -93,7 +93,7 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
     <aside className="live__panel">
       <section className="live__now">
         {down && (
-          <p className="live__down" role="status">
+          <p className="live__down on-plate" role="status">
             <b>{WORDS.downTitle}</b>
             {DOT}
             {WORDS.downNote}

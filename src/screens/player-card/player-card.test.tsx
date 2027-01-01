@@ -89,7 +89,7 @@ describe("History, opened from Pick Team", () => {
 
   test("puts his rank and group beside the season's points, the points bare (What binds 3)", () => {
     expect(html(<FromPickTeam />)).toMatch(
-      /full-card__label caps-label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total num">55<\/b>/,
+      /full-card__label caps-label">Season<\/span><b class="full-card__rank">2nd<\/b><span class="full-card__group">Among 10 mids<\/span><\/p><b class="full-card__total display-face num">55<\/b>/,
     );
   });
 
@@ -125,7 +125,7 @@ describe("a sheet at 1440, the whole screen on a phone (What binds 1 and 12)", (
 
   test("its top row carries his team's bar, code and name for a phone, then Close as a quiet key", () => {
     expect(markup).toMatch(
-      /<div class="modal__top"><span class="modal__name"><span class="player-name"><i class="team-bar team-bar--wide"[^>]*><\/i><span class="player-name__team">T1<\/span> <span class="player-name__name">Faker<\/span><\/span><\/span><button type="button" class="outlined-key key-outlined outlined-key--quiet">Close <span aria-hidden="true">✕<\/span><\/button><\/div>/,
+      /<div class="modal__top"><span class="modal__name"><span class="player-name"><i class="team-bar team-bar--wide"[^>]*><\/i><span class="player-name__team">T1<\/span> <span class="player-name__name">Faker<\/span><\/span><\/span><button type="button" class="outlined-key key-outlined outlined-key--quiet quiet-box">Close <span aria-hidden="true">✕<\/span><\/button><\/div>/,
     );
   });
 
@@ -211,7 +211,7 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
   test("carries only Compare, none of the Pick Team keys", () => {
     const markup = html(screen);
     expect(markup).not.toContain("captain-state");
-    expect(markup).not.toContain("outlined-key--quiet\">Sell");
+    expect(markup).not.toContain("outlined-key--quiet quiet-box\">Sell");
     for (const key of ["Make Captain", "Swap with bench", "Sell"]) expect(out).not.toContain(key);
     expect(markup).toMatch(/<div class="full-card__acts" role="group" aria-label="Actions"><span class="full-card__compare"><a[^>]*>Compare ›<\/a><\/span><\/div>/);
   });
@@ -230,7 +230,7 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
 
   test("stands the week on a band and each series on a strip that opens its page", () => {
     const markup = html(screen);
-    expect(markup).toMatch(/<h2 class="section-head band band--card full-card__title">Week 3/);
+    expect(markup).toMatch(/<h2 class="section-head display-face band band--card full-card__title">Week 3/);
     expect(markup.match(/<h3><a[^>]*class="[^"]*strip card-week__head"/g)).toHaveLength(2);
     expect(markup.match(/result-square--won">W</g)).toHaveLength(6);
     expect(markup).toContain('card-week__result num"><span class="result-square result-square--won">W</span> 2–1<');
@@ -313,7 +313,7 @@ describe("Fixtures, with a news line", () => {
   });
 
   test("the news is the dark plate's line with its triangle, between his head and the act row", () => {
-    expect(html(screen)).toMatch(/<\/header><span class="news-strip full-card__news">.*?Rested for Wednesday&#x27;s series.*?<\/span><div class="full-card__acts"/);
+    expect(html(screen)).toMatch(/<\/header><span class="news-strip on-plate full-card__news">.*?Rested for Wednesday&#x27;s series.*?<\/span><div class="full-card__acts"/);
   });
 
   test("a long line wraps, never cut at the card's edge", () => {
@@ -355,8 +355,8 @@ describe("the act row, opened from Pick Team (What binds 4)", () => {
   test("Captain is a state, never a key; Swap with bench and Sell are quiet keys; Compare is a link at the row's right", () => {
     const markup = html(<FromPickTeam />);
     expect(markup).toMatch(/<span class="captain-state full-card__state"><span class="captain-mark captain-mark--state" aria-hidden="true">C<\/span>Captain<\/span>/);
-    expect(markup).toMatch(/<button type="button" class="outlined-key key-outlined outlined-key--quiet"><svg class="swap-icon"[^>]*>.*?<\/svg><span>Swap<span class="player-card__wide"> with bench<\/span><\/span><\/button>/);
-    expect(markup).toContain('<button type="button" class="outlined-key key-outlined outlined-key--quiet">Sell</button>');
+    expect(markup).toMatch(/<button type="button" class="outlined-key key-outlined outlined-key--quiet quiet-box"><svg class="swap-icon"[^>]*>.*?<\/svg><span>Swap<span class="player-card__wide"> with bench<\/span><\/span><\/button>/);
+    expect(markup).toContain('<button type="button" class="outlined-key key-outlined outlined-key--quiet quiet-box">Sell</button>');
     expect(markup).not.toContain("main-action");
     expect(text(<FromPickTeam />)).not.toContain("Make ");
   });
@@ -365,7 +365,7 @@ describe("the act row, opened from Pick Team (What binds 4)", () => {
     const noop = () => {};
     const card = <PlayerCard card={CARD_FROM_PICK_TEAM} actions={{ starter: true, mark: undefined, onMark: noop, onSwap: noop, onTransferOut: noop }} compare={{ to: "/stats" }} initialTab="History" />;
     expectInOrder(text(card), ["Make Captain", "Swap with bench", "Sell", "Compare ›"]);
-    expect(html(card)).toContain('<button type="button" class="outlined-key key-outlined outlined-key--quiet">Make Captain</button>');
+    expect(html(card)).toContain('<button type="button" class="outlined-key key-outlined outlined-key--quiet quiet-box">Make Captain</button>');
     expect(html(card)).not.toContain("captain-state");
   });
 

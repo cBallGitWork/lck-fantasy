@@ -192,7 +192,7 @@ export function HeldRow({
     </>
   );
   return (
-    <li id={id} className={cx("squad-table__row", shown && "squad-table__row--shown", fresh && "squad-table__row--fresh")}>
+    <li id={id} className={cx("squad-table__row", shown && "squad-table__row--shown", fresh && "squad-table__row--fresh on-frame")}>
       {onShow ? (
         <button type="button" className="squad-table__cells key-bare" aria-expanded={shown} onClick={onShow}>
           {cells}
@@ -308,7 +308,7 @@ export function SquadTable({ title, after, bare = false, ends, weeks = [], class
         {after}
       </SectionHead>
       <ul className="squad-table__list">{starters}</ul>
-      <h3 className="squad-table__bench">{HEADS.bench}</h3>
+      <h3 className="squad-table__bench display-face">{HEADS.bench}</h3>
       <ul className="squad-table__list">{bench}</ul>
     </section>
   );

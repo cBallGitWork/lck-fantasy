@@ -21,7 +21,7 @@ export function SlotRow({ title, after, className, children }: { title: string; 
 export function BenchStrip({ children }: { children: ReactNode }) {
   return (
     <section className="slot-bench" aria-label={HEADS.bench}>
-      <h2 className="slot-bench__name">{HEADS.bench}</h2>
+      <h2 className="slot-bench__name display-face">{HEADS.bench}</h2>
       <div className="slot-bench__rows">{children}</div>
     </section>
   );

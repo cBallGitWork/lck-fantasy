@@ -21,7 +21,7 @@ test("the lineup's name is on a band, a tag beside it, over seven equal columns 
 });
 
 test("the bench is one strip straight under the seven: its name, then its players", () => {
-  expect(html(<BenchStrip>two</BenchStrip>)).toBe('<section class="slot-bench" aria-label="Bench"><h2 class="slot-bench__name">Bench</h2><div class="slot-bench__rows">two</div></section>');
+  expect(html(<BenchStrip>two</BenchStrip>)).toBe('<section class="slot-bench" aria-label="Bench"><h2 class="slot-bench__name display-face">Bench</h2><div class="slot-bench__rows">two</div></section>');
   const strip = cssRule(css, ".slot-bench");
   expect(strip).toContain("background: var(--strip);");
   expect(strip).not.toContain("margin");

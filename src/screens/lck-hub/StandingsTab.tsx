@@ -54,7 +54,7 @@ export function Standings({ groups }: { groups: StandingsGroup[] }) {
         <section key={g.name}>
           <SectionHead band>{g.name}</SectionHead>
           <div className="lck-hub__standings">
-            <Table columns={phone ? phoneColumns(g) : columns(g)} rows={g.rows} rowKey={(r) => r.team} label={g.name} />
+            <Table columns={phone ? phoneColumns(g) : columns(g)} rows={g.rows} rowKey={(r) => r.team} label={g.name} strip />
           </div>
         </section>
       ))}

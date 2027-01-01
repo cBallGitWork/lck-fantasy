@@ -75,12 +75,7 @@
   place-items: center;
   width: var(--m-chooser-role);
   height: var(--m-chooser-role);
-  background: var(--plate);
-  color: var(--ink);
   line-height: var(--lh-tight);
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
 }
 .chooser__corner > * {
   transform: skewX(var(--slant-seam));
@@ -93,16 +88,11 @@
   display: grid;
   place-items: center;
   height: var(--m-chooser-plate);
-  background: var(--plate);
-  color: var(--ink);
   container-type: inline-size;
   line-height: var(--lh-tight);
   text-align: center;
   white-space: nowrap;
   --bar-edge: var(--plate-quiet);
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
 }
 .chooser__strip--teams .chooser__plate {
   height: var(--m-chooser-plate-teams);

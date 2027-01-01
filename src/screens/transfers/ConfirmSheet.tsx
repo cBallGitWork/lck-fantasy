@@ -29,7 +29,7 @@ function Side({ which, player, slot, plated, slim }: { which: "out" | "in"; play
         {WORDS[which]}
         {!plated && plays}
       </span>
-      <div className="transfers__trade-plate">
+      <div className="transfers__trade-plate on-plate">
         <PlayerName team={player.team} id={player.id} name={player.name} {...TRADED} />
         <span className="transfers__trade-facts">
           <b className="num">{formatWon(player.priceWon)}</b>

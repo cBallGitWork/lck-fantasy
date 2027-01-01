@@ -92,11 +92,7 @@
 }
 .landing__count {
   margin: 0;
-  font-family: var(--font-display);
   font-size: var(--m-landing-foot-count);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   white-space: nowrap;
 }
 .landing__count small {
@@ -185,15 +181,6 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-}
-.landing__place,
-.landing__bench,
-.landing__rank--yours {
-  background: var(--plate);
-  color: var(--ink);
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
 }
 .landing__place {
   height: var(--m-landing-cell-slot);

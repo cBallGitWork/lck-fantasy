@@ -22,7 +22,7 @@ export const QuietMark = ({ mark }: { mark: QuietMarkName }) => (
  * itself, and a screen reader passes it.
  */
 export function QuietKey({ mark, size = "row", label, onClick, className }: { mark: QuietMarkName; size?: "slot" | "row"; label?: string; onClick?: (e: MouseEvent) => void; className?: string }) {
-  const cls = cx("quiet-key", `quiet-key--${size}`, className);
+  const cls = cx("quiet-key quiet-box", `quiet-key--${size}`, className);
   if (!onClick) {
     return (
       <span className={cls} aria-hidden="true">

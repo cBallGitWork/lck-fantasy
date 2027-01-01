@@ -43,7 +43,7 @@ function TabView({ data, state, act }: { data: LckHubData; state: HubState; act:
 function Countdown({ deadline, next, now }: { deadline: NonNullable<LckHubData["deadline"]>; next: LckHubData["nextDeadline"]; now?: () => number }) {
   const { local, countdown } = useDeadline(deadline, next, now);
   return (
-    <div className="lck-hub__scene">
+    <div className="backdrop-box lck-hub__scene">
       <Backdrop />
       <DeadlineDue className="lck-hub__deadline" local={local} countdown={countdown} />
     </div>

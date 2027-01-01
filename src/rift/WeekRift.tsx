@@ -41,7 +41,7 @@ const NAMED_ON_PHONE: readonly SlotKey[] = ["flex", "coach"];
 /** His news on his tile: the triangle, the flag, and under it the day it holds for. */
 function TileNews({ news }: { news: PlayerNews }) {
   return (
-    <span className="week-rift__news">
+    <span className="week-rift__news on-plate">
       <WarningTriangle />
       <span>
         {news.flag} <span className="week-rift__news-note">{news.note}</span>
@@ -73,7 +73,7 @@ function TileBody({ starter, phone, tapped }: { starter: WeekStarter; phone: boo
           )}
         </span>
       ) : (
-        <span className="week-rift__role">
+        <span className="week-rift__role on-plate">
           {tapped && slot === "flex" ? (
             <Hint onKey line={HINTS.flex} className="week-rift__role-hint">
               <RoleIcon role={slot} solid unread className="week-rift__icon" />
@@ -89,7 +89,7 @@ function TileBody({ starter, phone, tapped }: { starter: WeekStarter; phone: boo
           {autoSub && <AutoSubMark />}
         </span>
       )}
-      <ShirtTile team={team} size="week">
+      <ShirtTile team={team} size="week" lowered={plan?.state === "lowered"}>
         {captain &&
           (captainLine ? (
             <Hint onKey line={captainLine} className="week-rift__captain">
@@ -101,7 +101,7 @@ function TileBody({ starter, phone, tapped }: { starter: WeekStarter; phone: boo
         {phone && autoSub && <AutoSubMark className="week-rift__captain" />}
         {plan?.news && <TileNews news={plan.news} />}
       </ShirtTile>
-      <span className="week-rift__name">
+      <span className="week-rift__name on-plate">
         <span className="week-rift__team">{team}</span> <b>{name}</b>
       </span>
       {plan ? (

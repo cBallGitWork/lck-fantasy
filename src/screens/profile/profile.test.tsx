@@ -66,7 +66,7 @@ describe("Points", () => {
     const markup = html(page("Points"));
     expect(markup.match(/class="squad-table__row/g)).toHaveLength(9);
     expect(markup.match(/class="squad-table__cells squad-table__cells--link"/g)).toHaveLength(9);
-    expect(markup.split('class="squad-table__bench"')[1]!.match(/class="squad-table__row/g)).toHaveLength(2);
+    expect(markup.split('class="squad-table__bench display-face"')[1]!.match(/class="squad-table__row/g)).toHaveLength(2);
     expect(rowOf(markup, "Kingen")).toContain('href="/player/kingen"');
   });
 
@@ -175,7 +175,7 @@ test("the team's name is one heading with the region's badge and the flag, sized
   expect(size("Chovy Was Right There")).toBe("max(var(--size-lead), min(var(--size-title), calc(100cqi / (21 * var(--share-display-letter)))))");
   expect(size("Chovy Was Right There, And So Was Ruler")).toContain("100cqi / (39 * var(--share-display-letter))");
   expect(html(page("Points"))).toMatch(
-    /<h1 class="profile__team"><svg class="region-badge profile__badge"[^>]*>.*?<\/svg><span class="flag profile__flag"[^>]*>.*?<\/span><span class="profile__team-box"><span class="profile__team-name"[^>]*>Chovy Was Right There<\/span><\/span><\/h1>/,
+    /<h1 class="profile__team display-face"><svg class="region-badge profile__badge"[^>]*>.*?<\/svg><span class="flag profile__flag"[^>]*>.*?<\/span><span class="profile__team-box"><span class="profile__team-name"[^>]*>Chovy Was Right There<\/span><\/span><\/h1>/,
   );
   // No length in window or container units stands bare in the stylesheet: each is 100 of them, scaled by a theme value.
   const css = readFileSync(join(import.meta.dirname, "profile.css"), "utf8");
@@ -221,7 +221,7 @@ describe("History", () => {
 
 test("her country's flag stands by her team's name in the head, named, and nowhere else on the page (spec/16, Flags)", () => {
   const markup = html(page("Points"));
-  expectInOrder(markup, ['<h1 class="profile__team">', `class="flag profile__flag" role="img" aria-label="South Korea" title="South Korea"`, "Chovy Was Right There", "</h1>"]);
+  expectInOrder(markup, ['<h1 class="profile__team display-face">', `class="flag profile__flag" role="img" aria-label="South Korea" title="South Korea"`, "Chovy Was Right There", "</h1>"]);
   expect(markup.match(/class="flag /g)).toHaveLength(1);
 });
 

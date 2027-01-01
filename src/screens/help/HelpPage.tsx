@@ -30,7 +30,7 @@ function HelpHead() {
     <header className="help__head">
       <Backdrop className="help__backdrop" />
       <h1 className="help__title">{SCREEN_NAME.help}</h1>
-      <p className="help__comp">{COMPETITION_TITLE}</p>
+      <p className="help__comp display-face">{COMPETITION_TITLE}</p>
     </header>
   );
 }
@@ -58,7 +58,7 @@ function Picker({ view, onPick }: { view: HelpView; onPick?: (id: string) => voi
   const chosen = view.tab === "Help" ? view.page.id : (GROUPS.find((group) => group.ids.includes(view.open))?.id ?? RULES_HASH);
   return (
     <div className="help__pick">
-      <label className={cx("help__pick-key", view.tab === "Rules" && "help__pick-key--rules")}>
+      <label className={cx("help__pick-key quiet-box", view.tab === "Rules" && "help__pick-key--rules")}>
         <span className="help__pick-tab">{TAB_NAMES[view.tab]}</span>
         <select className="help__pick-select" aria-label={view.tab === "Help" ? MENU_TITLE : TAB_NAMES.Rules} value={chosen} onChange={(change) => onPick?.(change.target.value)}>
           {lines.map((line) => (

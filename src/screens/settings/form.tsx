@@ -25,7 +25,7 @@ export function Row({ label, locked = false, children }: { label: string; locked
   return (
     <div className="settings__row">
       <div className="settings__name">
-        <span className="settings__label">{label}</span>
+        <span className="settings__label display-face">{label}</span>
         {locked && (
           <span className="settings__lock">
             <Padlock />

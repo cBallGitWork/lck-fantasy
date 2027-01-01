@@ -12,12 +12,6 @@
   flex: 1 1 var(--m-pick-stage);
   min-width: 0;
 }
-.pick-team__side {
-  flex: 0 999 var(--m-pick-card);
-  min-width: var(--m-pick-card-min);
-  padding-left: var(--s-5);
-  border-left: var(--m-rule) solid var(--rule);
-}
 
 /* Rift view (What binds 21 to 24), laid out as Points': the lineup's band, the Rift clear of the save bar on the first
    screen, down to the least its tiles' words fit in a short window, and the bench in a column beside it. */

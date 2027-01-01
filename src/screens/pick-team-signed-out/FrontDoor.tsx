@@ -182,7 +182,7 @@ export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorPr
 export function YourTeam({ teams, chosen, onChoose }: { teams: readonly TeamOption[]; chosen: string | null; onChoose: (team: string) => void }) {
   return (
     <section className="pick-team-signed-out__fav" aria-labelledby="pick-team-signed-out-team">
-      <h2 className="pick-team-signed-out__label" id="pick-team-signed-out-team">
+      <h2 className="pick-team-signed-out__label display-face" id="pick-team-signed-out-team">
         {WORDS.yourTeam}
       </h2>
       <div className="pick-team-signed-out__teams">

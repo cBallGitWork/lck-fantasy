@@ -8,6 +8,7 @@ import { CaptainMark } from "./CaptainMark";
 import { Crest } from "./Crest";
 import { Hint } from "./Hint";
 import { NewsStrip, type PlayerNews } from "./NewsStrip";
+import { RowArrow } from "./RowArrow";
 import { ShirtTile } from "./ShirtTile";
 import "./StarterSlot.css";
 import { SwapMark } from "./SwapMark";
@@ -25,7 +26,6 @@ export interface SlotSeries {
 export type SlotState = "tapped" | "swap" | "lowered";
 
 /** The small arrow that ends a row that opens (approved/points/, What binds 13): right while closed, down while open. */
-const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
 
 /**
  * A starter in the week's lineup (approved/home/, What binds 3 and 18). Top to bottom: his role's icon and the role;
@@ -148,7 +148,7 @@ export function StarterSlot({
           {benchOrder === undefined ? role : <span className="starter-slot__role-word">{role}</span>}
         </span>
       </div>
-      <ShirtTile team={team} size="slot" className="starter-slot__tile">
+      <ShirtTile team={team} size="slot" lowered={state === "lowered"} className="starter-slot__tile">
         {captain &&
           (captainLine === undefined ? (
             <CaptainMark size={mark} className="starter-slot__mark" />
@@ -189,12 +189,8 @@ export function StarterSlot({
       )}
       {total !== undefined && (
         <div className="starter-slot__sum">
-          <div className="starter-slot__total">{total}</div>
-          {opens && (
-            <svg className="starter-slot__arrow" viewBox="0 0 16 16" aria-hidden="true">
-              <path d={opens === "open" ? ARROW.down : ARROW.right} />
-            </svg>
-          )}
+          <div className="starter-slot__total display-face">{total}</div>
+          {opens && <RowArrow way={opens === "open" ? "down" : "right"} className="starter-slot__arrow" />}
         </div>
       )}
       {figures && (

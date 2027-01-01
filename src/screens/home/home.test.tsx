@@ -75,7 +75,7 @@ describe("a series live (home.html)", () => {
   });
 
   test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {
-    expect(LIVE).toContain('<section class="panel panel--flush home__object" aria-label="Live"><div class="panel__title">');
+    expect(LIVE).toContain('<section class="panel panel--flush home__object" aria-label="Live"><div class="panel__title display-face">');
   });
 
   test("marks the remembered pick, greys out none while the series is live, and plays the pick muted (Craig, 27 Dec 2026)", () => {

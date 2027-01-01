@@ -36,7 +36,7 @@ export function DeadlineDue({ label = DEADLINE, local, countdown, className, chi
           </>
         )}
       </p>
-      <CountdownFigures words={countdown} part="deadline-due__count" className={`${className}-count`} />
+      <CountdownFigures words={countdown} part="deadline-due__count display-face" className={`${className}-count`} />
     </div>
   );
 }

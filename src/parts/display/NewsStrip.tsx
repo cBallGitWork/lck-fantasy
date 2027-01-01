@@ -16,7 +16,7 @@ export interface PlayerNews {
  */
 export function NewsStrip({ news, className }: { news: PlayerNews; className?: string }) {
   return (
-    <span className={cx("news-strip", className)}>
+    <span className={cx("news-strip on-plate", className)}>
       <WarningTriangle />
       <span>{news.flag}</span> <span className="news-strip__note">{dayInRow(news.note)}</span>
     </span>

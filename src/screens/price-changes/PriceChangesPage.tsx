@@ -1,4 +1,4 @@
-import { Backdrop, type Column, cx, Empty, GoLink, ArrowLink, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, SectionHead, ShirtTile, Table, Time, weekLines, weekOfSeason, WeekStep } from "../../parts";
+import { Backdrop, type Column, cx, Empty, GoLink, ArrowLink, Yours, money, mToWon, NONE, PageFrame, pct, PlayerName, PriceMove as MoveChip, RuledHead, SectionHead, ShirtTile, Table, Time, weekLines, weekOfSeason, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { PriceMove, PriceWeek } from "./types";
@@ -76,7 +76,7 @@ export function PriceChangesPage({
 }) {
   return (
     <PageFrame screen="price-changes" active="stats" account={account}>
-      <header className="price-changes__head">
+      <RuledHead className="price-changes__head">
         <div className="price-changes__title">
           <h1>{WORDS.title}</h1>
           <div className="price-changes__when">
@@ -91,7 +91,7 @@ export function PriceChangesPage({
         <div className="price-changes__scene">
           <Backdrop className="price-changes__backdrop" />
           <WeekStep prev={prev} next={next} className="price-changes__step" quiet>
-            <span className="price-changes__week">
+            <span className="price-changes__week display-face">
               {weekLines(weekOfSeason(week.week)).map((line, i, lines) => (
                 <span key={line} className={i < lines.length - 1 ? "price-changes__split" : undefined}>
                   {line}{" "}
@@ -101,7 +101,7 @@ export function PriceChangesPage({
             </span>
           </WeekStep>
         </div>
-      </header>
+      </RuledHead>
       <div className="price-changes__lists">
         <MoveList kind="rise" title={WORDS.rises} rows={week.rises} />
         <MoveList kind="fall" title={WORDS.falls} rows={week.falls} />

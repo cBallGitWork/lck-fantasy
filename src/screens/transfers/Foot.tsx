@@ -15,7 +15,7 @@ const FEW = 2;
  *  Each has his role before him, as any role may go for any other (spec/03). Still to fill, `Choose` stands where he will, with what is left to spend. */
 function Swap({ move: { out, in: into }, needs, left, onChoose, onDrop }: { move: Move; needs?: PersonRole; left?: number; onChoose: () => void; onDrop: () => void }) {
   return (
-    <li className={cx("transfers__swap", !into && "transfers__swap--open")}>
+    <li className={cx("transfers__swap on-frame", !into && "transfers__swap--open")}>
       {into ? (
         <ShirtTile team={into.team} size="row" className="transfers__swap-shirt" />
       ) : (

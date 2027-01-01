@@ -22,7 +22,7 @@ export function JustDone({ title, moves, cost, onUndo, onClose }: JustDoneFacts 
     window.scrollTo({ top: 0 });
   }, []);
   return (
-    <section ref={box} tabIndex={-1} className="transfers__done" role="status">
+    <section ref={box} tabIndex={-1} className="transfers__done on-band" role="status">
       <svg className="transfers__done-tick" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 12.5 9.5 18 20 6.5" />
       </svg>

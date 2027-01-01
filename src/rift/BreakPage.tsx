@@ -1,6 +1,7 @@
 import { REGION } from "../../shared/region";
 import { BREAK_WORDS, count, DeadlineHead, LEAGUE_NAME, ArrowLink, NONE, ordinal, PageFrame, SectionHead, splitOver, TierCrest, tierName, Time, type Standing } from "../parts";
 import { PATHS, SCREEN_NAME, type Go } from "../paths";
+import { SquadSide } from "./SquadSide";
 import "./BreakPage.css";
 import { EmptySquad } from "./EmptySquad";
 
@@ -46,7 +47,7 @@ export function BreakPage({ page, data }: { page: keyof typeof PAGES; data: Brea
       />
       <div className="page-frame__body break-page__work">
         <EmptySquad className="break-page__squad" />
-        <aside className="break-page__side">
+        <SquadSide as="aside" className="break-page__side">
           <SectionHead band>{REGION.season}</SectionHead>
           <div className="break-page__overall">
             <TierCrest tier={overall.tier.tier} large />
@@ -69,7 +70,7 @@ export function BreakPage({ page, data }: { page: keyof typeof PAGES; data: Brea
               </div>
             </>
           )}
-        </aside>
+        </SquadSide>
       </div>
     </PageFrame>
   );

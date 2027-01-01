@@ -75,7 +75,6 @@
 }
 /* Under the buff, its right edge level with the row's. */
 .buff-key__info {
-  --ink: var(--frame-ink);
   position: absolute;
   top: calc(100% + var(--s-1));
   right: 0;
@@ -85,8 +84,6 @@
   justify-items: start;
   width: var(--m-buff-info);
   padding: var(--s-3) var(--s-7) var(--s-3) var(--s-4);
-  background: var(--frame);
-  color: var(--ink);
   font-size: var(--size-body);
   font-weight: var(--w-semi);
   line-height: var(--lh-body);

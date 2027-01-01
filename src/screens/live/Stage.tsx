@@ -30,12 +30,12 @@ export const playingOf = ({ streams, picked }: Picker): Stream | undefined => st
 export function Screen({ bug, stream }: { bug: LiveBug; stream?: Stream }) {
   if (stream)
     return (
-      <div className="live__screen">
+      <div className="live__screen on-plate">
         <StreamEmbed stream={stream} muted={false} className="live__embed" />
       </div>
     );
   return (
-    <div className="live__screen" role="img" aria-label={streamOf(bug.home, bug.away, bug.game)}>
+    <div className="live__screen on-plate" role="img" aria-label={streamOf(bug.home, bug.away, bug.game)}>
       <Versus home={bug.home} away={bug.away} />
       <span className="live__label caps-label num">{gameOf(bug.game)}</span>
     </div>
@@ -45,7 +45,7 @@ export function Screen({ bug, stream }: { bug: LiveBug; stream?: Stream }) {
 /** Nothing live (What binds 16): the stream's place shows the next series, its time in your zone and a countdown; empty once the season's last is over. */
 export function NextScreen({ next }: { next?: NextSeries }) {
   return (
-    <div className="live__screen">
+    <div className="live__screen on-plate">
       {next && (
         <>
           <span className="live__label caps-label">{[WORDS.next, next.day, next.stage, next.bestOf !== undefined && bestOfWords(next.bestOf)].filter(Boolean).join(DOT)}</span>

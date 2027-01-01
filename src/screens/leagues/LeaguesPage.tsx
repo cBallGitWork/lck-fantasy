@@ -30,7 +30,7 @@ export function LeaguesPage({ account, list, open, children }: { account: string
               <bdi>{open.name}</bdi>
             </b>
             {open.rank !== null && (
-              <b className="leagues__figure num">
+              <b className="leagues__figure display-face num">
                 <span className="unseen">{WORDS.rank} </span>
                 {ordinal(open.rank)}
               </b>

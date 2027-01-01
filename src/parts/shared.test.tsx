@@ -24,8 +24,8 @@ test("columns hold the main then the side, with the page's own class", () => {
 });
 
 test("a section head is an h2 with its note, if any, in a small", () => {
-  expect(html(<SectionHead note="Gen.G">GEN</SectionHead>)).toBe('<h2 class="section-head">GEN<small class="section-head__note">Gen.G</small></h2>');
-  expect(html(<SectionHead className="live__apart">The rest</SectionHead>)).toBe('<h2 class="section-head live__apart">The rest</h2>');
+  expect(html(<SectionHead note="Gen.G">GEN</SectionHead>)).toBe('<h2 class="section-head display-face">GEN<small class="section-head__note">Gen.G</small></h2>');
+  expect(html(<SectionHead className="live__apart">The rest</SectionHead>)).toBe('<h2 class="section-head display-face live__apart">The rest</h2>');
 });
 
 test("a series strip is two halves, a cell three lines, a finished series' W or L before its points, a series' length written out", () => {

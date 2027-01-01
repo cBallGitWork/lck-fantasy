@@ -42,7 +42,7 @@ export function FrontDoorBreak({ over, next, favouriteTeams, initialFavourite = 
           <YourTeam teams={favouriteTeams} chosen={chosen} onChoose={choose} />
           {next && (
             <div className="pick-team-signed-out__split">
-              <h2 className="pick-team-signed-out__label">{`${REGION.season} ${next.split}`}</h2>
+              <h2 className="pick-team-signed-out__label display-face">{`${REGION.season} ${next.split}`}</h2>
               <p>
                 {BREAK_WORDS.firstDeadline}{" "}
                 <b>

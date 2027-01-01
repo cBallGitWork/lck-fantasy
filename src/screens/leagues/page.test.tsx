@@ -20,7 +20,7 @@ describe("the page", () => {
 
   test("opening a private league puts its name and your rank in the page's head, with no hangul under the title", async () => {
     const out = await htmlAt("/leagues/pub-league");
-    expect(out).toMatch(/<b class="leagues__open-name"><bdi>Pub League<\/bdi><\/b><b class="leagues__figure num"><span class="unseen">Rank <\/span>2nd<\/b>/);
+    expect(out).toMatch(/<b class="leagues__open-name"><bdi>Pub League<\/bdi><\/b><b class="leagues__figure display-face num"><span class="unseen">Rank <\/span>2nd<\/b>/);
     expect(plain(out)).not.toMatch(/[\uac00-\ud7a3]/);
   });
 

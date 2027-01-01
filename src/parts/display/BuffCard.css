@@ -53,9 +53,6 @@
   place-items: center;
   height: var(--m-target-phone);
   padding: 0 var(--s-5);
-  background: var(--bar);
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
   color: var(--ink);
   font: inherit;
   font-weight: var(--w-heavy);

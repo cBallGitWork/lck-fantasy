@@ -1,6 +1,6 @@
 import { useReducer, useState, type ReactNode } from "react";
 import { cx, DeadlineHead, FoldPanel, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, usePhone, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
-import { BOARD_VIEWS } from "../../rift";
+import { BOARD_VIEWS, SquadSide } from "../../rift";
 import { RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
 import type { PickPlayer, PickStats, PickTeamData } from "./fixtures";
@@ -56,10 +56,10 @@ export function PickTeamView({ data, state, dispatch, locked = false, refused, w
             </FoldPanel>
           )}
         </div>
-        <div className="pick-team__side">
+        <SquadSide className="pick-team__side">
           {selected && withSeries(selected, (last3) => <PlayerCard state={state} dispatch={dispatch} player={selected} last3={last3} />)}
           <Buffs {...props} />
-        </div>
+        </SquadSide>
       </div>
       <SaveRow {...props} locked={locked} refused={refused} />
     </PageFrame>

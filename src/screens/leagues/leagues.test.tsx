@@ -49,14 +49,14 @@ describe("a league you made (league.html)", () => {
   test("LG-048: heads with the name, the season and the week it counts from, the code, Copy link and Admin on one line, then the tabs, then the table head (spec/08-leagues.md:200)", () => {
     expectInOrder(out, ["Pub League", `${SEASON} · from Week 1`, "PUB-7K2Q", "Copy link", "Admin ▾", "Season", "Split 1", "Split 2", "Rank", "Team", "Captain", "Week 3", "Total"]);
     expect(out).not.toContain("Leave");
-    expect(html(table())).toContain(`<h2 class="leagues__league-name"><bdi>Pub League</bdi></h2><span class="leagues__league-sub">${SEASON} · from Week 1</span>`);
+    expect(html(table())).toContain(`<h2 class="leagues__league-name display-face"><bdi>Pub League</bdi></h2><span class="leagues__league-sub">${SEASON} · from Week 1</span>`);
     // A split's tab names the split before the week.
     expect(text(table({ tab: "Split 1", table: league.tables["Split 1"] }))).toContain(`Pub League${SEASON} · Split 1 · from Week 1PUB-7K2Q`);
   });
 
   test("LG-807: a name with a right-to-left override is isolated, so the scoring week after it reads as written (spec/08-leagues.md:134)", () => {
     const flipped = { ...league, name: "Pub ‮League" };
-    expect(html(table({ league: flipped }))).toContain(`<h2 class="leagues__league-name"><bdi>Pub ‮League</bdi></h2><span class="leagues__league-sub">${SEASON} · from Week 1</span>`);
+    expect(html(table({ league: flipped }))).toContain(`<h2 class="leagues__league-name display-face"><bdi>Pub ‮League</bdi></h2><span class="leagues__league-sub">${SEASON} · from Week 1</span>`);
   });
 
   test("lists all 12 rows in rank order, each Captain as his team's bar and code then his name, your row with its chase tag", () => {
@@ -74,7 +74,7 @@ describe("a league you made (league.html)", () => {
 
   test("Copy link and Admin are quiet keys beside the code, not outlined ones", () => {
     const markup = html(table());
-    expectInOrder(markup, ['class="leagues__quiet key-bare"', "Copy link", "leagues__quiet", "Admin ▾"]);
+    expectInOrder(markup, ['class="leagues__quiet quiet-box key-bare"', "Copy link", "leagues__quiet", "Admin ▾"]);
     expect(markup).not.toContain("outlined-key");
   });
 

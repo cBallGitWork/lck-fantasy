@@ -45,7 +45,7 @@ const tileStates = (markup: string) => ({
 const riftTile = (markup: string, name: string) => riftSquad(markup).split("<li ").slice(1).map((tile) => tile.split("</li>")[0]!).find((tile) => tile.includes(`<b>${name}</b>`))!;
 
 /** The page from the tapped player's card on: the card, the buffs and the save bar, the same in both views. */
-const besideTheSquad = (markup: string) => markup.slice(markup.indexOf('class="pick-team__side"'));
+const besideTheSquad = (markup: string) => markup.slice(markup.indexOf('class="squad-side pick-team__side"'));
 
 test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a lane, the bench beside it, on the new page", () => {
   const out = text(view(PICK_TEAM_STATES.pick));
@@ -86,7 +86,7 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
   expect(markup).toMatch(/rift-bench-row--swap(?:(?!class="rift-bench-row ).)*Bdd(?:(?!class="rift-bench-row ).)*aria-label="Can swap"/);
   // One C, on the Captain's tile; Siwoo's news across his shirt with its day, and the role he plays beside the Flex's own.
   expect(riftSquad(markup).match(/captain-mark/g)).toHaveLength(riftTile(markup, "Faker").match(/captain-mark/g)!.length);
-  expect(markup.match(/class="week-rift__news"/g)).toHaveLength(1);
+  expect(markup.match(/class="week-rift__news on-plate"/g)).toHaveLength(1);
   expect(riftTile(markup, "Siwoo")).toContain('Not starting <span class="week-rift__news-note">Wed 20 Jan</span>');
   expect(riftTile(markup, "Siwoo")).toMatch(/aria-label="Top"/);
   expect(out).not.toMatch(/[\uAC00-\uD7A3]/);
@@ -100,7 +100,7 @@ test("both views keep the new page round the squad: the head, the tapped player'
     expect(markup).toContain('<section class="short-card" aria-label="T1 Faker">');
     expect(markup).toContain('<section class="pick-team__buffs" aria-labelledby="pick-team-buffs">');
     expect(markup.match(/class="save-bar"/g)).toHaveLength(1);
-    expect(markup).toContain('class="foot-player"');
+    expect(markup).toContain('class="foot-player on-frame"');
     expect(markup).not.toMatch(/class="panel pick-team__save|player-panel|page-head/);
   }
   // Only the squad area changes: from the card on, the two views are the same page.
@@ -196,7 +196,7 @@ test("List view, Faker tapped, no changes: the picture's content in its order (a
   expect(markup).toContain('data-screen="pick-team"');
   // List view: the nine a row each, the row Transfers and Points draw, and no Rift, tile or lineup card; Card view is gone.
   expect(markup.match(/class="squad-table__row/g)).toHaveLength(9);
-  expect(markup.split('class="squad-table__bench"')[1]!.match(/class="squad-table__row/g)).toHaveLength(2);
+  expect(markup.split('class="squad-table__bench display-face"')[1]!.match(/class="squad-table__row/g)).toHaveLength(2);
   expect(markup).not.toMatch(/rift-map|week-rift|class="pcard|class="lineup|Card view/);
   // No hangul beside the page's name, and the week as the head says it, never the split's line.
   expect(out).not.toMatch(/[\uAC00-\uD7A3]/);
@@ -212,7 +212,7 @@ test("List view, Faker tapped, no changes: the picture's content in its order (a
   expect(rowOf(markup, "Bdd")).toMatch(/^[^>]*squad-table__row--swap.*aria-label="Can swap"/);
   expect(markup.match(/aria-label="Can swap"/g)).toHaveLength(1);
   // His news is once, by his name.
-  expect(markup.match(/class="news-strip squad-table__news"/g)).toHaveLength(1);
+  expect(markup.match(/class="news-strip on-plate squad-table__news"/g)).toHaveLength(1);
   expect(rowOf(markup, "Siwoo")).toContain("news-strip");
   // Each row has his team's bar beside its code, and no crest.
   expect(rowOf(markup, "Zeus")).toContain("team-bar--wide");
@@ -224,7 +224,7 @@ test("List view, Faker tapped, no changes: the picture's content in its order (a
   expect(markup.match(/aria-label="Play /g)).toHaveLength(1);
   expect(hovers(markup)).toContainEqual(["Double Captain", "A second Captain; both score ×2"]);
   expect(out).not.toMatch(/\d left/);
-  expect(markup.match(/class="buff-card__key"[^>]*href="[^"]*\/transfers"|href="[^"]*\/transfers"[^>]*class="buff-card__key"/g)).toHaveLength(1);
+  expect(markup.match(/class="buff-card__key quiet-box"[^>]*href="[^"]*\/transfers"|href="[^"]*\/transfers"[^>]*class="buff-card__key quiet-box"/g)).toHaveLength(1);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
   // Every series opens its own page.
   expect(markup.match(/class="series-mirror__go"/g)).toHaveLength(10);
@@ -247,7 +247,7 @@ test("the phone's foot row (What binds 19): the tapped player's bar, code and na
   const markup = html(view(PICK_TEAM_STATES.slots));
   const row = markup.slice(markup.indexOf('class="save-bar__over"'), markup.indexOf('class="save-bar__row'));
   expect(text(view(PICK_TEAM_STATES.slots))).toContain("T1 FakerCCaptainFull card ›No changes");
-  expect(row).toContain('class="foot-player"');
+  expect(row).toContain('class="foot-player on-frame"');
   expect(row).toContain('class="captain-state"');
   expect(row).toContain('href="/player/faker?from=pickTeam"');
   // The Captain's own row holds no Make Captain.

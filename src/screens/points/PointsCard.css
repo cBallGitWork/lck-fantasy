@@ -55,11 +55,7 @@
   line-height: var(--lh-tight);
 }
 .points__sum-total {
-  font-family: var(--font-display);
   font-size: var(--size-mark);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
 }
 .points__sum-total.points__off {
   font-family: var(--font-sans);

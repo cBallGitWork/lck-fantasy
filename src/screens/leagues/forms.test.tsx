@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { firstClick, MainAction } from "../../parts";
+import { COPY, copyText, firstClick, MainAction, type CopyResult } from "../../parts";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { given, Stepped } from "../../testing/steps";
-import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
+import { CopyKeyFace } from "./CopyKey";
 import { EARLY_SELF, JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import { ELSEWHERE } from "./otherLeagues";
 import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type OpenForm } from "./forms";
@@ -174,26 +174,26 @@ describe("copying a code or link", () => {
   test("says it copied once the clipboard holds it, so the key can read Copied", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     vi.stubGlobal("navigator", { clipboard: { writeText } });
-    expect(await copy("Copy code", "OFF-9R3D")).toBe(true);
+    expect(await copyText("Copy code", "OFF-9R3D")).toBe(true);
     expect(writeText).toHaveBeenCalledWith("OFF-9R3D");
   });
 
   test("says it didn't where there is no clipboard or it refuses, and logs why", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(noop);
     vi.stubGlobal("navigator", {});
-    expect(await copy("Copy code", "OFF-9R3D")).toBe(false);
+    expect(await copyText("Copy code", "OFF-9R3D")).toBe(false);
     vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
-    expect(await copy("Copy link", "x")).toBe(false);
+    expect(await copyText("Copy link", "x")).toBe(false);
     expect(logged).toHaveBeenCalledTimes(2);
     logged.mockRestore();
   });
 
   test("LG-830: a refused copy says so beside the key, after the warning mark (plate.md, States: Error)", () => {
-    const face = (result: CopyResult) => html(<CopyKeyFace result={result} onPress={noop}>{WORDS.copyLink}</CopyKeyFace>);
-    expectInOrder(plain(face("failed")), [WORDS.copyLink, WORDS.copyFailed]);
+    const face = (result: CopyResult) => html(<CopyKeyFace result={result} onPress={noop}>{COPY.link}</CopyKeyFace>);
+    expectInOrder(plain(face("failed")), [COPY.link, COPY.failed]);
     expect(face("failed")).toMatch(/role="alert"><svg class="warn-mark"/);
-    expect(plain(face("copied"))).toBe(WORDS.copied);
-    expect(plain(face(null))).toBe(WORDS.copyLink);
+    expect(plain(face("copied"))).toBe(COPY.copied);
+    expect(plain(face(null))).toBe(COPY.link);
   });
 });
 

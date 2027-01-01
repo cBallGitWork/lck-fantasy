@@ -62,7 +62,7 @@ describe("Events, 2–0 (1440-events.png)", () => {
   });
 
   test("draws each event's mark on its square beside its name, unread", () => {
-    expect(out).toMatch(/<div class="series__ev-mid"><span class="series__square"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/span><span>First blood<\/span><\/div>/);
+    expect(out).toMatch(/<div class="series__ev-mid"><span class="line-mark__square"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/span><span>First blood<\/span><\/div>/);
   });
 
   test("names each player as his team bar, code and name, with no role icon, linked to his card, yours lifted", () => {

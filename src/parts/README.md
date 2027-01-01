@@ -94,6 +94,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `TierCrest.tsx`: Overall's tier crest, crest.js's winged drawing in its tier's colour, Unranked a grey ring, no text on it (spec/08; `approved/tier-crests/`); 24 wide, 48 on Home's head, or 64 (`large`) between the splits.
 - `TierTag.tsx`: a table's tier, its small crest and short name (spec/08), and the `Standing` and `SplitStanding` types.
 - `Move.tsx`: `PriceMove` (▲ 0.5, a page's class beside it; `asMoney` writes ▲ ₩0.5m) and `RankMove` (▲ 6,904, or a mid grey `—` when it held), the one rank move on every screen; no CSS of its own, base.css draws them.
+- `LineMark.tsx`: a scoring line's mark (a drop for first blood, a tower), on its own or on a square of the band's colour; `LineSquare` is that square for a line whose mark is a letter. Series and Rules draw them.
 - `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a white line round the shirt, dark where the tile is near white (`takesDarkLine`); `slot` a starter's, `row` the small one, `big` a row's a step bigger, `card` the short player card's square one, `played` a played week's, `face` a side of Compare's head, `wall` and `three` the playoffs pop-up's; what it is given lies over it.
 - `CaptainMark.tsx`: the Captain's round gold C, said `Captain`: `tile` on a shirt tile, `short` on a short slot's, `fact` before a fact's word, `series` in the week's series, `state` beside the word; `unread` where words beside it say it. `CaptainState`: Captain as a state, the C then the word (`2nd Captain` with `word`), never a key.
 - `PlayerName.tsx`: a player in a line in the new look: his team's bar, the code, his name in the display face (`T1 Faker`), a cake in his birthday's week; `row` drops the bar in a phone's row; `phoneSmall` a step smaller on a phone.
@@ -140,6 +141,7 @@ How figures and money are written.
 Helpers with no look of their own.
 
 - `cx.ts`: joins class names.
+- `copyText.ts`: `copyText` puts words on the clipboard and says whether it did; `useCopied`, a copy key's last press, `Copied` for a moment.
 - `useDialog.ts`: what a box over the page does while open: the page behind inert, focus kept inside and given back, Esc closes it (Modal, SideOver).
 - `usePhone.ts`: whether the window is a phone's (`useWrapped`: 1240 or under, its columns wrapped), for what CSS can't say (a section shut to its band, Following's Requests).
 - `selectable.ts`: makes a tile or card a key: click, Enter or Space.

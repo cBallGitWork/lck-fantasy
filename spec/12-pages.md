@@ -253,21 +253,22 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - **Following**: the feed, follows, requests and cheers and jeers received
   ([spec/14](14-following.md)).
 - **Help**, as FPL's Help (Craig, 17 Nov 2026; its picture is `docs/design/approved/help/`): two
-  tabs. **Help** is a beginner's guide (Flol in 60 seconds, how a week works, seven steps saying
-  where to click, a weekly checklist, a glossary) with a Help menu beside it. **Rules** is every
-  rule, in seven groups of items that open and close: Selecting your squad, Managing your squad,
-  Transfers, Buffs, Deadlines, Scoring, Leagues. Captain, Player prices and Ranks are items inside
-  them (the picture, 24 Dec 2026, over 17 Nov's eight groups). A link such as `/help#prices` opens
-  its item. No questions-and-answers section
-  in the beta. (The first answer that day was one page of rules; Craig's look at the picture made
-  it two tabs, as FPL's.)
+  tabs, **Rules** and **How to play** (the picture, 1 Jan 2027). **How to play** is a beginner's
+  guide (Flol in 60 seconds, how a week works, seven steps saying where to click, a weekly
+  checklist, a glossary) with a Help menu beside it. **Rules** is every rule, open, in eight
+  sections: Your squad, Captain and bench, Transfers, Buffs, Playoffs and splits, Scoring,
+  Deadlines, Leagues and ranks (the picture, 1 Jan 2027, over 24 Dec's seven groups that opened and
+  closed). Each section opens with its rule shown. A list beside them follows the section in view;
+  on a phone it is one picker. A link such as `/help#prices` lands on its rule, and each rule has a
+  mark that copies its link. No questions-and-answers section in the beta. (The first answer that
+  day was one page of rules; Craig's look at the picture made it two tabs, as FPL's.)
   - Scoring shows the full points table, every line for players and the coach with its points,
     read from the same data the scoring uses ([spec/05](05-scoring.md)).
   - Prices explains a price move in plain words with one example, not the formula
     ([spec/02](02-prices-and-budget.md)).
   - Ranks holds the tier cut-offs ([spec/08](08-leagues.md#overall-tiers)).
   - Reached from a Help link in every page's foot, beside Privacy and Terms, and in the team-name
-    ▾ menu; links such as Price changes' How prices move › open its item. `Rules` in the top bar,
+    ▾ menu; links such as Price changes' How prices move › land on its rule. `Rules` in the top bar,
     after Live, opens the Rules tab, for visitors too (Craig, 24 Dec 2026; was not in the top bar).
 - **Settings** ([below](#settings)).
 - A page's tab, filters and picks live in its web address, so a reload, Back or a pasted link

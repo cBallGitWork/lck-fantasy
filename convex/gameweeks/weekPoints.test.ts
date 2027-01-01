@@ -42,4 +42,11 @@ describe("auto-subs settle once the gameweek is final (spec/10, Gameweeks; #758)
     expect(scoreWeek(week({ captain: chovy.id }), games, RULES, false).total).toBe(0);
     expect(scoreWeek(week({ captain: chovy.id }), games, RULES, true).total).toBe(base(games, bdd));
   });
+
+  test("his jungler played no game and the bench that played is a mid: the jungle slot scores nothing (spec/01, Auto-subs)", () => {
+    const games = gamesFor([bdd, 4], [chovy, 2], [ruler, 2]);
+    const { total } = scoreWeek(week({ captain: ruler.id }), games, RULES, true);
+    expect(base(games, bdd)).toBeGreaterThan(0);
+    expect(total).toBe(base(games, chovy) + multiplied(base(games, ruler), RULES.captainMultiplier));
+  });
 });

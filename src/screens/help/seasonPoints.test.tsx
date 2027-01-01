@@ -18,6 +18,6 @@ vi.mock("../../../shared/region", async (actual) => {
 test("a value tuned in the season's data is the one Help shows", () => {
   expect(playerRows(HELP_DATA.player)).toContainEqual({ line: "soloKill", points: 41 });
   expect(coachRows(HELP_DATA.coach, HELP_DATA.series).game).toContainEqual(expect.objectContaining({ line: "firstTower", points: 42 }));
-  const scoring = plain(html(<HelpPage hash="scoring" data={{ ...HELP_DATA, zone: "UTC" }} />));
+  const scoring = plain(html(<HelpPage hash="scoring" data={{ ...HELP_DATA, zone: "UTC", now: 0 }} />));
   for (const points of ["+41", "+42", "+43"]) expect(scoring).toContain(points);
 });

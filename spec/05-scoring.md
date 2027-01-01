@@ -50,8 +50,9 @@ assists' (Craig, 14 Nov 2026).
 - A game that ends before 15 minutes has no gold reading, so every player on the winning team
   gets the gold lead's +1 (Craig, 8 Dec 2026). Example: T1 win in 14 minutes, so all five T1
   players score it and nobody on the losing side does.
-- Steals are Riot's count of objectives stolen, as it is: each Void Grub, drake, Herald, Baron or
-  Atakhan is +1 (Craig, 8 Dec 2026). Example: Canyon steals one Void Grub and Atakhan, so +2.
+- Steals are Riot's count of objectives stolen, as it is: each Void Grub, drake, Herald or Baron
+  is +1 (Craig, 8 Dec 2026). Atakhan is no longer in the game (Craig, 1 Jan 2027). Example: Canyon
+  steals one Void Grub and a Baron, so +2.
 
 ## The coach
 

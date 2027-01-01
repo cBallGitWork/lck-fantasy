@@ -1,19 +1,19 @@
 /* A scoring line's mark (approved/series/, What binds 10): drawn for Flol, every one in the ink of the line it
    stands on. */
-.series__mark {
+.line-mark {
   width: var(--m-series-mark);
   height: var(--m-series-mark);
   flex: none;
   fill: currentColor;
 }
-.series__mark-stroke {
+.line-mark__stroke {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* On Events: a square of the band's colour, the mark on it in the band's ink. */
-.series__square {
+/* On Events and in Rules: a square of the band's colour, the mark on it in the band's ink. */
+.line-mark__square {
   display: grid;
   flex: none;
   place-items: center;
@@ -21,4 +21,7 @@
   height: var(--m-series-square);
   background: var(--band);
   color: var(--band-ink);
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
 }

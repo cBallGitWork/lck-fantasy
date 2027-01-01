@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowLink, BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, useOnline, usePhone, weekName } from "../../parts";
+import { ArrowLink, BACK, COPY, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, useOnline, usePhone, weekName } from "../../parts";
 import { helpGo, TIES_RULE } from "../../paths";
 import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
@@ -211,7 +211,7 @@ export function LeagueTable({
         <span className="leagues__code num">{league.code}</span>
         <span className="leagues__key-copy">
           <CopyKey quiet onCopy={actions.onCopyLink}>
-            {WORDS.copyLink}
+            {COPY.link}
           </CopyKey>
         </span>
         <span className="leagues__key-own">

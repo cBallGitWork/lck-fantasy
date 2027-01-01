@@ -10,6 +10,7 @@ export { BuffCard, type BuffState, type TransferBuff } from "./display/BuffCard"
 export { BuffKey } from "./display/BuffKey";
 export { BuffIcon } from "./display/BuffIcon";
 export { FactMark, type FactKind } from "./display/FactMark";
+export { LineMark, LineSquare, type MarkKind } from "./display/LineMark";
 export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
@@ -27,6 +28,7 @@ export { NeedsTeam, SeasonOver } from "./frame/NeedsTeam";
 export { tabFromSearch, useAddressTab } from "./util/addressTab";
 export { useBackToOpener } from "./util/backToOpener";
 export { byFileName } from "./util/byFileName";
+export { copyText, useCopied, type CopyResult } from "./util/copyText";
 export { cx } from "./util/cx";
 export { firstClick } from "./util/firstClick";
 export { onPressOutside, type PressTarget } from "./util/pressOutside";
@@ -156,6 +158,7 @@ export {
   CHEERS_RECEIVED,
   type CheerKind,
   CLOSE,
+  COPY,
   BREAK_WORDS,
   DEADLINE,
   DIVISION_NUMERAL,

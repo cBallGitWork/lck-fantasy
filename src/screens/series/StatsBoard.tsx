@@ -1,10 +1,9 @@
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { cx, gameNo, LiveTag, NONE, outcome, pointsOf, ShirtTile, signed } from "../../parts";
+import { cx, gameNo, LineMark, LiveTag, NONE, outcome, pointsOf, ShirtTile, signed } from "../../parts";
 import { ROLE_KEYS, ROLE_NAME, type RoleKey, type SlotKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
 import { Col, colsOf, type Cols, EoHead, Mine, Ownership, RootFor, Spine, Who, type End } from "./Board";
 import { eventOf } from "./events";
-import { LineMark } from "./LineMark";
 import "./stats.css";
 import type { CoachCell, CoachLine, Game, GameCell, Person, PlayedSeries, PlayerLine } from "./types";
 import { gameName, gamesOf, WORDS } from "./words";

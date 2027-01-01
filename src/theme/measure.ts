@@ -359,8 +359,7 @@ export const measure = {
   pickBench: 256,
   /** Help (approved/help/): the head on a phone and its backdrop; the tabs' line, which a section's head is as tall
    *  as; the Help menu and a line of it; Flol in 60 seconds' name and lit columns, a row, the slots' icons and their
-   *  run; a table's name column; a rule's row; a scoring table's figure columns; the widest a paragraph runs;
-   *  Ranks' crest, its first column, a row and a tier's bar. */
+   *  run; a table's name column; the widest a paragraph runs. */
   helpHeadPhone: 50,
   helpBackdropPhone: 190,
   helpBar: 68,
@@ -374,17 +373,30 @@ export const measure = {
   helpSlotIcon: 22,
   helpSlots: 408,
   helpNamed: 220,
-  helpRule: 60,
-  helpRulePhone: 52,
-  helpScoreCol: 150,
-  helpScoreColPhone: 58,
   helpProse: 780,
-  helpRuleProse: 640,
-  helpCrest: 112,
-  helpCrestPhone: 44,
-  helpTierHead: 124,
-  helpTierRow: 52,
-  helpTierBar: 6,
+  helpCrestPhone: 54,
+  /** Rules (approved/help/, What binds 8 to 14): the side list; the widest a paragraph runs; a role's icon among the
+   *  squad's, and on a phone; a shirt's or a buff's tile beside its sum, and on a phone; a bench example's icon; a buff's
+   *  label column; a game's box; the scoring tables' name, most and points columns, and on a phone; a tier's crest. */
+  helpSide: 232,
+  helpRuleProse: 680,
+  helpRoleIcon: 44,
+  helpRoleIconPhone: 32,
+  helpSumTile: 88,
+  helpSumTileH: 72,
+  helpSumShirt: 64,
+  helpSumTilePhone: 64,
+  helpSumTileHPhone: 56,
+  helpSumShirtPhone: 50,
+  helpSubIcon: 28,
+  helpBuffLabel: 92,
+  helpGame: 84,
+  helpGameH: 80,
+  helpMost: 120,
+  helpMostPhone: 88,
+  helpPts: 88,
+  helpPtsPhone: 64,
+  helpCrest: 76,
   /** Series (approved/series/, What binds 1, 2 and 16). The head: the back link's row, the teams' row and a crest in
    *  it (each on a phone too), the box the figures stand in, the score's and a code's type size, the dash between the
    *  figures, the score's least width, the backdrop's box (and its height on a phone), the rule of team colour under it. */

@@ -70,8 +70,15 @@ async function open(path: string, { late = SLOW_MS, answers = NOTHING_STORED, ma
   const server = { late };
   const asked = await slowConvex(page, answers, () => server.late);
   await page.goto(app.base + path, { waitUntil: "commit" });
-  await page.locator(".state-loading").waitFor(DRAWN);
-  await page.locator(".state-loading").waitFor({ ...DRAWN, state: "detached" });
+  // Read from the frames kept: bars up for `SLOW_MS` can come and go between two of Playwright's own looks, which grow 500ms apart.
+  await page.waitForFunction(
+    () => {
+      const { frames = [] } = window as unknown as { frames?: Frame[] };
+      return frames.some((frame) => frame.bars) && !frames.at(-1)!.bars;
+    },
+    undefined,
+    DRAWN,
+  );
   return { page, asked, server };
 }
 
@@ -133,9 +140,9 @@ test("a second link followed while the first is on its way wins, and the first p
   await follow(page, REGION.name);
   await page.waitForTimeout(SLOW_MS / 4);
   await follow(page, WORDS.rules);
-  await page.getByRole("heading", { level: 1, name: SCREEN_NAME.help }).waitFor(DRAWN);
+  await page.getByRole("heading", { level: 1, name: WORDS.rules }).waitFor(DRAWN);
   await page.waitForTimeout(HOLD_MS * 1.5);
-  expect(shown(await framesSince(page, from), ({ h1 }) => h1)).toEqual([SCREEN_NAME.stats, SCREEN_NAME.help]);
+  expect(shown(await framesSince(page, from), ({ h1 }) => h1)).toEqual([SCREEN_NAME.stats, WORDS.rules]);
   expect(new URL(page.url()).pathname).toBe(insideRegion(PATHS.help, "/lck"));
   await page.close();
 }, 90_000);

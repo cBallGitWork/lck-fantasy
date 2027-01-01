@@ -3,6 +3,7 @@
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { MS_PER_HOUR } from "../../../shared/time";
+import { NOW } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
 import { browserZone, NO_SIGN_IN } from "../../parts";
 import { FALLBACK_ZONE } from "../../parts/text/time";
@@ -17,24 +18,30 @@ vi.mock("convex/react", async (actual) => ({
   useQuery: (query: FunctionReference<"query">) => (getFunctionName(query).endsWith(":seasonDeadlines") ? server.deadlines : undefined),
 }));
 
-beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
-afterAll(() => vi.unstubAllEnvs());
+beforeAll(() => {
+  vi.stubEnv("VITE_CONVEX_URL", "https://flol.example");
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
+});
+afterAll(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
 
-/** The Deadlines rule alone, open. */
+/** The Deadlines section alone. */
 async function deadlinesRule() {
   const out = await htmlAt(`${PATHS.help}#deadlines`);
-  return out.match(/<details id="deadlines".*?<\/details>/)?.[0] ?? "";
+  return out.match(/<section id="deadlines".*?<\/section>/)?.[0] ?? "";
 }
 
 const inFile = HELP_DATA.deadlines!.map(({ week, deadline }) => ({ week, deadline: new Date(deadline).getTime() }));
-const shown = (deadline: number) => deadlineIn(deadline, browserZone()).local;
+const shown = (deadline: number, zone = browserZone()) => Object.values(deadlineIn(deadline, zone)).join(" ");
 
 test("a visitor sees Week 4's deadline two hours earlier once its first series moves, and no longer the season file's", async () => {
   const week4 = inFile.find(({ week }) => week === 4)!.deadline;
   const moved = week4 - 2 * MS_PER_HOUR;
   server.deadlines = inFile.map((one) => (one.week === 4 ? { week: 4, deadline: moved } : one));
   const out = plain(await deadlinesRule());
-  expectInOrder(out, ["Week 3", "Week 4", shown(moved)]);
+  expectInOrder(out, ["Week 4", shown(moved)]);
   expect(out).not.toContain(shown(week4));
 });
 
@@ -42,8 +49,8 @@ test("a manager who picked Seoul in Settings sees Help's deadlines in Seoul, and
   server.deadlines = inFile;
   const week4 = inFile.find(({ week }) => week === 4)!.deadline;
   const signedIn = (timeZone: string | null) => ({ ...NO_SIGN_IN, signedIn: true, timeZone });
-  expect(plain(await htmlAt(`${PATHS.help}#deadlines`, signedIn("Asia/Seoul")))).toContain(deadlineIn(week4, "Asia/Seoul").local);
-  expect(plain(await htmlAt(`${PATHS.help}#deadlines`, signedIn("Mars/Olympus")))).toContain(deadlineIn(week4, FALLBACK_ZONE).local);
+  expect(plain(await htmlAt(`${PATHS.help}#deadlines`, signedIn("Asia/Seoul")))).toContain(shown(week4, "Asia/Seoul"));
+  expect(plain(await htmlAt(`${PATHS.help}#deadlines`, signedIn("Mars/Olympus")))).toContain(shown(week4, FALLBACK_ZONE));
   expect(plain(await htmlAt(`${PATHS.help}#deadlines`, signedIn(null)))).toContain(shown(week4));
 });
 

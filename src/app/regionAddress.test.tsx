@@ -134,10 +134,10 @@ test("the LEC's Help tells its own week, splits, money and leagues; neither regi
   for (const lck of ["₩", "Korea time", "Split 1", "Split 2", "MSI", "Legend", "Rise", "Faker", "Chovy", "T1", "Wednesday"]) {
     expect(lec.match(new RegExp(`.{0,40}\\b${lck}\\b(?! of Legends).{0,20}`))?.[0], lck).toBeUndefined();
   }
-  expect(lec).toContain("Bought at €18.0m, Caps sells for €18.2m at €18.4m, or €17.6m at €17.6m.");
-  expect(lec).toContain("Say a huge number of people bought Caps, G2 Esports's star Mid");
+  expect(lec).toContain("G2 Caps, bought at €18.0mPrice nowYou get€0.3m€18.3m€18.1m€0.3m€17.7m€17.7m");
+  expect(lec).toContain("Say a huge number of people bought Caps in Week 2");
   expect(lec).toContain("Say you captain Caliste");
-  expect(lec).toContain("In the playoffs you get more.");
+  expect(lec).toContain("Normal weeksThe playoffsBudget€100m€110mFrom one team23Free transfers1 a weekThe same");
   expect(lec).toContain("Play Remake on Transfers. Once you confirm it, it can't be cancelled.");
   expect(lec).not.toContain("Play them on Pick Team");
   expect(lec).not.toMatch(KNOCKOUTS_UNLIMITED);
@@ -145,9 +145,8 @@ test("the LEC's Help tells its own week, splits, money and leagues; neither regi
 
 test("the LCK's Help names its knockouts and Legend and Rise from its season, and says its knockout transfers are ordinary (spec/10, Knockouts)", async () => {
   const lck = await wholeHelp(await siteAt("/lck/help", "lck", "2026"), "/lck");
-  expect(lck).toContain("In Road to MSI and the playoffs you get more.");
-  expect(lck).toContain("Road to MSI and the playoffsThe same as any other week");
-  expect(lck).toContain("In Split 2, Overall is cut in two. The top half from Split 1 go into Legend");
+  expect(lck).toMatch(/Normal weeksRoad to MSI and the playoffsBudget₩100m₩\d+mFrom one team23Free transfers1 a weekThe same/);
+  expect(lck).toContain("In Split 2, Overall is cut in two: the top half from Split 1 go into Legend");
   expect(lck).not.toMatch(KNOCKOUTS_UNLIMITED);
 });
 
@@ -156,13 +155,16 @@ test("Help's buffs are its season's own: three on the simulated 2026, with Limit
   expect(lck).toContain("Buffs3one-offs you play");
   expect(lck).toContain("LimitlessNo budget or team cap for one weekFPL's Free Hit");
   expect(lck).toContain("A one-off you play in a week: Double Captain, Remake or Limitless.");
-  // Once in the guide's step, once in Rules, which says what it leaves and when it can't be played.
-  expect(lck.match(/Play Limitless on Transfers\. Once you confirm it, it can't be cancelled\./g)).toHaveLength(2);
-  expect(lck).toContain("Transfers you make after it are free and unlimited, but extra ones you've already made that week still cost points. You can't undo those while Limitless is on. Your old squad and the budget you had left are back the week after.");
+  // The guide's step says when it can't be cancelled; Rules shows where it is played, what comes back and what it leaves.
+  expect(lck).toContain("Play Limitless on Transfers. Once you confirm it, it can't be cancelled.");
+  expect(lck).toContain("LimitlessNo budget or team limit, and free unlimited transfersPlay it onTransfersNext weekYour squad and budget go back to the moment before you played itCancel itNo");
+  expect(lck).toContain("An extra transfer you made before it still costs 6 points, and the player you bought is in the squad you get back. Undo that transfer before you play Limitless, because you can't afterwards.");
+  expect(lck).toContain("Remake and Limitless can't be played while transfers are already unlimited.");
   vi.resetModules();
   const live = await wholeHelp(await siteAt("/lck/help", "lck", "2027"), "/lck");
   expect(live).toContain("Buffs2one-offs you play");
   expect(live).toContain("A one-off you play in a week: Double Captain or Remake.");
+  expect(live).toContain("Remake can't be played while transfers are already unlimited.");
   expect(live).not.toContain("Limitless");
 });
 

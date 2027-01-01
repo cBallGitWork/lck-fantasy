@@ -26,13 +26,16 @@ export const TEAMS = {
 export type TeamCode = keyof typeof TEAMS;
 
 /** Each region's teams as data/<region>/teams.json holds them. */
-const TEAMS_FILES: Record<RegionKey, { academyLeague?: string; teams: { code: string; name: string; leaguepedia: { team: string; academy?: string } }[] }> = { lck, lec };
+const TEAMS_FILES: Record<RegionKey, { academyLeague?: string; teams: { code: string; name: string; coaches?: Record<string, string>; leaguepedia: { team: string; academy?: string } }[] }> = { lck, lec };
 
 /** The region's teams' full names by code. */
 const TEAM_NAMES: ReadonlyMap<string, string> = new Map(TEAMS_FILES[REGION_KEY].teams.map((team) => [team.code, team.name]));
 
 /** A team's full name in the region where it has one (`Fnatic` in the LEC), else its code. */
 export const teamName = (code: string): string => TEAM_NAMES.get(code) ?? code;
+
+/** A team's head coach this season, the name its coach pick shows (spec/01); undefined where the data has none yet. */
+export const headCoach = (code: string): string | undefined => TEAMS_FILES[REGION_KEY].teams.find((team) => team.code === code)?.coaches?.[season.year];
 
 /** A team's academy, `T1 Esports Academy` in the `LCK CL`; none in a region whose file names none, as the LEC's. */
 export function academyOf(code: string, region: RegionKey = REGION_KEY): { name: string; league: string } | undefined {

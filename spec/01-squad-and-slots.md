@@ -44,6 +44,7 @@ FPL's rule, with role in place of formation:
   flex. Example: your mid and flex are out and both bench players are mids, so bench 1 goes to mid
   and bench 2 to flex.
 - A bench player who also played no game is skipped, and the next one is tried.
+- A place nobody on the bench can fill scores nothing (the picture of Rules, Craig, 1 Jan 2027).
 
 ## The coach
 

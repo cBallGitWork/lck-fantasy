@@ -4,6 +4,7 @@ import { ROLE_NAME, slotWords, SQUAD_SLOTS, type SquadSlot } from "../../rift";
 import type { CaptainMove } from "./lineup";
 import type { ListPlayer, Move } from "./plan";
 import { confirmThese, extraTransfers, fromTo, was, WORDS } from "./words";
+import "./confirm.css";
 
 /** The names' own classes here, which set their sizes. */
 const TRADED = { className: "transfers__trade-who", classes: { name: "transfers__trade-name" } };

@@ -110,6 +110,7 @@ this table.
 | `--captain`, `--captain-ink` | #F2C230, #1B1730 | #F2C230, #1B1730 | the Captain's C and its letter |
 | `--warn`, `--warn-ink` | #FFE14D, #17152B | #FFE14D, #17152B | the warning's words and triangle, always on the dark plate; the mark inside the triangle |
 | `--buff-remake`, `--buff-limitless`, `--buff-captain`, `--buff-ink` | #3DE0C8, #FF8AD1, #FFC62E, #1B1730 | #3DE0C8, #FF8AD1, #FFC62E, #1B1730 | each buff's own tile, and its mark on it; grey once it is played or can't be (Craig, 1 Jan 2027) |
+| `--cheer`, `--jeer`, `--cheer-ink` | #0F7A3D, #B81F2E, #FFFFFF | #0F7A3D, #B81F2E, #FFFFFF | the tile of a cheer and of a jeer on Following, and the thumb and word on it (Craig, 1 Jan 2027) |
 | `--alert` | #FFE14D | #0B1238 | a warning's words straight on the ground: a hit in the confirm window, a buff's "Can't be undone", a region in its last day; the triangle beside them stays yellow |
 | `--disc` | #FFFFFF | #FFFFFF | the pale disc behind a crest that would sink into its ground |
 | `--google`, `--google-ink` | #FFFFFF, #1B1730 | #FFFFFF, #1B1730 | Google's sign-in key and its words |
@@ -241,7 +242,7 @@ The numbers are the ones the pages' notes cite.
 15. Kills, deaths and assists are written 3/0/2 under the heads K D A; never three small pictures. A
     stat has one name on every page: Gold lead at 15, Solo kills, First blood, Deathless, Quadra+
     (Quadras and Pentas as two events on Series), Steals. A player's games are written in game order
-    (G1 4 · G2 6). A Captain's sum is written once by his total (12 × 1.5).
+    (G1 4 · G2 6). A Captain's sum is written once by his total, `12 × 1.5`.
 16. A manager is named by their team's name alone, in bold; no page shows a manager's own name
     (spec/08, Craig, 24 Dec 2026).
 17. A page's tabs are display capitals with an underline (Schedule's Fixtures row). A filter is a
@@ -255,9 +256,10 @@ The numbers are the ones the pages' notes cite.
 21. One made-up season on every page: Week 3 is final and Week 4's deadline is next, on the dates and
     series of Schedule's Week 4; a player's price, owned and season total are the same wherever
     he is shown.
-22. Green and red are a rise and a fall, and a win and a loss on the square of rule 25, and nothing else, with one
-    exception: on Series, who to root for is green for and red against, on the flat chip, its sign with it
-    (spec/12, Craig, 9 Dec 2026; kept 31 Dec). A minus score is ink. Add, remove, sell and the bank are ink: an
+22. Green and red are a rise and a fall, and a win and a loss on the square of rule 25, and nothing else, with two
+    exceptions: on Series, who to root for is green for and red against, on the flat chip, its sign with it
+    (spec/12, Craig, 9 Dec 2026; kept 31 Dec). A cheer's and a jeer's tile on Following have a green and a red of their
+    own (`--cheer`, `--jeer`), never the chip's. A minus score is ink. Add, remove, sell and the bank are ink: an
     ink `+` or `×` on the quiet key. In a list of players to pick only your own are
     lowered, each with `×` (spec/12, Craig, 31 Dec 2026): a pick Flol refuses says why as a warning on
     that player's row (Craig, 26 Dec 2026).
@@ -343,7 +345,8 @@ Everywhere:
 2. Sponsors or ads (Craig, 23 Dec 2026).
 3. A line saying what Flol is (Craig, 23 Dec 2026), but on a visitor's first page: the landing page and the
    home page at bare flol.gg ([home-page/](approved/home-page/README.md); Craig, 31 Dec 2026).
-4. A lit panel or a truck: cheers and jeers are plain rows (Craig, 23 Dec 2026).
+4. A lit panel or a truck for a cheer or a jeer (Craig, 23 Dec 2026). On Following each has a small tile, a thumb and its
+   word on green or red, with the line beside it ([following/](approved/following/README.md); Craig, 1 Jan 2027).
 5. A name or label set vertically or rotated (Craig, 23 Dec 2026).
 6. A map of the Rift redrawn, restyled or stretched, or a square stage behind it. Pick Team and Points
    have a Rift view, first of their two (Craig, 24 and 25 Dec 2026), from the one drawing

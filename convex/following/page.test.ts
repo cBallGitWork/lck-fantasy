@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import lecSeason from "../../data/lec/season-2027.json";
+import lckTeams from "../../data/lck/teams.json";
 import lecTeams from "../../data/lec/teams.json";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
@@ -31,11 +32,14 @@ async function three() {
     const lck = (await ctx.db.query("competitions").collect()).find((one) => one.name === LCK)!;
     const lckSeason = seasons.find((one) => one.competition === lck._id)!;
     const entries = await ctx.db.query("entries").collect();
+    const codeOf = new Map([...lckTeams.teams, ...lecTeams.teams].map(({ oeId, code }) => [oeId, code]));
+    const codes = new Map((await ctx.db.query("teams").collect()).map((team) => [team._id, codeOf.get(team.oeId)]));
     return (await ctx.db.query("managers").collect()).map((manager) => {
       const own = entries.filter((entry) => entry.manager === manager._id);
+      const supports = (entry: (typeof own)[number]) => codes.get(entry.favouriteTeam)!;
       const inLck = own.find((entry) => entry.season === lckSeason._id)!;
       const inLec = own.find((entry) => entry.season !== lckSeason._id)!;
-      return { id: manager._id, account: manager.account, lck: inLck._id, lec: inLec._id, name: { entry: inLck._id, team: inLck.teamName }, lecName: { entry: inLec._id, team: inLec.teamName } };
+      return { id: manager._id, account: manager.account, lck: inLck._id, lec: inLec._id, name: { entry: inLck._id, team: inLck.teamName, supports: supports(inLck) }, lecName: { entry: inLec._id, team: inLec.teamName, supports: supports(inLec) } };
     });
   });
   const [jun, minji, dan] = people.map((one) => ({ ...one, as: signedInAs(t, one.account) }));
@@ -144,7 +148,7 @@ describe("following stored (spec/14, Following)", () => {
     await ask(jun, danNow!);
     expect(await rows()).toEqual({ follows: 2, blocks: 0 });
     // Minji's follow stays stored, to come back if she returns, but neither shows nor counts.
-    expect(await lists(jun)).toEqual({ ...EMPTY, waiting: [{ entry: danNow, team: dan.name.team }] });
+    expect(await lists(jun)).toEqual({ ...EMPTY, waiting: [{ entry: danNow, team: dan.name.team, supports: "GEN" }] });
   });
 
   test("your own profile has no key, and following yourself is refused", async () => {

@@ -25,6 +25,7 @@ export function OutlinedKey({
   quiet = false,
   low = false,
   sends,
+  expanded,
   autoFocus,
   className,
 }: {
@@ -42,6 +43,8 @@ export function OutlinedKey({
   low?: boolean;
   /** Sends a change (`Undo`, `Leave league`): off while the connection is down, as MainAction's, so nothing queues to land later (spec/12). */
   sends?: boolean;
+  /** A key that opens and shuts what is under it: whether it is open. */
+  expanded?: boolean;
   /** Takes focus as it is drawn: the key a closed search gives focus back to. */
   autoFocus?: boolean;
   /** The page's own class, where a row sets the key's size (Following's rows). */
@@ -56,6 +59,7 @@ export function OutlinedKey({
       autoFocus={autoFocus}
       onClick={onClick}
       aria-label={label}
+      aria-expanded={expanded}
     >
       {children}
     </button>

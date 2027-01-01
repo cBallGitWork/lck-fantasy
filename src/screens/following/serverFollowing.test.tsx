@@ -48,8 +48,8 @@ vi.mock("../../parts", async (actual) => ({
 beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
 afterAll(() => vi.unstubAllEnvs());
 
-const named = (entry: string, team: string) => ({ entry: entry as Id<"entries">, team });
-const [MINJI, DAN, ELLA] = [named("minji", "Minji's Mains"), named("dan", "Dan's Den"), named("ella", "Ella's Elders")];
+const named = (entry: string, team: string, supports: string | null) => ({ entry: entry as Id<"entries">, team, supports });
+const [MINJI, DAN, ELLA] = [named("minji", "Minji's Mains", "GEN"), named("dan", "Dan's Den", "HLE"), named("ella", "Ella's Elders", null)];
 const LISTS: MyFollowing = { followCap: 50, following: [MINJI, DAN], waiting: [], requests: [ELLA], followers: [DAN], blocked: [] };
 
 /** Minji's nine, Faker Captain. */
@@ -84,7 +84,7 @@ describe("Following on the server", () => {
     const out = plain(await htmlAt("/following", { ...NO_SIGN_IN, signedIn: true, teamName: "Sam's Nine" }));
     expectInOrder(out, [
       "Following 2 of 50 ›", "Followers 1 ›", "Requests1", "Ella's Elders", "Accept", "Decline", "Week 3", "No cheers or jeers this week",
-      "Week 3", "Not final", "HLE 1–2 T1", "Ended Wed 13 Jan 10:00am", "Minji's Mains", "24 pts", "HLE Zeus 7", "T1 Faker C 13 (9 × 1.5)", "T1 Tom 4",
+      "Week 3", "Not final", "Minji's Mains", "HLE 1–2 T1", "Ended Wed 13 Jan 10:00am", "24 pts", "HLE Zeus 7", "T1 Faker C 13 9 × 1.5", "T1 Tom 4",
     ]);
     expect(out).not.toContain("Cheer / Jeer");
     expect(out).not.toContain("Chovy Was Right There");
@@ -140,8 +140,8 @@ describe("cheers and jeers on the server (spec/14)", () => {
     server.weeks = { latest: gameweek([minjis()]), 2: gameweek([minjis()], { gameweek: 2 }) };
     server.games = { 3: GAMES, 2: GAMES };
     const out = plain(await htmlAt("/following", signedIn));
-    expectInOrder(out, ["Cheers and jeers1", "Week 3", "Jeer EXPLAIN YOURSELF. Ella's Elders", "Week 3", "24 pts", "Cheer / Jeer ›", "Week 2", "24 pts"]);
-    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(1);
+    expectInOrder(out, ["Cheers and jeers1", "Week 3", "Jeer EXPLAIN YOURSELF. Ella's Elders", "Week 3", "24 pts", "Cheer / Jeer", "Week 2", "24 pts"]);
+    expect(out.match(/Cheer \/ Jeer/g)).toHaveLength(1);
   });
 
   test("#1229: the strip over them is the cheers' own week, with nobody followed or only the week before in the feed", async () => {
@@ -168,7 +168,7 @@ describe("cheers and jeers on the server (spec/14)", () => {
     server.cheers = cheers({ sent: [{ entry: MINJI.entry, kind: "jeer" }] });
     const out = plain(await htmlAt("/following", signedIn));
     expect(out).toContain("Jeer sent");
-    expect(out).not.toContain("Cheer / Jeer ›");
+    expect(out).not.toContain("Cheer / Jeer");
   });
 
   /** The picker as it stands after `steps`, each on the page. */
@@ -213,11 +213,17 @@ describe("a gameweek of the feed", () => {
     const [{ items, deadline }] = feedOf(gameweek([week])) as [ReturnType<typeof feedOf>[number]];
     expect(deadline).toEqual({ local: "Wed 13 Jan 7:45am" });
     expect(items.at(-1)).toEqual({
-      kind: "deadline", id: "3-minji", manager: { id: "minji", team: "Minji's Mains" }, buff: { name: "Double Captain", effect: "doubleCaptain" }, transfers: 1, hit: 6,
+      kind: "deadline", id: "3-minji", manager: { id: "minji", team: "Minji's Mains", supports: "GEN" }, buff: { name: "Double Captain", effect: "doubleCaptain" }, transfers: 1, hit: 6,
       swaps: [{ out: "Bidi", in: "Faker", teams: { out: "KT", in: "T1" }, ids: { out: "Bdd", in: "Faker" }, soFar: 3 }],
     });
     // Both Captains take its ×2, not the season's ×1.5.
     expect(items[0]).toMatchObject({ points: 36, players: [{ name: "Zeus", points: 14, captain: { before: 7, by: 2 } }, { name: "Faker", points: 18, captain: { before: 9, by: 2 } }, { name: "Tom", points: 4 }] });
+  });
+
+  test("a deadline's swaps stand in role order by the player in, whatever order they were made", () => {
+    const week = minjis({ transfers: [{ out: bdd, in: faker }, { out: faker, in: canyon }] });
+    const moves = feedOf(gameweek([week]))[0]!.items.at(-1);
+    expect(moves).toMatchObject({ kind: "deadline", swaps: [{ in: "Canyon" }, { in: "Faker" }] });
   });
 
   test("#1213: the points so far take the Captain's ×1.5 once on his week: 5 and 5 make 15, though each row shows 7", () => {

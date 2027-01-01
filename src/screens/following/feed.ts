@@ -1,6 +1,7 @@
 // What the Following page shows, as plain data and plain functions, so each control is tested
 // without a browser. The backend feeds `FollowingData` later (#89, #90); the page takes it as props.
 import type { BuffEffect } from "../../../convex/squads/buffs";
+import { sum } from "../../../shared/sum";
 import type { TeamCode } from "../../fixtures/week3";
 import { type CheerKind, DOT, hitPts, type Score, weekName } from "../../parts";
 import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
@@ -9,6 +10,8 @@ import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 export interface Manager {
   id: string;
   team: string;
+  /** The team they support, whose crest stands by their name; unset for one the data no longer has. */
+  supports?: TeamCode;
 }
 
 export interface When {
@@ -126,7 +129,7 @@ export interface FollowingData {
   receivers: Record<string, CheerReceiver>;
 }
 
-/** Swaps a deadline row lists before `+ 2 more` (the picture). */
+/** Swaps a deadline row lists before `+ 2 more ›`, and on a phone none until `Show` (the picture). */
 export const SWAPS_SHOWN = 3;
 
 /** `Double Captain, 5 transfers, −18 pts`, `2 transfers, −6 pts`, `no transfers`. */
@@ -135,7 +138,7 @@ export function movesSummary(item: DeadlineItem): string {
   return [item.buff?.name, transfers, item.hit ? hitPts(item.hit) : undefined].filter(Boolean).join(", ");
 }
 
-/** The Captain's sum, written once by his total: `(12 × 1.5)`; none for anyone else, or where his points before it aren't held. */
+/** The Captain's sum, written once by his total: `12 × 1.5`; none for anyone else, or where his points before it aren't held. */
 export function captainNote(p: SeriesPlayer, multiplier: number): string | undefined {
   return p.captain?.before === undefined ? undefined : captainSum(p.captain.before, p.captain.by ?? multiplier);
 }
@@ -149,6 +152,23 @@ export function weekRows(week: FeedWeek): { series: SeriesItem[]; deadline: Dead
     series: week.items.filter((item): item is SeriesItem => item.kind === "series"),
     deadline: week.items.filter((item): item is DeadlineItem => item.kind === "deadline" && hasRow(item)),
   };
+}
+
+/** What a deadline's swaps have gained between them so far. */
+export const gainSoFar = (item: DeadlineItem): number => sum(item.swaps.map((swap) => swap.soFar));
+
+/** A big Captain's row, drawn bigger than the rest: with two Captains, the one with more. None in a series without one. */
+export function bigCaptainOf({ bigCaptain, players }: SeriesItem): SeriesPlayer | undefined {
+  return bigCaptain ? players.filter((p) => p.captain).sort((a, b) => b.points - a.points)[0] : undefined;
+}
+
+/** The rows of a week that carry `Cheer / Jeer`: each manager's newest, so the one key shows once (spec/14). None in a week past cheering. */
+export function keyedRows(week: FeedWeek): ReadonlySet<string> {
+  if (!week.cheerable) return new Set();
+  const { series, deadline } = weekRows(week);
+  const newest = new Map<string, string>();
+  for (const { id, manager } of [...series, ...deadline]) if (!newest.has(manager.id)) newest.set(manager.id, id);
+  return new Set(newest.values());
 }
 
 /** A picker's line under its title, which names the team: `Week 3 · 31 pts so far, no transfers`. */

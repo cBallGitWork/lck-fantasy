@@ -24,7 +24,7 @@ export interface FollowedGames {
   games: ShownWeek;
 }
 
-const managersOf = (list: MyFollowing["following"]): Manager[] => list.map(({ entry, team }) => ({ id: entry, team }));
+const managerOf = ({ entry, team, supports }: MyFollowing["following"][number]): Manager => ({ id: entry, team, ...(supports !== null && { supports: supports as TeamCode }) });
 
 /** Where a pick stands in a row: by role, the coach last. */
 const roleOrder = ({ role }: SquadPick) => (role === "coach" ? PLAYER_ROLES.length : PLAYER_ROLES.indexOf(role));
@@ -32,19 +32,20 @@ const roleOrder = ({ role }: SquadPick) => (role === "coach" ? PLAYER_ROLES.leng
 /** The page's data; `weeks` newest first. Only the newest's rows can be cheered (spec/14), and none before a line is approved;
  *  `cheers` is null before the first deadline. */
 export function dataOf(lists: MyFollowing, weeks: readonly FollowedGames[], cheers: WeekCheers | null, zone: string): FollowingData {
-  const scored = weeks.map((week) => feedWeek(week, cheers !== null && cheers.open && cheers.gameweek === week.followed.gameweek, zone));
+  const following = lists.following.map(managerOf);
+  const scored = weeks.map((week) => feedWeek(week, following, cheers !== null && cheers.open && cheers.gameweek === week.followed.gameweek, zone));
   const feed = scored.map(({ week }) => week);
   return {
     // The cheers' own week, as a feed week drops out when nobody you follow has a team in it (#1229).
     week: cheers?.gameweek ?? weeks[0]?.followed.gameweek,
     feed: feed.filter(({ items }) => items.length > 0),
-    requests: managersOf(lists.requests),
-    cheers: (cheers?.received ?? []).map(({ id, kind, text, from }) => ({ id, kind, text, from: { id: from.entry, team: from.team } })),
+    requests: lists.requests.map(managerOf),
+    cheers: (cheers?.received ?? []).map(({ id, kind, text, from }) => ({ id, kind, text, from: managerOf(from) })),
     moreCheers: cheers?.more ?? false,
-    following: managersOf(lists.following),
-    waiting: managersOf(lists.waiting),
-    followers: managersOf(lists.followers),
-    blocked: managersOf(lists.blocked),
+    following,
+    waiting: lists.waiting.map(managerOf),
+    followers: lists.followers.map(managerOf),
+    blocked: lists.blocked.map(managerOf),
     followCap: lists.followCap,
     captainMultiplier: SEASON_DATA.settings.carryMultiplier,
     sent: Object.fromEntries((cheers?.sent ?? []).map(({ entry, kind }) => [entry, kind])),
@@ -61,7 +62,7 @@ function receiversOf(scored: { week: FeedWeek; soFar: ReadonlyMap<string, number
 
 /** A gameweek of the feed: the series over so far, a live one not yet, then the moves at its deadline; and each manager's
  *  points so far, scored as Points scores the week, each pick's series added up before any multiplier (spec/05, The Captain). */
-function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: string): { week: FeedWeek; soFar: Map<string, number> } {
+function feedWeek({ followed, games }: FollowedGames, following: readonly Manager[], cheerable: boolean, zone: string): { week: FeedWeek; soFar: Map<string, number> } {
   const { managers, names, rules, deadline, gameweek } = followed;
   const over = new Map(games.series.filter((one) => one.state !== "live").map((one) => [one.id as string, one]));
   const series = [...over].map(([id, one]) => ({ id, finishedAt: one.endedAt ?? one.startedAt, points: new Map(one.picks.map(({ key, points }) => [key, points])) }));
@@ -78,7 +79,7 @@ function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: 
   const player = ({ pick, points, multiplied }: SeriesPick): SeriesPlayer => ({ ...named(pick), points, ...(multiplied && pick.role !== "coach" && { captain: multiplied }) });
   const itemOf = (item: RuleItem): FeedItem => {
     const week = byId.get(item.managerId)!;
-    const manager = { id: item.managerId, team: week.team };
+    const manager = { ...following.find(({ id }) => id === item.managerId), id: item.managerId, team: week.team };
     if (item.kind === "moves") {
       return {
         kind: "deadline",
@@ -87,7 +88,7 @@ function feedWeek({ followed, games }: FollowedGames, cheerable: boolean, zone: 
         ...(item.buff && week.buffName && { buff: { name: week.buffName, effect: item.buff } }),
         transfers: item.swaps.length,
         ...(week.hits > 0 && { hit: week.hits * rules.hitPoints }),
-        swaps: item.swaps.map((swap) => {
+        swaps: [...item.swaps].sort((a, b) => roleOrder(a.in) - roleOrder(b.in)).map((swap) => {
           const [out, into] = [named(swap.out), named(swap.in)];
           return { out: out.name, in: into.name, teams: { out: out.team, in: into.team }, ids: { out: out.id, in: into.id }, soFar: swap.soFar };
         }),

@@ -147,7 +147,7 @@ describe("sending (spec/14, Cheers and jeers)", () => {
   test("a jeer arrives with its line and the sender's team, for the current gameweek", async () => {
     const { jun, minji, send, cheersOf } = await world();
     await send("Jun", minji, "p01");
-    expect(await cheersOf("Minji")).toMatchObject({ gameweek: 2, open: true, received: [{ kind: "jeer", text: "MANAGEMENT MUST EXPLAIN THE ARMBAND. 0 PTS.", from: { entry: jun, team: "Jun" } }], sent: [] });
+    expect(await cheersOf("Minji")).toMatchObject({ gameweek: 2, open: true, received: [{ kind: "jeer", text: "MANAGEMENT MUST EXPLAIN THE ARMBAND. 0 PTS.", from: { entry: jun, team: "Jun", supports: "T1" } }], sent: [] });
     expect(await cheersOf("Jun")).toMatchObject({ received: [], sent: [{ entry: minji, kind: "jeer" }] });
   });
 

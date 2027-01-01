@@ -14,7 +14,7 @@ import { cheerToSend, type CheerProblem } from "./cheers";
 import { fillNames, linesThatFit } from "./fit";
 import { storedLines } from "./lineStore";
 import { CHEER_KINDS, type CheerKind } from "./lines";
-import { between, me, type FollowManager } from "./page";
+import { between, followManager, me, type FollowManager } from "./page";
 import { lineSettingsOf, receiverOf, type FoundSeason } from "./receiver";
 
 /** Why a cheer was refused: a rule of cheers.ts, nobody signed in, no team here, no such manager here, or no gameweek under way. */
@@ -166,7 +166,7 @@ export const myCheers = query({
       open: (await storedLines(ctx)).some((line) => line.approved),
       received: (await Promise.all(received.map(async ({ _id, kind, text, from }) => {
         const entry = await teamOf(from);
-        return entry === null ? [] : [{ id: _id, kind, text, from: { entry: entry._id, team: entry.teamName } }];
+        return entry === null ? [] : [{ id: _id, kind, text, from: await followManager(ctx, entry) }];
       }))).flat(),
       more,
       sent: (await Promise.all(sent.map(async ({ to, kind }) => {

@@ -191,6 +191,8 @@ const PAIRS = [
   ["buffInk", "buffRemake"],
   ["buffInk", "buffLimitless"],
   ["buffInk", "buffCaptain"],
+  ["cheerInk", "cheer"],
+  ["cheerInk", "jeer"],
   ["plateInk", "screen"],
   ["bandInk", "band"],
 ] as const;

@@ -1,0 +1,10 @@
+/* The thumb of a cheer, turned over for a jeer (approved/following/). */
+.cheer-mark {
+  flex: none;
+  width: var(--m-cheer-mark);
+  height: var(--m-cheer-mark);
+  fill: currentColor;
+}
+.cheer-mark--jeer {
+  transform: rotate(180deg);
+}

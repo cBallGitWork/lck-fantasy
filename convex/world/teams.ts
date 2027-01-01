@@ -18,6 +18,9 @@ export function codesByOeId(competition: string): Map<string, string> {
   return new Map(teamsOf(competition).flatMap(({ code, oeId, pastOeIds = [] }) => [oeId, ...pastOeIds].map((id) => [id, code] as const)));
 }
 
+/** A stored team's code by its Oracle's Elixir id, whichever region it plays in; undefined for a team the data no longer has. */
+export const teamCodeOf = (oeId: string): string | undefined => Object.keys(TEAMS_BY_COMPETITION).map((competition) => codesByOeId(competition).get(oeId)).find((code) => code !== undefined);
+
 /** A competition's teams in data: each code with its Oracle's Elixir id. */
 function teamsOf(competition: string) {
   const known = TEAMS_BY_COMPETITION[competition];

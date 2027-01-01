@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The short sheet (spec/16, One account, two regions; docs/design/approved/regions/, The short sheet): a manager with a
+// The short window (spec/16, One account, two regions; docs/design/approved/sign-up/): a manager with a
 // team in another region names this region's team and picks its favourite, and nothing else.
 import { describe, expect, test } from "vitest";
 import { COUNTRIES } from "../../../shared/countries";
@@ -8,7 +8,7 @@ import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { MADE_UP } from "./index";
 import { PLAYERS, RULES } from "./fixtures";
 import { autoFilled, EMPTY_SQUAD } from "./pick";
-import { secondTeamBlock, SecondTeamSheet, teamOption, type SignUpAnswers } from "./SignUp";
+import { answerBlock, SecondTeamSheet, teamOption, type SignUpAnswers } from "./SignUp";
 import { WORDS, yourRegionTeam } from "./words";
 
 const TEAMS = [teamOption("g2", "G2"), teamOption("fnc", "FNC"), teamOption("bds", "BDS")];
@@ -33,15 +33,15 @@ describe("the short sheet asks only for a team name and a favourite team (spec/1
 
   test("the favourite team has no default, and its teams are alphabetical", () => {
     const markup = sheet();
-    expect(markup).toContain(WORDS.chooseTeam);
-    const values = [...markup.matchAll(/<option value="(\w+)"/g)].map(([, value]) => value);
-    expect(values).toEqual([...TEAMS].sort((a, b) => a.label.localeCompare(b.label)).map((team) => team.value));
+    expect(markup).not.toContain('aria-pressed="true"');
+    const names = [...markup.matchAll(/aria-pressed="false" aria-label="([^"]+)"/g)].map(([, name]) => name);
+    expect(names).toEqual(TEAMS.map((team) => team.label).sort((a, b) => a.localeCompare(b)));
   });
 
   test("Save team is off, saying why, until both are filled", () => {
-    expect(secondTeamBlock({ teamName: " ", favouriteTeam: "g2" })).toBe(WORDS.nameYourTeam);
-    expect(secondTeamBlock({ teamName: "Baron Steal EU", favouriteTeam: null })).toBe(WORDS.pickFavourite);
-    expect(secondTeamBlock({ teamName: "Baron Steal EU", favouriteTeam: "g2" })).toBeUndefined();
+    expect(answerBlock({ teamName: " ", favouriteTeam: "g2" })).toBe(WORDS.nameYourTeam);
+    expect(answerBlock({ teamName: "Baron Steal EU", favouriteTeam: null })).toBe(WORDS.pickFavourite);
+    expect(answerBlock({ teamName: "Baron Steal EU", favouriteTeam: "g2" })).toBeUndefined();
     expect(sheet({ teamName: "Baron Steal EU" })).toMatch(new RegExp(`${WORDS.pickFavourite}.*disabled=""`));
     expect(sheet({ teamName: "Baron Steal EU", favouriteTeam: "g2" })).not.toContain('disabled=""');
   });

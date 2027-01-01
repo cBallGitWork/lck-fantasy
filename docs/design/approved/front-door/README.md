@@ -97,7 +97,7 @@ None: on this one the spec stands, and the build follows it, not the picture.
 - **A row's +**: picks that player; a refused pick says why in yellow on his row, as Transfers (`Max 2 from T1`; Craig, 26 Dec 2026: "update other parts of site so its using shared looks").
 - **Reset**: shown from the first pick, beside Auto-fill; empties the squad.
 - **Auto-fill**: fills the empty slots with a valid squad under budget (spec/09); off once all 9 are picked.
-- **Save team**: with all nine in and the squad over the budget or a team's cap it is off, and why is said in yellow under the money, in the bar on a phone; else it opens the approved sign-up sheet ([settings](../settings/)).
+- **Save team**: with all nine in and the squad over the budget or a team's cap it is off, and why is said in yellow under the money, in the bar on a phone; else it opens the sign-up windows ([sign-up](../sign-up/README.md)).
 - **Help, Privacy, Terms**: the foot's links.
 
 ## Not drawn
@@ -107,7 +107,7 @@ None: on this one the spec stands, and the build follows it, not the picture.
 - All nine picked: Save team filled, Auto-fill off (`1440-full.png` has it in the old look).
 - A refused pick's message; the search in use; Sort's and Team's lists open; the list on Coach.
 - Points and Owned as `–` (spec/09).
-- The sign-up sheet ([settings](../settings/)); a returning guest's kept squad.
+- The sign-up windows ([sign-up](../sign-up/README.md)); a returning guest's kept squad.
 - Widths between 390 and 1440.
 
 ## Placeholders

@@ -24,6 +24,7 @@ export function Modal({
   name,
   wide,
   act,
+  closeInk,
   children,
 }: {
   kind: "sheet" | "full" | "poster";
@@ -33,6 +34,8 @@ export function Modal({
   wide?: boolean;
   /** A key in the phone's pinned top row, before Close; the page shows its own on the desk. */
   act?: ReactNode;
+  /** The ✕'s colour, on a poster whose head is a colour of its own (the sign-up windows' favourite team). */
+  closeInk?: string;
   /** A sheet that must stand out from the page (Transfers' confirm): a heavy `--ink` frame on `fill`. */
   strong?: boolean;
   /** The sheet's 20px title, and the dialog's name. */
@@ -56,7 +59,7 @@ export function Modal({
             </OutlinedKey>
           </div>
         ) : (
-          <button type="button" className="modal__close key-bare" aria-label={CLOSE} onClick={onClose}>
+          <button type="button" className="modal__close key-bare" aria-label={CLOSE} onClick={onClose} style={closeInk ? { color: closeInk } : undefined}>
             ✕
           </button>
         )}

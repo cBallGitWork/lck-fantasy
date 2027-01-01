@@ -1,0 +1,390 @@
+/* The sign-up windows (docs/design/approved/sign-up/), inside the Modal part's poster: the head, the nine and the foot keep
+   their height, and what is asked between them scrolls where the window is short. */
+.pick-team-signed-out__sign-up {
+  /* The head is lower in a short window, and its crest with it. */
+  --m-sign-up-head: clamp(var(--m-sign-up-head-low), calc(100dvh - var(--m-sign-up-head-less)), var(--m-sign-up-head-tall));
+  --m-sign-up-crest: calc(var(--m-sign-up-head) - var(--s-7));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2 * (var(--s-5) + var(--m-rule-heavy)));
+}
+.pick-team-signed-out__sign-up > * {
+  flex: none;
+}
+.pick-team-signed-out__sign-up-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: var(--s-5) var(--s-6);
+  overflow: auto;
+}
+
+/* The head: the favourite team's colour, its crest on a dark block cut on the home page's slant; none chosen, the backdrop. */
+.pick-team-signed-out__sign-up-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: var(--m-sign-up-head);
+  border-bottom: var(--s-1) solid var(--ink);
+  overflow: clip;
+}
+.pick-team-signed-out__sign-up-slat {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--m-sign-up-slat);
+}
+.pick-team-signed-out__sign-up-slat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: calc(-1 * var(--s-8));
+  z-index: -1;
+  background: var(--keyline);
+  border-right: var(--s-1) solid var(--shirt-line);
+  transform: skewX(calc(-1 * var(--slant-seam)));
+}
+.pick-team-signed-out__sign-up-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 var(--s-8) 0 var(--s-6);
+  container-type: inline-size;
+}
+.pick-team-signed-out__sign-up-slat + .pick-team-signed-out__sign-up-words {
+  padding-left: var(--s-8);
+}
+.pick-team-signed-out__sign-up-title,
+.pick-team-signed-out__sign-up-under,
+.pick-team-signed-out__sign-up-step {
+  font-size: var(--size-band);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-snug);
+}
+.pick-team-signed-out__sign-up-big {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-title);
+  line-height: var(--lh-snug);
+}
+/* The team's name, typed at the head's size on a heavy line. */
+.pick-team-signed-out__sign-up-name {
+  width: 100%;
+  height: var(--s-8);
+  margin: var(--s-1) 0 var(--s-2);
+  padding: 0;
+  background: none;
+  border: 0;
+  /* The line is the field's edge, and heavier while it is typed in. */
+  box-shadow: inset 0 calc(-1 * var(--m-rule-heavy)) currentColor;
+  color: inherit;
+  outline: none;
+}
+.pick-team-signed-out__sign-up-name:focus {
+  box-shadow: inset 0 calc(-1 * var(--s-1)) currentColor;
+}
+.pick-team-signed-out__sign-up-name--long {
+  --size-title: var(--size-mark);
+}
+.pick-team-signed-out__sign-up-under {
+  display: flex;
+  justify-content: space-between;
+}
+.pick-team-signed-out__sign-up-step {
+  position: absolute;
+  top: var(--s-5);
+  right: calc(var(--s-6) + var(--m-target-phone));
+}
+
+/* The nine just picked, the bench a step apart. */
+.pick-team-signed-out__sign-up-nine {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) var(--s-3) repeat(2, minmax(0, 1fr));
+  list-style: none;
+}
+.pick-team-signed-out__sign-up-pick {
+  display: grid;
+  min-width: 0;
+}
+.pick-team-signed-out__sign-up-pick:nth-child(8) {
+  grid-column: 9;
+}
+.pick-team-signed-out__sign-up-plate {
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  display: grid;
+  align-content: center;
+  gap: var(--s-1);
+  height: var(--m-sign-up-plate);
+  background: var(--plate);
+  color: var(--ink);
+  font-size: var(--size-label);
+  line-height: var(--lh-tight);
+  text-align: center;
+  white-space: nowrap;
+}
+.pick-team-signed-out__sign-up-plate b {
+  font-weight: var(--w-heavy);
+}
+.pick-team-signed-out__sign-up-player {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  letter-spacing: var(--track-tight);
+  text-overflow: ellipsis;
+}
+
+/* The two sign-in keys, each in its provider's own colour; Log in and Pick a team are as big. */
+.pick-team-signed-out__sign-up-said {
+  margin-bottom: var(--s-4);
+}
+.pick-team-signed-out__sign-up-providers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.pick-team-signed-out__sign-up .pick-team-signed-out__sign-up-provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: var(--m-sign-up-provider);
+  font-size: var(--size-band);
+  font-weight: var(--w-heavy);
+}
+.pick-team-signed-out__sign-up-provider--google {
+  background: var(--google);
+  border-color: transparent;
+  color: var(--google-ink);
+}
+.pick-team-signed-out__sign-up-provider--discord {
+  background: var(--discord);
+  border-color: transparent;
+  color: var(--discord-ink);
+}
+.pick-team-signed-out__sign-up-logo {
+  width: var(--m-sign-up-logo);
+  height: var(--m-sign-up-logo);
+}
+.pick-team-signed-out__sign-up-small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-4);
+  margin-top: var(--s-3);
+  font-size: var(--size-sub);
+}
+
+/* The favourite team, one of ten crests; the chosen one on the frame's white, edged in its team's colour. */
+.pick-team-signed-out__sign-up-teams {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.pick-team-signed-out__sign-up-team {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--s-1);
+  height: var(--m-sign-up-team);
+  padding: 0;
+  background: var(--strip);
+  border: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  cursor: pointer;
+}
+.pick-team-signed-out__sign-up-team:not(.pick-team-signed-out__sign-up-team--on):hover {
+  border-color: var(--rule);
+}
+.pick-team-signed-out__sign-up-team--on {
+  background: var(--frame);
+  color: var(--frame-ink);
+}
+.pick-team-signed-out__sign-up-where {
+  display: grid;
+  grid-template-columns: var(--m-sign-up-country) minmax(0, 1fr);
+  align-items: end;
+  gap: 0 var(--s-6);
+  margin-top: var(--s-5);
+}
+.pick-team-signed-out__sign-up-country {
+  position: relative;
+}
+.pick-team-signed-out__sign-up-country select {
+  height: var(--s-7);
+  margin-top: var(--s-3);
+  padding-right: var(--s-6);
+  appearance: none;
+  background: var(--strip);
+  border: 0;
+  border-bottom: var(--m-rule-bold) solid var(--ink);
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+}
+/* The arrow that says it opens a list, as Stats' filters draw it. */
+.pick-team-signed-out__sign-up-country::after {
+  content: "▼";
+  position: absolute;
+  right: var(--s-4);
+  bottom: calc(var(--s-4) + var(--s-1) / 2);
+  font-size: var(--size-small);
+  pointer-events: none;
+}
+.pick-team-signed-out__sign-up-country option {
+  background: var(--ground-flat);
+}
+.pick-team-signed-out__sign-up-lock {
+  font-size: var(--size-sub);
+}
+.pick-team-signed-out__sign-up-lock span {
+  color: var(--ink);
+  font-weight: var(--w-heavy);
+}
+.pick-team-signed-out__sign-up-teams + .pick-team-signed-out__sign-up-lock,
+section + .pick-team-signed-out__sign-up-lock {
+  margin-top: var(--s-5);
+}
+
+/* The foot. */
+.pick-team-signed-out__sign-up-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-6);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.pick-team-signed-out__sign-up-tick {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.pick-team-signed-out__sign-up-box {
+  flex: none;
+  width: var(--s-5);
+  height: var(--s-5);
+  accent-color: var(--ink);
+}
+.pick-team-signed-out__sign-up-underlined {
+  padding: var(--s-3) 0;
+  text-decoration: underline;
+  text-underline-offset: var(--s-1);
+}
+.pick-team-signed-out__sign-up-why {
+  flex: 1;
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  text-align: right;
+}
+.pick-team-signed-out__sign-up .pick-team-signed-out__sign-up-key {
+  min-height: calc(var(--s-7) + var(--s-2));
+  padding: 0 var(--s-5);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  white-space: nowrap;
+}
+
+/* A narrow window: the ten in two rows, the nine closer, the foot's keys under its tick. */
+@media (max-width: 1000px) {
+  .pick-team-signed-out__sign-up-teams {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .pick-team-signed-out__sign-up-foot {
+    flex-wrap: wrap;
+  }
+  .pick-team-signed-out__sign-up-tick {
+    flex: 0 0 100%;
+  }
+}
+/* The phone: the whole screen; the nine on step 1 alone, five over four. */
+@media (max-width: 600px) {
+  .pick-team-signed-out__sign-up {
+    --m-sign-up-head: var(--m-sign-up-head-phone);
+    --m-sign-up-slat: var(--m-sign-up-slat-phone);
+    --m-sign-up-crest: var(--m-sign-up-crest-phone);
+    --m-sign-up-tile: var(--m-sign-up-tile-phone);
+    --m-sign-up-shirt: var(--m-sign-up-shirt-phone);
+    --m-sign-up-provider: var(--m-sign-up-provider-phone);
+    --m-sign-up-team: var(--m-sign-up-team-phone);
+    --m-sign-up-team-crest: var(--m-sign-up-team-crest-phone);
+    height: 100dvh;
+    max-height: none;
+  }
+  .pick-team-signed-out__sign-up-body {
+    flex: 1 1 0;
+    padding: var(--s-4);
+  }
+  .pick-team-signed-out__sign-up-words,
+  .pick-team-signed-out__sign-up-slat + .pick-team-signed-out__sign-up-words {
+    padding: var(--s-5) var(--s-3) 0 var(--s-4);
+  }
+  .pick-team-signed-out__sign-up-slat + .pick-team-signed-out__sign-up-words {
+    padding-left: var(--s-6);
+  }
+  .pick-team-signed-out__sign-up-big {
+    --size-title: var(--size-head);
+  }
+  .pick-team-signed-out__sign-up-name {
+    height: var(--s-6);
+    margin: 0 0 var(--s-1);
+  }
+  .pick-team-signed-out__sign-up-name--long {
+    --size-title: var(--size-body);
+  }
+  .pick-team-signed-out__sign-up-step {
+    top: var(--s-3);
+    right: calc(var(--s-3) + var(--m-target-phone));
+    font-size: var(--size-sub);
+  }
+  .pick-team-signed-out__sign-up--naming .pick-team-signed-out__sign-up-nine {
+    display: none;
+  }
+  .pick-team-signed-out__sign-up-nine {
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    row-gap: var(--m-rule-heavy);
+  }
+  .pick-team-signed-out__sign-up-pick {
+    grid-column: span 4;
+  }
+  .pick-team-signed-out__sign-up-pick:nth-child(n + 6) {
+    grid-column: span 5;
+  }
+  .pick-team-signed-out__sign-up-pick:nth-child(-n + 5) .pick-team-signed-out__sign-up-place {
+    display: none;
+  }
+  .pick-team-signed-out__sign-up-providers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .pick-team-signed-out__sign-up .pick-team-signed-out__sign-up-provider {
+    font-size: var(--size-lead);
+  }
+  .pick-team-signed-out__sign-up-where {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .pick-team-signed-out__sign-up-foot {
+    padding: var(--s-3) var(--s-4) var(--s-4);
+  }
+  .pick-team-signed-out__sign-up-why {
+    flex: 0 0 100%;
+    text-align: left;
+  }
+  .pick-team-signed-out__sign-up-why:empty {
+    display: none;
+  }
+  .pick-team-signed-out__sign-up-save,
+  .pick-team-signed-out__sign-up-save .pick-team-signed-out__sign-up-key {
+    flex: 1;
+  }
+}

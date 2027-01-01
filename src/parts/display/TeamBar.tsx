@@ -1,5 +1,6 @@
 import lck from "../../../data/lck/teams.json";
 import lec from "../../../data/lec/teams.json";
+import { contrast } from "../../theme/contrast";
 import { color } from "../../theme/tokens";
 import { REGION_KEY } from "../../../shared/region";
 import { cx } from "../util/cx";
@@ -15,6 +16,9 @@ const COLOURS: Record<string, string> = Object.fromEntries(TEAMS.map((team) => [
 
 /** The colour that stands for a team (`colour` in `data/<region>/teams.json`): its shirt's tile, its bar, and an edge or a rule drawn in it (Series' board and game lines). */
 export const teamColour = (team: string) => COLOURS[team] ?? color.ink;
+
+/** The ink that reads best on a team's colour, white or the region's dark: the words of a head filled with it (approved/sign-up/). */
+export const inkOnTeam = (team: string) => (contrast(teamColour(team), color.shirtLine) >= contrast(teamColour(team), color.keyline) ? color.shirtLine : color.keyline);
 
 /**
  * A small bar of a team's own colour before its code, wherever a list names a team; unseen by a screen

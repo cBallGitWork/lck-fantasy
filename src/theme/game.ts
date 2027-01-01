@@ -14,6 +14,11 @@ export const game = {
     disc: "#FFFFFF",
     /** The line round a shirt on its team's colour, over a hair of the keyline (Craig, 31 Dec 2026); the keyline alone where the tile is near white (DK). */
     shirtLine: "#FFFFFF",
+    /** The two sign-in keys, each its provider's own colour with its words (approved/sign-up/). */
+    google: "#FFFFFF",
+    googleInk: "#1B1730",
+    discord: "#5865F2",
+    discordInk: "#FFFFFF",
     /** A team's bar's edge on the dark plate. */
     keylinePale: "rgba(255, 255, 255, 0.62)",
     /** The line between two rows on the band, dark in every league: the phone's More (approved/menu.js). */

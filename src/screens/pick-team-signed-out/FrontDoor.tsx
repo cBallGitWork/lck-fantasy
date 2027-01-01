@@ -321,6 +321,11 @@ export function FrontDoor(props: FrontDoorProps) {
   const busy = joined || (newTeam !== undefined && saving);
   // All nine in and still not a team to save, as over the budget: a warning, under the money or in a phone's bar.
   const blocked = left === 0 && block !== undefined && <Warning className={phone ? undefined : "pick-team-signed-out__blocked"}>{block}</Warning>;
+  /** The nine as the sign-up windows show them, in the lineup's order. */
+  const nine = [...LINEUP_ORDER, ...BENCH_SLOTS].flatMap((slot) => {
+    const p = held[slot];
+    return p ? [{ place: isBench(slot) ? WORDS.bench : ROLE_NAME[slot], team: p.team, name: p.name }] : [];
+  });
   /** Save team, the page's one filled key: beside Reset and Auto-fill, or in a phone's save bar (What binds 12). */
   const saveKey = (
     <MainAction wide={phone} tall={phone} sends={newTeam !== undefined} keyClassName={phone ? undefined : "pick-team-signed-out__save"} disabledReason={busy || block !== undefined ? "" : undefined} onClick={press}>
@@ -445,12 +450,13 @@ export function FrontDoor(props: FrontDoorProps) {
         </SaveBar>
       )}
       {step === "logIn" && <LogInSheet onContinue={signInFor(false)} onClose={() => setStep(0)} />}
-      {step === 1 && <SignUpStepOne onContinue={signInFor(true)} onClose={closeSignUp} />}
+      {step === 1 && <SignUpStepOne onContinue={signInFor(true)} onClose={closeSignUp} team={props.favouriteTeams.find(({ value }) => value === answers.favouriteTeam)?.code} nine={nine} />}
       {step === 2 && (
         <SignUpStepTwo
           answers={answers}
           onChange={answer}
           teams={props.favouriteTeams}
+          nine={nine}
           countries={props.countries}
           nameMax={props.nameMax}
           deadline={props.deadline}
@@ -466,6 +472,7 @@ export function FrontDoor(props: FrontDoorProps) {
           answers={answers}
           onChange={answer}
           teams={props.favouriteTeams}
+          nine={nine}
           nameMax={props.nameMax}
           deadline={props.deadline}
           saving={saving}

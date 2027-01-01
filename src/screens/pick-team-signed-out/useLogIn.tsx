@@ -1,6 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Toast, type SignIn } from "../../parts";
-import "./pick-team-signed-out.css";
 import { continueSignIn, LogInSheet, unfinishedLine, type OnContinue } from "./SignUp";
 
 /** A visitor's `Log in ›` on a page with no squad to save: its sheet, open by itself after an unfinished sign-in, and the line saying why a sign-in can't start. */

@@ -4,10 +4,10 @@ import { GoLink } from "./GoLink";
 import "./ArrowLink.css";
 
 /**
- * A link that names where it goes and ends with `›`; one leaving Flol (`out`, its address) ends with `↗`.
+ * A link that names where it goes and ends with `›`; one leaving Flol (`out`, its address) ends with `↗`. `newTab` keeps the page it is on open (the sign-up windows' Privacy and Terms).
  * At least 24 to hit, even where a grid draws it shorter (Series' VOD).
  */
-export function ArrowLink({ children, ...to }: { children: ReactNode } & ({ go: Go } | { out: string })) {
+export function ArrowLink({ children, ...to }: { children: ReactNode } & ({ go: Go; newTab?: boolean } | { out: string })) {
   if ("out" in to) {
     return (
       <a className="arrow-link hit-target" href={to.out} target="_blank" rel="noreferrer">
@@ -16,7 +16,7 @@ export function ArrowLink({ children, ...to }: { children: ReactNode } & ({ go: 
     );
   }
   return (
-    <GoLink go={to.go} className="arrow-link hit-target">
+    <GoLink go={to.go} newTab={to.newTab} className="arrow-link hit-target">
       {children} ›
     </GoLink>
   );

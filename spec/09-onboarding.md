@@ -64,6 +64,8 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
 - The guest signs in with Google or Discord ("Continue with Google"). Flol stores no passwords
   (Craig, 13 Nov 2026: "Google only so we don't store passwords"; Discord added on his "Your
   call"). The email comes from that account.
+- The windows show the nine just picked, and the favourite team's colour and crest across the top. The
+  pictures are `docs/design/approved/sign-up/` (Craig, 31 Dec 2026).
 - Sign-up then asks three things: team name, favourite team and country.
   The favourite team and country place the manager in their supporter and country leagues
   ([spec/08](08-leagues.md)).

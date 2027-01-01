@@ -29,8 +29,7 @@ rule is FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open
   slot, it goes to whoever takes the seat the Captain left (Craig, 23 Dec 2026). Example: Bdd is
   Captain at flex, Chovy the second at mid; sell Chovy for Canyon, Bdd moves to mid and Canyon,
   now at flex, is the second Captain.
-- Playing Double Captain puts the second C at once on the priciest starter who isn't Captain. The
-  window that asks before it plays names him.
+- Playing Double Captain puts the second C at once on the priciest starter who isn't Captain.
   While it is on, every other starter's card also shows `Make 2nd Captain`, which moves it;
   `Make Captain` still moves the first C. Example: Faker is Captain, Double Captain goes on and
   the second C lands on Chovy (Craig, 19 Nov 2026).

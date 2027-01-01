@@ -3,7 +3,7 @@ import { chovy, validSquad, zeus } from "../../../convex/squads/squads.fixture";
 import { REGION } from "../../../shared/region";
 import { leagueJoinGo, PATHS } from "../../paths";
 import { denyStorage } from "../../testing/storage";
-import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepGuestTeam, keepInviteCode, keepLeagueCode, keysOf, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, readSignUpAnswers, keepSignUpAnswers, withStorage } from "./guestSquad";
+import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepGuestTeam, keepInviteCode, keepLeagueCode, keysOf, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, readLinkedLeague, readSignUpAnswers, keepSignUpAnswers, withStorage } from "./guestSquad";
 
 const THIS_COMPETITION = "lck-2027-split-1";
 const OTHER_COMPETITION = "lck-2027-split-2";
@@ -82,6 +82,14 @@ describe("a league's link kept through sign-up (spec/08, Private leagues)", () =
     expect(onwardGo(storage)).toEqual(leagueJoinGo("GANK-4TQ1"));
     forgetLeagueCode(storage);
     expect(onwardGo(storage)).toEqual({ to: PATHS.pickTeam });
+  });
+
+  test("the league a link names is kept with its code; a later link that names none leaves no old league behind", () => {
+    const storage = browserStorage();
+    keepLeagueCode(storage, "GANK-4TQ1", "k57abc");
+    expect(readLinkedLeague(storage)).toBe("k57abc");
+    keepLeagueCode(storage, "OFF-9R3D");
+    expect(readLinkedLeague(storage)).toBeUndefined();
   });
 });
 

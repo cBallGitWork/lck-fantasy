@@ -89,7 +89,8 @@ people in" (Craig, 11 Nov 2026). One landing page comes first and says what Flol
   places still empty or not (Craig, 23 Dec 2026).
 - After Save team the new manager lands on Pick Team, their saved team, as FPL. Their Captain
   starts as the highest-priced starter, changeable there (Craig, 17 Nov 2026). A tie on price goes
-  to the first in the lineup, top to flex (Craig, 9 Dec 2026).
+  to the first in the lineup, top to flex (Craig, 9 Dec 2026). He is marked while they pick, the
+  dearest starter so far (Craig, 1 Jan 2027).
 - Team names are as in FPL: free text, need not be unique, with a length cap, and offensive names
   can be removed. Example: two managers can both be called Faker's Chair.
 - In team and league names a line break becomes a space and invisible characters are removed, so

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
-import { Empty, Loading, ownOf, Redirect, Toast, useAddressTab, useSignIn, useZone } from "../../parts";
-import { leagueGo, PATHS, TAB_SEARCH } from "../../paths";
+import { Empty, Loading, ownOf, Redirect, Toast, useAddressTab, usePageLocation, useSignIn, useZone } from "../../parts";
+import { JOINING_SEARCH, leagueGo, PATHS, TAB_SEARCH } from "../../paths";
 import { leagueName, myRow, useLeagueRanks, useSplitStanding } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { useNote } from "./arrival";
@@ -17,13 +17,20 @@ import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
 import { OFF_TABLE_PAGE } from "../../../convex/leagues/tables";
-import { groupArg, offTableListOf, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
+import { earlyMembersOf, groupArg, offTableListOf, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import type { OverallGroup, ScoringWeeks, TableTab } from "./types";
 import { useFinding } from "./useFindMe";
 import { useSheet } from "./useSheet";
 import { useTablePages } from "./useTablePages";
 import { WORDS } from "./words";
+
+/** Reads a paged list to its end, a page at a time, so no call asks for more reads than Convex allows (#1169). */
+function useEveryPage({ status, loadMore }: { status: string; loadMore: (items: number) => void }) {
+  useEffect(() => {
+    if (status === "CanLoadMore") loadMore(OFF_TABLE_PAGE);
+  }, [status, loadMore]);
+}
 
 const standingsQuery = api.leagues.tablePage.leagueTablePage;
 
@@ -43,6 +50,7 @@ export function ServerLeagues() {
   const mine = read?.leagues ?? [];
   const leagueId: string | undefined = params.leagueId ?? mine.find((league) => league.kind === "overall")?.id;
   const linkedCode = params.code;
+  const linkedLeague = usePageLocation((at) => at.search[JOINING_SEARCH]);
 
   // The tab is the address's, and a league's address is its own, so each league opens on its own tab.
   const [tab, chooseTab] = useAddressTab(SERVER_TABS.tabs, SERVER_TABS.seasonTab);
@@ -56,7 +64,6 @@ export function ServerLeagues() {
   const splitStanding = useSplitStanding(read?.leagues, seasonTable);
   const { page } = pages;
   const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup), page });
-  if (open) pages.fit(pagesOf(open.size));
   const tiered = open?.league.kind === "overall" && tab === SERVER_TABS.seasonTab;
   const shown = pageOf(open ? rowsOf(open, tiered) : [], open?.size ?? 0, tab);
   const week = open?.week ?? null;
@@ -71,10 +78,12 @@ export function ServerLeagues() {
     making && removingIn === leagueId ? { ...REGION_SEASON, league: leagueId as Id<"leagues">, split: splitOf(tab) } : "skip",
     { initialNumItems: OFF_TABLE_PAGE },
   );
-  const { status: offTableStatus, loadMore: moreOffTable } = offTable;
-  useEffect(() => {
-    if (offTableStatus === "CanLoadMore") moreOffTable(OFF_TABLE_PAGE);
-  }, [offTableStatus, moreOffTable]);
+  useEveryPage(offTable);
+  // A private league with no table yet shows who is in it, every page of them read the same way (Craig, 1 Jan 2027).
+  const early = open?.league.kind === "private" && open.week === null && tab === SERVER_TABS.seasonTab;
+  const members = usePaginatedQuery(api.leagues.page.leagueMembers, early ? { ...REGION_SEASON, league: leagueId! } : "skip", { initialNumItems: OFF_TABLE_PAGE });
+  useEveryPage(members);
+  if (open) pages.fit(pagesOf(early ? members.results.length : open.size));
 
   // A league that was in your list and now reads as none was deleted, even as you view it (`useNote`).
   const [listed, setListed] = useState<ReadonlySet<string>>(() => new Set());
@@ -96,7 +105,7 @@ export function ServerLeagues() {
   // With no team to act for, a bare /leagues or a league's link starts at the front door (spec/09, spec/08).
   // A link's code is kept, so Join a league opens with it once the visitor has a team; opened, it is forgotten.
   if ((read === null || signedOut) && params.leagueId === undefined) {
-    if (linkedCode) withStorage((storage) => keepLeagueCode(storage, linkedCode), undefined);
+    if (linkedCode) withStorage((storage) => keepLeagueCode(storage, linkedCode, typeof linkedLeague === "string" ? linkedLeague : undefined), undefined);
     return <Redirect to="createTeam" />;
   }
   if (linkedCode && read) withStorage(forgetLeagueCode, undefined);
@@ -163,7 +172,8 @@ export function ServerLeagues() {
   const body = () => {
     if (leagueId === undefined || open === undefined || deleted) return <Loading label={WORDS.tableLoading} />;
     if (open === null) return <Empty centre title={WORDS.noSuchLeague} />;
-    const league = viewOf(leagueId, open, tab, week === null ? undefined : withCaptains(shown, captains), starts);
+    if (early && members.status !== "Exhausted") return <Loading label={WORDS.tableLoading} />;
+    const league = viewOf(leagueId, open, tab, week === null ? undefined : withCaptains(shown, captains), zone, early ? earlyMembersOf(members.results) : undefined);
     const table: TableProps = {
       competition: SERVER_TABS,
       tab,

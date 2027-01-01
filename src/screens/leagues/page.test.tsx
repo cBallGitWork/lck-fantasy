@@ -77,8 +77,13 @@ describe("the page", () => {
     expect(out).not.toContain("Find me");
   });
 
-  test("soon.html: a league whose scoring hasn't started says when its first week starts", async () => {
-    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "LCK 2027 · from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
+  test("soon.html: a league with no table yet shows who is in it and when it starts, with no tabs and no manager's own name (Craig, 1 Jan 2027)", async () => {
+    const out = await htmlAt("/leagues?state=soon");
+    expectInOrder(plain(out), ["Office Rift", "LCK 2027", "8 managers", "Week 4 starts Wed 20 Jan 7:45am", "Team", "Supports", "Baron Steal FC", "T1", "Bang Bang Bot", "GEN"]);
+    expect(plain(out)).not.toMatch(/No table yet|from Week 4|Min Seo/);
+    expect(out).not.toContain("leagues__which");
+    expect(out.match(/leagues__mine/g)).toHaveLength(1);
+    expect(out).toContain('href="/manager/');
   });
 
   test("LG-812: a league you're not in opens by its address, its table and nothing to join it with; your list marks none (spec/08-leagues.md:73)", async () => {

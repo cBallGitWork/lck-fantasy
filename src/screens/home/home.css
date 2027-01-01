@@ -1,6 +1,6 @@
 /* Home, drawn to docs/design/approved/home/ (page.html). Every value is a token. The phone is the theme's
    `measure.phone`, a narrow window `measure.narrow` (a media query can't read a token). */
-/* The head, two sides (What binds 1 and 6). Left: the name, Overall, the next deadlines. Right: the deadline. */
+/* The head, two sides (What binds 1 and 6). Left: the name, Overall, the last week. Right: the deadline. */
 .home__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--m-home-due);
@@ -45,6 +45,50 @@
   width: var(--m-home-badge);
   height: var(--m-home-badge);
 }
+/* The last week, on one line under a thin rule: its total large, Average and Highest each a word over its figure. */
+.home__last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  padding-top: var(--s-5);
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-body);
+}
+.home__last-total {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-right: auto;
+}
+.home__last-points {
+  font-family: var(--font-display);
+  font-size: var(--size-total);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+.home__last-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.home__last-sides {
+  display: flex;
+  gap: var(--s-5);
+}
+.home__last-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.home__last-side b {
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
 /* Next deadlines: three thin rows, the week at the left, the date and time at the right. */
 .home__next-head {
   display: flex;
@@ -60,6 +104,9 @@
   font-size: var(--size-lead);
   line-height: var(--lh-tight);
   white-space: nowrap;
+}
+.home__next--block .home__next-row:first-of-type {
+  border-top: 0;
 }
 .home__next-row b {
   font-weight: var(--w-heavy);
@@ -596,11 +643,41 @@
   }
 }
 /* The phone (What binds 15 to 20): one column; the keys leave the head for the foot bar; the lineup is rows; the
-   next deadlines a strip after the bench; then the week, the series, Leagues, Following, All managers. */
+   next deadlines a strip after the bench; then the series, Leagues, Following, All managers. The head's two sides are
+   one column, the last week after the deadline, just above the lineup. */
 @media (max-width: 600px) {
+  .home__head {
+    display: flex;
+    flex-direction: column;
+  }
   .home__team {
-    display: block;
-    padding: 0;
+    display: contents;
+  }
+  .home__last {
+    order: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-3) 0;
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .home__last-total {
+    gap: var(--s-3);
+  }
+  .home__last-points {
+    font-size: var(--size-mark);
+  }
+  .home__last-sides {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .home__last-side {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+  .home__last-side b {
+    font-size: var(--size-head);
   }
   .home__name {
     gap: var(--s-3);
@@ -617,6 +694,7 @@
     margin-top: var(--s-2);
   }
   .home__next--rows,
+  .home__next--block,
   .home__keys {
     display: none;
   }

@@ -26,6 +26,7 @@ export const COLUMN = {
   split: "leagues__c-split",
   total: "leagues__c-total",
   remove: "leagues__c-remove",
+  supports: "leagues__c-supports",
 } as const;
 
 /** Remove a manager: a Remove key on every row but yours, and the row picked for the confirm. */
@@ -117,7 +118,7 @@ export function OffTable({ members, removing }: { members: readonly OffTableMemb
 }
 
 /** A column with its class on its head and its cells. */
-const column = <R = StandingRow,>(key: keyof typeof COLUMN, head: string | undefined, cell: Column<R>["cell"], more: Partial<Column<R>> = {}): Column<R> => ({
+export const column = <R = StandingRow,>(key: keyof typeof COLUMN, head: string | undefined, cell: Column<R>["cell"], more: Partial<Column<R>> = {}): Column<R> => ({
   key,
   head,
   cell,
@@ -158,7 +159,7 @@ function Rank({ rank }: StandingRow) {
 }
 
 /** Team: where the row `opens`, the name is its link to the manager's page. The manager's flag first, so the flags line up (plate.md, A flag), then his team's name alone, never his own (spec/08), then your row's chase tag as a filled chip. A long name wraps before it is cut; a row that cuts it holds it whole on hover (the column's `fullText`). */
-function Name({ opens = false, ...row }: OffTableMember & Partial<Pick<StandingRow, "chase">> & { opens?: boolean }) {
+export function Name({ opens = false, ...row }: OffTableMember & Partial<Pick<StandingRow, "chase">> & { opens?: boolean }) {
   return (
     <span className="leagues__name">
       <Flag country={row.country} className="leagues__flag" />

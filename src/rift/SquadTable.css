@@ -214,6 +214,11 @@
   font-size: var(--size-head);
   font-weight: var(--w-black);
 }
+.squad-table__said > .squad-table__captain {
+  gap: var(--s-2);
+  margin-left: var(--s-1);
+  font-size: var(--size-sub);
+}
 .squad-table__news {
   gap: var(--s-1);
   padding: var(--m-rule-bold) var(--s-1);

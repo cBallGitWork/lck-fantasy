@@ -36,6 +36,9 @@ export const builtTable = (ctx: QueryCtx, league: Id<"leagues">, tab: string) =>
     .withIndex("by_tab", (q) => q.eq("league", league).eq("tab", tab))
     .unique();
 
+/** Whether a kept table has anything to show: a counted gameweek, and a manager in it. */
+export const hasTable = (built: Doc<"leagueTableBuilds"> | null): built is Doc<"leagueTableBuilds"> & { upTo: number } => built !== null && built.upTo !== null && built.size > 0;
+
 /** An entry's row on a kept table, or null where it has none. */
 export const keptRow = (ctx: QueryCtx, built: Doc<"leagueTableBuilds">, entry: Id<"entries">) =>
   ctx.db
@@ -59,18 +62,22 @@ const KIND_ORDER: Doc<"leagues">["kind"][] = ["overall", "country", "team", "pri
 /** A page's order of leagues: Overall, country and team first, then the private ones. */
 export const byKind = (a: Pick<Doc<"leagues">, "kind">, b: Pick<Doc<"leagues">, "kind">) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind);
 
-/** An entry's leagues, Overall, country and team first, then its private ones, each with its member
- *  count as its season table last kept it (convex/leagues/tableStore.ts), so a league of 10,000 isn't read whole. A
- *  private league kept no table of yet counts its members; any other shows no count before it has ranks, so reads 0.
+/** How many managers a league holds, as its season table last kept it (convex/leagues/tableStore.ts), so a league of 10,000
+ *  isn't read whole. A private league kept no table of yet counts its members; any other shows no count before it has
+ *  ranks, so reads 0. */
+export async function leagueSize(ctx: QueryCtx, league: Doc<"leagues">): Promise<number> {
+  const kept = await builtTable(ctx, league._id, SEASON_TAB);
+  return kept?.members ?? (league.kind === "private" ? (await membersOf(ctx, league._id)).length : 0);
+}
+
+/** An entry's leagues, Overall, country and team first, then its private ones, each with its size.
  *  Whose entry it is is the caller's to check. */
 export async function leaguesWithSizes(ctx: QueryCtx, entry: Id<"entries">) {
   const rows = await membershipsOf(ctx, entry);
   const leagues = await Promise.all(
     rows.map(async (row) => {
       const league = await leagueOf(ctx, row);
-      const kept = await builtTable(ctx, league._id, SEASON_TAB);
-      const size = kept?.members ?? (league.kind === "private" ? (await membersOf(ctx, league._id)).length : 0);
-      return { ...league, size };
+      return { ...league, size: await leagueSize(ctx, league) };
     }),
   );
   return leagues.sort(byKind);

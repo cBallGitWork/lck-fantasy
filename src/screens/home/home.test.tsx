@@ -8,13 +8,14 @@ import { FOLLOWING } from "../following/fixtures";
 import { pickerOn } from "../following/useCheerPicker";
 import { FeedRow, WeekBlock } from "./columns";
 import { HOME_BUFF, HOME_BUFF_LIVE, HOME_IDLE, HOME_LIVE } from "./fixtures";
-import { NextDeadlines } from "./head";
+import { LastWeek, NextDeadlines } from "./head";
 import { Home } from "./index";
 import type { HomeData } from "./types";
 
-// The head's left (What binds 1): the name, Overall as one line, the next deadlines.
+// The head's left (What binds 1 and 7): the name, Overall as one line, then the last week.
 const NEXT = ["Next deadlines", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
-const HEAD = ["Baron Steal FC", "Overall", "Emerald I", "48,211", "6,904", ...NEXT];
+const HEAD = ["Baron Steal FC", "Overall", "Emerald I", "48,211", "6,904"];
+const lastWeek = (points: number, average: number, highest: number, ...tags: string[]) => ["Week 3", String(points), ...tags, "Average", String(average), "Highest", String(highest), "Points ›"];
 const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2"];
 // The head's right (What binds 6).
 const deadline = (countdown: string, buff: string[] = []) => ["Week 4 deadline", "Wed 20 Jan 7:45am", countdown, "Pick Team", "Transfers", "Free transfers", "2", ...buff, "DK Siwoo", "Not starting", "Wed 20 Jan›"];
@@ -48,13 +49,14 @@ describe("a series live (home.html)", () => {
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,
+      ...lastWeek(94, 74, 110, "Not final"),
       ...deadline("3d19h35m"),
       ...["Live", "T1 1–0 DK", "Game 2 · Best of 3", "Live ›", "Muted"],
       ...["Streams", "More ▾", "LCK · English", "Twitch", "LCK · English", "YouTube", "LCK · Korean", "YouTube", "Caedrel · English", "Twitch", "LCK · Vietnamese", "YouTube"],
       ...["Your players", "Pts", "T1 Faker", "C", "5", "DK Siwoo", "3", "T1 kkOma", "2"],
-      ...["Week 3", "Points ›", "Average", "74", "94", "Not final", "Highest", "110"],
       ...["All managers", "Week 2", "Star", "T1 Doran", "16 pts", "18% owned", "Flop", "T1 Oner", "14 pts", "22% owned"],
       ...["Week 3", "Most captained", "GEN Chovy", "38%", "Week 4 so far", "Most bought", "GEN Kiin", "36,750", "Most sold", "HLE Zeka", "28,930"],
+      ...NEXT,
       ...["Week 3 series", "Wed", "T1", "2–1", "HLE", "GEN", "2–0", "KT", "Thu", "Sat", "T1", "1–0 Live", "DK", "Sun", "BFX", "10:30am", "DNS"],
       ...LEAGUES,
       ...following(["Not final"]),
@@ -119,15 +121,16 @@ describe("nothing live (1440.png)", () => {
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,
+      ...lastWeek(109, 79, 128, "Final"),
       ...deadline("9h45m"),
       "Week 4 lineup",
       ...["Top", "HLE Zeus", "20/01 v DK", "23/01 v NS", "Jungle", "GEN Canyon", "21/01 v BRO", "23/01 v T1", "Mid", "C", "T1 Faker", "20/01 v KT", "23/01 v GEN", "Bot", "GEN Ruler", "Support", "HLE Delight"],
       ...["Flex · Top", "Not starting 20/01", "DK Siwoo", "20/01 v HLE", "22/01 v KT", "Coach", "T1 kkOma", "20/01 v KT", "23/01 v GEN"],
       ...["Bench", "1 Mid KT Bdd", "2 Jungle KT Cuzz"],
       ...NEXT,
-      ...["Week 3", "Points ›", "Average", "79", "109", "Final", "Highest", "128"],
       ...["All managers", "Week 3", "Star", "GEN Chovy", "22 pts", "41% owned", "Flop", "T1 Keria", "7 pts", "47% owned"],
       ...["Week 4 so far", "Most captained", "T1 Faker", "34%", "Most bought", "GEN Kiin", "41,208", "Most sold", "HLE Zeka", "31,412"],
+      ...NEXT,
       ...["Week 4 series", "Wed", "HLE", "8:00am", "DK", "T1", "10:30am", "KT", "Sun", "KRX", "10:30am", "DNS"],
       ...LEAGUES,
       ...following([]),
@@ -184,7 +187,7 @@ describe("nothing live (1440.png)", () => {
     const markup = html(<Home data={unranked} />);
     expect(markup).toContain('<svg class="tier-crest tier-crest--unranked" style="width:var(--m-tier-crest-home)"');
     expect(markup).not.toContain("overall-line__rank");
-    expectInOrder(page(unranked), ["Baron Steal FC", "Overall", "Unranked", "Next deadlines"]);
+    expectInOrder(page(unranked), ["Baron Steal FC", "Overall", "Unranked", "Week 3"]);
   });
 });
 
@@ -200,7 +203,7 @@ describe("a played buff (spec/12, Home)", () => {
   });
 
   test("in the week it is on: a tag by the week's total, both Captains' ×2 in it", () => {
-    expectInOrder(page(HOME_BUFF_LIVE), ["Week 3", "Points ›", "Average", String(HOME_BUFF_LIVE.week.points), "Double Captain", "Not final", "Highest"]);
+    expectInOrder(page(HOME_BUFF_LIVE), ["Week 3", String(HOME_BUFF_LIVE.week.points), "Double Captain", "Not final", "Average", "Highest", "Points ›"]);
     expect(HOME_BUFF_LIVE.week.points).toBeGreaterThan(HOME_LIVE.week.points);
     expect(page(HOME_BUFF_LIVE)).not.toContain("Buff");
   });
@@ -245,6 +248,7 @@ describe("the head's deadlines (What binds 1 and 6)", () => {
 describe("the week's block (spec/12, Points and Home; Craig, 8 and 9 Dec 2026)", () => {
   test("before anyone has scored, the Average is a dash, not 0", () => {
     expectInOrder(text(<WeekBlock week={{ ...HOME_IDLE.week, average: null }} now={3} />), ["Average", NONE, "Highest"]);
+    expectInOrder(text(<LastWeek week={{ ...HOME_IDLE.week, average: null, highest: null }} now={4} />), ["Average", NONE, "Highest", NONE, "Points ›"]);
   });
 
   test("before Week 1 is final, no star or flop row", () => {
@@ -307,7 +311,7 @@ test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () =
   for (const data of [HOME_IDLE, HOME_LIVE]) {
     const out = hovers(html(<Home data={data} />));
     expect(out[0]).toEqual(["Emerald I", "Overall rank as a LoL tier"]);
-    expect(out).toContainEqual(["C", `Scores ×${CAPTAIN_MULTIPLIER} this week`]);
+    expect(out).toContainEqual(["C", `Scores ×${CAPTAIN_MULTIPLIER} this week, rounded down`]);
   }
 });
 

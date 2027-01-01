@@ -7,18 +7,18 @@ import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { feedName, knownTeams } from "../feeds/livePlayers";
 import { liveLengthSeconds, livePlayerStats, liveTeamStats, type LiveReading } from "../feeds/liveWindow";
-import { scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
+import { lineScores, scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
 import { coachKey, pickKey } from "../squads/squad";
 import { withSettings } from "../world/gameweekSettings";
 import { findSeason, seasonArgs } from "../world/season";
 import { codesByOeId, teamCodesOf } from "../world/teams";
 import { endOf, gameweeksOf } from "./gameweek";
 import { shownInWeek } from "./listedSeries";
-import { scoredLines, type PlayedGame } from "./myPoints";
+import type { PlayedGame } from "./myPoints";
 import { scoringRulesOf, type ScoringRules } from "./weekPoints";
 
 /** A pick's part in a live game: his team, his points so far and the lines that gave them. */
-export type LivePick = Pick<PlayedGame, "points" | "lines" | "player"> & { key: string; team: string };
+export type LivePick = Pick<PlayedGame, "points" | "lines" | "linePoints" | "player"> & { key: string; team: string };
 
 /** A game being read: nothing before its first reading. */
 export interface LiveGame {
@@ -73,12 +73,12 @@ function scoredReading(reading: LiveReading, codes: ReadonlyMap<string, string>,
   const picks = teams.flatMap(({ teamId, code, players }): LivePick[] => {
     const coach = scoreCoachGame(liveTeamStats(reading, teamId), rules.coach);
     return [
-      { key: coachKey(code), team: code, points: total(coach), lines: scoredLines(coach) },
+      { key: coachKey(code), team: code, points: total(coach), ...lineScores(coach) },
       ...players.map((player) => {
         const stats = livePlayerStats(reading, player.participantId);
         const lines = scorePlayerGame(stats, rules.player);
         return {
-          key: pickKey({ id: player.handle ?? feedName(player.name, code), teamId: code, role: player.role }), team: code, points: total(lines), lines: scoredLines(lines),
+          key: pickKey({ id: player.handle ?? feedName(player.name, code), teamId: code, role: player.role }), team: code, points: total(lines), ...lineScores(lines),
           player: { role: player.role, champion: player.champion, kda: [stats.kills, stats.deaths, stats.assists] as [number, number, number], multikill: stats.biggestMultikill },
         };
       }),

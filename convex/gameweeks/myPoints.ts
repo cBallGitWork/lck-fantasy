@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
-import { scoreCoachGame, scorePlayerGame, type CoachLine, type PlayerLine } from "../scoring/game";
+import { lineScores, scoreCoachGame, scorePlayerGame, type CoachLine, type LineWorth, type PlayerLine } from "../scoring/game";
 import { bestGames, coachResultPoints } from "../scoring/series";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { allPicks, coachKey, onRoster, pickKey, type PlayerRole, type Squad } from "../squads/squad";
@@ -31,6 +31,8 @@ export interface PlayedGame {
   counted: boolean;
   /** A solo kill or a steal is in once for each, once the series is final. */
   lines: (PlayerLine | CoachLine)[];
+  /** What each of those lines gave, or took, in all: two solo kills are one line of 2. */
+  linePoints: LineWorth;
   lengthSeconds: number;
   /** The role a player played in it, his champion, his kills, deaths and assists, and his biggest multikill; a coach has none. */
   player?: { role: PlayerRole; champion: string; kda: [number, number, number]; multikill: number };
@@ -70,22 +72,24 @@ function playedPick(key: string, stored: StoredPickSeries, { final, over }: { fi
       key,
       points,
       ...(one.wonSeries !== null && { coachResult: coachResultPoints(one.wonSeries, rules.series) }),
-      games: one.games.map((game, index) => ({ ...base(game, index), lines: scoredLines(scoreCoachGame(game, rules.coach)) })),
+      games: one.games.map((game, index) => ({ ...base(game, index), ...lineScores(scoreCoachGame(game, rules.coach)) })),
     };
   }
   return {
     key,
     points,
-    games: one.games.map((game, index) => ({
-      ...base(game, index),
-      lines: scoredLines(scorePlayerGame(game, rules.player)).flatMap((line) => Array<PlayerLine>(line === "soloKill" ? game.soloKills : line === "steal" ? game.steals : 1).fill(line)),
-      player: { role: game.role, champion: game.champion, kda: [game.kills, game.deaths, game.assists], multikill: game.biggestMultikill },
-    })),
+    games: one.games.map((game, index) => {
+      const { lines, linePoints } = lineScores(scorePlayerGame(game, rules.player));
+      return {
+        ...base(game, index),
+        lines: lines.flatMap((line) => Array<PlayerLine>(line === "soloKill" ? game.soloKills : line === "steal" ? game.steals : 1).fill(line)),
+        linePoints,
+        player: { role: game.role, champion: game.champion, kda: [game.kills, game.deaths, game.assists], multikill: game.biggestMultikill },
+      };
+    }),
   };
 }
 
-/** The lines that gave points, or took them, in the scoring table's order. */
-export const scoredLines = <Line extends string>(lines: Record<Line, number>) => (Object.keys(lines) as Line[]).filter((line) => lines[line] !== 0);
 
 /** A coach's team in a series with no game to name it: a forfeit's, where only the two coaches score. */
 function forfeited(key: string, teams: readonly string[]): string {

@@ -8,6 +8,8 @@ Your gameweek: what each of your players scored. Reached from **Points** in the 
 
 **Changed by Craig, 30 Dec 2026**, "Build it as pictured": one row of players on every page. List view at 1440 is a row a player, as Pick Team's and Transfers', his week with each series' score beside the points it gave (rules 3, 4, 6 and 25). On a phone the rows say each series' score too. A rule or a picture that says otherwise gives way to it.
 
+**Changed by Craig, 1 Jan 2027**, "Yes, open and build", after eight testers signed up and played a week: a game's lines say what each was worth, and the Captain's sum its result (5). `1440-worth.png` and `390-worth.png` show it.
+
 The pictures are of the built page, on one made-up season: Week 2, final, except `live` and `bench-none`, which are Week 3 in play. Week 2's made-up games have no champions, K/D/A or scoring lines; `live` shows a game in full. In the LEC they show the same made-up LCK teams in the LEC's palette. They bind layout, content and order; [plate.md](../../plate.md) how it is drawn.
 
 Calls from before it that still hold:
@@ -25,6 +27,7 @@ Calls from before it that still hold:
 | `1440-list.png`, `1440-list-lec.png`, `390-list.png` | List view, 30 Dec 2026: a week in play, the Captain's week at the side; a phone's rows, all closed |
 | `1440-slots.png`, `390-slots.png` | The slots before it, the LCK; on a phone with the Captain's row open |
 | `1440-slots-lec.png`, `390-slots-lec.png` | The same in the LEC's palette |
+| `1440-worth.png`, `390-worth.png` | A game's lines with what each was worth, 1 Jan 2027 |
 
 Rift view's other states, each `1440-rift-<state>.png` and `390-rift-<state>.png`:
 
@@ -66,8 +69,8 @@ Rules 3, 4, 6, 13 and 14 are List view; 18 to 22 are Rift view; 23 to 30 a week'
 4. **The tapped row** is framed and stays in line. A tap only chooses whose week to read. Before any tap the page shows the Captain's.
 5. **The player's week**, in both views at the right:
    - Head: the shirt on the team's colour; the team's bar, code and name, the crest and role under them; his total at the right, all on a band (Craig, 28 Dec 2026). The games under it stand on the page's own ground, on a phone too.
-   - The line under it: for the Captain the C, `Captain` and the working once, `17 × 1.5`; then Full card ›, for everyone.
-   - Then a series a block. Its head is a strip: day, the opponent's crest, `v HLE ›`, the result (`W 2–1`), its W or L on a square (23) and the score in plain ink, its points at the right. A game is two lines: `G1`, `W` or `L` on a square, the champion, kills, deaths and assists as `6/1/9`, its points; then the lines that scored (`Gold lead · Solo`). A dropped game is in quiet ink, all but its square. Nothing else is boxed.
+   - The line under it: for the Captain the C, `Captain` and the working once, `17 × 1.5 = 25`; then Full card ›, for everyone.
+   - Then a series a block. Its head is a strip: day, the opponent's crest, `v HLE ›`, the result (`W 2–1`), its W or L on a square (23) and the score in plain ink, its points at the right. A game is two lines: `G1`, `W` or `L` on a square, the champion, kills, deaths and assists as `6/1/9`, its points; then the lines that scored, each with its points (`Kills +2 · Gold lead +1 · Solo +1`), the number bold. A dropped game is in quiet ink, all but its square. Nothing else is boxed.
    - The coach has no champion and no K/D/A; each of his series ends with `Series win +3` or `Series loss −1`.
    - What Captains averaged is on the Captain's [full card](../player-card/README.md), under This week, not here (Craig, 26 Dec 2026).
 6. **Bench**, on its strip straight under the seven: the same rows, each with his order by his role (`1 · Mid`); his points in quiet ink because they don't count; with no games `Didn't play` where his week goes and a dash for the figure.

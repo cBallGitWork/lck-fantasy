@@ -2,7 +2,7 @@
 import type { MouseEvent } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { budgetProblems } from "../../../convex/squads/budget";
-import { squadProblems, type Squad } from "../../../convex/squads/squad";
+import { pickKey, squadProblems, type Squad } from "../../../convex/squads/squad";
 import { COUNTRIES } from "../../../shared/countries";
 import { PATHS } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
@@ -12,7 +12,7 @@ import { NAME_MAX, PART_SQUAD, PLAYERS, RULES, WEEK } from "./fixtures";
 import { MADE_UP } from "./index";
 import { FrontDoor, YourTeam, type FrontDoorProps } from "./FrontDoor";
 import { PlayerList } from "./PlayerList";
-import { add, autoFilled, bankOf, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, removeAt, saveBlock, type GuestPlayer } from "./pick";
+import { add, autoFilled, bankOf, captainOf, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, pickOf, removeAt, saveBlock, type GuestPlayer } from "./pick";
 import { EmptyRow, HeldRow, SQUAD_SLOTS } from "../../rift";
 import { formatWon, NO_SIGN_IN, OutlinedKey } from "../../parts";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
@@ -410,6 +410,21 @@ describe("the Save team bar (spec/09, Signing up)", () => {
     expect(mostFromATeam(EMPTY_SQUAD)).toEqual({ team: null, most: 0 });
     expect(mostFromATeam(PART_SQUAD)).toEqual({ team: "T1", most: 2 });
     expect(text(<FrontDoor {...props} initialSquad={PART_SQUAD} />)).toContain("Team cap T1 2 / 2");
+  });
+});
+
+describe("what the playtest asked for (Craig, 1 Jan 2027)", () => {
+  test("a league's link names the league and how many are in it under the head; no link, no strip", () => {
+    expectInOrder(text(<FrontDoor {...props} joining={{ name: "Office Rift", size: 8 }} />), ["Pick your squad", "Joining", "Office Rift", "8 managers", "Picked"]);
+    expect(text(<FrontDoor {...props} joining={{ name: "Office Rift", size: 1 }} />)).toMatch(/1 manager(?!s)/);
+    expect(text(<FrontDoor {...props} joining={null} />)).not.toContain("Joining");
+  });
+
+  test("the dearest starter picked so far is the Captain; with no starter there is none", () => {
+    expect(captainOf(PART_SQUAD, PLAYERS)).toBe(pickKey(pickOf(player("Faker"))));
+    expect(captainOf(EMPTY_SQUAD, PLAYERS)).toBeUndefined();
+    expectInOrder(text(<FrontDoor {...props} initialSquad={PART_SQUAD} />), ["Faker", "Captain", "Ruler"]);
+    expect(text(<FrontDoor {...props} />)).not.toContain("Captain");
   });
 });
 

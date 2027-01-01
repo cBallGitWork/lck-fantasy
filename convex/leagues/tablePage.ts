@@ -5,11 +5,11 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
-import { gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
 import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { groupOfEntry } from "./overallGroups";
-import { builtTable, keptRow, membership } from "./rows";
+import { builtTable, hasTable, keptRow, membership } from "./rows";
 import { lastFinalOf, leagueOf, shownRow, weekShown, type RowsShown, type Standings, type StandingsRow } from "./standings";
 import { rangeOf, tabKey, tableGroup, type TableGroup } from "./tabs";
 import { chaseTag, groupedSplits, pageRanks } from "./tables";
@@ -22,6 +22,8 @@ export interface TablePage extends Standings {
   /** The page asked for, its rows in rank order as one run; none where no page is asked. A list of runs, as a tab open
    *  since page 1 had a gap in it still reads it so. */
   runs: StandingsRow[][];
+  /** While a private league has no table: its first gameweek's deadline, till it passes. */
+  startsAt?: number;
   /** On Overall's season table, the reader's two gaps to the tier lines once they hold a tier (spec/08, Points). */
   tierGaps?: TierGaps;
 }
@@ -53,9 +55,13 @@ export const leagueTablePage = query({
     const noTable: TablePage = { league: await leagueOf(ctx, found.competition.name, league, reader, isMember, group), week: null, rows: [], size: 0, runs: [] };
 
     const built = await builtTable(ctx, league._id, tabKey(split, group));
-    if (built === null || built.upTo === null || built.size === 0) return noTable;
     const gameweeks = await gameweeksOf(ctx, season);
-    const week = weekShown(gameweeks, built.upTo, rangeOf(gameweeks, split).last, await now(ctx));
+    const at = await now(ctx);
+    if (!hasTable(built)) {
+      const startsAt = league.kind === "private" ? gameweekIn(gameweeks, season, league.startGameweek).deadline : null;
+      return startsAt === null || deadlinePassed(startsAt, at) ? noTable : { ...noTable, startsAt };
+    }
+    const week = weekShown(gameweeks, built.upTo, rangeOf(gameweeks, split).last, at);
     const shown: RowsShown = { week, upTo: built.upTo, lastFinal: lastFinalOf(gameweeks), reader, chases: league.kind !== "overall" };
     const read = readRows(ctx, built, shown);
     const mine = reader === null ? null : await read.ofEntry(reader);

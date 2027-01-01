@@ -15,7 +15,7 @@ import { momentIn, type SlotSeries } from "../parts";
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
 
 /** A game as it stands: `won` is null once it is over with no winner known yet, and unset while it is played. */
-export interface ShownGame extends Pick<PlayedGame, "game" | "points" | "counted" | "lines" | "player" | "lengthSeconds"> {
+export interface ShownGame extends Pick<PlayedGame, "game" | "points" | "counted" | "lines" | "linePoints" | "player" | "lengthSeconds"> {
   won?: boolean | null;
   /** It is being played, and `lengthSeconds` is its clock. */
   live?: true;
@@ -239,8 +239,8 @@ function withReadings(picks: readonly ShownPick[], games: readonly ReadGame[], w
   const read = new Map<string, { team: string; game: ShownGame }[]>();
   for (const { number, reading } of games) {
     const playing = !reading.finished && underWay;
-    for (const { key, team, points, lines, player } of reading.picks) {
-      addTo(read, key, { team, game: { game: number, points, lines, player, lengthSeconds: reading.lengthSeconds, counted: false, ...(playing ? { live: true as const } : { won: wonBy(team) ?? null }) } });
+    for (const { key, team, points, lines, linePoints, player } of reading.picks) {
+      addTo(read, key, { team, game: { game: number, points, lines, linePoints, player, lengthSeconds: reading.lengthSeconds, counted: false, ...(playing ? { live: true as const } : { won: wonBy(team) ?? null }) } });
     }
   }
   const held = new Map(picks.map((pick) => [pick.key, pick]));

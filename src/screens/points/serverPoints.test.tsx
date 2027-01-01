@@ -67,9 +67,9 @@ describe("the week, scored", () => {
       expect.objectContaining({ id: "s1", day: "Wed 13 Jan", opponent: "HLE", score: [2, 1], state: "final", points: 9 }),
     ]);
     const [one] = starter(data(), "mid").series;
-    expect(one).toMatchObject({ games: [{ game: 1, champion: "Azir", kda: [6, 1, 9], lines: [LINE.gold, LINE.penta], counted: true }, { won: false, counted: false }, { game: 3 }] });
+    expect(one).toMatchObject({ games: [{ game: 1, champion: "Azir", kda: [6, 1, 9], lines: [{ word: "Kills", points: 2 }, { word: LINE.gold, points: 1 }, { word: LINE.penta, points: 2 }], counted: true }, { won: false, counted: false }, { game: 3 }] });
     expect(starter(data(), "top").series).toMatchObject([{ opponent: "T1", score: [1, 2] }]);
-    expect(starter(data(), "coach").series).toMatchObject([{ coachResult: 3, games: [{ champion: undefined, lines: [LINE.firstTower, LINE.baron] }] }]);
+    expect(starter(data(), "coach").series).toMatchObject([{ coachResult: 3, games: [{ champion: undefined, lines: [{ word: LINE.firstTower, points: 1 }, { word: LINE.baron, points: 1 }] }] }]);
   });
 
   test("spec/01: a bench player comes on for a starter with no game only once the week is final", () => {
@@ -102,7 +102,7 @@ describe("the week, scored", () => {
 
 describe("live (spec/11, Live)", () => {
   const LISTED: WeekSeries = { id: "m1", teams: ["GEN", "DK"], startsAt: WEDNESDAY + 2 * 86_400_000, wins: [1, 0], bestOf: 3, over: false, games: [{ id: "x1", number: 1 }, { id: "x2", number: 2 }] };
-  const canyon = (points: number) => ({ key: "player:Canyon", team: "GEN", points, lines: ["goldLeadAt" as const], player: { role: "jungle" as const, champion: "Vi", kda: [1, 0, 2] as [number, number, number], multikill: 0 } });
+  const canyon = (points: number) => ({ key: "player:Canyon", team: "GEN", points, lines: ["goldLeadAt" as const], linePoints: { goldLeadAt: 1 }, player: { role: "jungle" as const, champion: "Vi", kda: [1, 0, 2] as [number, number, number], multikill: 0 } });
   const read = (id: string, points: number, lengthSeconds: number, finished: boolean): LiveGame => ({
     id, state: finished ? "finished" : "polling", reading: { startedAt: LISTED.startsAt, lengthSeconds, finished, teams: ["DK", "GEN"], picks: [canyon(points)] },
   });

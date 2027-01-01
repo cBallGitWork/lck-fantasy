@@ -217,7 +217,7 @@ test("an address goes to its page's one in its region: `/points` to `/lck/points
 
 test("a copied league link and a kept squad are their region's", async () => {
   const lec = await siteAt("/lec/leagues", "lck,lec");
-  expect(lec.joinLink("GANK-4TQ1")).toBe("https://flol.gg/lec/leagues/join/GANK-4TQ1");
+  expect(lec.joinLink({ code: "GANK-4TQ1", id: "k57abc" })).toBe("https://flol.gg/lec/leagues/join/GANK-4TQ1?league=k57abc");
   vi.resetModules();
   const lck = await siteAt("/lck/leagues", "lck,lec");
   expect(lck.GUEST_SQUAD_KEY).not.toBe(lec.GUEST_SQUAD_KEY);

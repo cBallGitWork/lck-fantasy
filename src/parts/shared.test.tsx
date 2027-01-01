@@ -16,7 +16,7 @@ test("a hover is one line tied to its word, which a tap focuses; a key takes the
   const word = html(<Hint line={HINTS.killer}>Killer</Hint>);
   expect(word).toMatch(/^<span class="hint" tabindex="0" aria-describedby="([^"]+)">Killer<span class="hint__line" role="tooltip" id="\1">Top scorer you don&#x27;t own<\/span><\/span>$/);
   expect(html(<Hint line="One line" onKey><button type="button">Remake</button></Hint>)).toMatch(/^<span class="hint"><button/);
-  expect(captainHint(1.5)).toBe("Scores ×1.5 this week");
+  expect(captainHint(1.5)).toBe("Scores ×1.5 this week, rounded down");
 });
 
 test("columns hold the main then the side, with the page's own class", () => {

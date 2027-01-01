@@ -165,8 +165,11 @@ export const CARD_EMPTY_TAB = { "This week": "No series yet", Fixtures: "No fixt
 /** The general leagues' names (spec/08): the one every manager is in, and a favourite team's (`T1 supporters`). */
 export const LEAGUE_NAME = { overall: "Overall", supporters: (team: string) => `${team} supporters` } as const;
 
-/** The scoring lines' names (spec/05) that Series and Stats both show. */
+/** The scoring lines' names (spec/05) that more than one page shows. */
 export const SCORING_LINE = {
+  kills: "Kills",
+  assists: "Assists",
+  deaths: "Deaths",
   firstBlood: "First blood",
   soloKills: "Solo kills",
   steals: "Steals",
@@ -180,9 +183,9 @@ export const SCORING_LINE = {
 
 /** Each scoring line in the Season's lines, by its key in the server's counts (spec/05), in the picture's order. */
 export const PLAYER_LINES: Record<string, string> = {
-  kills: "Kills",
-  assists: "Assists",
-  deaths: "Deaths",
+  kills: SCORING_LINE.kills,
+  assists: SCORING_LINE.assists,
+  deaths: SCORING_LINE.deaths,
   gd15: SCORING_LINE.goldLead,
   soloKills: SCORING_LINE.soloKills,
   firstBlood: SCORING_LINE.firstBlood,
@@ -246,8 +249,8 @@ export const HINTS = {
   difficulty: "Difficulty: 1 easy, 5 hard",
 } as const;
 
-/** C's hover, the multiplier from the competition's data: `Scores ×1.5 this week`. */
-export const captainHint = (multiplier: number) => `Scores ×${multiplier} this week`;
+/** C's hover, the multiplier from the competition's data: `Scores ×1.5 this week, rounded down`; a whole one has nothing to round. */
+export const captainHint = (multiplier: number) => `Scores ×${multiplier} this week${Number.isInteger(multiplier) ? "" : ", rounded down"}`;
 
 /** A Captain's points before his multiplier, and it: `17 × 1.5`. */
 export const captainSum = (own: number, times: number) => `${pointsOf(own)} × ${times}`;

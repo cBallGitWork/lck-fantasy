@@ -7,7 +7,7 @@ import { htmlAt } from "../testing/render";
 const bandsOf = (page: string) => [...page.matchAll(/<h2[^>]*class="[^"]*\bband\b[^"]*"[^>]*>(.*?)<\/h2>/g)].map((m) => (m[1] ?? "").replace(/<small.*|<span class="panel__(?:sub|go).*/, "").replace(/<[^>]+>/g, "").trim());
 
 test.each([
-  ["/?state=idle", ["Week 4 lineup", "Week 3", "All managers", "Week 4 series", "Leagues", "Following"]],
+  ["/?state=idle", ["Week 4 lineup", "All managers", "Next deadlines", "Week 4 series", "Leagues", "Following"]],
   ["/following", ["Requests", "Cheers and jeers", "Week 3", "Week 2"]],
   ["/manager/minji", ["Week 3 lineup", "Cheers and jeers", "Leagues"]],
   ["/live", ["Rest of your week"]],

@@ -1,0 +1,51 @@
+/* Who is in a private league before it has a table (docs/design/approved/leagues/, 1440-soon.png). Every value is a token.
+   Loaded after Standings.css, whose rows these are. */
+
+/* How many managers, and when the league starts. */
+.leagues__starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s-3);
+  min-height: var(--m-leagues-head-row);
+  margin: var(--s-3) 0 0;
+  padding: 0 var(--s-3);
+  background: var(--strip);
+  font-size: var(--size-sub);
+}
+.leagues__starts b {
+  font-weight: var(--w-bold);
+}
+.leagues__table.leagues__table.leagues__table--members tr {
+  padding: 0 var(--s-3);
+}
+.leagues__table.leagues__table.leagues__table--members thead tr {
+  height: calc(var(--m-leagues-head-row) + var(--m-rule-heavy));
+  border-top: 0;
+}
+.leagues__table.leagues__table .leagues__c-supports {
+  flex: 0 0 var(--m-leagues-supports);
+}
+.leagues__supports {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+}
+@media (max-width: 600px) {
+  .leagues__table.leagues__table.leagues__table--members tr {
+    gap: var(--s-2);
+    padding: 0 var(--s-2);
+  }
+  .leagues__table.leagues__table.leagues__table--members tbody tr {
+    min-height: var(--s-7);
+  }
+  .leagues__table.leagues__table .leagues__c-supports {
+    flex-basis: var(--m-leagues-supports-phone);
+  }
+  .leagues__table--members :is(.leagues__team, .leagues__supports) {
+    font-size: var(--size-body);
+  }
+}

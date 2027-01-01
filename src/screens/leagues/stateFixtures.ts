@@ -2,10 +2,10 @@
 // sample manager's leagues at the cap, with no private league, with one whose scoring hasn't started,
 // before the next deadline, and before gameweek 1 is final. Each is fixtures.ts's leagues, changed.
 
-import { POINTS_WEEK, WEEK1_SERIES } from "../../fixtures/week3";
-import { COMPETITION, LEAGUE_LIST, LEAGUES, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_TABLE, SCORING_WEEKS } from "./fixtures";
+import { POINTS_WEEK, WEEK1_SERIES, WEEK4_DEADLINE } from "../../fixtures/week3";
+import { COMPETITION, EARLY_SELF, LEAGUE_LIST, LEAGUES, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_TABLE } from "./fixtures";
 import { withLeague, type MyLeagues } from "./forms";
-import { tableKey, type LeagueView, type PrivateEntry, type ScoringWeek } from "./types";
+import { tableKey, type LeagueMember, type LeagueView, type PrivateEntry, type ScoringWeek } from "./types";
 
 /** The names of the cap picture's private leagues past the sample manager's two (cap.html). */
 const MORE_LEAGUES = [
@@ -56,15 +56,29 @@ export const NO_PRIVATE: MyLeagues = {
 };
 
 /** The week a league made this week counts from next week starts. */
-const NEXT_WEEK: ScoringWeek = SCORING_WEEKS[1] ?? SCORING_WEEKS[0];
+const NEXT_WEEK: ScoringWeek = { week: POINTS_WEEK.week + 1, starts: WEEK4_DEADLINE.local };
+
+/** Who is in Office Rift before week 4 (1440-early.png), yours first. */
+const EARLY_MEMBERS: readonly LeagueMember[] = [
+  EARLY_SELF,
+  ...[
+    { team: "Bang Bang Bot", country: "South Korea", supports: "GEN" },
+    { team: "Blue Buff FC", country: "United Kingdom", supports: "KT" },
+    { team: "Dean Machine FC", country: "United Kingdom", supports: "GEN" },
+    { team: "Faker and Friends", country: "United Kingdom", supports: "T1" },
+    { team: "Gaz's Café Rôdeurs", country: "United Kingdom", supports: "HLE" },
+    { team: "Nexus Turret Club", country: "Japan", supports: "DK" },
+    { team: "Patch Notes", country: "Ireland", supports: "T1" },
+  ].map((one) => ({ ...one, managerId: one.team, mine: false })),
+];
 
 /** A league whose scoring hasn't started, made this week to count from next (soon.html). */
 export const SOON_ID = NEW_LEAGUE.code.toLowerCase();
 export const SOON: MyLeagues = {
-  list: [...LEAGUE_LIST, { id: SOON_ID, name: NEW_LEAGUE.name, kind: "private", mark: { kind: "group" }, rank: null, move: null, size: 1 }],
+  list: [...LEAGUE_LIST, { id: SOON_ID, name: NEW_LEAGUE.name, kind: "private", mark: { kind: "group" }, rank: null, move: null, size: EARLY_MEMBERS.length }],
   views: {
     ...LEAGUES,
-    [SOON_ID]: { kind: "private", id: SOON_ID, name: NEW_LEAGUE.name, code: NEW_LEAGUE.code, scoringFrom: NEXT_WEEK.week, role: "maker", ...NEW_TABLE, tables: {}, startsOn: NEXT_WEEK },
+    [SOON_ID]: { kind: "private", id: SOON_ID, name: NEW_LEAGUE.name, code: NEW_LEAGUE.code, scoringFrom: NEXT_WEEK.week, role: "maker", ...NEW_TABLE, tables: {}, startsOn: NEXT_WEEK, members: EARLY_MEMBERS },
   },
 };
 

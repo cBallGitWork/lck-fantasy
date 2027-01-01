@@ -54,6 +54,8 @@ export const WORDS = {
   rank: "Rank",
   /** The table's name column: a team's name alone, never its manager's own (spec/08). */
   team: "Team",
+  /** Who is in a league before it has a table: the team each supports. */
+  supports: "Supports",
   /** Overall's season table: each manager's tier (spec/08). */
   tier: "Tier",
   captain: "Captain",
@@ -100,7 +102,7 @@ export const leagueWritesTill = (when: string) => `Too many league changes. Try 
 export const seasonLine = ({ season, seasonTab }: Pick<CompetitionTabs, "season" | "seasonTab">, tab: TableTab, from?: number) =>
   [season, ...(tab === seasonTab ? [] : [tab]), ...(from === undefined ? [] : [`from ${weekOfSeason(from).replace(`${tab} `, "")}`])].join(DOT);
 
-/** `Week 15 starts 11 Aug`: when a table with none yet starts. */
+/** `Week 4 starts Wed 20 Jan 7:45am`: when a league with no table yet starts. */
 export const weekStartsOn = (week: number, starts: string) => `${weekOfSeason(week)} starts ${starts}`;
 
 /** `12 managers · scoring from Week 1`: the Delete sheet's line. */

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { benchPlays, cx, DOT, emptySaid, firstClick, formatWon, GoLink, HEADS, Hint, HINTS, NewsStrip, Opponents, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, SwapMark, Warning, Yours, type OpponentSeries, type PlayerNews, type SlotState } from "../parts";
+import { benchPlays, CaptainState, cx, DOT, emptySaid, firstClick, formatWon, GoLink, HEADS, Hint, HINTS, NewsStrip, Opponents, OutlinedKey, PlayerName, pointsOrNone, QuietKey, QuietMark, SectionHead, ShirtTile, SwapMark, Warning, Yours, type OpponentSeries, type PlayerNews, type SlotState } from "../parts";
 import type { Go } from "../paths";
 import { RoleIcon } from "./RoleIcon";
 import { isBench, type PersonRole, type SquadSlot } from "./roles";
@@ -142,6 +142,7 @@ export function HeldRow({
   benchOrder,
   player,
   points,
+  captain = false,
   news,
   series,
   rated,
@@ -159,6 +160,8 @@ export function HeldRow({
   player: { id?: string; team: string; name: string; role: PersonRole; priceWon: number };
   /** His season points; none before his first game. */
   points: number | null | undefined;
+  /** Save team would make him Captain (the front door): the C and the word after his name. */
+  captain?: boolean;
   series: readonly OpponentSeries[];
   /** Beside his name, or under it where the column is narrow. */
   news?: PlayerNews;
@@ -179,7 +182,7 @@ export function HeldRow({
 }) {
   const cells = (
     <>
-      <Who slot={slot} benchOrder={benchOrder} player={player} aside={news && <NewsStrip news={news} className="squad-table__news" />} chip={chip} />
+      <Who slot={slot} benchOrder={benchOrder} player={player} aside={<>{captain && <CaptainState className="squad-table__captain" />}{news && <NewsStrip news={news} className="squad-table__news" />}</>} chip={chip} />
       {rated ?? <Opponents series={series} className="squad-table__week" />}
       <b className="num">{formatWon(player.priceWon)}</b>
       <b className="num">

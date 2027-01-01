@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { against, Crest, cx, DOT, gameNo, GoLink, LiveMark, NONE, pointsOf, ResultSquare, SeriesOutcome, signed, Time, usePhone } from "../../parts";
 import { seriesGo } from "../../paths";
 import "./PointsSeries.css";
@@ -49,7 +49,7 @@ const SeriesHead = ({ s }: { s: PointsSeries }) => (
   </GoLink>
 );
 
-/** A game: `G1`, `W` or `L` on its square, the champion, `8/1/7` (a coach has neither), the lines that scored, its points. A dropped game is in quiet ink, all but its square. */
+/** A game: `G1`, `W` or `L` on its square, the champion, `8/1/7` (a coach has neither), what each scoring line was worth (`Kills +2 · Deaths −1`), its points. A dropped game is in quiet ink, all but its square. */
 function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: boolean }) {
   return (
     <div className={cx("points__game", coach && "points__game--coach", !(counts && g.counted) && "points__game--dropped")}>
@@ -73,7 +73,14 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
       )}
       <span className="points__game-lines">
         {coach && g.clock && <span className="points__game-clock num">{g.clock} </span>}
-        {g.lines.join(DOT)}
+        {g.lines.map(({ word, points }, i) => (
+          <Fragment key={word}>
+            {i > 0 && DOT}
+            <span className="points__game-line">
+              {word} <b className="num">{signed(points)}</b>
+            </span>
+          </Fragment>
+        ))}
       </span>
       <b className="points__game-points num">{pointsOf(g.points)}</b>
     </div>

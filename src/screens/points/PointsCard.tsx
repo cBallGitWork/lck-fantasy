@@ -28,11 +28,11 @@ function CardWho({ player }: { player: ShownPlayer }) {
   );
 }
 
-/** The Captain's working, by his state: `22 × 1.5`. */
-const Working = ({ captain }: { captain: ShownPlayer["captain"] }) =>
-  captain && (
+/** The Captain's working, by his state: `17 × 1.5 = 25`. */
+const Working = ({ player: { captain, points } }: { player: ShownPlayer }) =>
+  captain && points !== undefined && (
     <span className="points__sum-working num">
-      <b>{pointsOf(captain.before)}</b> {captainTimes(captain.by)}
+      <b>{pointsOf(captain.before)}</b> {captainTimes(captain.by, points)}
     </span>
   );
 
@@ -56,7 +56,7 @@ const CardFoot = ({ go }: { go: Go }) => (
 const CaptainLine = ({ player }: { player: ShownPlayer }) => (
   <>
     <CaptainState />
-    <Working captain={player.captain} />
+    <Working player={player} />
   </>
 );
 

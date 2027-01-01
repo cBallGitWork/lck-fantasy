@@ -111,13 +111,19 @@ interface LeagueBase {
   openTab: TableTab;
   /** Tables by tab, and on Overall's grouped tab by `tab/group` (`tableKey`). */
   tables: Partial<Record<string, Standings>>;
-  /** While it has no table yet: the week it starts and that week's first day (a league whose scoring hasn't started; everyone Unranked). */
+  /** While it has no table yet: the week it starts and its deadline, or its first day where that is all there is (a league whose scoring hasn't started; everyone Unranked). */
   startsOn?: ScoringWeek;
+}
+
+/** Who is in a private league before it has a table (spec/08): his team, his country and the team he supports. */
+export interface LeagueMember extends OffTableMember {
+  supports: string;
+  mine: boolean;
 }
 
 export type LeagueView =
   /** A `visitor` reads the table by its address, as anyone may, with no code and nothing to do (spec/08). */
-  | (LeagueBase & { kind: "private"; code: string; scoringFrom: number; role: "maker" | "member" | "visitor" })
+  | (LeagueBase & { kind: "private"; code: string; scoringFrom: number; role: "maker" | "member" | "visitor"; /** Set while it has no table yet: everyone in it, yours first. */ members?: readonly LeagueMember[] })
   | (LeagueBase & { kind: "overall"; openGroup: OverallGroup })
   | (LeagueBase & { kind: "general" });
 

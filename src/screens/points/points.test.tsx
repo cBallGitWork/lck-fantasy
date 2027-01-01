@@ -47,7 +47,7 @@ test("the page holds its one-row head, the nine a row each with the live game on
     "StarsPtsOwnedT1 Faker2546%GEN Canyon1429%HLE Zeus1431%",
     "FlopPtsOwnedDK Siwoo812%",
     "KillersPtsOwnedGEN Chovy2241%T1 Peyz1633%T1 Keria747%",
-    "T1 Faker Mid25CCaptain17 × 1.5Full card ›",
+    "T1 Faker Mid25CCaptain17 × 1.5 = 25Full card ›",
     "LeaguesAll leagues ›",
     "Overall Emerald I 48,211th 6,904",
     "≈6 pts to Diamond IV≈5 pts clear of Emerald II",
@@ -232,14 +232,14 @@ test("the Captain's week at the side: his shirt's tile, team, name, crest and ro
   expect(out.match(/class="points__series"/g)).toHaveLength(2);
   expectInOrder(plain(out), [
     "T1 Faker Mid25",
-    "CCaptain17 × 1.5Full card ›",
+    "CCaptain17 × 1.5 = 25Full card ›",
     "Wed 13 Janv HLE › W 2–112",
-    "G1WAzir 6/1/9Gold lead · Solo5",
-    "G2LTaliyah 2/4/5Gold lead · First blood2",
-    "G3WGalio 4/0/14Gold lead · First blood · Solo · Deathless7",
+    "G1WAzir 6/1/9Kills +2 · Assists +1 · Gold lead +1 · Solo +15",
+    "G2LTaliyah 2/4/5Assists +1 · Deaths −1 · Gold lead +1 · First blood +12",
+    "G3WGalio 4/0/14Kills +1 · Assists +2 · Gold lead +1 · Solo +1 · First blood +1 · Deathless +17",
     "Sat 16 Janv DK ›Live 1–05",
-    "G1WOrianna 5/2/8Gold lead · First blood4",
-    "G2LiveSylas 14:201/0/2Solo1",
+    "G1WOrianna 5/2/8Kills +1 · Assists +1 · Gold lead +1 · First blood +14",
+    "G2LiveSylas 14:201/0/2Solo +11",
     "Leagues",
   ]);
 });

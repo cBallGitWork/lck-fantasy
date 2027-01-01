@@ -34,7 +34,7 @@ describe("a gameweek's played series (#515)", () => {
     const { t } = await world();
     const coach = pickOf(await played(t), "coach:BRO");
     expect(coach).toMatchObject({ team: "BRO", coachResult: -1, points: 2 });
-    expect(coach.games[0]).toEqual({ id: OE_GAME_1.gameId, game: 1, won: expect.any(Boolean), points: 3, counted: true, lines: ["firstTower", "mostDrakes", "mostBarons"], lengthSeconds: expect.any(Number) });
+    expect(coach.games[0]).toEqual({ id: OE_GAME_1.gameId, game: 1, won: expect.any(Boolean), points: 3, counted: true, lines: ["firstTower", "mostDrakes", "mostBarons"], linePoints: { firstTower: 1, mostDrakes: 1, mostBarons: 1 }, lengthSeconds: expect.any(Number) });
   });
 
   test("a forfeit gives its winner's coach the series, with no games", async () => {

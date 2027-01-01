@@ -1,6 +1,7 @@
 import type { Score, SeriesRow, SeriesState, SplitStanding, Standing, WeekNav } from "../../parts";
 import type { Mark, PersonRole, RoleKey, SlotKey } from "../../rift";
-import type { Kda, LineWord } from "../../fixtures/week3";
+import type { Kda } from "../../fixtures/week3";
+import type { WorkedLine } from "../../server/games";
 import type { TierGaps } from "../../../convex/leagues/tiers";
 
 /** One game a player played: its champion, won or lost (neither while live), its points, and whether it counts. */
@@ -9,8 +10,8 @@ export interface PointsGame {
   champion?: string;
   /** His K/D/A; a coach has none. */
   kda?: Kda;
-  /** The scoring lines that gave points, as words; empty when none did or none are known. */
-  lines: readonly LineWord[];
+  /** The scoring lines that gave or took points, each with what it was worth; empty when none did or none are known. */
+  lines: readonly WorkedLine[];
   /** Null once it is over with its winner still to come: the live feed names none. */
   won?: boolean | null;
   /** The live game's clock. */

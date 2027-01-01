@@ -18,7 +18,7 @@ import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, Head, type FrontDoorProps, type SavedTeam, type SecondTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
-import { forgetKept, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSignUpAnswers, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, readSignUpAnswers, withStorage, type KeptAnswers } from "./guestSquad";
+import { forgetKept, isSigningUp, keepGuestSquad, keepGuestTeam, keepInviteCode, keepSignUpAnswers, keepSigningUp, onwardGo, readGuestTeam, readInviteCode, readLinkedLeague, readSignUpAnswers, withStorage, type KeptAnswers } from "./guestSquad";
 import { keptSquad } from "./keptSquad";
 import { guestPlayersOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
@@ -28,9 +28,10 @@ import { pickingOpens, SAVE_NOT_LIVE, SHUT_LINE, WORDS } from "./words";
 export { SignedOutPage } from "./SignedOutWindow";
 
 /** The pictures' states, each opened by `?state=` in dev: a squad part-picked, and the page between the splits. */
-const DEV: Record<string, { squad?: typeof PART_SQUAD; aheadOpen?: true; newTeam?: true; between?: Pick<FrontDoorBreakProps, "over" | "next"> }> = {
+const DEV: Record<string, { squad?: typeof PART_SQUAD; joining?: FrontDoorProps["joining"]; aheadOpen?: true; newTeam?: true; between?: Pick<FrontDoorBreakProps, "over" | "next"> }> = {
   part: { squad: PART_SQUAD },
   "part-ahead": { squad: PART_SQUAD, aheadOpen: true },
+  joining: { squad: PART_SQUAD, joining: { name: "Office Rift", size: 8 } },
   break: { between: { over: SPLIT_OVER, next: NEXT_SPLIT } },
   "new-team": { newTeam: true },
   "break-no-dates": { between: { over: SPLIT_OVER, next: null } },
@@ -49,6 +50,7 @@ function useGuest() {
   const navigate = useNavigate();
   return {
     ...(state?.aheadOpen && { aheadOpen: true }),
+    ...(state?.joining && { joining: state.joining }),
     ...(typeof buying === "string" && { buying, onBought: () => void navigate({ to: ".", search: withoutBuy, replace: true, resetScroll: false }) }),
     // The part-picked picture has the Jungle's slot in play.
     ...(dev && { initialInPlay: "jng" as const }),
@@ -110,6 +112,9 @@ function ServerFrontDoor() {
   const shut = useQuery(api.signIn.frontDoor.signUpShut, read === null ? REGION_SEASON : "skip");
   const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, read ? { ...REGION_SEASON, gameweek: read.gameweek } : "skip");
   const hasTeam = useQuery(api.signIn.store.hasTeam, guest.signIn.signedIn && !saving ? REGION_SEASON : "skip");
+  // A league's link opened with no team yet: whose it is, where the link names it (spec/08).
+  const linkedLeague = withStorage(readLinkedLeague, undefined);
+  const joining = useQuery(api.leagues.page.linkedLeague, linkedLeague === undefined ? "skip" : { ...REGION_SEASON, league: linkedLeague });
   const saveNewTeam = useMutation(api.signIn.store.saveNewTeam);
   // A manager with a team in another region starts this one on the short sheet (spec/16, One account, two regions).
   const playsElsewhere = useQuery(api.signIn.store.playsAnotherRegion, guest.signIn.signedIn ? REGION_SEASON : "skip");
@@ -180,6 +185,7 @@ function ServerFrontDoor() {
       {...guest}
       {...(anew && { newTeam: { account: anew.teamName, onSave: (squad: SavedTeam["squad"]) => saveNew(anew, squad) } })}
       {...(playsElsewhere === true && !anew && { secondTeam: { region: REGION.name, onSave: onSecondSave } })}
+      joining={joining}
       players={players}
       rules={anew ? newTeamRules(read.rules, anew) : read.rules}
       series={teamSeries(schedule, zone)}

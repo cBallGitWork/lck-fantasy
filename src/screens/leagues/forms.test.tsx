@@ -5,7 +5,7 @@ import { firstClick, MainAction } from "../../parts";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { given, Stepped } from "../../testing/steps";
 import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
-import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
+import { EARLY_SELF, JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import { ELSEWHERE } from "./otherLeagues";
 import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type OpenForm } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
@@ -114,9 +114,9 @@ describe("what the forms do to the leagues", () => {
 
   test("spec/08: a new league scoring from a later week has no table and no rank yet, in the list and its table alike", () => {
     const startsOn = { week: 15, starts: "11 Aug" };
-    const made = makeLeague("Office Rift", 15, "OFF-9R3D", NEW_TABLE, { startsOn });
+    const made = makeLeague("Office Rift", 15, "OFF-9R3D", NEW_TABLE, { startsOn, members: [EARLY_SELF] });
     expect(made.summary).toEqual({ id: "off-9r3d", name: "Office Rift", kind: "private", mark: { kind: "group" }, rank: null, move: null, size: 1 });
-    expect(made.view).toMatchObject({ id: "off-9r3d", code: "OFF-9R3D", scoringFrom: 15, role: "maker", tables: {}, startsOn });
+    expect(made.view).toMatchObject({ id: "off-9r3d", code: "OFF-9R3D", scoringFrom: 15, role: "maker", tables: {}, startsOn, members: [EARLY_SELF] });
   });
 
   test("a new league scoring from this week has its maker first of one, on its Season and Split 1 tables", () => {

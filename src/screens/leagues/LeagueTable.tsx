@@ -4,6 +4,7 @@ import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
 import "./LeagueHead.css";
 import { CalendarMark } from "./Marks";
+import { Members } from "./Members";
 import { Pager } from "./Pager";
 import { QuietKey } from "./QuietKey";
 import { COLUMN, OffTable, Standings, TABLE, type Removing } from "./Standings";
@@ -63,7 +64,8 @@ export function LeaguePanel({
   title: ReactNode;
   sub?: string;
   label: string;
-  tabs: ReactNode;
+  /** None where the league has one table to show: before its first. */
+  tabs?: ReactNode;
   /** The league's own keys, at the header's right: a private league's code, Copy link and Admin. */
   keys?: ReactNode;
   /** What else chooses the table, at the segment's right: Overall's groups. */
@@ -77,10 +79,12 @@ export function LeaguePanel({
         {sub !== undefined && <span className="leagues__league-sub">{sub}</span>}
         {keys && <span className="leagues__keys">{keys}</span>}
       </div>
-      <div className="leagues__filter">
-        <span className="leagues__which">{tabs}</span>
-        {beside && <span className="leagues__beside">{beside}</span>}
-      </div>
+      {tabs && (
+        <div className="leagues__filter">
+          <span className="leagues__which">{tabs}</span>
+          {beside && <span className="leagues__beside">{beside}</span>}
+        </div>
+      )}
       <div className="leagues__body">{children}</div>
     </section>
   );
@@ -94,7 +98,7 @@ export function WhichTable({ competition, tab, onTab }: Pick<TableProps, "compet
 /** Rows a loading table draws, bars where its figures go. */
 const LOADING_ROWS = 12;
 
-/** The table, and its pager where it holds more than one page; or its state: on its way, didn't load, or none yet. `tiered`: Overall's season table, with its Tier column. */
+/** The table, and its pager where it holds more than one page; or its state: on its way, didn't load, or none yet, a private league's members in its place. `tiered`: Overall's season table, with its Tier column. */
 export function TableBody({
   league,
   table,
@@ -116,6 +120,7 @@ export function TableBody({
   if (!table) {
     if (off) return off;
     const starts = league.startsOn;
+    if (league.kind === "private" && league.members) return <Members members={league.members} starts={starts} page={page} onPage={onPage} onFindMe={onFindMe} finding={finding} onFound={onFound} />;
     return starts ? <Empty title={WORDS.noTable} line={weekStartsOn(starts.week, starts.starts)} mark={<CalendarMark />} centre /> : <Empty title={WORDS.noTable} centre />;
   }
   return (
@@ -215,12 +220,14 @@ export function LeagueTable({
         </span>
       </>
     ) : undefined;
+  // Before its first table a league shows who is in it, and the strip over them says the week it starts.
+  const early = league.kind === "private" && league.members !== undefined;
   return (
     <LeaguePanel
       title={title}
-      sub={renaming ? undefined : seasonLine(table.competition, table.tab, league.kind === "private" ? league.scoringFrom : undefined)}
+      sub={renaming ? undefined : seasonLine(table.competition, table.tab, league.kind === "private" && !early ? league.scoringFrom : undefined)}
       label={league.name}
-      tabs={<WhichTable {...table} />}
+      tabs={early ? undefined : <WhichTable {...table} />}
       keys={keys}
     >
       <TableBody league={league} removing={mode === "removing" ? { onPick: actions.onRemove, picked } : undefined} offTable={offTable} {...table} />

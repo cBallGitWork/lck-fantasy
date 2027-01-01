@@ -101,7 +101,7 @@ describe("beside every other manager (spec/12, Series page; #758)", () => {
 });
 
 type LivePicks = NonNullable<LiveGame["reading"]>["picks"];
-const CANYON_LIVE: LivePicks = [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }];
+const CANYON_LIVE: LivePicks = [{ key: "player:Canyon", team: "GEN", points: 3, lines: [], linePoints: {}, player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }];
 const reading = (id: string, finished: boolean, picks: LivePicks = CANYON_LIVE): LiveGame => ({
   id, state: finished ? "finished" : "polling",
   reading: { startedAt: FRIDAY, lengthSeconds: 860, finished, teams: ["GEN", "DK"], picks },
@@ -122,7 +122,7 @@ const STATS: SeasonStats = {
 };
 
 test("an unpriced signing in a series not yet final has no card, so his name is no link (#1280)", () => {
-  const debut = reading("x2", false, [{ key: "player:Rookie", team: "DK", points: 2, lines: [], player: { role: "bot", champion: "Jinx", kda: [2, 0, 1], multikill: 0 } }]);
+  const debut = reading("x2", false, [{ key: "player:Rookie", team: "DK", points: 2, lines: [], linePoints: {}, player: { role: "bot", champion: "Jinx", kda: [2, 0, 1], multikill: 0 } }]);
   const { home, away } = played(read(GEN_DK, GAMES, [reading("x1", true), debut], [LISTED], { hasCard: cardFinds(STATS) }));
   expect(away.players.find(({ name }) => name === "Rookie")).toMatchObject({ id: "rookie", noCard: true });
   expect(home.players.find(({ name }) => name === "Canyon")).not.toHaveProperty("noCard");

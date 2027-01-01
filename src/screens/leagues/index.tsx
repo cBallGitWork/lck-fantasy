@@ -6,6 +6,7 @@ import { leagueGo, PATHS } from "../../paths";
 import {
   BAD_CODE,
   COMPETITION,
+  EARLY_SELF,
   JOINABLE,
   LEAGUE_NAME_MAX,
   LEAGUES,
@@ -77,7 +78,7 @@ interface DevLeagues {
 /** How a league made here opens: with its maker's tables from this week, or no table till a later first week starts (spec/08). */
 const newLeagueOpens = (scoringFrom: number): NewLeagueOpens => {
   const startsOn = SCORING_WEEKS.find((w) => w.week === scoringFrom && w.week > NEW_TABLE.week);
-  return startsOn ? { startsOn } : { tables: NEW_LEAGUE_TABLES };
+  return startsOn ? { startsOn, members: [EARLY_SELF] } : { tables: NEW_LEAGUE_TABLES };
 };
 
 /** The Remove pictures' picked row, as the confirm opens on it. */

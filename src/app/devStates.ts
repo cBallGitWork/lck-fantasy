@@ -81,6 +81,7 @@ export const DEV_STATES: readonly DevState[] = [
   ...page("front-door", [
     { state: "front", go: { to: PATHS.createTeam }, picture: "1440-first.png" },
     { state: "part", go: { to: PATHS.createTeam }, param: true, picture: "1440-rows.png" },
+    { state: "joining", go: { to: PATHS.createTeam }, param: true },
     { state: "part-ahead", go: { to: PATHS.createTeam }, param: true, picture: "1440-ahead.png" },
   ]),
   ...page("transfers", [
@@ -137,7 +138,7 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "rename", go: leagueGo("pub-league"), param: true },
     { state: "cap", go: leagueGo("pub-league"), param: true },
     { state: "none", go: leagueGo("overall"), param: true },
-    { state: "soon", go: leagueGo("off-9r3d"), param: true },
+    { state: "soon", go: leagueGo("off-9r3d"), param: true, picture: "1440-early.png" },
     { state: "loading", go: leagueGo("pub-league"), param: true },
     { state: "error", go: leagueGo("pub-league"), param: true },
     { state: "unranked", go: leagueGo("overall"), param: true },

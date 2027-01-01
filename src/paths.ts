@@ -242,8 +242,12 @@ export const pickTeamCaptaining = (id: string) => `${PATHS.pickTeam}?${CAPTAIN_S
 /** A league's page. */
 export const leagueGo = (id: string): Go => ({ to: PATHS.league, params: { leagueId: id } });
 
-/** A private league's link, as Copy link gives it: it fills in the code, never joins (spec/08). */
-export const leagueJoinGo = (code: string): Go => ({ to: PATHS.leagueJoin, params: { code } });
+/** The search key a private league's link names its league under, by its address: `/leagues/join/GANK-4TQ1?league=…`. */
+export const JOINING_SEARCH = "league";
+
+/** A private league's link, as Copy link gives it: it fills in the code, never joins (spec/08). With the `league`'s own
+ *  address, it also says whose it is to a visitor with no team yet. */
+export const leagueJoinGo = (code: string, league?: string): Go => ({ to: PATHS.leagueJoin, params: { code }, ...(league !== undefined && { search: { [JOINING_SEARCH]: league } }) });
 
 /** Compare with no player: it goes to Stats (spec/12, Compare). */
 export const BARE_COMPARE = "/compare";

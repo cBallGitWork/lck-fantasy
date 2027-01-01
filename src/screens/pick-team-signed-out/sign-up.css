@@ -71,21 +71,23 @@
   letter-spacing: var(--track-title);
   line-height: var(--lh-snug);
 }
-/* The team's name, typed at the head's size on a heavy line. */
+/* The team's name, typed at the head's size in a white box, edged in the keyline so it shows on a pale team's head too. */
 .pick-team-signed-out__sign-up-name {
   width: 100%;
   height: var(--s-8);
   margin: var(--s-1) 0 var(--s-2);
-  padding: 0;
-  background: none;
+  padding: 0 var(--s-3);
+  background: var(--disc);
   border: 0;
-  /* The line is the field's edge, and heavier while it is typed in. */
-  box-shadow: inset 0 calc(-1 * var(--m-rule-heavy)) currentColor;
-  color: inherit;
+  box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+  color: var(--keyline);
   outline: none;
 }
+/* Typed in, the edge has a second one round it. */
 .pick-team-signed-out__sign-up-name:focus {
-  box-shadow: inset 0 calc(-1 * var(--s-1)) currentColor;
+  box-shadow:
+    0 0 0 var(--m-rule-heavy) var(--keyline),
+    0 0 0 var(--s-1) var(--disc);
 }
 .pick-team-signed-out__sign-up-name--long {
   --size-title: var(--size-mark);
@@ -335,8 +337,8 @@ section + .pick-team-signed-out__sign-up-lock {
     --size-title: var(--size-head);
   }
   .pick-team-signed-out__sign-up-name {
-    height: var(--s-6);
-    margin: 0 0 var(--s-1);
+    height: var(--m-target-phone);
+    margin: var(--m-rule-heavy) 0 var(--s-2);
   }
   .pick-team-signed-out__sign-up-name--long {
     --size-title: var(--size-body);

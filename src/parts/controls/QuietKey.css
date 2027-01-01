@@ -6,9 +6,6 @@
   width: var(--m-quiet-key);
   height: var(--m-quiet-key);
   padding: 0;
-  background: var(--bar);
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
   color: var(--ink);
 }
 button.quiet-key {

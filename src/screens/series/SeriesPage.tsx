@@ -17,7 +17,7 @@ function Team({ side, end, lost }: { side: Side; end: "home" | "away"; lost: boo
         <Crest team={side.code} size="seriesHeadCrest" bare />
       </span>
       <div className="series__id">
-        <b className="series__code">{side.code}</b>
+        <b className="series__code display-face">{side.code}</b>
         <p className="series__sub">
           {side.name !== side.code && <span>{side.name}</span>} <b className="num">{side.record}</b>
         </p>
@@ -63,7 +63,7 @@ function Head({ home, away, when, loser, figure, state }: { home: Side; away: Si
 function Digits({ series, loser }: { series: PlayedSeries; loser?: "home" | "away" }) {
   const [h, a] = series.score;
   return (
-    <p className="series__digits num">
+    <p className="series__digits display-face num">
       <span className="unseen">{scoreSaid(series.home.code, h, series.away.code, a)}</span>
       <span className={cx(loser === "home" && "series__digit--lost")} aria-hidden="true">
         {h}
@@ -196,7 +196,7 @@ export function SeriesNext({ series, account }: { series: NextSeries; account: s
   const { home, away } = series;
   return (
     <PageFrame screen="series" active="hub" account={account}>
-      <Head home={home} away={away} when={series.when} figure={<p className="series__digits series__digits--v">{VERSUS}</p>} state={<ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>} />
+      <Head home={home} away={away} when={series.when} figure={<p className="series__digits display-face series__digits--v">{VERSUS}</p>} state={<ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>} />
       <RosterBoard home={home} away={away} />
     </PageFrame>
   );

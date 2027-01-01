@@ -52,7 +52,7 @@ export function SaveBar({
   return (
     <div className={cx("save-bar", over !== undefined && stacked && "save-bar--stacked", (waiting !== undefined || tray !== undefined) && "save-bar--lists")}>
       {over !== undefined && <div className="save-bar__over">{over}</div>}
-      {tray !== undefined && <div className={cx("save-bar__tray", yields)}>{tray}</div>}
+      {tray !== undefined && <div className={cx("save-bar__tray on-band", yields)}>{tray}</div>}
       {refused !== undefined && <Warning className="save-bar__refused">{refused}</Warning>}
       <div className={cx("save-bar__row", yields)} role="group" aria-label={label}>
         <span className="save-bar__count">{count}</span>

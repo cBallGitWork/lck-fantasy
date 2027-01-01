@@ -76,7 +76,7 @@ export function FullCard<T extends string>({
               </>
             )}
           </p>
-          <b className={cx("full-card__total num", (season.points ?? null) === null && "full-card__total--none")}>{pointsOrNone(season.points)}</b>
+          <b className={cx("full-card__total display-face num", (season.points ?? null) === null && "full-card__total--none")}>{pointsOrNone(season.points)}</b>
         </div>
       </header>
       {card.news !== undefined && <NewsStrip news={{ flag: card.news, note: "" }} className="full-card__news" />}

@@ -3,6 +3,7 @@ export { RiftBenchRow } from "./RiftBenchRow";
 export { BOARD_VIEWS, keepView, keptView, type BoardView } from "./boardView";
 export { BreakPage, type BreakPageData, type NextSplit } from "./BreakPage";
 export { EmptySquad } from "./EmptySquad";
+export { SquadSide } from "./SquadSide";
 export { RiftMap } from "./RiftMap";
 export { WeekRift, type PlannedStarter, type WeekStarter } from "./WeekRift";
 export { RoleIcon } from "./RoleIcon";

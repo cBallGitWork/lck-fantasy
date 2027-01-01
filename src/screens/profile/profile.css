@@ -25,10 +25,7 @@
   align-items: center;
   gap: var(--s-4);
   min-width: 0;
-  font-family: var(--font-display);
-  font-weight: var(--w-black);
   line-height: var(--lh-snug);
-  letter-spacing: var(--track-head);
   overflow-wrap: anywhere;
 }
 /* The name is sized from this box's width, the line beside the badge (head.tsx), so it fills it and is never cut. */
@@ -71,11 +68,7 @@
   min-width: 0;
 }
 .profile__week-name {
-  font-family: var(--font-display);
   font-size: var(--size-head);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   text-transform: uppercase;
 }
 .profile__buff {

@@ -42,17 +42,12 @@
   height: var(--m-poster-tile-many);
 }
 .playoffs-popup__plate {
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   height: var(--m-poster-plate);
-  background: var(--plate);
-  color: var(--ink);
   font-size: var(--size-band);
   font-weight: var(--w-heavy);
 }

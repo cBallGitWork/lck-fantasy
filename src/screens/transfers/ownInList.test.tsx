@@ -125,6 +125,6 @@ describe("his row", () => {
     const table = cssFile(import.meta.dirname, "../../rift/PlayerTable.css");
     // `--off-on-bar` reads at 4.5:1 on the ground and on a tapped row's tint, in both regions (src/theme/theme.test.ts).
     expect(cssRule(table, ".player-table__row--yours > .player-table__who")).toContain("color: var(--off-on-bar);");
-    expect(cssRule(table, ".player-table__row--yours .shirt-tile::after")).toMatch(/background: var\(--wash\);\s*opacity: calc\(1 - var\(--opacity-lowered\)\);/);
+    expect(rowOf(html(<TransfersPage {...page({ initialPlan: EMPTY_PLAN })} />), TRANSFERS_PICTURE.squad[0]!.name)).toContain("shirt-tile--lowered");
   });
 });

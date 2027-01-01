@@ -43,11 +43,7 @@
 }
 .leagues__figure {
   margin-left: auto;
-  font-family: var(--font-display);
   font-size: var(--size-title);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
 }
 
 /* Two columns under the head's rule (What binds 2): the open league, then your leagues behind a thin rule. The rule

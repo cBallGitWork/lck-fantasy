@@ -1,0 +1,12 @@
+/* The page's own side space is taken back, so the rule and the backdrop run the page's width. */
+.ruled-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: var(--m-head-scene-h);
+  margin: calc(var(--s-5) * -1) calc(var(--s-7) * -1) 0;
+  padding: 0 var(--s-7) calc(var(--s-4) + var(--s-1));
+  border-bottom: var(--m-rule-bold) solid var(--ink);
+}

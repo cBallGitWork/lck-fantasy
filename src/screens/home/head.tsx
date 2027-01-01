@@ -75,7 +75,7 @@ export function LastWeek({ week, now }: { week: HomeWeek; now: number }) {
   return (
     <section className="home__last">
       <div className="home__last-total">
-        <h2 className="caps-label">{weekBeside(week.week, now)}</h2> <b className="home__last-points num">{pointsOf(week.points)}</b>
+        <h2 className="caps-label">{weekBeside(week.week, now)}</h2> <b className="home__last-points display-face num">{pointsOf(week.points)}</b>
         <span className="home__last-tags">
           {week.buff && <Tag chip>{week.buff}</Tag>}
           <FinalTag final={week.final} chip />
@@ -99,7 +99,7 @@ function CountdownBox({ words }: { words: string }) {
   return (
     <div className="home__count-box">
       <Backdrop className="home__backdrop" />
-      <CountdownFigures words={words} className="home__count" />
+      <CountdownFigures words={words} part="display-face" className="home__count" />
     </div>
   );
 }
@@ -187,7 +187,7 @@ export function HomeHead({ data, ...keys }: { data: HomeData } & DeadlineKeys) {
   return (
     <header className={cx("home__head", data.state === "break" && data.next === null && "home__head--over", deadline === null && data.state !== "break" && "home__head--alone")}>
       <div className="home__team">
-        <h1 className={cx("home__name", team.length > LONGER_NAME ? "home__name--longer" : team.length > LONG_NAME && "home__name--long")}>
+        <h1 className={cx("home__name display-face", team.length > LONGER_NAME ? "home__name--longer" : team.length > LONG_NAME && "home__name--long")}>
           <RegionBadge region={REGION_KEY} className="home__badge" />
           <span>{team}</span>
         </h1>

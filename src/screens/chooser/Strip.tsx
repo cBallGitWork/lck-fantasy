@@ -11,7 +11,7 @@ const placeName = (slot: SquadSlot) => (isBench(slot) ? HEADS.bench : ROLE_NAME[
 
 /** A place's role on its shirt's corner; a bench place's order. */
 const Corner = ({ slot }: { slot: SquadSlot }) => (
-  <span className="chooser__corner">{isBench(slot) ? <b aria-hidden="true">{slot === "bench1" ? 1 : 2}</b> : <RoleIcon role={slot} solid unread className="chooser__corner-icon" />}</span>
+  <span className="chooser__corner on-plate">{isBench(slot) ? <b aria-hidden="true">{slot === "bench1" ? 1 : 2}</b> : <RoleIcon role={slot} solid unread className="chooser__corner-icon" />}</span>
 );
 
 /** A name as large as the plate allows: his letters fill its width at most, and never under the smallest size (approved/profile/ does the same). */
@@ -23,7 +23,7 @@ function Slat({ slot, team, name, children }: { slot: SquadSlot; team: string; n
     <li className="chooser__slat">
       <ShirtTile team={team} size="slat" className="chooser__tile" />
       <Corner slot={slot} />
-      <span className="chooser__plate">
+      <span className="chooser__plate on-plate">
         <span className="chooser__upright">
           <span className="unseen">{placeName(slot)} </span>
           <span className="chooser__code">
@@ -50,7 +50,7 @@ function Empty({ slot }: { slot: SquadSlot }) {
         <b className="chooser__plus chooser__upright">+</b>
       </span>
       <Corner slot={slot} />
-      <span className="chooser__plate">
+      <span className="chooser__plate on-plate">
         <b className="chooser__nick chooser__upright" aria-hidden="true" style={fits(place)}>
           {place}
         </b>
@@ -86,7 +86,7 @@ const teamSlats = (teams: readonly string[]) =>
   teams.map((team) => (
     <li key={team} className="chooser__slat">
       <ShirtTile team={team} size="slat" className="chooser__tile" />
-      <span className="chooser__plate">
+      <span className="chooser__plate on-plate">
         <span className="chooser__upright chooser__code">
           <TeamBar team={team} />
           {team}
@@ -100,7 +100,7 @@ const blankSlats = () =>
   ROLE_KEYS.map((slot) => (
     <li key={slot} className="chooser__slat chooser__slat--empty" aria-hidden="true">
       <span className="chooser__tile" />
-      <span className="chooser__plate" />
+      <span className="chooser__plate on-plate" />
       <span className="chooser__figure" />
     </li>
   ));

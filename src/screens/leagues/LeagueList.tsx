@@ -51,7 +51,7 @@ export function LeagueList({
   };
   return (
     <section className="leagues__list">
-      <h2 className="leagues__list-title">{WORDS.yourLeagues}</h2>
+      <h2 className="leagues__list-title display-face">{WORDS.yourLeagues}</h2>
       <nav aria-label={WORDS.yourLeagues}>
         <h3 className="leagues__list-sub">{WORDS.general}</h3>
         {general.map(row)}

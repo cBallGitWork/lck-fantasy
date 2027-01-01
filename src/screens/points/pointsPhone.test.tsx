@@ -60,7 +60,7 @@ test("a phone's rows arrive closed, each ending in its arrow; a tapped row is op
   expect(closed).not.toContain('aria-expanded="true"');
   expect(closed).not.toContain("starter-slot--open");
   expect(closed).not.toContain("points__card--row");
-  expect(closed.match(/class="starter-slot__arrow"/g)).toHaveLength(9);
+  expect(closed.match(/class="row-arrow starter-slot__arrow"/g)).toHaveLength(9);
   const open = html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Faker" />);
   expect(open.match(/starter-slot--open/g)).toHaveLength(1);
   expect(open).toMatch(/starter-slot--open[^"]*"[^>]*aria-expanded="true"[^>]*>.*?Faker/);

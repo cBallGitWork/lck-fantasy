@@ -35,13 +35,6 @@
   --ink: var(--off-on-bar);
   color: var(--off-on-bar);
 }
-.rift-bench-row--lowered .shirt-tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--wash);
-  opacity: calc(1 - var(--opacity-lowered));
-}
 .bench-row__order {
   grid-area: order;
   font-size: var(--size-head);

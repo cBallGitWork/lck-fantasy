@@ -350,14 +350,6 @@
   --ink: var(--off-ink);
   color: var(--off-ink);
 }
-.starter-slot--lowered .starter-slot__tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--wash);
-  opacity: calc(1 - var(--opacity-lowered));
-  pointer-events: none;
-}
 .starter-slot--lowered .starter-slot__strip {
   z-index: 1;
 }
@@ -717,11 +709,7 @@
   align-items: center;
   gap: var(--s-2);
   height: var(--m-row);
-  font-family: var(--font-display);
   font-size: var(--size-mark);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   white-space: nowrap;
 }
 .starter-slot__note {
@@ -741,16 +729,6 @@
   font-size: var(--size-body);
 }
 /* The small arrow of a row that opens: the phone's alone. */
-.starter-slot__arrow {
-  display: none;
-  flex: none;
-  width: var(--size-sub);
-  height: var(--size-sub);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--stroke-fact);
-  stroke-linecap: square;
-}
 .starter-slot--bench.starter-slot--totalled {
   padding-left: var(--s-4);
 }

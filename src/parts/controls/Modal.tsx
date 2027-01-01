@@ -75,8 +75,8 @@ export function Modal({
         )}
         {kind === "sheet" && head === undefined && <h2 className="modal__title">{title}</h2>}
         {head !== undefined && (
-          <div className="modal__head">
-            <h2 className="modal__head-title">
+          <div className="modal__head on-band">
+            <h2 className="modal__head-title display-face">
               {icon}
               {title}
             </h2>

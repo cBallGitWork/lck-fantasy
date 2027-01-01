@@ -56,16 +56,16 @@ export function BuffCard({
   const key =
     onTransfers ? (
       state.kind === "available" && (
-        <GoLink go={{ to: PATHS.transfers }} className="buff-card__key">
+        <GoLink go={{ to: PATHS.transfers }} className="buff-card__key quiet-box">
           {SCREEN_NAME.transfers} ›
         </GoLink>
       )
     ) : state.kind === "available" ? (
-      <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
+      <button type="button" className="buff-card__key quiet-box" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
         {WORDS.play}
       </button>
     ) : state.kind === "on" ? (
-      <button type="button" className="buff-card__key" aria-label={cancelBuff(name)} onClick={onCancel && firstClick(onCancel)}>
+      <button type="button" className="buff-card__key quiet-box" aria-label={cancelBuff(name)} onClick={onCancel && firstClick(onCancel)}>
         {WORDS.cancel}
       </button>
     ) : null;

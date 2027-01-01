@@ -11,7 +11,7 @@ import "./Warning.css";
 export function Warning({ kind, className, children }: { kind?: "small" | "figure"; className?: string; children: ReactNode }) {
   const Box = kind === "figure" ? "span" : "p";
   return (
-    <Box className={cx("warning", kind && `warning--${kind}`, className)} role={kind ? undefined : "alert"}>
+    <Box className={cx("warning on-plate", kind && `warning--${kind}`, className)} role={kind ? undefined : "alert"}>
       <WarningTriangle />
       <span>{children}</span>
     </Box>

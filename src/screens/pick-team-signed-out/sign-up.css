@@ -116,15 +116,10 @@
   grid-column: 9;
 }
 .pick-team-signed-out__sign-up-plate {
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
   display: grid;
   align-content: center;
   gap: var(--s-1);
   height: var(--m-sign-up-plate);
-  background: var(--plate);
-  color: var(--ink);
   font-size: var(--size-label);
   line-height: var(--lh-tight);
   text-align: center;

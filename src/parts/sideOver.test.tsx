@@ -19,9 +19,9 @@ test("a page's right column is a plain column beside the page, and hidden in a n
 });
 
 test("a warning is said aloud as it comes; one known from the start, on a row or round a price, waits to be read", () => {
-  expect(html(<Warning>Sell a player first</Warning>)).toMatch(/^<p class="warning" role="alert"><svg.*<span>Sell a player first<\/span><\/p>$/s);
-  expect(html(<Warning kind="small">Max 2 from T1</Warning>)).toMatch(/^<p class="warning warning--small"><svg/);
-  expect(html(<Warning kind="figure">₩18.5m</Warning>)).toMatch(/^<span class="warning warning--figure"><svg/);
+  expect(html(<Warning>Sell a player first</Warning>)).toMatch(/^<p class="warning on-plate" role="alert"><svg.*<span>Sell a player first<\/span><\/p>$/s);
+  expect(html(<Warning kind="small">Max 2 from T1</Warning>)).toMatch(/^<p class="warning on-plate warning--small"><svg/);
+  expect(html(<Warning kind="figure">₩18.5m</Warning>)).toMatch(/^<span class="warning on-plate warning--figure"><svg/);
   const css = cssFile(import.meta.dirname, "display/Warning.css");
-  expect(cssRule(css, ".warning")).toMatch(/background: var\(--plate\);\s*color: var\(--warn\);/);
+  expect(cssRule(css, ".warning")).toContain("color: var(--warn);");
 });

@@ -51,7 +51,7 @@ export function OutlinedKey({
   const key = (
     <button
       type="button"
-      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", tall && "outlined-key--tall", quiet && "outlined-key--quiet", low && "outlined-key--low", off && "key-off", className)}
+      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", tall && "outlined-key--tall", quiet && "outlined-key--quiet quiet-box", low && "outlined-key--low", off && "key-off", className)}
       disabled={off}
       autoFocus={autoFocus}
       onClick={onClick}

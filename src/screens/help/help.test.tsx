@@ -26,7 +26,7 @@ const openRule = (out: string) => out.match(/<details id="([\w-]+)" class="help_
 describe("Help: the guide, one page at a time (spec/12, Help; approved/help/)", () => {
   test("the head is Help at the left and the competition at the right on the backdrop, with no hangul on any page", () => {
     const out = page("");
-    expect(out).toContain(`<h1 class="help__title">Help</h1><p class="help__comp">${COMPETITION_TITLE}</p>`);
+    expect(out).toContain(`<h1 class="help__title">Help</h1><p class="help__comp display-face">${COMPETITION_TITLE}</p>`);
     expect(out).toContain('class="backdrop help__backdrop"');
     for (const hash of [...GUIDE.map((g) => g.id), ...RULES.flatMap((g) => g.items.map((i) => i.id))]) expect(plain(page(hash))).not.toMatch(/[\u3131-\uD79D]/);
   });

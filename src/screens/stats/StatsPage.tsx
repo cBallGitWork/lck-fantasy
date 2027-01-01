@@ -9,6 +9,7 @@ import {
   Flag,
   GoLink,
   ArrowLink,
+  RuledHead,
   money,
   NONE,
   orNone,
@@ -102,10 +103,10 @@ export function StatsPage({ account, view, rows, spans, due, captains, onChange 
   return (
     <PageFrame screen="stats" active="stats" account={account}>
       <div className="stats">
-        <header className="stats__head">
+        <RuledHead className="stats__head">
           <h1 className="stats__title">{WORDS.title}</h1>
           {due && <Due due={due} />}
-        </header>
+        </RuledHead>
         <div className="stats__bar">
           <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={(tab) => onChange({ tab })} label={WORDS.tabsLabel} display />
           <span className="stats__changes">
@@ -193,7 +194,7 @@ function Key({
   phone?: boolean;
 }) {
   return (
-    <label className={cx("stats__key", phone && "stats__key--phone")}>
+    <label className={cx("stats__key quiet-box", phone && "stats__key--phone")}>
       <span className="stats__label caps-label">{label}</span>
       <select className="stats__key-input" value={value} onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}>
         {options.map((o) => (

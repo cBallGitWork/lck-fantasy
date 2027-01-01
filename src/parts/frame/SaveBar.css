@@ -63,13 +63,6 @@
 .save-bar--lists .save-bar__apart {
   padding-left: var(--s-4);
 }
-.save-bar__tray {
-  --ink: var(--band-ink);
-  --on-ink: var(--band);
-  --quiet: var(--band-ink);
-  background: var(--band);
-  color: var(--band-ink);
-}
 .save-bar__waiting {
   display: flex;
   flex: 1;

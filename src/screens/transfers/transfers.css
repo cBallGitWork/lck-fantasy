@@ -96,17 +96,12 @@
 
 /* Just confirmed (What binds 12): over the money, on the band's colour. */
 .transfers__done {
-  --ink: var(--band-ink);
-  --on-ink: var(--band);
-  --quiet: var(--band-ink);
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--s-4);
   margin-bottom: var(--s-5);
   padding: var(--s-3) var(--s-4);
-  background: var(--band);
-  color: var(--band-ink);
 }
 .transfers__done-tick {
   flex: none;
@@ -400,17 +395,11 @@
 }
 /* One swap: who comes in on his shirt, who goes over him, on a plate of its own. */
 .transfers__swap {
-  --ink: var(--frame-ink);
-  --on-ink: var(--frame);
-  --quiet: var(--frame-ink);
-  --bar-edge: var(--keyline);
   display: flex;
   flex: 0 1 calc(5 * var(--s-8) + var(--s-7));
   align-items: center;
   gap: var(--s-2);
   min-width: 0;
-  background: var(--frame);
-  color: var(--ink);
 }
 /* Opened over the row each is its full width, as many to a line as fit. */
 .transfers__tray .transfers__swaps {
@@ -420,16 +409,7 @@
   flex-shrink: 0;
   max-width: 100%;
 }
-/* On a phone the bought one's row, as a desk's. */
-.transfers__slot--fresh {
-  --ink: var(--frame-ink);
-  --on-ink: var(--frame);
-  --quiet: var(--frame-ink);
-  --bar-edge: var(--keyline);
-  background: var(--frame);
-  color: var(--ink);
-}
-/* Tapped, his frame is the ink: the plain one is his own ground. */
+/* On a phone the bought one's row is on the frame, as a desk's. Tapped, his frame is the ink: the plain one is his own ground. */
 .transfers__slot--fresh-tapped {
   position: relative;
 }

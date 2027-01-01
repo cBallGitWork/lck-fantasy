@@ -36,7 +36,7 @@ function Side({ player, right, children }: { player: ComparePlayer; right?: bool
                 <RoleIcon role={player.role} solid unread className="compare__role-icon" /> {ROLE_NAME[player.role]}
               </span>
             </p>
-            <h2 className="compare__name">
+            <h2 className="compare__name display-face">
               {player.name}
               <Cake id={player.id} name={player.name} />
             </h2>
@@ -60,12 +60,12 @@ function Seasons({ left, right }: { left: ComparePlayer; right: ComparePlayer })
     <div className={cx("compare__score", long && "compare__score--long")}>
       <Backdrop centred className="compare__backdrop" />
       <p className="compare__season">{WORDS.season}</p>
-      <b className="compare__total compare__total--left">
+      <b className="compare__total display-face compare__total--left">
         <Figure of="left" pair={pair} write={pointsOf} head />
       </b>
       <span className="compare__rank compare__rank--left">{rank(left)}</span>
       <span className="compare__v">{VERSUS}</span>
-      <b className="compare__total compare__total--right">
+      <b className="compare__total display-face compare__total--right">
         <Figure of="right" pair={pair} write={pointsOf} head />
       </b>
       <span className="compare__rank compare__rank--right">{rank(right)}</span>

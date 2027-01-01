@@ -33,22 +33,15 @@
   border: var(--m-rule-heavy) solid var(--ink);
 }
 .modal__head {
-  --ink: var(--band-ink);
-  --quiet: var(--band-ink);
   padding: var(--s-4) var(--s-5);
-  background: var(--band);
-  color: var(--band-ink);
 }
 .modal__head-title {
   display: flex;
   align-items: center;
   gap: var(--s-3);
   padding-right: var(--s-7);
-  font-family: var(--font-display);
   font-size: clamp(var(--size-head), 6.4vw, var(--size-mark));
-  font-weight: var(--w-black);
   line-height: var(--lh-snug);
-  letter-spacing: var(--track-head);
   text-transform: uppercase;
 }
 .modal__head-title > svg {

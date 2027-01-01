@@ -6,19 +6,6 @@
   display: block;
   margin-bottom: var(--s-2);
 }
-.leagues__select {
-  width: 100%;
-  height: var(--m-row);
-  padding: 0 var(--s-3);
-  font: inherit;
-  font-size: var(--size-body);
-  color: var(--ink);
-  background: var(--ground) fixed;
-  border: var(--m-rule) solid var(--rule);
-}
-.leagues__select:focus {
-  border-color: var(--ink);
-}
 .leagues__code-field input {
   font-family: var(--font-sans);
 }

@@ -22,9 +22,6 @@
   gap: var(--s-2);
   height: var(--m-target-phone);
   padding-left: var(--s-3);
-  border-top: var(--m-rule) solid var(--rule);
-  border-bottom: var(--m-rule) solid var(--rule);
-  background: var(--bar);
 }
 .stats__key .stats__label {
   font-size: var(--size-small);

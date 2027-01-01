@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { ALREADY_UNLIMITED, firstClick, mToWon, SideOver, VIEW_KEYS } from "../../parts";
+import { ALREADY_UNLIMITED, firstClick, mToWon, QuietKey, SideOver, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
 import { BUFFS, REMAKE } from "../../fixtures/week3";
 import { cssFile, cssRule } from "../../testing/css";
@@ -308,7 +308,7 @@ test("over the budget the bank is red on the flat chip (spec/12), and by how muc
   const page = html(<TransfersPage {...over} />);
   expect(page).toMatch(/class="num bank-figure--over">−₩1\.0m/);
   expect(cssRule(cssFile(import.meta.dirname, "../../parts/display/BankFigure.css"), ".bank-figure--over")).toMatch(/background: var\(--chip\);\s*color: var\(--down\);/);
-  expect(page).toMatch(/save-bar__count"><p class="warning" role="alert">.*?Over budget by ₩1\.0m/s);
+  expect(page).toMatch(/save-bar__count"><p class="warning on-plate" role="alert">.*?Over budget by ₩1\.0m/s);
   expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Review 1 transfer/);
   expect(text(<TransfersPage {...over} />).match(/Over budget by ₩1\.0m/g)).toHaveLength(2);
 });
@@ -553,7 +553,7 @@ describe("each step says what it did where it was pressed (What binds 8 and 12)"
 
   test("each side of a swap has his role, so a Support in for a Top reads as one", () => {
     const page = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={{ sold: { flex: named("Lehends") }, replacing: null }} />);
-    expect(between(page, '"transfers__swap"', "</li>")).toMatch(/Out<.*aria-label="Top".*Siwoo.*In<.*aria-label="Support".*Lehends/s);
+    expect(between(page, '"transfers__swap on-frame"', "</li>")).toMatch(/Out<.*aria-label="Top".*Siwoo.*In<.*aria-label="Support".*Lehends/s);
   });
 
   const kingenIn = { title: WORDS.confirmed, moves: moves(TRANSFERS_PICTURE.squad, PICTURE_PLAN), cost: "−6 pts · 1 extra transfer" };
@@ -561,19 +561,19 @@ describe("each step says what it did where it was pressed (What binds 8 and 12)"
 
   test("a confirm says so over the money, with the swap, its cost and Undo, and the foot goes until it is closed or a step is taken", () => {
     const page = html(<Stepped draw={justConfirmed} steps={[]} />);
-    expectInOrder(plain(between(page, '"transfers__done"', "transfers__money")), ["Transfers confirmed", "−6 pts · 1 extra transfer", "DK Siwoo", "→", "NS Kingen", "Undo"]);
+    expectInOrder(plain(between(page, '"transfers__done on-band"', "transfers__money")), ["Transfers confirmed", "−6 pts · 1 extra transfer", "DK Siwoo", "→", "NS Kingen", "Undo"]);
     expect(page).not.toContain('class="save-bar');
     const next: Step[] = [(drawn) => given(drawn, JustDone).onClose(), (drawn) => given(drawn, Squad).onSell("top")];
     for (const step of next) {
       const left = html(<Stepped draw={justConfirmed} steps={[step]} />);
-      expect(left).not.toContain('"transfers__done"');
+      expect(left).not.toContain('"transfers__done on-band"');
       expect(left).toContain('class="save-bar');
     }
   });
 
   test("the deadline passing takes it away: next week starts clean", () => {
     const late = () => TransfersPage({ ...TRANSFERS_PICTURE, justDone: kingenIn, now: () => Date.parse(TRANSFERS_PICTURE.deadline.at) + 1 });
-    expect(html(<Stepped draw={late} steps={[]} />)).not.toContain('"transfers__done"');
+    expect(html(<Stepped draw={late} steps={[]} />)).not.toContain('"transfers__done on-band"');
   });
 });
 
@@ -637,7 +637,8 @@ describe("the words read on the ground (plate, Colour)", () => {
   });
 
   test("× and + are ink on the quiet key", () => {
-    expect(cssRule(quietKey, ".quiet-key")).toMatch(/background: var\(--bar\);[\s\S]*color: var\(--ink\);/);
+    expect(html(<QuietKey mark="plus" />)).toContain("quiet-box");
+    expect(cssRule(quietKey, ".quiet-key")).toContain("color: var(--ink);");
   });
 });
 

@@ -45,7 +45,7 @@ export function PickSecond({
       {groups.length === 0 && <Empty title={noneFound(first.role)} />}
       {groups.map((group) => (
         <section key={group.role}>
-          <h3 className="compare__group">{ROLE_PLURAL[group.role]}</h3>
+          <h3 className="compare__group display-face">{ROLE_PLURAL[group.role]}</h3>
           <Table
             own="compare__results"
             rows={group.rows}

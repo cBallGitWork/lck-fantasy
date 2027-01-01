@@ -184,6 +184,44 @@ thead th {
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* The wide heavy face (plate.md, Type): a name, a section's label, a big figure. Whoever wears it sets its size. */
+.display-face {
+  font-family: var(--font-display);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+/* A ground with its own inks: the dark plate, the white frame, the league's band. What stands on one wears its class,
+   so every ink on it is that ground's: the words, what is filled with them, the quiet words and a team bar's edge. */
+.on-plate {
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  background: var(--plate);
+  color: var(--ink);
+}
+.on-frame {
+  --ink: var(--frame-ink);
+  --on-ink: var(--frame);
+  --quiet: var(--frame-ink);
+  --bar-edge: var(--keyline);
+  background: var(--frame);
+  color: var(--ink);
+}
+.on-band {
+  --ink: var(--band-ink);
+  --on-ink: var(--band);
+  --quiet: var(--band-ink);
+  --bar-edge: var(--keyline-pale);
+  background: var(--band);
+  color: var(--ink);
+}
+/* A quiet key's box: the tinted bar between two thin rules. */
+.quiet-box {
+  background: var(--bar);
+  border: solid var(--rule);
+  border-width: var(--m-rule) 0;
+}
 /* A link's or key's hover: a 1px underline, 4px below (plate, Hover). Put on words inside a link or
    key, it draws when the link or key is hovered. */
 .hover-line:hover,

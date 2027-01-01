@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Backdrop, cx, FinalTag, GoLink, GoWord, lineupTitle, ArrowLink, LiveMark, NONE, PageFrame, pointsOf, SectionHead, usePhone, ViewToggle, weekLines, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
-import { BOARD_VIEWS, EmptySquad, type BoardView } from "../../rift";
+import { BOARD_VIEWS, EmptySquad, SquadSide, type BoardView } from "../../rift";
 import "./points.css";
 import { PlayerWeek } from "./PointsCard";
 import { RiftBoard } from "./PointsRift";
@@ -41,7 +41,7 @@ function Figures({ data }: { data: PointsData }) {
       </div>
       <div className="points__total">
         <Backdrop className="points__backdrop" />
-        <b className="points__total-figure num">{pointsOf(data.total)}</b>
+        <b className="points__total-figure display-face num">{pointsOf(data.total)}</b>
         <div className="points__state">
           <FinalTag chip final={data.final} />
           {data.hit && (
@@ -118,7 +118,7 @@ export function PointsPage({
       <header className="points__head">
         <h1>{WORDS.title}</h1>
         <WeekStep quiet prev={data.week.prev} next={data.week.next} className="points__step">
-          <h2 className="points__week-name">
+          <h2 className="points__week-name display-face">
             {weekLines(data.week.label).map((line, i, lines) => (
               <span key={line} className={i < lines.length - 1 ? "points__week-of" : undefined}>
                 {line}{" "}
@@ -156,10 +156,10 @@ export function PointsPage({
           {data.series.length > 0 && <WeekSeries week={data.weekNumber} series={data.series} />}
           {data.yourWeek.length > 0 && <YourWeek picks={data.yourWeek} />}
         </div>
-        <div className="points__side">
+        <SquadSide className="points__side">
           {shown && <PlayerWeek key={shown.name} player={shown} />}
           <Leagues overall={data.overall} overallSplit={data.overallSplit} tierGaps={data.tierGaps} leagues={data.leagues} />
-        </div>
+        </SquadSide>
       </div>
     </PageFrame>
   );

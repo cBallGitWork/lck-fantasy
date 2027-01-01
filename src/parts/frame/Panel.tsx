@@ -43,7 +43,7 @@ export function Panel({
   return (
     <section className={cx("panel", flush && "panel--flush", band && "panel--band", className)} aria-label={label}>
       {title && (
-        <Title className={cx("panel__title", band && "band")}>
+        <Title className={cx("panel__title display-face", band && "band")}>
           {title}
           {sub && <span className="panel__sub">{sub}</span>}
           {go && <span className="panel__go">{go}</span>}

@@ -16,5 +16,6 @@ The Rift: the map, the starters on it, the bench beside it and the role icons. I
 - `sort.ts`: how a list of players to pick from is sorted, one with no figure yet last.
 - `words.ts`: the Rift's words, and those the squad's screens share: `SQUAD_WORDS`, a role's players as a group (`ROLE_PLURAL`), and the player lists' (`LIST_WORDS`, `SORT_WORDS`, `SORT_CHOICES`, `keyFor`).
 - `SquadTable.tsx`: the nine as a list on a desk, one row on every page: the band with its columns' heads, the seven, then the bench. `HeldRow` is one you can take out (Transfers, Pick your squad), with `SoldRow` and `EmptyRow` for his place; `WeekRow` one whole key or link, ending in price and points (Pick Team) or how each series ended and the week's total (Points, a manager's page). `RosterTable` and `RosterRow` are a team's roster, role to price, yours lifted (Schedule's Teams). `slotWords.tsx` names a slot (`Flex · Top`).
+- `SquadSide.tsx`: what stands beside the squad on a desk, past an upright rule (Pick Team, Points, `BreakPage`).
 - `EmptySquad.tsx`: the squad between the splits, on Pick Team, Transfers and the front door (there `list`): seven shut slots and the bench's two, nothing to tap (`docs/design/approved/between-splits/`).
 - `BreakPage.tsx`: Pick Team and Transfers between the splits, the same page under each one's name.

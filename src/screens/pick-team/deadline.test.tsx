@@ -34,7 +34,7 @@ test("before it, Save is on and the countdown runs to this week's", () => {
 test("a refused save says why in the save bar, as a warning, and Save stays on", () => {
   const why = "Not saved. The deadline has passed.";
   const view = (refused?: string) => html(<PickTeamView data={PICK_TEAM_DATA} state={changed} dispatch={noop} refused={refused} />);
-  expect(view(why)).toMatch(new RegExp(`<p class="warning save-bar__refused" role="alert">.*${why}`));
+  expect(view(why)).toMatch(new RegExp(`<p class="warning on-plate save-bar__refused" role="alert">.*${why}`));
   expect(view(why).match(saveKey)?.[0]).not.toContain('disabled=""');
   expect(view()).not.toContain("save-bar__refused");
 });

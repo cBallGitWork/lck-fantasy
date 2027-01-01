@@ -68,12 +68,12 @@ describe("a series live", () => {
   test("with no stream kept, the video is a dark block named for a screen reader, and on it a crest that would sink sits on a disc: DK, and G2, bare in the head (What binds 15)", () => {
     const bare = html(<LiveNow {...LIVE_NOW} picker={noStreams} />);
     expect(bare).not.toContain("<iframe");
-    expect(bare).toContain('class="live__screen" role="img" aria-label="Stream: T1 v DK, Game 2"');
+    expect(bare).toContain('class="live__screen on-plate" role="img" aria-label="Stream: T1 v DK, Game 2"');
     const discOn = (team: string) => new RegExp(`crest-disc[^>]*><img class="crest crest--on-disc"[^>]*alt="${team} crest"`);
-    const [head, video] = bare.split('class="live__screen"') as [string, string];
+    const [head, video] = bare.split('class="live__screen on-plate"') as [string, string];
     expect(video).toMatch(discOn("DK"));
     expect(video).not.toMatch(discOn("T1"));
-    const [lecHead, lecVideo] = html(<LiveNow {...LIVE_NOW} bug={{ ...LIVE_NOW.bug, home: "G2", away: "KC" }} picker={noStreams} />).split('class="live__screen"') as [string, string];
+    const [lecHead, lecVideo] = html(<LiveNow {...LIVE_NOW} bug={{ ...LIVE_NOW.bug, home: "G2", away: "KC" }} picker={noStreams} />).split('class="live__screen on-plate"') as [string, string];
     expect(head).toMatch(discOn("DK"));
     expect(lecHead).toContain('alt="G2 crest"');
     expect(lecHead).not.toMatch(discOn("G2"));

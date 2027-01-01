@@ -8,12 +8,6 @@
   flex: 1 1 var(--m-pick-stage);
   min-width: 0;
 }
-.break-page__side {
-  flex: 0 999 var(--m-pick-card);
-  min-width: var(--m-pick-card-min);
-  padding-left: var(--s-5);
-  border-left: var(--m-rule) solid var(--rule);
-}
 .break-page__overall,
 .break-page__row {
   display: flex;

@@ -113,7 +113,7 @@ function Side({ end, team, line, place, cols }: { end: End; team: string; line: 
         </Columns>
       </div>
       <div className={cx("series__tt", `series__tt--${end}`)} style={place}>
-        {total !== undefined && <span className="series__tot num">{pointsOf(total)}</span>}
+        {total !== undefined && <span className="series__tot display-face num">{pointsOf(total)}</span>}
         {result !== undefined && <small>{resultLabel(result)}</small>}
       </div>
     </>

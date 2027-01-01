@@ -19,7 +19,7 @@ function Teams({ teams }: { teams: readonly string[] }) {
       {teams.map((team) => (
         <li key={team} className="playoffs-popup__team">
           <ShirtTile team={team} size="wall" />
-          <span className="playoffs-popup__plate">
+          <span className="playoffs-popup__plate on-plate">
             <span className="playoffs-popup__crest" aria-hidden="true">
               <Crest team={team} size="posterCrest" onDark />
             </span>

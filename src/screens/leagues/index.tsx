@@ -39,16 +39,17 @@ import {
   type NewLeagueOpens,
   type OpenForm,
 } from "./forms";
+import { LeagueForms } from "./LeagueForms";
 import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type MakerMode, type TableStatus } from "./LeagueTable";
 import { DELETED, ELSEWHERE, READABLE } from "./otherLeagues";
 import { OverallTable } from "./OverallTable";
 import { useNote } from "./arrival";
-import { copyCode, copyLink } from "./CopyKey";
+import { copyLink } from "./CopyKey";
 import { pageWithMe } from "./server";
 import { ServerLeagues } from "./ServerLeagues";
-import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
+import { DeleteSheet } from "./Sheets";
 import { AT_CAP, BEFORE_DEADLINE, IN_LEGEND, NO_PRIVATE, SOON, SOON_ID, UNRANKED } from "./stateFixtures";
 import { FIRST_PAGE, tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
 import { useFinding } from "./useFindMe";
@@ -244,42 +245,23 @@ function MadeUpLeagues() {
         />
       )}
 
-      {form?.kind === "create" && (
-        <CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={privates} initialName={NEW_LEAGUE.name} onCreate={create} onClose={close} />
-      )}
-      {form?.kind === "created" && (
-        <CreatedSheet
-          league={form.league}
-          onCopyCode={() => copyCode(form.league)}
-          onCopyLink={() => copyLink(form.league)}
-          onClose={close}
-        />
-      )}
-      {form?.kind === "join" && (
-        <JoinSheet
-          privates={privates}
-          initialCode={joinBoxCode(linkedCode, dev?.joinCode)}
-          error={joinError}
-          onJoin={join}
-          onClose={() => {
-            setJoinError(undefined);
-            close();
-          }}
-        />
-      )}
-      {form?.kind === "leave" && summary && <LeaveSheet name={summary.name} rank={summary.rank} size={summary.size} onLeave={() => drop(form.id)} onClose={close} />}
+      <LeagueForms
+        form={form}
+        summary={summary}
+        privates={privates}
+        weeks={SCORING_WEEKS}
+        initialName={NEW_LEAGUE.name}
+        initialCode={joinBoxCode(linkedCode, dev?.joinCode)}
+        joinError={joinError}
+        onCreate={create}
+        onJoin={join}
+        onJoinClosed={() => setJoinError(undefined)}
+        onLeave={drop}
+        onRemove={({ id, managerId }) => setMine(removeManager(mine, id, managerId))}
+        onClose={close}
+      />
       {form?.kind === "delete" && summary && league.kind === "private" && (
         <DeleteSheet name={league.name} size={summary.size} scoringFrom={league.scoringFrom} onDelete={() => drop(form.id)} onClose={close} />
-      )}
-      {form?.kind === "remove" && (
-        <RemoveSheet
-          team={form.team}
-          onRemove={() => {
-            setMine(removeManager(mine, form.id, form.managerId));
-            close();
-          }}
-          onClose={close}
-        />
       )}
       {note && <Toast message={note} n={1} onDone={() => setNote(undefined)} />}
     </LeaguesPage>

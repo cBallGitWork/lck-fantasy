@@ -85,7 +85,7 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
     <>
       <WeekStep quiet className="profile__week" prev={hasPrev ? () => onWeek(week.week - 1) : undefined} next={hasNext ? () => onWeek(week.week + 1) : undefined}>
         <div className="profile__week-mid">
-          <h2 className="profile__week-name">{weekOfSeason(week.week)}</h2>
+          <h2 className="profile__week-name display-face">{weekOfSeason(week.week)}</h2>
           {week.buff && (
             <span className="profile__buff">
               {effect && (
@@ -129,7 +129,7 @@ export function ProfileHead({
     <header className="profile__head">
       <div className="profile__who">
         <div className="profile__title">
-          <h1 className="profile__team">
+          <h1 className="profile__team display-face">
             <RegionBadge region={REGION_KEY} className="profile__badge" />
             <Flag country={manager.country} className="profile__flag" />
             <span className="profile__team-box">

@@ -9,9 +9,6 @@
   gap: var(--s-1);
   height: var(--m-target-phone);
   padding: 0 var(--s-5) 0 var(--s-3);
-  background: var(--bar);
-  border: solid var(--rule);
-  border-width: var(--m-rule) 0;
   line-height: var(--lh-tight);
   white-space: nowrap;
 }

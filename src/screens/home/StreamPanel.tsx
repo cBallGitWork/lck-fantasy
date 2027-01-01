@@ -49,7 +49,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
       go={<ArrowLink go={{ to: PATHS.live }}>{WORDS.live}</ArrowLink>}
     >
       <div className="home__stream">
-        <div className="home__screen home__mid">
+        <div className="home__screen on-plate home__mid">
           {playing && <StreamEmbed stream={playing} muted className="home__embed" />}
           <span className="home__muted">{WORDS.muted}</span>
         </div>

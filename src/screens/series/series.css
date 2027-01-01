@@ -65,11 +65,7 @@
 }
 .series__code {
   display: block;
-  font-family: var(--font-display);
   font-size: var(--m-series-head-code);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   white-space: nowrap;
 }
 .series__team--lost .series__code,
@@ -115,11 +111,7 @@
   align-items: center;
   gap: var(--s-6);
   height: var(--m-series-head-figure);
-  font-family: var(--font-display);
   font-size: var(--m-series-head-score);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
 }
 .series__digits i {
   flex: none;

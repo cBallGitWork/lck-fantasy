@@ -146,11 +146,7 @@
   background: none;
 }
 .series__tot {
-  font-family: var(--font-display);
   font-size: var(--size-mark);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
 }
 .series__tt small {
   font-size: var(--size-label);

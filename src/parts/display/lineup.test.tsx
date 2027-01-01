@@ -108,9 +108,8 @@ test("a player's name is his team's bar, the team's code, then his name in the d
 test("a player's news is the triangle, the flag and its note, yellow on the dark plate and never a yellow block", () => {
   const out = html(<NewsStrip news={NEWS} />);
   expect(text(<NewsStrip news={NEWS} />)).toBe("Not starting Wed");
-  expect(out).toMatch(/^<span class="news-strip"><svg class="warning-triangle"[^>]*aria-hidden="true">/);
+  expect(out).toMatch(/^<span class="news-strip on-plate"><svg class="warning-triangle"[^>]*aria-hidden="true">/);
   const strip = cssRule(css("NewsStrip"), ".news-strip");
-  expect(strip).toContain("background: var(--plate);");
   expect(strip).toMatch(/[^-]color: var\(--warn\);/);
   expect(strip).not.toContain("background: var(--warn)");
 });
@@ -154,8 +153,8 @@ describe("a starter's slot", () => {
 
   test("a starter with news carries it across his tile's foot and, for a phone, as a tag; one without carries neither", () => {
     const out = html(siwoo);
-    expect(out).toMatch(/starter-slot__tile"[^>]*><span class="shirt-tile__shirt"><svg.*?<\/svg><img[^>]*><\/span><span class="news-strip starter-slot__strip">/);
-    expect(out).toContain('</span></span><span class="news-strip starter-slot__tag">');
+    expect(out).toMatch(/starter-slot__tile"[^>]*><span class="shirt-tile__shirt"><svg.*?<\/svg><img[^>]*><\/span><span class="news-strip on-plate starter-slot__strip">/);
+    expect(out).toContain('</span></span><span class="news-strip on-plate starter-slot__tag">');
     expect(out.match(/Not starting/g)).toHaveLength(2);
     expect(html(faker)).not.toContain("news-strip");
   });
@@ -195,7 +194,7 @@ describe("the warning bar", () => {
 
   test("is a link: the triangle's box, his shirt tile, his team and name, his news, then its note and the arrow", () => {
     const out = html(bar);
-    expect(out).toMatch(/<a class="warning-bar" href="\/pick-team">.*<\/a>$/);
+    expect(out).toMatch(/<a class="warning-bar on-plate" href="\/pick-team">.*<\/a>$/);
     expectInOrder(out, [
       '<span class="warning-bar__sign"><svg class="warning-triangle warning-triangle--sign"',
       'class="shirt-tile shirt-tile--row shirt-tile--dark warning-bar__tile"',
@@ -210,7 +209,6 @@ describe("the warning bar", () => {
   test("is the dark plate with its news yellow, and gives a team's bar a pale edge", () => {
     const sheet = css("WarningBar");
     const plate = cssRule(sheet, ".warning-bar");
-    expect(plate).toContain("background: var(--plate);");
     expect(plate).toContain("--bar-edge: var(--keyline-pale);");
     expect(sheet).toMatch(/\.warning-bar__flag,\s*\.warning-bar__note,\s*\.warning-bar__go \{\s*color: var\(--warn\);/);
     expect(sheet).not.toContain("background: var(--warn)");

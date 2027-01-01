@@ -142,3 +142,17 @@
 .table--sticky-head.table--sticky-first thead th:first-child {
   z-index: 3;
 }
+/* A short table in the look of a list: its heads in capitals on a strip, its rows taller and ruled. */
+.table.table--strip th {
+  height: var(--m-strip);
+  padding-block: 0;
+  background: var(--strip);
+  border-bottom: 0;
+  color: var(--ink);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.table.table--strip td {
+  height: var(--m-stats-row);
+  border-bottom-color: var(--rule);
+}

@@ -3,18 +3,7 @@
   margin: var(--s-4) 0 var(--s-1);
   font-size: var(--size-head);
 }
-.stats__captains-table.stats__captains-table th {
-  height: var(--m-strip);
-  padding-block: 0;
-  background: var(--strip);
-  border-bottom: 0;
-  color: var(--ink);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
-}
 .stats__captains-table.stats__captains-table td {
-  height: var(--m-stats-row);
-  border-bottom-color: var(--rule);
   vertical-align: middle;
 }
 .stats__captains-table.stats__captains-table .stats__cap-captain {

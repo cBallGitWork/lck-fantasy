@@ -32,13 +32,8 @@
 }
 /* The deadline's box, the region's backdrop under it; its own stacking, so the backdrop stays behind it alone. */
 .lck-hub__scene {
-  position: relative;
-  isolation: isolate;
-  display: grid;
   place-items: center end;
-  flex: none;
   width: var(--m-head-scene);
-  height: var(--m-head-scene-h);
 }
 .lck-hub__deadline {
   min-width: var(--m-schedule-due);
@@ -173,19 +168,6 @@
   display: flex;
 }
 /* Its heads on the strip, its rows as every table's. */
-.lck-hub__standings.lck-hub__standings th {
-  height: var(--m-strip);
-  padding-block: 0;
-  background: var(--strip);
-  border-bottom: 0;
-  color: var(--ink);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
-}
-.lck-hub__standings.lck-hub__standings td {
-  height: var(--m-stats-row);
-  border-bottom-color: var(--rule);
-}
 .lck-hub__standings .lck-hub__code {
   font-weight: var(--w-heavy);
   font-size: var(--size-lead);

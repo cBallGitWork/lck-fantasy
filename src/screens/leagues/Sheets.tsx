@@ -1,7 +1,7 @@
 // The league forms as the pictures draw them (docs/design/approved/leagues/): each a sheet over the
 // Leagues page. Each is fed by props; the screen (index.tsx) holds the leagues.
-import { useId, useRef, useState, type ReactNode } from "react";
-import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, SheetKeys, useOnline } from "../../parts";
+import { useRef, useState, type ReactNode } from "react";
+import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, Select, SheetKeys, useOnline } from "../../parts";
 import { leagueGo } from "../../paths";
 import { CopyKey } from "./CopyKey";
 import { capReason, nameReason } from "./forms";
@@ -66,7 +66,6 @@ export function CreateSheet({
   const [picked, setWeek] = useState(weeks[0].week);
   // The list moves on while the sheet is open, as a deadline passes: a week dropped from it gives way to its first, as the box shows (#1216).
   const week = weeks.some((w) => w.week === picked) ? picked : weeks[0].week;
-  const weekId = useId();
   const createOnce = useActsOnce(onCreate);
   const create = () => void createOnce(name.trim(), week);
   const disabledReason = capReason(privates.count, privates.cap) ?? nameReason(name);
@@ -75,16 +74,10 @@ export function CreateSheet({
       <SheetForm disabledReason={disabledReason} onSubmit={create}>
         <Field label={WORDS.name} value={name} maxLength={nameMax} aside={nameCount(name.length, nameMax)} onChange={(e) => setName(e.target.value)} />
         <div className="leagues__week">
-          <label className="leagues__label" htmlFor={weekId}>
+          <span className="leagues__label" aria-hidden="true">
             {WORDS.scoringStarts}
-          </label>
-          <select id={weekId} className="leagues__select" value={week} onChange={(e) => setWeek(Number(e.target.value))}>
-            {weeks.map((w) => (
-              <option key={w.week} value={w.week}>
-                {weekChoice(w.week, w.starts)}
-              </option>
-            ))}
-          </select>
+          </span>
+          <Select label={WORDS.scoringStarts} value={String(week)} options={weeks.map((w) => ({ value: String(w.week), label: weekChoice(w.week, w.starts) }))} onChange={(picked) => setWeek(Number(picked))} />
         </div>
         <SheetKeys onBack={onClose}>
           <MainAction sends disabledReason={disabledReason} onClick={create}>

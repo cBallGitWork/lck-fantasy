@@ -40,7 +40,7 @@ const Working = ({ player: { captain, points } }: { player: ShownPlayer }) =>
 const CardTotal = ({ player }: { player: ShownPlayer }) => (
   <>
     {player.satOut && <span className="points__sum-note">{WORDS.didntPlay}</span>}
-    <b className={cx("points__sum-total num", !player.counts && "points__off")}>{pointsOrNone(player.points)}</b>
+    <b className={cx("points__sum-total display-face num", !player.counts && "points__off")}>{pointsOrNone(player.points)}</b>
   </>
 );
 

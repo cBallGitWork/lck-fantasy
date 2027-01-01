@@ -19,13 +19,7 @@
 }
 /* The counts' box, the region's backdrop under it; its own stacking, so the backdrop stays behind the counts alone. */
 .following__scene {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  flex: none;
-  place-items: center;
   min-width: var(--m-head-scene);
-  height: var(--m-head-scene-h);
 }
 /* The backdrop runs from a little left of the counts out to the page's edge. */
 .following__scene .following__backdrop {
@@ -40,11 +34,7 @@
   justify-self: end;
   gap: var(--s-7);
   padding-bottom: var(--s-4);
-  font-family: var(--font-display);
   font-size: var(--size-title);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   white-space: nowrap;
 }
 .following__count {
@@ -353,9 +343,6 @@
   margin-top: var(--s-3);
 }
 .following__quiet-key {
-  border-top: var(--m-rule) solid var(--rule);
-  border-bottom: var(--m-rule) solid var(--rule);
-  background: var(--bar);
   font-weight: var(--w-bold);
 }
 /* The cheers and jeers you received this week, under Requests: plain rows (kind, line, sender). */

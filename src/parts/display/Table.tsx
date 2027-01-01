@@ -67,6 +67,7 @@ export function Table<R>({
   label,
   own,
   className,
+  strip = false,
   headRowClass,
 }: {
   columns: Column<R>[];
@@ -93,12 +94,14 @@ export function Table<R>({
   /** A page's own class on a table drawn the part's way, such as for its least width. */
   className?: string;
   /** A page's own class on the head row. */
+  /** In the look of a list: its heads on a strip, its rows taller. */
+  strip?: boolean;
   headRowClass?: string;
 }) {
   const span = columns.length + (open ? 1 : 0);
   const wholeRow = open !== undefined && "wholeRow" in open;
   const table = (
-    <table className={cx("table", own && `table--own ${own}`, className, stickyHead && "table--sticky-head", stickyFirst && "table--sticky-first")} aria-label={label}>
+    <table className={cx("table", own && `table--own ${own}`, className, strip && "table--strip", stickyHead && "table--sticky-head", stickyFirst && "table--sticky-first")} aria-label={label}>
       <colgroup>
         {columns.map((c) => (
           <col key={c.key} style={c.width === undefined ? undefined : { width: measureVar(c.width) }} />

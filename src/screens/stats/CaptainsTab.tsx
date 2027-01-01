@@ -31,7 +31,7 @@ export function CaptainsTab({ captains }: { captains: Captains | null | undefine
   return (
     <section className="stats__captains">
       <h2 className="stats__captains-week">{weekName(captains.week)}</h2>
-      <Table columns={COLUMNS} rows={[...captains.picks]} rowKey={(p) => p.tier} selected={(p) => p.mine} rowClass={(p) => (p.mine ? "stats__cap-mine" : undefined)} label={WORDS.captainsAndBuffs} className="stats__captains-table" />
+      <Table columns={COLUMNS} rows={[...captains.picks]} rowKey={(p) => p.tier} selected={(p) => p.mine} rowClass={(p) => (p.mine ? "stats__cap-mine" : undefined)} label={WORDS.captainsAndBuffs} strip className="stats__captains-table" />
     </section>
   );
 }

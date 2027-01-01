@@ -19,7 +19,7 @@ export function PickerKey<T>({
   return (
     <Menu
       fromLeft={fromLeft}
-      className="picker-key"
+      className="picker-key quiet-box"
       label={
         <>
           <span className="picker-key__name">{name}</span>

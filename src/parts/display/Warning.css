@@ -1,13 +1,9 @@
 /* A warning (plate.md, Colour): yellow words after the triangle on the dark plate, wherever it is said. */
 .warning {
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
   display: flex;
   align-items: center;
   gap: var(--s-2);
   padding: var(--s-2) var(--s-3);
-  background: var(--plate);
   color: var(--warn);
   font-size: var(--size-body);
   font-weight: var(--w-heavy);

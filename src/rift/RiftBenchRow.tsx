@@ -49,7 +49,7 @@ export function RiftBenchRow({
         <span className="bench-row__role-name">{ROLE_NAME[role]}</span>
         {mark && <span className="bench-row__mark">{mark}</span>}
       </span>{" "}
-      <ShirtTile team={team} size="row" className="bench-row__tile" />
+      <ShirtTile team={team} size="row" lowered={state === "lowered"} className="bench-row__tile" />
       <PlayerName team={team} id={id} name={name} className="bench-row__name" />{" "}
       {note !== undefined && <span className="bench-row__note">{note}</span>}{" "}
       {(end !== undefined || state === "swap") && <span className="bench-row__end">{state === "swap" ? <SwapMark /> : end}</span>}

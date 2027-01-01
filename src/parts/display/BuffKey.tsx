@@ -39,7 +39,7 @@ function BuffInfo({ name, children }: { name: string; children: ReactNode }) {
       {open && (
         <>
           <div className="buff-key__behind" onClick={() => setOpen(false)} />
-          <div id={id} className="buff-key__info" role="group" aria-label={name}>
+          <div id={id} className="buff-key__info on-frame" role="group" aria-label={name}>
             <b>{name}</b>
             {children}
             <button type="button" className="buff-key__shut key-bare" aria-label={CLOSE} onClick={close}>

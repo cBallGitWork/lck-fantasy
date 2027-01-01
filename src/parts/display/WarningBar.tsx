@@ -13,7 +13,7 @@ import { WarningTriangle } from "./WarningTriangle";
  */
 export function WarningBar({ team, id, name, news, go }: { team: string; id?: string; name: string; news: PlayerNews; go: Go }) {
   return (
-    <GoLink go={go} className="warning-bar">
+    <GoLink go={go} className="warning-bar on-plate">
       <span className="warning-bar__sign">
         <WarningTriangle size="sign" />
       </span>

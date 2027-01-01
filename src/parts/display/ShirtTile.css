@@ -10,6 +10,15 @@
   place-items: center;
   overflow: hidden;
 }
+/* Lowered a step: towards the wash, so no shirt turns muddy (plate.md, Rules 3). */
+.shirt-tile--lowered::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wash);
+  opacity: calc(1 - var(--opacity-lowered));
+  pointer-events: none;
+}
 .shirt-tile__shirt {
   position: relative;
   display: block;

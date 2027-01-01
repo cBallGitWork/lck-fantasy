@@ -57,7 +57,7 @@ test("its right side is a part of its own: the page's class on the box, its back
     </DeadlineDue>,
   );
   expect(due).toMatch(/^<div class="deadline-due stats__scene">/);
-  expectInOrder(due, ["stats__backdrop", ">Deadline</span>", '<span class="time">Wed 7:45am</span>', 'class="deadline-due__count stats__scene-count num"']);
+  expectInOrder(due, ["stats__backdrop", ">Deadline</span>", '<span class="time">Wed 7:45am</span>', 'class="deadline-due__count display-face stats__scene-count num"']);
   const alone = html(<DeadlineDue className="stats__scene" label="Split 1 is over" countdown="" />);
   expect(alone).toBe('<div class="deadline-due stats__scene"><p class="deadline-due__when stats__scene-when"><b class="deadline-due__over stats__scene-over">Split 1 is over</b></p></div>');
 });

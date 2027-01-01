@@ -51,7 +51,7 @@ function Pitch({ between, shut, inviteOnly }: Pick<LandingProps, "between" | "sh
               <When label={BREAK_WORDS.pickingOpens}>
                 <Time local={between.next.opens} sans />
               </When>
-              <CountdownFigures words={between.next.countdown} className="landing__count" />
+              <CountdownFigures words={between.next.countdown} part="display-face" className="landing__count" />
             </>
           )}
         </div>
@@ -113,7 +113,7 @@ function Squad() {
         {nine.map(({ team, name, place }) => (
           <li key={name} className="landing__cell">
             <ShirtTile team={team} size="cell" />
-            <span className="landing__place">{place}</span>
+            <span className="landing__place on-plate">{place}</span>
           </li>
         ))}
       </ul>
@@ -140,7 +140,7 @@ function Starters() {
           </li>
         ))}
       </ul>
-      <p className="landing__bench">{WORDS.bench}</p>
+      <p className="landing__bench on-plate">{WORDS.bench}</p>
       <ol className="landing__list landing__list--bench">
         {EXAMPLE.bench.map(({ team, name }, i) => (
           <li key={name} className="landing__starter">
@@ -209,7 +209,7 @@ function Friends() {
       </p>
       <ol className="landing__table">
         {EXAMPLE.league.map(({ name, points, yours }, i) => (
-          <li key={name} className={cx("landing__rank", yours && "landing__rank--yours")}>
+          <li key={name} className={cx("landing__rank", yours && "landing__rank--yours on-plate")}>
             <b className="num">{i + 1}</b>
             <span>{name}</span>
             <b className="num">{pointsOf(points)}</b>
@@ -247,7 +247,7 @@ function FootStrip({ deadline, between, shut, inviteOnly }: Pick<LandingProps, "
           <When label={WORDS.nextDeadline}>
             <Time local={deadline.local} sans />
           </When>
-          <CountdownFigures words={deadline.countdown} className="landing__count" />
+          <CountdownFigures words={deadline.countdown} part="display-face" className="landing__count" />
         </>
       )}
       <MainLink go={FRONT_DOOR} className="landing__key landing__key--foot">

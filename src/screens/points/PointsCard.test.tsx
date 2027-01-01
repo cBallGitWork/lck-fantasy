@@ -38,7 +38,7 @@ test("a coach's lost series ends with Series loss −1, and the live one with no
 });
 
 test("both bench rows are keys, the one who didn't play too, each the starters' row with his order", () => {
-  const bench = html(<PointsPage view="slots" data={POINTS_FIXTURE} />).split('class="squad-table__bench"')[1]!.split("points__series-panel")[0]!;
+  const bench = html(<PointsPage view="slots" data={POINTS_FIXTURE} />).split('class="squad-table__bench display-face"')[1]!.split("points__series-panel")[0]!;
   expect(bench.match(/class="squad-table__cells key-bare"/g)).toHaveLength(2);
   expect(bench.match(/class="squad-table__note"/g)).toHaveLength(1);
   expectInOrder(plain(`<i ${bench}`), ["Bench", "1 · MidKT BddDidn't play—", "2 · JungleKT Cuzz13/01 v GEN L 0–2 · 15/01 v BFX W 2–19"]);
@@ -48,10 +48,10 @@ test("a bench player's points are quiet on his row and in his week, where they d
   const cuzz = html(<PointsPage view="slots" data={POINTS_FIXTURE} open="Cuzz" />);
   const body = week(cuzz);
   expect(plain(body)).toContain("KT Cuzz Jungle9Full card ›Wed 13 Janv GEN › L 0–21G1");
-  expect(body).toContain('<b class="points__sum-total num points__off">9</b>');
+  expect(body).toContain('<b class="points__sum-total display-face num points__off">9</b>');
   // At the page's side the whole week is quiet; pointsPhone.test.tsx has his row's on a phone, which quiets each game.
   expect(cuzz).toContain("points__card--side points__card--off");
-  expect(cuzz.split('class="squad-table__bench"')[1]).toContain('<span class="points__off num">9</span>');
+  expect(cuzz.split('class="squad-table__bench display-face"')[1]).toContain('<span class="points__off num">9</span>');
 });
 
 test("a bench player with no games (1440-bench.png): his head, Didn't play and a dash, Full card, and no series", () => {

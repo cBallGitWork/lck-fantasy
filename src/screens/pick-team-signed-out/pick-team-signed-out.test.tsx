@@ -162,7 +162,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const markup = html(page);
     expect(markup).toMatch(/pick-team-signed-out__cap-team"><i class="team-bar[^>]*><\/i><span class="pick-team-signed-out__cap-crest"><img class="crest" [^>]*alt="T1 crest"/);
     const squad = markup.slice(0, markup.indexOf('class="pick-team-signed-out__side"'));
-    expect(squad.match(/<button type="button" class="quiet-key quiet-key--row" aria-label="Remove [^"]+"/g)).toHaveLength(4);
+    expect(squad.match(/<button type="button" class="quiet-key quiet-box quiet-key--row" aria-label="Remove [^"]+"/g)).toHaveLength(4);
     expect(markup).toContain('aria-label="Remove Zeus"');
   });
 
@@ -233,7 +233,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const page = { ...props, initialSquad: PART_SQUAD };
     const pick = (name: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, PlayerList).onPick(player(name));
     const refused = html(<Stepped draw={() => FrontDoor(page)} steps={[pick("Keria")]} />);
-    expect(refused).toMatch(/aria-label="Pick Keria".*?<\/button><p class="warning player-table__warned" role="alert">/);
+    expect(refused).toMatch(/aria-label="Pick Keria".*?<\/button><p class="warning on-plate player-table__warned" role="alert">/);
     expect(plain(refused).match(/Max 2 from T1/g)).toHaveLength(1);
     expect(plain(html(<Stepped draw={() => FrontDoor(page)} steps={[pick("Keria"), pick("Canyon")]} />))).not.toContain("Max 2 from T1");
   });
@@ -245,7 +245,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expectInOrder(plain(side), ["Player", "Week 4", "Price", "Points", "Owned", "Top", "Mid", "GEN Chovy ₩17.5m 61 pts", "41% owned 21/01 v BRO · 23/01 v T1"]);
     expect(side.match(/class="player-table__row"/g)).toHaveLength(PLAYERS.length);
     expect(side.match(/class="player-table__role"/g)).toHaveLength(6);
-    expect(side).toContain('<button type="button" class="quiet-key quiet-key--row" aria-label="Pick Chovy"');
+    expect(side).toContain('<button type="button" class="quiet-key quiet-box quiet-key--row" aria-label="Pick Chovy"');
     expect(html(<FrontDoor {...props} initialInPlay="jng" />)).not.toContain('player-table__role"');
   });
 

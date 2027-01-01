@@ -118,7 +118,7 @@ describe("the page", () => {
     server.streams = [];
     const none = await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true });
     expect(none).not.toContain("<iframe");
-    expect(none).toContain('class="live__screen" role="img"');
+    expect(none).toContain('class="live__screen on-plate" role="img"');
   });
 
   test("nothing live: every stream is off and none plays", async () => {

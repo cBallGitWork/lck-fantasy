@@ -7,11 +7,7 @@
   align-items: baseline;
   gap: var(--s-1) var(--s-3);
   margin-bottom: var(--s-3);
-  font-family: var(--font-display);
   font-size: var(--size-head);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
   text-transform: uppercase;
 }
 /* What stands beside the name is the page's own type, never capitals: a note, a count, a link. */

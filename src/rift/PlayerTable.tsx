@@ -158,7 +158,7 @@ export function PlayerTable<P>({
           player,
           "player-table__who",
           <>
-            <ShirtTile team={team} size="row" className="player-table__shirt" />
+            <ShirtTile team={team} size="row" lowered={own} className="player-table__shirt" />
             <span className="player-table__named">
               {flags && (nationality === undefined ? <span className="player-table__flag" /> : <Flag country={nationality} className="player-table__flag" />)}
               <PlayerName team={team} id={pick} name={name} className="player-table__name" classes={{ bar: "player-table__bar" }} />

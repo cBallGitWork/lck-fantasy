@@ -56,7 +56,8 @@ describe("the short starter slot", () => {
     expect(html(<StarterSlot {...faker} short state="swap" />)).toContain('<span class="swap-mark starter-slot__swap" role="img" aria-label="Can swap">');
     for (const state of ["tapped", "lowered", undefined] as const) expect(html(<StarterSlot {...faker} short state={state} />)).not.toContain("swap-mark");
     // Lowered: the tile fades towards the wash at the theme's strength, the words quieter; his news stays over the fade.
-    const lowered = cssRule(sheet, ".starter-slot--lowered .starter-slot__tile::after");
+    expect(html(<StarterSlot {...faker} short state="lowered" />)).toContain("shirt-tile--lowered");
+    const lowered = cssRule(css("ShirtTile"), ".shirt-tile--lowered::after");
     expect(lowered).toContain("background: var(--wash);");
     expect(lowered).toContain("opacity: calc(1 - var(--opacity-lowered));");
     expect(px("--opacity-lowered")).toBe("0.78");
@@ -170,7 +171,7 @@ describe("the short player card", () => {
     expect(bare).not.toMatch(/short-card__move|short-card__among|news-strip/);
     expect(bare).toContain('class="short-card__name short-card__name--long"');
     expect(html(card)).toContain('<h2 class="short-card__name">');
-    expect(html(<ShortCard team="DK" name="Siwoo" role="Top" price="₩11.5m" news={{ flag: "Not starting", note: "Wed" }} rows={[]} last={{ label: "Last 3 series", series: [] }}>{null}</ShortCard>)).toContain('class="news-strip short-card__news"');
+    expect(html(<ShortCard team="DK" name="Siwoo" role="Top" price="₩11.5m" news={{ flag: "Not starting", note: "Wed" }} rows={[]} last={{ label: "Last 3 series", series: [] }}>{null}</ShortCard>)).toContain('class="news-strip on-plate short-card__news"');
   });
 });
 
@@ -178,10 +179,8 @@ describe("the phone's foot row and the save bar", () => {
   test("a tapped player's row is his team's bar, the code over his name, then what the page gives it, on the frame's colour", () => {
     const row = <FootPlayer team="T1" name="Faker"><CaptainState /></FootPlayer>;
     expect(text(row)).toBe("T1 FakerCCaptain");
-    expect(html(row)).toMatch(/^<div class="foot-player"><span class="foot-player__who"><i class="team-bar team-bar--wide"/);
+    expect(html(row)).toMatch(/^<div class="foot-player on-frame"><span class="foot-player__who"><i class="team-bar team-bar--wide"/);
     const sheet = cssRule(css("FootPlayer"), ".foot-player");
-    expect(sheet).toContain("background: var(--frame);");
-    expect(sheet).toContain("color: var(--frame-ink);");
     expect(sheet).toContain("min-height: var(--m-foot-row);");
     expect(px("--m-foot-row")).toBe("54px");
     expect(cssRule(css("FootPlayer"), ".foot-player > :is(a, button)")).toContain("min-height: var(--m-target-phone);");
@@ -235,8 +234,8 @@ describe("the save bar with changes waiting (approved/transfers/, What binds 6)"
   });
 
   test("a tray is a band over the row, and a phone's row in the bar's place hides both", () => {
-    expect(lists({ tray: "swaps" })).toMatch(/<div class="save-bar__tray">swaps<\/div><div class="save-bar__row"/);
-    expect(lists({ tray: "swaps", over: "row" })).toMatch(/save-bar__tray save-bar__row--yields">swaps<\/div><div class="save-bar__row save-bar__row--yields"/);
+    expect(lists({ tray: "swaps" })).toMatch(/<div class="save-bar__tray on-band">swaps<\/div><div class="save-bar__row"/);
+    expect(lists({ tray: "swaps", over: "row" })).toMatch(/save-bar__tray on-band save-bar__row--yields">swaps<\/div><div class="save-bar__row save-bar__row--yields"/);
   });
 });
 

@@ -9,7 +9,7 @@ import { TeamBar } from "./TeamBar";
  */
 export function FootPlayer({ team, name, children }: { team: string; name: string; children: ReactNode }) {
   return (
-    <div className="foot-player">
+    <div className="foot-player on-frame">
       <span className="foot-player__who">
         <TeamBar team={team} wide />
         <span>

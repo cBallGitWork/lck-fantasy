@@ -2,11 +2,11 @@
 // manager, Pick a team for someone new. Log in comes back to the page it was opened on.
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { MainAction, Modal, OutlinedKey, PageFrame, Toast, useSignIn } from "../../parts";
+import { MainAction, OutlinedKey, PageFrame, Toast, useSignIn } from "../../parts";
 import { PATHS } from "../../paths";
 import { continueSignIn, LogInSheet, unfinishedLine, type OnContinue } from "./SignUp";
+import { SignUpWindow } from "./SignUpWindow";
 import { WORDS } from "./words";
-import "./pick-team-signed-out.css";
 
 /** The window, then Log in's own sheet once Log in is pressed; a sign-in that can't start says why. */
 export function SignedOutWindow({ onClose }: { onClose: () => void }) {
@@ -25,14 +25,14 @@ export function SignedOutWindow({ onClose }: { onClose: () => void }) {
       {loggingIn ? (
         <LogInSheet onContinue={signInWith} onClose={onClose} />
       ) : (
-        <Modal kind="sheet" title={WORDS.signedOutTitle} onClose={onClose}>
-          <div className="pick-team-signed-out__providers">
-            <OutlinedKey onClick={() => setLoggingIn(true)}>{WORDS.logIn}</OutlinedKey>
-            <MainAction wide onClick={() => void navigate({ to: PATHS.createTeam })}>
+        <SignUpWindow title={WORDS.signedOutTitle} onClose={onClose}>
+          <div className="pick-team-signed-out__sign-up-providers">
+            <OutlinedKey className="pick-team-signed-out__sign-up-provider" onClick={() => setLoggingIn(true)}>{WORDS.logIn}</OutlinedKey>
+            <MainAction wide keyClassName="pick-team-signed-out__sign-up-provider" onClick={() => void navigate({ to: PATHS.createTeam })}>
               {WORDS.pickATeam}
             </MainAction>
           </div>
-        </Modal>
+        </SignUpWindow>
       )}
       {toast && <Toast message={toast.message} n={toast.n} onDone={() => setToast(null)} />}
     </>

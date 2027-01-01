@@ -1,6 +1,6 @@
 # Settings
 
-The manager's team, display, emails and account, in four tabs (spec/12, Settings), and the sign-up sheet on Save over Pick Team (spec/09, Signing up). Settings opens from the team name at the right of the top bar.
+The manager's team, display, emails and account, in four tabs (spec/12, Settings), and, until 31 Dec 2026, the sign-up sheet, now in [sign-up/](../sign-up/README.md). Settings opens from the team name at the right of the top bar.
 
 **Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 
@@ -27,8 +27,8 @@ Their facts hold; their look and layout are this picture's when the state is bui
 | `1440-emails.png`, `settings.html#emails` | Emails tab |
 | `1440-account.png`, `settings.html#account` | Account tab |
 | `1440-delete.png`, `settings.html#delete` | The Delete account sheet |
-| `1440-signup1.png`, `settings.html#signup1` | Sign-up step 1, over Pick Team |
-| `1440-signup2.png`, `settings.html#signup2` | Sign-up step 2, before a team is picked |
+| `1440-signup1.png`, `settings.html#signup1` | Sign-up step 1: replaced by [sign-up/](../sign-up/README.md) (Craig, 31 Dec 2026) |
+| `1440-signup2.png`, `settings.html#signup2` | Sign-up step 2: replaced by [sign-up/](../sign-up/README.md) too |
 
 ## Borrowed
 
@@ -93,14 +93,12 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/12, spec/1
 - **Download my data**: saves a JSON file at once.
 - **Delete account**: opens the sheet: what goes, each private league you made and who it passes to, then Back or Delete account.
 - **Help, Privacy, Terms**: Help, and the two text pages ([docs/legal/](../../../legal/)).
-- **Sign-up step 1**: Continue with Google or Discord.
-- **Sign-up step 2**: team name, favourite team (no default), country (filled in from where the visitor is), the 16+ tick. Save team is grey until a team is picked and the box ticked; the account is made on Save team.
 
 ## Not drawn
 
 In this look:
 
-- Display, Emails and Account, the Delete account sheet, and both sign-up steps (the older pictures above).
+- Display, Emails and Account, and the Delete account sheet (the older pictures above).
 - The Team tab with nothing changed.
 - Favourite team and country before the lock: how each is picked.
 - A team name that is empty, only spaces or at 20 characters; Save off.

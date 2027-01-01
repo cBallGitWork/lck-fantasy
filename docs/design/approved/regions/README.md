@@ -10,7 +10,7 @@ The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol
 | `1440-switcher.png`, `switcher.html` | The switcher's four states: in the LCK, in the LEC, no LEC team yet, a visitor |
 | `1440-leagues.png`, `leagues-switcher.html` | The switcher in a full page's top bar (Leagues) |
 | `1440-badges.png`, `badges.html` | Both badges at 200, 96, 48, 32 and 20px |
-| `1440-sheet.png`, `sheet.html` | The short sheet over the LEC's pick-a-team page: a name typed, no favourite team yet |
+| `1440-sheet.png`, `sheet.html` | The short sheet over the LEC's pick-a-team page, a name typed, no favourite team yet: replaced by [sign-up/](../sign-up/README.md) (Craig, 31 Dec 2026), as are the two below |
 | `1440-sheet-open.png`, `sheet.html#open` | The favourite team's list open |
 | `1440-sheet-ready.png`, `sheet.html#ready` | Both filled, Save team on |
 | `1440-flags.png`, `flags.html` | The flags' four places on one sheet: a league table, the profile, the LEC's player list, the LEC's player pop-up |
@@ -58,10 +58,10 @@ OGN's Champions Korea star and the EU LCS shield, for the badges. The LEC broadc
 
 ## The short sheet
 
-An LCK manager starts the LEC from the switcher, picks nine on the LEC's pick-a-team page and presses Save team. The sheet asks only for a team name and a favourite team: sign-in, country and the 16-or-over tick are on the account. It is the first sign-up sheet's shape ([settings](../settings/README.md), `1440-signup2.png`) on the LEC's colours.
+An LCK manager starts the LEC from the switcher, picks nine on the LEC's pick-a-team page and presses Save team. The sheet asks only for a team name and a favourite team: sign-in, country and the 16-or-over tick are on the account. Its picture is now [sign-up/](../sign-up/README.md)'s (Craig, 31 Dec 2026).
 
 - **Team name**: text, 20 characters, with a counter.
-- **Favourite team**: a list of the ten, alphabetical, each with its crest and code; no default. Under it: `You can't change your favourite team after your first deadline, Sat 4:45pm.`
+- **Favourite team**: the ten, alphabetical, each its crest and code; no default. Under them: `You can't change your favourite team after your first deadline, Sat 4:45pm.`
 - **Save team**: off, with the reason beside it (`Pick a favourite team`), until both are filled. On Save team, one cheer: `Baron Steal EU is in. FIGHTING!`, then the LEC's Pick Team with the saved team.
 - **Back** and `✕`: close the sheet, back to the squad.
 - The page behind is drawn only as the sheet's ground; the LEC's pick-a-team page is the front door's, on the LEC's colours.

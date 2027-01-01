@@ -120,9 +120,9 @@ test("a key that can't be pressed has one look, .key-off: grey words and a grey 
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);
 });
 
-test("focus always shows: the 2px ink ring on every control, and no input hides it but Field's, whose box shows its focus (plate.md, Accessibility; UI-055)", () => {
+test("focus always shows: the 2px ink ring on every control, and no input hides it but Field's, whose box shows its focus, and the sign-up windows' team name, whose line thickens (plate.md, Accessibility; UI-055)", () => {
   expect(rule(":focus-visible")).toContain("outline: var(--m-rule-heavy) solid var(--ink)");
-  expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css")]);
+  expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css"), join("screens", "pick-team-signed-out", "sign-up.css")]);
 });
 
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {

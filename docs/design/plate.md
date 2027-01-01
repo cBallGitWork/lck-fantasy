@@ -108,6 +108,8 @@ this table.
 | `--captain`, `--captain-ink` | #F2C230, #1B1730 | #F2C230, #1B1730 | the Captain's C and its letter |
 | `--warn`, `--warn-ink` | #FFE14D, #17152B | #FFE14D, #17152B | the warning's words and triangle, always on the dark plate; the mark inside the triangle |
 | `--disc` | #FFFFFF | #FFFFFF | the pale disc behind a crest that would sink into its ground |
+| `--google`, `--google-ink` | #FFFFFF, #1B1730 | #FFFFFF, #1B1730 | Google's sign-in key and its words |
+| `--discord`, `--discord-ink` | #5865F2, #FFFFFF | #5865F2, #FFFFFF | Discord's sign-in key and its words |
 
 Pale sky is #DEE1F3, navy #0B1238.
 
@@ -122,7 +124,8 @@ Pale sky is #DEE1F3, navy #0B1238.
   the swap's plate in the foot, stand on `--frame` in both regions until confirmed (Craig, 30 Dec 2026).
 - Yellow is the warning's and gold the Captain's. The warning is dark with yellow words, never a
   yellow block: yellow is two LEC teams' colour.
-- A team's colour is used at full strength, never as a wash: a shirt's tile and a player's bar.
+- A team's colour is used at full strength, never as a wash: a shirt's tile, a player's bar
+  and the head of a sign-up window (Craig, 31 Dec 2026).
 - A league table's ranks 1 to 3 sit on gold, silver and bronze tiles (Craig, 27 Nov 2026; kept).
 - Overall's tier mark is Flol's winged crest in its tier's colour, its name always beside it
   ([approved/tier-crests/](approved/tier-crests/README.md)); the tier colours are unchanged.
@@ -296,7 +299,8 @@ in this look's parts when it is built.
 - **Poster** (news that opens by itself, such as [the playoffs pop-up](approved/playoffs-popup/)): a
   modal 1,040 wide in the middle of the window, a heavy ink edge all round, its title in the largest
   display size on the region's backdrop; the whole screen on a phone. It waits for an open sheet or a
-  change not saved.
+  change not saved. [The sign-up windows](approved/sign-up/README.md) stand in the same frame, the
+  favourite team's colour across the head.
 
 ## Words
 
@@ -346,7 +350,7 @@ Everywhere:
 11. A landing page's furniture: a hero band, a centred marketing line, space used as decoration.
 12. Two names, two sizes or two styles for one thing.
 13. A second filled key on a screen, but on the home page at bare flol.gg, where two equal regions have one
-    each (Craig, 31 Dec 2026).
+    each, and the two sign-in keys, each in its provider's colour (Craig, 31 Dec 2026).
 
 ## The phone
 

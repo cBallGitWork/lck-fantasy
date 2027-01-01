@@ -796,4 +796,30 @@ export const measure = {
   posterThreeShirtPhone: 60,
   posterKey: 60,
   posterKeyPhone: 52,
+  /** The sign-up windows (approved/sign-up/): the head, and lower in a short window; the slanted block at its left with the
+   *  favourite team's crest; a tile of the nine, its shirt and its plate, and the gap before the bench; a sign-in key and its
+   *  logo; a team in the choice of ten and its crest; the country; and each on a phone. */
+  signUpHead: 232,
+  signUpHeadTall: 232,
+  signUpHeadLow: 160,
+  /** The window less this is the head's height, between its two: in a window 820 tall or more it is its full height. */
+  signUpHeadLess: 588,
+  signUpHeadPhone: 152,
+  signUpSlat: 226,
+  signUpSlatPhone: 90,
+  signUpCrest: 172,
+  signUpCrestPhone: 74,
+  signUpTile: 88,
+  signUpTilePhone: 72,
+  signUpShirt: 78,
+  signUpShirtPhone: 64,
+  signUpPlate: 44,
+  signUpProvider: 72,
+  signUpProviderPhone: 60,
+  signUpLogo: 28,
+  signUpTeam: 84,
+  signUpTeamPhone: 74,
+  signUpTeamCrest: 46,
+  signUpTeamCrestPhone: 40,
+  signUpCountry: 320,
 } as const;

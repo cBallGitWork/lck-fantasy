@@ -141,6 +141,13 @@
     width: var(--m-poster-three-shirt-phone);
   }
 }
+/* One of the sign-up windows' nine (approved/sign-up/). */
+.shirt-tile--nine {
+  height: var(--m-sign-up-tile);
+}
+.shirt-tile--nine .shirt-tile__shirt {
+  width: var(--m-sign-up-shirt);
+}
 /* A slat's in the home page's strip (approved/home-page/, What binds 4): the strip leans, the shirt in it stands. */
 .shirt-tile--slat {
   height: var(--m-chooser-tile);

@@ -16,6 +16,8 @@ export const WORDS = {
   undo: "Undo",
   autoFill: "Auto-fill",
   save: SQUAD_WORDS.save,
+  /** A bench player's place, in the sign-up windows' nine. */
+  bench: HEADS.bench,
   /** Over the empty seven on a phone, between the splits. */
   squad: "Squad",
   /** What an empty Flex or bench place takes; an empty Flex is named Flex, as Pick Team names the slot. */
@@ -49,7 +51,6 @@ export const WORDS = {
   yourTeam: "Your team",
   teamName: "Team name",
   favouriteTeam: "Favourite team",
-  chooseTeam: "Choose a team",
   country: "Country",
   chooseCountry: "Choose a country",
   /** Spec/09's sentence, its gameweek a week as the Glossary says a screen writes it:

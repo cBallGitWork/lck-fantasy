@@ -122,7 +122,7 @@ describe("Log in", () => {
 
   test("step 1's sheet, titled Log in: the two keys and the privacy line, no step count, no kept-squad line", () => {
     const out = text(<FrontDoor {...props} initialStep="logIn" />);
-    expectInOrder(out, ["Log in", "GContinue with Google", "DContinue with Discord", "No password is stored.", "Privacy ›", "Terms ›"]);
+    expectInOrder(out, ["Log in", "Continue with Google", "Continue with Discord", "No password is stored.", "Privacy ›", "Terms ›"]);
     expect(out).not.toContain("1 of 2");
     expect(out).not.toContain("is kept while you sign up");
   });

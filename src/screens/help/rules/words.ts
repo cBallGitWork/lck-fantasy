@@ -169,7 +169,7 @@ export const RULES: readonly RuleSection[] = [
           blocks: [
             { lead: "Remake", p: "makes them free and gives back any points they cost. Your free transfers still carry over." },
             ...(HAS_LIMITLESS
-              ? [{ lead: "Limitless", p: `doesn't. An extra transfer you made before it still costs ${HIT_POINTS} points, and that player is in the squad you get back. If you want to undo it, do it before you play Limitless.` }]
+              ? [{ lead: "Limitless", p: `doesn't. An extra transfer you made before it still costs ${HIT_POINTS} points, and that player is in the squad you get back. Undo that transfer before you play Limitless. You can't afterwards.` }]
               : []),
           ],
         },

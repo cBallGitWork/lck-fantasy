@@ -158,7 +158,7 @@ test("Help's buffs are its season's own: three on the simulated 2026, with Limit
   // The guide's step says when it can't be cancelled; Rules shows where it is played, what comes back and what it leaves.
   expect(lck).toContain("Play Limitless on Transfers. Once you confirm it, it can't be cancelled.");
   expect(lck).toContain("LimitlessNo budget or team limit, and free unlimited transfersPlay it onTransfersNext weekYou get back the squad and budget you had before itCancel itNo");
-  expect(lck).toContain("An extra transfer you made before it still costs 6 points, and that player is in the squad you get back. If you want to undo it, do it before you play Limitless.");
+  expect(lck).toContain("An extra transfer you made before it still costs 6 points, and that player is in the squad you get back. Undo that transfer before you play Limitless. You can't afterwards.");
   expect(lck).toContain("Remake and Limitless can't be played when transfers are already unlimited.");
   vi.resetModules();
   const live = await wholeHelp(await siteAt("/lck/help", "lck", "2027"), "/lck");

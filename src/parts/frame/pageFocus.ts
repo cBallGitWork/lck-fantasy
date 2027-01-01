@@ -1,5 +1,6 @@
 // Where focus goes when the page changes (WCAG 2.4.3, 4.1.3): back to the link that left a page
-// when you come back to it (a player's pop-up closing), else to the new page's h1.
+// when you come back to it (a player's pop-up closing), else to the place on the new page its address
+// names (/help#prices), else to its h1.
 
 /** The link last followed: the page it was on, and its href. */
 export interface Opener {
@@ -21,7 +22,8 @@ export function openerOf(target: EventTarget | null, path: string): Opener | nul
 
 /**
  * Moves focus on arriving at `path`: nowhere when a pop-up already holds it, else to the opener's
- * link (then forgotten), else to the page's h1, made focusable for it.
+ * link (then forgotten), else to the place the address names, else to the page's h1, either made
+ * focusable for it. The window stays where the page put it: focus alone would pull it to the h1.
  */
 export function focusPage(path: string, opener: { current: Opener | null }) {
   if (document.activeElement?.closest('[role="dialog"]')) return;
@@ -32,10 +34,11 @@ export function focusPage(path: string, opener: { current: Opener | null }) {
     link.focus();
     return;
   }
-  const h1 = document.querySelector<HTMLElement>("main h1") ?? document.querySelector<HTMLElement>("h1");
-  if (!h1) return;
-  h1.tabIndex = -1;
-  h1.focus();
+  const place =
+    document.getElementById(window.location.hash.slice(1)) ?? document.querySelector<HTMLElement>("main h1") ?? document.querySelector<HTMLElement>("h1");
+  if (!place) return;
+  place.tabIndex = -1;
+  place.focus({ preventScroll: true });
 }
 
 /** What `inertOutside` needs of an element, so it is tested without a browser. */

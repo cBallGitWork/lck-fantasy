@@ -30,40 +30,22 @@
   white-space: nowrap;
 }
 
-/* 2. The second line of nav (What binds 2 and 9): the two tabs in display capitals, the chosen one with the rule the
-   top bar's page has; on Rules its seven groups follow as quiet links. They only jump down the page, so they are
-   not a filter's filled segments. */
+/* 2. The second line of nav (What binds 2): the two tabs in display capitals, the chosen one with the rule the top
+   bar's page has. */
 .help__bar {
   display: flex;
   align-items: stretch;
   height: var(--m-help-bar);
   font-size: var(--size-lead);
 }
-/* What is left of the tabs' line: it carries the line's rule on, and on Rules the groups' names at its right. */
+/* What is left of the tabs' line carries its rule on. */
 .help__bar-rest {
-  display: flex;
   flex: 1;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
   border-bottom: var(--m-rule) solid var(--rule);
 }
-.help__jump {
-  display: flex;
-  gap: var(--s-5);
-}
-.help__jump-link {
-  display: flex;
-  align-items: center;
-  min-height: var(--m-target-phone);
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
 
-/* The narrow window's picker (What binds 16): one quiet key under the tabs, 44 high, the tab's name and the page's
-   or the group's, with a caret. It stays at the top of the window as the page scrolls. Not drawn on a desk. */
+/* The narrow window's picker (What binds 16): one quiet key under the tabs, 44 high, the page's or the
+   section's name, with a caret. It stays at the top of the window as the page scrolls. Not drawn on a desk. */
 .help__pick {
   display: none;
 }
@@ -73,20 +55,11 @@
   align-items: center;
   height: var(--m-target-phone);
 }
-.help__pick-tab {
-  position: absolute;
-  left: var(--s-3);
-  font-size: var(--size-small);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-  pointer-events: none;
-}
 .help__pick-select {
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 var(--s-6) 0 calc(var(--s-7) + var(--s-2));
+  padding: 0 var(--s-6) 0 var(--s-3);
   appearance: none;
   background: none;
   border: 0;
@@ -95,9 +68,6 @@
   font-weight: var(--w-heavy);
   text-overflow: ellipsis;
   cursor: pointer;
-}
-.help__pick-key--rules .help__pick-select {
-  padding-left: var(--s-8);
 }
 /* The opened list is the browser's own; its lines read on the region's ground. */
 .help__pick-select option {
@@ -286,7 +256,7 @@
   height: var(--m-help-slot-icon);
 }
 
-/* A ruled table: a buff, a glossary's word, a week's deadline. */
+/* A ruled table: a buff, a glossary's word. */
 .help__table {
   width: 100%;
   margin: 0 0 var(--s-5);
@@ -331,51 +301,6 @@
 .help__table .help__like {
   width: var(--m-help-named);
 }
-.help__table .help__when {
-  font-weight: var(--w-heavy);
-}
-
-/* The scoring tables (What binds 11): the stat's name in bold, its words, then the figures. Points is the last
-   column in both tables, a quiet band at one place: a +1 in quiet ink, any other value large in the wide face. */
-.help__table .help__stat {
-  min-width: var(--m-help-fact-name);
-  padding-right: var(--s-5);
-  font-size: var(--size-lead);
-  font-weight: var(--w-heavy);
-  white-space: nowrap;
-}
-.help__table .help__does {
-  width: 100%;
-}
-.help__table .help__n {
-  width: var(--m-help-score-col);
-  min-width: var(--m-help-score-col);
-  padding-right: var(--s-2);
-  padding-left: var(--s-2);
-  text-align: center;
-  white-space: nowrap;
-}
-.help__table td.help__cap {
-  font-weight: var(--w-semi);
-}
-.help__table .help__pts {
-  background: var(--bar);
-}
-.help__table tr:has(> th) > .help__pts {
-  background: none;
-}
-.help__table td.help__pts {
-  color: var(--off-ink);
-}
-.help__table td.help__pts--odd {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--size-head);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-}
-
 /* Back and Next under the page (What binds 7): links, never keys; Back at the left, Next at the right. */
 .help__pager {
   display: flex;
@@ -428,178 +353,496 @@
   font-weight: var(--w-black);
 }
 
-/* 5. Rules (What binds 8 and 10): seven groups, each under its band. An item is a ruled row ending in the
-   small arrow a row that opens has, turned down once open. Lists and tables are one width, the page's: a list
-   sets in two columns so its lines stay short. */
-.help__group {
-  padding-bottom: var(--s-1);
+/* 5. Rules (What binds 8 to 14): the list of sections beside them. */
+.help__rules {
+  display: grid;
+  grid-template-columns: var(--m-help-side) minmax(0, 1fr);
+  column-gap: var(--s-7);
+  padding-top: var(--s-5);
+}
+.help__side {
+  position: sticky;
+  top: var(--s-4);
+  align-self: start;
+}
+.help__side a {
+  display: block;
+  line-height: var(--lh-snug);
+}
+.help__side-section {
+  padding: var(--s-3) 0 var(--s-2);
+  font-weight: var(--w-heavy);
+}
+.help__side-section--on {
+  text-decoration: underline;
+  text-decoration-thickness: var(--m-rule-heavy);
+  text-underline-offset: var(--s-1);
+}
+.help__side-rule {
+  padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  color: var(--off-ink);
+  font-size: var(--size-sub);
+}
+.help__group + .help__group {
+  margin-top: var(--s-7);
+}
+.help__group,
+.help__rule {
+  scroll-margin-top: var(--s-4);
+}
+
+/* A section's rules: one column, or two side by side, a rule between one and the next. */
+.help__columns--two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-7);
+}
+.help__rule {
+  padding: var(--s-5) 0;
 }
 .help__rule + .help__rule {
   border-top: var(--m-rule) solid var(--rule);
 }
-.help__rule-title {
+.help__rule-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  min-height: var(--m-help-rule);
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+}
+.help__rule-title {
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
   line-height: var(--lh-snug);
-  cursor: pointer;
-  list-style: none;
 }
-.help__rule-title::-webkit-details-marker {
-  display: none;
-}
-.help__rule-title::after {
-  content: "›";
-  flex: none;
-  width: var(--s-5);
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-align: center;
-}
-.help__rule[open] > .help__rule-title::after {
-  transform: rotate(90deg);
-}
-.help__rule-body {
-  padding: var(--s-1) 0 var(--s-5);
-}
-.help__rule-body .help__list {
-  max-width: none;
-  columns: 2;
-  column-gap: var(--s-8);
-}
-.help__rule-body .help__list li {
-  break-inside: avoid;
-}
-.help__rule-body .help__p,
-.help__rule-body .help__ex {
+.help__rule .help__p,
+.help__rule .help__ex,
+.help__order {
   max-width: var(--m-help-rule-prose);
+  margin-bottom: var(--s-2);
+  font-size: var(--size-body);
 }
-.help__rule-body > :last-child {
+.help__rule > :last-child {
   margin-bottom: 0;
 }
-
-/* Ranks (What binds 12): the ten tier crests in one row, Iron to Challenger, each over its name and a bar of its
-   colour; under them a row a division. A crest fills its column up to its drawn width. In the LEC it takes a navy
-   keyline; the LCK's keyline is the ground's own colour, so there it shows nothing. */
-.help__tiers {
-  --m-tier-crest-home: 100%;
-  width: 100%;
-  margin-top: var(--s-5);
-  border-collapse: collapse;
-  table-layout: fixed;
+.help__order {
+  padding-left: var(--s-5);
+  list-style: decimal;
 }
-.help__tiers th,
-.help__tiers td {
+.help__order li {
+  padding: var(--s-1) 0;
+}
+/* The link mark: a small drawing with a target's worth of room round it. */
+.help__copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--m-target-phone);
+  height: var(--m-target-phone);
+  margin: calc(-1 * var(--s-3));
   padding: 0;
-  text-align: center;
+  border: 0;
+  background: none;
+  color: var(--off-ink);
 }
-.help__tiers thead th {
-  font-size: var(--size-body);
-  font-weight: var(--w-heavy);
-  vertical-align: bottom;
+.help__copy svg {
+  width: var(--s-5);
+  height: var(--s-5);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-arrow);
 }
-.help__tiers th:first-child {
-  width: var(--m-help-tier-head);
-  text-align: left;
+.help__copied {
+  margin-left: var(--s-2);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
 }
-.help__tiers thead th:first-child {
-  padding-bottom: var(--s-4);
-  border-bottom: var(--m-rule) solid var(--rule);
+
+/* A section's opening: its rule shown, on a quiet panel under its band. */
+.help__hero {
+  padding: var(--s-5);
+  background: var(--bar);
+}
+.help__hero small {
+  color: var(--off-on-bar);
   font-size: var(--size-label);
-  line-height: var(--lh-mid);
-  text-transform: uppercase;
+  font-weight: var(--w-semi);
 }
-.help__tier {
+.help__hero ul,
+.help__hero ol,
+.help__subs {
+  list-style: none;
+}
+
+/* The squad: a slot each, then the bench; under them its three limits. */
+.help__squad {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.5fr);
+  gap: var(--s-2);
+}
+.help__slot {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-2) var(--s-3);
+  background: var(--strip);
+  text-align: center;
 }
-.help__tier .help__crest,
-.help__tier-crest .help__crest {
+.help__slot small {
+  color: var(--ink);
+}
+.help__slot b {
+  font-weight: var(--w-heavy);
+}
+.help__role-icon {
+  width: var(--m-help-role-icon);
+  height: var(--m-help-role-icon);
+}
+.help__slot--bench {
+  justify-content: center;
+  border: var(--m-rule-heavy) dashed var(--off-on-bar);
+  background: none;
+  font-size: var(--size-sub);
+}
+.help__slot--bench b {
+  font-size: var(--size-body);
+}
+.help__limits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--s-5);
+}
+.help__limits li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding-left: var(--s-4);
+  border-left: var(--m-rule-heavy) solid var(--rule);
+}
+.help__limits li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.help__limits small {
+  display: block;
+}
+.help__figure,
+.help__sum-figure,
+.help__series-total,
+.help__raised,
+.help__buff-name,
+.help__name,
+.help__line b,
+.help__game b,
+.help__pts {
+  font-family: var(--font-display);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+}
+.help__figure,
+.help__sum-figure {
+  font-size: var(--size-mark);
+}
+
+/* A shirt or a buff beside its name, and the sum it makes at the row's end. */
+.help__sums {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4) var(--s-7);
+}
+.help__sum {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.help__rule .help__sum {
+  margin-top: var(--s-4);
+}
+.help__name {
+  display: block;
+  font-size: var(--size-lead);
+  line-height: var(--lh-mid);
+}
+.help__code {
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+}
+.help__is {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  white-space: pre-wrap;
+}
+.help__sum-figure {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.help__sum-figure em {
+  font-size: var(--size-lead);
+  font-style: normal;
+}
+.help .help__sum-buff,
+.help .help__buff-icon {
+  width: var(--m-help-sum-tile-h);
+  height: var(--m-help-sum-tile-h);
+  box-shadow: none;
+}
+
+/* The bench order at work: the one who comes on is lit as a row of yours is. */
+.help__subs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.help__sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--s-3) var(--s-2);
+  background: var(--bar);
+  font-size: var(--size-label);
+  font-weight: var(--w-semi);
+  text-align: center;
+}
+.help__sub b {
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+}
+.help__sub--on {
+  background: var(--mine);
+  box-shadow: inset 0 var(--m-rule-bold) var(--ink);
+}
+.help__sub-icon {
+  width: var(--m-help-sub-icon);
+  height: var(--m-help-sub-icon);
+}
+
+/* Facts side by side: a week's transfers, a week's deadline. */
+.help__line {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+}
+.help__line > div {
+  padding: 0 var(--s-4);
+  border-left: var(--m-rule-heavy) solid var(--rule);
+}
+.help__line > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.help__line dt {
+  margin-bottom: var(--s-2);
+  color: var(--off-on-bar);
+  font-size: var(--size-label);
+  font-weight: var(--w-semi);
+}
+.help__line dd {
+  margin: 0;
+}
+.help__line b {
+  display: block;
+  margin-bottom: var(--s-1);
+  font-size: var(--size-band);
+}
+/* A split's deadlines: four to a row, as many rows as it has. */
+.help__line--weeks {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: var(--s-5);
+}
+.help__line--weeks > div:nth-child(4n + 1) {
+  padding-left: 0;
+  border-left: 0;
+}
+.help__your-time {
+  margin: 0 0 var(--s-3);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+}
+
+/* The buffs: an icon, what it does, then its facts. */
+.help__buffs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--s-5);
+}
+.help__buff {
+  display: flex;
+  flex-direction: column;
+}
+.help__buff-name {
+  margin-top: var(--s-3);
+  font-size: var(--size-band);
+}
+.help__buff p {
+  flex: 1;
+  margin: var(--s-2) 0 var(--s-3);
+  font-weight: var(--w-semi);
+}
+.help__buff dl {
+  margin: 0;
+  font-size: var(--size-sub);
+}
+.help__buff dl > div {
+  display: grid;
+  grid-template-columns: var(--m-help-buff-label) minmax(0, 1fr);
+  padding: var(--s-2) 0;
+  border-top: var(--m-rule) solid var(--rule);
+}
+.help__buff dt {
+  color: var(--off-on-bar);
+}
+.help__buff dd {
+  margin: 0;
+  font-weight: var(--w-heavy);
+}
+
+/* Small tables of figures: a sale, the playoffs' limits, a tier's divisions. */
+.help__figures {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--size-sub);
+}
+.help__rule .help__figures {
+  margin-top: var(--s-4);
+}
+.help__figures th,
+.help__figures td {
+  padding: var(--s-2);
+  border-bottom: var(--m-rule) solid var(--rule);
+  text-align: left;
+}
+.help__figures th {
+  font-weight: var(--w-heavy);
+}
+.help__figures--tiers th + th,
+.help__figures--tiers td {
+  text-align: right;
+}
+.help__figures--playoffs {
+  font-size: var(--size-lead);
+}
+.help__figures--playoffs thead th {
+  font-size: var(--size-sub);
+}
+.help__figures--playoffs tr:last-child > * {
+  border-bottom: 0;
+}
+.help__raised {
+  font-size: var(--size-head);
+}
+
+/* A player's series: his games, the one dropped quiet, and the sum. */
+.help__series {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.help__series > .help__sum {
+  margin-right: auto;
+}
+.help__games {
+  display: flex;
+  gap: var(--s-4);
+}
+.help__game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  width: var(--m-help-game);
+  height: var(--m-help-game-h);
+  padding: var(--s-2) 0;
+  background: var(--strip);
+}
+.help__game small {
+  color: var(--ink);
+  line-height: var(--lh-tight);
+}
+.help__game b {
+  font-size: var(--size-head);
+}
+.help__game--dropped,
+.help__game--dropped small {
+  background: none;
+  color: var(--off-on-bar);
+}
+.help__game--dropped b {
+  font-weight: var(--w-regular);
+}
+.help__series-total {
+  font-size: var(--size-title);
+}
+.help__series-note {
+  margin: var(--s-3) 0 0;
+  font-weight: var(--w-semi);
+}
+
+/* The scoring tables (What binds 11): the line's mark, its name and words, the most it gives in a game, its points last. */
+.help__score {
+  width: 100%;
+  margin-bottom: var(--s-3);
+  border-collapse: collapse;
+}
+.help__score th,
+.help__score td {
+  padding: var(--s-2);
+  border-bottom: var(--m-rule) solid var(--rule);
+  text-align: left;
+}
+.help__score .help__mark {
+  width: calc(var(--m-series-square) + var(--s-3));
+  padding-right: 0;
+}
+.help__score .help__stat {
+  width: var(--m-help-fact-name);
+  font-weight: var(--w-heavy);
+}
+.help__score .help__most {
+  width: var(--m-help-most);
+  color: var(--off-ink);
+  font-size: var(--size-sub);
+  text-align: right;
+}
+.help__score .help__pts {
+  width: var(--m-help-pts);
+  background: var(--bar);
+  font-size: var(--size-head);
+  text-align: center;
+}
+
+/* The ten tiers, Iron to Challenger, each over where it starts. In the LEC a crest takes a navy keyline; the LCK's is
+   the ground's own colour, so there it shows nothing. */
+.help__tiers {
+  --m-tier-crest-home: 100%;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--s-1);
+}
+.help__tiers li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.help__tiers b {
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+}
+.help__tiers .help__crest {
   max-width: var(--m-help-crest);
   filter: drop-shadow(var(--m-rule) 0 0 var(--keyline)) drop-shadow(calc(var(--m-rule) * -1) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule) 0 var(--keyline))
     drop-shadow(0 calc(var(--m-rule) * -1) 0 var(--keyline));
 }
-.help__tier-bar {
-  background: currentColor;
-  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
-}
-.help__tier .help__tier-bar {
-  width: 100%;
-  height: var(--m-help-tier-bar);
-  margin-top: var(--s-1);
-}
-.help__tiers tbody th,
-.help__tiers tbody td {
-  height: var(--m-help-tier-row);
-  border-bottom: var(--m-rule) solid var(--rule);
-  font-size: var(--size-lead);
-}
-.help__tiers tbody th {
-  font-weight: var(--w-heavy);
-}
-.help__tiers tbody td {
-  font-weight: var(--w-bold);
-}
-/* Ranks as rows, a tier each, on a narrow window (What binds 18): its colour bar, crest, name, and the four figures. */
-.help__tier-rows {
-  --m-tier-crest-home: var(--m-help-crest-phone);
-  display: none;
-  width: 100%;
-  margin-top: var(--s-4);
-}
-.help__tier-rows thead,
-.help__tier-rows tbody {
-  display: block;
-}
-.help__tier-rows tr {
-  display: grid;
-  grid-template-columns: var(--m-help-tier-bar) calc(var(--m-help-crest-phone) + var(--s-2)) minmax(0, 1fr) repeat(4, calc(var(--s-7) - var(--s-1)));
-  align-items: center;
-  min-height: var(--m-help-tier-row);
-  border-bottom: var(--m-rule) solid var(--rule);
-}
-.help__tier-rows thead tr {
-  min-height: var(--s-6);
-}
-.help__tier-rows th,
-.help__tier-rows td {
-  display: block;
-  padding: 0;
-  font-weight: var(--w-bold);
-  text-align: center;
-}
-.help__tier-rows thead th {
-  font-size: var(--size-small);
-  font-weight: var(--w-heavy);
-  text-transform: uppercase;
-}
-.help__tier-rows .help__tier-rows-head {
-  grid-column: 1 / 4;
-  text-align: left;
-}
-.help__tier-rows .help__tier-bar {
-  align-self: stretch;
-  margin: var(--s-2) 0;
-}
-.help__tier-rows .help__tier-crest {
-  display: grid;
-  place-items: center;
-}
-.help__tier-rows .help__tier-name {
-  padding-left: var(--s-1);
-  font-weight: var(--w-heavy);
-  text-align: left;
-  white-space: nowrap;
-}
 
-/* A window narrower than the top bar's one row: the frame's sides are 32, and a tier's name steps down to fit its column. */
+/* A window narrower than the top bar's one row: the frame's sides are 32. */
 @media (max-width: 1240px) {
   .help__head {
     margin-right: calc(var(--s-6) * -1);
@@ -607,15 +850,16 @@
     padding-right: var(--s-6);
     padding-left: var(--s-6);
   }
-  .help__tiers thead th {
-    font-size: var(--size-sub);
-  }
 }
 
-/* A narrow window, as 200% zoom on a desk: one column. The picker stands in for the groups' names; the Help menu
-   moves under the page; Ranks is a row a tier. A rule a link opens lands clear of the picker. */
+/* A narrow window, as 200% zoom on a desk: one column. The picker stands in for the list of sections; the
+   guide's menu moves under the page. A rule a link opens lands clear of the picker. */
 @media (max-width: 1000px) {
-  .help__jump {
+  .help__rules {
+    display: block;
+    padding-top: 0;
+  }
+  .help__side {
     display: none;
   }
   .help__pick {
@@ -628,8 +872,9 @@
     padding: var(--s-3) var(--s-6);
     background: var(--ground) fixed;
   }
+  .help__group,
   .help__rule {
-    scroll-margin-top: calc(var(--m-target-phone) + var(--s-7));
+    scroll-margin-top: calc(var(--m-target-phone) + var(--s-5));
   }
   .help__intro {
     display: block;
@@ -644,11 +889,12 @@
   .help__menu::before {
     display: none;
   }
-  .help__tiers {
-    display: none;
+  .help__squad {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .help__tier-rows {
-    display: block;
+  .help__tiers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    row-gap: var(--s-3);
   }
 
   /* Flol in 60 seconds (What binds 17): a row is its name over its words, the figure in a lit tile at the row's end;
@@ -799,72 +1045,51 @@
     margin-top: var(--s-5);
   }
 
-  /* A scoring row (What binds 18): the stat's name over its words, then Cap per game and Points as two narrow
-     columns, Points at the row's end in both tables. */
+  /* A scoring row (What binds 18): the line's words under its name. */
   .help__score,
-  .help__score thead,
   .help__score tbody {
     display: block;
   }
   .help__score tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--m-help-score-col-phone) var(--m-help-score-col-phone);
+    grid-template-columns: calc(var(--m-series-square) + var(--s-3)) minmax(0, 1fr) var(--m-help-most-phone) var(--m-help-pts-phone);
     grid-template-areas:
-      "stat cap points"
-      "does cap points";
+      "mark stat most points"
+      "mark does most points";
     border-bottom: var(--m-rule) solid var(--rule);
   }
-  .help__score--coach tr {
-    grid-template-columns: minmax(0, 1fr) var(--m-help-score-col-phone);
-    grid-template-areas:
-      "stat points"
-      "does points";
-  }
-  .help__score th,
-  .help__score td,
-  .help__score .help__n {
+  .help__score tr > * {
     display: block;
     width: auto;
-    min-width: 0;
-    height: auto;
     padding: 0;
     border: 0;
   }
-  .help__score th {
-    font-size: var(--size-small);
-  }
-  .help__score .help__score-what {
-    grid-area: 1 / 1 / 3 / 2;
-    align-self: end;
-    padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
-  }
-  .help__score th.help__n {
-    display: grid;
-    place-items: end center;
-    padding: var(--s-2) 0;
-    white-space: normal;
-  }
-  .help__score td.help__n {
-    display: grid;
-    place-items: center;
-  }
-  .help__score .help__cap {
-    grid-area: cap;
-  }
-  .help__score .help__pts {
-    grid-area: points;
+  .help__score .help__mark {
+    grid-area: mark;
+    align-self: center;
+    width: auto;
   }
   .help__score .help__stat {
     grid-area: stat;
-    padding: var(--s-3) var(--s-3) 0 0;
-    white-space: normal;
+    width: auto;
+    padding-top: var(--s-2);
   }
   .help__score .help__does {
     grid-area: does;
-    padding: 0 var(--s-3) var(--s-3) 0;
+    padding-bottom: var(--s-2);
+    font-size: var(--size-label);
   }
-  .help__table td.help__pts--odd {
-    font-size: var(--size-lead);
+  .help__score .help__most {
+    grid-area: most;
+    align-self: center;
+    width: auto;
+    padding-right: var(--s-2);
+  }
+  .help__score .help__pts {
+    display: grid;
+    grid-area: points;
+    place-items: center;
+    width: auto;
   }
 
   /* Back and Next each take their own line, 44 high: Back at the left, Next at the right. */
@@ -887,11 +1112,143 @@
     height: var(--m-help-menu-row-phone);
   }
 
-  .help__rule-title {
-    min-height: var(--m-help-rule-phone);
-    padding: var(--s-2) 0;
+  /* Rules: each section's opening runs edge to edge under its band, its parts one over the next. */
+  .help__hero {
+    margin: 0 calc(-1 * var(--s-4));
+    padding: var(--s-4);
   }
-  .help__rule-body .help__list {
-    columns: auto;
+  .help__columns--two,
+  .help__sums {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .help__columns > div + div {
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .help__slot {
+    padding: var(--s-3) var(--s-1) var(--s-2);
+    font-size: var(--size-sub);
+  }
+  .help__slot small {
+    display: none;
+  }
+  .help__slot--bench {
+    font-size: var(--size-small);
+    line-height: var(--lh-mid);
+  }
+  .help__role-icon {
+    width: var(--m-help-role-icon-phone);
+    height: var(--m-help-role-icon-phone);
+  }
+  .help__limits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+  }
+  .help__limits li {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .help__limits small {
+    display: inline;
+    margin-left: var(--s-1);
+  }
+  .help__figure {
+    font-size: var(--size-head);
+  }
+  .help__sum {
+    gap: var(--s-3);
+  }
+  .help__name {
+    font-size: var(--size-body);
+  }
+  .help__sum-figure {
+    font-size: var(--size-band);
+  }
+  .help__sum-figure em {
+    font-size: var(--size-sub);
+  }
+  .help .help__sum-buff {
+    width: var(--m-help-sum-tile-phone);
+    height: var(--m-help-sum-tile-h-phone);
+  }
+  .help__line,
+  .help__line--weeks {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .help__line > div,
+  .help__line > div:first-child,
+  .help__line--weeks > div:nth-child(4n + 1) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--s-3) 0;
+    border-bottom: var(--m-rule) solid var(--rule);
+    border-left: 0;
+  }
+  .help__line dt,
+  .help__line b {
+    margin: 0;
+  }
+  .help__line dd {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+  .help__line b {
+    font-size: var(--size-lead);
+  }
+  .help__buffs {
+    grid-auto-flow: row;
+  }
+  .help__buff {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-3);
+    align-items: center;
+  }
+  .help .help__buff-icon {
+    grid-row: 1 / 3;
+    width: var(--m-help-sum-tile-h-phone);
+    height: var(--m-help-sum-tile-h-phone);
+  }
+  .help__buff-name {
+    margin-top: 0;
+  }
+  .help__buff p {
+    margin: var(--s-1) 0 var(--s-3);
+  }
+  .help__buff dl {
+    grid-column: 1 / 3;
+  }
+  .help__figures--playoffs {
+    font-size: var(--size-body);
+  }
+  .help__series {
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .help__series > .help__sum {
+    width: 100%;
+  }
+  .help__games {
+    flex: 1;
+    gap: var(--s-2);
+  }
+  .help__game {
+    flex: 1;
+  }
+  .help__series-total {
+    min-width: var(--m-help-sum-tile-phone);
+    font-size: var(--size-mark);
+    text-align: center;
+  }
+  .help__tiers .help__crest {
+    max-width: var(--m-help-crest-phone);
+  }
+  .help__tiers b,
+  .help__tiers small {
+    font-size: var(--size-small);
   }
 }

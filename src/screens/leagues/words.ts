@@ -17,12 +17,7 @@ export const WORDS = {
   join: "Join a league",
   /** A private league's size counts managers. */
   manager: "manager",
-  copyLink: "Copy link",
   copyCode: "Copy code",
-  /** A copy key, for a moment once the clipboard holds it. */
-  copied: "Copied",
-  /** Beside a copy key whose clipboard refused. */
-  copyFailed: "Couldn't copy",
   admin: "Admin ▾",
   rename: "Rename",
   removeManager: "Remove a manager",

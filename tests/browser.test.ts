@@ -7,7 +7,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { REGION } from "../shared/region";
 import { SAMPLE_MANAGER, SIGNED_IN } from "../src/fixtures/competition";
 import { NAME_MAX } from "../src/screens/settings/fixtures";
-import { CLOSE, PAGE_FAILED, WORDS } from "../src/parts/words";
+import { CLOSE, COPY, PAGE_FAILED, WORDS } from "../src/parts/words";
 import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words";
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { DELETED } from "../src/screens/leagues/otherLeagues";
@@ -154,6 +154,22 @@ test("the first visit to a page puts focus on its h1, and the tab never says No 
   await page.close();
 }, 180_000);
 
+test("a link to a rule from another page lands on that rule, with focus there, and the window stays", async () => {
+  const page = await open(PATHS.priceChanges);
+  const link = page.locator('main a[href$="/help#prices"]').first();
+  await link.waitFor(DRAWN);
+  await link.click();
+  const rule = page.locator("#prices");
+  await rule.waitFor(DRAWN);
+  await expect.poll(() => rule.evaluate((el) => document.activeElement === el)).toBe(true);
+  // A scroll that focus made would come a frame later.
+  await page.waitForTimeout(500);
+  const top = await rule.evaluate((el) => el.getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(top).toBeLessThan(100);
+  await page.close();
+}, 180_000);
+
 test("a page whose script doesn't load keeps the top bar and says so; Try again opens it once it can", async () => {
   const page = await open(PATHS.home);
   const statsScript = "**/screens/stats/index.tsx*";
@@ -246,14 +262,14 @@ test("Copy link copies a league's link and Copy code its code, and Open league c
   const link = (code: string, league: string) => inLck(pathTo(leagueJoinGo(code, league)));
 
   // The open league's own Copy link first.
-  await page.getByRole("button", { name: LEAGUE_WORDS.copyLink }).click();
+  await page.getByRole("button", { name: COPY.link }).click();
   await expect.poll(copied).toEqual([link(await page.locator(".leagues__code").innerText(), PICTURE_LEAGUE_ID)]);
 
   await page.getByRole("button", { name: LEAGUE_WORDS.create }).click();
   await page.getByRole("dialog").getByRole("button", { name: LEAGUE_WORDS.createKey, exact: true }).click();
   const made = page.getByRole("dialog", { name: NEW_LEAGUE.name });
   await made.getByRole("button", { name: LEAGUE_WORDS.copyCode }).click();
-  await made.getByRole("button", { name: LEAGUE_WORDS.copyLink }).click();
+  await made.getByRole("button", { name: COPY.link }).click();
   await expect.poll(async () => (await copied()).slice(1)).toEqual([NEW_LEAGUE.code, link(NEW_LEAGUE.code, NEW_LEAGUE.code.toLowerCase())]);
 
   await made.getByRole("link", { name: LEAGUE_WORDS.openLeague }).click();

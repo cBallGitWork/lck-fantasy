@@ -1,7 +1,7 @@
 // The league forms as the pictures draw them (docs/design/approved/leagues/): each a sheet over the
 // Leagues page. Each is fed by props; the screen (index.tsx) holds the leagues.
 import { useRef, useState, type ReactNode } from "react";
-import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, Select, SheetKeys, useOnline } from "../../parts";
+import { COPY, count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, Select, SheetKeys, useOnline } from "../../parts";
 import { leagueGo } from "../../paths";
 import { CopyKey } from "./CopyKey";
 import { capReason, nameReason } from "./forms";
@@ -109,7 +109,7 @@ export function CreatedSheet({
       <div className="leagues__made">
         <b className="leagues__made-code num">{league.code}</b>
         <CopyKey onCopy={onCopyCode}>{WORDS.copyCode}</CopyKey>
-        <CopyKey onCopy={onCopyLink}>{WORDS.copyLink}</CopyKey>
+        <CopyKey onCopy={onCopyLink}>{COPY.link}</CopyKey>
       </div>
       <div className="sheet-keys">
         <GoLink className="leagues__open" go={leagueGo(league.id)}>

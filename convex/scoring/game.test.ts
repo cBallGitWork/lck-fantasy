@@ -61,7 +61,7 @@ describe("the player table", () => {
   });
 
   // spec/05-scoring.md, The player table: steals are Riot's count as it is (Craig, 8 Dec 2026).
-  test("steals score Riot's count as it is: Canyon steals a Void Grub and Atakhan, so +2", () => {
+  test("steals score Riot's count as it is: Canyon steals a Void Grub and a Baron, so +2", () => {
     expect(score(playerGame({ role: "jungle", deaths: 1, steals: 2 })).steal).toBe(2);
   });
 

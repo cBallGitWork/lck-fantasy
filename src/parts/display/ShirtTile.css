@@ -164,6 +164,23 @@
 .shirt-tile--trade .shirt-tile__shirt {
   width: calc(0.94 * var(--m-trade-tile));
 }
+/* One beside a name and its sum in Rules (approved/help/, What binds 10). */
+.shirt-tile--sum {
+  width: var(--m-help-sum-tile);
+  height: var(--m-help-sum-tile-h);
+}
+.shirt-tile--sum .shirt-tile__shirt {
+  width: var(--m-help-sum-shirt);
+}
+@media (max-width: 600px) {
+  .shirt-tile--sum {
+    width: var(--m-help-sum-tile-phone);
+    height: var(--m-help-sum-tile-h-phone);
+  }
+  .shirt-tile--sum .shirt-tile__shirt {
+    width: var(--m-help-sum-shirt-phone);
+  }
+}
 /* A slat's in the home page's strip (approved/home-page/, What binds 4): the strip leans, the shirt in it stands. */
 .shirt-tile--slat {
   height: var(--m-chooser-tile);

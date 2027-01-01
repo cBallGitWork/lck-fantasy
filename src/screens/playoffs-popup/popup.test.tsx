@@ -65,5 +65,5 @@ describe("from the server's facts", () => {
 });
 
 test("its Rules key opens Help on a rule that is there", () => {
-  expect(RULES.flatMap(({ items }) => items.map(({ id }) => id))).toContain(RAISED_RULE);
+  expect(RULES.map(({ id }) => id)).toContain(RAISED_RULE);
 });

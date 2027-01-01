@@ -114,15 +114,12 @@
     margin: 0 calc(var(--s-4) * -1);
   }
   .series__ev-mid {
+    --m-series-square: var(--m-series-chip);
     grid-row: 1;
     grid-column: 2 / 4;
     justify-content: center;
     height: var(--m-series-event-strip);
     background: var(--strip);
-  }
-  .series__ev-mid .series__square {
-    width: var(--m-series-chip);
-    height: var(--m-series-chip);
   }
   .series__ev-count {
     grid-row: 1;

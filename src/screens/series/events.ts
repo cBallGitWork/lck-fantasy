@@ -2,7 +2,7 @@
 // somebody earned, as FPL lists a finished match's, each team's names either side of it.
 
 import { LINE, type LineWord } from "../../fixtures/week3";
-import type { MarkKind } from "./LineMark";
+import type { MarkKind } from "../../parts";
 import type { CoachLine, Person, PlayedSeries, TeamSheet } from "./types";
 import { EVENT } from "./words";
 

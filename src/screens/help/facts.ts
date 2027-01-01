@@ -6,11 +6,12 @@ import type { SeriesRules } from "../../../convex/scoring/series";
 import type { RankedTier, TierCutoff, TierName } from "../../../convex/leagues/tiers";
 import type { SeasonFile } from "../../../convex/world/season";
 import { PLAYER_ROLES, type PlayerRole } from "../../../convex/squads/squad";
+import { isLimitless } from "../../../convex/squads/buffs";
 import { isKnockout } from "../../../convex/squads/weekRules";
-import { formatWon, momentIn } from "../../parts";
+import { formatWon, formatWonShort, momentIn } from "../../parts";
 import { addTo } from "../../../shared/addTo";
 import { SEASON_DATA as season } from "../../../shared/region";
-import { teamName } from "../../fixtures/competition";
+import { headCoach, TEAM_CAP } from "../../fixtures/competition";
 import { RIFT_SLOT_OF, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 
 const settings = season.settings;
@@ -22,6 +23,8 @@ export const STARTERS = SQUAD_SIZE - BENCH;
 /** The players who can be Captain: every starter but the coach (spec/04). */
 export const CAPTAIN_CHOICES = STARTERS - settings.squad.starterSlots.coach;
 export const BUDGET = formatWon(settings.budget);
+/** The same with no tenths, as Rules sets it large: `₩100m`. */
+export const BUDGET_SHORT = formatWonShort(settings.budget);
 export const FREE_PER_WEEK = settings.transfers.freePerGameweek;
 export const BANK_CAP = settings.transfers.bankCap;
 export const FREE_AFTER_UNLIMITED = settings.transfers.freeAfterUnlimited;
@@ -37,9 +40,16 @@ export const KNOCKOUT_STAGES: readonly string[] = [
   ...new Set(stages.filter((stage) => isKnockout(stage, settings.squad.teamCap)).map((stage) => stage.name)),
 ];
 
-/** The smallest and the biggest price move, up or down, from transfers or recent points (spec/02, Price moves). */
+const raised = stages.find((stage) => isKnockout(stage, settings.squad.teamCap));
+/** The knockouts' two bigger limits (spec/10, Knockouts): the team cap, one more where the stages aren't out (spec/03), and the budget, none there. */
+export const RAISED = { teamCap: raised?.teamCap ?? TEAM_CAP + 1, budget: raised ? formatWonShort(raised.budget!) : null };
 
-/** A player from the season's first prices, as an example names him: `Chovy`, `Gen.G`, `Mid`, and his price. */
+/** The season's buffs with what each does to a week, for its icon. */
+export const SEASON_BUFFS = (settings.buffs as SeasonFile["settings"]["buffs"]).map(({ name, effect }) => ({ name, effect }));
+/** Whether the season has Limitless (spec/06): the LCK's doesn't yet. */
+export const HAS_LIMITLESS = SEASON_BUFFS.some((buff) => isLimitless(buff));
+
+/** A player from the season's first prices, as an example names him: `Chovy`, `GEN`, `Mid`, and his price. */
 export interface ExamplePlayer {
   name: string;
   team: string;
@@ -54,7 +64,7 @@ const firstPicks = ((season.prices[0]?.picks ?? []) as readonly FirstPick[])
 
 function example(pick: (typeof firstPicks)[number] | undefined, what: string): ExamplePlayer {
   if (!pick) throw new Error(`The season's first prices have no ${what} for Help's examples.`);
-  return { name: pick.handle, team: teamName(pick.team), role: ROLE_NAME[RIFT_SLOT_OF[pick.role as PlayerRole]], won: pick.won };
+  return { name: pick.handle, team: pick.team, role: ROLE_NAME[RIFT_SLOT_OF[pick.role as PlayerRole]], won: pick.won };
 }
 
 /** The region's priciest Mid, the prices' example: Chovy in the LCK, Caps in the LEC. */
@@ -62,12 +72,16 @@ export const STAR = example(
   firstPicks.find((pick) => pick.role === "mid"),
   "Mid",
 );
-/** The priciest player who isn't him, the Captain's example. */
+/** The priciest player of another team, the Captain's example. */
 export const CAPTAIN_PICK = example(
-  firstPicks.find((pick) => pick.handle !== STAR.name),
+  firstPicks.find((pick) => pick.team !== STAR.team),
   "second player",
 );
 
+/** The coach Rules shows, from the first example's team that has one named. */
+export const COACH_PICK = [CAPTAIN_PICK, STAR].map(({ team }) => ({ team, name: headCoach(team) })).find((pick): pick is { team: string; name: string } => pick.name !== undefined);
+
+/** The smallest and the biggest price move, up or down, from transfers or recent points (spec/02, Price moves). */
 export const PRICE_STEPS = { smallest: settings.prices.step, biggest: Math.max(...settings.prices.biggerMoves.map((move) => move.step)) };
 
 /** The data Help's tables read: the scoring, and the competition's tier cut-offs and deadlines. */
@@ -80,6 +94,8 @@ export interface HelpData {
   deadlines: readonly { week: number; deadline: string | number }[] | undefined;
   /** The manager's time zone, as the browser gives it. */
   zone: string;
+  /** The moment now: Rules shows the deadlines still to come. */
+  now: number;
 }
 
 /** A value and the roles that share it: kills' `3` for Jungle, Mid and Bot. */
@@ -176,9 +192,15 @@ export function tierFloors(cutoffs: readonly TierCutoff[]): TierFloor[] {
   return floors;
 }
 
-/** A deadline as the Time part shows it, a day, its date and a time (plate.md, rule 8): `Wed 30 Dec 7:45am`. */
-export function deadlineIn(instant: string | number, zone: string): { local: string } {
-  return { local: momentIn(instant, zone) };
+/** A deadline's day with its date, and its time, apart (plate.md, rule 8): `Wed 30 Dec` and `7:45am`. */
+export function deadlineIn(instant: string | number, zone: string): { day: string; time: string } {
+  return { day: momentIn(instant, zone, { time: false }), time: momentIn(instant, zone, { day: false }) };
+}
+
+/** The weeks whose deadline is still to come; every week once none is. */
+export function deadlinesAhead({ deadlines, now }: Pick<HelpData, "deadlines" | "now">) {
+  const ahead = deadlines?.filter(({ deadline }) => new Date(deadline).getTime() > now);
+  return ahead?.length ? ahead : deadlines;
 }
 
 /** The cut-offs as Ranks draws them, Iron first (approved/help/, What binds 12). */

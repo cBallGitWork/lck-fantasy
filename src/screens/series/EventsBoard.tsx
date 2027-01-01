@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { cx } from "../../parts";
+import { cx, LineMark } from "../../parts";
 import { Name } from "./Board";
 import { eventsOf, type EventKind, type EventName } from "./events";
 import "./events.css";
-import { LineMark } from "./LineMark";
 import type { PlayedSeries } from "./types";
 import { countOf, gameName, WORDS } from "./words";
 

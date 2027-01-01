@@ -3,29 +3,30 @@
 // a team with no series, and the country's own lock (#1223).
 import { describe, expect, test } from "vitest";
 import { REGION } from "../../../shared/region";
+import { NOW } from "../../fixtures/week3";
 import { TAG_WORD } from "../../parts";
 import { expectInOrder, html, plain } from "../../testing/render";
 import { type HelpData } from "./facts";
 import { HelpPage } from "./HelpPage";
 import { HELP_DATA } from "./index";
 
-const DATA: HelpData = { ...HELP_DATA, zone: "UTC" };
+const DATA: HelpData = { ...HELP_DATA, zone: "UTC", now: Date.parse(NOW) };
 const page = (hash: string) => plain(html(<HelpPage hash={hash} data={DATA} />));
 
 describe("Help beyond the usual week (#1223)", () => {
   test("points are final 3 hours after a series or once the final stats are in, and read Not final until then (spec/11, Final)", () => {
     const late = `or once the final stats are in, which can be the next day. Until then they read ${TAG_WORD.notFinal}`;
     expectInOrder(page("weeks"), ["final about 3 hours after each series ends", late]);
-    expectInOrder(page("live"), ["final about 3 hours after it ends", late, "The league tables move once they're final."]);
+    expectInOrder(page("live"), [`Afterwards they read ${TAG_WORD.notFinal} until the stats are in: about 3 hours after the series, sometimes the next day. League tables move then.`]);
   });
 
   test("a mid-split joiner's transfers are free until their first deadline, then 1 (spec/09, Joining late)", () => {
-    expectInOrder(page("transfers"), ["Before a split starts", "Joining mid-split", "Free and unlimited until your first deadline, then 1 free transfer the week after", "Its second week"]);
+    expectInOrder(page("late"), ["Joining late", "Free and unlimited until your first deadline, then 1 free transfer the week after"]);
   });
 
   test("a late joiner is Unranked until their own first week is final (spec/08, Ranks)", () => {
     const ranks = page("ranks");
-    expect(ranks).toContain("You're Unranked until your first week's points are final: Week 1, or your own first week if you join late.");
+    expect(ranks).toContain("You're Unranked until your first week is final.");
     expect(ranks).not.toContain("Everyone is Unranked");
   });
 
@@ -40,7 +41,12 @@ describe("Help beyond the usual week (#1223)", () => {
 
   test("the country locks at the first deadline in either region, apart from the favourite team (spec/16, One account, two regions)", () => {
     const out = page("leagues");
-    expectInOrder(out, [`You can change your favourite team until your ${REGION.name} team's first deadline.`, "Your country is one for both regions, and locks at your first deadline in either."]);
+    expectInOrder(out, [`You can change your favourite team until your first ${REGION.name} deadline.`, "Your country locks at your first deadline in either league."]);
     expect(out).not.toContain("favourite team or country");
+  });
+
+  test("a coach scores nothing for no series, as a forfeit still scores him; a live feed that drops comes back (spec/05, The coach; spec/11)", () => {
+    expect(page("auto-subs")).toContain("Nobody comes on for a coach: no series, no points.");
+    expect(page("live")).toContain("If the live feed goes down, live points stop until it's back. Final points still arrive.");
   });
 });

@@ -1,11 +1,12 @@
 // Help's guide, every word of it: the intro, the pages the Help menu steps through, and the
 // glossary (spec/12, Help).
+import { SCREEN_NAME } from "../../../paths";
 import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { plural, TAG_WORD } from "../../../parts";
 import { REGION, SEASON_DATA, SPLIT_COUNT } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_PICK, FREE_PER_WEEK, OVERALL_CUT, STARTERS } from "../facts";
-import { BUFF_PLAY, CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "../words";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_PICK, FREE_PER_WEEK, OVERALL_CUT, RAISED, STARTERS } from "../facts";
+import { BUFF_PLAY, CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, orList, type Item } from "../words";
 
 export const INTRO = {
   big: `Flol is a free fantasy game where you pick real ${REGION.name} players, from ${SEASON_DATA.competition.region}'s League of Legends league, and score points from how they play in their actual games.`,
@@ -24,7 +25,7 @@ export const GUIDE: readonly Item[] = [
       {
         facts: [
           ["Squad", `${SQUAD_SIZE}`, `real ${REGION.name} players`],
-          ["Starters", `${STARTERS}`, `one in each position, a Flex, and a whole ${REGION.name} team as your coach`, "slots"],
+          ["Starters", `${STARTERS}`, `one in each role, a Flex, and a whole ${REGION.name} team as your coach`, "slots"],
           ["Bench", `${BENCH}`, "come on if a starter doesn't play"],
           ["Budget", BUDGET, "game money, not real money"],
           ["Captain", `×${CAPTAIN_MULTIPLIER}`, `his points count ${CAPTAIN_TIMES}`, "captain"],
@@ -54,12 +55,12 @@ export const GUIDE: readonly Item[] = [
     step: 1,
     title: "Build your squad",
     blocks: [
-      { p: `Pick ${SQUAD_SIZE} players on Pick Team, spending no more than ${BUDGET}. You need at least one player in each of the five positions, and no more than ${TEAM_CAP} from one ${REGION.name} team. You'll be asked to sign up when you save.` },
+      { p: `Pick ${SQUAD_SIZE - 1} players and a coach on ${SCREEN_NAME.createTeam}, spending no more than ${BUDGET}. You need at least one player in each of the five roles, and no more than ${TEAM_CAP} from one ${REGION.name} team. You'll be asked to sign up when you save.` },
       { p: "A good first squad usually has:" },
       {
         list: [
           "Players who start every series for their team.",
-          "Good players in every position, not just Mids and Bots. Tops and Supports need fewer kills to score, so they can keep up.",
+          "Good players in every role, not just Mids and Bots. Tops and Supports need fewer kills to score, so they can keep up.",
           "A team in your coach slot that wins a lot, since winning a series scores well.",
           `Cheaper players on your bench, so more of your money goes on the ${STARTERS} who score.`,
           "One or two players who score well week after week, to captain.",
@@ -105,7 +106,7 @@ export const GUIDE: readonly Item[] = [
     title: "Make transfers to improve your squad",
     blocks: [
       { p: "Transfers let you change your squad during the season, on Transfers. Use them to:" },
-      { list: ["Replace a player who has lost his place to a stand-in.", "Bring in players who are scoring well, or whose teams have an easy week.", "Move money between positions."] },
+      { list: ["Replace a player who has lost his place to a stand-in.", "Bring in players who are scoring well, or whose teams have an easy week.", "Move money between roles."] },
       { p: `You get ${plural(FREE_PER_WEEK, "free transfer")} a week. Each extra one takes ${HIT_POINTS} points off that week's score, often called a hit. If you don't use your free transfer, it carries over, and you can save up to ${BANK_CAP}.` },
       { ex: `Say you have ${plural(FREE_PER_WEEK, "free transfer")} and make ${FREE_PER_WEEK + 1}. The extra one costs ${HIT_POINTS}, so a week of ${HIT_EXAMPLE_WEEK} points counts as ${HIT_EXAMPLE_WEEK - HIT_POINTS}.` },
     ],
@@ -159,7 +160,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
       ["Deadline", `${DEADLINE_RULE} Make your changes before it.`],
       ["Series", `Two ${REGION.name} teams playing best of 3 or best of 5 games.`],
       ["Split", `One of the ${REGION.name} season's ${SPLIT_COUNT} parts. Buffs reset each split.`],
-      ["Playoffs", `The knockout end of a split, with a bigger budget and up to ${KNOCKOUT_TEAM_CAP} players from one team.`],
+      ["Playoffs", `The knockout end of a split, with a bigger budget and up to ${RAISED.teamCap} players from one team.`],
     ],
   },
   {
@@ -168,8 +169,8 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
       ["Squad", `Your ${SQUAD_SIZE} players.`],
       ["Starters", `The ${STARTERS} who score for you this week.`],
       ["Bench", `Your other ${BENCH}, who come on if a starter doesn't play.`],
-      ["Positions", "Top, Jungle, Mid, Bot and Support: the five places in a League of Legends team."],
-      ["Flex", "A starter from any position."],
+      ["Roles", "Top, Jungle, Mid, Bot and Support: the five places in a League of Legends team."],
+      ["Flex", "A starter in any role."],
       ["Coach", `Your starter that is a whole ${REGION.name} team, shown by its head coach.`],
       ["Captain", `The player whose points count ${CAPTAIN_TIMES}.`],
       ["Transfer", "Selling one player and buying another."],
@@ -185,7 +186,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
       ["Solo kill", "A kill with no help from a teammate."],
       ["First blood", "The first kill of a game."],
       ["Multikill", "A quadra (four kills close together) or a penta (five)."],
-      ["Gold lead", "Having more gold early in the game than the player in the same position on the other team."],
+      ["Gold lead", "Having more gold early in the game than the player in the same role on the other team."],
       ["Tower", "A defensive building. A team destroys towers on the way to winning."],
       ["Dragon, baron, elder dragon", "Big monsters the two teams fight over for boosts."],
       ["Steal", "Killing a monster the other team was fighting."],

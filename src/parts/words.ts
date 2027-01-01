@@ -228,6 +228,9 @@ export const LEAVE_WORDS = { title: "Leave without saving?", stay: "Stay", leave
 /** A pop-up's or a panel's ✕, for a screen reader. */
 export const CLOSE = "Close";
 
+/** A key that copies a link; for a moment once the clipboard holds it; beside one whose clipboard refused. */
+export const COPY = { link: "Copy link", copied: "Copied", failed: "Couldn't copy" } as const;
+
 /** A sheet's way out, the same in every sheet. */
 export const BACK = "Back";
 

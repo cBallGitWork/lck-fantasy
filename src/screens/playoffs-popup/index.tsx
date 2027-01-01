@@ -12,8 +12,8 @@ import { Popup } from "./Popup";
 import { popupOf } from "./server";
 import type { PopupData } from "./types";
 
-/** Help's rule on the budget, where the rules on the raised limits start (src/screens/help/rules/words.ts). */
-export const RAISED_RULE = "budget";
+/** Rules' playoffs section, both raised limits beside a normal week's (src/screens/help/rules/words.ts). */
+export const RAISED_RULE = "playoffs";
 
 /** The pop-up with its keys working: each closes it, then goes. */
 function WithKeys({ data, onClose }: { data: PopupData; onClose: () => void }) {

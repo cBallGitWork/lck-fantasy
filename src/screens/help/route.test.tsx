@@ -10,7 +10,8 @@ import { RULES } from "./rules/words";
 
 /** What the route hands the page, kept as it draws. */
 const page = vi.hoisted(() => ({ props: undefined as Parameters<typeof HelpPage>[0] | undefined }));
-vi.mock("./HelpPage", () => ({
+vi.mock("./HelpPage", async (actual) => ({
+  ...(await actual<typeof import("./HelpPage")>()),
   HelpPage: (props: Parameters<typeof HelpPage>[0]) => {
     page.props = props;
     return null;
@@ -26,16 +27,18 @@ function open(path: string) {
   return { props: page.props, navigate };
 }
 
-test("picking a group lands on its first rule's hash, and a guide page on its own", () => {
+test("picking a section lands on its hash, and a guide page on its own", () => {
   const { props, navigate } = open(`${PATHS.help}#${RULES_HASH}`);
   expect(props.hash).toBe(RULES_HASH);
-  for (const id of [...RULES.map((group) => group.items[0]?.id ?? ""), ...GUIDE.map((item) => item.id)]) {
+  vi.stubGlobal("document", { getElementById: () => null });
+  for (const id of [...RULES.map(({ id }) => id), ...GUIDE.map((item) => item.id)]) {
     props.onPick?.(id);
     expect(navigate).toHaveBeenLastCalledWith({ to: PATHS.help, hash: id });
   }
+  vi.unstubAllGlobals();
 });
 
-test("the Rules tab opens /help#rules and the Help tab /help", () => {
+test("the Rules tab opens /help#rules and the How to play tab /help", () => {
   const { props, navigate } = open(PATHS.help);
   props.onTab?.("Rules");
   expect(navigate).toHaveBeenLastCalledWith({ to: PATHS.help, hash: RULES_HASH });

@@ -125,6 +125,10 @@ test("focus always shows: the 2px ink ring on every control, and no input hides 
   expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css"), join("screens", "pick-team-signed-out", "sign-up.css")]);
 });
 
+test("a page's title, focused by the code for a screen reader, draws no ring (plate.md, Accessibility)", () => {
+  expect(rule("h1:focus-visible")).toContain("outline: none");
+});
+
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);

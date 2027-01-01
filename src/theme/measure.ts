@@ -800,6 +800,7 @@ export const measure = {
    *  favourite team's crest; a tile of the nine, its shirt and its plate, and the gap before the bench; a sign-in key and its
    *  logo; a team in the choice of ten and its crest; the country; and each on a phone. */
   signUpHead: 232,
+  /** The most it can be; the one above is set lower on the page in a short window or on a phone. */
   signUpHeadTall: 232,
   signUpHeadLow: 160,
   /** The window less this is the head's height, between its two: in a window 820 tall or more it is its full height. */

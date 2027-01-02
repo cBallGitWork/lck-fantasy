@@ -46,8 +46,6 @@
 }
 .card-week__series-points {
   margin-left: auto;
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
 }
 /* The games, a row one height. */
 .card-week__games {

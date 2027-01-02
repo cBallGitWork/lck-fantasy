@@ -88,6 +88,7 @@
 }
 /* A bench player's points that don't count: every figure quiet, his games' words still read (What binds 28). */
 .points__card--off :is(.points__series-points, b.points__game-points) {
+  background: none;
   color: var(--off-on-bar);
   font-weight: var(--w-dropped);
 }

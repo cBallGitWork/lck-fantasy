@@ -166,6 +166,9 @@ export const CARD_EMPTY_TAB = { "This week": "No series yet", Fixtures: "No fixt
 /** The general leagues' names (spec/08): the one every manager is in, and a favourite team's (`T1 supporters`). */
 export const LEAGUE_NAME = { overall: "Overall", supporters: (team: string) => `${team} supporters` } as const;
 
+/** Gold lead at 15 in short, where a game's lines run on beside each other (Craig, 2 Jan 2027). */
+export const GOLD_LEAD_SHORT = "GD15";
+
 /** The scoring lines' names (spec/05) that more than one page shows. */
 export const SCORING_LINE = {
   kills: "Kills",

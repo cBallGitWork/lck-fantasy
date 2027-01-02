@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { ResultSquare, SeriesOutcome } from "../display/ResultSquare";
+import { PointsTile } from "../display/PointsTile";
 import { Time } from "../display/Time";
 import { Versus } from "../display/Versus";
 import { SectionHead } from "../frame/SectionHead";
@@ -40,7 +41,9 @@ export function CardWeekSeries({ s, points, children }: { s: WeekSeriesFacts; po
           <span className="card-week__day">{s.day}</span>
           <Versus team={s.opponent} className="card-week__versus" />
           <span className="card-week__result num">{s.state === "upcoming" ? <Time local={s.local} /> : <SeriesOutcome s={s.score} live={s.state === "live"} />}</span>
-          <b className="card-week__series-points num">{points === undefined ? NONE : pointsOf(points)}</b>
+          <PointsTile series off={points === undefined} className="card-week__series-points">
+            {points === undefined ? NONE : pointsOf(points)}
+          </PointsTile>
         </GoLink>
       </h3>
       {children}
@@ -90,7 +93,9 @@ export function CardGames({ first, heads, games, last }: { first: string; heads:
                 {cell}
               </td>
             ))}
-            <td className="card-week__points num">{pointsOf(game.points)}</td>
+            <td className="card-week__points">
+              <PointsTile off={!game.counts}>{pointsOf(game.points)}</PointsTile>
+            </td>
           </tr>
         ))}
         {last && (
@@ -98,7 +103,9 @@ export function CardGames({ first, heads, games, last }: { first: string; heads:
             <td colSpan={2 + heads.length} className="card-week__last">
               {last[0]}
             </td>
-            <td className="card-week__points num">{last[1]}</td>
+            <td className="card-week__points">
+              <PointsTile>{last[1]}</PointsTile>
+            </td>
           </tr>
         )}
       </tbody>

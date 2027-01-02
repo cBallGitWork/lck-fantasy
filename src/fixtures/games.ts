@@ -2,6 +2,7 @@
 // (champion, K/D/A, the lines that scored) as every page shows them: Points' sheet, Series, Live,
 // Home and the cards. Their points are the squad's (squads.ts).
 
+import { GOLD_LEAD_SHORT } from "../parts";
 import type { TeamCode } from "./competition";
 import { LIVE_SERIES_ID, POINTS_SQUAD } from "./squads";
 import type { Series } from "./weeks";
@@ -33,7 +34,7 @@ const GAME_WINNERS: Record<string, TeamCode[]> = {
 
 /** The scoring lines a game can show on the sheet, as words (spec/05: the player and coach tables). */
 export const LINE = {
-  gold: "Gold lead",
+  gold: GOLD_LEAD_SHORT,
   solo: "Solo",
   firstBlood: "First blood",
   deathless: "Deathless",

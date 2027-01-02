@@ -3,7 +3,7 @@
 // value changes the text with it.
 import type { PlayerRole } from "../../../convex/squads/squad";
 import { BUFF_DOES, BUFFS, CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { NONE, ordinal, RULES, SCORING_LINE, signed, tierName } from "../../parts";
+import { GOLD_LEAD_SHORT, NONE, ordinal, RULES, SCORING_LINE, signed, tierName } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { RIFT_SLOT_OF, ROLE_NAME } from "../../rift";
 import { KNOCKOUT_STAGES, type CoachRow, type PlayerRow, type RoleGroup, type TierFloor } from "./facts";
@@ -108,7 +108,7 @@ export function playerStat(row: PlayerRow): string {
     case "assists":
       return "Assists";
     case "goldLeadAt":
-      return SCORING_LINE.goldLead;
+      return `${SCORING_LINE.goldLead} (${GOLD_LEAD_SHORT})`;
     case "multikill":
       return MULTIKILL_NAME[row.size] ?? `${row.size} kills`;
     case "soloKill":

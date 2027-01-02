@@ -186,7 +186,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
       ["Solo kill", "A kill with no help from a teammate."],
       ["First blood", "The first kill of a game."],
       ["Multikill", "A quadra (four kills close together) or a penta (five)."],
-      ["Gold lead", "Having more gold early in the game than the player in the same role on the other team."],
+      ["Gold lead at 15, GD15", "Having more gold early in the game than the player in the same role on the other team."],
       ["Tower", "A defensive building. A team destroys towers on the way to winning."],
       ["Dragon, baron, elder dragon", "Big monsters the two teams fight over for boosts."],
       ["Steal", "Killing a monster the other team was fighting."],

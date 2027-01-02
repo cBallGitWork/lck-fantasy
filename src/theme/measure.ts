@@ -317,7 +317,10 @@ export const measure = {
   pointsLeague: 58,
   pointsGameNo: 26,
   pointsGameResult: 28,
-  pointsGamePoints: 30,
+  pointsGamePoints: 36,
+  /** A game's or a series' points on their tile, at its narrowest. */
+  pointsTile: 36,
+  pointsTilePhone: 28,
   /** The same square in a team's last five (Standings). */
   resultSmall: 20,
   /** What a team keeps on a phone's Standings, its crest, bar and code, before its last five give way. */

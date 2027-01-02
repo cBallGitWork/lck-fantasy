@@ -97,7 +97,7 @@ this table.
 | `--series-square` | #0E0B1D | navy at 10% | the quiet square: under a game's points and an event's mark on Series, a group's mark on Points |
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼; a win's and a loss's square, with its W or L |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
-| `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | the lit time of a series you have players in, your own points on Series; the higher points of a line on Compare |
+| `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | the lit time of a series you have players in, your own points on Series; a player's points from a game or a series on Points and both full cards (Craig, 2 Jan 2027); the higher points of a line on Compare |
 | `--shirt-line` | #FFFFFF | #FFFFFF | the line round a shirt on its team's colour |
 | `--keyline` | #1B1730 | #0B1238 | the hair of dark inside that line, and the whole line on a near-white tile (DK) |
 | `--keyline-pale` | white at 62% | white at 62% | a team's bar's edge on the dark plate |
@@ -241,7 +241,7 @@ The numbers are the ones the pages' notes cite.
     lit, with their role icons beside the team, as Home. No dot, no other mark.
 14. Final and Not final are one chip: filled, set by the figure it speaks for, as Home's Final.
 15. Kills, deaths and assists are written 3/0/2 under the heads K D A; never three small pictures. A
-    stat has one name on every page: Gold lead at 15, Solo kills, First blood, Deathless, Quadra+
+    stat has one name on every page: Gold lead at 15 (GD15 in a game's run of lines; Craig, 2 Jan 2027), Solo kills, First blood, Deathless, Quadra+
     (Quadras and Pentas as two events on Series), Steals. A player's games are written in game order
     (G1 4 · G2 6). A Captain's sum is written once by his total, `12 × 1.5`.
 16. A manager is named by their team's name alone, in bold; no page shows a manager's own name

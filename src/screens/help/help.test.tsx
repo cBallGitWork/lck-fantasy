@@ -251,11 +251,11 @@ describe("Scoring's tables are the scoring's own data (spec/05)", () => {
     const rows = playerRows(SPEC_PLAYER_TABLE);
     expect(rows).toHaveLength(10);
     for (const row of rows) expect(players).toContain(`${playerStat(row)}${playerLine(row)}`);
-    expectInOrder(players, ["Kills", "Every 3; every 2 for a Top or Support", "Up to +3", "+1", "Assists", "Every 5", "Up to +3", "+1", "Gold lead at 15", "at 15 minutes", "+1", "Pentas", "It replaces the quadra", "+2", "Deaths", "Every 3; every 4 for a Support", `Down to ${MINUS}3`, `${MINUS}1`]);
+    expectInOrder(players, ["Kills", "Every 3; every 2 for a Top or Support", "Up to +3", "+1", "Assists", "Every 5", "Up to +3", "+1", "Gold lead at 15 (GD15)", "at 15 minutes", "+1", "Pentas", "It replaces the quadra", "+2", "Deaths", "Every 3; every 4 for a Support", `Down to ${MINUS}3`, `${MINUS}1`]);
   });
 
   test("a stat's name leads its row, one name on every page (What binds 11)", () => {
-    expect(playerRows(SPEC_PLAYER_TABLE).map(playerStat).sort()).toEqual(["Assists", "Deathless", "Deaths", "First blood", "Gold lead at 15", "Kills", "Pentas", "Quadras", "Solo kills", "Steals"]);
+    expect(playerRows(SPEC_PLAYER_TABLE).map(playerStat).sort()).toEqual(["Assists", "Deathless", "Deaths", "First blood", "Gold lead at 15 (GD15)", "Kills", "Pentas", "Quadras", "Solo kills", "Steals"]);
     const { game, series } = coachRows(SPEC_COACH_TABLE, DATA.series);
     expect([...game, ...series].map((row) => COACH_STAT[row.line])).toEqual(["First tower", "Most drakes", "Most barons", "Most elders", "Quick win", "Wins the series", "Loses the series"]);
   });

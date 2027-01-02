@@ -122,6 +122,7 @@ export { useOnline, watchServer } from "./util/online";
 export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
+export { PointsTile } from "./display/PointsTile";
 export { ResultSquare, SeriesOutcome, SeriesSquare } from "./display/ResultSquare";
 export { SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesResult";
 export { CardFixtures } from "./card/CardFixtures";
@@ -184,6 +185,7 @@ export {
   NOT_STARTING,
   RIOT_NOTICE,
   SAVED_NEWS,
+  GOLD_LEAD_SHORT,
   SCORING_LINE,
   SEASON_OVER,
   splitOver,

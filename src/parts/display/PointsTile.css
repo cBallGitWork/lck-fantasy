@@ -1,0 +1,31 @@
+/* A game's or a series' fantasy points (PointsTile.tsx), on the lit fill. Every value a token. */
+.points-tile {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: var(--m-points-tile);
+  height: var(--m-target);
+  padding: 0 var(--s-1);
+  background: var(--lit);
+  color: var(--lit-ink);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.points-tile--series {
+  font-size: var(--size-head);
+}
+.points-tile--off {
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+}
+/* A phone's rows have no room to spare at 320 wide. */
+@media (max-width: 600px) {
+  .points-tile {
+    min-width: var(--m-points-tile-phone);
+  }
+  .points-tile--series {
+    font-size: var(--size-lead);
+  }
+}

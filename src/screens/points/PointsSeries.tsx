@@ -1,5 +1,5 @@
 import { Fragment, useId, useState } from "react";
-import { against, Crest, cx, DOT, gameNo, GoLink, LiveMark, NONE, pointsOf, ResultSquare, RowArrow, SeriesOutcome, signed, Time, usePhone } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, LiveMark, NONE, pointsOf, PointsTile, ResultSquare, RowArrow, SeriesOutcome, signed, Time, usePhone } from "../../parts";
 import { seriesGo } from "../../paths";
 import "./PointsSeries.css";
 import type { PointsGame, PointsSeries } from "./types";
@@ -34,7 +34,9 @@ function SeriesFacts({ s, opens }: { s: PointsSeries; opens?: boolean }) {
           {s.state === "live" && <LiveMark />} <SeriesOutcome s={s.score} live={s.state === "live"} />
         </span>
       )}
-      <b className="points__series-points num">{s.state === "next" ? NONE : pointsOf(s.points)}</b>
+      <PointsTile series off={s.state === "next"} className="points__series-points">
+        {s.state === "next" ? NONE : pointsOf(s.points)}
+      </PointsTile>
       <Arrow opens={opens} />
     </>
   );
@@ -80,7 +82,9 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
           </Fragment>
         ))}
       </span>
-      <b className="points__game-points num">{pointsOf(g.points)}</b>
+      <PointsTile off={!(counts && g.counted)} className="points__game-points">
+        {pointsOf(g.points)}
+      </PointsTile>
     </div>
   );
 }
@@ -109,7 +113,9 @@ function Games({ s, coach, counts, heads = true }: SeriesProps & { heads?: boole
       {s.coachResult !== undefined && (
         <div className={cx("points__game points__game--result", !counts && "points__game--dropped")}>
           <b>{s.coachResult > 0 ? WORDS.seriesWin : WORDS.seriesLoss}</b>
-          <b className="points__game-points num">{signed(s.coachResult)}</b>
+          <PointsTile off={!counts} className="points__game-points">
+            {signed(s.coachResult)}
+          </PointsTile>
         </div>
       )}
     </>

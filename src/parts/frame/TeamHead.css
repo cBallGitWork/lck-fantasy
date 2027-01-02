@@ -1,0 +1,26 @@
+/* A head in a team's colour (approved/sign-up/, approved/settings/), its crest on a dark block cut on the home page's slant. */
+.team-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  border-bottom: var(--s-1) solid var(--ink);
+  overflow: clip;
+}
+.team-head__slat {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--m-team-head-slat);
+}
+.team-head__slat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: calc(-1 * var(--s-8));
+  z-index: -1;
+  background: var(--keyline);
+  border-right: var(--s-1) solid var(--shirt-line);
+  transform: skewX(calc(-1 * var(--slant-seam)));
+}

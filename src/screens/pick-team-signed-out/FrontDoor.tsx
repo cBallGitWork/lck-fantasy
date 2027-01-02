@@ -30,6 +30,7 @@ import {
   type SaveOutcome,
   type SignIn,
   type SlotSeries,
+  type TeamOption,
 } from "../../parts";
 import { benchName, BENCH_SLOTS, EmptyRow, firstSort, FixturesKey, HeldRow, isBench, keyFor, LINEUP_ORDER, LIST_WORDS, PhoneWeeks, RatedWeeks, ROLE_NAME, RoleIcon, SquadTable, type ListFilters, type SquadSlot, type WeeksAhead } from "../../rift";
 import { pageId } from "../../server/week";
@@ -59,7 +60,7 @@ import {
   type GuestPlayer,
 } from "./pick";
 import type { KeptAnswers } from "./guestSquad";
-import { continueSignIn, firstSignUpStep, LogInSheet, SecondTeamSheet, SignUpStepOne, SignUpStepTwo, unfinishedLine, type OnContinue, type SignUpAnswers, type TeamOption } from "./SignUp";
+import { continueSignIn, firstSignUpStep, LogInSheet, SecondTeamSheet, SignUpStepOne, SignUpStepTwo, unfinishedLine, type OnContinue, type SignUpAnswers } from "./SignUp";
 import { WORDS as LEAGUE_WORDS } from "../leagues/words";
 import { joinedCheer, WORDS } from "./words";
 import "./pick-team-signed-out.css";

@@ -62,8 +62,8 @@ async function otherTeamsOf(ctx: QueryCtx, entries: readonly Doc<"entries">[], s
 
 /**
  * The Settings page's data: what the manager has saved (the team name, favourite team by its code, country, the zone
- * picked or null for the browser's, the two emails), whether favourite team and country are locked, the season's cap
- * on the team name, the next deadline (null once every one has passed), the account's email and provider, and the
+ * picked or null for the browser's, the two emails), when favourite team and country each lock and whether they
+ * have, the season's cap on the team name, the next deadline (null once every one has passed), the account's email and provider, and the
  * manager's teams in other regions, and what the Delete sheet lists (./deleting.ts). Null when nobody is signed in or
  * they have no team in the season.
  */
@@ -77,6 +77,8 @@ export const mySettings = query({
     const entries = await entriesOf(ctx, manager);
     const favouriteTeam = (await teamCodesOf(ctx, competition.name)).get(entry.favouriteTeam);
     if (favouriteTeam === undefined) throw new Error(`Entry ${entry._id}'s favourite team isn't one of ${competition.name}'s.`);
+    const favouriteTeamLocks = await firstDeadlineOf(ctx, entry);
+    const countryLocks = await firstDeadlineOfAll(ctx, entries);
     return {
       teamName: entry.teamName,
       favouriteTeam,
@@ -84,8 +86,10 @@ export const mySettings = query({
       timeZone: manager.timeZone ?? null,
       deadlineReminder: manager.emails?.deadlineReminder ?? false,
       weeklyRecap: manager.emails?.weeklyRecap ?? false,
-      favouriteTeamLocked: !canChangeFavouriteTeam(await firstDeadlineOf(ctx, entry), at),
-      countryLocked: !canChangeFavouriteTeam(await firstDeadlineOfAll(ctx, entries), at),
+      favouriteTeamLocks,
+      favouriteTeamLocked: !canChangeFavouriteTeam(favouriteTeamLocks, at),
+      countryLocks,
+      countryLocked: !canChangeFavouriteTeam(countryLocks, at),
       nameMax: season.settings.teamNameMaxLength,
       deadline: openGameweek(await gameweeksOf(ctx, season._id), at)?.deadline ?? null,
       ...(await signInOf(ctx, account)),

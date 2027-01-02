@@ -2,38 +2,33 @@
 
 import { BACK, plural, pointsOf } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import type { SettingsTab, SettingsValues, ThemeChoice } from "./settings";
+import type { SettingsValues } from "./settings";
 
 export const WORDS = {
   title: SCREEN_NAME.settings,
-  /** The tabs, for a reader. */
-  tabs: "Settings",
-  /** The dot after a tab holding an unsaved change, read out. */
-  unsaved: "unsaved change",
   reset: "Reset",
   save: "Save",
   teamName: "Team name",
   favouriteTeam: "Favourite team",
   country: "Country",
-  /** Under a locked field's label, with the padlock (approved/settings/, What binds 8); the picture's gameweek is a
-   *  week, as the Glossary says a screen writes it. */
-  locked: "Locked since your first week",
+  /** A padlock beside a favourite team or country that can't change any more, read out. */
+  locked: "Locked",
+  /** One before the date it locks, read out. */
+  locks: "Locks",
+  /** Opens the page other people see. */
+  publicProfile: "Public profile",
   timeZone: "Time zone",
-  theme: "Theme",
   on: "On",
   off: "Off",
   deadlineReminder: "Deadline reminder",
   weeklyRecap: "Weekly recap",
   /** When the weekly recap goes. */
   recapWhen: "Once the week is final",
-  /** The Emails tab while Flol sends managers no email. */
-  noEmailsYet: "No emails yet. At launch, you can turn on the deadline reminder and weekly recap here.",
-  email: "Email",
+  emails: "Emails",
+  account: "Account",
   signOut: "Sign out",
   /** When Sign out fails: still signed in. */
   signOutFailed: "Couldn't sign out. Try again.",
-  public: "Public",
-  publicList: "Team name, favourite team, country, points",
   yourData: "Your data",
   /** The feature's name in spec/12. */
   download: "Download my data",
@@ -61,17 +56,8 @@ export const WORDS = {
   downloadFailed: "Couldn't download. Try again.",
 } as const;
 
-export const TAB_NAMES: Record<SettingsTab, string> = {
-  Team: "Team",
-  Display: "Display",
-  Emails: "Emails",
-  Account: "Account",
-};
-
-export const THEME_NAMES: Record<ThemeChoice, string> = {
-  Device: "Device",
-  Dark: "Dark",
-};
+/** `Your LCK team`: the head over this region's team. */
+export const yourTeam = (region: string) => `Your ${region} team`;
 
 /** Each setting's name in the save bar. */
 const FIELD_NAMES: Record<keyof SettingsValues, string> = {
@@ -81,7 +67,6 @@ const FIELD_NAMES: Record<keyof SettingsValues, string> = {
   favouriteTeam: "favourite team",
   country: "country",
   timeZone: "time zone",
-  theme: "theme",
   deadlineReminder: "deadline reminder",
   weeklyRecap: "weekly recap",
 };
@@ -89,13 +74,13 @@ const FIELD_NAMES: Record<keyof SettingsValues, string> = {
 /** The save bar's count: `1 change:`. */
 export const changeCount = (changed: (keyof SettingsValues)[]) => `${plural(changed.length, "change")}:`;
 
-/** The save bar's names, after its count: `team name, theme`. */
+/** The save bar's names, after its count: `team name, time zone`. */
 export const changeNames = (changed: (keyof SettingsValues)[]) => changed.map((key) => FIELD_NAMES[key]).join(", ");
 
 /** The team name's count, read out: `16 of 20 characters`. */
 export const countOf = (length: number, max: number) => `${length} of ${max} characters`;
 
-/** The reminder's lead time as the Emails tab shows it: `24 hours before`. */
+/** The reminder's lead time as Emails shows it: `24 hours before`. */
 export const hoursBefore = (hours: number) => `${plural(hours, "hour")} before`;
 
 /** `Browser · Europe/London`: the time zone the browser reports, as the first choice. */
@@ -103,9 +88,6 @@ export const browserZoneLabel = (zone: string) => `Browser · ${zone}`;
 
 /** `Sent to barons.steal.fc@gmail.com`: where the emails go. */
 export const sentTo = (email: string) => `Sent to ${email}`;
-
-/** `from Google`: how the manager signs in. */
-export const fromProvider = (provider: string) => `from ${provider}`;
 
 /** The Delete sheet's sentence, erased at once (docs/decisions.md): `Baron Steal FC is deleted at once. You can't undo this.`,
  *  or with both regions' teams, `Baron Steal FC and Baron Steal EU are deleted at once. You can't undo this.` */

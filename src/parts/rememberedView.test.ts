@@ -16,7 +16,7 @@ test("a view kept is the one that opens next time, under its own key only", () =
   const storage = keptStorage();
   rememberView(VIEW_KEYS.board, "Card view", storage);
   expect(rememberedView(VIEW_KEYS.board, BOARD, storage)).toBe("Card view");
-  expect(rememberedView(VIEW_KEYS.theme, ["Auto", "Card view"] as const, storage)).toBe("Auto");
+  expect(rememberedView(VIEW_KEYS.stream, ["Auto", "Card view"] as const, storage)).toBe("Auto");
 });
 
 test("where storage is blocked, the first view opens and keeping one throws nothing", () => {

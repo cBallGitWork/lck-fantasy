@@ -1,10 +1,9 @@
 // The sign-up windows over the front door on Save team, and Log in's (spec/09, Signing up; docs/design/approved/sign-up/).
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { teamName } from "../../fixtures/competition";
-import { ArrowLink, BACK, cx, Crest, GoLink, MainAction, OutlinedKey, plainOptions, Select, teamColour, Time, useSignIn, type SignIn } from "../../parts";
+import { ArrowLink, BACK, cx, GoLink, MainAction, OutlinedKey, plainOptions, ProviderLogo, Select, TeamTiles, Time, useSignIn, type SignIn, type TeamOption } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName, isBlankName, nameLength } from "../../../shared/names";
-import { ProviderLogo } from "./ProviderLogo";
 import { SignUpWindow, type NinePick } from "./SignUpWindow";
 import { continueWith, opening, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, UNFINISHED, WORDS, yourRegionTeam } from "./words";
 
@@ -51,13 +50,6 @@ export interface SignUpAnswers {
   favouriteTeam: string | null;
   country: string;
   ticked: boolean;
-}
-
-/** A favourite team on offer: its value as Save team sends it, its code as Your team shows it, its name as step 2 does. */
-export interface TeamOption {
-  value: string;
-  code: string;
-  label: string;
 }
 
 /** A team on offer: by its full name where it has one, else its code. */
@@ -127,7 +119,7 @@ function Providers({ onContinue }: { onContinue: OnContinue }) {
       <div className="pick-team-signed-out__sign-up-providers">
         {PROVIDERS.map((provider) => (
           <OutlinedKey key={provider} className={cx("pick-team-signed-out__sign-up-provider", !leaving && `pick-team-signed-out__sign-up-provider--${provider.toLowerCase()}`)} onClick={() => void go(provider)} disabledReason={leaving ? "" : undefined}>
-            {!leaving && <ProviderLogo provider={provider} />}
+            {!leaving && <ProviderLogo provider={provider} className="pick-team-signed-out__sign-up-logo" />}
             {leaving === provider ? opening(provider) : continueWith(provider)}
           </OutlinedKey>
         ))}
@@ -180,20 +172,11 @@ const nameField = ({ answers, onChange, nameMax }: Pick<NamingProps, "answers" |
 function FavouriteTeam({ teams, chosen, onChoose }: { teams: readonly TeamOption[]; chosen: string | null; onChoose: (team: string) => void }) {
   const id = useId();
   return (
-    <section aria-labelledby={id}>
+    <section>
       <h3 id={id} className="caps-label">
         {WORDS.favouriteTeam}
       </h3>
-      <div className="pick-team-signed-out__sign-up-teams">
-        {teams.map(({ value, code, label }) => (
-          <button key={value} type="button" className={cx("pick-team-signed-out__sign-up-team", chosen === value && "pick-team-signed-out__sign-up-team--on")} aria-pressed={chosen === value} aria-label={label} title={label} style={chosen === value ? { borderColor: teamColour(code) } : undefined} onClick={() => onChoose(value)}>
-            <span aria-hidden="true">
-              <Crest team={code} size="signUpTeamCrest" />
-            </span>
-            {code}
-          </button>
-        ))}
-      </div>
+      <TeamTiles teams={teams} chosen={chosen} onChoose={onChoose} labelledBy={id} />
     </section>
   );
 }
@@ -269,8 +252,9 @@ export function SignUpStepTwo({ answers, onChange, teams, countries, nine, nameM
       <FavouriteTeam teams={teams} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => onChange({ favouriteTeam })} />
       <div className="pick-team-signed-out__sign-up-where">
         <label className="pick-team-signed-out__sign-up-country">
-          <span className="caps-label">{WORDS.country}</span>
+          <span className="caps-label pick-team-signed-out__sign-up-country-name">{WORDS.country}</span>
           <Select
+            bar
             label={WORDS.country}
             value={answers.country === "" ? null : answers.country}
             options={plainOptions(countries)}

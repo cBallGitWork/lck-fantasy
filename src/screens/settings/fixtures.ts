@@ -15,7 +15,6 @@ export const SAVED: SettingsValues = {
   favouriteTeam: regionTeams[0]!,
   country: SAMPLE_MANAGER.country,
   timeZone: BROWSER,
-  theme: "Device",
   deadlineReminder: false,
   weeklyRecap: false,
 };
@@ -37,8 +36,14 @@ export const BROWSER_ZONE = "Europe/London";
 /** The countries a manager may pick, until the backend gives the full list. */
 export { COUNTRIES } from "../../../shared/countries";
 
-/** Whether the first deadline has passed, so favourite team and country are locked. */
-export const LOCKED = true;
+/** The first deadline has passed, so favourite team and country are locked. */
+export const LOCKED = { locked: true, at: WEEK4_DEADLINE.at };
+
+/** Before it, for the `?state=` picture of a new team. */
+export const OPEN = { ...LOCKED, locked: false };
+
+/** Baron Steal FC's points so far. */
+export const POINTS = 187;
 
 /** The season's cap on the team name, as sign-up reads it: data/lck's season settings. */
 export const NAME_MAX = SEASON_DATA.settings.teamNameMaxLength;
@@ -49,8 +54,8 @@ export const OTHER_TEAM = "Baron Steal EU";
 /** What the Delete sheet lists for Baron Steal FC. */
 export const DELETE_ROWS: DeleteRow[] = [
   { what: WORDS.teamAndSquad },
-  { what: WORDS.pointsAndHistory, detail: weeksPoints(1, 3, 187) },
-  { what: ranksIn(5), detail: leagueList(["Overall", "United Kingdom", "T1"], 2) },
+  { what: WORDS.pointsAndHistory, detail: weeksPoints(1, 3, POINTS) },
+  { what: ranksIn(5), detail: leagueList(["Overall", "United Kingdom", SAVED.favouriteTeam], 2) },
   { what: WORDS.follows, detail: followCounts(12, 9), account: true },
   { what: "Pub League", detail: passesTo("Haru's Tower Divers") },
 ];

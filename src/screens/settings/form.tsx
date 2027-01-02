@@ -1,70 +1,67 @@
 import type { ReactNode } from "react";
 import { teamName } from "../../fixtures/week3";
-import { regionTeams } from "../../parts";
-import { capName, nameLength } from "../../../shared/names";
-import { counter } from "./settings";
-import { countOf, WORDS } from "./words";
+import { regionTeams, Time, type TeamOption } from "../../parts";
+import { WORDS } from "./words";
 
-// Settings' form pieces (docs/design/approved/settings/, What binds 4 to 8).
+// Settings' small pieces (docs/design/approved/settings/, What binds).
 
-/** A small padlock, before a locked field's line. */
-function Padlock() {
+/** A small padlock, said `says`. */
+const Padlock = ({ says }: { says: string }) => (
+  <svg className="settings__padlock" viewBox="0 0 16 16" role="img" aria-label={says}>
+    <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <rect x="3" y="7" width="10" height="7.5" fill="currentColor" />
+  </svg>
+);
+
+/** The eye before the link to what others see. */
+export const Eye = () => (
+  <svg className="settings__eye" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" strokeWidth="2.2" />
+    <circle cx="12" cy="12" r="3" fill="currentColor" />
+  </svg>
+);
+
+/** A locked choice on the team's head: its mark (the country's flag), its name, then the padlock. */
+export const Held = ({ mark, children }: { mark?: ReactNode; children: ReactNode }) => (
+  <p className="settings__held-one">
+    {mark}
+    <span>{children}</span>
+    <Padlock says={WORDS.locked} />
+  </p>
+);
+
+/** A choice's name, then the padlock and when it locks, in the manager's time. */
+export const LockLabel = ({ id, at, children }: { id: string; at: { local: string }; children: ReactNode }) => (
+  <p className="settings__label">
+    <span id={id} className="caps-label">
+      {children}
+    </span>
+    <span className="settings__locks">
+      <Padlock says={WORDS.locks} />
+      <Time {...at} />
+    </span>
+  </p>
+);
+
+/** An email address, broken before its `@` where it takes two lines. */
+export const Email = ({ address }: { address: string }) => {
+  const at = address.lastIndexOf("@");
   return (
-    <svg className="settings__padlock" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <rect x="3" y="7" width="10" height="7.5" fill="currentColor" />
-    </svg>
-  );
-}
-
-/**
- * A field: a ruled row, its label at the left in capitals and its value or control starting on one line to its right;
- * on a phone the label over the control. `locked` puts the padlock and its line under the label.
- */
-export function Row({ label, locked = false, children }: { label: string; locked?: boolean; children: ReactNode }) {
-  return (
-    <div className="settings__row">
-      <div className="settings__name">
-        <span className="settings__label display-face">{label}</span>
-        {locked && (
-          <span className="settings__lock">
-            <Padlock />
-            {WORDS.locked}
-          </span>
-        )}
-      </div>
-      <div className="settings__control">{children}</div>
-    </div>
-  );
-}
-
-/** The team's name: a tinted strip with a heavy rule under it, capped at `max` characters, the season's name cap, its
- *  count at the strip's right end; on a phone the count sits under the strip's right corner. */
-export function CappedInput({ label, value, max, onChange }: { label: string; value: string; max: number; onChange: (value: string) => void }) {
-  return (
-    <span className="settings__field">
-      <input className="settings__field-text" aria-label={label} value={value} onChange={(e) => onChange(capName(e.target.value, max))} />
-      <span className="settings__count num" role="img" aria-label={countOf(nameLength(value), max)}>
-        {counter(value, max)}
-      </span>
+    <span className="settings__email">
+      {address.slice(0, at)}
+      <wbr />
+      {address.slice(at)}
     </span>
   );
-}
+};
 
-/** A list keeps the team name's width; on a phone it takes the row's. */
-export function Pick({ children }: { children: ReactNode }) {
-  return <div className="settings__pick">{children}</div>;
-}
-
-/** A locked choice is its one value: its mark (the team's crest, the country's flag), then its name. */
-export function Value({ mark, children }: { mark: ReactNode; children: ReactNode }) {
-  return (
-    <div className="settings__value">
-      <span className="settings__mark">{mark}</span>
-      <span>{children}</span>
-    </div>
-  );
-}
+/** A ruled row: what it is at the left, its value or key at the right. */
+export const Row = ({ label, children }: { label: ReactNode; children: ReactNode }) => (
+  <div className="settings__row">
+    <span className="settings__row-label">{label}</span>
+    {children}
+  </div>
+);
 
 /** The favourite team's choices: the region's teams, each by its full name. */
-export const TEAM_OPTIONS = regionTeams.map((code) => ({ value: code, label: teamName(code) }));
+export const TEAM_OPTIONS: TeamOption[] = regionTeams.map((code) => ({ value: code, code, label: teamName(code) }));

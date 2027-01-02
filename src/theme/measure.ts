@@ -461,25 +461,28 @@ export const measure = {
   seriesStatsPtsPhoneH: 20,
   seriesStatsKdaPhone: 44,
   seriesStatsLinePtsPhone: 28,
-  /** Settings (approved/settings/): a field's label column; the team name's field and its height; the tabs' row; the
-   *  favourite team's crest and the country's flag; the save bar pinned to the window's foot, its Save key, and the
-   *  room at its right that Reset stands before; the padlock of a locked field. Each then on a phone. */
-  settingsLabel: 300,
-  settingsField: 520,
-  settingsFieldH: 56,
-  settingsFieldHPhone: 52,
-  settingsTabs: 68,
-  settingsTabsPhone: 46,
-  settingsCrest: 48,
-  settingsCrestPhone: 40,
-  settingsFlag: 66,
-  settingsFlagPhone: 54,
+  /** Settings (approved/settings/): the team's head, its slanted block on a phone, its crest and the country's flag; a padlock;
+   *  a section's row and its key; the save bar pinned to the window's foot, its Save key, and the room at its right that
+   *  Reset stands before. Each then on a phone. */
+  settingsHead: 184,
+  settingsSlatPhone: 106,
+  settingsCrest: 136,
+  settingsCrestPhone: 72,
+  settingsFlag: 36,
+  settingsFlagPhone: 24,
+  settingsLock: 18,
+  settingsLockPhone: 15,
+  settingsRow: 72,
+  settingsRowPhone: 60,
   settingsSaveBar: 72,
   settingsSaveBarPhone: 54,
   settingsSaveKey: 380,
   settingsSaveKeyH: 48,
   settingsSaveSide: 404,
-  settingsLock: 18,
+  /** How an account signs in, its square and its logo; what stands before a list's words on a bar. */
+  providerMark: 28,
+  providerLogo: 18,
+  selectMark: 36,
   /** Stats (approved/stats/): the deadline at the head's right; the tabs' row, and on a phone; the list's head and
    *  a row; a crest in a row; each column, the three widths a line's count takes among them; then the phone: the
    *  deadline's band, a role's cell in the strip, a row and its price and move, the least a filter's key is
@@ -873,8 +876,8 @@ export const measure = {
   /** The window less this is the head's height, between its two: in a window 820 tall or more it is its full height. */
   signUpHeadLess: 588,
   signUpHeadPhone: 152,
-  signUpSlat: 226,
-  signUpSlatPhone: 90,
+  teamHeadSlat: 226,
+  teamHeadSlatPhone: 90,
   signUpCrest: 172,
   signUpCrestPhone: 74,
   signUpTile: 88,
@@ -885,9 +888,9 @@ export const measure = {
   signUpProvider: 72,
   signUpProviderPhone: 60,
   signUpLogo: 28,
-  signUpTeam: 84,
-  signUpTeamPhone: 74,
-  signUpTeamCrest: 46,
-  signUpTeamCrestPhone: 40,
+  teamTile: 84,
+  teamTilePhone: 74,
+  teamTileCrest: 46,
+  teamTileCrestPhone: 40,
   signUpCountry: 320,
 } as const;

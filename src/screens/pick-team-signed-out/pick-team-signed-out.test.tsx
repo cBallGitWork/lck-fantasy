@@ -95,7 +95,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       const markup = html(<Stepped draw={() => FrontDoor(page)} steps={[choose("T1"), choose("GEN")]} />);
       expect(strip(markup).match(/pick-team-signed-out__team--on" aria-pressed="true"/g)).toHaveLength(1);
       expect(kept).toEqual(["T1", "GEN"]);
-      expect(markup).toMatch(/pick-team-signed-out__sign-up-team--on" aria-pressed="true" aria-label="[^"]*" title="[^"]*" style="[^"]*">.*?GEN</);
+      expect(markup).toMatch(/team-tiles__team--on" aria-pressed="true" aria-label="[^"]*" title="[^"]*" style="[^"]*">.*?GEN</);
     });
 
     test("one kept before comes back chosen; one no longer offered doesn't", () => {
@@ -112,7 +112,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     test("it goes with the first pick, as the part-way picture, and the choice still stands at sign-up", () => {
       const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} initialFavourite="T1" initialStep={2} />);
       expect(markup).not.toContain("pick-team-signed-out__fav");
-      expect(markup).toMatch(/pick-team-signed-out__sign-up-team--on" aria-pressed="true" aria-label="[^"]*" title="[^"]*" style="[^"]*">.*?T1</);
+      expect(markup).toMatch(/team-tiles__team--on" aria-pressed="true" aria-label="[^"]*" title="[^"]*" style="[^"]*">.*?T1</);
     });
   });
 
@@ -467,10 +467,10 @@ describe("the sign-up sheets", () => {
 
   test("the head takes the chosen team's colour, its words in the ink that reads on it, and has no block with none chosen", () => {
     const headOf = (team: string | null) => step2({ ...ANSWERS, favouriteTeam: team });
-    expect(headOf("T1")).toContain('class="pick-team-signed-out__sign-up-head" style="background:#E2012D;color:#FFFFFF"');
-    expect(headOf("DK")).toContain('class="pick-team-signed-out__sign-up-head" style="background:#F5F5F5;color:#1B1730"');
-    expect(headOf("T1")).toContain("pick-team-signed-out__sign-up-slat");
-    expect(headOf(null)).not.toContain("pick-team-signed-out__sign-up-slat");
+    expect(headOf("T1")).toContain('class="team-head pick-team-signed-out__sign-up-head" style="background:#E2012D;color:#FFFFFF"');
+    expect(headOf("DK")).toContain('class="team-head pick-team-signed-out__sign-up-head" style="background:#F5F5F5;color:#1B1730"');
+    expect(headOf("T1")).toContain("team-head__slat");
+    expect(headOf(null)).not.toContain("team-head__slat");
   });
 
   test("the nine just picked stand on steps 1 and 2, each with his team, place and name; a part-picked squad shows none", () => {

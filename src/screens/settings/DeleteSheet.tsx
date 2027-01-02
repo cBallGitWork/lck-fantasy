@@ -1,4 +1,4 @@
-import { MainAction, Modal } from "../../parts";
+import { Modal, OutlinedKey } from "../../parts";
 import { rowsDeleted, type DeleteRow, type Deleting } from "./settings";
 import "./deleteSheet.css";
 import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
@@ -46,11 +46,11 @@ export function DeleteSheet({
         {rowsDeleted(rows, teamOnly ? "team" : "account").map((row) => (
           <li key={row.what} className="settings__list-row">
             <b className="settings__list-what">{row.what}</b>
-            {row.detail && <span className="quiet">{row.detail}</span>}
+            {row.detail && <span className="settings__list-detail">{row.detail}</span>}
           </li>
         ))}
       </ul>
-      <p className="settings__warn quiet">
+      <p className="settings__warn">
         {WORDS.backups}
         {onDownload !== undefined && (
           <>
@@ -63,10 +63,10 @@ export function DeleteSheet({
         )}
       </p>
       <div className="settings__sheet-keys">
-        <button type="button" className="settings__text-key key-bare" onClick={onBack}>
-          {WORDS.back}
-        </button>
-        <MainAction sends onClick={onDelete}>{teamOnly ? deleteTeam(region) : WORDS.deleteAccount}</MainAction>
+        <OutlinedKey onClick={onBack}>{WORDS.back}</OutlinedKey>
+        <OutlinedKey ends sends onClick={onDelete}>
+          {teamOnly ? deleteTeam(region) : WORDS.deleteAccount}
+        </OutlinedKey>
       </div>
     </Modal>
   );

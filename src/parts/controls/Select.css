@@ -7,3 +7,44 @@
   background: var(--ground) fixed;
   border: var(--m-rule) solid var(--ink);
 }
+/* On a bar (approved/sign-up/, approved/settings/): the strip's ground over a heavy rule, the arrow that says it opens a list
+   as Stats' filters draw it. */
+.select-bar {
+  position: relative;
+  display: block;
+}
+.select--bar {
+  height: var(--s-7);
+  padding: 0 var(--s-6) 0 var(--s-4);
+  appearance: none;
+  background: var(--strip);
+  border: 0;
+  border-bottom: var(--m-rule-bold) solid var(--ink);
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+  text-overflow: ellipsis;
+}
+.select-bar::after {
+  content: "▼";
+  position: absolute;
+  top: 50%;
+  right: var(--s-4);
+  font-size: var(--size-small);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.select--bar option {
+  background: var(--ground-flat);
+}
+.select-bar__mark {
+  position: absolute;
+  top: 50%;
+  left: var(--s-4);
+  display: grid;
+  width: var(--m-select-mark);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.select--marked {
+  padding-left: calc(var(--s-4) + var(--m-select-mark) + var(--s-3));
+}

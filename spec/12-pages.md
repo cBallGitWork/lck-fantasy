@@ -512,48 +512,52 @@ Grilled 13 Nov 2026.
 - The email address, from the Google or Discord account.
 - No hangul banner text: no hangul shows on any screen (Craig, 23 Dec 2026, over 13 Nov's banner
   field; [spec/13](13-korean-touches.md#hangul)).
-- Favourite team and country: changeable until the manager's first gameweek starts, then greyed out, with
-  no words saying why (Craig, 23 Dec 2026) ([spec/08](08-leagues.md)).
+- Favourite team and country: changeable until the manager's first gameweek starts, then each its name and a
+  padlock, with no words saying why (Craig, 23 Dec 2026; the padlock in place of grey, 2 Jan 2027)
+  ([spec/08](08-leagues.md)). Until then each shows when it locks. The country is the account's, so it
+  can lock first. Example: in the LCK since Week 1, a manager making an LEC team picks its favourite
+  team, while the country has a padlock.
+- The team's Overall points, once its first week has any (Craig, 2 Jan 2027).
 - Time zone: the browser's, or one the manager picks. Every time shows in it alone, with no zone
   and in am/pm (Craig, 19 Nov 2026). Example: a deadline at 4:45pm in Seoul shows as `7:45am` in
   London. With no zone from the browser and none picked, or a picked zone that no longer exists,
   times show in UTC, as Flol serves more than one region (Craig, 9 Dec 2026).
-- Light, dark, or follow the device.
+- Light, dark, or follow the device: not on the page until Light has its colours (Craig, 2 Jan 2027).
 - Sign out, and delete the account and its data. A private league the manager made passes to
   its next member (Craig, 16 Nov 2026): the one who joined earliest; a league with no other
   member is deleted (Craig, 15 Nov 2026).
 - A manager with a team in more than one region can delete one region's team or the whole account
   (Craig, 8 Dec 2026). Example: delete the LEC team and keep the LCK one, or delete both and the
   account.
-- Reached from the team name at the right of the top bar. Four tabs, Team, Display, Emails and
-  Account ("maybe get differen tparts into tabs", Craig, 15 Nov 2026), saved with one Save
-  button for every tab. The picture is `docs/design/approved/settings/`.
+- Reached from the team name at the right of the top bar. One page with no tabs (Craig, 2 Jan 2027, over
+  15 Nov 2026's four): your team, then the time zone beside the account, then the delete keys, with
+  one Save for all of it. The picture is `docs/design/approved/settings/`.
   The team name is capped at 20 characters, as FPL's name is. A character
   is what the eye sees: an emoji or a flag is 1 (Craig, 8 Dec 2026). A name of only spaces is
   empty, so Save goes off, as at sign-up (Craig, 8 Dec 2026).
 - Signed in with no team, a `Settings` key sits where the team name would, and opens Settings
-  as the Account tab alone, with no other tabs and no save bar: the email and provider, Sign out,
-  Delete account, the public-data line and the foot links. Its Delete sheet lists only `Your
-  sign-in and email`, with the line about backups clearing within 30 days (Craig, 29 Dec 2026).
+  as its Account part alone, with no save bar: the email and provider, Sign out, Delete account and
+  the foot links. Its Delete sheet lists only `Your sign-in and email`, with the line about backups
+  clearing within 30 days (Craig, 29 Dec 2026).
 - Emails, both opt-in and off by default: a deadline reminder 24 hours before, and a weekly recap
   once the gameweek is final (points, rank moves in each league, best player, any jeer). No
   marketing. Off by default because Resend's free plan sends 100 emails a day. While Flol sends
-  managers no email (January's closed tests), the tab offers neither, and keeps the stored
-  choices (Craig, 29 Dec 2026, on #761).
+  managers no email (January's closed tests), the page says nothing of them, and keeps the stored
+  choices (Craig, 29 Dec 2026, on #761; 2 Jan 2027).
 - Your data, as GDPR asks ("settings need to include gdrp concersn etc", Craig, 15 Nov 2026,
   taking every recommendation):
   - Download my data: a JSON file at once, of the team, squads, transfers, leagues, follows and
     settings.
-  - A line saying what is public: team name, favourite team, country, points.
+  - What is public is the team's name, favourite team, country and points: `Public profile ›` opens the
+    page other people see (Craig, 2 Jan 2027, in place of a line listing them).
   - Delete erases at once; backups clear within 30 days, and the sheet says so. The sheet lists
     what goes and who each private league passes to.
   - Privacy and Terms links and a privacy contact email at the foot. Their text is
     [docs/legal/](../docs/legal/), plain pages with no picture (Craig, 15 Nov 2026).
   - No cookie banner: Flol keeps only essential cookies and browser storage (sign-in, the guest
     squad, remembered views and theme), with no analytics or ads.
-- The save bar counts and names every unsaved change, across all tabs. Example: "2 changes:
-  team name, theme" (Craig, 17 Nov 2026). It shows on every tab, Account included, and Sign out
-  with changes unsaved asks "Leave without saving?" first (Craig, 9 Dec 2026).
+- The save bar counts and names every unsaved change. Example: "2 changes: team name, time zone"
+  (Craig, 17 Nov 2026). Sign out with changes unsaved asks "Leave without saving?" first (Craig, 9 Dec 2026).
 - Privacy and Terms are their own pages, `/privacy` and `/terms`, linked from Settings' foot and
   the sign-up tick (Craig, 17 Nov 2026).
 

@@ -1,7 +1,7 @@
 /* The Delete account sheet. */
 .settings__lead {
   margin-bottom: var(--s-4);
-  color: var(--quiet);
+  font-weight: var(--w-semi);
 }
 .settings__list {
   list-style: none;
@@ -9,26 +9,29 @@
 }
 .settings__list-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--s-4);
+  min-height: var(--m-target-phone);
   padding: var(--s-2) 0;
-  border-bottom: var(--m-rule) solid var(--bar);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .settings__list-what {
-  font-weight: var(--w-semi);
+  font-weight: var(--w-heavy);
+}
+.settings__list-detail {
+  font-size: var(--size-sub);
+  text-align: right;
 }
 .settings__warn {
   margin-top: var(--s-4);
+  font-size: var(--size-sub);
 }
-.settings__text-key,
 .settings__inline-key {
+  font-size: inherit;
+  font-weight: var(--w-bold);
   text-decoration: underline;
   text-underline-offset: var(--s-1);
-}
-.settings__text-key {
-  min-height: var(--m-target);
-}
-.settings__inline-key {
-  font-size: var(--size-small);
 }
 .settings__sheet-keys {
   display: flex;
@@ -37,10 +40,13 @@
   gap: var(--s-3);
   margin-top: var(--s-5);
 }
-/* The phone's target for Back (plate.md, Accessibility). */
+/* The phone: a row's detail under what it is. */
 @media (max-width: 600px) {
-  .settings__text-key {
-    min-width: var(--m-target-phone);
-    min-height: var(--m-target-phone);
+  .settings__list-row {
+    display: block;
+  }
+  .settings__list-detail {
+    display: block;
+    text-align: left;
   }
 }

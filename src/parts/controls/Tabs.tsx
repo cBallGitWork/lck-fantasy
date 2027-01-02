@@ -24,7 +24,7 @@ export function Tabs<T extends string>({
   id: string;
   /** Each tab by its id: what `chosen` and `onChoose` hold, and any address keeps. */
   tabs: readonly T[];
-  /** The word a tab shows, and any mark after it (Settings' dot); left out where the tabs are names from data, each its own word. */
+  /** The word a tab shows, and any mark after it; left out where the tabs are names from data, each its own word. */
   nameOf?: (tab: T) => ReactNode;
   chosen: T;
   onChoose?: (tab: T) => void;

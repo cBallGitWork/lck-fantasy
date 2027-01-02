@@ -33,7 +33,6 @@ describe("reloaded on its second tab, each page opens on it, not its first", () 
     ["Series", `/series/${finalId}?tab=Events`, "Events"],
     ["a profile", `/manager/${PROFILE.manager.id}?tab=History`, "History"],
     ["Leagues", "/leagues?tab=Split%201", "Split 1"],
-    ["Settings", "/settings?tab=Emails", "Emails"],
     ["the player card", "/player/faker?tab=Champions", "Champions"],
     ["the coach card", "/coach/kkoma?tab=Roster", "Roster"],
   ])("%s", async (_, path, tab) => {

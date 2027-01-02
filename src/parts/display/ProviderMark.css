@@ -1,12 +1,18 @@
+/* A sign-in provider's logo on a small square of its own colour. */
 .provider-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--m-mark);
-  height: var(--m-mark);
-  margin-right: var(--s-2);
-  border: var(--m-rule) solid var(--rule);
-  background: var(--ground) fixed;
-  font-size: var(--size-small);
-  font-weight: var(--w-bold);
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--m-provider-mark);
+  height: var(--m-provider-mark);
+}
+.provider-mark--google {
+  background: var(--google);
+}
+.provider-mark--discord {
+  background: var(--discord);
+}
+.provider-mark__logo {
+  width: var(--m-provider-logo);
+  height: var(--m-provider-logo);
 }

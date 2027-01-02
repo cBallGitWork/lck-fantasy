@@ -6,7 +6,7 @@ import type { RegionKey } from "../../../shared/region";
 /** Where each remembered view is kept: Pick Team's two views; Home's and Live's stream pickers share the last
  *  stream picked, one per region (`streamKeyOf`); Settings' theme is kept here too (spec/12, Settings); and the region a manager last played, where bare
  *  flol.gg sends them (spec/16). */
-export const VIEW_KEYS = { board: "flol.boardView", stream: "flol.stream", theme: "flol.theme", region: "flol.region" } as const;
+export const VIEW_KEYS = { board: "flol.boardView", stream: "flol.stream", region: "flol.region" } as const;
 /** Where a region's last stream pick is kept: the regions share this browser's storage but each list has its own
  *  streams, so a pick in one never overwrites the other's (spec/12, Live). */
 export const streamKeyOf = (region: RegionKey) => `${VIEW_KEYS.stream}.${region}` as const;

@@ -17,6 +17,9 @@ export { WarnMark } from "./display/WarnMark";
 export { Warning } from "./display/Warning";
 export { BankFigure } from "./display/BankFigure";
 export { regionTeams, TeamBar, inkOnTeam, teamColour } from "./display/TeamBar";
+export { TeamHead } from "./frame/TeamHead";
+export { TeamNameBox } from "./controls/TeamNameBox";
+export { TeamTiles, type TeamOption } from "./controls/TeamTiles";
 export { TeamLine } from "./display/TeamLine";
 export { TeamCode } from "./display/TeamCode";
 export { Kit } from "./display/Kit";
@@ -59,7 +62,7 @@ export { PickerKey } from "./controls/PickerKey";
 export { Modal } from "./controls/Modal";
 export { wrapFocus } from "./util/useDialog";
 export { plainOptions, Select } from "./controls/Select";
-export { ProviderMark } from "./display/ProviderMark";
+export { ProviderLogo, ProviderMark } from "./display/ProviderMark";
 export {
   bestOfWords,
   count,

@@ -29,6 +29,7 @@ The pictures are the site's own, the LCK's with the LEC's beside or under it, on
 | Looking things up in a long list | Name over a heavy rule, tabs, filters, one table | `RuledHead`, `Tabs`, `ViewToggle`, `Table` | Stats, Price changes |
 | A group and its table | The name, the table wide, its facts in the side column | `PageHead`, `Columns`, `Table`, `SideSection` | Leagues |
 | One player, coach or series | A card over the page you came from, its own address | `FullCard`, or Series' own page | Player card |
+| A team being named, or its favourite team picked | A head in the team's colour, its name typed on it, the ten crests under it | `TeamHead`, `TeamNameBox`, `TeamTiles` | Settings, the sign-up windows |
 | A choice or a short form | A sheet over the page | `Modal`, `Field`, `SheetKeys` | Create a league, Confirm your transfers |
 | News a manager must not miss | A poster over the page, once | `Modal poster` | The playoffs pop-up |
 

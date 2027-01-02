@@ -1,29 +1,22 @@
 import { useRef, useState } from "react";
-import { browserZone, knownZones, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAddressTab, useAnnounce, type SaveOutcome } from "../../parts";
+import { browserZone, knownZones, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce, type SaveOutcome } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { REGION } from "../../../shared/region";
-import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
+import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, POINTS, REMINDER_HOURS, SAVED } from "./fixtures";
 import {
   canSave,
   changedFields,
-  keepTheme,
-  keptTheme,
   MANAGER_EMAILS_SENT,
   rebased,
-  TABS,
   type Account,
   type DeleteRow,
   type Deleting,
-  type SettingsTab,
   type SettingsValues,
 } from "./settings";
-import { SettingsPage } from "./SettingsPage";
+import { SettingsPage, type Lock } from "./SettingsPage";
 import { WORDS } from "./words";
 
 const DATA_FILE = "flol-data.json";
-
-/** What is saved, the theme as this browser keeps it. */
-const savedHere = (): SettingsValues => ({ ...SAVED, theme: keptTheme() });
 
 /** Until the backend (#42) feeds an action, using it warns rather than doing nothing. */
 const notConnected = (action: string) => () => console.warn(`Settings: ${action} is not connected to the backend yet (#42)`);
@@ -47,8 +40,10 @@ export function Settings({
   saved: savedAtStart,
   draft: draftAtStart,
   account = ACCOUNT,
-  locked = LOCKED,
-  countryLocked = locked,
+  points = POINTS,
+  managerId = null,
+  teamLock = LOCKED,
+  countryLock = teamLock,
   nameMax = NAME_MAX,
   deadlineAt = DEADLINE_AT,
   reminderHours = REMINDER_HOURS,
@@ -57,7 +52,6 @@ export function Settings({
   zones = knownZones(),
   countries = COUNTRIES,
   deleteRows = DELETE_ROWS,
-  firstTab = "Team",
   deleting: deletingAtStart = null,
   region = REGION.name,
   otherTeam,
@@ -73,21 +67,24 @@ export function Settings({
   saved?: SettingsValues;
   draft?: SettingsValues;
   account?: Account;
-  /** The favourite team's first deadline has passed. */
-  locked?: boolean;
-  /** The country's has: the earliest of the manager's teams', as the country is the account's (spec/16). */
-  countryLocked?: boolean;
+  /** The team's Overall total; null before its first week. */
+  points?: number | null;
+  /** Whose page `Public profile ›` opens; null until it is read. */
+  managerId?: string | null;
+  /** The favourite team's: this team's first deadline. */
+  teamLock?: Lock;
+  /** The country's: the earliest of the manager's teams', as the country is the account's (spec/16). */
+  countryLock?: Lock;
   nameMax?: number;
   /** The next deadline; null once every one has passed. */
   deadlineAt?: string | null;
   reminderHours?: number;
-  /** Flol sends the reminder and recap: the Emails tab offers them. */
+  /** Flol sends the reminder and recap: the page offers them. */
   emailsSent?: boolean;
   browserZone?: string;
   zones?: string[];
   countries?: readonly string[];
   deleteRows?: DeleteRow[];
-  firstTab?: SettingsTab;
   /** The Delete sheet opens at once, for the account or this region's team. */
   deleting?: Deleting | null;
   /** This region's name: `LCK`. */
@@ -96,7 +93,7 @@ export function Settings({
   otherTeam?: string;
   /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
   signingOut?: boolean;
-  /** Signed in with no team here: the Account part alone, with no tabs and no save bar; with no team anywhere, nothing
+  /** Signed in with no team here: the Account part alone, with no save bar; with no team anywhere, nothing
    *  to download and a Delete sheet listing the sign-in alone (Craig, 29 Dec 2026, #1170). */
   noTeam?: boolean;
   /** With `noTeam`, the account's teams in other regions: Download my data shows, and the Delete sheet names them
@@ -113,8 +110,7 @@ export function Settings({
    *  made-up settings and account. Rejects when it fails: the page then says so and saves no file. */
   dataOf?: () => Promise<unknown>;
 }) {
-  const [tab, setTab] = useAddressTab<SettingsTab>(TABS, firstTab);
-  const [saved, setSaved] = useState(() => savedAtStart ?? savedHere());
+  const [saved, setSaved] = useState(savedAtStart ?? SAVED);
   const announce = useAnnounce();
   const [draft, setDraft] = useState(draftAtStart ?? saved);
   /** The saved settings as last given. When the server's change under the open page, as from another device or an
@@ -160,7 +156,6 @@ export function Settings({
     if ("refused" in outcome) return setRefused({ draft: sent, why: outcome.refused });
     setRefused(null);
     setSaved(sent);
-    keepTheme(sent.theme);
     announce(SAVED_NEWS);
   };
   // Leave has asked already, so the guard lets the move Sign out starts go while it runs. With nothing
@@ -194,8 +189,6 @@ export function Settings({
   return (
     <>
       <SettingsPage
-        tab={tab}
-        onTab={setTab}
         saved={saved}
         draft={draft}
         changed={changed}
@@ -204,8 +197,10 @@ export function Settings({
         onSave={() => void save()}
         {...(refused?.draft === draft && { refused: refused.why })}
         account={account}
-        locked={locked}
-        countryLocked={countryLocked}
+        points={points}
+        managerId={managerId}
+        teamLock={teamLock}
+        countryLock={countryLock}
         nameMax={nameMax}
         deadlineAt={deadlineAt}
         reminderHours={reminderHours}

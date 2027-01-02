@@ -196,6 +196,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     ([spec/03](03-transfers.md)), and — for none (Craig, 17 Nov 2026).
   - League ranks are places everywhere: 1st, 12th, 1,234th (Craig, 1 Jan 2027, "league rankings need
     1st/4th etc not 1 4", over 17 Nov's plain numbers).
+  A transfer's points gained count only points that reached their score, as Following's do
+  ([spec/14](14-following.md); Craig, 2 Jan 2027).
 - **Perfect score**: one number beside Average and Highest on Points, the most a team could have
   scored that week. It has no page of its own (Craig, 24 Dec 2026, over 16 and 17 Nov's Perfect game
   page). Example: `Perfect score 142`.

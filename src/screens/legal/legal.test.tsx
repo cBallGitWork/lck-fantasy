@@ -17,7 +17,9 @@ describe("Privacy and Terms, docs/legal/'s text as a plain page", () => {
     expect(MANAGER_EMAILS_SENT).toBe(false);
     const out = plain(html(<LegalScreen page="privacy" />));
     expect(out).toContain("We don't send you emails.");
-    expect(out).not.toMatch(/turn (them )?on|Resend/);
+    expect(out).not.toMatch(/turn (them )?on/);
+    // The admin's alerts are emailed (spec/11), so who sends them is still named.
+    expect(out).toContain("Resend: emails us when something on Flol breaks.");
   });
 
   test("both name the two leagues, the LCK and the LEC (#1018)", () => {

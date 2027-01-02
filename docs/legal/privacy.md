@@ -29,6 +29,7 @@ tables and your profile. Your email never does.
 - Convex: our database and sign-in.
 - Vercel: serves the pages.
 - Google or Discord: whichever you sign in with.
+- Resend: emails us when something on Flol breaks.
 
 They hold the data only to do that work for us.
 

@@ -1,6 +1,6 @@
 // Points' words, named once. Every word a player reads on this screen lives here.
 
-import { against, faceOff, HEADS, hitPts, pointsOf, ptsWord } from "../../parts";
+import { against, faceOff, HEADS, hitPts, NONE, pointsOf, ptsWord } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import type { WeekPick } from "./types";
 
@@ -44,6 +44,9 @@ export const PICK_WORDS = { Star: "Stars", Flop: "Flop", Killer: "Killers" } as 
 
 /** `T1 v DK, game 2`: the live game. */
 export const liveGame = (home: string, away: string, game: number) => `${faceOff(home, away)}, game ${game}`;
+
+/** `v MKOI, G2`: who he met in the week, in the Rift view's tile and on its bench. */
+export const opponentsOf = (series: readonly { opponent: string }[]) => (series.length > 0 ? against(series.map((s) => s.opponent)) : NONE);
 
 /** `, v GEN`: after a tile's total, the series he still has to play. */
 export const stillToPlay = (opponent: string) => `, ${against([opponent])}`;

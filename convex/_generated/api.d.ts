@@ -144,6 +144,7 @@ import type * as squads_splitBreakStore from "../squads/splitBreakStore.js";
 import type * as squads_squad from "../squads/squad.js";
 import type * as squads_squadAfterTransfers from "../squads/squadAfterTransfers.js";
 import type * as squads_storedWeek from "../squads/storedWeek.js";
+import type * as squads_swapGains from "../squads/swapGains.js";
 import type * as squads_transfers from "../squads/transfers.js";
 import type * as squads_weekStore from "../squads/weekStore.js";
 import type * as stats_gameStats from "../stats/gameStats.js";
@@ -305,6 +306,7 @@ declare const fullApi: ApiFromModules<{
   "squads/squad": typeof squads_squad;
   "squads/squadAfterTransfers": typeof squads_squadAfterTransfers;
   "squads/storedWeek": typeof squads_storedWeek;
+  "squads/swapGains": typeof squads_swapGains;
   "squads/transfers": typeof squads_transfers;
   "squads/weekStore": typeof squads_weekStore;
   "stats/gameStats": typeof stats_gameStats;

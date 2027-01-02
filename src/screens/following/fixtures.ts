@@ -2,6 +2,7 @@
 // Names, teams and numbers are examples, not roster data. Cheer and jeer lines are the unapproved drafts
 // (docs/research/truck-lines.md), filled with each receiver's numbers.
 import { FOLLOWED_WEEK3, MANAGERS, WEEK3_SO_FAR } from "../../fixtures/managers";
+import { cardOf } from "../../fixtures/players";
 import { seriesById } from "../../fixtures/series";
 import { CAPTAIN_MULTIPLIER, HIT_POINTS, statsOf, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type BuffName, type Series } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
@@ -9,10 +10,10 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { FeedBuff, FollowingData, SeriesItem, SeriesPlayer, Swap } from "./feed";
 
 /** A player's points in a series, his team the Stats list's. */
-const played = (name: string, points: number, captain?: SeriesPlayer["captain"]): SeriesPlayer => ({ name, team: statsOf(name).team, points, ...(captain && { captain }) });
+const played = (name: string, points: number, captain?: SeriesPlayer["captain"]): SeriesPlayer => ({ name, team: statsOf(name).team, go: cardOf(name), points, ...(captain && { captain }) });
 
 /** A swap, each player's team the Stats list's. */
-const swap = (out: string, into: string, soFar: number): Swap => ({ out, in: into, soFar, teams: { out: statsOf(out).team, in: statsOf(into).team } });
+const swap = (out: string, into: string, soFar: number): Swap => ({ out, in: into, soFar, teams: { out: statsOf(out).team, in: statsOf(into).team }, go: { out: cardOf(out), in: cardOf(into) } });
 
 /** A buff as the feed will send it (#89): its name and its effect, the season's data's. */
 function buffOf(name: BuffName): FeedBuff {
@@ -29,10 +30,10 @@ const DAN = { ...MANAGERS.dan, supports: "HLE" } as const;
 const ELLA = { ...MANAGERS.ella, supports: "T1" } as const;
 
 /** A series' teams and score, as the shared fixture holds them. */
-function scored(list: readonly Series[], seriesId: string): Pick<SeriesItem, "home" | "away" | "score"> {
+function scored(list: readonly Series[], seriesId: string): Pick<SeriesItem, "seriesId" | "home" | "away" | "score"> {
   const s = seriesById(list, seriesId);
   if (!s.score) throw new Error(`No series ${seriesId} with a score.`);
-  return { home: s.home, away: s.away, score: s.score };
+  return { seriesId, home: s.home, away: s.away, score: s.score };
 }
 
 const week3 = (seriesId: string) => scored(WEEK3_SERIES_AT_POINTS, seriesId);

@@ -267,15 +267,13 @@ describe("the series strip (What binds 6)", () => {
 });
 
 describe("History lists every series this season, the strip's among them (What binds 8)", () => {
-  test("oldest first, a week's series in the order played; Fixtures starts after the strip's 3 to come", () => {
+  test("oldest first, a week's series in the order played; Fixtures every one to come, the strip's 3 first (fireteam, F26)", () => {
     const history = text(<FromPickTeam />);
     const table = history.slice(history.indexOf("LCK Cup 2027"), history.indexOf("Past seasons"));
     expectInOrder(table, ["Week 1", "GEN", "NS", "Week 2", "DNS", "BFX", "W 2–1", "Week 3", "HLE", "W 2–1"]);
     const fixtures = text(<FromPickTeam initialTab="Fixtures" />);
     const listed = fixtures.slice(fixtures.indexOf("Your time"), fixtures.indexOf("Owned", fixtures.indexOf("Your time")));
-    expect(listed).toContain("KRX");
-    expect(listed).not.toContain("KT");
-    expect(listed).not.toContain("BRO");
+    expectInOrder(listed, ["KT", "GEN", "BRO", "KRX", "DK", "HLE"]);
   });
 
   test("a week's total is his own points, every series of the week counted (spec/12: never the Captain's ×1.5)", () => {
@@ -288,7 +286,7 @@ describe("History lists every series this season, the strip's among them (What b
 test("each series in Fixtures and History opens its page (spec/12, Series page: opened from every series row anywhere)", () => {
   /** The series the tab's own rows open, without the strip's above it. */
   const opened = (tab: "Fixtures" | "History") => [...html(<FromPickTeam initialTab={tab} />).split('role="tabpanel"')[1]!.split("</table>")[0]!.matchAll(/href="\/series\/([^"]+)"/g)].map((m) => m[1]);
-  expect(opened("Fixtures")).toEqual(T1_FIXTURES.slice(3).map((s) => s.id));
+  expect(opened("Fixtures")).toEqual(T1_FIXTURES.map((s) => s.id));
   expect(opened("History")).toEqual([...T1_PLAYED].reverse().map((s) => s.id));
 });
 

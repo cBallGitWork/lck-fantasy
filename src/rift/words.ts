@@ -1,7 +1,7 @@
 // The Rift's words, named once. Every word a player reads in the Rift view and Card view lives here,
 // with those the squad's screens share.
 
-import { HEADS } from "../parts";
+import { HEADS, pointsOf } from "../parts";
 import type { Mark } from "./MarkBadge";
 import type { PersonRole, RoleKey, SlotKey } from "./roles";
 
@@ -63,15 +63,17 @@ export const LIST_WORDS = {
   /** The two pickers, each its name over its choice. */
   sort: "Sort",
   team: "Team",
-  /** After a row's figures: `45 pts`, `18% owned`. */
-  pts: "pts",
+  /** After a row's figure: `18% owned`. */
   ownedBy: "owned",
   all: "All",
   noPlayers: "No players found",
 } as const;
 
+/** `Season 45`: his points since the season began, where no head stands over them. */
+export const seasonPoints = (points: number) => `${HEADS.season} ${pointsOf(points)}`;
+
 /** What a player list sorts by, each as its menu names it. */
-export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const;
+export const SORT_WORDS = { points: HEADS.season, price: "Price", owned: "Owned" } as const;
 export type SortKey = keyof typeof SORT_WORDS;
 
 /** The Sort picker's choices. */

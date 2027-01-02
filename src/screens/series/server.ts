@@ -19,6 +19,8 @@ export interface SeriesReads {
   place: SeriesPlace;
   onSale: OnSale;
   mine: MyWeek | null;
+  /** The nine you hold now, by `pickKey`: yours in a series to come, whose week has no team fixed yet. */
+  held: ReadonlySet<string>;
   week: ShownWeek;
   /** The week's figures, null before its deadline's are in. */
   figures: WeekFigures | null;
@@ -31,9 +33,9 @@ const roleKey = (role: PlayerRole) => RIFT_SLOT_OF[role];
 /** Anyone in the series as the page shows him. */
 type PersonOf = (pick: Pick & { name?: string }) => Person;
 
-/** Marks your own, with everyone's effective ownership and, with a team, your stake in him: what he counts for you, 0 when he doesn't. */
-function describer({ mine, week, figures, hasCard }: SeriesReads): PersonOf {
-  const held = new Set(mine ? allPicks(mine.squad).map(pickKey) : []);
+/** Marks your own, by the team you had that week, or before its deadline the one you hold now; with everyone's effective ownership and, with a team, your stake in him: what he counts for you, 0 when he doesn't. */
+function describer({ mine, held: heldNow, week, figures, hasCard }: SeriesReads, coming: boolean): PersonOf {
+  const held = mine ? new Set(allPicks(mine.squad).map(pickKey)) : coming ? heldNow : new Set<string>();
   const ownedOf = ownershipIn(figures);
   const scoring = mine && scoringLineup(mine, week);
   const stakes = scoring && new Map(scoring.lineup.map(({ pick }) => [pickKey(pick), scoring.multipliers.get(pickKey(pick)) ?? 1]));
@@ -58,8 +60,9 @@ const sideOf = ({ teams, records }: SeriesPlace, code: string): Side => ({ code,
 
 /** The page's view of the series: before it, under way, or over. */
 export function viewOf(series: ShownSeries | ToCome, reads: SeriesReads): SeriesView {
-  const personOf = describer(reads);
-  if (!("score" in series)) return { state: "next", series: comingOf(series, reads, personOf) };
+  const coming = !("score" in series);
+  const personOf = describer(reads, coming);
+  if (coming) return { state: "next", series: comingOf(series, reads, personOf) };
   const [home, away] = series.teams;
   const games = gamesOf(series);
   const numbers = games.map(({ number }) => number);

@@ -50,11 +50,14 @@ export function PlayerFoot({ state, player: p, dispatch }: CardProps) {
   );
 }
 
+/** Puts focus on the tapped player's own slot: his card, and the key pressed on it, go once he is let go of. */
+const focusHisSlot = () => document.querySelector<HTMLElement>('.pick-team__stage [aria-pressed="true"]')?.focus({ preventScroll: true });
+
 /**
  * Captain as a state on the Captain, never a key; `Make Captain` on every other starter; while Double Captain is on,
  * `2nd Captain` as the second's state and `Make 2nd Captain` on the rest (spec/04); then `Full card ›`. A swap is a
  * tap on one who carries the frame and the swap mark (spec/01); the phone's drawn `Swap` key waits for Craig's call
- * (docs/to-grill.md). The coach, and a bench player, have only Full card.
+ * (docs/to-grill.md). Either Captain key lets go of him. The coach, and a bench player, have only Full card.
  */
 function CardKeys({ state, player: p, dispatch }: CardProps) {
   const slot = slotOf(state.draft, p.id);
@@ -62,18 +65,22 @@ function CardKeys({ state, player: p, dispatch }: CardProps) {
   if (p.role === "coach" || slot === undefined || isBench(slot)) return full;
   const { captain, secondCaptain, buff } = state.draft;
   const second = buff === DOUBLE_CAPTAIN;
+  const mark = (type: "makeCaptain" | "makeSecondCaptain") => () => {
+    focusHisSlot();
+    dispatch({ type, id: p.id });
+  };
   return (
     <>
       {captain === p.id ? (
         <CaptainState />
       ) : (
-        <OutlinedKey className="pick-team__key" onClick={() => dispatch({ type: "makeCaptain", id: p.id })}>
+        <OutlinedKey className="pick-team__key" onClick={mark("makeCaptain")}>
           {markKey("C", false)}
         </OutlinedKey>
       )}
       {second && secondCaptain === p.id && <CaptainState word={secondCaptainKey(true)} />}
       {second && captain !== p.id && secondCaptain !== p.id && (
-        <OutlinedKey className="pick-team__key" onClick={() => dispatch({ type: "makeSecondCaptain", id: p.id })}>
+        <OutlinedKey className="pick-team__key" onClick={mark("makeSecondCaptain")}>
           {secondCaptainKey(false)}
         </OutlinedKey>
       )}

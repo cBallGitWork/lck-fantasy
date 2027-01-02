@@ -295,7 +295,13 @@
     height: auto;
     margin-top: var(--s-3);
   }
-  /* Four stages in a phone's width: a long name takes a second line in its cell. */
+  /* Four stages in a phone's width: a long name takes a second line in its cell, and a name that can't break gets the room it needs. */
+  .lck-hub__stages.lck-hub__stages > * {
+    grid-auto-columns: minmax(min-content, 1fr);
+  }
+  .lck-hub__whole {
+    white-space: nowrap;
+  }
   .lck-hub__stages.lck-hub__stages button {
     padding-right: var(--s-1);
     padding-left: var(--s-1);
@@ -346,14 +352,20 @@
   .lck-hub__standings table :is(th, td) {
     padding-inline: var(--s-1);
   }
+  /* Room for a two-figure place clear of the crest. */
   .lck-hub__standings col:first-child {
-    width: calc(var(--s-4) + var(--s-1));
+    width: calc(var(--s-5) + var(--s-1));
   }
   .lck-hub__standings .lck-hub__team {
     gap: var(--s-1);
   }
+  /* A roster's place and price take only what they need, so a long name keeps to one line. */
+  .lck-hub__two {
+    --m-squad-place-tight: var(--s-8);
+    --m-roster-price: calc(var(--s-8) + var(--s-3));
+  }
   .lck-hub__standings col:nth-child(n + 3) {
-    width: calc(var(--s-5) + var(--s-1));
+    width: min(calc(var(--s-5) + var(--s-1)), 8vw);
   }
   /* The difference has a sign and may have two figures. */
   .lck-hub__standings col:nth-child(5) {

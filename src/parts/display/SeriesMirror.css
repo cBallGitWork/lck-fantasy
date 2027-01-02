@@ -151,6 +151,16 @@
 .series-mirror--results .series-mirror__code {
   font-size: var(--size-label);
 }
+/* A crest's pale disc reaches past its box, so the code beside one stands a step clear of it; Pick Team's has no room for
+   that beside a long code. */
+.series-mirror--columns .series-mirror__code:not(.series-mirror__code--long):has(+ .crest-disc),
+.series-mirror--results .series-mirror__code:has(+ .crest-disc) {
+  padding-right: var(--s-1);
+}
+.series-mirror--columns .crest-disc + .series-mirror__code:not(.series-mirror__code--long),
+.series-mirror--results .crest-disc + .series-mirror__code {
+  padding-left: var(--s-1);
+}
 .series-mirror--columns .series-mirror__code--long {
   font-size: var(--size-small);
 }
@@ -182,6 +192,9 @@
   .series-mirror--columns .series-mirror__code,
   .series-mirror--columns .series-mirror__code--long {
     font-size: var(--size-lead);
+  }
+  .series-mirror--columns .series-mirror__go > .series-mirror__code:nth-of-type(n) {
+    padding: 0;
   }
   .series-mirror--columns .series-mirror__time {
     font-size: var(--size-sub);

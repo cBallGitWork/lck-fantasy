@@ -177,7 +177,7 @@ export function Name({ opens = false, ...row }: OffTableMember & Partial<Pick<St
   );
 }
 
-/** A manager's Captain: his team's bar, crest and code, then his name; every crest in one box, so the codes line up. No crest on a phone. Under Double Captain, both, one under the other, or side by side in a two-line row. */
+/** A manager's Captain: his team's bar, crest and code, then his name; every crest in one box, so the codes line up. No crest on a phone. Under Double Captain, both, one under the other, or side by side in a two-line row wide enough. */
 function Captains({ captains = [] }: StandingRow) {
   if (captains.length === 0) return NONE;
   return (

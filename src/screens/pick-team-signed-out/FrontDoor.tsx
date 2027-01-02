@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { allPicks, pickKey, type Squad } from "../../../convex/squads/squad";
 import {
+  useBackCloses,
   plural,
   BankFigure,
   BenchStrip,
@@ -17,7 +18,6 @@ import {
   NONE,
   OutlinedKey,
   PageFrame,
-  pointsOf,
   QuietKey,
   SaveBar,
   SlotRow,
@@ -32,7 +32,7 @@ import {
   type SlotSeries,
   type TeamOption,
 } from "../../parts";
-import { benchName, BENCH_SLOTS, EmptyRow, firstSort, FixturesKey, HeldRow, isBench, keyFor, LINEUP_ORDER, LIST_WORDS, PhoneWeeks, RatedWeeks, ROLE_NAME, RoleIcon, SquadTable, type ListFilters, type SquadSlot, type WeeksAhead } from "../../rift";
+import { benchName, BENCH_SLOTS, EmptyRow, firstSort, FixturesKey, HeldRow, isBench, keyFor, LINEUP_ORDER, PhoneWeeks, RatedWeeks, ROLE_NAME, RoleIcon, seasonPoints, SquadTable, type ListFilters, type SquadSlot, type WeeksAhead } from "../../rift";
 import { pageId } from "../../server/week";
 import { PlayerList } from "./PlayerList";
 import {
@@ -345,6 +345,11 @@ export function FrontDoor(props: FrontDoorProps) {
   const fits = fittedOnLanding(fitted, props.signingUp === true, block === undefined);
   if (fits !== fitted) setFitted(fits);
   const step = opened ?? (fits === true && block === undefined ? (secondTeam ? "second" : 2) : 0);
+  // On a phone a sheet is the whole screen, so Back closes it and the squad stays.
+  useBackCloses(phone && step !== 0, () => {
+    signIn.forgetUnfinished?.();
+    closeSignUp();
+  });
   const cap = mostFromATeam(squad);
   const busy = joined || (newTeam !== undefined && saving);
   // All nine in and still not a team to save, as over the budget: a warning, under the money or in a phone's bar.
@@ -398,7 +403,7 @@ export function FrontDoor(props: FrontDoorProps) {
         brief
         news={p.news}
         weeks={ratedOf(p.team)}
-        pts={p.points === null ? undefined : `${pointsOf(p.points)} ${LIST_WORDS.pts}`}
+        pts={p.points === null ? undefined : seasonPoints(p.points)}
         series={props.series[p.team] ?? []}
         figures={{ price: formatWon(p.priceWon) }}
         action={<QuietKey mark="cross" size="slot" label={keyFor(WORDS.remove, p.name)} onClick={() => change(removeAt(squad, slot))} />}

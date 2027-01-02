@@ -4,6 +4,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: var(--s-3) 0;
 }
+.series-strip__half:only-child {
+  grid-column: 1 / -1;
+}
 .series-strip__half + .series-strip__half {
   padding-left: var(--s-4);
   border-left: var(--m-rule-bold) solid var(--ink);

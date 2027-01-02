@@ -64,7 +64,7 @@ Older sources that other pages' mock-ups still load, left as they are: `arena.ht
 8. **The week's series:** under the bench, titled with the week (`Week 4 series`): a column a day, a row a series, mirrored about the time: code, crest, time, crest, code, in the manager's own time. The LCK's week is five columns, the LEC's three.
 9. **The card**, the right column, 380 wide past a vertical rule: the shirt on the team's colour; the team's bar, code and name (`T1 Faker`); the role's icon and role; the price and the amount of its last move on a flat chip, a rise green with ▲, a fall red with ▼. Then ruled rows: the group said once (`Among 10 mids`); Owned and Season, each with its rank (the picture's Form row is gone, Owned moving up: Craig, 27 Dec 2026); `Last 3 series`, each its opponent's crest and code and the points. Last, Captain as a state with the C on the Captain, and `Full card ›`.
 10. **Make Captain** stands in the state's place on a starter who isn't the Captain; a bench player and the coach get no key (spec/12). Not drawn.
-11. **Buffs:** under the card, every buff the season has, one that can't be played greyed with why, never missing (Craig, 28 Dec 2026: "unavailable chips should still show on the pick team page rather than disappear"). Remake and Limitless are played on Transfers (spec/06), so their key is `Transfers ›`, opening it, and they have no Play or Cancel here. The picture still shows Bench Boost, dropped after it (Craig, 24 Dec 2026). A row is the buff's icon, name, state (`Available`, `On this week`, `Unavailable`, `Played Week n`) and a key: `Play` when available, `Cancel` when on, none otherwise. What it does is its hover. Never a count. Play asks for a confirm first (spec/06).
+11. **Buffs:** under the card, every buff the season has, one that can't be played greyed with why, never missing (Craig, 28 Dec 2026: "unavailable chips should still show on the pick team page rather than disappear"). Remake and Limitless are played on Transfers (spec/06), so their key is `Transfers ›`, opening it, and they have no Play or Cancel here. The picture still shows Bench Boost, dropped after it (Craig, 24 Dec 2026). A row is the buff's icon, name, state (`Available`; `Not saved`, played here until Save team; `On this week`; `Unavailable, transfers already unlimited`; `Played Week 3`) and a key: `Play` when available, `Cancel` when on, none otherwise. What it does is its hover. Never a count. Play asks for a confirm first (spec/06).
 12. **The save bar** is pinned to the foot of the window, 72 high: the count of changes (`No changes`, `1 change`), Save team, a rule, Reset. Save team is the page's one filled key; with no changes it and Reset are off, an outline with quiet words. On a 1440 by 900 window the starters and both bench rows sit clear above it.
 13. **Order at 1440:** head; then at the left starters, Bench, the week's series, and at the right the card, then Buffs; the foot (Riot's notice, Help, Privacy, Terms); the save bar over the window's foot.
 
@@ -86,7 +86,7 @@ Rift view:
 
 List view at 1440 (30 Dec 2026):
 
-25. **The nine are a row each** on the lineup's band, 44 high, the bench's two under a `Bench` strip: role icon and role (`Flex · Top`; the bench `1 · Mid`); the shirt on its team's colour; the team's bar, code and name, the Captain's C and `Not starting Wed` beside it; the week's series, a line each, `Wed v KT`; price; season points, a dash with none. The band has the heads: the week, Price, Points.
+25. **The nine are a row each** on the lineup's band, 44 high, the bench's two under a `Bench` strip: role icon and role (`Flex · Top`; the bench `1 · Mid`); the shirt on its team's colour; the team's bar, code and name, the Captain's C and `Not starting Wed` beside it; the week's series, a line each, `Wed v KT`; price; season points, a dash with none. The band has the heads: the week, Price, Season (Craig, 2 Jan 2027). A phone's row says `Season 45`.
 26. **A tap** frames the row, frames those he can swap with and puts the swap mark at their right end, and lowers the rest: the role, name and figures go quiet, the shirt, the news and the week stay.
 
 Both regions:
@@ -120,9 +120,9 @@ The spec was changed to match this picture on 24 Dec 2026 on price colours and a
 ## Controls
 
 - **A slot or a bench row**: a tap shows the player's card, frames those they can swap with and lowers the rest; a tap on a framed one swaps them; a tap on the tapped player lets go. A swap can start from any of the nine, and the two bench players swap their order the same way (spec/01).
-- **Captain**: a state on the Captain, not a key. **Make Captain**, on any other starter, moves the C.
+- **Captain**: a state on the Captain, not a key. **Make Captain**, on any other starter, moves the C and lets go of him, so the next tap opens a player; `Make 2nd Captain` does the same (Craig, 2 Jan 2027).
 - **Full card ›**: opens the whole player card ([../player-card/](../player-card/README.md)).
-- **Play** on a buff: asks for a confirm, then the buff is on for the week and the key reads **Cancel**.
+- **Play** on a buff: asks for a confirm, then the buff is on for the week and the key reads **Cancel**. Its window says `Counts once you save your team.`, and the buff says `Not saved` until Save team.
 - **Save team**: saves the swaps, the Captain and the buff; nothing takes effect before it (spec/12). A save the server refuses says why in yellow over the bar until the team changes, as Transfers' warnings (Craig, 26 Dec 2026: "update other parts of site so its using shared looks"). **Reset**: clears what isn't saved. Both are off with no changes.
 - **Swap** (phone, the foot row): drawn; the picture does not show what it does past the tap-to-swap above.
 - **Help, Privacy, Terms**: in the foot.

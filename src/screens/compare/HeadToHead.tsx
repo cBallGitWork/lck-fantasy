@@ -22,8 +22,10 @@ function Row({ label, left, right }: { label: string; left: ReactNode; right: Re
   );
 }
 
+type TrioSeries = readonly (NextSeries & Partial<PastSeries>)[];
+
 /** Three series, oldest first: week and date, where it has been played his side's win or loss and his points, then `v` with the other side's crest and code. */
-function Trio({ series, next }: { series: readonly (NextSeries & Partial<PastSeries>)[]; next?: boolean }) {
+function Trio({ series, next }: { series: TrioSeries; next?: boolean }) {
   return (
     <span role="cell" className="compare__trio">
       {series.map((s, i) => (
@@ -50,15 +52,16 @@ function Trio({ series, next }: { series: readonly (NextSeries & Partial<PastSer
   );
 }
 
-/** The last 3 or the next 3 series, three a side about the label. */
-function SeriesRow({ label, children }: { label: string; children: [ReactNode, ReactNode] }) {
+/** The last 3 or the next 3 series, three a side about the label; no row where neither side has any. */
+function SeriesRow({ label, left, right, next }: { label: string; left: TrioSeries; right: TrioSeries; next?: boolean }) {
+  if (left.length === 0 && right.length === 0) return null;
   return (
     <div role="row" className="compare__row compare__row--series">
-      {children[0]}
+      <Trio next={next} series={left} />
       <span role="rowheader" className="compare__label">
         {label}
       </span>
-      {children[1]}
+      <Trio next={next} series={right} />
     </div>
   );
 }
@@ -73,14 +76,8 @@ export function HeadToHead({ left, right }: { left: ComparePlayer; right: Compar
     <div className="compare__board">
       <div role="table" aria-label={WORDS.now}>
         <Row label={WORDS.owned} left={orNone(left.ownedPct, pct)} right={orNone(right.ownedPct, pct)} />
-        <SeriesRow label={WORDS.last3}>
-          <Trio series={left.last3} />
-          <Trio series={right.last3} />
-        </SeriesRow>
-        <SeriesRow label={WORDS.next3}>
-          <Trio next series={left.next3} />
-          <Trio next series={right.next3} />
-        </SeriesRow>
+        <SeriesRow label={WORDS.last3} left={left.last3} right={right.last3} />
+        <SeriesRow next label={WORDS.next3} left={left.next3} right={right.next3} />
       </div>
       <div role="table" aria-label={WORDS.season}>
         <div role="row" className="compare__row compare__row--head">

@@ -268,13 +268,14 @@ function editReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) =
         return { ...state, selected: undefined };
       case "view":
         return { ...state, view: action.view };
+      // Either key lets go of him, so the next tap opens a player and swaps nobody (Craig, 2 Jan 2027).
       case "makeCaptain": {
         const next = madeCaptain(draft, action.id);
-        return next === draft ? state : withDraft(state, next);
+        return next === draft ? state : withDraft({ ...state, selected: undefined }, next);
       }
       case "makeSecondCaptain":
         if (draft.buff !== DOUBLE_CAPTAIN || !secondCandidates(draft).includes(action.id)) return state;
-        return withDraft(state, { ...draft, secondCaptain: action.id });
+        return withDraft({ ...state, selected: undefined }, { ...draft, secondCaptain: action.id });
       case "askBuff":
         return draft.buff ? state : { ...state, asking: action.buff };
       case "keepBuffs":

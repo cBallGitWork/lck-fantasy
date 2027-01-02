@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html, plain } from "../../testing/render";
+import { MANAGER_EMAILS_SENT } from "../settings/settings";
 import { LegalScreen } from "./index";
 import { blocks, runs } from "./legal";
 
@@ -10,6 +11,13 @@ describe("Privacy and Terms, docs/legal/'s text as a plain page", () => {
     expect(out).toContain('data-screen="legal"');
     expect(out).not.toContain("A first draft for the beta");
     expectInOrder(out, ["Privacy", "<b>Who we are.</b> Flol is a free fantasy game", "<li>Convex: our database and sign-in.</li>", "Last updated: [date]."]);
+  });
+
+  test("Privacy says no email is sent while none is, and sends nobody to Settings for it (fireteam, F64)", () => {
+    expect(MANAGER_EMAILS_SENT).toBe(false);
+    const out = plain(html(<LegalScreen page="privacy" />));
+    expect(out).toContain("We don't send you emails.");
+    expect(out).not.toMatch(/turn (them )?on|Resend/);
   });
 
   test("both name the two leagues, the LCK and the LEC (#1018)", () => {

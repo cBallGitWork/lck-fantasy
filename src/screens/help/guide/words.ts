@@ -5,7 +5,7 @@ import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP } from "../.
 import { plural, TAG_WORD } from "../../../parts";
 import { REGION, SEASON_DATA, SPLIT_COUNT } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_PICK, FREE_PER_WEEK, OVERALL_CUT, RAISED, STARTERS } from "../facts";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_PICK, FREE_PER_WEEK, OVERALL_CUT, PLAYERS, RAISED, STARTERS } from "../facts";
 import { BUFF_PLAY, CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, orList, type Item } from "../words";
 
 export const INTRO = {
@@ -24,7 +24,7 @@ export const GUIDE: readonly Item[] = [
     blocks: [
       {
         facts: [
-          ["Squad", `${SQUAD_SIZE}`, `real ${REGION.name} players`],
+          ["Squad", `${SQUAD_SIZE}`, `${PLAYERS} real ${REGION.name} players and a coach`],
           ["Starters", `${STARTERS}`, `one in each role, a Flex, and a whole ${REGION.name} team as your coach`, "slots"],
           ["Bench", `${BENCH}`, "come on if a starter doesn't play"],
           ["Budget", BUDGET, "game money, not real money"],
@@ -55,7 +55,7 @@ export const GUIDE: readonly Item[] = [
     step: 1,
     title: "Build your squad",
     blocks: [
-      { p: `Pick ${SQUAD_SIZE - 1} players and a coach on ${SCREEN_NAME.createTeam}, spending no more than ${BUDGET}. You need at least one player in each of the five roles, and no more than ${TEAM_CAP} from one ${REGION.name} team. You'll be asked to sign up when you save.` },
+      { p: `Pick ${PLAYERS} players and a coach on ${SCREEN_NAME.createTeam}, spending no more than ${BUDGET}. You need at least one player in each of the five roles, and no more than ${TEAM_CAP} from one ${REGION.name} team. You'll be asked to sign up when you save.` },
       { p: "A good first squad usually has:" },
       {
         list: [
@@ -166,7 +166,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
   {
     group: "Your squad",
     terms: [
-      ["Squad", `Your ${SQUAD_SIZE} players.`],
+      ["Squad", `Your ${PLAYERS} players and a coach.`],
       ["Starters", `The ${STARTERS} who score for you this week.`],
       ["Bench", `Your other ${BENCH}, who come on if a starter doesn't play.`],
       ["Roles", "Top, Jungle, Mid, Bot and Support: the five places in a League of Legends team."],

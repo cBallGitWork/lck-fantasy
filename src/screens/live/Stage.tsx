@@ -1,5 +1,6 @@
-import { Backdrop, bestOfWords, CountdownFigures, countdownText, Crest, cx, DOT, Menu, score as scoreText, SectionHead, SeriesMirror, TAG_WORD, Time, VERSUS, wonBy, type MirrorSeries, type SeriesRow } from "../../parts";
+import { Backdrop, bestOfWords, CountdownFigures, countdownText, Crest, cx, DOT, GoLink, Menu, score as scoreText, SectionHead, SeriesMirror, TAG_WORD, Time, VERSUS, wonBy, type MirrorSeries, type SeriesRow } from "../../parts";
 import { channelOf, streamLabel, type Stream } from "../../fixtures/streams";
+import { seriesGo } from "../../paths";
 import { StreamEmbed } from "../home/StreamEmbed";
 import type { LiveBug, NextSeries, Picker } from "./types";
 import { alsoOn, gameOf, streamOf, WORDS } from "./words";
@@ -49,11 +50,11 @@ const NextSide = ({ team }: { team: string }) => (
   </span>
 );
 
-/** Nothing live (What binds 16): in the stream's place the next series, its day, your time and its length over the two teams, the countdown between them on the region's backdrop. */
+/** Nothing live (What binds 16): in the stream's place the next series, its day, your time and its length over the two teams, the countdown between them on the region's backdrop. All of it opens the series' page, as the rows under it do. */
 export function NextScreen({ next }: { next: NextSeries }) {
   return (
-    <section className="live__next">
-      <p className="live__when">
+    <GoLink go={seriesGo(next.id)} className="live__next">
+      <p className="live__when hover-line">
         {next.day} <Time local={next.local} sans />
         {next.bestOf !== undefined && `${DOT}${bestOfWords(next.bestOf)}`}
       </p>
@@ -65,7 +66,7 @@ export function NextScreen({ next }: { next: NextSeries }) {
         </div>
         <NextSide team={next.away} />
       </div>
-    </section>
+    </GoLink>
   );
 }
 

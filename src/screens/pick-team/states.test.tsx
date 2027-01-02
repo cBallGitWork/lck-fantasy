@@ -42,7 +42,7 @@ test("Make Captain shows only on a starter: a bench player's card has none; one 
   expect(run(NONE_TAPPED, { type: "makeCaptain", id: "bdd" }).draft.captain).toBe("faker");
   const siwoo = run({ ...NONE_TAPPED, selected: "siwoo" }, { type: "makeCaptain", id: "siwoo" });
   expect(siwoo.draft.captain).toBe("siwoo");
-  expectInOrder(text(view(siwoo)), ["DK Siwoo", "Flex · Top", "Not starting 20/01", "Last 3 series", "CCaptain"]);
+  expectInOrder(text(view({ ...siwoo, selected: "siwoo" })), ["DK Siwoo", "Flex · Top", "Not starting 20/01", "Last 3 series", "CCaptain"]);
 });
 
 test("the bar counts each swap, new Captain and buff as one; anything put back as saved counts none (spec/12)", () => {

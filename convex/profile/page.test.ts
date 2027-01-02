@@ -77,14 +77,50 @@ describe("a manager's page (spec/12, Manager profile)", () => {
     expect(second).toMatchObject({ gameweek: 2, bank: secondBefore!.bank! + shift, value: null });
   });
 
+  /** Ace's team after his four transfers: Doran and Oner start, Zeus and Guwon are on the bench; with what each scored. */
+  async function swapped() {
+    const w = await world();
+    const { t, season, ace } = w;
+    const points = { Zeus: 9, Rich: 4, Doran: 7, Morgan: 2 };
+    const key = (handle: string) => `player:${handle}`;
+    await t.run(async (ctx) => {
+      const saved = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", ace)).collect();
+      const bought: Record<string, string> = { Morgan: "Doran", HamBak: "Oner", Rich: "Zeus", Sponge: "Guwon" };
+      for (const { entry, slot, benchOrder, team, role, handle = "", captain, buyPrice } of saved) {
+        const now = bought[handle];
+        await ctx.db.insert("picks", { entry, gameweek: 2, slot, benchOrder, role, captain, buyPrice, ...(now ? { team: "T1", handle: now } : { team, ...(handle && { handle }) }) });
+      }
+      await ctx.db.insert("weekFigures", { season, gameweek: 2, managers: 1, average: 0, captain: 0, highest: null, picks: Object.entries(points).map(([handle, one]) => ({ key: key(handle), counting: 0, weight: 0, points: one })) });
+    });
+    /** Gameweek 2 final, with a series for each of these alone. */
+    const finish = async (...played: string[]) => {
+      await patchGameweek(t, season, 2, { state: "final" });
+      await t.run((ctx) => ctx.db.insert("weekStats", { season, gameweek: 2, managers: 1, picks: played.map((handle) => ({ key: key(handle), owners: 1, games: 2, series: 1, points: 0, lines: {} })) }));
+    };
+    const swaps = async () => Object.fromEntries((await w.profile(ace))!.transfers[0]!.swaps.map((one) => [one.in.name, one]));
+    return { ...w, finish, swaps };
+  }
+
   test("Transfers: each week's swaps in the slot the player in took, his role where he isn't starting, and what they gained", async () => {
-    const { t, season, ace, profile } = await world();
-    await t.run((ctx) => ctx.db.insert("weekFigures", { season, gameweek: 2, managers: 1, average: 0, captain: 0, highest: null, picks: [{ key: "player:Zeus", counting: 0, weight: 0, points: 9 }, { key: "player:Rich", counting: 0, weight: 0, points: 4 }] }));
+    const { ace, profile, swaps } = await swapped();
     const { transfers } = (await profile(ace))!;
     expect(transfers.map((one) => one.gameweek)).toEqual([2]);
     expect(transfers[0]).toMatchObject({ unlimited: false, at: expect.any(Number) });
     expect(transfers[0]!.swaps).toHaveLength(4);
-    expect(transfers[0]!.swaps[0]).toMatchObject({ slot: "top", out: { name: "Rich" }, in: { name: "Zeus" }, gained: 5 });
+    expect(await swaps()).toMatchObject({ Doran: { slot: "top", out: { name: "Morgan" }, gained: 5 }, Zeus: { slot: "top", out: { name: "Rich" } } });
+  });
+
+  test("Pts gained counts only what reached the score: a player in who sat on the bench adds nothing (Craig, 2 Jan 2027)", async () => {
+    const { finish, swaps } = await swapped();
+    expect((await swaps()).Zeus).toMatchObject({ gained: -4 });
+    await finish("Doran", "Zeus", "Rich", "Morgan", "Ucal");
+    expect((await swaps()).Zeus).toMatchObject({ gained: -4 });
+  });
+
+  test("Pts gained counts a player in off the bench who came on as an auto-sub", async () => {
+    const { finish, swaps } = await swapped();
+    await finish("Zeus", "Rich", "Morgan", "Ucal");
+    expect((await swaps()).Zeus).toMatchObject({ gained: 5 });
   });
 
   test("nothing of a week still open shows: no transfer, no buff, no team", async () => {

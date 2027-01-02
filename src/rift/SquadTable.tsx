@@ -186,8 +186,8 @@ export function HeldRow({
       {rated ?? <Opponents series={series} className="squad-table__week" />}
       <b className="num">{formatWon(player.priceWon)}</b>
       <b className="num">
+        <span className="squad-table__unit">{SORT_WORDS.points} </span>
         {pointsOrNone(points)}
-        <span className="squad-table__unit"> {LIST_WORDS.pts}</span>
       </b>
     </>
   );

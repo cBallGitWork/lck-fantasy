@@ -157,6 +157,16 @@
 .compare__score--long .compare__total {
   font-size: var(--m-compare-figure-long);
 }
+/* No series yet: a dash is a bar at the figure's size, so it is the `v`'s, in quiet ink; its line keeps the figure's height. */
+.compare__total--none {
+  color: var(--off-ink);
+}
+.compare__total--none > * {
+  font-family: var(--font-sans);
+  font-size: var(--size-mark);
+  font-weight: var(--w-regular);
+  vertical-align: middle;
+}
 .compare__total--left,
 .compare__rank--left {
   grid-column: 1;
@@ -177,6 +187,7 @@
 }
 .compare__rank {
   grid-row: 3;
+  min-height: 1lh;
   font-weight: var(--w-bold);
   line-height: var(--lh-tight);
   white-space: nowrap;
@@ -615,7 +626,8 @@
   .compare__score--long .compare__total {
     font-size: var(--m-compare-figure-long-phone);
   }
-  .compare__v {
+  .compare__v,
+  .compare__total--none > * {
     font-size: var(--size-lead);
   }
   .compare__head--one .compare__v {

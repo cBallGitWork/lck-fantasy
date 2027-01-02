@@ -34,8 +34,6 @@ export const WORDS = {
   undo: "Undo",
   players: LIST_WORDS.players,
   price: HEADS.price,
-  /** After a list row's figures: `45 pts`, `18% owned`. */
-  pts: "pts",
   buy: "Buy",
   sell: "Sell",
   /** Why Review and confirm is off. */

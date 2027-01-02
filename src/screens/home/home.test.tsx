@@ -6,7 +6,7 @@ import { DAY_AND_THREE_HOURS, expectDaysIn, expectInOrder, hovers, html, press, 
 import { NONE } from "../../parts";
 import { FOLLOWING } from "../following/fixtures";
 import { pickerOn } from "../following/useCheerPicker";
-import { FeedRow, WeekBlock } from "./columns";
+import { AllManagers, FeedRow, WeekBlock } from "./columns";
 import { HOME_BUFF, HOME_BUFF_LIVE, HOME_IDLE, HOME_LIVE } from "./fixtures";
 import { LastWeek, NextDeadlines } from "./head";
 import { Home } from "./index";
@@ -159,10 +159,19 @@ describe("nothing live (1440.png)", () => {
     expect(out).not.toContain("Not final");
   });
 
+  test("a Star with one point has 1 pt, not 1 pts", () => {
+    const { starFlop } = HOME_IDLE.week!;
+    const [star] = starFlop!.stars;
+    const out = text(<AllManagers weeks={[]} now={4} starFlop={{ ...starFlop!, stars: [{ ...star!, points: 1 }], flops: [] }} />);
+    expect(out).toMatch(/Chovy1 pt\d/);
+    expect(out).not.toContain("1 pts");
+  });
+
   test("draws the seven starters as slots on shirt tiles, the bench as a row under them (What binds 3)", () => {
     const markup = html(<Home data={HOME_IDLE} />);
     expect(markup.match(/class="starter-slot"/g)).toHaveLength(7);
     expect(markup.match(/class="bench-row"/g)).toHaveLength(2);
+    expect([...markup.matchAll(/class="bench-row__against">([^<]*)</g)].map(([, line]) => line)).toEqual(["v T1, DK", "v T1, DK"]);
     expect(markup).not.toContain('class="pcard');
   });
 

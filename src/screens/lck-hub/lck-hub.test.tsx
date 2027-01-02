@@ -184,6 +184,14 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
     expectInOrder(rowWith(doubt("Never")), [`${series.home} Plain, `, `${series.home} Doubt, `]);
   });
 
+  test("a stage named by its rounds never breaks at its hyphen (F33)", () => {
+    const groups = LCK_HUB.stages[0]!;
+    const named: LckHubData = { ...LCK_HUB, stages: [{ ...groups, name: "Rounds 1-2" }, { ...groups, name: "Road to MSI" }] };
+    const out = html(<LckHub data={named} account={SAMPLE_MANAGER.team} state={startHub(named)} />);
+    expect(out).toContain('<span class="lck-hub__whole">Rounds 1-2</span>');
+    expect(out).toContain(">Road to MSI</button>");
+  });
+
   test("the marks are for the lineup's stage and week: a week of the same name in another stage carries none", () => {
     const groups = LCK_HUB.stages[0]!;
     const twoStages: LckHubData = { ...LCK_HUB, stages: [groups, { ...groups, name: "Second" }] };

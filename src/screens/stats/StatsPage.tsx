@@ -38,6 +38,7 @@ import {
   FIGURES,
   linesFor,
   listRows,
+  noPoints,
   pageCount,
   pageLabel,
   pageRows,
@@ -272,6 +273,9 @@ const KDA = ["kills", "deaths", "assists"];
 /** A count as the toggle shows it: as it is, or over games to one decimal. */
 const countOf = (n: number, games: number, figures: Figures) => (figures === PER_GAME ? perGame(n, games) : pointsOf(n));
 
+/** His points as the toggle shows them; a dash before his first game. */
+const pointsIn = (row: StatsRow, figures: Figures) => (noPoints(row) ? NONE : countOf(row.points, row.games, figures));
+
 /** A line's count; a zero in quiet ink (What binds 10). */
 function Count({ n, games, figures }: { n: number; games: number; figures: Figures }) {
   return <span className={cx(n === 0 && "stats__zero")}>{countOf(n, games, figures)}</span>;
@@ -344,7 +348,7 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
         const shown = figure(r);
         return (
           <>
-            {shown === NONE ? shown : <Worded {...words}>{shown}</Worded>}
+            <Worded {...words}>{shown}</Worded>
             {view.sort === key && (
               <span className="stats__big num" aria-hidden="true">
                 {shown}
@@ -371,7 +375,7 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
     },
     sub("priceM", WORDS.price, "stats__price", "statsColPrice", (r) => orNone(r.priceM, money)),
     { key: "move", head: unseenHead(WORDS.lastMove), cell: (r) => <PriceMove money={r.moveM} className="stats__move" />, className: "stats__move-cell", width: "statsColMove" },
-    sortable("points", WORDS.pts, (r) => countOf(r.points, r.games, view.figures), { className: "stats__pts", width: "statsColPts" }),
+    sortable("points", WORDS.pts, (r) => pointsIn(r, view.figures), { className: "stats__pts", width: "statsColPts" }),
     sub("ownedPct", WORDS.owned, "stats__owned", "statsColOwned", (r) => (r.ownedPct === null ? NONE : pct(r.ownedPct)), { after: OWNED_AFTER }),
     sortable("games", WORDS.games, (r) => r.games, { className: "stats__line", group: true, width: "statsColGames" }),
     ...(coaches ? [sortable(SERIES_SORT, WORDS.series, (r) => (r.series ? score(r.series) : ""), { className: "stats__line" })] : []),
@@ -421,7 +425,7 @@ function More({ row, view }: { row: Ranked; view: StatsView }) {
   const lines = linesFor(view.tab);
   const kda = lines.filter(({ key }) => KDA.includes(key));
   const pairs: { label: string; figure: string; zero?: boolean }[] = [
-    ...(view.sort === "points" ? [] : [{ label: WORDS.pts, figure: count(row.points) }]),
+    ...(view.sort === "points" ? [] : [{ label: WORDS.pts, figure: pointsIn(row, view.figures) }]),
     { label: WORDS.games, figure: String(row.games) },
     ...(kda.length === KDA.length ? [{ label: WORDS.kda, figure: kda.map(({ key }) => count(row.lines[key] ?? 0)).join("/") }] : []),
     ...(row.series ? [{ label: WORDS.series, figure: score(row.series) }] : []),

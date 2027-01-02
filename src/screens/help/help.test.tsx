@@ -46,8 +46,14 @@ describe("Help: the guide, one page at a time (spec/12, Help; approved/help/)", 
 
   test("opens on Flol in 60 seconds: the tabs, the intro across both columns, the six facts, then Next alone", () => {
     const out = plain(page(""));
-    expectInOrder(out, ["Help", "Rules", "How to play", "Flol is a free fantasy game", "You start by building a squad", "Flol in 60 seconds", "Squad", "9", "Starters", "7", "Bench", "2", "Budget", "₩100.0m", "Captain", "×1.5", "Buffs", `${BUFFS.length}`, "How a week works ›", "Help menu"]);
+    expectInOrder(out, ["Help", "Rules", "How to play", "Flol is a free fantasy game", "You start by building a squad", "Flol in 60 seconds", "Squad", "9", "8 real LCK players and a coach", "Starters", "7", "Bench", "2", "Budget", "₩100.0m", "Captain", "×1.5", "Buffs", `${BUFFS.length}`, "How a week works ›", "Help menu"]);
     expect(out.replace("‹ Back", "")).not.toContain("‹ ");
+  });
+
+  test("the squad is 8 players and a coach wherever the guide counts it, as Rules has it (fireteam, F7)", () => {
+    const glossary = plain(page("glossary"));
+    expect(glossary).toContain("Your 8 players and a coach.");
+    for (const { id } of GUIDE) expect(plain(page(id))).not.toMatch(/\b9 (real |LCK )*players/);
   });
 
   test("each guide page opens from its hash, without the intro, a step's title led by its number, with Back and Next", () => {

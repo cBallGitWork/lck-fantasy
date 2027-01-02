@@ -6,6 +6,7 @@ A manager's entry: picks, lineup, Captain, bench, auto-subs, transfers, buffs, p
 - `budget.ts`: money, the budget check and the money bank after transfers (spec/02).
 - `autoSubs.ts`: the lineup that scores, after auto-subs (spec/01).
 - `carry.ts`: the Captain, and each slot's points with the multiplier (spec/04).
+- `swapGains.ts`: what each swap gained in its week, for a manager's Transfers and the Following feed (spec/14).
 - `transfers.ts`: free transfers, their bank, hits, each confirmed transfer counted, unlimited and locked windows, top-ups (spec/03).
 - `squadAfterTransfers.ts`: any role for any role while the squad keeps one of each, and Flol arranging it by role after (spec/03).
 - `splitBreak.ts`: a new split's bank, and Flol's fix of a squad over the cap when a knockout stage ends inside a split (spec/03), run at that deadline by `capFixStore.ts`.

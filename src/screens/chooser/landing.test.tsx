@@ -42,7 +42,7 @@ function lateConvex() {
 
 /** Where a signed-in manager is sent from bare flol.gg, with `kept` the region this browser kept and `teams` where they have one. */
 async function landsOn(kept: RegionKey | null, teams: readonly RegionKey[]) {
-  const [{ ChooserScreen }, { SignInProvider, NO_SIGN_IN, VIEW_KEYS }, { SITE_REGIONS }] = await Promise.all([import("."), import("../../parts"), import("../../../shared/region")]);
+  const [{ ChooserScreen }, { SignInProvider, NO_SIGN_IN, VIEW_KEYS }, { SITE_REGIONS }, { RouterContextProvider }, { routerAt }] = await Promise.all([import("."), import("../../parts"), import("../../../shared/region"), import("@tanstack/react-router"), import("../../testing/render")]);
   if (kept) localStorage.setItem(VIEW_KEYS.region, kept);
   const replace = vi.spyOn(window.location, "replace").mockImplementation(() => {});
   const { client, answer } = lateConvex();
@@ -51,7 +51,9 @@ async function landsOn(kept: RegionKey | null, teams: readonly RegionKey[]) {
     root.render(
       <ConvexProvider client={client}>
         <SignInProvider value={{ ...NO_SIGN_IN, signedIn: true }}>
-          <ChooserScreen />
+          <RouterContextProvider router={routerAt("/")}>
+            <ChooserScreen />
+          </RouterContextProvider>
         </SignInProvider>
       </ConvexProvider>,
     ),

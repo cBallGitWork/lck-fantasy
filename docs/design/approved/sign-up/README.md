@@ -39,7 +39,7 @@ Each at 1440 and 390:
 - **Privacy, Terms**: each in a new tab, so nothing typed is lost.
 - **A crest**: chooses that team.
 - **Save team**: off until the name, the team, the country and the tick are in. Beside it, `Name your team`, then `Pick a favourite team`.
-- **Back**: step 1; on the short window, the squad. **✕**, **Esc**: the squad.
+- **Back**: step 1; on the short window, the squad. **✕**, **Esc**, and on a phone the browser's own Back: the squad, its picks kept.
 
 ## Not drawn
 

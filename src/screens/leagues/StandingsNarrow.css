@@ -233,4 +233,18 @@
   .leagues__table--lines.leagues__table--tiered.leagues__table tbody tr {
     grid-template-areas: "rank team team week total go" "move flag captain captain tier go";
   }
+  .leagues__table--lines.leagues__table--tiered.leagues__table tbody tr:has(.leagues__chase):has(.leagues__captain + .leagues__captain) {
+    grid-template-areas: "rank team team week total go" "move flag captain captain tier go" "move chase chase chase chase go";
+  }
+  /* Two Captains stand one under the other, as on a desk, each name whole, and the row grows by the line. */
+  .leagues__table--lines .leagues__captains {
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+  .leagues__table--lines.leagues__table tbody tr:has(.leagues__captain + .leagues__captain) {
+    grid-template-rows: auto auto;
+    height: auto;
+    padding-top: var(--s-2);
+    padding-bottom: var(--s-2);
+  }
 }

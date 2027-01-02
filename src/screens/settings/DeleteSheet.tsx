@@ -1,12 +1,14 @@
+import { SITE_REGIONS } from "../../../shared/region";
 import { Modal, OutlinedKey } from "../../parts";
 import { rowsDeleted, type DeleteRow, type Deleting } from "./settings";
 import "./deleteSheet.css";
-import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
+import { deleteTeam, deleteTeamTitle, erased, stays, teamIn, WORDS } from "./words";
 
 /**
  * The Delete sheet: what goes (the teams named once, in the sentence), who each private league passes to, then Back
  * and the delete. Deleting the account takes every region's team; deleting this region's team alone (spec/12, a manager
- * with a team in another region too) keeps the other team and the person's own lines, as follows.
+ * with a team in another region too) keeps the other team and the person's own lines, as follows, each team with its
+ * region, as the two may share a name.
  */
 export function DeleteSheet({
   deleting = "account",
@@ -14,6 +16,7 @@ export function DeleteSheet({
   otherTeam,
   elsewhere = [],
   region,
+  otherRegion = SITE_REGIONS.find(({ name }) => name !== region)?.name,
   rows,
   onBack,
   onDelete,
@@ -28,6 +31,8 @@ export function DeleteSheet({
   elsewhere?: readonly string[];
   /** This region's name, as the team key reads it: `LCK`. */
   region: string;
+  /** The other region's, where the other team is: `LEC`. */
+  otherRegion?: string;
   rows: DeleteRow[];
   onBack: () => void;
   onDelete: () => void;
@@ -39,8 +44,8 @@ export function DeleteSheet({
   return (
     <Modal kind="sheet" title={teamOnly ? deleteTeamTitle(region) : WORDS.deleteTitle} onClose={onBack}>
       <p className="settings__lead">
-        {goes.length === 0 ? WORDS.accountErased : erased(goes)}
-        {teamOnly && ` ${stays(otherTeam)}`}
+        {goes.length === 0 ? WORDS.accountErased : erased(teamOnly ? goes.map((name) => teamIn(name, region)) : goes)}
+        {teamOnly && ` ${stays(otherRegion === undefined ? otherTeam : teamIn(otherTeam, otherRegion))}`}
       </p>
       <ul className="settings__list">
         {rowsDeleted(rows, teamOnly ? "team" : "account").map((row) => (

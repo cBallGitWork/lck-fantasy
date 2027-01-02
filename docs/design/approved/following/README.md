@@ -58,6 +58,7 @@ None. The spec was changed to match the picture on 24 Dec 2026 (spec/13, spec/14
 
 ## Controls
 
+- **A player**, **a coach**, or the shirt: opens their card. **A series' score**: opens its page (Craig, 2 Jan 2027).
 - **Following 3 of 50 ›**, **Followers 5 ›**: each opens its list.
 - **Cheer / Jeer** on a row: opens the picker. One cheer or jeer per manager a gameweek.
 - **Accept, Decline** on a request.

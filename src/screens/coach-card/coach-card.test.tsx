@@ -76,7 +76,7 @@ describe("the route", () => {
 test("each series in Fixtures and History opens its page (spec/12, Series page: opened from every series row anywhere)", () => {
   /** The series the tab's own rows open, without the strip's above it. */
   const opened = (data: CoachCardData, tab: CoachTab) => [...html(card(data, "points", tab)).split('role="tabpanel"')[1]!.matchAll(/href="\/series\/([^"]+)"/g)].map((m) => m[1]);
-  expect(opened(FROM_POINTS, "Fixtures")).toEqual(T1_FIXTURES.slice(3).map((s) => s.id));
+  expect(opened(FROM_POINTS, "Fixtures")).toEqual(T1_FIXTURES.map((s) => s.id));
   expect(opened(FROM_POINTS, "History")).toEqual([...[...T1_PLAYED].reverse().map((s) => s.id), LIVE_SERIES_ID]);
   expect(opened(FROM_POINTS, "This week")).toEqual(["w3-wed-1", LIVE_SERIES_ID]);
 });
@@ -252,8 +252,8 @@ describe("Roster (1440-roster.png)", () => {
 });
 
 describe("Fixtures, the player card's", () => {
-  test("lists T1's series after the strip's 3 to come, each week's number once, and your time alone", () => {
-    expect(tabOf(FROM_PICK_TEAM, "pickTeam", "Fixtures")).toBe("WeekSeriesYour time5Sun 31 Janv  KRX · Best of 310:30am6Wed 3 Febv  DK · Best of 38:00amSat 6 Febv  HLE · Best of 310:30am");
+  test("lists T1's every series to come, the strip's 3 first, each week's number once, and your time alone", () => {
+    expect(tabOf(FROM_PICK_TEAM, "pickTeam", "Fixtures")).toBe("WeekSeriesYour time4Wed 20 Janv  KT · Best of 310:30amSat 23 Janv  GEN · Best of 38:00am5Thu 28 Janv  BRO · Best of 38:00amSun 31 Janv  KRX · Best of 310:30am6Wed 3 Febv  DK · Best of 38:00amSat 6 Febv  HLE · Best of 310:30am");
   });
 });
 

@@ -61,7 +61,7 @@ At 1440:
 
 At 390:
 
-14. **Head, in this order:** the team's name; the week row with its two keys at the screen's edges, each 44 high; the total at the full width on its backdrop, Average and Highest either side, the whole Highest cell a tap; then the Overall line.
+14. **Head, in this order:** the team's name; the week row with its two keys at the screen's edges, each 44 high; the total at the full width on its backdrop, Average and Highest either side, the whole Highest cell a tap; then the Overall line. A manager with a team in both leagues has a half for each in the Overall line's place, side by side, the league you are in first.
 15. **Follow is pinned** in a bar at the foot of the screen, and leaves the head.
 16. **Tabs:** one row 46 high.
 17. **On a phone the rows are Points' phone rows:** the shirt on its colour with the C, the role's icon, the role over the team and name, the points at the right, then the arrow; his series on one line under the name, `Wed v KT W 2–0 · Sat v HLE W 2–1`. The Captain's sum and `Live` end the role's line.

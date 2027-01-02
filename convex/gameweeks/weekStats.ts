@@ -3,7 +3,7 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
-import { internalAction, internalMutation, internalQuery, query, type MutationCtx } from "../_generated/server";
+import { internalAction, internalMutation, internalQuery, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { goldLeadEarned, isQuickWin, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import type { StoredPickSeries } from "../stats/storedSeries";
@@ -85,6 +85,12 @@ export async function keepStats(ctx: MutationCtx, week: { season: Id<"seasons">;
   const before = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", week.season).eq("gameweek", week.gameweek)).unique();
   if (before === null) await ctx.db.insert("weekStats", { ...week, managers, picks });
   else await ctx.db.replace(before._id, { ...week, managers, picks });
+}
+
+/** Everyone with a final series in a gameweek, by `pickKey`, as its counts were last kept: who auto-subs are made on. */
+export async function playedIn(ctx: QueryCtx, { season, gameweek }: { season: Id<"seasons">; gameweek: number }): Promise<Set<string>> {
+  const row = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
+  return new Set(row?.picks.filter((pick) => pick.series > 0).map((pick) => pick.key));
 }
 
 /** A gameweek's series as `storedGameweek` reads them; only the final ones count. */

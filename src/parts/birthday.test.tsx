@@ -65,7 +65,7 @@ describe("a player renamed since his birthday was filed (spec/11-live-points.md:
     ["a line", <PlayerName {...who} />],
     ["a row", <RowPlayer {...who} />],
     ["a lineup slot", <StarterSlot {...who} icon={null} role="Mid" />],
-    ["a bench row", <BenchRow {...who} order={1} icon={null} role="Mid" />],
+    ["a bench row", <BenchRow {...who} order={1} icon={null} role="Mid" note="v KT, GEN" />],
     ["the Rift's bench", <RiftBenchRow {...who} order={1} role="mid" onTap={noop} />],
     ["the warning", <WarningBar {...who} news={{ flag: "Not starting", note: "Wed" }} go={{ to: PATHS.pickTeam }} />],
     ["the short card", <ShortCard {...who} role="Mid" price="₩18.5m" rows={[]} last={{ label: "Last 3 series", series: [] }}>{null}</ShortCard>],

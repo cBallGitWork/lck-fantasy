@@ -32,7 +32,7 @@ rule is FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open
 - Playing Double Captain puts the second C at once on the priciest starter who isn't Captain.
   While it is on, every other starter's card also shows `Make 2nd Captain`, which moves it;
   `Make Captain` still moves the first C. Example: Faker is Captain, Double Captain goes on and
-  the second C lands on Chovy (Craig, 19 Nov 2026).
+  the second C lands on Chovy (Craig, 19 Nov 2026). Either key lets go of the player (Craig, 2 Jan 2027).
 - Cancelling Double Captain before the deadline takes the second C off; the first Captain keeps
   his. Playing it counts as one change, the second C it lands included; moving the second C
   counts one more, as a new Captain does ([spec/12](12-pages.md)).

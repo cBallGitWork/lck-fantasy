@@ -7,7 +7,7 @@ import { ShirtTile } from "./ShirtTile";
 
 /**
  * A bench player's row under the lineup (approved/home/, What binds 3 and 18): his role's icon, his
- * order by his role (`1 · Mid`), a small shirt tile, then his team's bar, code and name. On a phone he is a
+ * order by his role (`1 · Mid`), a small shirt tile, his team's bar, code and name, then the week's opponents. On a phone he is a
  * `StarterSlot`, a row as the starters'.
  */
 export function BenchRow({
@@ -17,6 +17,7 @@ export function BenchRow({
   team,
   id,
   name,
+  note,
   go,
 }: {
   /** His place on the bench: 1 comes on first. */
@@ -28,6 +29,8 @@ export function BenchRow({
   /** His id, which his cake goes by (`Cake`). */
   id?: string;
   name: string;
+  /** The week's opponents: `v MKOI, G2`. */
+  note: string;
   /** His card: the whole row is its link. */
   go?: Go;
 }) {
@@ -38,7 +41,7 @@ export function BenchRow({
         <span className="bench-row__role-name">{benchPlays(order, role)}</span>
       </span>{" "}
       <ShirtTile team={team} size="row" />
-      <PlayerName team={team} id={id} name={name} go={go} />
+      <PlayerName team={team} id={id} name={name} go={go} /> <span className="bench-row__against">{note}</span>
     </div>
   );
 }

@@ -180,6 +180,9 @@ function sortValue(row: StatsRow, key: SortKey, figures: Figures): number {
 /** Whether he has yet to play: an academy player. A coach whose only series was a forfeit has no game, but its points. */
 const isUnplayed = ({ games, series }: StatsRow) => games === 0 && (series === undefined || series[0] + series[1] === 0);
 
+/** Whether his points read a dash, not 0: he has yet to play, with none counted from a series still being played. */
+export const noPoints = (row: StatsRow) => isUnplayed(row) && row.points === 0;
+
 /** The rows the filters keep, highest first by the sorted column; anyone yet to play last. */
 export function listRows(rows: readonly StatsRow[], view: StatsView): StatsRow[] {
   const find = view.search.trim().toLowerCase();

@@ -106,6 +106,10 @@ export interface LiveBug {
 
 /** The next series, with a countdown to it. */
 export interface NextSeries {
+  /** Its page's id. */
+  id: string;
+  /** The week it is in, by its number in the season: the stage names it, and it may be the one after your week's. */
+  week: number;
   home: string;
   away: string;
   /** `Sun 17 Jan`. */
@@ -130,7 +134,7 @@ export type LiveDownProps = LiveNowProps;
 
 export interface LiveIdleProps {
   account: string;
-  /** `Split 1 Week 3`. */
+  /** `Split 1 Week 3`: the next series' week, or your own once there is none. */
   stage: string;
   /** None once the season's last is over. */
   next?: NextSeries;

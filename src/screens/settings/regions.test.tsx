@@ -8,13 +8,14 @@ import { BROWSER_ZONE, DELETE_ROWS, OTHER_TEAM, SAVED } from "./fixtures";
 import { Settings } from "./index";
 import type { Deleting } from "./settings";
 
-const sheet = (deleting: Deleting, otherTeam?: string) =>
+const sheet = (deleting: Deleting, otherTeam?: string, team: string = SAVED.teamName) =>
   text(
     <DeleteSheet
       deleting={deleting}
-      team={SAVED.teamName}
+      team={team}
       {...(otherTeam !== undefined ? { otherTeam } : {})}
       region="LCK"
+      otherRegion="LEC"
       rows={DELETE_ROWS}
       onBack={noop}
       onDelete={noop}
@@ -35,7 +36,7 @@ describe("a manager with a team in both regions", () => {
     const out = sheet("team", OTHER_TEAM);
     expectInOrder(out, [
       "Delete LCK team?",
-      "Baron Steal FC is deleted at once. You can't undo this. Baron Steal EU and your account stay.",
+      "Baron Steal FC (LCK) is deleted at once. You can't undo this. Baron Steal EU (LEC) and your account stay.",
       "Team and squad",
       "Points and history",
       "Ranks in 5 leagues",
@@ -45,6 +46,10 @@ describe("a manager with a team in both regions", () => {
     ]);
     expect(out).not.toContain("Following and followers");
     expect(out).not.toContain("Delete account");
+  });
+
+  test("two teams of one name are told apart by their region (fireteam, F46)", () => {
+    expect(sheet("team", "Rift Rats", "Rift Rats")).toContain("Rift Rats (LCK) is deleted at once. You can't undo this. Rift Rats (LEC) and your account stay.");
   });
 
   test("deleting the account names both teams and keeps every line", () => {

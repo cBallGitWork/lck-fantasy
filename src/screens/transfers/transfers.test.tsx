@@ -66,16 +66,16 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
 
   test("the seven starters by slot, then the bench's two in order; under the columns' heads, in the player list's order: each its role, team and name, the week's series by day, price, season points, and ×", () => {
     expectInOrder(out, [
-      "Week 4Sells forPoints",
-      "TopHLE Zeus20/01 v DK · 23/01 v NS₩14.0m44 pts",
+      "Week 4Sells forSeason",
+      "TopHLE Zeus20/01 v DK · 23/01 v NS₩14.0mSeason 44",
       "JungleGEN Canyon",
       "MidT1 Faker",
       "BotGEN Ruler",
       "SupportHLE Delight",
-      "Flex · TopNS KingenBuying for Siwoo21/01 v DNS · 23/01 v HLE₩6.5m24 pts",
+      "Flex · TopNS KingenBuying for Siwoo21/01 v DNS · 23/01 v HLE₩6.5mSeason 24",
       "CoachT1 kkOma",
       "Bench",
-      "1 · MidKT Bdd20/01 v T1 · 22/01 v DK₩5.0m22 pts",
+      "1 · MidKT Bdd20/01 v T1 · 22/01 v DK₩5.0mSeason 22",
       "2 · JungleKT Cuzz",
       "Players",
     ]);
@@ -92,7 +92,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6 and 14)", () =
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, the columns' heads, then rows by role, each with price, points, owned, both opponents and +; no form (Craig, 27 Dec 2026)", () => {
-    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "PlayerWeek 4PricePointsOwned", "Top", "KT PerfecT ₩7.0m 27 pts 3% owned 20/01 v T1 · 22/01 v DK", "Jungle", "Mid", "GEN Chovy"]);
+    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortSeason", "TeamAll", "PlayerWeek 4PriceSeasonOwned", "Top", "KT PerfecT ₩7.0m Season 27 3% owned 20/01 v T1 · 22/01 v DK", "Jungle", "Mid", "GEN Chovy"]);
     expect(page).toContain('placeholder="Search a player"');
   });
 
@@ -139,7 +139,7 @@ describe("a player just sold (approved/transfers/1440-sold.png, What binds 3, 9 
     expect(page.match(/squad-table__row--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a player"');
     expect(page).toContain('aria-label="Put back Siwoo"');
-    expectInOrder(out, ["Replacing", "DK SiwooNot starting 20/01₩11.5m27 pts 12% owned", "Put back", "All roles"]);
+    expectInOrder(out, ["Replacing", "DK SiwooNot starting 20/01₩11.5mSeason 27 12% owned", "Put back", "All roles"]);
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?All roles</);
   });
 
@@ -588,8 +588,8 @@ describe("the list", () => {
 
   test("a head over each column sorts by it, and the one sorted by is pressed", () => {
     const page = html(<TransfersPage {...TRANSFERS_PICTURE} />);
-    const heads = [...page.matchAll(/aria-pressed="(true|false)">(Price|Points|Form|Owned)</g)].map(([, on, head]) => [head, on]);
-    expect(heads).toEqual([["Price", "false"], ["Points", "true"], ["Owned", "false"]]);
+    const heads = [...page.matchAll(/aria-pressed="(true|false)">(Price|Season|Form|Owned)</g)].map(([, on, head]) => [head, on]);
+    expect(heads).toEqual([["Price", "false"], ["Season", "true"], ["Owned", "false"]]);
   });
 
   test("over the page on a phone, its title, the search and the role filter stay under the window's top while the rows scroll; beside the squad nothing is pinned", () => {

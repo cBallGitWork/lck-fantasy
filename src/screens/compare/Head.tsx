@@ -51,7 +51,7 @@ function Side({ player, right, children }: { player: ComparePlayer; right?: bool
   );
 }
 
-/** The head figure: each player's Season either side of a `v`, on the region's backdrop, his rank under his own. */
+/** The head figure: each player's Season either side of a `v`, on the region's backdrop, his rank under his own; a small quiet dash before his first series. */
 function Seasons({ left, right }: { left: ComparePlayer; right: ComparePlayer }) {
   const long = [left, right].some((p) => pointsOrNone(p.season.points).length >= LONG_SEASON);
   const rank = (p: ComparePlayer) => (p.season.rank === null ? null : placeOf(p.season.rank, rankedAmong(p.season.among, p.role)));
@@ -60,12 +60,12 @@ function Seasons({ left, right }: { left: ComparePlayer; right: ComparePlayer })
     <div className={cx("compare__score", long && "compare__score--long")}>
       <Backdrop centred className="compare__backdrop" />
       <p className="compare__season">{WORDS.season}</p>
-      <b className="compare__total display-face compare__total--left">
+      <b className={cx("compare__total display-face compare__total--left", pair[0] === null && "compare__total--none")}>
         <Figure of="left" pair={pair} write={pointsOf} head />
       </b>
       <span className="compare__rank compare__rank--left">{rank(left)}</span>
       <span className="compare__v">{VERSUS}</span>
-      <b className="compare__total display-face compare__total--right">
+      <b className={cx("compare__total display-face compare__total--right", pair[1] === null && "compare__total--none")}>
         <Figure of="right" pair={pair} write={pointsOf} head />
       </b>
       <span className="compare__rank compare__rank--right">{rank(right)}</span>

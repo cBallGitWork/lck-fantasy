@@ -364,7 +364,8 @@ Grilled 14 Nov 2026.
   list (Craig, 28 Dec 2026). So is List view on Pick Team and
   Points, and the team on a manager's page; Home keeps the row of slots, and a phone its rows (Craig, 30 Dec 2026).
 - **One row of players**, the same on every one of those lists (Craig, 30 Dec 2026): role, shirt, team and name, the
-  week, then the page's figures, price before points. The week is a line a series, `Wed v DK`, and once played
+  week, then the page's figures, price before points. Points since the season began are headed `Season`, so they are
+  never read as the week's (Craig, 2 Jan 2027). The week is a line a series, `Wed v DK`, and once played
   how it ended, `Wed v DK W 2–0`. `Not starting` stands by his name on Pick Team, Transfers and Pick your squad.
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.

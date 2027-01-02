@@ -81,7 +81,7 @@ At 390:
 17. **Your leagues** are one line a league: mark, name, rank, move, ›. What each is out of and the `Your leagues` title are not shown. The open league has no ›.
 18. **The league's header** is two lines: the name, Copy link and Admin; under them `LCK 2027 · from Week 1` and the code at the right.
 19. **The filter** runs the full width in equal cells.
-20. **A table row is two lines**: rank, team's name, the week, Total; under them the move, the flag, the manager and the Captain as bar, code and name, with no crest. On your row the chase tag ends the second line. › ends every row. The head row reads Rank, Team · Manager, Week 3, Total.
+20. **A table row is two lines**: rank, team's name, the week, Total; under them the move, the flag, the manager and the Captain as bar, code and name, with no crest. On your row the chase tag ends the second line. › ends every row. The head row reads Rank, Team · Manager, Week 3, Total. Double Captain's two stand one under the other, and the row grows.
 21. **The first screen** (844 high) holds the table's first rows, yours among them.
 
 The two palettes:

@@ -37,6 +37,8 @@ interface FrameProps {
   under?: ReactNode;
   picker: Picker;
   panel: Panel | null;
+  /** The stage is another week than yours, so your points say theirs. */
+  weekNamed?: boolean;
   down?: boolean;
 }
 
@@ -45,11 +47,11 @@ interface FrameProps {
  * then the stream with its picker in the main column, and your players in the 420 column beside it. No side column of
  * the frame's: on a phone the stream stands between the head's two sides.
  */
-function LiveFrame({ account, stage, bug, sides, screen, under, picker, panel, down }: FrameProps) {
+function LiveFrame({ account, stage, bug, sides, screen, under, picker, panel, weekNamed, down }: FrameProps) {
   return (
     <PageFrame screen="live" active="live" account={account} seriesLive={bug !== undefined}>
       <div className="live">
-        <LiveHead stage={stage} bug={bug} week={panel?.week} />
+        <LiveHead stage={stage} bug={bug} week={panel?.week} named={weekNamed} />
         {sides && <TeamLine home={sides.home} away={sides.away} className="live__sides" />}
         <div className={cx("page-frame__body live__work", sides && "live__work--sided")}>
           <div className="live__stage">
@@ -80,5 +82,5 @@ export const LiveDown = (props: LiveDownProps) => <Playing {...props} down />;
 
 /** Nothing live: the next series and a countdown in the stream's place, the streams off, then the day's others and the last played. */
 export const LiveIdle = ({ account, stage, next, last, panel, picker }: LiveIdleProps) => (
-  <LiveFrame account={account} stage={stage} sides={next} screen={next && <NextScreen next={next} />} under={<OtherSeries next={next} last={last} />} picker={picker} panel={panel} />
+  <LiveFrame account={account} stage={stage} sides={next} screen={next && <NextScreen next={next} />} under={<OtherSeries next={next} last={last} />} picker={picker} panel={panel} weekNamed={next !== undefined && next.week !== panel?.week.week} />
 );

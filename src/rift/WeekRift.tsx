@@ -25,6 +25,8 @@ export interface WeekStarter {
   live?: boolean;
   next?: string;
   against?: string;
+  /** In place of both once the week is over and he had no game: `Didn't play`. */
+  out?: string;
   autoSub?: boolean;
   /** Pick Team's own, before the week is played. */
   plan?: PlannedStarter;
@@ -55,7 +57,7 @@ function TileNews({ news }: { news: PlayerNews }) {
 
 /** What stands in a tile. `tapped` is a page's whose tiles are keys: its figure alone over his week's opponents, and on a phone Flex's and Coach's icons in place of their names. */
 function TileBody({ starter, phone, tapped }: { starter: WeekStarter; phone: boolean; tapped: boolean }) {
-  const { slot, team, name, points, captain, captainLine, live, next, against, autoSub, plan } = starter;
+  const { slot, team, name, points, captain, captainLine, live, next, against, out, autoSub, plan } = starter;
   const named = NAMED_ON_PHONE.includes(slot);
   const plays = plan?.plays;
   return (
@@ -109,6 +111,8 @@ function TileBody({ starter, phone, tapped }: { starter: WeekStarter; phone: boo
       </span>
       {plan ? (
         <span className={cx("week-rift__points week-rift__points--plan", plan.against.length > LONG_AGAINST && "week-rift__points--long")}>{plan.against}</span>
+      ) : tapped && out !== undefined ? (
+        <span className="week-rift__points week-rift__points--foot week-rift__points--out">{out}</span>
       ) : tapped ? (
         <span className={cx("week-rift__points week-rift__points--foot", live && "week-rift__points--live")}>
           <span className="week-rift__sum">

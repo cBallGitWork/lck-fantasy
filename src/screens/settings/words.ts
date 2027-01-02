@@ -94,7 +94,10 @@ export const sentTo = (email: string) => `Sent to ${email}`;
 export const erased = (teams: readonly string[]) =>
   `${teams.join(" and ")} ${teams.length > 1 ? "are" : "is"} deleted at once. You can't undo this.`;
 
-/** `Baron Steal EU and your account stay.`: what deleting one region's team keeps (spec/12, Settings). */
+/** `Baron Steal FC (LCK)`: a team with its region, where the sheet names one to go and one to stay. */
+export const teamIn = (team: string, region: string) => `${team} (${region})`;
+
+/** `Baron Steal EU (LEC) and your account stay.`: what deleting one region's team keeps (spec/12, Settings). */
 export const stays = (otherTeam: string) => `${otherTeam} and your account stay.`;
 
 /** Why the server refused a Save, by its rule, over the save bar; what is unsaved stays. */

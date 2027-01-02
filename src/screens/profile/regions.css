@@ -9,6 +9,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+  /* The favourite team's crest, 48 as the picture's. */
+  --m-crest: var(--s-7);
   min-width: 0;
   padding: var(--s-3) 0 var(--s-2);
   border-top: var(--m-rule-heavy) solid var(--rule);
@@ -32,9 +34,20 @@
   font-weight: var(--w-heavy);
   overflow-wrap: anywhere;
 }
-/* The phone, the theme's `measure.phone` (profile.css). */
+/* Where the head reads down (profile.css), the halves stand where the one Overall line would: under the week's total. */
+@media (max-width: 1240px) {
+  .profile__regions {
+    order: 4;
+    margin-top: var(--s-4);
+  }
+}
+/* The phone: still side by side, closer, so the week's players stay near. */
 @media (max-width: 600px) {
   .profile__regions {
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  /* Half a phone is too narrow for the tier beside its label: it takes the next line, then the rank and its move. */
+  .profile__region .profile__region-overall {
+    display: flex;
   }
 }

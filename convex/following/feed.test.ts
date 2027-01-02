@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  byPick, CARRY_MULTIPLIER, chovy, faker, gumayusi, keria, ktCoach, oner, ruler, showmaker, validSquad, zeus,
+  byPick, CARRY_MULTIPLIER, chovy, faker, gumayusi, keria, ktCoach, oner, ruler, showmaker, validSquad, withStarter, zeus,
 } from "../squads/squads.fixture";
 import { pickKey, type Pick, type ScoringPick } from "../squads/squad";
 import { feed, type FeedSettings, type FinishedSeries, type ManagerWeek } from "./feed";
@@ -79,7 +79,7 @@ describe("feed (spec/14, The feed)", () => {
   });
 
   test("at the deadline, transfers and buff, then each swap's points so far: Chovy → Faker, +6", () => {
-    const moved = week("minji", { transfers: [{ out: chovy, in: faker }], buff: "benchBoost" });
+    const moved = week("minji", { lineup: withStarter(validSquad(), "mid", faker).starters, transfers: [{ out: chovy, in: faker }], buff: "benchBoost" });
     const gameweek = {
       deadline: DEADLINE,
       series: [series("gen-kt", 2_000, [[chovy, 4]]), series("t1-dk", 3_000, [[faker, 10]])],
@@ -87,5 +87,11 @@ describe("feed (spec/14, The feed)", () => {
     expect(feed(gameweek, [moved], SETTINGS).at(-1)).toEqual({
       kind: "moves", managerId: "minji", at: DEADLINE, buff: "benchBoost", swaps: [{ out: chovy, in: faker, soFar: 6 }],
     });
+  });
+
+  test("a player bought who isn't scoring adds nothing to his swap, as on a profile (Craig, 2 Jan 2027)", () => {
+    const benched = week("minji", { lineup: withStarter(validSquad(), "mid", showmaker).starters, transfers: [{ out: chovy, in: faker }] });
+    const gameweek = { deadline: DEADLINE, series: [series("gen-kt", 2_000, [[chovy, 4]]), series("t1-dk", 3_000, [[faker, 10]])] };
+    expect(feed(gameweek, [benched], SETTINGS).at(-1)).toMatchObject({ kind: "moves", swaps: [{ soFar: -4 }] });
   });
 });

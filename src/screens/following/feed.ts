@@ -3,6 +3,7 @@
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { sum } from "../../../shared/sum";
 import type { TeamCode } from "../../fixtures/week3";
+import type { Go } from "../../paths";
 import { type CheerKind, DOT, hitPts, type Score, weekName } from "../../parts";
 import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 
@@ -24,6 +25,8 @@ export interface SeriesPlayer {
   id?: string;
   name: string;
   team: TeamCode;
+  /** His card, a coach's his team's. */
+  go: Go;
   points: number;
   captain?: { before?: number; by?: number };
 }
@@ -34,6 +37,8 @@ export interface SeriesItem {
   id: string;
   manager: Manager;
   points: number;
+  /** The series' own id, which its page goes by. */
+  seriesId: string;
   home: TeamCode;
   away: TeamCode;
   score: Score;
@@ -50,7 +55,9 @@ export interface Swap {
   teams: { out: TeamCode; in: TeamCode };
   /** The ids they are kept by, which their cakes go by. */
   ids?: { out: string; in: string };
-  /** The player in's points less the player out's, so far. */
+  /** Each one's card. */
+  go: { out: Go; in: Go };
+  /** What it has gained so far (`swapGains`). */
   soFar: number;
 }
 

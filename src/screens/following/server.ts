@@ -13,7 +13,7 @@ import { momentIn } from "../../parts";
 import type { TeamCode } from "../../fixtures/week3";
 import type { ShownWeek } from "../../server/liveWeek";
 import { scoringLineup, weekPointsIn } from "../../server/myPoints";
-import { idOfKey } from "../../server/week";
+import { cardOfKey, idOfKey } from "../../server/week";
 import type { FeedItem, FeedWeek, FollowingData, Manager, SeriesPlayer } from "./feed";
 
 export type MyFollowing = NonNullable<FunctionReturnType<typeof api.following.page.myFollowing>>;
@@ -74,7 +74,7 @@ function feedWeek({ followed, games }: FollowedGames, following: readonly Manage
   }));
   const byId = new Map(managers.map((week) => [week.entry as string, week]));
   const nameOf = new Map(names.map(({ key, name }) => [key, name]));
-  const named = (pick: SquadPick) => ({ id: pick.id, name: nameOf.get(pickKey(pick)) ?? idOfKey(pickKey(pick)), team: pick.teamId as TeamCode });
+  const named = (pick: SquadPick) => ({ id: pick.id, name: nameOf.get(pickKey(pick)) ?? idOfKey(pickKey(pick)), team: pick.teamId as TeamCode, go: cardOfKey(pickKey(pick)) });
 
   const player = ({ pick, points, multiplied }: SeriesPick): SeriesPlayer => ({ ...named(pick), points, ...(multiplied && pick.role !== "coach" && { captain: multiplied }) });
   const itemOf = (item: RuleItem): FeedItem => {
@@ -90,7 +90,7 @@ function feedWeek({ followed, games }: FollowedGames, following: readonly Manage
         ...(week.hits > 0 && { hit: week.hits * rules.hitPoints }),
         swaps: [...item.swaps].sort((a, b) => roleOrder(a.in) - roleOrder(b.in)).map((swap) => {
           const [out, into] = [named(swap.out), named(swap.in)];
-          return { out: out.name, in: into.name, teams: { out: out.team, in: into.team }, ids: { out: out.id, in: into.id }, soFar: swap.soFar };
+          return { out: out.name, in: into.name, teams: { out: out.team, in: into.team }, ids: { out: out.id, in: into.id }, go: { out: out.go, in: into.go }, soFar: swap.soFar };
         }),
       };
     }
@@ -100,6 +100,7 @@ function feedWeek({ followed, games }: FollowedGames, following: readonly Manage
       id: `${item.seriesId}-${item.managerId}`,
       manager,
       points: item.points,
+      seriesId: item.seriesId,
       home: played.teams[0] as TeamCode,
       away: played.teams[1] as TeamCode,
       score: played.score,

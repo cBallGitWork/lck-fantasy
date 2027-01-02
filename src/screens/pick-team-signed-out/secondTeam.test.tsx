@@ -31,11 +31,11 @@ describe("the short sheet asks only for a team name and a favourite team (spec/1
     expect(out).not.toContain("change these");
   });
 
-  test("the favourite team has no default, and its teams are alphabetical", () => {
+  test("the favourite team has no default, and its teams stand in the order of their codes, as in Settings", () => {
     const markup = sheet();
     expect(markup).not.toContain('aria-pressed="true"');
     const names = [...markup.matchAll(/aria-pressed="false" aria-label="([^"]+)"/g)].map(([, name]) => name);
-    expect(names).toEqual(TEAMS.map((team) => team.label).sort((a, b) => a.localeCompare(b)));
+    expect(names).toEqual([...TEAMS].sort((a, b) => a.code.localeCompare(b.code)).map((team) => team.label));
   });
 
   test("Save team is off, saying why, until both are filled", () => {

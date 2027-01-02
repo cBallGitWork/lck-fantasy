@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { rememberedView, VIEW_KEYS, type BuffState } from "../../parts";
+import { ALREADY_UNLIMITED, rememberedView, VIEW_KEYS, type BuffState } from "../../parts";
 import { PATHS, pickTeamCaptaining, pickTeamSwapping } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, plain, text } from "../../testing/render";
@@ -117,7 +117,7 @@ test("the switch is the plate's filter, Rift view first; a key sets the view and
   const rift = html(view(PICK_TEAM_STATES.pick));
   expect(rift).toContain('<span class="view-toggle view-toggle--filled" role="group" aria-label="View"><button type="button" class="view-toggle__key view-toggle__key--on" aria-pressed="true">Rift view</button><button type="button" class="view-toggle__key" aria-pressed="false">List view</button></span>');
   expect(chosenView(html(view(PICK_TEAM_STATES.slots)))).toBe("List view");
-  const changed = run(PICK_TEAM_STATES.pick, { type: "makeCaptain", id: "ruler" });
+  const changed = run(PICK_TEAM_STATES.pick, { type: "makeCaptain", id: "ruler" }, { type: "select", id: "faker" });
   const switched = run(changed, { type: "view", view: "slots" });
   expect([switched.view, switched.selected, switched.draft]).toEqual(["slots", "faker", changed.draft]);
   expect(run(switched, { type: "view", view: "rift" })).toEqual(changed);
@@ -174,7 +174,7 @@ test("List view, Faker tapped, no changes: the picture's content in its order (a
     "List view",
     "Deadline Wed 20 Jan 7:45am",
     "3d 19h 35m",
-    "Week 4 lineupWeek 4PricePoints",
+    "Week 4 lineupWeek 4PriceSeason",
     "TopHLE Zeus20/01 v DK · 23/01 v NS₩14.0m44",
     "JungleGEN Canyon21/01 v BRO · 23/01 v T1₩15.5m43",
     "MidT1 FakerC20/01 v KT · 23/01 v GEN₩18.5m55",
@@ -310,13 +310,13 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, 
     "Make 2nd Captain",
     "Full card ›",
     "Double Captain",
-    "On this week",
+    "Not saved",
     "Cancel",
     "1 change",
     "Save team",
     "Reset",
   ]);
-  // The buff's row says it is on, so the bar gives only the count; his series are on his row, not his card.
+  // The buff's row says it isn't saved, so the bar gives only the count; his series are on his row, not his card.
   expect(out).toContain("1 changeSave team");
   // Remake says why it is off; the bar says nothing of the buff.
   expect(out.match(/Double Captain on/g)).toHaveLength(1);
@@ -421,7 +421,7 @@ test("Make Captain moves the one C, never to the coach; the old Captain is left 
   expect(rowOf(html(view(s)), "Ruler")).toContain("captain-mark--fact");
   expect(text(view({ ...s, selected: "ruler" }))).toContain("CCaptainFull card ›");
   // Every other starter's card has the key in the state's place.
-  expect(html(view(s))).toContain('<button type="button" class="outlined-key key-outlined pick-team__key">Make Captain</button>');
+  expect(html(view({ ...s, selected: "faker" }))).toContain('<button type="button" class="outlined-key key-outlined pick-team__key">Make Captain</button>');
   expect(run(PICK_TEAM_STATES.slots, { type: "makeCaptain", id: "kkoma" }).draft.captain).toBe("faker");
 });
 
@@ -456,7 +456,7 @@ test("SQ-864: Remake and Limitless always show, saying where each stands; only o
   };
   expect(shown({ kind: "available" })).toMatch(/Limitless.*Available.*Transfers ›/);
   for (const [state, words] of [
-    [{ kind: "unavailable", why: "already unlimited" }, "Unavailable, already unlimited"],
+    [{ kind: "unavailable", why: ALREADY_UNLIMITED }, "Unavailable, transfers already unlimited"],
     [{ kind: "played", week: 3 }, "Played Week 3"],
     [{ kind: "on", then: "old squad back Week 5" }, "On this week, old squad back Week 5"],
   ] as const) {

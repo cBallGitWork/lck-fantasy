@@ -67,6 +67,17 @@ test("Make Captain still moves the first C; on the second Captain the two trade,
   expect(run(PLAYED, { type: "makeCaptain", id: "ruler" }).draft).toMatchObject({ captain: "ruler", secondCaptain: "faker" });
 });
 
+test("F21: Make Captain and Make 2nd Captain let go of him, so the next tap opens that player's card and swaps nobody", () => {
+  for (const type of ["makeCaptain", "makeSecondCaptain"] as const) {
+    // Siwoo, the Flex, could swap with Zeus.
+    const marked = run({ ...PLAYED, selected: "zeus" }, { type, id: "zeus" });
+    expect(marked.selected).toBeUndefined();
+    const next = run(marked, { type: "select", id: "siwoo" });
+    expect(next.selected).toBe("siwoo");
+    expect(next.draft.slots).toEqual(SAVED_TEAM.slots);
+  }
+});
+
 test("benching the second Captain hands his C to the player coming on, as the Captain's", () => {
   const moved = run(PLAYED, { type: "makeSecondCaptain", id: "canyon" }, { type: "select", id: "canyon" }, { type: "select", id: "cuzz" });
   expect([moved.draft.slots.jng, moved.draft.secondCaptain]).toEqual(["cuzz", "cuzz"]);

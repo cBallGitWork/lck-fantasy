@@ -289,6 +289,15 @@
 .home__bench > :not(.home__bench-head) {
   grid-column: span 2;
 }
+@media (max-width: 1240px) {
+  /* Each bench player has his opponents too: the head's column, then half of the rest. */
+  .home__bench {
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 3fr));
+  }
+  .home__bench > :not(.home__bench-head) {
+    grid-column: auto;
+  }
+}
 /* A series live: the stream, muted, 16:9; the picker beside it, then your players in this series. */
 .home__stream {
   display: grid;

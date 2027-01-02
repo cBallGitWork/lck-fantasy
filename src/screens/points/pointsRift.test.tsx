@@ -40,7 +40,7 @@ test("beside the Rift the bench on its band; at the page's side the Captain's we
   expectInOrder(plain(out.split("points__rift-bench")[1]!), [
     "Bench",
     "1 · Mid KT Bdd Didn't play —",
-    "2 · Jungle KT Cuzz",
+    "2 · Jungle KT Cuzz v GEN, BFX 9",
     "Week 3 series",
     "T1 Faker Mid25",
     "CCaptain ›17 × 1.5 = 25Full card ›",
@@ -50,6 +50,11 @@ test("beside the Rift the bench on its band; at the page's side the Captain's we
     "G1WOrianna",
     "Leagues",
   ]);
+});
+
+test("a starter who had no game says so on his tile, in place of two dashes", () => {
+  const starters = FINAL.starters.map((p) => (p.name === "Zeus" ? { ...p, points: undefined, satOut: true, series: [] } : p));
+  expect(plain(`<li ${tileOf(rift({ ...FINAL, starters }), "Zeus")}`)).toMatch(/^TopHLE ZeusDidn't play$/);
 });
 
 test("any player but the Captain has Full card alone on the line under his head; a coach has no K D A, and Series win under his games", () => {

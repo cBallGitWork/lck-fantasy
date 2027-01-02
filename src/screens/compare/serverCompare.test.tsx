@@ -57,6 +57,17 @@ describe("the page off the server", () => {
     expectInOrder(out, ["Bdd", "Season", NONE, "v", "21", "1st of 3 mids", NONE, "Owned", "40%"]);
   });
 
+  test("a season with no series yet is a small dash, never one at the score's size; a score keeps its own (fireteam, F25)", async () => {
+    const out = await htmlAt("/compare/bdd?with=faker");
+    expect(out).toMatch(/compare__total--left compare__total--none">/);
+    expect(out).toMatch(/compare__total--right">/);
+  });
+
+  test("with neither played yet there is no Last 3; with one of them played there is (fireteam, F25)", async () => {
+    expect(await sheetAt("/compare/bdd?with=chovy")).not.toContain(WORDS.last3);
+    expect(await sheetAt("/compare/bdd?with=faker")).toContain(WORDS.last3);
+  });
+
   test("two coaches, by their teams' codes, the series lines scored", async () => {
     expectInOrder(await sheetAt("/compare/t1?with=gen"), ["kkOma", "v", "Ryu", "First tower", "+3", "Series win", "0", "−1", "Series loss", "0"]);
   });

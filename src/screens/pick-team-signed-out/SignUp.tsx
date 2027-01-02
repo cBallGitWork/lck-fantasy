@@ -213,7 +213,7 @@ export function SecondTeamSheet({ region, answers, onChange, teams, nine, nameMa
       onClose={onClose}
       foot={<Foot answers={answers} off={answerBlock(answers) !== undefined} saving={saving} onBack={onClose} onSave={onSave} />}
     >
-      <FavouriteTeam teams={[...teams].sort((a, b) => a.label.localeCompare(b.label))} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => onChange({ favouriteTeam })} />
+      <FavouriteTeam teams={teams} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => onChange({ favouriteTeam })} />
       <p className="pick-team-signed-out__sign-up-lock quiet">
         {WORDS.lockAfterFirst} <Time {...deadline} />.
       </p>

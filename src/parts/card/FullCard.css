@@ -212,8 +212,11 @@
 .full-card__day {
   flex: none;
   width: 6em;
-  margin-right: var(--s-2);
   font-weight: var(--w-bold);
+}
+/* Fixtures alone: History's column has its result close behind the code. */
+.full-card__fixture > .full-card__day {
+  margin-right: var(--s-2);
 }
 /* The rail's lines, and its rows above them (What binds 10 and 11): every row one height. */
 .full-card__line-table td {

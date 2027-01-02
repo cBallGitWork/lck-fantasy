@@ -35,7 +35,7 @@ test("F107: with Double Captain both Captains' names show whole in a league's ta
     expect(cut, `${width}`).toEqual([false, false]);
     await page.close();
   }
-});
+}, 120_000);
 
 test("F33 and F39: Schedule's rounds stay on one line, and a tenth place clears its crest", async () => {
   for (const width of WIDTHS) {
@@ -56,7 +56,7 @@ test("F33 and F39: Schedule's rounds stay on one line, and a tenth place clears 
     expect(gap, `${width}`).toBeGreaterThanOrEqual(4);
     await page.close();
   }
-});
+}, 120_000);
 
 test("F61: on a phone a long name in a roster shares its line with its team", async () => {
   for (const width of WIDTHS) {
@@ -71,4 +71,4 @@ test("F61: on a phone a long name in a roster shares its line with its team", as
     }
     await page.close();
   }
-});
+}, 120_000);

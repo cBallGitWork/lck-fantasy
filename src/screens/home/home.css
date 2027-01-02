@@ -279,7 +279,7 @@
   min-height: var(--m-home-keys);
   background: var(--strip);
 }
-/* The bench's name in the display face, over the first slot; each player two slots wide. */
+/* The bench's name in the display face, over the first slot; each player three slots wide, his series under the third. */
 .home__bench > .home__bench-head {
   padding-left: var(--s-4);
   font-family: var(--font-display);
@@ -287,16 +287,7 @@
   font-weight: var(--w-black);
 }
 .home__bench > :not(.home__bench-head) {
-  grid-column: span 2;
-}
-@media (max-width: 1240px) {
-  /* Each bench player has his opponents too: the head's column, then half of the rest. */
-  .home__bench {
-    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 3fr));
-  }
-  .home__bench > :not(.home__bench-head) {
-    grid-column: auto;
-  }
+  grid-column: span 3;
 }
 /* A series live: the stream, muted, 16:9; the picker beside it, then your players in this series. */
 .home__stream {
@@ -612,13 +603,14 @@
     height: var(--m-home-backdrop-phone);
   }
   .home__bench {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3) var(--s-5);
-    padding: var(--s-3) var(--s-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--s-3) 0;
   }
   .home__bench > .home__bench-head {
-    padding-left: 0;
+    grid-column: 1 / -1;
+  }
+  .home__bench > :not(.home__bench-head) {
+    grid-column: auto;
   }
   .home__column,
   .home__column:first-child,

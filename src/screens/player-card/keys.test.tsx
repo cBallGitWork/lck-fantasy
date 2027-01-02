@@ -15,7 +15,7 @@ describe("the Pick Team keys go on", () => {
     // Pick Team opens on Rift view on a first visit (spec/12).
     const markup = await htmlAt(goes.swap);
     expect(markup).toMatch(/week-rift__tile--tapped(?:(?!<li ).)*<b>Faker</);
-    expect(markup.match(/rift-bench-row--swap/g)).toHaveLength(1);
+    expect(markup.match(/bench-row--swap/g)).toHaveLength(1);
   });
 
   test("Make Captain to Pick Team with him Captain and unsaved (Craig, 28 Dec 2026, on #766)", async () => {

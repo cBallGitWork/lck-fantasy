@@ -1,16 +1,14 @@
 import type { ReactNode } from "react";
-import { AutoSubMark, BenchStrip, CaptainMark, captainHint, captainSum, cx, DOT, Hint, HINTS, LiveMark, pointsOrNone, seriesResult, SlotRow, StarterSlot, type OpponentSeries } from "../../parts";
+import { AutoSubMark, BenchStrip, CaptainMark, captainHint, captainSum, cx, DOT, Hint, HINTS, LiveMark, pointsOrNone, SlotRow, StarterSlot } from "../../parts";
 import { BENCH_SLOTS, ROLE_NAME, RoleIcon, SquadTable, WeekRow, type SquadSlot } from "../../rift";
 import { RowWeek } from "./PointsCard";
 import "./PointsTeam.css";
 import type { PointsPlayer, PointsStarter } from "./types";
+import { endOf, weekOf } from "./weekOf";
 import { WORDS } from "./words";
 
 /** Points that don't count, a bench player's with no auto-sub, are quiet. */
 const totalOf = (p: PointsPlayer) => <span className={p.counts ? "num" : "points__off num"}>{pointsOrNone(p.points)}</span>;
-
-/** How a series ended, from his side: `W 2–1`; live, the score so far; to come, its time. */
-const endOf = (s: PointsPlayer["series"][number]) => (s.state === "next" ? s.local : seriesResult(s.score, s.state === "live"));
 
 /** A Captain's points before the multiplier, and the multiplier: `17 × 1.5`. */
 const sumOf = (p: PointsPlayer & Partial<PointsStarter>) => p.captain && p.points !== undefined && captainSum(p.captain.before, p.captain.by);
@@ -114,19 +112,6 @@ export function Bench({ bench, ...team }: TeamProps & { bench: PointsPlayer[] })
     </BenchStrip>
   );
 }
-
-/** His week as his row says it: each series its day and opponent, then how it ended, `Live` after a live one's score. */
-const weekOf = ({ series }: PointsPlayer): OpponentSeries[] =>
-  series.map((s) => ({
-    day: s.day,
-    opponent: s.opponent,
-    end: (
-      <>
-        <span className="num">{endOf(s)}</span>
-        {s.state === "live" && <LiveMark bare />}
-      </>
-    ),
-  }));
 
 /** List view on a desk: the nine a row each with the week's scores beside the points they gave, as Pick Team and Transfers draw them. */
 export function Squad({ title, after, starters, bench, open, shown, onOpen }: TeamProps & { title: string; after?: ReactNode; starters: readonly PointsStarter[]; bench: readonly PointsPlayer[] }) {

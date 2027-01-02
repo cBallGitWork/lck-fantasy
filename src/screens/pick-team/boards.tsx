@@ -1,7 +1,7 @@
 import { captainHint, lineupTitle, SectionHead, usePhone } from "../../parts";
 import { BENCH_SLOTS, RiftBenchRow, LINEUP_ORDER, WeekRift, type SquadSlot, type WeekStarter } from "../../rift";
 import type { PickPlayer } from "./fixtures";
-import { captainMultiplier, fixtureLine, isCaptain, slotState, type ViewProps } from "./format";
+import { captainMultiplier, fixtureLine, isCaptain, seriesLines, slotState, type ViewProps } from "./format";
 import { BenchSlots } from "./slots";
 import { WORDS } from "./words";
 
@@ -18,7 +18,7 @@ function RiftBench(props: ViewProps) {
       <div className="pick-team__bench-rows">
         {phone ? <BenchSlots {...props} /> : BENCH_SLOTS.map((slot, i) => {
           const p = data.players[state.draft.slots[slot]] as PickPlayer;
-          return <RiftBenchRow key={slot} order={i + 1} role={p.role} team={p.team} id={p.id} name={p.name} note={fixtureLine(data.series, p.team)} state={stateOf(p.id)} onTap={() => dispatch({ type: "select", id: p.id })} />;
+          return <RiftBenchRow key={slot} order={i + 1} role={p.role} team={p.team} id={p.id} name={p.name} series={seriesLines(data.series, p.team)} state={stateOf(p.id)} onTap={() => dispatch({ type: "select", id: p.id })} />;
         })}
       </div>
     </section>

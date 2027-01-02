@@ -96,11 +96,11 @@ test("a frame is a tapped tile or one he can swap with, which alone carries the 
   expect(faker("lowered")).not.toMatch(/week-rift__tile--tapped|Can swap/);
 });
 
-test("a bench row is his order by his role, his team and name, then the page's note and what ends it; the swap mark stands at the end of one he can swap with", () => {
-  const row = (props: object) => <RiftBenchRow order={1} role="mid" team="KT" name="Bdd" note="v T1, DK" onTap={noop} {...props} />;
-  expect(plain(html(row({ end: "9" })))).toBe("1 · Mid KT Bdd v T1, DK 9");
-  expect(html(row({ state: "tapped" }))).toMatch(/rift-bench-row--tapped" aria-pressed="true"/);
-  expect(html(row({ state: "swap", end: "9" }))).toMatch(/bench-row__end"><span class="swap-mark"/);
+test("a bench row is his order by his role, his team and name, then his week and what ends it; the swap mark stands at the end of one he can swap with", () => {
+  const row = (props: object) => <RiftBenchRow order={1} role="mid" team="KT" name="Bdd" series={[{ day: "Wed 20 Jan", opponent: "T1" }, { day: "Fri 22 Jan", opponent: "DK" }]} onTap={noop} {...props} />;
+  expect(plain(html(row({ end: "9" })))).toBe("1 · Mid KT Bdd 20/01 v T1 · 22/01 v DK 9");
+  expect(html(row({ state: "tapped" }))).toMatch(/bench-row--tapped" aria-pressed="true"/);
+  expect(html(row({ state: "swap", end: "9" }))).toMatch(/bench-row__swap"><span class="swap-mark"/);
 });
 
 test("the bench is two places, told apart", () => {

@@ -195,9 +195,10 @@ test("in the LEC a team's full name is the LEC's: Series, the sign-up sheet and 
   expect(teamName("GEN")).toBe("GEN");
   expect(teamOption("teams:1", "G2").label).toBe("G2 Esports");
   expect(TEAM_OPTIONS).toHaveLength(10);
-  expect(TEAM_OPTIONS).toContainEqual({ value: "VIT", label: "Team Vitality" });
+  expect(TEAM_OPTIONS).toContainEqual({ value: "VIT", code: "VIT", label: "Team Vitality" });
   const settings = await site.htmlAt("/lec/settings");
-  expect(settings).toContain('alt="FNC crest" style="width:var(--m-settings-crest);height:var(--m-settings-crest)"/></span><span>Fnatic</span>');
+  expect(settings).toContain('alt="FNC crest" style="width:var(--m-settings-crest);height:var(--m-settings-crest)"/>');
+  expect(settings).toContain("<span>Fnatic</span>");
   expect(settings).not.toContain("Gen.G");
 });
 

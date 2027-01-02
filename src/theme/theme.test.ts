@@ -120,9 +120,9 @@ test("a key that can't be pressed has one look, .key-off: grey words and a grey 
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);
 });
 
-test("focus always shows: the 2px ink ring on every control, and no input hides it but Field's, whose box shows its focus, and the sign-up windows' team name, whose line thickens (plate.md, Accessibility; UI-055)", () => {
+test("focus always shows: the 2px ink ring on every control, and no input hides it but Field's, whose box shows its focus, and the team name box's, whose line thickens (plate.md, Accessibility; UI-055)", () => {
   expect(rule(":focus-visible")).toContain("outline: var(--m-rule-heavy) solid var(--ink)");
-  expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css"), join("screens", "pick-team-signed-out", "sign-up.css")]);
+  expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css"), join("parts", "controls", "TeamNameBox.css")]);
 });
 
 test("a page's title, focused by the code for a screen reader, draws no ring (plate.md, Accessibility)", () => {

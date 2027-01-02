@@ -1,8 +1,8 @@
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { NeedsTeam, useDevState, useSignIn } from "../../parts";
-import { DRAFT, OTHER_TEAM } from "./fixtures";
+import { DRAFT, OPEN, OTHER_TEAM } from "./fixtures";
 import { NoTeamSettings, ServerSettings } from "./ServerSettings";
 import { Settings } from "./SettingsForm";
-import type { Deleting, SettingsTab, SettingsValues } from "./settings";
 
 export { Settings } from "./SettingsForm";
 
@@ -21,25 +21,23 @@ export function SettingsScreen() {
 }
 
 /**
- * Without Convex: the picture's made-up data, a save lasting until a reload. `?state=` opens a picture, in dev: the
- * Team, Display or Emails tab with its unsaved banner (`emails-on` offers the emails, as once they are sent), Account, or the Delete account sheet; `both`, `delete-team` and
- * `delete-both` are Account and its two sheets for a manager with a team in the other region too; `no-team` and
+ * Without Convex: the picture's made-up data, a save lasting until a reload. `?state=` opens a picture, in dev: a name
+ * typed and not saved (`settings`), a new team before its lock (`open`), the emails as once they are sent (`emails-on`), or the Delete account sheet; `both`,
+ * `delete-team` and `delete-both` are the page and its two sheets for a manager with a team in the other region too; `no-team` and
  * `no-team-delete` are the Account part and its sheet for someone signed in with no team.
  */
 function MadeUpSettings() {
-  const dev = useDevState<{ firstTab: SettingsTab; draft?: SettingsValues; deleting?: Deleting; otherTeam?: string; noTeam?: boolean; emailsSent?: boolean }>({
-    settings: { firstTab: "Team", draft: DRAFT },
-    display: { firstTab: "Display", draft: DRAFT },
-    emails: { firstTab: "Emails", draft: DRAFT },
-    "emails-on": { firstTab: "Emails", draft: DRAFT, emailsSent: true },
-    account: { firstTab: "Account" },
-    delete: { firstTab: "Account", deleting: "account" },
-    both: { firstTab: "Account", otherTeam: OTHER_TEAM },
-    "delete-team": { firstTab: "Account", otherTeam: OTHER_TEAM, deleting: "team" },
-    "delete-both": { firstTab: "Account", otherTeam: OTHER_TEAM, deleting: "account" },
-    "no-team": { firstTab: "Account", noTeam: true },
-    "no-team-delete": { firstTab: "Account", noTeam: true, deleting: "account" },
+  const dev = useDevState<Parameters<typeof Settings>[0]>({
+    settings: { draft: DRAFT, otherTeam: OTHER_TEAM },
+    open: { teamLock: OPEN, points: null },
+    "emails-on": { emailsSent: true },
+    delete: { deleting: "account" },
+    both: { otherTeam: OTHER_TEAM },
+    "delete-team": { otherTeam: OTHER_TEAM, deleting: "team" },
+    "delete-both": { otherTeam: OTHER_TEAM, deleting: "account" },
+    "no-team": { noTeam: true },
+    "no-team-delete": { noTeam: true, deleting: "account" },
   });
   const { signedIn, signOut } = useSignIn();
-  return <Settings {...dev} {...(signedIn ? { onSignOut: signOut } : {})} />;
+  return <Settings managerId={SAMPLE_MANAGER.id} {...dev} {...(signedIn ? { onSignOut: signOut } : {})} />;
 }

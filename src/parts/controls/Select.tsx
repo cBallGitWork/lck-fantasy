@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import { cx } from "../util/cx";
 import "./Select.css";
 
-/** A choice from a list, 40px tall, edged: Settings' favourite team, country and time zone, and the
- *  sign-up sheet's. `empty` shows until something is chosen (`Choose a team`). */
+/** A choice from a list, 40px tall, edged. `bar`: 48 high on the strip's ground over a heavy rule, its arrow the site's own
+ *  (Settings' country and time zone, the sign-up sheet's country), with `mark`, what stands before its words (a flag).
+ *  `empty` shows until something is chosen (`Choose a team`). */
 export function Select<T extends string>({
   label,
   value,
@@ -10,6 +12,8 @@ export function Select<T extends string>({
   onChange,
   empty,
   locked,
+  bar = false,
+  mark,
 }: {
   label: string;
   value: T | null;
@@ -18,9 +22,11 @@ export function Select<T extends string>({
   empty?: string;
   /** Greyed: it shows its value and can't be changed. */
   locked?: boolean;
+  bar?: boolean;
+  mark?: ReactNode;
 }) {
-  return (
-    <select className={cx("select", locked && "key-off")} disabled={locked} aria-label={label} value={value ?? ""} onChange={(e) => onChange(e.target.value as T)}>
+  const list = (
+    <select className={cx("select", bar && "select--bar", mark !== undefined && "select--marked", locked && "key-off")} disabled={locked} aria-label={label} value={value ?? ""} onChange={(e) => onChange(e.target.value as T)}>
       {value === null && (
         <option value="" disabled>
           {empty}
@@ -32,6 +38,13 @@ export function Select<T extends string>({
         </option>
       ))}
     </select>
+  );
+  if (!bar) return list;
+  return (
+    <span className="select-bar">
+      {mark !== undefined && <span className="select-bar__mark">{mark}</span>}
+      {list}
+    </span>
   );
 }
 

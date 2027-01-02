@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { SaveOutcome } from "../../parts";
 import { routerAt } from "../../testing/render";
-import { SAVED } from "./fixtures";
+import { DEADLINE_AT, SAVED } from "./fixtures";
 import { Settings } from "./SettingsForm";
 import { changedFields, rebased, type SettingsValues } from "./settings";
 import { WORDS } from "./words";
@@ -24,9 +24,10 @@ const ZONE = "Asia/Seoul";
 /** Settings open on `saved` with the time zone edited, and a way to give it the server's next settings. */
 async function openWithZoneEdited(saved: SettingsValues, locked = false) {
   const sent: SettingsValues[] = [];
+  let outcome: SaveOutcome = { saved: true };
   const onSave = async (values: SettingsValues): Promise<SaveOutcome> => {
     sent.push(values);
-    return { saved: true };
+    return outcome;
   };
   const container = document.createElement("div");
   const root = createRoot(container);
@@ -35,13 +36,13 @@ async function openWithZoneEdited(saved: SettingsValues, locked = false) {
     act(async () =>
       root.render(
         <RouterContextProvider router={router}>
-          <Settings saved={now} {...(draft && { draft })} locked={nowLocked} countryLocked={nowLocked} onSave={onSave} />
+          <Settings saved={now} {...(draft && { draft })} teamLock={{ locked: nowLocked, at: DEADLINE_AT }} onSave={onSave} />
         </RouterContextProvider>,
       ),
     );
   await draw(saved, { ...saved, timeZone: ZONE });
   const save = () => act(async () => [...container.querySelectorAll("button")].find((key) => key.textContent === WORDS.save)?.click());
-  return { container, sent, save, serverSays: (now: SettingsValues, nowLocked?: boolean) => draw(now, undefined, nowLocked) };
+  return { container, sent, save, answer: (next: SaveOutcome) => void (outcome = next), serverSays: (now: SettingsValues, nowLocked?: boolean) => draw(now, undefined, nowLocked) };
 }
 
 const nameShown = (container: HTMLElement) => container.querySelector<HTMLInputElement>("input[type=text], input:not([type])")?.value;
@@ -67,6 +68,21 @@ describe("a Settings page left open while the settings change elsewhere (#1293)"
     await page.serverSays({ ...LAPTOP, teamName: "Team 48213" });
     await page.save();
     expect(page.sent[0]?.teamName).toBe("Team 48213");
+  });
+});
+
+describe("what a Save leaves on the page", () => {
+  test("a refused one says why over the save bar and keeps what was typed; once it saves, the bar goes", async () => {
+    const page = await openWithZoneEdited(LAPTOP);
+    page.answer({ refused: "Not saved. Your country is locked." });
+    await page.save();
+    expect(page.container.textContent).toContain("Not saved. Your country is locked.");
+    expect(page.container.textContent).toContain("1 change: time zone");
+    page.answer({ saved: true });
+    await page.save();
+    expect(page.sent).toHaveLength(2);
+    expect(page.container.textContent).not.toContain("Not saved");
+    expect(page.container.textContent).not.toContain("1 change:");
   });
 });
 

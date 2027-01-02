@@ -506,3 +506,21 @@ test("AC-995: Price changes fits every window from a desk to 320, and under the 
   }
   await page.close();
 }, 60_000);
+
+test("AC-1001: Settings fits every window from a desk to 320: both padlocks on the head, and a name of 20 capitals shown whole", async () => {
+  const page = await open(PATHS.settings, { width: 1440, height: 900 });
+  const name = page.getByRole("textbox").first();
+  await name.fill("GANK CITY KOREA SEOU");
+  const rights = (selector: string) => page.locator(selector).evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
+  for (const width of [1440, 1000, 600, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await redrawn(page);
+    expect(await pageWidth(page), `at ${width}`).toBe(width);
+    const padlocks = await rights(".settings__padlock");
+    expect(padlocks, `at ${width}`).toHaveLength(2);
+    const [head] = await rights(".settings__team");
+    expect(Math.max(...padlocks), `the padlocks at ${width}`).toBeLessThanOrEqual(head!);
+    expect(await name.evaluate((box) => box.scrollWidth - box.clientWidth), `the name at ${width}`).toBeLessThanOrEqual(0);
+  }
+  await page.close();
+}, 60_000);

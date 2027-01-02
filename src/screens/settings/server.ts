@@ -6,29 +6,28 @@ import type { SettingsRefusal } from "../../../convex/settings/page";
 import type { TeamCode } from "../../fixtures/week3";
 import { momentIn, refusalLine } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { BROWSER, type Account, type DeleteRow, type SettingsValues, type ThemeChoice } from "./settings";
+import { BROWSER, type Account, type DeleteRow, type SettingsValues } from "./settings";
 import { followCounts, leagueList, nameTooLong, passesTo, ranksIn, SAVE_FAILED, SAVE_REFUSED, savesTill, weeksPoints, WORDS } from "./words";
 
 export type MySettings = NonNullable<FunctionReturnType<typeof api.settings.page.mySettings>>;
 
 type SentSettings = Omit<FunctionArgs<typeof api.settings.page.saveSettings>, "competition" | "year">;
 
-/** Convex Auth's provider ids, as the Account tab names them. */
+/** Convex Auth's provider ids, as the page names them. */
 const PROVIDERS: Record<string, Account["provider"]> = { google: "Google", discord: "Discord" };
 
-/** What the manager has saved, the theme as this browser keeps it (spec/12: browser storage). No banner: none shows. */
-export const savedOf = (mine: MySettings, theme: ThemeChoice): SettingsValues => ({
+/** What the manager has saved. No banner: none shows. */
+export const savedOf = (mine: MySettings): SettingsValues => ({
   teamName: mine.teamName,
   banner: "",
   favouriteTeam: mine.favouriteTeam as TeamCode,
   country: mine.country,
   timeZone: mine.timeZone ?? BROWSER,
-  theme,
   deadlineReminder: mine.deadlineReminder,
   weeklyRecap: mine.weeklyRecap,
 });
 
-/** The page's settings as Save sends them: the browser's zone as none. The theme stays in this browser. */
+/** The page's settings as Save sends them: the browser's zone as none. */
 export const sentOf = ({ teamName, favouriteTeam, country, timeZone, deadlineReminder, weeklyRecap }: SettingsValues): SentSettings => ({
   teamName,
   favouriteTeam,

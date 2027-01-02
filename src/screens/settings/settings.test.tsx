@@ -1,13 +1,12 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
-import { timeIn, VIEW_KEYS } from "../../parts";
+import { timeIn } from "../../parts";
 import { LEAVE_WORDS } from "../../parts/words";
-import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
-import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
+import { expectInOrder, html, noop, text } from "../../testing/render";
 import { DeleteSheet } from "./DeleteSheet";
-import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, SAVED } from "./fixtures";
+import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, OPEN, SAVED } from "./fixtures";
 import { Settings } from "./index";
-import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab, type SettingsValues } from "./settings";
+import { canSave, changedFields, counter, type SettingsValues } from "./settings";
 import { changeCount, changeNames } from "./words";
 
 /** What the drawn page hands its Leave sheet and its unsaved-changes guard. */
@@ -40,151 +39,140 @@ vi.mock("./SettingsPage", async (actual) => {
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
 
-const settingsOn = (tab: SettingsTab, props: Partial<Parameters<typeof Settings>[0]> = {}) =>
-  html(<Settings firstTab={tab} {...PICTURE} {...props} />);
+const settings = (props: Partial<Parameters<typeof Settings>[0]> = {}) => html(<Settings {...PICTURE} {...props} />);
+const words = (props: Partial<Parameters<typeof Settings>[0]> = {}) => text(<Settings {...PICTURE} {...props} />);
 
-/** The save bar, pinned to the window's foot: the changes, Save, then Reset (What binds 10). */
+/** The save bar, pinned to the window's foot: the changes, Save, then Reset (What binds). */
 const SAVE_BAR = ["1 change: team name", "Save", "Reset"];
 const FOOT = ["Help", "Privacy", "Terms", "privacy email"];
-/** A tab's word with the dot of an unsaved change after it. */
-const DOTTED = (tab: string) => `>${tab}<span class="settings__dot" role="img" aria-label="unsaved change"></span><`;
 const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
 
-describe("Settings, each tab as its picture draws it", () => {
-  test("Team opens as its picture: the head, the tabs with Team's dot, three ruled fields in order, the save bar, the foot", () => {
-    const out = settingsOn("Team");
+describe("Settings, one page as its picture draws it", () => {
+  test("it opens as its picture: the head, your team, the time zone, the account, the delete key, the save bar, the foot", () => {
+    const out = settings();
     expect(out).toContain('data-screen="settings"');
     expectInOrder(out, [
       '<span class="top-bar__name">Baron Steal FC</span> <span aria-hidden="true">▾</span>',
       '<h1 class="settings__title">Settings</h1>',
-      'aria-selected="true"',
-      DOTTED("Team"),
-      ">Display<",
-      ">Emails<",
-      ">Account<",
-      "Team name",
-      'value="Baron Steal Club"',
-      'role="img" aria-label="16 of 20 characters">16/20<',
-      "Favourite team",
-      "Locked since your first week",
+      "Your LCK team",
       'alt="T1 crest"',
+      "Team name",
+      'role="img" aria-label="16 of 20 characters">16/20<',
+      'value="Baron Steal Club"',
+      "187</b> pts",
       "<span>T1</span>",
-      "Country",
-      "Locked since your first week",
+      'aria-label="Locked"',
       'aria-label="United Kingdom"',
       "<span>United Kingdom</span>",
-      "<span>1 change:</span> <span>team name</span>",
-      ">Save<",
-      ">Reset<",
-      ...FOOT,
+      'aria-label="Locked"',
+      "Time zone",
+      "Browser · Europe/London",
+      "Deadline",
+      "Wed 20 Jan 7:45am",
+      "Account",
+      "Sign out",
+      "Download my data",
+      "Delete account",
     ]);
+    expectInOrder(words(), ["Delete account", ...FOOT]);
+    expectInOrder(words(), SAVE_BAR);
   });
 
-  test("a locked favourite team and country are each one value, never a list, a tile or a greyed control", () => {
-    const out = settingsOn("Team");
-    expect(out).not.toContain("<select");
+  test("it is one page: no tabs, no theme, and nothing of emails while Flol sends none (Craig, 2 Jan 2027)", () => {
+    expect(settings()).not.toMatch(/role="tab"|class="tabs/);
+    for (const gone of ["Theme", "Emails", "Deadline reminder"]) expect(words()).not.toContain(gone);
+  });
+
+  test("a locked favourite team and country are each their name and a padlock on the head, never a list or a greyed control", () => {
+    const out = settings();
+    expect(out).not.toContain("team-tiles");
+    expect(out).not.toContain('aria-label="Country"');
     expect(out).not.toContain("key-off");
-    expect(out.match(/class="settings__lock"/g)).toHaveLength(2);
-    expect(out.match(/class="settings__value"/g)).toHaveLength(2);
+    expect(out.match(/class="settings__held-one"/g)).toHaveLength(2);
+    expect(words()).not.toContain("Locked since");
+  });
+
+  test("before either locks, each is open to change under its name, with a padlock and the time it locks", () => {
+    const out = settings({ teamLock: OPEN });
+    expectInOrder(out, ["Favourite team</span>", 'aria-label="Locks"', "Wed 20 Jan 7:45am", 'aria-pressed="true" aria-label="T1"', "Country</span>", 'aria-label="Locks"', "Wed 20 Jan 7:45am", 'aria-label="Country"', ">South Korea<"]);
+    expect(out.match(/class="team-tiles__team(?: team-tiles__team--on)?"/g)).toHaveLength(10);
+    expect(out).not.toContain("settings__held-one");
+  });
+
+  // spec/16: the country is the account's, so a team already playing in the other region locks it first.
+  test("the country can lock before the favourite team: each shows its own state", () => {
+    const out = settings({ teamLock: { locked: false, at: "2027-02-03T07:45:00Z" }, countryLock: LOCKED });
+    expectInOrder(out, ["<span>United Kingdom</span>", 'aria-label="Locked"', "Favourite team</span>", "Wed 3 Feb 7:45am", 'class="team-tiles"']);
+    expect(out.match(/class="settings__held-one"/g)).toHaveLength(1);
+    expect(out).not.toContain('aria-label="Country"');
+  });
+
+  test("two open at different times each say their own, in the zone picked", () => {
+    const out = settings({ draft: { ...SAVED, timeZone: "Asia/Seoul" }, teamLock: { locked: false, at: "2027-02-03T07:45:00Z" }, countryLock: OPEN });
+    expectInOrder(out, ["Favourite team</span>", "Wed 3 Feb 4:45pm", "Country</span>", "Wed 20 Jan 4:45pm"]);
+  });
+
+  test("the points are none before the team's first week, and 1 is a pt", () => {
+    expect(settings({ points: null })).not.toContain("settings__points");
+    expect(words({ points: 0 })).toContain("0 pts");
+    expect(words({ points: 1 })).toContain("1 pt");
+    expect(words({ points: 1 })).not.toContain("1 pts");
+  });
+
+  test("Public profile opens the manager's own page, and is not there until the server names them", () => {
+    expect(settings({ managerId: "minji" })).toMatch(/<a[^>]*href="\/manager\/minji"[^>]*>Public profile/);
+    expect(words()).not.toContain("Public profile");
   });
 
   test("the top bar shows the saved name while another is typed, and the name carries the rule: no page of the eight is on", () => {
-    const out = settingsOn("Team");
+    const out = settings();
     expect(out).toMatch(/class="[^"]*top-bar__me--on[^"]*"[^>]*><span class="top-bar__name">Baron Steal FC<\/span> <span aria-hidden="true">▾</);
     expect(out).not.toContain("top-bar__item--on");
-    expect(text(<Settings firstTab="Team" {...PICTURE} />)).not.toContain("Baron Steal Club");
+    expect(words()).not.toContain("Baron Steal Club");
   });
 
-  test("no tab shows hangul, a banner field or a sponsor", () => {
-    for (const tab of ["Team", "Display", "Emails", "Account"] as const) {
-      const out = text(<Settings firstTab={tab} {...PICTURE} />);
-      expect(out).not.toMatch(HANGUL);
-      expect(out).not.toMatch(/banner|presented by/i);
-    }
+  test("the page shows no hangul, banner field or sponsor", () => {
+    expect(words()).not.toMatch(HANGUL);
+    expect(words()).not.toMatch(/banner|presented by/i);
   });
 
-  test("the tabs are the shared display tabs, and the frame ends at the foot, which stands clear of the save bar only while it shows", () => {
-    const changed = settingsOn("Team");
-    expect(changed).toContain('class="tabs tabs--display"');
-    expect(changed).toContain("page-frame--flush");
-    expect(changed).toContain('<footer class="page-frame__foot settings__foot">');
-    expect(settingsOn("Team", { draft: SAVED })).toContain('<footer class="page-frame__foot">');
+  test("the frame ends at the foot, which stands clear of the save bar only while it shows", () => {
+    expect(settings()).toContain("page-frame--flush");
+    expect(settings()).toContain('<footer class="page-frame__foot settings__foot">');
+    expect(settings({ draft: SAVED })).toContain('<footer class="page-frame__foot">');
   });
 
   test("the foot is the frame's: Help, Privacy and Terms as links, then the privacy email as plain words", () => {
-    expectInOrder(settingsOn("Team"), ['href="/help"', "Help", 'href="/privacy"', "Privacy", 'href="/terms"', "Terms", '<span class="page-frame__foot-link">privacy email</span>']);
-    expect(settingsOn("Team")).not.toContain("›");
+    expectInOrder(settings(), ['href="/help"', "Help", 'href="/privacy"', "Privacy", 'href="/terms"', "Terms", '<span class="page-frame__foot-link">privacy email</span>']);
+    expect(settings()).not.toContain("›");
   });
 
-  test("Display: the browser's zone, the deadline in it alone, and the theme", () => {
-    const out = settingsOn("Display");
-    expectInOrder(out, [DOTTED("Team"), 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 20 Jan 7:45am", "Theme"]);
-    expect(out).not.toContain("KST");
-    expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
-    expect(out).toMatch(/aria-pressed="true">Device</);
+  test("the time zone: the browser's first, then every zone it knows, and the deadline in it alone", () => {
+    const out = settings();
     // Every zone the browser knows follows the browser's, a select finding one as its name is typed (spec/12).
-    expectInOrder(out, ["Browser · Europe/London", '<option value="Europe/Berlin">', '<option value="Europe/Madrid">', '<option value="Europe/Warsaw">']);
+    expectInOrder(out, ['aria-label="Time zone"', "Browser · Europe/London", '<option value="Europe/Berlin">', '<option value="Europe/Madrid">', '<option value="Europe/Warsaw">', "Deadline", "Wed 20 Jan 7:45am"]);
+    expect(out).not.toContain("KST");
+    expect(settings({ draft: { ...SAVED, timeZone: "Asia/Seoul" } })).toContain("Wed 20 Jan 4:45pm");
+    expect(words({ deadlineAt: null })).not.toContain("Deadline");
   });
 
-  test("Theme offers Device and Dark; Light waits for its palette (Craig, 1 Dec 2026, on #585; SM-060)", () => {
-    expect(THEMES).toEqual(["Device", "Dark"]);
-    expect(settingsOn("Display")).not.toContain(">Light<");
-  });
-
-  test("the theme is kept in this browser and opens as kept; Device on a first visit (spec/12-pages.md:371-372; UI-053)", () => {
-    const storage = keptStorage();
-    stubStorage(storage);
-    expect(keptTheme()).toBe("Device");
-    keepTheme("Dark");
-    expect(storage.getItem(VIEW_KEYS.theme)).toBe("Dark");
-    expect(keptTheme()).toBe("Dark");
-    expect(html(<Settings firstTab="Display" />)).toMatch(/aria-pressed="true">Dark</);
-  });
-
-  test("a kept value no longer offered, or blocked storage, opens on Device", () => {
-    stubStorage(keptStorage({ [VIEW_KEYS.theme]: "Light" }));
-    expect(keptTheme()).toBe("Device");
-    stubStorage(blockedStorage);
-    expect(keptTheme()).toBe("Device");
-    expect(() => keepTheme("Dark")).not.toThrow();
-  });
-
-  test("Display's deadline is the Deadline part, as on Pick Team", () => {
-    expectDeadlinePart(settingsOn("Display"), "Wed 20 Jan 7:45am");
-  });
-
-  test("Account: email and Sign out, what is public, Download my data, Delete account, then the save bar for another tab's change (spec/12: across all tabs)", () => {
-    const out = text(<Settings firstTab="Account" {...PICTURE} />);
-    expectInOrder(out, [
-      "Email",
-      "G",
-      "barons.steal.fc@gmail.com",
-      "from Google",
-      "Sign out",
-      "Public",
-      "Team name, favourite team, country, points",
-      "Your data",
-      "Download my data",
-      "Delete account",
-      ...SAVE_BAR,
-      ...FOOT,
-    ]);
-    // An unsaved team name shows on Account too (case AC-158).
-    expect(text(<Settings firstTab="Account" draft={{ ...SAVED, teamName: "Gank Squad" }} browserZone={BROWSER_ZONE} />)).toContain("1 change: team name");
+  test("the account: its provider's logo said by name, its email, Sign out, then Download my data and Delete account", () => {
+    const out = settings();
+    expectInOrder(out, ['role="img" aria-label="Google"', "Sign out", "Your data", "Download my data", "Delete account"]);
+    expect(words()).toContain("barons.steal.fc@gmail.com");
   });
 
   // spec/12, Settings (Craig, 9 Dec 2026): Sign out with changes unsaved asks first (AC-812).
   test("Sign out with changes unsaved opens Leave without saving?, with Stay and Leave", () => {
-    const out = text(<Settings firstTab="Account" {...PICTURE} signingOut />);
-    expectInOrder(out, ["Sign out", ...SAVE_BAR, LEAVE_WORDS.title, LEAVE_WORDS.stay, LEAVE_WORDS.leave]);
-    expect(text(<Settings firstTab="Account" {...PICTURE} />)).not.toContain(LEAVE_WORDS.title);
+    expectInOrder(words({ signingOut: true }), ["Sign out", ...SAVE_BAR, LEAVE_WORDS.title, LEAVE_WORDS.stay, LEAVE_WORDS.leave]);
+    expect(words()).not.toContain(LEAVE_WORDS.title);
   });
 
   test("the guard lets go while Sign out runs, and asks again once it fails", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(noop);
     let fail = noop;
     const onSignOut = () => new Promise<void>((_, reject) => (fail = () => reject(new Error("offline"))));
-    settingsOn("Account", { signingOut: true, onSignOut });
+    settings({ signingOut: true, onSignOut });
     leaving.onLeave();
     expect(leaving.letGo.current).toBe(true);
     fail();
@@ -195,41 +183,28 @@ describe("Settings, each tab as its picture draws it", () => {
 
   test("Sign out with nothing unsaved asked nobody, so the guard stays while it runs: an edit made meanwhile still asks (spec/12)", () => {
     let asked = 0;
-    settingsOn("Account", { draft: SAVED, onSignOut: () => new Promise<void>(() => asked++) });
+    settings({ draft: SAVED, onSignOut: () => new Promise<void>(() => asked++) });
     leaving.onSignOut();
     expect(asked).toBe(1);
     expect(leaving.letGo.current).toBe(false);
   });
 
-  test("Account with nothing unsaved has no save bar", () => {
-    expect(text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} />)).not.toContain("change:");
-  });
-
-  test("it opens with nothing unsaved: no save bar and no tab carries a dot", () => {
-    const out = text(<Settings browserZone={BROWSER_ZONE} />);
-    expect(out).not.toContain("change:");
-    expect(html(<Settings browserZone={BROWSER_ZONE} />)).not.toContain("settings__dot");
+  test("it opens with nothing unsaved and no save bar", () => {
+    expect(text(<Settings browserZone={BROWSER_ZONE} />)).not.toContain("change:");
   });
 
   test("a cleared team name keeps Save grey, as sign-up does, and the top bar keeps the saved name", () => {
     const saveKey = /<button type="button" class="main-action__key[^"]*"( disabled="")?>Save</;
-    expect(settingsOn("Team").match(saveKey)?.[1]).toBeUndefined();
+    expect(settings().match(saveKey)?.[1]).toBeUndefined();
     for (const teamName of ["", "   "]) {
-      const out = settingsOn("Team", { draft: { ...DRAFT, teamName } });
+      const out = settings({ draft: { ...DRAFT, teamName } });
       expect(out.match(saveKey)?.[1]).toBe(' disabled=""');
       expect(out).toContain('<span class="top-bar__name">Baron Steal FC</span>');
     }
   });
 
-  test("before the first deadline, favourite team and country are dropdowns with no lock line", () => {
-    const out = settingsOn("Team", { locked: false });
-    expectInOrder(out, ['class="select" aria-label="Favourite team"', ">Gen.G<", 'class="select" aria-label="Country"', ">South Korea<"]);
-    expect(out).not.toContain("Locked since");
-  });
-
-  test("a change on another tab dots that tab too, and the save bar names both", () => {
-    const out = settingsOn("Team", { draft: { ...DRAFT, theme: "Dark" } });
-    expectInOrder(out, [DOTTED("Team"), DOTTED("Display"), ">Emails<", "<span>2 changes:</span> <span>team name, theme</span>"]);
+  test("the save bar names every change on the page", () => {
+    expect(settings({ draft: { ...DRAFT, timeZone: "Asia/Seoul" } })).toContain("<span>2 changes:</span> <span>team name, time zone</span>");
   });
 });
 
@@ -252,11 +227,10 @@ test("the Delete sheet lists what goes, then Back and Delete account", () => {
 describe("the rules", () => {
   const savable = (draft: SettingsValues) => canSave(changedFields(SAVED, draft), draft);
 
-  test("the save bar names every change, and their tabs captain the dot", () => {
-    const draft = { ...SAVED, teamName: "Gank Squad", theme: "Dark" as const, weeklyRecap: true };
+  test("the save bar names every change, in the page's order", () => {
+    const draft = { ...SAVED, weeklyRecap: true, timeZone: "Asia/Seoul", teamName: "Gank Squad" };
     const changed = changedFields(SAVED, draft);
-    expect([changeCount(changed), changeNames(changed)]).toEqual(["3 changes:", "team name, theme, weekly recap"]);
-    expect([...dirtyTabs(changed)]).toEqual(["Team", "Display", "Emails"]);
+    expect([changeCount(changed), changeNames(changed)]).toEqual(["3 changes:", "team name, time zone, weekly recap"]);
     expect(changedFields(SAVED, SAVED)).toEqual([]);
   });
 
@@ -265,7 +239,7 @@ describe("the rules", () => {
     expect(savable({ ...SAVED, teamName: "Faker's Chair" })).toBe(true);
     expect(savable({ ...SAVED, teamName: "" })).toBe(false);
     expect(savable({ ...SAVED, teamName: "  " })).toBe(false);
-    expect(savable({ ...SAVED, teamName: "", theme: "Dark" })).toBe(false);
+    expect(savable({ ...SAVED, teamName: "", timeZone: "Asia/Seoul" })).toBe(false);
   });
 
   // spec/12-pages.md:358; spec/09-onboarding.md:34. AC-803, AC-804, AC-809.
@@ -273,8 +247,8 @@ describe("the rules", () => {
     expect(counter("바론 스틸 FC", 20)).toBe("8/20");
     expect(counter("바론 스틸 FC".normalize("NFD"), 20)).toBe("8/20");
     expect(savable({ ...SAVED, teamName: "​​" })).toBe(false);
-    expect(settingsOn("Team")).toContain(`>${DRAFT.teamName.length}/${NAME_MAX}<`);
-    expect(settingsOn("Team", { nameMax: 25 })).toContain(`>${DRAFT.teamName.length}/25<`);
+    expect(settings()).toContain(`>${DRAFT.teamName.length}/${NAME_MAX}<`);
+    expect(settings({ nameMax: 25 })).toContain(`>${DRAFT.teamName.length}/25<`);
   });
 
   test("the deadline shows in the chosen zone, and only there", () => {

@@ -4,17 +4,17 @@
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { MS_PER_HOUR } from "../../../shared/time";
-import { knownZones, NO_SIGN_IN, VIEW_KEYS } from "../../parts";
+import { knownZones, NO_SIGN_IN } from "../../parts";
 import { WORDS as PARTS_WORDS } from "../../parts/words";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
-import { BROWSER_ZONE, DEADLINE_AT, DRAFT, SAVED } from "./fixtures";
+import { BROWSER_ZONE, DEADLINE_AT, DRAFT, OPEN, SAVED } from "./fixtures";
 import { Settings } from "./index";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { accountOf, deleteRowsOf, refusedLine, savedOf, sentOf, zonesWith, type MySettings } from "./server";
 import { BROWSER, type Deleting } from "./settings";
-import { SAVE_FAILED, TAB_NAMES, WORDS } from "./words";
+import { SAVE_FAILED, WORDS } from "./words";
 
 // `gone`: the account deleted, its sign-in not yet gone from this browser (#1269).
 const server = vi.hoisted(() => ({ mine: undefined as unknown, hasTeam: true, elsewhere: null as unknown, gone: false }));
@@ -58,7 +58,9 @@ const MINE: MySettings = {
   timeZone: "Asia/Seoul",
   deadlineReminder: true,
   weeklyRecap: false,
+  favouriteTeamLocks: Date.parse(DEADLINE_AT),
   favouriteTeamLocked: false,
+  countryLocks: Date.parse("2027-01-06T07:45:00Z"),
   countryLocked: true,
   nameMax: 20,
   deadline: Date.parse(DEADLINE_AT),
@@ -96,11 +98,11 @@ beforeEach(() => {
 describe("signed in with no team (Craig, 29 Dec 2026, #1170)", () => {
   const jo = { ...NO_SIGN_IN, signedIn: true, teamName: null, noTeam: true };
 
-  test("Settings is the Account part alone: the sign-in's email, Sign out and Delete account, with no tabs or download", async () => {
+  test("Settings is the Account part alone: the sign-in's email, Sign out and Delete account, with no team, time zone or download", async () => {
     server.hasTeam = false;
     const out = plain(await htmlAt(PATHS.settings, jo));
-    expectInOrder(out, ["Settings", "jo@gmail.com", "from Google", WORDS.signOut, WORDS.public, WORDS.deleteAccount]);
-    for (const gone of ["Log in", WORDS.favouriteTeam, WORDS.timeZone, TAB_NAMES.Display, TAB_NAMES.Emails, WORDS.download, "Baron Steal"]) expect(out).not.toContain(gone);
+    expectInOrder(out, ["Settings", "jo@gmail.com", WORDS.signOut, WORDS.deleteAccount]);
+    for (const gone of ["Log in", WORDS.favouriteTeam, WORDS.timeZone, WORDS.publicProfile, WORDS.emails, WORDS.download, "Baron Steal"]) expect(out).not.toContain(gone);
   });
 
   test("the top bar's Settings key opens it, where the team name would sit", async () => {
@@ -143,7 +145,7 @@ describe("signed in with a team in another region only (spec/16, #1243)", () => 
   test("Settings is the Account part alone, with Download my data and no Delete team", async () => {
     const out = plain(await htmlAt(PATHS.settings, sam));
     expectInOrder(out, ["Settings", "jo@gmail.com", WORDS.signOut, WORDS.download, WORDS.deleteAccount]);
-    for (const gone of ["Log in", WORDS.favouriteTeam, TAB_NAMES.Display, "Delete LCK team"]) expect(out).not.toContain(gone);
+    for (const gone of ["Log in", WORDS.favouriteTeam, WORDS.timeZone, "Delete LCK team"]) expect(out).not.toContain(gone);
   });
 
   test("its Delete sheet names the other region's team and lists its leagues, never the sign-in alone", async () => {
@@ -157,7 +159,8 @@ describe("signed in with a team in another region only (spec/16, #1243)", () => 
 describe("the page on a deployment", () => {
   test("shows what the manager saved, the country locked alone, and the sign-in's email", async () => {
     const out = plain(await htmlAt(PATHS.settings, { ...NO_SIGN_IN, signedIn: true }));
-    expectInOrder(out, ["Settings", "Team name", "Favourite team", "Country", "Locked since your first week", "South Korea"]);
+    expectInOrder(out, ["Settings", "Your LCK team", "Team name", "40 pts", "South Korea", "Favourite team", "Wed 20 Jan", "Time zone", "sam@example.com"]);
+    expect(out).not.toContain("Country");
     expect(await htmlAt(PATHS.settings, { ...NO_SIGN_IN, signedIn: true })).toContain(`value="Sam&#x27;s Nine"`);
   });
 
@@ -193,11 +196,11 @@ describe("the Delete sheet's rows from the server's", () => {
 });
 
 describe("the server's settings as the page's, and back", () => {
-  test("the browser's zone is none on the server; the theme stays in this browser and no banner is sent", () => {
-    const saved = savedOf(MINE, "Dark");
-    expect(saved).toMatchObject({ teamName: "Sam's Nine", favouriteTeam: "GEN", timeZone: "Asia/Seoul", theme: "Dark", deadlineReminder: true });
+  test("the browser's zone is none on the server, and no banner is sent", () => {
+    const saved = savedOf(MINE);
+    expect(saved).toMatchObject({ teamName: "Sam's Nine", favouriteTeam: "GEN", timeZone: "Asia/Seoul", deadlineReminder: true });
     expect(sentOf(saved)).toEqual({ teamName: "Sam's Nine", favouriteTeam: "GEN", country: "South Korea", timeZone: "Asia/Seoul", deadlineReminder: true, weeklyRecap: false });
-    expect(savedOf({ ...MINE, timeZone: null }, "Device").timeZone).toBe(BROWSER);
+    expect(savedOf({ ...MINE, timeZone: null }).timeZone).toBe(BROWSER);
     expect(sentOf({ ...saved, timeZone: BROWSER }).timeZone).toBeNull();
   });
 
@@ -212,7 +215,7 @@ describe("the server's settings as the page's, and back", () => {
     expect(zonesWith(zones, BROWSER)).toEqual(zones);
   });
 
-  test("the Account tab names the provider; an account with no sign-in is said, not drawn", () => {
+  test("the page names the provider; an account with no sign-in is said, not drawn", () => {
     expect(accountOf(MINE)).toEqual({ email: "sam@example.com", provider: "Discord" });
     expect(() => accountOf({ ...MINE, email: null })).toThrow("no email");
   });
@@ -234,17 +237,11 @@ describe("Save", () => {
     logged.mockRestore();
   });
 
-  test("a refused save keeps nothing, not even the theme; a saved one keeps the theme in this browser", async () => {
-    const draft = { ...DRAFT, theme: "Dark" as const };
+  test("Save sends the draft whole", async () => {
     const sent: unknown[] = [];
-    html(<Settings saved={SAVED} draft={draft} browserZone={BROWSER_ZONE} onSave={async (values) => (sent.push(values), { refused: "Not saved. Your country is locked." })} />);
+    html(<Settings saved={SAVED} draft={DRAFT} browserZone={BROWSER_ZONE} onSave={async (values) => (sent.push(values), { saved: true })} />);
     page.onSave();
-    await vi.waitFor(() => expect(sent).toEqual([draft]));
-    expect(storage.getItem(VIEW_KEYS.theme)).toBeNull();
-
-    html(<Settings saved={SAVED} draft={draft} browserZone={BROWSER_ZONE} onSave={async () => ({ saved: true })} />);
-    page.onSave();
-    await vi.waitFor(() => expect(storage.getItem(VIEW_KEYS.theme)).not.toBeNull());
+    await vi.waitFor(() => expect(sent).toEqual([DRAFT]));
   });
 
   test("a second press while a save is on its way sends nothing", async () => {
@@ -289,8 +286,8 @@ describe("Download my data (spec/12, Your data)", () => {
 test("a refusal shows over the save bar, as Pick Team's (spec/12)", async () => {
   const { SettingsPage } = await vi.importActual<typeof import("./SettingsPage")>("./SettingsPage");
   const props = {
-    tab: "Team" as const, onTab: noop, saved: SAVED, draft: DRAFT, changed: ["teamName" as const], onChange: noop, onReset: noop, onSave: noop,
-    account: { email: "a@b.c", provider: "Google" as const }, locked: false, countryLocked: false, nameMax: 20, deadlineAt: DEADLINE_AT, reminderHours: 24, emailsSent: false,
+    saved: SAVED, draft: DRAFT, changed: ["teamName" as const], onChange: noop, onReset: noop, onSave: noop,
+    account: { email: "a@b.c", provider: "Google" as const }, points: null, managerId: null, teamLock: OPEN, countryLock: OPEN, nameMax: 20, deadlineAt: DEADLINE_AT, reminderHours: 24, emailsSent: false,
     browserZone: BROWSER_ZONE, zones: knownZones(), countries: [], onSignOut: noop, onDownload: noop, onDelete: noop, region: "LCK",
   };
   expectInOrder(plain(html(<SettingsPage {...props} refused="Not saved. Too many saves. Try again Wed 20 Jan 7:45am." />)), ["Not saved. Too many saves. Try again Wed 20 Jan 7:45am.", "1 change: team name", "Save"]);

@@ -172,10 +172,9 @@ export const DEV_STATES: readonly DevState[] = [
   ...page("price-changes", [{ state: "week-4", go: { to: PATHS.priceChanges } }]),
   ...page("settings", [
     { state: "settings", go: { to: PATHS.settings }, param: true },
-    { state: "display", go: { to: PATHS.settings }, param: true },
-    { state: "emails", go: { to: PATHS.settings }, param: true },
-    { state: "emails-on", go: { to: PATHS.settings }, param: true, picture: "1440-emails.png" },
-    { state: "account", go: { to: PATHS.settings }, param: true },
+    { state: "open", go: { to: PATHS.settings }, param: true },
+    { state: "emails-on", go: { to: PATHS.settings }, param: true },
+    { state: "no-team", go: { to: PATHS.settings }, param: true },
     { state: "delete", go: { to: PATHS.settings }, param: true },
   ]),
   ...page("lck-hub", [

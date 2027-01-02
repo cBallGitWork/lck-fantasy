@@ -7,7 +7,7 @@ import { browserZone, knownZones, LoadingPage, savedOrRefused, useSignIn } from 
 import { Settings } from "./SettingsForm";
 import { PATHS } from "../../paths";
 import { accountOf, deleteRowsOf, refusedLine, savedOf, sentOf, zonesWith } from "./server";
-import { keptTheme, zoneOf } from "./settings";
+import { zoneOf } from "./settings";
 import { SAVE_FAILED } from "./words";
 
 /**
@@ -16,7 +16,7 @@ import { SAVE_FAILED } from "./words";
  * try again in the manager's zone (#650). The Delete sheet lists the manager's own rows, and its keys erase on the server. Download my data reads the six parts from the server as it is pressed.
  */
 export function ServerSettings() {
-  const { signedIn, signOut } = useSignIn();
+  const { signedIn, signOut, managerId = null } = useSignIn();
   const mine = useQuery(api.settings.page.mySettings, signedIn ? REGION_SEASON : "skip");
   const saveSettings = useMutation(api.settings.page.saveSettings);
   const deleteTeam = useMutation(api.settings.page.deleteTeam);
@@ -24,14 +24,16 @@ export function ServerSettings() {
   const convex = useConvex();
   if (!mine) return <LoadingPage page="settings" />;
   const zone = browserZone();
-  const saved = savedOf(mine, keptTheme());
+  const saved = savedOf(mine);
   const otherTeam = mine.otherTeams[0];
   return (
     <Settings
       saved={saved}
       account={accountOf(mine)}
-      locked={mine.favouriteTeamLocked}
-      countryLocked={mine.countryLocked}
+      points={mine.deleting.weeks?.points ?? null}
+      managerId={managerId}
+      teamLock={{ locked: mine.favouriteTeamLocked, at: new Date(mine.favouriteTeamLocks).toISOString() }}
+      countryLock={{ locked: mine.countryLocked, at: new Date(mine.countryLocks).toISOString() }}
       nameMax={mine.nameMax}
       deadlineAt={mine.deadline === null ? null : new Date(mine.deadline).toISOString()}
       browserZone={zone}
@@ -64,7 +66,6 @@ export function NoTeamSettings() {
   return (
     <Settings
       noTeam
-      firstTab="Account"
       account={accountOf(signedInWith)}
       onSignOut={signOut}
       onDeleteAccount={onDeleteAccount}

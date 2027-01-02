@@ -1,0 +1,42 @@
+/* One of ten crests (approved/sign-up/); the chosen one on the frame's white, edged in its team's colour. */
+.team-tiles {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.team-tiles__team {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--s-1);
+  height: var(--m-team-tile);
+  padding: 0;
+  background: var(--strip);
+  border: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  cursor: pointer;
+}
+.team-tiles__team:not(.team-tiles__team--on):hover {
+  border-color: var(--rule);
+}
+.team-tiles__team--on {
+  background: var(--frame);
+  color: var(--frame-ink);
+}
+/* A narrow window: the ten in two rows. */
+@media (max-width: 1000px) {
+  .team-tiles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .team-tiles {
+    --m-team-tile: var(--m-team-tile-phone);
+    --m-team-tile-crest: var(--m-team-tile-crest-phone);
+  }
+}

@@ -1,0 +1,56 @@
+/* The team's name, typed at a head's size in a white box, edged in the keyline so it shows on a pale team's head too. */
+.team-name-box {
+  display: block;
+  container-type: inline-size;
+}
+.team-name-box__name {
+  display: block;
+  width: 100%;
+  height: var(--s-8);
+  padding: 0 var(--s-3);
+  background: var(--disc);
+  border: 0;
+  box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+  color: var(--keyline);
+  font-family: var(--font-display);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-title);
+  line-height: var(--lh-snug);
+  outline: none;
+}
+/* Typed in, the edge has a second one round it. */
+.team-name-box__name:focus {
+  box-shadow:
+    0 0 0 var(--m-rule-heavy) var(--keyline),
+    0 0 0 var(--s-1) var(--disc);
+}
+.team-name-box__name--long {
+  --size-title: var(--size-mark);
+}
+.team-name-box__name--card {
+  --size-title: calc(var(--size-mark) + var(--s-2));
+}
+@media (max-width: 1000px) {
+  .team-name-box__name--card {
+    --size-title: var(--size-mark);
+  }
+}
+@media (max-width: 600px) {
+  .team-name-box__name {
+    --size-title: var(--size-head);
+    height: var(--m-target-phone);
+  }
+  .team-name-box__name--long {
+    --size-title: var(--size-body);
+  }
+  .team-name-box__name--card {
+    --size-title: var(--size-band);
+    padding: 0 var(--s-2);
+  }
+  .team-name-box__name--wide {
+    --share-display-capital: var(--share-display-letter);
+    padding: 0 var(--s-2);
+    font-family: var(--font-sans);
+    font-weight: var(--w-bold);
+  }
+}

@@ -23,10 +23,10 @@ const sheet = (deleting: Deleting, otherTeam?: string) =>
   );
 
 const account = (props: { otherTeam?: string; deleting?: Deleting } = {}) =>
-  text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} {...props} />);
+  text(<Settings browserZone={BROWSER_ZONE} {...props} />);
 
 describe("a manager with a team in both regions", () => {
-  test("Account offers Delete LCK team, then Delete account; a manager in one region sees Delete account alone", () => {
+  test("the page offers Delete LCK team, then Delete account; a manager in one region sees Delete account alone", () => {
     expectInOrder(account({ otherTeam: OTHER_TEAM }), ["Download my data", "Delete LCK team", "Delete account", "Privacy"]);
     expect(account()).not.toContain("Delete LCK team");
   });

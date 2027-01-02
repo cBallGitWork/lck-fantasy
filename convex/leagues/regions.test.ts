@@ -2,9 +2,12 @@ import { refusal } from "../refusal.setup";
 import { describe, expect, test, vi } from "vitest";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { LEC_2027, as, entryOf, keepAllTables, kinds, make, onPage, passDeadlines, passFirstDeadline, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
+import { firstDeadlineOf } from "./store";
+import { LCK_2027 } from "../world/season";
+import { MS_PER_DAY } from "../../shared/time";
 import { overallSplits } from "./tables";
 import { storeTeam } from "../world/teams.fixture";
 
@@ -58,6 +61,22 @@ describe("one account, two regions (spec/16)", () => {
     }
     await passFirstDeadline(t, craigLck);
     expect(await refusal((await as(t, craigLec)).mutation(store.changeCountry, { entry: craigLec, country: "United Kingdom" }))).toEqual({ rule: "countryFixed" });
+  });
+
+  test("Settings dates each lock: the favourite team's at its own team's first deadline, the country's at the earlier of the two", async () => {
+    const { t, craigLck, craigLec } = await twoRegions();
+    const deadlineOf = (entry: Id<"entries">) => t.run(async (ctx) => firstDeadlineOf(ctx, (await ctx.db.get(entry))!));
+    // The LEC's first week starts a day after the LCK's.
+    await t.run(async (ctx) => {
+      const { season, firstGameweek } = (await ctx.db.get(craigLec))!;
+      const week = (await ctx.db.query("gameweeks").collect()).find((row) => row.season === season && row.number === firstGameweek)!;
+      await ctx.db.patch(week._id, { deadline: week.deadline + MS_PER_DAY });
+    });
+    const [lck, lec] = [await deadlineOf(craigLck), await deadlineOf(craigLec)];
+    expect(lec - lck).toBe(MS_PER_DAY);
+    const pageOf = async (entry: Id<"entries">, { competition, year }: typeof LCK_2027 | typeof LEC_2027) => (await as(t, entry)).query(api.settings.page.mySettings, { competition: competition.name, year });
+    expect(await pageOf(craigLck, LCK_2027)).toMatchObject({ favouriteTeamLocks: lck, countryLocks: Math.min(lck, lec) });
+    expect(await pageOf(craigLec, LEC_2027)).toMatchObject({ favouriteTeamLocks: lec, countryLocks: Math.min(lck, lec) });
   });
 
   test("an LCK and an LEC entry land in two separate Overall, country and team leagues", async () => {

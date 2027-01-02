@@ -5,7 +5,7 @@ import type { Named } from "./types";
 export function Who({ who }: { who: Named }) {
   return (
     <span className={cx("home__who", who.mine && "yours")}>
-      <RowPlayer team={who.team} id={who.id} name={who.name} />
+      <RowPlayer team={who.team} id={who.id} name={who.name} go={who.go} />
       {who.mine && <Yours />}
     </span>
   );

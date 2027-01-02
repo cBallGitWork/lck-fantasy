@@ -33,6 +33,7 @@
 }
 .starter-slot__mark {
   position: absolute;
+  z-index: 1; /* its hover, over a slot that is one link */
   top: var(--s-2);
   right: var(--s-2);
 }

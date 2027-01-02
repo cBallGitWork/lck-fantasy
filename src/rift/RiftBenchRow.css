@@ -2,13 +2,13 @@
 .rift-bench-row {
   position: relative;
   display: grid;
-  grid-template-columns: var(--s-5) auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: 1fr auto auto 1fr;
   grid-template-areas:
-    "order tile . end"
-    "order tile role end"
-    "order tile name end"
-    "order tile note end";
+    "tile . end"
+    "tile role end"
+    "tile name end"
+    "tile note end";
   align-items: center;
   column-gap: var(--s-2);
   width: 100%;
@@ -34,12 +34,6 @@
 .rift-bench-row--lowered {
   --ink: var(--off-on-bar);
   color: var(--off-on-bar);
-}
-.bench-row__order {
-  grid-area: order;
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-  text-align: center;
 }
 .bench-row__tile {
   grid-area: tile;
@@ -78,4 +72,23 @@
   grid-area: end;
   font-size: var(--size-head);
   font-weight: var(--w-heavy);
+}
+/* Where the bench has the width, one line, as List view's: his place, shirt, name, week, figure. */
+@media (max-width: 1240px) {
+  .rift-bench-row {
+    grid-template-columns: var(--m-squad-place-wide) auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto;
+    grid-template-areas: "role tile name note end";
+    min-height: var(--m-target-phone);
+    padding: 0 var(--s-3) 0 var(--s-2);
+  }
+  .rift-bench-row .bench-row__tile {
+    width: var(--m-target-phone);
+    height: var(--m-target-phone);
+  }
+  .rift-bench-row .bench-row__role,
+  .rift-bench-row .bench-row__note {
+    align-self: center;
+    margin: 0;
+  }
 }

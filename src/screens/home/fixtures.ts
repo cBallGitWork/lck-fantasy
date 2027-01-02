@@ -6,7 +6,7 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import { NEXT_SPLIT, SEASON_POINTS, SPLIT_OVER } from "../../fixtures/break";
 import { POPUP_STATES } from "../playoffs-popup/fixtures";
 import { FOLLOWED_WEEK3, MANAGERS, TOP_MANAGER } from "../../fixtures/managers";
-import { EVERYONE, weekPointsOf } from "../../fixtures/players";
+import { cardOf, EVERYONE, weekPointsOf } from "../../fixtures/players";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
 import { opponent, seriesById, seriesOf } from "../../fixtures/series";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
@@ -51,7 +51,7 @@ type Full<Data extends HomeShared> = Data & { deadline: HomeDeadline; following:
 /** A player as a row names him: team, name, and whether he is in Baron Steal FC's squad. */
 const named = (name: string): Named => {
   const { team } = statsOf(name);
-  return MY_PLAYERS.has(name) ? { name, team, mine: true } : { name, team };
+  return { name, team, go: cardOf(name), ...(MY_PLAYERS.has(name) && { mine: true }) };
 };
 
 /** The idle pictures' own moment, by design not Points' or Pick Team's: Tuesday evening, 9h 45m before Week 4's deadline. */
@@ -194,9 +194,9 @@ export const HOME_IDLE: Full<HomeIdleData> = {
     if (isBench(p.slot)) return [];
     const news = DOUBTS.find((d) => d.name === p.name)?.flag;
     const plays: RoleKey | undefined = flexPlays(p.slot, p.role);
-    return [{ slot: p.slot, name: p.name, team: p.team, ...(plays && { plays }), ...(p.mark && { mark: p.mark }), ...(news && { news }), opponents: opponentsOf(p.team) }];
+    return [{ slot: p.slot, name: p.name, team: p.team, go: cardOf(p.name), ...(plays && { plays }), ...(p.mark && { mark: p.mark }), ...(news && { news }), opponents: opponentsOf(p.team) }];
   }),
-  bench: PICK_TEAM_SQUAD.filter((p) => isBench(p.slot)).map((p) => ({ role: p.role, name: p.name, team: p.team, opponents: opponentsOf(p.team) })),
+  bench: PICK_TEAM_SQUAD.filter((p) => isBench(p.slot)).map((p) => ({ role: p.role, name: p.name, team: p.team, go: cardOf(p.name), opponents: opponentsOf(p.team) })),
 };
 
 /** Double Captain played for Week 4, before the deadline. */

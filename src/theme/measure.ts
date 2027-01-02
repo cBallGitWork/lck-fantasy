@@ -734,10 +734,10 @@ export const measure = {
   rowTotal: 128,
   /** The tapped player's card: its line of figures. */
   transfersFigures: 47,
-  /** A buff as one row beside the money, how wide the buffs' column is, the room its `i` takes, and the box that opens. */
-  buffKey: 52,
-  buffColumn: 300,
-  buffInfoKey: 44,
+  /** A buff as one row under the money, the least width a buff keeps with both side by side, the room its `i` takes, and the box that opens. */
+  buffKey: 44,
+  buffColumn: 344,
+  buffInfoKey: 30,
   buffInfo: 340,
   /** The confirm window (approved/transfers/, What binds 16), and the least it is cut down to. A transfer's shirt tile, for one,
    *  for two or three and, on a phone, for each; a slim row's tile and shirt, and a phone's; the arrow between its halves, and a smaller one. */

@@ -14,7 +14,7 @@ import { clockOf, seriesRow, workedLines } from "../../server/games";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { scoredWeek, scoringLineup, subbed, weekPointsIn, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
-import { idOfKey, splitName, type OnSale } from "../../server/week";
+import { cardOfKey, idOfKey, splitName, type OnSale } from "../../server/week";
 import { headFigures, ownershipIn, perfectNow, wholePct, type PerfectRules, type WeekFigures } from "../../server/weekFigures";
 import type { ComingSeries, PointsData, PointsPlayer, PointsStarter, StartedSeries, WeekPick } from "./types";
 
@@ -70,7 +70,7 @@ function yourWeekOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null,
   const ownership = new Map([...played].map(([key, { points }]) => [key, { key, points, effectiveOwnership: ownedOf(key) }]));
   const own = { lineup: lineup.filter(({ pick }) => played.has(pickKey(pick))), multipliers, squad: pickKeysOf(week.squad), played: new Set(played.keys()) };
   const { stars, flop, killers } = yourWeek(ownership, own, null, SEASON_DATA.settings.yourWeek);
-  const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({ label, id: idOfKey(one.key), name: nameOf(one.key), team: played.get(one.key)!.team, points: one.points, ownedPct: wholePct(one.effectiveOwnership) });
+  const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({ label, id: idOfKey(one.key), name: nameOf(one.key), team: played.get(one.key)!.team, go: cardOfKey(one.key), points: one.points, ownedPct: wholePct(one.effectiveOwnership) });
   return [...stars.map(line("Star")), ...(flop ? [line("Flop")(flop)] : []), ...killers.map(line("Killer"))];
 }
 

@@ -300,6 +300,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   shows ([spec/08](08-leagues.md)).
 - **What Flol is:** no line says it: a signed-in manager knows (Craig, 23 Dec 2026, over 30 Nov's
   one line). His no-explainer-lines rule holds on every page.
+- **Everyone named on Home opens:** a player or coach his card, a manager their profile, Highest that
+  manager's week (Craig, 2 Jan 2027).
 - **The last week** is in the head: its total, `Final` or `Not final`, Average, Highest and a link to
   Points (Craig, 1 Jan 2027).
 - **A series live:** the stream, muted, with the Live page's picker and the manager's remembered

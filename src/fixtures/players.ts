@@ -8,7 +8,8 @@ import madeUp from "./prices.json";
 import { sum } from "../../shared/sum";
 import { WON_PER_M } from "../parts/text/money";
 import type { PersonRole } from "../rift";
-import { seriesPoints, type TeamCode } from "./competition";
+import { cardGo } from "../paths";
+import { playerId, seriesPoints, type TeamCode } from "./competition";
 import { squadPlayedOf } from "./played";
 import { seriesOf } from "./series";
 import { WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, type Series } from "./weeks";
@@ -128,6 +129,9 @@ export function statsOf(name: string): StatsPlayer {
   if (!found) throw new Error(`${name} is not in the Stats list`);
   return found;
 }
+
+/** The card a player's or a coach's name opens in the previews. */
+export const cardOf = (name: string) => cardGo(playerId(name), statsOf(name).role === "coach");
 
 // Points by series: one figure per player per series, as every page that names it shows it.
 

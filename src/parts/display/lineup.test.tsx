@@ -176,13 +176,12 @@ describe("a starter's slot", () => {
   });
 });
 
-test("a bench row is his number, role icon and role, the small shirt tile, then his team and name", () => {
+test("a bench row is his role's icon, his number by his role, the small shirt tile, then his team and name", () => {
   const row = <BenchRow order={1} icon={icon("Mid")} role="Mid" team="KT" name="Bdd" />;
-  expect(text(row)).toBe("1 Mid KT Bdd");
+  expect(text(row)).toBe("1 · Mid KT Bdd");
   expectInOrder(html(row), [
-    '<b class="bench-row__order">1</b>',
     '<span class="bench-row__icon"><svg role="img" aria-label="Mid">',
-    '<span class="bench-row__role-name">Mid</span>',
+    '<span class="bench-row__role-name">1 · Mid</span>',
     'class="shirt-tile shirt-tile--row"',
     '<span class="player-name">',
   ]);

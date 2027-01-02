@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, PlayerName, ShirtTile, SwapMark, type SlotState } from "../parts";
+import { benchPlays, cx, PlayerName, ShirtTile, SwapMark, type SlotState } from "../parts";
 import { RoleIcon } from "./RoleIcon";
 import type { PersonRole } from "./roles";
 import { ROLE_NAME } from "./words";
@@ -8,7 +8,7 @@ import "./RiftBenchRow.css";
 
 /**
  * A bench player's row beside the Rift, or under it in a narrow window; on a phone he is a `StarterSlot`, a row as List view's (approved/points/, What binds 20 and 28;
- * approved/pick-team/, What binds 23): his order, shirt, role and name, the page's `note` under them and what stands
+ * approved/pick-team/, What binds 23): his shirt, his order by his role (`1 · Mid`) over his name, the page's `note` under them, on one line as List view's in a narrow window, and what stands
  * at the row's `end`. A key: `state` frames it, frames it with the swap mark, or lowers it a step, as a slot's.
  */
 export function RiftBenchRow({
@@ -43,10 +43,9 @@ export function RiftBenchRow({
       aria-pressed={state === "tapped"}
       onClick={onTap}
     >
-      <b className="bench-row__order">{order}</b>{" "}
       <span className="bench-row__role">
         <RoleIcon role={role} solid unread className="bench-row__icon" />
-        <span className="bench-row__role-name">{ROLE_NAME[role]}</span>
+        <span className="bench-row__role-name">{benchPlays(order, ROLE_NAME[role])}</span>
         {mark && <span className="bench-row__mark">{mark}</span>}
       </span>{" "}
       <ShirtTile team={team} size="row" lowered={state === "lowered"} className="bench-row__tile" />

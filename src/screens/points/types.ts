@@ -1,4 +1,5 @@
 import type { Score, SeriesRow, SeriesState, SplitStanding, Standing, WeekNav } from "../../parts";
+import type { Go } from "../../paths";
 import type { Mark, PersonRole, RoleKey, SlotKey } from "../../rift";
 import type { Kda } from "../../fixtures/week3";
 import type { WorkedLine } from "../../server/games";
@@ -80,6 +81,8 @@ export interface WeekPick {
   id?: string;
   name: string;
   team: string;
+  /** His card. */
+  go?: Go;
   points: number;
   /** Effective ownership. */
   ownedPct: number;

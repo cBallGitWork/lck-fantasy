@@ -30,7 +30,7 @@ export function ListRow({
     <div className={cx("list-row", go && "list-row--goes", className)}>
       <span className="list-row__name">
         {go ? (
-          <GoLink className="list-row__link" go={go}>
+          <GoLink className="list-row__link row-link" go={go}>
             {name}
           </GoLink>
         ) : (

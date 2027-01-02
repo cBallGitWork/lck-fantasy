@@ -10,7 +10,7 @@ import type { TablePage } from "../../../convex/leagues/tablePage";
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { NO_SIGN_IN } from "../../parts";
-import { PATHS } from "../../paths";
+import { cardGo, PATHS } from "../../paths";
 import { shownWeek } from "../../server/liveWeek";
 import { splitName } from "../../server/week";
 import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWeek";
@@ -58,7 +58,7 @@ describe("the shapes", () => {
   test("the week: his own total as Points has it, its Average and Highest, and the last final week's star and flop", () => {
     expect(home().week).toEqual({
       week: 3, final: false, points: 18, average: 21, highest: 44, highestBy: "e1",
-      starFlop: { week: 2, stars: [{ id: "Kiin", name: "Kiin", team: "GEN", points: 15, eoPct: 8 }], flops: [{ id: "Faker", name: "Faker", team: "T1", points: 2, eoPct: 62, mine: true }] },
+      starFlop: { week: 2, stars: [{ id: "Kiin", name: "Kiin", team: "GEN", go: cardGo("kiin", false), points: 15, eoPct: 8 }], flops: [{ id: "Faker", name: "Faker", team: "T1", go: cardGo("faker", false), points: 2, eoPct: 62, mine: true }] },
     });
     expect(home({ facts: { ...FACTS, starFlop: null } }).week).not.toHaveProperty("starFlop");
   });
@@ -111,7 +111,8 @@ describe("the shapes", () => {
     expect(now).toMatchObject({ lineupWeek: 3, series: { week: 3 } });
     expect(now.series.rows.map(({ home: a, away: b, state }) => [a, b, state])).toEqual([["HLE", "T1", "final"], ["KT", "DNS", "notFinal"], ["GEN", "DK", "next"]]);
     // His Captain that week, and his opponents in it.
-    expect(now.lineup.find(({ slot }) => slot === "mid")).toMatchObject({ name: "Faker", mark: "C", opponents: ["HLE"] });
+    expect(now.lineup.find(({ slot }) => slot === "mid")).toMatchObject({ name: "Faker", go: cardGo("faker", false), mark: "C", opponents: ["HLE"] });
+    expect(now.lineup.find(({ slot }) => slot === "coach")?.go).toEqual(cardGo("t1", true));
     expect(now.bench[0]).toMatchObject({ name: "Bidi", opponents: ["DNS"] });
 
     const next = idle({ played: played([], [], true) });
@@ -206,8 +207,7 @@ describe("the page", () => {
       ...["Following", "Following ›", "You follow no one"],
     ]);
     for (const made of [HOME_LIVE.team, "Requests", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
-    // Nobody's profile runs on real managers yet.
-    expect(await markup()).not.toContain('href="/manager/');
+    expect(await markup()).toMatch(/href="\/manager\/e1\?week=3"[^>]*>.*?Highest/);
   });
 
   test("spec/03: once transfers reopen, the slots are empty until a team is saved for the new split, never the wiped one", async () => {

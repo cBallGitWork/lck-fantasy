@@ -39,8 +39,8 @@ test("beside the Rift the bench on its band; at the page's side the Captain's we
   expect(out).toContain('id="points-bench" class="section-head display-face band points__bench-band"');
   expectInOrder(plain(out.split("points__rift-bench")[1]!), [
     "Bench",
-    "1 Mid KT Bdd Didn't play —",
-    "2 Jungle KT Cuzz",
+    "1 · Mid KT Bdd Didn't play —",
+    "2 · Jungle KT Cuzz",
     "Week 3 series",
     "T1 Faker Mid25",
     "CCaptain ›17 × 1.5 = 25Full card ›",

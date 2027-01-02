@@ -60,8 +60,8 @@ function standsShort(state: BuffState): string {
 }
 
 /**
- * A buff as one row (approved/transfers/, What binds 20): on the band's colour, its icon, its name over the one line it
- * does, its `i`, and Play in the act colour. Any other week it has no Play: white while it is on, else grey, with where it
+ * A buff as one row (approved/transfers/, What binds 20): on the band's colour, its icon, its name and the one
+ * line it does beside it, its `i`, and Play in the act colour. Any other week it has no Play: white while it is on, else grey, with where it
  * stands (`On this week`, `Played Week 3`, `One buff a week`). It has no Cancel, as a buff played here can't be undone (spec/06).
  */
 export function BuffKey({ effect, name, line, info, state, onPlay }: { effect: BuffEffect; name: string; line: string; info: ReactNode; state: BuffState; onPlay: () => void }) {

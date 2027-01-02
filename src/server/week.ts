@@ -4,8 +4,9 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../convex/_generated/api";
 import type { WeekRefusal } from "../../convex/squads/weekStore";
 import type { WriteRefusal } from "../../convex/signIn/writeLimits";
-import { pickKey, type Pick, type Squad } from "../../convex/squads/squad";
+import { COACH_KEY_PREFIX, pickKey, type Pick, type Squad } from "../../convex/squads/squad";
 import { REGION, SEASON_DATA } from "../../shared/region";
+import { cardGo } from "../paths";
 import { BUFF_DOES } from "../fixtures/week3";
 import { momentIn, ownOf } from "../parts";
 import { BENCH_SLOTS, RIFT_SLOT_OF, type SquadSlot } from "../rift";
@@ -28,6 +29,9 @@ export const idOfKey = (key: string) => key.slice(key.indexOf(":") + 1);
 
 /** A pick's id on a page and in an address: `faker`; a coach's is his team's, `t1`. */
 export const pageId = (pick: Pick) => pick.id.toLowerCase();
+
+/** The card a pick's key opens: a player's, or his team's coach's. */
+export const cardOfKey = (key: string) => cardGo(idOfKey(key).toLowerCase(), key.startsWith(COACH_KEY_PREFIX));
 
 /** The pick in each of the nine places. */
 export function placesOf({ starters, bench }: Squad): Record<SquadSlot, Pick> {

@@ -38,7 +38,7 @@ import { ordinal, sum, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays } from "../../rift";
 import { workedOf } from "../../fixtures/workedGames";
-import { EVERYONE, statsOf, weekPointsOf } from "../../fixtures/players";
+import { cardOf, EVERYONE, statsOf, weekPointsOf } from "../../fixtures/players";
 import { TOP_MANAGER } from "../../fixtures/managers";
 import type { PointsData, PointsPlayer, PointsStarter, StartedSeries, WeekPick } from "./types";
 
@@ -111,6 +111,7 @@ function yourWeekOf(played: readonly PointsStarter[], others: readonly Other[]):
     label,
     name: one.key,
     team: teamOf(one.key),
+    go: cardOf(one.key),
     points: one.points,
     ownedPct: Math.round(one.effectiveOwnership * 100),
   });

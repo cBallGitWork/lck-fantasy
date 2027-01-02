@@ -9,6 +9,7 @@ import {
   FactMark,
   FinalTag,
   FoldPanel,
+  GoLink,
   ArrowLink,
   ListRow,
   NONE,
@@ -28,7 +29,7 @@ import {
   type MirrorStarter,
   type SeriesRow,
 } from "../../parts";
-import { leagueGo, PATHS } from "../../paths";
+import { leagueGo, managerWeekGo, PATHS, profileGo } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { Doubt, FactKind, FeedItem, HomeIdleData, HomeLeague, HomeShared, HomeWeek, ManagersWeek, Named } from "./types";
 import { Who } from "./who";
@@ -42,7 +43,7 @@ import { FACT_WORD, requestsWaiting, sentWord, seriesTitle, weekSoFar, WORDS } f
 export function WeekBlock({ week, now }: { week: HomeWeek; now: number }) {
   return (
     <Panel band title={weekBeside(week.week, now)} go={<ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>} className="home__block home__week">
-      <WeekStatus className="home__status" average={week.average ?? NONE} highest={week.highest ?? NONE}>
+      <WeekStatus className="home__status" average={week.average ?? NONE} highest={week.highest ?? NONE} go={week.highestBy ? managerWeekGo(week.highestBy, week.week) : undefined}>
         <b className="num">{pointsOf(week.points)}</b>
         <span className="home__status-tags">
           {week.buff && <Tag chip>{week.buff}</Tag>}
@@ -185,12 +186,14 @@ function Sides({ series }: { series: string }) {
   );
 }
 
-/** One followed manager's row (What binds 11): his team's name, never his own (spec/08); under it the series and his points in it; `Cheer / Jeer ›`, or what was sent him this week. */
+/** One followed manager's row (What binds 11): his team's name, never his own (spec/08), the row its link to his page; under it the series and his points in it; `Cheer / Jeer ›`, or what was sent him this week. */
 export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) {
   const already = sent?.[item.managerId];
   return (
     <div className="home__feed">
-      <b className="home__feed-name">{item.manager}</b>
+      <b className="home__feed-name">
+        <GoLink go={profileGo(item.managerId)} className="row-link hover-line">{item.manager}</GoLink>
+      </b>
       <span className="home__feed-series">
         <Sides series={item.series} />
         <b className="home__feed-points num">{pointsOf(item.points)}</b> <span className="home__feed-unit">{WORDS.ptsAfter}</span>

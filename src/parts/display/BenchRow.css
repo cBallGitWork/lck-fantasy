@@ -1,14 +1,10 @@
-/* A bench player's row (approved/home/): number, role, small tile, player. */
+/* A bench player's row (approved/home/): role, small tile, player. */
 .bench-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--s-3);
   white-space: nowrap;
-}
-.bench-row__order {
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
 }
 .bench-row__role {
   display: flex;

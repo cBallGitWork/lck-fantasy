@@ -291,7 +291,7 @@
     display: flex;
     align-items: center;
     gap: var(--s-2);
-    min-height: var(--m-buff-info-key);
+    min-height: var(--m-target-phone);
   }
   .transfers__sums > div + div {
     border-top: var(--m-rule) solid var(--rule);

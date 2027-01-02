@@ -5,8 +5,8 @@ import { BUFFS_RULE, helpGo } from "../../paths";
 import { buffLine, buffSays, fromTo, ONE_EACH, onlyOne, stays, weekCost, WORDS } from "./words";
 
 /**
- * The buffs Transfers plays (approved/transfers/, What binds 20 and 21), always in sight at the top: one row each, at the
- * right of the money, one over the other under it on a phone. Its `i` says what it does; Play asks first: the region and
+ * The buffs Transfers plays (approved/transfers/, What binds 20 and 21), always in sight at the top: one line each, under
+ * the money, side by side where both fit. Its `i` says what it does; Play asks first: the region and
  * the week, what the buff does, what happens to a hit already confirmed this week (Remake drops it, Limitless leaves it),
  * and that it is the split's only one and can't be undone. None has Cancel.
  */

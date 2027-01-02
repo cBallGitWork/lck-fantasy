@@ -65,8 +65,8 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
     "FlexNot starting Wed 20 JanDK Siwoov HLE, KT",
     "CoachT1 kkOmav KT, GEN",
     "Bench",
-    "1 Mid KT Bdd v T1, DK",
-    "2 Jungle KT Cuzz v T1, DK",
+    "1 · Mid KT Bdd v T1, DK",
+    "2 · Jungle KT Cuzz v T1, DK",
     ...SERIES,
     ...FAKER_CARD,
     ...BUFFS,
@@ -131,12 +131,12 @@ test("the switch is the plate's filter, Rift view first; a key sets the view and
 test("Rift view: a swap, the bench's order and the Captain work as in List view, tile by tile", () => {
   // Canyon, then Cuzz: Cuzz stands in the jungle, Canyon second on the bench.
   const swapped = run(RIFT_NONE_TAPPED, { type: "select", id: "canyon" }, { type: "select", id: "cuzz" });
-  expectInOrder(text(view(swapped)), ["JungleKT Cuzzv T1, DK", "Bench", "1 Mid KT Bdd", "2 Jungle GEN Canyon v BRO, T1", "1 change"]);
+  expectInOrder(text(view(swapped)), ["JungleKT Cuzzv T1, DK", "Bench", "1 · Mid KT Bdd", "2 · Jungle GEN Canyon v BRO, T1", "1 change"]);
   expect(tileStates(html(view(swapped)))).toEqual({ tapped: 0, swap: 0, lowered: 0 });
   // A bench player tapped marks the other, the starter of his role and the Flex; a tap on the other swaps their order.
   const cuzz = run(RIFT_NONE_TAPPED, { type: "select", id: "cuzz" });
   expect(tileStates(html(view(cuzz)))).toEqual({ tapped: 1, swap: 3, lowered: 5 });
-  expectInOrder(text(view(run(cuzz, { type: "select", id: "bdd" }))), ["Bench", "1 Jungle KT Cuzz", "2 Mid KT Bdd", "1 change"]);
+  expectInOrder(text(view(run(cuzz, { type: "select", id: "bdd" }))), ["Bench", "1 · Jungle KT Cuzz", "2 · Mid KT Bdd", "1 change"]);
   // Mid-swap, as the dev state opens: Siwoo, the Flex, tapped; Zeus and both bench players marked.
   expect(tileStates(html(view(PICK_TEAM_STATES.swap)))).toEqual({ tapped: 1, swap: 3, lowered: 5 });
   expect(html(view(PICK_TEAM_STATES.swap)).match(/rift-bench-row--swap/g)).toHaveLength(2);

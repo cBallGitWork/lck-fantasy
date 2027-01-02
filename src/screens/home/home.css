@@ -72,6 +72,8 @@
 }
 .home__last-side {
   display: flex;
+  color: inherit;
+  text-decoration: none;
   flex-direction: column;
   gap: var(--s-1);
   font-size: var(--size-sub);
@@ -374,6 +376,9 @@
   color: var(--quiet);
   cursor: default;
 }
+.home__yours tbody tr {
+  position: relative;
+}
 .home__yours-who {
   display: inline-flex;
   align-items: center;
@@ -446,6 +451,7 @@
   flex-direction: column;
 }
 .home__feed {
+  position: relative;
   flex: 1 1 auto;
 }
 /* Between the splits they end where their rows do. */
@@ -466,6 +472,7 @@
   margin-top: var(--s-2);
 }
 .home__fact {
+  position: relative;
   display: grid;
   grid-template-columns: var(--m-home-fact-mark) minmax(0, 1fr) auto;
   grid-template-rows: 1fr 1fr;
@@ -565,6 +572,8 @@
   font-weight: var(--w-heavy);
 }
 .home__feed-key {
+  position: relative;
+  z-index: 1; /* over the row's own link */
   grid-area: key;
   font-size: var(--size-sub);
   font-weight: var(--w-bold);

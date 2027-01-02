@@ -108,9 +108,8 @@ describe("a series live (home.html)", () => {
     ]);
   });
 
-  test("links Live, Points, Following, All leagues and the warning row; Highest is a figure and nothing opens Perfect game (What binds 7)", () => {
+  test("links Live, Points, Following, All leagues and the warning row; nothing opens Perfect game (What binds 7)", () => {
     for (const href of ["/live", "/points", "/following", "/leagues", "/pick-team"]) expect(LIVE).toContain(`href="${href}"`);
-    expect(LIVE).not.toContain('href="/manager/');
     expect(LIVE).not.toContain('href="/perfect-game');
   });
 });
@@ -126,7 +125,7 @@ describe("nothing live (1440.png)", () => {
       "Week 4 lineup",
       ...["Top", "HLE Zeus", "20/01 v DK", "23/01 v NS", "Jungle", "GEN Canyon", "21/01 v BRO", "23/01 v T1", "Mid", "C", "T1 Faker", "20/01 v KT", "23/01 v GEN", "Bot", "GEN Ruler", "Support", "HLE Delight"],
       ...["Flex · Top", "Not starting 20/01", "DK Siwoo", "20/01 v HLE", "22/01 v KT", "Coach", "T1 kkOma", "20/01 v KT", "23/01 v GEN"],
-      ...["Bench", "1 Mid KT Bdd", "2 Jungle KT Cuzz"],
+      ...["Bench", "1 · Mid KT Bdd", "2 · Jungle KT Cuzz"],
       ...NEXT,
       ...["All managers", "Week 3", "Star", "GEN Chovy", "22 pts", "41% owned", "Flop", "T1 Keria", "7 pts", "47% owned"],
       ...["Week 4 so far", "Most captained", "T1 Faker", "34%", "Most bought", "GEN Kiin", "41,208", "Most sold", "HLE Zeka", "31,412"],
@@ -136,6 +135,22 @@ describe("nothing live (1440.png)", () => {
       ...following([]),
       ...["Pick Team", "Transfers"],
     ]);
+  });
+
+  test("everyone named opens his page (Craig, 2 Jan 2027): the nine, the coach's own card, All managers' players, the week's highest and who you follow", () => {
+    const idle = html(<Home data={HOME_IDLE} />);
+    for (const { name } of [...HOME_IDLE.lineup, ...HOME_IDLE.bench, ...HOME_IDLE.managers[0]!.facts]) {
+      const card = name === "kkOma" ? "coach" : "player";
+      expect(idle).toMatch(new RegExp(`href="/${card}/${name.toLowerCase()}"[^>]*>${name}</a>`));
+    }
+    expect(idle).toMatch(new RegExp(`href="/manager/${HOME_IDLE.week.highestBy}\\?week=3"[^>]*>.*?Highest`));
+    for (const { managerId, manager } of HOME_IDLE.following.items) expect(idle).toMatch(new RegExp(`href="/manager/${managerId}"[^>]*>${manager}</a>`));
+    const live = html(<Home data={HOME_LIVE} />);
+    for (const { name } of HOME_LIVE.inSeries) expect(live).toContain(`>${name}</a>`);
+  });
+
+  test("with nobody named for it, Highest is a figure alone", () => {
+    expect(html(<LastWeek week={{ ...HOME_IDLE.week, highestBy: null }} now={4} />)).not.toContain("/manager/");
   });
 
   test("shows no stream, no live series and no Not final", () => {
@@ -172,7 +187,7 @@ describe("nothing live (1440.png)", () => {
   });
 
   test("marks your Most captained with the bar and lifted ground, said to a screen reader", () => {
-    expect(html(<Home data={HOME_IDLE} />)).toMatch(/<span class="home__who yours">.*?T1 <b>Faker<\/b><span class="unseen" role="img" aria-label="Your player"/);
+    expect(html(<Home data={HOME_IDLE} />)).toMatch(/<span class="home__who yours">.*?T1 <b><a [^>]*href="\/player\/faker"[^>]*>Faker<\/a><\/b><span class="unseen" role="img" aria-label="Your player"/);
   });
 
   test("shows the same star and flop to every manager, every one still tied", () => {

@@ -31,8 +31,7 @@
   min-height: calc(100vh - var(--m-transfers-over) - var(--m-save-bar) - var(--m-band) - var(--s-5));
 }
 
-/* Over the squad, past a rule: the money, and at the row's right the buffs, which take the next line where the two
-   don't fit (What binds 5 and 20). */
+/* Over the squad, past a rule: the money, then the buffs on the line under it (What binds 5 and 20). */
 .transfers__top {
   display: flex;
   flex-wrap: wrap;
@@ -74,18 +73,18 @@
   line-height: var(--lh-mid);
   letter-spacing: var(--track-head);
 }
-/* With a buff on, `Unlimited` is a step smaller and the buffs, with no Play, are narrower, so they stay beside the money. */
-.transfers__top--on .transfers__buff-list {
-  width: calc(var(--m-buff-column) - var(--s-7));
-}
+/* With a buff on, `Unlimited` is a step smaller, so the three figures keep to one line. */
 .transfers__top--on .transfers__money dd {
   font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-head));
 }
-/* The buffs: a row each, one over the other. */
+/* The buffs, each on one line: side by side, or one over the other where two don't fit. */
+.transfers__buffs {
+  flex: 1 0 100%;
+}
 .transfers__buff-list {
   display: grid;
-  gap: var(--s-1);
-  width: var(--m-buff-column);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--m-buff-column)), 1fr));
+  gap: var(--s-1) var(--s-2);
   margin-top: var(--s-2);
 }
 
@@ -646,12 +645,7 @@
   .transfers__buffs-label {
     display: none;
   }
-  .transfers__buffs {
-    flex: 1 0 100%;
-  }
-  .transfers__buff-list,
-  .transfers__top--on .transfers__buff-list {
-    width: auto;
+  .transfers__buff-list {
     margin-top: var(--s-3);
   }
   .transfers__money > div {

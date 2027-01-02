@@ -2,6 +2,7 @@
 // share of managers, the most bought and sold for the coming week as counts.
 import { expect, test } from "vitest";
 import type { WeekManagers } from "../../../convex/gameweeks/allManagers";
+import { cardGo } from "../../paths";
 import { shownWeek } from "../../server/liveWeek";
 import { FIGURES, GAMES, MY_WEEK } from "../../testing/playedWeek";
 import { DEADLINE, ON_SALE, WEEK } from "../../testing/serverWeek";
@@ -22,23 +23,23 @@ const home = (more: Partial<HomeReads> = {}, final = false) =>
 
 test("while the week being played is Home's: its most captained under it, then the coming week's most bought and sold so far", () => {
   expect(home()).toEqual([
-    { week: 3, soFar: false, facts: [{ kind: "captained", id: "Chovy", name: "Chovy", team: "T1", value: 38 }] },
-    { week: 4, soFar: true, facts: [{ kind: "bought", id: "Kiin", name: "Kiin", team: "T1", value: 36_750 }, { kind: "sold", id: "Zeka", name: "Zeka", team: "T1", value: 28_930 }] },
+    { week: 3, soFar: false, facts: [{ kind: "captained", id: "Chovy", name: "Chovy", team: "T1", go: cardGo("chovy", false), value: 38 }] },
+    { week: 4, soFar: true, facts: [{ kind: "bought", id: "Kiin", name: "Kiin", team: "T1", go: cardGo("kiin", false), value: 36_750 }, { kind: "sold", id: "Zeka", name: "Zeka", team: "T1", go: cardGo("zeka", false), value: 28_930 }] },
   ]);
 });
 
 test("once it is final, all three for the coming week so far; yours carry the dot", () => {
   expect(home({}, true)).toEqual([
     { week: 4, soFar: true, facts: [
-      { kind: "captained", id: "Ruler", name: "Ruler", team: "T1", value: 25, mine: true },
-      { kind: "bought", id: "Kiin", name: "Kiin", team: "T1", value: 36_750 },
-      { kind: "sold", id: "Zeka", name: "Zeka", team: "T1", value: 28_930 },
+      { kind: "captained", id: "Ruler", name: "Ruler", team: "T1", go: cardGo("ruler", false), value: 25, mine: true },
+      { kind: "bought", id: "Kiin", name: "Kiin", team: "T1", go: cardGo("kiin", false), value: 36_750 },
+      { kind: "sold", id: "Zeka", name: "Zeka", team: "T1", go: cardGo("zeka", false), value: 28_930 },
     ] },
   ]);
 });
 
 test("a week with nothing counted shows no group, and the season's last week its most captained alone", () => {
-  const chovy = [{ week: 3, soFar: false, facts: [{ kind: "captained", id: "Chovy", name: "Chovy", team: "T1", value: 38 }] }];
+  const chovy = [{ week: 3, soFar: false, facts: [{ kind: "captained", id: "Chovy", name: "Chovy", team: "T1", go: cardGo("chovy", false), value: 38 }] }];
   expect(home({ facts: { ...FACTS, managers: [WEEK3, { ...WEEK4, captained: null, bought: null, sold: null }] } })).toEqual(chovy);
   expect(home({ open: null }, true)).toEqual(chovy);
 });

@@ -4,6 +4,7 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { Stream } from "../../fixtures/streams";
 import type { Countdown } from "../../fixtures/weeks";
 import type { CheerKind, FactKind as DrawnFact, Score, SeriesRow, SplitStanding, Standing } from "../../parts";
+import type { Go } from "../../paths";
 import type { Mark, PersonRole, RoleKey, SlotKey } from "../../rift";
 
 /** Every fact Home names with its mark: Star, Flop and All managers' (approved/home/, What binds 7). */
@@ -15,6 +16,8 @@ export interface Named {
   id?: string;
   name: string;
   team: string;
+  /** His card. */
+  go?: Go;
   mine?: boolean;
 }
 
@@ -180,6 +183,8 @@ interface LineupPlayer {
   id?: string;
   name: string;
   team: string;
+  /** His card. */
+  go?: Go;
   /** The role a Flex plays. */
   plays?: RoleKey;
   mark?: Mark;
@@ -197,6 +202,8 @@ interface BenchPlayer {
   id?: string;
   name: string;
   team: string;
+  /** His card. */
+  go?: Go;
   opponents: string[];
 }
 

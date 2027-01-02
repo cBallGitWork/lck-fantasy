@@ -1,6 +1,6 @@
 import { REGION_KEY } from "../../../shared/region";
-import { ArrowLink, Backdrop, BREAK_WORDS, BuffIcon, count, CountdownFigures, countdownText, cx, FigureRow, FinalTag, HEADS, MainAction, NONE, OutlinedKey, OverallLine, Panel, pointsOf, RegionBadge, splitOver, Tag, Time, WarningBar, weekBeside, weekLine, weekName } from "../../parts";
-import { PATHS } from "../../paths";
+import { ArrowLink, Backdrop, BREAK_WORDS, BuffIcon, count, CountdownFigures, countdownText, cx, FigureRow, FinalTag, GoLink, GoWord, HEADS, MainAction, NONE, OutlinedKey, OverallLine, Panel, pointsOf, RegionBadge, splitOver, Tag, Time, WarningBar, weekBeside, weekLine, weekName } from "../../parts";
+import { managerWeekGo, PATHS } from "../../paths";
 import { dateAndTime } from "./lineup";
 import type { HomeBreakData, HomeData, HomeDeadline, HomeWeek } from "./types";
 import { deadlineTitle, splitDeadlines, WORDS } from "./words";
@@ -68,7 +68,7 @@ export function NextDeadlines({ next, title = WORDS.nextDeadlines, as = "block" 
 
 /**
  * The last week in the head (What binds 7): its name, the total as the large figure with its tags (the buff on, then
- * `Final` or `Not final`), Average and Highest, a dash before anyone scores, and Points ›. On a phone it stands just
+ * `Final` or `Not final`), Average and Highest, a dash before anyone scores, Highest the link to its manager's week, and Points ›. On a phone it stands just
  * above the lineup, Average and Highest on a line of their own. `now` is the week Home is about.
  */
 export function LastWeek({ week, now }: { week: HomeWeek; now: number }) {
@@ -85,9 +85,15 @@ export function LastWeek({ week, now }: { week: HomeWeek; now: number }) {
         <p className="home__last-side">
           {HEADS.average} <b className="num">{week.average ?? NONE}</b>
         </p>
-        <p className="home__last-side">
-          {HEADS.highest} <b className="num">{week.highest ?? NONE}</b>
-        </p>
+        {week.highestBy ? (
+          <GoLink go={managerWeekGo(week.highestBy, week.week)} className="home__last-side hit-target">
+            <GoWord>{HEADS.highest}</GoWord> <b className="num">{week.highest ?? NONE}</b>
+          </GoLink>
+        ) : (
+          <p className="home__last-side">
+            {HEADS.highest} <b className="num">{week.highest ?? NONE}</b>
+          </p>
+        )}
       </div>
       <ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>
     </section>

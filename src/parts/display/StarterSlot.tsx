@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import type { Go } from "../../paths";
+import { GoLink } from "../controls/GoLink";
 import { cx } from "../util/cx";
 import { selectable } from "../util/selectable";
 import { dayInRow } from "../text/time";
@@ -74,6 +76,7 @@ export function StarterSlot({
   weeks,
   note,
   opens,
+  go,
 }: {
   /** His role's icon: the Rift's, which a part can't import. */
   icon: ReactNode;
@@ -116,6 +119,8 @@ export function StarterSlot({
   note?: string;
   /** On a phone the row opens what the page puts under it: closed, or open. */
   opens?: "closed" | "open";
+  /** His card: the whole slot is its link (Home's). */
+  go?: Go;
 }) {
   const mark = short ? "short" : "tile";
   return (
@@ -167,7 +172,7 @@ export function StarterSlot({
         <div className="starter-slot__names">
           <span className="starter-slot__team">{team}</span>{" "}
           <span className="starter-slot__name">
-            {name}
+            {go ? <GoLink go={go} className="row-link hover-line">{name}</GoLink> : name}
             <Cake id={id} name={name} />
           </span>
         </div>

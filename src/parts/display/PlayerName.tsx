@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import type { Go } from "../../paths";
+import { GoLink } from "../controls/GoLink";
 import { cx } from "../util/cx";
 import { Cake } from "./Cake";
 import "./PlayerName.css";
@@ -20,6 +22,7 @@ export function PlayerName({
   mark,
   classes,
   phoneSmall = false,
+  go,
 }: {
   team: string;
   /** His id, which his cake goes by (`Cake`). */
@@ -32,12 +35,14 @@ export function PlayerName({
   /** Its holder's own classes on the bar, the code, the name and the cake, where a row sets their sizes or places. */
   classes?: { bar?: string; team?: string; name?: string; cake?: string };
   phoneSmall?: boolean;
+  /** His card: his name is the link, and the row that holds him, positioned, all its target. */
+  go?: Go;
 }) {
   return (
     <span className={cx("player-name", row && "player-name--row", phoneSmall && "player-name--phone-small", className)}>
       <TeamBar team={team} wide className={classes?.bar} />
       {mark}
-      <span className={cx("player-name__team", classes?.team)}>{team}</span> <span className={cx("player-name__name", classes?.name)}>{name}</span>
+      <span className={cx("player-name__team", classes?.team)}>{team}</span> <span className={cx("player-name__name", classes?.name)}>{go ? <GoLink go={go} className="row-link hover-line">{name}</GoLink> : name}</span>
       <Cake id={id} name={name} className={classes?.cake} />
     </span>
   );

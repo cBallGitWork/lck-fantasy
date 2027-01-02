@@ -27,11 +27,6 @@
 .list-row--goes {
   position: relative;
 }
-.list-row__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
 .list-row__to {
   display: none;
 }

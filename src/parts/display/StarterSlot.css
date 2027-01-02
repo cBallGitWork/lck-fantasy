@@ -850,8 +850,12 @@
     align-self: start;
     margin-bottom: 0;
   }
+  .starter-slot--brief {
+    /* As wide as `Season 120` beside his series. */
+    --slot-pts-room: 6em;
+  }
   .starter-slot--brief :is(.starter-slot__tag, .starter-slot__note) ~ .starter-slot__series {
-    padding-right: 6em;
+    padding-right: var(--slot-pts-room);
   }
   /* The icon says his role, so who he is for takes its line. */
   .starter-slot--brief.starter-slot--noted .starter-slot__role-name {
@@ -890,7 +894,7 @@
     padding-right: calc(var(--m-target-phone) + var(--s-2));
   }
   .starter-slot--brief.starter-slot--acts :is(.starter-slot__tag, .starter-slot__note) ~ .starter-slot__series {
-    padding-right: calc(var(--m-target-phone) + var(--s-2) + 6em);
+    padding-right: calc(var(--m-target-phone) + var(--s-2) + var(--slot-pts-room));
   }
   .starter-slot__corner {
     display: flex;

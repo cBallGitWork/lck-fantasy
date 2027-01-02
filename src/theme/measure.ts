@@ -246,6 +246,8 @@ export const measure = {
   slotIconShort: 32,
   slotTileShortPhone: 58,
   slotShirtShortPhone: 54,
+  /** The room a phone's row keeps for `Season 120` beside his series. */
+  slotPtsRoom: 96,
   slotBench: 64,
   /** The narrowest a bench player's row stands beside another on the bench's strip. */
   slotBenchRow: 380,

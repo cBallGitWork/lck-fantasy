@@ -4,7 +4,7 @@ import { helpGo, TIES_RULE } from "../../paths";
 import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
 import "./LeagueHead.css";
-import { CalendarMark } from "./Marks";
+import { CalendarMark } from "./LeagueMark";
 import { Members } from "./Members";
 import { Pager } from "./Pager";
 import { QuietKey } from "./QuietKey";

@@ -2,7 +2,7 @@
 // table that hasn't started. The crests and flags are fixed artwork, drawn by their parts; the name beside each says it.
 import { Crest, Flag, TierCrest } from "../../parts";
 import type { LeagueMark as Mark } from "./types";
-import "./Marks.css";
+import "./LeagueMark.css";
 
 /** The mark before a league in the list (What binds 11): Overall's tier crest, a country's flag, a team's crest. A private league has none. */
 export function LeagueMark({ mark }: { mark: Mark }) {

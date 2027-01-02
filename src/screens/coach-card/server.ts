@@ -1,5 +1,7 @@
 // The server's reads as the coach card (#891): any priced coach's own figures, by his team's code. Pure, so it is
-// tested without a deployment. The server keeps no past seasons or legal name, so the card leaves them out; the series lines' points are their count by their value.
+// tested without a deployment. His legal name is his region's file's (shared/legalNames.ts). The server keeps no past
+// seasons, so the card leaves them out; the series lines' points are their count by their value.
+import { coachLegalNameOf } from "../../../shared/legalNames";
 import { PERSON_ROLES } from "../../rift";
 import { coachSeriesLoss, coachSeriesWin, comingRowsOf, headOf, heldKeys, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";
 import { clockOf, wordsOf } from "../../server/games";
@@ -45,9 +47,11 @@ export function coachCardOf(reads: CardReads): CoachCardData {
   const played = playedRowsOf({ ...reads, coach: true }, zone);
   const coming = comingRowsOf(reads, zone);
   const line = newsLine(news, pick);
+  const legalName = coachLegalNameOf(head.name);
   return {
     team: head.team,
     name: head.name,
+    ...(legalName !== undefined && { legalName }),
     ...(line && { news: line }),
     priceM: head.priceM,
     priceMove: head.moveM,

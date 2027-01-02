@@ -25,12 +25,15 @@ test("a team's bar is the team's colour, unseen by a screen reader; no bar for a
   expect(html(<TeamBar team="XYZ" />)).toBe("");
 });
 
-test("each team's colour is one of its shirt's three, and the approved pictures' own; BRO alone is its orange, as its green is too dark on the LCK's ground", () => {
+test("each team's colour is one of its shirt's three, and the approved pictures' own; BRO alone is a lighter green than its shirt's, which is too dark on the LCK's ground", () => {
   const drawn = readFileSync("docs/design/approved/shared.js", "utf8");
   for (const { code, colour, primary, secondary, accent } of [...lck.teams, ...lec.teams]) {
+    if (code === "BRO") {
+      expect(colour).toBe("#008A57");
+      continue;
+    }
     expect([primary, secondary, accent], code).toContain(colour);
-    if (code === "BRO") expect(colour).toBe("#F37021");
-    else expect(drawn, code).toMatch(new RegExp(`\\b${code}: "${colour}"`));
+    expect(drawn, code).toMatch(new RegExp(`\\b${code}: "${colour}"`));
   }
 });
 

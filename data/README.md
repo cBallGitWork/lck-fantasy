@@ -30,9 +30,9 @@ Hex values are sampled from logo files, not published brand guides.
 | GEN | black, gold #AA8A00, pale gold #D2B984 | Gen.G brand guide gold, Liquipedia 2026 file | Medium |
 | HLE | orange #F3741B, black, grey #BCBEC1 | Wikimedia logo SVG; black kit per thegamingwear.pages.dev | Medium |
 | DK | white, black | Team site and Wikimedia logo, black only; Kia's Midnight Black and Polar White | Low: no kit source read |
-| KT | red #EC1B23, black, white | Sampled from kt sports brand page | Medium |
+| KT | red #EC1B23, black, white | Sampled from kt sports brand page. Its 2026 shirt is white with black trim (Leaguepedia portrait, seen 1 Jan 2027), so the shirt is drawn white; red still stands for the team | Medium |
 | DNS | blue #1F4FD8, navy | SOOP's blue; no source gives the 2026 kit's colours | Low: guess, check en-freecs.shop |
-| NS | red #ED1C24, black, gold #CF8F3A | Liquipedia logo; Shin Ramyun red and black (Nongshim launch, Dec 2020) | Medium |
+| NS | red #ED1C24, black, gold #CF8F3A | Liquipedia logo; Shin Ramyun red and black (Nongshim launch, Dec 2020). Its 2026 shirt is black with red (Leaguepedia portrait, seen 1 Jan 2027), so the shirt is drawn black; red still stands for the team | Medium |
 | KRX | navy #1E2C5D, pink #E4007F | Official 2026 logo PNG; Kiwoom sponsor colours (Namu Wiki) | Medium |
-| BRO | green #00563A (Liquipedia's #004B29, lifted to read on navy), orange #F37021 | Liquipedia file; orange kit accent since 2023 (Namu Wiki) | Medium |
+| BRO | green #00563A (Liquipedia's #004B29, lifted to read on navy), orange #F37021 | Liquipedia file; orange kit accent since 2023 (Namu Wiki). On its bar and tile a lighter green, #008A57 (Craig, 1 Jan 2027) | Medium |
 | BFX | yellow #FFC20E, black | Crest shield yellow to orange on a black band (research note) | Low: no kit source read |

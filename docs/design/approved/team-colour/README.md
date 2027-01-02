@@ -14,7 +14,7 @@ Team colour off the Rift: a small bar of a team's own colour before its code whe
 ## Rules
 
 - The bar is 4px wide and as tall as its line's letters, 4px before the code.
-- Its colour is the team's kit, from `data/lck/teams.json`: the body's colour, or the next of pattern and collar where the body doesn't show on the navy (GEN's black gives gold, KRX's navy pink, BRO's dark green orange).
+- Its colour is the team's kit, from `data/lck/teams.json`: the body's colour, or the next of pattern and collar where the body doesn't show on the navy (GEN's black gives gold, KRX's navy pink, NS's black red, BRO's dark green a lighter green: Craig, 1 Jan 2027). KT's body is white, as DK's is, so its colour is its red.
 - A fixture shows each team's kit at 28px in the bar's place (`data/lck/shirts/`).
 - The bar is on the live score, a series list, and beside a player's team on Stats, Transfers, Home and Live.
 - Never a tinted row, a wash or a coloured code: the code stays `--text` or `--mid`.

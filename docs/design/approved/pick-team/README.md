@@ -86,7 +86,7 @@ Rift view:
 
 List view at 1440 (30 Dec 2026):
 
-25. **The nine are a row each** on the lineup's band, 44 high, the bench's two under a `Bench` strip: role icon and role (`Flex · Top`; the bench `1 · Mid`); the shirt on its team's colour; the team's bar, code and name, the Captain's C and `Not starting Wed` beside it; the week's series, a line each, `Wed v KT`; price; season points, a dash with none. The band has the heads: the week, Price, Season (Craig, 2 Jan 2027). A phone's row says `Season 45`.
+25. **The nine are a row each** on the lineup's band, 44 high, the bench's two under a `Bench` strip: role icon and role (`Flex · Top`; the bench `1 · Mid`); the shirt on its team's colour; the team's bar, code and name, the Captain's C and `Not starting Wed` beside it; the week's series, a line each, `Wed v KT`; price; season points, a dash with none. The band has the heads: the week, Price, Season (Craig, 2 Jan 2027). A phone's row says `Season 45` over his price, or across from his series where his news has that line.
 26. **A tap** frames the row, frames those he can swap with and puts the swap mark at their right end, and lowers the rest: the role, name and figures go quiet, the shirt, the news and the week stay.
 
 Both regions:

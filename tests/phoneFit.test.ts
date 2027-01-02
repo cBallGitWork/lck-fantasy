@@ -72,3 +72,43 @@ test("F61: on a phone a long name in a roster shares its line with its team", as
     await page.close();
   }
 }, 120_000);
+
+test("AC-1033: a phone's row keeps season points clear of two series, the price and his news, on all three squad pages", async () => {
+  const faults: string[] = [];
+  for (const [name, state] of [["pick-team", "slots"], ["transfers", "transfers"], ["transfers", "bought"], ["front-door", "part"], ["front-door", "part-ahead"]] as const) {
+    for (const width of WIDTHS) {
+      const page = await open(name, state, width);
+      const met = await page.locator(".starter-slot:has(.starter-slot__pts)").evaluateAll((rows) =>
+        rows.flatMap((row, i) => {
+          const pts = row.querySelector(".starter-slot__pts")!;
+          pts.textContent = "Season 120";
+          const box = (el: Element) => {
+            const words = document.createRange();
+            words.selectNodeContents(el);
+            return words.getBoundingClientRect();
+          };
+          const list = row.querySelector(".starter-slot__series");
+          // Two series on two days, as a real week has them, each code length in turn: one that just fits is the one that meets his points.
+          return ["T1", "KRX", "MKOI"].flatMap((code) => {
+            if (list?.firstElementChild) {
+              list.replaceChildren(list.firstElementChild, list.firstElementChild.cloneNode(true));
+              for (const opponent of list.querySelectorAll(".starter-slot__opponent")) opponent.textContent = code;
+              for (const day of list.querySelectorAll(".starter-slot__day")) day.textContent = "29/04";
+            }
+            const his = box(pts);
+            return [...row.querySelectorAll(".starter-slot__series > li, .starter-slot__role-name, .starter-slot__tag, .starter-slot__note, .starter-slot__names, .starter-slot__figures b, .starter-slot__weeks")]
+              .filter((el) => {
+                const other = box(el);
+                return other.width > 0 && his.left < other.right + 4 && other.left < his.right + 4 && his.top < other.bottom - 1 && other.top < his.bottom - 1;
+              })
+              .map((el) => `row ${i}, ${code}: ${el.className || "series"}`);
+          });
+        }),
+      );
+      expect(await page.locator(".starter-slot__pts").count(), `${name} ${state}`).toBeGreaterThan(0);
+      faults.push(...met.map((fault) => `${name} ${state} at ${width}, ${fault}`));
+      await page.close();
+    }
+  }
+  expect(faults).toEqual([]);
+}, 120_000);

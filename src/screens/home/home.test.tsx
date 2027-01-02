@@ -170,8 +170,8 @@ describe("nothing live (1440.png)", () => {
   test("draws the seven starters as slots on shirt tiles, the bench as a row under them (What binds 3)", () => {
     const markup = html(<Home data={HOME_IDLE} />);
     expect(markup.match(/class="starter-slot"/g)).toHaveLength(7);
-    expect(markup.match(/class="bench-row"/g)).toHaveLength(2);
-    expect([...markup.matchAll(/class="bench-row__against">([^<]*)</g)].map(([, line]) => line)).toEqual(["v T1, DK", "v T1, DK"]);
+    expect(markup.match(/class="bench-row bench-row--beside"/g)).toHaveLength(2);
+    expectInOrder(text(<Home data={HOME_IDLE} />), ["1 · Mid KT Bdd 20/01 v T1 · 22/01 v DK", "2 · Jungle KT Cuzz 20/01 v T1 · 22/01 v DK"]);
     expect(markup).not.toContain('class="pcard');
   });
 

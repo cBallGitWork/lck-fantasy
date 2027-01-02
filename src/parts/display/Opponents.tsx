@@ -3,6 +3,7 @@ import { cx } from "../util/cx";
 import { NONE } from "../text/figures";
 import { dayInRow } from "../text/time";
 import { DIFFICULTY, DOT, VERSUS } from "../words";
+import { Crest } from "./Crest";
 import "./Opponents.css";
 
 /** One of a team's series in a week: the other side, and where the page has them its day and what stands after it, a score or a time. */
@@ -17,19 +18,20 @@ export interface OpponentSeries {
  * Who a team plays in a week, written the one way in every row of players: a line a series, its date, `v` and the other side,
  * then how it ended once played, `20/01 v DK W 2–0`. A phone's row runs them on one line, a dot between.
  * `phoneLine` runs them so on a phone by itself, for a row that has nothing of its own to say about it.
- * `spread` sets them side by side, one at each end of a wide row, a size up, one over the other where both don't fit.
+ * `crests` puts the other side's crest by its code, as the lineup's slots do. `spread` sets them side by side, one at each end of a wide row, a size up, one over the other where both don't fit.
  */
-export function Opponents({ series, spread, phoneLine, className }: { series: readonly OpponentSeries[]; spread?: boolean; phoneLine?: boolean; className?: string }) {
+export function Opponents({ series, crests, spread, phoneLine, className }: { series: readonly OpponentSeries[]; crests?: boolean; spread?: boolean; phoneLine?: boolean; className?: string }) {
   if (series.length === 0) return <span className={cx("opponents", className)}>{NONE}</span>;
   return (
-    <span className={cx("opponents", spread && "opponents--spread", phoneLine && "opponents--phone-line", className)}>
+    <span className={cx("opponents", crests && "opponents--crests", spread && "opponents--spread", phoneLine && "opponents--phone-line", className)}>
       {series.map(({ day, opponent, end }, i) => (
         <Fragment key={i}>
           {i > 0 && <span className="opponents__dot">{DOT}</span>}
           <span className="opponents__series">
             <span className="opponents__day">{day && dayInRow(day)}</span>{" "}
-            <span>
-              {VERSUS} <b>{opponent}</b>
+            <span className="opponents__side">
+              {VERSUS} {crests && <Crest team={opponent} size="crestCell" />}
+              <b>{opponent}</b>
             </span>
             {end !== undefined && <span className="opponents__end"> {end}</span>}
           </span>

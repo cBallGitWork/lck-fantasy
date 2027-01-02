@@ -29,8 +29,8 @@ export const measure = {
   weekTilePointsPhone: 26,
   /** The Rift at its widest on Points and Pick Team (approved/points/, approved/pick-team/); a bench row beside it and its shirt's tile. */
   weekRift: 620,
-  riftBenchRow: 88,
-  riftBenchRowTile: 64,
+  benchRow: 88,
+  benchRowTile: 56,
   /** The landing page (approved/landing/): the Rift; the pitch's name, its sentence at its widest and its column at its
    *  widest; the filled key, and on a phone; a crest; the least width the steps stand four in a row at, and two, the longest name whole; a step's picture, and on a phone; a shirt in the squad's nine and
    *  its slot's strip; a slot's column among the starters, a rank's in the league, a step's first and last line; when picking opens and the foot strip, each one's countdown, and on a phone; the backdrop. */
@@ -359,6 +359,8 @@ export const measure = {
   pickRiftTopNarrow: 356,
   pickRiftLeast: 480,
   pickBench: 256,
+  /** The bench beside the Rift on Points at its least: a live series' score and `Live` after the longest code. */
+  pointsBench: 300,
   /** Help (approved/help/): the head on a phone and its backdrop; the tabs' line, which a section's head is as tall
    *  as; the Help menu and a line of it; Flol in 60 seconds' name and lit columns, a row, the slots' icons and their
    *  run; a table's name column; the widest a paragraph runs. */

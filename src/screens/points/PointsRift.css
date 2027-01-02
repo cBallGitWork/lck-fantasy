@@ -5,7 +5,7 @@
 }
 .points__board {
   display: grid;
-  grid-template-columns: minmax(0, var(--m-week-rift)) minmax(var(--m-pick-bench), 1fr);
+  grid-template-columns: minmax(0, var(--m-week-rift)) minmax(var(--m-points-bench), 1fr);
   align-items: start;
   column-gap: var(--s-4);
 }

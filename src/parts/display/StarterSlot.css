@@ -106,6 +106,16 @@
   font-weight: var(--w-semi);
 }
 
+/* Seven abreast in a narrower window: the date takes only what it needs, so the longest code stays in its column. */
+@media (max-width: 1240px) {
+  .starter-slot__series > li {
+    gap: var(--s-1);
+  }
+  .starter-slot__day {
+    width: 3em;
+  }
+}
+
 /* The phone: a row 78 high. The tile, the role's icon, then three lines: the role, the code and name, his series. */
 @media (max-width: 600px) {
   .starter-slot {

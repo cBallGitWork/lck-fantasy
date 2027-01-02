@@ -45,7 +45,7 @@ test("List view: Overall is in Leagues, under the bench, and a bench player's we
 test("Rift view's bench is List view's rows: the tapped one framed, his week under the Rift and not under his row", () => {
   const out = html(<PointsPage data={FINAL} open="Bdd" />);
   const bench = out.split('class="points__bench-cells"')[1]!.split("points__series-panel")[0]!;
-  expect(out).not.toContain("rift-bench-row");
+  expect(out).not.toContain("bench-row");
   expect(bench.match(/starter-slot--bench/g)).toHaveLength(2);
   expect(bench).toMatch(/starter-slot--bench starter-slot--tapped[^"]*"[^>]*aria-pressed="true"/);
   expect(bench).not.toMatch(/aria-expanded|Full card/);

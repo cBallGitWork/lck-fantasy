@@ -171,7 +171,8 @@ From Home ([approved/home/](approved/home/README.md)):
   under a strip that names Player and Price: Schedule's Teams.
 - **How hard an opponent is** (Craig, 30 Dec 2026): the number 1 to 5 in a small square, its fill growing with
   it: 1 and 2 bare, 3 the strip's colour, 4 a mid fill of ink, 5 solid ink. Never an outline, never green or red.
-- **The bench row.**
+- **The bench row** (Craig, 2 Jan 2027): one on Home and both Rift views: shirt tile, `1 · Mid` over the bar, code and
+  name, then his series as a starter's, a line each with its date and crest.
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
   column, edge to edge on a phone, with 28 to 44 of air above it; its count, week or link stands on it.
   On the long pages only: Home, Pick Team, Transfers, Points, Following, a profile, the player and

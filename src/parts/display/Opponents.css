@@ -31,6 +31,24 @@
 .opponents__dot {
   display: none;
 }
+/* With crests, as the lineup's slots (StarterSlot.css): their size, columns and gaps, the crest between the `v` and the code. */
+.opponents--crests {
+  font-size: var(--size-sub);
+}
+.opponents--crests .opponents__series {
+  grid-template-columns: var(--m-slot-day) auto auto;
+  column-gap: var(--s-2);
+}
+.opponents--crests .opponents__day {
+  color: inherit;
+  font-weight: var(--w-bold);
+}
+.opponents--crests .opponents__side {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: var(--w-semi);
+}
 /* Side by side, a size up (approved/live/, What binds 7). */
 .opponents--spread {
   display: flex;

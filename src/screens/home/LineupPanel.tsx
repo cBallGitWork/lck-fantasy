@@ -1,4 +1,4 @@
-import { against, BenchRow, benchPlays, captainHint, flexAs, lineupTitle, NONE, type SeriesRow, SlotRow, StarterSlot, Tag, usePhone } from "../../parts";
+import { BenchRow, benchPlays, captainHint, flexAs, lineupTitle, type SeriesRow, SlotRow, StarterSlot, Tag, usePhone } from "../../parts";
 import { EmptySquad, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { captainBy, newsOf, seriesOf } from "./lineup";
 import type { Doubt, HomeIdleData, PlayedBuff } from "./types";
@@ -23,10 +23,6 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
       </div>
     );
   const plays = (team: string, opponents: readonly string[]) => (week ? seriesOf(team, week) : opponents.map((opponent) => ({ day: "", opponent })));
-  const opponentsOf = (team: string, opponents: readonly string[]) => {
-    const codes = plays(team, opponents).map((s) => s.opponent);
-    return codes.length > 0 ? against(codes) : NONE;
-  };
   return (
     <div className="home__lineup">
       <SlotRow
@@ -60,7 +56,7 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
           phone ? (
             <StarterSlot key={p.name} icon={iconOf(p.role)} role={benchPlays(i + 1, ROLE_NAME[p.role])} team={p.team} id={p.id} name={p.name} go={p.go} series={plays(p.team, p.opponents)} />
           ) : (
-            <BenchRow key={p.name} order={i + 1} icon={iconOf(p.role)} role={ROLE_NAME[p.role]} team={p.team} id={p.id} name={p.name} note={opponentsOf(p.team, p.opponents)} go={p.go} />
+            <BenchRow key={p.name} beside order={i + 1} icon={iconOf(p.role)} role={ROLE_NAME[p.role]} team={p.team} id={p.id} name={p.name} series={plays(p.team, p.opponents)} go={p.go} />
           ),
         )}
       </div>

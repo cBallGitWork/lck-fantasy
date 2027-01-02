@@ -40,7 +40,7 @@ test("beside the Rift the bench on its band; at the page's side the Captain's we
   expectInOrder(plain(out.split("points__rift-bench")[1]!), [
     "Bench",
     "1 · Mid KT Bdd Didn't play —",
-    "2 · Jungle KT Cuzz v GEN, BFX 9",
+    "2 · Jungle KT Cuzz 13/01 v GEN L 0–2 · 15/01 v BFX W 2–1 9",
     "Week 3 series",
     "T1 Faker Mid25",
     "CCaptain ›17 × 1.5 = 25Full card ›",
@@ -80,7 +80,7 @@ test("a live tile says Live by its total; one with a series to come says who, an
 test("a bench player tapped has his cell framed, and every figure of his is quiet while his points don't count", () => {
   const out = rift(POINTS_FIXTURE, "Cuzz");
   expect(out).not.toContain("week-rift__tile--tapped");
-  expect(out.match(/rift-bench-row--tapped/g)).toHaveLength(1);
+  expect(out.match(/bench-row--tapped/g)).toHaveLength(1);
   expect(out).toContain("points__card--off");
   expect(out).toContain('<b class="points__sum-total display-face num points__off">9</b>');
   // With no games his week is his head alone.

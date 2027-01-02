@@ -38,7 +38,7 @@ const riftSquad = (markup: string) => markup.slice(markup.indexOf('class="pick-t
 const tileStates = (markup: string) => ({
   tapped: riftSquad(markup).match(/aria-pressed="true"/g)?.length ?? 0,
   swap: riftSquad(markup).match(/aria-label="Can swap"/g)?.length ?? 0,
-  lowered: riftSquad(markup).match(/(week-rift__tile|rift-bench-row)--lowered/g)?.length ?? 0,
+  lowered: riftSquad(markup).match(/(week-rift__tile|bench-row)--lowered/g)?.length ?? 0,
 });
 
 /** One player's tile on the Rift. */
@@ -65,8 +65,8 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
     "FlexNot starting Wed 20 JanDK Siwoov HLE, KT",
     "CoachT1 kkOmav KT, GEN",
     "Bench",
-    "1 · Mid KT Bdd v T1, DK",
-    "2 · Jungle KT Cuzz v T1, DK",
+    "1 · Mid KT Bdd 20/01 v T1 · 22/01 v DK",
+    "2 · Jungle KT Cuzz 20/01 v T1 · 22/01 v DK",
     ...SERIES,
     ...FAKER_CARD,
     ...BUFFS,
@@ -78,12 +78,12 @@ test("Rift view, Faker tapped, no changes: the seven starters on the Rift, one a
   // The Rift's own drawing, laid out as Points': seven tiles, each a key, and the bench's two rows; no slot of the other view.
   expect(markup.match(/class="rift-map"/g)).toHaveLength(1);
   expect(markup.match(/class="week-rift__key key-bare"/g)).toHaveLength(7);
-  expect(markup.match(/class="rift-bench-row key-bare/g)).toHaveLength(2);
+  expect(markup.match(/class="bench-row key-bare/g)).toHaveLength(2);
   expect(markup).not.toMatch(/starter-slot|squad-table|slot-row__slots|class="lineup/);
   // Faker tapped: Bdd, the bench mid, carries the swap mark; the Flex plays Top, so doesn't; he, the other five starters and Cuzz are lowered.
   expect(tileStates(markup)).toEqual({ tapped: 1, swap: 1, lowered: 7 });
   expect(riftTile(markup, "Faker")).toMatch(/week-rift__tile--tapped.*aria-pressed="true"/);
-  expect(markup).toMatch(/rift-bench-row--swap(?:(?!class="rift-bench-row ).)*Bdd(?:(?!class="rift-bench-row ).)*aria-label="Can swap"/);
+  expect(markup).toMatch(/bench-row--swap(?:(?!class="bench-row ).)*Bdd(?:(?!class="bench-row ).)*aria-label="Can swap"/);
   // One C, on the Captain's tile; Siwoo's news across his shirt with its day, and the role he plays beside the Flex's own.
   expect(riftSquad(markup).match(/captain-mark/g)).toHaveLength(riftTile(markup, "Faker").match(/captain-mark/g)!.length);
   expect(markup.match(/class="week-rift__news on-plate"/g)).toHaveLength(1);
@@ -131,7 +131,7 @@ test("the switch is the plate's filter, Rift view first; a key sets the view and
 test("Rift view: a swap, the bench's order and the Captain work as in List view, tile by tile", () => {
   // Canyon, then Cuzz: Cuzz stands in the jungle, Canyon second on the bench.
   const swapped = run(RIFT_NONE_TAPPED, { type: "select", id: "canyon" }, { type: "select", id: "cuzz" });
-  expectInOrder(text(view(swapped)), ["JungleKT Cuzzv T1, DK", "Bench", "1 · Mid KT Bdd", "2 · Jungle GEN Canyon v BRO, T1", "1 change"]);
+  expectInOrder(text(view(swapped)), ["JungleKT Cuzzv T1, DK", "Bench", "1 · Mid KT Bdd", "2 · Jungle GEN Canyon 21/01 v BRO · 23/01 v T1", "1 change"]);
   expect(tileStates(html(view(swapped)))).toEqual({ tapped: 0, swap: 0, lowered: 0 });
   // A bench player tapped marks the other, the starter of his role and the Flex; a tap on the other swaps their order.
   const cuzz = run(RIFT_NONE_TAPPED, { type: "select", id: "cuzz" });
@@ -139,7 +139,7 @@ test("Rift view: a swap, the bench's order and the Captain work as in List view,
   expectInOrder(text(view(run(cuzz, { type: "select", id: "bdd" }))), ["Bench", "1 · Jungle KT Cuzz", "2 · Mid KT Bdd", "1 change"]);
   // Mid-swap, as the dev state opens: Siwoo, the Flex, tapped; Zeus and both bench players marked.
   expect(tileStates(html(view(PICK_TEAM_STATES.swap)))).toEqual({ tapped: 1, swap: 3, lowered: 5 });
-  expect(html(view(PICK_TEAM_STATES.swap)).match(/rift-bench-row--swap/g)).toHaveLength(2);
+  expect(html(view(PICK_TEAM_STATES.swap)).match(/bench-row--swap/g)).toHaveLength(2);
   // The coach swaps with nobody: he alone is framed.
   expect(tileStates(html(view({ ...RIFT_NONE_TAPPED, selected: "kkoma" })))).toEqual({ tapped: 1, swap: 0, lowered: 0 });
   // Make Captain, on the card beside the Rift, moves the one C to Ruler's tile.

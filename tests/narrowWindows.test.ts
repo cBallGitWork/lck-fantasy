@@ -52,7 +52,7 @@ const riftFaults = (page: Page) =>
     const box = (e: Element) => e.getBoundingClientRect();
     const name = (e: Element) => e.textContent?.slice(0, 16);
     const rift = document.querySelector(".pick-team__rift .week-rift");
-    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench :is(.rift-bench-row, .starter-slot)")];
+    const tiles = [...document.querySelectorAll(".pick-team__rift .week-rift__tile, .pick-team__rift-bench :is(.bench-row, .starter-slot)")];
     for (const [i, a] of tiles.entries()) {
       for (const b of tiles.slice(i + 1)) {
         const [p, q] = [box(a), box(b)];
@@ -126,7 +126,7 @@ test("Pick Team's Rift view and List view at 200% zoom: one column, nothing over
     // and the week's series each stand clear of the others, and so does each of the nine tiles or rows.
     const rift = state.state !== LIST_VIEW;
     const groups = rift
-      ? [[".deadline-head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work :is(.week-rift__tile, .rift-bench-row)"]]
+      ? [[".deadline-head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work :is(.week-rift__tile, .bench-row)"]]
       : [[".deadline-head", ".pick-team__work .squad-table", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .squad-table__row"]];
     for (const selectors of groups) {
       const boxes = await page.evaluate((list) => {

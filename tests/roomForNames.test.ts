@@ -77,3 +77,58 @@ test("AC-1008: the longest name is whole in Transfers' bar while the bar has roo
   expect(cut).toEqual([0, 0]);
   await page.close();
 }, 120_000);
+
+test("AC-1034: on Home a bench player's shirt and series stand in line with the starters over them", async () => {
+  for (const width of [1440, 1100]) {
+    const page = await open("/lck?state=idle", width);
+    const lefts = await page.evaluate(() => {
+      const left = (e: Element) => Math.round(e.getBoundingClientRect().left);
+      return {
+        shirts: [...document.querySelectorAll(".starter-slot .shirt-tile")].map(left),
+        series: [...document.querySelectorAll(".starter-slot__series")].map(left),
+        bench: [...document.querySelectorAll(".bench-row")].map((row) => [left(row.querySelector(".shirt-tile")!), left(row.querySelector(".opponents")!)]),
+      };
+    });
+    expect(lefts.bench, `${width}`).toHaveLength(2);
+    // The first is under the second to fourth starters, the next under the fifth to seventh.
+    for (const [i, [shirt, series]] of lefts.bench.entries()) {
+      expect(Math.abs(shirt! - lefts.series[1 + 3 * i]!), `${width} shirt ${i}`).toBeLessThanOrEqual(2);
+      expect(Math.abs(series! - lefts.series[3 + 3 * i]!), `${width} series ${i}`).toBeLessThanOrEqual(2);
+    }
+    await page.close();
+  }
+}, 120_000);
+
+test("AC-1035: the longest name, code and score stay inside a bench row, at every width a desk draws it", async () => {
+  for (const url of ["/lck?state=idle", "/lck/points?view=rift", "/lck/pick-team?state=pick"]) {
+    await Promise.all(
+      [1440, 1241, 1240, 1001, 1000, 601].map(async (width) => {
+        const page = await open(url, width);
+        await page.locator(".bench-row").nth(1).waitFor();
+        const rows = await page.locator(".bench-row").evaluateAll((found, { name, code }) => {
+          const words = (e: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(e);
+            return range.getBoundingClientRect();
+          };
+          return found.map((row) => {
+            row.querySelector(".player-name__name")!.textContent = name;
+            for (const side of row.querySelectorAll(".opponents__side b")) side.textContent = code;
+            const figure = row.querySelector(".bench-row__end, .bench-row__swap");
+            const spoken = [row.querySelector(".player-name")!, ...row.querySelectorAll(".opponents__series")].map(words);
+            return {
+              past: Math.max(...spoken.map((box) => box.right)) - row.getBoundingClientRect().right,
+              under: figure !== null && spoken.some((box) => { const f = figure.getBoundingClientRect(); return box.right > f.left && box.left < f.right && box.bottom > f.top + 2 && box.top < f.bottom - 2; }),
+            };
+          });
+        }, LONGEST);
+        expect(rows, `${url} ${width}`).toHaveLength(2);
+        for (const row of rows) {
+          expect(row.past, `${url} ${width}`).toBeLessThanOrEqual(0);
+          expect(row.under, `${url} ${width}`).toBe(false);
+        }
+        await page.close();
+      }),
+    );
+  }
+}, 120_000);

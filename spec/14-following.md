@@ -36,7 +36,8 @@ For each manager followed:
 - a big Captain: a Captain scoring 20 or more in a series after the ×1.5, about 1 series in 10 on
   2026's data. The 20 is data;
 - at each deadline, their transfers and buff, then how each swap is doing as series finish.
-  Example: Chovy → Faker, +6 so far. Following also gives what the swaps have gained between them
+  Example: Chovy → Faker, +6 so far. Only points that reached their score count, so a player
+  bought and left on the bench adds nothing (Craig, 2 Jan 2027). Following also gives what the swaps have gained between them
   (the picture, 1 Jan 2027). A deadline with no transfers and no buff has no row (Craig, 9
   Dec 2026).
 

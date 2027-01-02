@@ -12,7 +12,7 @@ import { useWeekFigures } from "../../server/weekFigures";
 import { withLive } from "../../fixtures/streams";
 import { useStreamList } from "../../server/streams";
 import { LiveDown, LiveIdle, LiveNow } from "./Live";
-import { lastSeries, liveBug, nextSeries, nextToCome, panelOf, playingSeries, stageOf } from "./server";
+import { lastSeries, liveBug, nextSeries, nextToCome, panelOf, playingSeries, stageOf, weekAfter } from "./server";
 import type { Panel, Picker, PickerOf } from "./types";
 import { WORDS } from "./words";
 
@@ -36,14 +36,16 @@ export function ServerLive({ pickerOf }: { pickerOf: PickerOf }) {
   return <Page account={mine.teamName} bug={liveBug(playing, stageOf(week))} panel={panel} picker={pickerOf(withLive(streams, true))} />;
 }
 
-/** Nothing live: the countdown to the next series, which may be the next gameweek's. */
+/** Nothing live: the countdown to the next series, which may be the next gameweek's: the stage names the week it is in. */
 function Waiting({ mine, week, games, panel, picker }: { mine: MyPoints; week: PlayingWeek; games: ShownWeek; panel: Panel | null; picker: Picker }) {
   const now = useClock(mine.simNow);
   const inWeek = nextToCome(games, now());
-  const after = useQuery(api.gameweeks.liveWeek.weekSchedule, inWeek ? "skip" : { ...REGION_SEASON, gameweek: week.gameweek + 1 });
+  const following = weekAfter(week);
+  const after = useQuery(api.gameweeks.liveWeek.weekSchedule, inWeek ? "skip" : { ...REGION_SEASON, gameweek: following.gameweek });
   const nextWeek = inWeek || !after ? games : shownWeek({ final: false, series: [] }, [], after, week.rules.bestGames);
   const next = inWeek ?? nextToCome(nextWeek, now());
+  const stageWeek = next && !inWeek ? following : week;
   useTicks(next?.startsAt, now);
   const zone = useZone();
-  return <LiveIdle account={mine.teamName} stage={stageOf(week)} next={next && nextSeries(next, nextWeek, zone, now())} last={lastSeries(games, zone)} panel={panel} picker={picker} />;
+  return <LiveIdle account={mine.teamName} stage={stageOf(stageWeek)} next={next && nextSeries(next, nextWeek, stageWeek.gameweek, zone, now())} last={lastSeries(games, zone)} panel={panel} picker={picker} />;
 }

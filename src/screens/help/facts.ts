@@ -20,6 +20,8 @@ const stages: NonNullable<SeasonFile["stages"]> = ("stages" in season ? (season.
 
 export const BENCH = settings.squad.benchSize;
 export const STARTERS = SQUAD_SIZE - BENCH;
+/** The squad's players: everyone in it but the coach, who is a whole team. */
+export const PLAYERS = SQUAD_SIZE - settings.squad.starterSlots.coach;
 /** The players who can be Captain: every starter but the coach (spec/04). */
 export const CAPTAIN_CHOICES = STARTERS - settings.squad.starterSlots.coach;
 export const BUDGET = formatWon(settings.budget);

@@ -8,14 +8,18 @@ import { entryGameweekOf } from "../gameweeks/entryGameweeks";
 import { deadlinePassed, splitEnded } from "../gameweeks/gameweek";
 import { entryPoints, type MyWeek } from "../gameweeks/myPoints";
 import { figuresOf } from "../gameweeks/weekFigures";
+import { playedIn } from "../gameweeks/weekStats";
 import { receivedIn } from "../following/cheerStore";
 import type { CheerKind } from "../following/lines";
 import { byKind, leagueOf, membershipsOf } from "../leagues/rows";
 import { teamCodeOf } from "../leagues/page";
 import { pastSeasonsOf, type PastSeason } from "../leagues/seasonFinishes";
 import { entryIn } from "../signIn/store";
-import { pickKey, type Pick, type StarterSlot } from "../squads/squad";
-import { bankAtDeadline, buffPlaysOf, storedWeek, teamFrom, transfersAt, transfersIn } from "../squads/storedWeek";
+import type { Transfer } from "../squads/budget";
+import { buffLineup } from "../squads/buffs";
+import { pickKey, pickKeysOf, type Pick, type ScoringPick, type StarterSlot } from "../squads/squad";
+import { bankAtDeadline, buffPlaysOf, storedWeek, teamFrom, transfersAt, transfersIn, type StoredWeek } from "../squads/storedWeek";
+import { swapGains } from "../squads/swapGains";
 import { weekRules } from "../squads/weekRules";
 import { settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
 import { findSeason, pickName, pickOfPrice, seasonArgs } from "../world/season";
@@ -54,7 +58,7 @@ export interface ProfileSwap {
   slot: StarterSlot;
   out: ProfileSwapPick;
   in: ProfileSwapPick;
-  /** What the pick in scored over the pick out in the week's final series; null before its figures are in. */
+  /** What it gained over the week's final series (`swapGains`); null before its figures are in. */
   gained: number | null;
 }
 
@@ -186,27 +190,38 @@ async function historyOf(ctx: QueryCtx, { season }: Found, gameweeks: readonly S
   };
 }
 
-async function transfersOf(ctx: QueryCtx, { season, competition }: Found, gameweeks: readonly SettledGameweek[], entry: Doc<"entries">, { number: gameweek }: SettledGameweek, buff: string | null): Promise<ProfileTransfers> {
+async function transfersOf(ctx: QueryCtx, { season, competition }: Found, gameweeks: readonly SettledGameweek[], entry: Doc<"entries">, week: SettledGameweek, buff: string | null): Promise<ProfileTransfers> {
+  const gameweek = week.number;
   const rows = await transfersIn(ctx, entry._id, gameweek);
   if (rows.length === 0) return { gameweek, at: null, buff, hits: 0, unlimited: false, swaps: [] };
   const { hits, unlimited } = await transfersAt(ctx, gameweeks, entry, gameweek, competition.timeZone);
-  const starters = (await storedWeek(ctx, entry._id, gameweeks, gameweek))?.squad.starters ?? [];
-  const slotOf = new Map(starters.map(({ slot, pick }) => [pickKey(pick), slot]));
+  const team = await storedWeek(ctx, entry._id, gameweeks, gameweek);
+  const slotOf = new Map(team?.squad.starters.map(({ slot, pick }) => [pickKey(pick), slot]));
   const figures = await figuresOf(ctx, { season: season._id, gameweek });
   const points = new Map(figures?.picks.map((one) => [one.key, one.points]));
   // The figures hold every pick a manager has or who scored, so one they leave out played nothing.
-  const pointsOf = (pick: Pick) => points.get(pickKey(pick)) ?? 0;
+  const transfers = rows.map((row) => ({ out: pickOfPrice(row.out), in: pickOfPrice(row.in) }));
+  const gains = figures === null ? null : swapGains(transfers, team === null ? [] : await lineupOf(ctx, season._id, week, team, buff, transfers, points), points);
   const swapPick = async (pick: Pick, won: number): Promise<ProfileSwapPick> => ({ pick, name: await pickName(ctx, { competition: competition.name, year: season.year }, pick), won });
-  const swaps = await Promise.all(rows.map(async (row): Promise<ProfileSwap> => {
-    const [out, into] = [pickOfPrice(row.out), pickOfPrice(row.in)];
+  const swaps = await Promise.all(rows.map(async (row, i): Promise<ProfileSwap> => {
+    const { out, in: into } = transfers[i]!;
     return {
       slot: slotOf.get(pickKey(into)) ?? into.role,
       out: await swapPick(out, row.outPrice),
       in: await swapPick(into, row.inPrice),
-      gained: figures === null ? null : pointsOf(into) - pointsOf(out),
+      gained: gains && gains[i]!,
     };
   }));
   return { gameweek, at: isSim() ? null : rows.at(-1)!._creationTime, buff, hits, unlimited, swaps };
+}
+
+/** Who scored in a team's gameweek, as its points were stored: until it is final each starter stands. Who played is read,
+ *  one row, only where an auto-sub could change a gain: someone bought sits on a final week's bench with points. */
+async function lineupOf(ctx: QueryCtx, season: Id<"seasons">, { number: gameweek, state, runsUnder: { settings } }: SettledGameweek, { squad, armband }: StoredWeek, buff: string | null, transfers: readonly Transfer[], points: ReadonlyMap<string, number>): Promise<ScoringPick[]> {
+  const bench = new Set(squad.bench.map(pickKey));
+  const waiting = state === "final" && transfers.some((one) => bench.has(pickKey(one.in)) && points.get(pickKey(one.in)));
+  const played = waiting ? await playedIn(ctx, { season, gameweek }) : pickKeysOf(squad);
+  return buffLineup(settings.buffs.find((one) => one.name === buff) ?? null, squad, armband, played, settings.carryMultiplier).lineup;
 }
 
 async function leaguesOf(ctx: QueryCtx, { competition }: Found, entry: Doc<"entries">): Promise<ProfileLeague[]> {

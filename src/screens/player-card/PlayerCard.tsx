@@ -14,7 +14,8 @@ function tabBody(tab: CardTab, card: PlayerCardData): ReactNode {
     case "This week":
       return card.thisWeek && <ThisWeek week={card.thisWeek} />;
     case "Fixtures":
-      return card.fixtures && <CardFixtures fixtures={card.fixtures} next={card.next} />;
+      // Every series to come, the strip's next three too (1440-fixtures.png), so none is left out.
+      return card.fixtures && <CardFixtures fixtures={card.fixtures} />;
     case "History":
       return card.history && <CardHistory kda history={card.history} />;
     case "Champions":

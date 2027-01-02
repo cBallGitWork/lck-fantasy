@@ -95,7 +95,7 @@ export function LckHub({
               {state.tab !== "Teams" && (
                 <div className="lck-hub__stages">
                   <ViewToggle
-                    options={stageNames}
+                    options={stageNames.map((name) => ({ value: name, label: /\d-\d/.test(name) ? <span className="lck-hub__whole">{name}</span> : name }))}
                     chosen={stageNames[state.stage] ?? ""}
                     onChoose={(name) => act({ type: "stage", stage: stageNames.indexOf(name) })}
                     label={WORDS.stage}

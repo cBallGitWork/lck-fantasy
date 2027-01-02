@@ -31,7 +31,7 @@ const ON_SALE: OnSale = [
 ];
 const read = (place: SeriesPlace, games: PlayedGames = GAMES, live: LiveGame[] = [], schedule: WeekSeries[] = [], more: Partial<SeriesReads> = {}) => {
   const week = shownWeek(games, live, schedule, 2);
-  return viewOf(seriesAt(week, place.teams, place.startsAt)!, { place, week, mine: MY_WEEK, figures: null, onSale: ON_SALE, zone: "Europe/London", hasCard: () => true, ...more });
+  return viewOf(seriesAt(week, place.teams, place.startsAt)!, { place, week, mine: MY_WEEK, held: new Set(), figures: null, onSale: ON_SALE, zone: "Europe/London", hasCard: () => true, ...more });
 };
 const played = (view: ReturnType<typeof read>) => view.series as PlayedSeries;
 
@@ -142,7 +142,20 @@ test("to come: both rosters off the week's list, yours marked", () => {
   });
 });
 
-const server = vi.hoisted(() => ({ place: undefined as unknown, figures: null as unknown, stats: undefined as unknown, asked: [] as string[] }));
+test("to come, before its week's deadline: yours are the nine you hold now; one over has nobody's (fireteam, F62)", () => {
+  const now = { mine: null, held: new Set(["player:Siwoo", "coach:GEN", "player:Zeus"]) };
+  expect(read(GEN_DK, GAMES, [], [LISTED], now)).toMatchObject({
+    state: "next",
+    series: { home: { players: [{ name: "Canyon" }, { name: "Chobby" }], coach: { mine: true } }, away: { players: [{ name: "Siwoo", mine: true }] } },
+  });
+  const marked = ({ series: { home, away } }: ReturnType<typeof read>) => [...home.players, home.coach, ...away.players, away.coach].filter(({ mine }) => mine).map(({ name }) => name);
+  expect(marked(read(GEN_DK, GAMES, [], [LISTED], now))).toEqual(["Ryu", "Siwoo"]);
+  expect(marked(read(PLACE, GAMES, [], [], now))).toEqual([]);
+  // A week with a team of its own goes by that one, never by who is held now.
+  expect(marked(read(GEN_DK, GAMES, [], [LISTED], { held: now.held }))).toEqual(["Canyon", "Siwoo"]);
+});
+
+const server = vi.hoisted(() => ({ mine: undefined as unknown, open: undefined as unknown, place: undefined as unknown, figures: null as unknown, stats: undefined as unknown, asked: [] as string[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
@@ -155,7 +168,8 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":weekFigures")) return server.figures;
     if (name.endsWith(":liveGames")) return [];
     if (name.endsWith(":weekSchedule")) return [LISTED];
-    if (name.endsWith(":myWeekPoints")) return MINE;
+    if (name.endsWith(":myWeekPoints")) return server.mine;
+    if (name.endsWith(":myWeek")) return server.open;
     if (name.endsWith(":seasonStats")) return server.stats;
     return undefined;
   },
@@ -164,7 +178,7 @@ vi.mock("convex/react", async (actual) => ({
 describe("the page", () => {
   beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
   afterAll(() => vi.unstubAllEnvs());
-  beforeEach(() => Object.assign(server, { place: PLACE, figures: null, stats: STATS, asked: [] }));
+  beforeEach(() => Object.assign(server, { mine: MINE, open: undefined, place: PLACE, figures: null, stats: STATS, asked: [] }));
   const page = async (signedIn = true) => plain(await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn, signedOut: !signedIn }));
 
   test("your line beside the series, with no Average or effective ownership before the week's figures are in", async () => {
@@ -178,6 +192,16 @@ describe("the page", () => {
     expectInOrder(await page(), ["Game 1", "You 20", "Average 9"]);
     server.place = GEN_DK;
     expectInOrder(await page(), ["Canyon", "Effective ownership 40%", "+0.6", "Chobby", "Effective ownership 0%"]);
+  });
+
+  test("before the first deadline your own are marked from the team you hold, and the page waits for it (fireteam, F62)", async () => {
+    Object.assign(server, { place: GEN_DK, mine: { ...MINE, week: null }, open: { sells: [{ id: "Canyon", teamId: "GEN", role: "jungle", won: 1 }] } });
+    const marks = async () => (await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn: true })).split('class="series__mine ').length - 1;
+    expect(await marks()).toBe(1);
+    server.open = null;
+    expect(await marks()).toBe(0);
+    server.open = undefined;
+    expect(await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn: true })).toContain("state-loading__bar");
   });
 
   test("a visitor sees the series with no You, and the server isn't asked for a team", async () => {

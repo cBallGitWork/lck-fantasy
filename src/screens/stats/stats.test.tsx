@@ -337,6 +337,21 @@ describe("players, per game (1440-pergame.png)", () => {
   });
 });
 
+describe("before a player's first game (spec/09; fireteam, F14)", () => {
+  const ahead = SEASON_PLAYERS.slice(0, 1).map((row) => ({ ...row, ownedPct: null, points: 0, games: 0, lines: {} }));
+
+  test("his points are a dash, not 0, in totals too; points from a series still on are shown", () => {
+    const out = html(page({}, ahead));
+    expect(cells(out, ahead[0]!.name)[5]).toBe(NONE);
+    expect(cells(html(page({}, [{ ...ahead[0]!, points: 3 }])), ahead[0]!.name)[5]).toBe("3");
+    expect(cells(html(page({}, [{ ...ahead[0]!, games: 2 }])), ahead[0]!.name)[5]).toBe("0");
+  });
+
+  test("a phone's row still says what the dash is: — owned", () => {
+    expect(html(page({}, ahead))).toMatch(/stats__worded">—<\/span><span class="stats__phone"> owned</);
+  });
+});
+
 describe("filters that match no one (spec/12, Stats)", () => {
   test("show No players in place of the table", () => {
     const out = html(page({ search: "nobody" }));

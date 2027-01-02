@@ -1,7 +1,7 @@
 import { Backdrop, bestOfWords, Crest, cx, DOT, NONE, pointsOf, score as scoreText, TAG_WORD, WeekStatus } from "../../parts";
 import { managerWeekGo, SCREEN_NAME } from "../../paths";
 import type { LiveBug, PlayedGame, WeekTotal } from "./types";
-import { gameOf, WORDS } from "./words";
+import { gameOf, WORDS, yourWeekNamed } from "./words";
 
 /** The live mark (plate.md, Rules 19): a dark chip, a dot and `Live`; `small` on the live game in a player's row. */
 export function LiveMark({ small = false }: { small?: boolean }) {
@@ -56,15 +56,15 @@ function BugNow({ bug }: { bug: LiveBug }) {
 /**
  * Your week (What binds 3): the total on the region's backdrop, `Not final` under it until it is final, Average at
  * its left and Highest at its right, a dash before anyone scores. The whole Highest cell opens that manager's team
- * for the week, the number alone where they have no page.
+ * for the week, the number alone where they have no page. `named` says which week it is, where the stage is another's.
  */
-function WeekFigures({ week }: { week: WeekTotal }) {
+function WeekFigures({ week, named }: { week: WeekTotal; named: boolean }) {
   const { highest } = week;
   return (
     <div className="live__total">
       <Backdrop className="live__backdrop" />
       <WeekStatus className="live__status" average={week.average ?? NONE} highest={highest === null ? NONE : pointsOf(highest.points)} {...(highest?.by && { go: managerWeekGo(highest.by, week.week) })}>
-        <span className="live__label caps-label">{WORDS.yourWeek}</span> <b className={cx("num", week.total >= THREE_FIGURES && "live__sum--wide")}>{pointsOf(week.total)}</b> <FinalChip final={!week.notFinal} />
+        <span className="live__label caps-label">{named ? yourWeekNamed(week.week) : WORDS.yourWeek}</span> <b className={cx("num", week.total >= THREE_FIGURES && "live__sum--wide")}>{pointsOf(week.total)}</b> <FinalChip final={!week.notFinal} />
       </WeekStatus>
     </div>
   );
@@ -72,9 +72,10 @@ function WeekFigures({ week }: { week: WeekTotal }) {
 
 /**
  * Live's head (What binds 2 and 3). Left: the page's name with the competition and week beside it, and under them the
- * series being played. Right, over the panel's column: your week, none before your first deadline.
+ * series being played. Right, over the panel's column: your week, none before your first deadline, `named` where the
+ * stage is another week's.
  */
-export function LiveHead({ stage, bug, week }: { stage: string; bug?: LiveBug; week?: WeekTotal }) {
+export function LiveHead({ stage, bug, week, named = false }: { stage: string; bug?: LiveBug; week?: WeekTotal; named?: boolean }) {
   return (
     <header className="live__head">
       <div className="live__title">
@@ -84,7 +85,7 @@ export function LiveHead({ stage, bug, week }: { stage: string; bug?: LiveBug; w
         </div>
         {bug && <BugNow bug={bug} />}
       </div>
-      {week && <WeekFigures week={week} />}
+      {week && <WeekFigures week={week} named={named} />}
     </header>
   );
 }

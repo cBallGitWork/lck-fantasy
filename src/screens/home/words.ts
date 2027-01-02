@@ -28,8 +28,7 @@ export const WORDS = {
   nextDeadlines: "Next deadlines",
   /** The phone's foot bar, Pick Team and Transfers, for a screen reader. */
   yourTeam: "Your team",
-  /** After a figure in a row: `19 pts`, `9% owned`. */
-  ptsAfter: "pts",
+  /** After a figure in a row: `9% owned`. */
   ownedAfter: "owned",
   bench: HEADS.bench,
   points: "Points",

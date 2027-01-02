@@ -1,4 +1,4 @@
-/* A bench player's row (approved/home/): role, small tile, player. */
+/* A bench player's row (approved/home/): role, small tile, player, opponents. */
 .bench-row {
   position: relative;
   display: flex;
@@ -28,4 +28,9 @@
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
   text-transform: uppercase;
+}
+.bench-row__against {
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
 }

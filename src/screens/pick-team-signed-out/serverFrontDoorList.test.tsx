@@ -51,7 +51,7 @@ describe("each one's season on the server (#678)", () => {
   test("the list shows Stats' points and Owned %, a dash where none, and sorts by Points", () => {
     keepGuestSquad(browser, COMPETITION_ID, EMPTY_SQUAD);
     server.stats = STATS;
-    expectInOrder(plain(open().markup), ["Points", "T1 Faker ₩", "21 pts", "40% owned", "— — —"]);
+    expectInOrder(plain(open().markup), ["Season", "T1 Faker ₩", "Season 21", "40% owned", "— — —"]);
   });
 
   test("the page waits for them, so the list's first sort is set from its points", () => {

@@ -31,7 +31,8 @@
 }
 .card-week__day {
   flex: none;
-  width: var(--s-7);
+  min-width: var(--s-7);
+  margin-right: var(--s-3);
   font-size: var(--size-small);
   font-weight: var(--w-heavy);
   text-transform: uppercase;

@@ -10,7 +10,7 @@ import { shownWeek } from "../../server/liveWeek";
 import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWeek";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
-import { lastSeries, liveBug, nextSeries, panelOf, playingSeries } from "./server";
+import { lastSeries, liveBug, nextSeries, panelOf, playingSeries, weekAfter } from "./server";
 import { WORDS } from "./words";
 import { STREAMS } from "../../fixtures/streams";
 
@@ -80,11 +80,11 @@ test("the next series: its day, its time, what is left, and the others of its da
   const next = { id: "m1", startsAt: FRIDAY, teams: ["GEN", "DK"] as [string, string], bestOf: 3 };
   const later = { id: "m2", startsAt: FRIDAY + 150 * MS_PER_MINUTE, teams: ["BRO", "NS"] as [string, string] };
   const toCome = [next, later, { ...later, id: "m3", over: true as const }, { ...later, id: "m4", startsAt: FRIDAY + MS_PER_DAY }];
-  expect(nextSeries(next, { toCome }, ZONE, FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
-    home: "GEN", away: "DK", day: "Fri 15 Jan", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 }, today: false,
+  expect(nextSeries(next, { toCome }, 3, ZONE, FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
+    id: "m1", week: 3, home: "GEN", away: "DK", day: "Fri 15 Jan", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 }, today: false,
     also: [expect.objectContaining({ id: "m2", day: "Fri 15 Jan", local: "10:30am", home: "BRO", away: "NS", state: "next" })],
   });
-  expect(nextSeries(next, { toCome }, ZONE, FRIDAY + MS_PER_MINUTE)).toMatchObject({ today: true, countdown: { days: 0, hours: 0, minutes: 0 } });
+  expect(nextSeries(next, { toCome }, 3, ZONE, FRIDAY + MS_PER_MINUTE)).toMatchObject({ today: true, countdown: { days: 0, hours: 0, minutes: 0 } });
 });
 
 test("the head's series: the clock of the game being played, and each game over with its winner and length; no clock with the feed down", () => {
@@ -93,6 +93,12 @@ test("the head's series: the clock of the game being played, and each game over 
   expect(live([read("x1", 5, true)])).toMatchObject({ game: 2, played: [{ game: 1 }] });
   expect(live([read("x1", 5, true)]).clock).toBeUndefined();
   expect(live([read("x2", 3, false, "down")]).clock).toBeUndefined();
+});
+
+test("the week after is the season's next gameweek, in its own split; past the season's last it keeps the split", () => {
+  expect(weekAfter({ split: 1, gameweek: 2 })).toEqual({ split: 1, gameweek: 3 });
+  expect(weekAfter({ split: 7, gameweek: 2 })).toEqual({ split: 1, gameweek: 3 });
+  expect(weekAfter({ split: 1, gameweek: 99 })).toEqual({ split: 1, gameweek: 100 });
 });
 
 test("the last series: the week's latest two, the latest first", () => {
@@ -183,9 +189,18 @@ describe("the page", () => {
     expect(html).not.toContain("1h30m");
   });
 
-  test("the week's series all played: the next gameweek's first", async () => {
+  test("the week's series all played: the next gameweek's first, its week in the stage and yours named over your points (fireteam, F108)", async () => {
     server.schedule = { 4: [LISTED] };
-    expectInOrder(await page(), ["Fri 15 Jan", "Best of 3", "GEN", "DK"]);
+    const out = await page();
+    expectInOrder(out, ["LCK Cup Week 4", "Your Week 3", "Fri 15 Jan", "Best of 3", "GEN", "DK"]);
+    expect(out).not.toContain("LCK Cup Week 3");
+  });
+
+  test("a next series in your own week leaves your points as Your week", async () => {
+    server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
+    const out = await page();
+    expectInOrder(out, ["LCK Cup Week 3", "Your week"]);
+    expect(out).not.toContain("Your Week 3");
   });
 
   test("spec/03: a week missed with no team for the split is a zero beside the series, and nobody of his", async () => {

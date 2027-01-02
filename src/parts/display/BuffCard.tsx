@@ -8,7 +8,7 @@ import { BuffIcon } from "./BuffIcon";
 import { Hint } from "./Hint";
 
 /** Where a buff stands this week (plate.md, A buff): played in an earlier week, on this week, off while another is on, or free to play. */
-export type BuffState = { kind: "available" } | { kind: "on"; /** What more to say of it: `old squad back Week 5`. */ then?: string } | { kind: "unavailable"; /** Why, after the word: `already unlimited`. */ why?: string } | { kind: "played"; week: number };
+export type BuffState = { kind: "available" } | { kind: "on"; /** What more to say of it: `old squad back Week 5`. */ then?: string; /** Put on here and not saved yet. */ unsaved?: boolean } | { kind: "unavailable"; /** Why, after the word: `transfers already unlimited`. */ why?: string } | { kind: "played"; week: number };
 
 /** A buff played from Transfers (spec/06), there and on Pick Team: its name, its icon's effect, its one line, and where it stands this week. */
 export interface TransferBuff {
@@ -23,9 +23,10 @@ export interface TransferBuff {
 /** Greyed: played already, or not this week. */
 export const buffIsOff = ({ kind }: BuffState) => kind === "played" || kind === "unavailable";
 
-/** Where a buff stands, in words: `Available`, `Played Week 3`, `Unavailable, already unlimited`, `On this week, old squad back Week 5`. */
+/** Where a buff stands, in words: `Available`, `Played Week 3`, `Not saved`, `Unavailable, transfers already unlimited`, `On this week, old squad back Week 5`. */
 export function buffStands(state: BuffState): string {
   if (state.kind === "played") return playedWeek(state.week);
+  if (state.kind === "on" && state.unsaved) return BUFF_STATE.unsaved;
   const more = state.kind === "on" ? state.then : state.kind === "unavailable" ? state.why : undefined;
   return more === undefined ? BUFF_STATE[state.kind] : stateAnd(state.kind, more);
 }
@@ -33,7 +34,7 @@ export function buffStands(state: BuffState): string {
 /**
  * A buff's row, as FPL's chip (approved/pick-team/, What binds 11 and 17; plate.md, Parts): its icon on its own colour,
  * its name (a heading) with what it does as its hover, its state under it, and a key on the quiet tint: Play when
- * available, Cancel when on this week, none otherwise. Never a count. On a phone it is a cell: icon and name, state,
+ * available, Cancel when on this week or not saved yet, none otherwise. Never a count. On a phone it is a cell: icon and name, state,
  * then the key across it. One played on Transfers links there while it is available, and has no Cancel, as Remake and
  * Limitless can't be undone (spec/06).
  */

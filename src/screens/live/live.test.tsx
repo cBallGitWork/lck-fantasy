@@ -241,6 +241,10 @@ describe("nothing live", () => {
     expect(page).toMatch(/href="\/series\/w3-sun-2"/);
   });
 
+  test("the big next series opens its page, as the rows under it do (fireteam, F28)", () => {
+    expect(page).toMatch(/<a class="live__next" href="\/series\/w3-sun-1"/);
+  });
+
   test("every chip is off", () => {
     expect(page).not.toContain("live__chip--on");
     expect(out.match(/Off/g)).toHaveLength(STREAMS.length);

@@ -8,7 +8,7 @@ import { SEASON_DATA } from "../../../shared/region";
 import type { StoredNews } from "../../../convex/world/news";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { BUFF_DOES } from "../../fixtures/week3";
-import { NO_SIGN_IN, savedOrRefused, SEASON_OVER, VIEW_KEYS } from "../../parts";
+import { ALREADY_UNLIMITED, NO_SIGN_IN, savedOrRefused, SEASON_OVER, VIEW_KEYS } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
 import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
@@ -156,7 +156,7 @@ describe("the server's week as the page's", () => {
   test("in a split's first week Remake and Limitless are still there, unavailable and saying why (Craig, 28 Dec 2026)", () => {
     const problems = [{ rule: "alreadyUnlimited" as const }];
     const first: ServerWeek = { ...WEEK, buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems, playedIn: null }, { name: "Limitless", effect: "limitless", problems, playedIn: null }] };
-    const why = { kind: "unavailable", why: "already unlimited" };
+    const why = { kind: "unavailable", why: ALREADY_UNLIMITED };
     expect(dataOf(first, ON_SALE, { schedule: [], stats: null, news: [] }, "UTC").onTransfers).toMatchObject([{ name: "Remake", state: why }, { name: "Limitless", state: why }]);
   });
 

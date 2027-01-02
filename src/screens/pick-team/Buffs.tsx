@@ -9,12 +9,12 @@ import { buffAsk, WORDS } from "./words";
  * Remake and Limitless are played on Transfers (spec/06), so each says where it stands and links there. One a week, so while one
  * is on the rest are unavailable; one played in an earlier week says which. Ruled rows under the card on a
  * desk, and cells side by side on a phone (approved/pick-team/, What binds 11 and 17). Play asks first (Craig, 30 Nov 2026): a sheet names the buff and
- * what it does, Double Captain's who gets the second C (spec/04), and nothing changes until its Play.
+ * what it does, Double Captain's who gets the second C (spec/04), and nothing changes until its Play; then it is `Not saved` until Save team.
  */
 export function Buffs({ data, state, dispatch }: ViewProps) {
   const on = state.draft.buff;
   const stateOf = (b: PickBuffInfo): BuffState => {
-    if (b.here === on) return { kind: "on" };
+    if (b.here === on) return { kind: "on", unsaved: state.saved.buff !== on };
     if (b.playedWeek !== undefined) return { kind: "played", week: b.playedWeek };
     return on ? { kind: "unavailable" } : { kind: "available" };
   };
@@ -50,7 +50,7 @@ export function Buffs({ data, state, dispatch }: ViewProps) {
   );
 }
 
-/** The sheet Play opens: `Play Double Captain?`, the buff's one line, `2nd Captain` and who gets it, then Cancel or Play. */
+/** The sheet Play opens: `Play Double Captain?`, the buff's one line, `2nd Captain` and who gets it, that it waits for Save team, then Cancel or Play. */
 function BuffSheet({ buff, second, onPlay, onKeep }: { buff: PickBuffInfo; second?: PickPlayer; onPlay: () => void; onKeep: () => void }) {
   return (
     <Modal kind="sheet" title={buffAsk(buff.name)} onClose={onKeep}>
@@ -63,6 +63,7 @@ function BuffSheet({ buff, second, onPlay, onKeep }: { buff: PickBuffInfo; secon
           <p>{WORDS.moveSecond}</p>
         </>
       )}
+      <p>{WORDS.onceSaved}</p>
       <SheetKeys onBack={onKeep} back={BUFF_KEYS.cancel}>
         <MainAction onClick={onPlay}>{BUFF_KEYS.play}</MainAction>
       </SheetKeys>

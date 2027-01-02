@@ -26,6 +26,8 @@ export const WORDS = {
   /** On Double Captain's sheet, before who gets the second C, then how to move it (spec/04). */
   second: SECOND_CAPTAIN,
   moveSecond: "Move it from another starter's card.",
+  /** Last on a buff's sheet: its Play alone saves nothing (spec/12). */
+  onceSaved: "Counts once you save your team.",
   bench: HEADS.bench,
   owned: HEADS.owned,
   season: HEADS.season,

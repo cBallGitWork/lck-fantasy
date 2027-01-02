@@ -36,8 +36,9 @@ function played(regions: readonly ManagerRegion[], site: readonly SiteRegion[]) 
 }
 
 /**
- * The halves, the region shown with `here`'s Overall and each other with its own, read from its Overall's table on its
- * region's cut-offs, and its address. None for a manager in one region: the top is as it was (spec/16).
+ * The halves, the region shown first, so the league you came from leads (Craig, 2 Jan 2027),
+ * with `here`'s Overall, and each other with its own, read from its Overall's table on its region's cut-offs, and its
+ * address. None for a manager in one region: the top is as it was (spec/16).
  */
 export function halvesOf(
   regions: readonly ManagerRegion[],
@@ -47,13 +48,14 @@ export function halvesOf(
 ): RegionHalf[] | undefined {
   const teams = played(regions, site);
   if (teams.length < 2) return undefined;
-  return teams.map(({ region, team }): RegionHalf => {
+  const halves = teams.map(({ region, team }): RegionHalf => {
     const half = { key: region.key, name: region.name, team: team.team, favouriteTeam: team.favouriteTeam };
     if (region.key === shown) return { ...half, overall: here };
     const table = team.overall === null ? null : tableOf(team.overall);
     const row = rowOf(table, team.entry);
     return { ...half, overall: { tier: tierOf(row, table?.size ?? 0, region.tierCutoffs), rank: row?.rank ?? null, move: row?.move ?? null }, href: profileIn(region, team.entry) };
   });
+  return [...halves.filter(({ href }) => href === undefined), ...halves.filter(({ href }) => href !== undefined)];
 }
 
 /** Each other region's Overall, as the tables read them, with the manager's row there. */

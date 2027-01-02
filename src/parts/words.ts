@@ -275,9 +275,9 @@ export const BUFF_KEYS = { play: WORDS.play, cancel: WORDS.cancel } as const;
 export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 
 /** A buff's state under its name (plate.md, A buff); one played earlier says its week. Never a count. */
-export const BUFF_STATE = { available: "Available", on: "On this week", unavailable: "Unavailable" } as const;
+export const BUFF_STATE = { available: "Available", on: "On this week", unsaved: "Not saved", unavailable: "Unavailable" } as const;
 
-/** `Unavailable, already unlimited`, `On this week, old squad back Week 5`: a buff's state with why or what follows (approved/transfers/, What binds 16 and 17). */
+/** `Unavailable, transfers already unlimited`, `On this week, old squad back Week 5`: a buff's state with why or what follows (approved/transfers/, What binds 16 and 17). */
 export const stateAnd = (state: keyof typeof BUFF_STATE, more: string) => `${BUFF_STATE[state]}, ${more}`;
 
 /** `Double Captain on`: why a buff is greyed while another is on this week (approved/transfers/, What binds 20). */
@@ -294,7 +294,7 @@ export const about = (what: string) => `About ${what}`;
 export const squadBack = (week: string) => `old squad back ${week}`;
 
 /** Why a buff is greyed when the week's transfers are free anyway (approved/transfers/, What binds 16). */
-export const ALREADY_UNLIMITED = "already unlimited";
+export const ALREADY_UNLIMITED = "transfers already unlimited";
 
 /** The sheet that asks before a buff plays: its title, `Play Double Captain?`. */
 export const askBuff = (buff: string) => `${playBuff(buff)}?`;

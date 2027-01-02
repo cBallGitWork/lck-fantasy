@@ -28,6 +28,11 @@
   letter-spacing: 0;
   white-space: nowrap;
 }
+/* The longest name stands under his team's code where the two have no room beside his points. */
+.points__card-head .points__card-name {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
 .points__card-handle {
   font-family: var(--font-display);
   font-weight: var(--w-heavy);

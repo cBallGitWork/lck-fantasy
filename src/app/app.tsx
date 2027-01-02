@@ -140,13 +140,16 @@ const MADE_UP_SIGN_IN = { ...NO_SIGN_IN, managerId: SAMPLE_MANAGER.id };
 /** No server: each region's made-up deadline by the preview's clock, the LEC's in its last day, as the picture has them. */
 const MADE_UP_DEADLINES = { of: { lck: [Date.parse(WEEK4_DEADLINE.at)], lec: [Date.parse(LEC_DEADLINE)] }, now: previewNow };
 
+/** Takes a sign-in's code out of the address, keeping the router's own state: Convex Auth's way wipes the step number Close and `‹ Back` count by. */
+const replaceURL = (url: string) => router.history.replace(url, router.history.location.state, { ignoreBlocker: true });
+
 /** The app, inside Convex and its sign-in when it has a client. */
 export function appTree(client: ConvexReactClient | null) {
   const app = <RouterProvider router={router} />;
   return (
     <StrictMode>
       {client ? (
-        <ConvexAuthProvider client={client} storage={signInStorage()}>
+        <ConvexAuthProvider client={client} storage={signInStorage()} replaceURL={replaceURL}>
           <ConvexSignIn>
             <SiteClock>{app}</SiteClock>
           </ConvexSignIn>

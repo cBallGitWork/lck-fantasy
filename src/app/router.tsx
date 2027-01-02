@@ -217,6 +217,12 @@ function startAtOneAddress({ history }: { history?: RouterHistory }, base: strin
   if (path !== pathname) history.replace(`${path}${search}${hash}`);
 }
 
+/** Counts a visit's steps from this page again where a sign-in once wiped them (`replaceURL`, app.tsx): the browser keeps the wiped number through a reload. */
+export function mendStep(history: Pick<History, "state" | "replaceState"> | undefined) {
+  const state = history?.state as { __TSR_index?: number } | null | undefined;
+  if (history && state && !Number.isInteger(state.__TSR_index)) history.replaceState({ ...state, __TSR_index: 0 }, "");
+}
+
 /** The address with this path, its query and hash kept. */
 function moved(url: URL, path: string): URL {
   url.pathname = path;
@@ -249,6 +255,7 @@ export function makeRouter(history?: RouterHistory, base = REGION_BASE) {
   return made;
 }
 
+mendStep(typeof window === "undefined" ? undefined : window.history);
 export const router = makeRouter();
 
 declare module "@tanstack/react-router" {

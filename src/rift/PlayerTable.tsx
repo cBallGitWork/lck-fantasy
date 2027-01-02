@@ -27,9 +27,10 @@ const COLUMNS: { sort: ListSort; head: string }[] = [
   { sort: "owned", head: SORT_WORDS.owned },
 ];
 
-/** A figure in its column, with the word it has where no head says what it is. */
-const Figure = ({ value, unit, className }: { value: string; unit?: string; className?: string }) => (
+/** A figure in its column, with the word it has before or after it where no head says what it is. */
+const Figure = ({ value, name, unit, className }: { value: string; name?: string; unit?: string; className?: string }) => (
   <span className={className}>
+    {name && value !== NONE && <span className="player-table__unit">{name} </span>}
     <b>{value}</b>
     {unit && value !== NONE && <span className="player-table__unit"> {unit}</span>}
   </span>
@@ -38,7 +39,7 @@ const Figure = ({ value, unit, className }: { value: string; unit?: string; clas
 /** His figures past his price: points, owned and the week's opponents. `alone`: no heads stand over them, so each carries its word. */
 export const PlayerFigures = ({ facts, series, ahead, alone = false }: { facts: ListFacts; series: ListSeries; ahead?: WeeksAhead; alone?: boolean }) => (
   <span className={cx("player-table__figures num", alone && "player-table__figures--alone")}>
-    <Figure value={pointsOrNone(facts.points)} unit={LIST_WORDS.pts} />{" "}
+    <Figure value={pointsOrNone(facts.points)} name={SORT_WORDS.points} />{" "}
     <Figure value={orNone(facts.ownedPct, pct)} unit={LIST_WORDS.ownedBy} />{" "}
     {ahead === undefined ? (
       <Opponents series={series[facts.team] ?? []} className="player-table__against" />

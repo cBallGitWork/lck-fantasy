@@ -6,6 +6,7 @@ import type { BuffEffect } from "../squads/buffs";
 import { sum } from "../../shared/sum";
 import { isCarrying, lineupPoints, type Multipliers } from "../squads/carry";
 import { pickKey, type Pick, type ScoringPick } from "../squads/squad";
+import { swapGains } from "../squads/swapGains";
 
 export interface FeedSettings {
   /** A Captain scoring this many or more in a series, after the multiplier, is a big Captain: 20 (spec/14). */
@@ -37,7 +38,7 @@ export interface ManagerWeek {
 export interface Swap {
   out: Pick;
   in: Pick;
-  /** The player in's points less the player out's, over the series finished so far. */
+  /** What it has gained over the series finished so far (`swapGains`). */
   soFar: number;
 }
 
@@ -62,12 +63,10 @@ export function feed(gameweek: FeedGameweek, weeks: readonly ManagerWeek[], sett
  *  (Craig, 9 Dec 2026). */
 function movesItem(week: ManagerWeek, { deadline, series }: FeedGameweek): FeedItem[] {
   if (week.transfers.length === 0 && week.buff === null) return [];
-  const pointsSoFar = (pick: Pick) => sum(series.map((one) => one.points.get(pickKey(pick)) ?? 0));
-  const swaps = week.transfers.map((transfer) => ({
-    out: transfer.out,
-    in: transfer.in,
-    soFar: pointsSoFar(transfer.in) - pointsSoFar(transfer.out),
-  }));
+  const soFar = new Map<string, number>();
+  for (const [key, points] of series.flatMap((one) => [...one.points])) soFar.set(key, (soFar.get(key) ?? 0) + points);
+  const gains = swapGains(week.transfers, week.lineup, soFar);
+  const swaps = week.transfers.map((transfer, i) => ({ out: transfer.out, in: transfer.in, soFar: gains[i]! }));
   return [{ kind: "moves", managerId: week.managerId, at: deadline, buff: week.buff, swaps }];
 }
 

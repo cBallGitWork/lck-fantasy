@@ -1,6 +1,6 @@
 // The Live page's words, named once (approved/live/, as the pictures have them).
 
-import { HEADS, pointsOf, TAG_WORD, VERSUS } from "../../parts";
+import { HEADS, pointsOf, TAG_WORD, VERSUS, weekName } from "../../parts";
 
 export const WORDS = {
   /** Before the team's first deadline, as Points. */
@@ -23,6 +23,9 @@ export const WORDS = {
   kda: "Kills, deaths, assists",
   downTitle: "Live points down",
 } as const;
+
+/** `Your Week 2`: your week's name over its points, where the page's stage names another week. */
+export const yourWeekNamed = (week: number) => `Your ${weekName(week)}`;
 
 /** `Game 2`: the game being played. */
 export const gameOf = (game: number) => `Game ${game}`;

@@ -192,6 +192,11 @@
     gap: var(--s-1);
     height: auto;
     border: 0;
+    font-size: max(var(--size-small), min(var(--size-label), 3.5vw));
+  }
+  /* Codes alone, as Pick Team's and Points' rows: with crests two dates take two lines. */
+  .starter-slot__series :is(.crest, .crest-disc) {
+    display: none;
   }
   .starter-slot__series > li + li::before {
     content: "·";

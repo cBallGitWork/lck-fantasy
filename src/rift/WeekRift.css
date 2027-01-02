@@ -114,6 +114,10 @@
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
+.week-rift__points--out {
+  justify-content: center;
+  font-size: calc(var(--share-week-tile-against) * 100cqw);
+}
 .week-rift__sum {
   display: flex;
   align-items: baseline;
@@ -224,6 +228,9 @@
   .week-rift__points--foot {
     justify-content: center;
     height: var(--m-week-tile-points-phone);
+  }
+  .week-rift__points--out {
+    font-size: var(--size-small);
   }
   .week-rift__points--live .week-rift__sum {
     justify-content: space-between;

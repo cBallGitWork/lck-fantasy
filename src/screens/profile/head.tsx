@@ -51,7 +51,7 @@ function RegionHalves({ halves }: { halves: readonly RegionHalf[] }) {
               <Crest team={half.favouriteTeam} />
               {half.team}
             </span>
-            <OverallLine standing={half.overall} compact />
+            <OverallLine standing={half.overall} compact className="profile__region-overall" />
           </>
         );
         return half.href ? (

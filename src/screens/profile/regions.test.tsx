@@ -29,12 +29,18 @@ const LEC_TABLE: TablePage = { league: { kind: "overall" }, week: 3, rows: [row(
 const tableOf = (league: string) => (league === "LEC-overall" ? LEC_TABLE : undefined);
 
 describe("the halves", () => {
-  test("a half for each region played, in the site's order: the one shown with its own Overall, the other read from its own table, with its address", () => {
+  test("a half for each region played: the one shown first with its own Overall, the other read from its own table, with its address", () => {
     const halves = halvesOf([LEC_TEAM, LCK_TEAM], PROFILE.manager.overall, tableOf, IN_LCK)!;
     expect(halves[0]).toEqual({ key: "lck", name: "LCK", team: "Chovy Was Right There", favouriteTeam: "GEN", overall: PROFILE.manager.overall });
     expect(halves[1]).toMatchObject({ key: "lec", name: "LEC", team: "Caps Lock On", favouriteTeam: "G2", overall: { rank: 2, move: -3 }, href: "/lec/manager/e1" });
     // 2nd of 100 is the top 2%: the LEC's own cut-offs give its tier, never Unranked.
     expect(halves[1]!.overall.tier.tier).not.toBe("unranked");
+  });
+
+  test("the region shown leads, whichever the site lists first (F75)", () => {
+    const names = (shown: string) => halvesOf([LCK_TEAM, LEC_TEAM], PROFILE.manager.overall, tableOf, { site: SITE, shown })!.map(({ name }) => name);
+    expect(names("lec")).toEqual(["LEC", "LCK"]);
+    expect(names("lck")).toEqual(["LCK", "LEC"]);
   });
 
   test("one region played, or a region this site doesn't open, has no halves: the top is as it was", () => {

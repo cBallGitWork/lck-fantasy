@@ -2,8 +2,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
-import { bigCaptainOf, captainNote, gainSoFar, keyedRows, movesSummary, receiverLine, weekRows, type DeadlineItem, type SeriesItem } from "./feed";
+import { bigCaptainOf, captainNote, gainSoFar, keyedRows, movesSummary, receiverLine, weekRows, type DeadlineItem, type SeriesItem, type SeriesPlayer } from "./feed";
 import { MANAGERS } from "../../fixtures/managers";
+import { cardOf } from "../../fixtures/players";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 import { FollowingPage, FollowingScreen } from ".";
@@ -15,6 +16,8 @@ import { pickerOn } from "./useCheerPicker";
 const week3Buff = FOLLOWING.feed[0]!.items.find((item): item is DeadlineItem => item.kind === "deadline" && item.buff !== undefined)!.buff!;
 
 const view = (data = FOLLOWING) => <FollowingView data={data} account={SIGNED_IN} onCheer={noop} onAccept={noop} onDecline={noop} onCancel={noop} onList={noop} />;
+
+const player = (name: string, team: SeriesPlayer["team"], points: number, captain?: SeriesPlayer["captain"]): SeriesPlayer => ({ name, team, points, go: cardOf(name), ...(captain && { captain }) });
 
 /** The page's text from `from` on. */
 const after = (out: string, from: string) => out.slice(out.indexOf(from));
@@ -133,7 +136,7 @@ describe("the page (approved/following/1440.png)", () => {
   });
 
   test("a series reads crest, code, score, crest, code, under the manager it is about", () => {
-    expect(markup).toMatch(/<div class="following__series"><span class="following__sides"><img class="crest"[^>]*alt="GEN crest"[^>]*\/><span>GEN<\/span> <span class="following__score num">2–1<\/span> /);
+    expect(markup).toMatch(/<div class="following__series"><a [^>]*class="following__sides[^>]*><img class="crest"[^>]*alt="GEN crest"[^>]*\/><span>GEN<\/span> <span class="following__score num">2–1<\/span> /);
   });
 
   test("the crest of the team a manager supports stands by their name, held to its end; none where there is none", () => {
@@ -211,8 +214,18 @@ describe("the page (approved/following/1440.png)", () => {
   });
 
   test("a series row stands each player on his team's shirt, named by code and name (plate.md, Rules 4), and so does a swap", () => {
-    expect(markup).toMatch(/<li class="following__player"><span class="shirt-tile shirt-tile--row following__tile"(?:(?!<\/li>).)*<span class="player-name__team">GEN<\/span> <span class="player-name__name following__nick">Kiin<\/span>/);
-    expect(markup).toMatch(/<li class="following__swap"><span class="shirt-tile (?:(?!<\/li>).)*<span class="player-name__team">T1<\/span> <span class="player-name__name following__swap-nick">Doran<\/span><\/span> <span class="following__for" role="img" aria-label="for">→<\/span> <span class="shirt-tile /);
+    expect(markup).toMatch(/<li class="following__player"><span class="shirt-tile shirt-tile--row following__tile"(?:(?!<\/li>).)*<span class="player-name__team">GEN<\/span> <span class="player-name__name following__nick"><a [^>]*>Kiin<\/a><\/span>/);
+    expect(markup).toMatch(/<li class="following__swap"><span class="following__swap-side"><span class="shirt-tile (?:(?!<\/li>).)*<span class="player-name__team">T1<\/span> <span class="player-name__name following__swap-nick"><a [^>]*>Doran<\/a><\/span><\/span><\/span> <span class="following__for" role="img" aria-label="for">→<\/span> <span class="following__swap-side"><span class="shirt-tile /);
+  });
+
+  test("everyone named in the feed opens his card and a series' score its page, as on Home (Craig, 2 Jan 2027)", () => {
+    const items = FOLLOWING.feed.flatMap((week) => week.items);
+    const series = items.filter((item): item is SeriesItem => item.kind === "series");
+    for (const { players, seriesId } of series) {
+      expect(markup).toMatch(new RegExp(`<a class="following__sides[^>]*href="/series/${seriesId}"`));
+      for (const { name } of players) expect(markup).toMatch(new RegExp(`href="/player/${name.toLowerCase()}"[^>]*>${name}</a>`));
+    }
+    for (const name of ["Doran", "Kiin"]) expect(markup).toMatch(new RegExp(`following__swap-nick"><a [^>]*href="/player/${name.toLowerCase()}"`));
   });
 
   test("never says Truck, shows no hangul, no sponsor and no lit panel (spec/13, spec/14)", () => {
@@ -258,13 +271,13 @@ describe("a big Captain's row", () => {
   test("is his alone, and the rest of the line-up's follow it", () => {
     expect(bigCaptainOf(big)?.name).toBe("Ruler");
     expect(bigCaptainOf({ ...big, bigCaptain: false })).toBeUndefined();
-    const two = { ...FOLLOWING, feed: [{ ...FOLLOWING.feed[1]!, items: [{ ...big, players: [{ name: "Chovy", team: "GEN" as const, points: 4 }, ...big.players] }] }] };
+    const two = { ...FOLLOWING, feed: [{ ...FOLLOWING.feed[1]!, items: [{ ...big, players: [player("Chovy", "GEN", 4), ...big.players] }] }] };
     const markup = html(view(two));
     expect(markup.match(/class="following__player"/g)).toHaveLength(1);
     expectInOrder(text(view(two)), ["Big Captain", "GEN Ruler", "GEN Chovy 4"]);
   });
   test("with two Captains is the one with more", () => {
-    const players = [{ name: "Chovy", team: "GEN" as const, points: 22, captain: {} }, { name: "Ruler", team: "GEN" as const, points: 26, captain: {} }, { name: "Kiin", team: "GEN" as const, points: 30 }];
+    const players = [player("Chovy", "GEN", 22, {}), player("Ruler", "GEN", 26, {}), player("Kiin", "GEN", 30)];
     expect(bigCaptainOf({ ...big, players })?.name).toBe("Ruler");
   });
 });
@@ -333,7 +346,7 @@ test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
   expect(movesSummary(moves({ buff: week3Buff, transfers: 5, hit: 18 }))).toBe("Double Captain, 5 transfers, −18 pts");
-  expect(captainNote({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("12 × 1.5");
-  expect(captainNote({ name: "ucal", team: "KRX", points: 2, captain: {} }, 1.5)).toBeUndefined();
-  expect(captainNote({ name: "Keria", team: "T1", points: 5 }, 1.5)).toBeUndefined();
+  expect(captainNote(player("Faker", "T1", 18, { before: 12 }), 1.5)).toBe("12 × 1.5");
+  expect(captainNote(player("ucal", "KRX", 2, {}), 1.5)).toBeUndefined();
+  expect(captainNote(player("Keria", "T1", 5), 1.5)).toBeUndefined();
 });

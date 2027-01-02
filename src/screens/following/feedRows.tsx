@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, CheerMark, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, ShirtTile, signed, Strip, Time, usePhone, weekOfSeason } from "../../parts";
+import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, CheerMark, Crest, cx, Deadline, FinalTag, GoLink, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, ShirtTile, signed, Strip, Time, usePhone, weekOfSeason } from "../../parts";
+import { seriesGo, type Go } from "../../paths";
 import { bigCaptainOf, captainNote, gainSoFar, keyedRows, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem, type SeriesPlayer, type Swap } from "./feed";
 import { Who } from "./Who";
 import { more, named, sent, showLabel, transferCount, WORDS } from "./words";
@@ -35,7 +36,7 @@ export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingD
 
 /**
  * A series row (What binds 3, 4 and 14): the manager leads it, the series small under them as crest, code, score, crest,
- * code, and when it ended; their points in it, big, then the key; then their players in role order, each on his shirt,
+ * code, its link to its page, and when it ended; their points in it, big, then the key; then their players in role order, each on his shirt,
  * a big Captain first on a row of his own.
  */
 function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplier: number; cheerKey: React.ReactNode }) {
@@ -46,11 +47,11 @@ function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplie
       <div className="following__lead">
         <Who manager={item.manager} fan />
         <div className="following__series">
-          <span className="following__sides">
+          <GoLink go={seriesGo(item.seriesId)} className="following__sides hover-line hit-target">
             <Crest team={item.home} size="followingCrestSmall" />
             <span>{item.home}</span> <span className="following__score num">{score(item.score)}</span> <Crest team={item.away} size="followingCrestSmall" />
             <span>{item.away}</span>
-          </span>
+          </GoLink>
           {item.ended && (
             <span className="following__when">
               {" "}
@@ -77,14 +78,14 @@ function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplie
   );
 }
 
-/** A player on his team's shirt: his team and name, then his points, the Captain's with his C and his sum. */
+/** A player on his team's shirt: his team and name, then his points, the Captain's with his C and his sum; all of it opens his card. */
 function Player({ player: p, multiplier }: { player: SeriesPlayer; multiplier: number }) {
   const sum = captainNote(p, multiplier);
   return (
     <li className="following__player">
       <ShirtTile team={p.team} size="row" className="following__tile" />
       <span className="following__player-words">
-        <PlayerName team={p.team} id={p.id} name={p.name} className="following__player-name" classes={{ bar: "following__bar", name: "following__nick" }} />{" "}
+        <PlayerName team={p.team} id={p.id} name={p.name} go={p.go} className="following__player-name" classes={{ bar: "following__bar", name: "following__nick" }} />{" "}
         <span className="following__player-pts">
           {p.captain && (
             <>
@@ -99,7 +100,7 @@ function Player({ player: p, multiplier }: { player: SeriesPlayer; multiplier: n
   );
 }
 
-/** A big Captain (spec/14), on the lifted ground: his shirt, his C and his points bigger than the rest's. */
+/** A big Captain (spec/14), on the lifted ground: his shirt, his C and his points bigger than the rest's; it opens his card. */
 function BigCaptain({ player: p, multiplier }: { player: SeriesPlayer; multiplier: number }) {
   const sum = captainNote(p, multiplier);
   return (
@@ -109,7 +110,7 @@ function BigCaptain({ player: p, multiplier }: { player: SeriesPlayer; multiplie
         <b className="following__big-name display-face">
           <CaptainMark size="state" unread /> {WORDS.bigCaptain}
         </b>{" "}
-        <PlayerName team={p.team} id={p.id} name={p.name} className="following__big-player" classes={{ bar: "following__bar", name: "following__big-nick" }} />
+        <PlayerName team={p.team} id={p.id} name={p.name} go={p.go} className="following__big-player" classes={{ bar: "following__bar", name: "following__big-nick" }} />
       </div>{" "}
       <div className="following__big-pts">
         <b className="num">{pointsOf(p.points)}</b>
@@ -124,13 +125,13 @@ function Gain({ soFar }: { soFar: number }) {
   return <span className={cx("following__chip num", soFar > 0 && "following__chip--up", soFar < 0 && "following__chip--down")}>{signed(soFar)}</span>;
 }
 
-/** One player of a swap: his shirt, his team and his name. */
-function Side({ team, id, name }: { team: string; id?: string; name: string }) {
+/** One player of a swap: his shirt, his team and his name, which open his card. */
+function Side({ team, id, name, go }: { team: string; id?: string; name: string; go: Go }) {
   return (
-    <>
+    <span className="following__swap-side">
       <ShirtTile team={team} size="row" className="following__tile following__tile--swap" />
-      <PlayerName team={team} id={id} name={name} className="following__swap-name" classes={{ bar: "following__bar", name: "following__swap-nick" }} />
-    </>
+      <PlayerName team={team} id={id} name={name} go={go} className="following__swap-name" classes={{ bar: "following__bar", name: "following__swap-nick" }} />
+    </span>
   );
 }
 
@@ -138,11 +139,11 @@ function Side({ team, id, name }: { team: string; id?: string; name: string }) {
 function SwapRow({ swap: s }: { swap: Swap }) {
   return (
     <li className="following__swap">
-      <Side team={s.teams.out} id={s.ids?.out} name={s.out} />{" "}
+      <Side team={s.teams.out} id={s.ids?.out} name={s.out} go={s.go.out} />{" "}
       <span className="following__for" role="img" aria-label={WORDS.swapFor}>
         →
       </span>{" "}
-      <Side team={s.teams.in} id={s.ids?.in} name={s.in} /> <Gain soFar={s.soFar} />
+      <Side team={s.teams.in} id={s.ids?.in} name={s.in} go={s.go.in} /> <Gain soFar={s.soFar} />
     </li>
   );
 }

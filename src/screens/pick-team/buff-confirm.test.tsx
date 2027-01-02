@@ -62,7 +62,17 @@ test("Play then the sheet's Play plays it, and greys any other buff", () => {
   const two = { ...PICK_TEAM_DATA, buffs: [{ name: "Bench Boost", does: "", here: "benchBoost" as const }, ...PICK_TEAM_DATA.buffs] };
   const out = text(<PickTeamView data={two} state={played} dispatch={noop} />);
   expect(out).not.toContain("Play Double Captain?");
-  expectInOrder(out, ["Bench Boost", "Unavailable", "Double Captain", "On this week"]);
+  expectInOrder(out, ["Bench Boost", "Unavailable", "Double Captain", "Not saved", "Cancel"]);
+});
+
+test("F86: Double Captain played says Not saved until Save team, then On this week; cancelled and played again it is as saved", () => {
+  const played = press(asked, sheet, "onPlay");
+  expect(text(view(played))).toContain("Double CaptainNot savedCancel");
+  expect(text(view(played))).not.toContain("On this week");
+  const saved = reduce(played, { type: "save" });
+  expect(text(view(saved))).toContain("Double CaptainOn this weekCancel");
+  const again = [{ type: "cancelBuff" }, { type: "playBuff", buff: "doubleCaptain" }] satisfies PickAction[];
+  expect(text(view(again.reduce(reduce, saved)))).toContain("Double CaptainOn this weekCancel");
 });
 
 test("a buff already on this week asks nothing more", () => {
@@ -73,5 +83,5 @@ test("a buff already on this week asks nothing more", () => {
 test("Double Captain's sheet names who gets the second C before it is played, the one it then lands on (spec/04)", () => {
   const landed = press(asked, sheet, "onPlay").draft.secondCaptain;
   expect(landed).toBe("ruler");
-  expectInOrder(text(view(asked)), ["Play Double Captain?", "2nd Captain", "GEN Ruler", "Move it from another starter's card.", "Cancel", "Play"]);
+  expectInOrder(text(view(asked)), ["Play Double Captain?", "2nd Captain", "GEN Ruler", "Move it from another starter's card.", "Counts once you save your team.", "Cancel", "Play"]);
 });

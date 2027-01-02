@@ -28,6 +28,7 @@ import {
   type CheerKind,
   type MirrorStarter,
   type SeriesRow,
+  ptsWord,
 } from "../../parts";
 import { leagueGo, managerWeekGo, PATHS, profileGo } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
@@ -82,7 +83,7 @@ export function AllManagers({ weeks, starFlop, now }: { weeks: ManagersWeek[]; s
             <FactRow key={`${kind}-${pick.name}`} kind={kind} who={pick}>
               <span className="home__fact-two">
                 <span>
-                  <b className="num">{pointsOf(pick.points)}</b> {WORDS.ptsAfter}
+                  <b className="num">{pointsOf(pick.points)}</b> {ptsWord(pick.points)}
                 </span>
                 <span>
                   <b className="num">{pct(pick.eoPct)}</b> {WORDS.ownedAfter}
@@ -196,7 +197,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
       </b>
       <span className="home__feed-series">
         <Sides series={item.series} />
-        <b className="home__feed-points num">{pointsOf(item.points)}</b> <span className="home__feed-unit">{WORDS.ptsAfter}</span>
+        <b className="home__feed-points num">{pointsOf(item.points)}</b> <span className="home__feed-unit">{ptsWord(item.points)}</span>
       </span>
       {already ? (
         <span className="home__feed-key">{sentWord(CHEER_WORD[already])}</span>

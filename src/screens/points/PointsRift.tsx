@@ -1,13 +1,13 @@
-import { against, captainHint, NONE, SectionHead, usePhone } from "../../parts";
+import { captainHint, SectionHead, usePhone } from "../../parts";
 import { WeekRift, type SlotKey, type WeekStarter } from "../../rift";
 import { BenchCell } from "./PointsBench";
 import "./PointsRift.css";
 import { RiftBenchSlots } from "./PointsTeam";
 import type { PointsPlayer, PointsStarter } from "./types";
-import { stillToPlay, WORDS } from "./words";
+import { opponentsOf, stillToPlay, WORDS } from "./words";
 
 /** A starter as his Rift tile shows him (What binds 19, 25 and 29). */
-function tileOf({ slot, team, name, points, mark, captain, series, autoSub }: PointsStarter): WeekStarter {
+function tileOf({ slot, team, name, points, mark, captain, series, autoSub, satOut }: PointsStarter): WeekStarter {
   const live = series.some((s) => s.state === "live");
   const next = live ? undefined : series.find((s) => s.state === "next");
   return {
@@ -19,7 +19,8 @@ function tileOf({ slot, team, name, points, mark, captain, series, autoSub }: Po
     captainLine: captain && captainHint(captain.by),
     live,
     next: next && stillToPlay(next.opponent),
-    against: series.length > 0 ? against(series.map((s) => s.opponent)) : NONE,
+    against: opponentsOf(series),
+    out: satOut ? WORDS.didntPlay : undefined,
     autoSub,
   };
 }

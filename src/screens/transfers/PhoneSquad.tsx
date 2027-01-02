@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { BenchStrip, cx, EmptySlot, firstClick, formatWon, pointsOf, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
-import { BENCH_SLOTS, keyFor, LINEUP_ORDER, PhoneWeeks, RatedWeeks, ROLE_NAME, slotWords, type SquadSlot, type WeeksAhead } from "../../rift";
+import { BenchStrip, cx, EmptySlot, firstClick, formatWon, QuietKey, SlotRow, StarterSlot, Warning } from "../../parts";
+import { BENCH_SLOTS, keyFor, LINEUP_ORDER, PhoneWeeks, RatedWeeks, ROLE_NAME, seasonPoints, slotWords, type SquadSlot, type WeeksAhead } from "../../rift";
 import { slotId, type SquadProps } from "./squadSlot";
 import { benchPlace, buyA, inFor, needed, WORDS } from "./words";
 
@@ -47,7 +47,7 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number; ahead?
           news={p.news}
           series={fixtures[p.team] ?? []}
           weeks={ahead && <RatedWeeks team={p.team} series={fixtures} ahead={ahead} />}
-          pts={points === null ? undefined : `${pointsOf(points)} ${WORDS.pts}`}
+          pts={points === null ? undefined : seasonPoints(points)}
           note={buying ? inFor(outName(slot)) : undefined}
           tag={buying ? WORDS.buying : undefined}
           figures={{ price: formatWon(p.priceWon) }}

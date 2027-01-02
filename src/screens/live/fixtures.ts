@@ -116,6 +116,8 @@ export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> & WithPanel = {
   account: SIGNED_IN,
   stage: STAGE,
   next: {
+    id: NEXT_SERIES.id,
+    week: POINTS_WEEK.week,
     home: NEXT_SERIES.home,
     away: NEXT_SERIES.away,
     day: NEXT_SERIES.day,

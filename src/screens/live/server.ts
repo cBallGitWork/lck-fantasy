@@ -3,6 +3,7 @@
 import { kdaText } from "../../fixtures/games";
 import { countdownOf, momentIn, weekLine, type SeriesRow } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
+import { SEASON_DATA } from "../../../shared/region";
 import { clockOf, seriesRow, workedLines, type WorkedLine } from "../../server/games";
 import type { ShownGame, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { captainTakes } from "../../../convex/squads/buffs";
@@ -23,6 +24,12 @@ export const playingSeries = ({ series }: ShownWeek): LiveSeries | undefined => 
 
 /** `Split 1 Week 3`: the manager's own week, or the region's being played with none of theirs yet (#1059). */
 export const stageOf = (week: Pick<MyWeek, "split" | "gameweek">) => weekLine(splitName(week.split), week.gameweek);
+
+/** The gameweek after `week`, with the split it is in: a split's last week is followed by the next split's first. */
+export function weekAfter({ split, gameweek }: Pick<MyWeek, "split" | "gameweek">): Pick<MyWeek, "split" | "gameweek"> {
+  const number = gameweek + 1;
+  return { gameweek: number, split: SEASON_DATA.gameweeks.find((one) => one.number === number)?.split ?? split };
+}
 
 const dayOf = (at: number, zone: string) => momentIn(at, zone, { time: false });
 
@@ -53,10 +60,12 @@ export const lastSeries = ({ series }: ShownWeek, zone: string): SeriesRow[] => 
  *  one simply late stays, at 0 minutes, until it is live (#1302). */
 export const nextToCome = ({ toCome }: Pick<ShownWeek, "toCome">, now: number): ToCome | undefined => toCome.find((one) => !one.over || one.startsAt > now);
 
-/** The next series with the time left to it at `now`, and the others of its day, from the week it is in. */
-export function nextSeries(one: ToCome, { toCome }: Pick<ShownWeek, "toCome">, zone: string, now: number): NextSeries {
+/** The next series with the time left to it at `now`, and the others of its day, from `week`, the one it is in. */
+export function nextSeries(one: ToCome, { toCome }: Pick<ShownWeek, "toCome">, week: number, zone: string, now: number): NextSeries {
   const day = dayOf(one.startsAt, zone);
   return {
+    id: one.id,
+    week,
     home: one.teams[0],
     away: one.teams[1],
     day,

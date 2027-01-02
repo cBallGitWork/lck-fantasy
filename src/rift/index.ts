@@ -45,6 +45,7 @@ export {
   ROLE_PLURAL,
   roleShort,
   SECOND_CAPTAIN,
+  seasonPoints,
   secondCaptainKey,
   LIST_VIEW,
   SORT_CHOICES,

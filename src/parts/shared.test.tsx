@@ -52,6 +52,14 @@ test("a series strip is two halves, a cell three lines, a finished series' W or 
   expect(out.match(/series-strip__cell--later/g)).toHaveLength(1);
 });
 
+test("a card's strip leaves out a half with no series, heading and all, and draws nothing with neither", () => {
+  const next = [{ id: "w1-wed-1", week: 1, day: "Wed", opponent: "KT", bestOf: 3 }];
+  const out = html(<SeriesStrip past={[]} next={next} />);
+  expect(out).not.toContain("Last 3");
+  expect(out).toContain("Next 3 series");
+  expect(html(<SeriesStrip past={[]} next={[]} />)).toBe("");
+});
+
 test("whom he plays is `v`, the crest and the code, one way, with its place's own class", () => {
   expect(html(<Versus team="HLE" className="card-week__versus" />)).toMatch(/<span class="versus card-week__versus">v <img class="crest" src="[^"]*" alt="HLE crest"[^>]*> <b class="hover-line">HLE<\/b><\/span>$/);
   expect(html(<Versus team="HLE" />)).toContain('<span class="versus">');

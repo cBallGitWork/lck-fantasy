@@ -38,7 +38,7 @@ test("news stands by his name whichever the row, and in a narrow squad without i
 });
 
 test("a held row says his week, his price, then his points; a week row the same, or how each series ended and the week's total", () => {
-  expect(plain(held())).toContain("T1 FakerWed v KT₩18.5m55 pts");
+  expect(plain(held())).toContain("T1 FakerWed v KT₩18.5mSeason 55");
   const row = (more: Partial<Parameters<typeof WeekRow>[0]>) => plain(html(<WeekRow slot="mid" player={FAKER} series={[{ day: "Wed", opponent: "KT", end: "W 2–0" }]} {...more} />));
   expect(row({ price: "₩18.5m", points: "55" })).toBe("MidT1 FakerWed v KT W 2–0₩18.5m55");
   expect(row({ end: "17" })).toBe("MidT1 FakerWed v KT W 2–017");
@@ -61,7 +61,7 @@ test("the heads name each week shown: one alone is a plain word, several are eac
         {[]}
       </SquadTable>,
     );
-  expect(plain(table(["Week 4"]))).toContain("Week 4PricePoints");
+  expect(plain(table(["Week 4"]))).toContain("Week 4PriceSeason");
   expect(hovers(table(["Week 4"]))).toEqual([]);
   expect(hovers(table(["Week 4", "Week 5", "Week 6"]))).toEqual(["Week 4", "Week 5", "Week 6"].map((week) => [week, HINTS.difficulty]));
   // In a split's last weeks there is one more week to show, not two.

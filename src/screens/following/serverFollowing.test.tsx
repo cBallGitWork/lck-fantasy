@@ -7,6 +7,7 @@ import type { OfferedLine, WeekCheers } from "../../../convex/following/cheerSto
 import type { FollowedGameweek, FollowedWeek } from "../../../convex/following/weeks";
 import { DOT, NO_SIGN_IN } from "../../parts";
 import { MS_PER_DAY } from "../../../shared/time";
+import { cardGo } from "../../paths";
 import { GAMES, WEDNESDAY } from "../../testing/playedWeek";
 import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { bdd, canyon, faker, WEEK } from "../../testing/serverWeek";
@@ -214,10 +215,15 @@ describe("a gameweek of the feed", () => {
     expect(deadline).toEqual({ local: "Wed 13 Jan 7:45am" });
     expect(items.at(-1)).toEqual({
       kind: "deadline", id: "3-minji", manager: { id: "minji", team: "Minji's Mains", supports: "GEN" }, buff: { name: "Double Captain", effect: "doubleCaptain" }, transfers: 1, hit: 6,
-      swaps: [{ out: "Bidi", in: "Faker", teams: { out: "KT", in: "T1" }, ids: { out: "Bdd", in: "Faker" }, soFar: 3 }],
+      swaps: [{ out: "Bidi", in: "Faker", teams: { out: "KT", in: "T1" }, ids: { out: "Bdd", in: "Faker" }, go: { out: cardGo("bdd", false), in: cardGo("faker", false) }, soFar: 3 }],
     });
     // Both Captains take its ×2, not the season's ×1.5.
     expect(items[0]).toMatchObject({ points: 36, players: [{ name: "Zeus", points: 14, captain: { before: 7, by: 2 } }, { name: "Faker", points: 18, captain: { before: 9, by: 2 } }, { name: "Tom", points: 4 }] });
+  });
+
+  test("each player opens his card, the coach the coach card, and the series its page (Craig, 2 Jan 2027)", () => {
+    const item = feedOf(gameweek([minjis()]))[0]!.items[0];
+    expect(item).toMatchObject({ seriesId: shown.series[0]!.id, players: [{ go: cardGo("zeus", false) }, { go: cardGo("faker", false) }, { go: cardGo("t1", true) }] });
   });
 
   test("a deadline's swaps stand in role order by the player in, whatever order they were made", () => {

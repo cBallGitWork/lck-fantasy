@@ -372,4 +372,11 @@
   .squad-table--roster .squad-table__place > svg {
     display: none;
   }
+  /* A long name keeps to his team's line on the narrowest phone too. */
+  .squad-table--roster .squad-table__nick {
+    font-size: max(var(--size-small), min(var(--size-body), 3.3vw));
+  }
+  .squad-table--roster .squad-table__name {
+    padding-left: var(--s-2);
+  }
 }

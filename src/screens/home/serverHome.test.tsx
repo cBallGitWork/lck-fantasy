@@ -83,7 +83,7 @@ describe("the shapes", () => {
   });
 
   test("Following: the latest week's three newest series, each manager's points in it; nothing before one has ended", () => {
-    const ended = (id: string): SeriesItem => ({ kind: "series", id, manager: { id: "minji", team: "Minji's Mains" }, points: 24, home: "HLE", away: "T1", score: [1, 2], players: [] });
+    const ended = (id: string): SeriesItem => ({ kind: "series", id, seriesId: `series-${id}`, manager: { id: "minji", team: "Minji's Mains" }, points: 24, home: "HLE", away: "T1", score: [1, 2], players: [] });
     const week = { week: 3, notFinal: true, cheerable: true, items: ["a", "b", "c", "d"].map(ended) };
     const { following } = home({ following: { ...NOBODY, feed: [week, { ...week, week: 2 }] } });
     expect(following).toMatchObject({ week: 3, final: false, cheerable: true });

@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
-import { useEffect, useState } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
@@ -17,21 +17,14 @@ import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
-import { OFF_TABLE_PAGE } from "../../../convex/leagues/tables";
 import { earlyMembersOf, groupArg, offTableListOf, pageOf, pagesOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, withCaptains } from "./server";
 import { DeleteSheet } from "./Sheets";
 import type { OverallGroup, ScoringWeeks, TableTab } from "./types";
+import { useEveryPage } from "./useEveryPage";
 import { useFinding } from "./useFindMe";
 import { useSheet } from "./useSheet";
 import { useTablePages } from "./useTablePages";
 import { WORDS } from "./words";
-
-/** Reads a paged list to its end, a page at a time, so no call asks for more reads than Convex allows (#1169). */
-function useEveryPage({ status, loadMore }: { status: string; loadMore: (items: number) => void }) {
-  useEffect(() => {
-    if (status === "CanLoadMore") loadMore(OFF_TABLE_PAGE);
-  }, [status, loadMore]);
-}
 
 const standingsQuery = api.leagues.tablePage.leagueTablePage;
 
@@ -74,17 +67,12 @@ export function ServerLeagues() {
   // The maker's members with no row on this table yet, so Remove a manager reaches them too (#1055): read only while
   // it is open, a page at a time till every page is in, so the league page never waits on it (#1169).
   const making = mine.some((league) => league.id === leagueId && league.kind === "private" && league.maker);
-  const offTable = usePaginatedQuery(
-    api.leagues.page.membersOffTable,
-    making && removingIn === leagueId ? { ...REGION_SEASON, league: leagueId as Id<"leagues">, split: splitOf(tab) } : "skip",
-    { initialNumItems: OFF_TABLE_PAGE },
-  );
-  useEveryPage(offTable);
+  const offTable = useEveryPage(api.leagues.page.membersOffTable, making && removingIn === leagueId ? { ...REGION_SEASON, league: leagueId as Id<"leagues">, split: splitOf(tab) } : "skip");
   // A private league with no table yet shows who is in it, every page of them read the same way (Craig, 1 Jan 2027).
   const early = open?.league.kind === "private" && open.week === null && tab === SERVER_TABS.seasonTab;
-  const members = usePaginatedQuery(api.leagues.page.leagueMembers, early ? { ...REGION_SEASON, league: leagueId! } : "skip", { initialNumItems: OFF_TABLE_PAGE });
-  useEveryPage(members);
-  if (open) pages.fit(pagesOf(early ? members.results.length : open.size));
+  const members = useEveryPage(api.leagues.page.leagueMembers, early ? { ...REGION_SEASON, league: leagueId! } : "skip");
+  const size = early ? members?.length : open?.size;
+  if (size !== undefined) pages.fit(pagesOf(size));
 
   // A league that was in your list and now reads as none was deleted, even as you view it (`useNote`).
   const [listed, setListed] = useState<ReadonlySet<string>>(() => new Set());
@@ -173,8 +161,8 @@ export function ServerLeagues() {
   const body = () => {
     if (leagueId === undefined || open === undefined || deleted) return <Loading label={WORDS.tableLoading} />;
     if (open === null) return <Empty centre title={WORDS.noSuchLeague} />;
-    if (early && members.status !== "Exhausted") return <Loading label={WORDS.tableLoading} />;
-    const league = viewOf(leagueId, open, tab, week === null ? undefined : withCaptains(shown, captains), zone, early ? earlyMembersOf(members.results) : undefined);
+    if (early && !members) return <Loading label={WORDS.tableLoading} />;
+    const league = viewOf(leagueId, open, tab, week === null ? undefined : withCaptains(shown, captains), zone, members && earlyMembersOf(members));
     const table: TableProps = {
       competition: SERVER_TABS,
       tab,
@@ -208,7 +196,7 @@ export function ServerLeagues() {
     return (
       <>
         {/* A page turned to goes to Loading and back: while the maker removes a manager, the league opens again still removing (#1240). */}
-        <LeagueTable key={leagueId} startMode={removingIn === leagueId ? "removing" : undefined} league={league} nameMax={LEAGUE_NAME_MAX} actions={actions} picked={form?.kind === "remove" ? form.managerId : undefined} offTable={offTableListOf(offTable.results)} onRemoving={(on) => setRemovingIn(on ? leagueId : undefined)} {...table} />
+        <LeagueTable key={leagueId} startMode={removingIn === leagueId ? "removing" : undefined} league={league} nameMax={LEAGUE_NAME_MAX} actions={actions} picked={form?.kind === "remove" ? form.managerId : undefined} offTable={offTableListOf(offTable ?? [])} onRemoving={(on) => setRemovingIn(on ? leagueId : undefined)} {...table} />
         {form?.kind === "delete" && summary && league.kind === "private" && (
           <DeleteSheet name={league.name} size={summary.size} scoringFrom={league.scoringFrom} onDelete={() => void drop(form.id, deleteLeague)} onClose={close} />
         )}

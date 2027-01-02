@@ -19,8 +19,7 @@ to [privacy email] about anything here.
 - When you agreed to these pages, and which version.
 
 **Why.** To run the game you signed up for: score your team, rank it in leagues and show your
-profile. Emails are sent only if you turn them on in Settings, and you can turn them off there
-at any time. No marketing, no ads, no selling your data.
+profile. We don't send you emails. No marketing, no ads, no selling your data.
 
 **What is public.** Your team name, favourite team, country and points show on league
 tables and your profile. Your email never does.
@@ -29,8 +28,8 @@ tables and your profile. Your email never does.
 
 - Convex: our database and sign-in.
 - Vercel: serves the pages.
-- Resend: sends the emails you turn on.
 - Google or Discord: whichever you sign in with.
+- Resend: emails us when something on Flol breaks.
 
 They hold the data only to do that work for us.
 

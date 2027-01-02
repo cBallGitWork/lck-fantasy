@@ -395,7 +395,7 @@
 /* One swap: who comes in on his shirt, who goes over him, on a plate of its own. */
 .transfers__swap {
   display: flex;
-  flex: 0 1 calc(5 * var(--s-8) + var(--s-7));
+  flex: 0 1 auto;
   align-items: center;
   gap: var(--s-2);
   min-width: 0;

@@ -24,8 +24,9 @@ const server = vi.hoisted(() => ({
   tables: {} as Record<string, unknown>,
   captains: undefined as unknown,
   offTable: [] as OffTable[],
-  members: { results: [] as EarlyMember[], status: "Exhausted" },
-  /** What each draw asked `membersOffTable` for: its args, or "skip". */
+  /** A private league's members, one page of them, before it has a table; undefined while they load. */
+  members: undefined as { page: EarlyMember[]; isDone: true; continueCursor: string } | undefined,
+  /** What `membersOffTable` was asked for. */
   offTableAsks: [] as unknown[],
   mutation: vi.fn(async (): Promise<unknown> => null),
 }));
@@ -48,13 +49,14 @@ vi.mock("convex/react", async (actual) => ({
     arrive(true);
     return undefined;
   },
-  useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, paged(server.tables[args.league])])),
-  usePaginatedQuery: (query: FunctionReference<"query">, args: unknown) => {
-    if (getFunctionName(query) === "leagues/page:leagueMembers") return args === "skip" ? { results: [], status: "LoadingFirstPage", loadMore: () => {} } : { ...server.members, loadMore: () => {} };
-    expect(getFunctionName(query)).toBe("leagues/page:membersOffTable");
-    server.offTableAsks.push(args);
-    return { results: args === "skip" ? [] : server.offTable, status: "Exhausted", isLoading: false, loadMore: () => {} };
-  },
+  useQueries: (requests: Record<string, { query: FunctionReference<"query">; args: { league: string } }>) =>
+    Object.fromEntries(Object.entries(requests).map(([key, { query, args }]) => {
+      const name = getFunctionName(query);
+      if (name === "leagues/page:leagueMembers") return [key, server.members];
+      if (name !== "leagues/page:membersOffTable") return [key, paged(server.tables[args.league])];
+      server.offTableAsks.push(args);
+      return [key, { page: server.offTable, isDone: true, continueCursor: "" }];
+    })),
   useMutation: () => server.mutation,
 }));
 
@@ -105,6 +107,8 @@ const row = (rank: number, teamName: string, mine = false, chase: StandingsRow["
   chase,
 });
 
+const membersPage = (page: EarlyMember[]) => ({ page, isDone: true as const, continueCursor: "" });
+
 const PUB: Standings = {
   league: { kind: "private", name: "Pub League", startGameweek: 1, role: "maker", code: "PUB-7K2Q" },
   week: 3,
@@ -116,7 +120,7 @@ beforeEach(() => {
   server.late = false;
   server.captains = undefined;
   server.offTable = [];
-  server.members = { results: [], status: "Exhausted" };
+  server.members = membersPage([]);
   server.offTableAsks = [];
   server.mine = {
     leagues: [
@@ -180,8 +184,7 @@ describe("the Leagues page on the server", () => {
 
   test("#1169: the maker's own league opens without asking for its members off the table, read only while Remove a manager is open", async () => {
     expect(plain(await htmlAt("/leagues/pub"))).toContain("Minji's Mains");
-    expect(server.offTableAsks.length).toBeGreaterThan(0);
-    expect(server.offTableAsks.every((asked) => asked === "skip")).toBe(true);
+    expect(server.offTableAsks).toEqual([]);
   });
 
   test("spec/08: once the season's last deadline has passed no week is left to count from, so Create is off and says why", async () => {
@@ -197,7 +200,7 @@ describe("the Leagues page on the server", () => {
 
   test("a private league with no table yet shows who is in it, yours first, and when it starts, to a visitor too (Craig, 1 Jan 2027)", async () => {
     server.tables.pub = notStarted;
-    server.members.results = [early(1), early(2, true)];
+    server.members = membersPage([early(1), early(2, true)]);
     expectInOrder(plain(await htmlAt("/leagues/pub")), ["Pub League", "2 managers", "Week 4 starts Wed 20 Jan", "Supports", "Team 2", "DK", "Team 1", "DK"]);
     signedIn.value = false;
     expect(plain(await htmlAt("/leagues/pub"))).toContain("Team 1");
@@ -205,11 +208,11 @@ describe("the Leagues page on the server", () => {
 
   test("a league past one page of managers shows a page of them at a time; until every one is read it loads", async () => {
     server.tables.pub = notStarted;
-    server.members.results = Array.from({ length: PAGE_SIZE + 1 }, (_, i) => early(100 + i));
+    server.members = membersPage(Array.from({ length: PAGE_SIZE + 1 }, (_, i) => early(100 + i)));
     const out = plain(await htmlAt("/leagues/pub"));
     expectInOrder(out, [`${PAGE_SIZE + 1} managers`, "Team 100", "12Find me"]);
     expect(out).not.toContain(`Team ${100 + PAGE_SIZE}`);
-    server.members.status = "CanLoadMore";
+    server.members = undefined;
     expect(plain(await htmlAt("/leagues/pub"))).not.toContain("Team 100");
   });
 
@@ -283,6 +286,7 @@ describe("#1240: Remove a manager in a league read from the server", () => {
 
   test("one press shows Done and the Remove keys", () => {
     const out = drawn(removing(true));
+    expect(server.offTableAsks).not.toEqual([]);
     expect(plain(out)).toContain(WORDS.done);
     expect(plain(out)).not.toContain(WORDS.admin);
     expect(removeKeys(out)).toEqual(OTHERS);

@@ -1,5 +1,5 @@
-import { BenchStrip, CaptainMark, captainHint, DOT, Hint, HINTS, money, lineupTitle, NewsStrip, pointsOf, pointsOrNone, SlotRow, StarterSlot, type SlotState, weekName } from "../../parts";
-import { BENCH_SLOTS, isBench, LINEUP_ORDER, LIST_WORDS, ROLE_NAME, RoleIcon, SquadTable, WeekRow, type SquadSlot } from "../../rift";
+import { BenchStrip, CaptainMark, captainHint, DOT, Hint, HINTS, money, lineupTitle, NewsStrip, pointsOrNone, SlotRow, StarterSlot, type SlotState, weekName } from "../../parts";
+import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_NAME, RoleIcon, seasonPoints, SquadTable, WeekRow, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { captainMultiplier, isCaptain, seriesLines, slotState, type ViewProps } from "./format";
 
@@ -33,7 +33,7 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
       series={seriesLines(data.series, p.team)}
       brief
       figures={{ price: money(p.priceM) }}
-      pts={season === null ? undefined : `${pointsOf(season)} ${LIST_WORDS.pts}`}
+      pts={season === null ? undefined : seasonPoints(season)}
       benchOrder={benchOrder}
       state={stateOf(p.id)}
       onSelect={() => dispatch({ type: "select", id: p.id })}

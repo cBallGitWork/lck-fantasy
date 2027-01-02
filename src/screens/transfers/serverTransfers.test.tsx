@@ -73,7 +73,7 @@ describe("the page", () => {
     expect(out).toContain("Sam's Nine");
     expect(out).toContain("Bidi");
     // Faker has points, so the list sorts by them, though Bidi has none yet (#678).
-    expect(out).toContain("SortPoints");
+    expect(out).toContain("SortSeason");
     // The one Owned the server has given: Faker's, on his row in the list.
     expect(out.match(/\d+%/g)).toEqual(["40%"]);
     expect(out).not.toContain("kkOma");
@@ -81,9 +81,9 @@ describe("the page", () => {
 
   test("who each player plays shows by day, the same in his row and in the list, a dash where his team has none", async () => {
     const out = await page();
-    expect(out).toMatch(/T1 Faker\d\d\/\d\d v KT · \d\d\/\d\d v HLE₩[\d.]+m\d+ pts/);
-    expect(out).toMatch(/DK Siwoo—₩[\d.]+m(\d+|—) pts/);
-    const list = out.slice(out.indexOf("SortPoints"));
+    expect(out).toMatch(/T1 Faker\d\d\/\d\d v KT · \d\d\/\d\d v HLE₩[\d.]+mSeason \d+/);
+    expect(out).toMatch(/DK Siwoo—₩[\d.]+mSeason (\d+|—)/);
+    const list = out.slice(out.indexOf("SortSeason"));
     expect(list).toMatch(/NS Kingen ₩6\.5m — — \d\d\/\d\d v BFX/);
     expect(list).toMatch(/DK ShowMaker ₩20\.0m — — —/);
   });

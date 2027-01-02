@@ -41,7 +41,7 @@ Earlier: approved 14 Nov 2026 ("save"; he asked for "live first", and to keep Av
 13. **Phone, order:** the stream, edge to edge; one row with the stream you're watching and **More ▾**, which holds every other stream; the total at full width on its backdrop with Average, Highest and `Not final`; the players; with nothing live, the other series under them; the foot, its links above the notice. Two live players and your coach end within the first 860px.
 14. **Rows on a phone** are the desk's, the series a step smaller; where his two series don't fit side by side, one stands over the other. Nothing is pinned: no bar at the foot. Live is under More in the top bar.
 15. **Two palettes:** the video and the live mark are dark in both: near-black in the LCK, navy in the LEC. A crest that would sink into its ground (DK) sits on a pale disc; KC's has a bright edge of its own and takes none (Craig, 31 Dec 2026).
-16. **Nothing live:** the next series stands in the stream's place, on the page's own ground: its day, time (your local time) and length, then a crest and code at each end and the countdown between them on the region's backdrop. Every chip is off. Under the picker, `Also today` (or `Also Sun 17 Jan`), that day's other series, then `Last series`, the latest two with their scores, in the site's one mirrored row with the day at its left. The head has no series; all seven of your players are in one band.
+16. **Nothing live:** the next series stands in the stream's place, on the page's own ground: its day, time (your local time) and length, then a crest and code at each end and the countdown between them on the region's backdrop. Every chip is off. Under the picker, `Also today` (or `Also Sun 17 Jan`), that day's other series, then `Last series`, the latest two with their scores, in the site's one mirrored row with the day at its left. The head has no series; all seven of your players are in one band. The block opens its series. Between two weeks the head names the next series' week, and the total says whose it is: `Your Week 2`.
 17. **Feed down:** a bar at the top of the panel, its words the warning's yellow after its triangle: `Live points down`. The points stay at the last reading (spec/11). There is no clock, and no strip has the live mark.
 
 Changed by the reskin:
@@ -64,7 +64,7 @@ Changed by the reskin:
 - **More ▾**: the streams that have no chip: those past six at 1440, every other stream on a phone.
 - **Highest**: opens that manager's team for the week (spec/12). On a phone the whole cell is the tap.
 - **Points ›**: opens Points.
-- **A series** under Also today or Last series: opens its [Series](../series/) page.
+- **The next series**, or a series under Also today or Last series: opens its [Series](../series/) page.
 - **A player**: opens his card (the [player card](../player-card/)).
 
 ## Not drawn

@@ -100,7 +100,7 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
     expect(players.map(({ name, points, ownedPct }) => [name, points, ownedPct])).toEqual([["Faker", 21, 40], ["Bidi", null, null], ["Chovy", null, null]]);
     expect(guestPlayersOf(picks, null).map(({ points, ownedPct }) => [points, ownedPct])).toEqual([[null, null], [null, null], [null, null]]);
     const out = text(<FrontDoor {...props} players={[...players].reverse()} />);
-    expectInOrder(out, ["Sort", "Points", "T1 Faker ₩18.5m 21 pts 40% owned", "GEN Chovy ₩17.0m — —"]);
+    expectInOrder(out, ["Sort", "Season", "T1 Faker ₩18.5m Season 21 40% owned", "GEN Chovy ₩17.0m — —"]);
   });
 
   test("a player with no points yet sorts last by Points", () => {

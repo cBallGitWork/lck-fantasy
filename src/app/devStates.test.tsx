@@ -23,7 +23,7 @@ const KEY: Record<string, string> = {
   "landing/visitor-break-no-dates": "landing__over\">Split 1 is over</b>",
   "pick-team/pick": "rift-map",
   "pick-team/slots": "squad-table__list",
-  "pick-team/swap": "On this week",
+  "pick-team/swap": "Not saved",
   "front-door/front": "Picked",
   "front-door/part": "Remove Zeus",
   "front-door/joining": "Office Rift",
